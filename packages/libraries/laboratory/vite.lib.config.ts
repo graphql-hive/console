@@ -1,5 +1,4 @@
 import path from 'path';
-import dts from 'unplugin-dts/vite';
 import { defineConfig } from 'vite';
 import monacoEditor from 'vite-plugin-monaco-editor';
 import tailwindcss from '@tailwindcss/vite';
@@ -33,14 +32,6 @@ export default defineConfig({
           entry: 'monaco-graphql/dist/graphql.worker',
         },
       ],
-    }),
-    dts({
-      include: ['src/index.tsx', 'src/lib/**/*.ts', 'src/components/**/*.tsx'],
-      exclude: ['src/main.tsx'],
-      insertTypesEntry: true,
-      staticImport: true,
-      outDirs: ['dist'],
-      tsconfigPath: './tsconfig.app.json',
     }),
   ],
   resolve: {
