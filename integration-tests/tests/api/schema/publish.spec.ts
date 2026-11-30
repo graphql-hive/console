@@ -3,7 +3,7 @@ import { graphql } from 'testkit/gql';
 /* eslint-disable no-process-env */
 import { ProjectType } from 'testkit/gql/graphql';
 import { execute } from 'testkit/graphql';
-import { assertNonNull, getServiceHost } from 'testkit/utils';
+import { assertNonNull, assertNonNullish, getServiceHost } from 'testkit/utils';
 import z from 'zod';
 import { SchemaVersionStore } from '@hive/api/modules/schema/providers/schema-version-store';
 import { createPostgresDatabasePool, psql } from '@hive/postgres';
@@ -4828,5 +4828,170 @@ test.concurrent(
         nodes: [{ message: 'Failed to parse metadata' }],
       },
     });
+  },
+);
+
+test.concurrent(
+  'check and publish diff against the stored composite SDL instead of recomposing the latest composable version',
+  async ({ expect }) => {
+    const { createOrg } = await initSeed().createOwner();
+    const { createProject } = await createOrg();
+    const { createTargetAccessToken, setNativeFederation } = await createProject(
+      ProjectType.Federation,
+    );
+    await setNativeFederation(false);
+    const token = await createTargetAccessToken({});
+
+    // Federation v1 composition takes the description of a value type shared by several subgraphs
+    // from the last subgraph that defines it, so the composite SDL depends on the order of the subgraphs.
+    // Publishes compose the subgraphs sorted by name ("from b" wins), while recomposing the stored
+    // version loads them newest first ("from a" wins) and would report a description change.
+    const sdlA = /* GraphQL */ `
+      type Query {
+        a: Foo
+      }
+
+      """
+      from a
+      """
+      type Foo {
+        id: ID
+      }
+    `;
+    const sdlB = /* GraphQL */ `
+      type Query {
+        b: Foo
+      }
+
+      """
+      from b
+      """
+      type Foo {
+        id: ID
+      }
+    `;
+    const sdlAWithNewField = /* GraphQL */ `
+      type Query {
+        a: Foo
+        a2: String
+      }
+
+      """
+      from a
+      """
+      type Foo {
+        id: ID
+      }
+    `;
+
+    for (const [service, sdl] of [
+      ['a', sdlA],
+      ['b', sdlB],
+    ]) {
+      const result = await token
+        .publishSchema({ sdl, service, url: `http://${service}.localhost` })
+        .then(r => r.expectNoGraphQLErrors());
+      expect(result.schemaPublish.__typename).toBe('SchemaPublishSuccess');
+    }
+
+    const checkResult = await token
+      .checkSchema(sdlAWithNewField, 'a')
+      .then(r => r.expectNoGraphQLErrors());
+    expect(checkResult.schemaCheck).toMatchObject({
+      __typename: 'SchemaCheckSuccess',
+      changes: {
+        nodes: [{ message: "Field 'a2' was added to object type 'Query'" }],
+        total: 1,
+      },
+    });
+
+    const publishResult = await token
+      .publishSchema({ sdl: sdlAWithNewField, service: 'a', url: 'http://a.localhost' })
+      .then(r => r.expectNoGraphQLErrors());
+    expect(publishResult.schemaPublish).toMatchObject({
+      __typename: 'SchemaPublishSuccess',
+      changes: {
+        nodes: [{ message: "Field 'a2' was added to object type 'Query'" }],
+        total: 1,
+      },
+    });
+  },
+);
+
+const SchemaVersionSupergraphChangesQuery = graphql(`
+  query SchemaVersionSupergraphChangesQuery(
+    $organizationSlug: String!
+    $projectSlug: String!
+    $targetSlug: String!
+    $version: ID!
+  ) {
+    target(
+      reference: {
+        bySelector: {
+          organizationSlug: $organizationSlug
+          projectSlug: $projectSlug
+          targetSlug: $targetSlug
+        }
+      }
+    ) {
+      schemaVersion(id: $version) {
+        id
+        supergraphChanges {
+          nodes {
+            message
+          }
+        }
+      }
+    }
+  }
+`);
+
+test.concurrent(
+  'publish diffs the supergraph against the stored supergraph SDL of the latest composable version',
+  async ({ expect }) => {
+    const { createOrg, ownerToken } = await initSeed().createOwner();
+    const { createProject, organization } = await createOrg();
+    const { createTargetAccessToken, project, target } = await createProject(
+      ProjectType.Federation,
+    );
+    const token = await createTargetAccessToken({});
+
+    for (const sdl of [
+      /* GraphQL */ `
+        type Query {
+          ping: String
+        }
+      `,
+      /* GraphQL */ `
+        type Query {
+          ping: String
+          pong: String
+        }
+      `,
+    ]) {
+      const result = await token
+        .publishSchema({ sdl, service: 'foo', url: 'http://foo.localhost' })
+        .then(r => r.expectNoGraphQLErrors());
+      expect(result.schemaPublish.__typename).toBe('SchemaPublishSuccess');
+    }
+
+    const latestVersionId = (await token.fetchLatestValidSchema())?.latestValidVersion?.id;
+    assertNonNullish(latestVersionId);
+
+    const result = await execute({
+      document: SchemaVersionSupergraphChangesQuery,
+      variables: {
+        organizationSlug: organization.slug,
+        projectSlug: project.slug,
+        targetSlug: target.slug,
+        version: latestVersionId,
+      },
+      authToken: ownerToken,
+    }).then(res => res.expectNoGraphQLErrors());
+
+    // Without the stored supergraph SDL of the previous version the supergraph diff is skipped.
+    expect(result.target?.schemaVersion?.supergraphChanges?.nodes).toEqual(
+      expect.arrayContaining([{ message: "Field 'pong' was added to object type 'Query'" }]),
+    );
   },
 );
