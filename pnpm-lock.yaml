@@ -722,7 +722,7 @@ importers:
     dependencies:
       '@graphql-tools/merge':
         specifier: 'catalog:'
-        version: 10.0.9(graphql@17.1.0)
+        version: 10.0.10(graphql@17.1.0)
       '@theguild/federation-composition':
         specifier: 'catalog:'
         version: 0.27.3(graphql@17.1.0)
