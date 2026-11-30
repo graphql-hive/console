@@ -108,6 +108,7 @@ export class SingleModel {
 
     const baselineChecksumResult = baseline
       ? this.checks.checksum({
+          source: 'check-baseline',
           existing: {
             schema: baseline,
             contractNames: null,
@@ -117,6 +118,7 @@ export class SingleModel {
       : null;
 
     const registryChecksumResult = this.checks.checksum({
+      source: 'check',
       existing: latest?.schemas[0]
         ? {
             schema: latest.schemas[0],
@@ -339,6 +341,7 @@ export class SingleModel {
     const schemas = [incoming] as [SingleSchemaInput];
 
     const checksumCheck = this.checks.checksum({
+      source: 'publish',
       existing: latest
         ? {
             schema: latest.schemas[0],
