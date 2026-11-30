@@ -86,7 +86,7 @@ async function loadSnapshotInput(args: {
     .maybeOne(
       psql`/* getSchemaVersionSdl */
         SELECT
-            "has_persisted_schema_changes" AS "hasPersistedSchemaChanges"
+            COALESCE("has_persisted_schema_changes", false) AS "hasPersistedSchemaChanges"
           , "composite_schema_sdl" AS "compositeSchemaSdl"
           , "supergraph_sdl" AS "supergraphSdl"
         FROM "schema_versions"
