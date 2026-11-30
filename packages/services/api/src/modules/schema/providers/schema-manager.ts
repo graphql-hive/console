@@ -473,7 +473,9 @@ export class SchemaManager {
   async getLatestAndLatestComposableSchemaVersionForGraph(args: { graph: Graph }) {
     const [latestVersion, latestComposableVersion] = await Promise.all([
       this.getMaybeLatestVersionForGraph(args.graph),
-      this.getMaybeLatestValidVersionForGraph(args.graph),
+      // The stored composite and supergraph SDL are the diff base for checks, publishes and deletes.
+      // Without them the previous version is recomposed, which is slower and does not always reproduce the stored SDL.
+      this.getMaybeLatestValidVersionForGraph(args.graph, { withSDL: true }),
     ]);
 
     const latestSchemas = latestVersion
