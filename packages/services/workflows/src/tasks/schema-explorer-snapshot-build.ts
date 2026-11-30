@@ -103,6 +103,7 @@ async function loadSnapshotInput(args: {
     if (!row.compositeSchemaSdl) {
       return null;
     }
+
     return {
       compositeSdl: row.supergraphSdl
         ? autoFixCompositeSchemaSdl(row.compositeSchemaSdl, message =>
