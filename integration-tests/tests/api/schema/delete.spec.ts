@@ -217,7 +217,9 @@ test.concurrent(
 
       const graph = await graphStore.findGraphForTargetIdByName(target.id, 'default');
       invariant(graph, 'Graph must exist.');
-      const latestVersion = await schemaVersions.getMaybeLatestSchemaVersionForGraph(graph);
+      const latestVersion = await schemaVersions.getMaybeLatestSchemaVersionForGraph(graph, {
+        withSDL: true,
+      });
       assertNonNull(latestVersion);
 
       expect(latestVersion.compositeSchemaSDL).toMatchInlineSnapshot(`
@@ -356,7 +358,9 @@ test.concurrent(
 
       const graph = await graphStore.findGraphForTargetIdByName(target.id, 'default');
       invariant(graph, 'Graph must exist.');
-      const latestVersion = await schemaVersions.getMaybeLatestSchemaVersionForGraph(graph);
+      const latestVersion = await schemaVersions.getMaybeLatestSchemaVersionForGraph(graph, {
+        withSDL: true,
+      });
       assertNonNull(latestVersion);
 
       expect(latestVersion.compositeSchemaSDL).toEqual(null);
