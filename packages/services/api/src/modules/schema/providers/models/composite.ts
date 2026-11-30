@@ -267,6 +267,7 @@ export class CompositeModel {
     // - registry -> head determines whether the latest registry artifacts can be reused entirely.
     const baselineChecksumCheck = baseline
       ? this.checks.checksum({
+          source: 'check-baseline',
           existing: {
             schema: baseline,
             contractNames,
@@ -275,6 +276,7 @@ export class CompositeModel {
         })
       : null;
     const registryChecksumCheck = this.checks.checksum({
+      source: 'check',
       existing: schemaSwapResult?.existing
         ? {
             schema: schemaSwapResult.existing,
@@ -620,6 +622,7 @@ export class CompositeModel {
     schemas.sort((a, b) => a.serviceName.localeCompare(b.serviceName));
 
     const checksumCheck = this.checks.checksum({
+      source: 'publish',
       existing: schemaSwapResult?.existing
         ? {
             schema: schemaSwapResult.existing,

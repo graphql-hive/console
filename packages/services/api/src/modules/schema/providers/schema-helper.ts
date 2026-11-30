@@ -109,6 +109,8 @@ export class SchemaHelper {
   private documents = new Map<string, DocumentNode>();
   /** Results of `hashSDL` keyed by SDL. */
   private sdlHashes = new Map<string, string>();
+  /** Results of `hashPrintedSDL` keyed by SDL. */
+  private printedSdlHashes = new Map<string, string>();
 
   createSchemaObject(schema: CreateSchemaObjectInput): SchemaObject {
     return createSchemaObjectFromDocument(schema, this.parse(schema.sdl));
@@ -126,6 +128,35 @@ export class SchemaHelper {
       this.sdlHashes.set(sdl, hash);
     }
     return hash;
+  }
+
+  /**
+   * Hash of the printed SDL without sorting, so it ignores formatting and comments but not the order of definitions.
+   * Throws GraphQLDocumentStringInvalidError in case the SDL is not valid.
+   */
+  hashPrintedSDL(sdl: string): string {
+    let hash = this.printedSdlHashes.get(sdl);
+    if (hash === undefined) {
+      hash = createHash('md5')
+        .update(print(this.parse(sdl)))
+        .digest('hex');
+      this.printedSdlHashes.set(sdl, hash);
+    }
+    return hash;
+  }
+
+  /**
+   * Explains why two SDLs have the same `hashSDL`, i.e. whether the sorting in `hashSDL` was needed to detect them as equal:
+   * - `identical`: the SDL strings are the same (a hash of the SDL string would have been sufficient).
+   * - `formatting`: they only differ in formatting or comments (same printed SDL).
+   * - `ordering`: they differ in the order of definitions, fields etc., so only sorting made them equal.
+   * Only meaningful for SDLs with the same `hashSDL`.
+   */
+  classifyEqualSDL(a: string, b: string): 'identical' | 'formatting' | 'ordering' {
+    if (a === b) {
+      return 'identical';
+    }
+    return this.hashPrintedSDL(a) === this.hashPrintedSDL(b) ? 'formatting' : 'ordering';
   }
 
   /**

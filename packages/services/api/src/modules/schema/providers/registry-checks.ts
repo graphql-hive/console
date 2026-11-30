@@ -1,6 +1,7 @@
 import { URL } from 'node:url';
 import { Injectable, Scope } from 'graphql-modules';
 import hashObject from 'object-hash';
+import promClient from 'prom-client';
 import { ChangeType, CriticalityLevel, TypeOfChangeType } from '@graphql-inspector/core';
 import type { DangerousChangeType } from '@hive/api/__generated__/types';
 import type { CheckPolicyResponse } from '@hive/policy';
@@ -179,6 +180,20 @@ export type SchemaDiffSkip = {
 
 export type SchemaDiffResult = SchemaDiffFailure | SchemaDiffSuccess | SchemaDiffSkip;
 
+export type ChecksumSource = 'check' | 'check-baseline' | 'publish';
+
+/**
+ * Comparisons where the schema checksum is unchanged, by how the SDLs relate:
+ * `identical` (same string), `formatting` (only formatting/comments differ) or
+ * `ordering` (only the order of definitions/fields differs, so only the sorting in `hashSDL` made them equal).
+ * Used to find out whether a hash of the SDL string would be sufficient for detecting unchanged schemas.
+ */
+const checksumUnchangedCount = new promClient.Counter({
+  name: 'registry_checksum_unchanged_count',
+  help: 'Number of schema checksum comparisons with an unchanged schema, by how the SDLs relate (identical, formatting, ordering)',
+  labelNames: ['source', 'sdl'],
+});
+
 @Injectable({
   scope: Scope.Operation,
 })
@@ -200,6 +215,8 @@ export class RegistryChecks {
    * The rest of the subgraphs are inherited from the previous version, meaning they are the same.
    */
   checksum(args: {
+    /** Which comparison this is, for the `registry_checksum_unchanged_count` metric. */
+    source: ChecksumSource;
     incoming: {
       schema: SchemaInput;
       contractNames: null | Array<string>;
@@ -229,6 +246,11 @@ export class RegistryChecks {
       this.logger.debug('Schema is modified.');
       return 'modified' as const;
     }
+
+    checksumUnchangedCount.inc({
+      source: args.source,
+      sdl: this.helper.classifyEqualSDL(args.existing.schema.sdl, args.incoming.schema.sdl),
+    });
 
     const existingContractNames = args.existing.contractNames;
     const incomingContractNames = args.incoming.contractNames;
