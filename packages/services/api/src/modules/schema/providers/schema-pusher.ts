@@ -1,8 +1,8 @@
-import { createHash } from 'node:crypto';
 import { parse } from 'graphql';
 import { Injectable, Scope } from 'graphql-modules';
 import { z } from 'zod';
 import { trace, traceFn } from '@hive/service-common';
+import { sdlSha256 } from '@hive/storage';
 import type { SchemaPushInput } from '../../../__generated__/types';
 import { ProjectType } from '../../../shared/entities';
 import { HiveError } from '../../../shared/errors';
@@ -17,6 +17,7 @@ import {
 import { Storage } from '../../shared/providers/storage';
 import { isValidServiceName } from './schema-publisher';
 import { SchemaRevisionStore } from './schema-revision-store';
+import { SdlObjectStore } from './sdl-object-store';
 
 // 1 month
 const REVISION_RETENTION_MS = 30 * 24 * 60 * 60 * 1_000;
@@ -36,6 +37,7 @@ export class SchemaPusher {
     private storage: Storage,
     private projectStore: ProjectStore,
     private revisions: SchemaRevisionStore,
+    private sdlObjectStore: SdlObjectStore,
   ) {}
 
   @traceFn('SchemaPusher.push', {
@@ -125,10 +127,13 @@ export class SchemaPusher {
     let digest: string;
     try {
       parse(input.sdl, { noLocation: true });
-      digest = `hive-sdl-v1:sha256:${createHash('sha256').update(input.sdl, 'utf8').digest('hex')}`;
+      digest = `hive-sdl-v1:sha256:${sdlSha256(input.sdl)}`;
     } catch (error) {
       return { error: { message: error instanceof Error ? error.message : 'Invalid schema SDL.' } };
     }
+
+    // The SDL must be stored in S3 before the revision references it.
+    const sdlSha256OfRevision = await this.sdlObjectStore.put(selector.organizationId, input.sdl);
 
     return await this.revisions.push({
       projectId: selector.projectId,
@@ -136,6 +141,7 @@ export class SchemaPusher {
       revision: revision.data,
       digest,
       sdl: input.sdl,
+      sdlSha256: sdlSha256OfRevision,
       expiresAt: new Date(Date.now() + REVISION_RETENTION_MS),
     });
   }

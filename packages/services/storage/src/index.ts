@@ -2522,6 +2522,7 @@ export async function createStorage(
             , "conditional_breaking_change_metadata"
             , "schema_proposal_id"
             , "schema_proposal_changes"
+            , "sdls_in_object_storage"
           )
           VALUES (
               ${schemaSDLHash}
@@ -2558,6 +2559,7 @@ export async function createStorage(
             , ${psql.jsonbOrNull(InsertConditionalBreakingChangeMetadataModel.parse(args.conditionalBreakingChangeMetadata))}
             , ${args.schemaProposalId ?? null}
             , ${psql.jsonbOrNull(args.schemaProposalChanges?.map(toSerializableSchemaChange))}
+            , true
           )
           RETURNING
             "id"
@@ -4088,5 +4090,13 @@ export type UserType = z.TypeOf<typeof UserModel>;
  * Ids created before this change were hashes of the sorted SDL; they remain valid references.
  */
 function createSdlStoreId(sdl: string): string {
+  return sdlSha256(sdl);
+}
+
+/**
+ * The content address of an SDL: the SHA-256 (hex) of its UTF-8 bytes, without any normalization.
+ * Used as the "sdl_store" id, the `*_sdl_sha256` columns and the S3 object key of the SDL.
+ */
+export function sdlSha256(sdl: string): string {
   return createHash('sha256').update(sdl, 'utf-8').digest('hex');
 }

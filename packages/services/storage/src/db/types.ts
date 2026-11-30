@@ -454,6 +454,7 @@ export interface schema_checks {
   schema_sdl: string | null;
   schema_sdl_store_id: string | null;
   schema_version_id: string | null;
+  sdls_in_object_storage: boolean;
   service_name: string | null;
   service_url: string | null;
   supergraph_sdl: string | null;
@@ -481,6 +482,7 @@ export interface schema_log {
   project_id: string;
   schema_revision_id: string | null;
   sdl: string | null;
+  sdl_sha256: string | null;
   service_name: string | null;
   service_url: string | null;
   target_id: string | null;
@@ -563,6 +565,7 @@ export interface schema_versions {
   action_id: string | null;
   base_schema: string | null;
   composite_schema_sdl: string | null;
+  composite_schema_sdl_sha256: string | null;
   conditional_breaking_change_metadata: any | null;
   created_at: Date;
   diff_schema_version_id: string | null;
@@ -584,6 +587,7 @@ export interface schema_versions {
   source_schema_version_id: string | null;
   supergraph_changes: any | null;
   supergraph_sdl: string | null;
+  supergraph_sdl_sha256: string | null;
   tags: Array<string> | null;
   target_id: string;
 }
@@ -593,6 +597,7 @@ export interface sdl_artifacts {
   digest: string;
   hash_version: number;
   sdl: string;
+  sdl_sha256: string | null;
 }
 
 export interface sdl_store {

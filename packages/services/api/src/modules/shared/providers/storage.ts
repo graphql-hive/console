@@ -516,6 +516,7 @@ export interface Storage {
   getDocumentCollectionDocument(_: { id: string }): Promise<DocumentCollectionOperation | null>;
   /**
    * Persist a schema check record in the database.
+   * The SDLs must already be stored in S3 (`SdlObjectStore`), since the check is marked as such.
    */
   createSchemaCheck(
     _: SchemaCheckInput & {
