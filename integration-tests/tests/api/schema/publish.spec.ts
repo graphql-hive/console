@@ -4831,12 +4831,45 @@ test.concurrent(
   },
 );
 
+const SchemaVersionChangesQuery = graphql(`
+  query SchemaVersionChangesQuery(
+    $organizationSlug: String!
+    $projectSlug: String!
+    $targetSlug: String!
+    $version: ID!
+  ) {
+    target(
+      reference: {
+        bySelector: {
+          organizationSlug: $organizationSlug
+          projectSlug: $projectSlug
+          targetSlug: $targetSlug
+        }
+      }
+    ) {
+      schemaVersion(id: $version) {
+        id
+        schemaChanges {
+          nodes {
+            message
+          }
+        }
+        supergraphChanges {
+          nodes {
+            message
+          }
+        }
+      }
+    }
+  }
+`);
+
 test.concurrent(
   'check and publish diff against the stored composite SDL instead of recomposing the latest composable version',
   async ({ expect }) => {
-    const { createOrg } = await initSeed().createOwner();
-    const { createProject } = await createOrg();
-    const { createTargetAccessToken, setNativeFederation } = await createProject(
+    const { createOrg, ownerToken } = await initSeed().createOwner();
+    const { createProject, organization } = await createOrg();
+    const { createTargetAccessToken, setNativeFederation, project, target } = await createProject(
       ProjectType.Federation,
     );
     await setNativeFederation(false);
@@ -4908,43 +4941,28 @@ test.concurrent(
     const publishResult = await token
       .publishSchema({ sdl: sdlAWithNewField, service: 'a', url: 'http://a.localhost' })
       .then(r => r.expectNoGraphQLErrors());
-    expect(publishResult.schemaPublish).toMatchObject({
-      __typename: 'SchemaPublishSuccess',
-      changes: {
-        nodes: [{ message: "Field 'a2' was added to object type 'Query'" }],
-        total: 1,
+    expect(publishResult.schemaPublish.__typename).toBe('SchemaPublishSuccess');
+
+    // The publish payload does not include the changes, so read the ones stored on the new version.
+    const latestVersionId = (await token.fetchLatestValidSchema())?.latestValidVersion?.id;
+    assertNonNullish(latestVersionId);
+
+    const result = await execute({
+      document: SchemaVersionChangesQuery,
+      variables: {
+        organizationSlug: organization.slug,
+        projectSlug: project.slug,
+        targetSlug: target.slug,
+        version: latestVersionId,
       },
-    });
+      authToken: ownerToken,
+    }).then(res => res.expectNoGraphQLErrors());
+
+    expect(result.target?.schemaVersion?.schemaChanges?.nodes).toEqual([
+      { message: "Field 'a2' was added to object type 'Query'" },
+    ]);
   },
 );
-
-const SchemaVersionSupergraphChangesQuery = graphql(`
-  query SchemaVersionSupergraphChangesQuery(
-    $organizationSlug: String!
-    $projectSlug: String!
-    $targetSlug: String!
-    $version: ID!
-  ) {
-    target(
-      reference: {
-        bySelector: {
-          organizationSlug: $organizationSlug
-          projectSlug: $projectSlug
-          targetSlug: $targetSlug
-        }
-      }
-    ) {
-      schemaVersion(id: $version) {
-        id
-        supergraphChanges {
-          nodes {
-            message
-          }
-        }
-      }
-    }
-  }
-`);
 
 test.concurrent(
   'publish diffs the supergraph against the stored supergraph SDL of the latest composable version',
@@ -4979,7 +4997,7 @@ test.concurrent(
     assertNonNullish(latestVersionId);
 
     const result = await execute({
-      document: SchemaVersionSupergraphChangesQuery,
+      document: SchemaVersionChangesQuery,
       variables: {
         organizationSlug: organization.slug,
         projectSlug: project.slug,
