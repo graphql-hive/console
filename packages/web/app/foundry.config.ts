@@ -126,6 +126,7 @@ export default defineConfig({
         { label: 'Resizable' },
         { label: 'SchemaChangePaging' },
         { label: 'ScopeBar' },
+        { label: 'SdlViewer' },
         { label: 'StatCard' },
         { label: 'Stepper' },
         { label: 'SubgraphName' },
