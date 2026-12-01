@@ -6,9 +6,8 @@ import { autoFixCompositeSchemaSdl } from '@hive/schema-explorer-snapshot';
 import { invariant, traceFn } from '@hive/service-common';
 import type { SchemaChangeType } from '@hive/storage';
 import type { ResolversUnionTypes } from '../../../__generated__/types';
-import { ProjectType, SchemaLog } from '../../../shared/entities';
+import { ProjectType, SchemaLog, toCompositionSchemaInput } from '../../../shared/entities';
 import { cache } from '../../../shared/helpers';
-import { parseGraphQLSource } from '../../../shared/schema';
 import { ProjectManager } from '../../project/providers/project-manager';
 import { Logger } from '../../shared/providers/logger';
 import { Storage } from '../../shared/providers/storage';
@@ -21,7 +20,7 @@ import {
   SchemaExplorerSnapshotBuilder,
   type LegacyComposition,
 } from './schema-explorer-snapshot-builder';
-import { ensureCompositeSchemas, SchemaHelper, toCompositeSchemaInput } from './schema-helper';
+import { ensureCompositeSchemas, toCompositeSchemaInput } from './schema-helper';
 import { SchemaManager } from './schema-manager';
 import { SchemaVersionStore } from './schema-version-store';
 
@@ -37,7 +36,6 @@ import { SchemaVersionStore } from './schema-version-store';
 export class SchemaVersionHelper {
   constructor(
     private schemaManager: SchemaManager,
-    private schemaHelper: SchemaHelper,
     private projectManager: ProjectManager,
     private registryChecks: RegistryChecks,
     private storage: Storage,
@@ -76,7 +74,7 @@ export class SchemaVersionHelper {
     const validation = await this.compositionOrchestrator.composeAndValidate(
       CompositionOrchestrator.projectTypeToOrchestratorType(project.type),
       schemas.map(s =>
-        this.schemaHelper.createSchemaObject({
+        toCompositionSchemaInput({
           sdl: s.sdl,
           serviceName: s.kind === 'composite' ? s.service_name : null,
           serviceUrl: s.kind === 'composite' ? s.service_url : null,
@@ -174,22 +172,6 @@ export class SchemaVersionHelper {
     return composition.supergraph ?? null;
   }
 
-  @cache<SchemaVersion>(version => version.id)
-  async getCompositeSchemaAst(schemaVersion: SchemaVersion) {
-    const compositeSchemaSdl = await this.getCompositeSchemaSdl(schemaVersion);
-
-    if (compositeSchemaSdl === null) {
-      return null;
-    }
-
-    const compositeSchemaAst = parseGraphQLSource(
-      compositeSchemaSdl,
-      'SchemaVersionHelper.getCompositeSchemaAst: Composite',
-    );
-
-    return compositeSchemaAst;
-  }
-
   /**
    * The schema explorer snapshot of a schema version, built from its composite schema and
    * supergraph on first access and cached across requests afterwards.
@@ -221,21 +203,6 @@ export class SchemaVersionHelper {
         targetId: schemaVersion.targetId,
       }),
     };
-  }
-
-  @cache<SchemaVersion>(version => version.id)
-  async getSupergraphAst(schemaVersion: SchemaVersion) {
-    const compositeSchemaSdl = await this.getSupergraphSdl(schemaVersion);
-    if (compositeSchemaSdl === null) {
-      return null;
-    }
-
-    const supergraphAst = parseGraphQLSource(
-      compositeSchemaSdl,
-      'SchemaVersionHelper.getSupergraphAst: Supergraph',
-    );
-
-    return supergraphAst;
   }
 
   @traceFn('SchemaVersionHelper._getSchemaChanges', {
