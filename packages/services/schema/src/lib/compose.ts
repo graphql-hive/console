@@ -8,9 +8,11 @@ import type { ErrorCode } from '@graphql-hive/external-composition';
 import { ServiceLogger, SpanKind, trace } from '@hive/service-common';
 import * as Sentry from '@sentry/node';
 import {
-  composeServices as nativeComposeServices,
+  composeServicesWithContracts as nativeComposeServicesWithContracts,
   compositionHasErrors as nativeCompositionHasErrors,
   transformSupergraphToPublicSchema,
+  type CompositionResult as NativeCompositionResult,
+  type SchemaContract,
 } from '@theguild/federation-composition';
 import type { ExternalComposition } from '../types';
 import { toValidationError } from './errors';
@@ -126,46 +128,63 @@ export type SubgraphInput = {
   url: string | undefined;
 };
 
+/**
+ * Composes the supergraph and its contracts using native federation v2.
+ * Contracts are derived from the composed supergraph state instead of being composed from scratch.
+ */
 export function composeFederationV2(
   subgraphs: Array<SubgraphInput>,
+  contracts: Array<SchemaContract>,
   logger?: ServiceLogger,
-): ComposerMethodResult & {
-  includesException?: boolean;
+): {
+  supergraph: ComposerMethodResult;
+  contracts: Array<ComposerMethodResult>;
 } {
   logger?.debug(
-    'Compose subgraphs using native federation v2. (subgraphs=%o)',
+    'Compose subgraphs using native federation v2. (subgraphs=%o, contracts=%s)',
     subgraphs.map(s => s.name),
+    contracts.length,
   );
   try {
-    const result = nativeComposeServices(subgraphs);
-
-    if (nativeCompositionHasErrors(result)) {
-      logger?.debug('Native composition failed with composition errors.');
-      return {
-        type: 'failure',
-        result: {
-          errors: result.errors.map(errorWithPossibleCode),
-          sdl: undefined,
-        },
-        includesNetworkError: false,
-        includesException: false,
-      } as const;
-    }
-
-    logger?.debug('Native composition succeeded.');
-
+    const result = nativeComposeServicesWithContracts(subgraphs, contracts);
     return {
-      type: 'success',
-      result: {
-        supergraph: result.supergraphSdl,
-        supergraphDocumentNode: result.supergraphDocumentNode,
-        sdl: result.publicSdl,
-        sdlDocumentNode: result.publicDocumentNode,
-      },
-    } as const;
+      supergraph: toComposerMethodResult(result.supergraph, logger),
+      contracts: result.contracts.map(contract => toComposerMethodResult(contract, logger)),
+    };
   } catch (error) {
-    return unexpectedCompositionFailure(error, logger);
+    const failure = unexpectedCompositionFailure(error, logger);
+    return { supergraph: failure, contracts: contracts.map(() => failure) };
   }
+}
+
+function toComposerMethodResult(
+  result: NativeCompositionResult,
+  logger: ServiceLogger | undefined,
+): ComposerMethodResult {
+  if (nativeCompositionHasErrors(result)) {
+    logger?.debug('Native composition failed with composition errors.');
+    return {
+      type: 'failure',
+      result: {
+        errors: result.errors.map(errorWithPossibleCode),
+        sdl: undefined,
+      },
+      includesNetworkError: false,
+      includesException: false,
+    };
+  }
+
+  logger?.debug('Native composition succeeded.');
+
+  return {
+    type: 'success',
+    result: {
+      supergraph: result.supergraphSdl,
+      supergraphDocumentNode: result.supergraphDocumentNode,
+      sdl: result.publicSdl,
+      sdlDocumentNode: result.publicDocumentNode,
+    },
+  };
 }
 
 function unexpectedCompositionFailure(

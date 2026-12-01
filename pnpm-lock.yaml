@@ -82,8 +82,8 @@ catalogs:
       specifier: 4.3.3
       version: 4.3.3
     '@theguild/federation-composition':
-      specifier: 0.27.3
-      version: 0.27.3
+      specifier: 0.28.0
+      version: 0.28.0
     '@trpc/client':
       specifier: 10.45.3
       version: 10.45.3
@@ -418,7 +418,7 @@ importers:
         version: 1.16.0
       '@theguild/federation-composition':
         specifier: 'catalog:'
-        version: 0.27.3(graphql@17.1.0)
+        version: 0.28.0(graphql@17.1.0)
       '@theguild/prettier-config':
         specifier: 2.0.7
         version: 2.0.7(prettier@3.4.2)
@@ -620,7 +620,7 @@ importers:
         version: link:../packages/services/workflows
       '@theguild/federation-composition':
         specifier: 'catalog:'
-        version: 0.27.3(graphql@17.1.0)
+        version: 0.28.0(graphql@17.1.0)
       '@trpc/client':
         specifier: 'catalog:'
         version: 10.45.3(@trpc/server@10.45.3)
@@ -725,7 +725,7 @@ importers:
         version: 10.0.10(graphql@17.1.0)
       '@theguild/federation-composition':
         specifier: 'catalog:'
-        version: 0.27.3(graphql@17.1.0)
+        version: 0.28.0(graphql@17.1.0)
       graphql:
         specifier: 17.1.0
         version: 17.1.0
@@ -1400,7 +1400,7 @@ importers:
         version: 7.10.0
       '@theguild/federation-composition':
         specifier: 'catalog:'
-        version: 0.27.3(graphql@17.1.0)
+        version: 0.28.0(graphql@17.1.0)
       '@trpc/client':
         specifier: 'catalog:'
         version: 10.45.3(@trpc/server@10.45.3)
@@ -1634,7 +1634,7 @@ importers:
         version: 2.17.0(graphql@17.1.0)
       '@theguild/federation-composition':
         specifier: 'catalog:'
-        version: 0.27.3(graphql@17.1.0)
+        version: 0.28.0(graphql@17.1.0)
       graphql:
         specifier: 17.1.0
         version: 17.1.0
@@ -1749,7 +1749,7 @@ importers:
         version: 11.9.0(rollup@4.59.0)
       '@theguild/federation-composition':
         specifier: 'catalog:'
-        version: 0.27.3(graphql@17.1.0)
+        version: 0.28.0(graphql@17.1.0)
       '@trpc/server':
         specifier: 'catalog:'
         version: 10.45.3
@@ -1869,7 +1869,7 @@ importers:
         version: 1.16.0
       '@theguild/federation-composition':
         specifier: 'catalog:'
-        version: 0.27.3(graphql@17.1.0)
+        version: 0.28.0(graphql@17.1.0)
       '@whatwg-node/server':
         specifier: 'catalog:'
         version: 0.13.3
@@ -8590,6 +8590,12 @@ packages:
 
   '@theguild/federation-composition@0.27.3':
     resolution: {integrity: sha512-YzuQCZPfwFBiu59Z7ghaEgqIJ15hJxdmvHNMHYz612PPNhSgodxCgovFCCuJLS7a23ljNlW7mAzWFMKNEKTegQ==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      graphql: 17.1.0
+
+  '@theguild/federation-composition@0.28.0':
+    resolution: {integrity: sha512-c/9llOVHZwuwpbszBZckLjgtRKn8gzzug9qMMipzyJ1dHSB7f86DmtvTA5Gx2BdG3oFE5fL0McSxHuLP+vqvMg==}
     engines: {node: '>=18'}
     peerDependencies:
       graphql: 17.1.0
@@ -22832,6 +22838,16 @@ snapshots:
       yargs: 16.2.0
 
   '@theguild/federation-composition@0.27.3(graphql@17.1.0)':
+    dependencies:
+      constant-case: 3.0.4
+      debug: 4.4.3(supports-color@8.1.1)
+      graphql: 17.1.0
+      json5: 2.2.3
+      lodash.sortby: 4.7.0
+    transitivePeerDependencies:
+      - supports-color
+
+  '@theguild/federation-composition@0.28.0(graphql@17.1.0)':
     dependencies:
       constant-case: 3.0.4
       debug: 4.4.3(supports-color@8.1.1)
