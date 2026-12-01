@@ -1,5 +1,26 @@
 # hive
 
+## 15.9.1
+
+### Patch Changes
+
+- [#9019](https://github.com/graphql-hive/console/pull/9019)
+  [`ca10385`](https://github.com/graphql-hive/console/commit/ca103851968525e77d9660c5262a1b394d15e75f)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update `@theguild/federation-composition` to
+  `0.28.0`.
+
+  Contracts of projects using native Federation v2 composition are now derived from the already
+  composed supergraph instead of composing the tag-filtered subgraphs from scratch for every
+  contract. This makes schema checks and publishes of targets with contracts faster.
+
+- [#9018](https://github.com/graphql-hive/console/pull/9018)
+  [`29dfdfc`](https://github.com/graphql-hive/console/commit/29dfdfc49fe28998588b8cf59c9d591bee445ef6)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - The `server` service no longer parses the stored
+  SDL of subgraphs just to send it to the composition when composing schemas via `schemaCompose`,
+  when composing older schema versions and when checking the native Federation compatibility of a
+  target. This reduces CPU and memory usage of these operations for large projects with many
+  subgraphs.
+
 ## 15.9.0
 
 ### Minor Changes
