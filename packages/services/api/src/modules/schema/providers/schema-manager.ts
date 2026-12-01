@@ -16,6 +16,7 @@ import {
   Project,
   ProjectType,
   Target,
+  toCompositionSchemaInput,
   User,
 } from '../../../shared/entities';
 import { HiveError } from '../../../shared/errors';
@@ -207,20 +208,24 @@ export class SchemaManager {
     const services = existingServices
       // remove provided services from the list
       .filter(service => !input.services.some(s => s.name === service.service_name))
-      .map(service => ({
-        serviceName: service.service_name,
-        sdl: service.sdl,
-        serviceUrl: service.service_url,
-      }))
-      // add provided services to the list
-      .concat(
-        input.services.map(service => ({
-          serviceName: service.name,
+      // the stored SDL was validated when it was published
+      .map(service =>
+        toCompositionSchemaInput({
+          serviceName: service.service_name,
           sdl: service.sdl,
-          serviceUrl: service.url ?? '',
-        })),
+          serviceUrl: service.service_url,
+        }),
       )
-      .map(service => this.schemaHelper.createSchemaObject(service));
+      // add provided services to the list, rejecting invalid SDL before it is sent to the composition
+      .concat(
+        input.services.map(service =>
+          this.schemaHelper.createSchemaObject({
+            serviceName: service.name,
+            sdl: service.sdl,
+            serviceUrl: service.url ?? '',
+          }),
+        ),
+      );
 
     const compositionResult = await this.compositionOrchestrator.composeAndValidate(
       'federation',
@@ -1380,7 +1385,7 @@ export class SchemaManager {
         const compositionResult = await this.compositionOrchestrator.composeAndValidate(
           'federation',
           ensureCompositeSchemas(schemas).map(s =>
-            this.schemaHelper.createSchemaObject({
+            toCompositionSchemaInput({
               sdl: s.sdl,
               serviceName: s.service_name,
               serviceUrl: s.service_url,
