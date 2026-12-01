@@ -133,44 +133,98 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
     // Shared by the main composition and every contract composition of this run.
     const deadline = Date.now() + deps.requestTimeoutMs;
 
-    /** Determine the correct compose method... */
-    let compose: (subgraphs: Array<SubgraphInput>) => Promise<
-      ComposerMethodResult & {
-        includesException?: boolean;
-      }
-    >;
+    const contracts = args.contracts ?? [];
 
-    // Federation v2
+    let composed: ComposerMethodResult;
+    /** Composes the contracts. Only invoked if the main composition succeeded. */
+    let composeContracts: () => Promise<Array<ComposerMethodResult>>;
+
     if (args.native) {
+      // Federation v2
       deps.logger?.debug(
         'Using built-in Federation v2 composition service (schemas=%s)',
         args.schemas.length,
       );
-      compose = subgraphs => Promise.resolve(composeFederationV2(subgraphs, deps.logger));
-    } else if (args.external) {
-      const { external } = args;
-      compose = subgraphs =>
-        composeExternalFederation({
-          decrypt: deps.decrypt,
-          external,
-          logger: deps.logger,
-          requestId: deps.requestId,
-          subgraphs,
-          deadline,
-          transformToPublicSdl: deps.transformToPublicSdl,
-        });
-    } else {
-      deps.logger?.debug(
-        'Using built-in Federation v1 composition service (schemas=%s)',
-        args.schemas.length,
+      const native = composeFederationV2(
+        subgraphs,
+        contracts.map(contract => ({
+          filter: {
+            include: new Set(contract.filter.include),
+            exclude: new Set(contract.filter.exclude),
+          },
+          removeUnreachableTypes: contract.filter.removeUnreachableTypesFromPublicApiSchema,
+        })),
+        deps.logger,
       );
-      compose = subgraphs => Promise.resolve(composeFederationV1(subgraphs, deps.logger));
+      composed = native.supergraph;
+      composeContracts = () => Promise.resolve(native.contracts);
+    } else {
+      let compose: (subgraphs: Array<SubgraphInput>) => Promise<ComposerMethodResult>;
+      if (args.external) {
+        const { external } = args;
+        compose = subgraphs =>
+          composeExternalFederation({
+            decrypt: deps.decrypt,
+            external,
+            logger: deps.logger,
+            requestId: deps.requestId,
+            subgraphs,
+            deadline,
+            transformToPublicSdl: deps.transformToPublicSdl,
+          });
+      } else {
+        deps.logger?.debug(
+          'Using built-in Federation v1 composition service (schemas=%s)',
+          args.schemas.length,
+        );
+        compose = subgraphs => Promise.resolve(composeFederationV1(subgraphs, deps.logger));
+      }
+
+      composed = await compose(subgraphs);
+      composeContracts = () =>
+        Promise.all(
+          contracts.map(async contract => {
+            // apply contracts to replace tags with inaccessible directives
+            const filteredSubgraphs = applyTagFilterOnSubgraphs(subgraphs, {
+              include: new Set(contract.filter.include),
+              exclude: new Set(contract.filter.exclude),
+            });
+
+            // attempt to compose the contract filtered subgraph
+            const compositionResult = await compose(filteredSubgraphs);
+
+            if (
+              contract.filter.removeUnreachableTypesFromPublicApiSchema !== true ||
+              compositionResult.type !== 'success'
+            ) {
+              return compositionResult;
+            }
+
+            // Remove unreachable types from public API schema
+            const { resolveImportName } = extractLinkImplementations(
+              compositionResult.result.supergraphDocumentNode,
+            );
+            const result = addInaccessibleToUnreachableTypes(resolveImportName, {
+              supergraphDocumentNode: compositionResult.result.supergraphDocumentNode,
+              publicDocumentNode: compositionResult.result.sdlDocumentNode,
+            });
+
+            return {
+              type: 'success',
+              result: {
+                supergraph: result.supergraphSdl,
+                supergraphDocumentNode: result.supergraphDocumentNode,
+                sdl: result.publicSdl,
+                sdlDocumentNode: result.publicDocumentNode,
+              },
+            } satisfies ComposerMethodResult;
+          }),
+        );
     }
+
     let result: CompositionResult;
 
     {
-      const composed = await compose(subgraphs);
-
       if (composed.type === 'success') {
         // merge all metadata from every subgraph by coordinate
         const subgraphsMetadata = subgraphs.map(({ name, typeDefs }) =>
@@ -209,7 +263,7 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
             errors: composed.result.errors,
             contracts: null,
             includesNetworkError: composed.includesNetworkError,
-            includesException: composed.includesException ?? false,
+            includesException: composed.includesException,
             tags: null,
             schemaMetadata: null,
             metadataAttributes: null,
@@ -250,72 +304,37 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
       };
     }
 
-    // if there are contracts, then create
-    const contractResults: Array<ContractResultType> = await Promise.all(
-      args.contracts.map(async contract => {
-        // apply contracts to replace tags with inaccessible directives
-        const filteredSubgraphs = applyTagFilterOnSubgraphs(subgraphs, {
-          include: new Set(contract.filter.include),
-          exclude: new Set(contract.filter.exclude),
-        });
+    const contractCompositionResults = await composeContracts();
+    const contractResults: Array<ContractResultType> = args.contracts.map((contract, index) => {
+      const compositionResult = contractCompositionResults[index];
 
-        // attempt to compose the contract filtered subgraph
-        const compositionResult = await compose(filteredSubgraphs);
-
-        // Remove unreachable types from public API schema
-        if (
-          contract.filter.removeUnreachableTypesFromPublicApiSchema === true &&
-          compositionResult.type === 'success'
-        ) {
-          const supergraphDocumentNode = compositionResult.result.supergraphDocumentNode;
-          const publicDocumentNode = compositionResult.result.sdlDocumentNode;
-
-          const { resolveImportName } = extractLinkImplementations(supergraphDocumentNode);
-          const result = addInaccessibleToUnreachableTypes(resolveImportName, {
-            supergraphDocumentNode,
-            publicDocumentNode,
-          });
-
-          return {
-            id: contract.id,
-            result: {
-              type: 'success',
-              result: {
-                supergraph: result.supergraphSdl,
-                sdl: result.publicSdl,
-              },
-            },
-          } satisfies ContractResultSuccess;
-        }
-
-        if (compositionResult.type === 'success') {
-          return {
-            id: contract.id,
-            result: {
-              type: 'success',
-              result: {
-                supergraph: compositionResult.result.supergraph,
-                sdl: compositionResult.result.sdl,
-              },
-            },
-          } satisfies ContractResultSuccess;
-        }
-
+      if (compositionResult.type === 'success') {
         return {
           id: contract.id,
           result: {
-            type: 'failure',
+            type: 'success',
             result: {
-              supergraph: null,
-              sdl: null,
-              errors: compositionResult.result.errors,
-              includesNetworkError: compositionResult.includesNetworkError,
-              includesException: compositionResult.includesException ?? false,
+              supergraph: compositionResult.result.supergraph,
+              sdl: compositionResult.result.sdl,
             },
           },
-        } satisfies ContractResultFailure;
-      }),
-    );
+        } satisfies ContractResultSuccess;
+      }
+
+      return {
+        id: contract.id,
+        result: {
+          type: 'failure',
+          result: {
+            supergraph: null,
+            sdl: null,
+            errors: compositionResult.result.errors,
+            includesNetworkError: compositionResult.includesNetworkError,
+            includesException: compositionResult.includesException,
+          },
+        },
+      } satisfies ContractResultFailure;
+    });
 
     const networkErrorContract = contractResults.find(
       (contract): contract is ContractResultFailure =>
