@@ -133,3 +133,28 @@ describe('SchemaHelper.prettifySDL', () => {
     expect(helper.prettifySDL('type Query {')).toBe('type Query {');
   });
 });
+
+describe('SchemaHelper.classifyEqualSDL', () => {
+  const sdl = /* GraphQL */ `
+    type Query {
+      a: String
+      b: String
+    }
+  `;
+
+  test('identical for the same SDL string', () => {
+    expect(new SchemaHelper().classifyEqualSDL(sdl, sdl)).toBe('identical');
+  });
+
+  test('formatting for SDL that only differs in whitespace and comments', () => {
+    expect(
+      new SchemaHelper().classifyEqualSDL(sdl, '# comment\ntype Query { a: String b: String }'),
+    ).toBe('formatting');
+  });
+
+  test('ordering for SDL that differs in the order of fields', () => {
+    expect(new SchemaHelper().classifyEqualSDL(sdl, 'type Query { b: String a: String }')).toBe(
+      'ordering',
+    );
+  });
+});

@@ -16,6 +16,7 @@ import {
   Project,
   ProjectType,
   Target,
+  toCompositionSchemaInput,
   User,
 } from '../../../shared/entities';
 import { HiveError } from '../../../shared/errors';
@@ -45,6 +46,7 @@ import { CompositionOrchestrator } from './orchestrator/composition-orchestrator
 import { ensureCompositeSchemas, removeDescriptions, SchemaHelper } from './schema-helper';
 import {
   SchemaVersionStore,
+  type SchemaVersionLookupOptions,
   type SchemaVersion as StoredSchemaVersion,
 } from './schema-version-store';
 
@@ -70,7 +72,11 @@ const externalSchemaCompositionTestSdl = /* GraphQL */ `
 export class SchemaManager {
   private logger: Logger;
   private latestSchemaVersionLoader: DataLoader<TargetSelector, SchemaVersion>;
-  private latestValidVersionByGraphLoader: DataLoader<Graph, StoredSchemaVersion | null, string>;
+  private latestValidVersionByGraphLoader: DataLoader<
+    { graph: Graph; withSDL: boolean },
+    StoredSchemaVersion | null,
+    string
+  >;
 
   constructor(
     logger: Logger,
@@ -114,11 +120,13 @@ export class SchemaManager {
       },
     );
     this.latestValidVersionByGraphLoader = new DataLoader(
-      graphs =>
+      keys =>
         Promise.all(
-          graphs.map(graph => this.schemaVersions.getMaybeLatestValidSchemaVersionForGraph(graph)),
+          keys.map(({ graph, withSDL }) =>
+            this.schemaVersions.getMaybeLatestValidSchemaVersionForGraph(graph, { withSDL }),
+          ),
         ),
-      { cacheKeyFn: graph => graph.id },
+      { cacheKeyFn: ({ graph, withSDL }) => `${graph.id}:${withSDL}` },
     );
   }
 
@@ -200,20 +208,24 @@ export class SchemaManager {
     const services = existingServices
       // remove provided services from the list
       .filter(service => !input.services.some(s => s.name === service.service_name))
-      .map(service => ({
-        serviceName: service.service_name,
-        sdl: service.sdl,
-        serviceUrl: service.service_url,
-      }))
-      // add provided services to the list
-      .concat(
-        input.services.map(service => ({
-          serviceName: service.name,
+      // the stored SDL was validated when it was published
+      .map(service =>
+        toCompositionSchemaInput({
+          serviceName: service.service_name,
           sdl: service.sdl,
-          serviceUrl: service.url ?? '',
-        })),
+          serviceUrl: service.service_url,
+        }),
       )
-      .map(service => this.schemaHelper.createSchemaObject(service));
+      // add provided services to the list, rejecting invalid SDL before it is sent to the composition
+      .concat(
+        input.services.map(service =>
+          this.schemaHelper.createSchemaObject({
+            serviceName: service.name,
+            sdl: service.sdl,
+            serviceUrl: service.url ?? '',
+          }),
+        ),
+      );
 
     const compositionResult = await this.compositionOrchestrator.composeAndValidate(
       'federation',
@@ -291,10 +303,13 @@ export class SchemaManager {
     return this.schemaVersions.getMatchingServiceSchemaOfVersions(versions);
   }
 
-  async getMaybeLatestValidVersionForGraph(graph: Graph) {
+  async getMaybeLatestValidVersionForGraph(graph: Graph, options?: SchemaVersionLookupOptions) {
     this.logger.debug('Fetching maybe latest valid version (graphId=%s)', graph.id);
 
-    const version = await this.latestValidVersionByGraphLoader.load(graph);
+    const version = await this.latestValidVersionByGraphLoader.load({
+      graph,
+      withSDL: options?.withSDL ?? false,
+    });
 
     if (!version) {
       return null;
@@ -386,9 +401,9 @@ export class SchemaManager {
     return this.latestSchemaVersionLoader.load(selector);
   }
 
-  async getMaybeLatestVersionForGraph(graph: Graph) {
+  async getMaybeLatestVersionForGraph(graph: Graph, options?: SchemaVersionLookupOptions) {
     this.logger.debug('Fetching maybe latest version (graphId=%s)', graph.id);
-    const latest = await this.schemaVersions.getMaybeLatestSchemaVersionForGraph(graph);
+    const latest = await this.schemaVersions.getMaybeLatestSchemaVersionForGraph(graph, options);
 
     if (!latest) {
       return null;
@@ -404,6 +419,7 @@ export class SchemaManager {
 
   async getSchemaVersionBySelector(
     selector: TargetSelector & { versionId: string },
+    options?: SchemaVersionLookupOptions,
   ): Promise<SchemaVersion | null> {
     this.logger.debug('Fetching single schema version (selector=%o)', selector);
 
@@ -412,7 +428,7 @@ export class SchemaManager {
       return null;
     }
 
-    const version = await this.schemaVersions.getSchemaVersionById(selector.versionId);
+    const version = await this.schemaVersions.getSchemaVersionById(selector.versionId, options);
 
     if (!version) {
       return null;
@@ -437,8 +453,8 @@ export class SchemaManager {
     onlyComposable?: boolean;
   }) {
     const schemaVersion = await (args.onlyComposable
-      ? this.getMaybeLatestValidVersionForGraph(args.graph)
-      : this.getMaybeLatestVersionForGraph(args.graph));
+      ? this.getMaybeLatestValidVersionForGraph(args.graph, { withSDL: true })
+      : this.getMaybeLatestVersionForGraph(args.graph, { withSDL: true }));
 
     if (!schemaVersion) {
       return null;
@@ -462,7 +478,9 @@ export class SchemaManager {
   async getLatestAndLatestComposableSchemaVersionForGraph(args: { graph: Graph }) {
     const [latestVersion, latestComposableVersion] = await Promise.all([
       this.getMaybeLatestVersionForGraph(args.graph),
-      this.getMaybeLatestValidVersionForGraph(args.graph),
+      // The stored composite and supergraph SDL are the diff base for checks, publishes and deletes.
+      // Without them the previous version is recomposed, which is slower and does not always reproduce the stored SDL.
+      this.getMaybeLatestValidVersionForGraph(args.graph, { withSDL: true }),
     ]);
 
     const latestSchemas = latestVersion
@@ -1022,6 +1040,8 @@ export class SchemaManager {
       this.storage.findSchemaCheck({
         targetId: args.targetId,
         schemaCheckId: args.schemaCheckId,
+        withSDL: false,
+        withChanges: false,
       }),
       this.targetStore.getTarget({
         organizationId: args.organizationId,
@@ -1122,6 +1142,8 @@ export class SchemaManager {
       const recheck = await this.storage.findSchemaCheck({
         targetId: args.targetId,
         schemaCheckId: args.schemaCheckId,
+        withSDL: false,
+        withChanges: false,
       });
 
       if (recheck?.schemaPolicyErrors !== null) {
@@ -1311,7 +1333,9 @@ export class SchemaManager {
     const results = await Promise.all(
       targets.map(async target => {
         const graph = await this.graphs.getDefaultGraphForTargetId(target.id);
-        const schemaVersion = await this.getMaybeLatestValidVersionForGraph(graph);
+        const schemaVersion = await this.getMaybeLatestValidVersionForGraph(graph, {
+          withSDL: true,
+        });
 
         if (schemaVersion === null) {
           return {
@@ -1361,7 +1385,7 @@ export class SchemaManager {
         const compositionResult = await this.compositionOrchestrator.composeAndValidate(
           'federation',
           ensureCompositeSchemas(schemas).map(s =>
-            this.schemaHelper.createSchemaObject({
+            toCompositionSchemaInput({
               sdl: s.sdl,
               serviceName: s.service_name,
               serviceUrl: s.service_url,
@@ -1425,12 +1449,16 @@ export class SchemaManager {
     };
   }
 
-  async getSchemaVersionForGraphById(graph: Graph, id: string) {
+  async getSchemaVersionForGraphById(
+    graph: Graph,
+    id: string,
+    options?: SchemaVersionLookupOptions,
+  ) {
     if (!isUUID(id)) {
       this.logger.debug('Invalid UUID provided. (versionId=%s)', id);
       return null;
     }
-    const version = await this.schemaVersions.getSchemaVersionForGraphById(graph, id);
+    const version = await this.schemaVersions.getSchemaVersionForGraphById(graph, id, options);
 
     if (!version) {
       return null;
