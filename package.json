@@ -43,7 +43,7 @@
     "lint:prettier": "prettier --cache --check .",
     "local:setup": "docker compose -f ./docker/docker-compose.dev.yml up -d --build --remove-orphans && pnpm --filter @hive/migrations db:init",
     "postinstall": "node ./scripts/patch-manifests.js && pnpm env:sync && node ./scripts/turborepo-cleanup.js",
-    "prebuild": "rimraf deploy-tmp && rimraf packages/**/deploy-tmp",
+    "prebuild": "tsx scripts/clean-deploy-tmp.ts",
     "prerelease": "pnpm build:libraries",
     "prettier": "prettier --cache --write --list-different --ignore-unknown \"**/*\"",
     "release": "pnpm build:libraries && changeset publish",
@@ -116,7 +116,6 @@
     "prettier": "catalog:",
     "prettier-plugin-sql": "0.18.1",
     "prettier-plugin-tailwindcss": "0.6.9",
-    "rimraf": "6.1.3",
     "tailwindcss": "catalog:",
     "tsup": "8.4.0",
     "tsx": "catalog:",
@@ -211,7 +210,8 @@
       "body-parser@<=1.20.9": "1.20.9",
       "pg": "8.23.1",
       "@whatwg-node/fetch": "0.12.1",
-      "follow-redirects": "1.16.2"
+      "follow-redirects": "1.16.2",
+      "glob@13.x.x": "13.0.7"
     },
     "patchedDependencies": {
       "mjml-core@4.14.0": "patches/mjml-core@4.14.0.patch",

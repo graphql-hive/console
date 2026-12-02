@@ -1,13 +1,14 @@
-import { readFile } from 'node:fs/promises';
-import fg from 'fast-glob';
+import { glob, readFile } from 'node:fs/promises';
 
 const FORBIDDEN_IP = '0.0.0.0';
 const ALLOWED_IP = 'localhost';
 
-const envTemplatePaths = await fg('**/.env.template', {
-  cwd: process.cwd(),
-  ignore: ['**/node_modules'],
-});
+const envTemplatePaths = await Array.fromAsync(
+  glob('**/.env.template', {
+    cwd: process.cwd(),
+    exclude: ['**/node_modules'],
+  }),
+);
 
 for (const envPath of envTemplatePaths) {
   const file = await readFile(envPath, 'utf8');
