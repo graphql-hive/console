@@ -59,9 +59,9 @@
     "@graphql-tools/url-loader": "^10.0.10",
     "@graphql-tools/utils": "^13.2.3",
     "@graphql-typed-document-node/core": "3.2.0",
-    "@oclif/core": "3.27.0",
-    "@oclif/plugin-help": "6.3.0",
-    "@oclif/plugin-update": "4.8.0",
+    "@oclif/core": "5.1.12",
+    "@oclif/plugin-help": "7.0.10",
+    "@oclif/plugin-update": "5.0.10",
     "@theguild/federation-composition": "0.27.3",
     "cli-table3": "0.6.5",
     "colors": "1.4.0",
@@ -74,7 +74,7 @@
   "devDependencies": {
     "@types/env-ci": "3.1.4",
     "graphql": "17.1.0",
-    "oclif": "4.24.0",
+    "oclif": "6.0.15",
     "tsx": "4.23.15",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
