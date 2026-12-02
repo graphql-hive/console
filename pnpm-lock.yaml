@@ -275,55 +275,36 @@ overrides:
   mjml-cli@4.14.0>html-minifier: '-'
   ws@^8.0.0: ^8.21.0
   ws@*: '>=8.21.0 || >=7.5.10 || >=6.2.3 || >=5.2.4'
-  cookie@<0.7.0: 0.7.2
   tar-fs: 2.1.4
-  ip: npm:neoip@2.1.0
-  estree-util-value-to-estree: ^3.3.3
-  '@types/nodemailer>@aws-sdk/client-sesv2': '-'
   typescript: npm:@typescript/typescript6@6.0.2
   diff@<8.0.3: ^8.0.3
-  lodash-es@4.x.x: ^4.17.23
   lodash@4.x.x: ^4.17.23
   seroval@<1.5.3: 1.5.3
-  fast-xml-parser@<5.12.0: 5.12.0
   minimatch@10.x.x: ^10.2.2
-  amqplib: ^0.8.0
   minimatch@9.x.x: ^9.0.6
   minimatch@3.x.x: ^3.1.3
-  minimatch@4.x.x: ^4.2.4
   minimatch@5.x.x: ^5.1.9
   minimatch@11.x.x: ^11.0.10
   qs@<6.16.0: ^6.16.0
   ajv@8.x.x: ^8.18.0
-  yauzl@2.x.x: ^3.2.1
   glob@10.x.x: ^10.5.0
-  path-to-regexp@0.x.x: ^0.1.13
   ioredis: 6.0.0
-  protobufjs@8.x.x: 8.6.4
   protobufjs@7.x.x: 7.6.6
-  '@opentelemetry/exporter-jaeger': '-'
   uuid@<14.x.x: ^14.0.0
   tmp@<0.2.7: 0.2.7
   '@babel/core': 7.29.7
   sha.js@<=2.4.11: '>=2.4.12'
-  '@sigstore/core@<=3.2.0': '>=3.2.1'
   js-yaml@<3.15.2: 3.15.2
-  sigstore@<=4.1.0: '>=4.1.1'
   fast-uri@<4.0.0: 3.1.9
   '@opentelemetry/propagator-jaeger@<2.9.0': 2.9.0
-  sharp@<0.35.4: ^0.35.4
-  body-parser@1.x.x: 1.20.6
   prettier-plugin-sh: 0.19.0
-  miniflare@3>undici: 7.30.1
   sprintf-js@<=1.1.3: ^1.1.3
   postcss-selector-parser@<=7.1.6: ^7.1.6
   '@graphql-hive/gateway-plugin-console-sdk': 'workspace:'
   '@graphql-hive/laboratory': 'workspace:'
   '@graphql-hive/yoga': 'workspace:'
   '@graphql-hive/core': 'workspace:'
-  '@graphql-tools/url-loader@7.x.x>@graphql-tools/executor-legacy-ws': '-'
   graphql: 17.1.0
-  body-parser@<=1.20.9: 1.20.9
   pg: 8.23.1
   '@whatwg-node/fetch': 0.12.1
   follow-redirects: 1.16.2
@@ -20446,7 +20427,7 @@ snapshots:
       '@grpc/grpc-js': 1.14.5
       '@logdna/tail-file': 2.2.0
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.9.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.1(@opentelemetry/api@1.9.1)
       '@opentelemetry/exporter-trace-otlp-grpc': 0.220.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/exporter-zipkin': 2.12.1(@opentelemetry/api@1.9.1)
       '@opentelemetry/instrumentation': 0.220.0(@opentelemetry/api@1.9.1)
