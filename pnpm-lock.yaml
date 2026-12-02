@@ -2180,6 +2180,9 @@ importers:
       dotenv:
         specifier: 'catalog:'
         version: 16.4.7
+      fast-xml-parser:
+        specifier: 5.12.0
+        version: 5.12.0
       got:
         specifier: 'catalog:'
         version: 16.1.0(patch_hash=2f8be9ec1afd3619d2e771aa4b85b2c6b0762210ce683903f181fce7b36861df)

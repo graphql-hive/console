@@ -1,3 +1,4 @@
+import { XMLParser } from 'fast-xml-parser';
 import type { JobHelpers } from 'graphile-worker';
 import { AwsClient } from '@hive/cdn-script/aws';
 import type { Context } from '../context';
@@ -35,7 +36,10 @@ function createFakeS3(args: { bucket: string; onRequest(): void }) {
 
       if (init?.method === 'POST') {
         const errors: Array<string> = [];
-        for (const [, key] of String(init.body).matchAll(/<Key>([^<]*)<\/Key>/g)) {
+        const { Delete } = new XMLParser({ isArray: name => name === 'Object' }).parse(
+          String(init.body),
+        );
+        for (const { Key: key } of Delete.Object as Array<{ Key: string }>) {
           if (key === refusedKey) {
             errors.push(`<Error><Key>${key}</Key><Code>AccessDenied</Code></Error>`);
           } else {

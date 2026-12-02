@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { XMLBuilder, XMLParser } from 'fast-xml-parser';
 import type { AwsClient } from '@hive/cdn-script/aws';
 import {
   cdnArtifactCleanupObjectErrors,
@@ -28,6 +29,26 @@ export type CdnArtifactNamespace = (typeof cdnArtifactNamespaces)[number]['name'
 type S3Operation = 'list_objects' | 'delete_objects';
 
 const requestTimeoutMs = 10_000;
+
+const xmlParser = new XMLParser({
+  parseTagValue: false,
+  trimValues: false,
+  htmlEntities: true,
+  isArray: (_name, path) => path === 'ListBucketResult.Contents' || path === 'DeleteResult.Error',
+});
+const xmlBuilder = new XMLBuilder({ ignoreAttributes: false });
+
+type ListObjectsResponse = {
+  ListBucketResult?: {
+    IsTruncated?: string;
+    NextContinuationToken?: string;
+    Contents?: Array<{ Key: string }>;
+  };
+};
+
+type DeleteObjectsResponse = {
+  DeleteResult?: { Error?: Array<{ Code?: string }> };
+};
 
 export function destinationLabel(destination: S3Destination) {
   return destination.endpoint + '/' + destination.bucket;
@@ -125,26 +146,31 @@ async function listObjects(
     method: 'GET',
     signal,
   });
-  const isTruncated = /<IsTruncated>true<\/IsTruncated>/.test(body);
-  const nextContinuationToken = body.match(
-    /<NextContinuationToken>([^<]*)<\/NextContinuationToken>/,
-  )?.[1];
+  const listing = (xmlParser.parse(body) as ListObjectsResponse).ListBucketResult;
 
-  if (isTruncated && nextContinuationToken === undefined) {
+  if (listing === undefined) {
+    throw new Error(`S3 returned an unexpected list_objects response: ${body.slice(0, 500)}`);
+  }
+
+  const isTruncated = listing.IsTruncated === 'true';
+  if (isTruncated && listing.NextContinuationToken === undefined) {
     throw new Error('S3 returned a truncated listing without a continuation token.');
   }
 
   return {
-    keys: Array.from(body.matchAll(/<Key>([^<]*)<\/Key>/g), match => unescapeXml(match[1])),
-    nextContinuationToken: isTruncated ? unescapeXml(nextContinuationToken!) : undefined,
+    keys: (listing.Contents ?? []).map(object => object.Key),
+    nextContinuationToken: isTruncated ? listing.NextContinuationToken : undefined,
   };
 }
 
 async function deleteObjects(destination: S3Destination, keys: Array<string>, signal: AbortSignal) {
-  const body =
-    '<Delete xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Quiet>true</Quiet>' +
-    keys.map(key => `<Object><Key>${escapeXml(key)}</Key></Object>`).join('') +
-    '</Delete>';
+  const body: string = xmlBuilder.build({
+    Delete: {
+      '@_xmlns': 'http://s3.amazonaws.com/doc/2006-03-01/',
+      Quiet: true,
+      Object: keys.map(key => ({ Key: key })),
+    },
+  });
 
   const responseBody = await request(
     destination,
@@ -161,9 +187,15 @@ async function deleteObjects(destination: S3Destination, keys: Array<string>, si
     },
   );
 
-  return Array.from(responseBody.matchAll(/<Error>[\s\S]*?<\/Error>/g), match => {
-    return match[0].match(/<Code>([^<]*)<\/Code>/)?.[1] ?? 'Unknown';
-  });
+  const result = (xmlParser.parse(responseBody) as DeleteObjectsResponse).DeleteResult;
+
+  if (result === undefined) {
+    throw new Error(
+      `S3 returned an unexpected delete_objects response: ${responseBody.slice(0, 500)}`,
+    );
+  }
+
+  return (result.Error ?? []).map(error => error.Code ?? 'Unknown');
 }
 
 async function request(
@@ -210,22 +242,4 @@ async function request(
       (performance.now() - startedAt) / 1000,
     );
   }
-}
-
-function escapeXml(value: string) {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
-
-function unescapeXml(value: string) {
-  return value
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, '&');
 }
