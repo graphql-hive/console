@@ -14,6 +14,15 @@ export class CloudflareCDN {
       release: string;
       s3: S3;
       s3Mirror: S3Mirror;
+      /** Proxy for SDL download URLs, see `packages/services/cdn-worker/src/sdl-proxy`. */
+      sdlProxy: {
+        /** Path prefix of presigned URLs of the primary bucket. */
+        bucketId: string;
+        /** Path prefix of signed URLs of the API's legacy SDL endpoint. */
+        fallbackBucketId: string;
+        /** The origin of the API that serves the legacy SDL endpoint. */
+        fallbackApiOrigin: string;
+      };
     },
   ) {}
 
@@ -99,6 +108,20 @@ export class CloudflareCDN {
           text: this.config.s3Mirror.readOnlySecret.raw.bucket,
         },
       ],
+      plainTextBindings: [
+        {
+          name: 'SDL_PROXY_BUCKET_ID',
+          text: this.config.sdlProxy.bucketId,
+        },
+        {
+          name: 'SDL_PROXY_FALLBACK_BUCKET_ID',
+          text: this.config.sdlProxy.fallbackBucketId,
+        },
+        {
+          name: 'SDL_PROXY_FALLBACK_API_ORIGIN',
+          text: this.config.sdlProxy.fallbackApiOrigin,
+        },
+      ],
     });
 
     const workerBase = this.config.cdnDnsRecord;
@@ -112,6 +135,10 @@ export class CloudflareCDN {
 
     return {
       workerBaseUrl: workerUrl,
+      /** Base URL of presigned SDL URLs (`SDL_URL_BUCKET_PROXY_BASE_URL`). */
+      sdlBucketBaseUrl: `${workerUrl}/${this.config.sdlProxy.bucketId}`,
+      /** Base URL of legacy SDL URLs (`SDL_URL_FALLBACK_BASE_URL`). */
+      sdlFallbackBaseUrl: `${workerUrl}/${this.config.sdlProxy.fallbackBucketId}`,
     };
   }
 }

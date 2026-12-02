@@ -8,6 +8,7 @@ import { UnexpectedError } from './errors';
 import { createRequestHandler } from './handler';
 import { createIsAppDeploymentActive } from './is-app-deployment-active';
 import { createIsKeyValid } from './key-validation';
+import { createSdlProxyHandler } from './sdl-proxy';
 import { createResponse } from './tracked-response';
 
 type Env = {
@@ -49,6 +50,16 @@ type Env = {
    * @default https://key-cache.graphql-hive.com
    */
   KV_STORAGE_BASE_URL?: string;
+
+  /**
+   * Optional proxy for SDL download URLs (see `./sdl-proxy`), enabled if all are set.
+   * Path prefix of presigned URLs of the primary bucket (`S3_ENDPOINT`, `S3_BUCKET_NAME`).
+   */
+  SDL_PROXY_BUCKET_ID?: string;
+  /** Path prefix of signed URLs of the API's legacy SDL endpoint. */
+  SDL_PROXY_FALLBACK_BUCKET_ID?: string;
+  /** The origin of the API that serves the legacy SDL endpoint. */
+  SDL_PROXY_FALLBACK_API_ORIGIN?: string;
 };
 
 const handler: ExportedHandler<Env> = {
@@ -205,6 +216,23 @@ const handler: ExportedHandler<Env> = {
       },
     });
 
+    const handleSdlProxyRequest =
+      env.SDL_PROXY_BUCKET_ID &&
+      env.SDL_PROXY_FALLBACK_BUCKET_ID &&
+      env.SDL_PROXY_FALLBACK_API_ORIGIN
+        ? createSdlProxyHandler({
+            bucket: {
+              id: env.SDL_PROXY_BUCKET_ID,
+              endpoint: env.S3_ENDPOINT,
+              bucketName: env.S3_BUCKET_NAME,
+            },
+            fallback: {
+              id: env.SDL_PROXY_FALLBACK_BUCKET_ID,
+              apiOrigin: env.SDL_PROXY_FALLBACK_API_ORIGIN,
+            },
+          })
+        : () => undefined;
+
     const { corsify, preflight } = itty.createCors();
 
     const router = itty
@@ -219,6 +247,8 @@ const handler: ExportedHandler<Env> = {
             status: 200,
           }),
       )
+      // SDL downloads, only matches paths starting with one of its bucket ids.
+      .all('*', handleSdlProxyRequest)
       .get('*', handleArtifactRequest)
       // Legacy CDN Handlers
       .get('*', handleRequest);
