@@ -252,7 +252,11 @@ export class Mutex {
           return;
         }
 
-        logger.error('Failed to extend lock, the lock expired (id=%s, error=%s)', id, formatError(err));
+        logger.error(
+          'Failed to extend lock, the lock expired (id=%s, error=%s)',
+          id,
+          formatError(err),
+        );
         return;
       }
 
