@@ -55,6 +55,7 @@ import {
 } from './modules/schema/providers/orchestrator/tokens';
 import { SchemaDiffWorkerConfig } from './modules/schema/providers/schema-diff-scheduler';
 import { SchemaExplorerCacheConfig } from './modules/schema/providers/schema-explorer-cache';
+import { SdlObjectStore } from './modules/schema/providers/sdl-object-store';
 import { sharedModule } from './modules/shared';
 import { DistributedCache } from './modules/shared/providers/distributed-cache';
 import { HttpClient } from './modules/shared/providers/http-client';
@@ -234,6 +235,7 @@ export function createRegistry({
     DistributedCache,
     RedisRateLimiter,
     ArtifactStorageWriter,
+    SdlObjectStore,
     {
       provide: S3Writer,
       useValue: new S3Writer(s3Config),

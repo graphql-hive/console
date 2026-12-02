@@ -339,7 +339,10 @@ export interface Storage {
 
   getBaseSchema(_: TargetSelector): Promise<string | null>;
 
-  updateBaseSchema(_: TargetSelector, base: string | null): Promise<void>;
+  /**
+   * The SDL must already be stored in S3 (`SdlObjectStore`) under `base.sha256`.
+   */
+  updateBaseSchema(_: TargetSelector, base: { sdl: string; sha256: string } | null): Promise<void>;
 
   completeGetStartedStep(
     _: OrganizationSelector & {
@@ -509,6 +512,7 @@ export interface Storage {
   getDocumentCollectionDocument(_: { id: string }): Promise<DocumentCollectionOperation | null>;
   /**
    * Persist a schema check record in the database.
+   * The SDLs must already be stored in S3 (`SdlObjectStore`), since the check is marked as such.
    */
   createSchemaCheck(
     _: SchemaCheckInput & {

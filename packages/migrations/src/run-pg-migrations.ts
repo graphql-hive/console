@@ -152,5 +152,6 @@ export const runPGMigrations = async (args: {
       import('./actions/2026.11.10T00-00-00.alert-channels-disabled'),
       import('./actions/2026.11.17T00-00-00.schema-log-drop-target-id-indexes'),
       import('./actions/2026.11.19T00-00-00.target-allow-schema-check-self-approval'),
+      import('./actions/2026.11.30T00-00-00.sdl-sha256'),
     ]),
   });
