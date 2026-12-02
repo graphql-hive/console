@@ -18,6 +18,7 @@
     "@graphql-inspector/core": "catalog:",
     "@graphql-inspector/patch": "catalog:",
     "@graphql-yoga/redis-event-target": "catalog:",
+    "@hive/cdn-script": "workspace:*",
     "@hive/clickhouse": "workspace:*",
     "@hive/postgres": "workspace:*",
     "@hive/pubsub": "workspace:*",

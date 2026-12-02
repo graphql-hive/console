@@ -1,7 +1,11 @@
 import { Injectable, Scope } from 'graphql-modules';
 import { z } from 'zod';
 import { PostgresDatabasePool, psql, TaggedTemplateLiteralInvocation } from '@hive/postgres';
-import { FeatureFlagsModel, TargetBreadcrumbModel } from '@hive/storage';
+import {
+  FeatureFlagsModel,
+  scheduleCdnArtifactsDeletion,
+  TargetBreadcrumbModel,
+} from '@hive/storage';
 import type { Target } from '../../../shared/entities';
 import { batch, batchBy } from '../../../shared/helpers';
 import { GraphStore } from '../../graph/providers/graph-store';
@@ -129,6 +133,7 @@ export class TargetStore {
         `,
         )
         .then(z.array(z.object({ token: z.string() })).parse);
+      await scheduleCdnArtifactsDeletion(trx, { targetId: args.targetId });
       const target = await trx
         .maybeOne(
           psql`/* deleteTarget */

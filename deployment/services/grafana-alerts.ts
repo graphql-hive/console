@@ -257,5 +257,82 @@ export function deployGrafanaAlerts(envName: string) {
     ],
   });
 
-  return { folder, ruleGroup, egressRuleGroup };
+  // A `deleteTargetCdnArtifacts` job that used all of its attempts (about 4 days of retries) leaves
+  // the CDN objects of a deleted target in S3. Pairs with the CDN-Artifact-Cleanup dashboard.
+  const cdnArtifactCleanupRuleGroup = new alerting.RuleGroup('cdn-artifact-cleanup', {
+    folderUid: folder.uid,
+    name: 'cdn-artifact-cleanup',
+    intervalSeconds: 60,
+    rules: [
+      {
+        name: 'CdnArtifactCleanupJobFailed',
+        for: '1m',
+        condition: 'C',
+        noDataState: 'OK',
+        execErrState: 'Alerting',
+        annotations: {
+          summary: 'A CDN artifact cleanup job failed permanently',
+          description:
+            'A deleteTargetCdnArtifacts job used all of its attempts in the last hour, so the CDN objects of a deleted target are still in S3. Find the job and its last_error in graphile_worker.jobs, fix the cause and run it again with graphile_worker.reschedule_jobs(array[<id>], run_at := now(), attempts := 0).',
+          runbook_url:
+            'https://github.com/graphql-hive/console/blob/main/packages/services/workflows/src/tasks/delete-target-cdn-artifacts.ts',
+        },
+        labels: { severity: 'warning', component: 'cdn-artifact-cleanup' },
+        isPaused: false,
+        datas: [
+          {
+            refId: 'A',
+            queryType: '',
+            relativeTimeRange: { from: 600, to: 0 },
+            datasourceUid: 'grafanacloud-prom',
+            model: JSON.stringify({
+              refId: 'A',
+              expr: 'sum(increase(hive_workflow_job_failed_total{task_identifier="deleteTargetCdnArtifacts"}[1h]))',
+              instant: false,
+              range: true,
+              intervalMs: 30_000,
+              maxDataPoints: 43_200,
+            }),
+          },
+          {
+            // Reduce the series to its last point, so the threshold receives "reduced" data.
+            refId: 'B',
+            queryType: '',
+            relativeTimeRange: { from: 0, to: 0 },
+            datasourceUid: '__expr__',
+            model: JSON.stringify({
+              refId: 'B',
+              type: 'reduce',
+              reducer: 'last',
+              expression: 'A',
+              datasource: { type: '__expr__', uid: '__expr__' },
+            }),
+          },
+          {
+            refId: 'C',
+            queryType: '',
+            relativeTimeRange: { from: 0, to: 0 },
+            datasourceUid: '__expr__',
+            model: JSON.stringify({
+              refId: 'C',
+              type: 'threshold',
+              expression: 'B',
+              conditions: [
+                {
+                  type: 'query',
+                  evaluator: { type: 'gt', params: [0] },
+                  operator: { type: 'and' },
+                  query: { params: ['B'] },
+                  reducer: { type: 'last', params: [] },
+                },
+              ],
+              datasource: { type: '__expr__', uid: '__expr__' },
+            }),
+          },
+        ],
+      },
+    ],
+  });
+
+  return { folder, ruleGroup, egressRuleGroup, cdnArtifactCleanupRuleGroup };
 }

@@ -12,6 +12,7 @@ import {
   type ConnectionStringProvider,
 } from '@hive/postgres';
 import { batch, batchBy } from '../../api/src/shared/helpers';
+import { scheduleCdnArtifactsDeletion } from './cdn-artifacts-deletion';
 import { type organizations } from './db';
 import {
   AffectedAppDeployments,
@@ -578,6 +579,8 @@ export async function createStorage(
           `,
           )
           .then(z.array(z.object({ token: z.string() })).parse);
+
+        await scheduleCdnArtifactsDeletion(t, { organizationId: organization });
 
         return {
           organization: await t
@@ -3670,6 +3673,7 @@ const schemaCheckSQLFields = (include?: { sdl?: boolean; changes?: boolean }) =>
 `;
 
 export * from './schema-change-model';
+export { scheduleCdnArtifactsDeletion } from './cdn-artifacts-deletion';
 export {
   buildRegistryServiceURLFromMeta,
   type RegistryServiceUrlChangeSerializableChange,

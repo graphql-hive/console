@@ -1,0 +1,35 @@
+import { psql, type CommonQueryMethods } from '@hive/postgres';
+import { getRequestId } from '@hive/service-common';
+
+// Enqueues one `deleteTargetCdnArtifacts` job (workflows service) per target. Must run on the
+// transaction that deletes the targets, before the DELETE, so the jobs commit or roll back with it.
+export async function scheduleCdnArtifactsDeletion(
+  trx: CommonQueryMethods,
+  scope: { targetId: string } | { projectId: string } | { organizationId: string },
+) {
+  const condition =
+    'targetId' in scope
+      ? psql`t."id" = ${scope.targetId}`
+      : 'projectId' in scope
+        ? psql`t."project_id" = ${scope.projectId}`
+        : psql`p."org_id" = ${scope.organizationId}`;
+
+  await trx.query(psql`/* scheduleCdnArtifactsDeletion */
+    SELECT graphile_worker.add_job(
+      'deleteTargetCdnArtifacts',
+      payload => json_strip_nulls(json_build_object(
+        'requestId', ${getRequestId() ?? null}::text,
+        'input', json_build_object(
+          'targetId', t."id"::text,
+          'organizationId', p."org_id"::text
+        )
+      )),
+      queue_name => 'target-cdn-artifacts',
+      run_at => NOW() + INTERVAL '5 minutes',
+      priority => 10
+    )
+    FROM "targets" AS t
+    INNER JOIN "projects" AS p ON p."id" = t."project_id"
+    WHERE ${condition}
+  `);
+}

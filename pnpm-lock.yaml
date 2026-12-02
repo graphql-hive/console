@@ -2135,6 +2135,9 @@ importers:
       '@graphql-yoga/redis-event-target':
         specifier: 'catalog:'
         version: 4.0.0(ioredis@6.0.0)
+      '@hive/cdn-script':
+        specifier: workspace:*
+        version: link:../cdn-worker
       '@hive/clickhouse':
         specifier: workspace:*
         version: link:../../internal/clickhouse

@@ -1,6 +1,7 @@
 import { Injectable, Scope } from 'graphql-modules';
 import { z } from 'zod';
 import { PostgresDatabasePool, psql, TaggedTemplateLiteralInvocation } from '@hive/postgres';
+import { scheduleCdnArtifactsDeletion } from '@hive/storage';
 import type { Project } from '../../../shared/entities';
 import { ProjectType } from '../../../shared/entities';
 import { batch } from '../../../shared/helpers';
@@ -231,6 +232,7 @@ export class ProjectStore {
         `,
         )
         .then(z.array(z.object({ token: z.string() })).parse);
+      await scheduleCdnArtifactsDeletion(trx, { projectId: args.projectId });
       const project = await trx
         .maybeOne(
           psql`/* deleteProject */

@@ -15,6 +15,7 @@ export { createMskIamTokenProvider } from './iam-msk';
 export { invariant, fail } from './helpers';
 export { extractConfig } from './environment';
 export {
+  createAwsCredentialProvider,
   generatePresignedToken,
   startTokenRefreshTimer,
   type PresignedTokenConfig,

@@ -1,9 +1,11 @@
-import { run } from 'graphile-worker';
+import { run, type Task } from 'graphile-worker';
 import { Logger } from '@graphql-hive/logger';
+import { AwsClient } from '@hive/cdn-script/aws';
 import { createConnectionStringProvider, createPostgresDatabasePool } from '@hive/postgres';
 import { bridgeGraphileLogger, createHivePubSub } from '@hive/pubsub';
 import {
   configureTracing,
+  createAwsCredentialProvider,
   createRedisClient,
   createServer,
   Encryptor,
@@ -17,6 +19,7 @@ import {
 } from '@hive/service-common';
 import { Context } from './context.js';
 import { env } from './environment.js';
+import { initCdnArtifactCleanupMetrics, type S3Destination } from './lib/cdn-artifacts-cleanup.js';
 import { ClickHouseClient } from './lib/clickhouse-client.js';
 import { createDeliveryRecorder } from './lib/delivery-recorder.js';
 import { createEmailProvider } from './lib/emails/providers.js';
@@ -47,7 +50,7 @@ if (env.sentry) {
 /**
  * Registered Task Definitions.
  */
-const modules = await Promise.all([
+const modules: Array<{ task(context: Context): [string, Task] }> = await Promise.all([
   import('./tasks/audit-log-export.js'),
   import('./tasks/email-verification.js'),
   import('./tasks/organization-invitation.js'),
@@ -173,6 +176,31 @@ if (!encryptor) {
   );
 }
 
+function createS3Destination(config: NonNullable<typeof env.s3>): S3Destination {
+  return {
+    client: new AwsClient(
+      config.credentials
+        ? { ...config.credentials, service: 's3' }
+        : { credentialProvider: createAwsCredentialProvider(), service: 's3' },
+    ),
+    endpoint: config.endpoint,
+    bucket: config.bucketName,
+  };
+}
+
+const s3Destinations = env.s3
+  ? [env.s3, ...(env.s3Mirror ? [env.s3Mirror] : [])].map(createS3Destination)
+  : null;
+if (s3Destinations) {
+  initCdnArtifactCleanupMetrics(s3Destinations);
+  modules.push(await import('./tasks/delete-target-cdn-artifacts.js'));
+} else {
+  logger.warn(
+    'S3 not configured — the CDN artifacts of deleted targets will not be removed and their ' +
+      'cleanup jobs stay queued. Set the S3_* env vars to the same values as the API service to enable.',
+  );
+}
+
 const context: Context = {
   logger,
   email: createEmailProvider(env.email.provider, env.email.emailFrom),
@@ -190,6 +218,7 @@ const context: Context = {
   webAppUrl: env.webAppUrl,
   crypto: encryptor,
   metricAlertsHeartbeatEndpoint: env.metricAlertsHeartbeat?.endpoint ?? null,
+  s3Destinations,
 };
 
 server.route({
