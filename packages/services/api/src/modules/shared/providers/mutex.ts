@@ -44,6 +44,11 @@ export interface MutexLockOptions {
   autoExtendThreshold?: number;
 }
 
+function formatError(err: unknown): string {
+  // Note: Do not log the redlock ExecutionError as is, its `attempts` property is a list of promises.
+  return err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+}
+
 /** Error indicating that a resource is locked and the lock can not be acquired within the provided time frame. */
 export class MutexResourceLockedError extends Error {
   constructor(message: string) {
@@ -133,8 +138,7 @@ export class Mutex {
               return null;
             }
 
-            logger.error('Error while acquiring lock (id=%s)', id);
-            console.error(err);
+            logger.error('Error while acquiring lock (id=%s, error=%s)', id, formatError(err));
             throw err;
           });
 
@@ -152,8 +156,11 @@ export class Mutex {
                 }
               })
               .catch(releaseErr => {
-                logger.debug('Error while releasing lock acquired after abort (id=%s)', id);
-                console.error(releaseErr);
+                logger.debug(
+                  'Error while releasing lock acquired after abort (id=%s, error=%s)',
+                  id,
+                  formatError(releaseErr),
+                );
               });
           }
           throw err;
@@ -186,64 +193,79 @@ export class Mutex {
     if (signal.aborted) {
       logger.debug('Request has been aborted, release lock. (id=%s)', id);
       await lock.release().catch(err => {
-        logger.debug('Error while releasing lock (id=%s)', id);
-        console.error(err);
+        logger.debug('Error while releasing lock (id=%s, error=%s)', id, formatError(err));
       });
       throw signal.reason;
     }
 
+    const { redlock } = this;
+    let released = false;
     let extendTimeout: NodeJS.Timeout | undefined;
     // we have a global timeout of 90 seconds to avoid dead-locks
     const globalTimeout = setTimeout(() => {
       logger.error('Global lock timeout exceeded (id=%s)', id);
-      void cleanup();
+      cleanup();
     }, 90_000);
 
     /** cleanup timers and release the lock. */
     function cleanup() {
-      if (extendTimeout === undefined) {
+      if (released) {
         return;
       }
+      released = true;
 
       logger.debug('Releasing lock (id=%s)', id);
       clearTimeout(extendTimeout);
       clearTimeout(globalTimeout);
-
       extendTimeout = undefined;
+
+      // Note: an extension might still be in flight. Both use the same lock value and are sent over
+      // the same connection, so the release always wins, and the extension result is ignored below.
       void lock.release().catch(err => {
-        logger.error('Error while releasing lock (id=%s)', id);
-        console.error(err);
+        logger.error('Error while releasing lock (id=%s, error=%s)', id, formatError(err));
       });
     }
 
-    async function extendLock(isInitial = false) {
-      if (isInitial === false) {
-        logger.debug('Attempt extending lock (id=%s)', id);
-        try {
-          // NOTE: extending a lock creates a new lock instance, so we need to replace it here.
-          lock = await lock.extend(duration);
-          logger.debug('Lock extension succeeded (id=%s)', id);
-        } catch (err) {
-          if (lock.expiration > Date.now()) {
-            // The lock is still valid, so retry extending it.
-            logger.warn('Failed to extend lock, retrying (id=%s)', id);
-            console.error(err);
-            extendTimeout = setTimeout(extendLock, Math.min(500, duration - autoExtendThreshold));
-            return;
-          }
-
-          logger.error('Failed to extend lock, the lock expired (id=%s)', id);
-          console.error(err);
+    async function extendLock() {
+      extendTimeout = undefined;
+      logger.debug('Attempt extending lock (id=%s)', id);
+      try {
+        // NOTE: extending a lock creates a new lock instance, so we need to replace it here.
+        // We do the retrying ourselves, the redlock default (10 retries) would hide multiple seconds in a single attempt.
+        const extendedLock = await redlock.extend(lock, duration, { retryCount: 0 });
+        if (released) {
+          // The lock got released while the extension was in flight.
           return;
         }
+        lock = extendedLock;
+        logger.debug('Lock extension succeeded (id=%s)', id);
+      } catch (err) {
+        if (released) {
+          // The lock got released while the extension was in flight, so failing to extend is expected.
+          return;
+        }
+
+        if (lock.expiration > Date.now()) {
+          // The lock is still valid, so retry extending it.
+          logger.warn('Failed to extend lock, retrying (id=%s, error=%s)', id, formatError(err));
+          scheduleExtendLock(Math.min(500, duration - autoExtendThreshold));
+          return;
+        }
+
+        logger.error('Failed to extend lock, the lock expired (id=%s, error=%s)', id, formatError(err));
+        return;
       }
 
-      extendTimeout = setTimeout(extendLock, lock.expiration - Date.now() - autoExtendThreshold);
+      scheduleExtendLock(lock.expiration - Date.now() - autoExtendThreshold);
+    }
+
+    function scheduleExtendLock(delay: number) {
+      extendTimeout = setTimeout(extendLock, delay);
     }
 
     logger.debug('Lock acquired (id=%s)', id);
 
-    await extendLock(true);
+    scheduleExtendLock(lock.expiration - Date.now() - autoExtendThreshold);
 
     return cleanup;
   }
