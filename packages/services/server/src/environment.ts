@@ -105,6 +105,11 @@ const EnvironmentModel = zod.object({
   SCHEMA_DIFF_WORKER_TIMEOUT_MS: emptyString(NumberFromString.optional()),
   SCHEMA_EXPLORER_CACHE_MEMORY_MAX_MB: emptyString(NumberFromString.optional()),
   SCHEMA_EXPLORER_SNAPSHOT_BUILD_TIMEOUT_MS: emptyString(NumberFromString.optional()),
+  /**
+   * The URL of the legacy SDL endpoint, which serves SDLs only stored in the database.
+   * Defaults to `GRAPHQL_PUBLIC_ORIGIN`. Set to the URL of the fallback on the bucket proxy (`<proxy origin>/<bucket id>`) to not expose the API's origin.
+   */
+  SDL_URL_FALLBACK_BASE_URL: emptyString(zod.url().optional()),
 });
 
 const CommerceModel = zod.object({
@@ -672,6 +677,9 @@ export const env = {
     workerCount: base.SCHEMA_DIFF_WORKER_COUNT ?? 2,
     maxOldGenerationSizeMb: base.SCHEMA_DIFF_WORKER_MAX_OLD_GENERATION_SIZE_MB ?? 1536,
     timeoutMs: base.SCHEMA_DIFF_WORKER_TIMEOUT_MS ?? 15_000,
+  },
+  sdlUrl: {
+    fallbackBaseUrl: base.SDL_URL_FALLBACK_BASE_URL ?? base.GRAPHQL_PUBLIC_ORIGIN,
   },
   schemaExplorerCache: {
     memoryMaxBytes: (base.SCHEMA_EXPLORER_CACHE_MEMORY_MAX_MB ?? 512) * 1024 * 1024,
