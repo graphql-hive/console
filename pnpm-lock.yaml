@@ -217,8 +217,8 @@ catalogs:
       specifier: 18.3.1
       version: 18.3.1
     react-foundry:
-      specifier: 0.0.20
-      version: 0.0.20
+      specifier: 0.0.21
+      version: 0.0.21
     react-resizable-panels:
       specifier: 4.14.2
       version: 4.14.2
@@ -1109,7 +1109,7 @@ importers:
         version: 18.3.1(react@18.3.1)
       react-foundry:
         specifier: 'catalog:'
-        version: 0.0.20(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.1.0-beta)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
+        version: 0.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.1.0-beta)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
       react-resizable-panels:
         specifier: 'catalog:'
         version: 4.14.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -2398,7 +2398,7 @@ importers:
         version: 18.3.1(react@18.3.1)
       react-foundry:
         specifier: 'catalog:'
-        version: 0.0.20(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
+        version: 0.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
       react-helmet-async:
         specifier: 3.0.0
         version: 3.0.0(react@18.3.1)
@@ -13221,9 +13221,9 @@ packages:
   react-fast-compare@3.2.2:
     resolution: {integrity: sha512-nsO+KSNgo1SbJqJEYRE9ERzo7YtYbou/OqjSQKxV7jcKox7+usiUVZOAC+XnDOABXggQTno0Y1CpVnuWEc1boQ==}
 
-  react-foundry@0.0.20:
-    resolution: {integrity: sha512-a3BUyybnTQdAq8M5zfcFKASYFIe1ySZd3zMKn9YQUK58dOSF2N5Lme+J6Ae2SK21hgxJe8LMujnTF7oGSuDWFQ==}
-    engines: {node: '>=22'}
+  react-foundry@0.0.21:
+    resolution: {integrity: sha512-judNIW/F7xqRlkreXQ+lgYYlwRRV4xkOoguruuIPf2xfwJ5gJ3LEWwNmbS57Q+RnRhEzbqtuJd+KBGWtvl1P7g==}
+    engines: {node: '>=22.17'}
     hasBin: true
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
@@ -27417,13 +27417,12 @@ snapshots:
 
   react-fast-compare@3.2.2: {}
 
-  react-foundry@0.0.20(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3)):
+  react-foundry@0.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3)):
     dependencies:
       '@vitejs/plugin-react': 6.1.2(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
       axe-core: 4.11.0
       cac: 6.7.14
       esbuild: 0.28.1
-      glob: 13.0.7
       picocolors: 1.1.1
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
@@ -27436,13 +27435,12 @@ snapshots:
       - babel-plugin-react-compiler
       - oxc-transform-react
 
-  react-foundry@0.0.20(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.1.0-beta)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3)):
+  react-foundry@0.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.1.0-beta)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3)):
     dependencies:
       '@vitejs/plugin-react': 6.1.2(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
       axe-core: 4.11.0
       cac: 6.7.14
       esbuild: 0.28.1
-      glob: 13.0.7
       picocolors: 1.1.1
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
