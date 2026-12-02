@@ -196,7 +196,7 @@
         "spec": {
           "id": 3,
           "title": "Completed jobs",
-          "description": "Cleanup jobs that finished in the selected range. A large target counts several times: a job stops after about 30 seconds and enqueues a continuation.",
+          "description": "Cleanup jobs that finished in the selected range. A large target counts several times: a job stops after about 40 seconds and enqueues a continuation.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1728,7 +1728,7 @@
         "spec": {
           "id": 16,
           "title": "Recent cleanup jobs",
-          "description": "One row per job attempt, with what it removed. `is_complete` is false when the job stopped at its time limit and enqueued a continuation.",
+          "description": "One row per job attempt, with what it removed. `paused` means the job stopped at its time limit and enqueued a continuation.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1746,7 +1746,7 @@
                       },
                       "spec": {
                         "limit": 50,
-                        "query": "{ resource.service.name = \"workflows\" && name = \"deleteTargetCdnArtifacts\" } | select(span.hive.target.id, span.hive.organization.id, span.hive.cdn_cleanup.deleted_objects, span.hive.cdn_cleanup.is_complete)",
+                        "query": "{ resource.service.name = \"workflows\" && name = \"deleteTargetCdnArtifacts\" } | select(span.hive.target.id, span.hive.organization.id, span.hive.cdn_cleanup.deleted_objects, span.hive.cdn_cleanup.outcome)",
                         "queryType": "traceql",
                         "tableType": "spans"
                       }
@@ -1891,12 +1891,12 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "hive.cdn_cleanup.is_complete"
+                      "options": "hive.cdn_cleanup.outcome"
                     },
                     "properties": [
                       {
                         "id": "displayName",
-                        "value": "Complete"
+                        "value": "Outcome"
                       }
                     ]
                   },
@@ -1968,7 +1968,7 @@
                   "showLineNumbers": false,
                   "showMiniMap": false
                 },
-                "content": "#### What this shows\nThe `deleteTargetCdnArtifacts` task of the workflows service. Deleting a target, a project or an organization enqueues one job per target in the same transaction. The job runs about five minutes later and removes the target's objects from the CDN buckets (primary and mirror), one namespace at a time: `cdn-keys`, `cdn-legacy-keys`, `apps-enabled`, `apps-manifest`, `artifact`, `app`.\n\n#### Reading it\n- Jobs run one at a time on the `target-cdn-artifacts` queue, below every other task in priority. A long queue time means the workers were busy with other work, not that cleanup is broken.\n- A job stops after about 30 seconds and enqueues a continuation, so one large target shows up as several completed jobs and several traces.\n- A failed attempt is retried with backoff for about four days (25 attempts). Only then does it count as permanently failed, which is what the `CdnArtifactCleanupJobFailed` alert fires on. Recover with `graphile_worker.reschedule_jobs(array[<id>], run_at := now(), attempts := 0)`.\n- `status_code=\"none\"` on a request is a network error or a timeout. Request duration includes the client's own retries.\n\n#### Query conventions\n- The job counters, the deleted-objects counter and the `200` request series are created at 0 when the service starts, so `increase()` sees the first event of a pod. Error-code and non-`200` series exist only after their first event, so `rate()` and `increase()` miss their first occurrence per pod.\n- No panel filters on `pod`, so the dashboard also works on a local Prometheus.\n\n#### Known gaps\n1. Backlog. The number of queued or retrying jobs is not exported. Query `graphile_worker.jobs` for `task_identifier = 'deleteTargetCdnArtifacts'`.\n2. Per-target numbers. No metric carries a target id; use the trace tables (`span.hive.target.id`).\n3. Unconfigured S3. Without the `S3_*` variables the task is not registered: every panel is empty and the jobs wait in the queue.\n4. Objects written by a request that was still in flight more than five minutes after the delete are not removed.\n",
+                "content": "#### What this shows\nThe `deleteTargetCdnArtifacts` task of the workflows service. Deleting a target, a project or an organization enqueues one job per target in the same transaction. The job runs about five minutes later and removes the target's objects from the CDN buckets (primary and mirror), one namespace at a time: `cdn-keys`, `cdn-legacy-keys`, `apps-enabled`, `apps-manifest`, `artifact`, `app`.\n\n#### Reading it\n- Jobs run one at a time on the `target-cdn-artifacts` queue, below every other task in priority. A long queue time means the workers were busy with other work, not that cleanup is broken.\n- A job stops after about 40 seconds and enqueues a continuation, so one large target shows up as several completed jobs and several traces.\n- A failed attempt is retried with backoff for about four days (25 attempts). Only then does it count as permanently failed, which is what the `CdnArtifactCleanupJobFailed` alert fires on. Recover with `graphile_worker.reschedule_jobs(array[<id>], run_at := now(), attempts := 0)`.\n- `status_code=\"none\"` on a request is a network error or a timeout. Request duration includes the client's own retries.\n\n#### Query conventions\n- The job counters, the deleted-objects counter and the `200` request series are created at 0 when the service starts, so `increase()` sees the first event of a pod. Error-code and non-`200` series exist only after their first event, so `rate()` and `increase()` miss their first occurrence per pod.\n- No panel filters on `pod`, so the dashboard also works on a local Prometheus.\n\n#### Known gaps\n1. Backlog. The number of queued or retrying jobs is not exported. Query `graphile_worker.jobs` for `task_identifier = 'deleteTargetCdnArtifacts'`.\n2. Per-target numbers. No metric carries a target id; use the trace tables (`span.hive.target.id`).\n3. Unconfigured S3. Without the `S3_*` variables the task is not registered: every panel is empty and the jobs wait in the queue.\n4. Objects written by a request that was still in flight more than five minutes after the delete are not removed.\n",
                 "mode": "markdown"
               },
               "fieldConfig": {

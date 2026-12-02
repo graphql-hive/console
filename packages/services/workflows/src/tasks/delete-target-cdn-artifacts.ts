@@ -5,6 +5,7 @@ import { defineTask, implementTask } from '../kit.js';
 import {
   cdnArtifactNamespaces,
   deleteObjectsWithPrefix,
+  destinationLabel,
   type S3Destination,
 } from '../lib/cdn-artifacts-cleanup.js';
 import {
@@ -16,7 +17,10 @@ import {
 
 const tracer = trace.getTracer('cdn-artifacts-cleanup');
 
-const timeSliceMs = 30_000;
+// A run must end inside the pod's 60 second termination grace (deployment/utils/service-deployment.ts):
+// a job killed mid-run keeps its queue locked for four hours.
+const pauseAfterMs = 40_000;
+const deadlineMs = 45_000;
 
 // Enqueued by `scheduleCdnArtifactsDeletion` in @hive/storage, inside the transaction that deletes
 // the target.
@@ -25,6 +29,8 @@ export const DeleteTargetCdnArtifactsTask = defineTask({
   schema: z.object({
     targetId: z.uuid(),
     organizationId: z.uuid(),
+    /** Set on the continuation of a run that reached its time limit, per `destinationLabel`. */
+    finishedNamespaces: z.record(z.string(), z.array(z.string())).optional(),
   }),
 });
 
@@ -55,6 +61,8 @@ export const task = implementTask(DeleteTargetCdnArtifactsTask, async args => {
       },
     },
     async span => {
+      let outcome: 'complete' | 'paused' | 'failed' = 'failed';
+
       try {
         const targetExists = await context.pg.maybeOneFirst(
           psql`SELECT 1 FROM "targets" WHERE "id" = ${input.targetId}`,
@@ -65,28 +73,41 @@ export const task = implementTask(DeleteTargetCdnArtifactsTask, async args => {
         }
 
         const startedAt = Date.now();
-        const shouldPause = () => Date.now() - startedAt > timeSliceMs;
+        const shouldPause = () => Date.now() - startedAt > pauseAfterMs;
+        const deadline = AbortSignal.timeout(deadlineMs);
 
         const results = await Promise.allSettled(
           destinations.map(destination =>
-            deleteFromDestination(destination, input.targetId, shouldPause),
+            deleteFromDestination({
+              destination,
+              targetId: input.targetId,
+              finishedNamespaces: input.finishedNamespaces?.[destinationLabel(destination)] ?? [],
+              shouldPause,
+              signal: deadline,
+            }),
           ),
         );
 
-        const failures = results.flatMap(result =>
-          result.status === 'rejected' ? [result.reason] : [],
+        const failures = results.flatMap((result, index) =>
+          result.status === 'rejected'
+            ? [{ destination: destinationLabel(destinations[index]), reason: result.reason }]
+            : [],
         );
-        const outcomes = results.flatMap(result =>
+        const reports = results.flatMap(result =>
           result.status === 'fulfilled' ? [result.value] : [],
         );
-        const deletedCount = outcomes.reduce((sum, outcome) => sum + outcome.deletedCount, 0);
-        const errorCodes = outcomes.flatMap(outcome => outcome.errorCodes);
-        const isComplete = outcomes.every(outcome => outcome.isComplete);
+        const deletedCount = reports.reduce((sum, report) => sum + report.deletedCount, 0);
+        const errorCodes = reports.flatMap(report => report.errorCodes);
+        const isPaused = reports.some(report => !report.isComplete);
+        const hasProgressed = reports.some(report => report.hasProgressed);
+
+        if (failures.length === 0 && errorCodes.length === 0 && (!isPaused || hasProgressed)) {
+          outcome = isPaused ? 'paused' : 'complete';
+        }
 
         span.setAttributes({
           'hive.cdn_cleanup.deleted_objects': deletedCount,
           'hive.cdn_cleanup.object_errors': errorCodes.length,
-          'hive.cdn_cleanup.is_complete': failures.length === 0 && isComplete,
         });
         logger.info(
           {
@@ -94,16 +115,21 @@ export const task = implementTask(DeleteTargetCdnArtifactsTask, async args => {
             organizationId: input.organizationId,
             deletedCount,
             objectErrorCount: errorCodes.length,
-            isComplete,
+            outcome,
           },
           'deleted CDN artifacts of a deleted target',
         );
 
-        if (failures.length === 1) {
-          throw failures[0];
-        }
-        if (failures.length > 1) {
-          throw new AggregateError(failures, 'Failed to delete CDN artifacts from S3.');
+        if (failures.length > 0) {
+          throw new AggregateError(
+            failures.map(failure => failure.reason),
+            failures
+              .map(
+                ({ destination, reason }) =>
+                  `${destination}: ${reason instanceof Error ? reason.message : String(reason)}`,
+              )
+              .join('; '),
+          );
         }
         if (errorCodes.length > 0) {
           throw new Error(
@@ -111,39 +137,67 @@ export const task = implementTask(DeleteTargetCdnArtifactsTask, async args => {
           );
         }
 
-        if (!isComplete) {
-          await helpers.addJob(DeleteTargetCdnArtifactsTask.name, helpers.job.payload, {
-            queueName: (await helpers.getQueueName()) ?? undefined,
-            priority: helpers.job.priority,
-          });
+        if (isPaused) {
+          if (!hasProgressed) {
+            throw new Error('S3 was too slow for the cleanup to progress before its time limit.');
+          }
+
+          const finishedNamespaces = Object.fromEntries(
+            reports.map(report => [report.destination, report.finishedNamespaces]),
+          );
+          await helpers.addJob(
+            DeleteTargetCdnArtifactsTask.name,
+            { requestId: args.requestId, input: { ...input, finishedNamespaces } },
+            {
+              queueName: (await helpers.getQueueName()) ?? undefined,
+              priority: helpers.job.priority,
+            },
+          );
         }
       } catch (error) {
+        outcome = 'failed';
         span.setStatus({
           code: SpanStatusCode.ERROR,
           message: error instanceof Error ? error.message : String(error),
         });
         throw error;
       } finally {
+        span.setAttribute('hive.cdn_cleanup.outcome', outcome);
         span.end();
       }
     },
   );
 });
 
-async function deleteFromDestination(
-  destination: S3Destination,
-  targetId: string,
-  shouldPause: () => boolean,
-) {
+async function deleteFromDestination(args: {
+  destination: S3Destination;
+  targetId: string;
+  finishedNamespaces: ReadonlyArray<string>;
+  shouldPause(): boolean;
+  signal: AbortSignal;
+}) {
+  const { destination, shouldPause, signal } = args;
+  const finishedNamespaces = [...args.finishedNamespaces];
   const errorCodes: Array<string> = [];
   let deletedCount = 0;
+  const report = (isComplete: boolean) => ({
+    destination: destinationLabel(destination),
+    deletedCount,
+    errorCodes,
+    finishedNamespaces,
+    hasProgressed: deletedCount > 0 || finishedNamespaces.length > args.finishedNamespaces.length,
+    isComplete,
+  });
 
   for (const namespace of cdnArtifactNamespaces) {
-    if (shouldPause()) {
-      return { deletedCount, errorCodes, isComplete: false };
+    if (finishedNamespaces.includes(namespace.name)) {
+      continue;
+    }
+    if (shouldPause() || signal.aborted) {
+      return report(false);
     }
 
-    const prefix = namespace.prefix(targetId);
+    const prefix = namespace.prefix(args.targetId);
     const result = await tracer.startActiveSpan(
       'deleteObjectsWithPrefix',
       {
@@ -162,6 +216,7 @@ async function deleteFromDestination(
             namespace: namespace.name,
             prefix,
             shouldPause,
+            signal,
           });
           span.setAttributes({
             'hive.cdn_cleanup.deleted_objects': result.deletedCount,
@@ -184,9 +239,12 @@ async function deleteFromDestination(
     errorCodes.push(...result.errorCodes);
 
     if (!result.isComplete) {
-      return { deletedCount, errorCodes, isComplete: false };
+      return report(false);
+    }
+    if (result.errorCodes.length === 0) {
+      finishedNamespaces.push(namespace.name);
     }
   }
 
-  return { deletedCount, errorCodes, isComplete: true };
+  return report(true);
 }

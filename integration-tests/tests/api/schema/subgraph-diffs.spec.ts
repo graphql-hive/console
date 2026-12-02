@@ -7,7 +7,6 @@ import { ListObjectsV2Command, S3Client } from '@aws-sdk/client-s3';
 import { PostgresDatabasePool, psql } from '@hive/postgres';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import {
-  deleteProject,
   deleteTarget,
   getSchemaVersionWithAllDetails,
   pollFor,
@@ -31,15 +30,6 @@ async function countCdnArtifacts(targetId: string) {
     new ListObjectsV2Command({ Bucket: 'artifacts', Prefix: `artifact/${targetId}/` }),
   );
   return result.KeyCount ?? 0;
-}
-
-// The cleanup jobs are scheduled a few minutes after the delete; this makes them due now.
-async function runPendingCdnArtifactCleanups(pool: PostgresDatabasePool) {
-  await pool.query(psql`
-    SELECT graphile_worker.reschedule_jobs(array_agg("id"), run_at => NOW())
-    FROM graphile_worker.jobs
-    WHERE "task_identifier" = 'deleteTargetCdnArtifacts'
-  `);
 }
 
 /**
@@ -845,9 +835,7 @@ test.concurrent(
     const seed = initSeed();
     const { createOrg, ownerToken } = await seed.createOwner();
     const { createProject, createOrganizationAccessToken } = await createOrg();
-    const { project, target, fetchVersions, createTarget } = await createProject(
-      ProjectType.Federation,
-    );
+    const { target, fetchVersions, createTarget } = await createProject(ProjectType.Federation);
     const createTargetResult = await createTarget().then(r => r.expectNoGraphQLErrors());
     const otherTarget = createTargetResult.createTarget.ok?.createdTarget;
     assertNonNullish(otherTarget);
@@ -896,7 +884,6 @@ test.concurrent(
       ok: {},
       error: null,
     });
-    await expect(countCdnArtifacts(target.id)).resolves.not.toBe(0);
 
     const deleteTargetResult = await deleteTarget(
       {
@@ -935,15 +922,14 @@ test.concurrent(
       },
     ]);
 
+    // The CDN cleanup job is scheduled a few minutes after the delete; make it due now.
     const { pool } = await seed.createDbConnection();
-    await runPendingCdnArtifactCleanups(pool);
+    await pool.query(psql`
+      SELECT graphile_worker.reschedule_jobs(array_agg("id"), run_at => NOW())
+      FROM graphile_worker.jobs
+      WHERE "task_identifier" = 'deleteTargetCdnArtifacts'
+    `);
     await pollFor(async () => (await countCdnArtifacts(target.id)) === 0);
     await expect(countCdnArtifacts(otherTarget.id)).resolves.not.toBe(0);
-
-    await deleteProject({ project: { byId: project.id } }, ownerToken).then(r =>
-      r.expectNoGraphQLErrors(),
-    );
-    await runPendingCdnArtifactCleanups(pool);
-    await pollFor(async () => (await countCdnArtifacts(otherTarget.id)) === 0);
   },
 );

@@ -176,12 +176,22 @@ if (!encryptor) {
   );
 }
 
+const s3Logger = logger.child({ source: 'S3' });
+const s3ClientLogger = {
+  log: (message: string) => s3Logger.debug(message),
+  warn: (error: unknown) => s3Logger.debug({ error }, 'S3 request attempt failed'),
+};
+
 function createS3Destination(config: NonNullable<typeof env.s3>): S3Destination {
   return {
     client: new AwsClient(
       config.credentials
-        ? { ...config.credentials, service: 's3' }
-        : { credentialProvider: createAwsCredentialProvider(), service: 's3' },
+        ? { ...config.credentials, service: 's3', logger: s3ClientLogger }
+        : {
+            credentialProvider: createAwsCredentialProvider(),
+            service: 's3',
+            logger: s3ClientLogger,
+          },
     ),
     endpoint: config.endpoint,
     bucket: config.bucketName,

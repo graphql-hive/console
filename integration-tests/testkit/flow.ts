@@ -2467,27 +2467,6 @@ export function createOrganizationAccessToken(
   });
 }
 
-export function deleteProject(input: GraphQLSchema.DeleteProjectInput, authToken: string) {
-  return execute({
-    document: graphql(`
-      mutation DeleteProject_Testkit($input: DeleteProjectInput!) {
-        deleteProject(input: $input) {
-          ok {
-            deletedProjectId
-          }
-          error {
-            message
-          }
-        }
-      }
-    `),
-    authToken,
-    variables: {
-      input,
-    },
-  });
-}
-
 export function deleteTarget(input: DeleteTargetInput, authToken: string) {
   return execute({
     document: graphql(`

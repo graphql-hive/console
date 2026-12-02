@@ -59,6 +59,8 @@ export async function deleteObjectsWithPrefix(args: {
   namespace: CdnArtifactNamespace;
   prefix: string;
   shouldPause(): boolean;
+  /** Aborts the requests in flight; what was deleted until then is still reported. */
+  signal: AbortSignal;
 }): Promise<{ deletedCount: number; errorCodes: Array<string>; isComplete: boolean }> {
   const { destination, prefix } = args;
   const destinationName = destinationLabel(destination);
@@ -67,28 +69,36 @@ export async function deleteObjectsWithPrefix(args: {
   let continuationToken: string | undefined;
 
   do {
-    const page = await listObjects(destination, prefix, continuationToken);
+    try {
+      const page = await listObjects(destination, prefix, continuationToken, args.signal);
 
-    const foreignKey = page.keys.find(key => !key.startsWith(prefix));
-    if (foreignKey !== undefined) {
-      throw new Error(`S3 listed "${foreignKey}" for the prefix "${prefix}".`);
-    }
-
-    if (page.keys.length > 0) {
-      const pageErrorCodes = await deleteObjects(destination, page.keys);
-      const pageDeletedCount = page.keys.length - pageErrorCodes.length;
-      deletedCount += pageDeletedCount;
-      errorCodes.push(...pageErrorCodes);
-      cdnArtifactCleanupObjectsDeleted.inc(
-        { destination: destinationName, namespace: args.namespace },
-        pageDeletedCount,
-      );
-      for (const code of pageErrorCodes) {
-        cdnArtifactCleanupObjectErrors.inc({ destination: destinationName, code });
+      const foreignKey = page.keys.find(key => !key.startsWith(prefix));
+      if (foreignKey !== undefined) {
+        throw new Error(`S3 listed "${foreignKey}" for the prefix "${prefix}".`);
       }
+
+      if (page.keys.length > 0) {
+        const pageErrorCodes = await deleteObjects(destination, page.keys, args.signal);
+        const pageDeletedCount = page.keys.length - pageErrorCodes.length;
+        deletedCount += pageDeletedCount;
+        errorCodes.push(...pageErrorCodes);
+        cdnArtifactCleanupObjectsDeleted.inc(
+          { destination: destinationName, namespace: args.namespace },
+          pageDeletedCount,
+        );
+        for (const code of pageErrorCodes) {
+          cdnArtifactCleanupObjectErrors.inc({ destination: destinationName, code });
+        }
+      }
+
+      continuationToken = page.nextContinuationToken;
+    } catch (error) {
+      if (args.signal.aborted) {
+        return { deletedCount, errorCodes, isComplete: false };
+      }
+      throw error;
     }
 
-    continuationToken = page.nextContinuationToken;
     if (continuationToken !== undefined && args.shouldPause()) {
       return { deletedCount, errorCodes, isComplete: false };
     }
@@ -97,7 +107,12 @@ export async function deleteObjectsWithPrefix(args: {
   return { deletedCount, errorCodes, isComplete: true };
 }
 
-async function listObjects(destination: S3Destination, prefix: string, continuationToken?: string) {
+async function listObjects(
+  destination: S3Destination,
+  prefix: string,
+  continuationToken: string | undefined,
+  signal: AbortSignal,
+) {
   const url = new URL(destination.endpoint + '/' + destination.bucket);
   url.searchParams.set('list-type', '2');
   url.searchParams.set('prefix', prefix);
@@ -106,7 +121,10 @@ async function listObjects(destination: S3Destination, prefix: string, continuat
     url.searchParams.set('continuation-token', continuationToken);
   }
 
-  const body = await request(destination, 'list_objects', url.toString(), { method: 'GET' });
+  const body = await request(destination, 'list_objects', url.toString(), {
+    method: 'GET',
+    signal,
+  });
   const isTruncated = /<IsTruncated>true<\/IsTruncated>/.test(body);
   const nextContinuationToken = body.match(
     /<NextContinuationToken>([^<]*)<\/NextContinuationToken>/,
@@ -122,7 +140,7 @@ async function listObjects(destination: S3Destination, prefix: string, continuat
   };
 }
 
-async function deleteObjects(destination: S3Destination, keys: Array<string>) {
+async function deleteObjects(destination: S3Destination, keys: Array<string>, signal: AbortSignal) {
   const body =
     '<Delete xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Quiet>true</Quiet>' +
     keys.map(key => `<Object><Key>${escapeXml(key)}</Key></Object>`).join('') +
@@ -139,6 +157,7 @@ async function deleteObjects(destination: S3Destination, keys: Array<string>) {
         'content-type': 'application/xml',
         'content-md5': createHash('md5').update(body).digest('base64'),
       },
+      signal,
     },
   );
 
@@ -151,7 +170,12 @@ async function request(
   destination: S3Destination,
   operation: S3Operation,
   url: string,
-  init: { method: 'GET' | 'POST'; body?: string; headers?: Record<string, string> },
+  init: {
+    method: 'GET' | 'POST';
+    body?: string;
+    headers?: Record<string, string>;
+    signal: AbortSignal;
+  },
 ) {
   const startedAt = performance.now();
   let statusCode: number | 'none' = 'none';
@@ -168,6 +192,7 @@ async function request(
       },
       aws: { signQuery: false },
       timeout: requestTimeoutMs,
+      signal: init.signal,
     });
     statusCode = response.status;
     const body = await response.text();

@@ -9,7 +9,8 @@ const targetId = '6f1a2b3c-0000-4000-8000-000000000001';
 const otherTargetId = '6f1a2b3c-0000-4000-8000-000000000002';
 const organizationId = '6f1a2b3c-0000-4000-8000-000000000003';
 
-function createFakeS3(args: { undeletableKey?: string; onRequest(): void }) {
+function createFakeS3(args: { bucket: string; onRequest(): void }) {
+  let refusedKey: string | undefined;
   const objects = new Set(
     [targetId, otherTargetId].flatMap(id => [
       `cdn-keys/${id}/key-1`,
@@ -35,7 +36,7 @@ function createFakeS3(args: { undeletableKey?: string; onRequest(): void }) {
       if (init?.method === 'POST') {
         const errors: Array<string> = [];
         for (const [, key] of String(init.body).matchAll(/<Key>([^<]*)<\/Key>/g)) {
-          if (key === args.undeletableKey) {
+          if (key === refusedKey) {
             errors.push(`<Error><Key>${key}</Key><Code>AccessDenied</Code></Error>`);
           } else {
             objects.delete(key);
@@ -60,49 +61,61 @@ function createFakeS3(args: { undeletableKey?: string; onRequest(): void }) {
     },
   });
 
-  const destination: S3Destination = { client, endpoint: 'http://s3.local', bucket: 'artifacts' };
+  const destination: S3Destination = { client, endpoint: 'http://s3.local', bucket: args.bucket };
   const keysOf = (id: string) => [...objects].filter(key => key.includes(id)).sort();
 
-  return { destination, keysOf };
+  return {
+    destination,
+    keysOf,
+    refuse(key: string) {
+      refusedKey = key;
+    },
+  };
 }
 
-test('a deleted target is cleaned from every bucket over several runs, and a refused object fails the job', async () => {
+test('a deleted target is cleaned from every bucket over several runs when S3 is slow, and a refused object fails the job', async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
-  let secondsPerRequest = 20;
+  let secondsPerRequest = 9;
   const onRequest = () => vi.advanceTimersByTime(secondsPerRequest * 1000);
-  const undeletableKey = `app/${targetId}/web/1.0.0/hash-2`;
-  const primary = createFakeS3({ undeletableKey, onRequest });
-  const mirror = createFakeS3({ onRequest });
+  const primary = createFakeS3({ bucket: 'artifacts', onRequest });
+  const mirror = createFakeS3({ bucket: 'artifacts-mirror', onRequest });
 
   const context = {
     logger: makeLogger().logger,
     pg: { maybeOneFirst: async () => null },
     s3Destinations: [primary.destination, mirror.destination],
   } as unknown as Context;
-  const payload = { requestId: 'req-1', input: { targetId, organizationId } };
   const addJob = vi.fn();
   const helpers = {
-    job: { id: 'job-1', attempts: 1, max_attempts: 25, priority: 10, payload },
+    job: { id: 'job-1', attempts: 1, max_attempts: 25, priority: 10 },
     addJob,
     getQueueName: async () => 'target-cdn-artifacts',
   } as unknown as JobHelpers;
   const [taskName, run] = task(context);
 
   try {
-    await expect(run(payload, helpers)).resolves.toBeUndefined();
-    expect(addJob).toHaveBeenCalledWith(taskName, payload, {
+    let payload: unknown = { requestId: 'req-1', input: { targetId, organizationId } };
+    for (let runs = 0; payload !== undefined && runs < 20; runs++) {
+      const continuationIndex = addJob.mock.calls.length;
+      await run(payload, helpers);
+      payload = addJob.mock.calls[continuationIndex]?.[1];
+    }
+
+    expect(payload).toBeUndefined();
+    expect(addJob).toHaveBeenCalledWith(taskName, expect.anything(), {
       queueName: 'target-cdn-artifacts',
       priority: 10,
     });
-    expect(mirror.keysOf(targetId)).not.toHaveLength(0);
-
-    secondsPerRequest = 0;
-    await expect(run(payload, helpers)).rejects.toThrow('AccessDenied');
-    expect(primary.keysOf(targetId)).toEqual([undeletableKey]);
     expect(mirror.keysOf(targetId)).toEqual([]);
     expect(primary.keysOf(otherTargetId)).toHaveLength(8);
-    expect(mirror.keysOf(otherTargetId)).toHaveLength(8);
-    expect(addJob).toHaveBeenCalledTimes(1);
+
+    secondsPerRequest = 0;
+    const refusedKey = `app/${otherTargetId}/web/1.0.0/hash-2`;
+    primary.refuse(refusedKey);
+    await expect(
+      run({ requestId: 'req-2', input: { targetId: otherTargetId, organizationId } }, helpers),
+    ).rejects.toThrow('AccessDenied');
+    expect(primary.keysOf(otherTargetId)).toEqual([refusedKey]);
   } finally {
     vi.useRealTimers();
   }
