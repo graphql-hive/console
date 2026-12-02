@@ -4,10 +4,10 @@ import { parse, print } from 'graphql';
 import { updateSchemaComposition } from 'testkit/flow';
 import { AlertChannelType, AlertType, ProjectType } from 'testkit/gql/graphql';
 import { generateMockEndpoint, getRecordedRequests } from 'testkit/mock-server';
+import { createSchemaVersionStore } from 'testkit/schema-version-store';
 import { initSeed } from 'testkit/seed';
 import { assertNonNull, getServiceHost } from 'testkit/utils';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import { SchemaVersionStore } from '@hive/api/modules/schema/providers/schema-version-store';
 import { invariant } from '@hive/service-common';
 import { createStorage } from '@hive/storage';
 import { sortSDL } from '@theguild/federation-composition';
@@ -177,7 +177,7 @@ test.concurrent(
 
     try {
       storage = await createStorage(connectionString(), 1);
-      const schemaVersions = new SchemaVersionStore(storage.pool);
+      const schemaVersions = createSchemaVersionStore(storage.pool);
       const graphStore = await seed.getGraphStore();
       const { createProject } = await createOrg();
       const { createTargetAccessToken, target } = await createProject(ProjectType.Federation);
@@ -273,7 +273,7 @@ test.concurrent(
     try {
       storage = await createStorage(connectionString(), 1);
       const graphStore = await seed.getGraphStore();
-      const schemaVersions = new SchemaVersionStore(storage.pool);
+      const schemaVersions = createSchemaVersionStore(storage.pool);
       const { createOrg, ownerToken } = await seed.createOwner();
       const { createProject, organization } = await createOrg();
       const { createTargetAccessToken, project, target, setNativeFederation } = await createProject(

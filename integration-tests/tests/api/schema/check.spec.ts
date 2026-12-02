@@ -3,7 +3,7 @@ import {
   ResourceAssignmentModeType,
   RuleInstanceSeverityLevel,
 } from 'testkit/gql/graphql';
-import { SchemaVersionStore } from '@hive/api/modules/schema/providers/schema-version-store';
+import { createSchemaVersionStore } from 'testkit/schema-version-store';
 import { invariant } from '@hive/service-common';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { createStorage } from '@hive/storage';
@@ -2727,7 +2727,7 @@ test.concurrent(
 
     const conn = connectionString();
     const storage = await createStorage(conn, 2);
-    const schemaVersions = new SchemaVersionStore(storage.pool);
+    const schemaVersions = createSchemaVersionStore(storage.pool);
     const graphStore = await seed.getGraphStore();
     const graph = await graphStore.findGraphForTargetIdByName(target.id, 'default');
     invariant(graph, 'Graph must exist.');

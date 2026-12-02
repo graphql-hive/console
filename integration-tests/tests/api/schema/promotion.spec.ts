@@ -7,9 +7,9 @@ import {
   schemaVersionPromote,
 } from 'testkit/flow';
 import { ProjectType, ResourceAssignmentModeType } from 'testkit/gql/graphql';
+import { createSchemaVersionStore } from 'testkit/schema-version-store';
 import { assertNonNull, assertNonNullish } from 'testkit/utils';
 import { GetObjectCommand, NoSuchKey, S3Client } from '@aws-sdk/client-s3';
-import { SchemaVersionStore } from '@hive/api/modules/schema/providers/schema-version-store';
 import { psql } from '@hive/postgres';
 import { initSeed } from '../../../testkit/seed';
 
@@ -1592,7 +1592,7 @@ test.concurrent(
     ).toEqual(["Field 'c' was removed from object type 'Query'"]);
 
     await using db = await seed.createDbConnection();
-    const schemaVersions = new SchemaVersionStore(db.pool);
+    const schemaVersions = createSchemaVersionStore(db.pool);
     await expect(
       schemaVersions.getSchemaVersionById(promotedContractVersion.id),
     ).resolves.toMatchObject({
@@ -1712,7 +1712,7 @@ test.concurrent(
     // The contract version belongs to the contract graph of the target promoted to,
     // while the contract graph of the source target only has the published version.
     await using db = await seed.createDbConnection();
-    const schemaVersions = new SchemaVersionStore(db.pool);
+    const schemaVersions = createSchemaVersionStore(db.pool);
     await expect(
       schemaVersions.getSchemaVersionById(promotedContractVersion.id),
     ).resolves.toMatchObject({

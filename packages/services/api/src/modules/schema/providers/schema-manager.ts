@@ -49,6 +49,7 @@ import {
   type SchemaVersionLookupOptions,
   type SchemaVersion as StoredSchemaVersion,
 } from './schema-version-store';
+import { SdlObjectStore } from './sdl-object-store';
 
 const ENABLE_EXTERNAL_COMPOSITION_SCHEMA = z.object({
   endpoint: z.url('Must be a valid URL, e.g. https://example.com/compose'),
@@ -95,6 +96,7 @@ export class SchemaManager {
     private schemaVersions: SchemaVersionStore,
     private graphs: GraphStore,
     private auditLog: AuditLogRecorder,
+    private sdlObjectStore: SdlObjectStore,
     @Inject(SCHEMA_MODULE_CONFIG) private schemaModuleConfig: SchemaModuleConfig,
   ) {
     this.logger = logger.child({ source: 'SchemaManager' });
@@ -650,7 +652,16 @@ export class SchemaManager {
         targetId: selector.targetId,
       },
     });
-    await this.storage.updateBaseSchema(selector, newBaseSchema);
+    // The SDL must be stored in S3 before the target references it.
+    await this.storage.updateBaseSchema(
+      selector,
+      newBaseSchema === null
+        ? null
+        : {
+            sdl: newBaseSchema,
+            sha256: await this.sdlObjectStore.put(selector.organizationId, newBaseSchema),
+          },
+    );
   }
 
   countSchemaVersionsOfDefaultGraphsInProject(
