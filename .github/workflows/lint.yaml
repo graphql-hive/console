@@ -21,7 +21,7 @@ jobs:
         run: pnpm lint:env-template
 
       - name: Cache Prettier
-        uses: actions/cache@d4323d4df104b026a6aa633fdb11d772146be0bf # v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules/.cache/prettier
           key: lint-cache-${{ hashFiles('**/pnpm-lock.yaml') }}
