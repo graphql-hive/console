@@ -1,0 +1,4574 @@
+{
+  "collections": [
+    {
+      "id": "VariableCollectionId:3:3",
+      "name": "Color",
+      "defaultModeId": "3:1",
+      "modes": [
+        {
+          "id": "3:1",
+          "name": "Light"
+        },
+        {
+          "id": "3:2",
+          "name": "Dark"
+        }
+      ]
+    },
+    {
+      "id": "VariableCollectionId:3:4",
+      "name": "Layout",
+      "defaultModeId": "3:3",
+      "modes": [
+        {
+          "id": "3:3",
+          "name": "Value"
+        }
+      ]
+    },
+    {
+      "id": "VariableCollectionId:3:2",
+      "name": "Palette",
+      "defaultModeId": "3:0",
+      "modes": [
+        {
+          "id": "3:0",
+          "name": "Value"
+        }
+      ]
+    },
+    {
+      "id": "VariableCollectionId:353:2134",
+      "name": "Prototype",
+      "defaultModeId": "353:0",
+      "modes": [
+        {
+          "id": "353:0",
+          "name": "Value"
+        }
+      ]
+    },
+    {
+      "id": "VariableCollectionId:77:5152",
+      "name": "Type",
+      "defaultModeId": "77:1",
+      "modes": [
+        {
+          "id": "77:1",
+          "name": "Value"
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "VariableID:3:117",
+      "name": "accent/area",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Pollen as an area fill under accent/line (use at 45% light, 20% dark opacity).",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:26"
+        },
+        "3:2": {
+          "alias": "VariableID:3:25"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:116",
+      "name": "accent/line",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Pollen as a line, icon or indicator: chart series 1, active tab bar, progress, focus. 3.5:1 on white.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:29"
+        },
+        "3:2": {
+          "alias": "VariableID:3:25"
+        }
+      }
+    },
+    {
+      "id": "VariableID:240:2",
+      "name": "accent/selected-edge",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "1px inside edge on selected/current menu rows (bg/selected). Softer than accent/soft-edge.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:25"
+        },
+        "3:2": {
+          "alias": "VariableID:3:30"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:115",
+      "name": "accent/soft-edge",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Edge on fill/accent-soft.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:27"
+        },
+        "3:2": {
+          "alias": "VariableID:3:31"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:118",
+      "name": "accent/text",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Pollen as text, when it must be: deltas tied to the primary series, active counts. 5.8:1 on white.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:30"
+        },
+        "3:2": {
+          "alias": "VariableID:3:25"
+        }
+      }
+    },
+    {
+      "id": "VariableID:353:2135",
+      "name": "activity/unseen",
+      "type": "BOOLEAN",
+      "collectionId": "VariableCollectionId:353:2134",
+      "description": "Prototype state: true until the Activity panel is opened. Bind a Header instance’s Activity dot property to this to make the dot clear when the bell is clicked; leave it unbound for a fixed dot.",
+      "values": {
+        "353:0": true
+      }
+    },
+    {
+      "id": "VariableID:3:88",
+      "name": "bg/canvas",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Page background, app shell and sidebar sit directly on it.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:7"
+        },
+        "3:2": {
+          "alias": "VariableID:3:19"
+        }
+      }
+    },
+    {
+      "id": "VariableID:315:2",
+      "name": "bg/drop-target",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Drop target while dragging a dashboard block onto another to pair them. Light pollen/50 at 85%, Dark pollen/875 at 35%; pair with accent/selected-edge.",
+      "values": {
+        "3:1": {
+          "r": 0.9725490212440491,
+          "g": 0.9960780143737793,
+          "b": 0.8941180109977722,
+          "a": 0.8500000238418579
+        },
+        "3:2": {
+          "r": 0.21568627655506134,
+          "g": 0.22745098173618317,
+          "b": 0.08235294371843338,
+          "a": 0.3499999940395355
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:92",
+      "name": "bg/hover",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Row hover, and secondary and danger button hover, on bg/surface (wax/25 light, wax/700 dark). Ghost buttons hover with fill/neutral.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:6"
+        },
+        "3:2": {
+          "alias": "VariableID:3:16"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:91",
+      "name": "bg/inset",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Code, logs, read-only fields: recessed inside a card.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:6"
+        },
+        "3:2": {
+          "alias": "VariableID:3:20"
+        }
+      }
+    },
+    {
+      "id": "VariableID:1369:35624",
+      "name": "bg/pressed",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Secondary and danger buttons on bg/surface while pressed, and while their dropdown is open.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:8"
+        },
+        "3:2": {
+          "alias": "VariableID:3:15"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:90",
+      "name": "bg/raised",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Menus, popovers, dialogs, command menu. Pair with shadow/popover.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:5"
+        },
+        "3:2": {
+          "alias": "VariableID:3:17"
+        }
+      }
+    },
+    {
+      "id": "VariableID:367:4",
+      "name": "bg/scrim",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Dims the page behind a dialog. Pair with a 4px background blur (Scrim component).",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:367:2"
+        },
+        "3:2": {
+          "alias": "VariableID:371:2"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:95",
+      "name": "bg/selected",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Selected rows and multi-select: a faint Pollen wash (pollen/50 light; pollen/875, lime 14% over the surface, dark).",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:23"
+        },
+        "3:2": {
+          "alias": "VariableID:18:1296"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:89",
+      "name": "bg/surface",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Cards and panels. Borderless: separated from the canvas by shadow/card, not a hairline.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:5"
+        },
+        "3:2": {
+          "alias": "VariableID:3:18"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:93",
+      "name": "bg/track",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Tab and segmented-control tracks, active sidebar item on the canvas.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:8"
+        },
+        "3:2": {
+          "alias": "VariableID:3:20"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:94",
+      "name": "bg/track-thumb",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Selected tab or segment inside a bg/track.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:5"
+        },
+        "3:2": {
+          "alias": "VariableID:3:17"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:99",
+      "name": "border/control",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Resting border on form controls: 3.6:1 light, 3.4:1 dark against bg/surface.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:12"
+        },
+        "3:2": {
+          "alias": "VariableID:3:13"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:97",
+      "name": "border/default",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Secondary buttons, inputs at rest on canvas, dividers between sections.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:9"
+        },
+        "3:2": {
+          "alias": "VariableID:3:16"
+        }
+      }
+    },
+    {
+      "id": "VariableID:651:9197",
+      "name": "border/emphasis",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "A border that must read clearly against the page, one step above border/strong in Light. Used for the dashed Edit outline on dashboard blocks.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:11"
+        },
+        "3:2": {
+          "alias": "VariableID:3:15"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:98",
+      "name": "border/strong",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Emphasised dividers, and the Toggle track when off. Decorative (below 3:1).",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:10"
+        },
+        "3:2": {
+          "alias": "VariableID:3:15"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:96",
+      "name": "border/subtle",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Row dividers inside cards.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:8"
+        },
+        "3:2": {
+          "alias": "VariableID:3:16"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:137",
+      "name": "chart/1",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Series 1: pollen. Series 1 is always Pollen; the rest are Meadow hues of equal visual weight. Past 6, group as Other in wax/300.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:29"
+        },
+        "3:2": {
+          "alias": "VariableID:3:25"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:138",
+      "name": "chart/2",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Series 2: borage. Series 1 is always Pollen; the rest are Meadow hues of equal visual weight. Past 6, group as Other in wax/300.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:70"
+        },
+        "3:2": {
+          "alias": "VariableID:3:70"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:139",
+      "name": "chart/3",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Series 3: bluebell. Series 1 is always Pollen; the rest are Meadow hues of equal visual weight. Past 6, group as Other in wax/300.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:73"
+        },
+        "3:2": {
+          "alias": "VariableID:3:73"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:140",
+      "name": "chart/4",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Series 4: heather. Series 1 is always Pollen; the rest are Meadow hues of equal visual weight. Past 6, group as Other in wax/300.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:76"
+        },
+        "3:2": {
+          "alias": "VariableID:3:76"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:141",
+      "name": "chart/5",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Series 5: honey. Series 1 is always Pollen; the rest are Meadow hues of equal visual weight. Past 6, group as Other in wax/300.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:79"
+        },
+        "3:2": {
+          "alias": "VariableID:3:79"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:142",
+      "name": "chart/6",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Series 6: propolis. Series 1 is always Pollen; the rest are Meadow hues of equal visual weight. Past 6, group as Other in wax/300.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:85"
+        },
+        "3:2": {
+          "alias": "VariableID:3:85"
+        }
+      }
+    },
+    {
+      "id": "VariableID:372:1963",
+      "name": "dialog/open",
+      "type": "BOOLEAN",
+      "collectionId": "VariableCollectionId:353:2134",
+      "description": "Prototype only. Whether the reference dialog is showing; clicking the Scrim sets it false.",
+      "values": {
+        "353:0": true
+      }
+    },
+    {
+      "id": "VariableID:3:128",
+      "name": "diff/added-bg",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Added lines (meadow/clover-tint).",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:84"
+        },
+        "3:2": {
+          "alias": "VariableID:3:84"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:129",
+      "name": "diff/removed-bg",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Removed lines (meadow/propolis-tint).",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:87"
+        },
+        "3:2": {
+          "alias": "VariableID:3:87"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:109",
+      "name": "fill/accent-soft",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Secondary accent actions (Review, Compare) and selected chips.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:24"
+        },
+        "3:2": {
+          "alias": "VariableID:3:32"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:110",
+      "name": "fill/accent-soft-hover",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Hover on fill/accent-soft.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:25"
+        },
+        "3:2": {
+          "alias": "VariableID:3:31"
+        }
+      }
+    },
+    {
+      "id": "VariableID:1369:35623",
+      "name": "fill/accent-soft-pressed",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "fill/accent-soft while pressed, and while its dropdown is open.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:1369:35621"
+        },
+        "3:2": {
+          "alias": "VariableID:3:30"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:111",
+      "name": "fill/inverse",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Tooltips and toasts.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:19"
+        },
+        "3:2": {
+          "alias": "VariableID:3:7"
+        }
+      }
+    },
+    {
+      "id": "VariableID:37:1858",
+      "name": "fill/neutral",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Fill for neutral chips: tags, avatars, icon tiles, kbd, menu tab pills, ghost and icon-button hover. Translucent in Dark so it reads on any surface (page, card, popover, hovered or selected row). Track tabs keep bg/track.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:8"
+        },
+        "3:2": {
+          "alias": "VariableID:37:1857"
+        }
+      }
+    },
+    {
+      "id": "VariableID:1369:35625",
+      "name": "fill/neutral-pressed",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Ghost button while pressed, and while its dropdown is open. One step past fill/neutral.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:9"
+        },
+        "3:2": {
+          "alias": "VariableID:3:15"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:106",
+      "name": "fill/primary",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Primary button and toggles-on: Hive’s Pollen lime, one primary per view.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:26"
+        },
+        "3:2": {
+          "alias": "VariableID:3:25"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:108",
+      "name": "fill/primary-edge",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "1px inset edge on fill/primary so it holds its shape on white.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:28"
+        },
+        "3:2": {
+          "alias": "VariableID:3:25"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:107",
+      "name": "fill/primary-hover",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Primary hover.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:27"
+        },
+        "3:2": {
+          "alias": "VariableID:1380:7529"
+        }
+      }
+    },
+    {
+      "id": "VariableID:1369:35622",
+      "name": "fill/primary-pressed",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Primary button while pressed, and while its dropdown is open.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:28"
+        },
+        "3:2": {
+          "alias": "VariableID:3:24"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:119",
+      "name": "focus/ring",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "2px focus outline with 2px offset.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:29"
+        },
+        "3:2": {
+          "alias": "VariableID:3:25"
+        }
+      }
+    },
+    {
+      "id": "VariableID:77:5154",
+      "name": "font/mono",
+      "type": "STRING",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Family for the code and code-small text styles.",
+      "values": {
+        "77:1": "JetBrains Mono"
+      }
+    },
+    {
+      "id": "VariableID:77:5153",
+      "name": "font/sans",
+      "type": "STRING",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Family for the sans text styles: names, labels, values, statuses and actions.",
+      "values": {
+        "77:1": "Instrument Sans"
+      }
+    },
+    {
+      "id": "VariableID:415:2",
+      "name": "font/serif",
+      "type": "STRING",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Family for the voice-* text styles: sentences, questions and explanations, where the app is talking to you.",
+      "values": {
+        "77:1": "Redaction"
+      }
+    },
+    {
+      "id": "VariableID:180:9503",
+      "name": "kbd/edge",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Key outline and 3px bottom lip. Light = border/strong, Dark = bg/canvas.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:98"
+        },
+        "3:2": {
+          "alias": "VariableID:3:88"
+        }
+      }
+    },
+    {
+      "id": "VariableID:178:9503",
+      "name": "kbd/highlight",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "1px top-edge highlight inside the key face.",
+      "values": {
+        "3:1": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 0.75
+        },
+        "3:2": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 0.10000000149011612
+        }
+      }
+    },
+    {
+      "id": "VariableID:177:9505",
+      "name": "kbd/shade",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Bottom stop of the key face gradient.",
+      "values": {
+        "3:1": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.12999999523162842
+        },
+        "3:2": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.2800000011920929
+        }
+      }
+    },
+    {
+      "id": "VariableID:177:9503",
+      "name": "kbd/sheen",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Top stop of the key face gradient (fades to transparent at 50%).",
+      "values": {
+        "3:1": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 0.949999988079071
+        },
+        "3:2": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 0.029999999329447746
+        }
+      }
+    },
+    {
+      "id": "VariableID:179:9503",
+      "name": "kbd/skirt",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Hard 1.5px shadow under the key that reads as its front edge.",
+      "values": {
+        "3:1": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.1599999964237213
+        },
+        "3:2": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.25
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:105",
+      "name": "link/underline",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "2px underline under text/link. Decorative; the text carries the contrast.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:27"
+        },
+        "3:2": {
+          "alias": "VariableID:3:25"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:73",
+      "name": "meadow/bluebell",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Meadow hue bluebell, cool glacial blue. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:43"
+        },
+        "3:2": {
+          "alias": "VariableID:3:42"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:74",
+      "name": "meadow/bluebell-text",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Bluebell as text or icon: 5:1+ on bg/surface. On meadow/bluebell-tint it is 4.8:1 in Light.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:44"
+        },
+        "3:2": {
+          "alias": "VariableID:3:41"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:75",
+      "name": "meadow/bluebell-tint",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Bluebell wash for banners, tags, diff lines.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:40"
+        },
+        "3:2": {
+          "alias": "VariableID:3:45"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:70",
+      "name": "meadow/borage",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Meadow hue borage, periwinkle blue-violet, bees’ favourite flower. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:37"
+        },
+        "3:2": {
+          "alias": "VariableID:3:36"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:71",
+      "name": "meadow/borage-text",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Borage as text or icon: 5:1+ on bg/surface and on meadow/borage-tint.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:38"
+        },
+        "3:2": {
+          "alias": "VariableID:3:35"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:72",
+      "name": "meadow/borage-tint",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Borage wash for banners, tags, diff lines.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:34"
+        },
+        "3:2": {
+          "alias": "VariableID:3:39"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:82",
+      "name": "meadow/clover",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Meadow hue clover, meadow green. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:61"
+        },
+        "3:2": {
+          "alias": "VariableID:3:60"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:83",
+      "name": "meadow/clover-text",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Clover as text or icon: 5:1+ on bg/surface and on meadow/clover-tint.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:62"
+        },
+        "3:2": {
+          "alias": "VariableID:3:59"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:84",
+      "name": "meadow/clover-tint",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Clover wash for banners, tags, diff lines.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:58"
+        },
+        "3:2": {
+          "alias": "VariableID:3:63"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:76",
+      "name": "meadow/heather",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Meadow hue heather, dusky moorland mauve. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:49"
+        },
+        "3:2": {
+          "alias": "VariableID:3:48"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:77",
+      "name": "meadow/heather-text",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Heather as text or icon: 5:1+ on bg/surface and on meadow/heather-tint.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:50"
+        },
+        "3:2": {
+          "alias": "VariableID:3:47"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:78",
+      "name": "meadow/heather-tint",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Heather wash for banners, tags, diff lines.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:46"
+        },
+        "3:2": {
+          "alias": "VariableID:3:51"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:79",
+      "name": "meadow/honey",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Meadow hue honey, deep amber. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:55"
+        },
+        "3:2": {
+          "alias": "VariableID:3:54"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:80",
+      "name": "meadow/honey-text",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Honey as text or icon: 5:1+ on bg/surface and on meadow/honey-tint.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:56"
+        },
+        "3:2": {
+          "alias": "VariableID:3:53"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:81",
+      "name": "meadow/honey-tint",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Honey wash for banners, tags, diff lines.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:52"
+        },
+        "3:2": {
+          "alias": "VariableID:3:57"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:85",
+      "name": "meadow/propolis",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Meadow hue propolis, resinous red. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:67"
+        },
+        "3:2": {
+          "alias": "VariableID:3:66"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:86",
+      "name": "meadow/propolis-text",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Propolis as text or icon: 5:1+ on bg/surface and on meadow/propolis-tint.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:68"
+        },
+        "3:2": {
+          "alias": "VariableID:3:65"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:87",
+      "name": "meadow/propolis-tint",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Propolis wash for banners, tags, diff lines.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:64"
+        },
+        "3:2": {
+          "alias": "VariableID:3:69"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:113",
+      "name": "on/accent-soft",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Text on fill/accent-soft.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:19"
+        },
+        "3:2": {
+          "alias": "VariableID:3:25"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:114",
+      "name": "on/inverse",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Text on fill/inverse.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:7"
+        },
+        "3:2": {
+          "alias": "VariableID:3:19"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:112",
+      "name": "on/primary",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Text and icons on fill/primary (14.7:1 light, 13.9:1 dark). Never white.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:19"
+        },
+        "3:2": {
+          "alias": "VariableID:3:19"
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1276",
+      "name": "palette/bluebell/100",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Bluebell 100: banner wash (light). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.7803921699523926,
+          "g": 0.929411768913269,
+          "b": 0.9921568632125854,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1277",
+      "name": "palette/bluebell/150",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Bluebell 150: banner edge (light). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.6784313917160034,
+          "g": 0.8941176533699036,
+          "b": 0.9803921580314636,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:41",
+      "name": "palette/bluebell/200",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Bluebell 200: text and icons (dark). Cool glacial blue. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.4666669964790344,
+          "g": 0.8235290050506592,
+          "b": 0.9607840180397034,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:42",
+      "name": "palette/bluebell/300",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Bluebell 300: charts and dots (dark). Cool glacial blue. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.3176470100879669,
+          "g": 0.7803919911384583,
+          "b": 0.9450979828834534,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:40",
+      "name": "palette/bluebell/50",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Bluebell 50: wash for banners, tags, diff lines (light). Cool glacial blue. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.8823530077934265,
+          "g": 0.9647060036659241,
+          "b": 1,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:43",
+      "name": "palette/bluebell/500",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Bluebell 500: charts and dots (light). Cool glacial blue. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0,
+          "g": 0.564706027507782,
+          "b": 0.764706015586853,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:44",
+      "name": "palette/bluebell/600",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Bluebell 600: text and icons (light). Cool glacial blue. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0,
+          "g": 0.443136990070343,
+          "b": 0.6352940201759338,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1279",
+      "name": "palette/bluebell/800",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Bluebell 800: banner edge (dark). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.019607843831181526,
+          "g": 0.2823529541492462,
+          "b": 0.3764705955982208,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1278",
+      "name": "palette/bluebell/850",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Bluebell 850: banner wash (dark). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.0235294122248888,
+          "g": 0.21960784494876862,
+          "b": 0.2862745225429535,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:45",
+      "name": "palette/bluebell/900",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Bluebell 900: wash (dark). Cool glacial blue. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.02745099924504757,
+          "g": 0.16862699389457703,
+          "b": 0.21568599343299866,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:35",
+      "name": "palette/borage/200",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Borage 200: text and icons (dark). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.7098039984703064,
+          "g": 0.7450979948043823,
+          "b": 1,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:36",
+      "name": "palette/borage/300",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Borage 300: charts and dots (dark). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.6470590233802795,
+          "g": 0.6862750053405762,
+          "b": 1,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:34",
+      "name": "palette/borage/50",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Borage 50: wash for banners, tags, diff lines (light). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.9294120073318481,
+          "g": 0.9450979828834534,
+          "b": 1,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:37",
+      "name": "palette/borage/500",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Borage 500: charts and dots (light). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.4274510145187378,
+          "g": 0.4549019932746887,
+          "b": 0.8470590114593506,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:38",
+      "name": "palette/borage/600",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Borage 600: text and icons (light). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.3215689957141876,
+          "g": 0.33333298563957214,
+          "b": 0.7137249708175659,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:39",
+      "name": "palette/borage/900",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Borage 900: wash (dark). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.1294119954109192,
+          "g": 0.1411760002374649,
+          "b": 0.23529399931430817,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1291",
+      "name": "palette/clover/100",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Clover 100: banner wash (light). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.8274509906768799,
+          "g": 0.9372549057006836,
+          "b": 0.843137264251709,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1292",
+      "name": "palette/clover/150",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Clover 150: banner edge (light). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.7490196228027344,
+          "g": 0.9058823585510254,
+          "b": 0.7764706015586853,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:59",
+      "name": "palette/clover/200",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Clover 200: text and icons (dark); status/success-muted (light). Meadow green. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.5843139886856079,
+          "g": 0.8431370258331299,
+          "b": 0.6352940201759338,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:60",
+      "name": "palette/clover/300",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Clover 300: charts and dots (dark). Meadow green. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.48627498745918274,
+          "g": 0.8039219975471497,
+          "b": 0.556863009929657,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:58",
+      "name": "palette/clover/50",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Clover 50: wash for banners, tags, diff lines (light). Meadow green. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.9058820009231567,
+          "g": 0.9686269760131836,
+          "b": 0.9137250185012817,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:61",
+      "name": "palette/clover/500",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Clover 500: charts and dots (light). Meadow green. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.1450980007648468,
+          "g": 0.5960779786109924,
+          "b": 0.3019610047340393,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:62",
+      "name": "palette/clover/600",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Clover 600: text and icons (light). Meadow green. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0,
+          "g": 0.4745100140571594,
+          "b": 0.18431399762630463,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1294",
+      "name": "palette/clover/800",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Clover 800: banner edge and status/success-muted (dark). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.10196078568696976,
+          "g": 0.2980392277240753,
+          "b": 0.16078431904315948,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1293",
+      "name": "palette/clover/850",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Clover 850: banner wash (dark). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.09019608050584793,
+          "g": 0.23137255012989044,
+          "b": 0.12941177189350128,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:63",
+      "name": "palette/clover/900",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Clover 900: wash (dark). Meadow green. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.08235300332307816,
+          "g": 0.17647099494934082,
+          "b": 0.10196100175380707,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:47",
+      "name": "palette/heather/200",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Heather 200: text and icons (dark). Dusky moorland mauve. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.9411759972572327,
+          "g": 0.6705880165100098,
+          "b": 0.8509799838066101,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:48",
+      "name": "palette/heather/300",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Heather 300: charts and dots (dark). Dusky moorland mauve. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.9215689897537231,
+          "g": 0.5960779786109924,
+          "b": 0.8117650151252747,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:46",
+      "name": "palette/heather/50",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Heather 50: wash for banners, tags, diff lines (light). Dusky moorland mauve. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.9960780143737793,
+          "g": 0.9254900217056274,
+          "b": 0.9686269760131836,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:49",
+      "name": "palette/heather/500",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Heather 500: charts and dots (light). Dusky moorland mauve. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.7254899740219116,
+          "g": 0.34117600321769714,
+          "b": 0.6117650270462036,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:50",
+      "name": "palette/heather/600",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Heather 600: text and icons (light). Dusky moorland mauve. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.5960779786109924,
+          "g": 0.22352899610996246,
+          "b": 0.49411800503730774,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:51",
+      "name": "palette/heather/900",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Heather 900: wash (dark). Dusky moorland mauve. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.20784300565719604,
+          "g": 0.11372499912977219,
+          "b": 0.17647099494934082,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1281",
+      "name": "palette/honey/100",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Honey 100: banner wash (light). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.9764705896377563,
+          "g": 0.8901960849761963,
+          "b": 0.7803921699523926,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1282",
+      "name": "palette/honey/150",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Honey 150: banner edge (light). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.9607843160629272,
+          "g": 0.8392156958580017,
+          "b": 0.6823529601097107,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:53",
+      "name": "palette/honey/200",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Honey 200: text and icons (dark). Deep amber. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.9294120073318481,
+          "g": 0.7294120192527771,
+          "b": 0.47843098640441895,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:54",
+      "name": "palette/honey/300",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Honey 300: charts and dots (dark). Deep amber. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.9058820009231567,
+          "g": 0.6666669845581055,
+          "b": 0.35686299204826355,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:892:52521",
+      "name": "palette/honey/400",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Honey 400: status/warning-fill, the warning bars and segments. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.7686274647712708,
+          "g": 0.48627451062202454,
+          "b": 0.03921568766236305,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:52",
+      "name": "palette/honey/50",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Honey 50: wash for banners, tags, diff lines (light). Deep amber. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.992156982421875,
+          "g": 0.9411759972572327,
+          "b": 0.8784310221672058,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:55",
+      "name": "palette/honey/500",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Honey 500: charts and dots (light). Deep amber. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.7137249708175659,
+          "g": 0.4274510145187378,
+          "b": 0,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:56",
+      "name": "palette/honey/600",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Honey 600: text and icons (light). Deep amber. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.5843139886856079,
+          "g": 0.3098039925098419,
+          "b": 0,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1284",
+      "name": "palette/honey/800",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Honey 800: banner edge (dark). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.3529411852359772,
+          "g": 0.21960784494876862,
+          "b": 0.0313725508749485,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1283",
+      "name": "palette/honey/850",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Honey 850: banner wash (dark). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.2705882489681244,
+          "g": 0.1764705926179886,
+          "b": 0.03921568766236305,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:57",
+      "name": "palette/honey/900",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Honey 900: wash (dark). Deep amber. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.20392200350761414,
+          "g": 0.137254998087883,
+          "b": 0.043136999011039734,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:371:2",
+      "name": "palette/overlay/black-40",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Black at 40%. The scrim behind dialogs in Dark.",
+      "values": {
+        "3:0": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.4000000059604645
+        }
+      }
+    },
+    {
+      "id": "VariableID:367:2",
+      "name": "palette/overlay/wax-24",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "wax/950 at 24%. The scrim behind dialogs in Light.",
+      "values": {
+        "3:0": {
+          "r": 0.06274499744176865,
+          "g": 0.058823999017477036,
+          "b": 0.05098000168800354,
+          "a": 0.23999999463558197
+        }
+      }
+    },
+    {
+      "id": "VariableID:37:1857",
+      "name": "palette/overlay/white-9",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "White at 9%. Translucent lift used for neutral chips on dark surfaces.",
+      "values": {
+        "3:0": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 0.09000000357627869
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:24",
+      "name": "palette/pollen/100",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Pollen 100: soft accent fill (light); pressed primary (dark). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.9411759972572327,
+          "g": 0.9882349967956543,
+          "b": 0.7803919911384583,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:1380:7529",
+      "name": "palette/pollen/150",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Pollen 150: primary hover (dark). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.9098039269447327,
+          "g": 0.9725490212440491,
+          "b": 0.6666666865348816,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:25",
+      "name": "palette/pollen/200",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Pollen 200: the accent in dark (primary fill, lines, text, links); hover on soft accent and selected-row edge in light. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.8784310221672058,
+          "g": 0.9568629860877991,
+          "b": 0.5529410243034363,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:1369:35621",
+      "name": "palette/pollen/250",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Pollen 250: pressed soft accent (light). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.8470588326454163,
+          "g": 0.9333333373069763,
+          "b": 0.3686274588108063,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:26",
+      "name": "palette/pollen/300",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Pollen 300: THE Hive lime. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.8823530077934265,
+          "g": 1,
+          "b": 0,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:27",
+      "name": "palette/pollen/400",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Pollen 400: primary hover, edge on soft fills and link underline (light); strings (dark). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.7882350087165833,
+          "g": 0.8784310221672058,
+          "b": 0,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:23",
+      "name": "palette/pollen/50",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Pollen 50: palest wash, selected rows. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.9725490212440491,
+          "g": 0.9960780143737793,
+          "b": 0.8941180109977722,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:28",
+      "name": "palette/pollen/500",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Pollen 500: edge on solid lime and pressed primary (light). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.7098039984703064,
+          "g": 0.800000011920929,
+          "b": 0,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:29",
+      "name": "palette/pollen/600",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Pollen 600: lime that reads as a line on white (3.5:1). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.48235300183296204,
+          "g": 0.5764709711074829,
+          "b": 0,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:30",
+      "name": "palette/pollen/700",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Pollen 700: lime that reads as text on light (5.8:1 on white); pressed soft accent and selected-row edge in dark. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.35294100642204285,
+          "g": 0.4274510145187378,
+          "b": 0,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:31",
+      "name": "palette/pollen/850",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Pollen 850: edge and hover on soft accent fills (dark). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.23921599984169006,
+          "g": 0.2784309983253479,
+          "b": 0.031373001635074615,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1296",
+      "name": "palette/pollen/875",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Pollen 875: lime mixed 14% into wax/900; selected rows (dark). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.21568627655506134,
+          "g": 0.22745098173618317,
+          "b": 0.08235294371843338,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:32",
+      "name": "palette/pollen/900",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Pollen 900: soft accent fill in dark. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.1490200012922287,
+          "g": 0.17647099494934082,
+          "b": 0.015685999765992165,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:33",
+      "name": "palette/pollen/950",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Pollen 950: darkest lime. Not used by a semantic token; selected rows in dark use pollen/875. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.11764699965715408,
+          "g": 0.1333329975605011,
+          "b": 0.03921600058674812,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1286",
+      "name": "palette/propolis/100",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Propolis 100: banner wash (light). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 1,
+          "g": 0.8627451062202454,
+          "b": 0.843137264251709,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1287",
+      "name": "palette/propolis/150",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Propolis 150: banner edge (light). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 1,
+          "g": 0.800000011920929,
+          "b": 0.772549033164978,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:65",
+      "name": "palette/propolis/200",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Propolis 200: text and icons (dark). Resinous red. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.9960780143737793,
+          "g": 0.6705880165100098,
+          "b": 0.6274510025978088,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:66",
+      "name": "palette/propolis/300",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Propolis 300: charts and dots (dark). Resinous red. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.9843140244483948,
+          "g": 0.6000000238418579,
+          "b": 0.549019992351532,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:64",
+      "name": "palette/propolis/50",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Propolis 50: wash for banners, tags, diff lines (light). Resinous red. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 1,
+          "g": 0.9254900217056274,
+          "b": 0.9137250185012817,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:67",
+      "name": "palette/propolis/500",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Propolis 500: charts and dots (light). Resinous red. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.792156994342804,
+          "g": 0.33725500106811523,
+          "b": 0.2941179871559143,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:68",
+      "name": "palette/propolis/600",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Propolis 600: text and icons (light). Resinous red. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.6588240265846252,
+          "g": 0.21568599343299866,
+          "b": 0.18039199709892273,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1289",
+      "name": "palette/propolis/800",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Propolis 800: banner edge (dark). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.3921568691730499,
+          "g": 0.18039216101169586,
+          "b": 0.1568627506494522,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1288",
+      "name": "palette/propolis/850",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Propolis 850: banner wash (dark). Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.3019607961177826,
+          "g": 0.1411764770746231,
+          "b": 0.125490203499794,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:69",
+      "name": "palette/propolis/900",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Propolis 900: wash (dark). Resinous red. Primitive.",
+      "values": {
+        "3:0": {
+          "r": 0.22745099663734436,
+          "g": 0.11372499912977219,
+          "b": 0.10196100175380707,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:5",
+      "name": "palette/wax/0",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 0: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:8",
+      "name": "palette/wax/100",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 100: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.9176470041275024,
+          "g": 0.9098039865493774,
+          "b": 0.8823530077934265,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:9",
+      "name": "palette/wax/150",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 150: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.8862749934196472,
+          "g": 0.8784310221672058,
+          "b": 0.8470590114593506,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:10",
+      "name": "palette/wax/200",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 200: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.8666669726371765,
+          "g": 0.8588240146636963,
+          "b": 0.8274509906768799,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:6",
+      "name": "palette/wax/25",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 25: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.9725490212440491,
+          "g": 0.9686269760131836,
+          "b": 0.9490200281143188,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:11",
+      "name": "palette/wax/300",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 300: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.6901959776878357,
+          "g": 0.6823530197143555,
+          "b": 0.6549019813537598,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:12",
+      "name": "palette/wax/400",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 400: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.5294119715690613,
+          "g": 0.5254899859428406,
+          "b": 0.5058820247650146,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:7",
+      "name": "palette/wax/50",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 50: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.9568629860877991,
+          "g": 0.9490200281143188,
+          "b": 0.9294120073318481,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:13",
+      "name": "palette/wax/500",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 500: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.4627450108528137,
+          "g": 0.4549019932746887,
+          "b": 0.4274510145187378,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:14",
+      "name": "palette/wax/550",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 550: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.4313730001449585,
+          "g": 0.4235289990901947,
+          "b": 0.4000000059604645,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:15",
+      "name": "palette/wax/600",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 600: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.34117600321769714,
+          "g": 0.33333298563957214,
+          "b": 0.3098039925098419,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:16",
+      "name": "palette/wax/700",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 700: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.20392200350761414,
+          "g": 0.20000000298023224,
+          "b": 0.18039199709892273,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:17",
+      "name": "palette/wax/750",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 750: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.1647060066461563,
+          "g": 0.16078400611877441,
+          "b": 0.1450980007648468,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:18",
+      "name": "palette/wax/800",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 800: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.1411760002374649,
+          "g": 0.137254998087883,
+          "b": 0.12156900018453598,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:19",
+      "name": "palette/wax/850",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 850: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.12156900018453598,
+          "g": 0.11764699965715408,
+          "b": 0.10588199645280838,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:20",
+      "name": "palette/wax/900",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 900: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.10588199645280838,
+          "g": 0.10196100175380707,
+          "b": 0.09411799907684326,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:21",
+      "name": "palette/wax/925",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 925: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: not used by a semantic token yet.",
+      "values": {
+        "3:0": {
+          "r": 0.07843100279569626,
+          "g": 0.07451000064611435,
+          "b": 0.06666699796915054,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:22",
+      "name": "palette/wax/950",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 950: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: not aliased; palette/overlay/wax-24 is this colour at 24%.",
+      "values": {
+        "3:0": {
+          "r": 0.06274499744176865,
+          "g": 0.058823999017477036,
+          "b": 0.05098000168800354,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:155",
+      "name": "radius/full",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Status dots, toggles, avatars, progress bars.",
+      "values": {
+        "3:3": 9999
+      }
+    },
+    {
+      "id": "VariableID:3:153",
+      "name": "radius/lg",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Cards and panels.",
+      "values": {
+        "3:3": 12
+      }
+    },
+    {
+      "id": "VariableID:3:152",
+      "name": "radius/md",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Buttons, inputs, menu items, tracks.",
+      "values": {
+        "3:3": 8
+      }
+    },
+    {
+      "id": "VariableID:3:151",
+      "name": "radius/sm",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Tags, kbd hints, checkboxes, segments inside a track.",
+      "values": {
+        "3:3": 6
+      }
+    },
+    {
+      "id": "VariableID:3:154",
+      "name": "radius/xl",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Dialogs, large hero panels.",
+      "values": {
+        "3:3": 16
+      }
+    },
+    {
+      "id": "VariableID:1201:491",
+      "name": "shadow/card/ambient-dark",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/card: the soft 6/16 drop, Dark only (clear in Light).",
+      "values": {
+        "3:1": {
+          "r": 0.12156862765550613,
+          "g": 0.11764705926179886,
+          "b": 0.10588235408067703,
+          "a": 0
+        },
+        "3:2": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.2800000011920929
+        }
+      }
+    },
+    {
+      "id": "VariableID:1201:490",
+      "name": "shadow/card/contact",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/card: the 1/2 contact shadow.",
+      "values": {
+        "3:1": {
+          "r": 0.12156862765550613,
+          "g": 0.11764705926179886,
+          "b": 0.10588235408067703,
+          "a": 0.05000000074505806
+        },
+        "3:2": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.5
+        }
+      }
+    },
+    {
+      "id": "VariableID:1201:493",
+      "name": "shadow/card/highlight",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/card: warm top highlight, Dark only.",
+      "values": {
+        "3:1": {
+          "r": 1,
+          "g": 0.9686274528503418,
+          "b": 0.8980392217636108,
+          "a": 0
+        },
+        "3:2": {
+          "r": 1,
+          "g": 0.9686274528503418,
+          "b": 0.8980392217636108,
+          "a": 0.05999999865889549
+        }
+      }
+    },
+    {
+      "id": "VariableID:1201:492",
+      "name": "shadow/card/ring",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/card: the 1 px ring. border/subtle in Dark.",
+      "values": {
+        "3:1": {
+          "r": 0.12156862765550613,
+          "g": 0.11764705926179886,
+          "b": 0.10588235408067703,
+          "a": 0.05000000074505806
+        },
+        "3:2": {
+          "alias": "VariableID:3:96"
+        }
+      }
+    },
+    {
+      "id": "VariableID:1199:491",
+      "name": "shadow/lift/ambient",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/lift: the soft 3/8 drop, Light only (clear in Dark).",
+      "values": {
+        "3:1": {
+          "r": 0.12156862765550613,
+          "g": 0.11764705926179886,
+          "b": 0.10588235408067703,
+          "a": 0.05000000074505806
+        },
+        "3:2": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0
+        }
+      }
+    },
+    {
+      "id": "VariableID:1199:492",
+      "name": "shadow/lift/ambient-dark",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/lift: the soft 6/16 drop, Dark only (clear in Light).",
+      "values": {
+        "3:1": {
+          "r": 0.12156862765550613,
+          "g": 0.11764705926179886,
+          "b": 0.10588235408067703,
+          "a": 0
+        },
+        "3:2": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.2800000011920929
+        }
+      }
+    },
+    {
+      "id": "VariableID:1199:490",
+      "name": "shadow/lift/contact",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/lift: the 1/2 contact shadow.",
+      "values": {
+        "3:1": {
+          "r": 0.12156862765550613,
+          "g": 0.11764705926179886,
+          "b": 0.10588235408067703,
+          "a": 0.07000000029802322
+        },
+        "3:2": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.5
+        }
+      }
+    },
+    {
+      "id": "VariableID:1199:493",
+      "name": "shadow/lift/highlight",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/lift: warm top highlight, Dark only.",
+      "values": {
+        "3:1": {
+          "r": 1,
+          "g": 0.9686274528503418,
+          "b": 0.8980392217636108,
+          "a": 0
+        },
+        "3:2": {
+          "r": 1,
+          "g": 0.9686274528503418,
+          "b": 0.8980392217636108,
+          "a": 0.05999999865889549
+        }
+      }
+    },
+    {
+      "id": "VariableID:1201:494",
+      "name": "shadow/panel/contact",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/panel: the 1/2 contact shadow.",
+      "values": {
+        "3:1": {
+          "r": 0.12156862765550613,
+          "g": 0.11764705926179886,
+          "b": 0.10588235408067703,
+          "a": 0.05999999865889549
+        },
+        "3:2": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.5
+        }
+      }
+    },
+    {
+      "id": "VariableID:1201:495",
+      "name": "shadow/panel/drop",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/panel: the soft 4/12 drop.",
+      "values": {
+        "3:1": {
+          "r": 0.12156862765550613,
+          "g": 0.11764705926179886,
+          "b": 0.10588235408067703,
+          "a": 0.07999999821186066
+        },
+        "3:2": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.2800000011920929
+        }
+      }
+    },
+    {
+      "id": "VariableID:1201:497",
+      "name": "shadow/panel/highlight",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/panel: warm top highlight, Dark only.",
+      "values": {
+        "3:1": {
+          "r": 1,
+          "g": 0.9686274528503418,
+          "b": 0.8980392217636108,
+          "a": 0
+        },
+        "3:2": {
+          "r": 1,
+          "g": 0.9686274528503418,
+          "b": 0.8980392217636108,
+          "a": 0.05999999865889549
+        }
+      }
+    },
+    {
+      "id": "VariableID:1201:496",
+      "name": "shadow/panel/ring",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/panel: the 1 px ring. border/subtle in Dark.",
+      "values": {
+        "3:1": {
+          "r": 0.12156862765550613,
+          "g": 0.11764705926179886,
+          "b": 0.10588235408067703,
+          "a": 0.03999999910593033
+        },
+        "3:2": {
+          "alias": "VariableID:3:96"
+        }
+      }
+    },
+    {
+      "id": "VariableID:1199:494",
+      "name": "shadow/popover/drop",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/popover: the 12/32 drop.",
+      "values": {
+        "3:1": {
+          "r": 0.12156862765550613,
+          "g": 0.11764705926179886,
+          "b": 0.10588235408067703,
+          "a": 0.11999999731779099
+        },
+        "3:2": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.5
+        }
+      }
+    },
+    {
+      "id": "VariableID:1199:495",
+      "name": "shadow/popover/ring",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/popover: the 1 px ring. wax/700 in Dark.",
+      "values": {
+        "3:1": {
+          "r": 0.12156862765550613,
+          "g": 0.11764705926179886,
+          "b": 0.10588235408067703,
+          "a": 0.05999999865889549
+        },
+        "3:2": {
+          "alias": "VariableID:3:16"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:143",
+      "name": "space/1",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Icon-to-label gap.",
+      "values": {
+        "3:3": 4
+      }
+    },
+    {
+      "id": "VariableID:771:69751",
+      "name": "space/10",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Page right padding, gap between margin notes.",
+      "values": {
+        "3:3": 40
+      }
+    },
+    {
+      "id": "VariableID:3:150",
+      "name": "space/12",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Large layout separation.",
+      "values": {
+        "3:3": 48
+      }
+    },
+    {
+      "id": "VariableID:3:144",
+      "name": "space/2",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Inline gaps, card-to-card gap in dense grids.",
+      "values": {
+        "3:3": 8
+      }
+    },
+    {
+      "id": "VariableID:3:145",
+      "name": "space/3",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Card padding in dense views, cell padding.",
+      "values": {
+        "3:3": 12
+      }
+    },
+    {
+      "id": "VariableID:3:146",
+      "name": "space/4",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Default card padding.",
+      "values": {
+        "3:3": 16
+      }
+    },
+    {
+      "id": "VariableID:3:147",
+      "name": "space/5",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Card padding on overview pages.",
+      "values": {
+        "3:3": 20
+      }
+    },
+    {
+      "id": "VariableID:3:148",
+      "name": "space/6",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Section gaps.",
+      "values": {
+        "3:3": 24
+      }
+    },
+    {
+      "id": "VariableID:3:149",
+      "name": "space/8",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Page gutters.",
+      "values": {
+        "3:3": 32
+      }
+    },
+    {
+      "id": "VariableID:3:124",
+      "name": "status/danger",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Danger dots, icons and text, drawn from propolis. Always with a label.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:86"
+        },
+        "3:2": {
+          "alias": "VariableID:3:86"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:125",
+      "name": "status/danger-bg",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Danger banner background: pastel propolis wash (propolis/100 light, propolis/850 dark). Pair with status/danger-edge.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:18:1286"
+        },
+        "3:2": {
+          "alias": "VariableID:18:1288"
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1290",
+      "name": "status/danger-edge",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "1px inside edge on status/danger-bg banners, a step or two past the wash (propolis/150 light, propolis/800 dark).",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:18:1287"
+        },
+        "3:2": {
+          "alias": "VariableID:18:1289"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:126",
+      "name": "status/info",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Info dots, icons and text, drawn from bluebell. Always with a label.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:74"
+        },
+        "3:2": {
+          "alias": "VariableID:3:74"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:127",
+      "name": "status/info-bg",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Info banner background: pastel bluebell wash (bluebell/100 light, bluebell/850 dark). Pair with status/info-edge.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:18:1276"
+        },
+        "3:2": {
+          "alias": "VariableID:18:1278"
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1280",
+      "name": "status/info-edge",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "1px inside edge on status/info-bg banners, a step or two past the wash (bluebell/150 light, bluebell/800 dark).",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:18:1277"
+        },
+        "3:2": {
+          "alias": "VariableID:18:1279"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:120",
+      "name": "status/success",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Success dots, icons and text, drawn from clover. Always with a label.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:83"
+        },
+        "3:2": {
+          "alias": "VariableID:3:83"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:121",
+      "name": "status/success-bg",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Success banner background: pastel clover wash (clover/100 light, clover/850 dark). Pair with status/success-edge.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:18:1291"
+        },
+        "3:2": {
+          "alias": "VariableID:18:1293"
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1295",
+      "name": "status/success-edge",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "1px inside edge on status/success-bg banners, a step or two past the wash (clover/150 light, clover/800 dark).",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:18:1292"
+        },
+        "3:2": {
+          "alias": "VariableID:18:1294"
+        }
+      }
+    },
+    {
+      "id": "VariableID:896:136247",
+      "name": "status/success-muted",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "The normal state in a bar that also shows danger and warning. Pale so the problems stand out, and so green and red differ in lightness for red-green colour blindness. Fills only.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:59"
+        },
+        "3:2": {
+          "alias": "VariableID:18:1294"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:122",
+      "name": "status/warning",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Warning dots, icons and text, drawn from honey. Always with a label.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:80"
+        },
+        "3:2": {
+          "alias": "VariableID:3:80"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:123",
+      "name": "status/warning-bg",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Warning banner background: pastel honey wash (honey/100 light, honey/850 dark). Pair with status/warning-edge.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:18:1281"
+        },
+        "3:2": {
+          "alias": "VariableID:18:1283"
+        }
+      }
+    },
+    {
+      "id": "VariableID:18:1285",
+      "name": "status/warning-edge",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "1px inside edge on status/warning-bg banners, a step or two past the wash (honey/150 light, honey/800 dark).",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:18:1282"
+        },
+        "3:2": {
+          "alias": "VariableID:18:1284"
+        }
+      }
+    },
+    {
+      "id": "VariableID:892:52522",
+      "name": "status/warning-fill",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Warning bars and segments that can sit next to danger. Lighter than status/warning so the two can be told apart, including with red-green colour blindness. Fills only: text and dots keep status/warning.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:892:52521"
+        },
+        "3:2": {
+          "alias": "VariableID:892:52521"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:135",
+      "name": "syntax/comment",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Comments (wax, upright). Light: 4.9:1 on bg/inset, 5.3:1 on bg/surface. Dark: 4.8:1 on bg/inset, 4.3:1 on bg/surface.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:14"
+        },
+        "3:2": {
+          "alias": "VariableID:3:12"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:132",
+      "name": "syntax/function",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "GraphQL and code functions (bluebell); 4.5:1+ on bg/inset and bg/surface.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:74"
+        },
+        "3:2": {
+          "alias": "VariableID:3:74"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:130",
+      "name": "syntax/keyword",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "GraphQL and code keywords (borage); 4.5:1+ on bg/inset and bg/surface.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:71"
+        },
+        "3:2": {
+          "alias": "VariableID:3:71"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:134",
+      "name": "syntax/number",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "GraphQL and code numbers (honey); 4.5:1+ on bg/inset and bg/surface.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:80"
+        },
+        "3:2": {
+          "alias": "VariableID:3:80"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:136",
+      "name": "syntax/punctuation",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "GraphQL and code punctuation (wax); 4.5:1+ on bg/inset and bg/surface.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:15"
+        },
+        "3:2": {
+          "alias": "VariableID:3:11"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:131",
+      "name": "syntax/string",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "GraphQL and code strings (pollen); 4.5:1+ on bg/inset and bg/surface.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:30"
+        },
+        "3:2": {
+          "alias": "VariableID:3:27"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:133",
+      "name": "syntax/type",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "GraphQL and code types (heather); 4.5:1+ on bg/inset and bg/surface.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:77"
+        },
+        "3:2": {
+          "alias": "VariableID:3:77"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:103",
+      "name": "text/disabled",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Disabled labels; pair with a reason.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:11"
+        },
+        "3:2": {
+          "alias": "VariableID:3:15"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:104",
+      "name": "text/link",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Inline links. In light, ink text with a link/underline; in dark, Pollen text.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:19"
+        },
+        "3:2": {
+          "alias": "VariableID:3:25"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:100",
+      "name": "text/primary",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Body text, headings, values. 16.7:1 light, 14.1:1 dark on bg/surface.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:19"
+        },
+        "3:2": {
+          "alias": "VariableID:3:7"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:101",
+      "name": "text/secondary",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Labels, descriptions, overlines, column headers. 7.5:1 light, 7.1:1 dark on bg/surface.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:15"
+        },
+        "3:2": {
+          "alias": "VariableID:3:11"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3:102",
+      "name": "text/tertiary",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Timestamps, metadata, placeholders. Light: 4.7:1 on bg/surface, 4.4:1 on bg/inset. Dark: 4.3:1 on bg/surface. Keep it to 12px+ metadata.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:3:13"
+        },
+        "3:2": {
+          "alias": "VariableID:3:12"
+        }
+      }
+    },
+    {
+      "id": "VariableID:77:5171",
+      "name": "type/body-dense/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the body-dense text style, in px.",
+      "values": {
+        "77:1": 18
+      }
+    },
+    {
+      "id": "VariableID:77:5170",
+      "name": "type/body-dense/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the body-dense text style, in px.",
+      "values": {
+        "77:1": 13
+      }
+    },
+    {
+      "id": "VariableID:77:5172",
+      "name": "type/body-dense/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the body-dense text style.",
+      "values": {
+        "77:1": 400
+      }
+    },
+    {
+      "id": "VariableID:77:5168",
+      "name": "type/body/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the body text style, in px.",
+      "values": {
+        "77:1": 20
+      }
+    },
+    {
+      "id": "VariableID:77:5167",
+      "name": "type/body/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the body text style, in px.",
+      "values": {
+        "77:1": 14
+      }
+    },
+    {
+      "id": "VariableID:77:5169",
+      "name": "type/body/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the body text style.",
+      "values": {
+        "77:1": 400
+      }
+    },
+    {
+      "id": "VariableID:77:5183",
+      "name": "type/code-small/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the code-small text style, in px.",
+      "values": {
+        "77:1": 16
+      }
+    },
+    {
+      "id": "VariableID:77:5182",
+      "name": "type/code-small/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the code-small text style, in px.",
+      "values": {
+        "77:1": 11
+      }
+    },
+    {
+      "id": "VariableID:77:5184",
+      "name": "type/code-small/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the code-small text style.",
+      "values": {
+        "77:1": 400
+      }
+    },
+    {
+      "id": "VariableID:77:5180",
+      "name": "type/code/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the code text style, in px.",
+      "values": {
+        "77:1": 20
+      }
+    },
+    {
+      "id": "VariableID:77:5179",
+      "name": "type/code/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the code text style, in px.",
+      "values": {
+        "77:1": 13
+      }
+    },
+    {
+      "id": "VariableID:77:5181",
+      "name": "type/code/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the code text style.",
+      "values": {
+        "77:1": 400
+      }
+    },
+    {
+      "id": "VariableID:77:5156",
+      "name": "type/display/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the display text style, in px.",
+      "values": {
+        "77:1": 36
+      }
+    },
+    {
+      "id": "VariableID:77:5155",
+      "name": "type/display/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the display text style, in px.",
+      "values": {
+        "77:1": 30
+      }
+    },
+    {
+      "id": "VariableID:77:5157",
+      "name": "type/display/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the display text style.",
+      "values": {
+        "77:1": 600
+      }
+    },
+    {
+      "id": "VariableID:77:5162",
+      "name": "type/heading/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the heading text style, in px.",
+      "values": {
+        "77:1": 22
+      }
+    },
+    {
+      "id": "VariableID:77:5161",
+      "name": "type/heading/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the heading text style, in px.",
+      "values": {
+        "77:1": 15
+      }
+    },
+    {
+      "id": "VariableID:77:5163",
+      "name": "type/heading/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the heading text style.",
+      "values": {
+        "77:1": 600
+      }
+    },
+    {
+      "id": "VariableID:77:5174",
+      "name": "type/label/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the label text style, in px.",
+      "values": {
+        "77:1": 16
+      }
+    },
+    {
+      "id": "VariableID:77:5173",
+      "name": "type/label/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the label text style, in px.",
+      "values": {
+        "77:1": 12
+      }
+    },
+    {
+      "id": "VariableID:77:5175",
+      "name": "type/label/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the label text style.",
+      "values": {
+        "77:1": 500
+      }
+    },
+    {
+      "id": "VariableID:77:5165",
+      "name": "type/metric/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the metric text style, in px.",
+      "values": {
+        "77:1": 32
+      }
+    },
+    {
+      "id": "VariableID:77:5164",
+      "name": "type/metric/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the metric text style, in px.",
+      "values": {
+        "77:1": 26
+      }
+    },
+    {
+      "id": "VariableID:77:5166",
+      "name": "type/metric/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the metric text style.",
+      "values": {
+        "77:1": 600
+      }
+    },
+    {
+      "id": "VariableID:77:5177",
+      "name": "type/overline/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the overline text style, in px.",
+      "values": {
+        "77:1": 16
+      }
+    },
+    {
+      "id": "VariableID:77:5176",
+      "name": "type/overline/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the overline text style, in px.",
+      "values": {
+        "77:1": 11
+      }
+    },
+    {
+      "id": "VariableID:77:5178",
+      "name": "type/overline/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the overline text style.",
+      "values": {
+        "77:1": 500
+      }
+    },
+    {
+      "id": "VariableID:77:5159",
+      "name": "type/title/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the title text style, in px.",
+      "values": {
+        "77:1": 28
+      }
+    },
+    {
+      "id": "VariableID:77:5158",
+      "name": "type/title/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the title text style, in px.",
+      "values": {
+        "77:1": 20
+      }
+    },
+    {
+      "id": "VariableID:77:5160",
+      "name": "type/title/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the title text style.",
+      "values": {
+        "77:1": 600
+      }
+    },
+    {
+      "id": "VariableID:415:28",
+      "name": "type/voice-body-dense/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the voice-body-dense text style, in px.",
+      "values": {
+        "77:1": 20
+      }
+    },
+    {
+      "id": "VariableID:415:27",
+      "name": "type/voice-body-dense/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the voice-body-dense text style, in px.",
+      "values": {
+        "77:1": 14
+      }
+    },
+    {
+      "id": "VariableID:415:29",
+      "name": "type/voice-body-dense/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the voice-body-dense text style.",
+      "values": {
+        "77:1": 400
+      }
+    },
+    {
+      "id": "VariableID:415:24",
+      "name": "type/voice-body/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the voice-body text style, in px.",
+      "values": {
+        "77:1": 20
+      }
+    },
+    {
+      "id": "VariableID:415:23",
+      "name": "type/voice-body/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the voice-body text style, in px.",
+      "values": {
+        "77:1": 15
+      }
+    },
+    {
+      "id": "VariableID:415:25",
+      "name": "type/voice-body/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the voice-body text style.",
+      "values": {
+        "77:1": 400
+      }
+    },
+    {
+      "id": "VariableID:415:8",
+      "name": "type/voice-display/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the voice-display text style, in px.",
+      "values": {
+        "77:1": 36
+      }
+    },
+    {
+      "id": "VariableID:415:7",
+      "name": "type/voice-display/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the voice-display text style, in px.",
+      "values": {
+        "77:1": 30
+      }
+    },
+    {
+      "id": "VariableID:415:9",
+      "name": "type/voice-display/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the voice-display text style.",
+      "values": {
+        "77:1": 400
+      }
+    },
+    {
+      "id": "VariableID:415:16",
+      "name": "type/voice-heading/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the voice-heading text style, in px.",
+      "values": {
+        "77:1": 22
+      }
+    },
+    {
+      "id": "VariableID:415:15",
+      "name": "type/voice-heading/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the voice-heading text style, in px.",
+      "values": {
+        "77:1": 16
+      }
+    },
+    {
+      "id": "VariableID:415:17",
+      "name": "type/voice-heading/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the voice-heading text style.",
+      "values": {
+        "77:1": 700
+      }
+    },
+    {
+      "id": "VariableID:415:4",
+      "name": "type/voice-hero/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the voice-hero text style, in px.",
+      "values": {
+        "77:1": 50
+      }
+    },
+    {
+      "id": "VariableID:415:3",
+      "name": "type/voice-hero/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the voice-hero text style, in px.",
+      "values": {
+        "77:1": 44
+      }
+    },
+    {
+      "id": "VariableID:415:5",
+      "name": "type/voice-hero/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the voice-hero text style.",
+      "values": {
+        "77:1": 400
+      }
+    },
+    {
+      "id": "VariableID:415:20",
+      "name": "type/voice-lede/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the voice-lede text style, in px.",
+      "values": {
+        "77:1": 24
+      }
+    },
+    {
+      "id": "VariableID:415:19",
+      "name": "type/voice-lede/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the voice-lede text style, in px.",
+      "values": {
+        "77:1": 16
+      }
+    },
+    {
+      "id": "VariableID:415:21",
+      "name": "type/voice-lede/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the voice-lede text style.",
+      "values": {
+        "77:1": 400
+      }
+    },
+    {
+      "id": "VariableID:415:12",
+      "name": "type/voice-title/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the voice-title text style, in px.",
+      "values": {
+        "77:1": 28
+      }
+    },
+    {
+      "id": "VariableID:415:11",
+      "name": "type/voice-title/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the voice-title text style, in px.",
+      "values": {
+        "77:1": 20
+      }
+    },
+    {
+      "id": "VariableID:415:13",
+      "name": "type/voice-title/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the voice-title text style.",
+      "values": {
+        "77:1": 400
+      }
+    }
+  ],
+  "textStyles": [
+    {
+      "id": "S:8150244cfcd0063cee080967389a3406d1ce80d8,",
+      "name": "body",
+      "description": "Default UI text. 14/20, 400.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "Regular",
+        "variationSettings": {
+          "wght": 400,
+          "wdth": 100
+        }
+      },
+      "fontSize": 14,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:77:5167",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:77:5168",
+        "fontWeight": "VariableID:77:5169"
+      }
+    },
+    {
+      "id": "S:4a149d0a6f8d858a251afc4c7860e6cd6dacca22,",
+      "name": "body-dense",
+      "description": "Table cells and dense lists. 13/18, 400.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "Regular",
+        "variationSettings": {
+          "wght": 400,
+          "wdth": 100
+        }
+      },
+      "fontSize": 13,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 18
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:77:5170",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:77:5171",
+        "fontWeight": "VariableID:77:5172"
+      }
+    },
+    {
+      "id": "S:2756be1dfb20758e9b95da2c83b5ca2acd2ce855,",
+      "name": "code",
+      "description": "Code blocks. JetBrains Mono 13/20.",
+      "fontName": {
+        "family": "JetBrains Mono",
+        "style": "Regular",
+        "variationSettings": {
+          "wght": 400
+        }
+      },
+      "fontSize": 13,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:77:5179",
+        "fontFamily": "VariableID:77:5154",
+        "lineHeight": "VariableID:77:5180",
+        "fontWeight": "VariableID:77:5181"
+      }
+    },
+    {
+      "id": "S:97fe919594835c82ea64394647f1e8e2ff900107,",
+      "name": "code-small",
+      "description": "IDs, hashes, schema coordinates. JetBrains Mono 11/16.",
+      "fontName": {
+        "family": "JetBrains Mono",
+        "style": "Regular",
+        "variationSettings": {
+          "wght": 400
+        }
+      },
+      "fontSize": 11,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:77:5182",
+        "fontFamily": "VariableID:77:5154",
+        "lineHeight": "VariableID:77:5183",
+        "fontWeight": "VariableID:77:5184"
+      }
+    },
+    {
+      "id": "S:2fb6b83ba7be23bd50e0c95a57ae12bb7611540c,",
+      "name": "display",
+      "description": "Page titles. 30/36, 600, -2% tracking.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wght": 600,
+          "wdth": 100
+        }
+      },
+      "fontSize": 30,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 36
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": -2
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:77:5155",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:77:5156",
+        "fontWeight": "VariableID:77:5157"
+      }
+    },
+    {
+      "id": "S:9802a5868dbe5cb220d90e8888a09fafc5b9705c,",
+      "name": "heading",
+      "description": "Card titles. 15/22, 600.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wght": 600,
+          "wdth": 100
+        }
+      },
+      "fontSize": 15,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 22
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:77:5161",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:77:5162",
+        "fontWeight": "VariableID:77:5163"
+      }
+    },
+    {
+      "id": "S:6cc02ed0e98b67e8750b9fad6acd7aa9985d33dc,",
+      "name": "label",
+      "description": "Form labels. 12/16, 500.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500,
+          "wdth": 100
+        }
+      },
+      "fontSize": 12,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:77:5173",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:77:5174",
+        "fontWeight": "VariableID:77:5175"
+      }
+    },
+    {
+      "id": "S:065d83dbf8bd7ceaef085589bf35f8687346c016,",
+      "name": "metric",
+      "description": "Big numbers in metric cards. 26/32, 600, -1% tracking. Use tabular figures.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wght": 600,
+          "wdth": 100
+        }
+      },
+      "fontSize": 26,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 32
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": -1
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:77:5164",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:77:5165",
+        "fontWeight": "VariableID:77:5166"
+      }
+    },
+    {
+      "id": "S:2809bbc09c268f04b45f99eda30de6439acc842f,",
+      "name": "overline",
+      "description": "Column headers and group headings. 11/16, 500, uppercase, 8% tracking.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500,
+          "wdth": 100
+        }
+      },
+      "fontSize": 11,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 8
+      },
+      "textCase": "UPPER",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:77:5176",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:77:5177",
+        "fontWeight": "VariableID:77:5178"
+      }
+    },
+    {
+      "id": "S:da9cbabbf075c06b1014394aee74b01b078ec4f0,",
+      "name": "title",
+      "description": "Section and dialog titles. 20/28, 600, -1% tracking.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wght": 600,
+          "wdth": 100
+        }
+      },
+      "fontSize": 20,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": -1
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:77:5158",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:77:5159",
+        "fontWeight": "VariableID:77:5160"
+      }
+    },
+    {
+      "id": "S:8518b5826e2ab463a74cf5117a1312c43654326f,",
+      "name": "voice-body",
+      "description": "Default voice text: explanations, empty states, dialog bodies. Redaction 15/20, 400. Replaces body (14/20) where the app is talking.",
+      "fontName": {
+        "family": "Redaction",
+        "style": "Regular"
+      },
+      "fontSize": 15,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:415:23",
+        "fontFamily": "VariableID:415:2",
+        "lineHeight": "VariableID:415:24",
+        "fontWeight": "VariableID:415:25"
+      }
+    },
+    {
+      "id": "S:23cb435188372ff4a29aa204e208ef83ac5ab4a3,",
+      "name": "voice-body-dense",
+      "description": "Smallest voice text: notes, tooltips, helper sentences. Redaction 14/20, 400. Never set voice text smaller than this.",
+      "fontName": {
+        "family": "Redaction",
+        "style": "Regular"
+      },
+      "fontSize": 14,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:415:27",
+        "fontFamily": "VariableID:415:2",
+        "lineHeight": "VariableID:415:28",
+        "fontWeight": "VariableID:415:29"
+      }
+    },
+    {
+      "id": "S:ae16be3ebe231cfaed8a52e189e4c02e2b76a3e9,",
+      "name": "voice-display",
+      "description": "Page titles that are a statement, not a place name. Redaction 30/36, 400.",
+      "fontName": {
+        "family": "Redaction",
+        "style": "Regular"
+      },
+      "fontSize": 30,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 36
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:415:7",
+        "fontFamily": "VariableID:415:2",
+        "lineHeight": "VariableID:415:8",
+        "fontWeight": "VariableID:415:9"
+      }
+    },
+    {
+      "id": "S:b849353b9e9c09b5213c6ef79b4631af7fcc7a44,",
+      "name": "voice-heading",
+      "description": "Titles the app speaks: questions and prompts in explainers and dialogs. Redaction 16/22, 700.",
+      "fontName": {
+        "family": "Redaction",
+        "style": "Bold"
+      },
+      "fontSize": 16,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 22
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:415:15",
+        "fontFamily": "VariableID:415:2",
+        "lineHeight": "VariableID:415:16",
+        "fontWeight": "VariableID:415:17"
+      }
+    },
+    {
+      "id": "S:c688e8c436cddbc84642615e32768bb54c0ea962,",
+      "name": "voice-hero",
+      "description": "Headline statements on overview pages, when the app is talking. Redaction 44/50, 400.",
+      "fontName": {
+        "family": "Redaction",
+        "style": "Regular"
+      },
+      "fontSize": 44,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 50
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:415:3",
+        "fontFamily": "VariableID:415:2",
+        "lineHeight": "VariableID:415:4",
+        "fontWeight": "VariableID:415:5"
+      }
+    },
+    {
+      "id": "S:ed137c2f11b30dc28c0aebe193cad5c3518cf8d3,",
+      "name": "voice-lede",
+      "description": "The sentence under a page title, and prominent explanations. Redaction 16/24, 400.",
+      "fontName": {
+        "family": "Redaction",
+        "style": "Regular"
+      },
+      "fontSize": 16,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:415:19",
+        "fontFamily": "VariableID:415:2",
+        "lineHeight": "VariableID:415:20",
+        "fontWeight": "VariableID:415:21"
+      }
+    },
+    {
+      "id": "S:9d2cd473bb07ef5ed62ee67dac073a6cb4d2eb66,",
+      "name": "voice-title",
+      "description": "Large ledes and summary sentences. Redaction 20/28, 400.",
+      "fontName": {
+        "family": "Redaction",
+        "style": "Regular"
+      },
+      "fontSize": 20,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:415:11",
+        "fontFamily": "VariableID:415:2",
+        "lineHeight": "VariableID:415:12",
+        "fontWeight": "VariableID:415:13"
+      }
+    }
+  ],
+  "effectStyles": [
+    {
+      "id": "S:52da7559709217ddb0c3f2069e7fc8515c36e201,",
+      "name": "shadow/card",
+      "description": "Every card. Works in Light and Dark: its colours are the shadow/card/* variables. Borderless cards rely on this, not a stroke.",
+      "effects": [
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0.12156862765550613,
+            "g": 0.11764705926179886,
+            "b": 0.10588235408067703,
+            "a": 0.05000000074505806
+          },
+          "offset": {
+            "x": 0,
+            "y": 1
+          },
+          "radius": 2,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:1201:490"
+          }
+        },
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0.12156862765550613,
+            "g": 0.11764705926179886,
+            "b": 0.10588235408067703,
+            "a": 0
+          },
+          "offset": {
+            "x": 0,
+            "y": 6
+          },
+          "radius": 16,
+          "spread": -2,
+          "bound": {
+            "color": "VariableID:1201:491"
+          }
+        },
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0.12156862765550613,
+            "g": 0.11764705926179886,
+            "b": 0.10588235408067703,
+            "a": 0.05000000074505806
+          },
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "radius": 0,
+          "spread": 1,
+          "bound": {
+            "color": "VariableID:1201:492"
+          }
+        },
+        {
+          "type": "INNER_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 1,
+            "g": 0.9686274528503418,
+            "b": 0.8980392217636108,
+            "a": 0
+          },
+          "offset": {
+            "x": 0,
+            "y": 1
+          },
+          "radius": 0,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:1201:493"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:a280fd0082d6619f84b6520dd72bd28349fb4291,",
+      "name": "shadow/lift",
+      "description": "Small floating controls and active items (filter chips, dropdowns, search, active sidebar item, active track tab). Works in Light and Dark: its colours are the shadow/lift/* variables.",
+      "effects": [
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0.12156862765550613,
+            "g": 0.11764705926179886,
+            "b": 0.10588235408067703,
+            "a": 0.07000000029802322
+          },
+          "offset": {
+            "x": 0,
+            "y": 1
+          },
+          "radius": 2,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:1199:490"
+          }
+        },
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0.12156862765550613,
+            "g": 0.11764705926179886,
+            "b": 0.10588235408067703,
+            "a": 0.05000000074505806
+          },
+          "offset": {
+            "x": 0,
+            "y": 3
+          },
+          "radius": 8,
+          "spread": -2,
+          "bound": {
+            "color": "VariableID:1199:491"
+          }
+        },
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0.12156862765550613,
+            "g": 0.11764705926179886,
+            "b": 0.10588235408067703,
+            "a": 0
+          },
+          "offset": {
+            "x": 0,
+            "y": 6
+          },
+          "radius": 16,
+          "spread": -2,
+          "bound": {
+            "color": "VariableID:1199:492"
+          }
+        },
+        {
+          "type": "INNER_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 1,
+            "g": 0.9686274528503418,
+            "b": 0.8980392217636108,
+            "a": 0
+          },
+          "offset": {
+            "x": 0,
+            "y": 1
+          },
+          "radius": 0,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:1199:493"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:088121ec26b431f1b21c8f667eaedf1fa1d3a80d,",
+      "name": "shadow/panel",
+      "description": "Panel block surface: contact line, soft 4/12 drop, hairline ring. Between lift and popover. Works in Light and Dark: its colours are the shadow/panel/* variables.",
+      "effects": [
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0.12156862765550613,
+            "g": 0.11764705926179886,
+            "b": 0.10588235408067703,
+            "a": 0.05999999865889549
+          },
+          "offset": {
+            "x": 0,
+            "y": 1
+          },
+          "radius": 2,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:1201:494"
+          }
+        },
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0.12156862765550613,
+            "g": 0.11764705926179886,
+            "b": 0.10588235408067703,
+            "a": 0.07999999821186066
+          },
+          "offset": {
+            "x": 0,
+            "y": 4
+          },
+          "radius": 12,
+          "spread": -2,
+          "bound": {
+            "color": "VariableID:1201:495"
+          }
+        },
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0.12156862765550613,
+            "g": 0.11764705926179886,
+            "b": 0.10588235408067703,
+            "a": 0.03999999910593033
+          },
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "radius": 0,
+          "spread": 1,
+          "bound": {
+            "color": "VariableID:1201:496"
+          }
+        },
+        {
+          "type": "INNER_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 1,
+            "g": 0.9686274528503418,
+            "b": 0.8980392217636108,
+            "a": 0
+          },
+          "offset": {
+            "x": 0,
+            "y": 1
+          },
+          "radius": 0,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:1201:497"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:a3329e290c374e8ba7881b676bcb63ac3119d528,",
+      "name": "shadow/popover",
+      "description": "Menus, popovers, dialogs, command menu. Works in Light and Dark: its colours are the shadow/popover/* variables.",
+      "effects": [
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0.12156862765550613,
+            "g": 0.11764705926179886,
+            "b": 0.10588235408067703,
+            "a": 0.11999999731779099
+          },
+          "offset": {
+            "x": 0,
+            "y": 12
+          },
+          "radius": 32,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:1199:494"
+          }
+        },
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0.12156862765550613,
+            "g": 0.11764705926179886,
+            "b": 0.10588235408067703,
+            "a": 0.05999999865889549
+          },
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "radius": 0,
+          "spread": 1,
+          "bound": {
+            "color": "VariableID:1199:495"
+          }
+        }
+      ]
+    }
+  ],
+  "paintStyles": []
+}

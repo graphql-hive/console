@@ -107,6 +107,37 @@ export function validateChangeset(
   return errors;
 }
 
+// Design system packages that are not ready to be published. `private` is what stops npm, pnpm and
+// changesets from publishing one, so losing it (for instance by copying a published sibling's
+// manifest) has to fail here, before a release can run.
+export const UNPUBLISHED_PACKAGES = ['@graphql-hive/design-tokens'];
+
+export function validateUnpublishedPackages(
+  manifests: Array<{ name: string; private?: boolean; publishConfig?: unknown }>,
+): ValidationError[] {
+  const errors: ValidationError[] = [];
+
+  for (const manifest of manifests) {
+    if (!UNPUBLISHED_PACKAGES.includes(manifest.name)) {
+      continue;
+    }
+    if (manifest.private !== true) {
+      errors.push({
+        file: 'package.json',
+        message: `Package "${manifest.name}" must stay unpublished: set "private": true.`,
+      });
+    }
+    if (manifest.publishConfig !== undefined) {
+      errors.push({
+        file: 'package.json',
+        message: `Package "${manifest.name}" must stay unpublished: remove "publishConfig".`,
+      });
+    }
+  }
+
+  return errors;
+}
+
 function readConfig(): { ignore: string[] } {
   let configContent: string;
   try {
@@ -188,12 +219,14 @@ async function main() {
   const config = readConfig();
   const changesetFiles = readChangesetFiles();
 
-  if (changesetFiles.length === 0) {
+  const allErrors: ValidationError[] = validateUnpublishedPackages(
+    packages.map(pkg => pkg.packageJson),
+  );
+
+  if (changesetFiles.length === 0 && allErrors.length === 0) {
     console.log('No changesets found.');
     process.exit(0);
   }
-
-  const allErrors: ValidationError[] = [];
 
   for (const file of changesetFiles) {
     const filePath = path.join(CHANGESET_DIR, file);
