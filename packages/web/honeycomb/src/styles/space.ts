@@ -2,7 +2,7 @@ import { vars } from '@graphql-hive/design-tokens';
 import type { StyleRule } from '@vanilla-extract/css';
 import * as layers from './layers.css';
 
-/** A step of the spacing scale: 1 is 4px, 12 is 48px. */
+/** A step of the spacing scale: 1 is 4px, 1.5 is 6px, 12 is 48px. */
 export type Space = keyof typeof vars.space;
 
 /** One recipe variant per spacing step, setting `gap`. */

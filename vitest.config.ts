@@ -25,8 +25,18 @@ const singleGraphQLInstance: Plugin = {
   },
 };
 
+// A compiled vanilla-extract file bakes in values from the modules it imports (the design tokens),
+// so its own source is not a complete cache key: after a token change Vitest would keep serving the
+// old class names. These files are cheap to compile, so they are never persisted between runs.
+const noStyleFileCache: Plugin = {
+  name: 'no-vanilla-extract-module-cache',
+  configureVitest({ defineCacheKeyGenerator }) {
+    defineCacheKeyGenerator(({ id }) => (id.includes('.css.ts') ? false : undefined));
+  },
+};
+
 export default defineConfig({
-  plugins: [singleGraphQLInstance, vanillaExtractPlugin()],
+  plugins: [singleGraphQLInstance, vanillaExtractPlugin(), noStyleFileCache],
   resolve: { tsconfigPaths: true },
   test: {
     alias: {

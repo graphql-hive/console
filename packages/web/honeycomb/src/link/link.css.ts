@@ -1,4 +1,4 @@
-import { vars } from '@graphql-hive/design-tokens';
+import { typography, vars } from '@graphql-hive/design-tokens';
 import type { StyleRule } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 import { focusRing } from '../styles/focus';
@@ -16,10 +16,7 @@ export const link = recipe({
       ...focusRing,
       borderRadius: vars.radius.sm,
       color: vars.text.link,
-      fontFamily: vars.font.sans,
-      fontSize: '0.8125rem',
-      fontWeight: 500,
-      lineHeight: '1.125rem',
+      ...typography.link,
       cursor: 'pointer',
     }),
   ],
@@ -38,7 +35,7 @@ export const link = recipe({
       back: layered({
         display: 'inline-flex',
         alignItems: 'center',
-        gap: '0.375rem',
+        gap: vars.space[1.5],
         marginInlineStart: '-0.21rem',
       }),
     },

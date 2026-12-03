@@ -183,6 +183,19 @@
           "id": "VariableID:3:150"
         }
       }
+    },
+    "1-5": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.375,
+        "unit": "rem"
+      },
+      "$description": "Step 1.5. Gap inside a button, between its icon, label and shortcut.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1404:490"
+        }
+      }
     }
   }
 }

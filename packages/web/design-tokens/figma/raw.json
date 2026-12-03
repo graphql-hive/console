@@ -2812,6 +2812,16 @@
       }
     },
     {
+      "id": "VariableID:1404:490",
+      "name": "space/1-5",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Step 1.5. Gap inside a button, between its icon, label and shortcut.",
+      "values": {
+        "3:3": 6
+      }
+    },
+    {
       "id": "VariableID:771:69751",
       "name": "space/10",
       "type": "FLOAT",
@@ -3342,6 +3352,66 @@
       }
     },
     {
+      "id": "VariableID:1401:495",
+      "name": "type/button-small/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the button-small text style, in px.",
+      "values": {
+        "77:1": 16
+      }
+    },
+    {
+      "id": "VariableID:1401:494",
+      "name": "type/button-small/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the button-small text style, in px.",
+      "values": {
+        "77:1": 12
+      }
+    },
+    {
+      "id": "VariableID:1401:496",
+      "name": "type/button-small/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the button-small text style.",
+      "values": {
+        "77:1": 500
+      }
+    },
+    {
+      "id": "VariableID:1401:491",
+      "name": "type/button/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the button text style, in px.",
+      "values": {
+        "77:1": 20
+      }
+    },
+    {
+      "id": "VariableID:1401:490",
+      "name": "type/button/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the button text style, in px.",
+      "values": {
+        "77:1": 13
+      }
+    },
+    {
+      "id": "VariableID:1401:492",
+      "name": "type/button/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the button text style.",
+      "values": {
+        "77:1": 500
+      }
+    },
+    {
       "id": "VariableID:77:5183",
       "name": "type/code-small/line-height",
       "type": "FLOAT",
@@ -3487,6 +3557,36 @@
       "type": "FLOAT",
       "collectionId": "VariableCollectionId:77:5152",
       "description": "Font weight of the label text style.",
+      "values": {
+        "77:1": 500
+      }
+    },
+    {
+      "id": "VariableID:1401:499",
+      "name": "type/link/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the link text style, in px.",
+      "values": {
+        "77:1": 18
+      }
+    },
+    {
+      "id": "VariableID:1401:498",
+      "name": "type/link/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the link text style, in px.",
+      "values": {
+        "77:1": 13
+      }
+    },
+    {
+      "id": "VariableID:1401:500",
+      "name": "type/link/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the link text style.",
       "values": {
         "77:1": 500
       }
@@ -3854,6 +3954,66 @@
       }
     },
     {
+      "id": "S:ccfff38295044c643572319e80606c7d55cdde25,",
+      "name": "button",
+      "description": "Button labels at size md. 13/20, 500.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500,
+          "wdth": 100
+        }
+      },
+      "fontSize": 13,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1401:490",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1401:491",
+        "fontWeight": "VariableID:1401:492"
+      }
+    },
+    {
+      "id": "S:08d8b9bcc5372ed41d4185b0953d50ba90af3c72,",
+      "name": "button-small",
+      "description": "Button labels at size sm. 12/16, 500.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500,
+          "wdth": 100
+        }
+      },
+      "fontSize": 12,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1401:494",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1401:495",
+        "fontWeight": "VariableID:1401:496"
+      }
+    },
+    {
       "id": "S:2756be1dfb20758e9b95da2c83b5ca2acd2ce855,",
       "name": "code",
       "description": "Code blocks. JetBrains Mono 13/20.",
@@ -3999,6 +4159,36 @@
         "fontFamily": "VariableID:77:5153",
         "lineHeight": "VariableID:77:5174",
         "fontWeight": "VariableID:77:5175"
+      }
+    },
+    {
+      "id": "S:9088ccdb06be0d3463651437c2e83b9afdca544b,",
+      "name": "link",
+      "description": "Text links. 13/18, 500.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500,
+          "wdth": 100
+        }
+      },
+      "fontSize": 13,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 18
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1401:498",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1401:499",
+        "fontWeight": "VariableID:1401:500"
       }
     },
     {

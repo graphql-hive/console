@@ -466,6 +466,11 @@ function build(raw: Raw) {
 
   // TypeScript
   const key = (name: string) => {
+    // Figma can't put a dot in a variable name, so a half step is `space/1-5` there. In code it is
+    // the number 1.5, which keeps `gap={1.5}` in line with the whole steps.
+    if (/^\d+-\d+$/.test(name)) {
+      return name.replace('-', '.');
+    }
     const k = camel(name);
     return /^([A-Za-z_$][\w$]*|\d+)$/.test(k) ? k : JSON.stringify(k);
   };
@@ -482,7 +487,13 @@ function build(raw: Raw) {
   };
   const print = (tree: Tree, depth = 1): string => {
     const pad = '  '.repeat(depth);
-    const lines = Object.entries(tree).map(([name, node]) => {
+    const step = (name: string) => Number(name.replace('-', '.'));
+    const entries = Object.entries(tree);
+    // JS lists integer keys first, which would leave a half step after 12.
+    if (entries.every(([name]) => /^\d+(-\d+)?$/.test(name))) {
+      entries.sort(([a], [b]) => step(a) - step(b));
+    }
+    const lines = entries.map(([name, node]) => {
       if (isLeaf(node)) {
         const doc = node.doc ? `${pad}/** ${node.doc.replaceAll('*/', '*\\/')} */\n` : '';
         return `${doc}${pad}${key(name)}: ${node.code},`;

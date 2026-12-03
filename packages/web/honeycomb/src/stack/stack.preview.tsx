@@ -7,7 +7,11 @@ export const nav: NavPath = 'Layout/Stack';
 
 export const Playground = createPreview({
   controls: defineControls({
-    gap: { type: 'select', options: ['1', '2', '3', '4', '5', '6', '8', '10', '12'], default: '4' },
+    gap: {
+      type: 'select',
+      options: ['1', '1.5', '2', '3', '4', '5', '6', '8', '10', '12'],
+      default: '4',
+    },
   }),
   render: values => (
     <div className={foundations.page}>

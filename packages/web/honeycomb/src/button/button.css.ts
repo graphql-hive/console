@@ -1,4 +1,4 @@
-import { vars } from '@graphql-hive/design-tokens';
+import { typography, vars } from '@graphql-hive/design-tokens';
 import type { StyleRule } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 import { focusRing } from '../styles/focus';
@@ -33,10 +33,8 @@ export const button = recipe({
       flex: 'none',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: '0.375rem',
+      gap: vars.space[1.5],
       borderRadius: vars.radius.md,
-      fontFamily: vars.font.sans,
-      fontWeight: 600,
       whiteSpace: 'nowrap',
       cursor: 'pointer',
       userSelect: 'none',
@@ -86,18 +84,8 @@ export const button = recipe({
       }),
     },
     size: {
-      md: layered({
-        height: '2.125rem',
-        paddingInline: '0.875rem',
-        fontSize: '0.8125rem',
-        lineHeight: '1.25rem',
-      }),
-      sm: layered({
-        height: '1.75rem',
-        paddingInline: '0.625rem',
-        fontSize: '0.75rem',
-        lineHeight: '1rem',
-      }),
+      md: layered({ ...typography.button, height: '2.125rem', paddingInline: '0.875rem' }),
+      sm: layered({ ...typography.buttonSmall, height: '1.75rem', paddingInline: '0.625rem' }),
       xs: layered({ height: '1.5rem', borderRadius: vars.radius.sm }),
     },
     iconOnly: {

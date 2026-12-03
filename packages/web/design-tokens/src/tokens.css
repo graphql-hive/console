@@ -99,6 +99,7 @@
   --hc-radius-sm: 6px;
   --hc-radius-xl: 16px;
   --hc-space-1: 0.25rem;
+  --hc-space-1-5: 0.375rem;
   --hc-space-2: 0.5rem;
   --hc-space-3: 0.75rem;
   --hc-space-4: 1rem;
@@ -119,6 +120,12 @@
   --hc-type-body-line-height: 1.25rem;
   --hc-type-body-size: 0.875rem;
   --hc-type-body-weight: 400;
+  --hc-type-button-small-line-height: 1rem;
+  --hc-type-button-small-size: 0.75rem;
+  --hc-type-button-small-weight: 500;
+  --hc-type-button-line-height: 1.25rem;
+  --hc-type-button-size: 0.8125rem;
+  --hc-type-button-weight: 500;
   --hc-type-code-small-line-height: 1rem;
   --hc-type-code-small-size: 0.6875rem;
   --hc-type-code-small-weight: 400;
@@ -134,6 +141,9 @@
   --hc-type-label-line-height: 1rem;
   --hc-type-label-size: 0.75rem;
   --hc-type-label-weight: 500;
+  --hc-type-link-line-height: 1.125rem;
+  --hc-type-link-size: 0.8125rem;
+  --hc-type-link-weight: 500;
   --hc-type-metric-line-height: 2rem;
   --hc-type-metric-size: 1.625rem;
   --hc-type-metric-weight: 600;

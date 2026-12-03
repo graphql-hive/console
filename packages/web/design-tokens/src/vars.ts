@@ -181,6 +181,8 @@ export const vars = {
   space: {
     /** Icon-to-label gap. */
     1: 'var(--hc-space-1)',
+    /** Step 1.5. Gap inside a button, between its icon, label and shortcut. */
+    1.5: 'var(--hc-space-1-5)',
     /** Inline gaps, card-to-card gap in dense grids. */
     2: 'var(--hc-space-2)',
     /** Card padding in dense views, cell padding. */
@@ -273,6 +275,22 @@ export const vars = {
       /** Font weight of the body text style. */
       weight: 'var(--hc-type-body-weight)',
     },
+    buttonSmall: {
+      /** Line height of the button-small text style, in px. */
+      lineHeight: 'var(--hc-type-button-small-line-height)',
+      /** Font size of the button-small text style, in px. */
+      size: 'var(--hc-type-button-small-size)',
+      /** Font weight of the button-small text style. */
+      weight: 'var(--hc-type-button-small-weight)',
+    },
+    button: {
+      /** Line height of the button text style, in px. */
+      lineHeight: 'var(--hc-type-button-line-height)',
+      /** Font size of the button text style, in px. */
+      size: 'var(--hc-type-button-size)',
+      /** Font weight of the button text style. */
+      weight: 'var(--hc-type-button-weight)',
+    },
     codeSmall: {
       /** Line height of the code-small text style, in px. */
       lineHeight: 'var(--hc-type-code-small-line-height)',
@@ -312,6 +330,14 @@ export const vars = {
       size: 'var(--hc-type-label-size)',
       /** Font weight of the label text style. */
       weight: 'var(--hc-type-label-weight)',
+    },
+    link: {
+      /** Line height of the link text style, in px. */
+      lineHeight: 'var(--hc-type-link-line-height)',
+      /** Font size of the link text style, in px. */
+      size: 'var(--hc-type-link-size)',
+      /** Font weight of the link text style. */
+      weight: 'var(--hc-type-link-weight)',
     },
     metric: {
       /** Line height of the metric text style, in px. */
@@ -422,6 +448,20 @@ export const typography = {
     fontWeight: 'var(--hc-type-body-dense-weight)',
     lineHeight: 'var(--hc-type-body-dense-line-height)',
   },
+  /** Button labels at size md. 13/20, 500. */
+  button: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-button-size)',
+    fontWeight: 'var(--hc-type-button-weight)',
+    lineHeight: 'var(--hc-type-button-line-height)',
+  },
+  /** Button labels at size sm. 12/16, 500. */
+  buttonSmall: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-button-small-size)',
+    fontWeight: 'var(--hc-type-button-small-weight)',
+    lineHeight: 'var(--hc-type-button-small-line-height)',
+  },
   /** Code blocks. JetBrains Mono 13/20. */
   code: {
     fontFamily: 'var(--hc-font-mono)',
@@ -457,6 +497,13 @@ export const typography = {
     fontSize: 'var(--hc-type-label-size)',
     fontWeight: 'var(--hc-type-label-weight)',
     lineHeight: 'var(--hc-type-label-line-height)',
+  },
+  /** Text links. 13/18, 500. */
+  link: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-link-size)',
+    fontWeight: 'var(--hc-type-link-weight)',
+    lineHeight: 'var(--hc-type-link-line-height)',
   },
   /** Big numbers in metric cards. 26/32, 600, -1% tracking. Use tabular figures. */
   metric: {

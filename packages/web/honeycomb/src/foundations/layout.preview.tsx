@@ -7,16 +7,18 @@ export const nav: NavPath = 'Foundations/Layout';
 export const Spacing = createPreview(() => (
   <div className={styles.page}>
     <div className={styles.rows}>
-      {Object.entries(space).map(([step, px]) => (
-        <div key={step} className={styles.barRow}>
-          <span className={styles.name}>space/{step}</span>
-          <div
-            className={styles.bar}
-            style={{ width: vars.space[Number(step) as keyof typeof vars.space] }}
-          />
-          <span className={styles.value}>{px}px</span>
-        </div>
-      ))}
+      {Object.entries(space)
+        .sort(([a], [b]) => Number(a) - Number(b))
+        .map(([step, px]) => (
+          <div key={step} className={styles.barRow}>
+            <span className={styles.name}>space/{step}</span>
+            <div
+              className={styles.bar}
+              style={{ width: vars.space[Number(step) as keyof typeof vars.space] }}
+            />
+            <span className={styles.value}>{px}px</span>
+          </div>
+        ))}
     </div>
   </div>
 ));
