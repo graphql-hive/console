@@ -1,8 +1,17 @@
-import { createContext, useContext, type ReactElement, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { Count } from '../count/count';
 import { Icon, type IconName } from '../icon/icon';
+import { useActiveRect } from './use-active-rect';
 import * as styles from './segment.css';
 
 type Size = 'md' | 'sm';
@@ -35,21 +44,40 @@ export function SegmentedControl({
   children,
   ...rest
 }: SegmentedControlProps): ReactElement {
+  // Kept here even when the caller doesn't control it, so that pressing the selected segment
+  // again can be refused: a segmented control always has one selected.
+  const [own, setOwn] = useState(defaultValue);
+  const selected = value ?? own;
+  const track = useRef<HTMLDivElement>(null);
+  const active = useActiveRect(track, '[data-pressed]');
+
   return (
     <SizeContext.Provider value={size}>
       <ToggleGroup
         {...rest}
+        ref={track}
         className={styles.track()}
-        value={value === undefined ? undefined : [value]}
-        defaultValue={defaultValue === undefined ? undefined : [defaultValue]}
+        style={
+          active
+            ? ({
+                '--active-tab-left': `${active.left}px`,
+                '--active-tab-top': `${active.top}px`,
+                '--active-tab-width': `${active.width}px`,
+                '--active-tab-height': `${active.height}px`,
+              } as CSSProperties)
+            : undefined
+        }
+        value={selected === undefined ? [] : [selected]}
         onValueChange={next => {
-          // Pressing the selected segment again would clear it; a segmented control keeps one.
-          if (next.length > 0) {
-            onValueChange?.(String(next[0]));
+          if (next.length === 0) {
+            return;
           }
+          setOwn(String(next[0]));
+          onValueChange?.(String(next[0]));
         }}
       >
         {children}
+        {active ? <span className={styles.thumb} /> : null}
       </ToggleGroup>
     </SizeContext.Provider>
   );

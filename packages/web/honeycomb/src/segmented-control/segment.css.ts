@@ -1,4 +1,5 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
@@ -11,6 +12,8 @@ export const track = recipe({
   base: [
     reset.box,
     layered({
+      position: 'relative',
+      isolation: 'isolate',
       display: 'inline-flex',
       // The thumb sits 3px inside the track, with 2px between segments.
       gap: '2px',
@@ -29,7 +32,9 @@ export const segment = recipe({
     reset.box,
     layered({
       ...focusRing,
-      ...transition('background-color', 'color', 'box-shadow'),
+      ...transition('color'),
+      position: 'relative',
+      zIndex: 1,
       display: 'inline-flex',
       flex: 'none',
       alignItems: 'center',
@@ -42,11 +47,8 @@ export const segment = recipe({
       userSelect: 'none',
       selectors: {
         ...focusRing.selectors,
-        [on]: {
-          background: vars.bg.trackThumb,
-          boxShadow: vars.shadow.lift,
-          color: vars.text.primary,
-        },
+        '&:hover:not([data-active], [data-pressed], [data-disabled])': { color: vars.text.primary },
+        [on]: { color: vars.text.primary },
         '&[data-disabled]': { color: vars.text.disabled, cursor: 'not-allowed' },
       },
     }),
@@ -66,3 +68,23 @@ export const segment = recipe({
     },
   },
 });
+
+// One thumb per track, under the labels. It is placed over the selected segment with the
+// `--active-tab-*` variables (Base UI's Tabs sets them; SegmentedControl measures its own), so it
+// slides when the selection changes.
+export const thumb = style([
+  reset.box,
+  layered({
+    ...transition('transform', 'width'),
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 'var(--active-tab-width)',
+    height: 'var(--active-tab-height)',
+    transform: 'translate(var(--active-tab-left), var(--active-tab-top))',
+    borderRadius: vars.radius.sm,
+    background: vars.bg.trackThumb,
+    boxShadow: vars.shadow.lift,
+    pointerEvents: 'none',
+  }),
+]);

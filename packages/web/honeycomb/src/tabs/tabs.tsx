@@ -39,6 +39,9 @@ export function TabList({
         className={variant === 'track' ? segments.track() : styles.underlineList}
       >
         {children}
+        <BaseTabs.Indicator
+          className={variant === 'track' ? segments.thumb : styles.underlineBar}
+        />
       </BaseTabs.List>
     </LookContext.Provider>
   );

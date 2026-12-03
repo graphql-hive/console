@@ -9,9 +9,27 @@ import * as reset from '../styles/reset.css';
 export const underlineList = style([
   reset.box,
   layered({
+    position: 'relative',
     display: 'flex',
     gap: vars.space[5],
     boxShadow: `inset 0 -1px 0 ${vars.border.default}`,
+  }),
+]);
+
+// One bar per list, placed under the active tab with the `--active-tab-*` variables Base UI sets,
+// so it slides when the selection changes.
+export const underlineBar = style([
+  reset.box,
+  layered({
+    ...transition('transform', 'width'),
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    width: 'var(--active-tab-width)',
+    height: '2px',
+    transform: 'translateX(var(--active-tab-left))',
+    background: vars.accent.line,
+    pointerEvents: 'none',
   }),
 ]);
 
@@ -20,20 +38,22 @@ export const underlineTab = style([
   layered({
     ...typography.control,
     ...focusRing,
-    ...transition('color', 'border-color'),
+    ...transition('color'),
     display: 'inline-flex',
     flex: 'none',
     alignItems: 'center',
     gap: vars.space[1.5],
     paddingBlock: vars.space[2],
-    borderBottom: '2px solid transparent',
+    // Room for the bar, which is its own element.
+    paddingBlockEnd: `calc(${vars.space[2]} + 2px)`,
     color: vars.text.secondary,
     whiteSpace: 'nowrap',
     cursor: 'pointer',
     userSelect: 'none',
     selectors: {
       ...focusRing.selectors,
-      '&[data-active]': { borderBottomColor: vars.accent.line, color: vars.text.primary },
+      '&:hover:not([data-active], [data-disabled])': { color: vars.text.primary },
+      '&[data-active]': { color: vars.text.primary },
       '&[data-disabled]': { color: vars.text.disabled, cursor: 'not-allowed' },
     },
   }),
