@@ -1,0 +1,48 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "name": "Hive Console design tokens",
+  "version": "2025.10",
+  "sets": {
+    "base": {
+      "sources": [
+        {
+          "$ref": "palette.tokens.json"
+        },
+        {
+          "$ref": "layout.tokens.json"
+        },
+        {
+          "$ref": "type.tokens.json"
+        },
+        {
+          "$ref": "shadow.tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "contexts": {
+        "light": [
+          {
+            "$ref": "color.light.tokens.json"
+          }
+        ],
+        "dark": [
+          {
+            "$ref": "color.dark.tokens.json"
+          }
+        ]
+      },
+      "default": "light"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/base"
+    },
+    {
+      "$ref": "#/modifiers/theme"
+    }
+  ]
+}

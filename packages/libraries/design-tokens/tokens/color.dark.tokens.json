@@ -1,0 +1,1190 @@
+{
+  "accent": {
+    "area": {
+      "$type": "color",
+      "$value": "{palette.pollen.200}",
+      "$description": "Pollen as an area fill under accent/line (use at 45% light, 20% dark opacity).",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:117"
+        }
+      }
+    },
+    "line": {
+      "$type": "color",
+      "$value": "{palette.pollen.200}",
+      "$description": "Pollen as a line, icon or indicator: chart series 1, active tab bar, progress, focus. 3.5:1 on white.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:116"
+        }
+      }
+    },
+    "selected-edge": {
+      "$type": "color",
+      "$value": "{palette.pollen.700}",
+      "$description": "1px inside edge on selected/current menu rows (bg/selected). Softer than accent/soft-edge.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:240:2"
+        }
+      }
+    },
+    "soft-edge": {
+      "$type": "color",
+      "$value": "{palette.pollen.850}",
+      "$description": "Edge on fill/accent-soft.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:115"
+        }
+      }
+    },
+    "text": {
+      "$type": "color",
+      "$value": "{palette.pollen.200}",
+      "$description": "Pollen as text, when it must be: deltas tied to the primary series, active counts. 5.8:1 on white.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:118"
+        }
+      }
+    }
+  },
+  "bg": {
+    "canvas": {
+      "$type": "color",
+      "$value": "{palette.wax.850}",
+      "$description": "Page background, app shell and sidebar sit directly on it.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:88"
+        }
+      }
+    },
+    "drop-target": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.2157, 0.2275, 0.0824],
+        "alpha": 0.35,
+        "hex": "#373a15"
+      },
+      "$description": "Drop target while dragging a dashboard block onto another to pair them. Light pollen/50 at 85%, Dark pollen/875 at 35%; pair with accent/selected-edge.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:315:2"
+        }
+      }
+    },
+    "hover": {
+      "$type": "color",
+      "$value": "{palette.wax.700}",
+      "$description": "Row hover, and secondary and danger button hover, on bg/surface (wax/25 light, wax/700 dark). Ghost buttons hover with fill/neutral.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:92"
+        }
+      }
+    },
+    "inset": {
+      "$type": "color",
+      "$value": "{palette.wax.900}",
+      "$description": "Code, logs, read-only fields: recessed inside a card.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:91"
+        }
+      }
+    },
+    "pressed": {
+      "$type": "color",
+      "$value": "{palette.wax.600}",
+      "$description": "Secondary and danger buttons on bg/surface while pressed, and while their dropdown is open.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1369:35624"
+        }
+      }
+    },
+    "raised": {
+      "$type": "color",
+      "$value": "{palette.wax.750}",
+      "$description": "Menus, popovers, dialogs, command menu. Pair with shadow/popover.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:90"
+        }
+      }
+    },
+    "scrim": {
+      "$type": "color",
+      "$value": "{palette.overlay.black-40}",
+      "$description": "Dims the page behind a dialog. Pair with a 4px background blur (Scrim component).",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:367:4"
+        }
+      }
+    },
+    "selected": {
+      "$type": "color",
+      "$value": "{palette.pollen.875}",
+      "$description": "Selected rows and multi-select: a faint Pollen wash (pollen/50 light; pollen/875, lime 14% over the surface, dark).",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:95"
+        }
+      }
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "{palette.wax.800}",
+      "$description": "Cards and panels. Borderless: separated from the canvas by shadow/card, not a hairline.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:89"
+        }
+      }
+    },
+    "track": {
+      "$type": "color",
+      "$value": "{palette.wax.900}",
+      "$description": "Tab and segmented-control tracks, active sidebar item on the canvas.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:93"
+        }
+      }
+    },
+    "track-thumb": {
+      "$type": "color",
+      "$value": "{palette.wax.750}",
+      "$description": "Selected tab or segment inside a bg/track.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:94"
+        }
+      }
+    }
+  },
+  "border": {
+    "control": {
+      "$type": "color",
+      "$value": "{palette.wax.500}",
+      "$description": "Resting border on form controls: 3.6:1 light, 3.4:1 dark against bg/surface.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:99"
+        }
+      }
+    },
+    "default": {
+      "$type": "color",
+      "$value": "{palette.wax.700}",
+      "$description": "Secondary buttons, inputs at rest on canvas, dividers between sections.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:97"
+        }
+      }
+    },
+    "emphasis": {
+      "$type": "color",
+      "$value": "{palette.wax.600}",
+      "$description": "A border that must read clearly against the page, one step above border/strong in Light. Used for the dashed Edit outline on dashboard blocks.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:651:9197"
+        }
+      }
+    },
+    "strong": {
+      "$type": "color",
+      "$value": "{palette.wax.600}",
+      "$description": "Emphasised dividers, and the Toggle track when off. Decorative (below 3:1).",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:98"
+        }
+      }
+    },
+    "subtle": {
+      "$type": "color",
+      "$value": "{palette.wax.700}",
+      "$description": "Row dividers inside cards.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:96"
+        }
+      }
+    }
+  },
+  "chart": {
+    "1": {
+      "$type": "color",
+      "$value": "{palette.pollen.200}",
+      "$description": "Series 1: pollen. Series 1 is always Pollen; the rest are Meadow hues of equal visual weight. Past 6, group as Other in wax/300.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:137"
+        }
+      }
+    },
+    "2": {
+      "$type": "color",
+      "$value": "{meadow.borage}",
+      "$description": "Series 2: borage. Series 1 is always Pollen; the rest are Meadow hues of equal visual weight. Past 6, group as Other in wax/300.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:138"
+        }
+      }
+    },
+    "3": {
+      "$type": "color",
+      "$value": "{meadow.bluebell}",
+      "$description": "Series 3: bluebell. Series 1 is always Pollen; the rest are Meadow hues of equal visual weight. Past 6, group as Other in wax/300.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:139"
+        }
+      }
+    },
+    "4": {
+      "$type": "color",
+      "$value": "{meadow.heather}",
+      "$description": "Series 4: heather. Series 1 is always Pollen; the rest are Meadow hues of equal visual weight. Past 6, group as Other in wax/300.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:140"
+        }
+      }
+    },
+    "5": {
+      "$type": "color",
+      "$value": "{meadow.honey}",
+      "$description": "Series 5: honey. Series 1 is always Pollen; the rest are Meadow hues of equal visual weight. Past 6, group as Other in wax/300.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:141"
+        }
+      }
+    },
+    "6": {
+      "$type": "color",
+      "$value": "{meadow.propolis}",
+      "$description": "Series 6: propolis. Series 1 is always Pollen; the rest are Meadow hues of equal visual weight. Past 6, group as Other in wax/300.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:142"
+        }
+      }
+    }
+  },
+  "diff": {
+    "added-bg": {
+      "$type": "color",
+      "$value": "{meadow.clover-tint}",
+      "$description": "Added lines (meadow/clover-tint).",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:128"
+        }
+      }
+    },
+    "removed-bg": {
+      "$type": "color",
+      "$value": "{meadow.propolis-tint}",
+      "$description": "Removed lines (meadow/propolis-tint).",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:129"
+        }
+      }
+    }
+  },
+  "fill": {
+    "accent-soft": {
+      "$type": "color",
+      "$value": "{palette.pollen.900}",
+      "$description": "Secondary accent actions (Review, Compare) and selected chips.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:109"
+        }
+      }
+    },
+    "accent-soft-hover": {
+      "$type": "color",
+      "$value": "{palette.pollen.850}",
+      "$description": "Hover on fill/accent-soft.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:110"
+        }
+      }
+    },
+    "accent-soft-pressed": {
+      "$type": "color",
+      "$value": "{palette.pollen.700}",
+      "$description": "fill/accent-soft while pressed, and while its dropdown is open.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1369:35623"
+        }
+      }
+    },
+    "inverse": {
+      "$type": "color",
+      "$value": "{palette.wax.50}",
+      "$description": "Tooltips and toasts.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:111"
+        }
+      }
+    },
+    "neutral": {
+      "$type": "color",
+      "$value": "{palette.overlay.white-9}",
+      "$description": "Fill for neutral chips: tags, avatars, icon tiles, kbd, menu tab pills, ghost and icon-button hover. Translucent in Dark so it reads on any surface (page, card, popover, hovered or selected row). Track tabs keep bg/track.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:37:1858"
+        }
+      }
+    },
+    "neutral-pressed": {
+      "$type": "color",
+      "$value": "{palette.wax.600}",
+      "$description": "Ghost button while pressed, and while its dropdown is open. One step past fill/neutral.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1369:35625"
+        }
+      }
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "{palette.pollen.200}",
+      "$description": "Primary button and toggles-on: Hive’s Pollen lime, one primary per view.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:106"
+        }
+      }
+    },
+    "primary-edge": {
+      "$type": "color",
+      "$value": "{palette.pollen.200}",
+      "$description": "1px inset edge on fill/primary so it holds its shape on white.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:108"
+        }
+      }
+    },
+    "primary-hover": {
+      "$type": "color",
+      "$value": "{palette.pollen.150}",
+      "$description": "Primary hover.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:107"
+        }
+      }
+    },
+    "primary-pressed": {
+      "$type": "color",
+      "$value": "{palette.pollen.100}",
+      "$description": "Primary button while pressed, and while its dropdown is open.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1369:35622"
+        }
+      }
+    }
+  },
+  "focus": {
+    "ring": {
+      "$type": "color",
+      "$value": "{palette.pollen.200}",
+      "$description": "2px focus outline with 2px offset.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:119"
+        }
+      }
+    }
+  },
+  "kbd": {
+    "edge": {
+      "$type": "color",
+      "$value": "{bg.canvas}",
+      "$description": "Key outline and 3px bottom lip. Light = border/strong, Dark = bg/canvas.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:180:9503"
+        }
+      }
+    },
+    "highlight": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 1, 1],
+        "alpha": 0.1,
+        "hex": "#ffffff"
+      },
+      "$description": "1px top-edge highlight inside the key face.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:178:9503"
+        }
+      }
+    },
+    "shade": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0, 0, 0],
+        "alpha": 0.28,
+        "hex": "#000000"
+      },
+      "$description": "Bottom stop of the key face gradient.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:177:9505"
+        }
+      }
+    },
+    "sheen": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 1, 1],
+        "alpha": 0.03,
+        "hex": "#ffffff"
+      },
+      "$description": "Top stop of the key face gradient (fades to transparent at 50%).",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:177:9503"
+        }
+      }
+    },
+    "skirt": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0, 0, 0],
+        "alpha": 0.25,
+        "hex": "#000000"
+      },
+      "$description": "Hard 1.5px shadow under the key that reads as its front edge.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:179:9503"
+        }
+      }
+    }
+  },
+  "link": {
+    "underline": {
+      "$type": "color",
+      "$value": "{palette.pollen.200}",
+      "$description": "2px underline under text/link. Decorative; the text carries the contrast.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:105"
+        }
+      }
+    }
+  },
+  "meadow": {
+    "bluebell": {
+      "$type": "color",
+      "$value": "{palette.bluebell.300}",
+      "$description": "Meadow hue bluebell, cool glacial blue. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:73"
+        }
+      }
+    },
+    "bluebell-text": {
+      "$type": "color",
+      "$value": "{palette.bluebell.200}",
+      "$description": "Bluebell as text or icon: 5:1+ on bg/surface. On meadow/bluebell-tint it is 4.8:1 in Light.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:74"
+        }
+      }
+    },
+    "bluebell-tint": {
+      "$type": "color",
+      "$value": "{palette.bluebell.900}",
+      "$description": "Bluebell wash for banners, tags, diff lines.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:75"
+        }
+      }
+    },
+    "borage": {
+      "$type": "color",
+      "$value": "{palette.borage.300}",
+      "$description": "Meadow hue borage, periwinkle blue-violet, bees’ favourite flower. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:70"
+        }
+      }
+    },
+    "borage-text": {
+      "$type": "color",
+      "$value": "{palette.borage.200}",
+      "$description": "Borage as text or icon: 5:1+ on bg/surface and on meadow/borage-tint.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:71"
+        }
+      }
+    },
+    "borage-tint": {
+      "$type": "color",
+      "$value": "{palette.borage.900}",
+      "$description": "Borage wash for banners, tags, diff lines.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:72"
+        }
+      }
+    },
+    "clover": {
+      "$type": "color",
+      "$value": "{palette.clover.300}",
+      "$description": "Meadow hue clover, meadow green. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:82"
+        }
+      }
+    },
+    "clover-text": {
+      "$type": "color",
+      "$value": "{palette.clover.200}",
+      "$description": "Clover as text or icon: 5:1+ on bg/surface and on meadow/clover-tint.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:83"
+        }
+      }
+    },
+    "clover-tint": {
+      "$type": "color",
+      "$value": "{palette.clover.900}",
+      "$description": "Clover wash for banners, tags, diff lines.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:84"
+        }
+      }
+    },
+    "heather": {
+      "$type": "color",
+      "$value": "{palette.heather.300}",
+      "$description": "Meadow hue heather, dusky moorland mauve. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:76"
+        }
+      }
+    },
+    "heather-text": {
+      "$type": "color",
+      "$value": "{palette.heather.200}",
+      "$description": "Heather as text or icon: 5:1+ on bg/surface and on meadow/heather-tint.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:77"
+        }
+      }
+    },
+    "heather-tint": {
+      "$type": "color",
+      "$value": "{palette.heather.900}",
+      "$description": "Heather wash for banners, tags, diff lines.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:78"
+        }
+      }
+    },
+    "honey": {
+      "$type": "color",
+      "$value": "{palette.honey.300}",
+      "$description": "Meadow hue honey, deep amber. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:79"
+        }
+      }
+    },
+    "honey-text": {
+      "$type": "color",
+      "$value": "{palette.honey.200}",
+      "$description": "Honey as text or icon: 5:1+ on bg/surface and on meadow/honey-tint.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:80"
+        }
+      }
+    },
+    "honey-tint": {
+      "$type": "color",
+      "$value": "{palette.honey.900}",
+      "$description": "Honey wash for banners, tags, diff lines.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:81"
+        }
+      }
+    },
+    "propolis": {
+      "$type": "color",
+      "$value": "{palette.propolis.300}",
+      "$description": "Meadow hue propolis, resinous red. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:85"
+        }
+      }
+    },
+    "propolis-text": {
+      "$type": "color",
+      "$value": "{palette.propolis.200}",
+      "$description": "Propolis as text or icon: 5:1+ on bg/surface and on meadow/propolis-tint.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:86"
+        }
+      }
+    },
+    "propolis-tint": {
+      "$type": "color",
+      "$value": "{palette.propolis.900}",
+      "$description": "Propolis wash for banners, tags, diff lines.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:87"
+        }
+      }
+    }
+  },
+  "on": {
+    "accent-soft": {
+      "$type": "color",
+      "$value": "{palette.pollen.200}",
+      "$description": "Text on fill/accent-soft.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:113"
+        }
+      }
+    },
+    "inverse": {
+      "$type": "color",
+      "$value": "{palette.wax.850}",
+      "$description": "Text on fill/inverse.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:114"
+        }
+      }
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "{palette.wax.850}",
+      "$description": "Text and icons on fill/primary (14.7:1 light, 13.9:1 dark). Never white.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:112"
+        }
+      }
+    }
+  },
+  "shadow": {
+    "card": {
+      "ambient-dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0, 0, 0],
+          "alpha": 0.28,
+          "hex": "#000000"
+        },
+        "$description": "shadow/card: the soft 6/16 drop, Dark only (clear in Light).",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1201:491"
+          }
+        }
+      },
+      "contact": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0, 0, 0],
+          "alpha": 0.5,
+          "hex": "#000000"
+        },
+        "$description": "shadow/card: the 1/2 contact shadow.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1201:490"
+          }
+        }
+      },
+      "highlight": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 0.9686, 0.898],
+          "alpha": 0.06,
+          "hex": "#fff7e5"
+        },
+        "$description": "shadow/card: warm top highlight, Dark only.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1201:493"
+          }
+        }
+      },
+      "ring": {
+        "$type": "color",
+        "$value": "{border.subtle}",
+        "$description": "shadow/card: the 1 px ring. border/subtle in Dark.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1201:492"
+          }
+        }
+      }
+    },
+    "lift": {
+      "ambient": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0, 0, 0],
+          "alpha": 0,
+          "hex": "#000000"
+        },
+        "$description": "shadow/lift: the soft 3/8 drop, Light only (clear in Dark).",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1199:491"
+          }
+        }
+      },
+      "ambient-dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0, 0, 0],
+          "alpha": 0.28,
+          "hex": "#000000"
+        },
+        "$description": "shadow/lift: the soft 6/16 drop, Dark only (clear in Light).",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1199:492"
+          }
+        }
+      },
+      "contact": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0, 0, 0],
+          "alpha": 0.5,
+          "hex": "#000000"
+        },
+        "$description": "shadow/lift: the 1/2 contact shadow.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1199:490"
+          }
+        }
+      },
+      "highlight": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 0.9686, 0.898],
+          "alpha": 0.06,
+          "hex": "#fff7e5"
+        },
+        "$description": "shadow/lift: warm top highlight, Dark only.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1199:493"
+          }
+        }
+      }
+    },
+    "panel": {
+      "contact": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0, 0, 0],
+          "alpha": 0.5,
+          "hex": "#000000"
+        },
+        "$description": "shadow/panel: the 1/2 contact shadow.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1201:494"
+          }
+        }
+      },
+      "drop": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0, 0, 0],
+          "alpha": 0.28,
+          "hex": "#000000"
+        },
+        "$description": "shadow/panel: the soft 4/12 drop.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1201:495"
+          }
+        }
+      },
+      "highlight": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 0.9686, 0.898],
+          "alpha": 0.06,
+          "hex": "#fff7e5"
+        },
+        "$description": "shadow/panel: warm top highlight, Dark only.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1201:497"
+          }
+        }
+      },
+      "ring": {
+        "$type": "color",
+        "$value": "{border.subtle}",
+        "$description": "shadow/panel: the 1 px ring. border/subtle in Dark.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1201:496"
+          }
+        }
+      }
+    },
+    "popover": {
+      "drop": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0, 0, 0],
+          "alpha": 0.5,
+          "hex": "#000000"
+        },
+        "$description": "shadow/popover: the 12/32 drop.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1199:494"
+          }
+        }
+      },
+      "ring": {
+        "$type": "color",
+        "$value": "{palette.wax.700}",
+        "$description": "shadow/popover: the 1 px ring. wax/700 in Dark.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1199:495"
+          }
+        }
+      }
+    }
+  },
+  "status": {
+    "danger": {
+      "$type": "color",
+      "$value": "{meadow.propolis-text}",
+      "$description": "Danger dots, icons and text, drawn from propolis. Always with a label.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:124"
+        }
+      }
+    },
+    "danger-bg": {
+      "$type": "color",
+      "$value": "{palette.propolis.850}",
+      "$description": "Danger banner background: pastel propolis wash (propolis/100 light, propolis/850 dark). Pair with status/danger-edge.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:125"
+        }
+      }
+    },
+    "danger-edge": {
+      "$type": "color",
+      "$value": "{palette.propolis.800}",
+      "$description": "1px inside edge on status/danger-bg banners, a step or two past the wash (propolis/150 light, propolis/800 dark).",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:18:1290"
+        }
+      }
+    },
+    "info": {
+      "$type": "color",
+      "$value": "{meadow.bluebell-text}",
+      "$description": "Info dots, icons and text, drawn from bluebell. Always with a label.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:126"
+        }
+      }
+    },
+    "info-bg": {
+      "$type": "color",
+      "$value": "{palette.bluebell.850}",
+      "$description": "Info banner background: pastel bluebell wash (bluebell/100 light, bluebell/850 dark). Pair with status/info-edge.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:127"
+        }
+      }
+    },
+    "info-edge": {
+      "$type": "color",
+      "$value": "{palette.bluebell.800}",
+      "$description": "1px inside edge on status/info-bg banners, a step or two past the wash (bluebell/150 light, bluebell/800 dark).",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:18:1280"
+        }
+      }
+    },
+    "success": {
+      "$type": "color",
+      "$value": "{meadow.clover-text}",
+      "$description": "Success dots, icons and text, drawn from clover. Always with a label.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:120"
+        }
+      }
+    },
+    "success-bg": {
+      "$type": "color",
+      "$value": "{palette.clover.850}",
+      "$description": "Success banner background: pastel clover wash (clover/100 light, clover/850 dark). Pair with status/success-edge.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:121"
+        }
+      }
+    },
+    "success-edge": {
+      "$type": "color",
+      "$value": "{palette.clover.800}",
+      "$description": "1px inside edge on status/success-bg banners, a step or two past the wash (clover/150 light, clover/800 dark).",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:18:1295"
+        }
+      }
+    },
+    "success-muted": {
+      "$type": "color",
+      "$value": "{palette.clover.800}",
+      "$description": "The normal state in a bar that also shows danger and warning. Pale so the problems stand out, and so green and red differ in lightness for red-green colour blindness. Fills only.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:896:136247"
+        }
+      }
+    },
+    "warning": {
+      "$type": "color",
+      "$value": "{meadow.honey-text}",
+      "$description": "Warning dots, icons and text, drawn from honey. Always with a label.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:122"
+        }
+      }
+    },
+    "warning-bg": {
+      "$type": "color",
+      "$value": "{palette.honey.850}",
+      "$description": "Warning banner background: pastel honey wash (honey/100 light, honey/850 dark). Pair with status/warning-edge.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:123"
+        }
+      }
+    },
+    "warning-edge": {
+      "$type": "color",
+      "$value": "{palette.honey.800}",
+      "$description": "1px inside edge on status/warning-bg banners, a step or two past the wash (honey/150 light, honey/800 dark).",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:18:1285"
+        }
+      }
+    },
+    "warning-fill": {
+      "$type": "color",
+      "$value": "{palette.honey.400}",
+      "$description": "Warning bars and segments that can sit next to danger. Lighter than status/warning so the two can be told apart, including with red-green colour blindness. Fills only: text and dots keep status/warning.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:892:52522"
+        }
+      }
+    }
+  },
+  "syntax": {
+    "comment": {
+      "$type": "color",
+      "$value": "{palette.wax.400}",
+      "$description": "Comments (wax, upright). Light: 4.9:1 on bg/inset, 5.3:1 on bg/surface. Dark: 4.8:1 on bg/inset, 4.3:1 on bg/surface.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:135"
+        }
+      }
+    },
+    "function": {
+      "$type": "color",
+      "$value": "{meadow.bluebell-text}",
+      "$description": "GraphQL and code functions (bluebell); 4.5:1+ on bg/inset and bg/surface.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:132"
+        }
+      }
+    },
+    "keyword": {
+      "$type": "color",
+      "$value": "{meadow.borage-text}",
+      "$description": "GraphQL and code keywords (borage); 4.5:1+ on bg/inset and bg/surface.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:130"
+        }
+      }
+    },
+    "number": {
+      "$type": "color",
+      "$value": "{meadow.honey-text}",
+      "$description": "GraphQL and code numbers (honey); 4.5:1+ on bg/inset and bg/surface.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:134"
+        }
+      }
+    },
+    "punctuation": {
+      "$type": "color",
+      "$value": "{palette.wax.300}",
+      "$description": "GraphQL and code punctuation (wax); 4.5:1+ on bg/inset and bg/surface.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:136"
+        }
+      }
+    },
+    "string": {
+      "$type": "color",
+      "$value": "{palette.pollen.400}",
+      "$description": "GraphQL and code strings (pollen); 4.5:1+ on bg/inset and bg/surface.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:131"
+        }
+      }
+    },
+    "type": {
+      "$type": "color",
+      "$value": "{meadow.heather-text}",
+      "$description": "GraphQL and code types (heather); 4.5:1+ on bg/inset and bg/surface.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:133"
+        }
+      }
+    }
+  },
+  "text": {
+    "disabled": {
+      "$type": "color",
+      "$value": "{palette.wax.600}",
+      "$description": "Disabled labels; pair with a reason.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:103"
+        }
+      }
+    },
+    "link": {
+      "$type": "color",
+      "$value": "{palette.pollen.200}",
+      "$description": "Inline links. In light, ink text with a link/underline; in dark, Pollen text.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:104"
+        }
+      }
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "{palette.wax.50}",
+      "$description": "Body text, headings, values. 16.7:1 light, 14.1:1 dark on bg/surface.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:100"
+        }
+      }
+    },
+    "secondary": {
+      "$type": "color",
+      "$value": "{palette.wax.300}",
+      "$description": "Labels, descriptions, overlines, column headers. 7.5:1 light, 7.1:1 dark on bg/surface.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:101"
+        }
+      }
+    },
+    "tertiary": {
+      "$type": "color",
+      "$value": "{palette.wax.400}",
+      "$description": "Timestamps, metadata, placeholders. Light: 4.7:1 on bg/surface, 4.4:1 on bg/inset. Dark: 4.3:1 on bg/surface. Keep it to 12px+ metadata.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:102"
+        }
+      }
+    }
+  }
+}

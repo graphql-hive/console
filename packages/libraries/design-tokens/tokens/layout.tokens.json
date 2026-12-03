@@ -1,0 +1,188 @@
+{
+  "radius": {
+    "full": {
+      "$type": "dimension",
+      "$value": {
+        "value": 9999,
+        "unit": "px"
+      },
+      "$description": "Status dots, toggles, avatars, progress bars.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:155"
+        }
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "Cards and panels.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:153"
+        }
+      }
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Buttons, inputs, menu items, tracks.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:152"
+        }
+      }
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Tags, kbd hints, checkboxes, segments inside a track.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:151"
+        }
+      }
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Dialogs, large hero panels.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:154"
+        }
+      }
+    }
+  },
+  "space": {
+    "1": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.25,
+        "unit": "rem"
+      },
+      "$description": "Icon-to-label gap.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:143"
+        }
+      }
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.5,
+        "unit": "rem"
+      },
+      "$description": "Inline gaps, card-to-card gap in dense grids.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:144"
+        }
+      }
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.75,
+        "unit": "rem"
+      },
+      "$description": "Card padding in dense views, cell padding.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:145"
+        }
+      }
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      },
+      "$description": "Default card padding.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:146"
+        }
+      }
+    },
+    "5": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.25,
+        "unit": "rem"
+      },
+      "$description": "Card padding on overview pages.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:147"
+        }
+      }
+    },
+    "6": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      },
+      "$description": "Section gaps.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:148"
+        }
+      }
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "rem"
+      },
+      "$description": "Page gutters.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:149"
+        }
+      }
+    },
+    "10": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2.5,
+        "unit": "rem"
+      },
+      "$description": "Page right padding, gap between margin notes.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:771:69751"
+        }
+      }
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "rem"
+      },
+      "$description": "Large layout separation.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:150"
+        }
+      }
+    }
+  }
+}

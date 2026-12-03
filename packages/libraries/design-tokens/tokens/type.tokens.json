@@ -1,0 +1,1024 @@
+{
+  "font": {
+    "mono": {
+      "$type": "fontFamily",
+      "$value": [
+        "JetBrains Mono Variable",
+        "JetBrains Mono",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "monospace"
+      ],
+      "$description": "Family for the code and code-small text styles.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:77:5154",
+          "family": "JetBrains Mono"
+        }
+      }
+    },
+    "sans": {
+      "$type": "fontFamily",
+      "$value": [
+        "Instrument Sans Variable",
+        "Instrument Sans",
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif"
+      ],
+      "$description": "Family for the sans text styles: names, labels, values, statuses and actions.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:77:5153",
+          "family": "Instrument Sans"
+        }
+      }
+    },
+    "serif": {
+      "$type": "fontFamily",
+      "$value": ["Redaction", "Georgia", "serif"],
+      "$description": "Family for the voice-* text styles: sentences, questions and explanations, where the app is talking to you.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:415:2",
+          "family": "Redaction"
+        }
+      }
+    }
+  },
+  "type": {
+    "body-dense": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.125,
+          "unit": "rem"
+        },
+        "$description": "Line height of the body-dense text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5171"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.8125,
+          "unit": "rem"
+        },
+        "$description": "Font size of the body-dense text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5170"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight of the body-dense text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5172"
+          }
+        }
+      }
+    },
+    "body": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$description": "Line height of the body text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5168"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "$description": "Font size of the body text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5167"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight of the body text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5169"
+          }
+        }
+      }
+    },
+    "code-small": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "Line height of the code-small text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5183"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.6875,
+          "unit": "rem"
+        },
+        "$description": "Font size of the code-small text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5182"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight of the code-small text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5184"
+          }
+        }
+      }
+    },
+    "code": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$description": "Line height of the code text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5180"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.8125,
+          "unit": "rem"
+        },
+        "$description": "Font size of the code text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5179"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight of the code text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5181"
+          }
+        }
+      }
+    },
+    "display": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.25,
+          "unit": "rem"
+        },
+        "$description": "Line height of the display text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5156"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.875,
+          "unit": "rem"
+        },
+        "$description": "Font size of the display text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5155"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "Font weight of the display text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5157"
+          }
+        }
+      }
+    },
+    "heading": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.375,
+          "unit": "rem"
+        },
+        "$description": "Line height of the heading text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5162"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.9375,
+          "unit": "rem"
+        },
+        "$description": "Font size of the heading text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5161"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "Font weight of the heading text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5163"
+          }
+        }
+      }
+    },
+    "label": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "Line height of the label text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5174"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        },
+        "$description": "Font size of the label text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5173"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "Font weight of the label text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5175"
+          }
+        }
+      }
+    },
+    "metric": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "rem"
+        },
+        "$description": "Line height of the metric text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5165"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.625,
+          "unit": "rem"
+        },
+        "$description": "Font size of the metric text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5164"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "Font weight of the metric text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5166"
+          }
+        }
+      }
+    },
+    "overline": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "Line height of the overline text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5177"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.6875,
+          "unit": "rem"
+        },
+        "$description": "Font size of the overline text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5176"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "Font weight of the overline text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5178"
+          }
+        }
+      }
+    },
+    "title": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.75,
+          "unit": "rem"
+        },
+        "$description": "Line height of the title text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5159"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$description": "Font size of the title text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5158"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "Font weight of the title text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:77:5160"
+          }
+        }
+      }
+    },
+    "voice-body-dense": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$description": "Line height of the voice-body-dense text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:28"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "$description": "Font size of the voice-body-dense text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:27"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight of the voice-body-dense text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:29"
+          }
+        }
+      }
+    },
+    "voice-body": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$description": "Line height of the voice-body text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:24"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.9375,
+          "unit": "rem"
+        },
+        "$description": "Font size of the voice-body text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:23"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight of the voice-body text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:25"
+          }
+        }
+      }
+    },
+    "voice-display": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.25,
+          "unit": "rem"
+        },
+        "$description": "Line height of the voice-display text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:8"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.875,
+          "unit": "rem"
+        },
+        "$description": "Font size of the voice-display text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:7"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight of the voice-display text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:9"
+          }
+        }
+      }
+    },
+    "voice-heading": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.375,
+          "unit": "rem"
+        },
+        "$description": "Line height of the voice-heading text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:16"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "Font size of the voice-heading text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:15"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 700,
+        "$description": "Font weight of the voice-heading text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:17"
+          }
+        }
+      }
+    },
+    "voice-hero": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 3.125,
+          "unit": "rem"
+        },
+        "$description": "Line height of the voice-hero text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:4"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.75,
+          "unit": "rem"
+        },
+        "$description": "Font size of the voice-hero text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:3"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight of the voice-hero text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:5"
+          }
+        }
+      }
+    },
+    "voice-lede": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.5,
+          "unit": "rem"
+        },
+        "$description": "Line height of the voice-lede text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:20"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "Font size of the voice-lede text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:19"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight of the voice-lede text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:21"
+          }
+        }
+      }
+    },
+    "voice-title": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.75,
+          "unit": "rem"
+        },
+        "$description": "Line height of the voice-title text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:12"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$description": "Font size of the voice-title text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:11"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight of the voice-title text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:415:13"
+          }
+        }
+      }
+    }
+  },
+  "typography": {
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.body.size}",
+        "fontWeight": "{type.body.weight}",
+        "lineHeight": 1.4286,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Default UI text. 14/20, 400.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:8150244cfcd0063cee080967389a3406d1ce80d8,"
+        }
+      }
+    },
+    "body-dense": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.body-dense.size}",
+        "fontWeight": "{type.body-dense.weight}",
+        "lineHeight": 1.3846,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Table cells and dense lists. 13/18, 400.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:4a149d0a6f8d858a251afc4c7860e6cd6dacca22,"
+        }
+      }
+    },
+    "code": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.mono}",
+        "fontSize": "{type.code.size}",
+        "fontWeight": "{type.code.weight}",
+        "lineHeight": 1.5385,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Code blocks. JetBrains Mono 13/20.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:2756be1dfb20758e9b95da2c83b5ca2acd2ce855,"
+        }
+      }
+    },
+    "code-small": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.mono}",
+        "fontSize": "{type.code-small.size}",
+        "fontWeight": "{type.code-small.weight}",
+        "lineHeight": 1.4545,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "IDs, hashes, schema coordinates. JetBrains Mono 11/16.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:97fe919594835c82ea64394647f1e8e2ff900107,"
+        }
+      }
+    },
+    "display": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.display.size}",
+        "fontWeight": "{type.display.weight}",
+        "lineHeight": 1.2,
+        "letterSpacing": {
+          "value": -0.6,
+          "unit": "px"
+        }
+      },
+      "$description": "Page titles. 30/36, 600, -2% tracking.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:2fb6b83ba7be23bd50e0c95a57ae12bb7611540c,"
+        }
+      }
+    },
+    "heading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.heading.size}",
+        "fontWeight": "{type.heading.weight}",
+        "lineHeight": 1.4667,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Card titles. 15/22, 600.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:9802a5868dbe5cb220d90e8888a09fafc5b9705c,"
+        }
+      }
+    },
+    "label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.label.size}",
+        "fontWeight": "{type.label.weight}",
+        "lineHeight": 1.3333,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Form labels. 12/16, 500.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:6cc02ed0e98b67e8750b9fad6acd7aa9985d33dc,"
+        }
+      }
+    },
+    "metric": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.metric.size}",
+        "fontWeight": "{type.metric.weight}",
+        "lineHeight": 1.2308,
+        "letterSpacing": {
+          "value": -0.26,
+          "unit": "px"
+        }
+      },
+      "$description": "Big numbers in metric cards. 26/32, 600, -1% tracking. Use tabular figures.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:065d83dbf8bd7ceaef085589bf35f8687346c016,"
+        }
+      }
+    },
+    "overline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.overline.size}",
+        "fontWeight": "{type.overline.weight}",
+        "lineHeight": 1.4545,
+        "letterSpacing": {
+          "value": 0.88,
+          "unit": "px"
+        }
+      },
+      "$description": "Column headers and group headings. 11/16, 500, uppercase, 8% tracking.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:2809bbc09c268f04b45f99eda30de6439acc842f,",
+          "textCase": "UPPER"
+        }
+      }
+    },
+    "title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.title.size}",
+        "fontWeight": "{type.title.weight}",
+        "lineHeight": 1.4,
+        "letterSpacing": {
+          "value": -0.2,
+          "unit": "px"
+        }
+      },
+      "$description": "Section and dialog titles. 20/28, 600, -1% tracking.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:da9cbabbf075c06b1014394aee74b01b078ec4f0,"
+        }
+      }
+    },
+    "voice-body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.serif}",
+        "fontSize": "{type.voice-body.size}",
+        "fontWeight": "{type.voice-body.weight}",
+        "lineHeight": 1.3333,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Default voice text: explanations, empty states, dialog bodies. Redaction 15/20, 400. Replaces body (14/20) where the app is talking.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:8518b5826e2ab463a74cf5117a1312c43654326f,"
+        }
+      }
+    },
+    "voice-body-dense": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.serif}",
+        "fontSize": "{type.voice-body-dense.size}",
+        "fontWeight": "{type.voice-body-dense.weight}",
+        "lineHeight": 1.4286,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Smallest voice text: notes, tooltips, helper sentences. Redaction 14/20, 400. Never set voice text smaller than this.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:23cb435188372ff4a29aa204e208ef83ac5ab4a3,"
+        }
+      }
+    },
+    "voice-display": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.serif}",
+        "fontSize": "{type.voice-display.size}",
+        "fontWeight": "{type.voice-display.weight}",
+        "lineHeight": 1.2,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Page titles that are a statement, not a place name. Redaction 30/36, 400.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:ae16be3ebe231cfaed8a52e189e4c02e2b76a3e9,"
+        }
+      }
+    },
+    "voice-heading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.serif}",
+        "fontSize": "{type.voice-heading.size}",
+        "fontWeight": "{type.voice-heading.weight}",
+        "lineHeight": 1.375,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Titles the app speaks: questions and prompts in explainers and dialogs. Redaction 16/22, 700.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:b849353b9e9c09b5213c6ef79b4631af7fcc7a44,"
+        }
+      }
+    },
+    "voice-hero": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.serif}",
+        "fontSize": "{type.voice-hero.size}",
+        "fontWeight": "{type.voice-hero.weight}",
+        "lineHeight": 1.1364,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Headline statements on overview pages, when the app is talking. Redaction 44/50, 400.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:c688e8c436cddbc84642615e32768bb54c0ea962,"
+        }
+      }
+    },
+    "voice-lede": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.serif}",
+        "fontSize": "{type.voice-lede.size}",
+        "fontWeight": "{type.voice-lede.weight}",
+        "lineHeight": 1.5,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "The sentence under a page title, and prominent explanations. Redaction 16/24, 400.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:ed137c2f11b30dc28c0aebe193cad5c3518cf8d3,"
+        }
+      }
+    },
+    "voice-title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.serif}",
+        "fontSize": "{type.voice-title.size}",
+        "fontWeight": "{type.voice-title.weight}",
+        "lineHeight": 1.4,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Large ledes and summary sentences. Redaction 20/28, 400.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:9d2cd473bb07ef5ed62ee67dac073a6cb4d2eb66,"
+        }
+      }
+    }
+  }
+}

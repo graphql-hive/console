@@ -10,9 +10,17 @@
   "license": "MIT",
   "private": true,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css"
   },
   "scripts": {
+    "generate": "node scripts/generate.ts",
     "typecheck": "tsc --noEmit"
-  }
+  },
+  "devDependencies": {
+    "prettier": "catalog:"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
 }
