@@ -8,9 +8,12 @@ import {
   MenuHeadAction,
   MenuItem,
   MenuLink,
+  MenuSectionHead,
   MenuSwitchItem,
 } from './menu';
+import { MenuEmptyState, MenuFooter, MenuHint, MenuPanelHead, MenuSkeletonRow } from './menu-panel';
 import * as foundations from '../foundations/foundations.css';
+import * as preview from './menu.preview.css';
 
 export const nav: NavPath = 'Floating/Menu';
 
@@ -116,5 +119,44 @@ export const Groups = createPreview(() => (
       <MenuDivider />
       <MenuLink href="#all">All activity</MenuLink>
     </Menu>
+  </div>
+));
+
+export const PanelParts = createPreview(() => (
+  <div className={foundations.page}>
+    <div className={preview.panel}>
+      <MenuPanelHead
+        tag="the-guild"
+        action={<Button iconOnly icon="dots-three" label="More" variant="ghost" size="sm" />}
+      >
+        Projects
+      </MenuPanelHead>
+      <div className={preview.body}>
+        <MenuSectionHead>Loading</MenuSectionHead>
+        <MenuSkeletonRow length="long" />
+        <MenuSkeletonRow lines="two" />
+        <MenuSkeletonRow length="short" />
+        <MenuSectionHead>Empty</MenuSectionHead>
+        <MenuEmptyState
+          icon="cube"
+          title="No projects yet"
+          action={
+            <Button variant="soft" size="sm">
+              New project
+            </Button>
+          }
+        >
+          A project is one GraphQL API. Create one to get targets for production, staging and
+          development.
+        </MenuEmptyState>
+        <MenuEmptyState icon="target" title="No targets yet" dimmed>
+          Targets show up here once a project exists.
+        </MenuEmptyState>
+      </div>
+      <MenuFooter end={<MenuHint keys={['esc']}>close</MenuHint>}>
+        <MenuHint keys={['↑', '↓']}>move</MenuHint>
+        <MenuHint keys={['↵']}>open</MenuHint>
+      </MenuFooter>
+    </div>
   </div>
 ));
