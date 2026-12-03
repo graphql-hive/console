@@ -519,9 +519,6 @@ importers:
         specifier: 'catalog:'
         version: 3.4.2
     devDependencies:
-      '@graphql-hive/gateway':
-        specifier: 3.0.0
-        version: 3.0.0(@aws-crypto/sha256-js@5.2.0)(@aws-sdk/credential-providers@3.1035.0)(@aws-sdk/util-format-url@3.972.13)(@smithy/protocol-http@5.4.3)(@smithy/signature-v4@5.7.5)(@types/ioredis-mock@8.2.5)(@types/node@26.6.6)(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(prom-client@15.1.3)
       '@types/js-yaml':
         specifier: 4.0.9
         version: 4.0.9
@@ -3119,11 +3116,6 @@ packages:
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
     engines: {node: '>=0.1.90'}
 
-  '@commander-js/extra-typings@15.1.0':
-    resolution: {integrity: sha512-FsI7l5tFON52RyyDKyCkvwFl+peHZuP5TZ7AhxbDFGo/5T6KQd4+KE48aJ8jrDSSAQDvZ8hYKX47fmwZ5bGFNw==}
-    peerDependencies:
-      commander: ~15.1.0
-
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
@@ -3315,21 +3307,6 @@ packages:
       '@envelop/core': ^6.0.1
       graphql: 17.1.0
 
-  '@envelop/prometheus@15.0.1':
-    resolution: {integrity: sha512-KJQex8jIVsHxp+4rOs7hffx06aoiTJScEv/KPUEA6W4jXEbeUorIs6oARwTT8F2gRyCak+WGDo1Qqd6oRDVyQA==}
-    engines: {node: '>=22.15.0'}
-    peerDependencies:
-      '@envelop/core': ^6.0.1
-      graphql: 17.1.0
-      prom-client: ^15.0.0
-
-  '@envelop/rate-limiter@11.0.1':
-    resolution: {integrity: sha512-GQmIvdqPrTBhi1JO6GllT6eMrZqdLd2R3Er3DaA2cX+OFYJGjlpxeM8A5DXDc6ZkJfEKWqDjgMDgRucrfW/DKw==}
-    engines: {node: '>=22.15.0'}
-    peerDependencies:
-      '@envelop/core': ^6.0.1
-      graphql: 17.1.0
-
   '@envelop/response-cache@10.0.1':
     resolution: {integrity: sha512-VUwsk6e16d+MKInkE7B+gGufKOiGxxVrttq5Mqbsl6ryQ9jPFteH8IRppjxOQdfWq00yo/HRtg+feVWbNU2rMQ==}
     engines: {node: '>=22.15.0'}
@@ -3508,10 +3485,6 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
-
-  '@escape.tech/graphql-armor-block-field-suggestions@3.0.1':
-    resolution: {integrity: sha512-pZ+5aFgGW/pUul7nDOZ3PoeWAd9kLDspQ0R+fpz2aTjdIT0yI+f+ZbAGeTVmr5RypRDwjwokG/HjWoxTYTcRwQ==}
-    engines: {node: '>=18.0.0'}
 
   '@escape.tech/graphql-armor-max-aliases@2.6.2':
     resolution: {integrity: sha512-SDk7pAzY6gutsdZ3NlyY55RrytrCPxJJxSN/DBfIGKphTrfBvKQWTnioQ9OlLP9kPjCE6XM5UWwGt7uqbpKSYA==}
@@ -3785,17 +3758,6 @@ packages:
     peerDependencies:
       graphql: 17.1.0
 
-  '@graphql-hive/gateway@3.0.0':
-    resolution: {integrity: sha512-2Cua6XPElJ6DwnBIfWH/bgeRI41hOzSEfJt20gYQcWbFtnXOKwMesYo1ALXJQTimWdtsUmULtmG+5cOkiEJq9g==}
-    engines: {node: '>=22.15.0'}
-    hasBin: true
-    peerDependencies:
-      graphql: 17.1.0
-
-  '@graphql-hive/importer@3.0.0':
-    resolution: {integrity: sha512-4Rspu0Twgy0GQthtb1oVHITykz9HvNPYgBVLqldJHBW02RK4ClYE4gch5MiNIbIO2+yv6CfGquLwJwA3pQQXKQ==}
-    engines: {node: '>=22.15.0'}
-
   '@graphql-hive/logger@1.1.1':
     resolution: {integrity: sha512-fVUlEQCpnJnR/KJeEDHZbEDwEq4fMNTjKvicauCFMfxPLlcpIWdrscXpI/azwQkpsARyWPV0RnwdgjZIrFBmwQ==}
     engines: {node: '>=20.0.0'}
@@ -3825,12 +3787,6 @@ packages:
         optional: true
       winston:
         optional: true
-
-  '@graphql-hive/plugin-aws-sigv4@3.0.0':
-    resolution: {integrity: sha512-aglLSB0V7euKu5VEF4hlAqsyrRfuec88eSR0igXgqYkrxmWFLMRz8uVH2LkBCRtef31WFHoM+b9Hjpwgd9Ac+w==}
-    engines: {node: '>=22.15.0'}
-    peerDependencies:
-      graphql: 17.1.0
 
   '@graphql-hive/plugin-opentelemetry@2.0.0':
     resolution: {integrity: sha512-rZLe+toR9TZk/vlQ5jX79exIcw53OKnrfLimiQj1VjLD1WeUtH47hC6j0V5BbDJQ4xxctHOe1SpvVmUiav0W3Q==}
@@ -3867,12 +3823,6 @@ packages:
         optional: true
       ioredis:
         optional: true
-
-  '@graphql-hive/render-laboratory@0.1.22':
-    resolution: {integrity: sha512-tI4l1YyBkChJlNyyEKT3+PHi0lrmltMeMa6j4/Jmc7RHj2cAdEvHETFzWDMjIm8Ym0M6V2ApfLbsNRYA1H+4ag==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      graphql-yoga: ^5
 
   '@graphql-hive/router-query-planner@0.0.56':
     resolution: {integrity: sha512-L2unkOd6HwQis5DqUYXJkpOyIiTYy+IpwZYR4ikJfmp/ZIi4BiJ3+BCxQulTzdPMCTxtfOXIOR/q642wl3wKjg==}
@@ -4021,52 +3971,6 @@ packages:
     peerDependencies:
       graphql: 17.1.0
 
-  '@graphql-mesh/cache-cfw-kv@0.108.3':
-    resolution: {integrity: sha512-7m7VrC2XMT3oM6TRe6kOdmW9RQku9A0T0UpdHDo27IHRv7cN6SBZsYkwhEYyOn01i2RSNa9bSxm9uGG8ydVedQ==}
-    engines: {node: '>=16.0.0'}
-    peerDependencies:
-      graphql: 17.1.0
-
-  '@graphql-mesh/cache-inmemory-lru@0.11.3':
-    resolution: {integrity: sha512-6bOI/3Z7wgCKIU0ht1RaoGrXXubuCoU3dE8Ku3tRiBn0U077fQ4AvwkBcBLXQzJNNGiLKrq72DKozpF4xR8/2w==}
-    engines: {node: '>=16.0.0'}
-    peerDependencies:
-      graphql: 17.1.0
-
-  '@graphql-mesh/cache-localforage@0.108.3':
-    resolution: {integrity: sha512-MnBs2G6OVWiNUP32NG/vpEOPjuRZHyVtO68LAlNgaK9CEcHBmyh78PodEVQB+mRguZUMwLGW967cDGZIA4lTsA==}
-    engines: {node: '>=16.0.0'}
-    peerDependencies:
-      graphql: 17.1.0
-
-  '@graphql-mesh/cache-redis@0.108.3':
-    resolution: {integrity: sha512-ZnQzRUm1KPx9hxH8bIABLUyAzmhMoly2AJ6mG0Ge7qypwT15HmMkgG4E/7Lo2KRlQDWxmDBaxbiA2OSMxtvEcw==}
-    engines: {node: '>=16.0.0'}
-    peerDependencies:
-      '@aws-crypto/sha256-js': '>=3.0.0'
-      '@aws-sdk/credential-providers': '>=3.0.0'
-      '@aws-sdk/util-format-url': '>=3.0.0'
-      '@smithy/protocol-http': '>=3.0.0'
-      '@smithy/signature-v4': '>=2.0.0'
-      graphql: 17.1.0
-    peerDependenciesMeta:
-      '@aws-crypto/sha256-js':
-        optional: true
-      '@aws-sdk/credential-providers':
-        optional: true
-      '@aws-sdk/util-format-url':
-        optional: true
-      '@smithy/protocol-http':
-        optional: true
-      '@smithy/signature-v4':
-        optional: true
-
-  '@graphql-mesh/cache-upstash-redis@0.4.3':
-    resolution: {integrity: sha512-X0MStFt3lNJzPeSbsH7aVwmSizh8qm+2TwJ0xnXpr8nqaWNXkDLV5yIjXY5YgG0WjZfTzEdk83HApgZk82wPRQ==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      graphql: 17.1.0
-
   '@graphql-mesh/cross-helpers@0.4.18':
     resolution: {integrity: sha512-0Tl+SvmpCzzq4QTcPDkIoSdqfTz+XfYj8PS4vEV/WMxsNe7TaZT9/f227PQ2PPzpfiBGc+jgpQtlIGARTyml/w==}
     engines: {node: '>=16.0.0'}
@@ -4085,39 +3989,8 @@ packages:
     peerDependencies:
       graphql: 17.1.0
 
-  '@graphql-mesh/plugin-http-cache@0.108.3':
-    resolution: {integrity: sha512-Kve10iUAc+QTFEvsiFGyFpsu5LozPWRybzUdRdJU+8HdK0+qWq4bQWq5OWaCQ3n5BNtJdEFgBOJM5Ut0y6fcQA==}
-    engines: {node: '>=16.0.0'}
-    peerDependencies:
-      graphql: 17.1.0
-
-  '@graphql-mesh/plugin-jit@0.5.3':
-    resolution: {integrity: sha512-7SKegB1PVYsSlmTsfjVueD0ItYjSqSU5jFesI3W8nkUS9f7PZzAw3uoTCL+oKZCj7Y8WG8k4PDxvvtdAJdDW+Q==}
-    engines: {node: '>=16.0.0'}
-    peerDependencies:
-      graphql: 17.1.0
-
-  '@graphql-mesh/plugin-jwt-auth@3.0.0':
-    resolution: {integrity: sha512-XWc7iF/fhje67vdO3ptuxBVh1lflVVNrO8B1gIy5mkbnKW+dPKptwwjlVlnDnUhsBTCUDrlgEiN82mHRP8yQKA==}
-    engines: {node: '>=22.15.0'}
-    peerDependencies:
-      graphql: 17.1.0
-
-  '@graphql-mesh/plugin-prometheus@3.0.0':
-    resolution: {integrity: sha512-cOfcopI24vJF5XlJNG7Wvg0BxuMZXcIP98UI6OlZoDaivBcL7vF+9SOKCCncyy53dWqXXhHra/ghSEq35ZrAdg==}
-    engines: {node: '>=22.15.0'}
-    peerDependencies:
-      graphql: 17.1.0
-      prom-client: ^13 || ^14.0.0 || ^15.0.0
-
   '@graphql-mesh/plugin-response-cache@0.107.4':
     resolution: {integrity: sha512-9QrzJvyI/nigdMC0L+ajuXnKYFsq5FKyEKgRIYF73JyM/IWFpPZ0Qs5dIgQQVYBBj28UzhYwf2A/TcE+OvUeAw==}
-    engines: {node: '>=16.0.0'}
-    peerDependencies:
-      graphql: 17.1.0
-
-  '@graphql-mesh/plugin-snapshot@0.107.3':
-    resolution: {integrity: sha512-wuikeYHdaj2kVVQ3IxRm6rC0P5/li5v9LCcSbwsu5xPFjjU0GjuWCf0V4TS3x6m7LluKv23uzLmvJEWfSg+8ZQ==}
     engines: {node: '>=16.0.0'}
     peerDependencies:
       graphql: 17.1.0
@@ -4130,24 +4003,6 @@ packages:
 
   '@graphql-mesh/transport-common@2.0.0':
     resolution: {integrity: sha512-tJXev9dXurDeCTIp1/z/nlF468L+XjR79H8KYq7yVYvkUScXYgG6WvdgpMFzSXNuVttrRfyMtXpKkAWselz3tA==}
-    engines: {node: '>=22.15.0'}
-    peerDependencies:
-      graphql: 17.1.0
-
-  '@graphql-mesh/transport-http-callback@2.0.0':
-    resolution: {integrity: sha512-x9K7LZAG/3y7T42Kb2dAAmEml89sL7jel3TpR5B6+mGaJ5TWGpL1JZkrEwnwvLfEArOITA/OchqI/AakbeKL6A==}
-    engines: {node: '>=22.15.0'}
-    peerDependencies:
-      graphql: 17.1.0
-
-  '@graphql-mesh/transport-http@2.0.0':
-    resolution: {integrity: sha512-k4/7OifV/cwlNwPQywi1bgkUFcjzENRr0QdYiu2gfyqp2oPoUgomyiMOFT/mV7v29sfgg2hWjHNUqgnu+/gfzQ==}
-    engines: {node: '>=22.15.0'}
-    peerDependencies:
-      graphql: 17.1.0
-
-  '@graphql-mesh/transport-ws@3.0.0':
-    resolution: {integrity: sha512-fXmwg8aXC29XRy+l5UpABYvQWlcSG+MsH4eb4MbdMNDNAl734ztBziieRCZ2nKgqV+WLP1aFfcq+7aZMPROKiQ==}
     engines: {node: '>=22.15.0'}
     peerDependencies:
       graphql: 17.1.0
@@ -4560,27 +4415,12 @@ packages:
       graphql: 17.1.0
       graphql-yoga: ^6.1.1
 
-  '@graphql-yoga/plugin-jwt@4.1.1':
-    resolution: {integrity: sha512-E2X5dxkZviRF1JQFcXMpLZtC+Bp9nkxq2bowC3hNqw3p/dFSgEcg0sdMfON6r4Qd17QA35oCpJBQdTQKHQFTAw==}
-    engines: {node: '>=22.15.0'}
-    peerDependencies:
-      graphql: 17.1.0
-      graphql-yoga: ^6.1.1
-
   '@graphql-yoga/plugin-persisted-operations@4.1.1':
     resolution: {integrity: sha512-pnFWY7sQRFrNRFBTwyS8GPyG2+S2959RSq9N4sH/ETY7ULBCoKXmIE5BnE825qhWaiCf8Z4NcVwq/jQjiMh/Tw==}
     engines: {node: '>=22.15.0'}
     peerDependencies:
       graphql: 17.1.0
       graphql-yoga: ^6.1.1
-
-  '@graphql-yoga/plugin-prometheus@7.1.1':
-    resolution: {integrity: sha512-Bs1ZMzFFbzQTeotpY7X9XYrs/p+6+0MrCEmokOp5z3ymah3ReWy0wyt87/Ab3xBHvi5n9wbC/hhgHX8pNPTs8g==}
-    engines: {node: '>=22.15.0'}
-    peerDependencies:
-      graphql: 17.1.0
-      graphql-yoga: ^6.1.1
-      prom-client: ^15.0.0
 
   '@graphql-yoga/plugin-response-cache@3.26.4':
     resolution: {integrity: sha512-xGfjvLKVOyES4JZN72TU+NPdfEmYs4fjX82llmjxOPVMPhEOIav70+VoOumQc936Si1GzJR+mTjam4+nFzE7lg==}
@@ -4601,12 +4441,6 @@ packages:
     engines: {node: '>=22.15.0'}
     peerDependencies:
       ioredis: 6.0.0
-
-  '@graphql-yoga/render-graphiql@6.1.1':
-    resolution: {integrity: sha512-FW3IjwQti2Py+dmsvcdeuPyX7THKj4N00SdvKTsAFz5z7ZKi7TXvjcU9FVwvoxByByvHZS9sJKVR1Cw7nfmUJA==}
-    engines: {node: '>=22.15.0'}
-    peerDependencies:
-      graphql-yoga: ^6.1.1
 
   '@graphql-yoga/subscription@5.1.1':
     resolution: {integrity: sha512-I48DpyPTxYzmO5TwvKOXxiLI/tsbyeYNhb4/6/oJEBn6nlb8snHL0G0Fw1LC2ApNW1QKYuCPRDTp9yUwVBqhNQ==}
@@ -5506,19 +5340,6 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.11.0'
 
-  '@opentelemetry/context-zone-peer-dep@3.1.1':
-    resolution: {integrity: sha512-9WDXUPPQO5rla5608/X/ueLt1byca3ywnTE8lrHIqxvpz7ssDZXkvHdWzXN39C6ouyWdL5/46Jid9MuVuSYtKQ==}
-    engines: {node: '>=22.15.0'}
-    peerDependencies:
-      '@opentelemetry/api': '>=1.0.0 <1.11.0'
-      zone.js: ^0.10.2 || ^0.11.0 || ^0.12.0 || ^0.13.0 || ^0.14.0 || ^0.15.0 || ^0.16.0
-
-  '@opentelemetry/context-zone@3.1.1':
-    resolution: {integrity: sha512-43afUuUPlcHx2g5L5S+QKWnMffhQUoueC9xQnAvfQtA51ioV6ivknL0sZp/j9ID4mc4sEmdgJkkvCmY1b+uAJw==}
-    engines: {node: '>=22.15.0'}
-    peerDependencies:
-      '@opentelemetry/api': '>=1.0.0 <1.11.0'
-
   '@opentelemetry/core@1.30.1':
     resolution: {integrity: sha512-OOCM2C/QIURhJMuKaekP3TRBxBKxG/TWWA0TL2J6nXUtDnuCtccy49LUJF8xPFXMX+0LMcxFpCo8M9cGY1W6rQ==}
     engines: {node: '>=14'}
@@ -6044,12 +5865,6 @@ packages:
     engines: {node: '>=22.15.0'}
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
-
-  '@opentelemetry/sampler-jaeger-remote@0.301.2':
-    resolution: {integrity: sha512-g1NImA9tPWGtcGuKBWKDIUmVUekBL3QdMUbfuZu6rEadRhrebL4CE/7F8M3aWUlCPWmk8iGeGek6aZeoM2EvYQ==}
-    engines: {node: '>=22.15.0'}
-    peerDependencies:
-      '@opentelemetry/api': ^1.10.0
 
   '@opentelemetry/sdk-logs@0.220.0':
     resolution: {integrity: sha512-WywcTkQtv2iNmt+6y5Kcd4rzvx9bLVsBa2Nwcmg01IUaBTkTow3W4d9KE5vNBpEDtb9tp21WcRBY/lANRrApYA==}
@@ -8544,9 +8359,6 @@ packages:
   '@types/bcryptjs@2.4.6':
     resolution: {integrity: sha512-9xlo6R2qDs5uixm0bcIqCeMCE6HiQsIyel9KQySStiyqNl2tnj2mP3DX1Nf56MD6KMenNNlBBsy3LJ7gUEQPXQ==}
 
-  '@types/body-parser@1.19.6':
-    resolution: {integrity: sha512-HLFeCYgz89uk22N5Qg3dvGvsv46B8GLvKKo1zKG4NybA8U2DiEO3w9lqGg29t/tfLRJpJ6iQxnVw4OnB7MoM9g==}
-
   '@types/buffers@0.1.31':
     resolution: {integrity: sha512-wEZBb3o0Kh5RAj3V172vJCcxaCV8C2HJ7YLBBlG5Mwue0g4uRg5LWv8C6ap8MyFbXE6UbYEuvtHY7oTWAPeXEw==}
 
@@ -8580,12 +8392,6 @@ packages:
   '@types/estree@1.0.8':
     resolution: {integrity: sha512-dWHzHa2WqEXI/O1E9OjrocMTKJl2mSrEolh1Iomrv6U+JuNwaHXsXx9bLu5gG7BUWFIN0skIQJQ/L1rIex4X6w==}
 
-  '@types/express-serve-static-core@4.19.6':
-    resolution: {integrity: sha512-N4LZ2xG7DatVqhCZzOGb1Yi5lMbXSZcmdLDe9EzSndPV2HpWYWzRbaerl2n27irrm94EPpprqa8KpskPT085+A==}
-
-  '@types/express@4.17.21':
-    resolution: {integrity: sha512-ejlPM315qwLpaQlQDTjPdsUFSc6ZsP4AN6AlWnogPjQ7CVi7PYF3YVz+CY3jE2pwYf7E/7HlDAN0rV2GxTG0HQ==}
-
   '@types/google-protobuf@3.15.12':
     resolution: {integrity: sha512-40um9QqwHjRS92qnOaDpL7RmDK15NuZYo9HihiJRbYkMQZlWnuH8AdvbMy8/o6lgLmKbDUKa+OALCltHdbOTpQ==}
 
@@ -8594,9 +8400,6 @@ packages:
 
   '@types/http-cache-semantics@4.2.0':
     resolution: {integrity: sha512-L3LgimLHXtGkWikKnsPg0/VFx9OGZaC+eN1u4r+OB1XRqH3meBIAVC2zr1WdMH+RHmnRkqliQAOHNJ/E0j/e0Q==}
-
-  '@types/http-errors@2.0.5':
-    resolution: {integrity: sha512-r8Tayk8HJnX0FztbZN7oVqGccWgw98T/0neJphO91KkmOzug1KkofZURD4UaD5uH8AqcFLfdPErnBod0u71/qg==}
 
   '@types/interpret@1.1.4':
     resolution: {integrity: sha512-r+tPKWHYqaxJOYA3Eik0mMi+SEREqOXLmsooRFmc6GHv7nWUDixFtKN+cegvsPlDcEZd9wxsdp041v2imQuvag==}
@@ -8619,9 +8422,6 @@ packages:
   '@types/json5@0.0.29':
     resolution: {integrity: sha512-dRLjCWHYg4oaA77cxO64oO+7JwCwnIzkZPdrrC71jQmQtlhM556pwKo5bUzqvZndkVbeFLIIi+9TC40JNF5hNQ==}
 
-  '@types/jsonwebtoken@9.0.10':
-    resolution: {integrity: sha512-asx5hIG9Qmf/1oStypjanR7iKTv0gXQ1Ov/jfrX6kS/EO0OFni8orbmGCn0672NHR3kXHwpAwR+B368ZGN/2rA==}
-
   '@types/k6@1.2.0':
     resolution: {integrity: sha512-7F/vjekOUCzFi5AY+yYBOL38iEtN9EXufdKOAMFkJsdLryJ3/bB/W9jppED1FO5o7zeaPf8M46ardYPD8xgy/w==}
 
@@ -8642,9 +8442,6 @@ packages:
 
   '@types/memcached@2.2.10':
     resolution: {integrity: sha512-AM9smvZN55Gzs2wRrqeMHVP7KE8KWgCJO/XL5yCly2xF6EKa4YlbpK+cLSAH4NG/Ah64HrlegmGqW8kYws7Vxg==}
-
-  '@types/mime@1.3.5':
-    resolution: {integrity: sha512-/pyBZWSLD2n0dcHE3hq8s8ZvcETHtEuF+3E7XVt0Ig2nvsVQXdghHVcEkIWjy9A0wKfTn97a/PSDYohKIlnP/w==}
 
   '@types/mjml-core@4.7.1':
     resolution: {integrity: sha512-k5IRafi93tyZBGF+0BTrcBDvG47OueI+Q7TC4V4UjGQn0AMVvL3Y+S26QF/UHMmMJW5r1hxLyv3StX2/+FatFg==}
@@ -8691,20 +8488,11 @@ packages:
   '@types/pg@8.15.6':
     resolution: {integrity: sha512-NoaMtzhxOrubeL/7UZuNTrejB4MPAJ0RpxZqXQf2qXuVlTPuG6Y8p4u9dKRaue4yjmC7ZhzVO2/Yyyn25znrPQ==}
 
-  '@types/picomatch@4.0.2':
-    resolution: {integrity: sha512-qHHxQ+P9PysNEGbALT8f8YOSHW0KJu6l2xU8DYY0fu/EmGxXdVnuTLvFUvBgPJMSqXq29SYHveejeAha+4AYgA==}
-
   '@types/pluralize@0.0.33':
     resolution: {integrity: sha512-JOqsl+ZoCpP4e8TDke9W79FDcSgPAR0l6pixx2JHkhnRjvShyYiAYw2LVsnA7K08Y6DeOnaU6ujmENO4os/cYg==}
 
   '@types/prop-types@15.7.5':
     resolution: {integrity: sha512-JCB8C6SnDoQf0cNycqd/35A7MjcnK+ZTqE7judS6o7utxUCg6imJg3QK2qzHKszlTjcj2cn+NwMB2i96ubpj7w==}
-
-  '@types/qs@6.14.0':
-    resolution: {integrity: sha512-eOunJqu0K1923aExK6y8p6fsihYEn/BYuQ4g0CxAAgFc4b/ZLN4CrsRZ55srTdqoiLzU2B2evC+apEIxprEzkQ==}
-
-  '@types/range-parser@1.2.7':
-    resolution: {integrity: sha512-hKormJbkJqzQGhziax5PItDUTMAM9uE2XXQmM37dyd4hVM+5aVl7oVxMVUiVQn2oCQFN/LKCZdvSM0pFRqbSmQ==}
 
   '@types/react-dom@18.3.5':
     resolution: {integrity: sha512-P4t6saawp+b/dFrUr2cvkVsfvPguwsxtH6dNIYRllMsefqFzkZk5UIjzyDOv5g1dXIPdG4Sp1yCR4Z6RCUsG/Q==}
@@ -8726,14 +8514,8 @@ packages:
   '@types/semver@7.7.1':
     resolution: {integrity: sha512-FmgJfu+MOcQ370SD0ev7EI8TlCAfKYU+B4m5T3yXc1CiRN94g/SZPtsCkk506aUDtlMnFZvasDwHHUcZUEaYuA==}
 
-  '@types/send@0.17.5':
-    resolution: {integrity: sha512-z6F2D3cOStZvuk2SaP6YrwkNO65iTZcwA2ZkSABegdkAh/lf+Aa/YQndZVfmEXT5vgAp6zv06VQ3ejSVjAny4w==}
-
   '@types/sendmail@1.4.7':
     resolution: {integrity: sha512-bO03lgrKC89dNrfXB/W6wF39qPGNIwpdxLqRInpE2vm6fDtm9lCA6WwJ5j7DamCgrGVj2Ts3O3IF8KSvhvi+3w==}
-
-  '@types/serve-static@1.15.8':
-    resolution: {integrity: sha512-roei0UY3LhpOJvjbIP6ZZFngyLKl5dskOtDhxY5THRSpO+ZI+nzJ+m5yUMzGrp89YRa7lvknKkMYjqQFGwA7Sg==}
 
   '@types/service-worker-mock@2.0.4':
     resolution: {integrity: sha512-MEBT2eiqYfhxjqYm/oAf2AvKLbPTPwJJAYrMdheKnGyz1yG9XBRfxCzi93h27qpSvI7jOYfXqFLVMLBXFDqo4A==}
@@ -9017,9 +8799,6 @@ packages:
 
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
-
-  '@upstash/redis@1.39.0':
-    resolution: {integrity: sha512-VwkpYTdxSfjSulQS5h16NHtg/1UEheBfvez2AeGKinAujOoGXhXCcohQRzsQ/d2g/XzbjzTVGhG8Ds8uOI0Mxg==}
 
   '@urql/core@6.0.3':
     resolution: {integrity: sha512-0F39XWR21+IVLJfsqBvLShvoSzxT6h6wWXwrDhN8j9J+IEVOpQIUNHwpgjsp+2ePzn9aCH+rpDonn3HOAUnn9A==}
@@ -9382,9 +9161,6 @@ packages:
   aws-msk-iam-sasl-signer-js@1.0.3:
     resolution: {integrity: sha512-bFsI5p7HAUtVxXLNWLgbcLGFKiUuoTphCNq/UoSW5669LXomh2qI7gAvY0JP8l0UaLXjNKr+D+MeQY0Gqm8RKg==}
     engines: {node: '>=14.x'}
-
-  aws4@1.13.2:
-    resolution: {integrity: sha512-lHe62zvbTB5eEABUVi/AwVh0ZKY9rMMDhmm+eeyuuUQbQ3+J+fONVQOZyj+DdrvD4BY33uYniyRJ4UJIaSKAfw==}
 
   axe-core@4.11.0:
     resolution: {integrity: sha512-ilYanEU8vxxBexpJd8cWM4ElSQq4QctCLKih0TSfjIfCQTeyH/6zVrmIJfLPrKTKJRbiG+cfnZbQIjAlJmF1jQ==}
@@ -9779,10 +9555,6 @@ packages:
 
   comma-separated-tokens@2.0.3:
     resolution: {integrity: sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg==}
-
-  commander@15.1.0:
-    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
-    engines: {node: '>=22.12.0'}
 
   commander@2.20.3:
     resolution: {integrity: sha512-GpVkmM8vF2vQUkj2LvZmD35JxeJOLCwJ9cUkugyk2nuhbv3+mJvpLYYt+0+USMxE+oj+ey/lJEnhZw75x/OMcQ==}
@@ -10734,9 +10506,6 @@ packages:
     resolution: {integrity: sha512-zV/5HKTfCeKWnxG0Dmrw51hEWFGfcF2xiXqcA3+J90WDuP0SvoiSO5ORvcBsifmx/FoIjgQN3oNOGaQ5PhLFkg==}
     engines: {node: '>=18'}
 
-  generate-function@2.3.1:
-    resolution: {integrity: sha512-eeB5GfMNeevm/GRYq20ShmsaGcmI81kIX2K9XQx5miC8KdHaC6Jm0qQ8ZNeGOi7wYB8OsdxKs+Y2oVuTFuVwKQ==}
-
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
@@ -10889,11 +10658,6 @@ packages:
     peerDependenciesMeta:
       cosmiconfig-toml-loader:
         optional: true
-
-  graphql-jit@0.8.10:
-    resolution: {integrity: sha512-vvjth/yqAW+zhPYXhNVntJGTR2j9O0Z+/f+j6Jyr5AxlzOMh7jglW5SLfUGxkstewrUSniwUDvod8jcm3zz8gA==}
-    peerDependencies:
-      graphql: 17.1.0
 
   graphql-language-service@5.7.0:
     resolution: {integrity: sha512-5mwDb9HyHxMcO9RCLLieg6rC1u9XKJKWhFuvaZFJi3broQZDz1fcFNlm96UCMrIgI6MSsb9RwwqKKp2sZOZ9Gw==}
@@ -11111,9 +10875,6 @@ packages:
     resolution: {integrity: sha512-pZ6OFlgYPCzEwnTboIif0rzImqCGRqdyEXHkjnxXi0W7E0iQlL9xDF+RgIpLyIDWPxazxxjZ0dA++s+h/YchdQ==}
     engines: {node: '>=0.10.0'}
     hasBin: true
-
-  immediate@3.0.6:
-    resolution: {integrity: sha512-XXOFtyqDjNDAQxVfYxuF7g9Il/IbWmmlQg2MYKOH8ExIT1qg6xc4zyS3HaEEATgs1btfzxq15ciUiY7gjSXRGQ==}
 
   immer@11.1.21:
     resolution: {integrity: sha512-bZSadeCPGdaY5/qRLgr6mDSH1ra21rD3rqpiWk7+QTr4ayYPTE9qZYdLh/NdPhMe0wSrTvHD/Lk8q5EwhUs0aw==}
@@ -11337,9 +11098,6 @@ packages:
   is-potential-custom-element-name@1.0.1:
     resolution: {integrity: sha512-bCYeRA2rVibKZd+s2625gGnGF/t7DSqDs4dP7CrLA1m7jKWz6pps0LpYLJN8Q64HtmPKJ1hrN3nzPNKFEKOUiQ==}
 
-  is-property@1.0.2:
-    resolution: {integrity: sha512-Ks/IoX00TtClbGQr4TWXemAnktAQvYB7HzcCxDGqEZU6oCmb2INHuOoKxbtR+HFkmYWBKv/dOZtGRiAjDhj92g==}
-
   is-regex@1.2.1:
     resolution: {integrity: sha512-MjYsKHO5O7mCsmRGxWcLWheFqN9DJ/2TmngvjKXihe6efViPqc274+Fx/4fYj/r03+ESvBdTXK0V6tA3rgez1g==}
     engines: {node: '>= 0.4'}
@@ -11484,9 +11242,6 @@ packages:
   jju@1.4.0:
     resolution: {integrity: sha512-8wb9Yw966OSxApiCt0K3yNJL8pnNeIv+OEq2YMidz4FKP6nonSRoOXc80iXY4JaN2FC11B9qsNmDsm+ZOfMROA==}
 
-  jose@4.15.9:
-    resolution: {integrity: sha512-1vUQX+IdDMVPj4k8kOxgUqlcK518yluMuGZwqlr44FS1ppZB/5GWh4rZG89erpOBOJjU/OBsnCVFfapsRz6nEA==}
-
   jose@6.2.18:
     resolution: {integrity: sha512-doV4thUwgkrycJH4yLeqwTGIIZphHl+pk7CPReuMIhYhncmgzdko85MaCG4YQFTxqMFr1/oEH32tZuKKovcDEg==}
 
@@ -11621,10 +11376,6 @@ packages:
   jwa@2.0.1:
     resolution: {integrity: sha512-hRF04fqJIP8Abbkq5NKGN0Bbr3JxlQ+qhZufXVr0DvujKy93ZCbXZMHDL4EOtodSbCWxOqR8MS1tXA5hwqCXDg==}
 
-  jwks-rsa@3.2.0:
-    resolution: {integrity: sha512-PwchfHcQK/5PSydeKCs1ylNym0w/SSv8a62DgHJ//7x2ZclCoinlsjAfDxAAbpoTPybOum/Jgy+vkvMmKz89Ww==}
-    engines: {node: '>=14'}
-
   jws@4.0.1:
     resolution: {integrity: sha512-EKI/M/yqPncGUUh44xz0PxSidXFr/+r0pA70+gIYhjv+et7yxM+s29Y+VGDkovRofQem0fs7Uvf4+YmAdyRduA==}
 
@@ -11666,9 +11417,6 @@ packages:
 
   libqp@1.1.0:
     resolution: {integrity: sha512-4Rgfa0hZpG++t1Vi2IiqXG9Ad1ig4QTmtuZF946QJP4bPqOYC78ixUXgz5TW/wE7lNaNKlplSYTxQ+fR2KZ0EA==}
-
-  lie@3.1.1:
-    resolution: {integrity: sha512-RiNhHysUjhrDQntfYSfY4MU24coXXdEOgw9WGcKHNeEwffDYbF//u87M1EWaMGzuFoSbqW0C9C6lEEhDOAswfw==}
 
   light-my-request@6.6.0:
     resolution: {integrity: sha512-CHYbu8RtboSIoVsHZ6Ye4cj4Aw/yg2oAFimlF7mNvfDV192LR7nDiKtSIfCuLT7KokPSTn/9kfVLm5OGN0A28A==}
@@ -11825,9 +11573,6 @@ packages:
     resolution: {integrity: sha512-/vlFKAoH5Cgt3Ie+JLhRbwOsCQePABiU3tJ1egGvyQ+33R/vcwM2Zl2QR/LzjsBeItPt3oSVXapn+m4nQDvpzw==}
     engines: {node: '>=14'}
 
-  limiter@1.1.5:
-    resolution: {integrity: sha512-FWWMIEOxz3GwUI4Ts/IvgVy6LPvoMPgjMdQ185nN6psJyBJ4yOpzqm695/h5umdLJg2vW3GR5iG11MAkR2AzJA==}
-
   lines-and-columns@1.2.4:
     resolution: {integrity: sha512-7ylylesZQ/PV29jhEDl3Ufjo6ZX7gCqJr5F7PKrqc93v7fzSymt1BpwEU8nAUXs8qzzvqhbjhK5QZg6Mt/HkBg==}
 
@@ -11839,9 +11584,6 @@ packages:
     resolution: {integrity: sha512-iyT2MXws+dc2Wi6o3grCFtGXpeMvHmJqS27sMPGtV2eUu4PeFnG+33I8BlFK1t1NWMjOpcx9bridn5yxLDX2gQ==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
-  localforage@1.10.0:
-    resolution: {integrity: sha512-14/H1aX7hzBBmmh7sGPd+AOMkkIrHM3Z1PAyGgZigA1H1p5O5ANnMyWzvpAETtG68/dC4pC0ncy3+PPGzXZHPg==}
-
   locate-path@5.0.0:
     resolution: {integrity: sha512-t7hw9pI+WvuwNJXwk5zVHpyhIqzg2qTlklJOf0mVxGSbe3Fp2VieZcduNYjaLDoy6p9uGpQEGWG87WpMKlNq8g==}
     engines: {node: '>=8'}
@@ -11852,9 +11594,6 @@ packages:
 
   lodash.camelcase@4.3.0:
     resolution: {integrity: sha512-TwuEnCnxbc3rAvhf/LbG7tJUDzhqXyFnv3dtzLOPgCG/hODL7WFnsbwktkD7yUV0RrreP/l1PALq/YSg6VvjlA==}
-
-  lodash.clonedeep@4.5.0:
-    resolution: {integrity: sha512-H5ZhCF25riFd9uB5UCkVKo61m3S/xZk1x4wA6yp/L3RFP6Z/eHH1ymQcGLo7J3GMPfm0V/7m1tryHuGVxpqEBQ==}
 
   lodash.get@4.4.2:
     resolution: {integrity: sha512-z+Uw/vLuy6gQe8cfaFWD7p0wVv8fJl3mbzXh33RS+0oW2wvUqiRXiQ69gLWSLpgB5/6sU+r6BlQR0MBILadqTQ==}
@@ -11881,14 +11620,8 @@ packages:
   lodash.lowercase@4.3.0:
     resolution: {integrity: sha512-UcvP1IZYyDKyEL64mmrwoA1AbFu5ahojhTtkOUr1K9dbuxzS9ev8i4TxMMGCqRC9TE8uDaSoufNAXxRPNTseVA==}
 
-  lodash.memoize@4.1.2:
-    resolution: {integrity: sha512-t7j+NzmgnQzTAYXcsHYLgimltOV1MXHtlOWf6GjL9Kj8GK5FInw5JotxvbOs+IvV1/Dzo04/fCGfLVs7aXb4Ag==}
-
   lodash.merge@4.6.2:
     resolution: {integrity: sha512-0KpjqXRVvrYyCsX1swR/XTK0va6VQkQM6MNo7PqW77ByjAhoARA8EfrP1N4+KlKj8YS0ZUCtRT/YUuhyYDujIQ==}
-
-  lodash.mergewith@4.6.2:
-    resolution: {integrity: sha512-GK3g5RPZWTRSeLSpgP8Xhra+pnjBC56q9FZYe1d5RN3TJ35dbkGy3YqBSMbyCrlbi+CM9Z3Jk5yTL7RCsqboyQ==}
 
   lodash.once@4.1.1:
     resolution: {integrity: sha512-Sb487aTOCr9drQVL8pIxOzVhafOjZN9UU54hiN8PU3uAiSV7lx1yYNpbNmex2PK6dSJoNTSJUUswT651yww3Mg==}
@@ -11969,9 +11702,6 @@ packages:
   lru-cache@7.18.3:
     resolution: {integrity: sha512-jumlc0BIUrS3qJGgIkWZsyfAM7NCWiBcCDhnd+3NNM5KbBmLTgHVfWBcg6W+rLUsIpzpERPsvwUP7CckAQSOoA==}
     engines: {node: '>=12'}
-
-  lru-memoizer@2.3.0:
-    resolution: {integrity: sha512-GXn7gyHAMhO13WSKrIiNfztwxodVsP8IoZ3XfrJV4yH2x0/OeTO/FIaAHTY5YekdGgW94njfuKmyyt1E0mR6Ug==}
 
   lru_map@0.4.1:
     resolution: {integrity: sha512-I+lBvqMMFfqaV8CJCISjI3wbjmwVu/VyOoU7+qtu9d7ioW5klMgsTTiUOUp+DJvfTTzKXoPbyC6YfgkNcyPSOg==}
@@ -14283,9 +14013,6 @@ packages:
     resolution: {integrity: sha512-eXL4nmJT7oCpkZsHZUOJo8hcX3GbsiDOa0Qu9F646fi8dT3XuSVopVqAcEiVzSKKH7UoDti23wNX3qGFxcW5Qg==}
     engines: {node: '>=0.10.0'}
 
-  uncrypto@0.1.3:
-    resolution: {integrity: sha512-Ql87qFHB3s/De2ClA9e0gsnS6zXG27SkTiSJwjCc9MebbfapQfuPzumMIUMi38ezPZVNFcHI9sUIepeQfw8J8Q==}
-
   undici-types@6.21.0:
     resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
 
@@ -14808,9 +14535,6 @@ packages:
 
   zod@4.6.6:
     resolution: {integrity: sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA==}
-
-  zone.js@0.15.1:
-    resolution: {integrity: sha512-XE96n56IQpJM7NAoXswY3XRLcWFW83xe0BiAOeMD7K5k5xecOeul3Qcpx6GqEeeHNkW5DWL5zOyTbEfB4eti8w==}
 
   zrender@6.1.0:
     resolution: {integrity: sha512-oEGMDB6pOP2S6OwRR4PdVv610zrjnA3Bh+JnSG12fYJlBKjtNAoEb5fSUoCOOINlH96I2fU38/A2UpRKs67xYQ==}
@@ -15882,10 +15606,6 @@ snapshots:
   '@colors/colors@1.5.0':
     optional: true
 
-  '@commander-js/extra-typings@15.1.0(commander@15.1.0)':
-    dependencies:
-      commander: 15.1.0
-
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
@@ -16113,27 +15833,6 @@ snapshots:
       '@whatwg-node/promise-helpers': 2.0.2
       graphql: 17.1.0
 
-  '@envelop/prometheus@15.0.1(@envelop/core@6.0.1)(graphql@17.1.0)(prom-client@15.1.3)':
-    dependencies:
-      '@envelop/core': 6.0.1
-      '@envelop/on-resolve': 8.0.1(@envelop/core@6.0.1)(graphql@17.1.0)
-      graphql: 17.1.0
-      prom-client: 15.1.3
-      tslib: 2.8.1
-
-  '@envelop/rate-limiter@11.0.1(@envelop/core@6.0.1)(graphql@17.1.0)':
-    dependencies:
-      '@envelop/core': 6.0.1
-      '@envelop/on-resolve': 8.0.1(@envelop/core@6.0.1)(graphql@17.1.0)
-      '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      '@types/picomatch': 4.0.2
-      '@whatwg-node/promise-helpers': 2.0.2
-      graphql: 17.1.0
-      lodash.get: 4.4.2
-      ms: 2.1.3
-      picomatch: 4.0.7
-      tslib: 2.8.1
-
   '@envelop/response-cache@10.0.1(@envelop/core@6.0.1)(@graphql-hive/logger@1.1.1(pino@10.3.0))(graphql@17.1.0)':
     dependencies:
       '@envelop/core': 6.0.1
@@ -16256,12 +15955,6 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.1':
     optional: true
-
-  '@escape.tech/graphql-armor-block-field-suggestions@3.0.1':
-    dependencies:
-      graphql: 17.1.0
-    optionalDependencies:
-      '@envelop/core': 5.6.1
 
   '@escape.tech/graphql-armor-max-aliases@2.6.2':
     dependencies:
@@ -16697,85 +16390,6 @@ snapshots:
       - winston
       - ws
 
-  '@graphql-hive/gateway@3.0.0(@aws-crypto/sha256-js@5.2.0)(@aws-sdk/credential-providers@3.1035.0)(@aws-sdk/util-format-url@3.972.13)(@smithy/protocol-http@5.4.3)(@smithy/signature-v4@5.7.5)(@types/ioredis-mock@8.2.5)(@types/node@26.6.6)(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(prom-client@15.1.3)':
-    dependencies:
-      '@commander-js/extra-typings': 15.1.0(commander@15.1.0)
-      '@envelop/core': 6.0.1
-      '@envelop/rate-limiter': 11.0.1(@envelop/core@6.0.1)(graphql@17.1.0)
-      '@escape.tech/graphql-armor-block-field-suggestions': 3.0.1
-      '@escape.tech/graphql-armor-max-depth': 2.4.2
-      '@escape.tech/graphql-armor-max-tokens': 2.5.1
-      '@graphql-hive/gateway-runtime': 3.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)
-      '@graphql-hive/importer': 3.0.0
-      '@graphql-hive/logger': 2.0.0(pino@10.3.0)
-      '@graphql-hive/plugin-aws-sigv4': 3.0.0(@types/node@26.6.6)(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
-      '@graphql-hive/plugin-opentelemetry': 2.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)
-      '@graphql-hive/pubsub': 3.0.0(ioredis@6.0.0)
-      '@graphql-hive/render-laboratory': 0.1.22(graphql-yoga@6.1.1(graphql@17.1.0)(pino@10.3.0))
-      '@graphql-hive/signal': 3.0.0
-      '@graphql-mesh/cache-cfw-kv': 0.108.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/cache-localforage': 0.108.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/cache-redis': 0.108.3(@aws-crypto/sha256-js@5.2.0)(@aws-sdk/credential-providers@3.1035.0)(@aws-sdk/util-format-url@3.972.13)(@smithy/protocol-http@5.4.3)(@smithy/signature-v4@5.7.5)(@types/ioredis-mock@8.2.5)(graphql@17.1.0)
-      '@graphql-mesh/cache-upstash-redis': 0.4.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/cross-helpers': 0.4.18(graphql@17.1.0)
-      '@graphql-mesh/hmac-upstream-signature': 3.0.0(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/plugin-http-cache': 0.108.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/plugin-jit': 0.5.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/plugin-jwt-auth': 3.0.0(@whatwg-node/server@0.13.3)(graphql-yoga@6.1.1(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/plugin-prometheus': 3.0.0(@envelop/core@6.0.1)(graphql-yoga@6.1.1(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(prom-client@15.1.3)(ws@8.22.0)
-      '@graphql-mesh/plugin-snapshot': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/string-interpolation': 0.5.18(graphql@17.1.0)
-      '@graphql-mesh/transport-http': 2.0.0(@types/node@26.6.6)(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
-      '@graphql-mesh/transport-http-callback': 2.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
-      '@graphql-mesh/transport-ws': 3.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
-      '@graphql-mesh/types': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/utils': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-tools/code-file-loader': 9.1.3(graphql@17.1.0)
-      '@graphql-tools/graphql-file-loader': 9.1.3(graphql@17.1.0)
-      '@graphql-tools/load': 9.1.4(graphql@17.1.0)
-      '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      '@graphql-yoga/render-graphiql': 6.1.1(graphql-yoga@6.1.1(graphql@17.1.0)(pino@10.3.0))
-      '@opentelemetry/api': 1.10.0
-      '@opentelemetry/context-async-hooks': 3.1.1(@opentelemetry/api@1.10.0)
-      '@opentelemetry/context-zone': 3.1.1(@opentelemetry/api@1.10.0)
-      '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
-      '@opentelemetry/exporter-zipkin': 3.1.1(@opentelemetry/api@1.10.0)
-      '@opentelemetry/propagator-b3': 3.1.1(@opentelemetry/api@1.10.0)
-      '@opentelemetry/sampler-jaeger-remote': 0.301.2(@opentelemetry/api@1.10.0)
-      '@opentelemetry/sdk-logs': 3.1.1(@opentelemetry/api@1.10.0)
-      '@opentelemetry/sdk-metrics': 3.1.1(@opentelemetry/api@1.10.0)
-      '@opentelemetry/sdk-trace': 3.1.1(@opentelemetry/api@1.10.0)
-      '@whatwg-node/promise-helpers': 2.0.2
-      '@whatwg-node/server': 0.13.3
-      commander: 15.1.0
-      graphql: 17.1.0
-      graphql-ws: 6.4.3(graphql@17.1.0)(ws@8.22.0)
-      graphql-yoga: 6.1.1(graphql@17.1.0)(pino@10.3.0)
-      tslib: 2.9.1
-      ws: 8.22.0
-    transitivePeerDependencies:
-      - '@aws-crypto/sha256-js'
-      - '@aws-sdk/credential-providers'
-      - '@aws-sdk/util-format-url'
-      - '@fastify/websocket'
-      - '@logtape/logtape'
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - '@smithy/protocol-http'
-      - '@smithy/signature-v4'
-      - '@types/ioredis-mock'
-      - '@types/node'
-      - bufferutil
-      - crossws
-      - ioredis
-      - pino
-      - prom-client
-      - supports-color
-      - utf-8-validate
-      - winston
-
-  '@graphql-hive/importer@3.0.0': {}
-
   '@graphql-hive/logger@1.1.1(pino@10.3.0)':
     optionalDependencies:
       pino: 10.3.0
@@ -16783,23 +16397,6 @@ snapshots:
   '@graphql-hive/logger@2.0.0(pino@10.3.0)':
     optionalDependencies:
       pino: 10.3.0
-
-  '@graphql-hive/plugin-aws-sigv4@3.0.0(@types/node@26.6.6)(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)':
-    dependencies:
-      '@aws-sdk/client-sts': 3.1175.0
-      '@graphql-mesh/fusion-runtime': 2.0.0(@types/node@26.6.6)(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
-      '@whatwg-node/promise-helpers': 2.0.2
-      aws4: 1.13.2
-      graphql: 17.1.0
-      tslib: 2.9.1
-    transitivePeerDependencies:
-      - '@logtape/logtape'
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - '@types/node'
-      - ioredis
-      - pino
-      - winston
 
   '@graphql-hive/plugin-opentelemetry@2.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)':
     dependencies:
@@ -16853,11 +16450,6 @@ snapshots:
       '@whatwg-node/promise-helpers': 2.0.2
     optionalDependencies:
       ioredis: 6.0.0
-
-  '@graphql-hive/render-laboratory@0.1.22(graphql-yoga@6.1.1(graphql@17.1.0)(pino@10.3.0))':
-    dependencies:
-      '@graphql-hive/laboratory': link:packages/libraries/laboratory
-      graphql-yoga: 6.1.1(graphql@17.1.0)(pino@10.3.0)
 
   '@graphql-hive/router-query-planner@0.0.56': {}
 
@@ -17114,79 +16706,6 @@ snapshots:
       - '@graphql-inspector/loaders'
       - yargs
 
-  '@graphql-mesh/cache-cfw-kv@0.108.3(graphql@17.1.0)(ioredis@6.0.0)':
-    dependencies:
-      '@graphql-mesh/types': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/utils': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@whatwg-node/promise-helpers': 1.3.2
-      graphql: 17.1.0
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - ioredis
-
-  '@graphql-mesh/cache-inmemory-lru@0.11.3(graphql@17.1.0)(ioredis@6.0.0)':
-    dependencies:
-      '@graphql-mesh/types': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/utils': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@whatwg-node/disposablestack': 0.0.6
-      graphql: 17.1.0
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - ioredis
-
-  '@graphql-mesh/cache-localforage@0.108.3(graphql@17.1.0)(ioredis@6.0.0)':
-    dependencies:
-      '@graphql-mesh/cache-inmemory-lru': 0.11.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/types': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/utils': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      graphql: 17.1.0
-      localforage: 1.10.0
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - ioredis
-
-  '@graphql-mesh/cache-redis@0.108.3(@aws-crypto/sha256-js@5.2.0)(@aws-sdk/credential-providers@3.1035.0)(@aws-sdk/util-format-url@3.972.13)(@smithy/protocol-http@5.4.3)(@smithy/signature-v4@5.7.5)(@types/ioredis-mock@8.2.5)(graphql@17.1.0)':
-    dependencies:
-      '@graphql-mesh/cross-helpers': 0.4.18(graphql@17.1.0)
-      '@graphql-mesh/string-interpolation': 0.5.18(graphql@17.1.0)
-      '@graphql-mesh/types': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@opentelemetry/api': 1.10.0
-      '@whatwg-node/disposablestack': 0.0.6
-      graphql: 17.1.0
-      ioredis: 6.0.0
-      ioredis-mock: 8.13.1(@types/ioredis-mock@8.2.5)(ioredis@6.0.0)
-      tslib: 2.8.1
-    optionalDependencies:
-      '@aws-crypto/sha256-js': 5.2.0
-      '@aws-sdk/credential-providers': 3.1035.0
-      '@aws-sdk/util-format-url': 3.972.13
-      '@smithy/protocol-http': 5.4.3
-      '@smithy/signature-v4': 5.7.5
-    transitivePeerDependencies:
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - '@types/ioredis-mock'
-      - supports-color
-
-  '@graphql-mesh/cache-upstash-redis@0.4.3(graphql@17.1.0)(ioredis@6.0.0)':
-    dependencies:
-      '@graphql-mesh/cross-helpers': 0.4.18(graphql@17.1.0)
-      '@graphql-mesh/types': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@upstash/redis': 1.39.0
-      '@whatwg-node/disposablestack': 0.0.6
-      graphql: 17.1.0
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - ioredis
-
   '@graphql-mesh/cross-helpers@0.4.18(graphql@17.1.0)':
     dependencies:
       '@graphql-tools/utils': 12.1.0(graphql@17.1.0)
@@ -17240,74 +16759,6 @@ snapshots:
       - '@nats-io/nats-core'
       - ioredis
 
-  '@graphql-mesh/plugin-http-cache@0.108.3(graphql@17.1.0)(ioredis@6.0.0)':
-    dependencies:
-      '@graphql-mesh/types': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/utils': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
-      '@whatwg-node/promise-helpers': 1.3.2
-      graphql: 17.1.0
-      http-cache-semantics: 4.3.0
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - ioredis
-
-  '@graphql-mesh/plugin-jit@0.5.3(graphql@17.1.0)(ioredis@6.0.0)':
-    dependencies:
-      '@envelop/core': 5.6.1
-      '@graphql-mesh/utils': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-tools/utils': 12.1.0(graphql@17.1.0)
-      graphql: 17.1.0
-      graphql-jit: 0.8.10(graphql@17.1.0)
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - ioredis
-
-  '@graphql-mesh/plugin-jwt-auth@3.0.0(@whatwg-node/server@0.13.3)(graphql-yoga@6.1.1(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)(ioredis@6.0.0)':
-    dependencies:
-      '@graphql-mesh/types': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/utils': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-yoga/plugin-jwt': 4.1.1(@whatwg-node/server@0.13.3)(graphql-yoga@6.1.1(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)
-      graphql: 17.1.0
-      tslib: 2.9.1
-    transitivePeerDependencies:
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - '@whatwg-node/server'
-      - graphql-yoga
-      - ioredis
-      - supports-color
-
-  '@graphql-mesh/plugin-prometheus@3.0.0(@envelop/core@6.0.1)(graphql-yoga@6.1.1(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(prom-client@15.1.3)(ws@8.22.0)':
-    dependencies:
-      '@graphql-hive/gateway-runtime': 3.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)
-      '@graphql-hive/logger': 2.0.0(pino@10.3.0)
-      '@graphql-mesh/cross-helpers': 0.4.18(graphql@17.1.0)
-      '@graphql-mesh/types': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/utils': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      '@graphql-yoga/plugin-prometheus': 7.1.1(@envelop/core@6.0.1)(graphql-yoga@6.1.1(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)(prom-client@15.1.3)
-      graphql: 17.1.0
-      prom-client: 15.1.3
-      tslib: 2.9.1
-    transitivePeerDependencies:
-      - '@envelop/core'
-      - '@fastify/websocket'
-      - '@logtape/logtape'
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - crossws
-      - graphql-yoga
-      - ioredis
-      - pino
-      - supports-color
-      - winston
-      - ws
-
   '@graphql-mesh/plugin-response-cache@0.107.4(graphql@17.1.0)(ioredis@6.0.0)':
     dependencies:
       '@envelop/core': 5.6.1
@@ -17322,21 +16773,6 @@ snapshots:
       cache-control-parser: 2.2.0
       graphql: 17.1.0
       graphql-yoga: 5.24.4(graphql@17.1.0)
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - ioredis
-
-  '@graphql-mesh/plugin-snapshot@0.107.3(graphql@17.1.0)(ioredis@6.0.0)':
-    dependencies:
-      '@graphql-mesh/cross-helpers': 0.4.18(graphql@17.1.0)
-      '@graphql-mesh/string-interpolation': 0.5.18(graphql@17.1.0)
-      '@graphql-mesh/types': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/utils': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
-      graphql: 17.1.0
-      minimatch: 10.2.6
       tslib: 2.8.1
     transitivePeerDependencies:
       - '@nats-io/jetstream'
@@ -17369,75 +16805,6 @@ snapshots:
       - '@nats-io/nats-core'
       - ioredis
       - pino
-      - winston
-
-  '@graphql-mesh/transport-http-callback@2.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)':
-    dependencies:
-      '@graphql-hive/signal': 3.0.0
-      '@graphql-mesh/cross-helpers': 0.4.18(graphql@17.1.0)
-      '@graphql-mesh/string-interpolation': 0.5.18(graphql@17.1.0)
-      '@graphql-mesh/transport-common': 2.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
-      '@graphql-mesh/types': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-tools/executor-common': 2.0.0(graphql@17.1.0)
-      '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      '@repeaterjs/repeater': 3.1.0
-      '@whatwg-node/disposablestack': 0.1.0
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
-      '@whatwg-node/promise-helpers': 2.0.2
-      graphql: 17.1.0
-      tslib: 2.9.1
-    transitivePeerDependencies:
-      - '@logtape/logtape'
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - ioredis
-      - pino
-      - winston
-
-  '@graphql-mesh/transport-http@2.0.0(@types/node@26.6.6)(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)':
-    dependencies:
-      '@graphql-mesh/cross-helpers': 0.4.18(graphql@17.1.0)
-      '@graphql-mesh/string-interpolation': 0.5.18(graphql@17.1.0)
-      '@graphql-mesh/transport-common': 2.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
-      '@graphql-mesh/types': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/utils': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-tools/executor-http': 4.0.0(@types/node@26.6.6)(graphql@17.1.0)
-      '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      '@whatwg-node/promise-helpers': 2.0.2
-      graphql: 17.1.0
-      tslib: 2.9.1
-    transitivePeerDependencies:
-      - '@logtape/logtape'
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - '@types/node'
-      - ioredis
-      - pino
-      - winston
-
-  '@graphql-mesh/transport-ws@3.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)':
-    dependencies:
-      '@graphql-mesh/cross-helpers': 0.4.18(graphql@17.1.0)
-      '@graphql-mesh/string-interpolation': 0.5.18(graphql@17.1.0)
-      '@graphql-mesh/transport-common': 2.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
-      '@graphql-mesh/types': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-mesh/utils': 0.107.3(graphql@17.1.0)(ioredis@6.0.0)
-      '@graphql-tools/executor-graphql-ws': 4.0.0(graphql@17.1.0)
-      '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      graphql: 17.1.0
-      graphql-ws: 6.4.3(graphql@17.1.0)(ws@8.22.0)
-      tslib: 2.9.1
-      ws: 8.22.0
-    transitivePeerDependencies:
-      - '@fastify/websocket'
-      - '@logtape/logtape'
-      - '@nats-io/jetstream'
-      - '@nats-io/nats-core'
-      - bufferutil
-      - crossws
-      - ioredis
-      - pino
-      - utf-8-validate
       - winston
 
   '@graphql-mesh/types@0.107.3(graphql@17.1.0)(ioredis@6.0.0)':
@@ -18103,33 +17470,11 @@ snapshots:
       graphql-sse: 2.6.4(graphql@17.1.0)
       graphql-yoga: 6.1.1(graphql@17.1.0)(pino@10.3.0)
 
-  '@graphql-yoga/plugin-jwt@4.1.1(@whatwg-node/server@0.13.3)(graphql-yoga@6.1.1(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)':
-    dependencies:
-      '@whatwg-node/promise-helpers': 2.0.2
-      '@whatwg-node/server-plugin-cookies': 2.0.1(@whatwg-node/server@0.13.3)
-      graphql: 17.1.0
-      graphql-yoga: 6.1.1(graphql@17.1.0)(pino@10.3.0)
-      jsonwebtoken: 9.0.3
-      jwks-rsa: 3.2.0
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - '@whatwg-node/server'
-      - supports-color
-
   '@graphql-yoga/plugin-persisted-operations@4.1.1(graphql-yoga@6.1.1(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)':
     dependencies:
       '@whatwg-node/promise-helpers': 2.0.2
       graphql: 17.1.0
       graphql-yoga: 6.1.1(graphql@17.1.0)(pino@10.3.0)
-
-  '@graphql-yoga/plugin-prometheus@7.1.1(@envelop/core@6.0.1)(graphql-yoga@6.1.1(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)(prom-client@15.1.3)':
-    dependencies:
-      '@envelop/prometheus': 15.0.1(@envelop/core@6.0.1)(graphql@17.1.0)(prom-client@15.1.3)
-      graphql: 17.1.0
-      graphql-yoga: 6.1.1(graphql@17.1.0)(pino@10.3.0)
-      prom-client: 15.1.3
-    transitivePeerDependencies:
-      - '@envelop/core'
 
   '@graphql-yoga/plugin-response-cache@3.26.4(graphql-yoga@5.24.4(graphql@17.1.0))(graphql@17.1.0)':
     dependencies:
@@ -18172,10 +17517,6 @@ snapshots:
       '@graphql-yoga/typed-event-target': 4.0.0
       '@whatwg-node/events': 0.1.2
       ioredis: 6.0.0
-
-  '@graphql-yoga/render-graphiql@6.1.1(graphql-yoga@6.1.1(graphql@17.1.0)(pino@10.3.0))':
-    dependencies:
-      graphql-yoga: 6.1.1(graphql@17.1.0)(pino@10.3.0)
 
   '@graphql-yoga/subscription@5.1.1':
     dependencies:
@@ -19181,17 +18522,6 @@ snapshots:
     dependencies:
       '@opentelemetry/api': 1.10.0
 
-  '@opentelemetry/context-zone-peer-dep@3.1.1(@opentelemetry/api@1.10.0)(zone.js@0.15.1)':
-    dependencies:
-      '@opentelemetry/api': 1.10.0
-      zone.js: 0.15.1
-
-  '@opentelemetry/context-zone@3.1.1(@opentelemetry/api@1.10.0)':
-    dependencies:
-      '@opentelemetry/api': 1.10.0
-      '@opentelemetry/context-zone-peer-dep': 3.1.1(@opentelemetry/api@1.10.0)(zone.js@0.15.1)
-      zone.js: 0.15.1
-
   '@opentelemetry/core@1.30.1(@opentelemetry/api@1.10.0)':
     dependencies:
       '@opentelemetry/api': 1.10.0
@@ -19865,11 +19195,6 @@ snapshots:
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.45.0
-
-  '@opentelemetry/sampler-jaeger-remote@0.301.2(@opentelemetry/api@1.10.0)':
-    dependencies:
-      '@opentelemetry/api': 1.10.0
-      '@opentelemetry/sdk-trace': 3.1.1(@opentelemetry/api@1.10.0)
 
   '@opentelemetry/sdk-logs@0.220.0(@opentelemetry/api@1.9.1)':
     dependencies:
@@ -22219,11 +21544,6 @@ snapshots:
 
   '@types/bcryptjs@2.4.6': {}
 
-  '@types/body-parser@1.19.6':
-    dependencies:
-      '@types/connect': 3.4.38
-      '@types/node': 26.6.6
-
   '@types/buffers@0.1.31':
     dependencies:
       '@types/node': 26.6.6
@@ -22265,20 +21585,6 @@ snapshots:
 
   '@types/estree@1.0.8': {}
 
-  '@types/express-serve-static-core@4.19.6':
-    dependencies:
-      '@types/node': 26.6.6
-      '@types/qs': 6.14.0
-      '@types/range-parser': 1.2.7
-      '@types/send': 0.17.5
-
-  '@types/express@4.17.21':
-    dependencies:
-      '@types/body-parser': 1.19.6
-      '@types/express-serve-static-core': 4.19.6
-      '@types/qs': 6.14.0
-      '@types/serve-static': 1.15.8
-
   '@types/google-protobuf@3.15.12': {}
 
   '@types/hast@3.0.4':
@@ -22286,8 +21592,6 @@ snapshots:
       '@types/unist': 3.0.0
 
   '@types/http-cache-semantics@4.2.0': {}
-
-  '@types/http-errors@2.0.5': {}
 
   '@types/interpret@1.1.4':
     dependencies:
@@ -22310,11 +21614,6 @@ snapshots:
 
   '@types/json5@0.0.29': {}
 
-  '@types/jsonwebtoken@9.0.10':
-    dependencies:
-      '@types/ms': 0.7.34
-      '@types/node': 26.6.6
-
   '@types/k6@1.2.0': {}
 
   '@types/lodash.lowercase@4.3.7':
@@ -22336,8 +21635,6 @@ snapshots:
   '@types/memcached@2.2.10':
     dependencies:
       '@types/node': 26.6.6
-
-  '@types/mime@1.3.5': {}
 
   '@types/mjml-core@4.7.1': {}
 
@@ -22392,15 +21689,9 @@ snapshots:
       pg-protocol: 1.16.1
       pg-types: 2.2.0
 
-  '@types/picomatch@4.0.2': {}
-
   '@types/pluralize@0.0.33': {}
 
   '@types/prop-types@15.7.5': {}
-
-  '@types/qs@6.14.0': {}
-
-  '@types/range-parser@1.2.7': {}
 
   '@types/react-dom@18.3.5(@types/react@18.3.18)':
     dependencies:
@@ -22421,18 +21712,7 @@ snapshots:
 
   '@types/semver@7.7.1': {}
 
-  '@types/send@0.17.5':
-    dependencies:
-      '@types/mime': 1.3.5
-      '@types/node': 26.6.6
-
   '@types/sendmail@1.4.7': {}
-
-  '@types/serve-static@1.15.8':
-    dependencies:
-      '@types/http-errors': 2.0.5
-      '@types/node': 26.6.6
-      '@types/send': 0.17.5
 
   '@types/service-worker-mock@2.0.4': {}
 
@@ -22590,10 +21870,6 @@ snapshots:
       '@typescript/old': typescript@6.0.3
 
   '@ungap/structured-clone@1.4.0': {}
-
-  '@upstash/redis@1.39.0':
-    dependencies:
-      uncrypto: 0.1.3
 
   '@urql/core@6.0.3(graphql@17.1.0)':
     dependencies:
@@ -22988,8 +22264,6 @@ snapshots:
       '@types/buffers': 0.1.31
     transitivePeerDependencies:
       - aws-crt
-
-  aws4@1.13.2: {}
 
   axe-core@4.11.0: {}
 
@@ -23451,8 +22725,6 @@ snapshots:
       delayed-stream: 1.0.0
 
   comma-separated-tokens@2.0.3: {}
-
-  commander@15.1.0: {}
 
   commander@2.20.3: {}
 
@@ -24601,10 +23873,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  generate-function@2.3.1:
-    dependencies:
-      is-property: 1.0.2
-
   gensync@1.0.0-beta.2: {}
 
   get-caller-file@2.0.5: {}
@@ -24825,16 +24093,6 @@ snapshots:
       - crossws
       - typescript
       - utf-8-validate
-
-  graphql-jit@0.8.10(graphql@17.1.0):
-    dependencies:
-      '@graphql-typed-document-node/core': 3.2.0(graphql@17.1.0)
-      fast-json-stringify: 7.0.1
-      generate-function: 2.3.1
-      graphql: 17.1.0
-      lodash.memoize: 4.1.2
-      lodash.merge: 4.6.2
-      lodash.mergewith: 4.6.2
 
   graphql-language-service@5.7.0(graphql@17.1.0):
     dependencies:
@@ -25104,8 +24362,6 @@ snapshots:
   image-size@0.5.4:
     optional: true
 
-  immediate@3.0.6: {}
-
   immer@11.1.21: {}
 
   immutable@5.1.9: {}
@@ -25320,8 +24576,6 @@ snapshots:
 
   is-potential-custom-element-name@1.0.1: {}
 
-  is-property@1.0.2: {}
-
   is-regex@1.2.1:
     dependencies:
       call-bound: 1.0.4
@@ -25445,8 +24699,6 @@ snapshots:
   jiti@2.7.0: {}
 
   jju@1.4.0: {}
-
-  jose@4.15.9: {}
 
   jose@6.2.18: {}
 
@@ -25612,17 +24864,6 @@ snapshots:
       ecdsa-sig-formatter: 1.0.11
       safe-buffer: 5.2.1
 
-  jwks-rsa@3.2.0:
-    dependencies:
-      '@types/express': 4.17.21
-      '@types/jsonwebtoken': 9.0.10
-      debug: 4.4.3(supports-color@8.1.1)
-      jose: 4.15.9
-      limiter: 1.1.5
-      lru-memoizer: 2.3.0
-    transitivePeerDependencies:
-      - supports-color
-
   jws@4.0.1:
     dependencies:
       jwa: 2.0.1
@@ -25677,10 +24918,6 @@ snapshots:
       libqp: 1.1.0
 
   libqp@1.1.0: {}
-
-  lie@3.1.1:
-    dependencies:
-      immediate: 3.0.6
 
   light-my-request@6.6.0:
     dependencies:
@@ -25788,8 +25025,6 @@ snapshots:
 
   lilconfig@3.1.3: {}
 
-  limiter@1.1.5: {}
-
   lines-and-columns@1.2.4: {}
 
   listr2@10.2.2:
@@ -25802,10 +25037,6 @@ snapshots:
 
   load-tsconfig@0.2.3: {}
 
-  localforage@1.10.0:
-    dependencies:
-      lie: 3.1.1
-
   locate-path@5.0.0:
     dependencies:
       p-locate: 4.1.0
@@ -25815,8 +25046,6 @@ snapshots:
       p-locate: 5.0.0
 
   lodash.camelcase@4.3.0: {}
-
-  lodash.clonedeep@4.5.0: {}
 
   lodash.get@4.4.2: {}
 
@@ -25834,11 +25063,7 @@ snapshots:
 
   lodash.lowercase@4.3.0: {}
 
-  lodash.memoize@4.1.2: {}
-
   lodash.merge@4.6.2: {}
-
-  lodash.mergewith@4.6.2: {}
 
   lodash.once@4.1.1: {}
 
@@ -25906,13 +25131,9 @@ snapshots:
   lru-cache@6.0.0:
     dependencies:
       yallist: 4.0.0
+    optional: true
 
   lru-cache@7.18.3: {}
-
-  lru-memoizer@2.3.0:
-    dependencies:
-      lodash.clonedeep: 4.5.0
-      lru-cache: 6.0.0
 
   lru_map@0.4.1: {}
 
@@ -28658,8 +27879,6 @@ snapshots:
 
   unc-path-regex@0.1.2: {}
 
-  uncrypto@0.1.3: {}
-
   undici-types@6.21.0: {}
 
   undici-types@8.9.0: {}
@@ -29162,8 +28381,6 @@ snapshots:
   zod@3.25.76: {}
 
   zod@4.6.6: {}
-
-  zone.js@0.15.1: {}
 
   zrender@6.1.0:
     dependencies:

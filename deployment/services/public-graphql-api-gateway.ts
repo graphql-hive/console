@@ -13,34 +13,18 @@ import { type Observability } from './observability';
 import { type OTELCollector } from './otel-collector';
 
 /**
- * Hive Gateway Docker Image Version
- * Derived from the `@graphql-hive/gateway` version in `deployment/package.json`,
- * so the deployed gateway matches the version the gateway config is typechecked against.
- * Bump the dependency there to update the used gateway version.
+ * Hive Router Docker Image Version
+ * Bump this to update the deployed router.
+ * The config schema for a version is published as `router-config.schema.json` on its GitHub release.
  */
-const gatewayVersion: string = JSON.parse(
-  fs.readFileSync(path.resolve(__dirname, '..', 'package.json'), 'utf-8'),
-).devDependencies['@graphql-hive/gateway'];
-
-// On global scope to fail early in case of a non-exact version (e.g. `^2.15.2`)
-if (!/^\d+\.\d+\.\d+$/.test(gatewayVersion)) {
-  throw new Error(
-    `Expected an exact '@graphql-hive/gateway' version in deployment/package.json, got '${gatewayVersion}'.`,
-  );
-}
-
-const dockerImage = `ghcr.io/graphql-hive/gateway:${gatewayVersion}`;
-
-const gatewayConfigDirectory = path.resolve(
-  __dirname,
-  '..',
-  'config',
-  'public-graphql-api-gateway',
-);
+const routerVersion = '0.3.24';
+const dockerImage = `ghcr.io/graphql-hive/router:${routerVersion}`;
 
 // On global scope to fail early in case of a read error
-const gatewayConfigPath = path.join(gatewayConfigDirectory, 'gateway.config.ts');
-const gwConfigFile = fs.readFileSync(gatewayConfigPath, 'utf-8');
+const routerConfigFile = fs.readFileSync(
+  path.resolve(__dirname, '..', 'config', 'public-graphql-api-gateway', 'router.config.yaml'),
+  'utf-8',
+);
 
 export function deployPublicGraphQLAPIGateway(args: {
   environment: Environment;
@@ -74,7 +58,7 @@ export function deployPublicGraphQLAPIGateway(args: {
 
   const configMap = new kx.ConfigMap('public-graphql-api-gateway-config', {
     data: {
-      'gateway.config.ts': gwConfigFile,
+      'router.config.yaml': routerConfigFile,
     },
   });
 
@@ -91,6 +75,8 @@ export function deployPublicGraphQLAPIGateway(args: {
         ),
         SUPERGRAPH_ENDPOINT: supergraphEndpoint,
         OPENTELEMETRY_COLLECTOR_ENDPOINT: args.observability.tracingEndpoint ?? '',
+        OPENTELEMETRY_TRACING_ENABLED: args.observability.tracingEndpoint ? 'true' : 'false',
+        ROUTER_CONFIG_FILE_PATH: '/config/router.config.yaml',
 
         // Hive Console OTEL Tracing configuration
         HIVE_HIVE_TRACE_ENDPOINT: serviceLocalEndpoint(args.otelCollector.service).apply(
@@ -100,7 +86,6 @@ export function deployPublicGraphQLAPIGateway(args: {
         // HIVE_TRACE_ACCESS_TOKEN is a secret
       },
       port: 4000,
-      args: ['-c', '/config/gateway.config.ts', 'supergraph'],
       volumes: [
         {
           name: 'gateway-config',
@@ -117,9 +102,9 @@ export function deployPublicGraphQLAPIGateway(args: {
         },
       ],
       readinessProbe: '/readiness',
-      livenessProbe: '/healthcheck',
+      livenessProbe: '/health',
       startupProbe: {
-        endpoint: '/healthcheck',
+        endpoint: '/health',
         initialDelaySeconds: 60,
         failureThreshold: 10,
         periodSeconds: 15,

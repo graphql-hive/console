@@ -1,0 +1,78 @@
+# Hive Router config for the public Console GraphQL API.
+# Schema: https://github.com/graphql-hive/router/releases (router-config.schema.json)
+
+supergraph:
+  source: hive
+  endpoint:
+    from_env: SUPERGRAPH_ENDPOINT
+  key:
+    from_env: HIVE_CDN_ACCESS_TOKEN
+
+# The public contract has a single subgraph: the in-cluster API.
+override_subgraph_urls:
+  all:
+    url:
+      expression: env("GRAPHQL_SERVICE_ENDPOINT")
+
+headers:
+  all:
+    request:
+      - propagate:
+          named:
+            - authorization
+            - x-request-id
+
+# The API already masks its own unexpected errors; the router's default masking
+# would replace every API error message (e.g. permission errors) with "Unexpected error".
+error_masking:
+  enabled: false
+
+cors:
+  enabled: true
+  allow_any_origin: true
+  allow_credentials: false
+  policies: []
+
+limits:
+  max_tokens:
+    n: 1000
+  max_depth:
+    n: 20
+
+# Same cost model as Hive Gateway's defaults: composite types 1, scalars 0,
+# mutations +10, lists without @listSize count as 0.
+demand_control:
+  enabled: true
+  default_list_size:
+    all: 0
+  operation_cost:
+    max: 1000
+    mode: enforce
+    expose_headers:
+      max: x-graphql-cost-max
+      estimated: x-graphql-cost-estimated
+  subgraphs_budget:
+    mode: measure
+
+telemetry:
+  hive:
+    token:
+      from_env: HIVE_HIVE_TRACE_ACCESS_TOKEN
+    target:
+      from_env: HIVE_HIVE_TARGET
+    tracing:
+      enabled: true
+      endpoint:
+        from_env: HIVE_HIVE_TRACE_ENDPOINT
+  tracing:
+    exporters:
+      - kind: otlp
+        protocol: http
+        enabled:
+          from_env: OPENTELEMETRY_TRACING_ENABLED
+          default: false
+        endpoint:
+          expression: env("OPENTELEMETRY_COLLECTOR_ENDPOINT", "")
+  metrics:
+    exporters:
+      - kind: prometheus
