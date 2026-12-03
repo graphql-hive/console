@@ -2,7 +2,7 @@ import { createPreview, type NavPath } from 'react-foundry';
 import { radius, space, vars } from '@graphql-hive/design-tokens';
 import * as styles from './foundations.css';
 
-export const nav: NavPath = 'Foundations/Layout';
+export const nav: NavPath = 'Foundations/Scale';
 
 export const Spacing = createPreview(() => (
   <div className={styles.page}>

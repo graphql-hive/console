@@ -1102,6 +1102,26 @@
       }
     },
     {
+      "id": "VariableID:1411:3811",
+      "name": "motion/duration/quick",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Duration in ms for small state changes: a toggle knob sliding, a fill changing.",
+      "values": {
+        "3:3": 150
+      }
+    },
+    {
+      "id": "VariableID:1411:3810",
+      "name": "motion/ease/authentic",
+      "type": "STRING",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "The one easing curve, for anything that moves or fades. Starts quickly and settles. The same curve Apiary uses.",
+      "values": {
+        "3:3": "cubic-bezier(0.4, 0, 0.2, 1)"
+      }
+    },
+    {
       "id": "VariableID:3:113",
       "name": "on/accent-soft",
       "type": "COLOR",
@@ -2598,6 +2618,27 @@
       }
     },
     {
+      "id": "VariableID:1411:3782",
+      "name": "shadow/knob/contact",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "shadow/knob: the 1/2 contact shadow.",
+      "values": {
+        "3:1": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.15000000596046448
+        },
+        "3:2": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.15000000596046448
+        }
+      }
+    },
+    {
       "id": "VariableID:1199:491",
       "name": "shadow/lift/ambient",
       "type": "COLOR",
@@ -3532,6 +3573,36 @@
       }
     },
     {
+      "id": "VariableID:1411:491",
+      "name": "type/help/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the help text style, in px.",
+      "values": {
+        "77:1": 16
+      }
+    },
+    {
+      "id": "VariableID:1411:490",
+      "name": "type/help/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the help text style, in px.",
+      "values": {
+        "77:1": 12
+      }
+    },
+    {
+      "id": "VariableID:1411:492",
+      "name": "type/help/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the help text style.",
+      "values": {
+        "77:1": 400
+      }
+    },
+    {
       "id": "VariableID:77:5174",
       "name": "type/label/line-height",
       "type": "FLOAT",
@@ -4132,6 +4203,36 @@
       }
     },
     {
+      "id": "S:8333dc78064016f2e20c8b3da74e8b613a49bc7c,",
+      "name": "help",
+      "description": "Help and error lines under a form control. 12/16, 400.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "Regular",
+        "variationSettings": {
+          "wght": 400,
+          "wdth": 100
+        }
+      },
+      "fontSize": 12,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1411:490",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1411:491",
+        "fontWeight": "VariableID:1411:492"
+      }
+    },
+    {
       "id": "S:6cc02ed0e98b67e8750b9fad6acd7aa9985d33dc,",
       "name": "label",
       "description": "Form labels. 12/16, 500.",
@@ -4544,6 +4645,32 @@
           "spread": 0,
           "bound": {
             "color": "VariableID:1201:493"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:fbe4358b0f1008abaf6a54b638760c119f798f40,",
+      "name": "shadow/knob",
+      "description": "The knob of a Toggle: one contact shadow, so the knob reads as sitting on the track. Works in Light and Dark: its colour is the shadow/knob/contact variable.",
+      "effects": [
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0.15000000596046448
+          },
+          "offset": {
+            "x": 0,
+            "y": 1
+          },
+          "radius": 2,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:1411:3782"
           }
         }
       ]

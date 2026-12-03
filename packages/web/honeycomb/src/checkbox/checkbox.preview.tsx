@@ -1,0 +1,31 @@
+import { createPreview, type NavPath } from 'react-foundry';
+import { Row } from '../row/row';
+import { Stack } from '../stack/stack';
+import { Text } from '../text/text';
+import { Checkbox } from './checkbox';
+import * as foundations from '../foundations/foundations.css';
+
+export const nav: NavPath = 'Forms/Checkbox';
+
+export const States = createPreview(() => (
+  <div className={foundations.page}>
+    <Stack gap={3}>
+      <Row gap={2} render={<label />}>
+        <Checkbox />
+        <Text>Unchecked</Text>
+      </Row>
+      <Row gap={2} render={<label />}>
+        <Checkbox defaultChecked />
+        <Text>Checked</Text>
+      </Row>
+      <Row gap={2} render={<label />}>
+        <Checkbox disabled />
+        <Text tone="disabled">Disabled</Text>
+      </Row>
+      <Row gap={2} render={<label />}>
+        <Checkbox disabled defaultChecked />
+        <Text tone="disabled">Disabled, checked</Text>
+      </Row>
+    </Stack>
+  </div>
+));

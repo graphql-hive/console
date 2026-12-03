@@ -90,6 +90,38 @@
         }
       }
     },
+    "knob": {
+      "$root": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "{shadow.knob.contact}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 2,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          }
+        ],
+        "$description": "The knob of a Toggle: one contact shadow, so the knob reads as sitting on the track. Works in Light and Dark: its colour is the shadow/knob/contact variable.",
+        "$extensions": {
+          "com.figma": {
+            "id": "S:fbe4358b0f1008abaf6a54b638760c119f798f40,"
+          }
+        }
+      }
+    },
     "lift": {
       "$root": {
         "$type": "shadow",

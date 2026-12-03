@@ -1,11 +1,8 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
-import type { StyleRule } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 import { focusRing } from '../styles/focus';
-import * as layers from '../styles/layers.css';
+import { layered } from '../styles/layered';
 import * as reset from '../styles/reset.css';
-
-const layered = (rule: StyleRule): StyleRule => ({ '@layer': { [layers.components]: rule } });
 
 const withIcon = layered({ display: 'inline-flex', alignItems: 'center', gap: vars.space[1] });
 

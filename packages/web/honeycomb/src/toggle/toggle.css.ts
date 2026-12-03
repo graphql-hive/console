@@ -1,0 +1,47 @@
+import { vars } from '@graphql-hive/design-tokens';
+import { style } from '@vanilla-extract/css';
+import { focusRing } from '../styles/focus';
+import { layered } from '../styles/layered';
+import { transition } from '../styles/motion';
+import * as reset from '../styles/reset.css';
+
+export const toggle = style([
+  reset.box,
+  layered({
+    ...focusRing,
+    ...transition('background-color', 'box-shadow'),
+    display: 'inline-flex',
+    flex: 'none',
+    alignItems: 'center',
+    width: '2.125rem',
+    height: '1.25rem',
+    padding: '3px',
+    borderRadius: vars.radius.full,
+    background: vars.border.strong,
+    cursor: 'pointer',
+    selectors: {
+      ...focusRing.selectors,
+      '&[data-checked]': {
+        background: vars.fill.primary,
+        boxShadow: `inset 0 0 0 1px ${vars.fill.primaryEdge}`,
+      },
+      '&[data-disabled]': { opacity: 0.5, cursor: 'not-allowed' },
+    },
+  }),
+]);
+
+export const knob = style([
+  reset.box,
+  layered({
+    width: '0.875rem',
+    height: '0.875rem',
+    borderRadius: vars.radius.full,
+    background: vars.bg.surface,
+    boxShadow: vars.shadow.knob,
+    ...transition('transform', 'background-color'),
+    selectors: {
+      // The track is 34 wide with a 3px inset each side, so the 14px knob travels 14px.
+      '&[data-checked]': { transform: 'translateX(0.875rem)', background: vars.on.primary },
+    },
+  }),
+]);

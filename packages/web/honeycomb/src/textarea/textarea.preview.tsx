@@ -1,0 +1,31 @@
+import { createPreview, type NavPath } from 'react-foundry';
+import { Field } from '../field/field';
+import { Stack } from '../stack/stack';
+import { Textarea } from './textarea';
+import * as foundations from '../foundations/foundations.css';
+
+export const nav: NavPath = 'Forms/Textarea';
+
+export const States = createPreview(() => (
+  <div className={foundations.page}>
+    <div className={foundations.narrow}>
+      <Stack gap={6}>
+        <Field label="Your feedback">
+          <Textarea defaultValue="The schema search loses my filter when I go back to the list." />
+        </Field>
+        <Field label="Your feedback">
+          <Textarea placeholder="What would make Hive better for you?" />
+        </Field>
+        <Field label="Your feedback" error="Tell us a little more, at least 10 characters.">
+          <Textarea defaultValue="Search" />
+        </Field>
+        <Field label="Public key">
+          <Textarea
+            readOnly
+            defaultValue="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleOnlyNotARealKey"
+          />
+        </Field>
+      </Stack>
+    </div>
+  </div>
+));

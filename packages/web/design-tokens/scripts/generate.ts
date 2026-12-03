@@ -78,12 +78,14 @@ type Value =
   | { kind: 'color'; rgba: Rgba }
   | { kind: 'dimension'; px: number; unit: 'px' | 'rem' }
   | { kind: 'fontWeight'; weight: number }
-  | { kind: 'fontFamily'; figma: string; stack: string[] };
+  | { kind: 'fontFamily'; figma: string; stack: string[] }
+  | { kind: 'cubicBezier'; points: number[] }
+  | { kind: 'duration'; ms: number };
 
 type Token = {
   path: string[];
   group: 'palette' | 'color' | 'layout' | 'type';
-  type: 'color' | 'dimension' | 'fontWeight' | 'fontFamily';
+  type: 'color' | 'dimension' | 'fontWeight' | 'fontFamily' | 'cubicBezier' | 'duration';
   description: string;
   figmaId: string;
   light: Value;
@@ -117,6 +119,10 @@ function cssValue(value: Value): string {
       return String(value.weight);
     case 'fontFamily':
       return value.stack.map(name => (GENERIC_FAMILIES.has(name) ? name : `'${name}'`)).join(', ');
+    case 'cubicBezier':
+      return `cubic-bezier(${value.points.join(', ')})`;
+    case 'duration':
+      return `${value.ms}ms`;
   }
 }
 
@@ -141,6 +147,10 @@ function dtcgValue(value: Value): unknown {
       return value.weight;
     case 'fontFamily':
       return value.stack;
+    case 'cubicBezier':
+      return value.points;
+    case 'duration':
+      return { value: value.ms, unit: 'ms' };
   }
 }
 
@@ -220,6 +230,23 @@ function readTokens(raw: Raw) {
       if (/^type\/.+\/weight$/.test(variable.name)) {
         return { kind: 'fontWeight', weight: value };
       }
+      if (/^motion\/duration\//.test(variable.name)) {
+        return { kind: 'duration', ms: value };
+      }
+    }
+    // Figma has no easing type, so a curve is kept as the CSS function in a string variable.
+    if (
+      variable.type === 'STRING' &&
+      typeof value === 'string' &&
+      /^motion\/ease\//.test(variable.name)
+    ) {
+      const points = /^cubic-bezier\(([^)]+)\)$/.exec(value)?.[1].split(',').map(Number);
+      if (points?.length !== 4 || points.some(Number.isNaN)) {
+        throw new Error(
+          `${variable.name} must be a cubic-bezier() with four numbers, got "${value}"`,
+        );
+      }
+      return { kind: 'cubicBezier', points };
     }
     if (variable.type === 'STRING' && typeof value === 'string' && /^font\//.test(variable.name)) {
       const stack = FONT_STACKS[value];

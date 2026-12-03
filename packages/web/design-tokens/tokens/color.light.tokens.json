@@ -779,6 +779,23 @@
         }
       }
     },
+    "knob": {
+      "contact": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0, 0, 0],
+          "alpha": 0.15,
+          "hex": "#000000"
+        },
+        "$description": "shadow/knob: the 1/2 contact shadow.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1411:3782"
+          }
+        }
+      }
+    },
     "lift": {
       "ambient": {
         "$type": "color",

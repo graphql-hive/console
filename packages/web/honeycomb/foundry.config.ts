@@ -9,12 +9,22 @@ export default defineConfig({
   nav: [
     {
       label: 'Foundations',
-      children: [{ label: 'Colors' }, { label: 'Typography' }, { label: 'Layout' }],
+      children: [{ label: 'Colors' }, { label: 'Typography' }, { label: 'Scale' }],
     },
     { label: 'Layout', children: [{ label: 'Stack' }, { label: 'Row' }, { label: 'Grid' }] },
     {
       label: 'Primitives',
       children: [{ label: 'Button' }, { label: 'Icon' }, { label: 'Link' }, { label: 'Text' }],
+    },
+    {
+      label: 'Forms',
+      children: [
+        { label: 'Field' },
+        { label: 'Input' },
+        { label: 'Textarea' },
+        { label: 'Checkbox' },
+        { label: 'Toggle' },
+      ],
     },
   ],
   theme: {

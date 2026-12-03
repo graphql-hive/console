@@ -158,6 +158,16 @@ export const vars = {
     /** Propolis wash for banners, tags, diff lines. */
     propolisTint: 'var(--hc-meadow-propolis-tint)',
   },
+  motion: {
+    duration: {
+      /** Duration in ms for small state changes: a toggle knob sliding, a fill changing. */
+      quick: 'var(--hc-motion-duration-quick)',
+    },
+    ease: {
+      /** The one easing curve, for anything that moves or fades. Starts quickly and settles. The same curve Apiary uses. */
+      authentic: 'var(--hc-motion-ease-authentic)',
+    },
+  },
   on: {
     /** Text on fill/accent-soft. */
     accentSoft: 'var(--hc-on-accent-soft)',
@@ -323,6 +333,14 @@ export const vars = {
       /** Font weight of the heading text style. */
       weight: 'var(--hc-type-heading-weight)',
     },
+    help: {
+      /** Line height of the help text style, in px. */
+      lineHeight: 'var(--hc-type-help-line-height)',
+      /** Font size of the help text style, in px. */
+      size: 'var(--hc-type-help-size)',
+      /** Font weight of the help text style. */
+      weight: 'var(--hc-type-help-weight)',
+    },
     label: {
       /** Line height of the label text style, in px. */
       lineHeight: 'var(--hc-type-label-line-height)',
@@ -423,6 +441,8 @@ export const vars = {
   shadow: {
     /** Every card. Works in Light and Dark: its colours are the shadow/card/* variables. Borderless cards rely on this, not a stroke. */
     card: 'var(--hc-shadow-card)',
+    /** The knob of a Toggle: one contact shadow, so the knob reads as sitting on the track. Works in Light and Dark: its colour is the shadow/knob/contact variable. */
+    knob: 'var(--hc-shadow-knob)',
     /** Small floating controls and active items (filter chips, dropdowns, search, active sidebar item, active track tab). Works in Light and Dark: its colours are the shadow/lift/* variables. */
     lift: 'var(--hc-shadow-lift)',
     /** Panel block surface: contact line, soft 4/12 drop, hairline ring. Between lift and popover. Works in Light and Dark: its colours are the shadow/panel/* variables. */
@@ -490,6 +510,13 @@ export const typography = {
     fontSize: 'var(--hc-type-heading-size)',
     fontWeight: 'var(--hc-type-heading-weight)',
     lineHeight: 'var(--hc-type-heading-line-height)',
+  },
+  /** Help and error lines under a form control. 12/16, 400. */
+  help: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-help-size)',
+    fontWeight: 'var(--hc-type-help-weight)',
+    lineHeight: 'var(--hc-type-help-line-height)',
   },
   /** Form labels. 12/16, 500. */
   label: {

@@ -352,6 +352,44 @@
         }
       }
     },
+    "help": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "Line height of the help text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1411:491"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        },
+        "$description": "Font size of the help text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1411:490"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight of the help text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1411:492"
+          }
+        }
+      }
+    },
     "label": {
       "line-height": {
         "$type": "dimension",
@@ -959,6 +997,25 @@
       "$extensions": {
         "com.figma": {
           "id": "S:9802a5868dbe5cb220d90e8888a09fafc5b9705c,"
+        }
+      }
+    },
+    "help": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.help.size}",
+        "fontWeight": "{type.help.weight}",
+        "lineHeight": 1.3333,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Help and error lines under a form control. 12/16, 400.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:8333dc78064016f2e20c8b3da74e8b613a49bc7c,"
         }
       }
     },

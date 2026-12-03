@@ -93,6 +93,8 @@
   --hc-palette-wax-925: #141311;
   --hc-palette-wax-950: #100f0d;
 
+  --hc-motion-duration-quick: 150ms;
+  --hc-motion-ease-authentic: cubic-bezier(0.4, 0, 0.2, 1);
   --hc-radius-full: 9999px;
   --hc-radius-lg: 12px;
   --hc-radius-md: 8px;
@@ -138,6 +140,9 @@
   --hc-type-heading-line-height: 1.375rem;
   --hc-type-heading-size: 0.9375rem;
   --hc-type-heading-weight: 600;
+  --hc-type-help-line-height: 1rem;
+  --hc-type-help-size: 0.75rem;
+  --hc-type-help-weight: 400;
   --hc-type-label-line-height: 1rem;
   --hc-type-label-size: 0.75rem;
   --hc-type-label-weight: 500;
@@ -246,6 +251,7 @@
   --hc-shadow-card-contact: rgb(31 30 27 / 0.05);
   --hc-shadow-card-highlight: rgb(255 247 229 / 0);
   --hc-shadow-card-ring: rgb(31 30 27 / 0.05);
+  --hc-shadow-knob-contact: rgb(0 0 0 / 0.15);
   --hc-shadow-lift-ambient: rgb(31 30 27 / 0.05);
   --hc-shadow-lift-ambient-dark: rgb(31 30 27 / 0);
   --hc-shadow-lift-contact: rgb(31 30 27 / 0.07);
@@ -286,6 +292,7 @@
   --hc-shadow-card: 0 1px 2px 0 var(--hc-shadow-card-contact),
     0 6px 16px -2px var(--hc-shadow-card-ambient-dark), 0 0 0 1px var(--hc-shadow-card-ring),
     inset 0 1px 0 0 var(--hc-shadow-card-highlight);
+  --hc-shadow-knob: 0 1px 2px 0 var(--hc-shadow-knob-contact);
   --hc-shadow-lift: 0 1px 2px 0 var(--hc-shadow-lift-contact),
     0 3px 8px -2px var(--hc-shadow-lift-ambient),
     0 6px 16px -2px var(--hc-shadow-lift-ambient-dark),
@@ -372,6 +379,7 @@
   --hc-shadow-card-contact: rgb(0 0 0 / 0.5);
   --hc-shadow-card-highlight: rgb(255 247 229 / 0.06);
   --hc-shadow-card-ring: var(--hc-border-subtle);
+  --hc-shadow-knob-contact: rgb(0 0 0 / 0.15);
   --hc-shadow-lift-ambient: rgb(0 0 0 / 0);
   --hc-shadow-lift-ambient-dark: rgb(0 0 0 / 0.28);
   --hc-shadow-lift-contact: rgb(0 0 0 / 0.5);
@@ -412,6 +420,7 @@
   --hc-shadow-card: 0 1px 2px 0 var(--hc-shadow-card-contact),
     0 6px 16px -2px var(--hc-shadow-card-ambient-dark), 0 0 0 1px var(--hc-shadow-card-ring),
     inset 0 1px 0 0 var(--hc-shadow-card-highlight);
+  --hc-shadow-knob: 0 1px 2px 0 var(--hc-shadow-knob-contact);
   --hc-shadow-lift: 0 1px 2px 0 var(--hc-shadow-lift-contact),
     0 3px 8px -2px var(--hc-shadow-lift-ambient),
     0 6px 16px -2px var(--hc-shadow-lift-ambient-dark),

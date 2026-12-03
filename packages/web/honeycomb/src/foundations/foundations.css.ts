@@ -118,3 +118,7 @@ export const outline = style({
   borderRadius: vars.radius.lg,
   boxShadow: `inset 0 0 0 1px ${vars.border.default}`,
 });
+
+export const narrow = style({
+  width: '18.5rem',
+});

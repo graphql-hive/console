@@ -1,4 +1,33 @@
 {
+  "motion": {
+    "duration": {
+      "quick": {
+        "$type": "duration",
+        "$value": {
+          "value": 150,
+          "unit": "ms"
+        },
+        "$description": "Duration in ms for small state changes: a toggle knob sliding, a fill changing.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1411:3811"
+          }
+        }
+      }
+    },
+    "ease": {
+      "authentic": {
+        "$type": "cubicBezier",
+        "$value": [0.4, 0, 0.2, 1],
+        "$description": "The one easing curve, for anything that moves or fades. Starts quickly and settles. The same curve Apiary uses.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1411:3810"
+          }
+        }
+      }
+    }
+  },
   "radius": {
     "full": {
       "$type": "dimension",

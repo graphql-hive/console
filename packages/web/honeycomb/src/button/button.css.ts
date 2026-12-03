@@ -2,10 +2,9 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import type { StyleRule } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 import { focusRing } from '../styles/focus';
-import * as layers from '../styles/layers.css';
+import { layered } from '../styles/layered';
+import { transition } from '../styles/motion';
 import * as reset from '../styles/reset.css';
-
-const layered = (rule: StyleRule): StyleRule => ({ '@layer': { [layers.components]: rule } });
 
 const hover = '&:hover:not([data-disabled])';
 // A button stays pressed while the menu or panel it opened is showing.
@@ -29,6 +28,7 @@ export const button = recipe({
     reset.box,
     layered({
       ...focusRing,
+      ...transition('background-color', 'color', 'box-shadow'),
       display: 'inline-flex',
       flex: 'none',
       alignItems: 'center',
