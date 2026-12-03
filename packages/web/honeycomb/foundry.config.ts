@@ -11,7 +11,11 @@ export default defineConfig({
       label: 'Foundations',
       children: [{ label: 'Colors' }, { label: 'Typography' }, { label: 'Layout' }],
     },
-    { label: 'Primitives', children: [{ label: 'Icon' }, { label: 'Text' }] },
+    { label: 'Layout', children: [{ label: 'Stack' }, { label: 'Row' }, { label: 'Grid' }] },
+    {
+      label: 'Primitives',
+      children: [{ label: 'Button' }, { label: 'Icon' }, { label: 'Link' }, { label: 'Text' }],
+    },
   ],
   theme: {
     colors: {

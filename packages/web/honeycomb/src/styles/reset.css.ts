@@ -17,6 +17,7 @@ export const box = style({
       letterSpacing: 'inherit',
       textAlign: 'inherit',
       textDecoration: 'none',
+      listStyle: 'none',
       appearance: 'none',
     },
   },

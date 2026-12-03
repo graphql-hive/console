@@ -102,3 +102,19 @@ export const iconTile = style({
   gap: vars.space[2],
   width: '8rem',
 });
+
+export const placeholder = style({
+  ...typography.codeSmall,
+  padding: `${vars.space[2]} ${vars.space[3]}`,
+  borderRadius: vars.radius.sm,
+  background: vars.fill.accentSoft,
+  boxShadow: `inset 0 0 0 1px ${vars.accent.softEdge}`,
+  color: vars.on.accentSoft,
+});
+
+export const outline = style({
+  maxWidth: '40rem',
+  padding: vars.space[4],
+  borderRadius: vars.radius.lg,
+  boxShadow: `inset 0 0 0 1px ${vars.border.default}`,
+});

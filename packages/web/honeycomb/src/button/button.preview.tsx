@@ -1,0 +1,116 @@
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { iconNames } from '../icon/icon';
+import { Row } from '../row/row';
+import { Stack } from '../stack/stack';
+import { Button } from './button';
+import * as foundations from '../foundations/foundations.css';
+
+export const nav: NavPath = 'Primitives/Button';
+
+const variants = ['primary', 'soft', 'secondary', 'ghost', 'danger'] as const;
+
+export const Playground = createPreview({
+  controls: defineControls({
+    variant: { type: 'select', options: [...variants], default: 'primary' },
+    size: { type: 'radio', options: ['md', 'sm'], default: 'md' },
+    icon: { type: 'select', options: ['none', ...iconNames], default: 'none' },
+    disabled: { type: 'boolean', default: false },
+    children: { type: 'text', default: 'Publish schema' },
+  }),
+  render: values => (
+    <div className={foundations.page}>
+      <Row gap={2}>
+        <Button
+          variant={values.variant}
+          size={values.size}
+          icon={values.icon === 'none' ? undefined : values.icon}
+          disabled={values.disabled}
+        >
+          {values.children}
+        </Button>
+      </Row>
+    </div>
+  ),
+});
+
+export const Variants = createPreview(() => (
+  <div className={foundations.page}>
+    <Stack gap={4}>
+      {(['md', 'sm'] as const).map(size => (
+        <Row key={size} gap={2}>
+          {variants.map(variant => (
+            <Button key={variant} variant={variant} size={size}>
+              {variant}
+            </Button>
+          ))}
+        </Row>
+      ))}
+    </Stack>
+  </div>
+));
+
+export const WithIcon = createPreview(() => (
+  <div className={foundations.page}>
+    <Row gap={2}>
+      <Button variant="primary" icon="plus">
+        New target
+      </Button>
+      <Button variant="secondary" icon="upload-simple">
+        Publish
+      </Button>
+      <Button variant="ghost" size="sm" icon="funnel-simple">
+        Filter
+      </Button>
+    </Row>
+  </div>
+));
+
+export const IconOnly = createPreview(() => (
+  <div className={foundations.page}>
+    <Stack gap={4}>
+      {(['md', 'sm'] as const).map(size => (
+        <Row key={size} gap={2}>
+          {variants.map(variant => (
+            <Button
+              key={variant}
+              iconOnly
+              variant={variant}
+              size={size}
+              icon="gear"
+              label="Settings"
+            />
+          ))}
+        </Row>
+      ))}
+      <Row gap={2}>
+        <Button iconOnly variant="ghost" size="xs" icon="x" label="Dismiss" />
+        <Button iconOnly variant="ghost" size="xs" icon="dots-three" label="More" />
+      </Row>
+    </Stack>
+  </div>
+));
+
+export const Disabled = createPreview(() => (
+  <div className={foundations.page}>
+    <Row gap={2}>
+      {variants.map(variant => (
+        <Button key={variant} variant={variant} disabled>
+          {variant}
+        </Button>
+      ))}
+    </Row>
+  </div>
+));
+
+export const Open = createPreview(() => (
+  <div className={foundations.page}>
+    <Row gap={2}>
+      {variants.map(variant => (
+        <Button key={variant} variant={variant} aria-expanded>
+          {variant}
+        </Button>
+      ))}
+      <Button iconOnly variant="ghost" icon="dots-three" label="More" aria-expanded />
+    </Row>
+  </div>
+));

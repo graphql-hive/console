@@ -1,0 +1,23 @@
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import type { Space } from '../styles/space';
+import { Stack } from './stack';
+import * as foundations from '../foundations/foundations.css';
+
+export const nav: NavPath = 'Layout/Stack';
+
+export const Playground = createPreview({
+  controls: defineControls({
+    gap: { type: 'select', options: ['1', '2', '3', '4', '5', '6', '8', '10', '12'], default: '4' },
+  }),
+  render: values => (
+    <div className={foundations.page}>
+      <div className={foundations.outline}>
+        <Stack gap={Number(values.gap) as Space}>
+          <div className={foundations.placeholder}>One</div>
+          <div className={foundations.placeholder}>Two</div>
+          <div className={foundations.placeholder}>Three</div>
+        </Stack>
+      </div>
+    </div>
+  ),
+});

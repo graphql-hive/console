@@ -1,0 +1,21 @@
+import type { ReactElement, ReactNode } from 'react';
+import { useRender } from '@base-ui/react/use-render';
+import * as styles from './grid.css';
+
+export type GridProps = {
+  columns: 2 | 3 | 4;
+  /** The space between cells in both directions: 4 is 16px, 6 is 24px, 8 is 32px. */
+  gap: 4 | 6 | 8;
+  /** The element to render, a `div` by default. */
+  render?: useRender.RenderProp;
+  children?: ReactNode;
+};
+
+/** Children in equal columns, wrapping into rows. */
+export function Grid({ columns, gap, render, children }: GridProps): ReactElement {
+  return useRender({
+    defaultTagName: 'div',
+    render,
+    props: { className: styles.grid({ columns, gap }), children },
+  });
+}
