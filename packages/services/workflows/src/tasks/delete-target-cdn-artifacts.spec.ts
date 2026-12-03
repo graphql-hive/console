@@ -2,7 +2,7 @@ import { XMLParser } from 'fast-xml-parser';
 import type { JobHelpers } from 'graphile-worker';
 import { AwsClient } from '@hive/cdn-script/aws';
 import type { Context } from '../context';
-import type { S3Destination } from '../lib/cdn-artifacts-cleanup';
+import { deleteObjectsWithPrefix, type S3Destination } from '../lib/cdn-artifacts-cleanup';
 import { makeLogger } from '../lib/metric-alert-test-utils';
 import { task } from './delete-target-cdn-artifacts';
 
@@ -77,7 +77,7 @@ function createFakeS3(args: { bucket: string; onRequest(): void }) {
   };
 }
 
-test('a deleted target is cleaned from every bucket over several runs when S3 is slow, and a refused object fails the job', async () => {
+test('a deleted target is cleaned from every bucket over several runs when S3 is slow, a refused object fails the job, and past the time limit only an interrupted request is a pause', async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   let secondsPerRequest = 9;
   const onRequest = () => vi.advanceTimersByTime(secondsPerRequest * 1000);
@@ -120,6 +120,36 @@ test('a deleted target is cleaned from every bucket over several runs when S3 is
       run({ requestId: 'req-2', input: { targetId: otherTargetId, organizationId } }, helpers),
     ).rejects.toThrow('AccessDenied');
     expect(primary.keysOf(otherTargetId)).toEqual([refusedKey]);
+
+    const deadline = new AbortController();
+    let respond = (): Response => {
+      throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+    };
+    const deleteAfterDeadline = () =>
+      deleteObjectsWithPrefix({
+        destination: {
+          ...primary.destination,
+          client: new AwsClient({
+            accessKeyId: 'key',
+            secretAccessKey: 'secret',
+            service: 's3',
+            retries: 0,
+            logger: { log() {}, warn() {} },
+            async fetch() {
+              deadline.abort();
+              return respond();
+            },
+          }),
+        },
+        namespace: 'artifact',
+        prefix: `artifact/${targetId}/`,
+        shouldPause: () => false,
+        signal: deadline.signal,
+      });
+
+    await expect(deleteAfterDeadline()).resolves.toMatchObject({ isComplete: false });
+    respond = () => new Response('<Error><Code>AccessDenied</Code></Error>', { status: 403 });
+    await expect(deleteAfterDeadline()).rejects.toThrow('AccessDenied');
   } finally {
     vi.useRealTimers();
   }

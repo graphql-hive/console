@@ -114,7 +114,11 @@ export async function deleteObjectsWithPrefix(args: {
 
       continuationToken = page.nextContinuationToken;
     } catch (error) {
-      if (args.signal.aborted) {
+      if (
+        args.signal.aborted &&
+        error instanceof DOMException &&
+        (error.name === 'AbortError' || error.name === 'TimeoutError')
+      ) {
         return { deletedCount, errorCodes, isComplete: false };
       }
       throw error;
