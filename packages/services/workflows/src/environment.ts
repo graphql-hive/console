@@ -5,6 +5,7 @@ import {
   parseClickHouseConfigFromEnvironment,
   parsePostgresConfigFromEnvironment,
   parseRedisConfigFromEnvironment,
+  parseS3ConfigFromEnvironment,
   resolveServerListenOptions,
 } from '@hive/service-common';
 import { RequestBroker } from './lib/webhooks/send-webhook.js';
@@ -105,34 +106,6 @@ const ClickHouseModel = zod.object({
   CLICKHOUSE: emptyString(zod.union([zod.literal('0'), zod.literal('1')]).optional()),
 });
 
-const AwsIamAuthToggle = emptyString(zod.union([zod.literal('0'), zod.literal('1')]).optional());
-
-// Same variables as the API service. Optional so an existing self-hosted deployment keeps booting
-// after an upgrade; without them the CDN artifact cleanup task is not registered.
-const S3Model = zod.object({
-  S3_ENDPOINT: emptyString(zod.url().optional()),
-  S3_BUCKET_NAME: emptyString(zod.string().optional()),
-  S3_ACCESS_KEY_ID: emptyString(zod.string().optional()),
-  S3_SECRET_ACCESS_KEY: emptyString(zod.string().optional()),
-  S3_SESSION_TOKEN: emptyString(zod.string().optional()),
-  S3_AWS_IAM_AUTH_ENABLED: AwsIamAuthToggle,
-});
-
-const S3MirrorModel = zod.union([
-  zod.object({
-    S3_MIRROR: zod.union([zod.literal('0'), zod.literal('')]).optional(),
-  }),
-  zod.object({
-    S3_MIRROR: zod.literal('1'),
-    S3_MIRROR_ENDPOINT: zod.url(),
-    S3_MIRROR_BUCKET_NAME: zod.string(),
-    S3_MIRROR_ACCESS_KEY_ID: emptyString(zod.string().optional()),
-    S3_MIRROR_SECRET_ACCESS_KEY: emptyString(zod.string().optional()),
-    S3_MIRROR_SESSION_TOKEN: emptyString(zod.string().optional()),
-    S3_MIRROR_AWS_IAM_AUTH_ENABLED: AwsIamAuthToggle,
-  }),
-]);
-
 const RequestBrokerModel = zod.union([
   zod.object({
     REQUEST_BROKER: emptyString(zod.literal('0').optional()),
@@ -178,8 +151,6 @@ const configs = {
   tracing: OpenTelemetryConfigurationModel.safeParse(process.env),
   clickhouse: ClickHouseModel.safeParse(process.env),
   requestBroker: RequestBrokerModel.safeParse(process.env),
-  s3: S3Model.safeParse(process.env),
-  s3Mirror: S3MirrorModel.safeParse(process.env),
 };
 
 const environmentErrors: Array<string> = [];
@@ -217,71 +188,12 @@ if (clickhouseConfigResult?.type === 'error') {
   environmentErrors.push(...clickhouseConfigResult.errors);
 }
 
-function parseS3Destination(args: {
-  prefix: 'S3' | 'S3_MIRROR';
-  endpoint: string;
-  bucketName: string;
-  accessKeyId: string | undefined;
-  secretAccessKey: string | undefined;
-  sessionToken: string | undefined;
-  awsIamAuthEnabled: boolean;
-}) {
-  if (args.awsIamAuthEnabled) {
-    return { endpoint: args.endpoint, bucketName: args.bucketName, credentials: null };
-  }
+// Same variables as the API service. Optional so an existing self-hosted deployment keeps booting
+// after an upgrade; without them the CDN artifact cleanup task is not registered.
+const s3ConfigResult = parseS3ConfigFromEnvironment(process.env);
 
-  if (!args.accessKeyId || !args.secretAccessKey) {
-    environmentErrors.push(
-      `${args.prefix}_AWS_IAM_AUTH_ENABLED is not enabled so static credentials are required: ${args.prefix}_ACCESS_KEY_ID, ${args.prefix}_SECRET_ACCESS_KEY`,
-    );
-    return null;
-  }
-
-  return {
-    endpoint: args.endpoint,
-    bucketName: args.bucketName,
-    credentials: {
-      accessKeyId: args.accessKeyId,
-      secretAccessKey: args.secretAccessKey,
-      sessionToken: args.sessionToken,
-    },
-  };
-}
-
-let s3Config: ReturnType<typeof parseS3Destination> = null;
-let s3MirrorConfig: ReturnType<typeof parseS3Destination> = null;
-
-if (configs.s3.success && configs.s3Mirror.success) {
-  const s3 = configs.s3.data;
-  const s3Mirror = configs.s3Mirror.data;
-
-  if (s3.S3_ENDPOINT && s3.S3_BUCKET_NAME) {
-    s3Config = parseS3Destination({
-      prefix: 'S3',
-      endpoint: s3.S3_ENDPOINT,
-      bucketName: s3.S3_BUCKET_NAME,
-      accessKeyId: s3.S3_ACCESS_KEY_ID,
-      secretAccessKey: s3.S3_SECRET_ACCESS_KEY,
-      sessionToken: s3.S3_SESSION_TOKEN,
-      awsIamAuthEnabled: s3.S3_AWS_IAM_AUTH_ENABLED === '1',
-    });
-  } else if (s3.S3_ENDPOINT || s3.S3_BUCKET_NAME || s3Mirror.S3_MIRROR === '1') {
-    environmentErrors.push(
-      'S3_ENDPOINT and S3_BUCKET_NAME must both be set to enable S3 (S3_MIRROR requires them too).',
-    );
-  }
-
-  if (s3Mirror.S3_MIRROR === '1') {
-    s3MirrorConfig = parseS3Destination({
-      prefix: 'S3_MIRROR',
-      endpoint: s3Mirror.S3_MIRROR_ENDPOINT,
-      bucketName: s3Mirror.S3_MIRROR_BUCKET_NAME,
-      accessKeyId: s3Mirror.S3_MIRROR_ACCESS_KEY_ID,
-      secretAccessKey: s3Mirror.S3_MIRROR_SECRET_ACCESS_KEY,
-      sessionToken: s3Mirror.S3_MIRROR_SESSION_TOKEN,
-      awsIamAuthEnabled: s3Mirror.S3_MIRROR_AWS_IAM_AUTH_ENABLED === '1',
-    });
-  }
+if (s3ConfigResult.type === 'error') {
+  environmentErrors.push(...s3ConfigResult.errors);
 }
 
 if (environmentErrors.length) {
@@ -298,6 +210,10 @@ const log = extractConfig(configs.log);
 const tracing = extractConfig(configs.tracing);
 const clickhouse = extractConfig(configs.clickhouse);
 const requestBroker = extractConfig(configs.requestBroker);
+const s3 =
+  s3ConfigResult.type === 'ok'
+    ? s3ConfigResult.config
+    : raiseInvariant('Unreachable: S3 config errors are caught above via process.exit(1)');
 
 const emailProviderConfig =
   email.EMAIL_PROVIDER === 'postmark'
@@ -399,6 +315,6 @@ export const env = {
     redisConfigResult?.type === 'ok'
       ? redisConfigResult.config
       : raiseInvariant('Unreachable: redis config errors are caught above via process.exit(1)'),
-  s3: s3Config,
-  s3Mirror: s3MirrorConfig,
+  s3: s3?.s3 ?? null,
+  s3Mirror: s3?.s3Mirror ?? null,
 } as const;
