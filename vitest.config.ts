@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import type { Plugin } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { defaultExclude, defineConfig } from 'vitest/config';
+import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 
 // The `graphql-yoga-5` aliases are dev dependencies of `@graphql-hive/yoga`, so resolve them from there.
 const yogaRequire = createRequire(
@@ -25,7 +26,7 @@ const singleGraphQLInstance: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [singleGraphQLInstance],
+  plugins: [singleGraphQLInstance, vanillaExtractPlugin()],
   resolve: { tsconfigPaths: true },
   test: {
     alias: {

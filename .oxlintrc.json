@@ -182,6 +182,7 @@
           "packages/web/app/**",
           "e2e/**/*.ts",
           "packages/libraries/laboratory/**",
+          "packages/libraries/honeycomb/**",
           "playwright.config.ts",
           "**/*.spec.ts",
           "**/*.test.ts",
@@ -215,7 +216,7 @@
       }
     },
     {
-      "files": ["packages/web/app/**"],
+      "files": ["packages/web/app/**", "packages/libraries/honeycomb/**"],
       "env": {
         "browser": true
       },
@@ -623,7 +624,10 @@
       }
     },
     {
-      "files": ["packages/web/app/**/*.preview.tsx"],
+      "files": [
+        "packages/web/app/**/*.preview.tsx",
+        "packages/libraries/honeycomb/**/*.preview.tsx"
+      ],
       "rules": {
         "react/rules-of-hooks": "off"
       }
@@ -632,6 +636,114 @@
       "files": ["packages/web/app/**/*.d.ts"],
       "rules": {
         "no-var": "off"
+      }
+    },
+    {
+      "files": ["packages/libraries/honeycomb/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["FC", "FunctionComponent"],
+                "message": "Just type props and `ReactElement` as return type"
+              },
+              {
+                "name": "react",
+                "importNames": ["PropsWithChildren"],
+                "message": "`PropsWithChildren` set `children` as optional, explicitly define `children` field in your type"
+              },
+              {
+                "name": "urql",
+                "message": "Honeycomb components take plain props, so they work outside the console."
+              },
+              {
+                "name": "@urql/core",
+                "message": "Honeycomb components take plain props, so they work outside the console."
+              },
+              {
+                "name": "@tanstack/react-router",
+                "message": "Honeycomb components take plain props, so they work outside the console. Take the link element through a `render` prop."
+              },
+              {
+                "name": "lucide-react",
+                "message": "Use `Icon` from honeycomb."
+              },
+              {
+                "name": "tailwind-merge",
+                "message": "Honeycomb is styled with vanilla-extract and the design tokens, not Tailwind."
+              },
+              {
+                "name": "class-variance-authority",
+                "message": "Honeycomb is styled with vanilla-extract and the design tokens, not Tailwind. Use a recipe."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@phosphor-icons/**"],
+                "message": "Only src/icon imports the icon library. Use `Icon` from honeycomb, so the set can be swapped in one place."
+              },
+              {
+                "group": ["@hive/**", "@/**"],
+                "message": "Honeycomb components take plain props, so they work outside the console."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/libraries/honeycomb/src/icon/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["FC", "FunctionComponent"],
+                "message": "Just type props and `ReactElement` as return type"
+              },
+              {
+                "name": "react",
+                "importNames": ["PropsWithChildren"],
+                "message": "`PropsWithChildren` set `children` as optional, explicitly define `children` field in your type"
+              },
+              {
+                "name": "urql",
+                "message": "Honeycomb components take plain props, so they work outside the console."
+              },
+              {
+                "name": "@urql/core",
+                "message": "Honeycomb components take plain props, so they work outside the console."
+              },
+              {
+                "name": "@tanstack/react-router",
+                "message": "Honeycomb components take plain props, so they work outside the console. Take the link element through a `render` prop."
+              },
+              {
+                "name": "lucide-react",
+                "message": "Use `Icon` from honeycomb."
+              },
+              {
+                "name": "tailwind-merge",
+                "message": "Honeycomb is styled with vanilla-extract and the design tokens, not Tailwind."
+              },
+              {
+                "name": "class-variance-authority",
+                "message": "Honeycomb is styled with vanilla-extract and the design tokens, not Tailwind. Use a recipe."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@hive/**", "@/**"],
+                "message": "Honeycomb components take plain props, so they work outside the console."
+              }
+            ]
+          }
+        ]
       }
     }
   ]

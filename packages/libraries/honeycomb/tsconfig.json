@@ -1,0 +1,14 @@
+{
+  "extends": "../../../tsconfig.json",
+  "include": ["src", "foundry.config.ts", "foundry.providers.tsx"],
+  "compilerOptions": {
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "types": ["vite/client", "vitest/globals"],
+    "paths": {},
+    "rootDir": ".",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "resolvePackageJsonExports": true,
+    "isolatedModules": true
+  }
+}

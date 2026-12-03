@@ -53,6 +53,7 @@ catalog:
   '@types/react-dom': 18.3.5
   '@types/service-worker-mock': 2.0.4
   '@typescript/native': 'npm:typescript@7.0.2'
+  '@vanilla-extract/vite-plugin': 5.2.6
   '@vitejs/plugin-react': 6.1.2
   '@whatwg-node/server': 0.13.3
   agentkeepalive: 4.6.0
