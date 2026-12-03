@@ -182,7 +182,7 @@
           "packages/web/app/**",
           "e2e/**/*.ts",
           "packages/libraries/laboratory/**",
-          "packages/libraries/honeycomb/**",
+          "packages/web/honeycomb/**",
           "playwright.config.ts",
           "**/*.spec.ts",
           "**/*.test.ts",
@@ -216,7 +216,7 @@
       }
     },
     {
-      "files": ["packages/web/app/**", "packages/libraries/honeycomb/**"],
+      "files": ["packages/web/app/**", "packages/web/honeycomb/**"],
       "env": {
         "browser": true
       },
@@ -624,10 +624,7 @@
       }
     },
     {
-      "files": [
-        "packages/web/app/**/*.preview.tsx",
-        "packages/libraries/honeycomb/**/*.preview.tsx"
-      ],
+      "files": ["packages/web/app/**/*.preview.tsx", "packages/web/honeycomb/**/*.preview.tsx"],
       "rules": {
         "react/rules-of-hooks": "off"
       }
@@ -639,7 +636,7 @@
       }
     },
     {
-      "files": ["packages/libraries/honeycomb/**"],
+      "files": ["packages/web/honeycomb/**"],
       "rules": {
         "jsx-a11y/heading-has-content": "off",
         "no-restricted-imports": [

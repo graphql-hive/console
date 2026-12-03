@@ -1,6 +1,7 @@
 {
   "extends": "../../../tsconfig.json",
   "include": ["src", "scripts"],
+  "exclude": ["node_modules"],
   "compilerOptions": {
     "types": ["node", "vitest/globals"],
     "paths": {},
