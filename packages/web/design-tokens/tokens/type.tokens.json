@@ -124,82 +124,6 @@
         }
       }
     },
-    "button-small": {
-      "line-height": {
-        "$type": "dimension",
-        "$value": {
-          "value": 1,
-          "unit": "rem"
-        },
-        "$description": "Line height of the button-small text style, in px.",
-        "$extensions": {
-          "com.figma": {
-            "id": "VariableID:1401:495"
-          }
-        }
-      },
-      "size": {
-        "$type": "dimension",
-        "$value": {
-          "value": 0.75,
-          "unit": "rem"
-        },
-        "$description": "Font size of the button-small text style, in px.",
-        "$extensions": {
-          "com.figma": {
-            "id": "VariableID:1401:494"
-          }
-        }
-      },
-      "weight": {
-        "$type": "fontWeight",
-        "$value": 500,
-        "$description": "Font weight of the button-small text style.",
-        "$extensions": {
-          "com.figma": {
-            "id": "VariableID:1401:496"
-          }
-        }
-      }
-    },
-    "button": {
-      "line-height": {
-        "$type": "dimension",
-        "$value": {
-          "value": 1.25,
-          "unit": "rem"
-        },
-        "$description": "Line height of the button text style, in px.",
-        "$extensions": {
-          "com.figma": {
-            "id": "VariableID:1401:491"
-          }
-        }
-      },
-      "size": {
-        "$type": "dimension",
-        "$value": {
-          "value": 0.8125,
-          "unit": "rem"
-        },
-        "$description": "Font size of the button text style, in px.",
-        "$extensions": {
-          "com.figma": {
-            "id": "VariableID:1401:490"
-          }
-        }
-      },
-      "weight": {
-        "$type": "fontWeight",
-        "$value": 500,
-        "$description": "Font weight of the button text style.",
-        "$extensions": {
-          "com.figma": {
-            "id": "VariableID:1401:492"
-          }
-        }
-      }
-    },
     "code-small": {
       "line-height": {
         "$type": "dimension",
@@ -272,6 +196,82 @@
         "$extensions": {
           "com.figma": {
             "id": "VariableID:77:5181"
+          }
+        }
+      }
+    },
+    "control-small": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "Line height of the control-small text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1401:495"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        },
+        "$description": "Font size of the control-small text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1401:494"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "Font weight of the control-small text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1401:496"
+          }
+        }
+      }
+    },
+    "control": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$description": "Line height of the control text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1401:491"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.8125,
+          "unit": "rem"
+        },
+        "$description": "Font size of the control text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1401:490"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "Font weight of the control text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1401:492"
           }
         }
       }
@@ -1076,44 +1076,6 @@
         }
       }
     },
-    "button": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.sans}",
-        "fontSize": "{type.button.size}",
-        "fontWeight": "{type.button.weight}",
-        "lineHeight": 1.5385,
-        "letterSpacing": {
-          "value": 0,
-          "unit": "px"
-        }
-      },
-      "$description": "Button labels at size md. 13/20, 500.",
-      "$extensions": {
-        "com.figma": {
-          "id": "S:ccfff38295044c643572319e80606c7d55cdde25,"
-        }
-      }
-    },
-    "button-small": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.sans}",
-        "fontSize": "{type.button-small.size}",
-        "fontWeight": "{type.button-small.weight}",
-        "lineHeight": 1.3333,
-        "letterSpacing": {
-          "value": 0,
-          "unit": "px"
-        }
-      },
-      "$description": "Button labels at size sm. 12/16, 500.",
-      "$extensions": {
-        "com.figma": {
-          "id": "S:08d8b9bcc5372ed41d4185b0953d50ba90af3c72,"
-        }
-      }
-    },
     "code": {
       "$type": "typography",
       "$value": {
@@ -1149,6 +1111,44 @@
       "$extensions": {
         "com.figma": {
           "id": "S:97fe919594835c82ea64394647f1e8e2ff900107,"
+        }
+      }
+    },
+    "control": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.control.size}",
+        "fontWeight": "{type.control.weight}",
+        "lineHeight": 1.5385,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Labels on controls: buttons, tabs and segments. 13/20, 500.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:ccfff38295044c643572319e80606c7d55cdde25,"
+        }
+      }
+    },
+    "control-small": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.control-small.size}",
+        "fontWeight": "{type.control-small.weight}",
+        "lineHeight": 1.3333,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Labels on controls at the small size: sm buttons and sm segments. 12/16, 500.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:08d8b9bcc5372ed41d4185b0953d50ba90af3c72,"
         }
       }
     },

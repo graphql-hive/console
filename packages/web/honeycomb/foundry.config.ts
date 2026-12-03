@@ -20,6 +20,7 @@ export default defineConfig({
       label: 'Labels',
       children: [{ label: 'Tag' }, { label: 'Status' }, { label: 'Count' }, { label: 'Kbd' }],
     },
+    { label: 'Navigation', children: [{ label: 'Tabs' }] },
     { label: 'Surfaces', children: [{ label: 'Card' }, { label: 'Banner' }] },
     {
       label: 'Forms',
@@ -29,6 +30,7 @@ export default defineConfig({
         { label: 'Textarea' },
         { label: 'Checkbox' },
         { label: 'Toggle' },
+        { label: 'SegmentedControl' },
       ],
     },
   ],

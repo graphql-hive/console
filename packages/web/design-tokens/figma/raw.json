@@ -3465,66 +3465,6 @@
       }
     },
     {
-      "id": "VariableID:1401:495",
-      "name": "type/button-small/line-height",
-      "type": "FLOAT",
-      "collectionId": "VariableCollectionId:77:5152",
-      "description": "Line height of the button-small text style, in px.",
-      "values": {
-        "77:1": 16
-      }
-    },
-    {
-      "id": "VariableID:1401:494",
-      "name": "type/button-small/size",
-      "type": "FLOAT",
-      "collectionId": "VariableCollectionId:77:5152",
-      "description": "Font size of the button-small text style, in px.",
-      "values": {
-        "77:1": 12
-      }
-    },
-    {
-      "id": "VariableID:1401:496",
-      "name": "type/button-small/weight",
-      "type": "FLOAT",
-      "collectionId": "VariableCollectionId:77:5152",
-      "description": "Font weight of the button-small text style.",
-      "values": {
-        "77:1": 500
-      }
-    },
-    {
-      "id": "VariableID:1401:491",
-      "name": "type/button/line-height",
-      "type": "FLOAT",
-      "collectionId": "VariableCollectionId:77:5152",
-      "description": "Line height of the button text style, in px.",
-      "values": {
-        "77:1": 20
-      }
-    },
-    {
-      "id": "VariableID:1401:490",
-      "name": "type/button/size",
-      "type": "FLOAT",
-      "collectionId": "VariableCollectionId:77:5152",
-      "description": "Font size of the button text style, in px.",
-      "values": {
-        "77:1": 13
-      }
-    },
-    {
-      "id": "VariableID:1401:492",
-      "name": "type/button/weight",
-      "type": "FLOAT",
-      "collectionId": "VariableCollectionId:77:5152",
-      "description": "Font weight of the button text style.",
-      "values": {
-        "77:1": 500
-      }
-    },
-    {
       "id": "VariableID:77:5183",
       "name": "type/code-small/line-height",
       "type": "FLOAT",
@@ -3582,6 +3522,66 @@
       "description": "Font weight of the code text style.",
       "values": {
         "77:1": 400
+      }
+    },
+    {
+      "id": "VariableID:1401:495",
+      "name": "type/control-small/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the control-small text style, in px.",
+      "values": {
+        "77:1": 16
+      }
+    },
+    {
+      "id": "VariableID:1401:494",
+      "name": "type/control-small/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the control-small text style, in px.",
+      "values": {
+        "77:1": 12
+      }
+    },
+    {
+      "id": "VariableID:1401:496",
+      "name": "type/control-small/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the control-small text style.",
+      "values": {
+        "77:1": 500
+      }
+    },
+    {
+      "id": "VariableID:1401:491",
+      "name": "type/control/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the control text style, in px.",
+      "values": {
+        "77:1": 20
+      }
+    },
+    {
+      "id": "VariableID:1401:490",
+      "name": "type/control/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the control text style, in px.",
+      "values": {
+        "77:1": 13
+      }
+    },
+    {
+      "id": "VariableID:1401:492",
+      "name": "type/control/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the control text style.",
+      "values": {
+        "77:1": 500
       }
     },
     {
@@ -4247,66 +4247,6 @@
       }
     },
     {
-      "id": "S:ccfff38295044c643572319e80606c7d55cdde25,",
-      "name": "button",
-      "description": "Button labels at size md. 13/20, 500.",
-      "fontName": {
-        "family": "Instrument Sans",
-        "style": "Medium",
-        "variationSettings": {
-          "wght": 500,
-          "wdth": 100
-        }
-      },
-      "fontSize": 13,
-      "lineHeight": {
-        "unit": "PIXELS",
-        "value": 20
-      },
-      "letterSpacing": {
-        "unit": "PERCENT",
-        "value": 0
-      },
-      "textCase": "ORIGINAL",
-      "textDecoration": "NONE",
-      "bound": {
-        "fontSize": "VariableID:1401:490",
-        "fontFamily": "VariableID:77:5153",
-        "lineHeight": "VariableID:1401:491",
-        "fontWeight": "VariableID:1401:492"
-      }
-    },
-    {
-      "id": "S:08d8b9bcc5372ed41d4185b0953d50ba90af3c72,",
-      "name": "button-small",
-      "description": "Button labels at size sm. 12/16, 500.",
-      "fontName": {
-        "family": "Instrument Sans",
-        "style": "Medium",
-        "variationSettings": {
-          "wght": 500,
-          "wdth": 100
-        }
-      },
-      "fontSize": 12,
-      "lineHeight": {
-        "unit": "PIXELS",
-        "value": 16
-      },
-      "letterSpacing": {
-        "unit": "PERCENT",
-        "value": 0
-      },
-      "textCase": "ORIGINAL",
-      "textDecoration": "NONE",
-      "bound": {
-        "fontSize": "VariableID:1401:494",
-        "fontFamily": "VariableID:77:5153",
-        "lineHeight": "VariableID:1401:495",
-        "fontWeight": "VariableID:1401:496"
-      }
-    },
-    {
       "id": "S:2756be1dfb20758e9b95da2c83b5ca2acd2ce855,",
       "name": "code",
       "description": "Code blocks. JetBrains Mono 13/20.",
@@ -4362,6 +4302,66 @@
         "fontFamily": "VariableID:77:5154",
         "lineHeight": "VariableID:77:5183",
         "fontWeight": "VariableID:77:5184"
+      }
+    },
+    {
+      "id": "S:ccfff38295044c643572319e80606c7d55cdde25,",
+      "name": "control",
+      "description": "Labels on controls: buttons, tabs and segments. 13/20, 500.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500,
+          "wdth": 100
+        }
+      },
+      "fontSize": 13,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1401:490",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1401:491",
+        "fontWeight": "VariableID:1401:492"
+      }
+    },
+    {
+      "id": "S:08d8b9bcc5372ed41d4185b0953d50ba90af3c72,",
+      "name": "control-small",
+      "description": "Labels on controls at the small size: sm buttons and sm segments. 12/16, 500.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500,
+          "wdth": 100
+        }
+      },
+      "fontSize": 12,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1401:494",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1401:495",
+        "fontWeight": "VariableID:1401:496"
       }
     },
     {

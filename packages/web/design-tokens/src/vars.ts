@@ -295,22 +295,6 @@ export const vars = {
       /** Font weight of the body text style. */
       weight: 'var(--hc-type-body-weight)',
     },
-    buttonSmall: {
-      /** Line height of the button-small text style, in px. */
-      lineHeight: 'var(--hc-type-button-small-line-height)',
-      /** Font size of the button-small text style, in px. */
-      size: 'var(--hc-type-button-small-size)',
-      /** Font weight of the button-small text style. */
-      weight: 'var(--hc-type-button-small-weight)',
-    },
-    button: {
-      /** Line height of the button text style, in px. */
-      lineHeight: 'var(--hc-type-button-line-height)',
-      /** Font size of the button text style, in px. */
-      size: 'var(--hc-type-button-size)',
-      /** Font weight of the button text style. */
-      weight: 'var(--hc-type-button-weight)',
-    },
     codeSmall: {
       /** Line height of the code-small text style, in px. */
       lineHeight: 'var(--hc-type-code-small-line-height)',
@@ -326,6 +310,22 @@ export const vars = {
       size: 'var(--hc-type-code-size)',
       /** Font weight of the code text style. */
       weight: 'var(--hc-type-code-weight)',
+    },
+    controlSmall: {
+      /** Line height of the control-small text style, in px. */
+      lineHeight: 'var(--hc-type-control-small-line-height)',
+      /** Font size of the control-small text style, in px. */
+      size: 'var(--hc-type-control-small-size)',
+      /** Font weight of the control-small text style. */
+      weight: 'var(--hc-type-control-small-weight)',
+    },
+    control: {
+      /** Line height of the control text style, in px. */
+      lineHeight: 'var(--hc-type-control-line-height)',
+      /** Font size of the control text style, in px. */
+      size: 'var(--hc-type-control-size)',
+      /** Font weight of the control text style. */
+      weight: 'var(--hc-type-control-weight)',
     },
     count: {
       /** Line height of the count text style, in px. */
@@ -522,20 +522,6 @@ export const typography = {
     fontWeight: 'var(--hc-type-body-dense-weight)',
     lineHeight: 'var(--hc-type-body-dense-line-height)',
   },
-  /** Button labels at size md. 13/20, 500. */
-  button: {
-    fontFamily: 'var(--hc-font-sans)',
-    fontSize: 'var(--hc-type-button-size)',
-    fontWeight: 'var(--hc-type-button-weight)',
-    lineHeight: 'var(--hc-type-button-line-height)',
-  },
-  /** Button labels at size sm. 12/16, 500. */
-  buttonSmall: {
-    fontFamily: 'var(--hc-font-sans)',
-    fontSize: 'var(--hc-type-button-small-size)',
-    fontWeight: 'var(--hc-type-button-small-weight)',
-    lineHeight: 'var(--hc-type-button-small-line-height)',
-  },
   /** Code blocks. JetBrains Mono 13/20. */
   code: {
     fontFamily: 'var(--hc-font-mono)',
@@ -549,6 +535,20 @@ export const typography = {
     fontSize: 'var(--hc-type-code-small-size)',
     fontWeight: 'var(--hc-type-code-small-weight)',
     lineHeight: 'var(--hc-type-code-small-line-height)',
+  },
+  /** Labels on controls: buttons, tabs and segments. 13/20, 500. */
+  control: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-control-size)',
+    fontWeight: 'var(--hc-type-control-weight)',
+    lineHeight: 'var(--hc-type-control-line-height)',
+  },
+  /** Labels on controls at the small size: sm buttons and sm segments. 12/16, 500. */
+  controlSmall: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-control-small-size)',
+    fontWeight: 'var(--hc-type-control-small-weight)',
+    lineHeight: 'var(--hc-type-control-small-line-height)',
   },
   /** The number in an accent Count chip. 11/16, 600. Use tabular figures. */
   count: {

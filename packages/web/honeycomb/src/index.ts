@@ -10,9 +10,25 @@ export { Input, type InputProps } from './input/input';
 export { Kbd, type KbdProps } from './kbd/kbd';
 export { Link, type LinkKind, type LinkProps } from './link/link';
 export { Row, type RowProps } from './row/row';
+export {
+  Segment,
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentProps,
+} from './segmented-control/segmented-control';
 export { Stack, type StackProps } from './stack/stack';
 export { Status, type StatusProps } from './status/status';
 export type { Space } from './styles/space';
+export {
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+  type TabListProps,
+  type TabPanelProps,
+  type TabProps,
+  type TabsProps,
+} from './tabs/tabs';
 export { Tag, type TagProps } from './tag/tag';
 export { Text, type TextProps, type TextTone, type TextVariant } from './text/text';
 export { Textarea, type TextareaProps } from './textarea/textarea';
