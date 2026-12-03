@@ -1,0 +1,81 @@
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Button } from '../button/button';
+import { Link } from '../link/link';
+import { Stack } from '../stack/stack';
+import { Banner } from './banner';
+import * as foundations from '../foundations/foundations.css';
+
+export const nav: NavPath = 'Surfaces/Banner';
+
+export const Playground = createPreview({
+  controls: defineControls({
+    tone: { type: 'radio', options: ['info', 'warning', 'danger', 'success'], default: 'info' },
+    lead: { type: 'text', default: 'Composition is running' },
+    children: { type: 'text', default: 'for 3 subgraphs. This usually takes under a minute.' },
+    dismissible: { type: 'boolean', default: false },
+  }),
+  render: values => (
+    <div className={foundations.page}>
+      <div className={foundations.wide}>
+        <Banner
+          tone={values.tone}
+          lead={values.lead}
+          onDismiss={values.dismissible ? () => undefined : undefined}
+        >
+          {values.children}
+        </Banner>
+      </div>
+    </div>
+  ),
+});
+
+export const Tones = createPreview(() => (
+  <div className={foundations.page}>
+    <div className={foundations.wide}>
+      <Stack gap={3}>
+        <Banner tone="info" lead="Composition is running">
+          for 3 subgraphs. This usually takes under a minute.
+        </Banner>
+        <Banner tone="warning" lead="Product.legacyId is deprecated">
+          and 4 clients still request it.
+        </Banner>
+        <Banner tone="danger" lead="Check failed:">
+          2 breaking changes would affect production clients.
+        </Banner>
+        <Banner tone="success" lead="Schema published">
+          to production 2 minutes ago.
+        </Banner>
+      </Stack>
+    </div>
+  </div>
+));
+
+export const WithLinkActionAndDismiss = createPreview(() => (
+  <div className={foundations.page}>
+    <div className={foundations.wide}>
+      <Stack gap={3}>
+        <Banner
+          tone="warning"
+          lead="Product.legacyId is deprecated"
+          link={
+            <Link kind="inline" href="#clients">
+              See clients
+            </Link>
+          }
+        >
+          and 4 clients still request it.
+        </Banner>
+        <Banner tone="danger" lead="Check failed:" action={<Button size="sm">Review</Button>}>
+          2 breaking changes would affect production clients.
+        </Banner>
+        <Banner
+          tone="info"
+          lead="A new composition version is available."
+          onDismiss={() => undefined}
+        >
+          Nothing changes until you move to it.
+        </Banner>
+      </Stack>
+    </div>
+  </div>
+));

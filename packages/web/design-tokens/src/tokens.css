@@ -104,7 +104,9 @@
   --hc-space-1: 0.25rem;
   --hc-space-1-5: 0.375rem;
   --hc-space-2: 0.5rem;
+  --hc-space-2-5: 0.625rem;
   --hc-space-3: 0.75rem;
+  --hc-space-3-5: 0.875rem;
   --hc-space-4: 1rem;
   --hc-space-5: 1.25rem;
   --hc-space-6: 1.5rem;
@@ -171,6 +173,9 @@
   --hc-type-title-line-height: 1.75rem;
   --hc-type-title-size: 1.25rem;
   --hc-type-title-weight: 600;
+  --hc-type-voice-body-dense-strong-line-height: 1.25rem;
+  --hc-type-voice-body-dense-strong-size: 0.875rem;
+  --hc-type-voice-body-dense-strong-weight: 700;
   --hc-type-voice-body-dense-line-height: 1.25rem;
   --hc-type-voice-body-dense-size: 0.875rem;
   --hc-type-voice-body-dense-weight: 400;

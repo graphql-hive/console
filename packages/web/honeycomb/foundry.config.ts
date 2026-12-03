@@ -20,6 +20,7 @@ export default defineConfig({
       label: 'Labels',
       children: [{ label: 'Tag' }, { label: 'Status' }, { label: 'Count' }, { label: 'Kbd' }],
     },
+    { label: 'Surfaces', children: [{ label: 'Card' }, { label: 'Banner' }] },
     {
       label: 'Forms',
       children: [

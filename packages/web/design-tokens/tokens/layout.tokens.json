@@ -238,6 +238,32 @@
           "id": "VariableID:1404:490"
         }
       }
+    },
+    "2-5": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.625,
+        "unit": "rem"
+      },
+      "$description": "Step 2.5. Gap between stacked content in a Card and between the parts of a Banner; side padding of a small button.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1423:490"
+        }
+      }
+    },
+    "3-5": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.875,
+        "unit": "rem"
+      },
+      "$description": "Step 3.5. Side padding of a Banner and of a medium button.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1423:491"
+        }
+      }
     }
   }
 }

@@ -9,7 +9,7 @@ export const Playground = createPreview({
   controls: defineControls({
     gap: {
       type: 'select',
-      options: ['1', '1.5', '2', '3', '4', '5', '6', '8', '10', '12'],
+      options: ['1', '1.5', '2', '2.5', '3', '3.5', '4', '5', '6', '8', '10', '12'],
       default: '4',
     },
   }),

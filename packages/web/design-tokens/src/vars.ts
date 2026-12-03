@@ -201,8 +201,12 @@ export const vars = {
     1.5: 'var(--hc-space-1-5)',
     /** Inline gaps, card-to-card gap in dense grids. */
     2: 'var(--hc-space-2)',
+    /** Step 2.5. Gap between stacked content in a Card and between the parts of a Banner; side padding of a small button. */
+    2.5: 'var(--hc-space-2-5)',
     /** Card padding in dense views, cell padding. */
     3: 'var(--hc-space-3)',
+    /** Step 3.5. Side padding of a Banner and of a medium button. */
+    3.5: 'var(--hc-space-3-5)',
     /** Default card padding. */
     4: 'var(--hc-space-4)',
     /** Card padding on overview pages. */
@@ -418,6 +422,14 @@ export const vars = {
       size: 'var(--hc-type-title-size)',
       /** Font weight of the title text style. */
       weight: 'var(--hc-type-title-weight)',
+    },
+    voiceBodyDenseStrong: {
+      /** Line height of the voice-body-dense-strong text style, in px. */
+      lineHeight: 'var(--hc-type-voice-body-dense-strong-line-height)',
+      /** Font size of the voice-body-dense-strong text style, in px. */
+      size: 'var(--hc-type-voice-body-dense-strong-size)',
+      /** Font weight of the voice-body-dense-strong text style. */
+      weight: 'var(--hc-type-voice-body-dense-strong-weight)',
     },
     voiceBodyDense: {
       /** Line height of the voice-body-dense text style, in px. */
@@ -640,6 +652,13 @@ export const typography = {
     fontSize: 'var(--hc-type-voice-body-dense-size)',
     fontWeight: 'var(--hc-type-voice-body-dense-weight)',
     lineHeight: 'var(--hc-type-voice-body-dense-line-height)',
+  },
+  /** The bold lead-in of a voice sentence, as at the start of a Banner message. Redaction 14/20, 700. */
+  voiceBodyDenseStrong: {
+    fontFamily: 'var(--hc-font-serif)',
+    fontSize: 'var(--hc-type-voice-body-dense-strong-size)',
+    fontWeight: 'var(--hc-type-voice-body-dense-strong-weight)',
+    lineHeight: 'var(--hc-type-voice-body-dense-strong-line-height)',
   },
   /** Page titles that are a statement, not a place name. Redaction 30/36, 400. */
   voiceDisplay: {

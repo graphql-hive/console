@@ -2945,6 +2945,16 @@
       }
     },
     {
+      "id": "VariableID:1423:490",
+      "name": "space/2-5",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Step 2.5. Gap between stacked content in a Card and between the parts of a Banner; side padding of a small button.",
+      "values": {
+        "3:3": 10
+      }
+    },
+    {
       "id": "VariableID:3:145",
       "name": "space/3",
       "type": "FLOAT",
@@ -2952,6 +2962,16 @@
       "description": "Card padding in dense views, cell padding.",
       "values": {
         "3:3": 12
+      }
+    },
+    {
+      "id": "VariableID:1423:491",
+      "name": "space/3-5",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Step 3.5. Side padding of a Banner and of a medium button.",
+      "values": {
+        "3:3": 14
       }
     },
     {
@@ -3925,6 +3945,36 @@
       }
     },
     {
+      "id": "VariableID:1423:493",
+      "name": "type/voice-body-dense-strong/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the voice-body-dense-strong text style, in px.",
+      "values": {
+        "77:1": 20
+      }
+    },
+    {
+      "id": "VariableID:1423:492",
+      "name": "type/voice-body-dense-strong/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the voice-body-dense-strong text style, in px.",
+      "values": {
+        "77:1": 14
+      }
+    },
+    {
+      "id": "VariableID:1423:494",
+      "name": "type/voice-body-dense-strong/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the voice-body-dense-strong text style.",
+      "values": {
+        "77:1": 700
+      }
+    },
+    {
       "id": "VariableID:415:28",
       "name": "type/voice-body-dense/line-height",
       "type": "FLOAT",
@@ -4722,6 +4772,32 @@
         "fontFamily": "VariableID:415:2",
         "lineHeight": "VariableID:415:28",
         "fontWeight": "VariableID:415:29"
+      }
+    },
+    {
+      "id": "S:98df2f1b7b960ae9aaae174696fc8331a6dbe81e,",
+      "name": "voice-body-dense-strong",
+      "description": "The bold lead-in of a voice sentence, as at the start of a Banner message. Redaction 14/20, 700.",
+      "fontName": {
+        "family": "Redaction",
+        "style": "Bold"
+      },
+      "fontSize": 14,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1423:492",
+        "fontFamily": "VariableID:415:2",
+        "lineHeight": "VariableID:1423:493",
+        "fontWeight": "VariableID:1423:494"
       }
     },
     {

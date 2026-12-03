@@ -122,3 +122,13 @@ export const outline = style({
 export const narrow = style({
   width: '18.5rem',
 });
+
+export const column = style({
+  display: 'grid',
+  gap: vars.space[8],
+  width: '22.5rem',
+});
+
+export const wide = style({
+  width: '35rem',
+});

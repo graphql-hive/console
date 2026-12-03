@@ -84,8 +84,8 @@ export const button = recipe({
       }),
     },
     size: {
-      md: layered({ ...typography.button, height: '2.125rem', paddingInline: '0.875rem' }),
-      sm: layered({ ...typography.buttonSmall, height: '1.75rem', paddingInline: '0.625rem' }),
+      md: layered({ ...typography.button, height: '2.125rem', paddingInline: vars.space[3.5] }),
+      sm: layered({ ...typography.buttonSmall, height: '1.75rem', paddingInline: vars.space[2.5] }),
       xs: layered({ height: '1.5rem', borderRadius: vars.radius.sm }),
     },
     iconOnly: {

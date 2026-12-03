@@ -732,6 +732,44 @@
         }
       }
     },
+    "voice-body-dense-strong": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$description": "Line height of the voice-body-dense-strong text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1423:493"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "$description": "Font size of the voice-body-dense-strong text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1423:492"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 700,
+        "$description": "Font weight of the voice-body-dense-strong text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1423:494"
+          }
+        }
+      }
+    },
     "voice-body-dense": {
       "line-height": {
         "$type": "dimension",
@@ -1378,6 +1416,25 @@
       "$extensions": {
         "com.figma": {
           "id": "S:23cb435188372ff4a29aa204e208ef83ac5ab4a3,"
+        }
+      }
+    },
+    "voice-body-dense-strong": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.serif}",
+        "fontSize": "{type.voice-body-dense-strong.size}",
+        "fontWeight": "{type.voice-body-dense-strong.weight}",
+        "lineHeight": 1.4286,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "The bold lead-in of a voice sentence, as at the start of a Banner message. Redaction 14/20, 700.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:98df2f1b7b960ae9aaae174696fc8331a6dbe81e,"
         }
       }
     },

@@ -1,0 +1,28 @@
+import { vars } from '@graphql-hive/design-tokens';
+import { recipe } from '@vanilla-extract/recipes';
+import { layered } from '../styles/layered';
+import * as reset from '../styles/reset.css';
+
+export const card = recipe({
+  base: [reset.box, layered({ display: 'flex', flexDirection: 'column', gap: vars.space[2.5] })],
+  variants: {
+    variant: {
+      // The only surface that reaches outside its column: it hangs one step into the gutter on
+      // every side, so its content still lines up with a tray or open card beside it.
+      panel: layered({
+        margin: `calc(${vars.space[2]} * -1)`,
+        padding: vars.space[4],
+        borderRadius: vars.radius.lg,
+        background: vars.bg.raised,
+        boxShadow: vars.shadow.panel,
+      }),
+      tray: layered({
+        padding: vars.space[3],
+        borderRadius: vars.radius.lg,
+        background: vars.bg.inset,
+        boxShadow: `inset 0 0 0 1px ${vars.border.subtle}`,
+      }),
+      open: layered({ padding: vars.space[3] }),
+    },
+  },
+});
