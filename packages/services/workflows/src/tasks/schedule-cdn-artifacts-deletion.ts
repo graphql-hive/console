@@ -32,22 +32,32 @@ export async function scheduleCdnArtifactsDeletion(
   await tracer.startActiveSpan('scheduleCdnArtifactsDeletion', async span => {
     try {
       const jobs = await trx.any(psql`/* scheduleCdnArtifactsDeletion */
-        SELECT graphile_worker.add_job(
-          ${DeleteTargetCdnArtifactsTask.name},
-          payload => json_strip_nulls(json_build_object(
-            'requestId', ${getRequestId() ?? null}::text,
-            'input', json_build_object(
-              'targetId', t."id"::text,
-              'organizationId', p."org_id"::text
-            )
-          )),
-          queue_name => 'target-cdn-artifacts',
-          run_at => NOW() + INTERVAL '5 minutes',
-          priority => 10
-        )
-        FROM "targets" AS t
-        INNER JOIN "projects" AS p ON p."id" = t."project_id"
-        WHERE ${condition}
+        SELECT j."id"
+        FROM (
+          SELECT array_agg(
+            (
+              ${DeleteTargetCdnArtifactsTask.name}::text,
+              json_strip_nulls(json_build_object(
+                'requestId', ${getRequestId() ?? null}::text,
+                'input', json_build_object(
+                  'targetId', t."id"::text,
+                  'organizationId', p."org_id"::text
+                )
+              )),
+              'target-cdn-artifacts',
+              NOW() + INTERVAL '5 minutes',
+              NULL,
+              NULL,
+              10,
+              NULL
+            )::graphile_worker.job_spec
+          ) AS "specs"
+          FROM "targets" AS t
+          INNER JOIN "projects" AS p ON p."id" = t."project_id"
+          WHERE ${condition}
+          HAVING count(*) > 0
+        ) AS s,
+        LATERAL graphile_worker.add_jobs(s."specs") AS j
       `);
 
       span.setAttributes({

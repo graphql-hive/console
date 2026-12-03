@@ -17,8 +17,8 @@ import { DeleteTargetCdnArtifactsTask } from './schedule-cdn-artifacts-deletion.
 
 const tracer = trace.getTracer('cdn-artifacts-cleanup');
 
-// A run must end inside the pod's 60 second termination grace (deployment/utils/service-deployment.ts):
-// a job killed mid-run keeps its queue locked for four hours.
+// A run must end inside the 60 second stop grace (deployment/utils/service-deployment.ts,
+// docker/docker-compose.community.yml): a job killed mid-run keeps its queue locked for four hours.
 const pauseAfterMs = 40_000;
 const deadlineMs = 45_000;
 

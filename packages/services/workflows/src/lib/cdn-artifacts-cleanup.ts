@@ -28,8 +28,6 @@ export type CdnArtifactNamespace = (typeof cdnArtifactNamespaces)[number]['name'
 
 type S3Operation = 'list_objects' | 'delete_objects';
 
-const requestTimeoutMs = 10_000;
-
 const xmlParser = new XMLParser({
   parseTagValue: false,
   trimValues: false,
@@ -227,7 +225,6 @@ async function request(
           .digest('hex'),
       },
       aws: { signQuery: false },
-      timeout: requestTimeoutMs,
       signal: init.signal,
     });
     statusCode = response.status;

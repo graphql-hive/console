@@ -263,6 +263,7 @@ services:
 
   workflows:
     image: '${DOCKER_REGISTRY}workflows${DOCKER_TAG}'
+    stop_grace_period: 60s
     networks:
       - 'stack'
     depends_on:
