@@ -1,6 +1,4 @@
-// Dumps every local variable and the text, effect and paint styles to raw.json. Uses the plugin API
-// because the Variables REST API is Enterprise-only: run `JSON.stringify(await pull())` inside the
-// Console 2026 file (MwW8L0WcuLCuiDhlU5X0fF) through the Figma MCP server or a plugin console.
+// Writes figma/raw.json. How to run it: ../DEVELOPMENT.md, "Updating tokens from Figma".
 async function pull() {
   const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 

@@ -1,0 +1,52 @@
+import { typography, vars } from '@graphql-hive/design-tokens';
+import { style } from '@vanilla-extract/css';
+import { recipe } from '@vanilla-extract/recipes';
+import { layered } from '../styles/layered';
+import { transition } from '../styles/motion';
+import * as reset from '../styles/reset.css';
+
+export const positioner = style([reset.box, layered({ outline: 0 })]);
+
+/** The surface of anything that floats: fill, edge, radius, padding and the popover shadow. */
+export const floating = recipe({
+  base: [
+    reset.box,
+    layered({
+      boxShadow: vars.shadow.popover,
+      transformOrigin: 'var(--transform-origin)',
+      outline: 0,
+      selectors: {
+        '&[data-starting-style], &[data-ending-style]': { opacity: 0, transform: 'scale(0.97)' },
+      },
+      ...transition('opacity', 'transform'),
+    }),
+  ],
+  variants: {
+    kind: {
+      tip: layered({
+        ...typography.help,
+        maxWidth: 'min(20rem, var(--available-width))',
+        paddingBlock: vars.space[2],
+        paddingInline: vars.space[2.5],
+        borderRadius: vars.radius.md,
+        background: vars.fill.inverse,
+        color: vars.on.inverse,
+      }),
+      menu: layered({
+        maxWidth: 'var(--available-width)',
+        padding: vars.space[2],
+        borderRadius: vars.radius.lg,
+        background: vars.bg.raised,
+        color: vars.text.primary,
+        boxShadow: `inset 0 0 0 1px ${vars.border.default}, ${vars.shadow.popover}`,
+      }),
+      panel: layered({
+        maxWidth: 'var(--available-width)',
+        borderRadius: vars.radius.lg,
+        background: vars.bg.raised,
+        color: vars.text.primary,
+        overflow: 'hidden',
+      }),
+    },
+  },
+});

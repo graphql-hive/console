@@ -150,7 +150,7 @@
           "components": [0.9294, 0.9451, 1],
           "hex": "#edf1ff"
         },
-        "$description": "Borage 50: wash for banners, tags, diff lines (light). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+        "$description": "Borage 50: wash for banners, tags, diff lines (light). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
         "$extensions": {
           "com.figma": {
             "id": "VariableID:3:34"
@@ -164,7 +164,7 @@
           "components": [0.7098, 0.7451, 1],
           "hex": "#b5beff"
         },
-        "$description": "Borage 200: text and icons (dark). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+        "$description": "Borage 200: text and icons (dark). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
         "$extensions": {
           "com.figma": {
             "id": "VariableID:3:35"
@@ -178,7 +178,7 @@
           "components": [0.6471, 0.6863, 1],
           "hex": "#a5afff"
         },
-        "$description": "Borage 300: charts and dots (dark). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+        "$description": "Borage 300: charts and dots (dark). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
         "$extensions": {
           "com.figma": {
             "id": "VariableID:3:36"
@@ -192,7 +192,7 @@
           "components": [0.4275, 0.4549, 0.8471],
           "hex": "#6d74d8"
         },
-        "$description": "Borage 500: charts and dots (light). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+        "$description": "Borage 500: charts and dots (light). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
         "$extensions": {
           "com.figma": {
             "id": "VariableID:3:37"
@@ -206,7 +206,7 @@
           "components": [0.3216, 0.3333, 0.7137],
           "hex": "#5255b6"
         },
-        "$description": "Borage 600: text and icons (light). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+        "$description": "Borage 600: text and icons (light). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
         "$extensions": {
           "com.figma": {
             "id": "VariableID:3:38"
@@ -220,7 +220,7 @@
           "components": [0.1294, 0.1412, 0.2353],
           "hex": "#21243c"
         },
-        "$description": "Borage 900: wash (dark). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+        "$description": "Borage 900: wash (dark). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
         "$extensions": {
           "com.figma": {
             "id": "VariableID:3:39"
@@ -1098,6 +1098,20 @@
           }
         }
       },
+      "350": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6235, 0.6157, 0.5922],
+          "hex": "#9f9d97"
+        },
+        "$description": "Wax 350: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1446:666"
+          }
+        }
+      },
       "400": {
         "$type": "color",
         "$value": {
@@ -1151,6 +1165,20 @@
         "$extensions": {
           "com.figma": {
             "id": "VariableID:3:15"
+          }
+        }
+      },
+      "650": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2706, 0.2627, 0.2431],
+          "hex": "#45433e"
+        },
+        "$description": "Wax 650: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1446:665"
           }
         }
       },
@@ -1245,7 +1273,7 @@
           "components": [0.0627, 0.0588, 0.051],
           "hex": "#100f0d"
         },
-        "$description": "Wax 950: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: not aliased; palette/overlay/wax-24 is this colour at 24%.",
+        "$description": "Wax 950: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: not aliased; palette/overlay/wax-24 is this color at 24%.",
         "$extensions": {
           "com.figma": {
             "id": "VariableID:3:22"

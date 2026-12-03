@@ -23,7 +23,7 @@ export const vars = {
     hover: 'var(--hc-bg-hover)',
     /** Code, logs, read-only fields: recessed inside a card. */
     inset: 'var(--hc-bg-inset)',
-    /** Secondary and danger buttons on bg/surface while pressed, and while their dropdown is open. */
+    /** Secondary and danger buttons on bg/surface while pressed, and while their dropdown is open. One step past bg/hover in both themes. */
     pressed: 'var(--hc-bg-pressed)',
     /** Menus, popovers, dialogs, command menu. Pair with shadow/popover. */
     raised: 'var(--hc-bg-raised)',
@@ -45,7 +45,7 @@ export const vars = {
     default: 'var(--hc-border-default)',
     /** A border that must read clearly against the page, one step above border/strong in Light. Used for the dashed Edit outline on dashboard blocks. */
     emphasis: 'var(--hc-border-emphasis)',
-    /** Emphasised dividers, and the Toggle track when off. Decorative (below 3:1). */
+    /** Emphasized dividers, and the Toggle track when off. Decorative (below 3:1). */
     strong: 'var(--hc-border-strong)',
     /** Row dividers inside cards. */
     subtle: 'var(--hc-border-subtle)',
@@ -107,7 +107,7 @@ export const vars = {
   kbd: {
     /** Soft drop shadow under the key, below kbd/skirt. */
     drop: 'var(--hc-kbd-drop)',
-    /** Key outline and 3px bottom lip. Light = border/strong, Dark = bg/canvas. */
+    /** Key outline and 3px bottom lip. Light = border/strong, Dark = wax/950, darker than every surface so the key keeps an edge. */
     edge: 'var(--hc-kbd-edge)',
     /** 1px top-edge highlight inside the key face. */
     highlight: 'var(--hc-kbd-highlight)',
@@ -131,7 +131,7 @@ export const vars = {
     bluebellText: 'var(--hc-meadow-bluebell-text)',
     /** Bluebell wash for banners, tags, diff lines. */
     bluebellTint: 'var(--hc-meadow-bluebell-tint)',
-    /** Meadow hue borage, periwinkle blue-violet, bees’ favourite flower. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces. */
+    /** Meadow hue borage, periwinkle blue-violet, bees’ favorite flower. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces. */
     borage: 'var(--hc-meadow-borage)',
     /** Borage as text or icon: 5:1+ on bg/surface and on meadow/borage-tint. */
     borageText: 'var(--hc-meadow-borage-text)',
@@ -239,7 +239,7 @@ export const vars = {
     successBg: 'var(--hc-status-success-bg)',
     /** 1px inside edge on status/success-bg banners, a step or two past the wash (clover/150 light, clover/800 dark). */
     successEdge: 'var(--hc-status-success-edge)',
-    /** The normal state in a bar that also shows danger and warning. Pale so the problems stand out, and so green and red differ in lightness for red-green colour blindness. Fills only. */
+    /** The normal state in a bar that also shows danger and warning. Pale so the problems stand out, and so green and red differ in lightness for red-green color blindness. Fills only. */
     successMuted: 'var(--hc-status-success-muted)',
     /** Warning dots, icons and text, drawn from honey. Always with a label. */
     warning: 'var(--hc-status-warning)',
@@ -247,7 +247,7 @@ export const vars = {
     warningBg: 'var(--hc-status-warning-bg)',
     /** 1px inside edge on status/warning-bg banners, a step or two past the wash (honey/150 light, honey/800 dark). */
     warningEdge: 'var(--hc-status-warning-edge)',
-    /** Warning bars and segments that can sit next to danger. Lighter than status/warning so the two can be told apart, including with red-green colour blindness. Fills only: text and dots keep status/warning. */
+    /** Warning dots, bars and segments that can sit next to danger. Lighter than status/warning so the two can be told apart, including with red-green color blindness. Dark uses honey/300 so it sits with the other Dark status colors. Warning text keeps status/warning. */
     warningFill: 'var(--hc-status-warning-fill)',
   },
   syntax: {
@@ -275,7 +275,7 @@ export const vars = {
     primary: 'var(--hc-text-primary)',
     /** Labels, descriptions, overlines, column headers. 7.5:1 light, 7.1:1 dark on bg/surface. */
     secondary: 'var(--hc-text-secondary)',
-    /** Timestamps, metadata, placeholders. Light: 4.7:1 on bg/surface, 4.4:1 on bg/inset. Dark: 4.3:1 on bg/surface. Keep it to 12px+ metadata. */
+    /** Timestamps, metadata, placeholders. Light: 5.3:1 on bg/surface, 4.7:1 on bg/canvas. Dark: 5.8:1 on bg/surface, 4.7:1 on bg/hover. */
     tertiary: 'var(--hc-text-tertiary)',
   },
   type: {
@@ -489,19 +489,19 @@ export const vars = {
     },
   },
   shadow: {
-    /** Every card. Works in Light and Dark: its colours are the shadow/card/* variables. Borderless cards rely on this, not a stroke. */
+    /** Every card. Works in Light and Dark: its colors are the shadow/card/* variables. Borderless cards rely on this, not a stroke. */
     card: 'var(--hc-shadow-card)',
-    /** A Kbd keycap at size sm: the same four layers as shadow/kbd, scaled down. Works in Light and Dark: its colours are the kbd/* variables. */
+    /** A Kbd keycap at size sm: the same four layers as shadow/kbd, scaled down. Works in Light and Dark: its colors are the kbd/* variables. */
     kbdSmall: 'var(--hc-shadow-kbd-small)',
-    /** A Kbd keycap at size md: top highlight, inner shade, a soft shadow close under the key, and a fainter drop. Works in Light and Dark: its colours are the kbd/* variables. */
+    /** A Kbd keycap at size md: top highlight, inner shade, a soft shadow close under the key, and a fainter drop. Works in Light and Dark: its colors are the kbd/* variables. */
     kbd: 'var(--hc-shadow-kbd)',
-    /** The knob of a Toggle: one contact shadow, so the knob reads as sitting on the track. Works in Light and Dark: its colour is the shadow/knob/contact variable. */
+    /** The knob of a Toggle: one contact shadow, so the knob reads as sitting on the track. Works in Light and Dark: its color is the shadow/knob/contact variable. */
     knob: 'var(--hc-shadow-knob)',
-    /** Small floating controls and active items (filter chips, dropdowns, search, active sidebar item, active track tab). Works in Light and Dark: its colours are the shadow/lift/* variables. */
+    /** Small floating controls and active items (filter chips, dropdowns, search, active sidebar item, active track tab). Works in Light and Dark: its colors are the shadow/lift/* variables. */
     lift: 'var(--hc-shadow-lift)',
-    /** Panel block surface: contact line, soft 4/12 drop, hairline ring. Between lift and popover. Works in Light and Dark: its colours are the shadow/panel/* variables. */
+    /** Panel block surface: contact line, soft 4/12 drop, hairline ring. Between lift and popover. Works in Light and Dark: its colors are the shadow/panel/* variables. */
     panel: 'var(--hc-shadow-panel)',
-    /** Menus, popovers, dialogs, command menu. Works in Light and Dark: its colours are the shadow/popover/* variables. */
+    /** Menus, popovers, dialogs, command menu. Works in Light and Dark: its colors are the shadow/popover/* variables. */
     popover: 'var(--hc-shadow-popover)',
   },
 } as const;

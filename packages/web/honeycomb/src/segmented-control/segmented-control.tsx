@@ -91,7 +91,7 @@ type SegmentShared = {
 export type SegmentProps = SegmentShared &
   (
     | {
-        /** A 16px icon before the label, in the label's colour. */
+        /** A 16px icon before the label, in the label's color. */
         icon?: IconName;
         /** A number shown after the label. */
         count?: ReactNode;

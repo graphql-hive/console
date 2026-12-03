@@ -1,6 +1,4 @@
-// Exports every `Icon / <name>` component on Components / Foundations as SVG path data, which
-// src/icon/glyphs.ts is written from. Run `JSON.stringify(await pullIcons())` inside the Console
-// 2026 file (MwW8L0WcuLCuiDhlU5X0fF) through the Figma MCP server or a plugin console.
+// Feeds src/icon/glyphs.ts. How to run it: ../DEVELOPMENT.md, "Icons".
 async function pullIcons() {
   const page = figma.root.children.find(p => p.name === 'Components / Foundations');
   await page.loadAsync();

@@ -4,7 +4,6 @@ import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 export default defineConfig({
   previews: 'src/**/*.preview.tsx',
   title: 'Honeycomb',
-  // The app's foundry takes the default port and the Laboratory's takes 5174.
   port: 5175,
   nav: [
     {
@@ -22,6 +21,7 @@ export default defineConfig({
     },
     { label: 'Navigation', children: [{ label: 'Tabs' }] },
     { label: 'Surfaces', children: [{ label: 'Card' }, { label: 'Banner' }] },
+    { label: 'Floating', children: [{ label: 'Tooltip' }, { label: 'Popover' }] },
     {
       label: 'Forms',
       children: [

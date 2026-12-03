@@ -1,0 +1,241 @@
+# Developing `@graphql-hive/honeycomb`
+
+The Console 2026 design system: layout primitives, controls and presentational parts, styled with
+vanilla-extract from `@graphql-hive/design-tokens`.
+
+Honeycomb has to work outside the console (Apiary will use it without the app around it), which is
+where most of the rules below come from: plain props, its own reset, its own cascade layers, no host
+assumptions.
+
+```
+design-tokens  ->  honeycomb  ->  apiary, web/app
+```
+
+## Commands
+
+```sh
+# from the repo root
+pnpm foundry:honeycomb
+pnpm --filter @graphql-hive/honeycomb typecheck
+pnpm exec vitest run packages/web/honeycomb
+```
+
+The app's foundry takes the default port and the Laboratory's takes 5174, so all three can run at
+once.
+
+There is no `build` script on purpose: the package exports its source. A host needs the
+vanilla-extract plugin in its bundler to compile the `.css.ts` files.
+
+## Layout
+
+```
+src/
+  index.ts                  every public export
+  fonts.ts, fonts/          the opt-in font files
+  styles/                   shared style helpers (layers, reset, focus, motion, space)
+  foundations/              previews of the tokens, and the styles previews share
+  icon/glyphs.ts            icon path data, written from Figma
+  <component>/
+    <component>.tsx         the component (.ts when it has no JSX)
+    <component>.css.ts      its styles
+    <component>.preview.tsx its foundry previews
+figma/pull-icons.js         exports the icons from the Figma file
+```
+
+## Using it in a host
+
+```ts
+import '@graphql-hive/design-tokens/tokens.css'
+import '@graphql-hive/honeycomb/fonts' // optional
+```
+
+- Set `data-theme="light"` or `"dark"` on the root element.
+- The fonts import is opt-in. Components only name the families; a host that already serves
+  Instrument Sans, JetBrains Mono and Redaction skips it.
+
+## Adding a component
+
+1. Build it in `src/<name>/` as the three files above. Start from the Figma component: variant and
+   property names follow Figma's.
+2. Export the component and its props type from `src/index.ts`, in alphabetical order.
+3. Add it to the `nav` tree in `foundry.config.ts` under the right group, and set
+   `export const nav: NavPath = 'Group/Name'` in the preview file.
+4. Typecheck, then check the previews in both themes.
+
+`src/foundry-nav.gen.d.ts` is gitignored and only rewritten when foundry starts. After adding a nav
+entry or switching branches, a `NavPath` type error usually means that file is stale.
+
+## Components
+
+- **Plain props.** No urql, router, app or codegen types. Lint bans `urql`, `@urql/core`,
+  `@tanstack/react-router`, `@hive/**` and `@/**` here.
+- **Build on Base UI** whenever it has the primitive (`Button`, `Tabs`, `Field`, `Input`, ...). It
+  brings the keyboard and ARIA behavior; honeycomb adds the look.
+- **No `className` or `style` props.** Props that extend a Base UI or DOM type omit them:
+  `Omit<BaseButton.Props, 'className' | 'style' | 'children'>`. A look that isn't offered is a new
+  variant, decided in Figma first.
+- **`render` for the element.** A component that can be another element takes Base UI's `render`
+  prop through `useRender`: `<Text render={<h2 />}>`, `<Link render={<RouterLink to="..." />}>`.
+  This is how a host passes its router's link.
+- **Named variants.** `variant`, `size`, `tone`, `kind` as string unions, each with a default.
+- **Icons by name.** A component that shows an icon takes `icon?: IconName` and renders `<Icon>`
+  itself, so the size and color are right. It does not take a node.
+- **Accessible names are required where nothing visible gives one.** An icon-only control takes a
+  required `label`; use a discriminated union so the types enforce it (see `ButtonProps`).
+- **Types.** Props are a `type` named `<Component>Props`. Components are functions returning
+  `ReactElement` (no `FC`, no `PropsWithChildren`). Controls that a host needs a ref to use
+  `forwardRef`.
+- **Doc comments** go on the exported component and on each prop that needs one, and say when to use
+  it, not what its type is. They are the documentation a consumer sees in their editor.
+
+## Styles
+
+Everything is vanilla-extract: `style`, `styleVariants`, and `recipe` from
+`@vanilla-extract/recipes` for variants. No sprinkles, no Tailwind, no `cva` or `tailwind-merge`
+(lint bans the last two).
+
+```ts
+export const tag = recipe({
+  base: [
+    reset.box,
+    layered({
+      ...typography.tag,
+      ...focusRing,
+      ...transition('background-color'),
+      display: 'inline-flex',
+      gap: vars.space[1],
+      borderRadius: vars.radius.sm
+    })
+  ],
+  variants: {
+    tone: {
+      neutral: layered({ background: vars.fill.neutral, color: vars.text.secondary })
+    }
+  }
+})
+```
+
+### Cascade layers
+
+All honeycomb CSS sits in the global layers `hc.reset`, `hc.base` and `hc.components`, declared in
+that order in `styles/layers.css.ts`. The names are global so a host can place `hc` among its own
+layers. Unlayered host CSS wins over all of it, which is what lets a consumer restyle a component.
+
+- Every component rule goes through `layered()` (or `'@layer': { [layers.components]: ... }`), in
+  the base and in every variant. A rule left unlayered beats every layered one, including the
+  variants meant to override it.
+- The styles in `foundations/foundations.css.ts` are for previews only and are unlayered.
+
+### Reset
+
+Honeycomb can't count on a host's reset, so every element a component renders starts from
+`reset.box`, whatever tag it is: `border-box`, no margin, padding, border or background, and
+inherited color and font. Put it first in the `style([...])` or recipe `base` array.
+
+### Tokens
+
+- Colors, radii, shadows, spacing and motion come from `vars`. Text comes from spreading a
+  `typography.*` style. See the design-tokens `DEVELOPMENT.md` for the naming.
+- No typed-in design values. If Figma has the value only as a literal, add the variable or style in
+  Figma, pull the tokens, then use it.
+- Sizes specific to one component (a control's height, a minimum width) are written in `rem`.
+  Hairlines, outlines and shadow offsets are `px`.
+
+### Shared helpers (`src/styles/`)
+
+| Helper                 | Use                                                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `layered(rule)`        | Puts a rule in `hc.components`                                                                                 |
+| `reset.box`            | The reset class, first in every element's styles                                                               |
+| `focusRing`            | The 2px focus ring. Spread into a layered rule                                                                 |
+| `transition(...props)` | Animates the named properties on the one curve and duration, only for people who haven't asked for less motion |
+| `gapVariants(steps?)`  | One recipe variant per spacing step, for a `gap` prop typed `Space`                                            |
+
+`focusRing` carries its own `selectors`. A rule that spreads it and also has `selectors` has to
+spread them again, or the ring is lost:
+
+```ts
+layered({
+  ...focusRing,
+  selectors: {
+    ...focusRing.selectors,
+    '&[data-disabled]': { opacity: 0.5 }
+  }
+})
+```
+
+### Conventions
+
+- **Edges are inset box-shadows**, not borders: `boxShadow: inset 0 0 0 1px ${vars.border.default}`.
+  That matches an inside stroke in Figma and keeps the edge out of the box's size.
+- **States come from attributes**, not toggled classes: `:hover`, `:focus-visible`, `:active`, and
+  the attributes Base UI sets (`data-disabled`, `data-active`, `data-pressed`, `data-popup-open`,
+  `data-invalid`). Exclude disabled from hover and pressed: `'&:hover:not([data-disabled])'`.
+- **Disabled** is the resting look at half opacity with `cursor: not-allowed`.
+- **Sliding indicators** (the tab bar, the segment thumb) are one element per list, positioned with
+  the `--active-tab-*` variables. Base UI's Tabs sets them; a component without them measures with
+  `useActiveRect`.
+- **Shared looks share a style file.** Tabs drawn as a track and SegmentedControl both use
+  `segmented-control/segment.css.ts`; Textarea uses `input/input.css.ts`.
+- **Comments** stay rare: one line where a value or selector has a reason the code can't show.
+  Anything that applies to more than one file belongs in this document.
+
+## Layout primitives
+
+`Stack`, `Row` and `Grid` take a required `gap` as a step of the spacing scale (`gap={4}` is 16px,
+`gap={1.5}` is 6px). Use them for spacing between components; a component's own styles don't set
+outer margins. `Card`'s `panel` variant is the one exception: it hangs one step into the gutter so
+its content lines up with a tray or open card beside it.
+
+## Icons
+
+There is no icon package (lint bans `@phosphor-icons/**` and `lucide-react`). The icons are the
+`Icon / <name>` components on the **Components / Foundations** page of the Console 2026 Figma file
+(`MwW8L0WcuLCuiDhlU5X0fF`), kept as path data in `src/icon/glyphs.ts`.
+
+To add or change one:
+
+1. Add or edit the `Icon / <name>` component in Figma. It has to be plain paths on a 16px grid; the
+   pull throws on anything else.
+2. Run `JSON.stringify(await pullIcons())` with the contents of `figma/pull-icons.js` inside the
+   file, through the Figma MCP server or a plugin console.
+3. Write the result into `src/icon/glyphs.ts`, keeping the header and the name order. `IconName` and
+   `iconNames` follow from it.
+
+Most glyphs are Phosphor Icons (Regular), which is why `src/icon/LICENSE-phosphor.txt` ships beside
+them. Icons fill with `currentColor` and are sized in rem: 16 by default, 12 in small places.
+
+## Fonts
+
+The woff2 files in `src/fonts/` are copied from the Fontsource builds, with their OFL license texts
+beside them, instead of depending on the Fontsource packages. The family names in `fonts.css` have
+to match `FONT_STACKS` in `design-tokens/scripts/generate.ts`.
+
+## Previews
+
+- One `Playground` per component, first in the file, with a control for every prop.
+- Further previews show states that look different side by side (`Tones`, `Sizes`, `States`). No
+  previews that differ only in markup.
+- Wrap the content in `foundations.page`, and lay it out with `Row`, `Stack` and the other helper
+  classes in `foundations/foundations.css.ts`.
+- Use the real component in the way a screen would. No real names, emails or customer slugs as
+  example data.
+- Keep the `nav` tree in `foundry.config.ts` organized by the existing groups: Foundations, Layout,
+  Primitives, Labels, Navigation, Surfaces, Forms.
+
+## Tests
+
+Specs run from the repo root with the shared `vitest.config.ts`, which already has the
+vanilla-extract plugin. That config never caches compiled `.css.ts` modules: they bake in token
+values, so a cached one would go stale after a token change.
+
+Test behavior that is easy to break and hard to see (keyboard handling, what is announced, a
+selection that can't be emptied). The look is checked in the previews.
+
+## Dependencies and publishing
+
+- Keep dependencies to a minimum: Base UI, vanilla-extract and the design tokens. Before adding one,
+  check whether a file in the repo does the job (the fonts and icons are both files). A dependency
+  shared with another workspace package goes through the pnpm catalog.
+- The package is private. It is in the changeset `ignore` list and guarded in
+  `scripts/validate-changesets.ts`; changes here need no changeset.

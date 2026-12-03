@@ -82,7 +82,7 @@
             "inset": true
           }
         ],
-        "$description": "Every card. Works in Light and Dark: its colours are the shadow/card/* variables. Borderless cards rely on this, not a stroke.",
+        "$description": "Every card. Works in Light and Dark: its colors are the shadow/card/* variables. Borderless cards rely on this, not a stroke.",
         "$extensions": {
           "com.figma": {
             "id": "S:52da7559709217ddb0c3f2069e7fc8515c36e201,"
@@ -173,7 +173,7 @@
             }
           }
         ],
-        "$description": "A Kbd keycap at size sm: the same four layers as shadow/kbd, scaled down. Works in Light and Dark: its colours are the kbd/* variables.",
+        "$description": "A Kbd keycap at size sm: the same four layers as shadow/kbd, scaled down. Works in Light and Dark: its colors are the kbd/* variables.",
         "$extensions": {
           "com.figma": {
             "id": "S:09e33cdacbf2b786151e1c884d23b8f637ab2316,"
@@ -264,7 +264,7 @@
             }
           }
         ],
-        "$description": "A Kbd keycap at size md: top highlight, inner shade, a soft shadow close under the key, and a fainter drop. Works in Light and Dark: its colours are the kbd/* variables.",
+        "$description": "A Kbd keycap at size md: top highlight, inner shade, a soft shadow close under the key, and a fainter drop. Works in Light and Dark: its colors are the kbd/* variables.",
         "$extensions": {
           "com.figma": {
             "id": "S:f53a1adbc61aeb707f9388a45429742b8267484b,"
@@ -296,7 +296,7 @@
             }
           }
         ],
-        "$description": "The knob of a Toggle: one contact shadow, so the knob reads as sitting on the track. Works in Light and Dark: its colour is the shadow/knob/contact variable.",
+        "$description": "The knob of a Toggle: one contact shadow, so the knob reads as sitting on the track. Works in Light and Dark: its color is the shadow/knob/contact variable.",
         "$extensions": {
           "com.figma": {
             "id": "S:fbe4358b0f1008abaf6a54b638760c119f798f40,"
@@ -386,7 +386,7 @@
             "inset": true
           }
         ],
-        "$description": "Small floating controls and active items (filter chips, dropdowns, search, active sidebar item, active track tab). Works in Light and Dark: its colours are the shadow/lift/* variables.",
+        "$description": "Small floating controls and active items (filter chips, dropdowns, search, active sidebar item, active track tab). Works in Light and Dark: its colors are the shadow/lift/* variables.",
         "$extensions": {
           "com.figma": {
             "id": "S:a280fd0082d6619f84b6520dd72bd28349fb4291,"
@@ -476,7 +476,7 @@
             "inset": true
           }
         ],
-        "$description": "Panel block surface: contact line, soft 4/12 drop, hairline ring. Between lift and popover. Works in Light and Dark: its colours are the shadow/panel/* variables.",
+        "$description": "Panel block surface: contact line, soft 4/12 drop, hairline ring. Between lift and popover. Works in Light and Dark: its colors are the shadow/panel/* variables.",
         "$extensions": {
           "com.figma": {
             "id": "S:088121ec26b431f1b21c8f667eaedf1fa1d3a80d,"
@@ -527,7 +527,7 @@
             }
           }
         ],
-        "$description": "Menus, popovers, dialogs, command menu. Works in Light and Dark: its colours are the shadow/popover/* variables.",
+        "$description": "Menus, popovers, dialogs, command menu. Works in Light and Dark: its colors are the shadow/popover/* variables.",
         "$extensions": {
           "com.figma": {
             "id": "S:a3329e290c374e8ba7881b676bcb63ac3119d528,"

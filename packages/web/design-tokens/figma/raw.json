@@ -217,13 +217,13 @@
       "name": "bg/pressed",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:3",
-      "description": "Secondary and danger buttons on bg/surface while pressed, and while their dropdown is open.",
+      "description": "Secondary and danger buttons on bg/surface while pressed, and while their dropdown is open. One step past bg/hover in both themes.",
       "values": {
         "3:1": {
           "alias": "VariableID:3:8"
         },
         "3:2": {
-          "alias": "VariableID:3:15"
+          "alias": "VariableID:1446:665"
         }
       }
     },
@@ -367,7 +367,7 @@
       "name": "border/strong",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:3",
-      "description": "Emphasised dividers, and the Toggle track when off. Decorative (below 3:1).",
+      "description": "Emphasized dividers, and the Toggle track when off. Decorative (below 3:1).",
       "values": {
         "3:1": {
           "alias": "VariableID:3:10"
@@ -608,7 +608,7 @@
           "alias": "VariableID:3:9"
         },
         "3:2": {
-          "alias": "VariableID:3:15"
+          "alias": "VariableID:1446:665"
         }
       }
     },
@@ -743,13 +743,13 @@
       "name": "kbd/edge",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:3",
-      "description": "Key outline and 3px bottom lip. Light = border/strong, Dark = bg/canvas.",
+      "description": "Key outline and 3px bottom lip. Light = border/strong, Dark = wax/950, darker than every surface so the key keeps an edge.",
       "values": {
         "3:1": {
           "alias": "VariableID:3:98"
         },
         "3:2": {
-          "alias": "VariableID:3:88"
+          "alias": "VariableID:3:22"
         }
       }
     },
@@ -923,7 +923,7 @@
       "name": "meadow/borage",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:3",
-      "description": "Meadow hue borage, periwinkle blue-violet, bees’ favourite flower. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
+      "description": "Meadow hue borage, periwinkle blue-violet, bees’ favorite flower. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
       "values": {
         "3:1": {
           "alias": "VariableID:3:37"
@@ -1363,7 +1363,7 @@
       "name": "palette/borage/200",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:2",
-      "description": "Borage 200: text and icons (dark). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+      "description": "Borage 200: text and icons (dark). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
       "values": {
         "3:0": {
           "r": 0.7098039984703064,
@@ -1378,7 +1378,7 @@
       "name": "palette/borage/300",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:2",
-      "description": "Borage 300: charts and dots (dark). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+      "description": "Borage 300: charts and dots (dark). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
       "values": {
         "3:0": {
           "r": 0.6470590233802795,
@@ -1393,7 +1393,7 @@
       "name": "palette/borage/50",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:2",
-      "description": "Borage 50: wash for banners, tags, diff lines (light). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+      "description": "Borage 50: wash for banners, tags, diff lines (light). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
       "values": {
         "3:0": {
           "r": 0.9294120073318481,
@@ -1408,7 +1408,7 @@
       "name": "palette/borage/500",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:2",
-      "description": "Borage 500: charts and dots (light). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+      "description": "Borage 500: charts and dots (light). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
       "values": {
         "3:0": {
           "r": 0.4274510145187378,
@@ -1423,7 +1423,7 @@
       "name": "palette/borage/600",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:2",
-      "description": "Borage 600: text and icons (light). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+      "description": "Borage 600: text and icons (light). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
       "values": {
         "3:0": {
           "r": 0.3215689957141876,
@@ -1438,7 +1438,7 @@
       "name": "palette/borage/900",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:2",
-      "description": "Borage 900: wash (dark). Periwinkle blue-violet, bees’ favourite flower. Primitive.",
+      "description": "Borage 900: wash (dark). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
       "values": {
         "3:0": {
           "r": 0.1294119954109192,
@@ -2349,6 +2349,21 @@
       }
     },
     {
+      "id": "VariableID:1446:666",
+      "name": "palette/wax/350",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 350: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.6235294342041016,
+          "g": 0.615686297416687,
+          "b": 0.5921568870544434,
+          "a": 1
+        }
+      }
+    },
+    {
       "id": "VariableID:3:12",
       "name": "palette/wax/400",
       "type": "COLOR",
@@ -2419,6 +2434,21 @@
           "r": 0.34117600321769714,
           "g": 0.33333298563957214,
           "b": 0.3098039925098419,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:1446:665",
+      "name": "palette/wax/650",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Wax 650: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
+      "values": {
+        "3:0": {
+          "r": 0.2705882489681244,
+          "g": 0.26274511218070984,
+          "b": 0.24313725531101227,
           "a": 1
         }
       }
@@ -2518,7 +2548,7 @@
       "name": "palette/wax/950",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:2",
-      "description": "Wax 950: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: not aliased; palette/overlay/wax-24 is this colour at 24%.",
+      "description": "Wax 950: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: not aliased; palette/overlay/wax-24 is this color at 24%.",
       "values": {
         "3:0": {
           "r": 0.06274499744176865,
@@ -3154,7 +3184,7 @@
       "name": "status/success-muted",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:3",
-      "description": "The normal state in a bar that also shows danger and warning. Pale so the problems stand out, and so green and red differ in lightness for red-green colour blindness. Fills only.",
+      "description": "The normal state in a bar that also shows danger and warning. Pale so the problems stand out, and so green and red differ in lightness for red-green color blindness. Fills only.",
       "values": {
         "3:1": {
           "alias": "VariableID:3:59"
@@ -3214,13 +3244,13 @@
       "name": "status/warning-fill",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:3",
-      "description": "Warning bars and segments that can sit next to danger. Lighter than status/warning so the two can be told apart, including with red-green colour blindness. Fills only: text and dots keep status/warning.",
+      "description": "Warning dots, bars and segments that can sit next to danger. Lighter than status/warning so the two can be told apart, including with red-green color blindness. Dark uses honey/300 so it sits with the other Dark status colors. Warning text keeps status/warning.",
       "values": {
         "3:1": {
           "alias": "VariableID:892:52521"
         },
         "3:2": {
-          "alias": "VariableID:892:52521"
+          "alias": "VariableID:3:54"
         }
       }
     },
@@ -3394,13 +3424,13 @@
       "name": "text/tertiary",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:3",
-      "description": "Timestamps, metadata, placeholders. Light: 4.7:1 on bg/surface, 4.4:1 on bg/inset. Dark: 4.3:1 on bg/surface. Keep it to 12px+ metadata.",
+      "description": "Timestamps, metadata, placeholders. Light: 5.3:1 on bg/surface, 4.7:1 on bg/canvas. Dark: 5.8:1 on bg/surface, 4.7:1 on bg/hover.",
       "values": {
         "3:1": {
-          "alias": "VariableID:3:13"
+          "alias": "VariableID:3:14"
         },
         "3:2": {
-          "alias": "VariableID:3:12"
+          "alias": "VariableID:1446:666"
         }
       }
     },
@@ -4935,7 +4965,7 @@
     {
       "id": "S:52da7559709217ddb0c3f2069e7fc8515c36e201,",
       "name": "shadow/card",
-      "description": "Every card. Works in Light and Dark: its colours are the shadow/card/* variables. Borderless cards rely on this, not a stroke.",
+      "description": "Every card. Works in Light and Dark: its colors are the shadow/card/* variables. Borderless cards rely on this, not a stroke.",
       "effects": [
         {
           "type": "DROP_SHADOW",
@@ -5018,7 +5048,7 @@
     {
       "id": "S:f53a1adbc61aeb707f9388a45429742b8267484b,",
       "name": "shadow/kbd",
-      "description": "A Kbd keycap at size md: top highlight, inner shade, a soft shadow close under the key, and a fainter drop. Works in Light and Dark: its colours are the kbd/* variables.",
+      "description": "A Kbd keycap at size md: top highlight, inner shade, a soft shadow close under the key, and a fainter drop. Works in Light and Dark: its colors are the kbd/* variables.",
       "effects": [
         {
           "type": "INNER_SHADOW",
@@ -5101,7 +5131,7 @@
     {
       "id": "S:09e33cdacbf2b786151e1c884d23b8f637ab2316,",
       "name": "shadow/kbd-small",
-      "description": "A Kbd keycap at size sm: the same four layers as shadow/kbd, scaled down. Works in Light and Dark: its colours are the kbd/* variables.",
+      "description": "A Kbd keycap at size sm: the same four layers as shadow/kbd, scaled down. Works in Light and Dark: its colors are the kbd/* variables.",
       "effects": [
         {
           "type": "INNER_SHADOW",
@@ -5184,7 +5214,7 @@
     {
       "id": "S:fbe4358b0f1008abaf6a54b638760c119f798f40,",
       "name": "shadow/knob",
-      "description": "The knob of a Toggle: one contact shadow, so the knob reads as sitting on the track. Works in Light and Dark: its colour is the shadow/knob/contact variable.",
+      "description": "The knob of a Toggle: one contact shadow, so the knob reads as sitting on the track. Works in Light and Dark: its color is the shadow/knob/contact variable.",
       "effects": [
         {
           "type": "DROP_SHADOW",
@@ -5210,7 +5240,7 @@
     {
       "id": "S:a280fd0082d6619f84b6520dd72bd28349fb4291,",
       "name": "shadow/lift",
-      "description": "Small floating controls and active items (filter chips, dropdowns, search, active sidebar item, active track tab). Works in Light and Dark: its colours are the shadow/lift/* variables.",
+      "description": "Small floating controls and active items (filter chips, dropdowns, search, active sidebar item, active track tab). Works in Light and Dark: its colors are the shadow/lift/* variables.",
       "effects": [
         {
           "type": "DROP_SHADOW",
@@ -5293,7 +5323,7 @@
     {
       "id": "S:088121ec26b431f1b21c8f667eaedf1fa1d3a80d,",
       "name": "shadow/panel",
-      "description": "Panel block surface: contact line, soft 4/12 drop, hairline ring. Between lift and popover. Works in Light and Dark: its colours are the shadow/panel/* variables.",
+      "description": "Panel block surface: contact line, soft 4/12 drop, hairline ring. Between lift and popover. Works in Light and Dark: its colors are the shadow/panel/* variables.",
       "effects": [
         {
           "type": "DROP_SHADOW",
@@ -5376,7 +5406,7 @@
     {
       "id": "S:a3329e290c374e8ba7881b676bcb63ac3119d528,",
       "name": "shadow/popover",
-      "description": "Menus, popovers, dialogs, command menu. Works in Light and Dark: its colours are the shadow/popover/* variables.",
+      "description": "Menus, popovers, dialogs, command menu. Works in Light and Dark: its colors are the shadow/popover/* variables.",
       "effects": [
         {
           "type": "DROP_SHADOW",

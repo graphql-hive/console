@@ -18,7 +18,7 @@ const base = style([
 
 const tones = {
   info: [vars.status.infoBg, vars.status.infoEdge, vars.status.info],
-  warning: [vars.status.warningBg, vars.status.warningEdge, vars.status.warning],
+  warning: [vars.status.warningBg, vars.status.warningEdge, vars.status.warningFill],
   danger: [vars.status.dangerBg, vars.status.dangerEdge, vars.status.danger],
   success: [vars.status.successBg, vars.status.successEdge, vars.status.success],
 } as const;

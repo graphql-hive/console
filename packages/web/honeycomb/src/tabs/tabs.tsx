@@ -51,7 +51,7 @@ export type TabProps = {
   /** Matches the `value` of the TabPanel this tab shows. */
   value: string;
   disabled?: boolean;
-  /** A 16px icon before the label, in the label's colour. */
+  /** A 16px icon before the label, in the label's color. */
   icon?: IconName;
   /** A number shown after the label. */
   count?: ReactNode;

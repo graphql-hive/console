@@ -4,7 +4,7 @@ import * as styles from './tag.css';
 
 export type TagProps = {
   tone?: 'neutral' | 'accent' | 'borage' | 'heather';
-  /** A 12px icon before the label, in the label's colour. */
+  /** A 12px icon before the label, in the label's color. */
   icon?: IconName;
   /** Sets the label in the mono face, for hashes and IDs. */
   mono?: boolean;

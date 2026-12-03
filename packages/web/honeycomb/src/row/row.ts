@@ -11,7 +11,7 @@ export type RowProps = {
   children?: ReactNode;
 };
 
-/** Children side by side, centred vertically. */
+/** Children side by side, centered vertically. */
 export function Row({ gap, render, children }: RowProps): ReactElement {
   return useRender({
     defaultTagName: 'div',

@@ -16,7 +16,7 @@ export type TextTone = keyof typeof styles.tone;
 
 export type TextProps = {
   variant?: TextVariant;
-  /** Leave it out to inherit the colour of the surrounding text. */
+  /** Leave it out to inherit the color of the surrounding text. */
   tone?: TextTone;
   /** The element to render, a `span` by default: `render={<h2 />}`, `render={<p />}`. */
   render?: useRender.RenderProp;

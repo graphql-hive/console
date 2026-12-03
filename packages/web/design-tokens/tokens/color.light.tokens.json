@@ -100,7 +100,7 @@
     "pressed": {
       "$type": "color",
       "$value": "{palette.wax.100}",
-      "$description": "Secondary and danger buttons on bg/surface while pressed, and while their dropdown is open.",
+      "$description": "Secondary and danger buttons on bg/surface while pressed, and while their dropdown is open. One step past bg/hover in both themes.",
       "$extensions": {
         "com.figma": {
           "id": "VariableID:1369:35624"
@@ -202,7 +202,7 @@
     "strong": {
       "$type": "color",
       "$value": "{palette.wax.200}",
-      "$description": "Emphasised dividers, and the Toggle track when off. Decorative (below 3:1).",
+      "$description": "Emphasized dividers, and the Toggle track when off. Decorative (below 3:1).",
       "$extensions": {
         "com.figma": {
           "id": "VariableID:3:98"
@@ -437,7 +437,7 @@
     "edge": {
       "$type": "color",
       "$value": "{border.strong}",
-      "$description": "Key outline and 3px bottom lip. Light = border/strong, Dark = bg/canvas.",
+      "$description": "Key outline and 3px bottom lip. Light = border/strong, Dark = wax/950, darker than every surface so the key keeps an edge.",
       "$extensions": {
         "com.figma": {
           "id": "VariableID:180:9503"
@@ -566,7 +566,7 @@
     "borage": {
       "$type": "color",
       "$value": "{palette.borage.500}",
-      "$description": "Meadow hue borage, periwinkle blue-violet, bees’ favourite flower. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
+      "$description": "Meadow hue borage, periwinkle blue-violet, bees’ favorite flower. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces.",
       "$extensions": {
         "com.figma": {
           "id": "VariableID:3:70"
@@ -1077,7 +1077,7 @@
     "success-muted": {
       "$type": "color",
       "$value": "{palette.clover.200}",
-      "$description": "The normal state in a bar that also shows danger and warning. Pale so the problems stand out, and so green and red differ in lightness for red-green colour blindness. Fills only.",
+      "$description": "The normal state in a bar that also shows danger and warning. Pale so the problems stand out, and so green and red differ in lightness for red-green color blindness. Fills only.",
       "$extensions": {
         "com.figma": {
           "id": "VariableID:896:136247"
@@ -1117,7 +1117,7 @@
     "warning-fill": {
       "$type": "color",
       "$value": "{palette.honey.400}",
-      "$description": "Warning bars and segments that can sit next to danger. Lighter than status/warning so the two can be told apart, including with red-green colour blindness. Fills only: text and dots keep status/warning.",
+      "$description": "Warning dots, bars and segments that can sit next to danger. Lighter than status/warning so the two can be told apart, including with red-green color blindness. Dark uses honey/300 so it sits with the other Dark status colors. Warning text keeps status/warning.",
       "$extensions": {
         "com.figma": {
           "id": "VariableID:892:52522"
@@ -1240,8 +1240,8 @@
     },
     "tertiary": {
       "$type": "color",
-      "$value": "{palette.wax.500}",
-      "$description": "Timestamps, metadata, placeholders. Light: 4.7:1 on bg/surface, 4.4:1 on bg/inset. Dark: 4.3:1 on bg/surface. Keep it to 12px+ metadata.",
+      "$value": "{palette.wax.550}",
+      "$description": "Timestamps, metadata, placeholders. Light: 5.3:1 on bg/surface, 4.7:1 on bg/canvas. Dark: 5.8:1 on bg/surface, 4.7:1 on bg/hover.",
       "$extensions": {
         "com.figma": {
           "id": "VariableID:3:102"

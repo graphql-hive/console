@@ -1,8 +1,6 @@
 import { style } from '@vanilla-extract/css';
 import * as layers from './layers.css';
 
-// Honeycomb can't count on a host's reset (Apiary runs without one), so every element a component
-// renders starts from this, whatever tag it is.
 export const box = style({
   '@layer': {
     [layers.reset]: {

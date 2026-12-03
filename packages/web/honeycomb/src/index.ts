@@ -9,6 +9,7 @@ export { Icon, iconNames, type IconName, type IconProps } from './icon/icon';
 export { Input, type InputProps } from './input/input';
 export { Kbd, KeyCombo, type KbdProps, type KeyComboProps } from './kbd/kbd';
 export { Link, type LinkKind, type LinkProps } from './link/link';
+export { Popover, type PopoverProps } from './popover/popover';
 export { Row, type RowProps } from './row/row';
 export {
   Segment,
@@ -33,3 +34,4 @@ export { Tag, type TagProps } from './tag/tag';
 export { Text, type TextProps, type TextTone, type TextVariant } from './text/text';
 export { Textarea, type TextareaProps } from './textarea/textarea';
 export { Toggle, type ToggleProps } from './toggle/toggle';
+export { Tooltip, type TooltipProps } from './tooltip/tooltip';

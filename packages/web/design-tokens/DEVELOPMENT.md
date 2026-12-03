@@ -1,0 +1,120 @@
+# Developing `@graphql-hive/design-tokens`
+
+The Console 2026 design tokens, generated from the Figma file. This package depends on nothing in
+the workspace; `@graphql-hive/honeycomb` and everything above it read their values from here.
+
+Nothing in `tokens/` or `src/` is written by hand. To change a token, change it in Figma, pull, and
+generate.
+
+## Layout
+
+| Path                   | What it is                                                              | Edited by     |
+| ---------------------- | ----------------------------------------------------------------------- | ------------- |
+| `figma/pull.js`        | Plugin API script that dumps the Figma variables and styles             | hand          |
+| `figma/raw.json`       | The dump, committed. The generator's only input                         | `pull.js`     |
+| `scripts/generate.ts`  | Turns `raw.json` into every file below                                  | hand          |
+| `tokens/*.tokens.json` | W3C DTCG token files, plus `tokens.resolver.json` for the light/dark    | `generate.ts` |
+| `src/tokens.css`       | The `--hc-*` custom properties for both themes                          | `generate.ts` |
+| `src/vars.ts`          | `vars` (typed `var()` references) and `typography` (text style objects) | `generate.ts` |
+| `src/values.ts`        | `colors`, `space`, `radius` as resolved values                          | `generate.ts` |
+
+## Commands
+
+```sh
+pnpm --filter @graphql-hive/design-tokens generate # rewrite tokens/ and src/ from figma/raw.json
+pnpm --filter @graphql-hive/design-tokens typecheck
+pnpm exec vitest run packages/web/design-tokens # from the repo root
+```
+
+There is no `build` script on purpose: the package exports its source, and a `build` script would
+make the release tooling treat it as publishable.
+
+## Updating tokens from Figma
+
+1. Make the change in the Console 2026 Figma file (`MwW8L0WcuLCuiDhlU5X0fF`).
+2. Run `JSON.stringify(await pull())` with the contents of `figma/pull.js` inside that file, through
+   the Figma MCP server or a plugin console, and save the result as `figma/raw.json`. The script
+   uses the plugin API because the Variables REST API is Enterprise-only.
+3. Run `generate`.
+4. Read the diff of `src/tokens.css`. It should contain the change you made in Figma and nothing
+   else.
+5. Commit `raw.json` and the generated files together.
+
+`generate.spec.ts` fails when the committed files are not what the generator produces from the
+committed `raw.json`, so a hand edit or a forgotten `generate` is caught in CI. It also checks that
+light and dark define the same tokens and that every alias resolves in both.
+
+## What the generator expects from Figma
+
+It throws, naming the variable or style, when one of these does not hold.
+
+- Variables live in one of four collections: `Palette` (mode `Value`), `Color` (modes `Light` and
+  `Dark`), `Layout` (mode `Value`) and `Type` (mode `Value`). The `Prototype` collection is skipped:
+  it holds interaction state for the Figma prototype. A new collection has to be added to
+  `readTokens`.
+- A variable's name decides its type and unit:
+
+  | Name                                           | Output                                                                          |
+  | ---------------------------------------------- | ------------------------------------------------------------------------------- |
+  | `space/*`, `type/*/size`, `type/*/line-height` | rem (the Figma px value / 16)                                                   |
+  | `radius/*`                                     | px                                                                              |
+  | `type/*/weight`                                | a number                                                                        |
+  | `motion/duration/*`                            | ms                                                                              |
+  | `motion/ease/*`                                | a string variable holding `cubic-bezier(a, b, c, d)` (Figma has no easing type) |
+  | `font/*`                                       | a font stack, looked up in `FONT_STACKS`                                        |
+  | any color variable                             | hex, or `rgb(r g b / a)` when it has alpha                                      |
+
+  A number variable outside those names needs a new rule in `convert`.
+
+- Every text style has its font family, size, weight and line height bound to variables, a line
+  height in pixels and letter spacing in percent.
+- Every effect style is made of drop or inner shadows only, each with its color bound to a variable.
+- A new font family needs an entry in `FONT_STACKS`: the name the font is loaded under, then the
+  fallbacks. Those names have to match the `@font-face` rules in `honeycomb/src/fonts/fonts.css`.
+
+## Naming
+
+A Figma name maps to code the same way everywhere:
+
+| Figma                      | CSS                      | TypeScript             |
+| -------------------------- | ------------------------ | ---------------------- |
+| `accent/soft-edge`         | `--hc-accent-soft-edge`  | `vars.accent.softEdge` |
+| `space/4`                  | `--hc-space-4`           | `vars.space[4]`        |
+| `space/1-5`                | `--hc-space-1-5`         | `vars.space[1.5]`      |
+| effect style `shadow/card` | `--hc-shadow-card`       | `vars.shadow.card`     |
+| text style `body-dense`    | (the variables it binds) | `typography.bodyDense` |
+
+- The prefix is `hc`.
+- Figma can't put a dot in a variable name, so a half step is `N-M` there and the number `N.M` in
+  TypeScript. That keeps `gap={1.5}` in line with the whole steps.
+- A variable's Figma description becomes its `$description` in the JSON and its JSDoc in `vars.ts`.
+  Write usage guidance there, in Figma, not in this repo.
+
+## Themes
+
+`tokens.css` declares everything under `:root, [data-theme='light']` and redeclares the colors under
+`.dark, [data-theme='dark']`. Shadows are repeated in the dark block so the colors they reference
+resolve against the dark values. Each block sets `color-scheme`.
+
+A host imports `@graphql-hive/design-tokens/tokens.css` once and sets `data-theme` on the root
+element.
+
+## Public surface
+
+- `vars` and `typography` are what styles use.
+- The palette (`--hc-palette-*`) and the colors a shadow is made of are in the CSS but deliberately
+  absent from `vars`: they are implementation detail. Don't reference them from a component; if a
+  component needs a color that has no semantic token, add the token in Figma.
+- `colors`, `space` and `radius` in `values.ts` are resolved values for places that can't read CSS
+  variables (canvas, email). Styles use `vars`.
+
+## Rules
+
+- No typed-in design values. When a component needs a color, type style, radius, shadow, spacing
+  step or motion value that Figma only has as a literal, add the variable or style in Figma first,
+  pull, and use the token.
+- No hand edits to generated files.
+- Keep dependencies to a minimum. The generator's only dependency is `prettier`, so the files are
+  committed as formatted.
+- The package is private. It is in the changeset `ignore` list and guarded in
+  `scripts/validate-changesets.ts`; changes here need no changeset.

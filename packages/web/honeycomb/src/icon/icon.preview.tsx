@@ -43,7 +43,7 @@ export const Sizes = createPreview(() => (
   </div>
 ));
 
-export const InheritsTextColour = createPreview(() => (
+export const InheritsTextColor = createPreview(() => (
   <div className={foundations.page}>
     <Text tone="tertiary">
       <Icon name="clock-counter-clockwise" /> Published 3 minutes ago

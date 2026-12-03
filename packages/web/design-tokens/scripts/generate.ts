@@ -480,7 +480,7 @@ function build(raw: Raw) {
     ...shadowLines,
     '}',
     '',
-    // Shadows are repeated so their colour references resolve against the dark values.
+    // Shadows are repeated so their color references resolve against the dark values.
     ".dark,\n[data-theme='dark'] {",
     '  color-scheme: dark;',
     '',
@@ -530,7 +530,7 @@ function build(raw: Raw) {
     return `{\n${lines.join('\n')}\n${'  '.repeat(depth - 1)}}`;
   };
 
-  // The palette and the colours that make up a shadow are implementation detail: reachable in
+  // The palette and the colors that make up a shadow are implementation detail: reachable in
   // CSS, deliberately absent from the typed surface.
   const isPublic = (token: Token) => token.group !== 'palette' && token.path[0] !== 'shadow';
 
@@ -584,7 +584,7 @@ function build(raw: Raw) {
   };
   const valuesTs =
     header +
-    `/** Resolved colours per theme, for places that can't read CSS variables (canvas, email). */\n` +
+    `/** Resolved colors per theme, for places that can't read CSS variables (canvas, email). */\n` +
     `export const colors = {\n  light: ${print(colorTree('light'), 2)},\n  dark: ${print(colorTree('dark'), 2)},\n} as const;\n\n` +
     `/** Spacing steps in px. */\nexport const space = ${print(pxTree('space'))} as const;\n\n` +
     `/** Corner radii in px. */\nexport const radius = ${print(pxTree('radius'))} as const;\n`;

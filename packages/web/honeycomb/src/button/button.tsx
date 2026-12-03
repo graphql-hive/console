@@ -12,7 +12,7 @@ type Shared = Omit<BaseButton.Props, 'className' | 'style' | 'children'> & {
 type LabelButtonProps = Shared & {
   iconOnly?: false;
   size?: 'md' | 'sm';
-  /** A 16px icon before the label, in the label's colour. */
+  /** A 16px icon before the label, in the label's color. */
   icon?: IconName;
   /** The keys that trigger this button, shown as keycaps after the label. */
   shortcut?: readonly string[];
