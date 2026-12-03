@@ -195,6 +195,8 @@ export const vars = {
     xs: 'var(--hc-radius-xs)',
   },
   space: {
+    /** Step 0.5. Gap between rows in a menu. */
+    0.5: 'var(--hc-space-0-5)',
     /** Icon-to-label gap. */
     1: 'var(--hc-space-1)',
     /** Step 1.5. Gap inside a button, between its icon, label and shortcut. */
@@ -286,6 +288,14 @@ export const vars = {
       size: 'var(--hc-type-body-dense-size)',
       /** Font weight of the body-dense text style. */
       weight: 'var(--hc-type-body-dense-weight)',
+    },
+    bodyStrong: {
+      /** Line height of the body-strong text style, in px. */
+      lineHeight: 'var(--hc-type-body-strong-line-height)',
+      /** Font size of the body-strong text style, in px. */
+      size: 'var(--hc-type-body-strong-size)',
+      /** Font weight of the body-strong text style. */
+      weight: 'var(--hc-type-body-strong-weight)',
     },
     body: {
       /** Line height of the body text style, in px. */
@@ -521,6 +531,13 @@ export const typography = {
     fontSize: 'var(--hc-type-body-dense-size)',
     fontWeight: 'var(--hc-type-body-dense-weight)',
     lineHeight: 'var(--hc-type-body-dense-line-height)',
+  },
+  /** Body text with emphasis, such as the current row in a menu. 14/20, 500. */
+  bodyStrong: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-body-strong-size)',
+    fontWeight: 'var(--hc-type-body-strong-weight)',
+    lineHeight: 'var(--hc-type-body-strong-line-height)',
   },
   /** Code blocks. JetBrains Mono 13/20. */
   code: {

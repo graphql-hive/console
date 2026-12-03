@@ -21,7 +21,10 @@ export default defineConfig({
     },
     { label: 'Navigation', children: [{ label: 'Tabs' }] },
     { label: 'Surfaces', children: [{ label: 'Card' }, { label: 'Banner' }] },
-    { label: 'Floating', children: [{ label: 'Tooltip' }, { label: 'Popover' }] },
+    {
+      label: 'Floating',
+      children: [{ label: 'Tooltip' }, { label: 'Popover' }, { label: 'Menu' }],
+    },
     {
       label: 'Forms',
       children: [

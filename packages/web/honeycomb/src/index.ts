@@ -9,6 +9,26 @@ export { Icon, iconNames, type IconName, type IconProps } from './icon/icon';
 export { Input, type InputProps } from './input/input';
 export { Kbd, KeyCombo, type KbdProps, type KeyComboProps } from './kbd/kbd';
 export { Link, type LinkKind, type LinkProps } from './link/link';
+export {
+  Menu,
+  MenuCheckboxItem,
+  MenuDivider,
+  MenuGroup,
+  MenuHeadAction,
+  MenuItem,
+  MenuLink,
+  MenuSectionHead,
+  MenuSwitchItem,
+  type MenuCheckboxItemProps,
+  type MenuGroupProps,
+  type MenuHeadActionProps,
+  type MenuItemAction,
+  type MenuItemProps,
+  type MenuLinkProps,
+  type MenuProps,
+  type MenuSectionHeadProps,
+  type MenuSwitchItemProps,
+} from './menu/menu';
 export { Popover, type PopoverProps } from './popover/popover';
 export { Row, type RowProps } from './row/row';
 export {

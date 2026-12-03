@@ -2925,6 +2925,16 @@
       }
     },
     {
+      "id": "VariableID:1460:1903",
+      "name": "space/0-5",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Step 0.5. Gap between rows in a menu.",
+      "values": {
+        "3:3": 2
+      }
+    },
+    {
       "id": "VariableID:3:143",
       "name": "space/1",
       "type": "FLOAT",
@@ -3462,6 +3472,36 @@
       "description": "Font weight of the body-dense text style.",
       "values": {
         "77:1": 400
+      }
+    },
+    {
+      "id": "VariableID:1460:1901",
+      "name": "type/body-strong/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the body-strong text style, in px.",
+      "values": {
+        "77:1": 20
+      }
+    },
+    {
+      "id": "VariableID:1460:1900",
+      "name": "type/body-strong/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the body-strong text style, in px.",
+      "values": {
+        "77:1": 14
+      }
+    },
+    {
+      "id": "VariableID:1460:1902",
+      "name": "type/body-strong/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the body-strong text style.",
+      "values": {
+        "77:1": 500
       }
     },
     {
@@ -4274,6 +4314,36 @@
         "fontFamily": "VariableID:77:5153",
         "lineHeight": "VariableID:77:5171",
         "fontWeight": "VariableID:77:5172"
+      }
+    },
+    {
+      "id": "S:6e5791afc0c1b91d8d8d85db28b7b136612b0dbe,",
+      "name": "body-strong",
+      "description": "Body text with emphasis, such as the current row in a menu. 14/20, 500.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500,
+          "wdth": 100
+        }
+      },
+      "fontSize": 14,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1460:1900",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1460:1901",
+        "fontWeight": "VariableID:1460:1902"
       }
     },
     {

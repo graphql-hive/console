@@ -1,0 +1,437 @@
+import { useState, type ReactElement, type ReactNode } from 'react';
+import { Menu as BaseMenu } from '@base-ui/react/menu';
+import { space } from '@graphql-hive/design-tokens';
+import { CheckboxMark } from '../checkbox/checkbox-mark';
+import { Count } from '../count/count';
+import { Icon, type IconName } from '../icon/icon';
+import { KeyCombo } from '../kbd/kbd';
+import { Link, type LinkKind } from '../link/link';
+import type { StatusProps } from '../status/status';
+import { Tag } from '../tag/tag';
+import { ToggleMark } from '../toggle/toggle-mark';
+import { Tooltip } from '../tooltip/tooltip';
+import * as floating from '../floating/floating.css';
+import * as statusStyles from '../status/status.css';
+import * as styles from './menu.css';
+
+export type MenuProps = {
+  /** The element that opens the menu. It must take a ref and spread its props. */
+  trigger: ReactElement<Record<string, unknown>>;
+  side?: 'top' | 'right' | 'bottom' | 'left';
+  align?: 'start' | 'center' | 'end';
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children: ReactNode;
+};
+
+/** A list of actions that opens from a trigger, with arrow keys, typeahead and Escape. */
+export function Menu({
+  trigger,
+  side = 'bottom',
+  align = 'start',
+  open,
+  defaultOpen,
+  onOpenChange,
+  children,
+}: MenuProps): ReactElement {
+  // Hover and keyboard focus look different, and CSS can't tell them apart on a focused row.
+  const [keyboard, setKeyboard] = useState(false);
+
+  return (
+    <BaseMenu.Root
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={(next, details) => {
+        if (next) {
+          setKeyboard('key' in details.event || (details.event as MouseEvent).detail === 0);
+        }
+        onOpenChange?.(next);
+      }}
+    >
+      <BaseMenu.Trigger render={trigger} />
+      <BaseMenu.Portal>
+        <BaseMenu.Positioner
+          side={side}
+          align={align}
+          sideOffset={space[1.5]}
+          className={floating.positioner}
+        >
+          <BaseMenu.Popup
+            className={`${floating.floating({ kind: 'menu' })} ${styles.list}`}
+            onKeyDownCapture={() => setKeyboard(true)}
+            onPointerMove={() => setKeyboard(false)}
+            {...(keyboard ? { 'data-keyboard': '' } : {})}
+          >
+            {children}
+          </BaseMenu.Popup>
+        </BaseMenu.Positioner>
+      </BaseMenu.Portal>
+    </BaseMenu.Root>
+  );
+}
+
+type RowProps = {
+  /** A 16px icon before the title. */
+  icon?: IconName;
+  /** A second line under the title, which makes the row 48px tall. */
+  subtitle?: ReactNode;
+  disabled?: boolean;
+  /** Moves the row in one level, under the row above it. */
+  indent?: boolean;
+  /** A neutral Tag after the title. */
+  badge?: ReactNode;
+  /** A dot at the row's end. `label` names the state for assistive technology. */
+  status?: { tone: NonNullable<StatusProps['tone']>; label: string };
+  /** A quiet word at the row's end that says what kind of thing the row is, such as Target. */
+  type?: ReactNode;
+  count?: ReactNode;
+  /** Marks an item the person hasn't opened yet. */
+  unseen?: boolean;
+  /** The title. */
+  children: ReactNode;
+};
+
+type RowSlots = RowProps & { start?: ReactNode; end?: ReactNode };
+
+function rowAttributes({ indent, unseen }: Pick<RowProps, 'indent' | 'unseen'>) {
+  return {
+    className: styles.row,
+    ...(indent ? { 'data-indent': '' } : {}),
+    ...(unseen ? { 'data-unseen': '' } : {}),
+  };
+}
+
+function RowContent({
+  icon,
+  subtitle,
+  badge,
+  status,
+  type,
+  count,
+  start,
+  end,
+  children,
+}: RowSlots): ReactElement {
+  return (
+    <>
+      {start}
+      {icon ? (
+        <span className={styles.lead}>
+          <Icon name={icon} />
+        </span>
+      ) : null}
+      <span className={styles.text}>
+        <span className={styles.titleRow}>
+          <span className={styles.title}>{children}</span>
+          {badge ? <Tag>{badge}</Tag> : null}
+        </span>
+        {subtitle ? <span className={styles.subtitle}>{subtitle}</span> : null}
+      </span>
+      {status ? (
+        <span className={statusStyles.dot[status.tone]} role="img" aria-label={status.label} />
+      ) : null}
+      {type ? <span className={styles.type}>{type}</span> : null}
+      {count === undefined ? null : <Count>{count}</Count>}
+      {end}
+    </>
+  );
+}
+
+export type MenuItemAction = {
+  icon: IconName;
+  /** Names the action for assistive technology. */
+  label: string;
+  onClick: () => void;
+};
+
+export type MenuItemProps = RowProps & {
+  /** `danger` is for an action that destroys something. */
+  tone?: 'default' | 'danger';
+  /** The page the person is on. */
+  current?: boolean;
+  /** Shows a check at the row's end, for the picked option in a list. */
+  selected?: boolean;
+  /** The keys that do the same thing, shown as keycaps. */
+  shortcut?: readonly string[];
+  /** A 16px icon at the row's end: `caret-right` opens another level, `arrow-up-right` leaves Hive. */
+  trailingIcon?: IconName;
+  /** One or two icon actions that show while the row is hovered or focused. Pointer only. */
+  actions?: readonly [MenuItemAction] | readonly [MenuItemAction, MenuItemAction];
+  /** Makes the row a link. */
+  href?: string;
+  /** The element to render for a link row, an `a` by default. Pass a router's link here. */
+  render?: BaseMenu.LinkItem.Props['render'];
+  /** Whether choosing the row closes the menu. */
+  closeOnClick?: boolean;
+  onClick?: () => void;
+};
+
+/** One row of a menu: an action or a link. */
+export function MenuItem({
+  tone = 'default',
+  current = false,
+  selected = false,
+  shortcut,
+  trailingIcon,
+  actions,
+  href,
+  render,
+  closeOnClick,
+  onClick,
+  disabled,
+  ...row
+}: MenuItemProps): ReactElement {
+  const content = (
+    <RowContent
+      {...row}
+      end={
+        <>
+          {shortcut ? <KeyCombo keys={shortcut} size="sm" /> : null}
+          {selected ? (
+            <span className={styles.check}>
+              <Icon name="check" label="Selected" />
+            </span>
+          ) : null}
+          {trailingIcon ? (
+            <span className={styles.trailing}>
+              <Icon name={trailingIcon} />
+            </span>
+          ) : null}
+          {actions ? (
+            <span className={styles.actions} data-count={actions.length}>
+              {actions.map(action => (
+                <button
+                  key={action.label}
+                  type="button"
+                  tabIndex={-1}
+                  aria-label={action.label}
+                  className={styles.action}
+                  onClick={event => {
+                    event.stopPropagation();
+                    action.onClick();
+                  }}
+                >
+                  <Icon name={action.icon} />
+                </button>
+              ))}
+            </span>
+          ) : null}
+        </>
+      }
+    />
+  );
+
+  const shared = {
+    ...rowAttributes(row),
+    ...(tone === 'danger' ? { 'data-tone': 'danger' } : {}),
+    ...(current ? { 'aria-current': 'page' as const } : {}),
+    closeOnClick,
+    onClick: onClick ? () => onClick() : undefined,
+  };
+
+  if (href !== undefined || render) {
+    return (
+      <BaseMenu.LinkItem {...shared} href={href} render={render}>
+        {content}
+      </BaseMenu.LinkItem>
+    );
+  }
+
+  return (
+    <BaseMenu.Item {...shared} disabled={disabled}>
+      {content}
+    </BaseMenu.Item>
+  );
+}
+
+type CheckedProps = RowProps & {
+  checked?: boolean;
+  defaultChecked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+};
+
+export type MenuCheckboxItemProps = CheckedProps;
+
+/** A row with a checkbox, for a list you pick several from. The menu stays open. */
+export function MenuCheckboxItem({
+  checked,
+  defaultChecked,
+  onCheckedChange,
+  disabled,
+  ...row
+}: MenuCheckboxItemProps): ReactElement {
+  return (
+    <BaseMenu.CheckboxItem
+      {...rowAttributes(row)}
+      checked={checked}
+      defaultChecked={defaultChecked}
+      onCheckedChange={onCheckedChange ? next => onCheckedChange(next) : undefined}
+      disabled={disabled}
+      render={(props, state) => (
+        <div {...props}>
+          <RowContent {...row} start={<CheckboxMark checked={state.checked} />} />
+        </div>
+      )}
+    />
+  );
+}
+
+export type MenuSwitchItemProps = CheckedProps;
+
+/** A row with a switch at its end, for a setting that is on or off. The menu stays open. */
+export function MenuSwitchItem({
+  checked,
+  defaultChecked,
+  onCheckedChange,
+  disabled,
+  ...row
+}: MenuSwitchItemProps): ReactElement {
+  return (
+    <BaseMenu.CheckboxItem
+      {...rowAttributes(row)}
+      checked={checked}
+      defaultChecked={defaultChecked}
+      onCheckedChange={onCheckedChange ? next => onCheckedChange(next) : undefined}
+      disabled={disabled}
+      render={(props, state) => (
+        <div {...props}>
+          <RowContent {...row} end={<ToggleMark checked={state.checked} />} />
+        </div>
+      )}
+    />
+  );
+}
+
+export type MenuLinkProps = {
+  href?: string;
+  kind?: Extract<LinkKind, 'internal' | 'external' | 'add'>;
+  /** The element to render, an `a` by default. Pass a router's link here. */
+  render?: BaseMenu.LinkItem.Props['render'];
+  children: ReactNode;
+};
+
+/** A link in a menu, for a row that takes you somewhere else instead of doing something here. */
+export function MenuLink({
+  href,
+  kind = 'internal',
+  render,
+  children,
+}: MenuLinkProps): ReactElement {
+  return (
+    <BaseMenu.LinkItem href={href} render={render} className={styles.linkRow}>
+      <Link kind={kind} render={<span />}>
+        {children}
+      </Link>
+    </BaseMenu.LinkItem>
+  );
+}
+
+/** A line between groups of rows. */
+export function MenuDivider(): ReactElement {
+  return <BaseMenu.Separator className={styles.divider} />;
+}
+
+export type MenuHeadActionProps = {
+  icon: IconName;
+  /** Names the action. It is the tooltip and the accessible name. */
+  label: string;
+  onClick?: () => void;
+};
+
+/** An icon-only action at the end of a section head. */
+export function MenuHeadAction({ icon, label, onClick }: MenuHeadActionProps): ReactElement {
+  return (
+    <Tooltip content={label}>
+      <button
+        type="button"
+        aria-label={label}
+        className={styles.headAction}
+        onClick={onClick ? () => onClick() : undefined}
+      >
+        <span className={styles.headActionIcon}>
+          <Icon name={icon} />
+        </span>
+      </button>
+    </Tooltip>
+  );
+}
+
+type HeadProps = {
+  count?: ReactNode;
+  /** Draws a rule from the label to the end of the row. */
+  rule?: boolean;
+  /** A MenuHeadAction at the end of the row. */
+  action?: ReactNode;
+};
+
+function HeadContent({
+  count,
+  rule,
+  children,
+}: Omit<HeadProps, 'action'> & { children: ReactNode }): ReactElement {
+  return (
+    <>
+      <span className={styles.headLead}>
+        <span className={styles.headLabel}>{children}</span>
+        {count === undefined ? null : <Count>{count}</Count>}
+      </span>
+      {rule ? <span className={styles.headRule} /> : null}
+    </>
+  );
+}
+
+export type MenuSectionHeadProps = HeadProps & { children: ReactNode };
+
+/** A heading over a section of a popover. In a Menu, give MenuGroup a `label` instead. */
+export function MenuSectionHead({
+  count,
+  rule = false,
+  action,
+  children,
+}: MenuSectionHeadProps): ReactElement {
+  return (
+    <div className={styles.sectionHead}>
+      <div className={styles.head}>
+        <HeadContent count={count} rule={rule}>
+          {children}
+        </HeadContent>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export type MenuGroupProps = HeadProps & {
+  /** The heading over the group, which also names it for assistive technology. */
+  label?: ReactNode;
+  /** `highlight` sets the group on an inset band, for rows that need to stand apart. */
+  tone?: 'plain' | 'highlight';
+  children: ReactNode;
+};
+
+/** A section of a menu: an optional heading and its rows. */
+export function MenuGroup({
+  label,
+  count,
+  rule = false,
+  action,
+  tone = 'plain',
+  children,
+}: MenuGroupProps): ReactElement {
+  return (
+    <BaseMenu.Group className={styles.group[tone]}>
+      {label ? (
+        <div className={styles.sectionHead}>
+          <BaseMenu.GroupLabel className={styles.head}>
+            <HeadContent count={count} rule={rule}>
+              {label}
+            </HeadContent>
+          </BaseMenu.GroupLabel>
+          {action}
+        </div>
+      ) : null}
+      {children}
+    </BaseMenu.Group>
+  );
+}

@@ -256,6 +256,7 @@ export const colors = {
 
 /** Spacing steps in px. */
 export const space = {
+  0.5: 2,
   1: 4,
   1.5: 6,
   2: 8,

@@ -86,6 +86,44 @@
         }
       }
     },
+    "body-strong": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$description": "Line height of the body-strong text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1460:1901"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "$description": "Font size of the body-strong text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1460:1900"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "Font weight of the body-strong text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1460:1902"
+          }
+        }
+      }
+    },
     "body": {
       "line-height": {
         "$type": "dimension",
@@ -1073,6 +1111,25 @@
       "$extensions": {
         "com.figma": {
           "id": "S:4a149d0a6f8d858a251afc4c7860e6cd6dacca22,"
+        }
+      }
+    },
+    "body-strong": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.body-strong.size}",
+        "fontWeight": "{type.body-strong.weight}",
+        "lineHeight": 1.4286,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Body text with emphasis, such as the current row in a menu. 14/20, 500.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:6e5791afc0c1b91d8d8d85db28b7b136612b0dbe,"
         }
       }
     },

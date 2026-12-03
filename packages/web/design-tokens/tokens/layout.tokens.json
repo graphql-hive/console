@@ -226,6 +226,19 @@
         }
       }
     },
+    "0-5": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.125,
+        "unit": "rem"
+      },
+      "$description": "Step 0.5. Gap between rows in a menu.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1460:1903"
+        }
+      }
+    },
     "1-5": {
       "$type": "dimension",
       "$value": {
