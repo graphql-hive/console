@@ -15,6 +15,7 @@ import {
 import type { ContractsInputType } from '../api';
 import {
   composeExternalFederation,
+  composeFederationNapi,
   composeFederationV1,
   composeFederationV2,
   ComposerMethodResult,
@@ -48,6 +49,8 @@ export type ComposeFederationArgs = {
   schemas: ComposeAndValidateInput;
   external: ExternalComposition;
   native: boolean;
+  /** Compose with `@graphql-hive/federation-composition-napi` instead of the JavaScript library. Only applies to native composition. */
+  napi: boolean;
   contracts: ContractsInputType | undefined;
 };
 
@@ -140,22 +143,28 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
     let composeContracts: () => Promise<Array<ComposerMethodResult>>;
 
     if (args.native) {
-      // Federation v2
-      deps.logger?.debug(
-        'Using built-in Federation v2 composition service (schemas=%s)',
-        args.schemas.length,
-      );
-      const native = composeFederationV2(
-        subgraphs,
-        contracts.map(contract => ({
-          filter: {
-            include: new Set(contract.filter.include),
-            exclude: new Set(contract.filter.exclude),
-          },
-          removeUnreachableTypes: contract.filter.removeUnreachableTypesFromPublicApiSchema,
-        })),
-        deps.logger,
-      );
+      const schemaContracts = contracts.map(contract => ({
+        filter: {
+          include: new Set(contract.filter.include),
+          exclude: new Set(contract.filter.exclude),
+        },
+        removeUnreachableTypes: contract.filter.removeUnreachableTypesFromPublicApiSchema,
+      }));
+      let native: Awaited<ReturnType<typeof composeFederationNapi>>;
+      if (args.napi) {
+        deps.logger?.debug(
+          'Using napi Federation v2 composition service (schemas=%s)',
+          args.schemas.length,
+        );
+        native = await composeFederationNapi(subgraphs, schemaContracts, deps.logger);
+      } else {
+        // Federation v2
+        deps.logger?.debug(
+          'Using built-in Federation v2 composition service (schemas=%s)',
+          args.schemas.length,
+        );
+        native = composeFederationV2(subgraphs, schemaContracts, deps.logger);
+      }
       composed = native.supergraph;
       composeContracts = () => Promise.resolve(native.contracts);
     } else {
