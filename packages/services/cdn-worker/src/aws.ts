@@ -396,12 +396,13 @@ export class AwsV4Signer {
 
     const theHeaders: Array<string> = ['host'];
 
-    // Header authentication requires every x-amz-* header to be signed; a presigned URL carries
-    // them in the query string instead.
+    // Header authentication requires content-md5 and every x-amz-* header to be signed; a presigned
+    // URL carries the x-amz-* ones in the query string instead.
     const signedHeaderPrefix = this.signQuery ? 'x-amz-meta-' : 'x-amz-';
     this.headers.forEach((_, key) => {
-      if (key.toLowerCase().startsWith(signedHeaderPrefix)) {
-        theHeaders.push(key.toLowerCase());
+      const name = key.toLowerCase();
+      if (name.startsWith(signedHeaderPrefix) || (!this.signQuery && name === 'content-md5')) {
+        theHeaders.push(name);
       }
     });
 

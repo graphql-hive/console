@@ -34,6 +34,21 @@ function createFakeS3(args: { bucket: string; onRequest(): void }) {
       args.onRequest();
       const url = new URL(String(input));
 
+      // AWS S3 answers 403 when content-md5 or an x-amz-* header is sent unsigned.
+      const headers = new Headers(init?.headers);
+      const signedHeaders =
+        headers.get('authorization')?.split('SignedHeaders=')[1]?.split(',')[0].split(';') ?? [];
+      const unsignedHeaders = [...headers.keys()].filter(
+        name =>
+          (name === 'content-md5' || name.startsWith('x-amz-')) && !signedHeaders.includes(name),
+      );
+      if (unsignedHeaders.length > 0) {
+        return new Response(
+          `<Error><Code>AccessDenied</Code><HeadersNotSigned>${unsignedHeaders.join(', ')}</HeadersNotSigned></Error>`,
+          { status: 403 },
+        );
+      }
+
       if (init?.method === 'POST') {
         const errors: Array<string> = [];
         const { Delete } = new XMLParser({ isArray: name => name === 'Object' }).parse(
