@@ -313,7 +313,7 @@ export class Observability {
             ],
           },
           // Every hop reports the same x-request-id under a different attribute name
-          // (Envoy: guid:x-request-id, Hive Gateway: hive.request.id, Hive services: request.id).
+          // (Envoy: guid:x-request-id, Hive Router: router.request_id, Hive services: request.id).
           // Expose a single `request.id` so traces can be searched by one attribute.
           'transform/normalize_request_id': {
             error_mode: 'ignore',
@@ -323,8 +323,8 @@ export class Observability {
                 statements: [
                   'set(attributes["request.id"], attributes["guid:x-request-id"]) where attributes["request.id"] == nil and attributes["guid:x-request-id"] != nil',
                   'delete_key(attributes, "guid:x-request-id")',
-                  'set(attributes["request.id"], attributes["hive.request.id"]) where attributes["request.id"] == nil and attributes["hive.request.id"] != nil',
-                  'delete_key(attributes, "hive.request.id")',
+                  'set(attributes["request.id"], attributes["router.request_id"]) where attributes["request.id"] == nil and attributes["router.request_id"] != nil',
+                  'delete_key(attributes, "router.request_id")',
                 ],
               },
             ],
