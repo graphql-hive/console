@@ -1,0 +1,52 @@
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Text } from '../text/text';
+import { Icon, iconNames } from './icon';
+import * as foundations from '../foundations/foundations.css';
+
+export const nav: NavPath = 'Primitives/Icon';
+
+export const Playground = createPreview({
+  controls: defineControls({
+    name: { type: 'select', options: iconNames, default: 'bell' },
+    size: { type: 'radio', options: ['12', '16', '24'], default: '16' },
+    label: { type: 'text', default: '' },
+  }),
+  render: values => (
+    <div className={foundations.page}>
+      <Icon name={values.name} size={Number(values.size)} label={values.label || undefined} />
+    </div>
+  ),
+});
+
+export const AllIcons = createPreview(() => (
+  <div className={foundations.page}>
+    <div className={foundations.tiles}>
+      {iconNames.map(name => (
+        <div key={name} className={foundations.iconTile}>
+          <Icon name={name} />
+          <Text variant="code-small" tone="secondary">
+            {name}
+          </Text>
+        </div>
+      ))}
+    </div>
+  </div>
+));
+
+export const Sizes = createPreview(() => (
+  <div className={foundations.page}>
+    <div className={foundations.tiles}>
+      <Icon name="gear" size={12} />
+      <Icon name="gear" />
+      <Icon name="gear" size={24} />
+    </div>
+  </div>
+));
+
+export const InheritsTextColour = createPreview(() => (
+  <div className={foundations.page}>
+    <Text tone="tertiary">
+      <Icon name="clock-counter-clockwise" /> Published 3 minutes ago
+    </Text>
+  </div>
+));

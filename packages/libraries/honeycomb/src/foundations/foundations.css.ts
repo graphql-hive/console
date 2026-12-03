@@ -95,3 +95,10 @@ export const tile = style({
 export const radiusTile = style({
   boxShadow: `inset 0 0 0 1px ${vars.border.control}`,
 });
+
+export const iconTile = style({
+  display: 'grid',
+  justifyItems: 'center',
+  gap: vars.space[2],
+  width: '8rem',
+});
