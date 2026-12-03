@@ -885,6 +885,8 @@ test.concurrent(
       error: null,
     });
 
+    await expect(countCdnArtifacts(target.id)).resolves.not.toBe(0);
+
     const deleteTargetResult = await deleteTarget(
       {
         target: {
