@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import stringify from 'fast-json-stable-stringify';
-import type { Redis, ServiceLogger } from '@hive/service-common';
+import { createCacheMetrics, type Redis, type ServiceLogger } from '@hive/service-common';
 import { compositionCacheValueSizeBytes, schemaCompositionCounter } from './metrics';
 
 class TimeoutError extends Error {}
@@ -65,6 +65,7 @@ export function createCache(options: {
   }
 
   const ttlMs = options.ttlMs;
+  const cacheMetrics = createCacheMetrics(prefix);
 
   async function readAction<T>(id: string): Promise<State<T> | null> {
     const action = await redis.get(id);
@@ -83,6 +84,8 @@ export function createCache(options: {
 
     if (inserted) {
       logger.debug('Started action (id=%s)', id);
+      cacheMetrics.miss();
+      cacheMetrics.write();
       await redis.pexpire(id, ttlMs.success);
       return {
         status: 'started',
@@ -154,6 +157,7 @@ export function createCache(options: {
       }
 
       if (cached) {
+        cacheMetrics.hit('redis');
         if (cached.status === 'failed') {
           logger.debug('Rejecting action from cache (id=%s)', id);
           if (cached.error.startsWith('TimeoutError:')) {

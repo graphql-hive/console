@@ -5,7 +5,7 @@ import {
   schemaExplorerSnapshotKey,
   type SchemaExplorerSnapshotReader,
 } from '@hive/schema-explorer-snapshot';
-import { invariant, metrics } from '@hive/service-common';
+import { createCacheMetrics, invariant, metrics } from '@hive/service-common';
 import * as Sentry from '@sentry/node';
 import { REDIS_INSTANCE, type Redis } from '../../shared/providers/redis';
 
@@ -14,6 +14,9 @@ import { REDIS_INSTANCE, type Redis } from '../../shared/providers/redis';
  * a larger in-memory cache would have served it.
  */
 const RECENTLY_EVICTED_WINDOW_MS = 60 * 60 * 1000;
+
+/** Shared cache metrics, labelled with the Redis key prefix of the snapshots. */
+const cacheMetrics = createCacheMetrics('schema-explorer-snapshot');
 
 const requests = new metrics.Counter({
   name: 'api_schema_explorer_cache_requests_total',
@@ -141,6 +144,7 @@ export class SchemaExplorerCache {
     const inMemory = this.memory.get(schemaVersionId);
     if (inMemory) {
       requests.inc({ source: 'memory' });
+      cacheMetrics.hit('memory');
       return Promise.resolve(inMemory);
     }
 
@@ -166,6 +170,11 @@ export class SchemaExplorerCache {
     const startedAt = performance.now();
     const done = (source: 'redis' | 'build' | 'none') => {
       requests.inc({ source });
+      if (source === 'redis') {
+        cacheMetrics.hit('redis');
+      } else {
+        cacheMetrics.miss();
+      }
       loadDuration.observe({ source }, (performance.now() - startedAt) / 1000);
     };
 

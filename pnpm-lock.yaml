@@ -1332,9 +1332,6 @@ importers:
       '@aws-sdk/credential-providers':
         specifier: 'catalog:'
         version: 3.1035.0
-      '@bentocache/plugin-prometheus':
-        specifier: 0.2.0
-        version: 0.2.0(bentocache@1.5.1(ioredis@6.0.0))(prom-client@15.1.3)
       '@date-fns/utc':
         specifier: 'catalog:'
         version: 2.1.1
@@ -3016,12 +3013,6 @@ packages:
     peerDependenciesMeta:
       '@types/react':
         optional: true
-
-  '@bentocache/plugin-prometheus@0.2.0':
-    resolution: {integrity: sha512-ZaWtexpwDf6cSy2dZaRl36BAZi1eSM8QDnGeJQ0qN7rJ6TEvrP3v0egH70Gxc5mdHY7xhh0Zppf+kAoTgJZx3A==}
-    peerDependencies:
-      bentocache: ^1.0.0
-      prom-client: ^15.0.0
 
   '@boringnode/bus@0.9.0':
     resolution: {integrity: sha512-X7lGyI6x1ObulCmH+0vyJ3/T6RyTBlp1hunRXjsenlkafJMIvneAx8B2V7OGLgZAxdsAbKaySjqZRj6GlX84Qw==}
@@ -16283,11 +16274,6 @@ snapshots:
       use-sync-external-store: 1.6.0(react@18.3.1)
     optionalDependencies:
       '@types/react': 18.3.18
-
-  '@bentocache/plugin-prometheus@0.2.0(bentocache@1.5.1(ioredis@6.0.0))(prom-client@15.1.3)':
-    dependencies:
-      bentocache: 1.5.1(ioredis@6.0.0)
-      prom-client: 15.1.3
 
   '@boringnode/bus@0.9.0(ioredis@6.0.0)':
     dependencies:

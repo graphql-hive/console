@@ -2,13 +2,9 @@ import { BentoCache, bentostore } from 'bentocache';
 import { memoryDriver } from 'bentocache/drivers/memory';
 import { redisDriver } from 'bentocache/drivers/redis';
 import { Inject, Injectable, Scope } from 'graphql-modules';
-import { prometheusPlugin } from '@bentocache/plugin-prometheus';
 import type { Target } from '../../../shared/entities';
 import { isUUID } from '../../../shared/is-uuid';
-import {
-  PROMETHEUS_CACHE_KEY_GROUPS,
-  PrometheusConfig,
-} from '../../shared/providers/prometheus-config';
+import { cacheMetricsPlugin } from '../../shared/lib/bentocache-cache-metrics';
 import { REDIS_INSTANCE, type Redis } from '../../shared/providers/redis';
 import { TargetStore } from './target-store';
 
@@ -25,18 +21,10 @@ export class TargetsByIdCache {
   constructor(
     @Inject(REDIS_INSTANCE) redis: Redis,
     private targetStore: TargetStore,
-    prometheusConfig: PrometheusConfig,
   ) {
     this.cache = new BentoCache({
       default: 'targetsById',
-      plugins: prometheusConfig.isEnabled
-        ? [
-            prometheusPlugin({
-              prefix: 'bentocache_targetsById',
-              keyGroups: PROMETHEUS_CACHE_KEY_GROUPS,
-            }),
-          ]
-        : undefined,
+      plugins: [cacheMetricsPlugin('bentocache:targetsById')],
       stores: {
         targetsById: bentostore()
           .useL1Layer(
