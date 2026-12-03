@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import { Fragment, type ReactElement, type ReactNode } from 'react';
 import * as styles from './kbd.css';
 
 export type KbdProps = {
@@ -11,4 +11,26 @@ export type KbdProps = {
 /** One keyboard key, drawn as a keycap. */
 export function Kbd({ size = 'md', children }: KbdProps): ReactElement {
   return <kbd className={styles.kbd({ size })}>{children}</kbd>;
+}
+
+export type KeyComboProps = {
+  /** One to three keys, in the order they are pressed. */
+  keys: readonly string[];
+  /** The keys are pressed one after another (G then O), not held together (⌘ K). */
+  then?: boolean;
+  size?: KbdProps['size'];
+};
+
+/** A shortcut as keycaps: one key, a chord, or a sequence. */
+export function KeyCombo({ keys, then = false, size = 'md' }: KeyComboProps): ReactElement {
+  return (
+    <span className={styles.combo}>
+      {keys.map((key, index) => (
+        <Fragment key={key}>
+          {then && index > 0 ? <span className={styles.then}>then</span> : null}
+          <Kbd size={size}>{key}</Kbd>
+        </Fragment>
+      ))}
+    </span>
+  );
 }

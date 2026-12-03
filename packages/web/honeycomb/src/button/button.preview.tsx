@@ -114,3 +114,19 @@ export const Open = createPreview(() => (
     </Row>
   </div>
 ));
+
+export const WithShortcut = createPreview(() => (
+  <div className={foundations.page}>
+    <Row gap={2}>
+      <Button variant="primary" shortcut={['⌘', 'Enter']}>
+        Publish
+      </Button>
+      <Button variant="secondary" shortcut={['⌘', 'K']}>
+        Search
+      </Button>
+      <Button variant="ghost" size="sm" shortcut={['Esc']}>
+        Cancel
+      </Button>
+    </Row>
+  </div>
+));

@@ -509,10 +509,10 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [0, 0, 0],
-        "alpha": 0.25,
+        "alpha": 0.45,
         "hex": "#000000"
       },
-      "$description": "Hard 1.5px shadow under the key that reads as its front edge.",
+      "$description": "Soft shadow close under the key: blur 2 at md, 1.5 at sm.",
       "$extensions": {
         "com.figma": {
           "id": "VariableID:179:9503"

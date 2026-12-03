@@ -145,7 +145,7 @@
               "unit": "px"
             },
             "blur": {
-              "value": 0,
+              "value": 1.5,
               "unit": "px"
             },
             "spread": {
@@ -236,7 +236,7 @@
               "unit": "px"
             },
             "blur": {
-              "value": 0,
+              "value": 2,
               "unit": "px"
             },
             "spread": {
@@ -264,7 +264,7 @@
             }
           }
         ],
-        "$description": "A Kbd keycap at size md: top highlight, inner shade, the hard skirt that reads as its front edge, and a soft drop. Works in Light and Dark: its colours are the kbd/* variables.",
+        "$description": "A Kbd keycap at size md: top highlight, inner shade, a soft shadow close under the key, and a fainter drop. Works in Light and Dark: its colours are the kbd/* variables.",
         "$extensions": {
           "com.figma": {
             "id": "S:f53a1adbc61aeb707f9388a45429742b8267484b,"

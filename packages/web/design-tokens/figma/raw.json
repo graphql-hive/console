@@ -842,7 +842,7 @@
       "name": "kbd/skirt",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:3",
-      "description": "Hard 1.5px shadow under the key that reads as its front edge.",
+      "description": "Soft shadow close under the key: blur 2 at md, 1.5 at sm.",
       "values": {
         "3:1": {
           "r": 0,
@@ -854,7 +854,7 @@
           "r": 0,
           "g": 0,
           "b": 0,
-          "a": 0.25
+          "a": 0.44999998807907104
         }
       }
     },
@@ -5018,7 +5018,7 @@
     {
       "id": "S:f53a1adbc61aeb707f9388a45429742b8267484b,",
       "name": "shadow/kbd",
-      "description": "A Kbd keycap at size md: top highlight, inner shade, the hard skirt that reads as its front edge, and a soft drop. Works in Light and Dark: its colours are the kbd/* variables.",
+      "description": "A Kbd keycap at size md: top highlight, inner shade, a soft shadow close under the key, and a fainter drop. Works in Light and Dark: its colours are the kbd/* variables.",
       "effects": [
         {
           "type": "INNER_SHADOW",
@@ -5071,7 +5071,7 @@
             "x": 0,
             "y": 1.5
           },
-          "radius": 0,
+          "radius": 2,
           "spread": 0,
           "bound": {
             "color": "VariableID:179:9503"
@@ -5154,7 +5154,7 @@
             "x": 0,
             "y": 1
           },
-          "radius": 0,
+          "radius": 1.5,
           "spread": 0,
           "bound": {
             "color": "VariableID:179:9503"

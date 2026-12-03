@@ -189,7 +189,7 @@ export const colors = {
       innerShade: 'rgb(0 0 0 / 0.05)',
       shade: 'rgb(0 0 0 / 0.28)',
       sheen: 'rgb(255 255 255 / 0.03)',
-      skirt: 'rgb(0 0 0 / 0.25)',
+      skirt: 'rgb(0 0 0 / 0.45)',
     },
     link: {
       underline: '#e0f48d',

@@ -1,7 +1,8 @@
 import { createPreview, type NavPath } from 'react-foundry';
 import { Row } from '../row/row';
 import { Stack } from '../stack/stack';
-import { Kbd } from './kbd';
+import { Text } from '../text/text';
+import { Kbd, KeyCombo } from './kbd';
 import * as foundations from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Labels/Kbd';
@@ -20,6 +21,26 @@ export const Sizes = createPreview(() => (
         <Kbd size="sm">K</Kbd>
         <Kbd size="sm">Esc</Kbd>
         <Kbd size="sm">Enter</Kbd>
+      </Row>
+    </Stack>
+  </div>
+));
+
+export const Combos = createPreview(() => (
+  <div className={foundations.page}>
+    <Stack gap={4}>
+      <Row gap={4}>
+        <KeyCombo keys={['K']} />
+        <KeyCombo keys={['⌘', 'K']} />
+        <KeyCombo keys={['⌘', '⇧', 'P']} />
+        <KeyCombo keys={['G', 'O']} then />
+      </Row>
+      <Row gap={4}>
+        <KeyCombo size="sm" keys={['⌘', 'K']} />
+        <KeyCombo size="sm" keys={['G', 'O']} then />
+        <Text variant="body-dense" tone="secondary">
+          Small, as in a menu row
+        </Text>
       </Row>
     </Stack>
   </div>

@@ -117,7 +117,7 @@ export const vars = {
     shade: 'var(--hc-kbd-shade)',
     /** Top stop of the key face gradient (fades to transparent at 50%). */
     sheen: 'var(--hc-kbd-sheen)',
-    /** Hard 1.5px shadow under the key that reads as its front edge. */
+    /** Soft shadow close under the key: blur 2 at md, 1.5 at sm. */
     skirt: 'var(--hc-kbd-skirt)',
   },
   link: {
@@ -493,7 +493,7 @@ export const vars = {
     card: 'var(--hc-shadow-card)',
     /** A Kbd keycap at size sm: the same four layers as shadow/kbd, scaled down. Works in Light and Dark: its colours are the kbd/* variables. */
     kbdSmall: 'var(--hc-shadow-kbd-small)',
-    /** A Kbd keycap at size md: top highlight, inner shade, the hard skirt that reads as its front edge, and a soft drop. Works in Light and Dark: its colours are the kbd/* variables. */
+    /** A Kbd keycap at size md: top highlight, inner shade, a soft shadow close under the key, and a fainter drop. Works in Light and Dark: its colours are the kbd/* variables. */
     kbd: 'var(--hc-shadow-kbd)',
     /** The knob of a Toggle: one contact shadow, so the knob reads as sitting on the track. Works in Light and Dark: its colour is the shadow/knob/contact variable. */
     knob: 'var(--hc-shadow-knob)',

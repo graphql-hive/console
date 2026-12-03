@@ -7,7 +7,7 @@ export { Field, type FieldProps } from './field/field';
 export { Grid, type GridProps } from './grid/grid';
 export { Icon, iconNames, type IconName, type IconProps } from './icon/icon';
 export { Input, type InputProps } from './input/input';
-export { Kbd, type KbdProps } from './kbd/kbd';
+export { Kbd, KeyCombo, type KbdProps, type KeyComboProps } from './kbd/kbd';
 export { Link, type LinkKind, type LinkProps } from './link/link';
 export { Row, type RowProps } from './row/row';
 export {

@@ -313,10 +313,10 @@
     0 6px 16px -2px var(--hc-shadow-card-ambient-dark), 0 0 0 1px var(--hc-shadow-card-ring),
     inset 0 1px 0 0 var(--hc-shadow-card-highlight);
   --hc-shadow-kbd-small: inset 0 1px 0 0 var(--hc-kbd-highlight),
-    inset 0 -2px 2px 0 var(--hc-kbd-inner-shade), 0 1px 0 0 var(--hc-kbd-skirt),
+    inset 0 -2px 2px 0 var(--hc-kbd-inner-shade), 0 1px 1.5px 0 var(--hc-kbd-skirt),
     0 1.5px 2px 0 var(--hc-kbd-drop);
   --hc-shadow-kbd: inset 0 1px 0 0 var(--hc-kbd-highlight),
-    inset 0 -3px 3px 0 var(--hc-kbd-inner-shade), 0 1.5px 0 0 var(--hc-kbd-skirt),
+    inset 0 -3px 3px 0 var(--hc-kbd-inner-shade), 0 1.5px 2px 0 var(--hc-kbd-skirt),
     0 2px 3px 0 var(--hc-kbd-drop);
   --hc-shadow-knob: 0 1px 2px 0 var(--hc-shadow-knob-contact);
   --hc-shadow-lift: 0 1px 2px 0 var(--hc-shadow-lift-contact),
@@ -380,7 +380,7 @@
   --hc-kbd-inner-shade: rgb(0 0 0 / 0.05);
   --hc-kbd-shade: rgb(0 0 0 / 0.28);
   --hc-kbd-sheen: rgb(255 255 255 / 0.03);
-  --hc-kbd-skirt: rgb(0 0 0 / 0.25);
+  --hc-kbd-skirt: rgb(0 0 0 / 0.45);
   --hc-link-underline: var(--hc-palette-pollen-200);
   --hc-meadow-bluebell: var(--hc-palette-bluebell-300);
   --hc-meadow-bluebell-text: var(--hc-palette-bluebell-200);
@@ -449,10 +449,10 @@
     0 6px 16px -2px var(--hc-shadow-card-ambient-dark), 0 0 0 1px var(--hc-shadow-card-ring),
     inset 0 1px 0 0 var(--hc-shadow-card-highlight);
   --hc-shadow-kbd-small: inset 0 1px 0 0 var(--hc-kbd-highlight),
-    inset 0 -2px 2px 0 var(--hc-kbd-inner-shade), 0 1px 0 0 var(--hc-kbd-skirt),
+    inset 0 -2px 2px 0 var(--hc-kbd-inner-shade), 0 1px 1.5px 0 var(--hc-kbd-skirt),
     0 1.5px 2px 0 var(--hc-kbd-drop);
   --hc-shadow-kbd: inset 0 1px 0 0 var(--hc-kbd-highlight),
-    inset 0 -3px 3px 0 var(--hc-kbd-inner-shade), 0 1.5px 0 0 var(--hc-kbd-skirt),
+    inset 0 -3px 3px 0 var(--hc-kbd-inner-shade), 0 1.5px 2px 0 var(--hc-kbd-skirt),
     0 2px 3px 0 var(--hc-kbd-drop);
   --hc-shadow-knob: 0 1px 2px 0 var(--hc-shadow-knob-contact);
   --hc-shadow-lift: 0 1px 2px 0 var(--hc-shadow-lift-contact),

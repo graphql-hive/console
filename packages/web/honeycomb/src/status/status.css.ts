@@ -28,7 +28,8 @@ const dotBase = style([
 export const dot = styleVariants(
   {
     success: vars.status.success,
-    warning: vars.status.warning,
+    // The lighter amber, so a warning dot can be told apart from a danger dot beside it.
+    warning: vars.status.warningFill,
     danger: vars.status.danger,
     info: vars.status.info,
     neutral: vars.text.tertiary,
