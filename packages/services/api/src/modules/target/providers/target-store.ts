@@ -1,11 +1,8 @@
 import { Injectable, Scope } from 'graphql-modules';
 import { z } from 'zod';
 import { PostgresDatabasePool, psql, TaggedTemplateLiteralInvocation } from '@hive/postgres';
-import {
-  FeatureFlagsModel,
-  scheduleCdnArtifactsDeletion,
-  TargetBreadcrumbModel,
-} from '@hive/storage';
+import { FeatureFlagsModel, TargetBreadcrumbModel } from '@hive/storage';
+import { scheduleCdnArtifactsDeletion } from '@hive/workflows/tasks/schedule-cdn-artifacts-deletion';
 import type { Target } from '../../../shared/entities';
 import { batch, batchBy } from '../../../shared/helpers';
 import { GraphStore } from '../../graph/providers/graph-store';

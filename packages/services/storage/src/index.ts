@@ -12,7 +12,6 @@ import {
   type ConnectionStringProvider,
 } from '@hive/postgres';
 import { batch, batchBy } from '../../api/src/shared/helpers';
-import { scheduleCdnArtifactsDeletion } from './cdn-artifacts-deletion';
 import { type organizations } from './db';
 import {
   AffectedAppDeployments,
@@ -569,37 +568,6 @@ export async function createStorage(
           organization: org,
         };
       });
-    },
-    async deleteOrganization({ organizationId: organization }) {
-      const result = await pool.transaction('DeleteOrganization', async t => {
-        const tokens = await t
-          .any(
-            psql`/* findTokensForDeletion */
-            SELECT token FROM tokens WHERE organization_id = ${organization} AND deleted_at IS NULL
-          `,
-          )
-          .then(z.array(z.object({ token: z.string() })).parse);
-
-        await scheduleCdnArtifactsDeletion(t, { organizationId: organization });
-
-        return {
-          organization: await t
-            .maybeOne(
-              psql`/* deleteOrganization */
-                DELETE FROM organizations
-                WHERE id = ${organization}
-                RETURNING ${organizationFields(psql``)}
-              `,
-            )
-            .then(OrganizationModel.parse),
-          tokens: tokens.map(row => row.token),
-        };
-      });
-
-      return {
-        ...result.organization,
-        tokens: result.tokens,
-      };
     },
     async getOrganizationId({ organizationSlug }) {
       // Based on clean_id, resolve id
@@ -3673,7 +3641,6 @@ const schemaCheckSQLFields = (include?: { sdl?: boolean; changes?: boolean }) =>
 `;
 
 export * from './schema-change-model';
-export { scheduleCdnArtifactsDeletion } from './cdn-artifacts-deletion';
 export {
   buildRegistryServiceURLFromMeta,
   type RegistryServiceUrlChangeSerializableChange,

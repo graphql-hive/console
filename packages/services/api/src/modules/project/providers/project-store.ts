@@ -1,7 +1,7 @@
 import { Injectable, Scope } from 'graphql-modules';
 import { z } from 'zod';
 import { PostgresDatabasePool, psql, TaggedTemplateLiteralInvocation } from '@hive/postgres';
-import { scheduleCdnArtifactsDeletion } from '@hive/storage';
+import { scheduleCdnArtifactsDeletion } from '@hive/workflows/tasks/schedule-cdn-artifacts-deletion';
 import type { Project } from '../../../shared/entities';
 import { ProjectType } from '../../../shared/entities';
 import { batch } from '../../../shared/helpers';

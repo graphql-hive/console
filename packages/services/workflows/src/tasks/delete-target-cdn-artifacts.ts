@@ -1,7 +1,6 @@
-import { z } from 'zod';
 import { psql } from '@hive/postgres';
-import { SpanKind, SpanStatusCode, trace } from '@hive/service-common';
-import { defineTask, implementTask } from '../kit.js';
+import { invariant, SpanKind, SpanStatusCode, trace } from '@hive/service-common';
+import { implementTask } from '../kit.js';
 import {
   cdnArtifactNamespaces,
   deleteObjectsWithPrefix,
@@ -14,6 +13,7 @@ import {
   jobFailedCounter,
   jobSuccessCounter,
 } from '../metrics.js';
+import { DeleteTargetCdnArtifactsTask } from './schedule-cdn-artifacts-deletion.js';
 
 const tracer = trace.getTracer('cdn-artifacts-cleanup');
 
@@ -21,18 +21,6 @@ const tracer = trace.getTracer('cdn-artifacts-cleanup');
 // a job killed mid-run keeps its queue locked for four hours.
 const pauseAfterMs = 40_000;
 const deadlineMs = 45_000;
-
-// Enqueued by `scheduleCdnArtifactsDeletion` in @hive/storage, inside the transaction that deletes
-// the target.
-export const DeleteTargetCdnArtifactsTask = defineTask({
-  name: 'deleteTargetCdnArtifacts',
-  schema: z.object({
-    targetId: z.uuid(),
-    organizationId: z.uuid(),
-    /** Set on the continuation of a run that reached its time limit, per `destinationLabel`. */
-    finishedNamespaces: z.record(z.string(), z.array(z.string())).optional(),
-  }),
-});
 
 // Creates the series at 0, so `increase()` in the CdnArtifactCleanupJobFailed alert and on the
 // CDN-Artifact-Cleanup dashboard sees the first job of a pod.
@@ -44,9 +32,7 @@ export const task = implementTask(DeleteTargetCdnArtifactsTask, async args => {
   const { input, context, helpers, logger } = args;
   const destinations = context.s3Destinations;
 
-  if (destinations === null) {
-    throw new Error('S3 is not configured.');
-  }
+  invariant(destinations !== null, 'S3 is not configured.');
 
   return tracer.startActiveSpan(
     'deleteTargetCdnArtifacts',

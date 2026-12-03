@@ -1,10 +1,22 @@
+import { z } from 'zod';
 import { psql, type CommonQueryMethods } from '@hive/postgres';
 import { getRequestId, SpanStatusCode, trace } from '@hive/service-common';
+import { defineTask } from '../kit.js';
 
 const tracer = trace.getTracer('cdn-artifacts-cleanup');
 
-// Enqueues one `deleteTargetCdnArtifacts` job (workflows service) per target. Must run on the
-// transaction that deletes the targets, before the DELETE, so the jobs commit or roll back with it.
+export const DeleteTargetCdnArtifactsTask = defineTask({
+  name: 'deleteTargetCdnArtifacts',
+  schema: z.object({
+    targetId: z.uuid(),
+    organizationId: z.uuid(),
+    /** Set on the continuation of a run that reached its time limit, per `destinationLabel`. */
+    finishedNamespaces: z.record(z.string(), z.array(z.string())).optional(),
+  }),
+});
+
+// Enqueues one `DeleteTargetCdnArtifactsTask` job per target. Must run on the transaction that
+// deletes the targets, before the DELETE, so the jobs commit or roll back with it.
 export async function scheduleCdnArtifactsDeletion(
   trx: CommonQueryMethods,
   scope: { targetId: string } | { projectId: string } | { organizationId: string },
@@ -21,7 +33,7 @@ export async function scheduleCdnArtifactsDeletion(
     try {
       const jobs = await trx.any(psql`/* scheduleCdnArtifactsDeletion */
         SELECT graphile_worker.add_job(
-          'deleteTargetCdnArtifacts',
+          ${DeleteTargetCdnArtifactsTask.name},
           payload => json_strip_nulls(json_build_object(
             'requestId', ${getRequestId() ?? null}::text,
             'input', json_build_object(

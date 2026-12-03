@@ -24,6 +24,7 @@ import { CreateOrUpdateMemberRoleModel, InviteByEmailInputModel } from '../valid
 import { reservedOrganizationSlugs } from './organization-config';
 import { OrganizationMemberRoles, type OrganizationMemberRole } from './organization-member-roles';
 import { OrganizationMembers } from './organization-members';
+import { OrganizationStore } from './organization-store';
 import { ProvisionedUsersStore } from './provisioned-users-store';
 import { ResourceAssignments } from './resource-assignments';
 
@@ -55,6 +56,7 @@ export class OrganizationManager {
     private rateLimiter: RedisRateLimiter,
     @Inject(WEB_APP_URL) private appBaseUrl: string,
     private idTranslator: IdTranslator,
+    private organizationStore: OrganizationStore,
   ) {
     this.logger = logger.child({ source: 'OrganizationManager' });
   }
@@ -386,11 +388,11 @@ export class OrganizationManager {
       organizationId: selector.organizationId,
     });
 
-    const deletedOrganization = await this.storage.deleteOrganization({
+    const { tokens } = await this.organizationStore.deleteOrganization({
       organizationId: organization.id,
     });
 
-    await this.tokenStorage.invalidateTokens(deletedOrganization.tokens);
+    await this.tokenStorage.invalidateTokens(tokens);
 
     // Because we checked the access before, it's stale by now
     this.session.reset();
@@ -400,7 +402,7 @@ export class OrganizationManager {
       organizationId: organization.id,
     });
 
-    return deletedOrganization;
+    return organization;
   }
 
   async updatePlan(
