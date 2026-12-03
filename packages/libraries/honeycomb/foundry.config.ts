@@ -6,7 +6,12 @@ export default defineConfig({
   title: 'Honeycomb',
   // The app's foundry takes the default port and the Laboratory's takes 5174.
   port: 5175,
-  nav: [{ label: 'Foundations', children: [{ label: 'Theme' }] }],
+  nav: [
+    {
+      label: 'Foundations',
+      children: [{ label: 'Colors' }, { label: 'Typography' }, { label: 'Layout' }],
+    },
+  ],
   theme: {
     colors: {
       light: { canvas: 'var(--hc-bg-canvas)' },

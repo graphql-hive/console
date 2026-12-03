@@ -1,0 +1,97 @@
+import { typography, vars } from '@graphql-hive/design-tokens';
+import { style } from '@vanilla-extract/css';
+
+export const page = style({
+  ...typography.body,
+  display: 'grid',
+  gap: vars.space[6],
+  padding: vars.space[8],
+  color: vars.text.primary,
+});
+
+export const group = style({
+  display: 'grid',
+  gap: vars.space[2],
+});
+
+export const groupTitle = style({
+  ...typography.overline,
+  margin: 0,
+  color: vars.text.secondary,
+});
+
+export const rows = style({
+  display: 'grid',
+  maxWidth: '44rem',
+  borderRadius: vars.radius.lg,
+  background: vars.bg.surface,
+  boxShadow: vars.shadow.card,
+});
+
+export const row = style({
+  display: 'grid',
+  gridTemplateColumns: `${vars.space[10]} minmax(0, 1fr) auto`,
+  alignItems: 'center',
+  gap: vars.space[4],
+  padding: `${vars.space[3]} ${vars.space[4]}`,
+  selectors: {
+    '& + &': { borderTop: `1px solid ${vars.border.subtle}` },
+  },
+});
+
+export const swatch = style({
+  width: vars.space[10],
+  height: vars.space[8],
+  borderRadius: vars.radius.sm,
+  boxShadow: `inset 0 0 0 1px ${vars.border.default}`,
+});
+
+export const name = style({
+  ...typography.code,
+});
+
+export const value = style({
+  ...typography.codeSmall,
+  color: vars.text.tertiary,
+  textAlign: 'right',
+});
+
+export const sample = style({
+  margin: 0,
+  gridColumn: '1 / -1',
+});
+
+export const bar = style({
+  height: vars.space[3],
+  borderRadius: vars.radius.sm,
+  background: vars.accent.line,
+});
+
+export const barRow = style({
+  display: 'grid',
+  gridTemplateColumns: '8rem minmax(0, 1fr) auto',
+  alignItems: 'center',
+  gap: vars.space[4],
+  padding: `${vars.space[3]} ${vars.space[4]}`,
+  selectors: {
+    '& + &': { borderTop: `1px solid ${vars.border.subtle}` },
+  },
+});
+
+export const tiles = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: vars.space[8],
+});
+
+export const tile = style({
+  display: 'grid',
+  placeItems: 'center',
+  width: '10rem',
+  height: '6rem',
+  background: vars.bg.surface,
+});
+
+export const radiusTile = style({
+  boxShadow: `inset 0 0 0 1px ${vars.border.control}`,
+});
