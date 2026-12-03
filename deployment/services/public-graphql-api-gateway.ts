@@ -86,6 +86,7 @@ export function deployPublicGraphQLAPIGateway(args: {
         // HIVE_TRACE_ACCESS_TOKEN is a secret
       },
       port: 4000,
+      exposesMetrics: true,
       volumes: [
         {
           name: 'gateway-config',

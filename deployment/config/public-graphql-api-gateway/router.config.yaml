@@ -76,3 +76,5 @@ telemetry:
   metrics:
     exporters:
       - kind: prometheus
+        # Separate port, picked up by the cluster scraper (see `exposesMetrics` in ServiceDeployment).
+        port: 10254
