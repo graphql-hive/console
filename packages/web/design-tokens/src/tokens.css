@@ -100,6 +100,7 @@
   --hc-radius-md: 8px;
   --hc-radius-sm: 6px;
   --hc-radius-xl: 16px;
+  --hc-radius-xs: 4px;
   --hc-space-1: 0.25rem;
   --hc-space-1-5: 0.375rem;
   --hc-space-2: 0.5rem;
@@ -134,6 +135,9 @@
   --hc-type-code-line-height: 1.25rem;
   --hc-type-code-size: 0.8125rem;
   --hc-type-code-weight: 400;
+  --hc-type-count-line-height: 1rem;
+  --hc-type-count-size: 0.6875rem;
+  --hc-type-count-weight: 600;
   --hc-type-display-line-height: 2.25rem;
   --hc-type-display-size: 1.875rem;
   --hc-type-display-weight: 600;
@@ -143,6 +147,12 @@
   --hc-type-help-line-height: 1rem;
   --hc-type-help-size: 0.75rem;
   --hc-type-help-weight: 400;
+  --hc-type-kbd-small-line-height: 1rem;
+  --hc-type-kbd-small-size: 0.625rem;
+  --hc-type-kbd-small-weight: 500;
+  --hc-type-kbd-line-height: 1rem;
+  --hc-type-kbd-size: 0.6875rem;
+  --hc-type-kbd-weight: 500;
   --hc-type-label-line-height: 1rem;
   --hc-type-label-size: 0.75rem;
   --hc-type-label-weight: 500;
@@ -155,6 +165,9 @@
   --hc-type-overline-line-height: 1rem;
   --hc-type-overline-size: 0.6875rem;
   --hc-type-overline-weight: 500;
+  --hc-type-tag-line-height: 1rem;
+  --hc-type-tag-size: 0.75rem;
+  --hc-type-tag-weight: 400;
   --hc-type-title-line-height: 1.75rem;
   --hc-type-title-size: 1.25rem;
   --hc-type-title-weight: 600;
@@ -220,8 +233,10 @@
   --hc-fill-primary-hover: var(--hc-palette-pollen-400);
   --hc-fill-primary-pressed: var(--hc-palette-pollen-500);
   --hc-focus-ring: var(--hc-palette-pollen-600);
+  --hc-kbd-drop: rgb(0 0 0 / 0.05);
   --hc-kbd-edge: var(--hc-border-strong);
   --hc-kbd-highlight: rgb(255 255 255 / 0.75);
+  --hc-kbd-inner-shade: rgb(0 0 0 / 0.05);
   --hc-kbd-shade: rgb(0 0 0 / 0.13);
   --hc-kbd-sheen: rgb(255 255 255 / 0.95);
   --hc-kbd-skirt: rgb(0 0 0 / 0.16);
@@ -292,6 +307,12 @@
   --hc-shadow-card: 0 1px 2px 0 var(--hc-shadow-card-contact),
     0 6px 16px -2px var(--hc-shadow-card-ambient-dark), 0 0 0 1px var(--hc-shadow-card-ring),
     inset 0 1px 0 0 var(--hc-shadow-card-highlight);
+  --hc-shadow-kbd-small: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -2px 2px 0 var(--hc-kbd-inner-shade), 0 1px 0 0 var(--hc-kbd-skirt),
+    0 1.5px 2px 0 var(--hc-kbd-drop);
+  --hc-shadow-kbd: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -3px 3px 0 var(--hc-kbd-inner-shade), 0 1.5px 0 0 var(--hc-kbd-skirt),
+    0 2px 3px 0 var(--hc-kbd-drop);
   --hc-shadow-knob: 0 1px 2px 0 var(--hc-shadow-knob-contact);
   --hc-shadow-lift: 0 1px 2px 0 var(--hc-shadow-lift-contact),
     0 3px 8px -2px var(--hc-shadow-lift-ambient),
@@ -348,8 +369,10 @@
   --hc-fill-primary-hover: var(--hc-palette-pollen-150);
   --hc-fill-primary-pressed: var(--hc-palette-pollen-100);
   --hc-focus-ring: var(--hc-palette-pollen-200);
+  --hc-kbd-drop: rgb(0 0 0 / 0.05);
   --hc-kbd-edge: var(--hc-bg-canvas);
   --hc-kbd-highlight: rgb(255 255 255 / 0.1);
+  --hc-kbd-inner-shade: rgb(0 0 0 / 0.05);
   --hc-kbd-shade: rgb(0 0 0 / 0.28);
   --hc-kbd-sheen: rgb(255 255 255 / 0.03);
   --hc-kbd-skirt: rgb(0 0 0 / 0.25);
@@ -420,6 +443,12 @@
   --hc-shadow-card: 0 1px 2px 0 var(--hc-shadow-card-contact),
     0 6px 16px -2px var(--hc-shadow-card-ambient-dark), 0 0 0 1px var(--hc-shadow-card-ring),
     inset 0 1px 0 0 var(--hc-shadow-card-highlight);
+  --hc-shadow-kbd-small: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -2px 2px 0 var(--hc-kbd-inner-shade), 0 1px 0 0 var(--hc-kbd-skirt),
+    0 1.5px 2px 0 var(--hc-kbd-drop);
+  --hc-shadow-kbd: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -3px 3px 0 var(--hc-kbd-inner-shade), 0 1.5px 0 0 var(--hc-kbd-skirt),
+    0 2px 3px 0 var(--hc-kbd-drop);
   --hc-shadow-knob: 0 1px 2px 0 var(--hc-shadow-knob-contact);
   --hc-shadow-lift: 0 1px 2px 0 var(--hc-shadow-lift-contact),
     0 3px 8px -2px var(--hc-shadow-lift-ambient),

@@ -419,6 +419,21 @@
     }
   },
   "kbd": {
+    "drop": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0, 0, 0],
+        "alpha": 0.05,
+        "hex": "#000000"
+      },
+      "$description": "Soft drop shadow under the key, below kbd/skirt.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1418:508"
+        }
+      }
+    },
     "edge": {
       "$type": "color",
       "$value": "{border.strong}",
@@ -441,6 +456,21 @@
       "$extensions": {
         "com.figma": {
           "id": "VariableID:178:9503"
+        }
+      }
+    },
+    "inner-shade": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0, 0, 0],
+        "alpha": 0.05,
+        "hex": "#000000"
+      },
+      "$description": "Soft inner shade rising from the bottom of the key face.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1418:507"
         }
       }
     },

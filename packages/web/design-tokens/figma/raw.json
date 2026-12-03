@@ -718,6 +718,27 @@
       }
     },
     {
+      "id": "VariableID:1418:508",
+      "name": "kbd/drop",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Soft drop shadow under the key, below kbd/skirt.",
+      "values": {
+        "3:1": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.05000000074505806
+        },
+        "3:2": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.05000000074505806
+        }
+      }
+    },
+    {
       "id": "VariableID:180:9503",
       "name": "kbd/edge",
       "type": "COLOR",
@@ -750,6 +771,27 @@
           "g": 1,
           "b": 1,
           "a": 0.10000000149011612
+        }
+      }
+    },
+    {
+      "id": "VariableID:1418:507",
+      "name": "kbd/inner-shade",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Soft inner shade rising from the bottom of the key face.",
+      "values": {
+        "3:1": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.05000000074505806
+        },
+        "3:2": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.05000000074505806
         }
       }
     },
@@ -2537,6 +2579,16 @@
       }
     },
     {
+      "id": "VariableID:1418:506",
+      "name": "radius/xs",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "The smallest chips: sm keycaps, neutral counts.",
+      "values": {
+        "3:3": 4
+      }
+    },
+    {
       "id": "VariableID:1201:491",
       "name": "shadow/card/ambient-dark",
       "type": "COLOR",
@@ -3513,6 +3565,36 @@
       }
     },
     {
+      "id": "VariableID:1418:495",
+      "name": "type/count/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the count text style, in px.",
+      "values": {
+        "77:1": 16
+      }
+    },
+    {
+      "id": "VariableID:1418:494",
+      "name": "type/count/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the count text style, in px.",
+      "values": {
+        "77:1": 11
+      }
+    },
+    {
+      "id": "VariableID:1418:496",
+      "name": "type/count/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the count text style.",
+      "values": {
+        "77:1": 600
+      }
+    },
+    {
       "id": "VariableID:77:5156",
       "name": "type/display/line-height",
       "type": "FLOAT",
@@ -3600,6 +3682,66 @@
       "description": "Font weight of the help text style.",
       "values": {
         "77:1": 400
+      }
+    },
+    {
+      "id": "VariableID:1418:503",
+      "name": "type/kbd-small/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the kbd-small text style, in px.",
+      "values": {
+        "77:1": 16
+      }
+    },
+    {
+      "id": "VariableID:1418:502",
+      "name": "type/kbd-small/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the kbd-small text style, in px.",
+      "values": {
+        "77:1": 10
+      }
+    },
+    {
+      "id": "VariableID:1418:504",
+      "name": "type/kbd-small/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the kbd-small text style.",
+      "values": {
+        "77:1": 500
+      }
+    },
+    {
+      "id": "VariableID:1418:499",
+      "name": "type/kbd/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the kbd text style, in px.",
+      "values": {
+        "77:1": 16
+      }
+    },
+    {
+      "id": "VariableID:1418:498",
+      "name": "type/kbd/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the kbd text style, in px.",
+      "values": {
+        "77:1": 11
+      }
+    },
+    {
+      "id": "VariableID:1418:500",
+      "name": "type/kbd/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the kbd text style.",
+      "values": {
+        "77:1": 500
       }
     },
     {
@@ -3720,6 +3862,36 @@
       "description": "Font weight of the overline text style.",
       "values": {
         "77:1": 500
+      }
+    },
+    {
+      "id": "VariableID:1418:491",
+      "name": "type/tag/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the tag text style, in px.",
+      "values": {
+        "77:1": 16
+      }
+    },
+    {
+      "id": "VariableID:1418:490",
+      "name": "type/tag/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the tag text style, in px.",
+      "values": {
+        "77:1": 12
+      }
+    },
+    {
+      "id": "VariableID:1418:492",
+      "name": "type/tag/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the tag text style.",
+      "values": {
+        "77:1": 400
       }
     },
     {
@@ -4143,6 +4315,36 @@
       }
     },
     {
+      "id": "S:eaddd487f577862ca10fc1dd281b468f74616478,",
+      "name": "count",
+      "description": "The number in an accent Count chip. 11/16, 600. Use tabular figures.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wght": 600,
+          "wdth": 100
+        }
+      },
+      "fontSize": 11,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1418:494",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1418:495",
+        "fontWeight": "VariableID:1418:496"
+      }
+    },
+    {
       "id": "S:2fb6b83ba7be23bd50e0c95a57ae12bb7611540c,",
       "name": "display",
       "description": "Page titles. 30/36, 600, -2% tracking.",
@@ -4230,6 +4432,64 @@
         "fontFamily": "VariableID:77:5153",
         "lineHeight": "VariableID:1411:491",
         "fontWeight": "VariableID:1411:492"
+      }
+    },
+    {
+      "id": "S:a44262e225ee96acfd82af882a7adc77768cb821,",
+      "name": "kbd",
+      "description": "The legend on a Kbd keycap at size md. JetBrains Mono 11/16, 500.",
+      "fontName": {
+        "family": "JetBrains Mono",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "fontSize": 11,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1418:498",
+        "fontFamily": "VariableID:77:5154",
+        "lineHeight": "VariableID:1418:499",
+        "fontWeight": "VariableID:1418:500"
+      }
+    },
+    {
+      "id": "S:43b36d515ed6477ecd71a1531c4d129c7a0c931d,",
+      "name": "kbd-small",
+      "description": "The legend on a Kbd keycap at size sm, and the number in a neutral Count chip. JetBrains Mono 10/16, 500.",
+      "fontName": {
+        "family": "JetBrains Mono",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "fontSize": 10,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1418:502",
+        "fontFamily": "VariableID:77:5154",
+        "lineHeight": "VariableID:1418:503",
+        "fontWeight": "VariableID:1418:504"
       }
     },
     {
@@ -4350,6 +4610,36 @@
         "fontFamily": "VariableID:77:5153",
         "lineHeight": "VariableID:77:5177",
         "fontWeight": "VariableID:77:5178"
+      }
+    },
+    {
+      "id": "S:77b555665f80b1dcf19d242ea44914f42b87820f,",
+      "name": "tag",
+      "description": "Tag labels. 12/16, 400.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "Regular",
+        "variationSettings": {
+          "wght": 400,
+          "wdth": 100
+        }
+      },
+      "fontSize": 12,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1418:490",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1418:491",
+        "fontWeight": "VariableID:1418:492"
       }
     },
     {
@@ -4645,6 +4935,172 @@
           "spread": 0,
           "bound": {
             "color": "VariableID:1201:493"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:f53a1adbc61aeb707f9388a45429742b8267484b,",
+      "name": "shadow/kbd",
+      "description": "A Kbd keycap at size md: top highlight, inner shade, the hard skirt that reads as its front edge, and a soft drop. Works in Light and Dark: its colours are the kbd/* variables.",
+      "effects": [
+        {
+          "type": "INNER_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 0.75
+          },
+          "offset": {
+            "x": 0,
+            "y": 1
+          },
+          "radius": 0,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:178:9503"
+          }
+        },
+        {
+          "type": "INNER_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0.05000000074505806
+          },
+          "offset": {
+            "x": 0,
+            "y": -3
+          },
+          "radius": 3,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:1418:507"
+          }
+        },
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0.1599999964237213
+          },
+          "offset": {
+            "x": 0,
+            "y": 1.5
+          },
+          "radius": 0,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:179:9503"
+          }
+        },
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0.05000000074505806
+          },
+          "offset": {
+            "x": 0,
+            "y": 2
+          },
+          "radius": 3,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:1418:508"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:09e33cdacbf2b786151e1c884d23b8f637ab2316,",
+      "name": "shadow/kbd-small",
+      "description": "A Kbd keycap at size sm: the same four layers as shadow/kbd, scaled down. Works in Light and Dark: its colours are the kbd/* variables.",
+      "effects": [
+        {
+          "type": "INNER_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 0.75
+          },
+          "offset": {
+            "x": 0,
+            "y": 1
+          },
+          "radius": 0,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:178:9503"
+          }
+        },
+        {
+          "type": "INNER_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0.05000000074505806
+          },
+          "offset": {
+            "x": 0,
+            "y": -2
+          },
+          "radius": 2,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:1418:507"
+          }
+        },
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0.1599999964237213
+          },
+          "offset": {
+            "x": 0,
+            "y": 1
+          },
+          "radius": 0,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:179:9503"
+          }
+        },
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0.05000000074505806
+          },
+          "offset": {
+            "x": 0,
+            "y": 1.5
+          },
+          "radius": 2,
+          "spread": 0,
+          "bound": {
+            "color": "VariableID:1418:508"
           }
         }
       ]

@@ -58,8 +58,10 @@ export const colors = {
       ring: '#7b9300',
     },
     kbd: {
+      drop: 'rgb(0 0 0 / 0.05)',
       edge: '#dddbd3',
       highlight: 'rgb(255 255 255 / 0.75)',
+      innerShade: 'rgb(0 0 0 / 0.05)',
       shade: 'rgb(0 0 0 / 0.13)',
       sheen: 'rgb(255 255 255 / 0.95)',
       skirt: 'rgb(0 0 0 / 0.16)',
@@ -181,8 +183,10 @@ export const colors = {
       ring: '#e0f48d',
     },
     kbd: {
+      drop: 'rgb(0 0 0 / 0.05)',
       edge: '#1f1e1b',
       highlight: 'rgb(255 255 255 / 0.1)',
+      innerShade: 'rgb(0 0 0 / 0.05)',
       shade: 'rgb(0 0 0 / 0.28)',
       sheen: 'rgb(255 255 255 / 0.03)',
       skirt: 'rgb(0 0 0 / 0.25)',
@@ -271,4 +275,5 @@ export const radius = {
   md: 8,
   sm: 6,
   xl: 16,
+  xs: 4,
 } as const;

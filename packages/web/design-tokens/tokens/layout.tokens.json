@@ -93,6 +93,19 @@
           "id": "VariableID:3:154"
         }
       }
+    },
+    "xs": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "The smallest chips: sm keycaps, neutral counts.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1418:506"
+        }
+      }
     }
   },
   "space": {

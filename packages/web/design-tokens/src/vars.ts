@@ -105,10 +105,14 @@ export const vars = {
     serif: 'var(--hc-font-serif)',
   },
   kbd: {
+    /** Soft drop shadow under the key, below kbd/skirt. */
+    drop: 'var(--hc-kbd-drop)',
     /** Key outline and 3px bottom lip. Light = border/strong, Dark = bg/canvas. */
     edge: 'var(--hc-kbd-edge)',
     /** 1px top-edge highlight inside the key face. */
     highlight: 'var(--hc-kbd-highlight)',
+    /** Soft inner shade rising from the bottom of the key face. */
+    innerShade: 'var(--hc-kbd-inner-shade)',
     /** Bottom stop of the key face gradient. */
     shade: 'var(--hc-kbd-shade)',
     /** Top stop of the key face gradient (fades to transparent at 50%). */
@@ -187,6 +191,8 @@ export const vars = {
     sm: 'var(--hc-radius-sm)',
     /** Dialogs, large hero panels. */
     xl: 'var(--hc-radius-xl)',
+    /** The smallest chips: sm keycaps, neutral counts. */
+    xs: 'var(--hc-radius-xs)',
   },
   space: {
     /** Icon-to-label gap. */
@@ -317,6 +323,14 @@ export const vars = {
       /** Font weight of the code text style. */
       weight: 'var(--hc-type-code-weight)',
     },
+    count: {
+      /** Line height of the count text style, in px. */
+      lineHeight: 'var(--hc-type-count-line-height)',
+      /** Font size of the count text style, in px. */
+      size: 'var(--hc-type-count-size)',
+      /** Font weight of the count text style. */
+      weight: 'var(--hc-type-count-weight)',
+    },
     display: {
       /** Line height of the display text style, in px. */
       lineHeight: 'var(--hc-type-display-line-height)',
@@ -340,6 +354,22 @@ export const vars = {
       size: 'var(--hc-type-help-size)',
       /** Font weight of the help text style. */
       weight: 'var(--hc-type-help-weight)',
+    },
+    kbdSmall: {
+      /** Line height of the kbd-small text style, in px. */
+      lineHeight: 'var(--hc-type-kbd-small-line-height)',
+      /** Font size of the kbd-small text style, in px. */
+      size: 'var(--hc-type-kbd-small-size)',
+      /** Font weight of the kbd-small text style. */
+      weight: 'var(--hc-type-kbd-small-weight)',
+    },
+    kbd: {
+      /** Line height of the kbd text style, in px. */
+      lineHeight: 'var(--hc-type-kbd-line-height)',
+      /** Font size of the kbd text style, in px. */
+      size: 'var(--hc-type-kbd-size)',
+      /** Font weight of the kbd text style. */
+      weight: 'var(--hc-type-kbd-weight)',
     },
     label: {
       /** Line height of the label text style, in px. */
@@ -372,6 +402,14 @@ export const vars = {
       size: 'var(--hc-type-overline-size)',
       /** Font weight of the overline text style. */
       weight: 'var(--hc-type-overline-weight)',
+    },
+    tag: {
+      /** Line height of the tag text style, in px. */
+      lineHeight: 'var(--hc-type-tag-line-height)',
+      /** Font size of the tag text style, in px. */
+      size: 'var(--hc-type-tag-size)',
+      /** Font weight of the tag text style. */
+      weight: 'var(--hc-type-tag-weight)',
     },
     title: {
       /** Line height of the title text style, in px. */
@@ -441,6 +479,10 @@ export const vars = {
   shadow: {
     /** Every card. Works in Light and Dark: its colours are the shadow/card/* variables. Borderless cards rely on this, not a stroke. */
     card: 'var(--hc-shadow-card)',
+    /** A Kbd keycap at size sm: the same four layers as shadow/kbd, scaled down. Works in Light and Dark: its colours are the kbd/* variables. */
+    kbdSmall: 'var(--hc-shadow-kbd-small)',
+    /** A Kbd keycap at size md: top highlight, inner shade, the hard skirt that reads as its front edge, and a soft drop. Works in Light and Dark: its colours are the kbd/* variables. */
+    kbd: 'var(--hc-shadow-kbd)',
     /** The knob of a Toggle: one contact shadow, so the knob reads as sitting on the track. Works in Light and Dark: its colour is the shadow/knob/contact variable. */
     knob: 'var(--hc-shadow-knob)',
     /** Small floating controls and active items (filter chips, dropdowns, search, active sidebar item, active track tab). Works in Light and Dark: its colours are the shadow/lift/* variables. */
@@ -496,6 +538,13 @@ export const typography = {
     fontWeight: 'var(--hc-type-code-small-weight)',
     lineHeight: 'var(--hc-type-code-small-line-height)',
   },
+  /** The number in an accent Count chip. 11/16, 600. Use tabular figures. */
+  count: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-count-size)',
+    fontWeight: 'var(--hc-type-count-weight)',
+    lineHeight: 'var(--hc-type-count-line-height)',
+  },
   /** Page titles. 30/36, 600, -2% tracking. */
   display: {
     fontFamily: 'var(--hc-font-sans)',
@@ -517,6 +566,20 @@ export const typography = {
     fontSize: 'var(--hc-type-help-size)',
     fontWeight: 'var(--hc-type-help-weight)',
     lineHeight: 'var(--hc-type-help-line-height)',
+  },
+  /** The legend on a Kbd keycap at size md. JetBrains Mono 11/16, 500. */
+  kbd: {
+    fontFamily: 'var(--hc-font-mono)',
+    fontSize: 'var(--hc-type-kbd-size)',
+    fontWeight: 'var(--hc-type-kbd-weight)',
+    lineHeight: 'var(--hc-type-kbd-line-height)',
+  },
+  /** The legend on a Kbd keycap at size sm, and the number in a neutral Count chip. JetBrains Mono 10/16, 500. */
+  kbdSmall: {
+    fontFamily: 'var(--hc-font-mono)',
+    fontSize: 'var(--hc-type-kbd-small-size)',
+    fontWeight: 'var(--hc-type-kbd-small-weight)',
+    lineHeight: 'var(--hc-type-kbd-small-line-height)',
   },
   /** Form labels. 12/16, 500. */
   label: {
@@ -548,6 +611,13 @@ export const typography = {
     lineHeight: 'var(--hc-type-overline-line-height)',
     letterSpacing: '0.08em',
     textTransform: 'uppercase',
+  },
+  /** Tag labels. 12/16, 400. */
+  tag: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-tag-size)',
+    fontWeight: 'var(--hc-type-tag-weight)',
+    lineHeight: 'var(--hc-type-tag-line-height)',
   },
   /** Section and dialog titles. 20/28, 600, -1% tracking. */
   title: {

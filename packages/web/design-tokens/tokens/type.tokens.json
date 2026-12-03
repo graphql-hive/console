@@ -276,6 +276,44 @@
         }
       }
     },
+    "count": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "Line height of the count text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1418:495"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.6875,
+          "unit": "rem"
+        },
+        "$description": "Font size of the count text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1418:494"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "Font weight of the count text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1418:496"
+          }
+        }
+      }
+    },
     "display": {
       "line-height": {
         "$type": "dimension",
@@ -386,6 +424,82 @@
         "$extensions": {
           "com.figma": {
             "id": "VariableID:1411:492"
+          }
+        }
+      }
+    },
+    "kbd-small": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "Line height of the kbd-small text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1418:503"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.625,
+          "unit": "rem"
+        },
+        "$description": "Font size of the kbd-small text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1418:502"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "Font weight of the kbd-small text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1418:504"
+          }
+        }
+      }
+    },
+    "kbd": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "Line height of the kbd text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1418:499"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.6875,
+          "unit": "rem"
+        },
+        "$description": "Font size of the kbd text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1418:498"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "Font weight of the kbd text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1418:500"
           }
         }
       }
@@ -538,6 +652,44 @@
         "$extensions": {
           "com.figma": {
             "id": "VariableID:77:5178"
+          }
+        }
+      }
+    },
+    "tag": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "Line height of the tag text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1418:491"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        },
+        "$description": "Font size of the tag text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1418:490"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight of the tag text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1418:492"
           }
         }
       }
@@ -962,6 +1114,25 @@
         }
       }
     },
+    "count": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.count.size}",
+        "fontWeight": "{type.count.weight}",
+        "lineHeight": 1.4545,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "The number in an accent Count chip. 11/16, 600. Use tabular figures.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:eaddd487f577862ca10fc1dd281b468f74616478,"
+        }
+      }
+    },
     "display": {
       "$type": "typography",
       "$value": {
@@ -1016,6 +1187,44 @@
       "$extensions": {
         "com.figma": {
           "id": "S:8333dc78064016f2e20c8b3da74e8b613a49bc7c,"
+        }
+      }
+    },
+    "kbd": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.mono}",
+        "fontSize": "{type.kbd.size}",
+        "fontWeight": "{type.kbd.weight}",
+        "lineHeight": 1.4545,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "The legend on a Kbd keycap at size md. JetBrains Mono 11/16, 500.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:a44262e225ee96acfd82af882a7adc77768cb821,"
+        }
+      }
+    },
+    "kbd-small": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.mono}",
+        "fontSize": "{type.kbd-small.size}",
+        "fontWeight": "{type.kbd-small.weight}",
+        "lineHeight": 1.6,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "The legend on a Kbd keycap at size sm, and the number in a neutral Count chip. JetBrains Mono 10/16, 500.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:43b36d515ed6477ecd71a1531c4d129c7a0c931d,"
         }
       }
     },
@@ -1093,6 +1302,25 @@
         "com.figma": {
           "id": "S:2809bbc09c268f04b45f99eda30de6439acc842f,",
           "textCase": "UPPER"
+        }
+      }
+    },
+    "tag": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.tag.size}",
+        "fontWeight": "{type.tag.weight}",
+        "lineHeight": 1.3333,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Tag labels. 12/16, 400.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:77b555665f80b1dcf19d242ea44914f42b87820f,"
         }
       }
     },

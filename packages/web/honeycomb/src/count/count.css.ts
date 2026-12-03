@@ -1,0 +1,40 @@
+import { typography, vars } from '@graphql-hive/design-tokens';
+import { recipe } from '@vanilla-extract/recipes';
+import { layered } from '../styles/layered';
+import * as reset from '../styles/reset.css';
+
+export const count = recipe({
+  base: [
+    reset.box,
+    layered({
+      display: 'inline-flex',
+      flex: 'none',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontVariantNumeric: 'tabular-nums',
+      whiteSpace: 'nowrap',
+    }),
+  ],
+  variants: {
+    tone: {
+      accent: layered({
+        ...typography.count,
+        height: '1rem',
+        paddingInline: vars.space[1.5],
+        borderRadius: vars.radius.full,
+        background: vars.fill.accentSoft,
+        color: vars.on.accentSoft,
+      }),
+      neutral: layered({
+        ...typography.kbdSmall,
+        height: '1.125rem',
+        minWidth: '1.125rem',
+        paddingInline: vars.space[1],
+        borderRadius: vars.radius.xs,
+        background: vars.bg.raised,
+        boxShadow: `inset 0 0 0 1px ${vars.border.default}`,
+        color: vars.text.secondary,
+      }),
+    },
+  },
+});

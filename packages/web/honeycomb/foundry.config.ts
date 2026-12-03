@@ -17,6 +17,10 @@ export default defineConfig({
       children: [{ label: 'Button' }, { label: 'Icon' }, { label: 'Link' }, { label: 'Text' }],
     },
     {
+      label: 'Labels',
+      children: [{ label: 'Tag' }, { label: 'Status' }, { label: 'Count' }, { label: 'Kbd' }],
+    },
+    {
       label: 'Forms',
       children: [
         { label: 'Field' },

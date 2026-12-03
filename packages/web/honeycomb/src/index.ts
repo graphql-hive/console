@@ -1,13 +1,17 @@
 export { Button, type ButtonProps } from './button/button';
 export { Checkbox, type CheckboxProps } from './checkbox/checkbox';
+export { Count, type CountProps } from './count/count';
 export { Field, type FieldProps } from './field/field';
 export { Grid, type GridProps } from './grid/grid';
 export { Icon, iconNames, type IconName, type IconProps } from './icon/icon';
 export { Input, type InputProps } from './input/input';
+export { Kbd, type KbdProps } from './kbd/kbd';
 export { Link, type LinkKind, type LinkProps } from './link/link';
 export { Row, type RowProps } from './row/row';
 export { Stack, type StackProps } from './stack/stack';
+export { Status, type StatusProps } from './status/status';
 export type { Space } from './styles/space';
+export { Tag, type TagProps } from './tag/tag';
 export { Text, type TextProps, type TextTone, type TextVariant } from './text/text';
 export { Textarea, type TextareaProps } from './textarea/textarea';
 export { Toggle, type ToggleProps } from './toggle/toggle';
