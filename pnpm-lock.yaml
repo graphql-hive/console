@@ -1778,17 +1778,17 @@ importers:
         specifier: 10.0.1
         version: 10.0.1(@envelop/core@6.0.1)(graphql-modules@4.0.0(graphql@17.1.0))(graphql@17.1.0)
       '@escape.tech/graphql-armor-max-aliases':
-        specifier: 2.6.2
-        version: 2.6.2
+        specifier: 2.6.3
+        version: 2.6.3
       '@escape.tech/graphql-armor-max-depth':
-        specifier: 2.4.2
-        version: 2.4.2
+        specifier: 2.4.3
+        version: 2.4.3
       '@escape.tech/graphql-armor-max-directives':
-        specifier: 2.3.1
-        version: 2.3.1
+        specifier: 2.3.2
+        version: 2.3.2
       '@escape.tech/graphql-armor-max-tokens':
-        specifier: 2.5.1
-        version: 2.5.1
+        specifier: 2.5.2
+        version: 2.5.2
       '@fastify/cookie':
         specifier: 11.1.2
         version: 11.1.2
@@ -3519,24 +3519,24 @@ packages:
     resolution: {integrity: sha512-pZ+5aFgGW/pUul7nDOZ3PoeWAd9kLDspQ0R+fpz2aTjdIT0yI+f+ZbAGeTVmr5RypRDwjwokG/HjWoxTYTcRwQ==}
     engines: {node: '>=18.0.0'}
 
-  '@escape.tech/graphql-armor-max-aliases@2.6.2':
-    resolution: {integrity: sha512-SDk7pAzY6gutsdZ3NlyY55RrytrCPxJJxSN/DBfIGKphTrfBvKQWTnioQ9OlLP9kPjCE6XM5UWwGt7uqbpKSYA==}
+  '@escape.tech/graphql-armor-max-aliases@2.6.3':
+    resolution: {integrity: sha512-OXdqi9pyfcRC9NTLqkVqO6uBnkwizYSlZjGZlHctlkZ7/x3HuKBrS3pyylMmRIK4+yo1ovjkzTI534HRQPsVIw==}
     engines: {node: '>=18.0.0'}
 
-  '@escape.tech/graphql-armor-max-depth@2.4.2':
-    resolution: {integrity: sha512-J9fbW1+W4u3GAcf19wwS0zrNGICCbWn/glvopCoC11Ga0reXvGwgr8EcyuHjTFLL7+pPvWAeVhP4qo6hybcB9w==}
+  '@escape.tech/graphql-armor-max-depth@2.4.3':
+    resolution: {integrity: sha512-jGo3uqjWhiHEU0dIqyTfbBxJdJabx5AkM7neH4qP6PKouh3k8AhCPfY277HZHTiLBBOLterXU87CILek88bkHw==}
     engines: {node: '>=18.0.0'}
 
-  '@escape.tech/graphql-armor-max-directives@2.3.1':
-    resolution: {integrity: sha512-YieT/NrTgZdLu3hzWfCgpmUKO1o/7Im9C4TI0e4O85Wa+zLit/DzHO4ZCIY//w8nkBf1KStkA1pD/v0daEfY5Q==}
+  '@escape.tech/graphql-armor-max-directives@2.3.2':
+    resolution: {integrity: sha512-67tvm4iOc9ea9yKs6BJIE2vxlepc7Bbne4RtZBCQ/tliHCMW3HqylwmKo7acNZGtTM6LD4RmKYSiBiwUYqTXdQ==}
     engines: {node: '>=18.0.0'}
 
-  '@escape.tech/graphql-armor-max-tokens@2.5.1':
-    resolution: {integrity: sha512-XHui2npOz7Jn8shBZqfyeocWhdl0pUbKiaWmvbF+5rvNoRIGMgwMtaVhmf9ia8oGGbd+cx5EYo1v+oKHzIm79w==}
+  '@escape.tech/graphql-armor-max-tokens@2.5.2':
+    resolution: {integrity: sha512-uIAbMkcnwb2Qau4ZEvZfNKK+wn+7yCaYHotRl8AgZQbJRxWFQc+DEcr8QXH7I5VYf4P/zvRj4JGn24RqSHX9Hw==}
     engines: {node: '>=18.0.0'}
 
-  '@escape.tech/graphql-armor-types@0.7.0':
-    resolution: {integrity: sha512-RHxyyp6PDgS6NAPnnmB6JdmUJ6oqhpSHFbsglGWeCcnNzceA5AkQFpir7VIDbVyS8LNC1xhipOtk7f9ycrIemQ==}
+  '@escape.tech/graphql-armor-types@0.7.1':
+    resolution: {integrity: sha512-6UPUYJIEKxu8AR4uIS9zRXjsSm5cxjaxqBgu10gJp9AHJNVoiCFcTvEE2hjx4NhK6WVBHMuzspUSTfUaKgKeaA==}
 
   '@eslint-community/eslint-utils@4.10.1':
     resolution: {integrity: sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==}
@@ -16269,35 +16269,35 @@ snapshots:
     optionalDependencies:
       '@envelop/core': 5.6.1
 
-  '@escape.tech/graphql-armor-max-aliases@2.6.2':
+  '@escape.tech/graphql-armor-max-aliases@2.6.3':
     dependencies:
       graphql: 17.1.0
     optionalDependencies:
       '@envelop/core': 5.6.1
-      '@escape.tech/graphql-armor-types': 0.7.0
+      '@escape.tech/graphql-armor-types': 0.7.1
 
-  '@escape.tech/graphql-armor-max-depth@2.4.2':
+  '@escape.tech/graphql-armor-max-depth@2.4.3':
     dependencies:
       graphql: 17.1.0
     optionalDependencies:
       '@envelop/core': 5.6.1
-      '@escape.tech/graphql-armor-types': 0.7.0
+      '@escape.tech/graphql-armor-types': 0.7.1
 
-  '@escape.tech/graphql-armor-max-directives@2.3.1':
+  '@escape.tech/graphql-armor-max-directives@2.3.2':
     dependencies:
       graphql: 17.1.0
     optionalDependencies:
       '@envelop/core': 5.6.1
-      '@escape.tech/graphql-armor-types': 0.7.0
+      '@escape.tech/graphql-armor-types': 0.7.1
 
-  '@escape.tech/graphql-armor-max-tokens@2.5.1':
+  '@escape.tech/graphql-armor-max-tokens@2.5.2':
     dependencies:
       graphql: 17.1.0
     optionalDependencies:
       '@envelop/core': 5.6.1
-      '@escape.tech/graphql-armor-types': 0.7.0
+      '@escape.tech/graphql-armor-types': 0.7.1
 
-  '@escape.tech/graphql-armor-types@0.7.0':
+  '@escape.tech/graphql-armor-types@0.7.1':
     dependencies:
       graphql: 17.1.0
     optional: true
@@ -16709,8 +16709,8 @@ snapshots:
       '@envelop/core': 6.0.1
       '@envelop/rate-limiter': 11.0.1(@envelop/core@6.0.1)(graphql@17.1.0)
       '@escape.tech/graphql-armor-block-field-suggestions': 3.0.1
-      '@escape.tech/graphql-armor-max-depth': 2.4.2
-      '@escape.tech/graphql-armor-max-tokens': 2.5.1
+      '@escape.tech/graphql-armor-max-depth': 2.4.3
+      '@escape.tech/graphql-armor-max-tokens': 2.5.2
       '@graphql-hive/gateway-runtime': 3.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)
       '@graphql-hive/importer': 3.0.0
       '@graphql-hive/logger': 2.0.0(pino@10.3.0)
