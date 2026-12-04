@@ -74,6 +74,8 @@ export const schemaBuilderApiRouter = t.router({
           ),
           external: ExternalValidationModel,
           native: z.boolean().optional(),
+          /** Opt into the napi composition. Only applies together with `native`. */
+          napi: z.boolean().optional(),
           contracts: ContractsInputModel.nullable().optional(),
         }),
         z.object({
@@ -120,6 +122,7 @@ export const schemaBuilderApiRouter = t.router({
                   }
                 : null,
             native: 'native' in input && input.native ? true : false,
+            napi: 'napi' in input && input.napi ? true : false,
             contracts: 'contracts' in input && input.contracts ? input.contracts : undefined,
           });
         }

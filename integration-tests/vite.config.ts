@@ -31,6 +31,7 @@ export default defineConfig({
       'testkit/usage': new URL('./testkit/usage.ts', import.meta.url).pathname,
       'testkit/registry-models': new URL('./testkit/registry-models.ts', import.meta.url).pathname,
       'testkit/mock-server': new URL('./testkit/mock-server.ts', import.meta.url).pathname,
+      'testkit/schema-service': new URL('./testkit/schema-service.ts', import.meta.url).pathname,
       '@hive/service-common': new URL(
         '../packages/services/service-common/src/index.ts',
         import.meta.url,

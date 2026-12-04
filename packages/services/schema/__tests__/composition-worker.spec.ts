@@ -63,8 +63,18 @@ test.each<CompositionEvent['data']>([
       schemas: [invalidSchema],
       external: null,
       native: true,
+      napi: false,
       contracts: undefined,
-      requestId: 'request',
+    },
+  },
+  {
+    type: 'federation',
+    args: {
+      schemas: [invalidSchema],
+      external: null,
+      native: true,
+      napi: true,
+      contracts: undefined,
     },
   },
 ])('a syntax error in a submitted $type SDL is reported as a graphql error', async data => {

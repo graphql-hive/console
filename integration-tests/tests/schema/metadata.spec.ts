@@ -1,79 +1,67 @@
 import { normalizeSupergraph } from 'testkit/graphql';
-import { getServiceHost } from 'testkit/utils';
-import type { SchemaBuilderApi } from '@hive/schema';
-import { createTRPCProxyClient, httpLink } from '@trpc/client';
+import { createSchemaServiceClient, nativeCompositions } from 'testkit/schema-service';
 
-const host =
-  process.env['SCHEMA_SERVICE_HOST_OVERRIDE'] ||
-  (await getServiceHost('schema', 3002).then(r => `http://${r}`));
+describe.each(nativeCompositions)('$name composition', ({ napi }) => {
+  const client = createSchemaServiceClient({ napi });
 
-const client = createTRPCProxyClient<SchemaBuilderApi>({
-  links: [
-    httpLink({
-      url: host + `/trpc`,
-      fetch,
-    }),
-  ],
-});
+  describe('schema service can process metadata', async () => {
+    const result = await client.composeAndValidate.mutate({
+      type: 'federation',
+      native: true,
+      schemas: [
+        {
+          raw: /* GraphQL */ `
+            extend schema
+              @link(url: "https://specs.apollo.dev/link/v1.0")
+              @link(url: "https://specs.apollo.dev/federation/v2.3")
+              @link(url: "https://specs.graphql-hive.com/hive/v1.0", import: ["@meta"])
+              @meta(name: "schema", content: "user")
 
-describe('schema service can process metadata', async () => {
-  const result = await client.composeAndValidate.mutate({
-    type: 'federation',
-    native: true,
-    schemas: [
-      {
-        raw: /* GraphQL */ `
-          extend schema
-            @link(url: "https://specs.apollo.dev/link/v1.0")
-            @link(url: "https://specs.apollo.dev/federation/v2.3")
-            @link(url: "https://specs.graphql-hive.com/hive/v1.0", import: ["@meta"])
-            @meta(name: "schema", content: "user")
+            directive @meta(
+              name: String!
+              content: String!
+            ) repeatable on SCHEMA | OBJECT | INTERFACE | FIELD_DEFINITION
 
-          directive @meta(
-            name: String!
-            content: String!
-          ) repeatable on SCHEMA | OBJECT | INTERFACE | FIELD_DEFINITION
+            type Query {
+              user: User @meta(name: "field", content: "user")
+            }
 
-          type Query {
-            user: User @meta(name: "field", content: "user")
-          }
+            type User @meta(name: "type", content: "user") {
+              id: ID!
+              name: String @meta(name: "field", content: "User.name")
+            }
+          `,
+          source: 'user.graphql',
+          url: null,
+        },
+        {
+          raw: /* GraphQL */ `
+            extend schema
+              @link(url: "https://specs.apollo.dev/link/v1.0")
+              @link(url: "https://specs.apollo.dev/federation/v2.1")
+              @link(url: "https://specs.graphql-hive.com/hive/v1.0", import: ["@meta"])
+              @meta(name: "schema", content: "foo")
 
-          type User @meta(name: "type", content: "user") {
-            id: ID!
-            name: String @meta(name: "field", content: "User.name")
-          }
-        `,
-        source: 'user.graphql',
-        url: null,
-      },
-      {
-        raw: /* GraphQL */ `
-          extend schema
-            @link(url: "https://specs.apollo.dev/link/v1.0")
-            @link(url: "https://specs.apollo.dev/federation/v2.1")
-            @link(url: "https://specs.graphql-hive.com/hive/v1.0", import: ["@meta"])
-            @meta(name: "schema", content: "foo")
+            directive @meta(
+              name: String!
+              content: String!
+            ) repeatable on SCHEMA | OBJECT | INTERFACE | FIELD_DEFINITION
 
-          directive @meta(
-            name: String!
-            content: String!
-          ) repeatable on SCHEMA | OBJECT | INTERFACE | FIELD_DEFINITION
+            type Query {
+              foo: String
+            }
+          `,
+          source: 'foo.graphql',
+          url: null,
+        },
+      ],
+      external: null,
+      contracts: null,
+    });
 
-          type Query {
-            foo: String
-          }
-        `,
-        source: 'foo.graphql',
-        url: null,
-      },
-    ],
-    external: null,
-    contracts: null,
-  });
-
-  test('@meta does not need to be in supergraph', () => {
-    expect(result.supergraph).toBeDefined();
-    expect(normalizeSupergraph(result.supergraph!)).toMatchInlineSnapshot(`
+    test('@meta does not need to be in supergraph', () => {
+      expect(result.supergraph).toBeDefined();
+      expect(normalizeSupergraph(result.supergraph!)).toMatchInlineSnapshot(`
       directive @join__enumValue(graph: join__Graph!) repeatable on ENUM_VALUE
 
       directive @join__field(graph: join__Graph, requires: join__FieldSet, provides: join__FieldSet, type: String, external: Boolean, override: String, usedOverridden: Boolean) repeatable on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
@@ -122,10 +110,10 @@ describe('schema service can process metadata', async () => {
         query: Query
       }
     `);
-  });
+    });
 
-  test('metadata is a union from schema, type, and field @meta', () => {
-    expect(result.schemaMetadata).toMatchInlineSnapshot(`
+    test('metadata is a union from schema, type, and field @meta', () => {
+      expect(result.schemaMetadata).toMatchInlineSnapshot(`
       {
         Query.foo: [
           {
@@ -177,10 +165,10 @@ describe('schema service can process metadata', async () => {
         ],
       }
     `);
-  });
+    });
 
-  test('metadataAttributes includes all used metadata names and content', () => {
-    expect(result.metadataAttributes).toMatchInlineSnapshot(`
+    test('metadataAttributes includes all used metadata names and content', () => {
+      expect(result.metadataAttributes).toMatchInlineSnapshot(`
       {
         field: [
           user,
@@ -195,5 +183,6 @@ describe('schema service can process metadata', async () => {
         ],
       }
     `);
+    });
   });
 });
