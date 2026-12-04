@@ -39,6 +39,7 @@ export default defineConfig({
         { label: 'ContextButton' },
         { label: 'Navigator' },
         { label: 'CommandMenu' },
+        { label: 'ActivityPanel' },
         { label: 'SearchTrigger' },
         { label: 'UserMenu' },
         { label: 'Header' },

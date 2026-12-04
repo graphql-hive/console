@@ -1,3 +1,10 @@
+export {
+  ActivityPanel,
+  type ActivityEntry,
+  type ActivityFilter,
+  type ActivityGroup,
+  type ActivityPanelProps,
+} from './activity-panel/activity-panel';
 export { Avatar, AvatarButton, type AvatarButtonProps, type AvatarProps } from './avatar/avatar';
 export { Banner, type BannerProps } from './banner/banner';
 export { Button, type ButtonProps, type ButtonSplit } from './button/button';

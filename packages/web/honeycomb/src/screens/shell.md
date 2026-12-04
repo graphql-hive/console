@@ -16,9 +16,9 @@ the page layouts fill it.
 - Switch organization from the Navigator (click the name at its top left) or from the avatar's menu.
 - Move around with the Sidebar, and collapse it with <kbd>⌘</kbd> <kbd>\</kbd>.
 - The `scope` control sets where you start. Each kind of place remembers where you were in it.
-- Turn `unseen` on for the dot on the bell.
+- Turn `unseen` on for the dot on the bell. Opening the Activity panel clears it. The panel's filter
+  narrows the list, and Mark all as seen in its `···` menu clears the unseen bars.
 
 ## Not wired yet
 
-Pins, Feedback and the bell open nothing. Their panels (Pins, Feedback panel, Activity panel) are
-built next and wired in here as they land.
+Pins and Feedback open nothing. Their panels are built next and wired in here as they land.

@@ -1,9 +1,12 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
+import { space } from '@graphql-hive/design-tokens';
+import { ActivityPanel, type ActivityFilter } from '../activity-panel/activity-panel';
 import { AvatarButton } from '../avatar/avatar';
 import { Button } from '../button/button';
 import { CommandMenu } from '../command-menu/command-menu';
 import { ContextButton } from '../context-button/context-button';
 import { contexts, links, organizations, user } from '../fixtures/account';
+import { activityFor, attentionCount } from '../fixtures/activity';
 import type { Scope } from '../fixtures/navigation';
 import { docs, memberships, projectsOf } from '../fixtures/places';
 import { everything, search, startingPins } from '../fixtures/search';
@@ -52,6 +55,17 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
     setOrganization(name);
     setPlace({});
   };
+  const [dot, setDot] = useState(unseen);
+  const [wasUnseen, setWasUnseen] = useState(unseen);
+  if (wasUnseen !== unseen) {
+    setWasUnseen(unseen);
+    setDot(unseen);
+  }
+  const [filter, setFilter] = useState<ActivityFilter>('all');
+  const [seen, setSeen] = useState(false);
+  const activity = activityFor(filter, seen);
+  // Only the first organization has a log; the others show the empty state.
+  const quiet = organization !== contexts.organization.project;
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('all');
@@ -110,13 +124,35 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
         }
       >
         <Button iconOnly variant="ghost" size="sm" icon="megaphone" label="Feedback" />
-        <Button
-          iconOnly
-          variant="ghost"
-          size="sm"
-          icon="bell"
-          label={unseen ? 'Activity, new entries' : 'Activity'}
-          dot={unseen}
+        <ActivityPanel
+          trigger={
+            <Button
+              iconOnly
+              variant="ghost"
+              size="sm"
+              icon="bell"
+              label={dot ? 'Activity, new entries' : 'Activity'}
+              dot={dot}
+            />
+          }
+          sideOffset={headerOffset.sm}
+          // Lines the panel's end up with the avatar's, the end of the header.
+          alignOffset={-(space[7] + space[3])}
+          onOpenChange={open => {
+            if (open) {
+              setDot(false);
+            }
+          }}
+          organization={organization}
+          filter={filter}
+          onFilterChange={setFilter}
+          attention={quiet ? undefined : attentionCount}
+          now={quiet ? [] : activity.now}
+          groups={quiet ? [] : activity.groups}
+          onOpenEntry={noop}
+          onMarkAllSeen={() => setSeen(true)}
+          onSettings={noop}
+          whatsNew={{ href: '#whats-new' }}
         />
         <UserMenu
           trigger={<AvatarButton name={user.name} label="Account" />}
