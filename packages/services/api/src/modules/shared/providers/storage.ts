@@ -595,6 +595,10 @@ export interface Storage {
     userId: string | null;
     comment: string | null | undefined;
     author: string | null | undefined;
+    /** Whether the returned check includes its six SDLs; their fields come back empty otherwise. Defaults to true. */
+    withSDL?: boolean;
+    /** Whether the returned check includes its safe and breaking changes. Defaults to true. */
+    withChanges?: boolean;
   }): Promise<SchemaCheck | null>;
 
   /**
