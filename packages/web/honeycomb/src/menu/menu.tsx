@@ -1,4 +1,4 @@
-import { useState, type ReactElement, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactElement, type ReactNode } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { space } from '@graphql-hive/design-tokens';
 import { CheckboxMark } from '../checkbox/checkbox-mark';
@@ -14,6 +14,9 @@ import * as floating from '../floating/floating.css';
 import * as statusStyles from '../status/status.css';
 import * as styles from './menu.css';
 
+// Whether the menu is being driven by the keyboard. Submenus read it for their own popup.
+const KeyboardContext = createContext(false);
+
 export type MenuProps = {
   /** The element that opens the menu. It must take a ref and spread its props. */
   trigger: ReactElement<Record<string, unknown>>;
@@ -22,6 +25,8 @@ export type MenuProps = {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** At least 296px wide, for a menu of many rows with icons at both ends. */
+  wide?: boolean;
   children: ReactNode;
 };
 
@@ -33,6 +38,7 @@ export function Menu({
   open,
   defaultOpen,
   onOpenChange,
+  wide = false,
   children,
 }: MenuProps): ReactElement {
   // Hover and keyboard focus look different, and CSS can't tell them apart on a focused row.
@@ -58,12 +64,14 @@ export function Menu({
           className={floating.positioner}
         >
           <BaseMenu.Popup
-            className={`${floating.floating({ kind: 'menu' })} ${styles.list}`}
+            className={[floating.floating({ kind: 'menu' }), styles.list, wide && styles.wide]
+              .filter(Boolean)
+              .join(' ')}
             onKeyDownCapture={() => setKeyboard(true)}
             onPointerMove={() => setKeyboard(false)}
             {...(keyboard ? { 'data-keyboard': '' } : {})}
           >
-            {children}
+            <KeyboardContext.Provider value={keyboard}>{children}</KeyboardContext.Provider>
           </BaseMenu.Popup>
         </BaseMenu.Positioner>
       </BaseMenu.Portal>
@@ -242,6 +250,110 @@ export function MenuItem({
     <BaseMenu.Item {...shared} disabled={disabled}>
       {content}
     </BaseMenu.Item>
+  );
+}
+
+export type MenuSubmenuProps = Pick<RowProps, 'icon' | 'subtitle' | 'disabled'> & {
+  /** The title of the row that opens the submenu. */
+  label: ReactNode;
+  /** The rows of the submenu. */
+  children: ReactNode;
+};
+
+/** A row that opens another menu beside it, on hover, on click and with the Right arrow key. */
+export function MenuSubmenu({ label, disabled, children, ...row }: MenuSubmenuProps): ReactElement {
+  const keyboard = useContext(KeyboardContext);
+  return (
+    <BaseMenu.SubmenuRoot disabled={disabled}>
+      <BaseMenu.SubmenuTrigger {...rowAttributes({})}>
+        <RowContent
+          {...row}
+          end={
+            <span className={styles.trailing}>
+              <Icon name="caret-right" />
+            </span>
+          }
+        >
+          {label}
+        </RowContent>
+      </BaseMenu.SubmenuTrigger>
+      <BaseMenu.Portal>
+        <BaseMenu.Positioner
+          sideOffset={space[2] + space[1.5]}
+          alignOffset={-space[2]}
+          className={floating.positioner}
+        >
+          <BaseMenu.Popup
+            className={`${floating.floating({ kind: 'menu' })} ${styles.submenu}`}
+            {...(keyboard ? { 'data-keyboard': '' } : {})}
+          >
+            {children}
+          </BaseMenu.Popup>
+        </BaseMenu.Positioner>
+      </BaseMenu.Portal>
+    </BaseMenu.SubmenuRoot>
+  );
+}
+
+export type MenuRadioGroupProps<Value extends string> = {
+  value: Value;
+  onValueChange: (value: Value) => void;
+  /** MenuRadioItem rows. */
+  children: ReactNode;
+};
+
+/** A set of rows where one is picked. The menu stays open. */
+export function MenuRadioGroup<Value extends string>({
+  value,
+  onValueChange,
+  children,
+}: MenuRadioGroupProps<Value>): ReactElement {
+  return (
+    <BaseMenu.RadioGroup
+      value={value}
+      onValueChange={next => onValueChange(next as Value)}
+      className={styles.group.plain}
+    >
+      {children}
+    </BaseMenu.RadioGroup>
+  );
+}
+
+export type MenuRadioItemProps = RowProps & { value: string };
+
+/** One option of a MenuRadioGroup. The picked one shows a check at its end. */
+export function MenuRadioItem({ value, disabled, ...row }: MenuRadioItemProps): ReactElement {
+  return (
+    <BaseMenu.RadioItem
+      {...rowAttributes(row)}
+      value={value}
+      disabled={disabled}
+      render={(props, state) => (
+        <div {...props}>
+          <RowContent
+            {...row}
+            end={
+              state.checked ? (
+                <span className={styles.check}>
+                  <Icon name="check" />
+                </span>
+              ) : null
+            }
+          />
+        </div>
+      )}
+    />
+  );
+}
+
+export type MenuInfoProps = Pick<RowProps, 'icon' | 'subtitle' | 'children'>;
+
+/** A row that only says something, such as who is signed in. It can't be chosen. */
+export function MenuInfo(row: MenuInfoProps): ReactElement {
+  return (
+    <div className={styles.info}>
+      <RowContent {...row} />
+    </div>
   );
 }
 

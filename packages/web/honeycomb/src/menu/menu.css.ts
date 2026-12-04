@@ -10,6 +10,11 @@ const truncate = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'no
 
 export const list = style([column, layered({ minWidth: 'max(12rem, var(--anchor-width))' })]);
 
+export const wide = style(layered({ minWidth: '18.5rem' }));
+
+// A submenu is anchored to a row, so it doesn't take the anchor's width.
+export const submenu = style([column, layered({ minWidth: '12rem' })]);
+
 const groupBase = style([reset.box, column]);
 
 export const group = styleVariants({
@@ -43,13 +48,14 @@ export const row = style([
     userSelect: 'none',
     selectors: {
       '&[data-tone="danger"]': { color: vars.status.danger },
-      '&[data-highlighted]': { background: vars.bg.hover },
+      // A row keeps its hover fill while the submenu it opened is showing.
+      '&:is([data-highlighted], [data-popup-open])': { background: vars.bg.hover },
       // A row on the inset band lifts on hover, because bg/hover would match the band.
       [`${group.highlight} &[data-highlighted]`]: {
         background: vars.bg.raised,
         boxShadow: edge(vars.border.subtle),
       },
-      [`${list}[data-keyboard] &[data-highlighted], &[aria-current]`]: {
+      [`:is(${list}, ${submenu})[data-keyboard] &[data-highlighted], &[aria-current]`]: {
         background: vars.bg.selected,
         boxShadow: edge(vars.accent.selectedEdge),
       },
@@ -65,6 +71,18 @@ export const row = style([
         background: vars.accent.line,
       },
     },
+  }),
+]);
+
+export const info = style([
+  reset.box,
+  layered({
+    display: 'flex',
+    alignItems: 'center',
+    gap: vars.space[3],
+    paddingBlock: vars.space[1.5],
+    paddingInline: vars.space[2.5],
+    color: vars.text.primary,
   }),
 ]);
 
@@ -173,7 +191,7 @@ export const linkRow = style([
     outline: 0,
     selectors: {
       '&[data-highlighted]': { background: vars.bg.hover },
-      [`${list}[data-keyboard] &[data-highlighted]`]: {
+      [`:is(${list}, ${submenu})[data-keyboard] &[data-highlighted]`]: {
         background: vars.bg.selected,
         boxShadow: edge(vars.accent.selectedEdge),
       },

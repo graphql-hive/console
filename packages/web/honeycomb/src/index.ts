@@ -17,6 +17,10 @@ export {
   MenuDivider,
   MenuGroup,
   MenuHeadAction,
+  MenuInfo,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSubmenu,
   MenuItem,
   MenuLink,
   MenuSectionHead,
@@ -52,6 +56,12 @@ export {
   type SegmentProps,
 } from './segmented-control/segmented-control';
 export { ContextButton, type ContextButtonProps } from './context-button/context-button';
+export {
+  UserMenu,
+  type UserMenuOrganization,
+  type UserMenuProps,
+  type UserMenuTheme,
+} from './user-menu/user-menu';
 export { SearchTrigger, type SearchTriggerProps } from './search-trigger/search-trigger';
 export { Sidebar, type SidebarEntry, type SidebarPage, type SidebarProps } from './sidebar/sidebar';
 export {

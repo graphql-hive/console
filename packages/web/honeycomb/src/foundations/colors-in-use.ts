@@ -39,96 +39,190 @@ type ColorGroup =
   | 'syntax'
   | 'text';
 
-export type InUse = { preview: PreviewPath; look: string };
+export type InUse = { preview: PreviewPath; look: string; highlight?: string };
 
 type ColorsInUse = { [G in ColorGroup]?: { [K in keyof (typeof vars)[G]]?: InUse } };
 
-const at = (preview: PreviewPath, look: string): InUse => ({ preview, look });
+const at = (preview: PreviewPath, look: string, highlight?: string): InUse => ({
+  preview,
+  look,
+  highlight,
+});
+
+const nth = (selector: string, ...positions: number[]) =>
+  positions.map(position => `${selector}:nth-child(${position})`).join(', ');
+
+const menuRow = '[role^="menuitem"]';
+const currentMenuRow = `${menuRow}[aria-current]`;
+const inputBox = (input: string) => `span:has(> ${input})`;
+const statusDot = (position: number) => `${nth('div > span', position)} > span`;
+const banner = (position: number) => nth('[role="status"]', position);
 
 /**
- * The preview that shows each color doing the job its description gives it, and where to look
- * once there. A color with no entry has no component using it that way yet.
+ * The preview that shows each color doing the job its description gives it, where to look once
+ * there, and a selector for the elements foundry rings on arrival. A color with no entry has no
+ * component using it that way yet.
  */
 export const colorsInUse: ColorsInUse = {
   accent: {
-    line: at('Navigation/Tabs/Underline', 'The 2px bar under the active tab.'),
-    selectedEdge: at('Floating/Menu/Rows', 'The 1px edge around the "Current page" row.'),
-    softEdge: at('Primitives/Button/Variants', 'The 1px edge of the soft button.'),
+    line: at(
+      'Navigation/Tabs/Underline',
+      'The 2px bar under the active tab.',
+      '[role="tablist"] > [role="presentation"]',
+    ),
+    selectedEdge: at(
+      'Floating/Menu/Rows',
+      'The 1px edge around the "Current page" row.',
+      currentMenuRow,
+    ),
+    softEdge: at(
+      'Primitives/Button/Variants',
+      'The 1px edge of the soft button.',
+      nth('button', 2),
+    ),
   },
   bg: {
     canvas: at('Surfaces/Card/InOneColumn', 'The page behind the cards.'),
-    hover: at('Floating/Menu/Rows', 'Hover any row except "Current page".'),
-    inset: at('Forms/Input/States', 'The fill of the read-only Target ID input.'),
-    pressed: at('Primitives/Button/Open', 'The fill of the secondary and danger buttons.'),
-    raised: at('Floating/Menu/Rows', 'The surface of the open menu.'),
-    selected: at('Floating/Menu/Rows', 'The fill of the "Current page" row.'),
-    surface: at('Forms/Input/States', 'The fill of every input except the read-only one.'),
-    track: at('Forms/SegmentedControl/Sizes', 'The track behind the segments.'),
-    trackThumb: at('Forms/SegmentedControl/Sizes', 'The thumb under the selected segment.'),
+    hover: at(
+      'Floating/Menu/Rows',
+      'Hover any row except "Current page".',
+      `${menuRow}:not([aria-current], [data-disabled])`,
+    ),
+    inset: at(
+      'Forms/Input/States',
+      'The fill of the read-only Target ID input.',
+      inputBox('input[readonly]'),
+    ),
+    pressed: at(
+      'Primitives/Button/Open',
+      'The fill of the secondary and danger buttons.',
+      nth('button', 3, 5),
+    ),
+    raised: at('Floating/Menu/Rows', 'The surface of the open menu.', '[role="menu"]'),
+    selected: at('Floating/Menu/Rows', 'The fill of the "Current page" row.', currentMenuRow),
+    surface: at(
+      'Forms/Input/States',
+      'The fill of every input except the read-only one.',
+      inputBox('input:not([readonly])'),
+    ),
+    track: at('Forms/SegmentedControl/Sizes', 'The track behind the segments.', '[role="group"]'),
+    trackThumb: at(
+      'Forms/SegmentedControl/Sizes',
+      'The thumb under the selected segment.',
+      '[role="group"] [aria-pressed="true"]',
+    ),
   },
   border: {
-    control: at('Forms/Input/States', 'The edge of the inputs at rest, not the error or read-only one.'),
-    default: at('Primitives/Button/Variants', 'The edge of the secondary and danger buttons.'),
-    strong: at('Forms/Toggle/States', 'The track of the toggle that is off.'),
-    subtle: at('Floating/Menu/Rows', 'The divider lines between the groups of rows.'),
+    control: at(
+      'Forms/Input/States',
+      'The edge of the inputs at rest, not the error or read-only one.',
+      inputBox('input:not([readonly], [aria-invalid])'),
+    ),
+    default: at(
+      'Primitives/Button/Variants',
+      'The edge of the secondary and danger buttons.',
+      nth('button', 3, 5),
+    ),
+    strong: at(
+      'Forms/Toggle/States',
+      'The track of the toggle that is off.',
+      '[role="switch"][aria-checked="false"]:not([data-disabled])',
+    ),
+    subtle: at(
+      'Floating/Menu/Rows',
+      'The divider lines between the groups of rows.',
+      '[role="menu"] [role="separator"]',
+    ),
   },
   fill: {
-    accentSoft: at('Primitives/Button/Variants', 'The fill of the soft button.'),
-    accentSoftHover: at('Primitives/Button/Variants', 'Hover the soft button.'),
-    accentSoftPressed: at('Primitives/Button/Open', 'The fill of the soft button.'),
-    inverse: at('Floating/Tooltip/Playground', 'Hover the button: the fill of the tooltip.'),
-    neutral: at('Labels/Tag/Tones', 'The fill of the neutral tag.'),
-    neutralPressed: at('Primitives/Button/Open', 'The fill of the ghost button and of More.'),
-    primary: at('Primitives/Button/Variants', 'The fill of the primary button.'),
-    primaryEdge: at('Primitives/Button/Variants', 'The 1px edge of the primary button.'),
-    primaryHover: at('Primitives/Button/Variants', 'Hover the primary button.'),
-    primaryPressed: at('Primitives/Button/Open', 'The fill of the primary button.'),
+    accentSoft: at('Primitives/Button/Variants', 'The fill of the soft button.', nth('button', 2)),
+    accentSoftHover: at('Primitives/Button/Variants', 'Hover the soft button.', nth('button', 2)),
+    accentSoftPressed: at(
+      'Primitives/Button/Open',
+      'The fill of the soft button.',
+      nth('button', 2),
+    ),
+    inverse: at(
+      'Floating/Tooltip/Playground',
+      'Hover the button: the fill of the tooltip.',
+      'button',
+    ),
+    neutral: at('Labels/Tag/Tones', 'The fill of the neutral tag.', nth('div > span', 1)),
+    neutralPressed: at(
+      'Primitives/Button/Open',
+      'The fill of the ghost button and of More.',
+      nth('button', 4, 6),
+    ),
+    primary: at('Primitives/Button/Variants', 'The fill of the primary button.', nth('button', 1)),
+    primaryEdge: at(
+      'Primitives/Button/Variants',
+      'The 1px edge of the primary button.',
+      nth('button', 1),
+    ),
+    primaryHover: at('Primitives/Button/Variants', 'Hover the primary button.', nth('button', 1)),
+    primaryPressed: at(
+      'Primitives/Button/Open',
+      'The fill of the primary button.',
+      nth('button', 1),
+    ),
   },
   focus: {
-    ring: at('Primitives/Button/Variants', 'Press Tab: the ring around the focused button.'),
+    ring: at(
+      'Primitives/Button/Variants',
+      'Press Tab: the ring around the focused button.',
+      nth('button', 1),
+    ),
   },
   kbd: {
-    drop: at('Labels/Kbd/Sizes', 'The wider, softer shadow under each key.'),
-    edge: at('Labels/Kbd/Sizes', 'The outline and bottom lip of each key.'),
-    highlight: at('Labels/Kbd/Sizes', 'The 1px light line inside the top of each key.'),
-    innerShade: at('Labels/Kbd/Sizes', 'The shade rising from the bottom of each key face.'),
-    shade: at('Labels/Kbd/Sizes', 'The bottom of the gradient on each key face.'),
-    sheen: at('Labels/Kbd/Sizes', 'The top of the gradient on each key face.'),
-    skirt: at('Labels/Kbd/Sizes', 'The tight shadow directly under each key.'),
+    drop: at('Labels/Kbd/Sizes', 'The wider, softer shadow under each key.', 'kbd'),
+    edge: at('Labels/Kbd/Sizes', 'The outline and bottom lip of each key.', 'kbd'),
+    highlight: at('Labels/Kbd/Sizes', 'The 1px light line inside the top of each key.', 'kbd'),
+    innerShade: at('Labels/Kbd/Sizes', 'The shade rising from the bottom of each key face.', 'kbd'),
+    shade: at('Labels/Kbd/Sizes', 'The bottom of the gradient on each key face.', 'kbd'),
+    sheen: at('Labels/Kbd/Sizes', 'The top of the gradient on each key face.', 'kbd'),
+    skirt: at('Labels/Kbd/Sizes', 'The tight shadow directly under each key.', 'kbd'),
   },
   link: {
-    underline: at('Primitives/Link/Inline', 'The 2px underline of "Publish one".'),
+    underline: at(
+      'Primitives/Link/Inline',
+      'The 2px underline of "Publish one".',
+      'a[href="#publish"]',
+    ),
   },
   meadow: {
-    borageText: at('Labels/Tag/Tones', 'The text of the borage tag.'),
-    borageTint: at('Labels/Tag/Tones', 'The fill of the borage tag.'),
-    heatherText: at('Labels/Tag/Tones', 'The text of the heather tag.'),
-    heatherTint: at('Labels/Tag/Tones', 'The fill of the heather tag.'),
+    borageText: at('Labels/Tag/Tones', 'The text of the borage tag.', nth('div > span', 3)),
+    borageTint: at('Labels/Tag/Tones', 'The fill of the borage tag.', nth('div > span', 3)),
+    heatherText: at('Labels/Tag/Tones', 'The text of the heather tag.', nth('div > span', 4)),
+    heatherTint: at('Labels/Tag/Tones', 'The fill of the heather tag.', nth('div > span', 4)),
   },
   on: {
-    accentSoft: at('Primitives/Button/Variants', 'The label of the soft button.'),
-    inverse: at('Floating/Tooltip/Playground', 'Hover the button: the text of the tooltip.'),
-    primary: at('Primitives/Button/Variants', 'The label of the primary button.'),
+    accentSoft: at('Primitives/Button/Variants', 'The label of the soft button.', nth('button', 2)),
+    inverse: at(
+      'Floating/Tooltip/Playground',
+      'Hover the button: the text of the tooltip.',
+      'button',
+    ),
+    primary: at('Primitives/Button/Variants', 'The label of the primary button.', nth('button', 1)),
   },
   status: {
-    danger: at('Labels/Status/Tones', 'The dot beside "Failed".'),
-    dangerBg: at('Feedback/Banner/Tones', 'The fill of the danger banner.'),
-    dangerEdge: at('Feedback/Banner/Tones', 'The 1px edge of the danger banner.'),
-    info: at('Labels/Status/Tones', 'The dot beside "Checking".'),
-    infoBg: at('Feedback/Banner/Tones', 'The fill of the info banner.'),
-    infoEdge: at('Feedback/Banner/Tones', 'The 1px edge of the info banner.'),
-    success: at('Labels/Status/Tones', 'The dot beside "Composed".'),
-    successBg: at('Feedback/Banner/Tones', 'The fill of the success banner.'),
-    successEdge: at('Feedback/Banner/Tones', 'The 1px edge of the success banner.'),
-    warningBg: at('Feedback/Banner/Tones', 'The fill of the warning banner.'),
-    warningEdge: at('Feedback/Banner/Tones', 'The 1px edge of the warning banner.'),
-    warningFill: at('Labels/Status/Tones', 'The dot beside "Pending".'),
+    danger: at('Labels/Status/Tones', 'The dot beside "Failed".', statusDot(3)),
+    dangerBg: at('Feedback/Banner/Tones', 'The fill of the danger banner.', '[role="alert"]'),
+    dangerEdge: at('Feedback/Banner/Tones', 'The 1px edge of the danger banner.', '[role="alert"]'),
+    info: at('Labels/Status/Tones', 'The dot beside "Checking".', statusDot(4)),
+    infoBg: at('Feedback/Banner/Tones', 'The fill of the info banner.', banner(1)),
+    infoEdge: at('Feedback/Banner/Tones', 'The 1px edge of the info banner.', banner(1)),
+    success: at('Labels/Status/Tones', 'The dot beside "Composed".', statusDot(1)),
+    successBg: at('Feedback/Banner/Tones', 'The fill of the success banner.', banner(4)),
+    successEdge: at('Feedback/Banner/Tones', 'The 1px edge of the success banner.', banner(4)),
+    warningBg: at('Feedback/Banner/Tones', 'The fill of the warning banner.', banner(2)),
+    warningEdge: at('Feedback/Banner/Tones', 'The 1px edge of the warning banner.', banner(2)),
+    warningFill: at('Labels/Status/Tones', 'The dot beside "Pending".', statusDot(2)),
   },
   text: {
-    disabled: at('Primitives/Text/Tones', 'The "Disabled" line.'),
-    link: at('Primitives/Link/Inline', 'The text of "Publish one".'),
-    primary: at('Primitives/Text/Tones', 'The "Primary" line.'),
-    secondary: at('Primitives/Text/Tones', 'The "Secondary" line.'),
-    tertiary: at('Primitives/Text/Tones', 'The "Tertiary" line.'),
+    disabled: at('Primitives/Text/Tones', 'The "Disabled" line.', nth('div > span', 4)),
+    link: at('Primitives/Link/Inline', 'The text of "Publish one".', 'a[href="#publish"]'),
+    primary: at('Primitives/Text/Tones', 'The "Primary" line.', nth('div > span', 1)),
+    secondary: at('Primitives/Text/Tones', 'The "Secondary" line.', nth('div > span', 2)),
+    tertiary: at('Primitives/Text/Tones', 'The "Tertiary" line.', nth('div > span', 3)),
   },
 };

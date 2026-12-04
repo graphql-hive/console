@@ -7,8 +7,8 @@ import palette from '@graphql-hive/design-tokens/tokens/palette.tokens.json';
 import { Link } from '../link/link';
 import { Tooltip } from '../tooltip/tooltip';
 import { colorsInUse, type InUse as InUseEntry } from './colors-in-use';
-import * as styles from './foundations.css';
 import { oklch } from './oklch';
+import * as styles from './foundations.css';
 
 export const nav: NavPath = 'Foundations/Colors';
 
@@ -62,8 +62,12 @@ const inUse = (group: Group, key: string) =>
 
 function InUse(props: { entry: InUseEntry | undefined }): ReactElement | null {
   if (!props.entry) return null;
-  const { preview, look } = props.entry;
+  const { preview, look, highlight } = props.entry;
   const [component, name] = preview.split('/').slice(1);
+  const href =
+    import.meta.env.BASE_URL +
+    preview +
+    (highlight ? `?_highlight=${encodeURIComponent(highlight)}` : '');
 
   return (
     <span>
@@ -78,7 +82,7 @@ function InUse(props: { entry: InUseEntry | undefined }): ReactElement | null {
           </>
         }
       >
-        <Link href={import.meta.env.BASE_URL + preview}>In use</Link>
+        <Link href={href}>In use</Link>
       </Tooltip>
     </span>
   );

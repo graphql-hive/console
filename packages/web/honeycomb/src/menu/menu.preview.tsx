@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Button } from '../button/button';
 import {
@@ -6,9 +7,13 @@ import {
   MenuDivider,
   MenuGroup,
   MenuHeadAction,
+  MenuInfo,
   MenuItem,
   MenuLink,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuSectionHead,
+  MenuSubmenu,
   MenuSwitchItem,
 } from './menu';
 import { MenuEmptyState, MenuFooter, MenuHint, MenuPanelHead, MenuSkeletonRow } from './menu-panel';
@@ -119,6 +124,38 @@ export const Groups = createPreview(() => (
       <MenuDivider />
       <MenuLink href="#all">All activity</MenuLink>
     </Menu>
+  </div>
+));
+
+function SortMenu() {
+  const [sort, setSort] = useState('newest');
+  return (
+    <Menu trigger={<Button icon="dots-three">View</Button>} defaultOpen>
+      <MenuInfo subtitle="14 checks in the last day">Checks</MenuInfo>
+      <MenuDivider />
+      <MenuSubmenu icon="sort-ascending" label="Sort by">
+        <MenuRadioGroup value={sort} onValueChange={setSort}>
+          <MenuRadioItem value="newest">Newest first</MenuRadioItem>
+          <MenuRadioItem value="oldest">Oldest first</MenuRadioItem>
+          <MenuRadioItem value="failing">Failing first</MenuRadioItem>
+        </MenuRadioGroup>
+      </MenuSubmenu>
+      <MenuSubmenu icon="funnel-simple" label="Filter">
+        <MenuCheckboxItem defaultChecked>Breaking changes</MenuCheckboxItem>
+        <MenuCheckboxItem>Dangerous changes</MenuCheckboxItem>
+      </MenuSubmenu>
+      <MenuSubmenu icon="upload-simple" label="Export" subtitle="Coming later" disabled>
+        <MenuItem>CSV</MenuItem>
+      </MenuSubmenu>
+      <MenuDivider />
+      <MenuItem icon="gear">Settings</MenuItem>
+    </Menu>
+  );
+}
+
+export const Submenus = createPreview(() => (
+  <div className={foundations.page}>
+    <SortMenu />
   </div>
 ));
 

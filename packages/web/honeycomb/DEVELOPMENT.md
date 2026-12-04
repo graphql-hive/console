@@ -39,6 +39,7 @@ src/
     <component>.tsx         the component (.ts when it has no JSX)
     <component>.css.ts      its styles
     <component>.preview.tsx its foundry previews
+    <component>.md          its foundry docs page, when it needs one
 figma/pull-icons.js         exports the icons from the Figma file
 ```
 
@@ -60,7 +61,10 @@ import '@graphql-hive/honeycomb/fonts' // optional
 2. Export the component and its props type from `src/index.ts`, in alphabetical order.
 3. Add it to the `nav` tree in `foundry.config.ts` under the right group, and set
    `export const nav: NavPath = 'Group/Name'` in the preview file.
-4. Typecheck, then check the previews in both themes.
+4. Write `<name>.md` if the component needs a docs page (see Docs pages).
+5. If it is the first to use a color for its job, add the entry to
+   `src/foundations/colors-in-use.ts` (see In use links).
+6. Typecheck, then check the previews in both themes.
 
 `src/foundry-nav.gen.d.ts` is gitignored and only rewritten when foundry starts. After adding a nav
 entry or switching branches, a `NavPath` type error usually means that file is stale.
@@ -222,6 +226,61 @@ to match `FONT_STACKS` in `design-tokens/scripts/generate.ts`.
   example data.
 - Keep the `nav` tree in `foundry.config.ts` organized by the existing groups: Foundations, Layout,
   Primitives, Labels, Navigation, Surfaces, Forms.
+
+### Docs pages
+
+A markdown file beside a preview file, with the same base name (`button.md` beside
+`button.preview.tsx`), is that component's page in foundry. The shelf shows a docs icon beside the
+group, and the page lists the group's previews under it.
+
+Write one when there is something the previews and the prop doc comments can't show:
+
+- a choice between this component and one like it (Tabs or SegmentedControl, Status or Tag)
+- a rule for using it (one `primary` Button per view, a Banner is not for the result of an action)
+- parts that are put together (Menu and its rows, Tabs and its panels)
+- for a flow, what the flow covers and what to try in it
+
+A component whose doc comment says it all (Count, Avatar, Logo) gets no page. Decide this for every
+new component and every new flow, and update the page when a change makes it wrong.
+
+Writing one:
+
+- The page already has the group's name as its title. Start with a sentence of prose and use `##`
+  for sections.
+- Say when and how to use the component. Don't list props: the doc comments are the source for
+  those, and the info mark on each control shows them.
+- Rules that came from a design decision are copied from the handoff doc or the Figma component
+  description, not reworded from memory.
+- One page per nav path. Sidebar has two preview files on one path; its page is `sidebar.md`.
+- GitHub-flavored markdown, and HTML such as `<kbd>` passes through. Code blocks are not
+  highlighted.
+
+### In use links
+
+On Foundations / Colors, a color's **In use** link opens the preview that shows the color doing its
+job. The entries are in `src/foundations/colors-in-use.ts`: the preview, a line saying where to
+look, and a `highlight` selector. Foundry rings every element the selector matches when the link is
+followed, through the `_highlight` search param.
+
+Writing a `highlight`:
+
+- Select by what the component already renders for assistive technology or state: a role,
+  `aria-current`, `aria-pressed`, `[readonly]`, an `href`.
+- When nothing like that tells the elements apart (the variants of Button, the tones of Tag), select
+  by position with `nth()`.
+- Never select by class name. The names vanilla-extract writes change between builds.
+- For a color that only shows in a state (a hover fill, the focus ring, the tooltip), ring the
+  element to hover or focus, and say so in the line: "Hover the soft button." The ring does not put
+  anything in a state.
+- Leave `highlight` out when the whole page is the answer, as for `bg/canvas`.
+
+The preview path is typed, so renaming a preview fails typecheck. The selector is not: one that
+matches nothing is ignored without an error, and a positional one can ring the wrong element after a
+preview is reordered. After changing a preview that an entry points at, follow its In use link and
+check the ring.
+
+The same param works for any link to a preview, from a docs page or another preview. Build the value
+with `encodeURIComponent`.
 
 ## Tests
 
