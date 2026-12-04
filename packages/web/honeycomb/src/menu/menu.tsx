@@ -82,7 +82,7 @@ export function Menu({
   );
 }
 
-type RowProps = {
+export type RowProps = {
   /** A 16px icon before the title. */
   icon?: IconName;
   /** A second line under the title, which makes the row 48px tall. */
@@ -105,7 +105,7 @@ type RowProps = {
 
 type RowSlots = RowProps & { start?: ReactNode; end?: ReactNode };
 
-function rowAttributes({ indent, unseen }: Pick<RowProps, 'indent' | 'unseen'>) {
+export function rowAttributes({ indent, unseen }: Pick<RowProps, 'indent' | 'unseen'>) {
   return {
     className: styles.row,
     ...(indent ? { 'data-indent': '' } : {}),
@@ -113,7 +113,8 @@ function rowAttributes({ indent, unseen }: Pick<RowProps, 'indent' | 'unseen'>) 
   };
 }
 
-function RowContent({
+/** What every kind of row draws. For components that lay rows out without a Menu, such as the Navigator. */
+export function RowContent({
   icon,
   subtitle,
   badge,
@@ -178,6 +179,46 @@ export type MenuItemProps = RowProps & {
   onClick?: () => void;
 };
 
+type ItemEndProps = Pick<MenuItemProps, 'shortcut' | 'selected' | 'trailingIcon' | 'actions'>;
+
+/** The end of an item row: shortcut, check, trailing icon and hover actions. */
+export function ItemEnd({ shortcut, selected, trailingIcon, actions }: ItemEndProps): ReactElement {
+  return (
+    <>
+      {shortcut ? <KeyCombo keys={shortcut} size="sm" /> : null}
+      {selected ? (
+        <span className={styles.check}>
+          <Icon name="check" label="Selected" />
+        </span>
+      ) : null}
+      {trailingIcon ? (
+        <span className={styles.trailing}>
+          <Icon name={trailingIcon} />
+        </span>
+      ) : null}
+      {actions ? (
+        <span className={styles.actions} data-count={actions.length}>
+          {actions.map(action => (
+            <button
+              key={action.label}
+              type="button"
+              tabIndex={-1}
+              aria-label={action.label}
+              className={styles.action}
+              onClick={event => {
+                event.stopPropagation();
+                action.onClick();
+              }}
+            >
+              <Icon name={action.icon} />
+            </button>
+          ))}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 /** One row of a menu: an action or a link. */
 export function MenuItem({
   tone = 'default',
@@ -197,38 +238,12 @@ export function MenuItem({
     <RowContent
       {...row}
       end={
-        <>
-          {shortcut ? <KeyCombo keys={shortcut} size="sm" /> : null}
-          {selected ? (
-            <span className={styles.check}>
-              <Icon name="check" label="Selected" />
-            </span>
-          ) : null}
-          {trailingIcon ? (
-            <span className={styles.trailing}>
-              <Icon name={trailingIcon} />
-            </span>
-          ) : null}
-          {actions ? (
-            <span className={styles.actions} data-count={actions.length}>
-              {actions.map(action => (
-                <button
-                  key={action.label}
-                  type="button"
-                  tabIndex={-1}
-                  aria-label={action.label}
-                  className={styles.action}
-                  onClick={event => {
-                    event.stopPropagation();
-                    action.onClick();
-                  }}
-                >
-                  <Icon name={action.icon} />
-                </button>
-              ))}
-            </span>
-          ) : null}
-        </>
+        <ItemEnd
+          shortcut={shortcut}
+          selected={selected}
+          trailingIcon={trailingIcon}
+          actions={actions}
+        />
       }
     />
   );
@@ -451,23 +466,34 @@ export type MenuHeadActionProps = {
   icon: IconName;
   /** Names the action. It is the tooltip and the accessible name. */
   label: string;
+  /** Makes the action a link that opens in a new tab, for a docs page. */
+  href?: string;
   onClick?: () => void;
 };
 
 /** An icon-only action at the end of a section head. */
-export function MenuHeadAction({ icon, label, onClick }: MenuHeadActionProps): ReactElement {
+export function MenuHeadAction({ icon, label, href, onClick }: MenuHeadActionProps): ReactElement {
+  const shared = {
+    'aria-label': label,
+    className: styles.headAction,
+    onClick: onClick ? () => onClick() : undefined,
+  };
+  const glyph = (
+    <span className={styles.headActionIcon}>
+      <Icon name={icon} />
+    </span>
+  );
   return (
     <Tooltip content={label}>
-      <button
-        type="button"
-        aria-label={label}
-        className={styles.headAction}
-        onClick={onClick ? () => onClick() : undefined}
-      >
-        <span className={styles.headActionIcon}>
-          <Icon name={icon} />
-        </span>
-      </button>
+      {href === undefined ? (
+        <button type="button" {...shared}>
+          {glyph}
+        </button>
+      ) : (
+        <a href={href} target="_blank" rel="noreferrer" {...shared}>
+          {glyph}
+        </a>
+      )}
     </Tooltip>
   );
 }

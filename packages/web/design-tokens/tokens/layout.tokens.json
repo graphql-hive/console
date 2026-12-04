@@ -13,6 +13,19 @@
             "id": "VariableID:1411:3811"
           }
         }
+      },
+      "steady": {
+        "$type": "duration",
+        "$value": {
+          "value": 280,
+          "unit": "ms"
+        },
+        "$description": "Duration in ms for a surface that changes size or moves: a panel going from one view to another.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1536:490"
+          }
+        }
       }
     },
     "ease": {

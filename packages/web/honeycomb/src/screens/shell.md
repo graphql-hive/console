@@ -8,14 +8,14 @@ the page layouts fill it.
 
 - Open the avatar's menu and pick a theme. Light and Dark switch the foundry's theme; System follows
   the operating system.
-- Switch organization from the same menu. With `scope` on organization, the Context button shows the
-  new name.
+- Open the Context button. Pick a project, a target or a graph and the Context button and the
+  Sidebar follow. All projects goes back to the organization.
+- Switch organization from the Navigator (click the name at its top left) or from the avatar's menu.
 - Move around with the Sidebar, and collapse it with <kbd>⌘</kbd> <kbd>\</kbd>.
-- Switch the `scope` control. The Context button and the Sidebar change together, and each place
-  remembers where you were in it.
+- The `scope` control sets where you start. Each kind of place remembers where you were in it.
 - Turn `unseen` on for the dot on the bell.
 
 ## Not wired yet
 
-The Context button, Pins, the search, Feedback and the bell open nothing. Their panels (Navigator,
-Pins, CommandMenu, Feedback panel, Activity panel) are built next and wired in here as they land.
+Pins, the search, Feedback and the bell open nothing. Their panels (Pins, CommandMenu, Feedback
+panel, Activity panel) are built next and wired in here as they land.

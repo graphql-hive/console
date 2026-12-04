@@ -37,6 +37,7 @@ export default defineConfig({
         { label: 'Tabs' },
         { label: 'Sidebar' },
         { label: 'ContextButton' },
+        { label: 'Navigator' },
         { label: 'SearchTrigger' },
         { label: 'UserMenu' },
         { label: 'Header' },

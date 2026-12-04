@@ -147,13 +147,14 @@ inherited color and font. Put it first in the `style([...])` or recipe `base` ar
 
 ### Shared helpers (`src/styles/`)
 
-| Helper                 | Use                                                                                                            |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `layered(rule)`        | Puts a rule in `hc.components`                                                                                 |
-| `reset.box`            | The reset class, first in every element's styles                                                               |
-| `focusRing`            | The 2px focus ring. Spread into a layered rule                                                                 |
-| `transition(...props)` | Animates the named properties on the one curve and duration, only for people who haven't asked for less motion |
-| `gapVariants(steps?)`  | One recipe variant per spacing step, for a `gap` prop typed `Space`                                            |
+| Helper                       | Use                                                                                                                     |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `layered(rule)`              | Puts a rule in `hc.components`                                                                                          |
+| `reset.box`                  | The reset class, first in every element's styles                                                                        |
+| `focusRing`                  | The 2px focus ring. Spread into a layered rule                                                                          |
+| `transition(...props)`       | Animates the named properties on the one curve at the quick duration, only for people who haven't asked for less motion |
+| `steadyTransition(...props)` | The same at the steady duration, for a surface that changes size or moves                                               |
+| `gapVariants(steps?)`        | One recipe variant per spacing step, for a `gap` prop typed `Space`                                                     |
 
 `focusRing` carries its own `selectors`. A rule that spreads it and also has `selectors` has to
 spread them again, or the ring is lost:

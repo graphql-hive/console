@@ -168,6 +168,8 @@ export const vars = {
     duration: {
       /** Duration in ms for small state changes: a toggle knob sliding, a fill changing. */
       quick: 'var(--hc-motion-duration-quick)',
+      /** Duration in ms for a surface that changes size or moves: a panel going from one view to another. */
+      steady: 'var(--hc-motion-duration-steady)',
     },
     ease: {
       /** The one easing curve, for anything that moves or fades. Starts quickly and settles. The same curve Apiary uses. */

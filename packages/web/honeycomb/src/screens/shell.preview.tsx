@@ -11,10 +11,10 @@ export const Empty = createPreview({
   }),
   render: values => (
     <FixtureShell scope={values.scope} unseen={values.unseen}>
-      {location => (
+      {(location, scope) => (
         <>
           <Text variant="overline" tone="tertiary">
-            {location.page ? `${values.scope} / ${location.section}` : values.scope}
+            {location.page ? `${scope} / ${location.section}` : scope}
           </Text>
           <Text variant="title" render={<h1 />}>
             {location.page ?? location.section}

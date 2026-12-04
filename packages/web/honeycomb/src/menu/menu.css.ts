@@ -55,7 +55,7 @@ export const row = style([
         background: vars.bg.raised,
         boxShadow: edge(vars.border.subtle),
       },
-      [`:is(${list}, ${submenu})[data-keyboard] &[data-highlighted], &[aria-current]`]: {
+      '[data-keyboard] &[data-highlighted], &[aria-current]': {
         background: vars.bg.selected,
         boxShadow: edge(vars.accent.selectedEdge),
       },
@@ -106,7 +106,8 @@ export const text = style([
 
 export const titleRow = style([
   reset.box,
-  layered({ display: 'flex', alignItems: 'center', gap: vars.space[2] }),
+  // The title's line height, so a Tag beside the title doesn't make the row taller.
+  layered({ display: 'flex', alignItems: 'center', gap: vars.space[2], height: '1.25rem' }),
 ]);
 
 export const title = style([
@@ -191,7 +192,7 @@ export const linkRow = style([
     outline: 0,
     selectors: {
       '&[data-highlighted]': { background: vars.bg.hover },
-      [`:is(${list}, ${submenu})[data-keyboard] &[data-highlighted]`]: {
+      '[data-keyboard] &[data-highlighted]': {
         background: vars.bg.selected,
         boxShadow: edge(vars.accent.selectedEdge),
       },

@@ -49,6 +49,15 @@ export {
   type MenuPanelHeadProps,
   type MenuSkeletonRowProps,
 } from './menu/menu-panel';
+export {
+  Navigator,
+  type NavigatorGraph,
+  type NavigatorOrganization,
+  type NavigatorPlace,
+  type NavigatorProject,
+  type NavigatorProps,
+  type NavigatorTarget,
+} from './navigator/navigator';
 export { Popover, type PopoverProps } from './popover/popover';
 export { Row, type RowProps } from './row/row';
 export { SearchTrigger, type SearchTriggerProps } from './search-trigger/search-trigger';

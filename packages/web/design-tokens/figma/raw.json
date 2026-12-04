@@ -1170,6 +1170,16 @@
       }
     },
     {
+      "id": "VariableID:1536:490",
+      "name": "motion/duration/steady",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Duration in ms for a surface that changes size or moves: a panel going from one view to another.",
+      "values": {
+        "3:3": 280
+      }
+    },
+    {
       "id": "VariableID:1411:3810",
       "name": "motion/ease/authentic",
       "type": "STRING",

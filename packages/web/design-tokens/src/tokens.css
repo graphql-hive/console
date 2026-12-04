@@ -98,6 +98,7 @@
   --hc-palette-wax-950: color(display-p3 0.0627 0.0588 0.051);
 
   --hc-motion-duration-quick: 150ms;
+  --hc-motion-duration-steady: 280ms;
   --hc-motion-ease-authentic: cubic-bezier(0.4, 0, 0.2, 1);
   --hc-radius-full: 9999px;
   --hc-radius-lg: 12px;
