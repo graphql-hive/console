@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSdlProxyHandler } from '../src/sdl-proxy';
 import { routeRequest } from '../src/sdl-proxy/route';
 
@@ -12,7 +12,18 @@ const config = {
 };
 
 const fallbackPath =
-  '/sdl/v1/org/target/versions/version/composite?expires=1764720000&signature=abc';
+  '/sdl/v1/org/target/versions/version/composite?expires=1796256000&signature=abc';
+const bucketQuery = '?X-Amz-Date=20261201T000000Z&X-Amz-Expires=172800&X-Amz-Signature=abc';
+
+// The URLs of the tests expire at 2026-12-03T00:00:00Z.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-02T00:00:00Z'));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('routeRequest', () => {
   it('removes the bucket id from the path and keeps the encoding and query', () => {
@@ -47,13 +58,11 @@ describe('createSdlProxyHandler', () => {
     const handle = createSdlProxyHandler(config, fetchFn as unknown as typeof fetch);
 
     await handle(new Request(`https://cdn.example.com/amber${fallbackPath}`));
-    await handle(
-      new Request('https://cdn.example.com/comb/sdl/org/sha256/abc?X-Amz-Signature=abc'),
-    );
+    await handle(new Request(`https://cdn.example.com/comb/sdl/org/sha256/abc${bucketQuery}`));
 
     expect(fetchFn.mock.calls.map(([url]) => url)).toEqual([
       `https://app.example.com${fallbackPath}`,
-      'https://account.r2.cloudflarestorage.com/artifacts/sdl/org/sha256/abc?X-Amz-Signature=abc',
+      `https://account.r2.cloudflarestorage.com/artifacts/sdl/org/sha256/abc${bucketQuery}`,
     ]);
   });
 

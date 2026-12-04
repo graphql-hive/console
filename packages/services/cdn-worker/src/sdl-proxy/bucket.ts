@@ -34,9 +34,27 @@ export type BucketProxyResult =
   | { type: 'forward'; url: string; headers: Headers }
   | { type: 'reject'; status: number; message: string };
 
+/**
+ * When a presigned URL expires (`X-Amz-Date` + `X-Amz-Expires`), or `null` when the URL has no valid expiry.
+ * Reading it needs no credentials, so expired URLs are rejected without a request to the bucket.
+ */
+export function getPresignedUrlExpiry(url: URL): Date | null {
+  const date = url.searchParams.get('X-Amz-Date');
+  const expires = Number(url.searchParams.get('X-Amz-Expires'));
+  const match = date?.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/);
+
+  if (!match || !Number.isInteger(expires) || expires <= 0) {
+    return null;
+  }
+
+  const [, year, month, day, hours, minutes, seconds] = match;
+  return new Date(Date.UTC(+year, +month - 1, +day, +hours, +minutes, +seconds) + expires * 1000);
+}
+
 export function createBucketRequest(
   request: Request,
   config: BucketProxyConfig,
+  now = new Date(),
 ): BucketProxyResult {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return { type: 'reject', status: 405, message: 'Method not allowed.' };
@@ -48,8 +66,15 @@ export function createBucketRequest(
     return { type: 'reject', status: 404, message: 'Not found.' };
   }
 
-  if (!url.searchParams.has('X-Amz-Signature')) {
+  const expiresAt = getPresignedUrlExpiry(url);
+
+  if (!url.searchParams.has('X-Amz-Signature') || expiresAt === null) {
     return { type: 'reject', status: 403, message: 'Missing signature.' };
+  }
+
+  // The bucket rejects them too, but checking the expiry needs no credentials.
+  if (expiresAt.getTime() <= now.getTime()) {
+    return { type: 'reject', status: 403, message: 'URL expired.' };
   }
 
   const headers = new Headers();
@@ -73,18 +98,13 @@ export function createBucketRequest(
  * The content behind a key never changes, so shared caches can serve it to everyone holding the same URL.
  */
 export function getCacheControl(requestUrl: string, now = new Date()): string {
-  const url = new URL(requestUrl);
-  const date = url.searchParams.get('X-Amz-Date');
-  const expires = Number(url.searchParams.get('X-Amz-Expires'));
-  const match = date?.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/);
+  const expiresAt = getPresignedUrlExpiry(new URL(requestUrl));
 
-  if (!match || !Number.isInteger(expires) || expires <= 0) {
+  if (expiresAt === null) {
     return 'no-store';
   }
 
-  const [, year, month, day, hours, minutes, seconds] = match;
-  const signedAt = Date.UTC(+year, +month - 1, +day, +hours, +minutes, +seconds);
-  const maxAge = Math.floor((signedAt + expires * 1000 - now.getTime()) / 1000);
+  const maxAge = Math.floor((expiresAt.getTime() - now.getTime()) / 1000);
 
   return maxAge > 0 ? `public, max-age=${maxAge}, s-maxage=${maxAge}, immutable` : 'no-store';
 }
@@ -93,8 +113,9 @@ export async function handleBucketProxyRequest(
   request: Request,
   config: BucketProxyConfig,
   fetchFn: typeof fetch = fetch,
+  now = new Date(),
 ): Promise<Response> {
-  const bucketRequest = createBucketRequest(request, config);
+  const bucketRequest = createBucketRequest(request, config, now);
 
   if (bucketRequest.type === 'reject') {
     return new Response(bucketRequest.message, {
@@ -117,7 +138,7 @@ export async function handleBucketProxyRequest(
   }
   headers.set(
     'cache-control',
-    response.ok || response.status === 304 ? getCacheControl(request.url) : 'no-store',
+    response.ok || response.status === 304 ? getCacheControl(request.url, now) : 'no-store',
   );
 
   // Do not leak error details of the bucket.

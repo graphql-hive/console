@@ -22,6 +22,7 @@ export type FallbackProxyResult =
 export function createFallbackRequest(
   request: Request,
   config: FallbackProxyConfig,
+  now = new Date(),
 ): FallbackProxyResult {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return { type: 'reject', status: 405, message: 'Method not allowed.' };
@@ -33,8 +34,15 @@ export function createFallbackRequest(
     return { type: 'reject', status: 404, message: 'Not found.' };
   }
 
-  if (!url.searchParams.has('signature') || !url.searchParams.has('expires')) {
+  const expires = url.searchParams.get('expires');
+
+  if (!url.searchParams.has('signature') || !expires || !/^\d+$/.test(expires)) {
     return { type: 'reject', status: 403, message: 'Missing signature.' };
+  }
+
+  // The API rejects them too, but checking the expiry (seconds since the epoch) needs no secret.
+  if (Number(expires) * 1000 <= now.getTime()) {
+    return { type: 'reject', status: 403, message: 'URL expired.' };
   }
 
   return {
@@ -47,8 +55,9 @@ export async function handleFallbackProxyRequest(
   request: Request,
   config: FallbackProxyConfig,
   fetchFn: typeof fetch = fetch,
+  now = new Date(),
 ): Promise<Response> {
-  const fallbackRequest = createFallbackRequest(request, config);
+  const fallbackRequest = createFallbackRequest(request, config, now);
 
   if (fallbackRequest.type === 'reject') {
     return new Response(fallbackRequest.message, {
