@@ -15,5 +15,8 @@ their key prefix:
 
 The SDL is still stored in the database as well, so existing data is not migrated.
 
+An SDL is not written again for 24 hours after it was written successfully; the server replicas share
+this in Redis.
+
 A schema publish, delete, promotion, check, push or base schema update now fails if the SDL cannot
 be written to S3.

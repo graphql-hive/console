@@ -4,8 +4,21 @@ import { sdlSha256 } from '@hive/storage';
 import { NoopLogger } from '../../shared/providers/logger';
 import type { S3Writer } from '../../shared/providers/s3-writer';
 import { SdlObjectStore } from './sdl-object-store';
+import type { SdlObjectWriteCache } from './sdl-object-write-cache';
 
 const sdl = 'type Query { hello: String }';
+
+/** An in-memory `SdlObjectWriteCache`, keyed by object key. */
+function createWriteCache() {
+  const written = new Set<string>();
+  return {
+    written,
+    wasWritten: vi.fn(async (key: string) => written.has(key)),
+    markWritten: vi.fn(async (key: string) => {
+      written.add(key);
+    }),
+  };
+}
 
 function createStore(statusCodes: number[]) {
   const writeConcurrently = vi.fn(async (key: string) =>
@@ -14,8 +27,13 @@ function createStore(statusCodes: number[]) {
       url: `http://bucket-${index}.local/${key}`,
     })),
   );
-  const store = new SdlObjectStore({ writeConcurrently } as unknown as S3Writer, new NoopLogger());
-  return { store, writeConcurrently };
+  const writeCache = createWriteCache();
+  const store = new SdlObjectStore(
+    { writeConcurrently } as unknown as S3Writer,
+    writeCache as unknown as SdlObjectWriteCache,
+    new NoopLogger(),
+  );
+  return { store, writeConcurrently, writeCache };
 }
 
 describe('SdlObjectStore', () => {
@@ -27,6 +45,36 @@ describe('SdlObjectStore', () => {
   test('fails if the mirror rejects the write', async () => {
     const { store } = createStore([200, 503]);
     await expect(store.put('org-1', sdl)).rejects.toThrow('Unexpected status code 503');
+  });
+
+  test('does not write an SDL again after a successful write', async () => {
+    const { store, writeConcurrently } = createStore([200, 200]);
+
+    expect(await store.put('org-1', sdl)).toBe(sdlSha256(sdl));
+    expect(await store.put('org-1', sdl)).toBe(sdlSha256(sdl));
+    await store.put('org-2', sdl);
+
+    expect(writeConcurrently.mock.calls.map(call => call[0])).toEqual([
+      `sdl/org-1/sha256/${sdlSha256(sdl)}`,
+      `sdl/org-2/sha256/${sdlSha256(sdl)}`,
+    ]);
+  });
+
+  test('remembers a successful write', async () => {
+    const { store, writeCache } = createStore([200, 200]);
+
+    await store.put('org-1', sdl);
+
+    expect([...writeCache.written]).toEqual([`sdl/org-1/sha256/${sdlSha256(sdl)}`]);
+  });
+
+  test('writes an SDL again after a failed write', async () => {
+    const { store, writeConcurrently } = createStore([200, 503]);
+
+    await expect(store.put('org-1', sdl)).rejects.toThrow('Unexpected status code 503');
+    await expect(store.put('org-1', sdl)).rejects.toThrow('Unexpected status code 503');
+
+    expect(writeConcurrently).toHaveBeenCalledTimes(2);
   });
 
   test('putMany writes each distinct SDL once and skips missing ones', async () => {
