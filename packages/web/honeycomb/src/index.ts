@@ -51,6 +51,8 @@ export {
   type SegmentedControlProps,
   type SegmentProps,
 } from './segmented-control/segmented-control';
+export { ContextButton, type ContextButtonProps } from './context-button/context-button';
+export { SearchTrigger, type SearchTriggerProps } from './search-trigger/search-trigger';
 export { Sidebar, type SidebarEntry, type SidebarPage, type SidebarProps } from './sidebar/sidebar';
 export {
   SidebarItem,
