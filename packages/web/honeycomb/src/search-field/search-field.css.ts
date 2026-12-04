@@ -55,6 +55,7 @@ export const input = style([
     minWidth: 0,
     outline: 0,
     color: vars.text.primary,
+    textOverflow: 'ellipsis',
     selectors: {
       '&::placeholder': { color: vars.text.tertiary },
     },

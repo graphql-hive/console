@@ -38,3 +38,8 @@ pass `focusableWhenDisabled` and wrap the button in a Tooltip that says why.
 
 While the menu or popover a button opened is showing, the button keeps its pressed fill. Menu and
 Popover set this on their trigger for you.
+
+## On
+
+A `ghost` button with `aria-pressed` is a toggle. While it is on it takes the lime soft fill, as the
+pin of a pinned page does. The other variants have no on state.

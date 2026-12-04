@@ -96,6 +96,17 @@ export const button = recipe({
         selectors: {
           [hover]: { background: vars.fill.neutral, color: vars.text.primary },
           [pressed]: { background: vars.fill.neutralPressed, color: vars.text.primary },
+          // A ghost toggle that is on, such as the pin of a pinned page.
+          '&[aria-pressed="true"], &[aria-pressed="true"]:is([aria-expanded="true"], [data-popup-open])':
+            { background: vars.fill.accentSoft, color: vars.on.accentSoft },
+          '&[aria-pressed="true"]:hover:not([data-disabled])': {
+            background: vars.fill.accentSoftHover,
+            color: vars.on.accentSoft,
+          },
+          '&[aria-pressed="true"]:active:not([data-disabled])': {
+            background: vars.fill.accentSoftPressed,
+            color: vars.on.accentSoft,
+          },
         },
       }),
     },

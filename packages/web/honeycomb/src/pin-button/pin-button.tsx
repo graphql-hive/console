@@ -1,0 +1,321 @@
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactElement,
+} from 'react';
+import { Popover as BasePopover } from '@base-ui/react/popover';
+import { space } from '@graphql-hive/design-tokens';
+import { Button } from '../button/button';
+import { Icon } from '../icon/icon';
+import { ItemEnd, rowAttributes, RowContent } from '../menu/menu';
+import { SearchField } from '../search-field/search-field';
+import { Tooltip } from '../tooltip/tooltip';
+import * as floating from '../floating/floating.css';
+import * as menuStyles from '../menu/menu.css';
+import * as styles from './pin-button.css';
+
+export type PinButtonGroup = {
+  id: string;
+  name: string;
+  /** How many pins the group holds. */
+  count: number;
+};
+
+export type PinButtonProps = {
+  pinned: boolean;
+  /** The page's name, such as Insights. */
+  page: string;
+  /** Where the page is, such as "storefront-api / production". */
+  place?: string;
+  /** The person's pin groups, in their order. */
+  groups: readonly PinButtonGroup[];
+  /** The id of the group the pin is in. Leave it out for Ungrouped. */
+  group?: string;
+  /** A new pin goes to Ungrouped. */
+  onPinnedChange: (pinned: boolean) => void;
+  /** Called with a group's id, or with nothing for Ungrouped. */
+  onGroupChange: (group: string | undefined) => void;
+  /** Makes a group with this name and moves the pin into it. */
+  onCreateGroup: (name: string) => void;
+  /** How long the confirmation stays, in milliseconds. */
+  duration?: number;
+};
+
+type Showing = 'closed' | 'confirmation' | 'groups';
+
+/**
+ * The page's pin button. Pinning confirms under the button for a few seconds, and Change there
+ * swaps the confirmation for the group picker.
+ */
+export function PinButton({
+  pinned,
+  page,
+  place,
+  groups,
+  group,
+  onPinnedChange,
+  onGroupChange,
+  onCreateGroup,
+  duration = 4000,
+}: PinButtonProps): ReactElement {
+  const id = useId();
+  const button = useRef<HTMLElement>(null);
+  const filter = useRef<HTMLInputElement>(null);
+  const nameField = useRef<HTMLInputElement>(null);
+  const [showing, setShowing] = useState<Showing>('closed');
+  // The last thing shown, so the popup doesn't empty while it fades out.
+  const [last, setLast] = useState<Exclude<Showing, 'closed'>>('confirmation');
+  const [held, setHeld] = useState(false);
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const [naming, setNaming] = useState(false);
+
+  const show = (next: Showing) => {
+    setShowing(next);
+    if (next !== 'closed') {
+      setLast(next);
+    }
+  };
+
+  useEffect(() => {
+    if (showing !== 'confirmation' || held) {
+      return;
+    }
+    const timer = setTimeout(() => setShowing('closed'), duration);
+    return () => clearTimeout(timer);
+  }, [showing, held, duration, group]);
+
+  // Focus moves in the commit that swaps the content, so it never falls out of the popup.
+  useLayoutEffect(() => {
+    if (showing === 'groups') {
+      (naming ? nameField : filter).current?.focus();
+    }
+  }, [showing, naming]);
+
+  const text = query.trim().toLowerCase();
+  const options = [{ id: undefined, name: 'Ungrouped', count: undefined }, ...groups].filter(
+    option => option.name.toLowerCase().includes(text),
+  );
+  // One more stop after the groups, for New group.
+  const at = Math.min(active, options.length);
+  const optionId = (index: number) => `${id}-${index}`;
+
+  const openGroups = () => {
+    setQuery('');
+    setNaming(false);
+    setActive(Math.max(0, groups.findIndex(option => option.id === group) + 1));
+    show('groups');
+  };
+
+  const confirm = () => {
+    button.current?.focus();
+    setHeld(false);
+    show('confirmation');
+  };
+
+  const choose = (index: number) => {
+    const option = options[index];
+    if (!option) {
+      setNaming(true);
+      return;
+    }
+    if (option.id !== group) {
+      onGroupChange(option.id);
+    }
+    confirm();
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowDown') {
+      setActive(Math.min(at + 1, options.length));
+    } else if (event.key === 'ArrowUp') {
+      setActive(Math.max(at - 1, 0));
+    } else if (event.key === 'Enter') {
+      choose(at);
+    } else {
+      return;
+    }
+    event.preventDefault();
+  };
+
+  const groupName = groups.find(option => option.id === group)?.name ?? 'Ungrouped';
+  const content = showing === 'closed' ? last : showing;
+
+  return (
+    <BasePopover.Root
+      open={showing !== 'closed'}
+      onOpenChange={(next, details) => {
+        // The button pins and unpins. It doesn't toggle the popup.
+        if (!next && details.reason !== 'trigger-press') {
+          setShowing('closed');
+        }
+      }}
+    >
+      <Tooltip content={pinned ? 'Unpin page' : 'Pin page'} disabled={showing !== 'closed'}>
+        <BasePopover.Trigger
+          render={
+            <Button
+              ref={button}
+              iconOnly
+              variant="ghost"
+              size="sm"
+              icon="push-pin"
+              label="Pin page"
+              aria-pressed={pinned}
+              onClick={() => {
+                onPinnedChange(!pinned);
+                setHeld(false);
+                show(pinned ? 'closed' : 'confirmation');
+              }}
+            />
+          }
+        />
+      </Tooltip>
+      <BasePopover.Portal>
+        <BasePopover.Positioner
+          side="bottom"
+          align="end"
+          sideOffset={space[1.5]}
+          className={floating.positioner}
+        >
+          <BasePopover.Popup
+            aria-label={content === 'groups' ? `Pin ${page} to a group` : 'Pinned'}
+            initialFocus={false}
+            className={`${floating.floating({ kind: 'menu' })} ${styles.popup}`}
+            data-showing={content}
+            onPointerEnter={() => setHeld(true)}
+            onPointerLeave={() => setHeld(false)}
+            onFocus={() => setHeld(true)}
+            onBlur={() => setHeld(false)}
+          >
+            {content === 'confirmation' ? (
+              <>
+                <span className={styles.pin}>
+                  <Icon name="push-pin" />
+                </span>
+                <span className={styles.text}>
+                  <span className={styles.message} role="status">
+                    Pinned to {groupName}
+                  </span>
+                  <span className={styles.page}>{place ? `${page} · ${place}` : page}</span>
+                </span>
+                <Button variant="ghost" size="sm" onClick={openGroups}>
+                  Change
+                </Button>
+              </>
+            ) : (
+              <>
+                <SearchField
+                  ref={filter}
+                  variant="inset"
+                  label={`Pin ${page} to a group`}
+                  placeholder={`Pin “${page}” to…`}
+                  role="combobox"
+                  aria-expanded
+                  aria-controls={`${id}-groups`}
+                  aria-activedescendant={naming ? undefined : optionId(at)}
+                  value={query}
+                  onValueChange={next => {
+                    setQuery(next);
+                    setActive(0);
+                  }}
+                  onKeyDown={onKeyDown}
+                />
+                <div role="separator" className={menuStyles.divider} />
+                <div
+                  id={`${id}-groups`}
+                  role="listbox"
+                  tabIndex={-1}
+                  aria-label="Groups"
+                  className={styles.list}
+                  // Clicking a group must not take focus from the filter.
+                  onMouseDown={event => {
+                    if (!(event.target instanceof HTMLInputElement)) {
+                      event.preventDefault();
+                    }
+                  }}
+                >
+                  {options.map((option, index) => (
+                    <div
+                      key={option.id ?? ''}
+                      id={optionId(index)}
+                      role="option"
+                      tabIndex={-1}
+                      aria-selected={option.id === group}
+                      {...rowAttributes({})}
+                      {...(index === at && !naming ? { 'data-highlighted': '' } : {})}
+                      onPointerMove={() => setActive(index)}
+                      onClick={() => choose(index)}
+                    >
+                      <RowContent
+                        start={
+                          option.id === group ? (
+                            <span className={menuStyles.lead}>
+                              <Icon name="check" label="Pinned here" />
+                            </span>
+                          ) : (
+                            <span className={styles.lead} />
+                          )
+                        }
+                        count={index === at && !naming ? undefined : option.count}
+                        end={index === at && !naming ? <ItemEnd shortcut={['↵']} /> : null}
+                      >
+                        {option.name}
+                      </RowContent>
+                    </div>
+                  ))}
+                  <div role="separator" className={menuStyles.divider} />
+                  {naming ? (
+                    <label {...rowAttributes({})} data-highlighted="">
+                      <span className={menuStyles.lead}>
+                        <Icon name="plus" />
+                      </span>
+                      <input
+                        ref={nameField}
+                        className={styles.name}
+                        aria-label="Name the new group"
+                        placeholder="Group name"
+                        defaultValue={query.trim()}
+                        autoComplete="off"
+                        onBlur={() => setNaming(false)}
+                        onKeyDown={event => {
+                          const name = event.currentTarget.value.trim();
+                          if (event.key === 'Enter' && name) {
+                            // Or the Enter would also press the pin button that takes the focus.
+                            event.preventDefault();
+                            onCreateGroup(name);
+                            confirm();
+                          } else if (event.key === 'Escape') {
+                            event.stopPropagation();
+                            filter.current?.focus();
+                          }
+                        }}
+                      />
+                    </label>
+                  ) : (
+                    <div
+                      id={optionId(options.length)}
+                      role="option"
+                      tabIndex={-1}
+                      aria-selected={false}
+                      {...rowAttributes({})}
+                      {...(at === options.length ? { 'data-highlighted': '' } : {})}
+                      onPointerMove={() => setActive(options.length)}
+                      onClick={() => setNaming(true)}
+                    >
+                      <RowContent icon="plus">New group…</RowContent>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </BasePopover.Popup>
+        </BasePopover.Positioner>
+      </BasePopover.Portal>
+    </BasePopover.Root>
+  );
+}

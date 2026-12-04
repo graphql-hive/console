@@ -61,6 +61,29 @@ export function usePins(organization: string, empty = false) {
   return {
     ids: [...layout.ungrouped, ...layout.groups.flatMap(group => group.pins)],
     setPinned,
+    groups: layout.groups.map(group => ({
+      id: group.id,
+      name: group.name,
+      count: group.pins.length,
+    })),
+    groupOf: (id: string) => layout.groups.find(group => group.pins.includes(id))?.id,
+    move: (id: string, to: string | undefined) =>
+      change(now => {
+        const rest = without(now, id);
+        return to
+          ? {
+              ...rest,
+              groups: rest.groups.map(group =>
+                group.id === to ? { ...group, pins: [...group.pins, id] } : group,
+              ),
+            }
+          : { ...rest, ungrouped: [...rest.ungrouped, id] };
+      }),
+    createGroupWith: (name: string, id: string) =>
+      change(now => ({
+        ...without(now, id),
+        groups: [{ id: `group-${Date.now()}`, name, pins: [id] }, ...without(now, id).groups],
+      })),
     navigator: (handlers: Handlers): NavigatorPins => ({
       ...handlers,
       ungrouped: resolve(layout.ungrouped),
