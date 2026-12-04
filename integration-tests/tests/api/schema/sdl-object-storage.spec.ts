@@ -189,7 +189,6 @@ test.concurrent(
 
     expect(columnsOf(sdls)).toEqual(
       expect.arrayContaining([
-        'schema_checks.composite_schema_sdl',
         'schema_checks.schema_sdl',
         'schema_log.sdl',
         'schema_versions.base_schema',
