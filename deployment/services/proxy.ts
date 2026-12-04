@@ -98,6 +98,14 @@ export function deployProxy({
         retriable: true,
       },
       {
+        name: 'legacy-sdl',
+        path: '/sdl/v1',
+        customRewrite: '/sdl/v1',
+        service: graphql.service,
+        requestTimeout: '60s',
+        retriable: true,
+      },
+      {
         name: 'auth',
         path: '/auth-api',
         customRewrite: '/auth-api',
