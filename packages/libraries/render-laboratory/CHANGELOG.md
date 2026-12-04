@@ -1,5 +1,20 @@
 # @graphql-yoga/render-graphiql
 
+## 0.2.1
+
+### Patch Changes
+
+- [#9039](https://github.com/graphql-hive/console/pull/9039)
+  [`b4a53c9`](https://github.com/graphql-hive/console/commit/b4a53c9029f8a086c7558654174813ebc5897b65)
+  Thanks [@dependabot](https://github.com/apps/dependabot)! - Update DOMPurify to 3.5.0 to address
+  [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j) and
+  [GHSA-qm7q-q8h9-jg8q](https://github.com/advisories/GHSA-qm7q-q8h9-jg8q).
+
+- Updated dependencies
+  [[`b4a53c9`](https://github.com/graphql-hive/console/commit/b4a53c9029f8a086c7558654174813ebc5897b65),
+  [`eb5bf49`](https://github.com/graphql-hive/console/commit/eb5bf490aa55da483a14fd08f1f9074f0e63e631)]:
+  - @graphql-hive/laboratory@0.4.2
+
 ## 0.2.0
 
 ### Minor Changes
