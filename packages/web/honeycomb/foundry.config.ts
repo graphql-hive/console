@@ -49,6 +49,7 @@ export default defineConfig({
       children: [{ label: 'Tooltip' }, { label: 'Popover' }, { label: 'Menu' }],
     },
     { label: 'Flows', children: [{ label: 'MovingAround' }] },
+    { label: 'Screens', children: [{ label: 'Shell' }] },
     {
       label: 'Forms',
       children: [
