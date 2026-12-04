@@ -1,0 +1,83 @@
+import { typography, vars } from '@graphql-hive/design-tokens';
+import { style } from '@vanilla-extract/css';
+import { recipe } from '@vanilla-extract/recipes';
+import { focusRing } from '../styles/focus';
+import { layered } from '../styles/layered';
+import { transition } from '../styles/motion';
+import * as reset from '../styles/reset.css';
+
+const edge = `inset 0 0 0 1px ${vars.border.control}`;
+
+export const field = recipe({
+  base: [
+    reset.box,
+    layered({
+      ...typography.body,
+      ...transition('box-shadow'),
+      display: 'flex',
+      alignItems: 'center',
+      gap: vars.space[2],
+      height: '2rem',
+      paddingInline: vars.space[2.5],
+      borderRadius: vars.radius.md,
+      color: vars.text.tertiary,
+      cursor: 'text',
+    }),
+  ],
+  variants: {
+    variant: {
+      plain: {},
+      inset: layered({
+        background: vars.bg.inset,
+        selectors: { '&:focus-within': { boxShadow: edge } },
+      }),
+      raised: layered({
+        ...typography.bodyDense,
+        paddingInline: `${vars.space[2.5]} ${vars.space[2]}`,
+        background: vars.bg.surface,
+        boxShadow: vars.shadow.lift,
+        selectors: { '&:focus-within': { boxShadow: `${edge}, ${vars.shadow.lift}` } },
+      }),
+      bar: layered({
+        height: '2.75rem',
+        paddingInline: vars.space[4],
+        borderRadius: 0,
+        boxShadow: `inset 0 -1px 0 ${vars.border.default}`,
+      }),
+    },
+  },
+});
+
+export const input = style([
+  reset.box,
+  layered({
+    flex: 1,
+    minWidth: 0,
+    outline: 0,
+    color: vars.text.primary,
+    selectors: {
+      '&::placeholder': { color: vars.text.tertiary },
+    },
+  }),
+]);
+
+export const count = style([
+  reset.box,
+  layered({ ...typography.codeSmall, flex: 'none', whiteSpace: 'nowrap' }),
+]);
+
+export const clear = style([
+  reset.box,
+  layered({
+    ...focusRing,
+    ...transition('color'),
+    display: 'flex',
+    flex: 'none',
+    borderRadius: vars.radius.xs,
+    cursor: 'pointer',
+    selectors: {
+      ...focusRing.selectors,
+      '&:hover': { color: vars.text.primary },
+    },
+  }),
+]);

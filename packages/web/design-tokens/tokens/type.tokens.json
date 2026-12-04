@@ -238,6 +238,44 @@
         }
       }
     },
+    "body-large": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.5,
+          "unit": "rem"
+        },
+        "$description": "Line height of the body-large text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1542:14674"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "Font size of the body-large text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1542:14673"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight of the body-large text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1542:14675"
+          }
+        }
+      }
+    },
     "body-strong": {
       "line-height": {
         "$type": "dimension",
@@ -1339,6 +1377,25 @@
       "$extensions": {
         "com.figma": {
           "id": "S:7771af6a97c042d04b6754bfba15f4e2052d938c,"
+        }
+      }
+    },
+    "body-large": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.body-large.size}",
+        "fontWeight": "{type.body-large.weight}",
+        "lineHeight": 1.5,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "The query in the command menu, the one field that is the whole point of its panel. 16/24, 400.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:3a1a39c3289c8fa861c0ccbf7c39aaec434cfc93,"
         }
       }
     },

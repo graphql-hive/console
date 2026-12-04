@@ -1,0 +1,72 @@
+import { forwardRef, useRef, type ComponentPropsWithoutRef } from 'react';
+import { Icon } from '../icon/icon';
+import { KeyCombo } from '../kbd/kbd';
+import * as styles from './search-field.css';
+
+export type SearchFieldProps = Omit<
+  ComponentPropsWithoutRef<'input'>,
+  'className' | 'style' | 'children' | 'type' | 'value' | 'onChange'
+> & {
+  /**
+   * Figma's `style`. `plain` has no surface, for the top of a menu; `inset` is a filled field for
+   * menus and panels; `raised` floats, with a shadow; `bar` runs edge to edge at the top of a
+   * floating panel, with a rule under it and the icon at the end.
+   */
+  variant?: 'plain' | 'inset' | 'raised' | 'bar';
+  value: string;
+  onValueChange: (value: string) => void;
+  /** Names the field for assistive technology. The placeholder is not a name. */
+  label: string;
+  /** Where the person is in the matches, such as "1 of 3". */
+  count?: string;
+  /** The keys that focus the field, shown while it is empty. */
+  shortcut?: readonly string[];
+};
+
+/** A search input. It only holds the text: the host does the searching. */
+export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
+  { variant = 'plain', value, onValueChange, label, count, shortcut, ...rest },
+  ref,
+) {
+  const inner = useRef<HTMLInputElement | null>(null);
+  const clear = value ? (
+    <button
+      type="button"
+      className={styles.clear}
+      aria-label="Clear"
+      onClick={() => {
+        onValueChange('');
+        inner.current?.focus();
+      }}
+    >
+      <Icon name="x" />
+    </button>
+  ) : null;
+
+  return (
+    <label className={styles.field({ variant })}>
+      {variant === 'bar' ? null : <Icon name="magnifying-glass" />}
+      <input
+        ref={element => {
+          inner.current = element;
+          if (typeof ref === 'function') {
+            ref(element);
+          } else if (ref) {
+            ref.current = element;
+          }
+        }}
+        autoComplete="off"
+        spellCheck={false}
+        {...rest}
+        type="text"
+        aria-label={label}
+        className={styles.input}
+        value={value}
+        onChange={event => onValueChange(event.target.value)}
+      />
+      {count ? <span className={styles.count}>{count}</span> : null}
+      {shortcut && !value ? <KeyCombo keys={shortcut} size="sm" /> : null}
+      {clear ?? (variant === 'bar' ? <Icon name="magnifying-glass" /> : null)}
+    </label>
+  );
+});

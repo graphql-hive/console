@@ -38,6 +38,7 @@ export default defineConfig({
         { label: 'Sidebar' },
         { label: 'ContextButton' },
         { label: 'Navigator' },
+        { label: 'CommandMenu' },
         { label: 'SearchTrigger' },
         { label: 'UserMenu' },
         { label: 'Header' },
@@ -47,7 +48,12 @@ export default defineConfig({
     { label: 'Feedback', children: [{ label: 'Banner' }] },
     {
       label: 'Floating',
-      children: [{ label: 'Tooltip' }, { label: 'Popover' }, { label: 'Menu' }],
+      children: [
+        { label: 'Tooltip' },
+        { label: 'Popover' },
+        { label: 'Menu' },
+        { label: 'MenuTabs' },
+      ],
     },
     { label: 'Flows', children: [{ label: 'MovingAround' }] },
     { label: 'Screens', children: [{ label: 'Shell' }] },
@@ -56,6 +62,7 @@ export default defineConfig({
       children: [
         { label: 'Field' },
         { label: 'Input' },
+        { label: 'SearchField' },
         { label: 'Textarea' },
         { label: 'Checkbox' },
         { label: 'Toggle' },

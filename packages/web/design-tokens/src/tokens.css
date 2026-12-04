@@ -141,6 +141,9 @@
   --hc-type-body-dense-line-height: 1.125rem;
   --hc-type-body-dense-size: 0.8125rem;
   --hc-type-body-dense-weight: 400;
+  --hc-type-body-large-line-height: 1.5rem;
+  --hc-type-body-large-size: 1rem;
+  --hc-type-body-large-weight: 400;
   --hc-type-body-strong-line-height: 1.25rem;
   --hc-type-body-strong-size: 0.875rem;
   --hc-type-body-strong-weight: 500;

@@ -38,9 +38,11 @@ switches, and <kbd>esc</kbd> goes back to places; a second <kbd>esc</kbd> closes
 Pass `headerOffset.md` as `sideOffset`, so the panel opens 4px under the bar with its left edge at
 the Context button.
 
+## Typing
+
+Pass `onType` and a letter typed in places closes the panel and hands the text over, so the host can
+open the CommandMenu with it on the Places tab.
+
 ## Not built yet
 
-- Typing in places does not hand off to ⌘K. That comes with the CommandMenu.
-- The Pinned bar calls `pinned.onOpen`; the pins views come with Pins.
-- The find field in the switcher is drawn here. It becomes the Search field component (`bar`) when
-  that is built with the CommandMenu.
+The Pinned bar calls `pinned.onOpen`; the pins views come with Pins.

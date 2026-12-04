@@ -3,6 +3,13 @@ export { Banner, type BannerProps } from './banner/banner';
 export { Button, type ButtonProps, type ButtonSplit } from './button/button';
 export { Card, type CardProps } from './card/card';
 export { Checkbox, type CheckboxProps } from './checkbox/checkbox';
+export {
+  CommandMenu,
+  type CommandMenuGroup,
+  type CommandMenuItem,
+  type CommandMenuProps,
+  type CommandMenuTab,
+} from './command-menu/command-menu';
 export { ContextButton, type ContextButtonProps } from './context-button/context-button';
 export { Count, type CountProps } from './count/count';
 export { Field, type FieldProps } from './field/field';
@@ -49,6 +56,7 @@ export {
   type MenuPanelHeadProps,
   type MenuSkeletonRowProps,
 } from './menu/menu-panel';
+export { MenuTab, MenuTabs, type MenuTabProps, type MenuTabsProps } from './menu-tabs/menu-tabs';
 export {
   Navigator,
   type NavigatorGraph,
@@ -60,6 +68,7 @@ export {
 } from './navigator/navigator';
 export { Popover, type PopoverProps } from './popover/popover';
 export { Row, type RowProps } from './row/row';
+export { SearchField, type SearchFieldProps } from './search-field/search-field';
 export { SearchTrigger, type SearchTriggerProps } from './search-trigger/search-trigger';
 export {
   Segment,

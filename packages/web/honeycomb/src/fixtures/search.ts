@@ -1,0 +1,135 @@
+import type { CommandMenuGroup, CommandMenuItem } from '../command-menu/command-menu';
+import type { NavigatorPlace } from '../navigator/navigator';
+import { projectsOf } from './places';
+
+export type SearchResult = CommandMenuItem & {
+  /** Where choosing it goes. Left out for the organization's own pages. */
+  place?: NavigatorPlace;
+  /** Other words it is found by. */
+  keywords?: string[];
+};
+
+const saved = (
+  id: string,
+  icon: SearchResult['icon'],
+  title: string,
+  type: string,
+): SearchResult => ({
+  id,
+  icon,
+  title,
+  type,
+  subtitle: 'storefront-api / production',
+  place: { project: 'storefront-api', target: 'production', graph: 'default' },
+});
+
+/** Everything ⌘K can find in an organization: its places, a few pages and a few saved things. */
+export function everything(organization: string): SearchResult[] {
+  const places = (projectsOf[organization] ?? []).flatMap(project => [
+    {
+      id: project.name,
+      icon: 'cube' as const,
+      title: project.name,
+      subtitle: organization,
+      type: 'Project',
+      place: { project: project.name },
+    },
+    ...project.targets.flatMap(target => [
+      {
+        id: `${project.name}/${target.name}`,
+        icon: 'target' as const,
+        title: target.name,
+        subtitle: project.name,
+        type: 'Target',
+        place: { project: project.name, target: target.name },
+      },
+      ...target.graphs
+        .filter(graph => graph.contract)
+        .map(graph => ({
+          id: `${project.name}/${target.name}/${graph.name}`,
+          icon: 'brackets-curly' as const,
+          title: graph.name,
+          subtitle: `${project.name} / ${target.name}`,
+          type: 'Contract',
+          place: { project: project.name, target: target.name, graph: graph.name },
+        })),
+    ]),
+  ]);
+
+  if (organization !== 'acme') {
+    return [
+      {
+        id: 'page:projects',
+        icon: 'cube',
+        title: 'Projects',
+        subtitle: organization,
+        type: 'Page',
+      },
+      ...places,
+    ];
+  }
+
+  return [
+    saved('insights:ios', 'chart-line-up', 'Insights · iOS clients, last 7 days', 'Insights'),
+    saved('alert:p95', 'bell-ringing', 'Alert · p95 latency over 800ms', 'Alert rule'),
+    saved('check:users', 'check-circle', 'Check · users subgraph', 'Check'),
+    { id: 'page:projects', icon: 'cube', title: 'Projects', subtitle: organization, type: 'Page' },
+    {
+      id: 'page:cdn',
+      icon: 'globe',
+      title: 'CDN',
+      subtitle: 'storefront-api / production',
+      type: 'Page',
+      keywords: ['connect'],
+      place: { project: 'storefront-api', target: 'production', graph: 'default' },
+    },
+    {
+      id: 'page:composition',
+      icon: 'graph',
+      title: 'Composition',
+      subtitle: 'storefront-api',
+      type: 'Page',
+      keywords: ['version', 'upgrade'],
+      place: { project: 'storefront-api' },
+    },
+    ...places,
+  ];
+}
+
+/** What the signed-in person has pinned to start with. */
+export const startingPins = [
+  'storefront-api/production',
+  'insights:ios',
+  'storefront-api/production/public-api',
+  'alert:p95',
+  'check:users',
+  'billing',
+  'inventory/staging',
+];
+
+const matches = (item: SearchResult, query: string) =>
+  [item.title, item.subtitle ?? '', ...(item.keywords ?? [])].some(text =>
+    text.toLowerCase().includes(query),
+  );
+
+/**
+ * The groups ⌘K shows: with no query your pins (or every place, on the Places tab), and with one
+ * the pins that match, then the places that match.
+ */
+export function search(
+  organization: string,
+  pins: readonly string[],
+  query: string,
+  tab: string,
+): CommandMenuGroup[] {
+  const text = query.trim().toLowerCase();
+  const all = everything(organization).map(item => ({ ...item, pinned: pins.includes(item.id) }));
+  const found = text ? all.filter(item => matches(item, text)) : all;
+  const pinned = pins.flatMap(id => found.filter(item => item.id === id));
+  const places = found.filter(item => !item.pinned);
+
+  return [
+    { label: 'Pinned', items: tab === 'places' ? [] : pinned },
+    { label: 'Places', items: tab === 'pinned' || (!text && tab === 'all') ? [] : places },
+  ];
+}

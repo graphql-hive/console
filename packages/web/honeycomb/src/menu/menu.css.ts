@@ -171,10 +171,13 @@ export const action = style([
     ...transition('color'),
     display: 'flex',
     flex: 'none',
+    borderRadius: vars.radius.xs,
     color: vars.text.secondary,
     cursor: 'pointer',
     selectors: {
-      '&:hover': { color: vars.text.primary },
+      '&:is(:hover, [data-active])': { color: vars.text.primary },
+      // Inside the icon's box, because the actions strip clips what is outside it.
+      '&[data-active]': { background: vars.fill.neutral },
     },
   }),
 ]);

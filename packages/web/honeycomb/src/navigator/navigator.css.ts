@@ -162,34 +162,6 @@ export const pinnedArrow = style([
 
 export const spacer = style([reset.box, layered({ flex: 1 })]);
 
-export const search = style([
-  reset.box,
-  layered({
-    display: 'flex',
-    flex: 'none',
-    alignItems: 'center',
-    gap: vars.space[2],
-    height: '2.75rem',
-    paddingInline: vars.space[4],
-    boxShadow: `inset 0 -1px 0 ${vars.border.default}`,
-    color: vars.text.tertiary,
-  }),
-]);
-
-export const searchInput = style([
-  reset.box,
-  layered({
-    ...typography.body,
-    flex: 1,
-    minWidth: 0,
-    outline: 0,
-    color: vars.text.primary,
-    selectors: {
-      '&::placeholder': { color: vars.text.tertiary },
-    },
-  }),
-]);
-
 export const organizations = style([
   reset.box,
   layered({

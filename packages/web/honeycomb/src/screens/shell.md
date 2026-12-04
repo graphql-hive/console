@@ -10,6 +10,9 @@ the page layouts fill it.
   the operating system.
 - Open the Context button. Pick a project, a target or a graph and the Context button and the
   Sidebar follow. All projects goes back to the organization.
+- Press <kbd>⌘</kbd> <kbd>K</kbd> or click the search. Type to find a pin, page, project, target or
+  graph; <kbd>↵</kbd> goes there. With the Navigator open, just start typing and the search takes
+  over on its Places tab.
 - Switch organization from the Navigator (click the name at its top left) or from the avatar's menu.
 - Move around with the Sidebar, and collapse it with <kbd>⌘</kbd> <kbd>\</kbd>.
 - The `scope` control sets where you start. Each kind of place remembers where you were in it.
@@ -17,5 +20,5 @@ the page layouts fill it.
 
 ## Not wired yet
 
-Pins, the search, Feedback and the bell open nothing. Their panels (Pins, CommandMenu, Feedback
-panel, Activity panel) are built next and wired in here as they land.
+Pins, Feedback and the bell open nothing. Their panels (Pins, Feedback panel, Activity panel) are
+built next and wired in here as they land.

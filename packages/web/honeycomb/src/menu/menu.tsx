@@ -179,10 +179,19 @@ export type MenuItemProps = RowProps & {
   onClick?: () => void;
 };
 
-type ItemEndProps = Pick<MenuItemProps, 'shortcut' | 'selected' | 'trailingIcon' | 'actions'>;
+type ItemEndProps = Pick<MenuItemProps, 'shortcut' | 'selected' | 'trailingIcon' | 'actions'> & {
+  /** The action the keyboard is on, for a list that reaches actions with the arrow keys. */
+  activeAction?: number;
+};
 
 /** The end of an item row: shortcut, check, trailing icon and hover actions. */
-export function ItemEnd({ shortcut, selected, trailingIcon, actions }: ItemEndProps): ReactElement {
+export function ItemEnd({
+  shortcut,
+  selected,
+  trailingIcon,
+  actions,
+  activeAction,
+}: ItemEndProps): ReactElement {
   return (
     <>
       {shortcut ? <KeyCombo keys={shortcut} size="sm" /> : null}
@@ -198,13 +207,14 @@ export function ItemEnd({ shortcut, selected, trailingIcon, actions }: ItemEndPr
       ) : null}
       {actions ? (
         <span className={styles.actions} data-count={actions.length}>
-          {actions.map(action => (
+          {actions.map((action, index) => (
             <button
               key={action.label}
               type="button"
               tabIndex={-1}
               aria-label={action.label}
               className={styles.action}
+              {...(index === activeAction ? { 'data-active': '' } : {})}
               onClick={event => {
                 event.stopPropagation();
                 action.onClick();

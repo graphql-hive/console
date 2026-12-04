@@ -1,0 +1,333 @@
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import { Dialog as BaseDialog } from '@base-ui/react/dialog';
+import { Icon, type IconName } from '../icon/icon';
+import { Kbd } from '../kbd/kbd';
+import { MenuTab, MenuTabs } from '../menu-tabs/menu-tabs';
+import {
+  ItemEnd,
+  MenuSectionHead,
+  rowAttributes,
+  RowContent,
+  type MenuItemAction,
+} from '../menu/menu';
+import { MenuEmptyState, MenuFooter, MenuHint, MenuSkeletonRow } from '../menu/menu-panel';
+import * as floating from '../floating/floating.css';
+import * as styles from './command-menu.css';
+
+export type CommandMenuItem = {
+  id: string;
+  icon: IconName;
+  title: string;
+  /** Where it lives, such as the project and target. */
+  subtitle?: string;
+  /** What kind of thing it is: Target, Contract, Page. */
+  type: string;
+  /** Whether the person has pinned it. Decides which pin action the row offers. */
+  pinned?: boolean;
+};
+
+export type CommandMenuGroup = { label: string; items: readonly CommandMenuItem[] };
+
+export type CommandMenuTab = {
+  value: string;
+  label: string;
+  /** Shown as a chip, for a number worth noticing such as your pins. */
+  count?: number;
+};
+
+export type CommandMenuProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  query: string;
+  onQueryChange: (query: string) => void;
+  placeholder?: string;
+  /** Filters under the search row. Leave them out for one unfiltered list. */
+  tabs?: readonly CommandMenuTab[];
+  tab?: string;
+  onTabChange?: (tab: string) => void;
+  /** The results for the query and tab, already filtered and grouped by the host. */
+  groups: readonly CommandMenuGroup[];
+  /** Shows placeholder rows while the host is searching. */
+  loading?: boolean;
+  /** A result was chosen. The menu closes. */
+  onSelect: (item: CommandMenuItem) => void;
+  /** Adds the copy link action to rows. */
+  onCopyLink?: (item: CommandMenuItem) => void;
+  /** Adds the pin or unpin action to rows. */
+  onPinChange?: (item: CommandMenuItem, pinned: boolean) => void;
+};
+
+const skeleton = ['medium', 'long', 'short', 'long', 'medium'] as const;
+
+/**
+ * The ⌘K menu: a search row, filter tabs and grouped results, over a scrim. It holds no data and
+ * does no searching; the host passes the results for the query it is given.
+ */
+export function CommandMenu({
+  open,
+  onOpenChange,
+  query,
+  onQueryChange,
+  placeholder = 'Jump to a pin, page, project, target or graph',
+  tabs,
+  tab,
+  onTabChange,
+  groups,
+  loading = false,
+  onSelect,
+  onCopyLink,
+  onPinChange,
+}: CommandMenuProps): ReactElement {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [active, setActive] = useState(0);
+  // The action of the active row the arrow keys are on, or -1 for the row itself.
+  const [action, setAction] = useState(-1);
+  const [copied, setCopied] = useState<string>();
+
+  const items = groups.flatMap(group => group.items);
+  const at = Math.min(active, items.length - 1);
+  const current = items[at];
+  const showing = loading
+    ? 'loading'
+    : items.length > 0
+      ? 'results'
+      : query.trim()
+        ? 'none'
+        : 'idle';
+
+  useEffect(() => {
+    if (!open) {
+      setActive(0);
+      setAction(-1);
+      setCopied(undefined);
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!copied) {
+      return;
+    }
+    const timer = setTimeout(() => setCopied(undefined), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const optionId = (item: CommandMenuItem) => `${id}-${item.id}`;
+
+  useEffect(() => {
+    if (current) {
+      document.getElementById(`${id}-${current.id}`)?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [id, current]);
+
+  const actionsOf = (item: CommandMenuItem): MenuItemAction[] => {
+    const actions: MenuItemAction[] = [];
+    if (onCopyLink) {
+      actions.push({
+        icon: 'link',
+        label: 'Copy link',
+        onClick: () => {
+          onCopyLink(item);
+          setCopied(item.id);
+          setAction(-1);
+        },
+      });
+    }
+    if (onPinChange) {
+      actions.push(
+        item.pinned
+          ? { icon: 'push-pin-slash', label: 'Unpin', onClick: () => onPinChange(item, false) }
+          : { icon: 'push-pin', label: 'Pin', onClick: () => onPinChange(item, true) },
+      );
+    }
+    return actions;
+  };
+
+  const choose = (item: CommandMenuItem) => {
+    onSelect(item);
+    onOpenChange(false);
+  };
+
+  const move = (to: number) => {
+    setActive(Math.max(0, Math.min(to, items.length - 1)));
+    setAction(-1);
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    const actions = current ? actionsOf(current) : [];
+    const field = event.currentTarget;
+    if (event.key === 'ArrowDown') {
+      move(at + 1);
+    } else if (event.key === 'ArrowUp') {
+      move(at - 1);
+    } else if (event.key === 'Enter') {
+      if (!current) {
+        return;
+      }
+      const chosen = actions[action];
+      if (chosen) {
+        chosen.onClick();
+      } else {
+        choose(current);
+      }
+    } else if (event.key === 'ArrowRight') {
+      // The Right arrow still moves the caret until it is at the end of the query.
+      if (field.selectionStart !== field.value.length || copied === current?.id) {
+        return;
+      }
+      setAction(Math.min(action + 1, actions.length - 1));
+    } else if (event.key === 'ArrowLeft' && action >= 0) {
+      setAction(action - 1);
+    } else {
+      return;
+    }
+    event.preventDefault();
+  };
+
+  return (
+    <BaseDialog.Root open={open} onOpenChange={next => onOpenChange(next)}>
+      <BaseDialog.Portal>
+        <BaseDialog.Backdrop className={styles.scrim} />
+        <BaseDialog.Popup
+          aria-label="Search"
+          initialFocus={input}
+          className={`${floating.floating({ kind: 'panel' })} ${styles.popup}`}
+        >
+          <label className={styles.search}>
+            <Icon name="magnifying-glass" />
+            <input
+              ref={input}
+              className={styles.input}
+              role="combobox"
+              aria-expanded
+              aria-controls={`${id}-results`}
+              aria-activedescendant={
+                current && showing === 'results' ? optionId(current) : undefined
+              }
+              aria-label="Search"
+              placeholder={placeholder}
+              autoComplete="off"
+              spellCheck={false}
+              value={query}
+              onChange={event => {
+                onQueryChange(event.target.value);
+                move(0);
+              }}
+              onKeyDown={onKeyDown}
+            />
+            <Kbd>esc</Kbd>
+          </label>
+          {tabs && tab !== undefined ? (
+            // A tab picked with the pointer hands focus back to the query, so typing carries on.
+            <div className={styles.tabs} onClick={() => input.current?.focus()}>
+              <MenuTabs
+                value={tab}
+                onValueChange={next => {
+                  onTabChange?.(next);
+                  move(0);
+                }}
+                label="Show"
+              >
+                {tabs.map(item => (
+                  <MenuTab key={item.value} value={item.value} count={item.count} countChip>
+                    {item.label}
+                  </MenuTab>
+                ))}
+              </MenuTabs>
+            </div>
+          ) : null}
+          <div
+            id={`${id}-results`}
+            role="listbox"
+            tabIndex={-1}
+            aria-label="Results"
+            aria-busy={loading}
+            className={styles.results}
+            data-keyboard=""
+            // Clicking a result must not take focus from the query.
+            onMouseDown={event => event.preventDefault()}
+          >
+            {showing === 'loading'
+              ? skeleton.map((length, index) => (
+                  <MenuSkeletonRow key={index} lines="two" length={length} />
+                ))
+              : null}
+            {showing === 'none' ? (
+              <MenuEmptyState icon="magnifying-glass" title={`Nothing matches “${query.trim()}”`}>
+                Check the spelling, or try the name of a project, target, graph or page. Search
+                looks in this organization only.
+              </MenuEmptyState>
+            ) : null}
+            {showing === 'idle' ? (
+              <MenuEmptyState icon="push-pin" title="No pins yet">
+                Pin a page from its toolbar, or a project, target or graph from its row here, and it
+                shows up in this list. Type to search this organization.
+              </MenuEmptyState>
+            ) : null}
+            {showing === 'results'
+              ? groups.map(group =>
+                  group.items.length === 0 ? null : (
+                    <div
+                      key={group.label}
+                      role="group"
+                      aria-label={group.label}
+                      className={styles.group}
+                    >
+                      <MenuSectionHead>{group.label}</MenuSectionHead>
+                      {group.items.map(item => {
+                        const isActive = item.id === current?.id;
+                        const isCopied = item.id === copied;
+                        return (
+                          <div
+                            key={item.id}
+                            id={optionId(item)}
+                            role="option"
+                            tabIndex={-1}
+                            aria-selected={isActive}
+                            {...rowAttributes({})}
+                            {...(isActive ? { 'data-highlighted': '' } : {})}
+                            onPointerMove={() => {
+                              if (!isActive) {
+                                move(items.indexOf(item));
+                              }
+                            }}
+                            onClick={() => choose(item)}
+                          >
+                            <RowContent
+                              icon={item.icon}
+                              subtitle={item.subtitle}
+                              type={isCopied ? 'Link copied' : item.type}
+                              end={
+                                isCopied ? (
+                                  <span className={styles.copied}>
+                                    <Icon name="check" />
+                                  </span>
+                                ) : (
+                                  <ItemEnd
+                                    actions={actionsOf(item) as never}
+                                    activeAction={isActive ? action : undefined}
+                                  />
+                                )
+                              }
+                            >
+                              {item.title}
+                            </RowContent>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ),
+                )
+              : null}
+          </div>
+          <MenuFooter>
+            <MenuHint keys={['↑', '↓']}>navigate</MenuHint>
+            <MenuHint keys={['↵']}>open</MenuHint>
+            <MenuHint keys={['→']}>actions</MenuHint>
+            <MenuHint keys={['esc']}>close</MenuHint>
+          </MenuFooter>
+        </BaseDialog.Popup>
+      </BaseDialog.Portal>
+    </BaseDialog.Root>
+  );
+}

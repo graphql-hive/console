@@ -3661,6 +3661,36 @@
       }
     },
     {
+      "id": "VariableID:1542:14674",
+      "name": "type/body-large/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the body-large text style, in px.",
+      "values": {
+        "77:1": 24
+      }
+    },
+    {
+      "id": "VariableID:1542:14673",
+      "name": "type/body-large/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the body-large text style, in px.",
+      "values": {
+        "77:1": 16
+      }
+    },
+    {
+      "id": "VariableID:1542:14675",
+      "name": "type/body-large/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the body-large text style.",
+      "values": {
+        "77:1": 400
+      }
+    },
+    {
       "id": "VariableID:1460:1901",
       "name": "type/body-strong/line-height",
       "type": "FLOAT",
@@ -4620,6 +4650,36 @@
         "fontFamily": "VariableID:77:5153",
         "lineHeight": "VariableID:1489:491",
         "fontWeight": "VariableID:1489:492"
+      }
+    },
+    {
+      "id": "S:3a1a39c3289c8fa861c0ccbf7c39aaec434cfc93,",
+      "name": "body-large",
+      "description": "The query in the command menu, the one field that is the whole point of its panel. 16/24, 400.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "Regular",
+        "variationSettings": {
+          "wght": 400,
+          "wdth": 100
+        }
+      },
+      "fontSize": 16,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1542:14673",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1542:14674",
+        "fontWeight": "VariableID:1542:14675"
       }
     },
     {

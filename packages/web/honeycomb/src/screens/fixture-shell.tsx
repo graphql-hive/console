@@ -1,10 +1,12 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { AvatarButton } from '../avatar/avatar';
 import { Button } from '../button/button';
+import { CommandMenu } from '../command-menu/command-menu';
 import { ContextButton } from '../context-button/context-button';
 import { contexts, links, organizations, user } from '../fixtures/account';
 import type { Scope } from '../fixtures/navigation';
 import { docs, memberships, projectsOf } from '../fixtures/places';
+import { everything, search, startingPins } from '../fixtures/search';
 import { useFoundryTheme } from '../fixtures/use-foundry-theme';
 import { usePlace, type Location } from '../fixtures/use-place';
 import { Header, headerOffset } from '../header/header';
@@ -50,6 +52,15 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
     setOrganization(name);
     setPlace({});
   };
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState('');
+  const [tab, setTab] = useState('all');
+  const [pins, setPins] = useState(startingPins);
+  const openSearch = (text = '', onTab = 'all') => {
+    setQuery(text);
+    setTab(onTab);
+    setSearching(true);
+  };
 
   return (
     <div className={styles.shell}>
@@ -86,12 +97,17 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
               },
             }}
             docs={docs}
-            pinned={{ count: 0, keys: ['⌘', 'P'], onOpen: noop }}
+            pinned={{ count: pins.length, keys: ['⌘', 'P'], onOpen: noop }}
             searchKeys={['⌘', 'K']}
+            onType={text => openSearch(text, 'places')}
           />
         }
         pins={<Button iconOnly variant="ghost" size="sm" icon="push-pin" label="Pins" />}
-        search={<SearchTrigger keys={['⌘', 'K']}>Search or jump to…</SearchTrigger>}
+        search={
+          <SearchTrigger keys={['⌘', 'K']} onClick={() => openSearch()}>
+            Search or jump to…
+          </SearchTrigger>
+        }
       >
         <Button iconOnly variant="ghost" size="sm" icon="megaphone" label="Feedback" />
         <Button
@@ -125,6 +141,27 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
           onLogOut={noop}
         />
       </Header>
+      <CommandMenu
+        open={searching}
+        onOpenChange={setSearching}
+        query={query}
+        onQueryChange={setQuery}
+        tabs={[
+          { value: 'all', label: 'All' },
+          { value: 'pinned', label: 'Pinned', count: pins.length },
+          { value: 'places', label: 'Places' },
+        ]}
+        tab={tab}
+        onTabChange={setTab}
+        groups={search(organization, pins, query, tab)}
+        onSelect={item =>
+          setPlace(everything(organization).find(at => at.id === item.id)?.place ?? {})
+        }
+        onCopyLink={noop}
+        onPinChange={(item, pinned) =>
+          setPins(now => (pinned ? [...now, item.id] : now.filter(id => id !== item.id)))
+        }
+      />
       <div className={styles.body}>
         <Sidebar
           label={here}

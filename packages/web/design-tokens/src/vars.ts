@@ -327,6 +327,14 @@ export const vars = {
       /** Font weight of the body-dense text style. */
       weight: 'var(--hc-type-body-dense-weight)',
     },
+    bodyLarge: {
+      /** Line height of the body-large text style, in px. */
+      lineHeight: 'var(--hc-type-body-large-line-height)',
+      /** Font size of the body-large text style, in px. */
+      size: 'var(--hc-type-body-large-size)',
+      /** Font weight of the body-large text style. */
+      weight: 'var(--hc-type-body-large-weight)',
+    },
     bodyStrong: {
       /** Line height of the body-strong text style, in px. */
       lineHeight: 'var(--hc-type-body-strong-line-height)',
@@ -597,6 +605,13 @@ export const typography = {
     fontSize: 'var(--hc-type-body-dense-strong-size)',
     fontWeight: 'var(--hc-type-body-dense-strong-weight)',
     lineHeight: 'var(--hc-type-body-dense-strong-line-height)',
+  },
+  /** The query in the command menu, the one field that is the whole point of its panel. 16/24, 400. */
+  bodyLarge: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-body-large-size)',
+    fontWeight: 'var(--hc-type-body-large-weight)',
+    lineHeight: 'var(--hc-type-body-large-line-height)',
   },
   /** Body text with emphasis, such as the current row in a menu. 14/20, 500. */
   bodyStrong: {

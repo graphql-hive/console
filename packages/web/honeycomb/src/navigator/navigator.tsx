@@ -28,6 +28,7 @@ import {
   type RowProps,
 } from '../menu/menu';
 import { MenuEmptyState, MenuFooter, MenuHint } from '../menu/menu-panel';
+import { SearchField } from '../search-field/search-field';
 import { useShortcut } from '../shortcut/use-shortcut';
 import * as floating from '../floating/floating.css';
 import * as styles from './navigator.css';
@@ -101,6 +102,8 @@ export type NavigatorProps = {
   pinned?: { count: number; keys?: readonly string[]; onOpen: () => void };
   /** The keys that open search, shown as a hint at the end of the footer. */
   searchKeys?: readonly string[];
+  /** The person started typing in places. The panel closes; open search with the text. */
+  onType?: (text: string) => void;
 };
 
 /**
@@ -317,6 +320,7 @@ function Places({
   docs,
   pinned,
   searchKeys,
+  onType,
   initialFocus,
   returned,
   close,
@@ -409,6 +413,13 @@ function Places({
       ?.focus();
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const typed = event.key.length === 1 && event.key !== ' ';
+    if (onType && typed && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      event.preventDefault();
+      onType(event.key);
+      close();
+      return;
+    }
     const row = event.target as HTMLElement;
     const columnElement = row.closest<HTMLElement>('[data-column]');
     if (row.dataset.index === undefined || !columnElement) {
@@ -709,26 +720,21 @@ function Organizations({
   return (
     <div onKeyDown={onKeyDown}>
       <OrganizationButton name={organization} expanded onClick={onBack} />
-      <label className={styles.search}>
-        <input
-          ref={input}
-          className={styles.searchInput}
-          role="combobox"
-          aria-expanded
-          aria-controls={`${id}-list`}
-          aria-activedescendant={count > 0 ? `${id}-${active}` : undefined}
-          aria-label="Find an organization"
-          placeholder="Find an organization"
-          autoComplete="off"
-          spellCheck={false}
-          value={query}
-          onChange={event => {
-            setQuery(event.target.value);
-            setIndex(0);
-          }}
-        />
-        <Icon name="magnifying-glass" />
-      </label>
+      <SearchField
+        ref={input}
+        variant="bar"
+        role="combobox"
+        aria-expanded
+        aria-controls={`${id}-list`}
+        aria-activedescendant={count > 0 ? `${id}-${active}` : undefined}
+        label="Find an organization"
+        placeholder="Find an organization"
+        value={query}
+        onValueChange={next => {
+          setQuery(next);
+          setIndex(0);
+        }}
+      />
       <div
         id={`${id}-list`}
         role="listbox"
