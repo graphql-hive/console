@@ -163,14 +163,14 @@ before. Enable it by setting all three variables on the worker, e.g. in `wrangle
 
 ```toml
 [vars]
-SDL_PROXY_BUCKET_ID = "r2"
-SDL_PROXY_FALLBACK_BUCKET_ID = "legacy"
+SDL_PROXY_BUCKET_ID = "comb"
+SDL_PROXY_FALLBACK_BUCKET_ID = "amber"
 SDL_PROXY_FALLBACK_API_ORIGIN = "https://hive.example.com"
 ```
 
 The ids must not be `artifacts`, `_health` or a UUID, as these paths are used by the CDN itself.
-Then point the API to it with `SDL_URL_BUCKET_PROXY_BASE_URL=<worker url>/r2` and
-`SDL_URL_FALLBACK_BASE_URL=<worker url>/legacy`. When the bucket is switched, the new bucket can get
+Then point the API to it with `SDL_URL_BUCKET_PROXY_BASE_URL=<worker url>/comb` and
+`SDL_URL_FALLBACK_BASE_URL=<worker url>/amber`. When the bucket is switched, the new bucket can get
 a new id, so URLs handed out for the old bucket keep working until they expire. The AWS Lambda build
 does not include the proxy.
 

@@ -4,11 +4,11 @@ import { routeRequest } from '../src/sdl-proxy/route';
 
 const config = {
   bucket: {
-    id: 'r2',
+    id: 'comb',
     endpoint: 'https://account.r2.cloudflarestorage.com',
     bucketName: 'artifacts',
   },
-  fallback: { id: 'legacy', apiOrigin: 'https://app.example.com' },
+  fallback: { id: 'amber', apiOrigin: 'https://app.example.com' },
 };
 
 const fallbackPath =
@@ -18,13 +18,13 @@ describe('routeRequest', () => {
   it('removes the bucket id from the path and keeps the encoding and query', () => {
     const route = routeRequest(
       new Request(
-        'https://cdn.example.com/r2/artifact/t/version/v/contracts/a%20b/sdl?X-Amz-Signature=a%2Fb',
+        'https://cdn.example.com/comb/artifact/t/version/v/contracts/a%20b/sdl?X-Amz-Signature=a%2Fb',
         { headers: { range: 'bytes=0-1' } },
       ),
-      ['r2', 'legacy'],
+      ['comb', 'amber'],
     );
 
-    expect(route?.bucketId).toEqual('r2');
+    expect(route?.bucketId).toEqual('comb');
     expect(route?.request.url).toEqual(
       'https://cdn.example.com/artifact/t/version/v/contracts/a%20b/sdl?X-Amz-Signature=a%2Fb',
     );
@@ -33,11 +33,11 @@ describe('routeRequest', () => {
 
   it.each([
     'https://cdn.example.com/',
-    'https://cdn.example.com/r2',
+    'https://cdn.example.com/comb',
     'https://cdn.example.com/other/sdl/a',
     'https://cdn.example.com/artifacts/v1/target/sdl',
   ])('does not route %s', url => {
-    expect(routeRequest(new Request(url), ['r2', 'legacy'])).toBeNull();
+    expect(routeRequest(new Request(url), ['comb', 'amber'])).toBeNull();
   });
 });
 
@@ -46,8 +46,10 @@ describe('createSdlProxyHandler', () => {
     const fetchFn = vi.fn(async () => new Response('sdl'));
     const handle = createSdlProxyHandler(config, fetchFn as unknown as typeof fetch);
 
-    await handle(new Request(`https://cdn.example.com/legacy${fallbackPath}`));
-    await handle(new Request('https://cdn.example.com/r2/sdl/org/sha256/abc?X-Amz-Signature=abc'));
+    await handle(new Request(`https://cdn.example.com/amber${fallbackPath}`));
+    await handle(
+      new Request('https://cdn.example.com/comb/sdl/org/sha256/abc?X-Amz-Signature=abc'),
+    );
 
     expect(fetchFn.mock.calls.map(([url]) => url)).toEqual([
       `https://app.example.com${fallbackPath}`,
@@ -78,7 +80,7 @@ describe('createSdlProxyHandler', () => {
 
   it('rejects the same id for both buckets', () => {
     expect(() =>
-      createSdlProxyHandler({ ...config, fallback: { ...config.fallback, id: 'r2' } }),
+      createSdlProxyHandler({ ...config, fallback: { ...config.fallback, id: 'comb' } }),
     ).toThrow();
   });
 });
