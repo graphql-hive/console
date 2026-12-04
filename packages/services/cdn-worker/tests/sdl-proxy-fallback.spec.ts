@@ -1,8 +1,18 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFallbackRequest, handleFallbackProxyRequest } from '../src/sdl-proxy/fallback';
 
 const config = { apiOrigin: 'https://app.example.com' };
-const path = '/sdl/v1/org/target/versions/version/composite?expires=1764720000&signature=abc';
+const path = '/sdl/v1/org/target/versions/version/composite?expires=1796256000&signature=abc';
+
+// The URLs of the tests expire at 2026-12-03T00:00:00Z.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-02T00:00:00Z'));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('createFallbackRequest', () => {
   it('forwards the signed path and query to the API', () => {
@@ -17,6 +27,11 @@ describe('createFallbackRequest', () => {
     ['GET', 'https://sdl.example.com/graphql?expires=1&signature=abc', 404],
     ['GET', 'https://sdl.example.com/sdl/v1/org/target/sdl-store/abc', 403],
     ['GET', 'https://sdl.example.com/sdl/v1/org/target/sdl-store/abc?signature=abc', 403],
+    [
+      'GET',
+      'https://sdl.example.com/sdl/v1/org/target/sdl-store/abc?expires=1e12&signature=abc',
+      403,
+    ],
   ])('rejects %s %s', (method, url, status) => {
     expect(createFallbackRequest(new Request(url, { method }), config)).toMatchObject({
       type: 'reject',
@@ -26,6 +41,21 @@ describe('createFallbackRequest', () => {
 });
 
 describe('handleFallbackProxyRequest', () => {
+  it('rejects expired URLs without a request to the API', async () => {
+    vi.setSystemTime(new Date('2026-12-03T00:00:00Z'));
+    const fetchFn = vi.fn();
+
+    const response = await handleFallbackProxyRequest(
+      new Request(`https://sdl.example.com${path}`),
+      config,
+      fetchFn as unknown as typeof fetch,
+    );
+
+    expect(response.status).toEqual(403);
+    expect(await response.text()).toEqual('URL expired.');
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
   it('passes on the SDL and its cache headers', async () => {
     const fetchFn = vi.fn(
       async () =>

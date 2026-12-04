@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createBucketRequest,
   getCacheControl,
@@ -8,6 +8,16 @@ import {
 const config = { endpoint: 'https://account.r2.cloudflarestorage.com', bucket: 'artifacts' };
 const query =
   '?X-Amz-Date=20261201T000000Z&X-Amz-Expires=172800&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature=abc';
+
+// The URLs of the tests expire at 2026-12-03T00:00:00Z.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-02T00:00:00Z'));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('createBucketRequest', () => {
   it('maps the proxy URL to the bucket URL that was signed', () => {
@@ -46,11 +56,32 @@ describe('createBucketRequest', () => {
     ['GET', `https://bucket.example.com/debug-artifacts/a${query}`, 404],
     ['GET', `https://bucket.example.com/${query}`, 404],
     ['GET', 'https://bucket.example.com/sdl/a', 403],
+    ['GET', 'https://bucket.example.com/sdl/a?X-Amz-Signature=abc', 403],
+    [
+      'GET',
+      `https://bucket.example.com/sdl/a${query.replace('X-Amz-Expires=172800', 'X-Amz-Expires=x')}`,
+      403,
+    ],
   ])('rejects %s %s', (method, url, status) => {
     expect(createBucketRequest(new Request(url, { method }), config)).toMatchObject({
       type: 'reject',
       status,
     });
+  });
+
+  it('rejects expired URLs without a request to the bucket', async () => {
+    vi.setSystemTime(new Date('2026-12-03T00:00:00Z'));
+    const fetchFn = vi.fn();
+
+    const response = await handleBucketProxyRequest(
+      new Request(`https://bucket.example.com/sdl/a${query}`),
+      config,
+      fetchFn as unknown as typeof fetch,
+    );
+
+    expect(response.status).toEqual(403);
+    expect(await response.text()).toEqual('URL expired.');
+    expect(fetchFn).not.toHaveBeenCalled();
   });
 });
 
