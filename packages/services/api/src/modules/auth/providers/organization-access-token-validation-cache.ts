@@ -1,11 +1,7 @@
 import { BentoCache, bentostore } from 'bentocache';
 import { memoryDriver } from 'bentocache/drivers/memory';
 import { Injectable, Scope } from 'graphql-modules';
-import { prometheusPlugin } from '@bentocache/plugin-prometheus';
-import {
-  PROMETHEUS_CACHE_KEY_GROUPS,
-  PrometheusConfig,
-} from '../../shared/providers/prometheus-config';
+import { cacheMetricsPlugin } from '../../shared/lib/bentocache-cache-metrics';
 
 /**
  * Cache for performant OrganizationAccessToken lookups.
@@ -17,17 +13,10 @@ import {
 export class OrganizationAccessTokenValidationCache {
   private cache: BentoCache<{ store: ReturnType<typeof bentostore> }>;
 
-  constructor(prometheusConfig: PrometheusConfig) {
+  constructor() {
     this.cache = new BentoCache({
       default: 'organizationAccessTokenValidation',
-      plugins: prometheusConfig.isEnabled
-        ? [
-            prometheusPlugin({
-              prefix: 'bentocache_organization_access_token_validation',
-              keyGroups: PROMETHEUS_CACHE_KEY_GROUPS,
-            }),
-          ]
-        : undefined,
+      plugins: [cacheMetricsPlugin('bentocache:organization-access-token-validation')],
       stores: {
         organizationAccessTokenValidation: bentostore().useL1Layer(
           memoryDriver({

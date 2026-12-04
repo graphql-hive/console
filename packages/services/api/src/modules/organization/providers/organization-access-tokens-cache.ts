@@ -2,14 +2,10 @@ import { BentoCache, bentostore } from 'bentocache';
 import { memoryDriver } from 'bentocache/drivers/memory';
 import { redisDriver } from 'bentocache/drivers/redis';
 import { Inject, Injectable, Scope } from 'graphql-modules';
-import { prometheusPlugin } from '@bentocache/plugin-prometheus';
 import { PostgresDatabasePool } from '@hive/postgres';
 import { AuthorizationPolicyStatement } from '../../auth/lib/authz';
+import { cacheMetricsPlugin } from '../../shared/lib/bentocache-cache-metrics';
 import { Logger } from '../../shared/providers/logger';
-import {
-  PROMETHEUS_CACHE_KEY_GROUPS,
-  PrometheusConfig,
-} from '../../shared/providers/prometheus-config';
 import { REDIS_INSTANCE, type Redis } from '../../shared/providers/redis';
 import { Groups } from './groups';
 import {
@@ -46,18 +42,10 @@ export class OrganizationAccessTokensCache {
   constructor(
     @Inject(REDIS_INSTANCE) redis: Redis,
     private pool: PostgresDatabasePool,
-    prometheusConfig: PrometheusConfig,
   ) {
     this.cache = new BentoCache({
       default: 'organizationAccessTokens',
-      plugins: prometheusConfig.isEnabled
-        ? [
-            prometheusPlugin({
-              prefix: 'bentocache_organization_access_tokens',
-              keyGroups: PROMETHEUS_CACHE_KEY_GROUPS,
-            }),
-          ]
-        : undefined,
+      plugins: [cacheMetricsPlugin('bentocache:organization-access-tokens')],
       stores: {
         organizationAccessTokens: bentostore()
           .useL1Layer(

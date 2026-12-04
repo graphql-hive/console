@@ -26,7 +26,6 @@
   },
   "devDependencies": {
     "@aws-sdk/credential-providers": "catalog:",
-    "@bentocache/plugin-prometheus": "0.2.0",
     "@date-fns/utc": "catalog:",
     "@graphql-hive/core": "workspace:*",
     "@graphql-hive/signal": "3.0.0",

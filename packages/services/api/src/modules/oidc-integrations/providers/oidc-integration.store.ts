@@ -1,9 +1,12 @@
 import { Inject, Injectable, Scope } from 'graphql-modules';
 import { z } from 'zod';
 import { CommonQueryMethods, PostgresDatabasePool, psql } from '@hive/postgres';
+import { createCacheMetrics } from '@hive/service-common';
 import { sha256 } from '../../auth/lib/supertokens-at-home/crypto';
 import { Logger } from '../../shared/providers/logger';
 import { REDIS_INSTANCE, type Redis } from '../../shared/providers/redis';
+
+const domainChallengeMetrics = createCacheMetrics('hive:oidcDomainChallenge');
 
 const SharedOIDCIntegrationDomainFieldsModel = z.object({
   id: z.uuid(),
@@ -191,6 +194,7 @@ export class OIDCIntegrationStore {
     const key = `hive:oidcDomainChallenge:${domainId}`;
     const oneDaySeconds = 60 * 60 * 24;
     await this.redis.set(key, JSON.stringify(challenge), 'EX', oneDaySeconds);
+    domainChallengeMetrics.write();
     return challenge;
   }
 
@@ -206,8 +210,10 @@ export class OIDCIntegrationStore {
     const rawChallenge = await this.redis.get(key);
     if (rawChallenge === null) {
       this.logger.debug('no domain challenge found (domainId=%s)', domainId);
+      domainChallengeMetrics.miss();
       return null;
     }
+    domainChallengeMetrics.hit('redis');
 
     try {
       return ChallengePayloadModel.parse(JSON.parse(rawChallenge));

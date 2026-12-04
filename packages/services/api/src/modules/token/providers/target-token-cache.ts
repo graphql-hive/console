@@ -2,16 +2,12 @@ import { BentoCache, bentostore } from 'bentocache';
 import { memoryDriver } from 'bentocache/drivers/memory';
 import { redisDriver } from 'bentocache/drivers/redis';
 import { Inject, Injectable, Scope } from 'graphql-modules';
-import { prometheusPlugin } from '@bentocache/plugin-prometheus';
 import { PostgresDatabasePool } from '@hive/postgres';
 import { TaskScheduler } from '@hive/workflows/kit';
 import { PurgeTargetTokensTask } from '@hive/workflows/tasks/purge-target-tokens';
 import type { Token } from '../../../shared/entities';
+import { cacheMetricsPlugin } from '../../shared/lib/bentocache-cache-metrics';
 import { Logger } from '../../shared/providers/logger';
-import {
-  PROMETHEUS_CACHE_KEY_GROUPS,
-  PrometheusConfig,
-} from '../../shared/providers/prometheus-config';
 import { REDIS_INSTANCE, type Redis } from '../../shared/providers/redis';
 import { hashTargetToken, TargetTokenStorage } from './target-token-storage';
 
@@ -32,19 +28,11 @@ export class TargetTokenCache {
   constructor(
     @Inject(REDIS_INSTANCE) private redis: Redis,
     private pool: PostgresDatabasePool,
-    prometheusConfig: PrometheusConfig,
     private taskScheduler?: TaskScheduler,
   ) {
     this.cache = new BentoCache({
       default: 'targetTokens',
-      plugins: prometheusConfig.isEnabled
-        ? [
-            prometheusPlugin({
-              prefix: 'bentocache_target_tokens',
-              keyGroups: PROMETHEUS_CACHE_KEY_GROUPS,
-            }),
-          ]
-        : undefined,
+      plugins: [cacheMetricsPlugin('bentocache:target-tokens')],
       stores: {
         targetTokens: bentostore({ prefix: 'bentocache:target-tokens' })
           .useL1Layer(

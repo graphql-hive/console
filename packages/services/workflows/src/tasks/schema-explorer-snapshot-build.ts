@@ -14,9 +14,12 @@ import {
   writeSchemaExplorerSnapshot,
   type SchemaExplorerSnapshotInput,
 } from '@hive/schema-explorer-snapshot';
+import { createCacheMetrics } from '@hive/service-common';
 import type { Context } from '../context';
 import { defineTask, implementTask } from '../kit.js';
 import { createSchemaObject } from '../lib/schema/provider';
+
+const cacheMetrics = createCacheMetrics('schema-explorer-snapshot');
 
 export const SchemaExplorerSnapshotBuildTask = defineTask({
   name: 'schemaExplorerSnapshotBuild',
@@ -61,6 +64,7 @@ export const task = implementTask(SchemaExplorerSnapshotBuildTask, async args =>
 
     const snapshot = buildSchemaExplorerSnapshotBuffer(input);
     await writeSchemaExplorerSnapshot(args.context.redis, schemaVersionId, snapshot);
+    cacheMetrics.write();
     args.logger.info({ 'snapshot.bytes': snapshot.length }, 'Built schema explorer snapshot');
     publish('READY');
   } catch (error) {

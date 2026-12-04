@@ -1,4 +1,5 @@
 import { Inject, Injectable, Scope } from 'graphql-modules';
+import { createCacheMetrics } from '@hive/service-common';
 import * as Sentry from '@sentry/node';
 import { Logger } from '../../shared/providers/logger';
 import type { Redis } from '../../shared/providers/redis';
@@ -17,10 +18,15 @@ export class DistributedCache {
   }
 
   async wrap<T>({
+    feature,
     key,
     executor,
     ttlSeconds,
   }: {
+    /**
+     * Prefix of the Redis key, also used as the `feature` label of the cache metrics.
+     */
+    feature: string;
     key: string;
     executor: () => Promise<T>;
     /**
@@ -28,14 +34,20 @@ export class DistributedCache {
      */
     ttlSeconds: number;
   }): Promise<T> {
-    const cached = await this.get<T>(key);
+    const metrics = createCacheMetrics(feature);
+    const redisKey = `${feature}:${key}`;
+    const cached = await this.get<T>(redisKey);
     if (cached) {
+      metrics.hit('redis');
       return cached;
     }
+    metrics.miss();
 
     const result = await executor();
 
-    await this.set<T>({ key, data: result, ttlSeconds });
+    if (await this.set<T>({ key: redisKey, data: result, ttlSeconds })) {
+      metrics.write();
+    }
 
     return result;
   }
@@ -59,6 +71,7 @@ export class DistributedCache {
     if (typeof str === 'string') {
       try {
         await this.redis.setex(key, ttlSeconds, str);
+        return true;
       } catch (error) {
         // In case we fail to persist the result, we skip caching.
         // This way we do not block user and just put a bit more load on the backend.
@@ -71,6 +84,7 @@ export class DistributedCache {
         });
       }
     }
+    return false;
   }
 
   /**

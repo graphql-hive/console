@@ -382,7 +382,6 @@ export async function main() {
       otelTracingEnabled: env.featureFlags.otelTracingEnabled,
       metricAlertRulesEnabled: env.featureFlags.metricAlertRulesEnabled,
       auditLogApiConfig,
-      prometheus: env.prometheus,
       taskScheduler,
     });
 
