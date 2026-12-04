@@ -3535,6 +3535,36 @@
       }
     },
     {
+      "id": "VariableID:1489:491",
+      "name": "type/body-dense-strong/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the body-dense-strong text style, in px.",
+      "values": {
+        "77:1": 18
+      }
+    },
+    {
+      "id": "VariableID:1489:490",
+      "name": "type/body-dense-strong/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the body-dense-strong text style, in px.",
+      "values": {
+        "77:1": 13
+      }
+    },
+    {
+      "id": "VariableID:1489:492",
+      "name": "type/body-dense-strong/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the body-dense-strong text style.",
+      "values": {
+        "77:1": 500
+      }
+    },
+    {
       "id": "VariableID:77:5171",
       "name": "type/body-dense/line-height",
       "type": "FLOAT",
@@ -4494,6 +4524,36 @@
         "fontFamily": "VariableID:77:5153",
         "lineHeight": "VariableID:77:5171",
         "fontWeight": "VariableID:77:5172"
+      }
+    },
+    {
+      "id": "S:7771af6a97c042d04b6754bfba15f4e2052d938c,",
+      "name": "body-dense-strong",
+      "description": "Dense text with emphasis, such as the current page in the sidebar. 13/18, 500.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500,
+          "wdth": 100
+        }
+      },
+      "fontSize": 13,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 18
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1489:490",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1489:491",
+        "fontWeight": "VariableID:1489:492"
       }
     },
     {

@@ -51,6 +51,12 @@ export {
   type SegmentedControlProps,
   type SegmentProps,
 } from './segmented-control/segmented-control';
+export {
+  SidebarItem,
+  SidebarPageItem,
+  type SidebarItemProps,
+  type SidebarPageItemProps,
+} from './sidebar/sidebar-item';
 export { Stack, type StackProps } from './stack/stack';
 export { Status, type StatusProps } from './status/status';
 export type { Space } from './styles/space';

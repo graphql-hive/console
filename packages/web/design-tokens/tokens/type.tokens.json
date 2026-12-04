@@ -162,6 +162,44 @@
         }
       }
     },
+    "body-dense-strong": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.125,
+          "unit": "rem"
+        },
+        "$description": "Line height of the body-dense-strong text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1489:491"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.8125,
+          "unit": "rem"
+        },
+        "$description": "Font size of the body-dense-strong text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1489:490"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "Font weight of the body-dense-strong text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1489:492"
+          }
+        }
+      }
+    },
     "body-dense": {
       "line-height": {
         "$type": "dimension",
@@ -1282,6 +1320,25 @@
       "$extensions": {
         "com.figma": {
           "id": "S:4a149d0a6f8d858a251afc4c7860e6cd6dacca22,"
+        }
+      }
+    },
+    "body-dense-strong": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.body-dense-strong.size}",
+        "fontWeight": "{type.body-dense-strong.weight}",
+        "lineHeight": 1.3846,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Dense text with emphasis, such as the current page in the sidebar. 13/18, 500.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:7771af6a97c042d04b6754bfba15f4e2052d938c,"
         }
       }
     },

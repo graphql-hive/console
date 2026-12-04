@@ -31,7 +31,7 @@ export default defineConfig({
         { label: 'Avatar' },
       ],
     },
-    { label: 'Navigation', children: [{ label: 'Tabs' }] },
+    { label: 'Navigation', children: [{ label: 'Tabs' }, { label: 'Sidebar' }] },
     { label: 'Surfaces', children: [{ label: 'Card' }, { label: 'Banner' }] },
     {
       label: 'Floating',

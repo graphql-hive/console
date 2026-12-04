@@ -1,0 +1,72 @@
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { useRender } from '@base-ui/react/use-render';
+import { Icon, type IconName } from '../icon/icon';
+import { Kbd } from '../kbd/kbd';
+import * as styles from './sidebar.css';
+
+type LinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'className' | 'style' | 'children'> & {
+  /** The page the person is on. */
+  current?: boolean;
+  /** The element to render, an `a` by default. Pass a router's link here. */
+  render?: useRender.RenderProp;
+  /** The label, in sentence case. */
+  children: ReactNode;
+};
+
+export type SidebarItemProps = LinkProps & {
+  icon: IconName;
+  /** The key that goes to this item, shown as a keycap at the row's end. */
+  shortcutKey?: string;
+  /** The icon-only form, for the collapsed sidebar. The label stays readable to assistive technology. */
+  collapsed?: boolean;
+};
+
+/** A place in the sidebar: an icon and a label. */
+export const SidebarItem = forwardRef<HTMLElement, SidebarItemProps>(function SidebarItem(
+  { icon, shortcutKey, collapsed = false, current = false, render, children, ...rest },
+  ref,
+) {
+  return useRender({
+    defaultTagName: 'a',
+    render,
+    ref,
+    props: {
+      ...rest,
+      className: styles.item,
+      ...(current ? { 'aria-current': 'page' as const } : {}),
+      ...(collapsed ? { 'data-collapsed': '' } : {}),
+      children: (
+        <>
+          <span className={styles.itemIcon}>
+            <Icon name={icon} />
+          </span>
+          <span className={styles.itemLabel}>{children}</span>
+          {shortcutKey ? (
+            <span className={styles.itemKey}>
+              <Kbd size="sm">{shortcutKey}</Kbd>
+            </span>
+          ) : null}
+        </>
+      ),
+    },
+  });
+});
+
+export type SidebarPageItemProps = LinkProps;
+
+/** A page under a sidebar item. No icon; a long label wraps to a second line. */
+export const SidebarPageItem = forwardRef<HTMLElement, SidebarPageItemProps>(
+  function SidebarPageItem({ current = false, render, children, ...rest }, ref) {
+    return useRender({
+      defaultTagName: 'a',
+      render,
+      ref,
+      props: {
+        ...rest,
+        className: styles.pageItem,
+        ...(current ? { 'aria-current': 'page' as const } : {}),
+        children,
+      },
+    });
+  },
+);

@@ -305,6 +305,14 @@ export const vars = {
       /** Font weight of the avatar text style. */
       weight: 'var(--hc-type-avatar-weight)',
     },
+    bodyDenseStrong: {
+      /** Line height of the body-dense-strong text style, in px. */
+      lineHeight: 'var(--hc-type-body-dense-strong-line-height)',
+      /** Font size of the body-dense-strong text style, in px. */
+      size: 'var(--hc-type-body-dense-strong-size)',
+      /** Font weight of the body-dense-strong text style. */
+      weight: 'var(--hc-type-body-dense-strong-weight)',
+    },
     bodyDense: {
       /** Line height of the body-dense text style, in px. */
       lineHeight: 'var(--hc-type-body-dense-line-height)',
@@ -576,6 +584,13 @@ export const typography = {
     fontSize: 'var(--hc-type-body-dense-size)',
     fontWeight: 'var(--hc-type-body-dense-weight)',
     lineHeight: 'var(--hc-type-body-dense-line-height)',
+  },
+  /** Dense text with emphasis, such as the current page in the sidebar. 13/18, 500. */
+  bodyDenseStrong: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-body-dense-strong-size)',
+    fontWeight: 'var(--hc-type-body-dense-strong-weight)',
+    lineHeight: 'var(--hc-type-body-dense-strong-line-height)',
   },
   /** Body text with emphasis, such as the current row in a menu. 14/20, 500. */
   bodyStrong: {
