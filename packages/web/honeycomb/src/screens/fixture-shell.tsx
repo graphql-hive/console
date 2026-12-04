@@ -5,6 +5,8 @@ import { AvatarButton } from '../avatar/avatar';
 import { Button } from '../button/button';
 import { CommandMenu } from '../command-menu/command-menu';
 import { ContextButton } from '../context-button/context-button';
+import type { FeedbackFormProps } from '../feedback-panel/feedback-form';
+import { FeedbackPanel } from '../feedback-panel/feedback-panel';
 import { contexts, links, organizations, user } from '../fixtures/account';
 import { activityFor, attentionCount } from '../fixtures/activity';
 import type { Scope } from '../fixtures/navigation';
@@ -62,6 +64,7 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
     setDot(unseen);
   }
   const [filter, setFilter] = useState<ActivityFilter>('all');
+  const [feedback, setFeedback] = useState<FeedbackFormProps['status']>('idle');
   const [seen, setSeen] = useState(false);
   const activity = activityFor(filter, seen);
   // Only the first organization has a log; the others show the empty state.
@@ -123,7 +126,23 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
           </SearchTrigger>
         }
       >
-        <Button iconOnly variant="ghost" size="sm" icon="megaphone" label="Feedback" />
+        <FeedbackPanel
+          trigger={<Button iconOnly variant="ghost" size="sm" icon="megaphone" label="Feedback" />}
+          sideOffset={headerOffset.sm}
+          alignOffset={-2 * (space[7] + space[3])}
+          onOpenChange={open => {
+            if (!open && feedback === 'sent') {
+              setFeedback('idle');
+            }
+          }}
+          status={feedback}
+          onSend={() => {
+            setFeedback('sending');
+            setTimeout(() => setFeedback('sent'), 900);
+          }}
+          onSendMore={() => setFeedback('idle')}
+          replyTo={user.email}
+        />
         <ActivityPanel
           trigger={
             <Button

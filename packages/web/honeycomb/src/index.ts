@@ -7,6 +7,11 @@ export {
 } from './activity-panel/activity-panel';
 export { Avatar, AvatarButton, type AvatarButtonProps, type AvatarProps } from './avatar/avatar';
 export { Banner, type BannerProps } from './banner/banner';
+export {
+  BlockMessage,
+  type BlockMessageKind,
+  type BlockMessageProps,
+} from './block-message/block-message';
 export { Button, type ButtonProps, type ButtonSplit } from './button/button';
 export { Card, type CardProps } from './card/card';
 export { Checkbox, type CheckboxProps } from './checkbox/checkbox';
@@ -19,6 +24,13 @@ export {
 } from './command-menu/command-menu';
 export { ContextButton, type ContextButtonProps } from './context-button/context-button';
 export { Count, type CountProps } from './count/count';
+export {
+  FeedbackForm,
+  type Feedback,
+  type FeedbackFormProps,
+  type FeedbackKind,
+} from './feedback-panel/feedback-form';
+export { FeedbackPanel, type FeedbackPanelProps } from './feedback-panel/feedback-panel';
 export { Field, type FieldProps } from './field/field';
 export { Grid, type GridProps } from './grid/grid';
 export { Header, headerOffset, type HeaderProps } from './header/header';

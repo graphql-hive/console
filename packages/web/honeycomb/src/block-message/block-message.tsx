@@ -1,0 +1,48 @@
+import type { ReactElement, ReactNode } from 'react';
+import { Icon, type IconName } from '../icon/icon';
+import * as styles from './block-message.css';
+
+export type BlockMessageKind = 'empty' | 'error' | 'no-access' | 'unavailable';
+
+export type BlockMessageProps = {
+  /**
+   * `empty` has nothing to show yet, `error` couldn't load, `no-access` is hidden from this
+   * person, and `unavailable` can't work here at all.
+   */
+  kind?: BlockMessageKind;
+  /** `empty` has no icon unless this is on. The other kinds always have theirs. */
+  icon?: boolean;
+  /** One Link under the sentence: the way forward. */
+  action?: ReactNode;
+  /** One or two plain sentences. */
+  children: ReactNode;
+};
+
+const icons: Record<BlockMessageKind, IconName> = {
+  empty: 'check-circle',
+  error: 'warning',
+  'no-access': 'eye-slash',
+  unavailable: 'x-circle',
+};
+
+/** What a block says in place of its content: a sentence in the voice face and one way forward. */
+export function BlockMessage({
+  kind = 'empty',
+  icon = kind !== 'empty',
+  action,
+  children,
+}: BlockMessageProps): ReactElement {
+  return (
+    <div className={styles.message} role={kind === 'error' ? 'alert' : 'status'}>
+      {icon ? (
+        <span className={styles.icon} data-kind={kind}>
+          <Icon name={icons[kind]} />
+        </span>
+      ) : null}
+      <div className={styles.text}>
+        <p className={styles.body}>{children}</p>
+        {action}
+      </div>
+    </div>
+  );
+}

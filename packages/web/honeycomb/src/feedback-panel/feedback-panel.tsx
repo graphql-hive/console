@@ -1,0 +1,66 @@
+import { useRef, useState, type ReactElement } from 'react';
+import { Popover as BasePopover } from '@base-ui/react/popover';
+import { MenuPanelHead } from '../menu/menu-panel';
+import { FeedbackForm, type FeedbackFormProps } from './feedback-form';
+import * as floating from '../floating/floating.css';
+import * as styles from './feedback-panel.css';
+
+export type FeedbackPanelProps = Omit<FeedbackFormProps, 'messageRef'> & {
+  /** The megaphone Button in the Header. */
+  trigger: ReactElement;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** The gap between the trigger and the panel. In the Header, pass `headerOffset.sm`. */
+  sideOffset?: number;
+  /** Moves the panel along the trigger's edge, to line its end up with the Header's. */
+  alignOffset?: number;
+};
+
+/** The panel the megaphone opens: the FeedbackForm under a title. A draft survives closing it. */
+export function FeedbackPanel({
+  trigger,
+  open,
+  defaultOpen,
+  onOpenChange,
+  sideOffset,
+  alignOffset,
+  ...form
+}: FeedbackPanelProps): ReactElement {
+  const [inner, setInner] = useState(defaultOpen ?? false);
+  const message = useRef<HTMLElement | null>(null);
+  const popup = useRef<HTMLDivElement>(null);
+
+  return (
+    <BasePopover.Root
+      open={open ?? inner}
+      onOpenChange={next => {
+        setInner(next);
+        onOpenChange?.(next);
+      }}
+    >
+      <BasePopover.Trigger render={trigger} />
+      <BasePopover.Portal keepMounted>
+        <BasePopover.Positioner
+          side="bottom"
+          align="end"
+          sideOffset={sideOffset}
+          alignOffset={alignOffset}
+          className={floating.positioner}
+        >
+          <BasePopover.Popup
+            ref={popup}
+            aria-label="Feedback"
+            initialFocus={() => message.current ?? popup.current}
+            className={`${floating.floating({ kind: 'panel' })} ${styles.panel}`}
+          >
+            <MenuPanelHead>Feedback</MenuPanelHead>
+            <div className={styles.body}>
+              <FeedbackForm {...form} messageRef={message} />
+            </div>
+          </BasePopover.Popup>
+        </BasePopover.Positioner>
+      </BasePopover.Portal>
+    </BasePopover.Root>
+  );
+}

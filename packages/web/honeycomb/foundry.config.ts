@@ -40,13 +40,14 @@ export default defineConfig({
         { label: 'Navigator' },
         { label: 'CommandMenu' },
         { label: 'ActivityPanel' },
+        { label: 'FeedbackPanel' },
         { label: 'SearchTrigger' },
         { label: 'UserMenu' },
         { label: 'Header' },
       ],
     },
     { label: 'Surfaces', children: [{ label: 'Card' }] },
-    { label: 'Feedback', children: [{ label: 'Banner' }] },
+    { label: 'Feedback', children: [{ label: 'Banner' }, { label: 'BlockMessage' }] },
     {
       label: 'Floating',
       children: [
