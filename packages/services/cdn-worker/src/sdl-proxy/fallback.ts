@@ -13,6 +13,36 @@ export type FallbackProxyConfig = {
 
 const LEGACY_SDL_PATH_PREFIX = '/sdl/v1/';
 
+/**
+ * The types of locations of the legacy SDL endpoint, and whether their path ends with the name of the SDL
+ * (`<organization id>/<target id>/<type>/<id>[/<sdl>]`). Mirrors `parseLegacySdlPath` of the API, which stays
+ * the authority: this only rejects paths that can never be valid without a request to the API.
+ */
+const LOCATION_TYPES: Record<string, ReadonlyArray<string> | null> = {
+  versions: ['composite', 'supergraph', 'base'],
+  'contract-versions': ['composite', 'supergraph'],
+  checks: ['schema', 'composite', 'supergraph'],
+  'base-schema': null,
+  'schema-logs': null,
+  'sdl-store': null,
+  'sdl-artifacts': null,
+};
+
+/** Signatures are base64url encoded SHA-256 HMACs. */
+const SIGNATURE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+
+function isLegacySdlPath(pathname: string) {
+  const segments = pathname.slice(LEGACY_SDL_PATH_PREFIX.length).split('/');
+  const [organizationId, targetId, type, id, sdl, ...rest] = segments;
+
+  if (!organizationId || !targetId || !id || rest.length || !Object.hasOwn(LOCATION_TYPES, type)) {
+    return false;
+  }
+
+  const sdls = LOCATION_TYPES[type];
+  return sdls === null ? sdl === undefined : sdl !== undefined && sdls.includes(sdl);
+}
+
 const FORWARDED_RESPONSE_HEADERS = ['content-type', 'content-length', 'cache-control'];
 
 export type FallbackProxyResult =
@@ -30,13 +60,17 @@ export function createFallbackRequest(
 
   const url = new URL(request.url);
 
-  if (!url.pathname.startsWith(LEGACY_SDL_PATH_PREFIX)) {
+  if (!url.pathname.startsWith(LEGACY_SDL_PATH_PREFIX) || !isLegacySdlPath(url.pathname)) {
     return { type: 'reject', status: 404, message: 'Not found.' };
   }
 
   const expires = url.searchParams.get('expires');
 
-  if (!url.searchParams.has('signature') || !expires || !/^\d+$/.test(expires)) {
+  if (
+    !SIGNATURE_PATTERN.test(url.searchParams.get('signature') ?? '') ||
+    !expires ||
+    !/^\d+$/.test(expires)
+  ) {
     return { type: 'reject', status: 403, message: 'Missing signature.' };
   }
 

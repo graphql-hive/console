@@ -14,8 +14,19 @@ export type BucketProxyConfig = {
   bucket: string;
 };
 
-/** Only objects the API hands out presigned URLs for can be requested. */
-const ALLOWED_KEY_PREFIXES = ['/sdl/', '/artifact/'];
+/**
+ * Only keys of objects the API hands out presigned URLs for can be requested, so requests for
+ * other keys are rejected without a request to the bucket:
+ * - SDLs: `sdl/<organization id>/sha256/<sha256>`
+ * - Artifacts: `artifact/<target id>/<path>`, without empty segments.
+ */
+const ALLOWED_KEY_PATTERNS = [
+  /^\/sdl\/[^/]+\/sha256\/[0-9a-f]{64}$/,
+  /^\/artifact\/[^/]+(\/[^/]+)+$/,
+];
+
+/** SigV4 signatures are hex encoded SHA-256 HMACs. */
+const SIGNATURE_PATTERN = /^[0-9a-f]{64}$/;
 
 /** Request headers forwarded to the bucket. Signed URLs only sign the host, so others can be dropped. */
 const FORWARDED_REQUEST_HEADERS = ['range', 'if-none-match', 'if-modified-since', 'if-match'];
@@ -62,13 +73,16 @@ export function createBucketRequest(
 
   const url = new URL(request.url);
 
-  if (!ALLOWED_KEY_PREFIXES.some(prefix => url.pathname.startsWith(prefix))) {
+  if (!ALLOWED_KEY_PATTERNS.some(pattern => pattern.test(url.pathname))) {
     return { type: 'reject', status: 404, message: 'Not found.' };
   }
 
   const expiresAt = getPresignedUrlExpiry(url);
 
-  if (!url.searchParams.has('X-Amz-Signature') || expiresAt === null) {
+  if (
+    !SIGNATURE_PATTERN.test(url.searchParams.get('X-Amz-Signature') ?? '') ||
+    expiresAt === null
+  ) {
     return { type: 'reject', status: 403, message: 'Missing signature.' };
   }
 
