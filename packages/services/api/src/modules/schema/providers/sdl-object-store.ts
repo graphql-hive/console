@@ -3,6 +3,7 @@ import { setErrorSource, traceFn } from '@hive/service-common';
 import { sdlSha256 } from '@hive/storage';
 import { Logger } from '../../shared/providers/logger';
 import { S3Writer } from '../../shared/providers/s3-writer';
+import { SdlObjectWriteCache } from './sdl-object-write-cache';
 
 /**
  * SDLs are grouped per organization, so all SDLs of an organization can be deleted by deleting the prefix.
@@ -26,6 +27,7 @@ export class SdlObjectStore {
 
   constructor(
     private s3: S3Writer,
+    private writeCache: SdlObjectWriteCache,
     logger: Logger,
   ) {
     this.logger = logger.child({ source: 'SdlObjectStore' });
@@ -44,6 +46,11 @@ export class SdlObjectStore {
   async put(organizationId: string, sdl: string): Promise<string> {
     const sha256 = sdlSha256(sdl);
     const key = buildSdlObjectKey({ organizationId, sha256 });
+
+    // Skip objects written recently, see `SdlObjectWriteCache`.
+    if (await this.writeCache.wasWritten(key)) {
+      return sha256;
+    }
 
     // The key is derived from the contents, so overwriting an existing object is a no-op.
     const results = await this.s3.writeConcurrently(key, 'sdl_object', {
@@ -68,6 +75,8 @@ export class SdlObjectStore {
         );
       }
     }
+
+    await this.writeCache.markWritten(key);
 
     return sha256;
   }

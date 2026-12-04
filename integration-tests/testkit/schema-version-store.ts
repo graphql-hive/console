@@ -1,6 +1,7 @@
 import { AwsClient, createDefaultCredentialProvider } from '@hive/api/modules/cdn/providers/aws';
 import { SchemaVersionStore } from '@hive/api/modules/schema/providers/schema-version-store';
 import { SdlObjectStore } from '@hive/api/modules/schema/providers/sdl-object-store';
+import type { SdlObjectWriteCache } from '@hive/api/modules/schema/providers/sdl-object-write-cache';
 import { NoopLogger } from '@hive/api/modules/shared/providers/logger';
 import { S3Config } from '@hive/api/modules/shared/providers/s3-config';
 import { S3Writer } from '@hive/api/modules/shared/providers/s3-writer';
@@ -27,5 +28,14 @@ export function createSchemaVersionStore(
   });
   const s3Config = new S3Config([destination('artifacts'), destination('artifacts-mirror')]);
   const logger = new NoopLogger();
-  return new SchemaVersionStore(pool, new SdlObjectStore(new S3Writer(s3Config), logger), logger);
+  // Writes are not remembered, so every SDL is written to the buckets.
+  const writeCache = {
+    wasWritten: async () => false,
+    markWritten: async () => {},
+  } as unknown as SdlObjectWriteCache;
+  return new SchemaVersionStore(
+    pool,
+    new SdlObjectStore(new S3Writer(s3Config), writeCache, logger),
+    logger,
+  );
 }
