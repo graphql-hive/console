@@ -1,5 +1,5 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
-import type { StyleRule } from '@vanilla-extract/css';
+import { style, type StyleRule } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
@@ -23,6 +23,39 @@ const fill = ({ rest, edge, text, ...states }: Fill): StyleRule =>
     },
   });
 
+export const split = style([reset.box, layered({ display: 'inline-flex', flex: 'none' })]);
+
+const fills = {
+  primary: {
+    rest: vars.fill.primary,
+    hover: vars.fill.primaryHover,
+    pressed: vars.fill.primaryPressed,
+    edge: vars.fill.primaryEdge,
+    text: vars.on.primary,
+  },
+  soft: {
+    rest: vars.fill.accentSoft,
+    hover: vars.fill.accentSoftHover,
+    pressed: vars.fill.accentSoftPressed,
+    edge: vars.accent.softEdge,
+    text: vars.on.accentSoft,
+  },
+  secondary: {
+    rest: vars.bg.surface,
+    hover: vars.bg.hover,
+    pressed: vars.bg.pressed,
+    edge: vars.border.default,
+    text: vars.text.primary,
+  },
+  danger: {
+    rest: vars.bg.surface,
+    hover: vars.bg.hover,
+    pressed: vars.bg.pressed,
+    edge: vars.border.default,
+    text: vars.status.danger,
+  },
+} satisfies Record<string, Fill>;
+
 export const button = recipe({
   base: [
     reset.box,
@@ -41,39 +74,22 @@ export const button = recipe({
       selectors: {
         ...focusRing.selectors,
         '&[data-disabled]': { opacity: 0.5, cursor: 'not-allowed' },
+        [`${split} > &:focus-visible`]: { zIndex: 1 },
+        // The split segment follows, so the label gives up its trailing corners and padding.
+        [`${split} > &:first-child`]: {
+          paddingInlineEnd: `calc(${vars.space[1.5]} + ${vars.space[1]} + 1px)`,
+          borderStartEndRadius: 0,
+          borderEndEndRadius: 0,
+        },
       },
     }),
   ],
   variants: {
     variant: {
-      primary: fill({
-        rest: vars.fill.primary,
-        hover: vars.fill.primaryHover,
-        pressed: vars.fill.primaryPressed,
-        edge: vars.fill.primaryEdge,
-        text: vars.on.primary,
-      }),
-      soft: fill({
-        rest: vars.fill.accentSoft,
-        hover: vars.fill.accentSoftHover,
-        pressed: vars.fill.accentSoftPressed,
-        edge: vars.accent.softEdge,
-        text: vars.on.accentSoft,
-      }),
-      secondary: fill({
-        rest: vars.bg.surface,
-        hover: vars.bg.hover,
-        pressed: vars.bg.pressed,
-        edge: vars.border.default,
-        text: vars.text.primary,
-      }),
-      danger: fill({
-        rest: vars.bg.surface,
-        hover: vars.bg.hover,
-        pressed: vars.bg.pressed,
-        edge: vars.border.default,
-        text: vars.status.danger,
-      }),
+      primary: fill(fills.primary),
+      soft: fill(fills.soft),
+      secondary: fill(fills.secondary),
+      danger: fill(fills.danger),
       ghost: layered({
         background: 'none',
         color: vars.text.secondary,
@@ -98,3 +114,84 @@ export const button = recipe({
     },
   },
 });
+
+const segmentFill = ({ rest, edge, text }: Pick<Fill, 'rest' | 'edge' | 'text'>): StyleRule =>
+  layered({ background: rest, color: text, boxShadow: `inset 0 0 0 1px ${edge}` });
+
+/** The second click target of a split button: a rule and a 12px icon. */
+export const segment = recipe({
+  base: [
+    reset.box,
+    layered({
+      ...focusRing,
+      position: 'relative',
+      display: 'inline-flex',
+      flex: 'none',
+      alignItems: 'center',
+      // Sits over the label's trailing edge, so the two edges draw one rule.
+      marginInlineStart: '-1px',
+      // 8px on each side of the icon, counted from the rule and from the inside of the edge.
+      paddingInline: `calc(1px + ${vars.space[2]})`,
+      borderStartEndRadius: vars.radius.md,
+      borderEndEndRadius: vars.radius.md,
+      cursor: 'pointer',
+      selectors: {
+        ...focusRing.selectors,
+        '&:focus-visible': { ...focusRing.selectors?.['&:focus-visible'], zIndex: 1 },
+        '&[data-disabled]': { opacity: 0.5, cursor: 'not-allowed' },
+        // The tint is the segment's own text color, light on hover and stronger while its menu shows.
+        '&::before': {
+          ...transition('opacity'),
+          content: '',
+          position: 'absolute',
+          inset: 0,
+          insetInlineStart: '1px',
+          borderRadius: 'inherit',
+          background: 'currentColor',
+          opacity: 0,
+        },
+        '&:hover:not([data-disabled])::before': { opacity: 0.05 },
+        '&:is([aria-expanded="true"], [data-popup-open])::before': { opacity: 0.1 },
+      },
+    }),
+  ],
+  variants: {
+    variant: {
+      primary: segmentFill(fills.primary),
+      soft: segmentFill(fills.soft),
+      secondary: segmentFill(fills.secondary),
+      danger: segmentFill(fills.danger),
+      ghost: layered({
+        paddingInlineEnd: vars.space[2],
+        color: vars.text.secondary,
+        boxShadow: `inset 1px 0 0 0 ${vars.border.default}`,
+        selectors: {
+          '&:is(:hover, [aria-expanded="true"], [data-popup-open]):not([data-disabled])': {
+            color: vars.text.primary,
+          },
+        },
+      }),
+    },
+    size: {
+      md: layered({ height: '2.125rem' }),
+      sm: layered({ height: '1.75rem' }),
+    },
+  },
+});
+
+export const iconWrap = style([reset.box, layered({ position: 'relative', display: 'flex' })]);
+
+/** Unseen activity: a 7px dot on the icon's top corner, ringed so it reads on any icon. */
+export const dot = style([
+  reset.box,
+  layered({
+    position: 'absolute',
+    insetBlockStart: '-2px',
+    insetInlineEnd: '-1px',
+    width: '0.4375rem',
+    height: '0.4375rem',
+    borderRadius: vars.radius.full,
+    background: vars.accent.line,
+    boxShadow: `0 0 0 1.5px ${vars.bg.canvas}`,
+  }),
+]);

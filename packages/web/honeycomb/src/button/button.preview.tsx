@@ -1,5 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { iconNames } from '../icon/icon';
+import { MenuItem } from '../menu/menu';
 import { Row } from '../row/row';
 import { Stack } from '../stack/stack';
 import { Button } from './button';
@@ -127,6 +128,51 @@ export const WithShortcut = createPreview(() => (
       <Button variant="ghost" size="sm" shortcut={['Esc']}>
         Cancel
       </Button>
+    </Row>
+  </div>
+));
+
+export const Split = createPreview(() => (
+  <div className={foundations.page}>
+    <Stack gap={4}>
+      {(['md', 'sm'] as const).map(size => (
+        <Row key={size} gap={2}>
+          {variants.map(variant => (
+            <Button
+              key={variant}
+              variant={variant}
+              size={size}
+              split={{
+                label: 'More ways to publish',
+                menu: (
+                  <>
+                    <MenuItem icon="upload-simple">Publish to staging</MenuItem>
+                    <MenuItem icon="clock-counter-clockwise">Schedule</MenuItem>
+                  </>
+                ),
+              }}
+            >
+              {variant}
+            </Button>
+          ))}
+        </Row>
+      ))}
+      <Row gap={2}>
+        <Button variant="secondary" split={{ label: 'More ways to publish' }} disabled>
+          Disabled
+        </Button>
+      </Row>
+    </Stack>
+  </div>
+));
+
+export const ActivityDot = createPreview(() => (
+  <div className={foundations.page}>
+    <Row gap={2}>
+      <Button iconOnly dot variant="ghost" icon="bell" label="Activity, 3 new" />
+      <Button iconOnly dot variant="ghost" size="sm" icon="bell" label="Activity, 3 new" />
+      <Button iconOnly dot variant="ghost" size="xs" icon="bell" label="Activity, 3 new" />
+      <Button iconOnly dot variant="secondary" icon="bell" label="Activity, 3 new" />
     </Row>
   </div>
 ));
