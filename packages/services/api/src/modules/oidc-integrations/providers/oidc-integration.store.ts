@@ -6,7 +6,7 @@ import { sha256 } from '../../auth/lib/supertokens-at-home/crypto';
 import { Logger } from '../../shared/providers/logger';
 import { REDIS_INSTANCE, type Redis } from '../../shared/providers/redis';
 
-const domainChallengeMetrics = createCacheMetrics('hive:oidcDomainChallenge');
+const domainChallengeMetrics = createCacheMetrics('hive:oidcDomainChallenge', ['redis']);
 
 const SharedOIDCIntegrationDomainFieldsModel = z.object({
   id: z.uuid(),

@@ -21,6 +21,30 @@
             "version": "v0"
           }
         }
+      },
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "enable": true,
+          "hide": false,
+          "iconColor": "#B877D9",
+          "name": "Pod start",
+          "query": {
+            "datasource": {
+              "name": "PROM_DATASOURCE_UID"
+            },
+            "group": "prometheus",
+            "kind": "DataQuery",
+            "spec": {},
+            "version": "v0"
+          },
+          "legacyOptions": {
+            "expr": "process_start_time_seconds * 1000 and on (pod) hive_cache_requests_total{feature=~\"$feature\"}",
+            "textFormat": "{{pod}}",
+            "titleFormat": "Pod start",
+            "useValueForTime": true
+          }
+        }
       }
     ],
     "cursorSync": "Crosshair",
@@ -95,11 +119,11 @@
                 "orientation": "horizontal",
                 "showUnfilled": true,
                 "valueMode": "color",
-                "namePlacement": "left",
-                "sizing": "auto",
-                "minVizHeight": 16,
+                "namePlacement": "top",
+                "sizing": "manual",
+                "minVizHeight": 32,
                 "minVizWidth": 8,
-                "maxVizHeight": 300,
+                "maxVizHeight": 32,
                 "legend": {
                   "showLegend": false
                 },
@@ -107,6 +131,10 @@
                   "calcs": ["lastNotNull"],
                   "fields": "",
                   "values": false
+                },
+                "text": {
+                  "titleSize": 12,
+                  "valueSize": 13
                 }
               }
             }
@@ -132,7 +160,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sort(100 * sum by (feature) (increase(hive_cache_requests_total{feature=~\"$feature\", result=~\"hit|graced_hit\"}[$__range])) / (sum by (feature) (increase(hive_cache_requests_total{feature=~\"$feature\"}[$__range])) > 0))",
+                        "expr": "sort(100 * sum by (feature) (increase(hive_cache_requests_total{feature=~\"$feature\", result=\"hit\"}[$__range])) / (sum by (feature) (increase(hive_cache_requests_total{feature=~\"$feature\"}[$__range])) > 0))",
                         "legendFormat": "{{feature}}",
                         "instant": true,
                         "range": false
@@ -146,10 +174,10 @@
               "transformations": []
             }
           },
-          "description": "Share of lookups served from the cache (memory or Redis) per feature in the selected range. Graced hits (stale values served within their grace period) count as hits.",
+          "description": "Share of lookups that were fresh hits, per feature in the selected range.\n\n**Fresh hit**: the entry was still within its TTL. It is returned as is and nothing is loaded from the source (usually the database).\n\n**Stale hit**: the entry was past its TTL but still within its grace period. The old value is returned immediately and the entry is reloaded from the source in the background, so the caller gets a fast answer but the source is queried anyway. Stale hits are not counted here; see Stale hit rate.\n\nEverything else is a miss: no usable entry was found.",
           "id": 2,
           "links": [],
-          "title": "Hit rate (range)",
+          "title": "Fresh hit rate (range)",
           "vizConfig": {
             "group": "bargauge",
             "kind": "VizConfig",
@@ -191,11 +219,11 @@
                 "orientation": "horizontal",
                 "showUnfilled": true,
                 "valueMode": "color",
-                "namePlacement": "left",
-                "sizing": "auto",
-                "minVizHeight": 16,
+                "namePlacement": "top",
+                "sizing": "manual",
+                "minVizHeight": 32,
                 "minVizWidth": 8,
-                "maxVizHeight": 300,
+                "maxVizHeight": 32,
                 "legend": {
                   "showLegend": false
                 },
@@ -203,6 +231,10 @@
                   "calcs": ["lastNotNull"],
                   "fields": "",
                   "values": false
+                },
+                "text": {
+                  "titleSize": 12,
+                  "valueSize": 13
                 }
               }
             }
@@ -228,7 +260,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sort(100 * sum by (feature) (increase(hive_cache_requests_total{feature=~\"$feature\", result=~\"hit|graced_hit\", layer=\"redis\"}[$__range])) / (sum by (feature) (increase(hive_cache_requests_total{feature=~\"$feature\", layer!=\"memory\"}[$__range])) > 0))",
+                        "expr": "sort(100 * sum by (feature) (increase(hive_cache_requests_total{feature=~\"$feature\", result=\"hit\", layer=\"redis\"}[$__range])) / (sum by (feature) (increase(hive_cache_requests_total{feature=~\"$feature\", layer!=\"memory\"}[$__range])) > 0))",
                         "legendFormat": "{{feature}}",
                         "instant": true,
                         "range": false
@@ -242,7 +274,7 @@
               "transformations": []
             }
           },
-          "description": "Share of lookups that reached Redis and found an entry, per feature. Lookups answered by the in-memory layer of BentoCache caches are left out, so this shows how useful the Redis copy is.",
+          "description": "Share of lookups not answered from memory that found a fresh entry in Redis, per feature. Stale hits count as not found, because BentoCache does not report which layer a stale entry came from. Caches without a Redis layer are not listed.",
           "id": 3,
           "links": [],
           "title": "Redis hit rate (range)",
@@ -287,11 +319,11 @@
                 "orientation": "horizontal",
                 "showUnfilled": true,
                 "valueMode": "color",
-                "namePlacement": "left",
-                "sizing": "auto",
-                "minVizHeight": 16,
+                "namePlacement": "top",
+                "sizing": "manual",
+                "minVizHeight": 32,
                 "minVizWidth": 8,
-                "maxVizHeight": 300,
+                "maxVizHeight": 32,
                 "legend": {
                   "showLegend": false
                 },
@@ -299,6 +331,10 @@
                   "calcs": ["lastNotNull"],
                   "fields": "",
                   "values": false
+                },
+                "text": {
+                  "titleSize": 12,
+                  "valueSize": 13
                 }
               }
             }
@@ -439,7 +475,7 @@
               "transformations": []
             }
           },
-          "description": "Cache lookups per second, per feature and result.",
+          "description": "Cache lookups per second, per feature and result.\n\n- `hit` is a fresh hit: the entry was still within its TTL, and nothing is loaded from the source (usually the database).\n- `graced_hit` is a stale hit: the entry was past its TTL but still within its grace period. The old value is returned immediately and the entry is reloaded from the source in the background.\n- `miss`: no usable entry was found.",
           "id": 5,
           "links": [],
           "title": "Lookups per second",
@@ -530,7 +566,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "100 * sum by (feature) (rate(hive_cache_requests_total{feature=~\"$feature\", result=~\"hit|graced_hit\"}[$__rate_interval])) / (sum by (feature) (rate(hive_cache_requests_total{feature=~\"$feature\"}[$__rate_interval])) > 0)",
+                        "expr": "100 * sum by (feature) (rate(hive_cache_requests_total{feature=~\"$feature\", result=\"hit\"}[$__rate_interval])) / (sum by (feature) (rate(hive_cache_requests_total{feature=~\"$feature\"}[$__rate_interval])) > 0)",
                         "legendFormat": "{{feature}}"
                       },
                       "version": "v0"
@@ -542,10 +578,10 @@
               "transformations": []
             }
           },
-          "description": "Share of lookups served from the cache (memory or Redis), per feature.",
+          "description": "Share of lookups that were fresh hits over time, per feature.\n\n**Fresh hit**: the entry was still within its TTL. It is returned as is and nothing is loaded from the source (usually the database).\n\n**Stale hit**: the entry was past its TTL but still within its grace period. The old value is returned immediately and the entry is reloaded from the source in the background, so the caller gets a fast answer but the source is queried anyway. Stale hits are not counted here; see Stale hit rate.",
           "id": 6,
           "links": [],
-          "title": "Hit rate",
+          "title": "Fresh hit rate",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -634,7 +670,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "100 * sum by (feature) (rate(hive_cache_requests_total{feature=~\"$feature\", result=~\"hit|graced_hit\", layer=\"redis\"}[$__rate_interval])) / (sum by (feature) (rate(hive_cache_requests_total{feature=~\"$feature\", layer!=\"memory\"}[$__rate_interval])) > 0)",
+                        "expr": "100 * sum by (feature) (rate(hive_cache_requests_total{feature=~\"$feature\", result=\"hit\", layer=\"redis\"}[$__rate_interval])) / (sum by (feature) (rate(hive_cache_requests_total{feature=~\"$feature\", layer!=\"memory\"}[$__rate_interval])) > 0)",
                         "legendFormat": "{{feature}}"
                       },
                       "version": "v0"
@@ -646,7 +682,7 @@
               "transformations": []
             }
           },
-          "description": "Share of lookups that reached Redis and found an entry, per feature (in-memory hits left out).",
+          "description": "Share of lookups not answered from memory that found a fresh entry in Redis, per feature. Stale hits count as not found.",
           "id": 7,
           "links": [],
           "title": "Redis hit rate",
@@ -738,7 +774,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum by (feature, layer) (rate(hive_cache_requests_total{feature=~\"$feature\", result=~\"hit|graced_hit\"}[$__rate_interval]))",
+                        "expr": "sum by (feature, layer) (rate(hive_cache_requests_total{feature=~\"$feature\", result=\"hit\"}[$__rate_interval]))",
                         "legendFormat": "{{feature}} {{layer}}"
                       },
                       "version": "v0"
@@ -750,10 +786,10 @@
               "transformations": []
             }
           },
-          "description": "Hits per second by where they were served from: memory (BentoCache L1, schema explorer in-memory cache) or redis.",
+          "description": "Fresh hits per second by the layer that served them: memory (BentoCache L1, schema explorer in-memory cache) or redis. Stale hits carry no layer and are left out.",
           "id": 8,
           "links": [],
-          "title": "Hits by layer",
+          "title": "Fresh hits by layer",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -821,6 +857,607 @@
             }
           }
         }
+      },
+      "panel-9": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "refId": "A",
+                    "query": {
+                      "datasource": {
+                        "name": "PROM_DATASOURCE_UID"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sort_desc(100 * sum by (feature) (increase(hive_cache_requests_total{feature=~\"$feature\", result=\"graced_hit\"}[$__range])) / (sum by (feature) (increase(hive_cache_requests_total{feature=~\"$feature\"}[$__range])) > 0))",
+                        "legendFormat": "{{feature}}",
+                        "instant": true,
+                        "range": false
+                      },
+                      "version": "v0"
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Share of lookups that were stale hits, per feature in the selected range.\n\n**Stale hit**: the entry was past its TTL but still within its grace period. The old value is returned immediately and the entry is reloaded from the source in the background, so the caller gets a fast answer but the source is queried anyway.\n\n**Fresh hit**: the entry was still within its TTL. It is returned as is and nothing is loaded from the source (usually the database).\n\nA high stale share means lookups of the same key arrive further apart than the TTL, so the cache rarely saves a load from the source. Caches without a grace period cannot have stale hits and stay at 0%.",
+          "id": 9,
+          "links": [],
+          "title": "Stale hit rate (range)",
+          "vizConfig": {
+            "group": "bargauge",
+            "kind": "VizConfig",
+            "version": "13.3.0-32457798232",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "mappings": [],
+                  "noValue": "-",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 20
+                      },
+                      {
+                        "color": "red",
+                        "value": 50
+                      }
+                    ]
+                  },
+                  "unit": "percent",
+                  "min": 0,
+                  "max": 100,
+                  "decimals": 1
+                },
+                "overrides": []
+              },
+              "options": {
+                "displayMode": "basic",
+                "orientation": "horizontal",
+                "showUnfilled": true,
+                "valueMode": "color",
+                "namePlacement": "top",
+                "sizing": "manual",
+                "minVizHeight": 32,
+                "minVizWidth": 8,
+                "maxVizHeight": 32,
+                "legend": {
+                  "showLegend": false
+                },
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"],
+                  "fields": "",
+                  "values": false
+                },
+                "text": {
+                  "titleSize": 12,
+                  "valueSize": 13
+                }
+              }
+            }
+          }
+        }
+      },
+      "panel-10": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "refId": "A",
+                    "query": {
+                      "datasource": {
+                        "name": "PROM_DATASOURCE_UID"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "100 * sum by (feature) (rate(hive_cache_requests_total{feature=~\"$feature\", result=\"graced_hit\"}[$__rate_interval])) / (sum by (feature) (rate(hive_cache_requests_total{feature=~\"$feature\"}[$__rate_interval])) > 0)",
+                        "legendFormat": "{{feature}}"
+                      },
+                      "version": "v0"
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Share of lookups that were stale hits over time, per feature.\n\n**Stale hit**: the entry was past its TTL but still within its grace period. The old value is returned immediately and the entry is reloaded from the source in the background, so the caller gets a fast answer but the source is queried anyway.\n\n**Fresh hit**: the entry was still within its TTL. It is returned as is and nothing is loaded from the source (usually the database).",
+          "id": 10,
+          "links": [],
+          "title": "Stale hit rate",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "version": "13.3.0-32457798232",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "drawStyle": "line",
+                    "fillOpacity": 8,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 2,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "never",
+                    "spanNulls": true,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  },
+                  "mappings": [],
+                  "noValue": "0",
+                  "unit": "percent",
+                  "min": 0,
+                  "max": 100
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": {
+                  "calcs": ["mean", "max"],
+                  "displayMode": "table",
+                  "placement": "bottom",
+                  "showLegend": true,
+                  "sortBy": "Mean",
+                  "sortDesc": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              }
+            }
+          }
+        }
+      },
+      "panel-11": {
+        "kind": "Panel",
+        "spec": {
+          "id": 11,
+          "title": "Does a cache duration need adjusting?",
+          "description": "How to read the hit rates on this dashboard to decide whether a TTL or grace period should change.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "text",
+            "version": "",
+            "spec": {
+              "options": {
+                "code": {
+                  "language": "plaintext",
+                  "showLineNumbers": false,
+                  "showMiniMap": false
+                },
+                "content": "A **fresh hit** is served from an entry within its TTL. A **stale hit** is served from an entry past its TTL but within its grace period, and reloaded in the background.\n\nRead the Overview row per feature, over a day or more.\n\n| What you see | What it means | What to do |\n| --- | --- | --- |\n| Fresh high, stale near 0% | Keys are looked up again within the TTL. It is long enough, and may be longer than needed. | Leave it, or shorten it using the Entry age row. |\n| Stale high | Keys are looked up again only after the TTL, so most lookups still reload. | Raise the TTL, if a value that old is acceptable. |\n| Fresh and stale both low | Entries are gone before the next lookup, or keys are only looked up once. | Raise the TTL (or grace period). If the hit rates do not follow, the duration is not the cause. |\n\nMisses with other causes: a dip after a *Pod start* marker (empty memory layer), Redis evictions (see the *Redis Dashboard*), and features that are not read-through caches (`schema:publish`, `oauth-cache`, `integration-state`, `hive:oidcDomainChallenge`).\n\nSizing a duration: a TTL just above the p99 age of fresh hits keeps 99% of them fresh, and a grace period just above the p99 age of stale hits still serves 99% of them. An entry is stored for its grace period if it has one, otherwise for its TTL. Entry age is only recorded for the Redis-backed `bentocache:` features; change the others in steps and compare.",
+                "mode": "markdown"
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-12": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "refId": "A",
+                    "query": {
+                      "datasource": {
+                        "name": "PROM_DATASOURCE_UID"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sort_desc(histogram_quantile(0.5, sum by (feature, le) (increase(hive_cache_entry_age_seconds_bucket{feature=~\"$feature\", result=\"hit\"}[$__range]))) >= 0)",
+                        "legendFormat": "{{feature}}",
+                        "instant": true,
+                        "range": false
+                      },
+                      "version": "v0"
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Half of the fresh hits read an entry younger than this. Entry age is the time since the entry was written; only the Redis-backed `bentocache:` features record it.",
+          "id": 12,
+          "links": [],
+          "title": "Fresh hit age, median (range)",
+          "vizConfig": {
+            "group": "bargauge",
+            "kind": "VizConfig",
+            "version": "13.3.0-32457798232",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "mappings": [],
+                  "noValue": "-",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "blue",
+                        "value": null
+                      }
+                    ]
+                  },
+                  "unit": "s",
+                  "min": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "displayMode": "basic",
+                "orientation": "horizontal",
+                "showUnfilled": true,
+                "valueMode": "color",
+                "namePlacement": "top",
+                "sizing": "manual",
+                "minVizHeight": 32,
+                "minVizWidth": 8,
+                "maxVizHeight": 32,
+                "legend": {
+                  "showLegend": false
+                },
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"],
+                  "fields": "",
+                  "values": false
+                },
+                "text": {
+                  "titleSize": 12,
+                  "valueSize": 13
+                }
+              }
+            }
+          }
+        }
+      },
+      "panel-13": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "refId": "A",
+                    "query": {
+                      "datasource": {
+                        "name": "PROM_DATASOURCE_UID"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sort_desc(histogram_quantile(0.99, sum by (feature, le) (increase(hive_cache_entry_age_seconds_bucket{feature=~\"$feature\", result=\"hit\"}[$__range]))) >= 0)",
+                        "legendFormat": "{{feature}}",
+                        "instant": true,
+                        "range": false
+                      },
+                      "version": "v0"
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "99% of the fresh hits read an entry younger than this, so a TTL just above it keeps them fresh. A value close to the TTL means entries are read for their whole life. Entry age is the time since the entry was written; only the Redis-backed `bentocache:` features record it.",
+          "id": 13,
+          "links": [],
+          "title": "Fresh hit age, p99 (range)",
+          "vizConfig": {
+            "group": "bargauge",
+            "kind": "VizConfig",
+            "version": "13.3.0-32457798232",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "mappings": [],
+                  "noValue": "-",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "blue",
+                        "value": null
+                      }
+                    ]
+                  },
+                  "unit": "s",
+                  "min": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "displayMode": "basic",
+                "orientation": "horizontal",
+                "showUnfilled": true,
+                "valueMode": "color",
+                "namePlacement": "top",
+                "sizing": "manual",
+                "minVizHeight": 32,
+                "minVizWidth": 8,
+                "maxVizHeight": 32,
+                "legend": {
+                  "showLegend": false
+                },
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"],
+                  "fields": "",
+                  "values": false
+                },
+                "text": {
+                  "titleSize": 12,
+                  "valueSize": 13
+                }
+              }
+            }
+          }
+        }
+      },
+      "panel-14": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "refId": "A",
+                    "query": {
+                      "datasource": {
+                        "name": "PROM_DATASOURCE_UID"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sort_desc(histogram_quantile(0.5, sum by (feature, le) (increase(hive_cache_entry_age_seconds_bucket{feature=~\"$feature\", result=\"graced_hit\"}[$__range]))) >= 0)",
+                        "legendFormat": "{{feature}}",
+                        "instant": true,
+                        "range": false
+                      },
+                      "version": "v0"
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Half of the stale hits read an entry younger than this. Just above the TTL means keys that are looked up continuously; far above it means keys that come back after a long gap. Entry age is the time since the entry was written; only the Redis-backed `bentocache:` features record it.",
+          "id": 14,
+          "links": [],
+          "title": "Stale hit age, median (range)",
+          "vizConfig": {
+            "group": "bargauge",
+            "kind": "VizConfig",
+            "version": "13.3.0-32457798232",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "mappings": [],
+                  "noValue": "-",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "blue",
+                        "value": null
+                      }
+                    ]
+                  },
+                  "unit": "s",
+                  "min": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "displayMode": "basic",
+                "orientation": "horizontal",
+                "showUnfilled": true,
+                "valueMode": "color",
+                "namePlacement": "top",
+                "sizing": "manual",
+                "minVizHeight": 32,
+                "minVizWidth": 8,
+                "maxVizHeight": 32,
+                "legend": {
+                  "showLegend": false
+                },
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"],
+                  "fields": "",
+                  "values": false
+                },
+                "text": {
+                  "titleSize": 12,
+                  "valueSize": 13
+                }
+              }
+            }
+          }
+        }
+      },
+      "panel-15": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "refId": "A",
+                    "query": {
+                      "datasource": {
+                        "name": "PROM_DATASOURCE_UID"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sort_desc(histogram_quantile(0.99, sum by (feature, le) (increase(hive_cache_entry_age_seconds_bucket{feature=~\"$feature\", result=\"graced_hit\"}[$__range]))) >= 0)",
+                        "legendFormat": "{{feature}}",
+                        "instant": true,
+                        "range": false
+                      },
+                      "version": "v0"
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "99% of the stale hits read an entry younger than this, so a grace period just above it still serves them. Entries are stored for the whole grace period. Entry age is the time since the entry was written; only the Redis-backed `bentocache:` features record it.",
+          "id": 15,
+          "links": [],
+          "title": "Stale hit age, p99 (range)",
+          "vizConfig": {
+            "group": "bargauge",
+            "kind": "VizConfig",
+            "version": "13.3.0-32457798232",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "mappings": [],
+                  "noValue": "-",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "blue",
+                        "value": null
+                      }
+                    ]
+                  },
+                  "unit": "s",
+                  "min": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "displayMode": "basic",
+                "orientation": "horizontal",
+                "showUnfilled": true,
+                "valueMode": "color",
+                "namePlacement": "top",
+                "sizing": "manual",
+                "minVizHeight": 32,
+                "minVizWidth": 8,
+                "maxVizHeight": 32,
+                "legend": {
+                  "showLegend": false
+                },
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"],
+                  "fields": "",
+                  "values": false
+                },
+                "text": {
+                  "titleSize": 12,
+                  "valueSize": 13
+                }
+              }
+            }
+          }
+        }
       }
     },
     "layout": {
@@ -830,14 +1467,41 @@
           {
             "kind": "RowsLayoutRow",
             "spec": {
+              "title": "How to use this dashboard",
+              "collapse": false,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 24,
+                        "height": 12,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-11"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
               "collapse": false,
               "title": "Overview",
               "layout": {
                 "kind": "AutoGridLayout",
                 "spec": {
-                  "columnWidthMode": "standard",
-                  "maxColumnCount": 3,
-                  "rowHeightMode": "tall",
+                  "columnWidthMode": "custom",
+                  "maxColumnCount": 4,
+                  "rowHeightMode": "custom",
                   "items": [
                     {
                       "kind": "AutoGridLayoutItem",
@@ -862,11 +1526,77 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
+                          "name": "panel-9"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
                           "name": "panel-3"
                         }
                       }
                     }
-                  ]
+                  ],
+                  "columnWidth": 310,
+                  "rowHeight": 516
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "collapse": false,
+              "title": "Entry age",
+              "layout": {
+                "kind": "AutoGridLayout",
+                "spec": {
+                  "columnWidthMode": "custom",
+                  "maxColumnCount": 4,
+                  "rowHeightMode": "custom",
+                  "items": [
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-12"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-13"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-14"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-15"
+                        }
+                      }
+                    }
+                  ],
+                  "columnWidth": 310,
+                  "rowHeight": 224
                 }
               }
             }
@@ -915,7 +1645,7 @@
                 "kind": "AutoGridLayout",
                 "spec": {
                   "columnWidthMode": "standard",
-                  "maxColumnCount": 3,
+                  "maxColumnCount": 2,
                   "rowHeightMode": "standard",
                   "items": [
                     {
@@ -924,6 +1654,15 @@
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-6"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-10"
                         }
                       }
                     },

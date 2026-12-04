@@ -65,7 +65,7 @@ export function createCache(options: {
   }
 
   const ttlMs = options.ttlMs;
-  const cacheMetrics = createCacheMetrics(prefix);
+  const cacheMetrics = createCacheMetrics(prefix, ['redis']);
 
   async function readAction<T>(id: string): Promise<State<T> | null> {
     const action = await redis.get(id);

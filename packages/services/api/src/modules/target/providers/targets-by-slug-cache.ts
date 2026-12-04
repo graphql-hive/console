@@ -2,7 +2,7 @@ import { BentoCache, bentostore } from 'bentocache';
 import { memoryDriver } from 'bentocache/drivers/memory';
 import { redisDriver } from 'bentocache/drivers/redis';
 import { Inject, Injectable, Scope } from 'graphql-modules';
-import { cacheMetricsPlugin } from '../../shared/lib/bentocache-cache-metrics';
+import { cacheMetricsPlugin, entryAgeSerializer } from '../../shared/lib/bentocache-cache-metrics';
 import { REDIS_INSTANCE, type Redis } from '../../shared/providers/redis';
 import { TargetStore } from './target-store';
 
@@ -22,7 +22,10 @@ export class TargetsBySlugCache {
   ) {
     this.cache = new BentoCache({
       default: 'targetsBySlug',
-      plugins: [cacheMetricsPlugin('bentocache:targetsBySlug')],
+      plugins: [
+        cacheMetricsPlugin('bentocache:targetsBySlug', ['memory', 'redis'], { entryAge: true }),
+      ],
+      serializer: entryAgeSerializer,
       stores: {
         targetsBySlug: bentostore()
           .useL1Layer(

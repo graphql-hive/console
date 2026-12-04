@@ -34,7 +34,7 @@ export class DistributedCache {
      */
     ttlSeconds: number;
   }): Promise<T> {
-    const metrics = createCacheMetrics(feature);
+    const metrics = createCacheMetrics(feature, ['redis']);
     const redisKey = `${feature}:${key}`;
     const cached = await this.get<T>(redisKey);
     if (cached) {
