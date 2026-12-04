@@ -38,6 +38,7 @@ export default defineConfig({
       label: 'Floating',
       children: [{ label: 'Tooltip' }, { label: 'Popover' }, { label: 'Menu' }],
     },
+    { label: 'Flows', children: [{ label: 'MovingAround' }] },
     {
       label: 'Forms',
       children: [

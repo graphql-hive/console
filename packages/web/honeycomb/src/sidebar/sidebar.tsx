@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactElement,
+} from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import type { useRender } from '@base-ui/react/use-render';
 import { space } from '@graphql-hive/design-tokens';
@@ -18,7 +25,7 @@ type Destination = {
   current?: boolean;
   /** The element to render for the link, an `a` by default. Pass a router's link here. */
   render?: useRender.RenderProp;
-  onClick?: () => void;
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
 };
 
 export type SidebarPage = Destination;
@@ -152,8 +159,8 @@ function Flyout({ entry, footer = false }: EntryProps): ReactElement {
                 key={pageLabel}
                 {...page}
                 flyout
-                onClick={() => {
-                  page.onClick?.();
+                onClick={event => {
+                  page.onClick?.(event);
                   setOpen(false);
                 }}
               >
