@@ -1,0 +1,83 @@
+import { typography, vars } from '@graphql-hive/design-tokens';
+import { style } from '@vanilla-extract/css';
+import { recipe } from '@vanilla-extract/recipes';
+import { focusRing } from '../styles/focus';
+import { layered } from '../styles/layered';
+import { transition } from '../styles/motion';
+import * as reset from '../styles/reset.css';
+
+const hover = '&:hover:not([data-disabled])';
+// The button keeps its hover fill and takes an edge while the menu it opened is showing.
+const open = '&:is([aria-expanded="true"], [data-popup-open])';
+const edge = `inset 0 0 0 1px ${vars.border.strong}`;
+
+export const button = recipe({
+  base: [
+    reset.box,
+    layered({
+      ...focusRing,
+      ...transition('background-color', 'box-shadow'),
+      display: 'inline-flex',
+      flex: 'none',
+      alignItems: 'center',
+      maxWidth: '100%',
+      borderRadius: vars.radius.md,
+      color: vars.text.primary,
+      whiteSpace: 'nowrap',
+      cursor: 'pointer',
+      userSelect: 'none',
+      selectors: {
+        ...focusRing.selectors,
+        '&[data-disabled]': { opacity: 0.5, cursor: 'not-allowed' },
+      },
+    }),
+  ],
+  variants: {
+    variant: {
+      raised: layered({
+        background: vars.bg.surface,
+        boxShadow: vars.shadow.lift,
+        selectors: {
+          [hover]: { background: vars.bg.hover },
+          [open]: { background: vars.bg.hover, boxShadow: `${edge}, ${vars.shadow.lift}` },
+        },
+      }),
+      inset: layered({
+        background: vars.bg.inset,
+        selectors: {
+          [hover]: { background: vars.bg.pressed },
+          [open]: { background: vars.bg.pressed, boxShadow: edge },
+        },
+      }),
+    },
+    size: {
+      md: layered({
+        ...typography.control,
+        gap: vars.space[2],
+        height: '2.125rem',
+        paddingInline: vars.space[3],
+      }),
+      sm: layered({
+        ...typography.controlSmall,
+        gap: vars.space[1.5],
+        height: '1.75rem',
+        paddingInline: vars.space[2.5],
+      }),
+    },
+  },
+});
+
+export const icon = style([
+  reset.box,
+  layered({ display: 'flex', flex: 'none', color: vars.text.secondary }),
+]);
+
+export const label = style([
+  reset.box,
+  layered({ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }),
+]);
+
+export const caret = style([
+  reset.box,
+  layered({ display: 'flex', flex: 'none', color: vars.text.tertiary }),
+]);

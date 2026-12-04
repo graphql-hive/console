@@ -25,6 +25,7 @@ export {
 export { ContextButton, type ContextButtonProps } from './context-button/context-button';
 export { Count, type CountProps } from './count/count';
 export { Dialog, type DialogProps } from './dialog/dialog';
+export { DropdownButton, type DropdownButtonProps } from './dropdown-button/dropdown-button';
 export {
   FeedbackForm,
   type Feedback,
