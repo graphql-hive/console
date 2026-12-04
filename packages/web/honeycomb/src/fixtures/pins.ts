@@ -1,0 +1,84 @@
+import { useState } from 'react';
+import type { NavigatorPin, NavigatorPinGroup, NavigatorPins } from '../navigator/pins';
+import { contexts } from './account';
+import { everything } from './search';
+
+type Layout = { ungrouped: string[]; groups: { id: string; name: string; pins: string[] }[] };
+
+const nothing: Layout = { ungrouped: [], groups: [] };
+
+/** What the signed-in person has pinned in the first organization, by id in `everything`. */
+const starting: Layout = {
+  ungrouped: ['storefront-api/production', 'storefront-api/production/public-api'],
+  groups: [
+    { id: 'on-call', name: 'On-call', pins: ['alert:p95', 'insights:ios'] },
+    { id: 'schema-review', name: 'Schema review', pins: ['check:users', 'billing'] },
+    { id: 'release-week', name: 'Release week', pins: ['inventory/staging'] },
+    { id: 'ideas', name: 'Ideas', pins: [] },
+  ],
+};
+
+const without = (layout: Layout, id: string): Layout => ({
+  ungrouped: layout.ungrouped.filter(pin => pin !== id),
+  groups: layout.groups.map(group => ({ ...group, pins: group.pins.filter(pin => pin !== id) })),
+});
+
+type Handlers = Pick<NavigatorPins, 'onOpen' | 'onCopyLink'>;
+
+/** One person's pins, kept per organization, with everything the Navigator and ⌘K do to them. */
+export function usePins(organization: string, empty = false) {
+  const [layouts, setLayouts] = useState<Record<string, Layout>>(
+    empty ? {} : { [contexts.organization.project]: starting },
+  );
+  const layout = layouts[organization] ?? nothing;
+  const change = (next: (now: Layout) => Layout) =>
+    setLayouts(now => ({ ...now, [organization]: next(now[organization] ?? nothing) }));
+  const all = everything(organization);
+  const resolve = (ids: readonly string[]): NavigatorPin[] =>
+    ids.flatMap(id => {
+      const item = all.find(at => at.id === id);
+      return item
+        ? [
+            {
+              id,
+              icon: item.icon ?? 'push-pin',
+              title: String(item.title),
+              subtitle: item.subtitle === undefined ? undefined : String(item.subtitle),
+              type: item.type === undefined ? undefined : String(item.type),
+              project: item.place?.project,
+              target: item.place?.target,
+            },
+          ]
+        : [];
+    });
+  const setPinned = (id: string, pinned: boolean) =>
+    change(now =>
+      pinned
+        ? { ...without(now, id), ungrouped: [...without(now, id).ungrouped, id] }
+        : without(now, id),
+    );
+
+  return {
+    ids: [...layout.ungrouped, ...layout.groups.flatMap(group => group.pins)],
+    setPinned,
+    navigator: (handlers: Handlers): NavigatorPins => ({
+      ...handlers,
+      ungrouped: resolve(layout.ungrouped),
+      groups: layout.groups.map(group => ({ ...group, pins: resolve(group.pins) })),
+      keys: ['⌘', 'P'],
+      onUnpin: pin => setPinned(pin.id, false),
+      onCreateGroup: name =>
+        change(now => ({
+          ...now,
+          groups: [{ id: `group-${Date.now()}`, name, pins: [] }, ...now.groups],
+        })),
+      onRenameGroup: (group: NavigatorPinGroup, name) =>
+        change(now => ({
+          ...now,
+          groups: now.groups.map(at => (at.id === group.id ? { ...at, name } : at)),
+        })),
+      onDeleteGroup: group =>
+        change(now => ({ ...now, groups: now.groups.filter(at => at.id !== group.id) })),
+    }),
+  };
+}

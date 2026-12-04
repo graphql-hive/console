@@ -30,6 +30,7 @@ import {
 import { MenuEmptyState, MenuFooter, MenuHint } from '../menu/menu-panel';
 import { SearchField } from '../search-field/search-field';
 import { useShortcut } from '../shortcut/use-shortcut';
+import { countPins, PinsView, type NavigatorPins } from './pins';
 import * as floating from '../floating/floating.css';
 import * as styles from './navigator.css';
 
@@ -65,6 +66,8 @@ export type NavigatorOrganization = {
   role?: string;
 };
 
+export type NavigatorView = 'places' | 'orgs' | 'pins';
+
 /** A project, one of its targets, or one graph of that target. */
 export type NavigatorPlace = { project: string; target?: string; graph?: string };
 
@@ -76,8 +79,8 @@ export type NavigatorProps = {
   onOpenChange?: (open: boolean) => void;
   /** The gap between the trigger and the panel, in px. In the Header pass `headerOffset.md`. */
   sideOffset?: number;
-  /** The view the panel opens on. */
-  defaultView?: 'places' | 'orgs';
+  /** The view the panel opens on. `pins` needs `pins`. */
+  defaultView?: NavigatorView;
   /** The name of the organization the person is in. */
   organization: string;
   organizations: readonly NavigatorOrganization[];
@@ -98,8 +101,8 @@ export type NavigatorProps = {
   allProjects?: Pick<LinkProps, 'href' | 'render' | 'onClick'>;
   /** Docs pages for the icon at each column's head. */
   docs?: { project?: string; target?: string; graph?: string };
-  /** The Pinned bar at the foot. `keys` open it from anywhere while the panel shows. */
-  pinned?: { count: number; keys?: readonly string[]; onOpen: () => void };
+  /** The person's pins. Adds the Pinned bar at the foot of places and the Pinned view behind it. */
+  pins?: NavigatorPins;
   /** The keys that open search, shown as a hint at the end of the footer. */
   searchKeys?: readonly string[];
   /** The person started typing in places. The panel closes; open search with the text. */
@@ -160,15 +163,17 @@ type Content = Omit<
 >;
 
 type PanelProps = Content & {
-  defaultView: 'places' | 'orgs';
+  defaultView: NavigatorView;
   initialFocus: MutableRefObject<HTMLElement | null>;
   close: () => void;
 };
 
 function Panel({ defaultView, initialFocus, close, ...content }: PanelProps): ReactElement {
-  const [view, setView] = useState(defaultView);
-  // Whether the person came back from the organizations view, so focus returns to its button.
-  const [returned, setReturned] = useState(false);
+  const [view, setView] = useState<NavigatorView>(
+    defaultView === 'pins' && !content.pins ? 'places' : defaultView,
+  );
+  // The view the person came back from, so focus returns to the button that opened it.
+  const [returned, setReturned] = useState<'orgs' | 'pins'>();
   const [keyboard, setKeyboard] = useState(false);
   const [height, setHeight] = useState<number>();
   const measured = useRef<HTMLDivElement>(null);
@@ -183,8 +188,8 @@ function Panel({ defaultView, initialFocus, close, ...content }: PanelProps): Re
     return () => observer.disconnect();
   }, []);
 
-  const back = () => {
-    setReturned(true);
+  const backFrom = (from: 'orgs' | 'pins') => () => {
+    setReturned(from);
     setView('places');
   };
 
@@ -204,9 +209,24 @@ function Panel({ defaultView, initialFocus, close, ...content }: PanelProps): Re
             returned={returned}
             close={close}
             onOrganizations={() => setView('orgs')}
+            onPins={() => setView('pins')}
+          />
+        ) : view === 'pins' && content.pins ? (
+          <PinsView
+            pins={content.pins}
+            organization={content.organization}
+            searchKeys={content.searchKeys}
+            initialFocus={initialFocus}
+            close={close}
+            onBack={backFrom('pins')}
           />
         ) : (
-          <Organizations {...content} initialFocus={initialFocus} close={close} onBack={back} />
+          <Organizations
+            {...content}
+            initialFocus={initialFocus}
+            close={close}
+            onBack={backFrom('orgs')}
+          />
         )}
       </div>
     </div>
@@ -304,9 +324,10 @@ function PlaceRow({
 
 type PlacesProps = Content & {
   initialFocus: MutableRefObject<HTMLElement | null>;
-  returned: boolean;
+  returned: 'orgs' | 'pins' | undefined;
   close: () => void;
   onOrganizations: () => void;
+  onPins: () => void;
 };
 
 function Places({
@@ -318,13 +339,14 @@ function Places({
   onCreateProject,
   allProjects,
   docs,
-  pinned,
+  pins,
   searchKeys,
   onType,
   initialFocus,
   returned,
   close,
   onOrganizations,
+  onPins,
 }: PlacesProps): ReactElement {
   const root = useRef<HTMLDivElement>(null);
   const organizationButton = useRef<HTMLButtonElement>(null);
@@ -332,11 +354,15 @@ function Places({
   const [targetName, setTargetName] = useState<string>();
   const [highlight, setHighlight] = useState<{ column: number; index: number }>();
 
-  useShortcut(pinned?.keys, () => pinned?.onOpen());
+  const pinnedBar = useRef<HTMLButtonElement>(null);
+
+  useShortcut(pins?.keys, onPins);
 
   useLayoutEffect(() => {
-    if (returned) {
+    if (returned === 'orgs') {
       organizationButton.current?.focus();
+    } else if (returned === 'pins') {
+      pinnedBar.current?.focus();
     }
   }, [returned]);
 
@@ -617,15 +643,15 @@ function Places({
           )}
         </div>
       </div>
-      {pinned ? (
-        <button type="button" className={styles.pinned} onClick={() => pinned.onOpen()}>
+      {pins ? (
+        <button ref={pinnedBar} type="button" className={styles.pinned} onClick={onPins}>
           <span className={styles.pinnedIcon}>
             <Icon name="push-pin" />
           </span>
           Pinned
-          <Count>{pinned.count}</Count>
+          <Count>{countPins(pins)}</Count>
           <span className={styles.spacer} />
-          {pinned.keys ? <KeyCombo keys={pinned.keys} /> : null}
+          {pins.keys ? <KeyCombo keys={pins.keys} /> : null}
           <span className={styles.pinnedArrow}>
             <Icon name="arrow-right" />
           </span>

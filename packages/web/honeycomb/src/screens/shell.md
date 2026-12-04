@@ -16,10 +16,12 @@ the page layouts fill it.
 - Switch organization from the Navigator (click the name at its top left) or from the avatar's menu.
 - Move around with the Sidebar, and collapse it with <kbd>⌘</kbd> <kbd>\</kbd>.
 - The `scope` control sets where you start. Each kind of place remembers where you were in it.
+- Click the pin beside the Context button, or press <kbd>⌘</kbd> <kbd>P</kbd>, for your pins.
+  Rename, create and delete groups there; pin and unpin from ⌘K and it shows up here.
 - Open the megaphone and send feedback. Nothing is sent anywhere; it answers after a moment.
 - Turn `unseen` on for the dot on the bell. Opening the Activity panel clears it. The panel's filter
   narrows the list, and Mark all as seen in its `···` menu clears the unseen bars.
 
 ## Not wired yet
 
-Pins open nothing. The Pins panel is built next and wired in here when it lands.
+Pinning the page you are on, from the PageToolbar, and dragging pins between groups.

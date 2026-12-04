@@ -1,4 +1,4 @@
-import { useState, type ReactElement, type ReactNode } from 'react';
+import { useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { space } from '@graphql-hive/design-tokens';
 import { ActivityPanel, type ActivityFilter } from '../activity-panel/activity-panel';
 import { AvatarButton } from '../avatar/avatar';
@@ -10,13 +10,15 @@ import { FeedbackPanel } from '../feedback-panel/feedback-panel';
 import { contexts, links, organizations, user } from '../fixtures/account';
 import { activityFor, attentionCount } from '../fixtures/activity';
 import type { Scope } from '../fixtures/navigation';
+import { usePins } from '../fixtures/pins';
 import { docs, memberships, projectsOf } from '../fixtures/places';
-import { everything, search, startingPins } from '../fixtures/search';
+import { everything, search } from '../fixtures/search';
 import { useFoundryTheme } from '../fixtures/use-foundry-theme';
 import { usePlace, type Location } from '../fixtures/use-place';
 import { Header, headerOffset } from '../header/header';
-import { Navigator, type NavigatorPlace } from '../navigator/navigator';
+import { Navigator, type NavigatorPlace, type NavigatorView } from '../navigator/navigator';
 import { SearchTrigger } from '../search-trigger/search-trigger';
+import { useShortcut } from '../shortcut/use-shortcut';
 import { Sidebar } from '../sidebar/sidebar';
 import { UserMenu, type UserMenuTheme } from '../user-menu/user-menu';
 import * as styles from './shell.preview.css';
@@ -72,7 +74,18 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('all');
-  const [pins, setPins] = useState(startingPins);
+  const pins = usePins(organization);
+  const [navigating, setNavigating] = useState(false);
+  const [view, setView] = useState<NavigatorView>('places');
+  // When the Navigator last closed on Pinned, so the Pins button that closed it doesn't reopen it.
+  const closedPins = useRef(0);
+  const openPins = () => {
+    if (Date.now() - closedPins.current > 300) {
+      setView('pins');
+      setNavigating(true);
+    }
+  };
+  useShortcut(['⌘', 'P'], openPins);
   const openSearch = (text = '', onTab = 'all') => {
     setQuery(text);
     setTab(onTab);
@@ -97,6 +110,17 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
               )
             }
             sideOffset={headerOffset.md}
+            open={navigating}
+            onOpenChange={next => {
+              if (!next && view === 'pins') {
+                closedPins.current = Date.now();
+              }
+              setNavigating(next);
+              if (!next) {
+                setView('places');
+              }
+            }}
+            defaultView={view}
             organization={organization}
             organizations={memberships}
             onOrganizationChange={switchOrganization}
@@ -114,12 +138,25 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
               },
             }}
             docs={docs}
-            pinned={{ count: pins.length, keys: ['⌘', 'P'], onOpen: noop }}
+            pins={pins.navigator({
+              onOpen: pin =>
+                setPlace(everything(organization).find(at => at.id === pin.id)?.place ?? {}),
+              onCopyLink: noop,
+            })}
             searchKeys={['⌘', 'K']}
             onType={text => openSearch(text, 'places')}
           />
         }
-        pins={<Button iconOnly variant="ghost" size="sm" icon="push-pin" label="Pins" />}
+        pins={
+          <Button
+            iconOnly
+            variant="ghost"
+            size="sm"
+            icon="push-pin"
+            label="Pins"
+            onClick={openPins}
+          />
+        }
         search={
           <SearchTrigger keys={['⌘', 'K']} onClick={() => openSearch()}>
             Search or jump to…
@@ -203,19 +240,17 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
         onQueryChange={setQuery}
         tabs={[
           { value: 'all', label: 'All' },
-          { value: 'pinned', label: 'Pinned', count: pins.length },
+          { value: 'pinned', label: 'Pinned', count: pins.ids.length },
           { value: 'places', label: 'Places' },
         ]}
         tab={tab}
         onTabChange={setTab}
-        groups={search(organization, pins, query, tab)}
+        groups={search(organization, pins.ids, query, tab)}
         onSelect={item =>
           setPlace(everything(organization).find(at => at.id === item.id)?.place ?? {})
         }
         onCopyLink={noop}
-        onPinChange={(item, pinned) =>
-          setPins(now => (pinned ? [...now, item.id] : now.filter(id => id !== item.id)))
-        }
+        onPinChange={(item, pinned) => pins.setPinned(item.id, pinned)}
       />
       <div className={styles.body}>
         <Sidebar

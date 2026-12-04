@@ -5,7 +5,7 @@ import { layered } from '../styles/layered';
 import { steadyTransition, transition } from '../styles/motion';
 import * as reset from '../styles/reset.css';
 
-const widths = { places: '55rem', orgs: '27.5rem' };
+const widths = { places: '55rem', orgs: '27.5rem', pins: '45rem' };
 
 const panelBase = style([
   reset.box,

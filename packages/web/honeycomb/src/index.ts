@@ -81,11 +81,13 @@ export {
   Navigator,
   type NavigatorGraph,
   type NavigatorOrganization,
+  type NavigatorView,
   type NavigatorPlace,
   type NavigatorProject,
   type NavigatorProps,
   type NavigatorTarget,
 } from './navigator/navigator';
+export type { NavigatorPin, NavigatorPinGroup, NavigatorPins } from './navigator/pins';
 export { Popover, type PopoverProps } from './popover/popover';
 export { Row, type RowProps } from './row/row';
 export { SearchField, type SearchFieldProps } from './search-field/search-field';

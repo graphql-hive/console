@@ -29,6 +29,8 @@ export type MenuProps = {
   sideOffset?: number;
   /** At least 296px wide, for a menu of many rows with icons at both ends. */
   wide?: boolean;
+  /** Where focus goes when the menu closes, the trigger by default. */
+  finalFocus?: BaseMenu.Popup.Props['finalFocus'];
   children: ReactNode;
 };
 
@@ -42,6 +44,7 @@ export function Menu({
   onOpenChange,
   sideOffset = space[1.5],
   wide = false,
+  finalFocus,
   children,
 }: MenuProps): ReactElement {
   // Hover and keyboard focus look different, and CSS can't tell them apart on a focused row.
@@ -70,6 +73,7 @@ export function Menu({
             className={[floating.floating({ kind: 'menu' }), styles.list, wide && styles.wide]
               .filter(Boolean)
               .join(' ')}
+            finalFocus={finalFocus}
             onKeyDownCapture={() => setKeyboard(true)}
             onPointerMove={() => setKeyboard(false)}
             {...(keyboard ? { 'data-keyboard': '' } : {})}

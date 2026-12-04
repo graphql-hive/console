@@ -1,0 +1,560 @@
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MutableRefObject,
+  type ReactElement,
+} from 'react';
+import { Button } from '../button/button';
+import { Count } from '../count/count';
+import { Dialog } from '../dialog/dialog';
+import { Icon, type IconName } from '../icon/icon';
+import {
+  ItemEnd,
+  Menu,
+  MenuDivider,
+  MenuItem,
+  MenuSectionHead,
+  rowAttributes,
+  RowContent,
+} from '../menu/menu';
+import { MenuEmptyState, MenuFooter, MenuHint } from '../menu/menu-panel';
+import { Segment, SegmentedControl } from '../segmented-control/segmented-control';
+import { Tooltip } from '../tooltip/tooltip';
+import * as menuStyles from '../menu/menu.css';
+import * as navigatorStyles from './navigator.css';
+import * as styles from './pins.css';
+
+export type NavigatorPin = {
+  id: string;
+  icon: IconName;
+  title: string;
+  subtitle?: string;
+  /** What kind of thing it is, such as Target or Insights view. */
+  type?: string;
+  /** Where it lives, for Show by Project and Target. Leave both out for an organization page. */
+  project?: string;
+  target?: string;
+};
+
+export type NavigatorPinGroup = { id: string; name: string; pins: readonly NavigatorPin[] };
+
+export type NavigatorPins = {
+  /** Pins in no group. A page pinned from the toolbar lands here. */
+  ungrouped: readonly NavigatorPin[];
+  /** The person's own groups, in their order. */
+  groups: readonly NavigatorPinGroup[];
+  /** The keys that open Pinned from places, shown on the Pinned bar. */
+  keys?: readonly string[];
+  /** A pin was opened. The panel closes. */
+  onOpen: (pin: NavigatorPin) => void;
+  onUnpin: (pin: NavigatorPin) => void;
+  onCopyLink?: (pin: NavigatorPin) => void;
+  onCreateGroup: (name: string) => void;
+  onRenameGroup: (group: NavigatorPinGroup, name: string) => void;
+  /** The person confirmed deleting the group and its pins. */
+  onDeleteGroup: (group: NavigatorPinGroup) => void;
+};
+
+export const countPins = (pins: NavigatorPins): number =>
+  pins.ungrouped.length + pins.groups.reduce((sum, group) => sum + group.pins.length, 0);
+
+type ShowBy = 'groups' | 'project' | 'target';
+
+type Card = { key: string; name: string; pins: readonly NavigatorPin[]; group?: NavigatorPinGroup };
+
+function arrange(pins: NavigatorPins, by: ShowBy, organization: string): Card[] {
+  if (by === 'groups') {
+    return [
+      { key: 'ungrouped', name: 'Ungrouped', pins: pins.ungrouped },
+      ...pins.groups.map(group => ({ key: group.id, name: group.name, pins: group.pins, group })),
+    ];
+  }
+  const cards = new Map<string, NavigatorPin[]>();
+  for (const pin of [...pins.ungrouped, ...pins.groups.flatMap(group => group.pins)]) {
+    const name =
+      by === 'target' && pin.project && pin.target
+        ? `${pin.project} / ${pin.target}`
+        : (pin.project ?? organization);
+    cards.set(name, [...(cards.get(name) ?? []), pin]);
+  }
+  return [...cards].map(([name, list]) => ({ key: name, name, pins: list }));
+}
+
+type NameFieldProps = {
+  input: MutableRefObject<HTMLInputElement | null>;
+  name: string;
+  label: string;
+  onCommit: (name: string) => void;
+  onCancel: () => void;
+};
+
+function NameField({ input, name, label, onCommit, onCancel }: NameFieldProps): ReactElement {
+  const done = useRef(false);
+  const [text, setText] = useState(name);
+
+  // In the same commit that removes the header's button, so focus never falls out of the panel.
+  useLayoutEffect(() => {
+    input.current?.focus();
+    input.current?.select();
+  }, [input]);
+
+  const finish = (commit: boolean) => {
+    if (done.current) {
+      return;
+    }
+    done.current = true;
+    const next = input.current?.value.trim() ?? '';
+    if (commit && next) {
+      onCommit(next);
+    } else {
+      onCancel();
+    }
+  };
+
+  return (
+    <span className={styles.nameSizer}>
+      <span className={styles.nameMirror} aria-hidden>
+        {text}
+      </span>
+      <input
+        ref={input}
+        className={styles.nameField}
+        aria-label={label}
+        defaultValue={name}
+        size={1}
+        onChange={event => setText(event.target.value)}
+        onBlur={() => finish(true)}
+        onKeyDown={event => {
+          event.stopPropagation();
+          if (event.key === 'Enter') {
+            finish(true);
+          } else if (event.key === 'Escape') {
+            finish(false);
+          }
+        }}
+      />
+    </span>
+  );
+}
+
+type PinsViewProps = {
+  pins: NavigatorPins;
+  organization: string;
+  searchKeys?: readonly string[];
+  initialFocus: MutableRefObject<HTMLElement | null>;
+  close: () => void;
+  onBack: () => void;
+};
+
+/** The Navigator's Pinned view: the person's pins in this organization, in their groups. */
+export function PinsView({
+  pins,
+  organization,
+  searchKeys,
+  initialFocus,
+  close,
+  onBack,
+}: PinsViewProps): ReactElement {
+  const root = useRef<HTMLDivElement>(null);
+  const backButton = useRef<HTMLButtonElement>(null);
+  const nameField = useRef<HTMLInputElement | null>(null);
+  const [by, setBy] = useState<ShowBy>('groups');
+  const [closed, setClosed] = useState<readonly string[]>([]);
+  // The id of the group being renamed, or `new` for the one being created.
+  const [naming, setNaming] = useState<string>();
+  const [menu, setMenu] = useState<string>();
+  const [deleting, setDeleting] = useState<NavigatorPinGroup>();
+  const [highlight, setHighlight] = useState<string>();
+  const [copied, setCopied] = useState<string>();
+
+  const total = countPins(pins);
+  const cards = arrange(pins, by, organization);
+  const editable = by === 'groups';
+  const nothing = total === 0 && pins.groups.length === 0 && naming === undefined;
+  const firstPin = cards.find(card => !closed.includes(card.key) && card.pins.length > 0)?.pins[0];
+
+  const rowsIn = () => [...(root.current?.querySelectorAll<HTMLElement>('[data-pin]') ?? [])];
+
+  useLayoutEffect(() => {
+    const first = rowsIn()[0] ?? backButton.current;
+    initialFocus.current = first ?? null;
+    first?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!copied) {
+      return;
+    }
+    const timer = setTimeout(() => setCopied(undefined), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const unpin = (pin: NavigatorPin) => {
+    const rows = rowsIn();
+    const at = rows.findIndex(row => row.dataset.pin === pin.id);
+    (rows[at + 1] ?? rows[at - 1] ?? backButton.current)?.focus();
+    pins.onUnpin(pin);
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Menus and the dialog are portaled out of the panel but still bubble through it.
+    if (!root.current?.contains(event.target as Node)) {
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      onBack();
+      return;
+    }
+    const rows = rowsIn();
+    const at = rows.indexOf(event.target as HTMLElement);
+    if (at === -1) {
+      if (event.key === 'ArrowDown' && event.target === backButton.current && rows[0]) {
+        event.preventDefault();
+        rows[0].focus();
+      }
+      return;
+    }
+    if (event.key === 'ArrowDown') {
+      rows[Math.min(at + 1, rows.length - 1)]?.focus();
+    } else if (event.key === 'ArrowUp') {
+      (at === 0 ? backButton.current : rows[at - 1])?.focus();
+    } else if (event.key === 'Home') {
+      rows[0]?.focus();
+    } else if (event.key === 'End') {
+      rows[rows.length - 1]?.focus();
+    } else {
+      return;
+    }
+    event.preventDefault();
+  };
+
+  const row = (pin: NavigatorPin) => {
+    const open = () => {
+      pins.onOpen(pin);
+      close();
+    };
+    const onCopyLink = pins.onCopyLink;
+    return (
+      <div
+        key={pin.id}
+        role="menuitem"
+        tabIndex={highlight === pin.id || (highlight === undefined && pin === firstPin) ? 0 : -1}
+        data-pin={pin.id}
+        {...rowAttributes({})}
+        {...(highlight === pin.id ? { 'data-highlighted': '' } : {})}
+        onFocus={() => setHighlight(pin.id)}
+        onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setHighlight(now => (now === pin.id ? undefined : now));
+          }
+        }}
+        onPointerMove={event => {
+          if (highlight !== pin.id) {
+            event.currentTarget.focus({ preventScroll: true });
+          }
+        }}
+        onPointerLeave={() => setHighlight(now => (now === pin.id ? undefined : now))}
+        onClick={open}
+        onKeyDown={event => {
+          if (event.target !== event.currentTarget) {
+            return;
+          }
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            open();
+          } else if (event.key === 'Backspace' || event.key === 'Delete') {
+            event.preventDefault();
+            unpin(pin);
+          }
+        }}
+      >
+        <RowContent
+          icon={pin.icon}
+          subtitle={pin.subtitle}
+          type={copied === pin.id ? 'Link copied' : pin.type}
+          end={
+            <ItemEnd
+              actions={
+                onCopyLink
+                  ? [
+                      {
+                        icon: copied === pin.id ? 'check' : 'link',
+                        label: `Copy link to ${pin.title}`,
+                        onClick: () => {
+                          onCopyLink(pin);
+                          setCopied(pin.id);
+                        },
+                      },
+                      {
+                        icon: 'push-pin-slash',
+                        label: `Unpin ${pin.title}`,
+                        onClick: () => unpin(pin),
+                      },
+                    ]
+                  : [
+                      {
+                        icon: 'push-pin-slash',
+                        label: `Unpin ${pin.title}`,
+                        onClick: () => unpin(pin),
+                      },
+                    ]
+              }
+            />
+          }
+        >
+          {pin.title}
+        </RowContent>
+      </div>
+    );
+  };
+
+  const header = (card: Card, open: boolean) => {
+    const group = editable ? card.group : undefined;
+    if (!group) {
+      return (
+        <div className={styles.header}>
+          <span className={styles.fixedName}>
+            <span className={styles.caret} />
+            <span className={styles.name}>{card.name}</span>
+            <Count>{card.pins.length}</Count>
+          </span>
+        </div>
+      );
+    }
+    const toggle = () =>
+      setClosed(now => (open ? [...now, card.key] : now.filter(key => key !== card.key)));
+    const caret = (
+      <span className={styles.caret}>
+        <Icon name={open ? 'caret-down' : 'caret-right'} size={12} />
+      </span>
+    );
+    return (
+      <div
+        className={styles.header}
+        onContextMenu={event => {
+          event.preventDefault();
+          setMenu(group.id);
+        }}
+      >
+        {naming === group.id ? (
+          <span className={styles.fixedName}>
+            {caret}
+            <NameField
+              input={nameField}
+              name={group.name}
+              label={`Rename ${group.name}`}
+              onCommit={next => {
+                setNaming(undefined);
+                if (next !== group.name) {
+                  pins.onRenameGroup(group, next);
+                }
+              }}
+              onCancel={() => setNaming(undefined)}
+            />
+            <Count>{group.pins.length}</Count>
+          </span>
+        ) : (
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-expanded={open}
+            onClick={toggle}
+            onDoubleClick={() => setNaming(group.id)}
+          >
+            {caret}
+            <span className={styles.name}>{group.name}</span>
+            <Count>{group.pins.length}</Count>
+          </button>
+        )}
+        <Menu
+          align="end"
+          open={menu === group.id}
+          onOpenChange={next => setMenu(next ? group.id : undefined)}
+          // Rename hands focus to the name field instead of back to the button.
+          finalFocus={() => nameField.current ?? true}
+          trigger={
+            <button type="button" className={styles.more} aria-label={`${group.name} actions`}>
+              <Icon name="dots-three" />
+            </button>
+          }
+        >
+          <MenuSectionHead>{group.name}</MenuSectionHead>
+          <MenuItem icon="pencil-simple" onClick={() => setNaming(group.id)}>
+            Rename
+          </MenuItem>
+          <MenuDivider />
+          <MenuItem
+            icon="users"
+            disabled
+            subtitle="Teammates see a live, read-only copy"
+            type="Later"
+          >
+            Share with team
+          </MenuItem>
+          <MenuDivider />
+          <MenuItem
+            icon="x"
+            tone="danger"
+            subtitle={
+              group.pins.length === 0
+                ? 'It has no pins'
+                : `Also removes its ${group.pins.length} ${group.pins.length === 1 ? 'pin' : 'pins'}`
+            }
+            onClick={() => setDeleting(group)}
+          >
+            Delete group
+          </MenuItem>
+        </Menu>
+      </div>
+    );
+  };
+
+  const newGroup = (
+    <Button
+      variant="secondary"
+      size="sm"
+      icon="plus"
+      disabled={!editable}
+      focusableWhenDisabled
+      onClick={() => setNaming('new')}
+    >
+      New group
+    </Button>
+  );
+
+  return (
+    <div ref={root} onKeyDown={onKeyDown}>
+      <button
+        ref={backButton}
+        type="button"
+        className={navigatorStyles.organization}
+        aria-label="Pinned. Back to places"
+        onClick={onBack}
+      >
+        <span className={navigatorStyles.pinnedArrow}>
+          <Icon name="caret-left" />
+        </span>
+        Pinned
+        <Count>{total}</Count>
+      </button>
+      {nothing ? (
+        <div className={styles.list}>
+          <MenuEmptyState icon="push-pin" title="Nothing pinned yet">
+            Pin any page with the pin button in the toolbar, or hover a project, target or graph in
+            the Navigator. Pins are personal to you and this organization.
+          </MenuEmptyState>
+        </div>
+      ) : (
+        <>
+          <div className={styles.controls}>
+            <span className={styles.showBy}>Show by</span>
+            <SegmentedControl
+              size="sm"
+              aria-label="Show by"
+              value={by}
+              onValueChange={next => setBy(next as ShowBy)}
+            >
+              <Segment value="groups">Groups</Segment>
+              <Segment value="project">Project</Segment>
+              <Segment value="target">Target</Segment>
+            </SegmentedControl>
+            <span className={styles.spacer} />
+            {editable ? (
+              newGroup
+            ) : (
+              <Tooltip content="Groups are edited in Show by Groups">{newGroup}</Tooltip>
+            )}
+          </div>
+          <div className={styles.list} role="menu" aria-label="Pinned">
+            {cards.map((card, index) => {
+              const open = !editable || !card.group || !closed.includes(card.key);
+              return [
+                <div
+                  key={card.key}
+                  role="group"
+                  aria-label={card.name}
+                  className={`${menuStyles.group.highlight} ${styles.card}`}
+                >
+                  {header(card, open)}
+                  {!open ? null : card.pins.length > 0 ? (
+                    <div className={styles.rows}>{card.pins.map(row)}</div>
+                  ) : (
+                    <div className={styles.dropArea}>Drag pins here</div>
+                  )}
+                </div>,
+                // A new group starts under Ungrouped, where the eye already is.
+                editable && index === 0 && naming === 'new' ? (
+                  <div key="new" className={`${menuStyles.group.highlight} ${styles.card}`}>
+                    <div className={styles.header}>
+                      <span className={styles.fixedName}>
+                        <span className={styles.caret}>
+                          <Icon name="caret-down" size={12} />
+                        </span>
+                        <NameField
+                          input={nameField}
+                          name="New group"
+                          label="Name the new group"
+                          onCommit={next => {
+                            setNaming(undefined);
+                            pins.onCreateGroup(next);
+                          }}
+                          onCancel={() => setNaming(undefined)}
+                        />
+                        <Count>0</Count>
+                      </span>
+                    </div>
+                    <div className={styles.dropArea}>Drag pins here</div>
+                  </div>
+                ) : null,
+              ];
+            })}
+          </div>
+        </>
+      )}
+      <MenuFooter
+        end={searchKeys ? <MenuHint keys={searchKeys}>search everything</MenuHint> : undefined}
+      >
+        <MenuHint keys={['↑', '↓']}>move</MenuHint>
+        {nothing ? null : <MenuHint keys={['⌫']}>unpin</MenuHint>}
+        <MenuHint keys={['↵']}>open</MenuHint>
+        <MenuHint keys={['esc']}>back</MenuHint>
+      </MenuFooter>
+      <Dialog
+        alert
+        open={deleting !== undefined}
+        onOpenChange={next => {
+          if (!next) {
+            setDeleting(undefined);
+          }
+        }}
+        title={`Delete ${deleting?.name ?? 'group'}?`}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setDeleting(undefined)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                if (deleting) {
+                  pins.onDeleteGroup(deleting);
+                }
+                setDeleting(undefined);
+              }}
+            >
+              Delete group
+            </Button>
+          </>
+        }
+      >
+        {deleting && deleting.pins.length > 0
+          ? `Its ${deleting.pins.length} ${deleting.pins.length === 1 ? 'pin is' : 'pins are'} removed with it. The pages themselves stay where they are.`
+          : 'The group is empty, so no pins are removed.'}
+      </Dialog>
+    </div>
+  );
+}

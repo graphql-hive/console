@@ -1,0 +1,167 @@
+import { typography, vars } from '@graphql-hive/design-tokens';
+import { style } from '@vanilla-extract/css';
+import { focusRing } from '../styles/focus';
+import { layered } from '../styles/layered';
+import { transition } from '../styles/motion';
+import * as reset from '../styles/reset.css';
+
+export const controls = style([
+  reset.box,
+  layered({
+    display: 'flex',
+    flex: 'none',
+    alignItems: 'center',
+    gap: vars.space[2],
+    paddingBlock: vars.space[2.5],
+    paddingInline: vars.space[4],
+    borderBottom: `1px solid ${vars.border.subtle}`,
+  }),
+]);
+
+export const showBy = style([
+  reset.box,
+  layered({ ...typography.help, color: vars.text.secondary }),
+]);
+
+export const spacer = style([reset.box, layered({ flex: 1 })]);
+
+export const list = style([
+  reset.box,
+  layered({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: vars.space[2],
+    maxHeight: '38rem',
+    paddingBlock: `${vars.space[1]} ${vars.space[2]}`,
+    paddingInline: vars.space[2],
+    overflowY: 'auto',
+  }),
+]);
+
+// On top of the Menu's highlight group: the edge, and no padding above the header.
+export const card = style([
+  reset.box,
+  layered({
+    flex: 'none',
+    gap: vars.space[0.5],
+    paddingBlockStart: 0,
+    boxShadow: `inset 0 0 0 1px ${vars.border.subtle}`,
+  }),
+]);
+
+export const header = style([
+  reset.box,
+  layered({
+    display: 'flex',
+    alignItems: 'center',
+    gap: vars.space[1.5],
+    height: '1.875rem',
+    paddingInline: vars.space[2.5],
+    borderRadius: vars.radius.md,
+    outline: '2px solid transparent',
+    outlineOffset: '-2px',
+    selectors: {
+      '&:has(> button:first-child:focus-visible)': { outlineColor: vars.focus.ring },
+    },
+  }),
+]);
+
+const headerText = { ...typography.overline, color: vars.text.secondary };
+
+export const toggle = style([
+  reset.box,
+  layered({
+    ...headerText,
+    display: 'flex',
+    flex: 1,
+    alignItems: 'center',
+    alignSelf: 'stretch',
+    gap: vars.space[1.5],
+    minWidth: 0,
+    outline: 0,
+    textAlign: 'start',
+    cursor: 'pointer',
+  }),
+]);
+
+export const fixedName = style([
+  reset.box,
+  layered({ ...headerText, display: 'flex', flex: 1, alignItems: 'center', gap: vars.space[1.5] }),
+]);
+
+// Where a group has its caret, so every header's name starts at the same place.
+export const caret = style([
+  reset.box,
+  layered({ display: 'flex', flex: 'none', width: '0.75rem', color: vars.text.secondary }),
+]);
+
+export const name = style([
+  reset.box,
+  layered({ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }),
+]);
+
+const nameBox = {
+  ...headerText,
+  gridArea: '1 / 1',
+  minWidth: '3rem',
+  paddingBlock: vars.space[0.5],
+  paddingInline: vars.space[1.5],
+};
+
+// The field is as wide as its text: a hidden copy of the text sizes the box they share.
+export const nameSizer = style([reset.box, layered({ display: 'inline-grid', minWidth: 0 })]);
+
+export const nameMirror = style([
+  reset.box,
+  layered({ ...nameBox, visibility: 'hidden', whiteSpace: 'pre' }),
+]);
+
+export const nameField = style([
+  reset.box,
+  layered({
+    ...nameBox,
+    width: '100%',
+    borderRadius: vars.radius.xs,
+    outline: 0,
+    background: vars.bg.raised,
+    boxShadow: `inset 0 0 0 1px ${vars.focus.ring}`,
+    selectors: {
+      '&::selection': { background: vars.focus.ring, color: vars.bg.raised },
+    },
+  }),
+]);
+
+export const more = style([
+  reset.box,
+  layered({
+    ...focusRing,
+    ...transition('opacity'),
+    display: 'flex',
+    flex: 'none',
+    borderRadius: vars.radius.xs,
+    color: vars.text.secondary,
+    opacity: 0.35,
+    cursor: 'pointer',
+    selectors: {
+      ...focusRing.selectors,
+      [`${header}:hover &, ${header}:focus-within &, &[data-popup-open]`]: { opacity: 1 },
+    },
+  }),
+]);
+
+export const rows = style([
+  reset.box,
+  layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
+]);
+
+export const dropArea = style([
+  reset.box,
+  layered({
+    ...typography.bodyDense,
+    paddingBlock: vars.space[3],
+    border: `1px dashed ${vars.border.default}`,
+    borderRadius: vars.radius.md,
+    color: vars.text.tertiary,
+    textAlign: 'center',
+  }),
+]);
