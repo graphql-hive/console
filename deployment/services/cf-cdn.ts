@@ -37,8 +37,8 @@ export function deployCFCDN({
     s3,
     s3Mirror,
     sdlProxy: {
-      bucketId: 'r2',
-      fallbackBucketId: 'legacy',
+      bucketId: 'comb',
+      fallbackBucketId: 'amber',
       fallbackApiOrigin: `https://${environment.appDns}`,
     },
   });

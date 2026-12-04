@@ -149,6 +149,9 @@ export function deployGraphQL({
         SCHEMA_POLICY_ENDPOINT: serviceLocalEndpoint(schemaPolicy.service),
         WEB_APP_URL: `https://${environment.appDns}`,
         GRAPHQL_PUBLIC_ORIGIN: `https://${environment.appDns}`,
+        // Signed URLs of the legacy SDL endpoint go through the CDN worker's SDL proxy,
+        // which forwards them to `/sdl/v1` on the app host.
+        SDL_URL_FALLBACK_BASE_URL: cdn.cdn.sdlFallbackBaseUrl,
         CDN_CF: '1',
         HIVE_USAGE: '1',
         HIVE_TARGET: hiveConfig.require('target'),
