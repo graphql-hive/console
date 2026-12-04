@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFallbackRequest, handleFallbackProxyRequest } from '../src/sdl-proxy/fallback';
 
+const legacySignature = 's'.repeat(43);
 const config = { apiOrigin: 'https://app.example.com' };
-const path = '/sdl/v1/org/target/versions/version/composite?expires=1796256000&signature=abc';
+const path = `/sdl/v1/org/target/versions/version/composite?expires=1796256000&signature=${legacySignature}`;
 
 // The URLs of the tests expire at 2026-12-03T00:00:00Z.
 beforeEach(() => {
@@ -24,12 +25,41 @@ describe('createFallbackRequest', () => {
 
   it.each([
     ['POST', `https://sdl.example.com${path}`, 405],
-    ['GET', 'https://sdl.example.com/graphql?expires=1&signature=abc', 404],
+    ['GET', `https://sdl.example.com/graphql?expires=1&signature=${legacySignature}`, 404],
     ['GET', 'https://sdl.example.com/sdl/v1/org/target/sdl-store/abc', 403],
-    ['GET', 'https://sdl.example.com/sdl/v1/org/target/sdl-store/abc?signature=abc', 403],
     [
       'GET',
-      'https://sdl.example.com/sdl/v1/org/target/sdl-store/abc?expires=1e12&signature=abc',
+      `https://sdl.example.com/sdl/v1/org/target/unknown/abc?expires=1796256000&signature=${legacySignature}`,
+      404,
+    ],
+    [
+      'GET',
+      `https://sdl.example.com/sdl/v1/org/target/versions/abc?expires=1796256000&signature=${legacySignature}`,
+      404,
+    ],
+    [
+      'GET',
+      `https://sdl.example.com/sdl/v1/org/target/versions/abc/other?expires=1796256000&signature=${legacySignature}`,
+      404,
+    ],
+    [
+      'GET',
+      `https://sdl.example.com/sdl/v1/org/target/sdl-store/abc/composite?expires=1796256000&signature=${legacySignature}`,
+      404,
+    ],
+    [
+      'GET',
+      `https://sdl.example.com/sdl/v1/org/target/sdl-store/abc?expires=1796256000&signature=abc`,
+      403,
+    ],
+    [
+      'GET',
+      `https://sdl.example.com/sdl/v1/org/target/sdl-store/abc?signature=${legacySignature}`,
+      403,
+    ],
+    [
+      'GET',
+      `https://sdl.example.com/sdl/v1/org/target/sdl-store/abc?expires=1e12&signature=${legacySignature}`,
       403,
     ],
   ])('rejects %s %s', (method, url, status) => {
