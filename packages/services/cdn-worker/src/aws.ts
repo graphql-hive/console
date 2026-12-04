@@ -104,6 +104,11 @@ export interface S3CredentialProvider {
   getCredentials(): Promise<AwsCredentials>;
 }
 
+export type AwsClientLogger = {
+  log(message: string): void;
+  warn(error: unknown): void;
+};
+
 export type AWSClientConfig =
   | {
       accessKeyId: string;
@@ -115,6 +120,7 @@ export type AWSClientConfig =
       retries?: number;
       initRetryMs?: number;
       fetch?: typeof fetch;
+      logger?: AwsClientLogger;
     }
   | {
       credentialProvider: S3CredentialProvider;
@@ -124,6 +130,7 @@ export type AWSClientConfig =
       retries?: number;
       initRetryMs?: number;
       fetch?: typeof fetch;
+      logger?: AwsClientLogger;
     };
 
 export class AwsClient {
@@ -134,6 +141,7 @@ export class AwsClient {
   private retries: number;
   private initRetryMs: number;
   private _fetch: typeof fetch;
+  private logger: AwsClientLogger;
 
   constructor(args: AWSClientConfig) {
     if ('credentialProvider' in args) {
@@ -152,6 +160,7 @@ export class AwsClient {
     this.retries = args.retries != null ? args.retries : 3;
     this.initRetryMs = args.initRetryMs || 50;
     this._fetch = args.fetch || fetch.bind(globalThis);
+    this.logger = args.logger ?? console;
   }
 
   async sign(input: RequestInfo, init?: AwsRequestInit) {
@@ -223,14 +232,14 @@ export class AwsClient {
         const response = await this._fetch(...(await this.sign(input, init)));
         const duration = performance.now() - attemptStart;
 
-        console.log(`AwsClient.fetch (url=${input.toString()}, retry=${retryCounter})`);
+        this.logger.log(`AwsClient.fetch (url=${input.toString()}, retry=${retryCounter})`);
 
         if (
           (response.status < 500 && response.status !== 429 && response.status !== 499) ||
           retryCounter === maximumRetryCount
         ) {
           if (init.isResponseOk && !init.isResponseOk(response)) {
-            console.log(
+            this.logger.log(
               `AwsClient.fetch: Response is not okay (url=${input.toString()}, status=${response.status}, retry=${retryCounter})`,
             );
             throw new ResponseNotOkayError(response);
@@ -264,13 +273,13 @@ export class AwsClient {
           });
         }
 
-        console.log(
+        this.logger.log(
           `AwsClient.fetch: Schedule another retry (url=${input.toString()}, status=${response.status}, retry=${retryCounter})`,
         );
       } catch (error) {
         const duration = performance.now() - attemptStart;
         // Retry also when there's an exception
-        console.warn(error);
+        this.logger.warn(error);
         init.onAttempt?.({
           attempt: retryCounter,
           duration,
@@ -387,9 +396,13 @@ export class AwsV4Signer {
 
     const theHeaders: Array<string> = ['host'];
 
+    // Header authentication requires content-md5 and every x-amz-* header to be signed; a presigned
+    // URL carries the x-amz-* ones in the query string instead.
+    const signedHeaderPrefix = this.signQuery ? 'x-amz-meta-' : 'x-amz-';
     this.headers.forEach((_, key) => {
-      if (key.toLowerCase().startsWith('x-amz-meta-')) {
-        theHeaders.push(key.toLowerCase());
+      const name = key.toLowerCase();
+      if (name.startsWith(signedHeaderPrefix) || (!this.signQuery && name === 'content-md5')) {
+        theHeaders.push(name);
       }
     });
 

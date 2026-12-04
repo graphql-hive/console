@@ -3,15 +3,34 @@ import 'reflect-metadata';
 import { ProjectType, ResourceAssignmentModeType } from 'testkit/gql/graphql';
 import { assertNonNullish } from 'testkit/utils';
 import z from 'zod';
+import { ListObjectsV2Command, S3Client } from '@aws-sdk/client-s3';
 import { PostgresDatabasePool, psql } from '@hive/postgres';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import {
   deleteTarget,
   getSchemaVersionWithAllDetails,
+  pollFor,
   publishSchema,
   schemaVersionPromote,
 } from '../../../testkit/flow';
 import { initSeed } from '../../../testkit/seed';
+
+const s3Client = new S3Client({
+  endpoint: 'http://127.0.0.1:9000',
+  region: 'us-east-1',
+  credentials: {
+    accessKeyId: 'minioadmin',
+    secretAccessKey: 'minioadmin',
+  },
+  forcePathStyle: true,
+});
+
+async function countCdnArtifacts(targetId: string) {
+  const result = await s3Client.send(
+    new ListObjectsV2Command({ Bucket: 'artifacts', Prefix: `artifact/${targetId}/` }),
+  );
+  return result.KeyCount ?? 0;
+}
 
 /**
  * Helper function to clear the schema log edge data history and populate the schema version action_id column in order to simulate a legacy record.
@@ -813,7 +832,8 @@ describe('legacy schema version yields correct subgraph diff', () => {
 test.concurrent(
   'deleting a target does not lead to a inconsistent promoted version state',
   async ({ expect }) => {
-    const { createOrg, ownerToken } = await initSeed().createOwner();
+    const seed = initSeed();
+    const { createOrg, ownerToken } = await seed.createOwner();
     const { createProject, createOrganizationAccessToken } = await createOrg();
     const { target, fetchVersions, createTarget } = await createProject(ProjectType.Federation);
     const createTargetResult = await createTarget().then(r => r.expectNoGraphQLErrors());
@@ -865,6 +885,8 @@ test.concurrent(
       error: null,
     });
 
+    await expect(countCdnArtifacts(target.id)).resolves.not.toBe(0);
+
     const deleteTargetResult = await deleteTarget(
       {
         target: {
@@ -901,5 +923,15 @@ test.concurrent(
         },
       },
     ]);
+
+    // The CDN cleanup job is scheduled a few minutes after the delete; make it due now.
+    const { pool } = await seed.createDbConnection();
+    await pool.query(psql`
+      SELECT graphile_worker.reschedule_jobs(array_agg("id"), run_at => NOW())
+      FROM graphile_worker.jobs
+      WHERE "task_identifier" = 'deleteTargetCdnArtifacts'
+    `);
+    await pollFor(async () => (await countCdnArtifacts(target.id)) === 0);
+    await expect(countCdnArtifacts(otherTarget.id)).resolves.not.toBe(0);
   },
 );

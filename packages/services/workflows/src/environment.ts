@@ -5,6 +5,7 @@ import {
   parseClickHouseConfigFromEnvironment,
   parsePostgresConfigFromEnvironment,
   parseRedisConfigFromEnvironment,
+  parseS3ConfigFromEnvironment,
   resolveServerListenOptions,
 } from '@hive/service-common';
 import { RequestBroker } from './lib/webhooks/send-webhook.js';
@@ -187,6 +188,14 @@ if (clickhouseConfigResult?.type === 'error') {
   environmentErrors.push(...clickhouseConfigResult.errors);
 }
 
+// Same variables as the API service. Optional so an existing self-hosted deployment keeps booting
+// after an upgrade; without them the CDN artifact cleanup task is not registered.
+const s3ConfigResult = parseS3ConfigFromEnvironment(process.env);
+
+if (s3ConfigResult.type === 'error') {
+  environmentErrors.push(...s3ConfigResult.errors);
+}
+
 if (environmentErrors.length) {
   const fullError = environmentErrors.join(`\n`);
   console.error('❌ Invalid environment variables:', fullError);
@@ -201,6 +210,10 @@ const log = extractConfig(configs.log);
 const tracing = extractConfig(configs.tracing);
 const clickhouse = extractConfig(configs.clickhouse);
 const requestBroker = extractConfig(configs.requestBroker);
+const s3 =
+  s3ConfigResult.type === 'ok'
+    ? s3ConfigResult.config
+    : raiseInvariant('Unreachable: S3 config errors are caught above via process.exit(1)');
 
 const emailProviderConfig =
   email.EMAIL_PROVIDER === 'postmark'
@@ -302,4 +315,6 @@ export const env = {
     redisConfigResult?.type === 'ok'
       ? redisConfigResult.config
       : raiseInvariant('Unreachable: redis config errors are caught above via process.exit(1)'),
+  s3: s3?.s3 ?? null,
+  s3Mirror: s3?.s3Mirror ?? null,
 } as const;

@@ -2,6 +2,7 @@ import type { Logger } from '@graphql-hive/logger';
 import { PostgresDatabasePool } from '@hive/postgres';
 import type { HivePubSub } from '@hive/pubsub';
 import type { Encryptor, Redis } from '@hive/service-common';
+import type { S3Destination } from './lib/cdn-artifacts-cleanup.js';
 import type { ClickHouseClient } from './lib/clickhouse-client.js';
 import type { DeliveryRecorder } from './lib/delivery-recorder.js';
 import type { EmailProvider } from './lib/emails/providers.js';
@@ -27,4 +28,6 @@ export type Context = {
   /** Pinged after each successful metric alert evaluation tick. */
   metricAlertsHeartbeatEndpoint: string | null;
   redis: Redis;
+  /** The CDN buckets, primary first. Null when S3 is not configured. */
+  s3Destinations: ReadonlyArray<S3Destination> | null;
 };

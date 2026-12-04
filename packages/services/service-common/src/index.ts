@@ -15,6 +15,7 @@ export { createMskIamTokenProvider } from './iam-msk';
 export { invariant, fail } from './helpers';
 export { extractConfig } from './environment';
 export {
+  createAwsCredentialProvider,
   generatePresignedToken,
   startTokenRefreshTimer,
   type PresignedTokenConfig,
@@ -48,6 +49,12 @@ export {
   type ParseClickHouseConfigFromEnvironmentResult,
   type ClickHouseConfig,
 } from './clickhouse-config';
+export {
+  parseS3ConfigFromEnvironment,
+  type ParseS3ConfigFromEnvironmentResult,
+  type S3Config,
+  type S3DestinationConfig,
+} from './s3-config';
 export {
   createRedisClient,
   type Redis,

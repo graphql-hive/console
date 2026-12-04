@@ -263,6 +263,7 @@ services:
 
   workflows:
     image: '${DOCKER_REGISTRY}workflows${DOCKER_TAG}'
+    stop_grace_period: 60s
     networks:
       - 'stack'
     depends_on:
@@ -299,6 +300,10 @@ services:
       REDIS_PORT: 6379
       REDIS_PASSWORD: '${REDIS_PASSWORD}'
       ENCRYPTION_SECRET: '${HIVE_ENCRYPTION_SECRET}'
+      S3_ENDPOINT: 'http://s3:9000'
+      S3_ACCESS_KEY_ID: ${S3_ROOT_USER}
+      S3_SECRET_ACCESS_KEY: ${S3_ROOT_PASSWORD}
+      S3_BUCKET_NAME: artifacts
 
   usage:
     image: '${DOCKER_REGISTRY}usage${DOCKER_TAG}'
