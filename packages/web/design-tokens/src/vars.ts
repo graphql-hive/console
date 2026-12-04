@@ -281,6 +281,30 @@ export const vars = {
     tertiary: 'var(--hc-text-tertiary)',
   },
   type: {
+    avatarSmall: {
+      /** Line height of the avatar-small text style, in px. */
+      lineHeight: 'var(--hc-type-avatar-small-line-height)',
+      /** Font size of the avatar-small text style, in px. */
+      size: 'var(--hc-type-avatar-small-size)',
+      /** Font weight of the avatar-small text style. */
+      weight: 'var(--hc-type-avatar-small-weight)',
+    },
+    avatarXsmall: {
+      /** Line height of the avatar-xsmall text style, in px. */
+      lineHeight: 'var(--hc-type-avatar-xsmall-line-height)',
+      /** Font size of the avatar-xsmall text style, in px. */
+      size: 'var(--hc-type-avatar-xsmall-size)',
+      /** Font weight of the avatar-xsmall text style. */
+      weight: 'var(--hc-type-avatar-xsmall-weight)',
+    },
+    avatar: {
+      /** Line height of the avatar text style, in px. */
+      lineHeight: 'var(--hc-type-avatar-line-height)',
+      /** Font size of the avatar text style, in px. */
+      size: 'var(--hc-type-avatar-size)',
+      /** Font weight of the avatar text style. */
+      weight: 'var(--hc-type-avatar-weight)',
+    },
     bodyDense: {
       /** Line height of the body-dense text style, in px. */
       lineHeight: 'var(--hc-type-body-dense-line-height)',
@@ -518,6 +542,27 @@ export const vars = {
 
 /** The text styles as style objects, ready to spread into a style. */
 export const typography = {
+  /** Initials in a 28px (md) avatar. 11/12, 600. */
+  avatar: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-avatar-size)',
+    fontWeight: 'var(--hc-type-avatar-weight)',
+    lineHeight: 'var(--hc-type-avatar-line-height)',
+  },
+  /** Initials in a 20px (sm) avatar. 9/12, 600. */
+  avatarSmall: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-avatar-small-size)',
+    fontWeight: 'var(--hc-type-avatar-small-weight)',
+    lineHeight: 'var(--hc-type-avatar-small-line-height)',
+  },
+  /** Initials in a 16px (xs) avatar. 7/12, 600. */
+  avatarXsmall: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-avatar-xsmall-size)',
+    fontWeight: 'var(--hc-type-avatar-xsmall-weight)',
+    lineHeight: 'var(--hc-type-avatar-xsmall-line-height)',
+  },
   /** Default UI text. 14/20, 400. */
   body: {
     fontFamily: 'var(--hc-font-sans)',

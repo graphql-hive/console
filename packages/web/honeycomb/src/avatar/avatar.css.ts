@@ -1,0 +1,37 @@
+import { typography, vars } from '@graphql-hive/design-tokens';
+import { recipe } from '@vanilla-extract/recipes';
+import { layered } from '../styles/layered';
+import * as reset from '../styles/reset.css';
+
+const sized = (size: string) => ({ width: size, height: size });
+
+export const avatar = recipe({
+  base: [
+    reset.box,
+    layered({
+      display: 'inline-flex',
+      flex: 'none',
+      alignItems: 'center',
+      justifyContent: 'center',
+      background: vars.fill.neutral,
+      boxShadow: `inset 0 0 0 1px ${vars.border.default}`,
+      color: vars.text.secondary,
+      textTransform: 'uppercase',
+      userSelect: 'none',
+    }),
+  ],
+  variants: {
+    size: {
+      md: layered({ ...typography.avatar, ...sized('1.75rem') }),
+      sm: layered({ ...typography.avatarSmall, ...sized('1.25rem') }),
+      xs: layered({ ...typography.avatarXsmall, ...sized('1rem') }),
+    },
+    shape: {
+      circle: layered({ borderRadius: vars.radius.full }),
+      square: layered({ borderRadius: vars.radius.sm }),
+    },
+  },
+  compoundVariants: [
+    { variants: { shape: 'square', size: 'xs' }, style: layered({ borderRadius: vars.radius.xs }) },
+  ],
+});

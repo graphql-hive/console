@@ -39,6 +39,16 @@ export const row = style({
   },
 });
 
+export const colorRow = style([
+  row,
+  { gridTemplateColumns: `${vars.space[10]} minmax(0, 1fr) auto 4.5rem` },
+]);
+
+export const inUse = style({
+  gridColumn: 4,
+  justifySelf: 'end',
+});
+
 export const swatch = style({
   width: vars.space[10],
   height: vars.space[8],

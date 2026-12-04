@@ -3445,6 +3445,96 @@
       }
     },
     {
+      "id": "VariableID:1485:495",
+      "name": "type/avatar-small/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the avatar-small text style, in px.",
+      "values": {
+        "77:1": 12
+      }
+    },
+    {
+      "id": "VariableID:1485:494",
+      "name": "type/avatar-small/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the avatar-small text style, in px.",
+      "values": {
+        "77:1": 9
+      }
+    },
+    {
+      "id": "VariableID:1485:496",
+      "name": "type/avatar-small/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the avatar-small text style.",
+      "values": {
+        "77:1": 600
+      }
+    },
+    {
+      "id": "VariableID:1485:499",
+      "name": "type/avatar-xsmall/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the avatar-xsmall text style, in px.",
+      "values": {
+        "77:1": 12
+      }
+    },
+    {
+      "id": "VariableID:1485:498",
+      "name": "type/avatar-xsmall/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the avatar-xsmall text style, in px.",
+      "values": {
+        "77:1": 7
+      }
+    },
+    {
+      "id": "VariableID:1485:500",
+      "name": "type/avatar-xsmall/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the avatar-xsmall text style.",
+      "values": {
+        "77:1": 600
+      }
+    },
+    {
+      "id": "VariableID:1485:491",
+      "name": "type/avatar/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the avatar text style, in px.",
+      "values": {
+        "77:1": 12
+      }
+    },
+    {
+      "id": "VariableID:1485:490",
+      "name": "type/avatar/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the avatar text style, in px.",
+      "values": {
+        "77:1": 11
+      }
+    },
+    {
+      "id": "VariableID:1485:492",
+      "name": "type/avatar/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the avatar text style.",
+      "values": {
+        "77:1": 600
+      }
+    },
+    {
       "id": "VariableID:77:5171",
       "name": "type/body-dense/line-height",
       "type": "FLOAT",
@@ -4256,6 +4346,96 @@
     }
   ],
   "textStyles": [
+    {
+      "id": "S:3470b4c85b274ffc5c72a4f16660601047eb3a3d,",
+      "name": "avatar",
+      "description": "Initials in a 28px (md) avatar. 11/12, 600.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wght": 600,
+          "wdth": 100
+        }
+      },
+      "fontSize": 11,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 12
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1485:490",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1485:491",
+        "fontWeight": "VariableID:1485:492"
+      }
+    },
+    {
+      "id": "S:33bce8d29f8e62d7b04027e8c597fd3272aaf3ef,",
+      "name": "avatar-small",
+      "description": "Initials in a 20px (sm) avatar. 9/12, 600.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wght": 600,
+          "wdth": 100
+        }
+      },
+      "fontSize": 9,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 12
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1485:494",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1485:495",
+        "fontWeight": "VariableID:1485:496"
+      }
+    },
+    {
+      "id": "S:74b7b11e6cb9fb21795a64351db7a8d63be6ee7b,",
+      "name": "avatar-xsmall",
+      "description": "Initials in a 16px (xs) avatar. 7/12, 600.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wght": 600,
+          "wdth": 100
+        }
+      },
+      "fontSize": 7,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 12
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1485:498",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1485:499",
+        "fontWeight": "VariableID:1485:500"
+      }
+    },
     {
       "id": "S:8150244cfcd0063cee080967389a3406d1ce80d8,",
       "name": "body",

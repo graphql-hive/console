@@ -48,6 +48,120 @@
     }
   },
   "type": {
+    "avatar-small": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        },
+        "$description": "Line height of the avatar-small text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1485:495"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.5625,
+          "unit": "rem"
+        },
+        "$description": "Font size of the avatar-small text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1485:494"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "Font weight of the avatar-small text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1485:496"
+          }
+        }
+      }
+    },
+    "avatar-xsmall": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        },
+        "$description": "Line height of the avatar-xsmall text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1485:499"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.4375,
+          "unit": "rem"
+        },
+        "$description": "Font size of the avatar-xsmall text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1485:498"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "Font weight of the avatar-xsmall text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1485:500"
+          }
+        }
+      }
+    },
+    "avatar": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        },
+        "$description": "Line height of the avatar text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1485:491"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.6875,
+          "unit": "rem"
+        },
+        "$description": "Font size of the avatar text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1485:490"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "Font weight of the avatar text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1485:492"
+          }
+        }
+      }
+    },
     "body-dense": {
       "line-height": {
         "$type": "dimension",
@@ -1076,6 +1190,63 @@
     }
   },
   "typography": {
+    "avatar": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.avatar.size}",
+        "fontWeight": "{type.avatar.weight}",
+        "lineHeight": 1.0909,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Initials in a 28px (md) avatar. 11/12, 600.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:3470b4c85b274ffc5c72a4f16660601047eb3a3d,"
+        }
+      }
+    },
+    "avatar-small": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.avatar-small.size}",
+        "fontWeight": "{type.avatar-small.weight}",
+        "lineHeight": 1.3333,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Initials in a 20px (sm) avatar. 9/12, 600.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:33bce8d29f8e62d7b04027e8c597fd3272aaf3ef,"
+        }
+      }
+    },
+    "avatar-xsmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.avatar-xsmall.size}",
+        "fontWeight": "{type.avatar-xsmall.weight}",
+        "lineHeight": 1.7143,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Initials in a 16px (xs) avatar. 7/12, 600.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:74b7b11e6cb9fb21795a64351db7a8d63be6ee7b,"
+        }
+      }
+    },
     "body": {
       "$type": "typography",
       "$value": {

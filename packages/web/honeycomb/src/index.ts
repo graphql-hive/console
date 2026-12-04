@@ -1,3 +1,4 @@
+export { Avatar, type AvatarProps } from './avatar/avatar';
 export { Banner, type BannerProps } from './banner/banner';
 export { Button, type ButtonProps, type ButtonSplit } from './button/button';
 export { Card, type CardProps } from './card/card';
@@ -9,6 +10,7 @@ export { Icon, iconNames, type IconName, type IconProps } from './icon/icon';
 export { Input, type InputProps } from './input/input';
 export { Kbd, KeyCombo, type KbdProps, type KeyComboProps } from './kbd/kbd';
 export { Link, type LinkKind, type LinkProps } from './link/link';
+export { Logo, type LogoProps } from './logo/logo';
 export {
   Menu,
   MenuCheckboxItem,

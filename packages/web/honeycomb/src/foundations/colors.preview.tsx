@@ -1,6 +1,8 @@
 import type { ReactElement } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { colors, vars } from '@graphql-hive/design-tokens';
+import { Link } from '../link/link';
+import { colorsInUse } from './colors-in-use';
 import * as styles from './foundations.css';
 
 export const nav: NavPath = 'Foundations/Colors';
@@ -8,6 +10,26 @@ export const nav: NavPath = 'Foundations/Colors';
 type Group = keyof typeof colors.light;
 
 const kebab = (key: string) => key.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`);
+
+const inUse = (group: Group, key: string) =>
+  (colorsInUse[group] as Record<string, string> | undefined)?.[key];
+
+function InUse(props: { name: string; path: string | undefined }): ReactElement | null {
+  if (!props.path) return null;
+  const [component, preview] = props.path.split('/').slice(1);
+
+  return (
+    <span className={styles.inUse}>
+      <Link
+        href={import.meta.env.BASE_URL + props.path}
+        aria-label={`${props.name} in use: ${component}, ${preview}`}
+        title={`${component} / ${preview}`}
+      >
+        In use
+      </Link>
+    </span>
+  );
+}
 
 function ColorGroups(props: { groups: Group[] }): ReactElement {
   return (
@@ -17,7 +39,7 @@ function ColorGroups(props: { groups: Group[] }): ReactElement {
           <h2 className={styles.groupTitle}>{group}</h2>
           <div className={styles.rows}>
             {Object.entries(vars[group]).map(([key, reference]) => (
-              <div key={key} className={styles.row}>
+              <div key={key} className={styles.colorRow}>
                 <div className={styles.swatch} style={{ background: reference }} />
                 <span className={styles.name}>
                   {group}/{kebab(key)}
@@ -27,6 +49,7 @@ function ColorGroups(props: { groups: Group[] }): ReactElement {
                   <br />
                   {(colors.dark[group] as Record<string, string>)[key]}
                 </span>
+                <InUse name={`${group}/${kebab(key)}`} path={inUse(group, key)} />
               </div>
             ))}
           </div>
