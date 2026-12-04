@@ -220,17 +220,33 @@ const handler: ExportedHandler<Env> = {
       env.SDL_PROXY_BUCKET_ID &&
       env.SDL_PROXY_FALLBACK_BUCKET_ID &&
       env.SDL_PROXY_FALLBACK_API_ORIGIN
-        ? createSdlProxyHandler({
-            bucket: {
-              id: env.SDL_PROXY_BUCKET_ID,
-              endpoint: env.S3_ENDPOINT,
-              bucketName: env.S3_BUCKET_NAME,
+        ? createSdlProxyHandler(
+            {
+              bucket: {
+                id: env.SDL_PROXY_BUCKET_ID,
+                endpoint: env.S3_ENDPOINT,
+                bucketName: env.S3_BUCKET_NAME,
+              },
+              fallback: {
+                id: env.SDL_PROXY_FALLBACK_BUCKET_ID,
+                apiOrigin: env.SDL_PROXY_FALLBACK_API_ORIGIN,
+              },
             },
-            fallback: {
-              id: env.SDL_PROXY_FALLBACK_BUCKET_ID,
-              apiOrigin: env.SDL_PROXY_FALLBACK_API_ORIGIN,
+            undefined,
+            {
+              // Requests to the bucket's endpoint do not go through the zone's cache, so the
+              // responses are cached explicitly and repeated downloads of a URL stay at the edge.
+              match: async request => (await caches.open('sdl-proxy')).match(request),
+              put(request, response) {
+                ctx.waitUntil(
+                  caches
+                    .open('sdl-proxy')
+                    .then(sdlCache => sdlCache.put(request, response))
+                    .catch(error => console.warn('Failed to cache SDL response', error)),
+                );
+              },
             },
-          })
+          )
         : () => undefined;
 
     const { corsify, preflight } = itty.createCors();

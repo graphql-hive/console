@@ -158,8 +158,12 @@ origin. The first path segment selects the target (`<worker url>/<bucket id>/…
   stored in the database, forwarded to `<SDL_PROXY_FALLBACK_API_ORIGIN>/sdl/v1/…?<query>`, where the
   API verifies the signature.
 
-Only `GET` and `HEAD` requests carrying a signature are forwarded. Other paths reach the CDN as
-before. Enable it by setting all three variables on the worker, e.g. in `wrangler.toml`:
+Only `GET` and `HEAD` requests for keys and paths the API signs, carrying an unexpired signature of
+the expected shape, are forwarded. The signature itself is only checked by the bucket or the API,
+the worker holds no secret for it. Responses are cached at the edge, keyed by the full signed URL,
+until the URL expires, so repeated downloads of a URL reach neither the bucket nor the API. Other
+paths reach the CDN as before. Enable it by setting all three variables on the worker, e.g. in
+`wrangler.toml`:
 
 ```toml
 [vars]
