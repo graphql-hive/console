@@ -36,6 +36,11 @@ export function deployCFCDN({
     release: environment.release,
     s3,
     s3Mirror,
+    sdlProxy: {
+      bucketId: 'comb',
+      fallbackBucketId: 'amber',
+      fallbackApiOrigin: `https://${environment.appDns}`,
+    },
   });
 
   const deployedCdn = cdn.deploy();

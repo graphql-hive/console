@@ -4,7 +4,10 @@ import { deployAWSArtifactsLambdaFunction } from './services/aws-artifacts-lambd
 import { deployCFBroker } from './services/cf-broker';
 import { deployCFCDN } from './services/cf-cdn';
 import { deployClickhouse } from './services/clickhouse';
-import { deployCloudFlareSecurityTransform } from './services/cloudflare-security';
+import {
+  deployCloudFlareLegacySdlFirewall,
+  deployCloudFlareSecurityTransform,
+} from './services/cloudflare-security';
 import { deployCommerce } from './services/commerce';
 import { deployDatabaseCleanupJob } from './services/database-cleanup';
 import { deployDbMigrations } from './services/db-migrations';
@@ -337,6 +340,11 @@ deployCloudFlareSecurityTransform({
     '/api/github',
     '/api/slack',
   ],
+});
+
+deployCloudFlareLegacySdlFirewall({
+  environment,
+  pathPrefix: '/sdl/v1',
 });
 
 // Redis doesn't call anything, so it only gets DNS once policies are enforced.

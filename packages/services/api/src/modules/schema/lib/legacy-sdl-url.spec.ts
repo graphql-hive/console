@@ -165,15 +165,15 @@ describe('LegacySdlUrlSigner', () => {
   });
 
   it('signs only the path of the endpoint when the base URL has a path', () => {
-    const proxySigner = new LegacySdlUrlSigner('secret', 'https://storage.example.com/legacy/');
+    const proxySigner = new LegacySdlUrlSigner('secret', 'https://storage.example.com/amber/');
     const location = locations[0][0];
     const url = new URL(proxySigner.createUrl(location, now));
 
     expect(url.origin + url.pathname).toEqual(
-      `https://storage.example.com/legacy${buildLegacySdlPath(location)}`,
+      `https://storage.example.com/amber${buildLegacySdlPath(location)}`,
     );
     // The proxy removes the bucket id before forwarding to the endpoint.
-    const forwarded = url.pathname.slice('/legacy'.length) + url.search;
+    const forwarded = url.pathname.slice('/amber'.length) + url.search;
     expect(signer.verify(forwarded, now)).toEqual({ type: 'ok', location, expiresAt });
   });
 
