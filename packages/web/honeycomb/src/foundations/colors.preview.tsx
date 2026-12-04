@@ -1,16 +1,61 @@
 import type { ReactElement } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
-import { colors, vars } from '@graphql-hive/design-tokens';
+import type { colors } from '@graphql-hive/design-tokens';
+import dark from '@graphql-hive/design-tokens/tokens/color.dark.tokens.json';
+import light from '@graphql-hive/design-tokens/tokens/color.light.tokens.json';
+import palette from '@graphql-hive/design-tokens/tokens/palette.tokens.json';
 import { Link } from '../link/link';
 import { Tooltip } from '../tooltip/tooltip';
 import { colorsInUse, type InUse as InUseEntry } from './colors-in-use';
 import * as styles from './foundations.css';
+import { oklch } from './oklch';
 
 export const nav: NavPath = 'Foundations/Colors';
 
 type Group = keyof typeof colors.light;
 
-const kebab = (key: string) => key.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`);
+type Color = { colorSpace: string; components: number[]; alpha?: number; hex: string };
+type Token = { $value: Color | string; $description?: string };
+type Tree = { [key: string]: Tree | Token };
+
+const themes = [
+  { name: 'Light', tree: { ...palette, ...light } as unknown as Tree },
+  { name: 'Dark', tree: { ...palette, ...dark } as unknown as Tree },
+];
+
+const camel = (key: string) => key.replace(/-([a-z0-9])/g, (_, char: string) => char.toUpperCase());
+
+function tokenAt(tree: Tree, path: string[]): Token {
+  return path.reduce<Tree | Token>((node, part) => (node as Tree)[part], tree) as Token;
+}
+
+/** Follows a token's aliases to its color, keeping the names it passed through. */
+function resolve(tree: Tree, path: string[]): { aliases: string[]; color: Color } {
+  const aliases: string[] = [];
+  let value = tokenAt(tree, path).$value;
+  while (typeof value === 'string') {
+    const next = value.slice(1, -1).split('.');
+    aliases.push(next.join('/'));
+    value = tokenAt(tree, next).$value;
+  }
+  return { aliases, color: value };
+}
+
+const alphaPart = (color: Color) => (color.alpha === undefined ? '' : ` / ${color.alpha}`);
+const cssColor = (color: Color) =>
+  color.colorSpace === 'srgb'
+    ? `rgb(${color.components.map(n => Math.round(n * 255)).join(' ')}${alphaPart(color)})`
+    : `color(${color.colorSpace} ${color.components.join(' ')}${alphaPart(color)})`;
+// The hex Figma's picker shows: the same components, read without converting to sRGB.
+const figmaHex = (color: Color) =>
+  color.components
+    .map(n =>
+      Math.round(n * 255)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')
+    .toUpperCase();
 
 const inUse = (group: Group, key: string) =>
   (colorsInUse[group] as Record<string, InUseEntry> | undefined)?.[key];
@@ -21,7 +66,7 @@ function InUse(props: { entry: InUseEntry | undefined }): ReactElement | null {
   const [component, name] = preview.split('/').slice(1);
 
   return (
-    <span className={styles.inUse}>
+    <span>
       <Tooltip
         side="left"
         delay={0}
@@ -39,25 +84,64 @@ function InUse(props: { entry: InUseEntry | undefined }): ReactElement | null {
   );
 }
 
+function Fact(props: { label: string; children: string }): ReactElement {
+  return (
+    <>
+      <dt className={styles.colorFactLabel}>{props.label}</dt>
+      <dd className={styles.colorFact}>{props.children}</dd>
+    </>
+  );
+}
+
+function ThemeColor(props: { theme: (typeof themes)[number]; path: string[] }): ReactElement {
+  const { aliases, color } = resolve(props.theme.tree, props.path);
+
+  return (
+    <div className={styles.colorTheme}>
+      <div className={styles.swatch} style={{ background: cssColor(color) }} />
+      <dl className={styles.colorFacts}>
+        <Fact label="Theme">{props.theme.name}</Fact>
+        {aliases.length > 0 ? <Fact label="Alias">{aliases.join(' → ')}</Fact> : null}
+        <Fact label={color.colorSpace === 'display-p3' ? 'P3' : color.colorSpace}>
+          {cssColor(color)}
+        </Fact>
+        <Fact label="OKLCH">
+          {`oklch(${oklch(color.colorSpace, color.components)}${alphaPart(color)})`}
+        </Fact>
+        <Fact label="sRGB">{color.hex + alphaPart(color)}</Fact>
+        <Fact label="Figma">{figmaHex(color) + alphaPart(color)}</Fact>
+      </dl>
+    </div>
+  );
+}
+
 function ColorGroups(props: { groups: Group[] }): ReactElement {
   return (
     <div className={styles.page}>
       {props.groups.map(group => (
         <section key={group} className={styles.group}>
           <h2 className={styles.groupTitle}>{group}</h2>
-          <div className={styles.rows}>
-            {Object.entries(vars[group]).map(([key, reference]) => (
+          <div className={styles.colorRows}>
+            {Object.keys(light[group]).map(key => (
               <div key={key} className={styles.colorRow}>
-                <div className={styles.swatch} style={{ background: reference }} />
-                <span className={styles.name}>
-                  {group}/{kebab(key)}
-                </span>
-                <span className={styles.value}>
-                  {(colors.light[group] as Record<string, string>)[key]}
-                  <br />
-                  {(colors.dark[group] as Record<string, string>)[key]}
-                </span>
-                <InUse entry={inUse(group, key)} />
+                <div className={styles.colorHead}>
+                  <span className={styles.name}>
+                    {group}/{key}
+                  </span>
+                  <InUse entry={inUse(group, camel(key))} />
+                  <p className={styles.colorDescription}>
+                    {tokenAt(themes[0].tree, [group, key]).$description}
+                  </p>
+                  <span className={styles.colorCode}>
+                    --hc-{group}-{key} · vars.{group}
+                    {/^\d/.test(key) ? `[${key}]` : `.${camel(key)}`}
+                  </span>
+                </div>
+                <div className={styles.colorThemes}>
+                  {themes.map(theme => (
+                    <ThemeColor key={theme.name} theme={theme} path={[group, key]} />
+                  ))}
+                </div>
               </div>
             ))}
           </div>

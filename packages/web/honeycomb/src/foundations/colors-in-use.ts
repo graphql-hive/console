@@ -14,7 +14,7 @@ type Previews = {
   'Primitives/Button': typeof import('../button/button.preview');
   'Primitives/Link': typeof import('../link/link.preview');
   'Primitives/Text': typeof import('../text/text.preview');
-  'Surfaces/Banner': typeof import('../banner/banner.preview');
+  'Feedback/Banner': typeof import('../banner/banner.preview');
   'Surfaces/Card': typeof import('../card/card.preview');
 };
 
@@ -112,16 +112,16 @@ export const colorsInUse: ColorsInUse = {
   },
   status: {
     danger: at('Labels/Status/Tones', 'The dot beside "Failed".'),
-    dangerBg: at('Surfaces/Banner/Tones', 'The fill of the danger banner.'),
-    dangerEdge: at('Surfaces/Banner/Tones', 'The 1px edge of the danger banner.'),
+    dangerBg: at('Feedback/Banner/Tones', 'The fill of the danger banner.'),
+    dangerEdge: at('Feedback/Banner/Tones', 'The 1px edge of the danger banner.'),
     info: at('Labels/Status/Tones', 'The dot beside "Checking".'),
-    infoBg: at('Surfaces/Banner/Tones', 'The fill of the info banner.'),
-    infoEdge: at('Surfaces/Banner/Tones', 'The 1px edge of the info banner.'),
+    infoBg: at('Feedback/Banner/Tones', 'The fill of the info banner.'),
+    infoEdge: at('Feedback/Banner/Tones', 'The 1px edge of the info banner.'),
     success: at('Labels/Status/Tones', 'The dot beside "Composed".'),
-    successBg: at('Surfaces/Banner/Tones', 'The fill of the success banner.'),
-    successEdge: at('Surfaces/Banner/Tones', 'The 1px edge of the success banner.'),
-    warningBg: at('Surfaces/Banner/Tones', 'The fill of the warning banner.'),
-    warningEdge: at('Surfaces/Banner/Tones', 'The 1px edge of the warning banner.'),
+    successBg: at('Feedback/Banner/Tones', 'The fill of the success banner.'),
+    successEdge: at('Feedback/Banner/Tones', 'The 1px edge of the success banner.'),
+    warningBg: at('Feedback/Banner/Tones', 'The fill of the warning banner.'),
+    warningEdge: at('Feedback/Banner/Tones', 'The 1px edge of the warning banner.'),
     warningFill: at('Labels/Status/Tones', 'The dot beside "Pending".'),
   },
   text: {

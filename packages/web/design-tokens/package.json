@@ -11,7 +11,8 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
-    "./tokens.css": "./src/tokens.css"
+    "./tokens.css": "./src/tokens.css",
+    "./tokens/*.json": "./tokens/*.json"
   },
   "scripts": {
     "generate": "node scripts/generate.ts",

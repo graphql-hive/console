@@ -11,7 +11,7 @@ export const vars = {
     selectedEdge: 'var(--hc-accent-selected-edge)',
     /** Edge on fill/accent-soft. */
     softEdge: 'var(--hc-accent-soft-edge)',
-    /** Pollen as text, when it must be: deltas tied to the primary series, active counts. 5.8:1 on white. */
+    /** Pollen as text, when it must be: deltas tied to the primary series, active counts. 5.9:1 on white. */
     text: 'var(--hc-accent-text)',
   },
   bg: {
@@ -127,7 +127,7 @@ export const vars = {
   meadow: {
     /** Meadow hue bluebell, cool glacial blue. Chart and dot weight: OKLCH L.60/C.15 (light), L.78/C.12 (dark), 3:1+ on surfaces. */
     bluebell: 'var(--hc-meadow-bluebell)',
-    /** Bluebell as text or icon: 5:1+ on bg/surface. On meadow/bluebell-tint it is 4.8:1 in Light. */
+    /** Bluebell as text or icon: 5:1+ on bg/surface. On meadow/bluebell-tint it is 4.9:1 in Light. */
     bluebellText: 'var(--hc-meadow-bluebell-text)',
     /** Bluebell wash for banners, tags, diff lines. */
     bluebellTint: 'var(--hc-meadow-bluebell-tint)',
@@ -177,7 +177,7 @@ export const vars = {
     accentSoft: 'var(--hc-on-accent-soft)',
     /** Text on fill/inverse. */
     inverse: 'var(--hc-on-inverse)',
-    /** Text and icons on fill/primary (14.7:1 light, 13.9:1 dark). Never white. */
+    /** Text and icons on fill/primary (14.5:1 light, 13.8:1 dark). Never white. */
     primary: 'var(--hc-on-primary)',
   },
   radius: {

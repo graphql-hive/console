@@ -16,3 +16,5 @@ export const pages = style({
 });
 
 export const pair = style({ display: 'flex', alignItems: 'flex-start', gap: vars.space[8] });
+
+export const frame = style({ height: '100vh', maxHeight: '50.75rem' });

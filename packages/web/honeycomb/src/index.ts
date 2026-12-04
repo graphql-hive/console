@@ -51,6 +51,7 @@ export {
   type SegmentedControlProps,
   type SegmentProps,
 } from './segmented-control/segmented-control';
+export { Sidebar, type SidebarEntry, type SidebarPage, type SidebarProps } from './sidebar/sidebar';
 export {
   SidebarItem,
   SidebarPageItem,

@@ -94,3 +94,74 @@ export const pageItem = style([
     },
   }),
 ]);
+
+export const sidebar = style([
+  reset.box,
+  layered({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: vars.space[0.5],
+    width: '11rem',
+    height: '100%',
+    paddingBlock: `${vars.space[1]} ${vars.space[4]}`,
+    paddingInline: vars.space[2],
+    overflowY: 'auto',
+  }),
+]);
+
+export const list = style([
+  reset.box,
+  layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
+]);
+
+export const entry = style([reset.box, layered({ display: 'flex', flexDirection: 'column' })]);
+
+export const spacer = style([reset.box, layered({ flex: 1 })]);
+
+export const divider = style([
+  reset.box,
+  layered({
+    flex: 'none',
+    height: '1px',
+    marginBlock: vars.space[2],
+    background: vars.border.subtle,
+  }),
+]);
+
+// The page list opens by growing its grid row, so it can animate to a height it doesn't know.
+export const pagesWrap = style([
+  reset.box,
+  layered({
+    ...transition('grid-template-rows'),
+    display: 'grid',
+    gridTemplateRows: '0fr',
+    selectors: {
+      '&[data-open]': { gridTemplateRows: '1fr' },
+    },
+  }),
+]);
+
+// Clips the list while it grows. The end padding leaves room for the current pill's shadow.
+export const pagesClip = style([
+  reset.box,
+  layered({
+    minHeight: 0,
+    marginInlineEnd: `calc(-1 * ${vars.space[1]})`,
+    paddingInlineStart: vars.space[5],
+    paddingInlineEnd: vars.space[1],
+    overflow: 'hidden',
+  }),
+]);
+
+export const pages = style([
+  reset.box,
+  layered({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: vars.space[0.5],
+    marginBlockStart: vars.space[0.5],
+    paddingBlock: `${vars.space[0.5]} ${vars.space[1.5]}`,
+    paddingInlineStart: vars.space[2],
+    boxShadow: `inset 1px 0 0 0 ${vars.border.default}`,
+  }),
+]);

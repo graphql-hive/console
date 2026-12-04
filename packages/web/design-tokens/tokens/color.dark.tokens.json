@@ -43,7 +43,7 @@
     "text": {
       "$type": "color",
       "$value": "{palette.pollen.200}",
-      "$description": "Pollen as text, when it must be: deltas tied to the primary series, active counts. 5.8:1 on white.",
+      "$description": "Pollen as text, when it must be: deltas tied to the primary series, active counts. 5.9:1 on white.",
       "$extensions": {
         "com.figma": {
           "id": "VariableID:3:118"
@@ -65,10 +65,10 @@
     "drop-target": {
       "$type": "color",
       "$value": {
-        "colorSpace": "srgb",
+        "colorSpace": "display-p3",
         "components": [0.2157, 0.2275, 0.0824],
         "alpha": 0.35,
-        "hex": "#373a15"
+        "hex": "#363a0d"
       },
       "$description": "Drop target while dragging a dashboard block onto another to pair them. Light pollen/50 at 85%, Dark pollen/875 at 35%; pair with accent/selected-edge.",
       "$extensions": {
@@ -422,7 +422,7 @@
     "drop": {
       "$type": "color",
       "$value": {
-        "colorSpace": "srgb",
+        "colorSpace": "display-p3",
         "components": [0, 0, 0],
         "alpha": 0.05,
         "hex": "#000000"
@@ -447,7 +447,7 @@
     "highlight": {
       "$type": "color",
       "$value": {
-        "colorSpace": "srgb",
+        "colorSpace": "display-p3",
         "components": [1, 1, 1],
         "alpha": 0.1,
         "hex": "#ffffff"
@@ -462,7 +462,7 @@
     "inner-shade": {
       "$type": "color",
       "$value": {
-        "colorSpace": "srgb",
+        "colorSpace": "display-p3",
         "components": [0, 0, 0],
         "alpha": 0.05,
         "hex": "#000000"
@@ -477,7 +477,7 @@
     "shade": {
       "$type": "color",
       "$value": {
-        "colorSpace": "srgb",
+        "colorSpace": "display-p3",
         "components": [0, 0, 0],
         "alpha": 0.28,
         "hex": "#000000"
@@ -492,7 +492,7 @@
     "sheen": {
       "$type": "color",
       "$value": {
-        "colorSpace": "srgb",
+        "colorSpace": "display-p3",
         "components": [1, 1, 1],
         "alpha": 0.03,
         "hex": "#ffffff"
@@ -507,7 +507,7 @@
     "skirt": {
       "$type": "color",
       "$value": {
-        "colorSpace": "srgb",
+        "colorSpace": "display-p3",
         "components": [0, 0, 0],
         "alpha": 0.45,
         "hex": "#000000"
@@ -546,7 +546,7 @@
     "bluebell-text": {
       "$type": "color",
       "$value": "{palette.bluebell.200}",
-      "$description": "Bluebell as text or icon: 5:1+ on bg/surface. On meadow/bluebell-tint it is 4.8:1 in Light.",
+      "$description": "Bluebell as text or icon: 5:1+ on bg/surface. On meadow/bluebell-tint it is 4.9:1 in Light.",
       "$extensions": {
         "com.figma": {
           "id": "VariableID:3:74"
@@ -738,7 +738,7 @@
     "primary": {
       "$type": "color",
       "$value": "{palette.wax.850}",
-      "$description": "Text and icons on fill/primary (14.7:1 light, 13.9:1 dark). Never white.",
+      "$description": "Text and icons on fill/primary (14.5:1 light, 13.8:1 dark). Never white.",
       "$extensions": {
         "com.figma": {
           "id": "VariableID:3:112"
@@ -751,7 +751,7 @@
       "ambient-dark": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0, 0, 0],
           "alpha": 0.28,
           "hex": "#000000"
@@ -766,7 +766,7 @@
       "contact": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0, 0, 0],
           "alpha": 0.5,
           "hex": "#000000"
@@ -781,10 +781,10 @@
       "highlight": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [1, 0.9686, 0.898],
           "alpha": 0.06,
-          "hex": "#fff7e5"
+          "hex": "#fff7e3"
         },
         "$description": "shadow/card: warm top highlight, Dark only.",
         "$extensions": {
@@ -808,7 +808,7 @@
       "contact": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0, 0, 0],
           "alpha": 0.15,
           "hex": "#000000"
@@ -825,7 +825,7 @@
       "ambient": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0, 0, 0],
           "alpha": 0,
           "hex": "#000000"
@@ -840,7 +840,7 @@
       "ambient-dark": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0, 0, 0],
           "alpha": 0.28,
           "hex": "#000000"
@@ -855,7 +855,7 @@
       "contact": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0, 0, 0],
           "alpha": 0.5,
           "hex": "#000000"
@@ -870,10 +870,10 @@
       "highlight": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [1, 0.9686, 0.898],
           "alpha": 0.06,
-          "hex": "#fff7e5"
+          "hex": "#fff7e3"
         },
         "$description": "shadow/lift: warm top highlight, Dark only.",
         "$extensions": {
@@ -887,7 +887,7 @@
       "contact": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0, 0, 0],
           "alpha": 0.5,
           "hex": "#000000"
@@ -902,7 +902,7 @@
       "drop": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0, 0, 0],
           "alpha": 0.28,
           "hex": "#000000"
@@ -917,10 +917,10 @@
       "highlight": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [1, 0.9686, 0.898],
           "alpha": 0.06,
-          "hex": "#fff7e5"
+          "hex": "#fff7e3"
         },
         "$description": "shadow/panel: warm top highlight, Dark only.",
         "$extensions": {
@@ -944,7 +944,7 @@
       "drop": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0, 0, 0],
           "alpha": 0.5,
           "hex": "#000000"

@@ -5,7 +5,7 @@ import { Stack } from '../stack/stack';
 import { Banner } from './banner';
 import * as foundations from '../foundations/foundations.css';
 
-export const nav: NavPath = 'Surfaces/Banner';
+export const nav: NavPath = 'Feedback/Banner';
 
 export const Playground = createPreview({
   controls: defineControls({

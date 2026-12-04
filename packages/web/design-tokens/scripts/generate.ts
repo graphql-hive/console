@@ -38,7 +38,11 @@ const GENERIC_FAMILIES = new Set([
 type Rgba = { r: number; g: number; b: number; a: number };
 type RawValue = Rgba | { alias: string } | number | string | boolean;
 
+type ColorSpace = 'srgb' | 'display-p3';
+
 type Raw = {
+  /** The Figma file's color profile. Every color in the file is a set of coordinates in it. */
+  colorProfile: 'LEGACY' | 'SRGB' | 'DISPLAY_P3';
   collections: { id: string; name: string; modes: { id: string; name: string }[] }[];
   variables: {
     id: string;
@@ -75,7 +79,7 @@ type Raw = {
 
 type Value =
   | { kind: 'alias'; to: string[] }
-  | { kind: 'color'; rgba: Rgba }
+  | { kind: 'color'; rgba: Rgba; space: ColorSpace }
   | { kind: 'dimension'; px: number; unit: 'px' | 'rem' }
   | { kind: 'fontWeight'; weight: number }
   | { kind: 'fontFamily'; figma: string; stack: string[] }
@@ -98,8 +102,31 @@ const round = (n: number, places = 4) => Number(n.toFixed(places));
 const byte = (n: number) => Math.round(n * 255);
 const hex = (c: Rgba) =>
   '#' + [c.r, c.g, c.b].map(n => byte(n).toString(16).padStart(2, '0')).join('');
-const cssColor = (c: Rgba) =>
+const srgbColor = (c: Rgba) =>
   round(c.a) === 1 ? hex(c) : `rgb(${byte(c.r)} ${byte(c.g)} ${byte(c.b)} / ${round(c.a)})`;
+const cssColor = (c: Rgba, space: ColorSpace) =>
+  space === 'srgb'
+    ? srgbColor(c)
+    : `color(display-p3 ${round(c.r)} ${round(c.g)} ${round(c.b)}${round(c.a) === 1 ? '' : ` / ${round(c.a)}`})`;
+
+// Display P3 and sRGB share one transfer curve, so only the primaries differ.
+const toLinear = (n: number) => (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4);
+const fromLinear = (n: number) => (n <= 0.0031308 ? n * 12.92 : 1.055 * n ** (1 / 2.4) - 0.055);
+const clamp = (n: number) => Math.min(1, Math.max(0, n));
+
+/** The nearest sRGB color, for places that can't take a wide-gamut one. Out-of-gamut channels are clipped. */
+function toSrgb(c: Rgba, space: ColorSpace): Rgba {
+  if (space === 'srgb') {
+    return c;
+  }
+  const [r, g, b] = [c.r, c.g, c.b].map(toLinear);
+  return {
+    r: clamp(fromLinear(1.2249401 * r - 0.2249404 * g)),
+    g: clamp(fromLinear(-0.0420569 * r + 1.0420571 * g)),
+    b: clamp(fromLinear(-0.0196376 * r - 0.0786361 * g + 1.0982735 * b)),
+    a: c.a,
+  };
+}
 const cssVar = (tokenPath: string[]) =>
   `--${PREFIX}-${tokenPath.filter(part => part !== '$root').join('-')}`;
 const ref = (tokenPath: string[]) => `var(${cssVar(tokenPath)})`;
@@ -112,7 +139,7 @@ function cssValue(value: Value): string {
     case 'alias':
       return ref(value.to);
     case 'color':
-      return cssColor(value.rgba);
+      return cssColor(value.rgba, value.space);
     case 'dimension':
       return value.unit === 'rem' ? `${round(value.px / REM)}rem` : `${value.px}px`;
     case 'fontWeight':
@@ -133,10 +160,10 @@ function dtcgValue(value: Value): unknown {
     case 'color': {
       const { r, g, b, a } = value.rgba;
       return {
-        colorSpace: 'srgb',
+        colorSpace: value.space,
         components: [round(r), round(g), round(b)],
         ...(round(a) === 1 ? {} : { alpha: round(a) }),
-        hex: hex(value.rgba),
+        hex: hex(toSrgb(value.rgba, value.space)),
       };
     }
     case 'dimension':
@@ -208,6 +235,7 @@ function readTokens(raw: Raw) {
   const skipped = new Set([collection('Prototype').id]);
 
   const pathById = new Map(raw.variables.map(v => [v.id, v.name.split('/')]));
+  const space: ColorSpace = raw.colorProfile === 'DISPLAY_P3' ? 'display-p3' : 'srgb';
 
   function convert(variable: Raw['variables'][number], value: RawValue): Value {
     if (typeof value === 'object' && 'alias' in value) {
@@ -218,7 +246,7 @@ function readTokens(raw: Raw) {
       return { kind: 'alias', to };
     }
     if (variable.type === 'COLOR' && typeof value === 'object') {
-      return { kind: 'color', rgba: value };
+      return { kind: 'color', rgba: value, space };
     }
     if (variable.type === 'FLOAT' && typeof value === 'number') {
       if (/^space\//.test(variable.name) || /^type\/.+\/(size|line-height)$/.test(variable.name)) {
@@ -568,7 +596,11 @@ function build(raw: Raw) {
     const tree: Tree = {};
     for (const token of colorTokens.filter(isPublic)) {
       const resolved = resolve(token[theme], theme);
-      put(tree, token.path, { doc: '', code: `'${cssValue(resolved)}'` });
+      const code =
+        resolved.kind === 'color'
+          ? srgbColor(toSrgb(resolved.rgba, resolved.space))
+          : cssValue(resolved);
+      put(tree, token.path, { doc: '', code: `'${code}'` });
     }
     return tree;
   };

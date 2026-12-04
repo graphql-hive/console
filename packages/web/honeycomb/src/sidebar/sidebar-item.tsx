@@ -5,8 +5,8 @@ import { Kbd } from '../kbd/kbd';
 import * as styles from './sidebar.css';
 
 type LinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'className' | 'style' | 'children'> & {
-  /** The page the person is on. */
-  current?: boolean;
+  /** The page the person is on. `section` marks an item whose nested page is the current one. */
+  current?: boolean | 'section';
   /** The element to render, an `a` by default. Pass a router's link here. */
   render?: useRender.RenderProp;
   /** The label, in sentence case. */
@@ -33,7 +33,9 @@ export const SidebarItem = forwardRef<HTMLElement, SidebarItemProps>(function Si
     props: {
       ...rest,
       className: styles.item,
-      ...(current ? { 'aria-current': 'page' as const } : {}),
+      ...(current
+        ? { 'aria-current': current === 'section' ? ('true' as const) : ('page' as const) }
+        : {}),
       ...(collapsed ? { 'data-collapsed': '' } : {}),
       children: (
         <>
@@ -64,7 +66,9 @@ export const SidebarPageItem = forwardRef<HTMLElement, SidebarPageItemProps>(
       props: {
         ...rest,
         className: styles.pageItem,
-        ...(current ? { 'aria-current': 'page' as const } : {}),
+        ...(current
+          ? { 'aria-current': current === 'section' ? ('true' as const) : ('page' as const) }
+          : {}),
         children,
       },
     });

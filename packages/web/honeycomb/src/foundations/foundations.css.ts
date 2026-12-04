@@ -39,14 +39,66 @@ export const row = style({
   },
 });
 
-export const colorRow = style([
-  row,
-  { gridTemplateColumns: `${vars.space[10]} minmax(0, 1fr) auto 4.5rem` },
-]);
+export const colorRows = style([rows, { maxWidth: '60rem' }]);
 
-export const inUse = style({
-  gridColumn: 4,
-  justifySelf: 'end',
+export const colorRow = style({
+  display: 'grid',
+  gap: vars.space[3],
+  padding: vars.space[4],
+  selectors: {
+    '& + &': { borderTop: `1px solid ${vars.border.subtle}` },
+  },
+});
+
+export const colorHead = style({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) auto',
+  alignItems: 'baseline',
+  gap: `${vars.space[1]} ${vars.space[4]}`,
+});
+
+export const colorDescription = style({
+  ...typography.bodyDense,
+  gridColumn: '1 / -1',
+  maxWidth: '44rem',
+  margin: 0,
+  color: vars.text.secondary,
+});
+
+export const colorCode = style({
+  ...typography.codeSmall,
+  gridColumn: '1 / -1',
+  color: vars.text.tertiary,
+});
+
+export const colorThemes = style({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(19rem, 1fr))',
+  gap: vars.space[4],
+});
+
+export const colorTheme = style({
+  display: 'grid',
+  gridTemplateColumns: `${vars.space[10]} minmax(0, 1fr)`,
+  alignItems: 'start',
+  gap: vars.space[3],
+});
+
+export const colorFacts = style({
+  ...typography.codeSmall,
+  display: 'grid',
+  gridTemplateColumns: 'auto minmax(0, 1fr)',
+  gap: `${vars.space[0.5]} ${vars.space[3]}`,
+  margin: 0,
+});
+
+export const colorFactLabel = style({
+  color: vars.text.tertiary,
+});
+
+export const colorFact = style({
+  margin: 0,
+  overflowWrap: 'anywhere',
 });
 
 export const swatch = style({

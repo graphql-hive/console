@@ -1,0 +1,42 @@
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { sidebars, withCurrent, type Scope } from '../fixtures/navigation';
+import { Sidebar } from './sidebar';
+import * as preview from './sidebar.preview.css';
+
+export const nav: NavPath = 'Navigation/Sidebar';
+
+const where = {
+  organization: ['Dashboard', 'Membership › Roles', 'Settings › General', 'Support'],
+  project: ['Targets', 'Alerts', 'Settings › Composition'],
+  target: ['Overview', 'Checks', 'Insights › Operations', 'Settings › Schema Contracts'],
+} as const;
+
+const render = (scope: Scope, current: string) => {
+  const [section, page] = current.split(' › ');
+  return (
+    <div className={preview.frame}>
+      <Sidebar label={scope} {...withCurrent(sidebars[scope], section ?? '', page)} />
+    </div>
+  );
+};
+
+export const Organization = createPreview({
+  controls: defineControls({
+    current: { type: 'select', options: [...where.organization], default: where.organization[0] },
+  }),
+  render: values => render('organization', values.current),
+});
+
+export const Project = createPreview({
+  controls: defineControls({
+    current: { type: 'select', options: [...where.project], default: where.project[0] },
+  }),
+  render: values => render('project', values.current),
+});
+
+export const Target = createPreview({
+  controls: defineControls({
+    current: { type: 'select', options: [...where.target], default: where.target[0] },
+  }),
+  render: values => render('target', values.current),
+});

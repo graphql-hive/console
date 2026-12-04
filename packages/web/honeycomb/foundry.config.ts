@@ -32,7 +32,8 @@ export default defineConfig({
       ],
     },
     { label: 'Navigation', children: [{ label: 'Tabs' }, { label: 'Sidebar' }] },
-    { label: 'Surfaces', children: [{ label: 'Card' }, { label: 'Banner' }] },
+    { label: 'Surfaces', children: [{ label: 'Card' }] },
+    { label: 'Feedback', children: [{ label: 'Banner' }] },
     {
       label: 'Floating',
       children: [{ label: 'Tooltip' }, { label: 'Popover' }, { label: 'Menu' }],

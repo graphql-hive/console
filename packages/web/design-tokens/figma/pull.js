@@ -82,5 +82,12 @@ async function pull() {
     }))
     .sort(byName);
 
-  return { collections, variables, textStyles, effectStyles, paintStyles };
+  return {
+    colorProfile: figma.root.documentColorProfile,
+    collections,
+    variables,
+    textStyles,
+    effectStyles,
+    paintStyles,
+  };
 }

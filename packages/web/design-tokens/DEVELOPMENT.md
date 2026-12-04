@@ -62,7 +62,7 @@ It throws, naming the variable or style, when one of these does not hold.
   | `motion/duration/*`                            | ms                                                                              |
   | `motion/ease/*`                                | a string variable holding `cubic-bezier(a, b, c, d)` (Figma has no easing type) |
   | `font/*`                                       | a font stack, looked up in `FONT_STACKS`                                        |
-  | any color variable                             | hex, or `rgb(r g b / a)` when it has alpha                                      |
+  | any color variable                             | `color(display-p3 r g b)`, with `/ a` when it has alpha (see Color space)       |
 
   A number variable outside those names needs a new rule in `convert`.
 
@@ -90,6 +90,20 @@ A Figma name maps to code the same way everywhere:
 - A variable's Figma description becomes its `$description` in the JSON and its JSDoc in `vars.ts`.
   Write usage guidance there, in Figma, not in this repo.
 
+## Color space
+
+The Figma file's color profile is Display P3, so every color in it is a set of P3 coordinates, not
+sRGB ones. `pull.js` records the profile in `raw.json`, and the generator follows it:
+
+- `tokens.css` writes each color as `color(display-p3 r g b)` with Figma's own numbers, so a P3
+  screen shows what Figma shows. A browser on an sRGB screen maps the color into its gamut.
+- `values.ts` and the `hex` in the DTCG files are the nearest sRGB color, for canvas and email. The
+  most saturated colors are clipped there, so their hex is not the one Figma's picker shows
+  (`pollen/300` is `E1FF00` in Figma and `#d9ff00` in sRGB).
+- A contrast ratio quoted in a description is measured from the P3 values.
+
+If the file's profile were sRGB, the generator would write hex as before.
+
 ## Themes
 
 `tokens.css` declares everything under `:root, [data-theme='light']` and redeclares the colors under
@@ -107,6 +121,9 @@ element.
   component needs a color that has no semantic token, add the token in Figma.
 - `colors`, `space` and `radius` in `values.ts` are resolved values for places that can't read CSS
   variables (canvas, email). Styles use `vars`.
+- The DTCG files are exported as `@graphql-hive/design-tokens/tokens/<name>.tokens.json`, for tools
+  and for anything that needs a token's alias, description or both color spaces. Honeycomb's color
+  previews read them.
 
 ## Rules
 

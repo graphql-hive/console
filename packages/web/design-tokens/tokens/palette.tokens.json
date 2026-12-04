@@ -4,9 +4,9 @@
       "50": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.8824, 0.9647, 1],
-          "hex": "#e1f6ff"
+          "hex": "#dcf7ff"
         },
         "$description": "Bluebell 50: wash for banners, tags, diff lines (light). Cool glacial blue. Primitive.",
         "$extensions": {
@@ -18,9 +18,9 @@
       "100": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.7804, 0.9294, 0.9922],
-          "hex": "#c7edfd"
+          "hex": "#bdeeff"
         },
         "$description": "Bluebell 100: banner wash (light). Primitive.",
         "$extensions": {
@@ -32,9 +32,9 @@
       "150": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.6784, 0.8941, 0.9804],
-          "hex": "#ade4fa"
+          "hex": "#9de6fd"
         },
         "$description": "Bluebell 150: banner edge (light). Primitive.",
         "$extensions": {
@@ -46,9 +46,9 @@
       "200": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.4667, 0.8235, 0.9608],
-          "hex": "#77d2f5"
+          "hex": "#50d5f9"
         },
         "$description": "Bluebell 200: text and icons (dark). Cool glacial blue. Primitive.",
         "$extensions": {
@@ -60,9 +60,9 @@
       "300": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.3176, 0.7804, 0.9451],
-          "hex": "#51c7f1"
+          "hex": "#00caf6"
         },
         "$description": "Bluebell 300: charts and dots (dark). Cool glacial blue. Primitive.",
         "$extensions": {
@@ -74,9 +74,9 @@
       "500": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0, 0.5647, 0.7647],
-          "hex": "#0090c3"
+          "hex": "#0093c8"
         },
         "$description": "Bluebell 500: charts and dots (light). Cool glacial blue. Primitive.",
         "$extensions": {
@@ -88,9 +88,9 @@
       "600": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0, 0.4431, 0.6353],
-          "hex": "#0071a2"
+          "hex": "#0073a6"
         },
         "$description": "Bluebell 600: text and icons (light). Cool glacial blue. Primitive.",
         "$extensions": {
@@ -102,9 +102,9 @@
       "800": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.0196, 0.2824, 0.3765],
-          "hex": "#054860"
+          "hex": "#004962"
         },
         "$description": "Bluebell 800: banner edge (dark). Primitive.",
         "$extensions": {
@@ -116,9 +116,9 @@
       "850": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.0235, 0.2196, 0.2863],
-          "hex": "#063849"
+          "hex": "#00394b"
         },
         "$description": "Bluebell 850: banner wash (dark). Primitive.",
         "$extensions": {
@@ -130,9 +130,9 @@
       "900": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.0275, 0.1686, 0.2157],
-          "hex": "#072b37"
+          "hex": "#002c38"
         },
         "$description": "Bluebell 900: wash (dark). Cool glacial blue. Primitive.",
         "$extensions": {
@@ -146,9 +146,9 @@
       "50": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9294, 0.9451, 1],
-          "hex": "#edf1ff"
+          "hex": "#ecf1ff"
         },
         "$description": "Borage 50: wash for banners, tags, diff lines (light). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
         "$extensions": {
@@ -160,9 +160,9 @@
       "200": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.7098, 0.7451, 1],
-          "hex": "#b5beff"
+          "hex": "#b3beff"
         },
         "$description": "Borage 200: text and icons (dark). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
         "$extensions": {
@@ -174,9 +174,9 @@
       "300": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.6471, 0.6863, 1],
-          "hex": "#a5afff"
+          "hex": "#a3afff"
         },
         "$description": "Borage 300: charts and dots (dark). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
         "$extensions": {
@@ -188,9 +188,9 @@
       "500": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.4275, 0.4549, 0.8471],
-          "hex": "#6d74d8"
+          "hex": "#6b74df"
         },
         "$description": "Borage 500: charts and dots (light). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
         "$extensions": {
@@ -202,9 +202,9 @@
       "600": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.3216, 0.3333, 0.7137],
-          "hex": "#5255b6"
+          "hex": "#5155bc"
         },
         "$description": "Borage 600: text and icons (light). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
         "$extensions": {
@@ -216,9 +216,9 @@
       "900": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.1294, 0.1412, 0.2353],
-          "hex": "#21243c"
+          "hex": "#20243e"
         },
         "$description": "Borage 900: wash (dark). Periwinkle blue-violet, bees’ favorite flower. Primitive.",
         "$extensions": {
@@ -232,9 +232,9 @@
       "50": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9059, 0.9686, 0.9137],
-          "hex": "#e7f7e9"
+          "hex": "#e3f8e8"
         },
         "$description": "Clover 50: wash for banners, tags, diff lines (light). Meadow green. Primitive.",
         "$extensions": {
@@ -246,9 +246,9 @@
       "100": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.8275, 0.9373, 0.8431],
-          "hex": "#d3efd7"
+          "hex": "#ccf0d5"
         },
         "$description": "Clover 100: banner wash (light). Primitive.",
         "$extensions": {
@@ -260,9 +260,9 @@
       "150": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.749, 0.9059, 0.7765],
-          "hex": "#bfe7c6"
+          "hex": "#b4e8c3"
         },
         "$description": "Clover 150: banner edge (light). Primitive.",
         "$extensions": {
@@ -274,9 +274,9 @@
       "200": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.5843, 0.8431, 0.6353],
-          "hex": "#95d7a2"
+          "hex": "#80d99d"
         },
         "$description": "Clover 200: text and icons (dark); status/success-muted (light). Meadow green. Primitive.",
         "$extensions": {
@@ -288,9 +288,9 @@
       "300": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.4863, 0.8039, 0.5569],
-          "hex": "#7ccd8e"
+          "hex": "#5dd088"
         },
         "$description": "Clover 300: charts and dots (dark). Meadow green. Primitive.",
         "$extensions": {
@@ -302,9 +302,9 @@
       "500": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.1451, 0.5961, 0.302],
-          "hex": "#25984d"
+          "hex": "#009b43"
         },
         "$description": "Clover 500: charts and dots (light). Meadow green. Primitive.",
         "$extensions": {
@@ -316,9 +316,9 @@
       "600": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0, 0.4745, 0.1843],
-          "hex": "#00792f"
+          "hex": "#007b22"
         },
         "$description": "Clover 600: text and icons (light). Meadow green. Primitive.",
         "$extensions": {
@@ -330,9 +330,9 @@
       "800": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.102, 0.298, 0.1608],
-          "hex": "#1a4c29"
+          "hex": "#004d25"
         },
         "$description": "Clover 800: banner edge and status/success-muted (dark). Primitive.",
         "$extensions": {
@@ -344,9 +344,9 @@
       "850": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.0902, 0.2314, 0.1294],
-          "hex": "#173b21"
+          "hex": "#023c1e"
         },
         "$description": "Clover 850: banner wash (dark). Primitive.",
         "$extensions": {
@@ -358,9 +358,9 @@
       "900": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.0824, 0.1765, 0.102],
-          "hex": "#152d1a"
+          "hex": "#0b2e18"
         },
         "$description": "Clover 900: wash (dark). Meadow green. Primitive.",
         "$extensions": {
@@ -374,9 +374,9 @@
       "50": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9961, 0.9255, 0.9686],
-          "hex": "#feecf7"
+          "hex": "#ffebf8"
         },
         "$description": "Heather 50: wash for banners, tags, diff lines (light). Dusky moorland mauve. Primitive.",
         "$extensions": {
@@ -388,9 +388,9 @@
       "200": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9412, 0.6706, 0.851],
-          "hex": "#f0abd9"
+          "hex": "#fca7dc"
         },
         "$description": "Heather 200: text and icons (dark). Dusky moorland mauve. Primitive.",
         "$extensions": {
@@ -402,9 +402,9 @@
       "300": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9216, 0.5961, 0.8118],
-          "hex": "#eb98cf"
+          "hex": "#f993d2"
         },
         "$description": "Heather 300: charts and dots (dark). Dusky moorland mauve. Primitive.",
         "$extensions": {
@@ -416,9 +416,9 @@
       "500": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.7255, 0.3412, 0.6118],
-          "hex": "#b9579c"
+          "hex": "#c74f9f"
         },
         "$description": "Heather 500: charts and dots (light). Dusky moorland mauve. Primitive.",
         "$extensions": {
@@ -430,9 +430,9 @@
       "600": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.5961, 0.2235, 0.4941],
-          "hex": "#98397e"
+          "hex": "#a53081"
         },
         "$description": "Heather 600: text and icons (light). Dusky moorland mauve. Primitive.",
         "$extensions": {
@@ -444,9 +444,9 @@
       "900": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.2078, 0.1137, 0.1765],
-          "hex": "#351d2d"
+          "hex": "#391c2e"
         },
         "$description": "Heather 900: wash (dark). Dusky moorland mauve. Primitive.",
         "$extensions": {
@@ -460,9 +460,9 @@
       "50": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9922, 0.9412, 0.8784],
-          "hex": "#fdf0e0"
+          "hex": "#ffefde"
         },
         "$description": "Honey 50: wash for banners, tags, diff lines (light). Deep amber. Primitive.",
         "$extensions": {
@@ -474,9 +474,9 @@
       "100": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9765, 0.8902, 0.7804],
-          "hex": "#f9e3c7"
+          "hex": "#fee2c3"
         },
         "$description": "Honey 100: banner wash (light). Primitive.",
         "$extensions": {
@@ -488,9 +488,9 @@
       "150": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9608, 0.8392, 0.6824],
-          "hex": "#f5d6ae"
+          "hex": "#fbd5a8"
         },
         "$description": "Honey 150: banner edge (light). Primitive.",
         "$extensions": {
@@ -502,9 +502,9 @@
       "200": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9294, 0.7294, 0.4784],
-          "hex": "#edba7a"
+          "hex": "#f7b76f"
         },
         "$description": "Honey 200: text and icons (dark). Deep amber. Primitive.",
         "$extensions": {
@@ -516,9 +516,9 @@
       "300": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9059, 0.6667, 0.3569],
-          "hex": "#e7aa5b"
+          "hex": "#f2a74a"
         },
         "$description": "Honey 300: charts and dots (dark). Deep amber. Primitive.",
         "$extensions": {
@@ -530,9 +530,9 @@
       "400": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.7686, 0.4863, 0.0392],
-          "hex": "#c47c0a"
+          "hex": "#d07800"
         },
         "$description": "Honey 400: status/warning-fill, the warning bars and segments. Primitive.",
         "$extensions": {
@@ -544,9 +544,9 @@
       "500": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.7137, 0.4275, 0],
-          "hex": "#b66d00"
+          "hex": "#c26800"
         },
         "$description": "Honey 500: charts and dots (light). Deep amber. Primitive.",
         "$extensions": {
@@ -558,9 +558,9 @@
       "600": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.5843, 0.3098, 0],
-          "hex": "#954f00"
+          "hex": "#a04a00"
         },
         "$description": "Honey 600: text and icons (light). Deep amber. Primitive.",
         "$extensions": {
@@ -572,9 +572,9 @@
       "800": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.3529, 0.2196, 0.0314],
-          "hex": "#5a3808"
+          "hex": "#603600"
         },
         "$description": "Honey 800: banner edge (dark). Primitive.",
         "$extensions": {
@@ -586,9 +586,9 @@
       "850": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.2706, 0.1765, 0.0392],
-          "hex": "#452d0a"
+          "hex": "#492c00"
         },
         "$description": "Honey 850: banner wash (dark). Primitive.",
         "$extensions": {
@@ -600,9 +600,9 @@
       "900": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.2039, 0.1373, 0.0431],
-          "hex": "#34230b"
+          "hex": "#372206"
         },
         "$description": "Honey 900: wash (dark). Deep amber. Primitive.",
         "$extensions": {
@@ -616,7 +616,7 @@
       "black-40": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0, 0, 0],
           "alpha": 0.4,
           "hex": "#000000"
@@ -631,7 +631,7 @@
       "wax-24": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.0627, 0.0588, 0.051],
           "alpha": 0.24,
           "hex": "#100f0d"
@@ -646,7 +646,7 @@
       "white-9": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [1, 1, 1],
           "alpha": 0.09,
           "hex": "#ffffff"
@@ -663,9 +663,9 @@
       "50": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9725, 0.9961, 0.8941],
-          "hex": "#f8fee4"
+          "hex": "#f7fee1"
         },
         "$description": "Pollen 50: palest wash, selected rows. Primitive.",
         "$extensions": {
@@ -677,9 +677,9 @@
       "100": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9412, 0.9882, 0.7804],
-          "hex": "#f0fcc7"
+          "hex": "#edfcc1"
         },
         "$description": "Pollen 100: soft accent fill (light); pressed primary (dark). Primitive.",
         "$extensions": {
@@ -691,9 +691,9 @@
       "150": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9098, 0.9725, 0.6667],
-          "hex": "#e8f8aa"
+          "hex": "#e4f9a0"
         },
         "$description": "Pollen 150: primary hover (dark). Primitive.",
         "$extensions": {
@@ -705,9 +705,9 @@
       "200": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.8784, 0.9569, 0.5529],
-          "hex": "#e0f48d"
+          "hex": "#dbf57d"
         },
         "$description": "Pollen 200: the accent in dark (primary fill, lines, text, links); hover on soft accent and selected-row edge in light. Primitive.",
         "$extensions": {
@@ -719,9 +719,9 @@
       "250": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.8471, 0.9333, 0.3686],
-          "hex": "#d8ee5e"
+          "hex": "#d3ef3a"
         },
         "$description": "Pollen 250: pressed soft accent (light). Primitive.",
         "$extensions": {
@@ -733,9 +733,9 @@
       "300": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.8824, 1, 0],
-          "hex": "#e1ff00"
+          "hex": "#d9ff00"
         },
         "$description": "Pollen 300: THE Hive lime. Primitive.",
         "$extensions": {
@@ -747,9 +747,9 @@
       "400": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.7882, 0.8784, 0],
-          "hex": "#c9e000"
+          "hex": "#c3e100"
         },
         "$description": "Pollen 400: primary hover, edge on soft fills and link underline (light); strings (dark). Primitive.",
         "$extensions": {
@@ -761,9 +761,9 @@
       "500": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.7098, 0.8, 0],
-          "hex": "#b5cc00"
+          "hex": "#afcd00"
         },
         "$description": "Pollen 500: edge on solid lime and pressed primary (light). Primitive.",
         "$extensions": {
@@ -775,9 +775,9 @@
       "600": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.4824, 0.5765, 0],
-          "hex": "#7b9300"
+          "hex": "#759400"
         },
         "$description": "Pollen 600: lime that reads as a line on white (3.5:1). Primitive.",
         "$extensions": {
@@ -789,11 +789,11 @@
       "700": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.3529, 0.4275, 0],
-          "hex": "#5a6d00"
+          "hex": "#556e00"
         },
-        "$description": "Pollen 700: lime that reads as text on light (5.8:1 on white); pressed soft accent and selected-row edge in dark. Primitive.",
+        "$description": "Pollen 700: lime that reads as text on light (5.9:1 on white); pressed soft accent and selected-row edge in dark. Primitive.",
         "$extensions": {
           "com.figma": {
             "id": "VariableID:3:30"
@@ -803,9 +803,9 @@
       "850": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.2392, 0.2784, 0.0314],
-          "hex": "#3d4708"
+          "hex": "#3a4700"
         },
         "$description": "Pollen 850: edge and hover on soft accent fills (dark). Primitive.",
         "$extensions": {
@@ -817,9 +817,9 @@
       "875": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.2157, 0.2275, 0.0824],
-          "hex": "#373a15"
+          "hex": "#363a0d"
         },
         "$description": "Pollen 875: lime mixed 14% into wax/900; selected rows (dark). Primitive.",
         "$extensions": {
@@ -831,9 +831,9 @@
       "900": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.149, 0.1765, 0.0157],
-          "hex": "#262d04"
+          "hex": "#242d00"
         },
         "$description": "Pollen 900: soft accent fill in dark. Primitive.",
         "$extensions": {
@@ -845,9 +845,9 @@
       "950": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.1176, 0.1333, 0.0392],
-          "hex": "#1e220a"
+          "hex": "#1d2206"
         },
         "$description": "Pollen 950: darkest lime. Not used by a semantic token; selected rows in dark use pollen/875. Primitive.",
         "$extensions": {
@@ -861,9 +861,9 @@
       "50": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [1, 0.9255, 0.9137],
-          "hex": "#ffece9"
+          "hex": "#ffebe8"
         },
         "$description": "Propolis 50: wash for banners, tags, diff lines (light). Resinous red. Primitive.",
         "$extensions": {
@@ -875,9 +875,9 @@
       "100": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [1, 0.8627, 0.8431],
-          "hex": "#ffdcd7"
+          "hex": "#ffdad6"
         },
         "$description": "Propolis 100: banner wash (light). Primitive.",
         "$extensions": {
@@ -889,9 +889,9 @@
       "150": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [1, 0.8, 0.7725],
-          "hex": "#ffccc5"
+          "hex": "#ffc9c3"
         },
         "$description": "Propolis 150: banner edge (light). Primitive.",
         "$extensions": {
@@ -903,9 +903,9 @@
       "200": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9961, 0.6706, 0.6275],
-          "hex": "#feaba0"
+          "hex": "#ffa69c"
         },
         "$description": "Propolis 200: text and icons (dark). Resinous red. Primitive.",
         "$extensions": {
@@ -917,9 +917,9 @@
       "300": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9843, 0.6, 0.549],
-          "hex": "#fb998c"
+          "hex": "#ff9387"
         },
         "$description": "Propolis 300: charts and dots (dark). Resinous red. Primitive.",
         "$extensions": {
@@ -931,9 +931,9 @@
       "500": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.7922, 0.3373, 0.2941],
-          "hex": "#ca564b"
+          "hex": "#da4c44"
         },
         "$description": "Propolis 500: charts and dots (light). Resinous red. Primitive.",
         "$extensions": {
@@ -945,9 +945,9 @@
       "600": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.6588, 0.2157, 0.1804],
-          "hex": "#a8372e"
+          "hex": "#b72a26"
         },
         "$description": "Propolis 600: text and icons (light). Resinous red. Primitive.",
         "$extensions": {
@@ -959,9 +959,9 @@
       "800": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.3922, 0.1804, 0.1569],
-          "hex": "#642e28"
+          "hex": "#6c2a25"
         },
         "$description": "Propolis 800: banner edge (dark). Primitive.",
         "$extensions": {
@@ -973,9 +973,9 @@
       "850": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.302, 0.1412, 0.1255],
-          "hex": "#4d2420"
+          "hex": "#53211e"
         },
         "$description": "Propolis 850: banner wash (dark). Primitive.",
         "$extensions": {
@@ -987,9 +987,9 @@
       "900": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.2275, 0.1137, 0.102],
-          "hex": "#3a1d1a"
+          "hex": "#3f1b19"
         },
         "$description": "Propolis 900: wash (dark). Resinous red. Primitive.",
         "$extensions": {
@@ -1003,7 +1003,7 @@
       "0": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [1, 1, 1],
           "hex": "#ffffff"
         },
@@ -1017,9 +1017,9 @@
       "25": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9725, 0.9686, 0.949],
-          "hex": "#f8f7f2"
+          "hex": "#f8f7f1"
         },
         "$description": "Wax 25: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
         "$extensions": {
@@ -1031,9 +1031,9 @@
       "50": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9569, 0.949, 0.9294],
-          "hex": "#f4f2ed"
+          "hex": "#f4f2ec"
         },
         "$description": "Wax 50: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
         "$extensions": {
@@ -1045,9 +1045,9 @@
       "100": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.9176, 0.9098, 0.8824],
-          "hex": "#eae8e1"
+          "hex": "#eae8e0"
         },
         "$description": "Wax 100: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
         "$extensions": {
@@ -1059,9 +1059,9 @@
       "150": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.8863, 0.8784, 0.8471],
-          "hex": "#e2e0d8"
+          "hex": "#e2e0d7"
         },
         "$description": "Wax 150: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
         "$extensions": {
@@ -1073,9 +1073,9 @@
       "200": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.8667, 0.8588, 0.8275],
-          "hex": "#dddbd3"
+          "hex": "#dddbd2"
         },
         "$description": "Wax 200: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
         "$extensions": {
@@ -1087,9 +1087,9 @@
       "300": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.6902, 0.6824, 0.6549],
-          "hex": "#b0aea7"
+          "hex": "#b0aea6"
         },
         "$description": "Wax 300: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
         "$extensions": {
@@ -1101,9 +1101,9 @@
       "350": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.6235, 0.6157, 0.5922],
-          "hex": "#9f9d97"
+          "hex": "#9f9d96"
         },
         "$description": "Wax 350: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
         "$extensions": {
@@ -1115,9 +1115,9 @@
       "400": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.5294, 0.5255, 0.5059],
-          "hex": "#878681"
+          "hex": "#878680"
         },
         "$description": "Wax 400: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
         "$extensions": {
@@ -1129,9 +1129,9 @@
       "500": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.4627, 0.4549, 0.4275],
-          "hex": "#76746d"
+          "hex": "#76746c"
         },
         "$description": "Wax 500: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
         "$extensions": {
@@ -1143,9 +1143,9 @@
       "550": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.4314, 0.4235, 0.4],
-          "hex": "#6e6c66"
+          "hex": "#6e6c65"
         },
         "$description": "Wax 550: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
         "$extensions": {
@@ -1157,9 +1157,9 @@
       "600": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.3412, 0.3333, 0.3098],
-          "hex": "#57554f"
+          "hex": "#57554e"
         },
         "$description": "Wax 600: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
         "$extensions": {
@@ -1171,9 +1171,9 @@
       "650": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.2706, 0.2627, 0.2431],
-          "hex": "#45433e"
+          "hex": "#45433d"
         },
         "$description": "Wax 650: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
         "$extensions": {
@@ -1185,9 +1185,9 @@
       "700": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.2039, 0.2, 0.1804],
-          "hex": "#34332e"
+          "hex": "#34332d"
         },
         "$description": "Wax 700: warm neutral tinted toward Pollen (OKLCH h≈95). Primitive: components use the semantic tokens that alias it.",
         "$extensions": {
@@ -1199,7 +1199,7 @@
       "750": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.1647, 0.1608, 0.1451],
           "hex": "#2a2925"
         },
@@ -1213,7 +1213,7 @@
       "800": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.1412, 0.1373, 0.1216],
           "hex": "#24231f"
         },
@@ -1227,7 +1227,7 @@
       "850": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.1216, 0.1176, 0.1059],
           "hex": "#1f1e1b"
         },
@@ -1241,7 +1241,7 @@
       "900": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.1059, 0.102, 0.0941],
           "hex": "#1b1a18"
         },
@@ -1255,7 +1255,7 @@
       "925": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.0784, 0.0745, 0.0667],
           "hex": "#141311"
         },
@@ -1269,7 +1269,7 @@
       "950": {
         "$type": "color",
         "$value": {
-          "colorSpace": "srgb",
+          "colorSpace": "display-p3",
           "components": [0.0627, 0.0588, 0.051],
           "hex": "#100f0d"
         },

@@ -1,4 +1,5 @@
 {
+  "colorProfile": "DISPLAY_P3",
   "collections": [
     {
       "id": "VariableCollectionId:3:3",
@@ -126,7 +127,7 @@
       "name": "accent/text",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:3",
-      "description": "Pollen as text, when it must be: deltas tied to the primary series, active counts. 5.8:1 on white.",
+      "description": "Pollen as text, when it must be: deltas tied to the primary series, active counts. 5.9:1 on white.",
       "values": {
         "3:1": {
           "alias": "VariableID:3:30"
@@ -893,7 +894,7 @@
       "name": "meadow/bluebell-text",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:3",
-      "description": "Bluebell as text or icon: 5:1+ on bg/surface. On meadow/bluebell-tint it is 4.8:1 in Light.",
+      "description": "Bluebell as text or icon: 5:1+ on bg/surface. On meadow/bluebell-tint it is 4.9:1 in Light.",
       "values": {
         "3:1": {
           "alias": "VariableID:3:44"
@@ -1198,7 +1199,7 @@
       "name": "on/primary",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:3",
-      "description": "Text and icons on fill/primary (14.7:1 light, 13.9:1 dark). Never white.",
+      "description": "Text and icons on fill/primary (14.5:1 light, 13.8:1 dark). Never white.",
       "values": {
         "3:1": {
           "alias": "VariableID:3:19"
@@ -2038,7 +2039,7 @@
       "name": "palette/pollen/700",
       "type": "COLOR",
       "collectionId": "VariableCollectionId:3:2",
-      "description": "Pollen 700: lime that reads as text on light (5.8:1 on white); pressed soft accent and selected-row edge in dark. Primitive.",
+      "description": "Pollen 700: lime that reads as text on light (5.9:1 on white); pressed soft accent and selected-row edge in dark. Primitive.",
       "values": {
         "3:0": {
           "r": 0.35294100642204285,
