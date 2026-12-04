@@ -53,6 +53,7 @@ export default defineConfig({
       children: [
         { label: 'Tooltip' },
         { label: 'Popover' },
+        { label: 'Dialog' },
         { label: 'Menu' },
         { label: 'MenuTabs' },
       ],

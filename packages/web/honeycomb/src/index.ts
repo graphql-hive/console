@@ -24,6 +24,7 @@ export {
 } from './command-menu/command-menu';
 export { ContextButton, type ContextButtonProps } from './context-button/context-button';
 export { Count, type CountProps } from './count/count';
+export { Dialog, type DialogProps } from './dialog/dialog';
 export {
   FeedbackForm,
   type Feedback,

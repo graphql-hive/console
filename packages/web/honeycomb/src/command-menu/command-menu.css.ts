@@ -1,23 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import { transition } from '../styles/motion';
 import * as reset from '../styles/reset.css';
-
-/** The dim behind the menu: bg/scrim with a 4px blur, as Figma's Scrim. */
-export const scrim = style([
-  reset.box,
-  layered({
-    ...transition('opacity'),
-    position: 'fixed',
-    inset: 0,
-    background: vars.bg.scrim,
-    backdropFilter: 'blur(4px)',
-    selectors: {
-      '&[data-starting-style], &[data-ending-style]': { opacity: 0 },
-    },
-  }),
-]);
 
 export const popup = style([
   reset.box,

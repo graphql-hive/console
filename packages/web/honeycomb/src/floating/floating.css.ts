@@ -7,6 +7,21 @@ import * as reset from '../styles/reset.css';
 
 export const positioner = style([reset.box, layered({ outline: 0 })]);
 
+/** The dim behind a dialog or the CommandMenu: bg/scrim with a 4px blur, as Figma's Scrim. */
+export const scrim = style([
+  reset.box,
+  layered({
+    ...transition('opacity'),
+    position: 'fixed',
+    inset: 0,
+    background: vars.bg.scrim,
+    backdropFilter: 'blur(4px)',
+    selectors: {
+      '&[data-starting-style], &[data-ending-style]': { opacity: 0 },
+    },
+  }),
+]);
+
 /** The surface of anything that floats: fill, edge, radius, padding and the popover shadow. */
 export const floating = recipe({
   base: [
@@ -60,6 +75,12 @@ export const floating = recipe({
         background: vars.bg.raised,
         color: vars.text.primary,
         overflow: 'hidden',
+      }),
+      dialog: layered({
+        padding: vars.space[5],
+        borderRadius: vars.radius.lg,
+        background: vars.bg.raised,
+        color: vars.text.primary,
       }),
     },
   },

@@ -187,7 +187,7 @@ export function CommandMenu({
   return (
     <BaseDialog.Root open={open} onOpenChange={next => onOpenChange(next)}>
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className={styles.scrim} />
+        <BaseDialog.Backdrop className={floating.scrim} />
         <BaseDialog.Popup
           aria-label="Search"
           initialFocus={input}
