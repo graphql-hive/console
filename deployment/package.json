@@ -1,6 +1,6 @@
 {
   "name": "hive",
-  "version": "15.9.1",
+  "version": "15.10.0",
   "private": true,
   "scripts": {
     "generate": "tsx generate.ts",

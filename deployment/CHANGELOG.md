@@ -1,5 +1,47 @@
 # hive
 
+## 15.10.0
+
+### Minor Changes
+
+- [#9028](https://github.com/graphql-hive/console/pull/9028)
+  [`67bf474`](https://github.com/graphql-hive/console/commit/67bf474075f9a8469ed6550ce217ca2ecd87d063)
+  Thanks [@jdolle](https://github.com/jdolle)! - Deleting a target, a project or an organization now
+  removes the CDN objects of the deleted targets from S3: schema artifacts, CDN access keys, and app
+  deployment documents and manifests. The workflows service does this in the background, about five
+  minutes after the deletion.
+
+  Self-hosters: give the workflows service the same `S3_*` environment variables as the server (and
+  the `S3_MIRROR_*` ones, if you use a mirror) to enable this. Without them the workflows service
+  starts as before and the cleanup jobs wait in the queue until the variables are set. On Docker
+  Compose the workflows service now has `stop_grace_period: 60s`, because a cleanup run can take up
+  to 45 seconds; add it if you maintain your own compose file.
+
+### Patch Changes
+
+- [#9030](https://github.com/graphql-hive/console/pull/9030)
+  [`497a541`](https://github.com/graphql-hive/console/commit/497a541be5056440e38b260a02888648671569ca)
+  Thanks [@Urigo](https://github.com/Urigo)! - Typecheck the Pulumi program with TypeScript 7 and
+  stop installing TypeScript 6 for it. Pulumi now runs the program with tsx instead of ts-node. This
+  only changes deployment tooling and has no runtime impact.
+
+- [#9039](https://github.com/graphql-hive/console/pull/9039)
+  [`b4a53c9`](https://github.com/graphql-hive/console/commit/b4a53c9029f8a086c7558654174813ebc5897b65)
+  Thanks [@dependabot](https://github.com/apps/dependabot)! - Update DOMPurify to 3.5.0 to address
+  [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j) and
+  [GHSA-qm7q-q8h9-jg8q](https://github.com/advisories/GHSA-qm7q-q8h9-jg8q).
+
+- [#9024](https://github.com/graphql-hive/console/pull/9024)
+  [`4bc1895`](https://github.com/graphql-hive/console/commit/4bc18954d1ec332faa9e2bc5d18f848dc0695eaf)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update to Node.js
+  [`26.14.0`](https://nodejs.org/en/blog/release/v26.14.0).
+
+- [#9026](https://github.com/graphql-hive/console/pull/9026)
+  [`4b176ac`](https://github.com/graphql-hive/console/commit/4b176ac45fc265c9f9e26f3a85c72b4d2f5ea85c)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Fix spurious "Failed to extend lock" warnings and
+  errors after a schema publish released its lock while a lock extension was still in flight. Lock
+  errors are now logged with the request id.
+
 ## 15.9.1
 
 ### Patch Changes
