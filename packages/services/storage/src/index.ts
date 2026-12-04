@@ -2793,22 +2793,12 @@ export async function createStorage(
         return null;
       }
 
-      const result = await pool.maybeOne(psql`/* getApprovedSchemaCheck */
-        SELECT
-          ${schemaCheckSQLFields()}
-        FROM
-          "schema_checks" as c
-        LEFT JOIN "sdl_store" as s_schema            ON s_schema."id" = c."schema_sdl_store_id"
-        LEFT JOIN "sdl_store" as s_baseline_schema       ON s_baseline_schema."id" = c."baseline_schema_sdl_store_id"
-        LEFT JOIN "sdl_store" as s_baseline_public       ON s_baseline_public."id" = c."baseline_composite_schema_sdl_store_id"
-        LEFT JOIN "sdl_store" as s_baseline_supergraph   ON s_baseline_supergraph."id" = c."baseline_supergraph_sdl_store_id"
-        LEFT JOIN "sdl_store" as s_composite_schema  ON s_composite_schema."id" = c."composite_schema_sdl_store_id"
-        LEFT JOIN "sdl_store" as s_supergraph        ON s_supergraph."id" = c."supergraph_sdl_store_id"
-        WHERE
-          c."id" = ${updateResult.id}
-      `);
-
-      return SchemaCheckModel.parse(result);
+      return await this.findSchemaCheck({
+        targetId: args.targetId,
+        schemaCheckId: updateResult.id,
+        withSDL: args.withSDL,
+        withChanges: args.withChanges,
+      });
     },
     async getApprovedSchemaChangesForContextId(args) {
       const result = await pool.anyFirst(psql`/* getApprovedSchemaChangesForContextId */
