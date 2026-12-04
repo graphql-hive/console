@@ -11,7 +11,8 @@ export type S3WriteOperation =
   | 'audit_log_export'
   | 'cdn_access_token'
   | 'debug_artifact'
-  | 'persisted_document';
+  | 'persisted_document'
+  | 'sdl_object';
 
 export type S3WriteMetric = {
   destination: string;

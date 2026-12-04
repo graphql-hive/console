@@ -3,9 +3,9 @@ import { graphql } from 'testkit/gql';
 /* eslint-disable no-process-env */
 import { ProjectType } from 'testkit/gql/graphql';
 import { execute } from 'testkit/graphql';
+import { createSchemaVersionStore } from 'testkit/schema-version-store';
 import { assertNonNull, assertNonNullish, getServiceHost } from 'testkit/utils';
 import z from 'zod';
-import { SchemaVersionStore } from '@hive/api/modules/schema/providers/schema-version-store';
 import { createPostgresDatabasePool, psql } from '@hive/postgres';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { createStorage } from '@hive/storage';
@@ -647,7 +647,7 @@ describe('schema publishing changes are persisted', () => {
         return;
       }
 
-      const schemaVersions = new SchemaVersionStore(storage.pool);
+      const schemaVersions = createSchemaVersionStore(storage.pool);
       const graphStore = await seed.getGraphStore();
       const graph = await graphStore.findGraphForTargetIdByName(target.id, 'default');
       assertNonNull(graph);
@@ -3287,7 +3287,7 @@ test('Target.schemaVersion: result is read from the database', async () => {
   const seed = initSeed();
   const storage = await createStorage(connectionString(), 1);
   const graphStore = await seed.getGraphStore();
-  const schemaVersions = new SchemaVersionStore(storage.pool);
+  const schemaVersions = createSchemaVersionStore(storage.pool);
 
   try {
     const serviceName = {
@@ -3371,7 +3371,7 @@ test('Composition Error (Federation 2) can be served from the database', async (
   const seed = initSeed();
   const storage = await createStorage(connectionString(), 1);
   const graphStore = await seed.getGraphStore();
-  const schemaVersions = new SchemaVersionStore(storage.pool);
+  const schemaVersions = createSchemaVersionStore(storage.pool);
   const serviceAddress = await getServiceHost('composition_federation_2', 3069, false);
 
   try {
@@ -3501,7 +3501,7 @@ test('Composition Network Failure (Federation 2)', async () => {
   const seed = initSeed();
   const storage = await createStorage(connectionString(), 1);
   const graphStore = await seed.getGraphStore();
-  const schemaVersions = new SchemaVersionStore(storage.pool);
+  const schemaVersions = createSchemaVersionStore(storage.pool);
   const serviceAddress = await getServiceHost('composition_federation_2', 3069, false);
 
   try {
@@ -4652,7 +4652,7 @@ test.concurrent(
 
     const conn = connectionString();
     const storage = await createStorage(conn, 2);
-    const schemaVersions = new SchemaVersionStore(storage.pool);
+    const schemaVersions = createSchemaVersionStore(storage.pool);
     const graphStore = await seed.getGraphStore();
     const graph = await graphStore.findGraphForTargetIdByName(target.id, 'default');
     assertNonNull(graph);
