@@ -36,10 +36,11 @@ export const item = style([
   rowBase,
   layered({
     ...typography.body,
+    ...transition('background-color', 'color', 'box-shadow', 'gap', 'padding'),
     height: '2.125rem',
     selectors: {
       [current]: typography.bodyStrong,
-      '&[data-collapsed]': { gap: 0, width: '2.25rem', paddingInline: vars.space[2.5] },
+      '&[data-collapsed]': { gap: 0, paddingInline: vars.space[2.5] },
     },
   }),
 ]);
@@ -61,13 +62,15 @@ export const itemIcon = style([
 export const itemLabel = style([
   reset.box,
   layered({
+    ...transition('opacity'),
     flex: 1,
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
     selectors: {
-      // Still read by assistive technology when the rail shows icons only.
-      [`${item}[data-collapsed] &`]: { flex: 'none', width: 0, opacity: 0 },
+      // The collapsed row is only as wide as its icon, so the label has no room; it is still
+      // read by assistive technology.
+      [`${item}[data-collapsed] &`]: { opacity: 0 },
     },
   }),
 ]);
@@ -101,11 +104,63 @@ export const sidebar = style([
     display: 'flex',
     flexDirection: 'column',
     gap: vars.space[0.5],
+    ...transition('width', 'padding'),
+    flex: 'none',
     width: '11rem',
     height: '100%',
     paddingBlock: `${vars.space[1]} ${vars.space[4]}`,
     paddingInline: vars.space[2],
+    overflowX: 'hidden',
     overflowY: 'auto',
+    selectors: {
+      '&[data-collapsed]': { width: '3.5rem', paddingInline: vars.space[2.5] },
+    },
+  }),
+]);
+
+export const toggle = style([
+  reset.box,
+  layered({
+    ...transition('padding'),
+    display: 'flex',
+    flex: 'none',
+    alignItems: 'center',
+    height: '2.125rem',
+    paddingInlineStart: vars.space[1.5],
+    selectors: {
+      [`${sidebar}[data-collapsed] &`]: { paddingInlineStart: vars.space[1] },
+    },
+  }),
+]);
+
+export const flyout = style([
+  reset.box,
+  layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5], width: '12.5rem' }),
+]);
+
+// A flyout page looks like a menu row: flat hover, and the current page on the selected fill.
+export const flyoutRow = style([
+  reset.box,
+  layered({
+    ...typography.body,
+    ...focusRing,
+    ...transition('background-color', 'box-shadow'),
+    display: 'flex',
+    alignItems: 'center',
+    paddingBlock: vars.space[1.5],
+    paddingInline: vars.space[2.5],
+    borderRadius: vars.radius.md,
+    color: vars.text.primary,
+    cursor: 'pointer',
+    selectors: {
+      ...focusRing.selectors,
+      '&:hover': { background: vars.bg.hover },
+      '&[aria-current]': {
+        ...typography.bodyStrong,
+        background: vars.bg.selected,
+        boxShadow: `inset 0 0 0 1px ${vars.accent.selectedEdge}`,
+      },
+    },
   }),
 ]);
 

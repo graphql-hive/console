@@ -37,6 +37,7 @@ export const SidebarItem = forwardRef<HTMLElement, SidebarItemProps>(function Si
         ? { 'aria-current': current === 'section' ? ('true' as const) : ('page' as const) }
         : {}),
       ...(collapsed ? { 'data-collapsed': '' } : {}),
+      ...(shortcutKey ? { 'data-shortcut': shortcutKey } : {}),
       children: (
         <>
           <span className={styles.itemIcon}>
@@ -54,18 +55,21 @@ export const SidebarItem = forwardRef<HTMLElement, SidebarItemProps>(function Si
   });
 });
 
-export type SidebarPageItemProps = LinkProps;
+export type SidebarPageItemProps = LinkProps & {
+  /** The row as it looks in the collapsed sidebar's flyout, where it reads as a menu row. */
+  flyout?: boolean;
+};
 
 /** A page under a sidebar item. No icon; a long label wraps to a second line. */
 export const SidebarPageItem = forwardRef<HTMLElement, SidebarPageItemProps>(
-  function SidebarPageItem({ current = false, render, children, ...rest }, ref) {
+  function SidebarPageItem({ current = false, flyout = false, render, children, ...rest }, ref) {
     return useRender({
       defaultTagName: 'a',
       render,
       ref,
       props: {
         ...rest,
-        className: styles.pageItem,
+        className: flyout ? styles.flyoutRow : styles.pageItem,
         ...(current
           ? { 'aria-current': current === 'section' ? ('true' as const) : ('page' as const) }
           : {}),

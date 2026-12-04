@@ -48,7 +48,7 @@ export const Items = createPreview(() => (
           A label too long for the sidebar to show
         </SidebarItem>
       </div>
-      <div className={preview.rail}>
+      <div className={preview.collapsedRail}>
         <SidebarItem href="#overview" icon="house" collapsed>
           Overview
         </SidebarItem>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { sidebars, withCurrent, type Scope } from '../fixtures/navigation';
 import { Sidebar } from './sidebar';
@@ -11,14 +12,23 @@ const where = {
   target: ['Overview', 'Checks', 'Insights › Operations', 'Settings › Schema Contracts'],
 } as const;
 
-const render = (scope: Scope, current: string) => {
+function Framed({ scope, current }: { scope: Scope; current: string }) {
+  const [collapsed, setCollapsed] = useState(false);
   const [section, page] = current.split(' › ');
   return (
     <div className={preview.frame}>
-      <Sidebar label={scope} {...withCurrent(sidebars[scope], section ?? '', page)} />
+      <Sidebar
+        label={scope}
+        {...withCurrent(sidebars[scope], section ?? '', page)}
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
+        collapseKeys={['⌘', '\\']}
+      />
     </div>
   );
-};
+}
+
+const render = (scope: Scope, current: string) => <Framed scope={scope} current={current} />;
 
 export const Organization = createPreview({
   controls: defineControls({

@@ -32,6 +32,20 @@ export const floating = recipe({
         background: vars.fill.inverse,
         color: vars.on.inverse,
       }),
+      // A tip that names a shortcut: one line, tighter at the end to fit the keycaps.
+      shortcut: layered({
+        ...typography.label,
+        display: 'flex',
+        alignItems: 'center',
+        gap: vars.space[2],
+        minHeight: '2rem',
+        paddingBlock: vars.space[1.5],
+        paddingInline: `${vars.space[2.5]} ${vars.space[1.5]}`,
+        borderRadius: vars.radius.md,
+        background: vars.fill.inverse,
+        color: vars.on.inverse,
+        whiteSpace: 'nowrap',
+      }),
       menu: layered({
         maxWidth: 'var(--available-width)',
         padding: vars.space[2],

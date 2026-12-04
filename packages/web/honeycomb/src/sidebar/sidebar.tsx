@@ -1,7 +1,14 @@
-import type { KeyboardEvent, ReactElement } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import { Popover as BasePopover } from '@base-ui/react/popover';
 import type { useRender } from '@base-ui/react/use-render';
+import { space } from '@graphql-hive/design-tokens';
+import { Button } from '../button/button';
 import type { IconName } from '../icon/icon';
+import { MenuSectionHead } from '../menu/menu';
+import { isPlainShortcut, useShortcut } from '../shortcut/use-shortcut';
+import { Tooltip } from '../tooltip/tooltip';
 import { SidebarItem, SidebarPageItem } from './sidebar-item';
+import * as floating from '../floating/floating.css';
 import * as styles from './sidebar.css';
 
 type Destination = {
@@ -30,19 +37,163 @@ export type SidebarProps = {
   items: readonly SidebarEntry[];
   /** Items kept at the bottom under a divider, such as Settings. */
   footerItems?: readonly SidebarEntry[];
+  /** Shows the rail of icons. A section's pages then open in a flyout beside it. */
+  collapsed?: boolean;
+  /** Adds the control that collapses and expands the sidebar. */
+  onCollapsedChange?: (collapsed: boolean) => void;
+  /** The keys that collapse and expand the sidebar, shown in the control's tip. */
+  collapseKeys?: readonly string[];
 };
 
-function Entry({ entry }: { entry: SidebarEntry }): ReactElement {
+type EntryProps = { entry: SidebarEntry; collapsed: boolean; footer?: boolean };
+
+/**
+ * The pages of a section, beside its icon in the collapsed rail. The item stays a link, so the
+ * flyout is opened by hover and by keyboard focus instead of by a trigger: Right arrow moves into
+ * it, Left arrow and Escape move back.
+ */
+function Flyout({ entry, footer = false }: EntryProps): ReactElement {
+  const { pages = [], label, current, ...item } = entry;
+  const [open, setOpen] = useState(false);
+  const anchor = useRef<HTMLElement>(null);
+  const popup = useRef<HTMLDivElement>(null);
+  const timer = useRef<number>(undefined);
+  const pageIsCurrent = pages.some(page => page.current);
+
+  const schedule = (next: boolean, delay: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setOpen(next), delay);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const links = () => [...(popup.current?.querySelectorAll<HTMLElement>('a') ?? [])];
+  const focusInside = () => {
+    const all = links();
+    (all.find(link => link.hasAttribute('aria-current')) ?? all[0])?.focus();
+  };
+  const leftBoth = (next: EventTarget | null) =>
+    !(next instanceof Node) || (!popup.current?.contains(next) && !anchor.current?.contains(next));
+
+  return (
+    <BasePopover.Root
+      open={open}
+      onOpenChange={next => {
+        window.clearTimeout(timer.current);
+        setOpen(next);
+      }}
+    >
+      <SidebarItem
+        {...item}
+        ref={anchor}
+        collapsed
+        current={pageIsCurrent ? 'section' : current}
+        aria-haspopup="true"
+        aria-expanded={open}
+        onPointerEnter={() => schedule(true, 100)}
+        onPointerLeave={() => schedule(false, 150)}
+        onFocus={event => {
+          if (event.currentTarget.matches(':focus-visible')) {
+            schedule(true, 0);
+          }
+        }}
+        onBlur={event => {
+          if (leftBoth(event.relatedTarget)) {
+            schedule(false, 0);
+          }
+        }}
+        onKeyDown={event => {
+          if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            window.clearTimeout(timer.current);
+            setOpen(true);
+            requestAnimationFrame(focusInside);
+          }
+        }}
+      >
+        {label}
+      </SidebarItem>
+      <BasePopover.Portal>
+        <BasePopover.Positioner
+          anchor={anchor}
+          side="right"
+          align={footer ? 'end' : 'start'}
+          sideOffset={space[2]}
+          className={floating.positioner}
+        >
+          <BasePopover.Popup
+            ref={popup}
+            aria-label={label}
+            initialFocus={false}
+            finalFocus={false}
+            className={`${floating.floating({ kind: 'menu' })} ${styles.flyout}`}
+            onPointerEnter={() => schedule(true, 0)}
+            onPointerLeave={() => schedule(false, 150)}
+            onBlur={event => {
+              if (leftBoth(event.relatedTarget)) {
+                schedule(false, 0);
+              }
+            }}
+            onKeyDown={event => {
+              const all = links();
+              const index = all.indexOf(document.activeElement as HTMLElement);
+              if (event.key === 'ArrowLeft' || event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                anchor.current?.focus();
+              } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                all[index + (event.key === 'ArrowDown' ? 1 : -1)]?.focus();
+              }
+            }}
+          >
+            <MenuSectionHead>{label}</MenuSectionHead>
+            {pages.map(({ label: pageLabel, ...page }) => (
+              <SidebarPageItem
+                key={pageLabel}
+                {...page}
+                flyout
+                onClick={() => {
+                  page.onClick?.();
+                  setOpen(false);
+                }}
+              >
+                {pageLabel}
+              </SidebarPageItem>
+            ))}
+          </BasePopover.Popup>
+        </BasePopover.Positioner>
+      </BasePopover.Portal>
+    </BasePopover.Root>
+  );
+}
+
+function Entry({ entry, collapsed, footer }: EntryProps): ReactElement {
   const { pages, label, current, ...item } = entry;
+  const hasPages = !!pages && pages.length > 0;
   const pageIsCurrent = pages?.some(page => page.current) ?? false;
-  const open = !!current || pageIsCurrent;
+  const open = !collapsed && (!!current || pageIsCurrent);
 
   return (
     <li className={styles.entry}>
-      <SidebarItem {...item} current={pageIsCurrent ? 'section' : current}>
-        {label}
-      </SidebarItem>
-      {pages && pages.length > 0 ? (
+      {collapsed && hasPages ? (
+        <Flyout entry={entry} collapsed footer={footer} />
+      ) : (
+        <Tooltip
+          content={label}
+          keys={item.shortcutKey ? [item.shortcutKey] : undefined}
+          side="right"
+          disabled={!collapsed}
+        >
+          <SidebarItem
+            {...item}
+            collapsed={collapsed}
+            current={pageIsCurrent ? 'section' : current}
+          >
+            {label}
+          </SidebarItem>
+        </Tooltip>
+      )}
+      {hasPages ? (
         <div className={styles.pagesWrap} {...(open ? { 'data-open': '' } : { inert: '' })}>
           <div className={styles.pagesClip}>
             <ul className={styles.pages}>
@@ -79,13 +230,46 @@ function moveFocus(event: KeyboardEvent<HTMLElement>) {
 }
 
 /** The navigation for the place you are in: its sections, and the pages of the current one. */
-export function Sidebar({ label, items, footerItems }: SidebarProps): ReactElement {
+export function Sidebar({
+  label,
+  items,
+  footerItems,
+  collapsed = false,
+  onCollapsedChange,
+  collapseKeys,
+}: SidebarProps): ReactElement {
+  const toggleLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  const nav = useRef<HTMLElement>(null);
+
+  useShortcut(onCollapsedChange ? collapseKeys : undefined, () => onCollapsedChange?.(!collapsed));
+  useEffect(() => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      const links = nav.current?.querySelectorAll<HTMLElement>('a[data-shortcut]') ?? [];
+      for (const link of links) {
+        if (isPlainShortcut(event, link.dataset.shortcut ?? '')) {
+          event.preventDefault();
+          link.click();
+          link.focus();
+          return;
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- arrow keys move between the links inside
-    <nav className={styles.sidebar} aria-label={label} onKeyDown={moveFocus}>
+    <nav
+      ref={nav}
+      className={styles.sidebar}
+      aria-label={label}
+      onKeyDown={moveFocus}
+      {...(collapsed ? { 'data-collapsed': '' } : {})}
+    >
       <ul className={styles.list}>
         {items.map(entry => (
-          <Entry key={entry.label} entry={entry} />
+          <Entry key={entry.label} entry={entry} collapsed={collapsed} />
         ))}
       </ul>
       <div className={styles.spacer} />
@@ -94,10 +278,24 @@ export function Sidebar({ label, items, footerItems }: SidebarProps): ReactEleme
           <div className={styles.divider} />
           <ul className={styles.list}>
             {footerItems.map(entry => (
-              <Entry key={entry.label} entry={entry} />
+              <Entry key={entry.label} entry={entry} collapsed={collapsed} footer />
             ))}
           </ul>
         </>
+      ) : null}
+      {onCollapsedChange ? (
+        <div className={styles.toggle}>
+          <Tooltip content={toggleLabel} keys={collapseKeys} side="right">
+            <Button
+              iconOnly
+              variant="ghost"
+              size="sm"
+              icon={collapsed ? 'caret-right' : 'caret-left'}
+              label={toggleLabel}
+              onClick={() => onCollapsedChange(!collapsed)}
+            />
+          </Tooltip>
+        </div>
       ) : null}
     </nav>
   );
