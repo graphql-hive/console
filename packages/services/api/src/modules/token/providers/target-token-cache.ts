@@ -6,7 +6,7 @@ import { PostgresDatabasePool } from '@hive/postgres';
 import { TaskScheduler } from '@hive/workflows/kit';
 import { PurgeTargetTokensTask } from '@hive/workflows/tasks/purge-target-tokens';
 import type { Token } from '../../../shared/entities';
-import { cacheMetricsPlugin } from '../../shared/lib/bentocache-cache-metrics';
+import { cacheMetricsPlugin, entryAgeSerializer } from '../../shared/lib/bentocache-cache-metrics';
 import { Logger } from '../../shared/providers/logger';
 import { REDIS_INSTANCE, type Redis } from '../../shared/providers/redis';
 import { hashTargetToken, TargetTokenStorage } from './target-token-storage';
@@ -32,7 +32,10 @@ export class TargetTokenCache {
   ) {
     this.cache = new BentoCache({
       default: 'targetTokens',
-      plugins: [cacheMetricsPlugin('bentocache:target-tokens')],
+      plugins: [
+        cacheMetricsPlugin('bentocache:target-tokens', ['memory', 'redis'], { entryAge: true }),
+      ],
+      serializer: entryAgeSerializer,
       stores: {
         targetTokens: bentostore({ prefix: 'bentocache:target-tokens' })
           .useL1Layer(
