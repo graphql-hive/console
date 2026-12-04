@@ -14,6 +14,17 @@ and sets `status` as sending goes: `sending`, then `sent` or `error`.
 - `sent`: a thank-you and Send more, which starts a new, empty message.
 - `error`: the text is kept, the message says so, and the button reads Try again.
 
+## Open as a GitHub issue
+
+- With `publicIssueHref`, the form ends with "Prefer it public?" and Open as a GitHub issue. The
+  link opens GitHub's new-issue page prefilled with the kind and the message, so the person posts
+  under their own account and sees what goes public.
+- It is for Idea and Problem only. Praise hides it.
+- The host builds the address from the kind and the message. The page the person is on stays out
+  of it: its URL carries organization, project and target slugs, and the repository is public.
+- Sending privately is unchanged, and issues are not created automatically.
+- It works self-hosted. `offline` keeps its own link to GitHub issues.
+
 ## Self-hosted
 
 - `selfHosted` adds an optional email, since there is no account to reply to, swaps the checkbox for

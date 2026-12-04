@@ -70,3 +70,16 @@ export const reply = style([
 ]);
 
 export const note = style([reset.box, layered({ ...typography.help, color: vars.text.tertiary })]);
+
+export const publicIssue = style([
+  reset.box,
+  layered({
+    ...typography.help,
+    display: 'flex',
+    alignItems: 'center',
+    gap: vars.space[2],
+    paddingTop: vars.space[3],
+    boxShadow: `inset 0 1px 0 ${vars.border.subtle}`,
+    color: vars.text.tertiary,
+  }),
+]);

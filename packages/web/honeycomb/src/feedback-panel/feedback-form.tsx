@@ -41,6 +41,12 @@ export type FeedbackFormProps = {
   offline?: boolean;
   /** The Open an issue on GitHub link, for `offline`. */
   issues?: Pick<LinkProps, 'href' | 'render' | 'onClick'>;
+  /**
+   * The address of a new public GitHub issue, prefilled from the draft. Adds Open as a GitHub
+   * issue under the form for an Idea or a Problem, so the person can post it under their own
+   * account. Leave the page they are on out of it: the issue is public.
+   */
+  publicIssueHref?: (draft: Pick<Feedback, 'kind' | 'message'>) => string;
   /** The message field, for a panel to focus when it opens. */
   messageRef?: MutableRefObject<HTMLElement | null>;
 };
@@ -54,6 +60,7 @@ export function FeedbackForm({
   selfHosted,
   offline,
   issues,
+  publicIssueHref,
   messageRef,
 }: FeedbackFormProps): ReactElement {
   const [kind, setKind] = useState<FeedbackKind>('idea');
@@ -208,6 +215,19 @@ export function FeedbackForm({
       {selfHosted ? (
         <p className={styles.note}>
           Sent to The Guild over the internet. Nothing else leaves your instance.
+        </p>
+      ) : null}
+      {publicIssueHref && kind !== 'praise' ? (
+        <p className={styles.publicIssue}>
+          Prefer it public?
+          <Link
+            kind="external"
+            href={publicIssueHref({ kind, message: message.trim() })}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open as a GitHub issue
+          </Link>
         </p>
       ) : null}
     </form>

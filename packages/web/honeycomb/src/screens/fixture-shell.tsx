@@ -179,6 +179,9 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
           }}
           onSendMore={() => setFeedback('idle')}
           replyTo={user.email}
+          publicIssueHref={({ kind, message }) =>
+            `https://example.com/issues/new?${new URLSearchParams({ labels: kind, body: message })}`
+          }
         />
         <ActivityPanel
           trigger={

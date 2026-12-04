@@ -12,9 +12,13 @@ export const nav: NavPath = 'Navigation/FeedbackPanel';
 type StageProps = {
   hosting: 'cloud' | 'self-hosted' | 'self-hosted, offline';
   sending: 'works' | 'fails' | 'never finishes';
+  publicIssue: boolean;
 };
 
-function Stage({ hosting, sending }: StageProps) {
+const newIssue = ({ kind, message }: Pick<Feedback, 'kind' | 'message'>) =>
+  `https://example.com/issues/new?${new URLSearchParams({ labels: kind, body: message })}`;
+
+function Stage({ hosting, sending, publicIssue }: StageProps) {
   const [status, setStatus] = useState<FeedbackFormProps['status']>('idle');
   const [last, setLast] = useState('Nothing sent yet.');
   const send = (feedback: Feedback) => {
@@ -48,6 +52,7 @@ function Stage({ hosting, sending }: StageProps) {
           selfHosted={hosting !== 'cloud'}
           offline={hosting === 'self-hosted, offline'}
           issues={{ href: '#issues' }}
+          publicIssueHref={publicIssue ? newIssue : undefined}
         />
       </div>
       <Text tone="tertiary">{last}</Text>
@@ -67,8 +72,14 @@ export const Playground = createPreview({
       options: ['works', 'fails', 'never finishes'],
       default: 'works',
     },
+    publicIssue: { type: 'boolean', default: true },
   }),
   render: values => (
-    <Stage key={values.hosting} hosting={values.hosting} sending={values.sending} />
+    <Stage
+      key={values.hosting}
+      hosting={values.hosting}
+      sending={values.sending}
+      publicIssue={values.publicIssue}
+    />
   ),
 });
