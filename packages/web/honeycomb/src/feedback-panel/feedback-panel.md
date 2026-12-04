@@ -6,8 +6,6 @@ and sets `status` as sending goes: `sending`, then `sent` or `error`.
 
 ## What it shows
 
-From the handoff doc and the Figma component:
-
 - A prompt, the kind (Idea / Problem / Praise), the message, one checkbox and Send feedback.
 - Send feedback is off until there is a message.
 - On Hive Cloud the checkbox is "Include the page you're on", and the form says where replies go:

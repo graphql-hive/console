@@ -1,5 +1,4 @@
-A dialog in the middle of the window, over the scrim. It is Figma's `Floating` with `kind = dialog`:
-420px wide, a title in the voice face, a sentence or two, and the buttons at the end.
+A dialog in the middle of the window, over the scrim: 420px wide, a title in the voice face, a sentence or two, and the buttons at the end.
 
 ## Use it for
 

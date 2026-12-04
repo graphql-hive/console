@@ -1,8 +1,7 @@
 The frame every screen sits in: the Header across the top, the Sidebar down the side and the page
 area, on fixture data. Nothing here is a new component.
 
-A screen preview shows a whole page the way the app will lay it out. The page area is empty for now;
-the page layouts fill it.
+A screen preview shows a whole page laid out. The page area is empty in this one.
 
 ## Try
 
@@ -22,6 +21,6 @@ the page layouts fill it.
 - Turn `unseen` on for the dot on the bell. Opening the Activity panel clears it. The panel's filter
   narrows the list, and Mark all as seen in its `···` menu clears the unseen bars.
 
-## Not wired yet
+## Not in this preview
 
-Pinning the page you are on, from the PageToolbar, and dragging pins between groups.
+Pinning the page you are on, and dragging pins between groups.

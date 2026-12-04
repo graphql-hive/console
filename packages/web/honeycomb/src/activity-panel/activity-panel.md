@@ -3,8 +3,6 @@ data. The host passes the entries for the `filter` it is given and hears about e
 
 ## What it shows
 
-From the handoff doc and the Figma component:
-
 - Only the current organization, named in the tag beside the title.
 - Right now sits on top, with at most three rows: what is still true, such as an alert firing or a
   channel not receiving. It stays until it is resolved.

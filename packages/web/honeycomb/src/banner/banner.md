@@ -4,7 +4,7 @@ A message across the top of the content it is about.
 
 A banner is for a standing state of the page that lasts until it is resolved: a failed check, a
 deprecated field still in use. The result of an action, success or failure, is a toast, never a
-banner that pushes the page down. Honeycomb has no Toast yet.
+banner that pushes the page down.
 
 ## Writing one
 

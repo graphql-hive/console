@@ -4,7 +4,7 @@ content that is not a list of actions, use Popover.
 ## Which row
 
 The rows are separate components because they behave differently for keyboard and screen reader
-users. In Figma they are one component, MenuRow.
+users.
 
 | Row                                | Use                                                            |
 | ---------------------------------- | -------------------------------------------------------------- |

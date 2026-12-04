@@ -4,8 +4,6 @@ bar at the foot.
 
 ## Places
 
-From the handoff doc:
-
 - No search field. Typing hands off to ⌘K with the typed text and the Places tab.
 - The organization switcher is 52px at the top of the Projects column.
 - Projects, then Targets, then Graphs. Graphs are only switched here.
@@ -30,13 +28,13 @@ From the handoff doc:
 
 Click the organization at the top left and the panel narrows into the switcher. The list shows the
 plan, the role and a check on the current organization, plus Create organization. Typing filters the
-list. When nothing matches, it shows one line saying so (`view=orgs-empty` in Figma). <kbd>↵</kbd>
-switches, and <kbd>esc</kbd> goes back to places; a second <kbd>esc</kbd> closes the panel.
+list. When nothing matches, it shows one line saying so. <kbd>↵</kbd> switches, and <kbd>esc</kbd> goes
+back to places; a second <kbd>esc</kbd> closes the panel.
 
 ## Pinned
 
 Pass `pins` and places gets the Pinned bar; the bar, its keys (<kbd>⌘</kbd> <kbd>P</kbd>) or
-`defaultView="pins"` open the Pinned view. From the handoff doc:
+`defaultView="pins"` open the Pinned view.
 
 - Your pins in the current organization only. The top row is "‹ Pinned" and the count. There is no
   filter field; ⌘K's Pinned tab covers that.
@@ -45,8 +43,8 @@ Pass `pins` and places gets the Pinned bar; the bar, its keys (<kbd>⌘</kbd> <k
   be edited, so New group is off in the other two.
 - Click a group's header to collapse it. Double-click its name to rename it: <kbd>↵</kbd> keeps the
   name, <kbd>esc</kbd> drops the change.
-- Each group's `···` menu (also on right-click) has Rename, Share with team (later) and Delete
-  group. Delete group removes its pins too, behind a Dialog that says so.
+- Each group's `···` menu (also on right-click) has Rename, Share with team (turned off) and
+  Delete group. Delete group removes its pins too, behind a Dialog that says so.
 - Hovering a pin lifts it and shows copy link and unpin.
 - <kbd>↑</kbd> <kbd>↓</kbd> move through the pins across groups, <kbd>⌫</kbd> unpins, <kbd>↵</kbd>
   opens, and <kbd>esc</kbd> goes back to places.
@@ -64,8 +62,7 @@ the Context button.
 Pass `onType` and a letter typed in places closes the panel and hands the text over, so the host can
 open the CommandMenu with it on the Places tab.
 
-## Not built yet
+## Moving pins
 
-Dragging: moving a pin between groups and reordering groups come next, with the grip on a hovered
-pin. Until then "Drag pins here" in an empty group is only a label. There is no way to move a pin
-with the keyboard yet (Jon, 4 Dec 2026: pointer only for now).
+Pins and groups can't be dragged. "Drag pins here" in an empty group is only a label, and there is
+no way to move a pin with the keyboard.

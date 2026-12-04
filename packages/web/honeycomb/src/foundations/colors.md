@@ -19,10 +19,3 @@ Some colors only show in a state, such as a hover fill or the focus ring. The ri
 element to hover or focus; it does not put it in that state.
 
 A color with no link has no component using it yet.
-
-## Keeping the links right
-
-The links come from `colors-in-use.ts`. Update it when a component is the first to use a color, and
-when you change a preview an entry points at: moving or reordering what the preview renders can
-leave a link ringing the wrong element, and nothing fails when it does. The rules for the selectors
-are in `DEVELOPMENT.md`, under Previews.

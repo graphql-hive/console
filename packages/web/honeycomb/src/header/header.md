@@ -16,9 +16,8 @@ The logo is a link home. Pass the router's link through `homeRender`.
 Feedback and the bell are ghost `sm` icon-only Buttons. The avatar is an `AvatarButton` and opens
 the `UserMenu`.
 
-From the Figma Header: the bell is an exposed icon-only Button (sm, state=open while the panel
-shows): set its Show dot to mark unseen entries that need attention; opening the panel clears it. In
-code that is `dot` on the Button.
+Set `dot` on the bell's Button to mark unseen entries that need attention. Opening the panel clears
+it.
 
 Menus and panels open 4px under the bar, not under their trigger. Pass `headerOffset.sm` (the 28px
 buttons and the avatar) or `headerOffset.md` (the ContextButton) as their `sideOffset`.

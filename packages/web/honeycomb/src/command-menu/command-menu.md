@@ -6,8 +6,6 @@ It holds no data and does no searching. The host passes `groups`, the results fo
 
 ## What it shows
 
-From the handoff doc:
-
 - Tabs: All / Pinned / Places. The Pinned tab count matches the Pinned view.
 - With no query it shows your pins. Typing searches pins first, then places.
 - Hovering a pin row shows copy link and unpin. Copying swaps the row's type for "Link copied ✓".
@@ -31,7 +29,7 @@ Focus stays in the query the whole time.
 
 `loading` shows five MenuSkeletonRows. A query with no results shows "Nothing matches" with the
 query in it. No query and nothing to list shows "No pins yet", which says how to pin and that typing
-searches (`state=no pins` in Figma).
+searches.
 
 ## Opening it
 

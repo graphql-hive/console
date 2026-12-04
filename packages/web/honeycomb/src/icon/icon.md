@@ -1,4 +1,4 @@
-An icon from the Console 2026 set, by name.
+An icon from the honeycomb set, by name.
 
 ## Rules
 
@@ -10,9 +10,3 @@ An icon from the Console 2026 set, by name.
   the size and color are right. It does not take a node.
 
 `iconNames` lists every name. The All Icons preview shows them.
-
-## Adding one
-
-There is no icon package. The icons are the `Icon / <name>` components in the Figma file, kept as
-path data in `src/icon/glyphs.ts`. The steps to add or change one are in `DEVELOPMENT.md`, under
-Icons.
