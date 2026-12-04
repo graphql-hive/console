@@ -25,6 +25,8 @@ export type MenuProps = {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** The gap between the trigger and the menu, in px. */
+  sideOffset?: number;
   /** At least 296px wide, for a menu of many rows with icons at both ends. */
   wide?: boolean;
   children: ReactNode;
@@ -38,6 +40,7 @@ export function Menu({
   open,
   defaultOpen,
   onOpenChange,
+  sideOffset = space[1.5],
   wide = false,
   children,
 }: MenuProps): ReactElement {
@@ -60,7 +63,7 @@ export function Menu({
         <BaseMenu.Positioner
           side={side}
           align={align}
-          sideOffset={space[1.5]}
+          sideOffset={sideOffset}
           className={floating.positioner}
         >
           <BaseMenu.Popup

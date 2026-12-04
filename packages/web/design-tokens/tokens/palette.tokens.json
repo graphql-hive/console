@@ -613,6 +613,21 @@
       }
     },
     "overlay": {
+      "black-8": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0, 0, 0],
+          "alpha": 0.08,
+          "hex": "#000000"
+        },
+        "$description": "Black at 8%. The underlay behind a sheet in Dark.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1497:386740"
+          }
+        }
+      },
       "black-40": {
         "$type": "color",
         "$value": {
@@ -625,6 +640,21 @@
         "$extensions": {
           "com.figma": {
             "id": "VariableID:371:2"
+          }
+        }
+      },
+      "wax-5": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0627, 0.0588, 0.051],
+          "alpha": 0.05,
+          "hex": "#100f0d"
+        },
+        "$description": "wax/950 at 5%. The underlay behind a sheet in Light.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1497:386739"
           }
         }
       },

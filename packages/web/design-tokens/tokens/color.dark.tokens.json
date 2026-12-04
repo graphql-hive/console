@@ -166,6 +166,16 @@
           "id": "VariableID:3:94"
         }
       }
+    },
+    "underlay": {
+      "$type": "color",
+      "$value": "{palette.overlay.black-8}",
+      "$description": "Tints the page behind a sheet without blocking it. Pair with a 4px background blur (Overlay layer of the page layouts). Much lighter than bg/scrim.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1497:386741"
+        }
+      }
     }
   },
   "border": {

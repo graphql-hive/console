@@ -1,5 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
+import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import * as reset from '../styles/reset.css';
 
@@ -35,3 +37,14 @@ export const avatar = recipe({
     { variants: { shape: 'square', size: 'xs' }, style: layered({ borderRadius: vars.radius.xs }) },
   ],
 });
+
+export const button = style([
+  reset.box,
+  layered({
+    ...focusRing,
+    display: 'inline-flex',
+    flex: 'none',
+    borderRadius: vars.radius.full,
+    cursor: 'pointer',
+  }),
+]);

@@ -319,6 +319,21 @@
       }
     },
     {
+      "id": "VariableID:1497:386741",
+      "name": "bg/underlay",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:3",
+      "description": "Tints the page behind a sheet without blocking it. Pair with a 4px background blur (Overlay layer of the page layouts). Much lighter than bg/scrim.",
+      "values": {
+        "3:1": {
+          "alias": "VariableID:1497:386739"
+        },
+        "3:2": {
+          "alias": "VariableID:1497:386740"
+        }
+      }
+    },
+    {
       "id": "VariableID:3:99",
       "name": "border/control",
       "type": "COLOR",
@@ -1870,6 +1885,21 @@
       }
     },
     {
+      "id": "VariableID:1497:386740",
+      "name": "palette/overlay/black-8",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "Black at 8%. The underlay behind a sheet in Dark.",
+      "values": {
+        "3:0": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.07999999821186066
+        }
+      }
+    },
+    {
       "id": "VariableID:367:2",
       "name": "palette/overlay/wax-24",
       "type": "COLOR",
@@ -1881,6 +1911,21 @@
           "g": 0.058823999017477036,
           "b": 0.05098000168800354,
           "a": 0.23999999463558197
+        }
+      }
+    },
+    {
+      "id": "VariableID:1497:386739",
+      "name": "palette/overlay/wax-5",
+      "type": "COLOR",
+      "collectionId": "VariableCollectionId:3:2",
+      "description": "wax/950 at 5%. The underlay behind a sheet in Light.",
+      "values": {
+        "3:0": {
+          "r": 0.06274499744176865,
+          "g": 0.058823999017477036,
+          "b": 0.05098000168800354,
+          "a": 0.05000000074505806
         }
       }
     },
@@ -3043,6 +3088,16 @@
       "description": "Section gaps.",
       "values": {
         "3:3": 24
+      }
+    },
+    {
+      "id": "VariableID:1519:490",
+      "name": "space/7",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "The Header’s inset before the logo.",
+      "values": {
+        "3:3": 28
       }
     },
     {

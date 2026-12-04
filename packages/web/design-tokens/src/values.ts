@@ -22,6 +22,7 @@ export const colors = {
       surface: '#ffffff',
       track: '#eae8e0',
       trackThumb: '#ffffff',
+      underlay: 'rgb(16 15 13 / 0.05)',
     },
     border: {
       control: '#878680',
@@ -147,6 +148,7 @@ export const colors = {
       surface: '#24231f',
       track: '#1b1a18',
       trackThumb: '#2a2925',
+      underlay: 'rgb(0 0 0 / 0.08)',
     },
     border: {
       control: '#76746c',
@@ -266,6 +268,7 @@ export const space = {
   4: 16,
   5: 20,
   6: 24,
+  7: 28,
   8: 32,
   10: 40,
   12: 48,

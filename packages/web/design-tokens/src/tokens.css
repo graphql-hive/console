@@ -47,7 +47,9 @@
   --hc-palette-honey-800: color(display-p3 0.3529 0.2196 0.0314);
   --hc-palette-honey-850: color(display-p3 0.2706 0.1765 0.0392);
   --hc-palette-honey-900: color(display-p3 0.2039 0.1373 0.0431);
+  --hc-palette-overlay-black-8: color(display-p3 0 0 0 / 0.08);
   --hc-palette-overlay-black-40: color(display-p3 0 0 0 / 0.4);
+  --hc-palette-overlay-wax-5: color(display-p3 0.0627 0.0588 0.051 / 0.05);
   --hc-palette-overlay-wax-24: color(display-p3 0.0627 0.0588 0.051 / 0.24);
   --hc-palette-overlay-white-9: color(display-p3 1 1 1 / 0.09);
   --hc-palette-pollen-50: color(display-p3 0.9725 0.9961 0.8941);
@@ -113,6 +115,7 @@
   --hc-space-4: 1rem;
   --hc-space-5: 1.25rem;
   --hc-space-6: 1.5rem;
+  --hc-space-7: 1.75rem;
   --hc-space-8: 2rem;
   --hc-space-10: 2.5rem;
   --hc-space-12: 3rem;
@@ -232,6 +235,7 @@
   --hc-bg-surface: var(--hc-palette-wax-0);
   --hc-bg-track: var(--hc-palette-wax-100);
   --hc-bg-track-thumb: var(--hc-palette-wax-0);
+  --hc-bg-underlay: var(--hc-palette-overlay-wax-5);
   --hc-border-control: var(--hc-palette-wax-400);
   --hc-border-default: var(--hc-palette-wax-150);
   --hc-border-emphasis: var(--hc-palette-wax-300);
@@ -368,6 +372,7 @@
   --hc-bg-surface: var(--hc-palette-wax-800);
   --hc-bg-track: var(--hc-palette-wax-900);
   --hc-bg-track-thumb: var(--hc-palette-wax-750);
+  --hc-bg-underlay: var(--hc-palette-overlay-black-8);
   --hc-border-control: var(--hc-palette-wax-500);
   --hc-border-default: var(--hc-palette-wax-700);
   --hc-border-emphasis: var(--hc-palette-wax-600);

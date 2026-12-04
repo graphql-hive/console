@@ -1,11 +1,13 @@
-export { Avatar, type AvatarProps } from './avatar/avatar';
+export { Avatar, AvatarButton, type AvatarButtonProps, type AvatarProps } from './avatar/avatar';
 export { Banner, type BannerProps } from './banner/banner';
 export { Button, type ButtonProps, type ButtonSplit } from './button/button';
 export { Card, type CardProps } from './card/card';
 export { Checkbox, type CheckboxProps } from './checkbox/checkbox';
+export { ContextButton, type ContextButtonProps } from './context-button/context-button';
 export { Count, type CountProps } from './count/count';
 export { Field, type FieldProps } from './field/field';
 export { Grid, type GridProps } from './grid/grid';
+export { Header, headerOffset, type HeaderProps } from './header/header';
 export { Icon, iconNames, type IconName, type IconProps } from './icon/icon';
 export { Input, type InputProps } from './input/input';
 export { Kbd, KeyCombo, type KbdProps, type KeyComboProps } from './kbd/kbd';
@@ -49,20 +51,13 @@ export {
 } from './menu/menu-panel';
 export { Popover, type PopoverProps } from './popover/popover';
 export { Row, type RowProps } from './row/row';
+export { SearchTrigger, type SearchTriggerProps } from './search-trigger/search-trigger';
 export {
   Segment,
   SegmentedControl,
   type SegmentedControlProps,
   type SegmentProps,
 } from './segmented-control/segmented-control';
-export { ContextButton, type ContextButtonProps } from './context-button/context-button';
-export {
-  UserMenu,
-  type UserMenuOrganization,
-  type UserMenuProps,
-  type UserMenuTheme,
-} from './user-menu/user-menu';
-export { SearchTrigger, type SearchTriggerProps } from './search-trigger/search-trigger';
 export { Sidebar, type SidebarEntry, type SidebarPage, type SidebarProps } from './sidebar/sidebar';
 export {
   SidebarItem,
@@ -88,3 +83,9 @@ export { Text, type TextProps, type TextTone, type TextVariant } from './text/te
 export { Textarea, type TextareaProps } from './textarea/textarea';
 export { Toggle, type ToggleProps } from './toggle/toggle';
 export { Tooltip, type TooltipProps } from './tooltip/tooltip';
+export {
+  UserMenu,
+  type UserMenuOrganization,
+  type UserMenuProps,
+  type UserMenuTheme,
+} from './user-menu/user-menu';

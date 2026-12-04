@@ -1,4 +1,5 @@
-import type { ReactElement } from 'react';
+import { forwardRef, type ReactElement } from 'react';
+import { Button as BaseButton } from '@base-ui/react/button';
 import * as styles from './avatar.css';
 
 export type AvatarProps = {
@@ -38,3 +39,21 @@ export function Avatar({
     </span>
   );
 }
+
+export type AvatarButtonProps = Omit<BaseButton.Props, 'className' | 'style' | 'children'> &
+  Pick<AvatarProps, 'name' | 'initials'> & {
+    /** Says what the button opens, such as "Account". */
+    label: string;
+  };
+
+/** A person's avatar as a button, for the account menu at the end of the header. */
+export const AvatarButton = forwardRef<HTMLElement, AvatarButtonProps>(function AvatarButton(
+  { name, initials, label, ...rest },
+  ref,
+) {
+  return (
+    <BaseButton ref={ref} {...rest} aria-label={label} className={styles.button}>
+      <Avatar name={name} initials={initials} />
+    </BaseButton>
+  );
+});

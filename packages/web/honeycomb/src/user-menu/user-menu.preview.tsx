@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Avatar } from '../avatar/avatar';
+import { AvatarButton } from '../avatar/avatar';
 import { links, organizations, user } from '../fixtures/account';
 import { Text } from '../text/text';
 import { UserMenu, type UserMenuTheme } from './user-menu';
@@ -19,11 +19,7 @@ function Account({ full }: { full: boolean }) {
     <div className={foundations.page}>
       <div className={preview.stage}>
         <UserMenu
-          trigger={
-            <button type="button" aria-label="Account" className={preview.avatar}>
-              <Avatar name={user.name} />
-            </button>
-          }
+          trigger={<AvatarButton name={user.name} label="Account" />}
           name={user.name}
           email={user.email}
           organizations={

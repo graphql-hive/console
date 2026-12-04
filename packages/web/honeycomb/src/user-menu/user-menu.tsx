@@ -23,6 +23,8 @@ export type UserMenuProps = {
   trigger: ReactElement<Record<string, unknown>>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** The gap between the trigger and the menu, in px. In the Header, `headerOffset.sm`. */
+  sideOffset?: number;
   name: string;
   email: string;
   /** The organizations the person can switch to. Leave it out when the account cannot switch. */
@@ -46,6 +48,7 @@ export function UserMenu({
   trigger,
   open,
   onOpenChange,
+  sideOffset,
   name,
   email,
   organizations,
@@ -59,7 +62,14 @@ export function UserMenu({
   onLogOut,
 }: UserMenuProps): ReactElement {
   return (
-    <Menu trigger={trigger} align="end" open={open} onOpenChange={onOpenChange} wide>
+    <Menu
+      trigger={trigger}
+      align="end"
+      open={open}
+      onOpenChange={onOpenChange}
+      sideOffset={sideOffset}
+      wide
+    >
       <MenuInfo subtitle={email}>{name}</MenuInfo>
       <MenuDivider />
       {organizations ? (

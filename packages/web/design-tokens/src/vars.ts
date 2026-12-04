@@ -37,6 +37,8 @@ export const vars = {
     track: 'var(--hc-bg-track)',
     /** Selected tab or segment inside a bg/track. */
     trackThumb: 'var(--hc-bg-track-thumb)',
+    /** Tints the page behind a sheet without blocking it. Pair with a 4px background blur (Overlay layer of the page layouts). Much lighter than bg/scrim. */
+    underlay: 'var(--hc-bg-underlay)',
   },
   border: {
     /** Resting border on form controls: 3.6:1 light, 3.4:1 dark against bg/surface. */
@@ -215,6 +217,8 @@ export const vars = {
     5: 'var(--hc-space-5)',
     /** Section gaps. */
     6: 'var(--hc-space-6)',
+    /** The Header’s inset before the logo. */
+    7: 'var(--hc-space-7)',
     /** Page gutters. */
     8: 'var(--hc-space-8)',
     /** Page right padding, gap between margin notes. */

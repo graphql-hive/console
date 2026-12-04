@@ -39,6 +39,7 @@ export default defineConfig({
         { label: 'ContextButton' },
         { label: 'SearchTrigger' },
         { label: 'UserMenu' },
+        { label: 'Header' },
       ],
     },
     { label: 'Surfaces', children: [{ label: 'Card' }] },

@@ -187,6 +187,19 @@
         }
       }
     },
+    "7": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.75,
+        "unit": "rem"
+      },
+      "$description": "The Header’s inset before the logo.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1519:490"
+        }
+      }
+    },
     "8": {
       "$type": "dimension",
       "$value": {
