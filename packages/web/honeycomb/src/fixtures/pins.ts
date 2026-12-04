@@ -102,6 +102,31 @@ export function usePins(organization: string, empty = false) {
         })),
       onDeleteGroup: group =>
         change(now => ({ ...now, groups: now.groups.filter(at => at.id !== group.id) })),
+      onMovePin: (pin, to) =>
+        change(now => {
+          const rest = without(now, pin.id);
+          const put = (list: string[]) => [
+            ...list.slice(0, to.index),
+            pin.id,
+            ...list.slice(to.index),
+          ];
+          return to.group
+            ? {
+                ...rest,
+                groups: rest.groups.map(group =>
+                  group.id === to.group ? { ...group, pins: put(group.pins) } : group,
+                ),
+              }
+            : { ...rest, ungrouped: put(rest.ungrouped) };
+        }),
+      onMoveGroup: (group, index) =>
+        change(now => {
+          const moving = now.groups.find(at => at.id === group.id);
+          const rest = now.groups.filter(at => at.id !== group.id);
+          return moving
+            ? { ...now, groups: [...rest.slice(0, index), moving, ...rest.slice(index)] }
+            : now;
+        }),
     }),
   };
 }

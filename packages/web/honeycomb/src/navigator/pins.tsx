@@ -3,6 +3,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type DragEvent,
   type KeyboardEvent,
   type MutableRefObject,
   type ReactElement,
@@ -56,12 +57,30 @@ export type NavigatorPins = {
   onRenameGroup: (group: NavigatorPinGroup, name: string) => void;
   /** The person confirmed deleting the group and its pins. */
   onDeleteGroup: (group: NavigatorPinGroup) => void;
+  /**
+   * A pin was dragged somewhere else. `group` is the group's id, or nothing for Ungrouped, and
+   * `index` is its place among the other pins there. Leave it out and pins can't be dragged.
+   */
+  onMovePin?: (pin: NavigatorPin, to: { group?: string; index: number }) => void;
+  /** A group was dragged to `index` among the other groups. Leave it out and groups can't be dragged. */
+  onMoveGroup?: (group: NavigatorPinGroup, index: number) => void;
 };
 
 export const countPins = (pins: NavigatorPins): number =>
   pins.ungrouped.length + pins.groups.reduce((sum, group) => sum + group.pins.length, 0);
 
 type ShowBy = 'groups' | 'project' | 'target';
+
+type Drag = { pin: NavigatorPin; group?: never } | { group: NavigatorPinGroup; pin?: never };
+
+/** Where the dragged thing would land: in `card` (a group's id, or '' for Ungrouped), before `before`. */
+type Drop = { card?: string; before?: string };
+
+const firstBelow = (items: HTMLElement[], y: number): HTMLElement | undefined =>
+  items.find(item => {
+    const box = item.getBoundingClientRect();
+    return y < box.top + box.height / 2;
+  });
 
 type Card = { key: string; name: string; pins: readonly NavigatorPin[]; group?: NavigatorPinGroup };
 
@@ -169,12 +188,88 @@ export function PinsView({
   const [deleting, setDeleting] = useState<NavigatorPinGroup>();
   const [highlight, setHighlight] = useState<string>();
   const [copied, setCopied] = useState<string>();
+  const [drag, setDrag] = useState<Drag>();
+  const [drop, setDrop] = useState<Drop>();
+  const dropped = useRef<{ x: number; y: number; pin?: string }>();
 
   const total = countPins(pins);
   const cards = arrange(pins, by, organization);
   const editable = by === 'groups';
   const nothing = total === 0 && pins.groups.length === 0 && naming === undefined;
   const firstPin = cards.find(card => !closed.includes(card.key) && card.pins.length > 0)?.pins[0];
+
+  const pinsIn = (card: string | undefined) =>
+    card ? (pins.groups.find(group => group.id === card)?.pins ?? []) : pins.ungrouped;
+  const after = <Item extends { id: string }>(list: readonly Item[], id: string) =>
+    list[list.findIndex(item => item.id === id) + 1]?.id;
+  // A drop that would put the thing back where it already is.
+  const idle =
+    !drag ||
+    !drop ||
+    (drag.pin
+      ? pinsIn(drop.card).some(pin => pin.id === drag.pin.id) &&
+        (drop.before === drag.pin.id || drop.before === after(pinsIn(drop.card), drag.pin.id))
+      : drop.before === drag.group.id || drop.before === after(pins.groups, drag.group.id));
+
+  const onDragOver = (event: DragEvent<HTMLDivElement>) => {
+    if (!drag) {
+      return;
+    }
+    let next: Drop | undefined;
+    if (drag.pin) {
+      const card = (event.target as HTMLElement).closest<HTMLElement>('[data-card]');
+      if (card) {
+        const rows = [...card.querySelectorAll<HTMLElement>('[data-pin]')];
+        next = { card: card.dataset.card, before: firstBelow(rows, event.clientY)?.dataset.pin };
+      }
+    } else {
+      const groups = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-card]')];
+      next = { before: firstBelow(groups.slice(1), event.clientY)?.dataset.card };
+    }
+    if (next) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+    }
+    setDrop(now => (now?.card === next?.card && now?.before === next?.before ? now : next));
+  };
+
+  const endDrag = () => {
+    setDrag(undefined);
+    setDrop(undefined);
+  };
+
+  const onDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (drag && drop && !idle) {
+      const others = (drag.pin ? pinsIn(drop.card) : pins.groups).filter(
+        item => item.id !== (drag.pin ?? drag.group).id,
+      );
+      const at = others.findIndex(item => item.id === drop.before);
+      const index = at === -1 ? others.length : at;
+      if (drag.pin) {
+        pins.onMovePin?.(drag.pin, { group: drop.card || undefined, index });
+      } else {
+        pins.onMoveGroup?.(drag.group, index);
+      }
+    }
+    dropped.current = { x: event.clientX, y: event.clientY, pin: drag?.pin?.id };
+    endDrag();
+  };
+
+  // After a drop the pointer rests on a row without having moved onto it, so no pointer event
+  // says so. The row under it takes the hover look, or else the pin that was dropped.
+  useLayoutEffect(() => {
+    const at = dropped.current;
+    if (!at) {
+      return;
+    }
+    dropped.current = undefined;
+    const under = document.elementFromPoint(at.x, at.y)?.closest<HTMLElement>('[data-pin]');
+    const row = under ?? rowsIn().find(item => item.dataset.pin === at.pin);
+    // Set as well as focused: a row that kept the focus through the drag gets no focus event.
+    setHighlight(row?.dataset.pin);
+    row?.focus({ preventScroll: true });
+  });
 
   const rowsIn = () => [...(root.current?.querySelectorAll<HTMLElement>('[data-pin]') ?? [])];
 
@@ -232,6 +327,8 @@ export function PinsView({
     event.preventDefault();
   };
 
+  const movable = editable && pins.onMovePin !== undefined;
+
   const row = (pin: NavigatorPin) => {
     const open = () => {
       pins.onOpen(pin);
@@ -244,7 +341,9 @@ export function PinsView({
         role="menuitem"
         tabIndex={highlight === pin.id || (highlight === undefined && pin === firstPin) ? 0 : -1}
         data-pin={pin.id}
-        {...rowAttributes({})}
+        {...(movable ? { 'data-movable': '' } : {})}
+        {...(drag?.pin?.id === pin.id ? { 'data-dragging': '' } : {})}
+        className={`${rowAttributes({}).className} ${styles.pin}`}
         {...(highlight === pin.id ? { 'data-highlighted': '' } : {})}
         onFocus={() => setHighlight(pin.id)}
         onBlur={event => {
@@ -253,7 +352,9 @@ export function PinsView({
           }
         }}
         onPointerMove={event => {
+          // Set here too: a row that kept the focus through a drag gets no focus event.
           if (highlight !== pin.id) {
+            setHighlight(pin.id);
             event.currentTarget.focus({ preventScroll: true });
           }
         }}
@@ -273,7 +374,38 @@ export function PinsView({
         }}
       >
         <RowContent
-          icon={pin.icon}
+          start={
+            <span className={menuStyles.lead}>
+              <span className={styles.leadIcon}>
+                <Icon name={pin.icon} />
+              </span>
+              {movable ? (
+                <span
+                  className={styles.grip}
+                  draggable
+                  onDragStart={event => {
+                    const row = event.currentTarget.closest<HTMLElement>('[data-pin]');
+                    if (row) {
+                      const box = row.getBoundingClientRect();
+                      event.dataTransfer.setDragImage(
+                        row,
+                        event.clientX - box.left,
+                        event.clientY - box.top,
+                      );
+                    }
+                    event.dataTransfer.effectAllowed = 'move';
+                    event.dataTransfer.setData('text/plain', pin.title);
+                    setDrag({ pin });
+                  }}
+                  onDragEnd={endDrag}
+                  // The grip only drags. A click on it doesn't open the pin.
+                  onClick={event => event.stopPropagation()}
+                >
+                  <Icon name="dots-six-vertical" />
+                </span>
+              ) : null}
+            </span>
+          }
           subtitle={pin.subtitle}
           type={copied === pin.id ? 'Link copied' : pin.type}
           end={
@@ -335,6 +467,13 @@ export function PinsView({
     return (
       <div
         className={styles.header}
+        draggable={pins.onMoveGroup !== undefined && naming !== group.id}
+        onDragStart={event => {
+          event.dataTransfer.effectAllowed = 'move';
+          event.dataTransfer.setData('text/plain', group.name);
+          setDrag({ group });
+        }}
+        onDragEnd={endDrag}
         onContextMenu={event => {
           event.preventDefault();
           setMenu(group.id);
@@ -469,19 +608,49 @@ export function PinsView({
               <Tooltip content="Groups are edited in Show by Groups">{newGroup}</Tooltip>
             )}
           </div>
-          <div className={styles.list} role="menu" aria-label="Pinned">
+          <div
+            className={styles.list}
+            role="menu"
+            tabIndex={-1}
+            aria-label="Pinned"
+            onDragOver={onDragOver}
+            onDragLeave={event => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                setDrop(undefined);
+              }
+            }}
+            onDrop={onDrop}
+          >
             {cards.map((card, index) => {
               const open = !editable || !card.group || !closed.includes(card.key);
+              const id = card.group?.id ?? '';
+              const target = drag?.pin !== undefined && drop?.card === id;
+              const line = (before: string | undefined) =>
+                target && !idle && drop.before === before ? (
+                  <div key="insertion" className={styles.insertion} />
+                ) : null;
               return [
+                drag?.group && !idle && drop?.before === id ? (
+                  <div key="insertion" className={styles.groupInsertion} />
+                ) : null,
                 <div
                   key={card.key}
                   role="group"
                   aria-label={card.name}
                   className={`${menuStyles.group.highlight} ${styles.card}`}
+                  {...(editable ? { 'data-card': id } : {})}
+                  {...(open ? {} : { 'data-collapsed': '' })}
+                  {...(target ? { 'data-drop-target': '' } : {})}
+                  {...(drag?.group && drag.group.id === card.group?.id
+                    ? { 'data-dragging': '' }
+                    : {})}
                 >
                   {header(card, open)}
                   {!open ? null : card.pins.length > 0 ? (
-                    <div className={styles.rows}>{card.pins.map(row)}</div>
+                    <div className={styles.rows}>
+                      {card.pins.flatMap(pin => [line(pin.id), row(pin)])}
+                      {line(undefined)}
+                    </div>
                   ) : (
                     <div className={styles.dropArea}>Drag pins here</div>
                   )}
@@ -512,6 +681,9 @@ export function PinsView({
                 ) : null,
               ];
             })}
+            {drag?.group && !idle && drop?.before === undefined ? (
+              <div className={styles.groupInsertion} />
+            ) : null}
           </div>
         </>
       )}

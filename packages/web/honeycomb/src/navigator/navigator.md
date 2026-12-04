@@ -28,8 +28,8 @@ bar at the foot.
 
 Click the organization at the top left and the panel narrows into the switcher. The list shows the
 plan, the role and a check on the current organization, plus Create organization. Typing filters the
-list. When nothing matches, it shows one line saying so. <kbd>↵</kbd> switches, and <kbd>esc</kbd> goes
-back to places; a second <kbd>esc</kbd> closes the panel.
+list. When nothing matches, it shows one line saying so. <kbd>↵</kbd> switches, and <kbd>esc</kbd>
+goes back to places; a second <kbd>esc</kbd> closes the panel.
 
 ## Pinned
 
@@ -43,14 +43,14 @@ Pass `pins` and places gets the Pinned bar; the bar, its keys (<kbd>⌘</kbd> <k
   be edited, so New group is off in the other two.
 - Click a group's header to collapse it. Double-click its name to rename it: <kbd>↵</kbd> keeps the
   name, <kbd>esc</kbd> drops the change.
-- Each group's `···` menu (also on right-click) has Rename, Share with team (turned off) and
-  Delete group. Delete group removes its pins too, behind a Dialog that says so.
+- Each group's `···` menu (also on right-click) has Rename, Share with team (turned off) and Delete
+  group. Delete group removes its pins too, behind a Dialog that says so.
 - Hovering a pin lifts it and shows copy link and unpin.
 - <kbd>↑</kbd> <kbd>↓</kbd> move through the pins across groups, <kbd>⌫</kbd> unpins, <kbd>↵</kbd>
   opens, and <kbd>esc</kbd> goes back to places.
 
 The Navigator keeps no pins. The host passes them and hears `onUnpin`, `onCreateGroup`,
-`onRenameGroup` and `onDeleteGroup` (after the person confirmed).
+`onRenameGroup`, `onDeleteGroup` (after the person confirmed), `onMovePin` and `onMoveGroup`.
 
 ## In the Header
 
@@ -64,5 +64,11 @@ open the CommandMenu with it on the Places tab.
 
 ## Moving pins
 
-Pins and groups can't be dragged. "Drag pins here" in an empty group is only a label, and there is
-no way to move a pin with the keyboard.
+Pass `onMovePin` and `onMoveGroup` and, in Show by Groups, pins and groups can be dragged.
+
+- A hovered pin shows a grip in place of its icon. A drag starts from the grip only; the rest of the
+  row is for opening the pin. Drag it within its group or into another one, Ungrouped and an empty
+  or collapsed group included.
+- The group under the pointer takes a 2px ring, and a line shows where the pin would land.
+- Drag a group by its header to reorder the groups. Ungrouped stays first.
+- Dragging is pointer only. There is no way to move a pin or a group with the keyboard yet.

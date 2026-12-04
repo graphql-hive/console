@@ -23,4 +23,4 @@ A screen preview shows a whole page laid out. The page area is empty in this one
 
 ## Not in this preview
 
-Pinning the page you are on, and dragging pins between groups.
+Pinning the page you are on. That comes with the PageToolbar.

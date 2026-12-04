@@ -44,8 +44,15 @@ export const card = style([
   layered({
     flex: 'none',
     gap: vars.space[0.5],
+    ...transition('box-shadow', 'opacity'),
     paddingBlockStart: 0,
     boxShadow: `inset 0 0 0 1px ${vars.border.subtle}`,
+    selectors: {
+      // The padding under the header is for the rows.
+      '&[data-collapsed]': { paddingBlockEnd: 0 },
+      '&[data-drop-target]': { boxShadow: `inset 0 0 0 2px ${vars.focus.ring}` },
+      '&[data-dragging]': { opacity: 0.5 },
+    },
   }),
 ]);
 
@@ -152,6 +159,61 @@ export const more = style([
 export const rows = style([
   reset.box,
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
+]);
+
+/** On top of the Menu's row. */
+export const pin = style([
+  layered({
+    ...transition('background-color', 'box-shadow', 'opacity'),
+    selectors: { '&[data-dragging]': { opacity: 0.5 } },
+  }),
+]);
+
+/** Where a dragged pin would land. */
+export const insertion = style([
+  reset.box,
+  layered({ flex: 'none', height: '2px', background: vars.focus.ring }),
+]);
+
+/** Where a dragged group would land: centered in the gap between two cards, taking no room. */
+export const groupInsertion = style([
+  reset.box,
+  layered({
+    flex: 'none',
+    height: '2px',
+    marginBlock: `calc((${vars.space[2]} + 2px) / -2)`,
+    background: vars.focus.ring,
+  }),
+]);
+
+// The pointer is on a pin that can be dragged. A pin the keyboard is on keeps its icon.
+export const leadIcon = style([
+  reset.box,
+  layered({
+    display: 'flex',
+    selectors: {
+      [`${pin}[data-movable]:is([data-highlighted], [data-dragging]) &`]: { display: 'none' },
+      [`[data-keyboard] ${pin}[data-movable][data-highlighted]:not([data-dragging]) &`]: {
+        display: 'flex',
+      },
+    },
+  }),
+]);
+
+/** Takes the icon's place on a hovered pin that can be dragged. The only place a drag starts. */
+export const grip = style([
+  reset.box,
+  layered({
+    display: 'none',
+    cursor: 'grab',
+    selectors: {
+      [`${pin}[data-movable]:is([data-highlighted], [data-dragging]) &`]: { display: 'flex' },
+      [`[data-keyboard] ${pin}[data-movable][data-highlighted]:not([data-dragging]) &`]: {
+        display: 'none',
+      },
+      '&:active': { cursor: 'grabbing' },
+    },
+  }),
 ]);
 
 export const dropArea = style([
