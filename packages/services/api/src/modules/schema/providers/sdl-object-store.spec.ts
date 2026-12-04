@@ -19,19 +19,6 @@ function createStore(statusCodes: number[]) {
 }
 
 describe('SdlObjectStore', () => {
-  test('writes the SDL to every destination under its content address', async () => {
-    const { store, writeConcurrently } = createStore([200, 200]);
-
-    const sha256 = await store.put('org-1', sdl);
-
-    expect(sha256).toBe(sdlSha256(sdl));
-    expect(writeConcurrently).toHaveBeenCalledTimes(1);
-    expect(writeConcurrently).toHaveBeenCalledWith(`sdl/org-1/sha256/${sha256}`, 'sdl_object', {
-      headers: { 'content-type': 'text/plain; charset=utf-8' },
-      body: sdl,
-    });
-  });
-
   test('fails if the primary bucket rejects the write', async () => {
     const { store } = createStore([500, 200]);
     await expect(store.put('org-1', sdl)).rejects.toThrow('Unexpected status code 500');

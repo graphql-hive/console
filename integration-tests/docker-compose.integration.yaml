@@ -162,8 +162,21 @@ services:
       PORT: 3009
 
   # Overrides only to `docker-compose.community.yaml` from now on:
+  s3:
+    # Also creates the "artifacts-mirror" bucket, which the server writes to as its S3 mirror.
+    command:
+      - >-
+        mkdir -p /data/artifacts /data/artifacts-mirror /data/audit-logs /metadata && exec
+        /usr/local/bin/versitygw --port :9000 --webui :9001 --webui-no-tls --region us-east-1
+        --health /minio/health/live --disable-acl posix --sidecar /metadata /data
+
   server:
     environment:
+      S3_MIRROR: '1'
+      S3_MIRROR_ENDPOINT: 'http://s3:9000'
+      S3_MIRROR_ACCESS_KEY_ID: '${S3_ROOT_USER}'
+      S3_MIRROR_SECRET_ACCESS_KEY: '${S3_ROOT_PASSWORD}'
+      S3_MIRROR_BUCKET_NAME: artifacts-mirror
       NODEJS_FLAGS: '--expose-gc'
       EXPOSE_MEMORY_UTILS: '1'
       CDN_CF: '1'
