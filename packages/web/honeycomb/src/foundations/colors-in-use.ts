@@ -15,6 +15,7 @@ type Previews = {
   'Primitives/Link': typeof import('../link/link.preview');
   'Primitives/Text': typeof import('../text/text.preview');
   'Feedback/Banner': typeof import('../banner/banner.preview');
+  'Feedback/EmptyState': typeof import('../empty-state/empty-state.preview');
   'Surfaces/Card': typeof import('../card/card.preview');
 };
 
@@ -194,6 +195,11 @@ export const colorsInUse: ColorsInUse = {
     borageTint: at('Labels/Tag/Tones', 'The fill of the borage tag.', nth('div > span', 3)),
     heatherText: at('Labels/Tag/Tones', 'The text of the heather tag.', nth('div > span', 4)),
     heatherTint: at('Labels/Tag/Tones', 'The fill of the heather tag.', nth('div > span', 4)),
+    honey: at(
+      'Feedback/EmptyState/Hive',
+      'The bee flying around the hive.',
+      'svg > rect:last-child',
+    ),
   },
   on: {
     accentSoft: at('Primitives/Button/Variants', 'The label of the soft button.', nth('button', 2)),

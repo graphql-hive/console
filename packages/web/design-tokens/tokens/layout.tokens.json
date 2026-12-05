@@ -252,6 +252,19 @@
         }
       }
     },
+    "16": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "rem"
+      },
+      "$description": "Room above and below a page-size empty state.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1604:490"
+        }
+      }
+    },
     "20": {
       "$type": "dimension",
       "$value": {

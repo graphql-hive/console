@@ -3031,6 +3031,16 @@
       }
     },
     {
+      "id": "VariableID:1604:490",
+      "name": "space/16",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "Room above and below a page-size empty state.",
+      "values": {
+        "3:3": 64
+      }
+    },
+    {
       "id": "VariableID:3:144",
       "name": "space/2",
       "type": "FLOAT",

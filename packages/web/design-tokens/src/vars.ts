@@ -227,6 +227,8 @@ export const vars = {
     10: 'var(--hc-space-10)',
     /** Large layout separation. */
     12: 'var(--hc-space-12)',
+    /** Room above and below a page-size empty state. */
+    16: 'var(--hc-space-16)',
     /** The room under the content of a page, in the page layouts. */
     20: 'var(--hc-space-20)',
   },

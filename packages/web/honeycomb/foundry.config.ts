@@ -62,7 +62,10 @@ export default defineConfig({
       ],
     },
     { label: 'Surfaces', children: [{ label: 'Card' }] },
-    { label: 'Feedback', children: [{ label: 'Banner' }, { label: 'BlockMessage' }] },
+    {
+      label: 'Feedback',
+      children: [{ label: 'Banner' }, { label: 'BlockMessage' }, { label: 'EmptyState' }],
+    },
     {
       label: 'Floating',
       children: [

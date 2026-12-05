@@ -27,6 +27,8 @@ export { ControlsRow, type ControlsRowProps } from './controls-row/controls-row'
 export { Count, type CountProps } from './count/count';
 export { Dialog, type DialogProps } from './dialog/dialog';
 export { DropdownButton, type DropdownButtonProps } from './dropdown-button/dropdown-button';
+export { EmptyHive, type EmptyHiveProps } from './empty-state/empty-hive';
+export { EmptyState, type EmptyStateProps } from './empty-state/empty-state';
 export {
   FeedbackForm,
   type Feedback,
