@@ -8,8 +8,8 @@ and sets `status` as sending goes: `sending`, then `sent` or `error`.
 
 - A prompt, the kind (Idea / Problem / Praise), the message, one checkbox and Send feedback.
 - Send feedback is off until there is a message.
-- On Hive Cloud the checkbox is "Include the page you're on", and the form says where replies go:
-  the person's account email, passed as `replyTo`.
+- The checkbox is "Include the page you're on", and the form says where The Guild replies, "We'll
+  reply to" the person's account email, passed as `replyTo`.
 - `sending`: the button reads Sending… and nothing can be changed.
 - `sent`: a thank-you and Send more, which starts a new, empty message.
 - `error`: the text is kept, the message says so, and the button reads Try again.
@@ -23,14 +23,11 @@ and sets `status` as sending goes: `sending`, then `sent` or `error`.
 - The host builds the address from the kind and the message. The page the person is on stays out
   of it: its URL carries organization, project and target slugs, and the repository is public.
 - Sending privately is unchanged, and issues are not created automatically.
-- It works self-hosted. `offline` keeps its own link to GitHub issues.
 
 ## Self-hosted
 
-- `selfHosted` adds an optional email, since there is no account to reply to, swaps the checkbox for
-  "Include your Hive version", and adds a note that nothing else leaves the instance.
-- `offline` is an instance that can't reach The Guild. There is no form, only the way to GitHub
-  issues.
+- `selfHosted` has no form. It says that Enterprise customers reach The Guild in their shared Slack
+  channel and that everyone else can open an issue on GitHub, with the link passed as `issues`.
 
 ## Behavior
 

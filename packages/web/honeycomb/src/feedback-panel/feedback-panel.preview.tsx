@@ -10,7 +10,7 @@ import * as preview from './feedback-panel.preview.css';
 export const nav: NavPath = 'Navigation/FeedbackPanel';
 
 type StageProps = {
-  hosting: 'cloud' | 'self-hosted' | 'self-hosted, offline';
+  hosting: 'cloud' | 'self-hosted';
   sending: 'works' | 'fails' | 'never finishes';
   publicIssue: boolean;
 };
@@ -49,8 +49,7 @@ function Stage({ hosting, sending, publicIssue }: StageProps) {
           onSend={send}
           onSendMore={() => setStatus('idle')}
           replyTo="sam@example.com"
-          selfHosted={hosting !== 'cloud'}
-          offline={hosting === 'self-hosted, offline'}
+          selfHosted={hosting === 'self-hosted'}
           issues={{ href: '#issues' }}
           publicIssueHref={publicIssue ? newIssue : undefined}
         />
@@ -62,11 +61,7 @@ function Stage({ hosting, sending, publicIssue }: StageProps) {
 
 export const Playground = createPreview({
   controls: defineControls({
-    hosting: {
-      type: 'radio',
-      options: ['cloud', 'self-hosted', 'self-hosted, offline'],
-      default: 'cloud',
-    },
+    hosting: { type: 'radio', options: ['cloud', 'self-hosted'], default: 'cloud' },
     sending: {
       type: 'radio',
       options: ['works', 'fails', 'never finishes'],

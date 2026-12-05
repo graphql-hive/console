@@ -10,7 +10,6 @@ import { BlockMessage } from '../block-message/block-message';
 import { Button } from '../button/button';
 import { Checkbox } from '../checkbox/checkbox';
 import { Field } from '../field/field';
-import { Input } from '../input/input';
 import { Link, type LinkProps } from '../link/link';
 import { Segment, SegmentedControl } from '../segmented-control/segmented-control';
 import { Textarea } from '../textarea/textarea';
@@ -21,10 +20,8 @@ export type FeedbackKind = 'idea' | 'problem' | 'praise';
 export type Feedback = {
   kind: FeedbackKind;
   message: string;
-  /** The page the person is on, or the Hive version when self-hosted. */
+  /** The page the person is on. */
   includeContext: boolean;
-  /** Self-hosted only, and only when the person typed one. */
-  email?: string;
 };
 
 export type FeedbackFormProps = {
@@ -33,13 +30,14 @@ export type FeedbackFormProps = {
   onSend: (feedback: Feedback) => void;
   /** Send more, after `sent`. Set `status` back to `idle` here. */
   onSendMore: () => void;
-  /** Where replies go: the person's account email. Hive Cloud only. */
+  /** Where The Guild replies: the person's account email. */
   replyTo?: string;
-  /** A self-hosted instance: asks for an optional email and offers the Hive version instead of the page. */
+  /**
+   * A self-hosted instance. There is no form: Enterprise customers are pointed to their shared
+   * Slack channel and everyone else to GitHub issues.
+   */
   selfHosted?: boolean;
-  /** The instance can't reach The Guild. Shows the way to GitHub instead of the form. */
-  offline?: boolean;
-  /** The Open an issue on GitHub link, for `offline`. */
+  /** The Open an issue on GitHub link, for `selfHosted`. */
   issues?: Pick<LinkProps, 'href' | 'render' | 'onClick'>;
   /**
    * The address of a new public GitHub issue, prefilled from the draft. Adds Open as a GitHub
@@ -58,7 +56,6 @@ export function FeedbackForm({
   onSendMore,
   replyTo,
   selfHosted,
-  offline,
   issues,
   publicIssueHref,
   messageRef,
@@ -66,7 +63,6 @@ export function FeedbackForm({
   const [kind, setKind] = useState<FeedbackKind>('idea');
   const [message, setMessage] = useState('');
   const [include, setInclude] = useState(true);
-  const [email, setEmail] = useState('');
   const sending = status === 'sending';
   const contextLabel = useId();
   const ownMessage = useRef<HTMLElement | null>(null);
@@ -83,17 +79,18 @@ export function FeedbackForm({
     was.current = status;
   }, [status]);
 
-  if (offline) {
+  if (selfHosted) {
     return (
       <BlockMessage
         kind="unavailable"
         action={
-          <Link kind="internal" {...issues}>
+          <Link kind="external" {...issues}>
             Open an issue on GitHub
           </Link>
         }
       >
-        This instance can’t reach The Guild, so feedback can’t be sent from here.
+        Tell us what to fix or build next. Message us in your shared Slack channel if you’re an
+        Enterprise customer, or open an issue on GitHub.
       </BlockMessage>
     );
   }
@@ -131,12 +128,7 @@ export function FeedbackForm({
         if (sending || message.trim() === '') {
           return;
         }
-        onSend({
-          kind,
-          message: message.trim(),
-          includeContext: include,
-          ...(selfHosted && email.trim() ? { email: email.trim() } : {}),
-        });
+        onSend({ kind, message: message.trim(), includeContext: include });
       }}
     >
       <p className={styles.prompt}>
@@ -177,17 +169,6 @@ export function FeedbackForm({
           }}
         />
       </Field>
-      {selfHosted ? (
-        <Field label="Email (optional)">
-          <Input
-            type="email"
-            value={email}
-            readOnly={sending}
-            placeholder="So we can reply"
-            onChange={event => setEmail(event.target.value)}
-          />
-        </Field>
-      ) : null}
       <label className={styles.context}>
         <Checkbox
           checked={include}
@@ -195,9 +176,7 @@ export function FeedbackForm({
           aria-labelledby={contextLabel}
           onCheckedChange={next => setInclude(next)}
         />
-        <span id={contextLabel}>
-          {selfHosted ? 'Include your Hive version' : 'Include the page you’re on'}
-        </span>
+        <span id={contextLabel}>Include the page you’re on</span>
       </label>
       <div className={styles.actions}>
         <Button
@@ -208,15 +187,8 @@ export function FeedbackForm({
         >
           {sending ? 'Sending…' : status === 'error' ? 'Try again' : 'Send feedback'}
         </Button>
-        {replyTo && !selfHosted ? (
-          <span className={styles.reply}>Replies go to {replyTo}</span>
-        ) : null}
+        {replyTo ? <span className={styles.reply}>We’ll reply to {replyTo}</span> : null}
       </div>
-      {selfHosted ? (
-        <p className={styles.note}>
-          Sent to The Guild over the internet. Nothing else leaves your instance.
-        </p>
-      ) : null}
       {publicIssueHref && kind !== 'praise' ? (
         <p className={styles.publicIssue}>
           Prefer it public?

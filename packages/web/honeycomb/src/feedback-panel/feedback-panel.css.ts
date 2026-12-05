@@ -69,8 +69,6 @@ export const reply = style([
   }),
 ]);
 
-export const note = style([reset.box, layered({ ...typography.help, color: vars.text.tertiary })]);
-
 export const publicIssue = style([
   reset.box,
   layered({
