@@ -26,5 +26,6 @@ keys that do the same, shown in the control's tip.
 
 ## The previews
 
-Organization, Project and Target are the sidebars of the three kinds of place. Item Playground, Items and Page Items show the rows on their own. Flows /
-MovingAround wires a sidebar to a page so you can click through it.
+Organization, Project and Target are the sidebars of the three kinds of place. Item Playground,
+Items and Page Items show the rows on their own. Flows / MovingAround wires a sidebar to a page so
+you can click through it.
