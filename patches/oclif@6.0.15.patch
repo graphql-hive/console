@@ -1,5 +1,5 @@
 diff --git a/lib/commands/pack/macos.js b/lib/commands/pack/macos.js
-index 159823f3577fc8aa22bd314dc3b496852a2eaa43..fa51747214059cb1e37d256a449a759c719af76e 100644
+index 8ff695dfa40b66ced1c9ed992c9c6442cd022d38..f8fabbb70d78370bd4a660045e3f67eea141944d 100644
 --- a/lib/commands/pack/macos.js
 +++ b/lib/commands/pack/macos.js
 @@ -219,7 +219,6 @@ the CLI should already exist in a directory named after the CLI that is the root
@@ -11,7 +11,7 @@ index 159823f3577fc8aa22bd314dc3b496852a2eaa43..fa51747214059cb1e37d256a449a759c
              });
              const dist = buildConfig.dist(`macos/${templateKey}`);
 diff --git a/lib/commands/pack/win.js b/lib/commands/pack/win.js
-index 9a255a011cbbfb34a337f67bcbabbbffdaf65c11..cdceb97f180710b1ff3f754ca8cd06357f233aff 100644
+index 830bd14c6895c44e9f54ef6f6872ec4fe3236318..7b32e8c1390ad124c650a034c10d58a4d5cb226d 100644
 --- a/lib/commands/pack/win.js
 +++ b/lib/commands/pack/win.js
 @@ -336,7 +336,6 @@ the CLI should already exist in a directory named after the CLI that is the root
@@ -23,7 +23,7 @@ index 9a255a011cbbfb34a337f67bcbabbbffdaf65c11..cdceb97f180710b1ff3f754ca8cd0635
              });
              const o = buildConfig.dist(`win32/${templateKey}`);
 diff --git a/lib/commands/promote.js b/lib/commands/promote.js
-index 680417fe220d77f81ae239130c4ba55602b09497..32dfc48f80c17479de36f56ca8acf228b26290e3 100644
+index 598ae8b1ed3f8eac26dcc181d12c37c438829620..064f3f967fa8f6e9846eaf4ebec0b326ceb7e2a9 100644
 --- a/lib/commands/promote.js
 +++ b/lib/commands/promote.js
 @@ -86,7 +86,7 @@ class Promote extends core_1.Command {
@@ -98,7 +98,7 @@ index 680417fe220d77f81ae239130c4ba55602b09497..32dfc48f80c17479de36f56ca8acf228
                      aws_1.default.s3.copyObject({
                          ...awsDefaults,
 diff --git a/lib/commands/upload/deb.js b/lib/commands/upload/deb.js
-index 0c5676ce2e1223b3a5985cefc916dc0e56a98713..019316c67a26f9ab1fa811972ef6d1a77a4173b5 100644
+index 864810d9c7a74752a108e00d83b03345454ee504..4189574cc9c218cf4f8fe750c12e19d3344790ae 100644
 --- a/lib/commands/upload/deb.js
 +++ b/lib/commands/upload/deb.js
 @@ -66,7 +66,7 @@ class UploadDeb extends core_1.Command {
@@ -107,9 +107,18 @@ index 0c5676ce2e1223b3a5985cefc916dc0e56a98713..019316c67a26f9ab1fa811972ef6d1a7
              });
 -        const cloudKeyBase = (0, upload_util_1.commitAWSDir)(config.pjson.version, buildConfig.gitSha, s3Config);
 +        const cloudKeyBase = (0, upload_util_1.commitAWSDir)(config.pjson.version, s3Config);
-         const upload = (file) => {
+         const upload = async (file) => {
              const cloudKey = `${cloudKeyBase}/apt/${file}`;
              return aws_1.default.s3.uploadFile(dist(file), { ...S3Options, CacheControl: 'max-age=86400', Key: cloudKey }, {
+@@ -92,7 +92,7 @@ class UploadDeb extends core_1.Command {
+             if (fs.existsSync(dist(deb)))
+                 await Promise.all([upload(deb), uploadWorkaround(deb)]);
+         };
+-        (0, log_1.log)(`starting upload of deb artifacts for v${config.version}-${buildConfig.gitSha}`);
++        (0, log_1.log)(`starting upload of deb artifacts for v${config.version}`);
+         const arches = buildConfig.targets.filter((t) => t.platform === 'linux');
+         await Promise.all([
+             ...arches.map(async (a) => uploadDeb((0, upload_util_1.debArch)(a.arch))),
 @@ -107,7 +107,7 @@ class UploadDeb extends core_1.Command {
              ...(fs.existsSync(dist('InRelease')) ? [upload('InRelease'), uploadWorkaround('InRelease')] : []),
              ...(fs.existsSync(dist('Release.gpg')) ? [upload('Release.gpg'), uploadWorkaround('Release.gpg')] : []),
@@ -120,7 +129,7 @@ index 0c5676ce2e1223b3a5985cefc916dc0e56a98713..019316c67a26f9ab1fa811972ef6d1a7
  }
  exports.default = UploadDeb;
 diff --git a/lib/commands/upload/macos.js b/lib/commands/upload/macos.js
-index 2337c4e2f4783a51a508dc27cde056076a11d057..0dd351d3e27445ee9c4a964076a158c471efbd41 100644
+index 66e8faac3d34f025d268199e0cc0336539454d92..e71ebf26d76cb274fc0fe1f040fc9cd950eab72f 100644
 --- a/lib/commands/upload/macos.js
 +++ b/lib/commands/upload/macos.js
 @@ -65,12 +65,11 @@ class UploadMacos extends core_1.Command {
@@ -140,14 +149,14 @@ index 2337c4e2f4783a51a508dc27cde056076a11d057..0dd351d3e27445ee9c4a964076a158c4
 @@ -86,7 +85,7 @@ class UploadMacos extends core_1.Command {
          };
          const arches = (0, util_1.uniq)(buildConfig.targets.filter((t) => t.platform === 'darwin').map((t) => t.arch));
-         await Promise.all(arches.map((a) => upload(a)));
+         await Promise.all(arches.map(async (a) => upload(a)));
 -        (0, log_1.log)(`done uploading macos pkgs for v${config.version}-${buildConfig.gitSha}`);
 +        (0, log_1.log)(`done uploading macos pkgs for v${config.version}`);
      }
  }
  exports.default = UploadMacos;
 diff --git a/lib/commands/upload/tarballs.js b/lib/commands/upload/tarballs.js
-index 1ee76bdc4297e515879ebe6489ad42af632bb6f4..bd3a6f426c8e75c25d7e7b9a295f98001f21fba6 100644
+index ba50a5e83eaa35f55aa6cee817f686734812384e..f6702e1fe0978d24f06221c81940f31236e88b52 100644
 --- a/lib/commands/upload/tarballs.js
 +++ b/lib/commands/upload/tarballs.js
 @@ -67,7 +67,6 @@ class UploadTarballs extends core_1.Command {
@@ -158,7 +167,21 @@ index 1ee76bdc4297e515879ebe6489ad42af632bb6f4..bd3a6f426c8e75c25d7e7b9a295f9800
                  version: config.version,
                  ...target,
              }));
-@@ -104,7 +103,7 @@ class UploadTarballs extends core_1.Command {
+@@ -87,12 +86,11 @@ class UploadTarballs extends core_1.Command {
+                 bin: config.bin,
+                 // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+                 platform: options?.platform,
+-                sha: buildConfig.gitSha,
+                 version: config.version,
+             };
+             const releaseTarballs = async (ext) => {
+                 const localKey = (0, upload_util_1.templateShortKey)('versioned', { ...shortKeyInputs, ext });
+-                const cloudKey = `${(0, upload_util_1.commitAWSDir)(config.version, buildConfig.gitSha, s3Config)}/${localKey}`;
++                const cloudKey = `${(0, upload_util_1.commitAWSDir)(config.version, s3Config)}/${localKey}`;
+                 await aws_1.default.s3.uploadFile(dist(localKey), {
+                     ...S3Options,
+                     CacheControl: 'max-age=604800',
+@@ -104,7 +102,7 @@ class UploadTarballs extends core_1.Command {
              };
              const maybeUploadManifest = async () => {
                  const manifest = (0, upload_util_1.templateShortKey)('manifest', shortKeyInputs);
@@ -167,10 +190,10 @@ index 1ee76bdc4297e515879ebe6489ad42af632bb6f4..bd3a6f426c8e75c25d7e7b9a295f9800
                  const local = dist(manifest);
                  (0, log_1.log)(`checking for buildmanifest at ${local}`);
                  if (fs.existsSync(local)) {
-@@ -129,7 +128,7 @@ class UploadTarballs extends core_1.Command {
+@@ -129,7 +127,7 @@ class UploadTarballs extends core_1.Command {
          if (buildConfig.targets.length > 0)
              (0, log_1.log)('uploading targets');
-         await Promise.all(buildConfig.targets.map((t) => uploadTarball(t)));
+         await Promise.all(buildConfig.targets.map(async (t) => uploadTarball(t)));
 -        (0, log_1.log)(`done uploading tarballs & manifests for v${config.version}-${buildConfig.gitSha}`);
 +        (0, log_1.log)(`done uploading tarballs & manifests for v${config.version}`);
      }
@@ -212,7 +235,7 @@ index 919ee7d6273abd8fde7cea281d7ee1ed43b98130..b8a38ae426406f27f28fa6fd8cb53647
  }
  exports.default = UploadWin;
 diff --git a/lib/tarballs/bin.js b/lib/tarballs/bin.js
-index 2f48647d6fb50f4720ad5a340775565334f8ca0d..29fa61af7474350ebfed9c7aff96866599708319 100644
+index cd04cda0cf74ff361ff9ffa5a8d0b5fb45a8c2ae..9b73a0c5cc9c9b48ab619fa363a260558c82c775 100644
 --- a/lib/tarballs/bin.js
 +++ b/lib/tarballs/bin.js
 @@ -43,77 +43,43 @@ const node_path_1 = __importDefault(require("node:path"));
@@ -235,13 +258,13 @@ index 2f48647d6fb50f4720ad5a340775565334f8ca0d..29fa61af7474350ebfed9c7aff968665
 -if not defined ${binPathEnvVar} set ${binPathEnvVar}="%~dp0${bin}.cmd"
 -
 -if exist "%~dp0..\\bin\\node.exe" (
--  "%~dp0..\\bin\\node.exe" ${`${nodeOptions.join(' ')} `}"%~dp0..\\bin\\run" %*
+-  "%~dp0..\\bin\\node.exe" ${nodeOptions.join(' ')} "%~dp0..\\bin\\run" %*
 -) else if exist "%LOCALAPPDATA%\\oclif\\node\\node-${nodeVersion}.exe" (
--  "%LOCALAPPDATA%\\oclif\\node\\node-${nodeVersion}.exe" ${`${nodeOptions.join(' ')} `}"%~dp0..\\bin\\run" %*
+-  "%LOCALAPPDATA%\\oclif\\node\\node-${nodeVersion}.exe" ${nodeOptions.join(' ')} "%~dp0..\\bin\\run" %*
 -) else (
--  node ${`${nodeOptions.join(' ')} `}"%~dp0..\\bin\\run" %*
+-  node ${nodeOptions.join(' ')} "%~dp0..\\bin\\run" %*
 -)
-+%~dp0..\\bin\\node.exe" ${`${nodeOptions.join(' ')} `}"%~dp0..\\bin\\run" %*
++"%~dp0..\\bin\\node.exe" ${nodeOptions.join(' ')} "%~dp0..\\bin\\run" %*
  `);
      };
      const writeUnix = async () => {
@@ -292,9 +315,9 @@ index 2f48647d6fb50f4720ad5a340775565334f8ca0d..29fa61af7474350ebfed9c7aff968665
 -    exit 1
 -  fi
 -  if [ "\$DEBUG" == "*" ]; then
--    echoerr ${binPathEnvVar}="\$${binPathEnvVar}" "\$NODE" ${`${nodeOptions.join(' ')} `}"\$DIR/run" "\$@"
+-    echoerr ${binPathEnvVar}="\$${binPathEnvVar}" "\$NODE" ${nodeOptions.join(' ')} "\$DIR/run" "\$@"
 -  fi
--  "\$NODE" ${`${nodeOptions.join(' ')} `}"\$DIR/run" "\$@"
+-  "\$NODE" ${nodeOptions.join(' ')} "\$DIR/run" "\$@"
 -fi
 +NODE="\$DIR/node"
 +if [ "\$DEBUG" = "1" ]; then
@@ -305,12 +328,12 @@ index 2f48647d6fb50f4720ad5a340775565334f8ca0d..29fa61af7474350ebfed9c7aff968665
 +  ls \$DIR
 +  echo "--DEBUG--"
 + fi
-+"\$NODE" ${`${nodeOptions.join(' ')} `}"\$DIR/run" "\$@"
++"\$NODE" ${nodeOptions.join(' ')} "\$DIR/run" "\$@"
  `, { mode: 0o755 });
      };
      await Promise.all([
 diff --git a/lib/tarballs/build.js b/lib/tarballs/build.js
-index cbae61146324ef6ac0935c625b7858007ac238d1..d300803c09c6abc48d7c8138e318dbb319768815 100644
+index 2ec08f842867a95e6771f65985bd37597d355481..9cd63e33724bc0dd69af89858d099949af9f7558 100644
 --- a/lib/tarballs/build.js
 +++ b/lib/tarballs/build.js
 @@ -166,9 +166,11 @@ const addDependencies = async (c) => {
@@ -322,7 +345,7 @@ index cbae61146324ef6ac0935c625b7858007ac238d1..d300803c09c6abc48d7c8138e318dbb3
 -        await exec('npm install --production', { cwd: c.workspace() });
 +            : null;
 +        if (lockpath) {
-+            await (0, fs_extra_1.copy)(lockpath, path.join(c.workspace(), path.basename(lockpath)));
++            await (0, fs_extra_1.copy)(lockpath, node_path_1.default.join(c.workspace(), node_path_1.default.basename(lockpath)));
 +        }
 +      await exec('npm install --production', { cwd: c.workspace() });
      }
@@ -340,7 +363,7 @@ index cbae61146324ef6ac0935c625b7858007ac238d1..d300803c09c6abc48d7c8138e318dbb3
          (0, util_1.hash)('sha256', c.dist(gzLocalKey)),
          ...(c.xz ? [(0, util_1.hash)('sha256', c.dist(xzLocalKey))] : []),
 diff --git a/lib/upload-util.js b/lib/upload-util.js
-index 1b51bf1167e316ff332550053ffcf248aa4d8b87..e139322410815c3b24214b7389818e880f3e77f0 100644
+index 58d5b60d976d086f18706446e5b233d9d1c8625a..d7bce6935121a0949db39f7e782fd24c47a6f7b9 100644
 --- a/lib/upload-util.js
 +++ b/lib/upload-util.js
 @@ -10,11 +10,11 @@ exports.debArch = debArch;
@@ -350,7 +373,7 @@ index 1b51bf1167e316ff332550053ffcf248aa4d8b87..e139322410815c3b24214b7389818e88
 -function commitAWSDir(version, sha, s3Config) {
 +function commitAWSDir(version, s3Config) {
      let s3SubDir = s3Config.folder || '';
-     if (s3SubDir !== '' && s3SubDir.slice(-1) !== '/')
+     if (s3SubDir !== '' && !s3SubDir.endsWith('/'))
          s3SubDir = `${s3SubDir}/`;
 -    return node_path_1.default.posix.join(s3SubDir, 'versions', version, sha);
 +    return node_path_1.default.posix.join(s3SubDir, 'versions', version);
