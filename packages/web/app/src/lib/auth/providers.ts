@@ -8,3 +8,11 @@ export const enabledProviders: Provider[] = providers.filter(provider => !!env.a
 export function isProviderEnabled(provider: Provider) {
   return enabledProviders.includes(provider);
 }
+
+/**
+ * Whether a visitor can create an account, either with an email address and a password or through
+ * one of the enabled providers.
+ */
+export function isSignUpAvailable() {
+  return env.auth.emailPasswordRegistration || enabledProviders.length > 0;
+}

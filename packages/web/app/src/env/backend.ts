@@ -55,6 +55,9 @@ const BaseSchema = zod.object({
   AUTH_REQUIRE_EMAIL_VERIFICATION: emptyString(
     zod.union([zod.literal('1'), zod.literal('0')]).optional(),
   ),
+  AUTH_EMAIL_PASSWORD_REGISTRATION: emptyString(
+    zod.union([zod.literal('1'), zod.literal('0')]).optional(),
+  ),
   GRAPHQL_PERSISTED_OPERATIONS: emptyString(
     zod.union([zod.literal('1'), zod.literal('0')]).optional(),
   ),
@@ -185,6 +188,7 @@ function buildConfig() {
       },
       organizationOIDC: authOktaMultiTenant.AUTH_ORGANIZATION_OIDC === '1',
       requireEmailVerification: base.AUTH_REQUIRE_EMAIL_VERIFICATION === '1',
+      emailPasswordRegistration: base.AUTH_EMAIL_PASSWORD_REGISTRATION !== '0',
     },
     sentry: sentry.SENTRY === '1' ? { dsn: sentry.SENTRY_DSN } : null,
     stripePublicKey: base.STRIPE_PUBLIC_KEY ?? null,
