@@ -14,7 +14,7 @@ import { pageId, pageOf, scopeOf, usePins } from '../fixtures/pins';
 import { docs, memberships, projectsOf } from '../fixtures/places';
 import { everything, search } from '../fixtures/search';
 import { useFoundryTheme } from '../fixtures/use-foundry-theme';
-import { usePlace, type Location } from '../fixtures/use-place';
+import { home, usePlace, type Location } from '../fixtures/use-place';
 import { Header, headerOffset } from '../header/header';
 import { Navigator, type NavigatorPlace, type NavigatorView } from '../navigator/navigator';
 import { PageToolbar } from '../page-toolbar/page-toolbar';
@@ -29,14 +29,17 @@ type FixtureShellProps = {
   scope: Scope;
   /** Marks unseen activity on the bell. */
   unseen?: boolean;
-  /** The page area, given where the person is. */
-  children: (location: Location, scope: Scope) => ReactNode;
+  /** The page, on one of the page layouts, given the chrome and where the person is. */
+  children: (chrome: FixtureChrome, location: Location, scope: Scope) => ReactNode;
 };
+
+/** The Header, Sidebar and PageToolbar on fixture data, to spread onto a page layout. */
+export type FixtureChrome = { header: ReactElement; sidebar: ReactElement; toolbar: ReactElement };
 
 const start = (scope: Scope): Partial<NavigatorPlace> =>
   scope === 'organization' ? {} : contexts[scope];
 
-/** The Header and Sidebar on fixture data, for screen and flow previews. Not a component to ship. */
+/** The Header, Sidebar and PageToolbar on fixture data, for screen and flow previews. Not a component to ship. */
 export function FixtureShell({ scope, unseen = false, children }: FixtureShellProps): ReactElement {
   const [organization, setOrganization] = useState<string>(contexts.organization.project);
   const [place, setPlace] = useState(() => start(scope));
@@ -111,149 +114,185 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
     setSearching(true);
   };
 
-  return (
-    <div className={styles.shell}>
-      <Header
-        homeHref="#home"
-        context={
-          <Navigator
-            trigger={
-              place.project ? (
-                <ContextButton
-                  project={place.project}
-                  target={place.target}
-                  graph={graphs.length > 1 ? place.graph : undefined}
-                />
-              ) : (
-                <ContextButton icon={contexts.organization.icon} project={organization} />
-              )
+  const header = (
+    <Header
+      homeHref="#home"
+      context={
+        <Navigator
+          trigger={
+            place.project ? (
+              <ContextButton
+                project={place.project}
+                target={place.target}
+                graph={graphs.length > 1 ? place.graph : undefined}
+              />
+            ) : (
+              <ContextButton icon={contexts.organization.icon} project={organization} />
+            )
+          }
+          sideOffset={headerOffset.md}
+          open={navigating}
+          onOpenChange={next => {
+            if (!next && view === 'pins') {
+              closedPins.current = Date.now();
             }
-            sideOffset={headerOffset.md}
-            open={navigating}
-            onOpenChange={next => {
-              if (!next && view === 'pins') {
-                closedPins.current = Date.now();
-              }
-              setNavigating(next);
-              if (!next) {
-                setView('places');
-              }
-            }}
-            defaultView={view}
-            organization={organization}
-            organizations={memberships}
-            onOrganizationChange={switchOrganization}
-            onCreateOrganization={noop}
-            projects={projects}
-            current={place}
-            onOpen={setPlace}
-            onPin={noop}
-            onCreateProject={noop}
-            allProjects={{
-              href: '#projects',
-              onClick: event => {
-                event.preventDefault();
-                setPlace({});
-              },
-            }}
-            docs={docs}
-            pins={pins.navigator({
-              onOpen: pin => openItem(pin.id),
-              onCopyLink: noop,
-            })}
-            searchKeys={['⌘', 'K']}
-            onType={text => openSearch(text, 'places')}
-          />
+            setNavigating(next);
+            if (!next) {
+              setView('places');
+            }
+          }}
+          defaultView={view}
+          organization={organization}
+          organizations={memberships}
+          onOrganizationChange={switchOrganization}
+          onCreateOrganization={noop}
+          projects={projects}
+          current={place}
+          onOpen={next => {
+            setPlace(next);
+            // A project or a target opens on its Overview; a graph keeps the page.
+            if (!next.graph) {
+              const scope = next.target ? 'target' : 'project';
+              openLocation(scope, home(scope));
+            }
+          }}
+          onPin={noop}
+          onCreateProject={noop}
+          allProjects={{
+            href: '#projects',
+            onClick: event => {
+              event.preventDefault();
+              setPlace({});
+            },
+          }}
+          docs={docs}
+          pins={pins.navigator({
+            onOpen: pin => openItem(pin.id),
+            onCopyLink: noop,
+          })}
+          searchKeys={['⌘', 'K']}
+          onType={text => openSearch(text, 'places')}
+        />
+      }
+      pins={
+        <Button
+          iconOnly
+          variant="ghost"
+          size="sm"
+          icon="push-pin"
+          label="Pins"
+          onClick={openPins}
+        />
+      }
+      search={
+        <SearchTrigger keys={['⌘', 'K']} onClick={() => openSearch()}>
+          Search or jump to…
+        </SearchTrigger>
+      }
+    >
+      <FeedbackPanel
+        trigger={<Button iconOnly variant="ghost" size="sm" icon="megaphone" label="Feedback" />}
+        sideOffset={headerOffset.sm}
+        alignOffset={-2 * (space[7] + space[3])}
+        onOpenChange={open => {
+          if (!open && feedback === 'sent') {
+            setFeedback('idle');
+          }
+        }}
+        status={feedback}
+        onSend={() => {
+          setFeedback('sending');
+          setTimeout(() => setFeedback('sent'), 900);
+        }}
+        onSendMore={() => setFeedback('idle')}
+        replyTo={user.email}
+        publicIssueHref={({ kind, message }) =>
+          `https://example.com/issues/new?${new URLSearchParams({ labels: kind, body: message })}`
         }
-        pins={
+      />
+      <ActivityPanel
+        trigger={
           <Button
             iconOnly
             variant="ghost"
             size="sm"
-            icon="push-pin"
-            label="Pins"
-            onClick={openPins}
+            icon="bell"
+            label={dot ? 'Activity, new entries' : 'Activity'}
+            dot={dot}
           />
         }
-        search={
-          <SearchTrigger keys={['⌘', 'K']} onClick={() => openSearch()}>
-            Search or jump to…
-          </SearchTrigger>
-        }
-      >
-        <FeedbackPanel
-          trigger={<Button iconOnly variant="ghost" size="sm" icon="megaphone" label="Feedback" />}
-          sideOffset={headerOffset.sm}
-          alignOffset={-2 * (space[7] + space[3])}
-          onOpenChange={open => {
-            if (!open && feedback === 'sent') {
-              setFeedback('idle');
-            }
-          }}
-          status={feedback}
-          onSend={() => {
-            setFeedback('sending');
-            setTimeout(() => setFeedback('sent'), 900);
-          }}
-          onSendMore={() => setFeedback('idle')}
-          replyTo={user.email}
-          publicIssueHref={({ kind, message }) =>
-            `https://example.com/issues/new?${new URLSearchParams({ labels: kind, body: message })}`
+        sideOffset={headerOffset.sm}
+        // Lines the panel's end up with the avatar's, the end of the header.
+        alignOffset={-(space[7] + space[3])}
+        onOpenChange={open => {
+          if (open) {
+            setDot(false);
           }
-        />
-        <ActivityPanel
-          trigger={
-            <Button
-              iconOnly
-              variant="ghost"
-              size="sm"
-              icon="bell"
-              label={dot ? 'Activity, new entries' : 'Activity'}
-              dot={dot}
-            />
-          }
-          sideOffset={headerOffset.sm}
-          // Lines the panel's end up with the avatar's, the end of the header.
-          alignOffset={-(space[7] + space[3])}
-          onOpenChange={open => {
-            if (open) {
-              setDot(false);
-            }
-          }}
-          organization={organization}
-          filter={filter}
-          onFilterChange={setFilter}
-          attention={quiet ? undefined : attentionCount}
-          now={quiet ? [] : activity.now}
-          groups={quiet ? [] : activity.groups}
-          onOpenEntry={noop}
-          onMarkAllSeen={() => setSeen(true)}
-          onSettings={noop}
-          whatsNew={{ href: '#whats-new' }}
-        />
-        <UserMenu
-          trigger={<AvatarButton name={user.name} label="Account" />}
-          sideOffset={headerOffset.sm}
-          name={user.name}
-          email={user.email}
-          organizations={organizations.map(name => ({
-            name,
-            current: name === organization,
-            onSelect: () => switchOrganization(name),
-          }))}
-          onCreateOrganization={noop}
-          onProfileSettings={noop}
-          theme={theme}
-          onThemeChange={next => {
-            setTheme(next);
-            setFoundryTheme(next);
-          }}
-          links={links}
-          onSupport={noop}
-          onLeaveOrganization={noop}
-          onLogOut={noop}
-        />
-      </Header>
+        }}
+        organization={organization}
+        filter={filter}
+        onFilterChange={setFilter}
+        attention={quiet ? undefined : attentionCount}
+        now={quiet ? [] : activity.now}
+        groups={quiet ? [] : activity.groups}
+        onOpenEntry={noop}
+        onMarkAllSeen={() => setSeen(true)}
+        onSettings={noop}
+        whatsNew={{ href: '#whats-new' }}
+      />
+      <UserMenu
+        trigger={<AvatarButton name={user.name} label="Account" />}
+        sideOffset={headerOffset.sm}
+        name={user.name}
+        email={user.email}
+        organizations={organizations.map(name => ({
+          name,
+          current: name === organization,
+          onSelect: () => switchOrganization(name),
+        }))}
+        onCreateOrganization={noop}
+        onProfileSettings={noop}
+        theme={theme}
+        onThemeChange={next => {
+          setTheme(next);
+          setFoundryTheme(next);
+        }}
+        links={links}
+        onSupport={noop}
+        onLeaveOrganization={noop}
+        onLogOut={noop}
+      />
+    </Header>
+  );
+  const sidebar = (
+    <Sidebar
+      label={here}
+      items={items}
+      footerItems={footerItems}
+      collapsed={collapsed}
+      onCollapsedChange={setCollapsed}
+      collapseKeys={['⌘', '\\']}
+    />
+  );
+  const toolbar = (
+    <PageToolbar
+      pin={{
+        pinned: pins.ids.includes(page),
+        page: location.page ?? location.section,
+        place: [place.project, place.target].filter(Boolean).join(' / ') || organization,
+        groups: pins.groups,
+        group: pins.groupOf(page),
+        onPinnedChange: next => pins.setPinned(page, next),
+        onGroupChange: group => pins.move(page, group),
+        onCreateGroup: name => pins.createGroupWith(name, page),
+      }}
+      onCopyLink={noop}
+    />
+  );
+
+  return (
+    <div className={styles.shell}>
+      {children({ header, sidebar, toolbar }, location, here)}
       <CommandMenu
         open={searching}
         onOpenChange={setSearching}
@@ -271,34 +310,6 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
         onCopyLink={noop}
         onPinChange={(item, pinned) => pins.setPinned(item.id, pinned)}
       />
-      <div className={styles.body}>
-        <Sidebar
-          label={here}
-          items={items}
-          footerItems={footerItems}
-          collapsed={collapsed}
-          onCollapsedChange={setCollapsed}
-          collapseKeys={['⌘', '\\']}
-        />
-        <main className={styles.main}>
-          <div className={styles.toolbar}>
-            <PageToolbar
-              pin={{
-                pinned: pins.ids.includes(page),
-                page: location.page ?? location.section,
-                place: [place.project, place.target].filter(Boolean).join(' / ') || organization,
-                groups: pins.groups,
-                group: pins.groupOf(page),
-                onPinnedChange: next => pins.setPinned(page, next),
-                onGroupChange: group => pins.move(page, group),
-                onCreateGroup: name => pins.createGroupWith(name, page),
-              }}
-              onCopyLink={noop}
-            />
-          </div>
-          {children(location, here)}
-        </main>
-      </div>
     </div>
   );
 }

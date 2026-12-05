@@ -252,6 +252,19 @@
         }
       }
     },
+    "20": {
+      "$type": "dimension",
+      "$value": {
+        "value": 5,
+        "unit": "rem"
+      },
+      "$description": "The room under the content of a page, in the page layouts.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1586:12133"
+        }
+      }
+    },
     "0-5": {
       "$type": "dimension",
       "$value": {

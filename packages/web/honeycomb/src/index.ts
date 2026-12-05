@@ -41,6 +41,7 @@ export { Input, type InputProps } from './input/input';
 export { Kbd, KeyCombo, type KbdProps, type KeyComboProps } from './kbd/kbd';
 export { Link, type LinkKind, type LinkProps } from './link/link';
 export { Logo, type LogoProps } from './logo/logo';
+export { MarginNote, type MarginNoteProps } from './margin-note/margin-note';
 export {
   Menu,
   MenuCheckboxItem,
@@ -89,6 +90,14 @@ export {
   type NavigatorTarget,
 } from './navigator/navigator';
 export type { NavigatorPin, NavigatorPinGroup, NavigatorPins } from './navigator/pins';
+export {
+  PageArticle,
+  PageRail,
+  PageWide,
+  type PageArticleProps,
+  type PageRailProps,
+  type PageWideProps,
+} from './page/page';
 export {
   PageToolbar,
   type PageToolbarAction,

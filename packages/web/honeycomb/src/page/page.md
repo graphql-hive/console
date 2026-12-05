@@ -1,0 +1,33 @@
+The three page layouts. Each one takes the `Header`, the `Sidebar` and the `PageToolbar` and places
+them, so a screen only fills the slots. Every screen sits on one of these.
+
+## Which one
+
+- `PageWide` is one column as wide as the window allows: tables, Insights, dashboards.
+- `PageArticle` is a 760px reading column with `MarginNote`s in a 264px column beside it: overviews
+  and first-day pages.
+- `PageRail` has a 272px rail beside the content: the schema's type index, the contents of a long
+  report.
+
+## What they share
+
+- The Header and the Sidebar stay put. Only the page scrolls.
+- The toolbar stays at the top right, 8px under the Header, while the page scrolls beneath it.
+- `head` takes the Page head and `bar` takes controls for the whole page. Blocks in the content are
+  48px apart, and the page ends with 80px of room.
+- In `PageArticle` the content keeps its place when the Sidebar collapses. In the other two it grows
+  into the room.
+
+## Wide and narrow windows
+
+- In a wide window `PageWide` and `PageRail` fill it. `PageArticle` keeps its 760px column, and the
+  notes stay 156px beside it.
+- In a narrow window the columns stack: the notes go under the reading column, and the rail goes
+  above the content.
+
+## A page outside any organization
+
+Profile settings and pages like it have no Header or Sidebar. Pass `onClose` to `PageArticle` and
+leave `header`, `sidebar` and `toolbar` out: the column is centered, a close button takes the
+toolbar's place, and <kbd>esc</kbd> closes too, unless a menu or a dialog is open. The host decides
+where closing goes, which is back to where the person came from.

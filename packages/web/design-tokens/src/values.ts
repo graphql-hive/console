@@ -272,6 +272,7 @@ export const space = {
   8: 32,
   10: 40,
   12: 48,
+  20: 80,
 } as const;
 
 /** Corner radii in px. */

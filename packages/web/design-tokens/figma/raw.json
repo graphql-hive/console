@@ -3051,6 +3051,16 @@
       }
     },
     {
+      "id": "VariableID:1586:12133",
+      "name": "space/20",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "The room under the content of a page, in the page layouts.",
+      "values": {
+        "3:3": 80
+      }
+    },
+    {
       "id": "VariableID:3:145",
       "name": "space/3",
       "type": "FLOAT",

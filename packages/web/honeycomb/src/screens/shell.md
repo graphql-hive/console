@@ -1,14 +1,15 @@
 The frame every screen sits in: the Header across the top, the Sidebar down the side and the page
 area, on fixture data. Nothing here is a new component.
 
-A screen preview shows a whole page laid out. The page area is empty in this one.
+A screen preview shows a whole page laid out. This one sits on `PageWide` with an empty page area.
 
 ## Try
 
 - Open the avatar's menu and pick a theme. Light and Dark switch the foundry's theme; System follows
   the operating system.
 - Open the Context button. Pick a project, a target or a graph and the Context button and the
-  Sidebar follow. All projects goes back to the organization.
+  Sidebar follow. The house icon on a project or a target lands on its Overview, even from another
+  page such as Insights; a graph keeps the page. All projects goes back to the organization.
 - Press <kbd>⌘</kbd> <kbd>K</kbd> or click the search. Type to find a pin, page, project, target or
   graph; <kbd>↵</kbd> goes there. With the Navigator open, just start typing and the search takes
   over on its Places tab.

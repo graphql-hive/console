@@ -227,6 +227,8 @@ export const vars = {
     10: 'var(--hc-space-10)',
     /** Large layout separation. */
     12: 'var(--hc-space-12)',
+    /** The room under the content of a page, in the page layouts. */
+    20: 'var(--hc-space-20)',
   },
   status: {
     /** Danger dots, icons and text, drawn from propolis. Always with a label. */

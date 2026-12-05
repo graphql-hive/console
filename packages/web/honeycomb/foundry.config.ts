@@ -10,7 +10,16 @@ export default defineConfig({
       label: 'Foundations',
       children: [{ label: 'Colors' }, { label: 'Typography' }, { label: 'Scale' }],
     },
-    { label: 'Layout', children: [{ label: 'Stack' }, { label: 'Row' }, { label: 'Grid' }] },
+    {
+      label: 'Layout',
+      children: [
+        { label: 'Stack' },
+        { label: 'Row' },
+        { label: 'Grid' },
+        { label: 'Page' },
+        { label: 'MarginNote' },
+      ],
+    },
     {
       label: 'Primitives',
       children: [
@@ -44,6 +53,9 @@ export default defineConfig({
         { label: 'SearchTrigger' },
         { label: 'UserMenu' },
         { label: 'Header' },
+        { label: 'PinButton' },
+        { label: 'DropdownButton' },
+        { label: 'PageToolbar' },
       ],
     },
     { label: 'Surfaces', children: [{ label: 'Card' }] },

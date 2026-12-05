@@ -1,0 +1,147 @@
+import { vars } from '@graphql-hive/design-tokens';
+import { style, styleVariants } from '@vanilla-extract/css';
+import { layered } from '../styles/layered';
+import * as reset from '../styles/reset.css';
+
+export const page = style([
+  reset.box,
+  layered({
+    display: 'flex',
+    flexDirection: 'column',
+    height: '100%',
+    minHeight: 0,
+    background: vars.bg.canvas,
+  }),
+]);
+
+export const body = style([
+  reset.box,
+  layered({ display: 'flex', flex: 1, minHeight: 0, paddingInlineStart: vars.space[3] }),
+]);
+
+const navBase = style([reset.box, layered({ flex: 'none', paddingBlock: vars.space[4] })]);
+
+export const nav = styleVariants({
+  hug: [navBase],
+  // Page / Article keeps the Sidebar's room when it collapses, so the reading column stays put.
+  fixed: [navBase, layered({ width: '11rem' })],
+});
+
+const scrollerBase = style([
+  reset.box,
+  layered({ flex: 1, minWidth: 0, overflowY: 'auto', containerType: 'inline-size' }),
+]);
+
+/** The only part that scrolls. It runs to the window's edge, so the scrollbar sits there. */
+export const scroller = styleVariants({
+  chrome: [
+    scrollerBase,
+    layered({
+      paddingBlockStart: vars.space[2],
+      paddingInline: `${vars.space[8]} ${vars.space[10]}`,
+    }),
+  ],
+  bare: [
+    scrollerBase,
+    layered({ paddingBlockStart: vars.space[6], paddingInline: vars.space[12] }),
+  ],
+});
+
+export const main = style([
+  reset.box,
+  layered({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: vars.space[2],
+    paddingBlockEnd: vars.space[20],
+  }),
+]);
+
+/** Stays under the Header while the page scrolls beneath it. Only the toolbar takes clicks. */
+export const toolbarRow = style([
+  reset.box,
+  layered({
+    position: 'sticky',
+    // Sticky offsets start inside the scroller's padding, so 0 holds the row that padding under the Header.
+    insetBlockStart: 0,
+    zIndex: 1,
+    display: 'flex',
+    flex: 'none',
+    justifyContent: 'flex-end',
+    minHeight: '2rem',
+    pointerEvents: 'none',
+  }),
+]);
+
+export const toolbar = style([reset.box, layered({ display: 'flex', pointerEvents: 'auto' })]);
+
+const stack = { display: 'flex', flexDirection: 'column', minWidth: 0 } as const;
+
+const headRowBase = style([reset.box, layered({ ...stack, gap: vars.space[7] })]);
+
+export const headRow = styleVariants({
+  wide: [headRowBase, layered({ paddingBlockEnd: vars.space[4] })],
+  article: [headRowBase, layered({ paddingBlockEnd: vars.space[6] })],
+  rail: [headRowBase, layered({ paddingBlockEnd: vars.space[4] })],
+});
+
+export const content = style([reset.box, layered({ ...stack, gap: vars.space[12] })]);
+
+/** The reading column and its notes, kept together when the window is wider than the design. */
+export const articleColumns = style([
+  reset.box,
+  layered({
+    display: 'flex',
+    justifyContent: 'space-between',
+    gap: vars.space[12],
+    maxWidth: '73.75rem',
+    '@container': {
+      '(max-width: 67rem)': { flexDirection: 'column' },
+    },
+  }),
+]);
+
+export const centeredColumns = style([
+  reset.box,
+  layered({ display: 'flex', justifyContent: 'center' }),
+]);
+
+export const articleMain = style([reset.box, layered({ ...stack, flex: '0 1 47.5rem' })]);
+
+export const notes = style([
+  reset.box,
+  layered({
+    ...stack,
+    flex: 'none',
+    gap: vars.space[10],
+    width: '16.5rem',
+    '@container': {
+      '(max-width: 67rem)': { width: 'auto' },
+    },
+  }),
+]);
+
+export const railColumns = style([
+  reset.box,
+  layered({
+    display: 'flex',
+    gap: vars.space[12],
+    '@container': {
+      '(max-width: 50rem)': { flexDirection: 'column' },
+    },
+  }),
+]);
+
+export const rail = style([
+  reset.box,
+  layered({
+    ...stack,
+    flex: 'none',
+    width: '17rem',
+    '@container': {
+      '(max-width: 50rem)': { width: 'auto' },
+    },
+  }),
+]);
+
+export const railContent = style([reset.box, layered({ ...stack, flex: 1, gap: vars.space[12] })]);
