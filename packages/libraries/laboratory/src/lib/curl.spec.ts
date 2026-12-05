@@ -68,6 +68,38 @@ describe('buildCurlCommand', () => {
     expect(command).toContain('variables=');
   });
 
+  it('keeps mutations on POST when GET is enabled for queries', () => {
+    const command = buildCurlCommand({
+      endpoint: ENDPOINT,
+      query: 'mutation { logout }',
+      settings: { fetch: { credentials: 'same-origin', useGETForQueries: true } },
+    });
+
+    expect(command).toContain('-X POST');
+    expect(command).toContain(`'${ENDPOINT}'`);
+    expect(command).toContain(`-H 'content-type: application/json'`);
+    expect(command).toContain('-d ');
+    expect(command).not.toContain('query=');
+  });
+
+  it('picks the method from the selected operation of a multi-operation document', () => {
+    const query = `query Me { me { id } } mutation Logout { logout }`;
+    const settings = { fetch: { credentials: 'same-origin' as const, useGETForQueries: true } };
+
+    const mutation = buildCurlCommand({
+      endpoint: ENDPOINT,
+      query,
+      operationName: 'Logout',
+      settings,
+    });
+    expect(mutation).toContain('-X POST');
+    expect(mutation).toContain('"operationName":"Logout"');
+
+    const read = buildCurlCommand({ endpoint: ENDPOINT, query, operationName: 'Me', settings });
+    expect(read).not.toContain('-X POST');
+    expect(read).toContain('operationName=Me');
+  });
+
   it('escapes single quotes so the command stays one shell token', () => {
     const command = buildCurlCommand({
       endpoint: ENDPOINT,
