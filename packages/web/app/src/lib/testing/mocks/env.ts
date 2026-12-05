@@ -15,6 +15,7 @@ export const env: typeof import('@/env/frontend').env = {
     google: false,
     okta: null,
     requireEmailVerification: false,
+    emailPasswordRegistration: true,
     oidc: false,
   },
   integrations: {

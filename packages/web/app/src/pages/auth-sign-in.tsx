@@ -16,7 +16,7 @@ import { Text } from '@/components/ui/text';
 import { signIn } from '@/lib/auth/api';
 import { useLastAuthMethod } from '@/lib/auth/last-auth-method';
 import { resolveOidcId } from '@/lib/auth/oidc-lookup';
-import { enabledProviders, isProviderEnabled } from '@/lib/auth/providers';
+import { enabledProviders, isProviderEnabled, isSignUpAvailable } from '@/lib/auth/providers';
 import { startThirdPartyAuth } from '@/lib/auth/third-party';
 import { useSession } from '@/lib/auth/use-session';
 import { organizationSlugFromPath } from '@/lib/route-utils';
@@ -268,21 +268,23 @@ export function AuthSignInPage(props: { redirectToPath: string }) {
                 ) : null}
               </>
             </AuthCardStack>
-            <div className="mt-4">
-              <Text arrangement="block" align="center" size="small" color="secondary">
-                Don't have an account?{' '}
-                <Link
-                  to="/auth/sign-up"
-                  search={{
-                    redirectToPath: props.redirectToPath,
-                  }}
-                  data-auth-link="sign-up"
-                  className="underline"
-                >
-                  Sign up
-                </Link>
-              </Text>
-            </div>
+            {isSignUpAvailable() ? (
+              <div className="mt-4">
+                <Text arrangement="block" align="center" size="small" color="secondary">
+                  Don't have an account?{' '}
+                  <Link
+                    to="/auth/sign-up"
+                    search={{
+                      redirectToPath: props.redirectToPath,
+                    }}
+                    data-auth-link="sign-up"
+                    className="underline"
+                  >
+                    Sign up
+                  </Link>
+                </Text>
+              </div>
+            ) : null}
           </>
         }
       />
