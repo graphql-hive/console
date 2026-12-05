@@ -4,7 +4,8 @@ import { sidebars, withCurrent, type Scope } from './navigation';
 
 export type Location = { section: string; page?: string };
 
-const home = (scope: Scope): Location => {
+/** The first page of a scope: a project's or a target's Overview. */
+export const home = (scope: Scope): Location => {
   const first = sidebars[scope].items[0];
   return { section: first?.label ?? '', page: first?.pages?.[0]?.label };
 };

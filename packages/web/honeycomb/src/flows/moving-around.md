@@ -5,7 +5,7 @@ tried. Nothing here is a new component.
 
 ## Try
 
-- Click a section with pages, such as Insights or Settings. It opens on its first page, and its
+- Click a section with pages, such as Schema or Insights. It opens on its first page, and its
   pages show under it.
 - Collapse the sidebar with the control at the bottom, or <kbd>⌘</kbd> <kbd>\</kbd>. Hover a section
   with pages to open its flyout, and pick a page from it.

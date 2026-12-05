@@ -7,9 +7,24 @@ import * as preview from './sidebar.preview.css';
 export const nav: NavPath = 'Navigation/Sidebar';
 
 const where = {
-  organization: ['Dashboard', 'Membership › Roles', 'Settings › General', 'Support'],
-  project: ['Targets', 'Alerts', 'Settings › Composition'],
-  target: ['Overview', 'Checks', 'Insights › Operations', 'Settings › Schema Contracts'],
+  organization: [
+    'Dashboard',
+    'Projects',
+    'Membership › Roles',
+    'Activity › Audit Log',
+    'Notifications › Channels',
+    'Settings › General',
+    'Support',
+  ],
+  project: ['Overview', 'Composition', 'Policy', 'Settings'],
+  target: [
+    'Overview',
+    'Schema › History',
+    'Checks › Rules',
+    'Insights › Operations',
+    'Metric Alerts › Rules',
+    'Settings',
+  ],
 } as const;
 
 function Framed({ scope, current }: { scope: Scope; current: string }) {

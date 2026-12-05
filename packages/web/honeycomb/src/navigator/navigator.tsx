@@ -91,7 +91,10 @@ export type NavigatorProps = {
   projects: readonly NavigatorProject[];
   /** Where the person is. Leave it out on an organization page. */
   current?: Partial<NavigatorPlace>;
-  /** A project, target or graph was opened. The panel closes. */
+  /**
+   * A project, target or graph was opened. The panel closes. Send a place with no graph (a project
+   * or a target, from its house icon or Enter) to that one's Overview.
+   */
   onOpen: (place: NavigatorPlace) => void;
   /** Adds the pin action to rows. */
   onPin?: (place: NavigatorPlace) => void;

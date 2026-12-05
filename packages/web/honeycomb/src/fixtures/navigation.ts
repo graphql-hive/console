@@ -17,7 +17,11 @@ export const sidebars: Record<Scope, Places> = {
   organization: {
     items: [
       item('Dashboard', 'house'),
+      item('Projects', 'cube'),
       item('Membership', 'users', ['Members', 'Roles', 'Groups', 'Invitations']),
+      item('Policy', 'shield-check'),
+      item('Activity', 'pulse', ['Activity', 'Audit Log']),
+      item('Notifications', 'bell-ringing', ['Channels', 'Email Deliveries']),
     ],
     footerItems: [
       item('Access Tokens', 'key'),
@@ -27,34 +31,33 @@ export const sidebars: Record<Scope, Places> = {
     ],
   },
   project: {
-    items: [item('Targets', 'target'), item('Alerts', 'bell')],
-    footerItems: [
-      item('Access Tokens', 'key'),
-      item('Settings', 'gear', ['General', 'Policy', 'Composition', 'Access Tokens']),
+    items: [
+      item('Overview', 'house'),
+      item('Composition', 'graph'),
+      item('Policy', 'shield-check'),
     ],
+    footerItems: [item('Access Tokens', 'key'), item('Settings', 'gear')],
   },
   target: {
     items: [
       item('Overview', 'house'),
-      item('Schema', 'tree-structure'),
-      item('Checks', 'check-square-offset'),
-      item('History', 'clock-counter-clockwise'),
+      // A Federation project. Other project types list Base Schema where Contracts is.
+      item('Schema', 'tree-structure', [
+        'Schema',
+        'Proposals',
+        'History',
+        'Contracts',
+        'Notifications',
+        'CDN',
+      ]),
+      item('Checks', 'check-square-offset', ['Checks', 'Rules']),
       item('Insights', 'chart-line-up', ['Overview', 'Operations', 'Clients', 'Saved filters']),
       item('Traces', 'path'),
-      item('Alerts', 'bell'),
-      item('Apps', 'squares-four'),
+      item('Metric Alerts', 'bell', ['History', 'Rules']),
+      item('Apps', 'squares-four', ['Apps', 'Rules']),
       item('Lab', 'flask'),
     ],
-    footerItems: [
-      item('Settings', 'gear', [
-        'General',
-        'Base Schema',
-        'Breaking Changes',
-        'Schema Contracts',
-        'Registry Tokens',
-        'CDN Tokens',
-      ]),
-    ],
+    footerItems: [item('Settings', 'gear')],
   },
 };
 
