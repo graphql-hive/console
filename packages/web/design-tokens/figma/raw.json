@@ -3911,6 +3911,36 @@
       }
     },
     {
+      "id": "VariableID:1599:491",
+      "name": "type/display-hero/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the display-hero text style, in px.",
+      "values": {
+        "77:1": 56
+      }
+    },
+    {
+      "id": "VariableID:1599:490",
+      "name": "type/display-hero/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the display-hero text style, in px.",
+      "values": {
+        "77:1": 48
+      }
+    },
+    {
+      "id": "VariableID:1599:492",
+      "name": "type/display-hero/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the display-hero text style.",
+      "values": {
+        "77:1": 600
+      }
+    },
+    {
       "id": "VariableID:77:5156",
       "name": "type/display/line-height",
       "type": "FLOAT",
@@ -4898,6 +4928,36 @@
         "fontFamily": "VariableID:77:5153",
         "lineHeight": "VariableID:77:5156",
         "fontWeight": "VariableID:77:5157"
+      }
+    },
+    {
+      "id": "S:99c5978eb9fdded0c1141d7925e1e9a38e44527b,",
+      "name": "display-hero",
+      "description": "Page titles on a hero Page head that are a place name. 48/56, 600, -2.5% tracking.",
+      "fontName": {
+        "family": "Instrument Sans",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wght": 600,
+          "wdth": 100
+        }
+      },
+      "fontSize": 48,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 56
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": -2.5
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:1599:490",
+        "fontFamily": "VariableID:77:5153",
+        "lineHeight": "VariableID:1599:491",
+        "fontWeight": "VariableID:1599:492"
       }
     },
     {

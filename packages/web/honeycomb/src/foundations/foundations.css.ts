@@ -194,3 +194,8 @@ export const column = style({
 export const wide = style({
   width: '35rem',
 });
+
+/** The width of the reading column in the page layouts. */
+export const reading = style({
+  width: '47.5rem',
+});

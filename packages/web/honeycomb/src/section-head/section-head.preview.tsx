@@ -1,0 +1,56 @@
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Segment, SegmentedControl } from '../segmented-control/segmented-control';
+import { Stack } from '../stack/stack';
+import { PageSectionHead, SectionHead } from './section-head';
+import * as foundations from '../foundations/foundations.css';
+
+export const nav: NavPath = 'Layout/SectionHead';
+
+export const Playground = createPreview({
+  controls: defineControls({
+    label: { type: 'text', default: 'Targets' },
+    count: { type: 'boolean', default: false },
+    rule: { type: 'boolean', default: true },
+    meta: { type: 'boolean', default: false },
+    link: { type: 'boolean', default: false },
+    control: { type: 'boolean', default: false },
+  }),
+  render: values => (
+    <div className={foundations.page}>
+      <div className={foundations.reading}>
+        <SectionHead
+          label={values.label}
+          count={values.count ? 3 : undefined}
+          rule={values.rule}
+          meta={values.meta ? 'last 7 days' : undefined}
+          link={values.link ? { href: '#', children: 'View all' } : undefined}
+          control={
+            values.control ? (
+              <SegmentedControl aria-label="Time range" size="sm" defaultValue="7d">
+                <Segment value="1d">1d</Segment>
+                <Segment value="7d">7d</Segment>
+              </SegmentedControl>
+            ) : undefined
+          }
+        />
+      </div>
+    </div>
+  ),
+});
+
+export const PageSections = createPreview(() => (
+  <div className={foundations.page}>
+    <div className={foundations.reading}>
+      <Stack gap={12}>
+        <Stack gap={4}>
+          <PageSectionHead label="Targets" link={{ href: '#', children: 'All targets' }} />
+          <div className={foundations.placeholder}>Block</div>
+        </Stack>
+        <Stack gap={4}>
+          <PageSectionHead label="Recent activity" />
+          <div className={foundations.placeholder}>Block</div>
+        </Stack>
+      </Stack>
+    </div>
+  </div>
+));

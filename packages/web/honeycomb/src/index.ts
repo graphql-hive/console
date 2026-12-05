@@ -23,6 +23,7 @@ export {
   type CommandMenuTab,
 } from './command-menu/command-menu';
 export { ContextButton, type ContextButtonProps } from './context-button/context-button';
+export { ControlsRow, type ControlsRowProps } from './controls-row/controls-row';
 export { Count, type CountProps } from './count/count';
 export { Dialog, type DialogProps } from './dialog/dialog';
 export { DropdownButton, type DropdownButtonProps } from './dropdown-button/dropdown-button';
@@ -98,6 +99,7 @@ export {
   type PageRailProps,
   type PageWideProps,
 } from './page/page';
+export { PageHead, type PageHeadProps } from './page-head/page-head';
 export {
   PageToolbar,
   type PageToolbarAction,
@@ -108,6 +110,12 @@ export { Popover, type PopoverProps } from './popover/popover';
 export { Row, type RowProps } from './row/row';
 export { SearchField, type SearchFieldProps } from './search-field/search-field';
 export { SearchTrigger, type SearchTriggerProps } from './search-trigger/search-trigger';
+export {
+  PageSectionHead,
+  SectionHead,
+  type PageSectionHeadProps,
+  type SectionHeadProps,
+} from './section-head/section-head';
 export {
   Segment,
   SegmentedControl,

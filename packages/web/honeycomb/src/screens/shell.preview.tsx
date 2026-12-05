@@ -1,7 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { PageHead } from '../page-head/page-head';
 import { PageWide } from '../page/page';
-import { Stack } from '../stack/stack';
-import { Text } from '../text/text';
 import { FixtureShell } from './fixture-shell';
 
 export const nav: NavPath = 'Screens/Shell';
@@ -13,16 +12,18 @@ export const Empty = createPreview({
   }),
   render: values => (
     <FixtureShell scope={values.scope} unseen={values.unseen}>
-      {(chrome, location, scope) => (
-        <PageWide {...chrome}>
-          <Stack gap={1}>
-            <Text variant="overline" tone="tertiary">
-              {location.page ? `${scope} / ${location.section}` : scope}
-            </Text>
-            <Text variant="title" render={<h1 />}>
-              {location.page ?? location.section}
-            </Text>
-          </Stack>
+      {(chrome, location) => (
+        <PageWide
+          {...chrome}
+          head={
+            <PageHead
+              titleKind="name"
+              overline={location.page ? location.section : undefined}
+              title={location.page ?? location.section}
+            />
+          }
+        >
+          {null}
         </PageWide>
       )}
     </FixtureShell>

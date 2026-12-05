@@ -2,6 +2,7 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import * as reset from '../styles/reset.css';
+import { bar } from '../styles/skeleton.css';
 
 export const panelHead = style([
   reset.box,
@@ -115,11 +116,6 @@ const line = (height: string) =>
 export const skeletonTitle = line('1.25rem');
 
 export const skeletonSubtitle = line('1rem');
-
-const bar = style([
-  reset.box,
-  layered({ borderRadius: vars.radius.xs, background: vars.bg.track }),
-]);
 
 // Bar lengths vary down a list so it doesn't read as a table.
 export const titleBar = styleVariants(

@@ -18,6 +18,9 @@ export default defineConfig({
         { label: 'Grid' },
         { label: 'Page' },
         { label: 'MarginNote' },
+        { label: 'PageHead' },
+        { label: 'SectionHead' },
+        { label: 'ControlsRow' },
       ],
     },
     {

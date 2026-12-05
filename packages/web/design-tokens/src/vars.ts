@@ -393,6 +393,14 @@ export const vars = {
       /** Font weight of the count text style. */
       weight: 'var(--hc-type-count-weight)',
     },
+    displayHero: {
+      /** Line height of the display-hero text style, in px. */
+      lineHeight: 'var(--hc-type-display-hero-line-height)',
+      /** Font size of the display-hero text style, in px. */
+      size: 'var(--hc-type-display-hero-size)',
+      /** Font weight of the display-hero text style. */
+      weight: 'var(--hc-type-display-hero-weight)',
+    },
     display: {
       /** Line height of the display text style, in px. */
       lineHeight: 'var(--hc-type-display-line-height)',
@@ -664,6 +672,14 @@ export const typography = {
     fontWeight: 'var(--hc-type-display-weight)',
     lineHeight: 'var(--hc-type-display-line-height)',
     letterSpacing: '-0.02em',
+  },
+  /** Page titles on a hero Page head that are a place name. 48/56, 600, -2.5% tracking. */
+  displayHero: {
+    fontFamily: 'var(--hc-font-sans)',
+    fontSize: 'var(--hc-type-display-hero-size)',
+    fontWeight: 'var(--hc-type-display-hero-weight)',
+    lineHeight: 'var(--hc-type-display-hero-line-height)',
+    letterSpacing: '-0.025em',
   },
   /** Card titles. 15/22, 600. */
   heading: {

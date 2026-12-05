@@ -166,6 +166,9 @@
   --hc-type-count-line-height: 1rem;
   --hc-type-count-size: 0.6875rem;
   --hc-type-count-weight: 600;
+  --hc-type-display-hero-line-height: 3.5rem;
+  --hc-type-display-hero-size: 3rem;
+  --hc-type-display-hero-weight: 600;
   --hc-type-display-line-height: 2.25rem;
   --hc-type-display-size: 1.875rem;
   --hc-type-display-weight: 600;

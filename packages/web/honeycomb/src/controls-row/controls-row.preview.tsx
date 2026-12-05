@@ -1,0 +1,48 @@
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { DropdownButton } from '../dropdown-button/dropdown-button';
+import { Segment, SegmentedControl } from '../segmented-control/segmented-control';
+import { Text } from '../text/text';
+import { ControlsRow } from './controls-row';
+import * as foundations from '../foundations/foundations.css';
+
+export const nav: NavPath = 'Layout/ControlsRow';
+
+export const Playground = createPreview({
+  controls: defineControls({
+    trailing: {
+      type: 'radio',
+      options: ['view switcher', 'status line', 'none'],
+      default: 'view switcher',
+    },
+  }),
+  render: values => (
+    <div className={foundations.page}>
+      <div className={foundations.reading}>
+        <ControlsRow
+          leading={
+            <>
+              <DropdownButton size="sm" icon="graph">
+                API schema
+              </DropdownButton>
+              <DropdownButton size="sm" icon="calendar-blank">
+                Last 7 days
+              </DropdownButton>
+            </>
+          }
+          trailing={
+            values.trailing === 'view switcher' ? (
+              <SegmentedControl aria-label="View" defaultValue="sdl">
+                <Segment value="sdl">SDL</Segment>
+                <Segment value="types">Types</Segment>
+              </SegmentedControl>
+            ) : values.trailing === 'status line' ? (
+              <Text variant="body-dense" tone="tertiary">
+                Compared with 3–9 Nov · Updated 2 min ago
+              </Text>
+            ) : undefined
+          }
+        />
+      </div>
+    </div>
+  ),
+});

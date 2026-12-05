@@ -1,8 +1,8 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { MarginNote } from '../margin-note/margin-note';
+import { PageHead } from '../page-head/page-head';
 import { FixtureShell } from '../screens/fixture-shell';
-import { Stack } from '../stack/stack';
 import { Text } from '../text/text';
 import { PageArticle, PageRail, PageWide } from './page';
 import * as foundations from '../foundations/foundations.css';
@@ -14,16 +14,8 @@ const block = (size: keyof typeof styles.block, name: string): ReactElement => (
   <div className={`${foundations.placeholder} ${styles.block[size]}`}>{name}</div>
 );
 
-// Stands in for the Page head until it is built.
 const head = (overline: string, title: string): ReactElement => (
-  <Stack gap={1}>
-    <Text variant="overline" tone="tertiary">
-      {overline}
-    </Text>
-    <Text variant="title" render={<h1 />}>
-      {title}
-    </Text>
-  </Stack>
+  <PageHead titleKind="name" overline={overline} title={title} />
 );
 
 export const Wide = createPreview({

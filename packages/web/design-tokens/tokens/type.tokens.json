@@ -542,6 +542,44 @@
         }
       }
     },
+    "display-hero": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 3.5,
+          "unit": "rem"
+        },
+        "$description": "Line height of the display-hero text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1599:491"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 3,
+          "unit": "rem"
+        },
+        "$description": "Font size of the display-hero text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1599:490"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "Font weight of the display-hero text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:1599:492"
+          }
+        }
+      }
+    },
     "display": {
       "line-height": {
         "$type": "dimension",
@@ -1529,6 +1567,25 @@
       "$extensions": {
         "com.figma": {
           "id": "S:2fb6b83ba7be23bd50e0c95a57ae12bb7611540c,"
+        }
+      }
+    },
+    "display-hero": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{type.display-hero.size}",
+        "fontWeight": "{type.display-hero.weight}",
+        "lineHeight": 1.1667,
+        "letterSpacing": {
+          "value": -1.2,
+          "unit": "px"
+        }
+      },
+      "$description": "Page titles on a hero Page head that are a place name. 48/56, 600, -2.5% tracking.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:99c5978eb9fdded0c1141d7925e1e9a38e44527b,"
         }
       }
     },
