@@ -31,7 +31,10 @@ export type MenuProps = {
   wide?: boolean;
   /** Where focus goes when the menu closes, the trigger by default. */
   finalFocus?: BaseMenu.Popup.Props['finalFocus'];
-  children: ReactNode;
+  /** The rows, top to bottom. */
+  items?: readonly MenuEntry[];
+  /** Rows as elements. `items` replaces this. */
+  children?: ReactNode;
 };
 
 /** A list of actions that opens from a trigger, with arrow keys, typeahead and Escape. */
@@ -45,6 +48,7 @@ export function Menu({
   sideOffset = space[1.5],
   wide = false,
   finalFocus,
+  items,
   children,
 }: MenuProps): ReactElement {
   // Hover and keyboard focus look different, and CSS can't tell them apart on a focused row.
@@ -78,7 +82,9 @@ export function Menu({
             onPointerMove={() => setKeyboard(false)}
             {...(keyboard ? { 'data-keyboard': '' } : {})}
           >
-            <KeyboardContext.Provider value={keyboard}>{children}</KeyboardContext.Provider>
+            <KeyboardContext.Provider value={keyboard}>
+              {items ? <MenuEntries items={items} /> : children}
+            </KeyboardContext.Provider>
           </BaseMenu.Popup>
         </BaseMenu.Positioner>
       </BaseMenu.Portal>
@@ -588,5 +594,148 @@ export function MenuGroup({
       ) : null}
       {children}
     </BaseMenu.Group>
+  );
+}
+
+type EntryRow = Omit<RowProps, 'children' | 'type'> & {
+  /** The title. */
+  label: ReactNode;
+  /** A quiet word at the row's end that says what kind of thing the row is, such as Target. */
+  typeLabel?: ReactNode;
+};
+
+const row = <Entry extends EntryRow>({ label, typeLabel, ...rest }: Entry) => ({
+  ...rest,
+  type: typeLabel,
+  children: label,
+});
+
+/** An action, or a link when it has `href` or `render`. An entry with no `type` is one of these. */
+export type MenuItemEntry = EntryRow &
+  Omit<MenuItemProps, keyof RowProps | 'onClick'> & {
+    type?: 'item';
+    onSelect?: () => void;
+  };
+
+type CheckedEntry = EntryRow & Omit<CheckedProps, keyof RowProps>;
+
+/** A row with a checkbox, for a list you pick several from. The menu stays open. */
+export type MenuCheckboxEntry = CheckedEntry & { type: 'checkbox' };
+
+/** A row with a switch at its end, for a setting that is on or off. The menu stays open. */
+export type MenuSwitchEntry = CheckedEntry & { type: 'switch' };
+
+export type MenuRadioOption = EntryRow & { value: string };
+
+/** A set of rows where one is picked. The menu stays open. */
+export type MenuRadioEntry = {
+  type: 'radio';
+  /** A heading over the options. */
+  label?: ReactNode;
+  value: string;
+  // Written as a method so a handler that takes a narrower value than `string` still fits.
+  onValueChange(value: string): void;
+  options: readonly MenuRadioOption[];
+};
+
+/** A row that opens another menu beside it. */
+export type MenuSubmenuEntry = Pick<RowProps, 'icon' | 'subtitle' | 'disabled'> & {
+  type: 'submenu';
+  label: ReactNode;
+  items: readonly MenuEntry[];
+};
+
+/** A section: an optional heading and its rows. */
+export type MenuGroupEntry = Pick<MenuGroupProps, 'label' | 'count' | 'rule' | 'tone'> & {
+  type: 'group';
+  /** An icon-only action at the end of the heading. */
+  action?: MenuHeadActionProps;
+  items: readonly MenuEntry[];
+};
+
+/** A line between groups of rows. */
+export type MenuDividerEntry = { type: 'divider' };
+
+/** A row that only says something, such as who is signed in. It can't be chosen. */
+export type MenuInfoEntry = Pick<RowProps, 'icon' | 'subtitle'> & {
+  type: 'info';
+  label: ReactNode;
+};
+
+/** A link that takes you somewhere else instead of doing something here. */
+export type MenuLinkEntry = Omit<MenuLinkProps, 'children'> & { type: 'link'; label: ReactNode };
+
+export type MenuEntry =
+  | MenuItemEntry
+  | MenuCheckboxEntry
+  | MenuSwitchEntry
+  | MenuRadioEntry
+  | MenuSubmenuEntry
+  | MenuGroupEntry
+  | MenuDividerEntry
+  | MenuInfoEntry
+  | MenuLinkEntry;
+
+function Entry({ entry }: { entry: MenuEntry }): ReactElement {
+  switch (entry.type) {
+    case 'checkbox': {
+      const { type: _, ...rest } = entry;
+      return <MenuCheckboxItem {...row(rest)} />;
+    }
+    case 'switch': {
+      const { type: _, ...rest } = entry;
+      return <MenuSwitchItem {...row(rest)} />;
+    }
+    case 'radio': {
+      const options = (
+        <MenuRadioGroup value={entry.value} onValueChange={value => entry.onValueChange(value)}>
+          {entry.options.map(option => (
+            <MenuRadioItem key={option.value} {...row(option)} />
+          ))}
+        </MenuRadioGroup>
+      );
+      return entry.label ? <MenuGroup label={entry.label}>{options}</MenuGroup> : options;
+    }
+    case 'submenu': {
+      const { type: _, items, ...rest } = entry;
+      return (
+        <MenuSubmenu {...rest}>
+          <MenuEntries items={items} />
+        </MenuSubmenu>
+      );
+    }
+    case 'group': {
+      const { type: _, items, action, ...rest } = entry;
+      return (
+        <MenuGroup {...rest} action={action ? <MenuHeadAction {...action} /> : undefined}>
+          <MenuEntries items={items} />
+        </MenuGroup>
+      );
+    }
+    case 'divider':
+      return <MenuDivider />;
+    case 'info': {
+      const { type: _, label, ...rest } = entry;
+      return <MenuInfo {...rest}>{label}</MenuInfo>;
+    }
+    case 'link': {
+      const { type: _, label, ...rest } = entry;
+      return <MenuLink {...rest}>{label}</MenuLink>;
+    }
+    default: {
+      const { type: _, onSelect, ...rest } = entry;
+      return <MenuItem {...row(rest)} onClick={onSelect} />;
+    }
+  }
+}
+
+/** Draws a list of entries as menu rows. Entries keep their place, so their index is their key. */
+export function MenuEntries({ items }: { items: readonly MenuEntry[] }): ReactElement {
+  return (
+    <>
+      {items.map((entry, index) => (
+        <Entry key={index} entry={entry} />
+      ))}
+    </>
   );
 }

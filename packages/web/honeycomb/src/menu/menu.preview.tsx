@@ -1,21 +1,7 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Button } from '../button/button';
-import {
-  Menu,
-  MenuCheckboxItem,
-  MenuDivider,
-  MenuGroup,
-  MenuHeadAction,
-  MenuInfo,
-  MenuItem,
-  MenuLink,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuSectionHead,
-  MenuSubmenu,
-  MenuSwitchItem,
-} from './menu';
+import { Menu, MenuSectionHead } from './menu';
 import { MenuEmptyState, MenuFooter, MenuHint, MenuPanelHead, MenuSkeletonRow } from './menu-panel';
 import * as foundations from '../foundations/foundations.css';
 import * as preview from './menu.preview.css';
@@ -36,120 +22,160 @@ export const Playground = createPreview({
         side={values.side}
         align={values.align}
         defaultOpen
-      >
-        <MenuGroup label="On-call">
-          <MenuItem icon="textbox" shortcut={['R']}>
-            Rename
-          </MenuItem>
-          <MenuItem subtitle="Coming later" disabled>
-            Share with team
-          </MenuItem>
-        </MenuGroup>
-        <MenuDivider />
-        <MenuItem tone="danger" subtitle="Also removes its 3 pins" shortcut={['⌫']}>
-          Delete group
-        </MenuItem>
-      </Menu>
+        items={[
+          {
+            type: 'group',
+            label: 'On-call',
+            items: [
+              { label: 'Rename', icon: 'textbox', shortcut: ['R'] },
+              { label: 'Share with team', subtitle: 'Coming later', disabled: true },
+            ],
+          },
+          { type: 'divider' },
+          {
+            label: 'Delete group',
+            tone: 'danger',
+            subtitle: 'Also removes its 3 pins',
+            shortcut: ['⌫'],
+          },
+        ]}
+      />
     </div>
   ),
 });
 
 export const Rows = createPreview(() => (
   <div className={foundations.page}>
-    <Menu trigger={<Button>Rows</Button>} defaultOpen>
-      <MenuItem icon="house" current>
-        Current page
-      </MenuItem>
-      <MenuItem icon="target" type="Target" status={{ tone: 'danger', label: 'Failing' }}>
-        Status and type
-      </MenuItem>
-      <MenuItem icon="bell" badge="New" count={12}>
-        Badge and count
-      </MenuItem>
-      <MenuItem icon="sort-ascending" selected>
-        Selected option
-      </MenuItem>
-      <MenuItem icon="docs" trailingIcon="arrow-up-right" href="https://the-guild.dev/graphql/hive">
-        Link that leaves Hive
-      </MenuItem>
-      <MenuItem icon="graph" indent unseen subtitle="Indented, with a second line">
-        Unseen
-      </MenuItem>
-      <MenuItem
-        icon="cube"
-        type="Project"
-        closeOnClick={false}
-        actions={[
-          { icon: 'house', label: 'Set as home', onClick: noop },
-          { icon: 'push-pin', label: 'Pin', onClick: noop },
-        ]}
-      >
-        Hover for actions
-      </MenuItem>
-      <MenuDivider />
-      <MenuCheckboxItem defaultChecked>Breaking changes</MenuCheckboxItem>
-      <MenuCheckboxItem>Dangerous changes</MenuCheckboxItem>
-      <MenuSwitchItem defaultChecked>Compact rows</MenuSwitchItem>
-      <MenuDivider />
-      <MenuItem icon="sign-out" tone="danger">
-        Danger
-      </MenuItem>
-      <MenuItem icon="prohibit" disabled>
-        Disabled
-      </MenuItem>
-    </Menu>
+    <Menu
+      trigger={<Button>Rows</Button>}
+      defaultOpen
+      items={[
+        { label: 'Current page', icon: 'house', current: true },
+        {
+          label: 'Status and type',
+          icon: 'target',
+          typeLabel: 'Target',
+          status: { tone: 'danger', label: 'Failing' },
+        },
+        { label: 'Badge and count', icon: 'bell', badge: 'New', count: 12 },
+        { label: 'Selected option', icon: 'sort-ascending', selected: true },
+        {
+          label: 'Link that leaves Hive',
+          icon: 'docs',
+          trailingIcon: 'arrow-up-right',
+          href: 'https://the-guild.dev/graphql/hive',
+        },
+        {
+          label: 'Unseen',
+          icon: 'graph',
+          indent: true,
+          unseen: true,
+          subtitle: 'Indented, with a second line',
+        },
+        {
+          label: 'Hover for actions',
+          icon: 'cube',
+          typeLabel: 'Project',
+          closeOnClick: false,
+          actions: [
+            { icon: 'house', label: 'Set as home', onClick: noop },
+            { icon: 'push-pin', label: 'Pin', onClick: noop },
+          ],
+        },
+        { type: 'divider' },
+        { type: 'checkbox', label: 'Breaking changes', defaultChecked: true },
+        { type: 'checkbox', label: 'Dangerous changes' },
+        { type: 'switch', label: 'Compact rows', defaultChecked: true },
+        { type: 'divider' },
+        { label: 'Danger', icon: 'sign-out', tone: 'danger' },
+        { label: 'Disabled', icon: 'prohibit', disabled: true },
+      ]}
+    />
   </div>
 ));
 
 export const Groups = createPreview(() => (
   <div className={foundations.page}>
-    <Menu trigger={<Button>Groups</Button>} defaultOpen>
-      <MenuGroup label="Right now" tone="highlight">
-        <MenuItem icon="pulse" subtitle="2 minutes ago">
-          Schema check failed
-        </MenuItem>
-        <MenuItem icon="rocket-launch" subtitle="14 minutes ago">
-          Schema published
-        </MenuItem>
-      </MenuGroup>
-      <MenuGroup
-        label="Pinned"
-        count={2}
-        rule
-        action={<MenuHeadAction icon="plus" label="New pin group" />}
-      >
-        <MenuItem icon="target">production</MenuItem>
-        <MenuItem icon="target">staging</MenuItem>
-      </MenuGroup>
-      <MenuDivider />
-      <MenuLink href="#all">All activity</MenuLink>
-    </Menu>
+    <Menu
+      trigger={<Button>Groups</Button>}
+      defaultOpen
+      items={[
+        {
+          type: 'group',
+          label: 'Right now',
+          tone: 'highlight',
+          items: [
+            { label: 'Schema check failed', icon: 'pulse', subtitle: '2 minutes ago' },
+            { label: 'Schema published', icon: 'rocket-launch', subtitle: '14 minutes ago' },
+          ],
+        },
+        {
+          type: 'group',
+          label: 'Pinned',
+          count: 2,
+          rule: true,
+          action: { icon: 'plus', label: 'New pin group' },
+          items: [
+            { label: 'production', icon: 'target' },
+            { label: 'staging', icon: 'target' },
+          ],
+        },
+        { type: 'divider' },
+        { type: 'link', label: 'All activity', href: '#all' },
+      ]}
+    />
   </div>
 ));
 
+type Sort = 'newest' | 'oldest' | 'failing';
+
 function SortMenu() {
-  const [sort, setSort] = useState('newest');
+  const [sort, setSort] = useState<Sort>('newest');
   return (
-    <Menu trigger={<Button icon="dots-three">View</Button>} defaultOpen>
-      <MenuInfo subtitle="14 checks in the last day">Checks</MenuInfo>
-      <MenuDivider />
-      <MenuSubmenu icon="sort-ascending" label="Sort by">
-        <MenuRadioGroup value={sort} onValueChange={setSort}>
-          <MenuRadioItem value="newest">Newest first</MenuRadioItem>
-          <MenuRadioItem value="oldest">Oldest first</MenuRadioItem>
-          <MenuRadioItem value="failing">Failing first</MenuRadioItem>
-        </MenuRadioGroup>
-      </MenuSubmenu>
-      <MenuSubmenu icon="funnel-simple" label="Filter">
-        <MenuCheckboxItem defaultChecked>Breaking changes</MenuCheckboxItem>
-        <MenuCheckboxItem>Dangerous changes</MenuCheckboxItem>
-      </MenuSubmenu>
-      <MenuSubmenu icon="upload-simple" label="Export" subtitle="Coming later" disabled>
-        <MenuItem>CSV</MenuItem>
-      </MenuSubmenu>
-      <MenuDivider />
-      <MenuItem icon="gear">Settings</MenuItem>
-    </Menu>
+    <Menu
+      trigger={<Button icon="dots-three">View</Button>}
+      defaultOpen
+      items={[
+        { type: 'info', label: 'Checks', subtitle: '14 checks in the last day' },
+        { type: 'divider' },
+        {
+          type: 'submenu',
+          label: 'Sort by',
+          icon: 'sort-ascending',
+          items: [
+            {
+              type: 'radio',
+              value: sort,
+              onValueChange: (next: Sort) => setSort(next),
+              options: [
+                { value: 'newest', label: 'Newest first' },
+                { value: 'oldest', label: 'Oldest first' },
+                { value: 'failing', label: 'Failing first' },
+              ],
+            },
+          ],
+        },
+        {
+          type: 'submenu',
+          label: 'Filter',
+          icon: 'funnel-simple',
+          items: [
+            { type: 'checkbox', label: 'Breaking changes', defaultChecked: true },
+            { type: 'checkbox', label: 'Dangerous changes' },
+          ],
+        },
+        {
+          type: 'submenu',
+          label: 'Export',
+          icon: 'upload-simple',
+          subtitle: 'Coming later',
+          disabled: true,
+          items: [{ label: 'CSV' }],
+        },
+        { type: 'divider' },
+        { label: 'Settings', icon: 'gear' },
+      ]}
+    />
   );
 }
 
