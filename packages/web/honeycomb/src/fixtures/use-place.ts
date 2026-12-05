@@ -21,13 +21,15 @@ function useStoredCollapsed() {
 /**
  * Stands in for a router in flow and screen previews: where the person is in each scope, the
  * Sidebar entries wired to go there, and whether the sidebar is collapsed (kept across reloads).
+ * `start` is the page the starting scope opens on, its first page by default.
  */
-export function usePlace(scope: Scope) {
+export function usePlace(scope: Scope, start?: Location) {
   const [collapsed, setCollapsed] = useStoredCollapsed();
   const [locations, setLocations] = useState<Record<Scope, Location>>({
     organization: home('organization'),
     project: home('project'),
     target: home('target'),
+    ...(start ? { [scope]: start } : {}),
   });
   const location = locations[scope];
 

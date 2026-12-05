@@ -17,7 +17,7 @@ import { useFoundryTheme } from '../fixtures/use-foundry-theme';
 import { home, usePlace, type Location } from '../fixtures/use-place';
 import { Header, headerOffset } from '../header/header';
 import { Navigator, type NavigatorPlace, type NavigatorView } from '../navigator/navigator';
-import { PageToolbar } from '../page-toolbar/page-toolbar';
+import { PageToolbar, type PageToolbarProps } from '../page-toolbar/page-toolbar';
 import { SearchTrigger } from '../search-trigger/search-trigger';
 import { useShortcut } from '../shortcut/use-shortcut';
 import { Sidebar } from '../sidebar/sidebar';
@@ -27,8 +27,12 @@ import * as styles from './shell.preview.css';
 type FixtureShellProps = {
   /** Where the person starts. The Navigator moves them from there. */
   scope: Scope;
+  /** The page they start on, the scope's first page by default. */
+  startOn?: Location;
   /** Marks unseen activity on the bell. */
   unseen?: boolean;
+  /** The page's main action, in the PageToolbar. */
+  action?: PageToolbarProps['action'];
   /** The page, on one of the page layouts, given the chrome and where the person is. */
   children: (chrome: FixtureChrome, location: Location, scope: Scope) => ReactNode;
 };
@@ -40,7 +44,13 @@ const start = (scope: Scope): Partial<NavigatorPlace> =>
   scope === 'organization' ? {} : contexts[scope];
 
 /** The Header, Sidebar and PageToolbar on fixture data, for screen and flow previews. Not a component to ship. */
-export function FixtureShell({ scope, unseen = false, children }: FixtureShellProps): ReactElement {
+export function FixtureShell({
+  scope,
+  startOn,
+  unseen = false,
+  action,
+  children,
+}: FixtureShellProps): ReactElement {
   const [organization, setOrganization] = useState<string>(contexts.organization.project);
   const [place, setPlace] = useState(() => start(scope));
   const [started, setStarted] = useState(scope);
@@ -57,7 +67,7 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
     setCollapsed,
     items,
     footerItems,
-  } = usePlace(here);
+  } = usePlace(here, startOn);
   const [theme, setTheme] = useState<UserMenuTheme>('system');
   const setFoundryTheme = useFoundryTheme();
   const noop = () => {};
@@ -285,6 +295,7 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
         onCreateGroup: name => pins.createGroupWith(name, page),
       }}
       onCopyLink={noop}
+      action={action}
     />
   );
 

@@ -77,7 +77,7 @@ export default defineConfig({
       ],
     },
     { label: 'Flows', children: [{ label: 'MovingAround' }] },
-    { label: 'Screens', children: [{ label: 'Shell' }] },
+    { label: 'Screens', children: [{ label: 'Shell' }, { label: 'Layouts' }] },
     {
       label: 'Forms',
       children: [
