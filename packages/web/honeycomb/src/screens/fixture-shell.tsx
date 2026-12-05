@@ -8,9 +8,9 @@ import { ContextButton } from '../context-button/context-button';
 import type { FeedbackFormProps } from '../feedback-panel/feedback-form';
 import { FeedbackPanel } from '../feedback-panel/feedback-panel';
 import { contexts, links, organizations, user } from '../fixtures/account';
-import { activityFor, attentionCount } from '../fixtures/activity';
+import { activityFor, attentionCount, destinations } from '../fixtures/activity';
 import type { Scope } from '../fixtures/navigation';
-import { pageId, pageOf, scopeOf, usePins } from '../fixtures/pins';
+import { pageId, pageOf, scopeOf, usePins, type PinnedPage } from '../fixtures/pins';
 import { docs, memberships, projectsOf } from '../fixtures/places';
 import { everything, search } from '../fixtures/search';
 import { useFoundryTheme } from '../fixtures/use-foundry-theme';
@@ -97,14 +97,20 @@ export function FixtureShell({
   const [tab, setTab] = useState('all');
   const pins = usePins(organization);
   const page = pageId({ project: place.project, target: place.target, location });
-  // Where a pin or a search result goes: a pinned page to that page, anything else to its place.
+  const goTo = (to: PinnedPage) => {
+    setPlace({ project: to.project, target: to.target });
+    openLocation(scopeOf(to), to.location);
+  };
+  // Where a pin or a search result goes: a page to that page, a place to the page the person is on.
   const openItem = (id: string) => {
     const pinned = pageOf(id);
+    const found = everything(organization).find(at => at.id === id);
     if (pinned) {
-      setPlace({ project: pinned.project, target: pinned.target });
-      openLocation(scopeOf(pinned), pinned.location);
+      goTo(pinned);
+    } else if (found?.location) {
+      goTo({ ...found.place, location: found.location });
     } else {
-      setPlace(everything(organization).find(at => at.id === id)?.place ?? {});
+      setPlace(found?.place ?? {});
     }
   };
   const [navigating, setNavigating] = useState(false);
@@ -243,7 +249,12 @@ export function FixtureShell({
         attention={quiet ? undefined : attentionCount}
         now={quiet ? [] : activity.now}
         groups={quiet ? [] : activity.groups}
-        onOpenEntry={noop}
+        onOpenEntry={entry => {
+          const to = destinations[entry.id];
+          if (to) {
+            goTo(to);
+          }
+        }}
         onMarkAllSeen={() => setSeen(true)}
         onSettings={noop}
         whatsNew={{ href: '#whats-new' }}

@@ -10,6 +10,8 @@ export const page = style([
     flexDirection: 'column',
     height: '100%',
     minHeight: 0,
+    // Keeps the sticky toolbar's layer inside the page, under the panels and dialogs that open over it.
+    isolation: 'isolate',
     background: vars.bg.canvas,
   }),
 ]);

@@ -1,10 +1,13 @@
 import type { CommandMenuGroup, CommandMenuItem } from '../command-menu/command-menu';
 import type { NavigatorPlace } from '../navigator/navigator';
 import { projectsOf } from './places';
+import type { Location } from './use-place';
 
 export type SearchResult = CommandMenuItem & {
   /** Where choosing it goes. Left out for the organization's own pages. */
   place?: NavigatorPlace;
+  /** The page of that place it opens. Left out, the place keeps the page the person was on. */
+  location?: Location;
   /** Other words it is found by. */
   keywords?: string[];
 };
@@ -21,6 +24,15 @@ const saved = (
   type,
   subtitle: 'storefront-api / production',
   place: { project: 'storefront-api', target: 'production', graph: 'default' },
+});
+
+const projectsPage = (organization: string): SearchResult => ({
+  id: 'page:projects',
+  icon: 'cube',
+  title: 'Projects',
+  subtitle: organization,
+  type: 'Page',
+  location: { section: 'Projects' },
 });
 
 /** Everything ⌘K can find in an organization: its places, a few pages and a few saved things. */
@@ -57,23 +69,14 @@ export function everything(organization: string): SearchResult[] {
   ]);
 
   if (organization !== 'acme') {
-    return [
-      {
-        id: 'page:projects',
-        icon: 'cube',
-        title: 'Projects',
-        subtitle: organization,
-        type: 'Page',
-      },
-      ...places,
-    ];
+    return [projectsPage(organization), ...places];
   }
 
   return [
     saved('insights:ios', 'chart-line-up', 'Insights · iOS clients, last 7 days', 'Insights'),
     saved('alert:p95', 'bell-ringing', 'Alert · p95 latency over 800ms', 'Alert rule'),
     saved('check:users', 'check-circle', 'Check · users subgraph', 'Check'),
-    { id: 'page:projects', icon: 'cube', title: 'Projects', subtitle: organization, type: 'Page' },
+    projectsPage(organization),
     {
       id: 'page:cdn',
       icon: 'globe',
@@ -81,6 +84,7 @@ export function everything(organization: string): SearchResult[] {
       subtitle: 'storefront-api / production',
       type: 'Page',
       keywords: ['connect'],
+      location: { section: 'Schema', page: 'CDN' },
       place: { project: 'storefront-api', target: 'production', graph: 'default' },
     },
     {
@@ -90,6 +94,7 @@ export function everything(organization: string): SearchResult[] {
       subtitle: 'storefront-api',
       type: 'Page',
       keywords: ['version', 'upgrade'],
+      location: { section: 'Composition' },
       place: { project: 'storefront-api' },
     },
     ...places,

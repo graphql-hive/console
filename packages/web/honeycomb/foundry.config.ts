@@ -76,7 +76,7 @@ export default defineConfig({
         { label: 'MenuTabs' },
       ],
     },
-    { label: 'Flows', children: [{ label: 'MovingAround' }] },
+    { label: 'Flows', children: [{ label: 'MovingAround' }, { label: 'Tasks' }] },
     { label: 'Screens', children: [{ label: 'Shell' }, { label: 'Layouts' }] },
     {
       label: 'Forms',

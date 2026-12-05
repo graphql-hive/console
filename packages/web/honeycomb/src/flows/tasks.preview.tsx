@@ -1,0 +1,45 @@
+import type { ReactElement } from 'react';
+import { createPreview, type NavPath } from 'react-foundry';
+import type { Scope } from '../fixtures/navigation';
+import type { Location } from '../fixtures/use-place';
+import { PageHead } from '../page-head/page-head';
+import { PageWide } from '../page/page';
+import { FixtureShell } from '../screens/fixture-shell';
+
+export const nav: NavPath = 'Flows/Tasks';
+
+type TaskProps = { scope: Scope; startOn?: Location; unseen?: boolean };
+
+/** The working shell on a page that only says where the person is, so a task's end can be seen. */
+function Task({ scope, startOn, unseen }: TaskProps): ReactElement {
+  return (
+    <FixtureShell scope={scope} startOn={startOn} unseen={unseen}>
+      {(chrome, location) => (
+        <PageWide
+          {...chrome}
+          head={
+            <PageHead
+              titleKind="name"
+              overline={location.page ? location.section : undefined}
+              title={location.page ?? location.section}
+            />
+          }
+        >
+          {null}
+        </PageWide>
+      )}
+    </FixtureShell>
+  );
+}
+
+export const FindAPage = createPreview(() => <Task scope="organization" />);
+
+export const PinAPage = createPreview(() => (
+  <Task scope="target" startOn={{ section: 'Insights', page: 'Operations' }} />
+));
+
+export const TwoTargets = createPreview(() => (
+  <Task scope="target" startOn={{ section: 'Checks', page: 'Checks' }} />
+));
+
+export const NewActivity = createPreview(() => <Task scope="organization" unseen />);

@@ -3,6 +3,7 @@ import type {
   ActivityFilter,
   ActivityGroup,
 } from '../activity-panel/activity-panel';
+import type { PinnedPage } from './pins';
 
 type Logged = ActivityEntry & { kind: 'schema' | 'org'; attention?: boolean };
 
@@ -117,3 +118,18 @@ export function activityFor(
     })),
   };
 }
+
+const production = { project: 'storefront-api', target: 'production' };
+const staging = { project: 'storefront-api', target: 'staging' };
+
+/** The page opening an entry goes to, by the entry's id. */
+export const destinations: Record<string, PinnedPage> = {
+  'alert-firing': { ...production, location: { section: 'Metric Alerts', page: 'History' } },
+  'channel-failing': { location: { section: 'Notifications', page: 'Channels' } },
+  'compose-failed': { ...staging, location: { section: 'Schema', page: 'History' } },
+  'check-breaking': { ...production, location: { section: 'Checks', page: 'Checks' } },
+  published: { ...staging, location: { section: 'Schema', page: 'History' } },
+  'proposal-approved': { ...production, location: { section: 'Schema', page: 'Proposals' } },
+  'alert-recovered': { ...production, location: { section: 'Metric Alerts', page: 'History' } },
+  'member-joined': { location: { section: 'Membership', page: 'Members' } },
+};
