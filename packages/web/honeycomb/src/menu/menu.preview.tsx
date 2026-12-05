@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Button } from '../button/button';
 import { Menu, MenuSectionHead } from './menu';
-import { MenuEmptyState, MenuFooter, MenuHint, MenuPanelHead, MenuSkeletonRow } from './menu-panel';
+import { MenuEmptyState, MenuFooter, MenuPanelHead, MenuSkeletonRow } from './menu-panel';
 import * as foundations from '../foundations/foundations.css';
 import * as preview from './menu.preview.css';
 
@@ -188,10 +188,7 @@ export const Submenus = createPreview(() => (
 export const PanelParts = createPreview(() => (
   <div className={foundations.page}>
     <div className={preview.panel}>
-      <MenuPanelHead
-        tag="the-guild"
-        action={<Button iconOnly icon="dots-three" label="More" variant="ghost" size="sm" />}
-      >
+      <MenuPanelHead tag="the-guild" action={{ icon: 'dots-three', label: 'More' }}>
         Projects
       </MenuPanelHead>
       <div className={preview.body}>
@@ -203,11 +200,7 @@ export const PanelParts = createPreview(() => (
         <MenuEmptyState
           icon="cube"
           title="No projects yet"
-          action={
-            <Button variant="soft" size="sm">
-              New project
-            </Button>
-          }
+          action={{ label: 'New project', onClick: noop }}
         >
           A project is one GraphQL API. Create one to get targets for production, staging and
           development.
@@ -216,10 +209,13 @@ export const PanelParts = createPreview(() => (
           Targets show up here once a project exists.
         </MenuEmptyState>
       </div>
-      <MenuFooter end={<MenuHint keys={['esc']}>close</MenuHint>}>
-        <MenuHint keys={['↑', '↓']}>move</MenuHint>
-        <MenuHint keys={['↵']}>open</MenuHint>
-      </MenuFooter>
+      <MenuFooter
+        hints={[
+          { keys: ['↑', '↓'], label: 'move' },
+          { keys: ['↵'], label: 'open' },
+        ]}
+        endHint={{ keys: ['esc'], label: 'close' }}
+      />
     </div>
   </div>
 ));

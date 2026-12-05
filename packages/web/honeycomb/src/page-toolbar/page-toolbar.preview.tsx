@@ -1,6 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { usePins } from '../fixtures/pins';
-import { MenuItem } from '../menu/menu';
+import type { MenuItems } from '../menu/menu';
 import { PageToolbar, type PageToolbarProps } from './page-toolbar';
 import * as foundations from '../foundations/foundations.css';
 import * as preview from './page-toolbar.preview.css';
@@ -10,15 +10,11 @@ export const nav: NavPath = 'Navigation/PageToolbar';
 const page = 'page:insights';
 const noop = () => {};
 
-const steps = (
-  <>
-    <MenuItem onClick={noop}>Request changes</MenuItem>
-    <MenuItem onClick={noop}>Back to draft</MenuItem>
-    <MenuItem tone="danger" onClick={noop}>
-      Close proposal
-    </MenuItem>
-  </>
-);
+const steps: MenuItems = [
+  { label: 'Request changes', onSelect: noop },
+  { label: 'Back to draft', onSelect: noop },
+  { label: 'Close proposal', tone: 'danger', onSelect: noop },
+];
 
 const actions: Record<
   string,
@@ -34,10 +30,10 @@ const actions: Record<
     action: {
       label: 'Approve',
       onClick: noop,
-      split: { label: 'Other steps', menu: steps },
+      split: { label: 'Other steps', items: steps },
     },
   },
-  menu: { menuAction: { label: 'Change stage', menu: steps } },
+  menu: { menuAction: { label: 'Change stage', items: steps } },
 };
 
 function Stage({ show, tools = true }: { show: keyof typeof actions; tools?: boolean }) {

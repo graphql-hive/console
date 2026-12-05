@@ -12,7 +12,7 @@ export {
   type BlockMessageKind,
   type BlockMessageProps,
 } from './block-message/block-message';
-export { Button, type ButtonProps, type ButtonSplit } from './button/button';
+export { Button, type ButtonAction, type ButtonProps, type ButtonSplit } from './button/button';
 export { Card, type CardProps } from './card/card';
 export { Checkbox, type CheckboxProps } from './checkbox/checkbox';
 export {
@@ -42,7 +42,7 @@ export { Header, headerOffset, type HeaderProps } from './header/header';
 export { Icon, iconNames, type IconName, type IconProps } from './icon/icon';
 export { Input, type InputProps } from './input/input';
 export { Kbd, KeyCombo, type KbdProps, type KeyComboProps } from './kbd/kbd';
-export { Link, type LinkKind, type LinkProps } from './link/link';
+export { Link, type LinkAction, type LinkKind, type LinkProps } from './link/link';
 export { Logo, type LogoProps } from './logo/logo';
 export { MarginNote, type MarginNoteProps } from './margin-note/margin-note';
 export {
@@ -70,6 +70,7 @@ export {
   type MenuItemAction,
   type MenuItemEntry,
   type MenuItemProps,
+  type MenuItems,
   type MenuLinkEntry,
   type MenuLinkProps,
   type MenuProps,
@@ -88,11 +89,18 @@ export {
   MenuSkeletonRow,
   type MenuEmptyStateProps,
   type MenuFooterProps,
+  type MenuHintEntry,
   type MenuHintProps,
   type MenuPanelHeadProps,
   type MenuSkeletonRowProps,
 } from './menu/menu-panel';
-export { MenuTab, MenuTabs, type MenuTabProps, type MenuTabsProps } from './menu-tabs/menu-tabs';
+export {
+  MenuTab,
+  MenuTabs,
+  type MenuTabEntry,
+  type MenuTabProps,
+  type MenuTabsProps,
+} from './menu-tabs/menu-tabs';
 export {
   Navigator,
   type NavigatorGraph,
@@ -132,6 +140,7 @@ export {
 export {
   Segment,
   SegmentedControl,
+  type SegmentedControlOption,
   type SegmentedControlProps,
   type SegmentProps,
 } from './segmented-control/segmented-control';
@@ -153,6 +162,7 @@ export {
   type TabListProps,
   type TabPanelProps,
   type TabProps,
+  type TabEntry,
   type TabsProps,
 } from './tabs/tabs';
 export { Tag, type TagProps } from './tag/tag';

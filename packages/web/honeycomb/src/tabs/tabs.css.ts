@@ -5,6 +5,12 @@ import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import * as reset from '../styles/reset.css';
 
+/** The tabs and, under them, what the picked tab shows. */
+export const root = style([
+  reset.box,
+  layered({ display: 'flex', flexDirection: 'column', gap: vars.space[4] }),
+]);
+
 // The divider is drawn inside the list's bottom edge, so the active tab's bar sits on top of it.
 export const underlineList = style([
   reset.box,

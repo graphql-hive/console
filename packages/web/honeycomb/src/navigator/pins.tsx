@@ -12,17 +12,9 @@ import { Button } from '../button/button';
 import { Count } from '../count/count';
 import { Dialog } from '../dialog/dialog';
 import { Icon, type IconName } from '../icon/icon';
-import {
-  ItemEnd,
-  Menu,
-  MenuDivider,
-  MenuItem,
-  MenuSectionHead,
-  rowAttributes,
-  RowContent,
-} from '../menu/menu';
-import { MenuEmptyState, MenuFooter, MenuHint } from '../menu/menu-panel';
-import { Segment, SegmentedControl } from '../segmented-control/segmented-control';
+import { ItemEnd, Menu, rowAttributes, RowContent } from '../menu/menu';
+import { MenuEmptyState, MenuFooter } from '../menu/menu-panel';
+import { SegmentedControl } from '../segmented-control/segmented-control';
 import { Tooltip } from '../tooltip/tooltip';
 import * as menuStyles from '../menu/menu.css';
 import * as navigatorStyles from './navigator.css';
@@ -520,34 +512,35 @@ export function PinsView({
               <Icon name="dots-three" />
             </button>
           }
-        >
-          <MenuSectionHead>{group.name}</MenuSectionHead>
-          <MenuItem icon="pencil-simple" onClick={() => setNaming(group.id)}>
-            Rename
-          </MenuItem>
-          <MenuDivider />
-          <MenuItem
-            icon="users"
-            disabled
-            subtitle="Teammates see a live, read-only copy"
-            type="Later"
-          >
-            Share with team
-          </MenuItem>
-          <MenuDivider />
-          <MenuItem
-            icon="x"
-            tone="danger"
-            subtitle={
-              group.pins.length === 0
-                ? 'It has no pins'
-                : `Also removes its ${group.pins.length} ${group.pins.length === 1 ? 'pin' : 'pins'}`
-            }
-            onClick={() => setDeleting(group)}
-          >
-            Delete group
-          </MenuItem>
-        </Menu>
+          items={[
+            {
+              type: 'group',
+              label: group.name,
+              items: [
+                { label: 'Rename', icon: 'pencil-simple', onSelect: () => setNaming(group.id) },
+              ],
+            },
+            { type: 'divider' },
+            {
+              label: 'Share with team',
+              icon: 'users',
+              disabled: true,
+              subtitle: 'Teammates see a live, read-only copy',
+              typeLabel: 'Later',
+            },
+            { type: 'divider' },
+            {
+              label: 'Delete group',
+              icon: 'x',
+              tone: 'danger',
+              subtitle:
+                group.pins.length === 0
+                  ? 'It has no pins'
+                  : `Also removes its ${group.pins.length} ${group.pins.length === 1 ? 'pin' : 'pins'}`,
+              onSelect: () => setDeleting(group),
+            },
+          ]}
+        />
       </div>
     );
   };
@@ -596,11 +589,12 @@ export function PinsView({
               aria-label="Show by"
               value={by}
               onValueChange={next => setBy(next as ShowBy)}
-            >
-              <Segment value="groups">Groups</Segment>
-              <Segment value="project">Project</Segment>
-              <Segment value="target">Target</Segment>
-            </SegmentedControl>
+              options={[
+                { value: 'groups', label: 'Groups' },
+                { value: 'project', label: 'Project' },
+                { value: 'target', label: 'Target' },
+              ]}
+            />
             <span className={styles.spacer} />
             {editable ? (
               newGroup
@@ -688,13 +682,14 @@ export function PinsView({
         </>
       )}
       <MenuFooter
-        end={searchKeys ? <MenuHint keys={searchKeys}>search everything</MenuHint> : undefined}
-      >
-        <MenuHint keys={['↑', '↓']}>move</MenuHint>
-        {nothing ? null : <MenuHint keys={['⌫']}>unpin</MenuHint>}
-        <MenuHint keys={['↵']}>open</MenuHint>
-        <MenuHint keys={['esc']}>back</MenuHint>
-      </MenuFooter>
+        hints={[
+          { keys: ['↑', '↓'], label: 'move' },
+          !nothing && { keys: ['⌫'], label: 'unpin' },
+          { keys: ['↵'], label: 'open' },
+          { keys: ['esc'], label: 'back' },
+        ]}
+        endHint={searchKeys ? { keys: searchKeys, label: 'search everything' } : undefined}
+      />
       <Dialog
         alert
         open={deleting !== undefined}
@@ -704,24 +699,19 @@ export function PinsView({
           }
         }}
         title={`Delete ${deleting?.name ?? 'group'}?`}
-        actions={
-          <>
-            <Button variant="secondary" onClick={() => setDeleting(undefined)}>
-              Cancel
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                if (deleting) {
-                  pins.onDeleteGroup(deleting);
-                }
-                setDeleting(undefined);
-              }}
-            >
-              Delete group
-            </Button>
-          </>
-        }
+        actions={[
+          { label: 'Cancel', variant: 'secondary', onClick: () => setDeleting(undefined) },
+          {
+            label: 'Delete group',
+            variant: 'danger',
+            onClick: () => {
+              if (deleting) {
+                pins.onDeleteGroup(deleting);
+              }
+              setDeleting(undefined);
+            },
+          },
+        ]}
       >
         {deleting && deleting.pins.length > 0
           ? `Its ${deleting.pins.length} ${deleting.pins.length === 1 ? 'pin is' : 'pins are'} removed with it. The pages themselves stay where they are.`

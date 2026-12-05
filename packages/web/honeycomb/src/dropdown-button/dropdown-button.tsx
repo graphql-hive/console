@@ -1,6 +1,7 @@
 import { forwardRef, type ReactNode } from 'react';
 import { Button as BaseButton } from '@base-ui/react/button';
 import { Icon, type IconName } from '../icon/icon';
+import { Menu, type MenuItems, type MenuProps } from '../menu/menu';
 import * as styles from './dropdown-button.css';
 
 export type DropdownButtonProps = Omit<BaseButton.Props, 'className' | 'style' | 'children'> & {
@@ -12,19 +13,23 @@ export type DropdownButtonProps = Omit<BaseButton.Props, 'className' | 'style' |
   size?: 'md' | 'sm';
   /** An icon before the label. */
   icon?: IconName;
+  /** The rows of the menu the button opens. Leave it out to use the button as another floating element's trigger. */
+  items?: MenuItems;
+  /** Which edge of the button the menu lines up with. */
+  align?: MenuProps['align'];
   /** The label: what is picked, or what the menu holds. */
   children: ReactNode;
 };
 
 /**
- * The trigger of a menu or a select: a label and a caret. Pass it to `Menu` as its `trigger`, and
- * it shows its open state while the menu is showing.
+ * A label and a caret that opens a menu of `items`. It shows its open state while the menu is
+ * showing.
  */
 export const DropdownButton = forwardRef<HTMLElement, DropdownButtonProps>(function DropdownButton(
-  { variant = 'raised', size = 'md', icon, children, ...rest },
+  { variant = 'raised', size = 'md', icon, items, align = 'start', children, ...rest },
   ref,
 ) {
-  return (
+  const button = (
     <BaseButton ref={ref} {...rest} className={styles.button({ variant, size })}>
       {icon ? (
         <span className={styles.icon}>
@@ -37,4 +42,6 @@ export const DropdownButton = forwardRef<HTMLElement, DropdownButtonProps>(funct
       </span>
     </BaseButton>
   );
+
+  return items ? <Menu trigger={button} align={align} items={items} /> : button;
 });

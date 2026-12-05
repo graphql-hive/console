@@ -6,11 +6,17 @@ is shown, use Tabs with `variant="track"`, which looks the same and is announced
 - One segment is always selected. Pressing the selected segment again does nothing.
 - `aria-label` is required, and names the group: "Time range".
 - `size="sm"` is for filters and rows of page controls.
-- A segment with only an icon needs a `label`.
+- `iconOnly` shows the icon alone. The `label` still names the segment for assistive technology.
 
 ```tsx
-<SegmentedControl aria-label="Time range" size="sm" value={range} onValueChange={setRange}>
-  <Segment value="1h">1h</Segment>
-  <Segment value="7d">7d</Segment>
-</SegmentedControl>
+<SegmentedControl
+  aria-label="Time range"
+  size="sm"
+  value={range}
+  onValueChange={setRange}
+  options={[
+    { value: '1h', label: '1h' },
+    { value: '7d', label: '7d' }
+  ]}
+/>
 ```

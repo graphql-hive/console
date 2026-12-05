@@ -2,7 +2,7 @@ import { forwardRef, type ReactElement, type ReactNode } from 'react';
 import { Button as BaseButton } from '@base-ui/react/button';
 import { Icon, type IconName } from '../icon/icon';
 import { KeyCombo } from '../kbd/kbd';
-import { Menu } from '../menu/menu';
+import { Menu, type MenuItems } from '../menu/menu';
 import * as styles from './button.css';
 
 type Shared = Omit<BaseButton.Props, 'className' | 'style' | 'children'> & {
@@ -16,6 +16,8 @@ export type ButtonSplit = {
   /** A 12px icon, a caret by default. */
   icon?: IconName;
   /** Menu rows. The segment opens them in a Menu under the button's end. */
+  items?: MenuItems;
+  /** Menu rows as elements. `items` replaces this. */
   menu?: ReactNode;
   /** For a segment that does something other than open a menu. */
   onClick?: () => void;
@@ -45,6 +47,15 @@ type IconOnlyButtonProps = Shared & {
 };
 
 export type ButtonProps = LabelButtonProps | IconOnlyButtonProps;
+
+/** A button given as data, for a component that draws its own buttons. */
+export type ButtonAction = {
+  label: ReactNode;
+  onClick: () => void;
+  variant?: Shared['variant'];
+  icon?: IconName;
+  disabled?: boolean;
+};
 
 /**
  * A button. Disabled is the resting look at half opacity; pass `focusableWhenDisabled` and pair
@@ -108,8 +119,8 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(props
   return (
     <span className={styles.split}>
       {button}
-      {split.menu ? (
-        <Menu trigger={segment} align="end">
+      {split.items || split.menu ? (
+        <Menu trigger={segment} align="end" items={split.items}>
           {split.menu}
         </Menu>
       ) : (

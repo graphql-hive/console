@@ -27,7 +27,8 @@ for the keys.
 ## Split
 
 `split` adds a second click target at the end, usually a menu of other ways to do the same thing.
-Give it `menu` rows to open them in a Menu, or an `onClick` for a segment that does something else.
+Give it `items`, the same entries `Menu` takes, to open them in a menu, or an `onClick` for a
+segment that does something else.
 
 ## Disabled
 

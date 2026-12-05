@@ -1,8 +1,8 @@
-import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { Button, type ButtonSplit } from '../button/button';
 import { DropdownButton } from '../dropdown-button/dropdown-button';
 import type { IconName } from '../icon/icon';
-import { Menu } from '../menu/menu';
+import type { MenuItems } from '../menu/menu';
 import { PinButton, type PinButtonProps } from '../pin-button/pin-button';
 import { Tooltip } from '../tooltip/tooltip';
 import * as styles from './page-toolbar.css';
@@ -27,7 +27,12 @@ export type PageToolbarProps = {
   /** A second page action before the main one, such as Edit layout. Only shown with `action`. */
   secondaryAction?: PageToolbarAction;
   /** In the main action's place, when the page has several steps and no main one. */
-  menuAction?: { label: string; icon?: IconName; disabled?: boolean; menu: ReactNode };
+  menuAction?: {
+    label: string;
+    icon?: IconName;
+    disabled?: boolean;
+    items: MenuItems;
+  };
 };
 
 /** The floating toolbar at the top right of every page: Pin page, Copy link and the page's actions. */
@@ -92,16 +97,15 @@ export function PageToolbar({
           {action.label}
         </Button>
       ) : menuAction ? (
-        <Menu
+        <DropdownButton
+          size="sm"
           align="end"
-          trigger={
-            <DropdownButton size="sm" icon={menuAction.icon} disabled={menuAction.disabled}>
-              {menuAction.label}
-            </DropdownButton>
-          }
+          icon={menuAction.icon}
+          disabled={menuAction.disabled}
+          items={menuAction.items}
         >
-          {menuAction.menu}
-        </Menu>
+          {menuAction.label}
+        </DropdownButton>
       ) : null}
     </div>
   );

@@ -1,6 +1,5 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { iconNames } from '../icon/icon';
-import { MenuItem } from '../menu/menu';
 import { Row } from '../row/row';
 import { Stack } from '../stack/stack';
 import { Button } from './button';
@@ -144,12 +143,10 @@ export const Split = createPreview(() => (
               size={size}
               split={{
                 label: 'More ways to publish',
-                menu: (
-                  <>
-                    <MenuItem icon="upload-simple">Publish to staging</MenuItem>
-                    <MenuItem icon="clock-counter-clockwise">Schedule</MenuItem>
-                  </>
-                ),
+                items: [
+                  { label: 'Publish to staging', icon: 'upload-simple' },
+                  { label: 'Schedule', icon: 'clock-counter-clockwise' },
+                ],
               }}
             >
               {variant}

@@ -1,25 +1,11 @@
 import { useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
-import { Button } from '../button/button';
 import type { IconName } from '../icon/icon';
 import { Link, type LinkProps } from '../link/link';
-import {
-  Menu,
-  MenuItem,
-  MenuSectionHead,
-  rowAttributes,
-  RowContent,
-  type RowProps,
-} from '../menu/menu';
-import {
-  MenuEmptyState,
-  MenuFooter,
-  MenuHint,
-  MenuPanelHead,
-  MenuSkeletonRow,
-} from '../menu/menu-panel';
-import { Segment, SegmentedControl } from '../segmented-control/segmented-control';
+import { MenuSectionHead, rowAttributes, RowContent, type RowProps } from '../menu/menu';
+import { MenuEmptyState, MenuFooter, MenuPanelHead, MenuSkeletonRow } from '../menu/menu-panel';
+import { SegmentedControl } from '../segmented-control/segmented-control';
 import * as floating from '../floating/floating.css';
 import * as menuStyles from '../menu/menu.css';
 import * as styles from './activity-panel.css';
@@ -205,27 +191,14 @@ export function ActivityPanel({
           >
             <MenuPanelHead
               tag={organization}
-              action={
-                <Menu
-                  align="end"
-                  trigger={
-                    <Button
-                      iconOnly
-                      variant="ghost"
-                      size="sm"
-                      icon="dots-three"
-                      label="More actions"
-                    />
-                  }
-                >
-                  <MenuItem icon="check" onClick={onMarkAllSeen}>
-                    Mark all as seen
-                  </MenuItem>
-                  <MenuItem icon="gear" onClick={onSettings}>
-                    Activity settings
-                  </MenuItem>
-                </Menu>
-              }
+              action={{
+                icon: 'dots-three',
+                label: 'More actions',
+                items: [
+                  { label: 'Mark all as seen', icon: 'check', onSelect: onMarkAllSeen },
+                  { label: 'Activity settings', icon: 'gear', onSelect: onSettings },
+                ],
+              }}
             >
               Activity
             </MenuPanelHead>
@@ -235,14 +208,17 @@ export function ActivityPanel({
                 aria-label="Show"
                 value={filter}
                 onValueChange={next => onFilterChange(next as ActivityFilter)}
-              >
-                <Segment value="all">{names.all}</Segment>
-                <Segment value="needs attention" count={attention || undefined}>
-                  {names['needs attention']}
-                </Segment>
-                <Segment value="schema">{names.schema}</Segment>
-                <Segment value="org">{names.org}</Segment>
-              </SegmentedControl>
+                options={[
+                  { value: 'all', label: names.all },
+                  {
+                    value: 'needs attention',
+                    label: names['needs attention'],
+                    count: attention || undefined,
+                  },
+                  { value: 'schema', label: names.schema },
+                  { value: 'org', label: names.org },
+                ]}
+              />
             </div>
             <div className={styles.rule} />
             <div ref={body} className={styles.body} aria-busy={loading}>
@@ -306,18 +282,13 @@ export function ActivityPanel({
               )}
             </div>
             <MenuFooter
-              end={
-                whatsNew ? (
-                  <Link kind="internal" {...whatsNew}>
-                    What’s new
-                  </Link>
-                ) : undefined
-              }
-            >
-              <MenuHint keys={['↑', '↓']}>move</MenuHint>
-              <MenuHint keys={['↵']}>open</MenuHint>
-              <MenuHint keys={['esc']}>close</MenuHint>
-            </MenuFooter>
+              hints={[
+                { keys: ['↑', '↓'], label: 'move' },
+                { keys: ['↵'], label: 'open' },
+                { keys: ['esc'], label: 'close' },
+              ]}
+              link={whatsNew ? { ...whatsNew, label: 'What’s new' } : undefined}
+            />
           </BasePopover.Popup>
         </BasePopover.Positioner>
       </BasePopover.Portal>

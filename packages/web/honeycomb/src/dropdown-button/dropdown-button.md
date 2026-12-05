@@ -1,12 +1,13 @@
-The trigger of a menu or a select: a label and a caret. It opens nothing by itself. Pass it to
-`Menu` as the `trigger`.
+A label and a caret that opens a menu. Pass the menu's rows as `items`, the same entries `Menu`
+takes.
 
 ```tsx
-<Menu trigger={<DropdownButton>Operations & clients</DropdownButton>}>
-  <MenuItem>Operations</MenuItem>
-  <MenuItem>Clients</MenuItem>
-</Menu>
+<DropdownButton items={[{ type: 'radio', value: view, onValueChange: setView, options: views }]}>
+  Operations & clients
+</DropdownButton>
 ```
+
+Without `items` it opens nothing by itself, and can be the `trigger` of a Popover.
 
 ## Which style
 
@@ -22,6 +23,6 @@ do it.
 
 ## States
 
-- While its menu is showing, the button keeps its hover fill and takes an edge. `Menu` sets this.
+- While its menu is showing, the button keeps its hover fill and takes an edge. The menu sets this.
 - Disabled is the resting look at half opacity.
 - A label too long for the room it has ends in an ellipsis. The caret always shows.

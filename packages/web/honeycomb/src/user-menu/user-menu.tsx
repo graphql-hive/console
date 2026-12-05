@@ -1,13 +1,5 @@
 import type { ReactElement } from 'react';
-import {
-  Menu,
-  MenuDivider,
-  MenuInfo,
-  MenuItem,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuSubmenu,
-} from '../menu/menu';
+import { Menu, type MenuEntry } from '../menu/menu';
 
 export type UserMenuTheme = 'light' | 'dark' | 'system';
 
@@ -69,73 +61,80 @@ export function UserMenu({
       onOpenChange={onOpenChange}
       sideOffset={sideOffset}
       wide
-    >
-      <MenuInfo subtitle={email}>{name}</MenuInfo>
-      <MenuDivider />
-      {organizations ? (
-        <MenuSubmenu icon="squares-four" label="Switch organization">
-          {organizations.map(organization => (
-            <MenuItem
-              key={organization.name}
-              selected={organization.current}
-              onClick={organization.onSelect}
-            >
-              {organization.name}
-            </MenuItem>
-          ))}
-          {onCreateOrganization ? (
-            <>
-              <MenuDivider />
-              <MenuItem trailingIcon="plus" onClick={onCreateOrganization}>
-                Create organization
-              </MenuItem>
-            </>
-          ) : null}
-        </MenuSubmenu>
-      ) : null}
-      <MenuItem icon="calendar-blank" trailingIcon="arrow-up-right" href={links.meeting}>
-        Schedule a meeting
-      </MenuItem>
-      {onProfileSettings ? (
-        <MenuItem icon="gear" onClick={onProfileSettings}>
-          Profile settings
-        </MenuItem>
-      ) : null}
-      <MenuDivider />
-      <MenuSubmenu icon="sun" label="Theme">
-        <MenuRadioGroup value={theme} onValueChange={onThemeChange}>
-          <MenuRadioItem value="light" icon="sun">
-            Light
-          </MenuRadioItem>
-          <MenuRadioItem value="dark" icon="moon">
-            Dark
-          </MenuRadioItem>
-          <MenuRadioItem value="system" icon="devices">
-            System
-          </MenuRadioItem>
-        </MenuRadioGroup>
-      </MenuSubmenu>
-      <MenuDivider />
-      <MenuItem icon="docs" trailingIcon="arrow-up-right" href={links.documentation}>
-        Documentation
-      </MenuItem>
-      {onSupport ? (
-        <MenuItem icon="lifebuoy" onClick={onSupport}>
-          Support
-        </MenuItem>
-      ) : null}
-      <MenuItem icon="warning" trailingIcon="arrow-up-right" href={links.status}>
-        Status page
-      </MenuItem>
-      <MenuDivider />
-      {onLeaveOrganization ? (
-        <MenuItem icon="user-minus" onClick={onLeaveOrganization}>
-          Leave organization
-        </MenuItem>
-      ) : null}
-      <MenuItem icon="sign-out" onClick={onLogOut}>
-        Log out
-      </MenuItem>
-    </Menu>
+      items={[
+        { type: 'info', label: name, subtitle: email },
+        { type: 'divider' },
+        organizations && {
+          type: 'submenu',
+          icon: 'squares-four',
+          label: 'Switch organization',
+          items: [
+            ...organizations.map(
+              (organization): MenuEntry => ({
+                label: organization.name,
+                selected: organization.current,
+                onSelect: organization.onSelect,
+              }),
+            ),
+            onCreateOrganization && { type: 'divider' },
+            onCreateOrganization && {
+              label: 'Create organization',
+              trailingIcon: 'plus',
+              onSelect: onCreateOrganization,
+            },
+          ],
+        },
+        {
+          label: 'Schedule a meeting',
+          icon: 'calendar-blank',
+          trailingIcon: 'arrow-up-right',
+          href: links.meeting,
+        },
+        onProfileSettings && {
+          label: 'Profile settings',
+          icon: 'gear',
+          onSelect: onProfileSettings,
+        },
+        { type: 'divider' },
+        {
+          type: 'submenu',
+          icon: 'sun',
+          label: 'Theme',
+          items: [
+            {
+              type: 'radio',
+              value: theme,
+              onValueChange: (next: UserMenuTheme) => onThemeChange(next),
+              options: [
+                { value: 'light', label: 'Light', icon: 'sun' },
+                { value: 'dark', label: 'Dark', icon: 'moon' },
+                { value: 'system', label: 'System', icon: 'devices' },
+              ],
+            },
+          ],
+        },
+        { type: 'divider' },
+        {
+          label: 'Documentation',
+          icon: 'docs',
+          trailingIcon: 'arrow-up-right',
+          href: links.documentation,
+        },
+        onSupport && { label: 'Support', icon: 'lifebuoy', onSelect: onSupport },
+        {
+          label: 'Status page',
+          icon: 'warning',
+          trailingIcon: 'arrow-up-right',
+          href: links.status,
+        },
+        { type: 'divider' },
+        onLeaveOrganization && {
+          label: 'Leave organization',
+          icon: 'user-minus',
+          onSelect: onLeaveOrganization,
+        },
+        { label: 'Log out', icon: 'sign-out', onSelect: onLogOut },
+      ]}
+    />
   );
 }

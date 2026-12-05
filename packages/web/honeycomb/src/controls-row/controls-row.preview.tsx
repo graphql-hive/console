@@ -1,6 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { DropdownButton } from '../dropdown-button/dropdown-button';
-import { Segment, SegmentedControl } from '../segmented-control/segmented-control';
+import { SegmentedControl } from '../segmented-control/segmented-control';
 import { Text } from '../text/text';
 import { ControlsRow } from './controls-row';
 import * as foundations from '../foundations/foundations.css';
@@ -31,10 +31,14 @@ export const Playground = createPreview({
           }
           trailing={
             values.trailing === 'view switcher' ? (
-              <SegmentedControl aria-label="View" defaultValue="sdl">
-                <Segment value="sdl">SDL</Segment>
-                <Segment value="types">Types</Segment>
-              </SegmentedControl>
+              <SegmentedControl
+                aria-label="View"
+                defaultValue="sdl"
+                options={[
+                  { value: 'sdl', label: 'SDL' },
+                  { value: 'types', label: 'Types' },
+                ]}
+              />
             ) : values.trailing === 'status line' ? (
               <Text variant="body-dense" tone="tertiary">
                 Compared with 3–9 Nov · Updated 2 min ago

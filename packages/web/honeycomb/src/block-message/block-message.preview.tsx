@@ -1,5 +1,4 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Link } from '../link/link';
 import { BlockMessage } from './block-message';
 import * as foundations from '../foundations/foundations.css';
 
@@ -22,7 +21,7 @@ export const Playground = createPreview({
         <BlockMessage
           kind={values.kind}
           icon={values.kind === 'empty' ? values.icon : undefined}
-          action={values.action ? <Link href="#">{values.action}</Link> : undefined}
+          action={values.action ? { label: values.action, onClick: () => undefined } : undefined}
         >
           {values.children}
         </BlockMessage>

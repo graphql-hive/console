@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { Stack } from '../stack/stack';
 import { Text } from '../text/text';
-import { Segment, SegmentedControl } from './segmented-control';
+import { SegmentedControl } from './segmented-control';
 import * as foundations from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Forms/SegmentedControl';
@@ -14,14 +14,16 @@ export const Sizes = createPreview(() => {
     <div className={foundations.page}>
       <Stack gap={4}>
         <div>
-          <SegmentedControl aria-label="View" defaultValue="insights">
-            <Segment value="insights">Insights</Segment>
-            <Segment value="checks" count={3}>
-              Checks
-            </Segment>
-            <Segment value="history">History</Segment>
-            <Segment value="traces">Traces</Segment>
-          </SegmentedControl>
+          <SegmentedControl
+            aria-label="View"
+            defaultValue="insights"
+            options={[
+              { value: 'insights', label: 'Insights' },
+              { value: 'checks', label: 'Checks', count: 3 },
+              { value: 'history', label: 'History' },
+              { value: 'traces', label: 'Traces' },
+            ]}
+          />
         </div>
         <div>
           <SegmentedControl
@@ -29,12 +31,8 @@ export const Sizes = createPreview(() => {
             size="sm"
             value={range}
             onValueChange={setRange}
-          >
-            <Segment value="1h">1h</Segment>
-            <Segment value="7d">7d</Segment>
-            <Segment value="30d">30d</Segment>
-            <Segment value="90d">90d</Segment>
-          </SegmentedControl>
+            options={['1h', '7d', '30d', '90d'].map(value => ({ value, label: value }))}
+          />
         </div>
         <Text variant="body-dense" tone="secondary">
           Selected range: {range}
@@ -48,20 +46,24 @@ export const IconsAndDisabled = createPreview(() => (
   <div className={foundations.page}>
     <Stack gap={4}>
       <div>
-        <SegmentedControl aria-label="Layout" defaultValue="list">
-          <Segment value="list" icon="list" label="List" />
-          <Segment value="grid" icon="squares-four" label="Grid" />
-        </SegmentedControl>
+        <SegmentedControl
+          aria-label="Layout"
+          defaultValue="list"
+          options={[
+            { value: 'list', label: 'List', icon: 'list', iconOnly: true },
+            { value: 'grid', label: 'Grid', icon: 'squares-four', iconOnly: true },
+          ]}
+        />
       </div>
       <div>
-        <SegmentedControl aria-label="Schema" defaultValue="sdl">
-          <Segment value="sdl" icon="code">
-            SDL
-          </Segment>
-          <Segment value="api" disabled>
-            API schema
-          </Segment>
-        </SegmentedControl>
+        <SegmentedControl
+          aria-label="Schema"
+          defaultValue="sdl"
+          options={[
+            { value: 'sdl', label: 'SDL', icon: 'code' },
+            { value: 'api', label: 'API schema', disabled: true },
+          ]}
+        />
       </div>
     </Stack>
   </div>

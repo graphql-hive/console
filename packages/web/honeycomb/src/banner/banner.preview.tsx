@@ -1,6 +1,4 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Button } from '../button/button';
-import { Link } from '../link/link';
 import { Stack } from '../stack/stack';
 import { Banner } from './banner';
 import * as foundations from '../foundations/foundations.css';
@@ -57,15 +55,15 @@ export const WithLinkActionAndDismiss = createPreview(() => (
         <Banner
           tone="warning"
           lead="Product.legacyId is deprecated"
-          link={
-            <Link kind="inline" href="#clients">
-              See clients
-            </Link>
-          }
+          link={{ href: '#clients', label: 'See clients' }}
         >
           and 4 clients still request it.
         </Banner>
-        <Banner tone="danger" lead="Check failed:" action={<Button size="sm">Review</Button>}>
+        <Banner
+          tone="danger"
+          lead="Check failed:"
+          action={{ label: 'Review', onClick: () => undefined }}
+        >
           2 breaking changes would affect production clients.
         </Banner>
         <Banner

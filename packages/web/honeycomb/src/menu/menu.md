@@ -60,6 +60,6 @@ at the end of the heading. A `divider` entry draws a line between groups.
 
 ## Panel parts
 
-`MenuPanelHead`, `MenuFooter` with `MenuHint`, `MenuEmptyState` and `MenuSkeletonRow` are for a
-panel-size popover built from menu rows. Match `MenuSkeletonRow` to the rows that will load, so the
-list doesn't jump when they arrive.
+`MenuPanelHead`, `MenuFooter`, `MenuEmptyState` and `MenuSkeletonRow` are for a panel-size popover
+built from menu rows. `MenuFooter` takes its key hints as `hints`, each `{ keys, label }`. Match
+`MenuSkeletonRow` to the rows that will load, so the list doesn't jump when they arrive.

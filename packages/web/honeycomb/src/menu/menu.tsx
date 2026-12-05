@@ -32,7 +32,7 @@ export type MenuProps = {
   /** Where focus goes when the menu closes, the trigger by default. */
   finalFocus?: BaseMenu.Popup.Props['finalFocus'];
   /** The rows, top to bottom. */
-  items?: readonly MenuEntry[];
+  items?: MenuItems;
   /** Rows as elements. `items` replaces this. */
   children?: ReactNode;
 };
@@ -642,7 +642,7 @@ export type MenuRadioEntry = {
 export type MenuSubmenuEntry = Pick<RowProps, 'icon' | 'subtitle' | 'disabled'> & {
   type: 'submenu';
   label: ReactNode;
-  items: readonly MenuEntry[];
+  items: MenuItems;
 };
 
 /** A section: an optional heading and its rows. */
@@ -650,7 +650,7 @@ export type MenuGroupEntry = Pick<MenuGroupProps, 'label' | 'count' | 'rule' | '
   type: 'group';
   /** An icon-only action at the end of the heading. */
   action?: MenuHeadActionProps;
-  items: readonly MenuEntry[];
+  items: MenuItems;
 };
 
 /** A line between groups of rows. */
@@ -675,6 +675,9 @@ export type MenuEntry =
   | MenuDividerEntry
   | MenuInfoEntry
   | MenuLinkEntry;
+
+/** A menu's rows. An entry that is `false`, `null` or `undefined` is skipped, for a row that depends on a condition. */
+export type MenuItems = readonly (MenuEntry | false | null | undefined)[];
 
 function Entry({ entry }: { entry: MenuEntry }): ReactElement {
   switch (entry.type) {
@@ -730,12 +733,6 @@ function Entry({ entry }: { entry: MenuEntry }): ReactElement {
 }
 
 /** Draws a list of entries as menu rows. Entries keep their place, so their index is their key. */
-export function MenuEntries({ items }: { items: readonly MenuEntry[] }): ReactElement {
-  return (
-    <>
-      {items.map((entry, index) => (
-        <Entry key={index} entry={entry} />
-      ))}
-    </>
-  );
+export function MenuEntries({ items }: { items: MenuItems }): ReactElement {
+  return <>{items.map((entry, index) => (entry ? <Entry key={index} entry={entry} /> : null))}</>;
 }

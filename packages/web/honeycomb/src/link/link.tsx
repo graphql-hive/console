@@ -17,6 +17,14 @@ export type LinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'className' | 'style
   children: ReactNode;
 };
 
+/**
+ * A link given as data, for a component that draws its own link. Without `href` or `render` it is a
+ * button that looks like a link.
+ */
+export type LinkAction = Pick<LinkProps, 'href' | 'render' | 'onClick' | 'target' | 'rel'> & {
+  label: ReactNode;
+};
+
 const trailing: Partial<Record<LinkKind, IconName>> = {
   internal: 'arrow-right',
   external: 'arrow-up-right',
@@ -46,3 +54,15 @@ export const Link = forwardRef<HTMLElement, LinkProps>(function Link(
     },
   });
 });
+
+/** Draws a LinkAction. */
+export const ActionLink = forwardRef<HTMLElement, { action: LinkAction; kind?: LinkKind }>(
+  function ActionLink({ action: { label, render, ...rest }, kind }, ref) {
+    const button = rest.href === undefined && !render;
+    return (
+      <Link ref={ref} kind={kind} render={button ? <button type="button" /> : render} {...rest}>
+        {label}
+      </Link>
+    );
+  },
+);

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactEleme
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Icon, type IconName } from '../icon/icon';
 import { Kbd } from '../kbd/kbd';
-import { MenuTab, MenuTabs } from '../menu-tabs/menu-tabs';
+import { MenuTabs } from '../menu-tabs/menu-tabs';
 import {
   ItemEnd,
   MenuSectionHead,
@@ -10,7 +10,7 @@ import {
   RowContent,
   type MenuItemAction,
 } from '../menu/menu';
-import { MenuEmptyState, MenuFooter, MenuHint, MenuSkeletonRow } from '../menu/menu-panel';
+import { MenuEmptyState, MenuFooter, MenuSkeletonRow } from '../menu/menu-panel';
 import * as floating from '../floating/floating.css';
 import * as styles from './command-menu.css';
 
@@ -227,13 +227,8 @@ export function CommandMenu({
                   move(0);
                 }}
                 label="Show"
-              >
-                {tabs.map(item => (
-                  <MenuTab key={item.value} value={item.value} count={item.count} countChip>
-                    {item.label}
-                  </MenuTab>
-                ))}
-              </MenuTabs>
+                tabs={tabs.map(item => ({ ...item, countChip: true }))}
+              />
             </div>
           ) : null}
           <div
@@ -320,12 +315,14 @@ export function CommandMenu({
                 )
               : null}
           </div>
-          <MenuFooter>
-            <MenuHint keys={['↑', '↓']}>navigate</MenuHint>
-            <MenuHint keys={['↵']}>open</MenuHint>
-            <MenuHint keys={['→']}>actions</MenuHint>
-            <MenuHint keys={['esc']}>close</MenuHint>
-          </MenuFooter>
+          <MenuFooter
+            hints={[
+              { keys: ['↑', '↓'], label: 'navigate' },
+              { keys: ['↵'], label: 'open' },
+              { keys: ['→'], label: 'actions' },
+              { keys: ['esc'], label: 'close' },
+            ]}
+          />
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>

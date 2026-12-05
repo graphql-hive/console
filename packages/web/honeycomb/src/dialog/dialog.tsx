@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
+import { Button, type ButtonAction } from '../button/button';
 import * as floating from '../floating/floating.css';
 import * as styles from './dialog.css';
 
@@ -12,7 +13,7 @@ export type DialogProps = {
   /** What it means and what can't be undone, in a sentence or two. */
   children?: ReactNode;
   /** Buttons at the end: Cancel (`secondary`) first, then one `primary` or `danger`. */
-  actions?: ReactNode;
+  actions?: readonly ButtonAction[];
   /**
    * For a confirmation that has to be answered. A click outside doesn't close it; Cancel and
    * <kbd>esc</kbd> still do.
@@ -40,7 +41,15 @@ export function Dialog({
           {children ? (
             <Base.Description className={styles.body}>{children}</Base.Description>
           ) : null}
-          {actions ? <div className={styles.actions}>{actions}</div> : null}
+          {actions?.length ? (
+            <div className={styles.actions}>
+              {actions.map(({ label, ...action }, index) => (
+                <Button key={index} {...action}>
+                  {label}
+                </Button>
+              ))}
+            </div>
+          ) : null}
         </Base.Popup>
       </Base.Portal>
     </Base.Root>

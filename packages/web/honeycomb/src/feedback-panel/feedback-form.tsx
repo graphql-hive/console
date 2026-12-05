@@ -11,7 +11,7 @@ import { Button } from '../button/button';
 import { Checkbox } from '../checkbox/checkbox';
 import { Field } from '../field/field';
 import { Link, type LinkProps } from '../link/link';
-import { Segment, SegmentedControl } from '../segmented-control/segmented-control';
+import { SegmentedControl } from '../segmented-control/segmented-control';
 import { Textarea } from '../textarea/textarea';
 import * as styles from './feedback-panel.css';
 
@@ -66,7 +66,7 @@ export function FeedbackForm({
   const sending = status === 'sending';
   const contextLabel = useId();
   const ownMessage = useRef<HTMLElement | null>(null);
-  const sendMore = useRef<HTMLAnchorElement>(null);
+  const sendMore = useRef<HTMLElement>(null);
   const was = useRef(status);
 
   // The form and the thanks replace each other, so focus is carried across by hand.
@@ -83,11 +83,7 @@ export function FeedbackForm({
     return (
       <BlockMessage
         kind="unavailable"
-        action={
-          <Link kind="external" {...issues}>
-            Open an issue on GitHub
-          </Link>
-        }
+        action={{ ...issues, kind: 'external', label: 'Open an issue on GitHub' }}
       >
         Tell us what to fix or build next. Message us in your shared Slack channel if you’re an
         Enterprise customer, or open an issue on GitHub.
@@ -99,20 +95,14 @@ export function FeedbackForm({
     return (
       <BlockMessage
         icon
-        action={
-          <Link
-            ref={sendMore}
-            kind="internal"
-            href="#"
-            onClick={event => {
-              event.preventDefault();
-              setMessage('');
-              onSendMore();
-            }}
-          >
-            Send more
-          </Link>
-        }
+        actionRef={sendMore}
+        action={{
+          label: 'Send more',
+          onClick: () => {
+            setMessage('');
+            onSendMore();
+          },
+        }}
       >
         Thanks. Your feedback is on its way to The Guild.
       </BlockMessage>
@@ -141,11 +131,12 @@ export function FeedbackForm({
           value={kind}
           disabled={sending}
           onValueChange={next => setKind(next as FeedbackKind)}
-        >
-          <Segment value="idea">Idea</Segment>
-          <Segment value="problem">Problem</Segment>
-          <Segment value="praise">Praise</Segment>
-        </SegmentedControl>
+          options={[
+            { value: 'idea', label: 'Idea' },
+            { value: 'problem', label: 'Problem' },
+            { value: 'praise', label: 'Praise' },
+          ]}
+        />
       </div>
       <Field
         label="Your feedback"

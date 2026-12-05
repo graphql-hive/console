@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Button } from '../button/button';
+import { Button, type ButtonAction } from '../button/button';
+import { ActionLink, type LinkAction } from '../link/link';
 import * as styles from './banner.css';
 
 export type BannerProps = {
@@ -8,10 +9,10 @@ export type BannerProps = {
   lead?: ReactNode;
   /** The rest of the sentence. */
   children: ReactNode;
-  /** A trailing link, usually `<Link kind="inline">`. */
-  link?: ReactNode;
-  /** A trailing action, usually `<Button size="sm">`. */
-  action?: ReactNode;
+  /** A trailing link. */
+  link?: LinkAction;
+  /** A trailing action, drawn as a small button. */
+  action?: ButtonAction;
   /** Shows a dismiss control and is called when it is pressed. */
   onDismiss?: () => void;
 };
@@ -33,8 +34,18 @@ export function Banner({
         {lead ? ' ' : null}
         {children}
       </p>
-      {link}
-      {action}
+      {link ? <ActionLink kind="inline" action={link} /> : null}
+      {action ? (
+        <Button
+          size="sm"
+          variant={action.variant}
+          icon={action.icon}
+          disabled={action.disabled}
+          onClick={action.onClick}
+        >
+          {action.label}
+        </Button>
+      ) : null}
       {onDismiss ? (
         <Button iconOnly variant="ghost" size="sm" icon="x" label="Dismiss" onClick={onDismiss} />
       ) : null}

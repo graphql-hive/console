@@ -9,7 +9,7 @@ import { MarginNote } from '../margin-note/margin-note';
 import { PageHead } from '../page-head/page-head';
 import { PageArticle, PageRail, PageWide } from '../page/page';
 import { PageSectionHead, SectionHead } from '../section-head/section-head';
-import { Segment, SegmentedControl } from '../segmented-control/segmented-control';
+import { SegmentedControl } from '../segmented-control/segmented-control';
 import { Stack } from '../stack/stack';
 import { Text } from '../text/text';
 import { FixtureShell } from './fixture-shell';
@@ -58,10 +58,14 @@ export const Wide = createPreview(() => (
               </>
             }
             trailing={
-              <SegmentedControl aria-label="View" defaultValue="operations">
-                <Segment value="operations">Operations</Segment>
-                <Segment value="clients">Clients</Segment>
-              </SegmentedControl>
+              <SegmentedControl
+                aria-label="View"
+                defaultValue="operations"
+                options={[
+                  { value: 'operations', label: 'Operations' },
+                  { value: 'clients', label: 'Clients' },
+                ]}
+              />
             }
           />
         }

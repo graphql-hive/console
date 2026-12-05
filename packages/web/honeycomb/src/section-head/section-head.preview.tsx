@@ -1,5 +1,5 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Segment, SegmentedControl } from '../segmented-control/segmented-control';
+import { SegmentedControl } from '../segmented-control/segmented-control';
 import { Stack } from '../stack/stack';
 import { PageSectionHead, SectionHead } from './section-head';
 import * as foundations from '../foundations/foundations.css';
@@ -26,10 +26,15 @@ export const Playground = createPreview({
           link={values.link ? { href: '#', children: 'View all' } : undefined}
           control={
             values.control ? (
-              <SegmentedControl aria-label="Time range" size="sm" defaultValue="7d">
-                <Segment value="1d">1d</Segment>
-                <Segment value="7d">7d</Segment>
-              </SegmentedControl>
+              <SegmentedControl
+                aria-label="Time range"
+                size="sm"
+                defaultValue="7d"
+                options={[
+                  { value: '1d', label: '1d' },
+                  { value: '7d', label: '7d' },
+                ]}
+              />
             ) : undefined
           }
         />

@@ -1,24 +1,38 @@
 Switches which view is shown. To set a value or filter one list, use SegmentedControl instead, even
 though the `track` variant looks the same.
 
-## Parts
+## Tabs
 
-`Tabs` holds a `TabList` and one `TabPanel` for each `Tab`. A tab and its panel share a `value`.
+Pass the tabs as `tabs`, in order. Each entry has its `value`, its `label` and the `content` it
+shows.
 
 ```tsx
-<Tabs defaultValue="operations">
-  <TabList aria-label="Insights">
-    <Tab value="operations">Operations</Tab>
-    <Tab value="clients" count={12}>
-      Clients
-    </Tab>
-  </TabList>
-  <TabPanel value="operations">...</TabPanel>
-  <TabPanel value="clients">...</TabPanel>
-</Tabs>
+<Tabs
+  aria-label="Insights"
+  defaultValue="operations"
+  tabs={[
+    { value: 'operations', label: 'Operations', content: <Operations /> },
+    { value: 'clients', label: 'Clients', count: 12, content: <Clients /> }
+  ]}
+/>
 ```
 
-Give `TabList` an `aria-label` when no visible heading names the set of tabs.
+Give `aria-label` when no visible heading names the set of tabs.
+
+## Tabs that are routes
+
+When each tab is its own page, leave `content` out and give the entry an `href`, with the router's
+link as `render`. Set `value` from the route, and render the page under the tabs yourself.
+
+```tsx
+<Tabs
+  value="checks"
+  tabs={[
+    { value: 'checks', label: 'Checks', href: checksHref, render: <RouterLink to="/checks" /> },
+    { value: 'rules', label: 'Rules', href: rulesHref, render: <RouterLink to="/rules" /> }
+  ]}
+/>
+```
 
 ## Variants
 

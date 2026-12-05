@@ -12,7 +12,6 @@ import {
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
 import { Avatar } from '../avatar/avatar';
-import { Button } from '../button/button';
 import { Count } from '../count/count';
 import { Icon } from '../icon/icon';
 import { KeyCombo } from '../kbd/kbd';
@@ -27,7 +26,7 @@ import {
   type MenuItemAction,
   type RowProps,
 } from '../menu/menu';
-import { MenuEmptyState, MenuFooter, MenuHint } from '../menu/menu-panel';
+import { MenuEmptyState, MenuFooter } from '../menu/menu-panel';
 import { SearchField } from '../search-field/search-field';
 import { useShortcut } from '../shortcut/use-shortcut';
 import { countPins, PinsView, type NavigatorPins } from './pins';
@@ -554,18 +553,15 @@ function Places({
                 icon="cube"
                 title="No projects yet"
                 action={
-                  onCreateProject ? (
-                    <Button
-                      variant="soft"
-                      size="sm"
-                      onClick={() => {
-                        onCreateProject();
-                        close();
-                      }}
-                    >
-                      Create project
-                    </Button>
-                  ) : undefined
+                  onCreateProject
+                    ? {
+                        label: 'Create project',
+                        onClick: () => {
+                          onCreateProject();
+                          close();
+                        },
+                      }
+                    : undefined
                 }
               >
                 A project is one GraphQL API. Create one to get targets for production, staging and
@@ -670,13 +666,14 @@ function Places({
         </button>
       ) : null}
       <MenuFooter
-        end={searchKeys ? <MenuHint keys={searchKeys}>search everything</MenuHint> : undefined}
-      >
-        <MenuHint keys={['↑', '↓']}>move</MenuHint>
-        <MenuHint keys={['←', '→']}>column</MenuHint>
-        <MenuHint keys={['↵']}>open</MenuHint>
-        <MenuHint keys={['esc']}>close</MenuHint>
-      </MenuFooter>
+        hints={[
+          { keys: ['↑', '↓'], label: 'move' },
+          { keys: ['←', '→'], label: 'column' },
+          { keys: ['↵'], label: 'open' },
+          { keys: ['esc'], label: 'close' },
+        ]}
+        endHint={searchKeys ? { keys: searchKeys, label: 'search everything' } : undefined}
+      />
     </div>
   );
 }
@@ -803,11 +800,13 @@ function Organizations({
           </>
         ) : null}
       </div>
-      <MenuFooter>
-        <MenuHint keys={['↑', '↓']}>move</MenuHint>
-        <MenuHint keys={['↵']}>switch</MenuHint>
-        <MenuHint keys={['esc']}>back</MenuHint>
-      </MenuFooter>
+      <MenuFooter
+        hints={[
+          { keys: ['↑', '↓'], label: 'move' },
+          { keys: ['↵'], label: 'switch' },
+          { keys: ['esc'], label: 'back' },
+        ]}
+      />
     </div>
   );
 }

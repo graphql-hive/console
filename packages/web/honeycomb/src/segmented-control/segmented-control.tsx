@@ -29,7 +29,23 @@ export type SegmentedControlProps = {
   disabled?: boolean;
   /** Names the group for assistive technology, for example "Time range". */
   'aria-label': string;
-  children: ReactNode;
+  /** The segments, in order. */
+  options?: readonly SegmentedControlOption[];
+  /** Segments as elements. `options` replaces this. */
+  children?: ReactNode;
+};
+
+export type SegmentedControlOption = {
+  value: string;
+  /** The segment's label. With `iconOnly` it only names the segment for assistive technology. */
+  label: string;
+  /** A 16px icon before the label, in the label's color. */
+  icon?: IconName;
+  /** Shows the icon alone. */
+  iconOnly?: boolean;
+  /** A number shown after the label. */
+  count?: ReactNode;
+  disabled?: boolean;
 };
 
 /**
@@ -41,6 +57,7 @@ export function SegmentedControl({
   defaultValue,
   onValueChange,
   size = 'md',
+  options,
   children,
   ...rest
 }: SegmentedControlProps): ReactElement {
@@ -76,7 +93,17 @@ export function SegmentedControl({
           onValueChange?.(String(next[0]));
         }}
       >
-        {children}
+        {options
+          ? options.map(({ label, icon, iconOnly, count, ...option }) =>
+              iconOnly && icon ? (
+                <Segment key={option.value} {...option} icon={icon} label={label} />
+              ) : (
+                <Segment key={option.value} {...option} icon={icon} count={count}>
+                  {label}
+                </Segment>
+              ),
+            )
+          : children}
         {active ? <span className={styles.thumb} /> : null}
       </ToggleGroup>
     </SizeContext.Provider>

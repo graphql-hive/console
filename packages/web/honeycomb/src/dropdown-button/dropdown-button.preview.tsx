@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { iconNames } from '../icon/icon';
-import { Menu, MenuRadioGroup, MenuRadioItem } from '../menu/menu';
 import { Row } from '../row/row';
 import { Stack } from '../stack/stack';
 import { DropdownButton, type DropdownButtonProps } from './dropdown-button';
@@ -12,18 +11,22 @@ export const nav: NavPath = 'Navigation/DropdownButton';
 
 const views = ['Operations & clients', 'Operations', 'Clients'] as const;
 
-function Views(props: Omit<DropdownButtonProps, 'children'>) {
+function Views(props: Omit<DropdownButtonProps, 'children' | 'items'>) {
   const [view, setView] = useState<string>(views[0]);
   return (
-    <Menu trigger={<DropdownButton {...props}>{view}</DropdownButton>}>
-      <MenuRadioGroup value={view} onValueChange={setView}>
-        {views.map(name => (
-          <MenuRadioItem key={name} value={name}>
-            {name}
-          </MenuRadioItem>
-        ))}
-      </MenuRadioGroup>
-    </Menu>
+    <DropdownButton
+      {...props}
+      items={[
+        {
+          type: 'radio',
+          value: view,
+          onValueChange: setView,
+          options: views.map(name => ({ value: name, label: name })),
+        },
+      ]}
+    >
+      {view}
+    </DropdownButton>
   );
 }
 
@@ -79,11 +82,18 @@ export const Styles = createPreview(() => (
 export const LongLabel = createPreview(() => (
   <div className={foundations.page}>
     <div className={preview.narrow}>
-      <Menu trigger={<DropdownButton>Operations, clients and subgraphs</DropdownButton>}>
-        <MenuRadioGroup value="all" onValueChange={() => {}}>
-          <MenuRadioItem value="all">Operations, clients and subgraphs</MenuRadioItem>
-        </MenuRadioGroup>
-      </Menu>
+      <DropdownButton
+        items={[
+          {
+            type: 'radio',
+            value: 'all',
+            onValueChange: () => {},
+            options: [{ value: 'all', label: 'Operations, clients and subgraphs' }],
+          },
+        ]}
+      >
+        Operations, clients and subgraphs
+      </DropdownButton>
     </div>
   </div>
 ));

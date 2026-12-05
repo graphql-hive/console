@@ -1,5 +1,6 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode, Ref } from 'react';
 import { Icon, type IconName } from '../icon/icon';
+import { ActionLink, type LinkAction, type LinkKind } from '../link/link';
 import * as styles from './block-message.css';
 
 export type BlockMessageKind = 'empty' | 'error' | 'no-access' | 'unavailable';
@@ -12,8 +13,10 @@ export type BlockMessageProps = {
   kind?: BlockMessageKind;
   /** `empty` has no icon unless this is on. The other kinds always have theirs. */
   icon?: boolean;
-  /** One Link under the sentence: the way forward. */
-  action?: ReactNode;
+  /** One link under the sentence: the way forward. `kind` is `internal` unless given. */
+  action?: LinkAction & { kind?: Extract<LinkKind, 'internal' | 'external' | 'add'> };
+  /** Reaches the action's element, to move focus to it. */
+  actionRef?: Ref<HTMLElement>;
   /** One or two plain sentences. */
   children: ReactNode;
 };
@@ -30,6 +33,7 @@ export function BlockMessage({
   kind = 'empty',
   icon = kind !== 'empty',
   action,
+  actionRef,
   children,
 }: BlockMessageProps): ReactElement {
   return (
@@ -41,7 +45,7 @@ export function BlockMessage({
       ) : null}
       <div className={styles.text}>
         <p className={styles.body}>{children}</p>
-        {action}
+        {action ? <ActionLink ref={actionRef} kind={action.kind} action={action} /> : null}
       </div>
     </div>
   );

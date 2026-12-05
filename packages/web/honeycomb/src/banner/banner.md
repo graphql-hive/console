@@ -16,7 +16,8 @@ banner that pushes the page down.
 </Banner>
 ```
 
-- `link` takes a trailing `<Link kind="inline">`, and `action` a trailing `<Button size="sm">`.
+- `link` is a trailing link, as `{ label, href }`, and `action` a trailing small button, as
+  `{ label, onClick }`.
 - `onDismiss` shows the dismiss control.
 
 ## Tones

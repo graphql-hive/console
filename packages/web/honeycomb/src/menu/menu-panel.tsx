@@ -1,14 +1,17 @@
 import type { ReactElement, ReactNode } from 'react';
+import { Button, type ButtonAction } from '../button/button';
 import { Icon, type IconName } from '../icon/icon';
 import { KeyCombo } from '../kbd/kbd';
+import { ActionLink, type LinkAction } from '../link/link';
 import { Tag } from '../tag/tag';
+import { Menu, type MenuItems } from './menu';
 import * as styles from './menu-panel.css';
 
 export type MenuPanelHeadProps = {
   /** A neutral Tag after the title, such as the organization. */
   tag?: ReactNode;
-  /** An icon-only ghost Button at the end of the row. */
-  action?: ReactNode;
+  /** An icon-only action at the end of the row. With `items` it opens a menu of them. */
+  action?: { icon: IconName; label: string; onClick?: () => void; items?: MenuItems };
   /** The title. */
   children: ReactNode;
 };
@@ -20,10 +23,21 @@ export function MenuPanelHead({ tag, action, children }: MenuPanelHeadProps): Re
       <span className={styles.panelTitle}>{children}</span>
       {tag ? <Tag>{tag}</Tag> : null}
       <span className={styles.spacer} />
-      {action}
+      {action?.items ? (
+        <Menu align="end" trigger={headAction(action)} items={action.items} />
+      ) : action ? (
+        headAction(action)
+      ) : null}
     </div>
   );
 }
+
+const headAction = ({ icon, label, onClick }: NonNullable<MenuPanelHeadProps['action']>) => (
+  <Button iconOnly variant="ghost" size="sm" icon={icon} label={label} onClick={onClick} />
+);
+
+/** One key hint in a footer: one or two keys, and what they do in a word or two. */
+export type MenuHintEntry = { keys: readonly string[]; label: ReactNode };
 
 export type MenuHintProps = {
   /** One or two keys. */
@@ -43,19 +57,27 @@ export function MenuHint({ keys, children }: MenuHintProps): ReactElement {
 }
 
 export type MenuFooterProps = {
-  /** A hint or a Link pushed to the end of the row. */
-  end?: ReactNode;
-  /** MenuHints, read from the start. */
-  children?: ReactNode;
+  /** Key hints, read from the start. */
+  hints?: readonly (MenuHintEntry | false | undefined)[];
+  /** One more hint pushed to the end of the row. */
+  endHint?: MenuHintEntry;
+  /** A link pushed to the end of the row. */
+  link?: LinkAction;
 };
 
 /** The footer of a popover: key hints, and one more hint or a link at the end. */
-export function MenuFooter({ end, children }: MenuFooterProps): ReactElement {
+export function MenuFooter({ hints = [], endHint, link }: MenuFooterProps): ReactElement {
+  const hint = ({ keys, label }: MenuHintEntry) => (
+    <MenuHint key={keys.join(' ')} keys={keys}>
+      {label}
+    </MenuHint>
+  );
   return (
     <div className={styles.footer}>
-      {children}
+      {hints.map(entry => (entry ? hint(entry) : null))}
       <span className={styles.spacer} />
-      {end}
+      {endHint ? hint(endHint) : null}
+      {link ? <ActionLink kind="internal" action={link} /> : null}
     </div>
   );
 }
@@ -63,8 +85,8 @@ export function MenuFooter({ end, children }: MenuFooterProps): ReactElement {
 export type MenuEmptyStateProps = {
   icon: IconName;
   title: ReactNode;
-  /** A small soft Button under the text. */
-  action?: ReactNode;
+  /** A small soft button under the text. */
+  action?: Pick<ButtonAction, 'label' | 'onClick' | 'disabled'>;
   /** For a column that waits on another, such as targets before any project exists. */
   dimmed?: boolean;
   /** One or two sentences saying what goes here and how to add it. */
@@ -86,7 +108,11 @@ export function MenuEmptyState({
       </span>
       <span className={styles.emptyTitle}>{title}</span>
       <span className={styles.emptyBody}>{children}</span>
-      {action}
+      {action ? (
+        <Button variant="soft" size="sm" disabled={action.disabled} onClick={action.onClick}>
+          {action.label}
+        </Button>
+      ) : null}
     </div>
   );
 }

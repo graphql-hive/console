@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, createContext, useContext, type ReactElement, type ReactNode } from 'react';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { Count } from '../count/count';
 import { Icon, type IconName } from '../icon/icon';
@@ -9,11 +9,68 @@ type Look = { variant: 'underline' | 'track'; size: 'md' | 'sm' };
 
 const LookContext = createContext<Look>({ variant: 'underline', size: 'md' });
 
-export type TabsProps = Omit<BaseTabs.Root.Props, 'className' | 'style' | 'render'>;
+export type TabEntry = Omit<TabProps, 'children'> & {
+  label: ReactNode;
+  /** What the tab shows. Leave it out for a tab that is a route and goes to its own page. */
+  content?: ReactNode;
+  /** Makes the tab a link, for a tab that is a route. */
+  href?: string;
+  /** The element to render for a link tab, an `a` by default. Pass a router's link here. */
+  render?: ReactElement<Record<string, unknown>>;
+};
 
-/** Switches which view is shown. Holds a TabList and one TabPanel per Tab. */
-export function Tabs(props: TabsProps): ReactElement {
-  return <BaseTabs.Root {...props} />;
+// The tab's label becomes the link's content.
+const anchor = (href: string | undefined) =>
+  // oxlint-disable-next-line jsx-a11y/anchor-has-content
+  href === undefined ? undefined : <a href={href} />;
+
+export type TabsProps = Omit<BaseTabs.Root.Props, 'className' | 'style' | 'render' | 'children'> &
+  Pick<TabListProps, 'variant' | 'size' | 'aria-label'> & {
+    /** The tabs, in order. Each carries its label and what it shows. */
+    tabs?: readonly TabEntry[];
+    /** A TabList and TabPanels as elements. `tabs` replaces this. */
+    children?: ReactNode;
+  };
+
+/** Switches which view is shown: a row of tabs, and under it what the picked tab shows. */
+export function Tabs({
+  tabs,
+  variant,
+  size,
+  'aria-label': label,
+  children,
+  ...rest
+}: TabsProps): ReactElement {
+  if (!tabs) {
+    return (
+      <BaseTabs.Root aria-label={label} {...rest}>
+        {children}
+      </BaseTabs.Root>
+    );
+  }
+
+  return (
+    <BaseTabs.Root {...rest} className={styles.root}>
+      <TabList variant={variant} size={size} aria-label={label}>
+        {tabs.map(({ label: title, content: _, href, render, ...tab }) => (
+          <Tab
+            key={tab.value}
+            {...tab}
+            link={render ? cloneElement(render, href === undefined ? {} : { href }) : anchor(href)}
+          >
+            {title}
+          </Tab>
+        ))}
+      </TabList>
+      {tabs.map(tab =>
+        tab.content === undefined ? null : (
+          <TabPanel key={tab.value} value={tab.value}>
+            {tab.content}
+          </TabPanel>
+        ),
+      )}
+    </BaseTabs.Root>
+  );
 }
 
 export type TabListProps = {
@@ -58,12 +115,19 @@ export type TabProps = {
   children: ReactNode;
 };
 
-export function Tab({ icon, count, children, ...rest }: TabProps): ReactElement {
+export function Tab({
+  icon,
+  count,
+  children,
+  link,
+  ...rest
+}: TabProps & { link?: ReactElement<Record<string, unknown>> }): ReactElement {
   const { variant, size } = useContext(LookContext);
 
   return (
     <BaseTabs.Tab
       {...rest}
+      {...(link ? { render: link, nativeButton: false } : {})}
       className={
         variant === 'track' ? segments.segment({ size, iconOnly: false }) : styles.underlineTab
       }

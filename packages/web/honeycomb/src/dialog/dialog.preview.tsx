@@ -21,16 +21,10 @@ function Stage({ title, body, confirm, danger, alert }: StageProps) {
         onOpenChange={setOpen}
         alert={alert}
         title={title}
-        actions={
-          <>
-            <Button variant="secondary" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant={danger ? 'danger' : 'primary'} onClick={() => setOpen(false)}>
-              {confirm}
-            </Button>
-          </>
-        }
+        actions={[
+          { label: 'Cancel', variant: 'secondary', onClick: () => setOpen(false) },
+          { label: confirm, variant: danger ? 'danger' : 'primary', onClick: () => setOpen(false) },
+        ]}
       >
         {body}
       </Dialog>
