@@ -148,13 +148,11 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
           onCreateOrganization={noop}
           projects={projects}
           current={place}
-          onOpen={next => {
+          onOpen={setPlace}
+          onOpenOverview={next => {
+            const scope = next.target ? 'target' : 'project';
             setPlace(next);
-            // A project or a target opens on its Overview; a graph keeps the page.
-            if (!next.graph) {
-              const scope = next.target ? 'target' : 'project';
-              openLocation(scope, home(scope));
-            }
+            openLocation(scope, home(scope));
           }}
           onPin={noop}
           onCreateProject={noop}

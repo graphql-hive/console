@@ -91,11 +91,10 @@ export type NavigatorProps = {
   projects: readonly NavigatorProject[];
   /** Where the person is. Leave it out on an organization page. */
   current?: Partial<NavigatorPlace>;
-  /**
-   * A project, target or graph was opened. The panel closes. Send a place with no graph (a project
-   * or a target, from its house icon or Enter) to that one's Overview.
-   */
+  /** A project, target or graph was opened. The panel closes. Keep the page the person is on. */
   onOpen: (place: NavigatorPlace) => void;
+  /** The house icon of a project or target was clicked. The panel closes. Go to its Overview. */
+  onOpenOverview: (place: NavigatorPlace) => void;
   /** Adds the pin action to rows. */
   onPin?: (place: NavigatorPlace) => void;
   /** Adds the button to the empty Projects column. */
@@ -338,6 +337,7 @@ function Places({
   projects,
   current,
   onOpen,
+  onOpenOverview,
   onPin,
   onCreateProject,
   allProjects,
@@ -494,7 +494,16 @@ function Places({
     const place = placeAt(column, index);
     const actions: MenuItemAction[] = [];
     if (column < 2) {
-      actions.push({ icon: 'house', label: `Open ${name}`, onClick: () => openAt(column, index) });
+      actions.push({
+        icon: 'house',
+        label: `${name} overview`,
+        onClick: () => {
+          if (place) {
+            onOpenOverview(place);
+            close();
+          }
+        },
+      });
     }
     if (onPin && place) {
       actions.push({ icon: 'push-pin', label: `Pin ${name}`, onClick: () => onPin(place) });

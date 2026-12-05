@@ -9,7 +9,8 @@ A screen preview shows a whole page laid out. This one sits on `PageWide` with a
   the operating system.
 - Open the Context button. Pick a project, a target or a graph and the Context button and the
   Sidebar follow. The house icon on a project or a target lands on its Overview, even from another
-  page such as Insights; a graph keeps the page. All projects goes back to the organization.
+  page such as Insights; a graph, and <kbd>↵</kbd> on any row, keep the page. All projects goes
+  back to the organization.
 - Press <kbd>⌘</kbd> <kbd>K</kbd> or click the search. Type to find a pin, page, project, target or
   graph; <kbd>↵</kbd> goes there. With the Navigator open, just start typing and the search takes
   over on its Places tab.

@@ -20,8 +20,8 @@ bar at the foot.
 - Clicking a project shows its targets, and clicking a target shows its graphs. The panel stays
   open.
 - Clicking a graph opens it, on the page the person was on. The house icon on a project or target
-  goes to that one's Overview, whichever page the person was on. The Navigator only reports the
-  place through `onOpen`; the host sends a place with no graph to its Overview.
+  goes to that one's Overview, whichever page the person was on. Only the house does: it reports
+  through `onOpenOverview`, and everything else through `onOpen`, which keeps the page.
 - With the keyboard, <kbd>↑</kbd> <kbd>↓</kbd> move through a column and the next column follows
   along, <kbd>←</kbd> <kbd>→</kbd> change column, and <kbd>↵</kbd> opens the row the focus is on,
   whichever column it is in.

@@ -69,6 +69,10 @@ function Stage({ view = 'places', restricted = false, noPins = false, ...start }
             setPlace(next);
             setLast(`Opened ${name(next)}`);
           }}
+          onOpenOverview={next => {
+            setPlace(next);
+            setLast(`Opened the overview of ${name(next)}`);
+          }}
           onPin={restricted ? undefined : next => setLast(`Pinned ${name(next)}`)}
           onCreateProject={restricted ? undefined : say('Create project')}
           allProjects={{ href: '#projects', onClick: say('All projects') }}
