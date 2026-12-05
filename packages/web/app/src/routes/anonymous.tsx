@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { AuthCard } from '@/components/auth';
 import { authenticated } from '@/components/authenticated-container';
 import { resolveOidcId } from '@/lib/auth/oidc-lookup';
-import { isProviderEnabled } from '@/lib/auth/providers';
+import { isProviderEnabled, isSignUpAvailable } from '@/lib/auth/providers';
 import { requireSession } from '@/lib/auth/require-session';
 import { doesSessionExist } from '@/lib/auth/session';
 import { organizationSlugFromPath, redirectToPathSchema } from '@/lib/route-utils';
@@ -157,6 +157,11 @@ export const authSignUpRoute = createRoute({
   path: 'sign-up',
   validateSearch(search) {
     return AuthSharedSearch.parse(search);
+  },
+  beforeLoad: ({ search }) => {
+    if (!isSignUpAvailable()) {
+      throw redirect({ to: '/auth/sign-in', search: { redirectToPath: search.redirectToPath } });
+    }
   },
   component: () => {
     const { redirectToPath } = authSignUpRoute.useSearch();
