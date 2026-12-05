@@ -121,9 +121,13 @@ export function search(
   pins: readonly string[],
   query: string,
   tab: string,
+  pinnedPages: readonly SearchResult[] = [],
 ): CommandMenuGroup[] {
   const text = query.trim().toLowerCase();
-  const all = everything(organization).map(item => ({ ...item, pinned: pins.includes(item.id) }));
+  const all = [...everything(organization), ...pinnedPages].map(item => ({
+    ...item,
+    pinned: pins.includes(item.id),
+  }));
   const found = text ? all.filter(item => matches(item, text)) : all;
   const pinned = pins.flatMap(id => found.filter(item => item.id === id));
   const places = found.filter(item => !item.pinned);

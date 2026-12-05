@@ -17,10 +17,8 @@ A screen preview shows a whole page laid out. The page area is empty in this one
 - The `scope` control sets where you start. Each kind of place remembers where you were in it.
 - Click the pin beside the Context button, or press <kbd>⌘</kbd> <kbd>P</kbd>, for your pins.
   Rename, create and delete groups there; pin and unpin from ⌘K and it shows up here.
+- Pin the page you are on with the pin at the top right of the page. It shows up in your pins and in
+  ⌘K, and opening it from either takes you back to that page.
 - Open the megaphone and send feedback. Nothing is sent anywhere; it answers after a moment.
 - Turn `unseen` on for the dot on the bell. Opening the Activity panel clears it. The panel's filter
   narrows the list, and Mark all as seen in its `···` menu clears the unseen bars.
-
-## Not in this preview
-
-Pinning the page you are on. That comes with the PageToolbar.

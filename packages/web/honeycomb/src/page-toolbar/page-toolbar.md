@@ -1,0 +1,30 @@
+The floating toolbar at the top right of every page. It holds Pin page and Copy link, and then the
+page's own actions.
+
+## Pin and Copy link
+
+- `pin` takes the `PinButton` props. Leave it out on a page that can't be pinned.
+- `onCopyLink` adds Copy link. After a click the icon turns into a check and the tooltip reads "Link
+  copied" for two seconds. The host does the copying.
+
+## The page's actions
+
+One page has one of these three, after a separator:
+
+- `action` is the page's main action, such as New project on the organization dashboard. It is
+  always a soft `sm` Button.
+- `action` with `split` is for a main action with siblings, such as a proposal's stage steps: the
+  label is the step forward and the caret opens the others.
+- `menuAction` is a Dropdown button in the action's place, for a page with several steps and no main
+  one.
+
+`secondaryAction` puts a ghost `sm` Button before the main action, such as Edit layout. It only
+shows together with `action`.
+
+The toolbar picks the button types and sizes, so a page can't change them. Pass labels, icons and
+handlers.
+
+## Where it goes
+
+At the end of a row 8px under the Header and 40px from the page's edge. The page layouts place it;
+the toolbar has no position of its own.

@@ -21,3 +21,12 @@ export const main = style({
   padding: vars.space[8],
   overflow: 'auto',
 });
+
+// Where the page layouts put it: 8px under the Header and 40px from the edge.
+export const toolbar = style({
+  display: 'flex',
+  flex: 'none',
+  justifyContent: 'flex-end',
+  marginBlockStart: `calc(${vars.space[2]} - ${vars.space[8]})`,
+  marginInlineEnd: vars.space[2],
+});

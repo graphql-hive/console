@@ -1,7 +1,47 @@
 import { useState } from 'react';
 import type { NavigatorPin, NavigatorPinGroup, NavigatorPins } from '../navigator/pins';
 import { contexts } from './account';
-import { everything } from './search';
+import { sidebars, type Scope } from './navigation';
+import { everything, type SearchResult } from './search';
+import type { Location } from './use-place';
+
+export type PinnedPage = { project?: string; target?: string; location: Location };
+
+export const scopeOf = (page: Pick<PinnedPage, 'project' | 'target'>): Scope =>
+  page.target ? 'target' : page.project ? 'project' : 'organization';
+
+/** The pin id of a page of a place, which is not something ⌘K's fixture list holds. */
+export const pageId = ({ project, target, location }: PinnedPage): string =>
+  `here:${JSON.stringify([project ?? null, target ?? null, location.section, location.page ?? null])}`;
+
+export function pageOf(id: string): PinnedPage | undefined {
+  if (!id.startsWith('here:')) {
+    return undefined;
+  }
+  const [project, target, section, page] = JSON.parse(id.slice(5)) as (string | null)[];
+  return {
+    project: project ?? undefined,
+    target: target ?? undefined,
+    location: { section: section ?? '', page: page ?? undefined },
+  };
+}
+
+function pageResult(organization: string, id: string): SearchResult | undefined {
+  const page = pageOf(id);
+  if (!page) {
+    return undefined;
+  }
+  const { items, footerItems } = sidebars[scopeOf(page)];
+  const { section, page: name } = page.location;
+  return {
+    id,
+    icon: [...items, ...footerItems].find(item => item.label === section)?.icon ?? 'push-pin',
+    title: name ? `${section} · ${name}` : section,
+    subtitle: [page.project, page.target].filter(Boolean).join(' / ') || organization,
+    type: 'Page',
+    place: page.project === undefined ? undefined : { project: page.project, target: page.target },
+  };
+}
 
 type Layout = { ungrouped: string[]; groups: { id: string; name: string; pins: string[] }[] };
 
@@ -33,7 +73,9 @@ export function usePins(organization: string, empty = false) {
   const layout = layouts[organization] ?? nothing;
   const change = (next: (now: Layout) => Layout) =>
     setLayouts(now => ({ ...now, [organization]: next(now[organization] ?? nothing) }));
-  const all = everything(organization);
+  const ids = [...layout.ungrouped, ...layout.groups.flatMap(group => group.pins)];
+  const pages = ids.flatMap(id => pageResult(organization, id) ?? []);
+  const all = [...everything(organization), ...pages];
   const resolve = (ids: readonly string[]): NavigatorPin[] =>
     ids.flatMap(id => {
       const item = all.find(at => at.id === id);
@@ -59,7 +101,9 @@ export function usePins(organization: string, empty = false) {
     );
 
   return {
-    ids: [...layout.ungrouped, ...layout.groups.flatMap(group => group.pins)],
+    ids,
+    /** The pinned pages, which ⌘K's own list doesn't hold. */
+    pages,
     setPinned,
     groups: layout.groups.map(group => ({
       id: group.id,

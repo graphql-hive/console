@@ -14,6 +14,8 @@ export type TooltipProps = {
   delay?: number;
   /** Turns the tip off without unwrapping the control. */
   disabled?: boolean;
+  /** Pass `false` to keep the tip up when the control is clicked, for a tip that confirms the click. */
+  closeOnClick?: boolean;
   /** The element the tip describes. It must take a ref and spread its props. */
   children: ReactElement<Record<string, unknown>>;
 };
@@ -25,11 +27,12 @@ export function Tooltip({
   side = 'top',
   delay,
   disabled = false,
+  closeOnClick,
   children,
 }: TooltipProps): ReactElement {
   return (
     <BaseTooltip.Root disabled={disabled}>
-      <BaseTooltip.Trigger render={children} delay={delay} />
+      <BaseTooltip.Trigger render={children} delay={delay} closeOnClick={closeOnClick} />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner side={side} sideOffset={space[1.5]} className={styles.positioner}>
           <BaseTooltip.Popup className={styles.floating({ kind: keys ? 'shortcut' : 'tip' })}>

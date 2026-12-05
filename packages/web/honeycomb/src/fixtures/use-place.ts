@@ -47,6 +47,8 @@ export function usePlace(scope: Scope) {
 
   return {
     location,
+    /** Goes straight to a page of any scope, as opening a pin does. */
+    open: (at: Scope, next: Location) => setLocations(all => ({ ...all, [at]: next })),
     collapsed,
     setCollapsed,
     items: places.items.map(wire),

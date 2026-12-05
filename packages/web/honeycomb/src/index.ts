@@ -89,6 +89,11 @@ export {
   type NavigatorTarget,
 } from './navigator/navigator';
 export type { NavigatorPin, NavigatorPinGroup, NavigatorPins } from './navigator/pins';
+export {
+  PageToolbar,
+  type PageToolbarAction,
+  type PageToolbarProps,
+} from './page-toolbar/page-toolbar';
 export { PinButton, type PinButtonGroup, type PinButtonProps } from './pin-button/pin-button';
 export { Popover, type PopoverProps } from './popover/popover';
 export { Row, type RowProps } from './row/row';

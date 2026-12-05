@@ -10,13 +10,14 @@ import { FeedbackPanel } from '../feedback-panel/feedback-panel';
 import { contexts, links, organizations, user } from '../fixtures/account';
 import { activityFor, attentionCount } from '../fixtures/activity';
 import type { Scope } from '../fixtures/navigation';
-import { usePins } from '../fixtures/pins';
+import { pageId, pageOf, scopeOf, usePins } from '../fixtures/pins';
 import { docs, memberships, projectsOf } from '../fixtures/places';
 import { everything, search } from '../fixtures/search';
 import { useFoundryTheme } from '../fixtures/use-foundry-theme';
 import { usePlace, type Location } from '../fixtures/use-place';
 import { Header, headerOffset } from '../header/header';
 import { Navigator, type NavigatorPlace, type NavigatorView } from '../navigator/navigator';
+import { PageToolbar } from '../page-toolbar/page-toolbar';
 import { SearchTrigger } from '../search-trigger/search-trigger';
 import { useShortcut } from '../shortcut/use-shortcut';
 import { Sidebar } from '../sidebar/sidebar';
@@ -46,7 +47,14 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
     setPlace(start(scope));
   }
   const here: Scope = place.target ? 'target' : place.project ? 'project' : 'organization';
-  const { location, collapsed, setCollapsed, items, footerItems } = usePlace(here);
+  const {
+    location,
+    open: openLocation,
+    collapsed,
+    setCollapsed,
+    items,
+    footerItems,
+  } = usePlace(here);
   const [theme, setTheme] = useState<UserMenuTheme>('system');
   const setFoundryTheme = useFoundryTheme();
   const noop = () => {};
@@ -75,6 +83,17 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('all');
   const pins = usePins(organization);
+  const page = pageId({ project: place.project, target: place.target, location });
+  // Where a pin or a search result goes: a pinned page to that page, anything else to its place.
+  const openItem = (id: string) => {
+    const pinned = pageOf(id);
+    if (pinned) {
+      setPlace({ project: pinned.project, target: pinned.target });
+      openLocation(scopeOf(pinned), pinned.location);
+    } else {
+      setPlace(everything(organization).find(at => at.id === id)?.place ?? {});
+    }
+  };
   const [navigating, setNavigating] = useState(false);
   const [view, setView] = useState<NavigatorView>('places');
   // When the Navigator last closed on Pinned, so the Pins button that closed it doesn't reopen it.
@@ -139,8 +158,7 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
             }}
             docs={docs}
             pins={pins.navigator({
-              onOpen: pin =>
-                setPlace(everything(organization).find(at => at.id === pin.id)?.place ?? {}),
+              onOpen: pin => openItem(pin.id),
               onCopyLink: noop,
             })}
             searchKeys={['⌘', 'K']}
@@ -248,10 +266,8 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
         ]}
         tab={tab}
         onTabChange={setTab}
-        groups={search(organization, pins.ids, query, tab)}
-        onSelect={item =>
-          setPlace(everything(organization).find(at => at.id === item.id)?.place ?? {})
-        }
+        groups={search(organization, pins.ids, query, tab, pins.pages)}
+        onSelect={item => openItem(item.id)}
         onCopyLink={noop}
         onPinChange={(item, pinned) => pins.setPinned(item.id, pinned)}
       />
@@ -264,7 +280,24 @@ export function FixtureShell({ scope, unseen = false, children }: FixtureShellPr
           onCollapsedChange={setCollapsed}
           collapseKeys={['⌘', '\\']}
         />
-        <main className={styles.main}>{children(location, here)}</main>
+        <main className={styles.main}>
+          <div className={styles.toolbar}>
+            <PageToolbar
+              pin={{
+                pinned: pins.ids.includes(page),
+                page: location.page ?? location.section,
+                place: [place.project, place.target].filter(Boolean).join(' / ') || organization,
+                groups: pins.groups,
+                group: pins.groupOf(page),
+                onPinnedChange: next => pins.setPinned(page, next),
+                onGroupChange: group => pins.move(page, group),
+                onCreateGroup: name => pins.createGroupWith(name, page),
+              }}
+              onCopyLink={noop}
+            />
+          </div>
+          {children(location, here)}
+        </main>
       </div>
     </div>
   );
