@@ -55,7 +55,11 @@ const rowBase = style([
   layered({
     ...grid,
     ...transition('background-color'),
-    selectors: { '&:hover': { background: vars.bg.hover } },
+    position: 'relative',
+    selectors: {
+      '&:hover': { background: vars.bg.hover },
+      '&[data-selected]': { background: vars.bg.selected },
+    },
   }),
 ]);
 
@@ -147,6 +151,67 @@ const text = recipe({
   ],
 });
 
+const operation = style([
+  resetStyles.box,
+  layered({ display: 'flex', alignItems: 'center', gap: vars.space[1.5], minWidth: 0 }),
+]);
+
+const hash = style([
+  resetStyles.box,
+  layered({ ...typography.codeSmall, flex: 'none', color: vars.text.tertiary }),
+]);
+
+const bar = style([
+  resetStyles.box,
+  layered({
+    display: 'block',
+    width: '100%',
+    height: vars.space[1],
+    borderRadius: vars.radius.full,
+    background: vars.bg.track,
+    overflow: 'hidden',
+  }),
+]);
+
+const barFill = style([
+  resetStyles.box,
+  layered({
+    display: 'block',
+    height: '100%',
+    borderRadius: vars.radius.full,
+    background: vars.accent.line,
+  }),
+]);
+
+// The whole row is the link's click target; the link itself stays where its text is.
+const rowLink = style([
+  resetStyles.box,
+  layered({
+    display: 'flex',
+    minWidth: 0,
+    outline: 0,
+    selectors: {
+      '&::after': { content: '', position: 'absolute', inset: 0 },
+      '&:focus-visible::after': {
+        outline: `2px solid ${vars.focus.ring}`,
+        outlineOffset: '-2px',
+      },
+    },
+  }),
+]);
+
+// Above the row's link, so a box or a button in the row takes its own clicks.
+const raised = style(layered({ position: 'relative', zIndex: 1 }));
+
+const actions = style([
+  resetStyles.box,
+  layered({ display: 'flex', alignItems: 'center', gap: vars.space[1] }),
+]);
+
+const skeleton = styleVariants({ short: '30%', medium: '55%', long: '80%' }, width =>
+  layered({ display: 'block', width, height: '0.625rem' }),
+);
+
 const emptyRow = styleVariants({
   compact: [
     resetStyles.box,
@@ -201,6 +266,14 @@ export const tableStyles = {
   header,
   headerLabel,
   text,
+  operation,
+  hash,
+  bar,
+  barFill,
+  rowLink,
+  raised,
+  actions,
+  skeleton,
   emptyRow,
   footer,
   footerText,

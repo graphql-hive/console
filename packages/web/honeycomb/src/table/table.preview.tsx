@@ -133,6 +133,116 @@ export const Playground = createPreview({
   ),
 });
 
+const total = operations.reduce((sum, row) => Math.max(sum, row.requests), 0);
+
+const fullColumns: TableColumn<OperationRow>[] = [
+  {
+    key: 'select',
+    header: '',
+    kind: 'checkbox',
+    width: 16,
+    labels: { selectAll: 'Select every operation', selectRow: row => `Select ${row.name}` },
+  },
+  {
+    key: 'name',
+    header: 'Operation',
+    kind: 'operation',
+    width: 'minmax(8rem, 2fr)',
+    sortable: true,
+    operation: row => ({ hash: row.hash, name: row.name }),
+  },
+  {
+    key: 'requests',
+    header: 'Requests',
+    width: 80,
+    align: 'end',
+    sortable: true,
+    value: row => formatCount(row.requests),
+  },
+  { key: 'share', header: 'Share', kind: 'bar', width: 140, share: row => row.requests / total },
+  {
+    key: 'status',
+    header: 'Status',
+    width: 96,
+    kind: 'status',
+    status: row => statuses[row.status],
+  },
+  {
+    key: 'actions',
+    header: '',
+    kind: 'action',
+    width: 116,
+    action: row => (row.status === 'unused' ? { label: 'Remove', onClick: () => {} } : undefined),
+    menu: {
+      label: row => `More for ${row.name}`,
+      items: () => [
+        { label: 'Copy hash', icon: 'link', onSelect: () => {} },
+        { label: 'Open in Insights', icon: 'chart-line-up', onSelect: () => {} },
+        { type: 'divider' },
+        { label: 'Remove', tone: 'danger', onSelect: () => {} },
+      ],
+    },
+  },
+];
+
+function Full({
+  density,
+  links,
+  loading,
+}: {
+  density?: TableDensity;
+  links: boolean;
+  loading: boolean;
+}) {
+  const [sort, setSort] = useState<TableSort>({ key: 'requests', direction: 'desc' });
+  const [selected, setSelected] = useState<string[]>([]);
+  const sorted = useMemo(() => {
+    const key = sort.key as 'name' | 'requests';
+    const sign = sort.direction === 'asc' ? 1 : -1;
+    return [...operations].sort((a, b) => (a[key] < b[key] ? -sign : a[key] > b[key] ? sign : 0));
+  }, [sort]);
+
+  return (
+    <Table
+      label="Operations"
+      columns={fullColumns}
+      rows={sorted}
+      rowKey={row => row.hash}
+      density={density}
+      sort={sort}
+      onSortChange={setSort}
+      selected={selected}
+      onSelectedChange={setSelected}
+      rowHref={links ? row => `#${row.hash}` : undefined}
+      loading={loading ? 8 : undefined}
+      footer={{ text: `${selected.length} of ${operations.length} selected` }}
+    />
+  );
+}
+
+export const AllColumns = createPreview({
+  controls: defineControls({
+    density: { type: 'select', options: ['compact', 'comfortable'], default: 'compact' },
+    links: { type: 'boolean', default: true },
+    loading: { type: 'boolean', default: false },
+  }),
+  render: ({ density, links, loading }) => (
+    <div className={foundationsStyles.page}>
+      <div className={tablePreviewStyles.frame}>
+        <Full density={density} links={links} loading={loading} />
+      </div>
+    </div>
+  ),
+});
+
+export const Loading = createPreview(() => (
+  <div className={foundationsStyles.page}>
+    <div className={tablePreviewStyles.frame}>
+      <Full links={false} loading />
+    </div>
+  </div>
+));
+
 export const Comfortable = createPreview(() => (
   <div className={foundationsStyles.page}>
     <div className={tablePreviewStyles.frame}>

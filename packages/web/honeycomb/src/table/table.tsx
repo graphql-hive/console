@@ -1,10 +1,14 @@
 import { useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useRender } from '@base-ui/react/use-render';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { BlockMessage, type BlockMessageProps } from '../block-message/block-message';
 import { Button, type ButtonAction } from '../button/button';
+import { Checkbox } from '../checkbox/checkbox';
 import { Icon } from '../icon/icon';
+import { Menu, type MenuItems } from '../menu/menu';
 import { ScrollArea } from '../scroll-area/scroll-area';
 import { Status, type StatusProps } from '../status/status';
+import { skeletonStyles } from '../styles/skeleton.css';
 import { tableStyles } from './table.css';
 
 export type TableDensity = 'compact' | 'comfortable';
@@ -44,6 +48,28 @@ export type TableColumn<Row> = ColumnBase &
         status: (row: Row) => TableStatus | undefined;
       }
     | {
+        /** An operation: its short hash, then its name, which truncates. */
+        kind: 'operation';
+        operation: (row: Row) => { hash: string; name: string };
+      }
+    | {
+        /** A share of a total as a bar. Put the number in a column beside it. */
+        kind: 'bar';
+        /** From 0 to 1. */
+        share: (row: Row) => number;
+      }
+    | {
+        /** Row selection. The heading holds the box that selects every row. Needs `selected`. */
+        kind: 'checkbox';
+        labels: { selectAll: string; selectRow: (row: Row) => string };
+      }
+    | {
+        /** At the end of a row: one small button, a menu of steps behind a "more" button, or both. */
+        kind: 'action';
+        action?: (row: Row) => ButtonAction | undefined;
+        menu?: { label: (row: Row) => string; items: (row: Row) => MenuItems };
+      }
+    | {
         /** Anything that has no kind of its own, such as an icon with text or a link. */
         kind: 'custom';
         render: (row: Row) => ReactNode;
@@ -61,6 +87,18 @@ export type TableProps<Row> = {
   /** The column the rows are sorted by. The host does the sorting. */
   sort?: TableSort;
   onSortChange?: (sort: TableSort) => void;
+  /** The keys of the selected rows, for a `checkbox` column. */
+  selected?: readonly string[];
+  onSelectedChange?: (selected: string[]) => void;
+  /**
+   * Makes a row a link: its first text or operation cell holds the link and the whole row is the
+   * click target. Buttons and boxes in the row keep working.
+   */
+  rowHref?: (row: Row) => string | undefined;
+  /** The router's link for a row, such as TanStack's `<Link to="…" />`. Used with `rowHref`. */
+  rowRender?: (row: Row) => useRender.RenderProp | undefined;
+  /** Draws this many placeholder rows in place of `rows` while the first page loads. */
+  loading?: number;
   /** Shown under the headings when there are no rows. */
   empty?: { message: ReactNode; action?: BlockMessageProps['action'] };
   /** The last row: a count on the left, one action on the right. */
@@ -75,21 +113,40 @@ export type TableProps<Row> = {
 const track = (width: TableColumn<unknown>['width']): string =>
   width === undefined ? 'minmax(0, 1fr)' : typeof width === 'number' ? `${width / 16}rem` : width;
 
-function Cell<Row>({
-  column,
-  row,
-  density,
-}: {
+// Bar lengths vary across a loading table so it doesn't read as real data.
+const skeletonLengths = ['long', 'medium', 'short'] as const;
+
+type Selection = { selected: ReadonlySet<string>; toggle: (key: string) => void };
+
+type RowLinkProps = { href: string; render?: useRender.RenderProp; children: ReactNode };
+
+function RowLink({ href, render, children }: RowLinkProps): ReactElement {
+  return useRender({
+    defaultTagName: 'a',
+    render,
+    props: { href, className: tableStyles.rowLink, children },
+  });
+}
+
+type CellProps<Row> = {
   column: TableColumn<Row>;
   row: Row;
+  rowId: string;
   density: TableDensity;
-}): ReactElement {
+  selection?: Selection;
+  /** Set on the one cell that holds the row's link. */
+  link?: Omit<RowLinkProps, 'children'>;
+};
+
+function Cell<Row>({ column, row, rowId, density, selection, link }: CellProps<Row>): ReactElement {
   const align = column.align ?? 'start';
+  const cell = `${tableStyles.cell[align]} ${tableStyles.bodyCell}`;
+  const linked = (content: ReactNode) => (link ? <RowLink {...link}>{content}</RowLink> : content);
 
   if (column.kind === 'status') {
     const status = column.status(row);
     return (
-      <div role="cell" className={`${tableStyles.cell[align]} ${tableStyles.bodyCell}`}>
+      <div role="cell" className={cell}>
         {status ? <Status tone={status.tone}>{status.label}</Status> : null}
       </div>
     );
@@ -97,8 +154,88 @@ function Cell<Row>({
 
   if (column.kind === 'custom') {
     return (
-      <div role="cell" className={`${tableStyles.cell[align]} ${tableStyles.bodyCell}`}>
+      <div role="cell" className={cell}>
         {column.render(row)}
+      </div>
+    );
+  }
+
+  if (column.kind === 'operation') {
+    const { hash, name } = column.operation(row);
+    return (
+      <div role="cell" className={cell}>
+        {linked(
+          <span className={tableStyles.operation}>
+            <span className={tableStyles.hash}>{hash}</span>
+            <span className={tableStyles.text({ font: 'code', density, tone: 'primary' })}>
+              {name}
+            </span>
+          </span>,
+        )}
+      </div>
+    );
+  }
+
+  if (column.kind === 'bar') {
+    const share = Math.min(1, Math.max(0, column.share(row)));
+    return (
+      <div role="cell" className={cell} aria-hidden>
+        <span className={tableStyles.bar}>
+          <span className={tableStyles.barFill} style={{ width: `${share * 100}%` }} />
+        </span>
+      </div>
+    );
+  }
+
+  if (column.kind === 'checkbox') {
+    return (
+      <div role="cell" className={`${cell} ${tableStyles.raised}`}>
+        {selection ? (
+          <Checkbox
+            aria-label={column.labels.selectRow(row)}
+            checked={selection.selected.has(rowId)}
+            onCheckedChange={() => selection.toggle(rowId)}
+          />
+        ) : null}
+      </div>
+    );
+  }
+
+  if (column.kind === 'action') {
+    const action = column.action?.(row);
+    return (
+      <div
+        role="cell"
+        className={`${tableStyles.cell.end} ${tableStyles.bodyCell} ${tableStyles.raised}`}
+      >
+        <span className={tableStyles.actions}>
+          {action ? (
+            <Button
+              size="sm"
+              variant={action.variant ?? 'secondary'}
+              icon={action.icon}
+              disabled={action.disabled}
+              onClick={action.onClick}
+            >
+              {action.label}
+            </Button>
+          ) : null}
+          {column.menu ? (
+            <Menu
+              align="end"
+              items={column.menu.items(row)}
+              trigger={
+                <Button
+                  iconOnly
+                  size="sm"
+                  variant="ghost"
+                  icon="dots-three"
+                  label={column.menu.label(row)}
+                />
+              }
+            />
+          ) : null}
+        </span>
       </div>
     );
   }
@@ -107,34 +244,70 @@ function Cell<Row>({
   const font = column.font ?? 'code';
 
   return (
-    <div role="cell" className={`${tableStyles.cell[align]} ${tableStyles.bodyCell}`}>
-      <span className={tableStyles.text({ font, density, tone })}>{column.value(row)}</span>
+    <div role="cell" className={cell}>
+      {linked(
+        <span className={tableStyles.text({ font, density, tone })}>{column.value(row)}</span>,
+      )}
     </div>
   );
 }
 
-function Row<Row>({
-  columns,
-  row,
-  density,
-  index,
-}: {
-  columns: readonly TableColumn<Row>[];
+type RowProps<Row> = Pick<TableProps<Row>, 'columns' | 'rowKey' | 'rowHref' | 'rowRender'> & {
   row: Row;
   density: TableDensity;
   index: number;
-}): ReactElement {
+  selection?: Selection;
+};
+
+const holdsLink = (column: TableColumn<never>): boolean =>
+  column.kind === undefined || column.kind === 'text' || column.kind === 'operation';
+
+function Row<Row>({
+  columns,
+  row,
+  rowKey,
+  rowHref,
+  rowRender,
+  density,
+  index,
+  selection,
+}: RowProps<Row>): ReactElement {
+  const rowId = rowKey(row);
+  const href = rowHref?.(row);
+  const linkAt = href === undefined ? -1 : columns.findIndex(holdsLink);
+  const isSelected = selection?.selected.has(rowId) ?? false;
+
   return (
-    <div role="row" aria-rowindex={index + 2} className={tableStyles.row[density]}>
-      {columns.map(column => (
-        <Cell key={column.key} column={column} row={row} density={density} />
+    <div
+      role="row"
+      aria-rowindex={index + 2}
+      aria-selected={selection ? isSelected : undefined}
+      className={tableStyles.row[density]}
+      {...(isSelected ? { 'data-selected': '' } : {})}
+    >
+      {columns.map((column, at) => (
+        <Cell
+          key={column.key}
+          column={column}
+          row={row}
+          rowId={rowId}
+          density={density}
+          selection={selection}
+          link={
+            at === linkAt && href !== undefined ? { href, render: rowRender?.(row) } : undefined
+          }
+        />
       ))}
     </div>
   );
 }
 
-type RowsProps<Row> = Pick<TableProps<Row>, 'columns' | 'rows' | 'rowKey'> & {
+type RowsProps<Row> = Pick<
+  TableProps<Row>,
+  'columns' | 'rows' | 'rowKey' | 'rowHref' | 'rowRender'
+> & {
   density: TableDensity;
+  selection?: Selection;
 };
 
 // Figma's rows: 41px compact, 45px comfortable. Only a first guess; each row is measured.
@@ -144,7 +317,10 @@ function VirtualRows<Row>({
   columns,
   rows,
   rowKey,
+  rowHref,
+  rowRender,
   density,
+  selection,
   scroller,
 }: RowsProps<Row> & { scroller: () => HTMLElement | null }): ReactElement {
   const virtualizer = useVirtualizer({
@@ -170,7 +346,16 @@ function VirtualRows<Row>({
           className={tableStyles.virtualRow}
           style={{ transform: `translateY(${item.start}px)` }}
         >
-          <Row columns={columns} row={rows[item.index]!} density={density} index={item.index} />
+          <Row
+            columns={columns}
+            row={rows[item.index]!}
+            rowKey={rowKey}
+            rowHref={rowHref}
+            rowRender={rowRender}
+            density={density}
+            index={item.index}
+            selection={selection}
+          />
         </div>
       ))}
     </div>
@@ -186,6 +371,11 @@ export function Table<Row>({
   density = 'compact',
   sort,
   onSortChange,
+  selected,
+  onSelectedChange,
+  rowHref,
+  rowRender,
+  loading,
   empty,
   footer,
   virtualized,
@@ -193,11 +383,41 @@ export function Table<Row>({
   const scroller = useRef<HTMLDivElement>(null);
   const template = { '--hc-table-columns': columns.map(column => track(column.width)).join(' ') };
 
+  const chosen = new Set(selected);
+  const selection: Selection | undefined =
+    selected && onSelectedChange
+      ? {
+          selected: chosen,
+          toggle: key =>
+            onSelectedChange(
+              chosen.has(key) ? selected.filter(other => other !== key) : [...selected, key],
+            ),
+        }
+      : undefined;
+  const allSelected = rows.length > 0 && rows.every(row => chosen.has(rowKey(row)));
+
   const head = (
     <div role="rowgroup" className={virtualized ? tableStyles.stickyHead : undefined}>
       <div role="row" aria-rowindex={1} className={tableStyles.headerRow[density]}>
         {columns.map(column => {
-          const align = column.align ?? 'start';
+          if (column.kind === 'checkbox') {
+            return (
+              <div key={column.key} role="columnheader" className={tableStyles.cell.start}>
+                {selection ? (
+                  <Checkbox
+                    aria-label={column.labels.selectAll}
+                    checked={allSelected}
+                    indeterminate={!allSelected && chosen.size > 0}
+                    disabled={rows.length === 0}
+                    onCheckedChange={() =>
+                      onSelectedChange?.(allSelected ? [] : rows.map(row => rowKey(row)))
+                    }
+                  />
+                ) : null}
+              </div>
+            );
+          }
+          const align = column.kind === 'action' ? 'end' : (column.align ?? 'start');
           const direction = sort?.key === column.key ? sort.direction : undefined;
           const icon = direction ? (
             <Icon name={direction === 'asc' ? 'sort-ascending' : 'sort-descending'} size={12} />
@@ -254,7 +474,29 @@ export function Table<Row>({
   );
 
   const body =
-    rows.length === 0 ? (
+    loading !== undefined ? (
+      <div role="rowgroup" aria-busy>
+        {Array.from({ length: loading }, (_, index) => (
+          <div key={index} role="row" className={tableStyles.row[density]} aria-hidden>
+            {columns.map((column, at) => {
+              const align = column.align ?? 'start';
+              const length = skeletonLengths[(index + at) % skeletonLengths.length]!;
+              return (
+                <div
+                  key={column.key}
+                  role="cell"
+                  className={`${tableStyles.cell[align]} ${tableStyles.bodyCell}`}
+                >
+                  {column.kind === 'checkbox' || column.kind === 'action' ? null : (
+                    <span className={`${skeletonStyles.bar} ${tableStyles.skeleton[length]}`} />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    ) : rows.length === 0 ? (
       empty ? (
         <div role="rowgroup">
           <div role="row" className={tableStyles.emptyRow[density]}>
@@ -271,13 +513,26 @@ export function Table<Row>({
         columns={columns}
         rows={rows}
         rowKey={rowKey}
+        rowHref={rowHref}
+        rowRender={rowRender}
         density={density}
+        selection={selection}
         scroller={() => scroller.current}
       />
     ) : (
       <div role="rowgroup">
         {rows.map((row, index) => (
-          <Row key={rowKey(row)} columns={columns} row={row} density={density} index={index} />
+          <Row
+            key={rowKey(row)}
+            columns={columns}
+            row={row}
+            rowKey={rowKey}
+            rowHref={rowHref}
+            rowRender={rowRender}
+            density={density}
+            index={index}
+            selection={selection}
+          />
         ))}
       </div>
     );
