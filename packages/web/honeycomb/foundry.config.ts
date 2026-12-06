@@ -78,6 +78,7 @@ export default defineConfig({
         { label: 'Tooltip' },
         { label: 'Popover' },
         { label: 'Dialog' },
+        { label: 'ShortcutsList' },
         { label: 'Menu' },
         { label: 'MenuTabs' },
       ],

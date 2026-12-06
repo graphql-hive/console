@@ -5,6 +5,7 @@ import type { NavigatorLabels } from '../navigator/navigator';
 import type { NavigatorPinsLabels } from '../navigator/pins';
 import type { PageToolbarLabels } from '../page-toolbar/page-toolbar';
 import type { PinButtonLabels } from '../pin-button/pin-button';
+import type { ShortcutsListLabels } from '../shortcuts-list/shortcuts-list';
 import type { SidebarLabels } from '../sidebar/sidebar';
 import type { ToastLabels } from '../toast/toast';
 import type { UserMenuLabels } from '../user-menu/user-menu';
@@ -19,6 +20,12 @@ export const clearLabel = 'Clear';
 export const feedbackTitle = 'Feedback';
 
 export const toastLabels: ToastLabels = { region: 'Notifications', dismiss: 'Dismiss' };
+
+export const shortcutsListLabels: ShortcutsListLabels = {
+  title: 'Keyboard shortcuts',
+  closeKey: 'esc',
+  then: 'then',
+};
 
 export const sidebarLabels: SidebarLabels = {
   collapse: 'Collapse sidebar',

@@ -138,6 +138,13 @@ export {
 } from './segmented-control/segmented-control';
 export { SettingRow, type SettingRowProps } from './setting-row/setting-row';
 export {
+  ShortcutsList,
+  type ShortcutEntry,
+  type ShortcutGroupEntry,
+  type ShortcutsListLabels,
+  type ShortcutsListProps,
+} from './shortcuts-list/shortcuts-list';
+export {
   Sidebar,
   type SidebarEntry,
   type SidebarLabels,
