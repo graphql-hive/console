@@ -142,6 +142,7 @@ export {
   type SidebarPage,
   type SidebarProps,
 } from './sidebar/sidebar';
+export { Slider, type SliderProps } from './slider/slider';
 export { Stack, type StackProps } from './stack/stack';
 export { Status, type StatusProps } from './status/status';
 export type { Space } from './styles/space';

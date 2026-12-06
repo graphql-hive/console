@@ -1,0 +1,90 @@
+import type { ReactElement } from 'react';
+import { Slider as BaseSlider } from '@base-ui/react/slider';
+import * as styles from './slider.css';
+
+type Range = readonly [number, number];
+
+type Shared = {
+  min?: number;
+  max?: number;
+  step?: number;
+  disabled?: boolean;
+  /** The field's name when the slider is in a form. */
+  name?: string;
+  /** How a value is read out by assistive technology, such as a percentage or a unit. */
+  format?: Intl.NumberFormatOptions;
+};
+
+type One = Shared & {
+  value: number;
+  /** Called while dragging and on each key press. */
+  onValueChange: (value: number) => void;
+  /** Called when the person lets go, for work that shouldn't run on every step. */
+  onValueCommitted?: (value: number) => void;
+  /** Names the slider for assistive technology, such as "Sample rate". */
+  label: string;
+};
+
+type Two = Shared & {
+  value: Range;
+  onValueChange: (value: Range) => void;
+  onValueCommitted?: (value: Range) => void;
+  /** Names each thumb for assistive technology, such as "Shortest duration" and "Longest duration". */
+  label: readonly [string, string];
+};
+
+export type SliderProps = One | Two;
+
+const isRange = (props: SliderProps): props is Two => typeof props.value !== 'number';
+
+/**
+ * A track with a filled range. A number picks one value, filled from the start of the track; a
+ * pair picks a range between two values. It shows no number: put the value beside it.
+ */
+export function Slider(props: SliderProps): ReactElement {
+  const { min, max, step, disabled, name, format } = props;
+  const shared = { min, max, step, disabled, name, format, thumbAlignment: 'edge' as const };
+  const track = (labels: readonly string[]) => (
+    <BaseSlider.Control className={styles.control}>
+      <BaseSlider.Track className={styles.track}>
+        <BaseSlider.Indicator className={styles.range} />
+        {labels.map((label, index) => (
+          <BaseSlider.Thumb
+            key={index}
+            index={index}
+            getAriaLabel={() => label}
+            className={styles.thumb}
+          />
+        ))}
+      </BaseSlider.Track>
+    </BaseSlider.Control>
+  );
+
+  if (isRange(props)) {
+    const { onValueChange, onValueCommitted } = props;
+    return (
+      <BaseSlider.Root<Range>
+        {...shared}
+        className={styles.root}
+        value={props.value}
+        onValueChange={next => onValueChange(next)}
+        onValueCommitted={onValueCommitted ? next => onValueCommitted(next) : undefined}
+      >
+        {track(props.label)}
+      </BaseSlider.Root>
+    );
+  }
+
+  const { onValueChange, onValueCommitted } = props;
+  return (
+    <BaseSlider.Root<number>
+      {...shared}
+      className={styles.root}
+      value={props.value}
+      onValueChange={next => onValueChange(next)}
+      onValueCommitted={onValueCommitted ? next => onValueCommitted(next) : undefined}
+    >
+      {track([props.label])}
+    </BaseSlider.Root>
+  );
+}

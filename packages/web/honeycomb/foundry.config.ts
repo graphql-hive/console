@@ -89,6 +89,7 @@ export default defineConfig({
         { label: 'RadioGroup' },
         { label: 'Toggle' },
         { label: 'SettingRow' },
+        { label: 'Slider' },
         { label: 'SegmentedControl' },
       ],
     },
