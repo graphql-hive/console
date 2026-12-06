@@ -7,7 +7,7 @@ import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
 
-export const field = recipe({
+const field = recipe({
   base: [
     resetStyles.box,
     layered({
@@ -47,7 +47,7 @@ export const field = recipe({
   },
 });
 
-export const input = style([
+const input = style([
   resetStyles.box,
   layered({
     flex: 1,
@@ -61,12 +61,12 @@ export const input = style([
   }),
 ]);
 
-export const count = style([
+const count = style([
   resetStyles.box,
   layered({ ...typography.codeSmall, flex: 'none', whiteSpace: 'nowrap' }),
 ]);
 
-export const clear = style([
+const clear = style([
   resetStyles.box,
   layered({
     ...focusRing,
@@ -81,3 +81,5 @@ export const clear = style([
     },
   }),
 ]);
+
+export const searchFieldStyles = { field, input, count, clear };

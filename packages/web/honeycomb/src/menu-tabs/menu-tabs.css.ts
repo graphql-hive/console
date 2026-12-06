@@ -5,12 +5,12 @@ import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
 
-export const list = style([
+const list = style([
   resetStyles.box,
   layered({ display: 'flex', alignItems: 'center', gap: vars.space[1] }),
 ]);
 
-export const tab = style([
+const tab = style([
   resetStyles.box,
   layered({
     ...typography.bodyDense,
@@ -37,4 +37,6 @@ export const tab = style([
   }),
 ]);
 
-export const count = style([resetStyles.box, layered({ ...typography.help, color: vars.text.tertiary })]);
+const count = style([resetStyles.box, layered({ ...typography.help, color: vars.text.tertiary })]);
+
+export const menuTabsStyles = { list, tab, count };

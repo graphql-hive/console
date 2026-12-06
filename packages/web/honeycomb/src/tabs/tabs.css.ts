@@ -6,13 +6,13 @@ import { transition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
 
 /** The tabs and, under them, what the picked tab shows. */
-export const root = style([
+const root = style([
   resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[4] }),
 ]);
 
 // The divider is drawn inside the list's bottom edge, so the active tab's bar sits on top of it.
-export const underlineList = style([
+const underlineList = style([
   resetStyles.box,
   layered({
     position: 'relative',
@@ -24,7 +24,7 @@ export const underlineList = style([
 
 // One bar per list, placed under the active tab with the `--active-tab-*` variables Base UI sets,
 // so it slides when the selection changes.
-export const underlineBar = style([
+const underlineBar = style([
   resetStyles.box,
   layered({
     ...transition('transform', 'width'),
@@ -39,7 +39,7 @@ export const underlineBar = style([
   }),
 ]);
 
-export const underlineTab = style([
+const underlineTab = style([
   resetStyles.box,
   layered({
     ...typography.control,
@@ -65,4 +65,6 @@ export const underlineTab = style([
   }),
 ]);
 
-export const panel = style([resetStyles.box, layered({ outline: 'none' })]);
+const panel = style([resetStyles.box, layered({ outline: 'none' })]);
+
+export const tabsStyles = { root, underlineList, underlineBar, underlineTab, panel };

@@ -1,5 +1,5 @@
 import { Fragment, type ReactElement, type ReactNode } from 'react';
-import * as styles from './kbd.css';
+import { kbdStyles } from './kbd.css';
 
 export type KbdProps = {
   /** `sm` goes in menu rows, `md` in footers and shortcut lists. */
@@ -10,7 +10,7 @@ export type KbdProps = {
 
 /** One keyboard key, drawn as a keycap. */
 export function Kbd({ size = 'md', children }: KbdProps): ReactElement {
-  return <kbd className={styles.kbd({ size })}>{children}</kbd>;
+  return <kbd className={kbdStyles.kbd({ size })}>{children}</kbd>;
 }
 
 export type KeyComboProps = {
@@ -27,10 +27,10 @@ export type KeyComboProps = {
 /** A shortcut as keycaps: one key, a chord, or a sequence. */
 export function KeyCombo({ keys, then, size = 'md' }: KeyComboProps): ReactElement {
   return (
-    <span className={styles.combo}>
+    <span className={kbdStyles.combo}>
       {keys.map((key, index) => (
         <Fragment key={key}>
-          {then && index > 0 ? <span className={styles.then}>{then}</span> : null}
+          {then && index > 0 ? <span className={kbdStyles.then}>{then}</span> : null}
           <Kbd size={size}>{key}</Kbd>
         </Fragment>
       ))}

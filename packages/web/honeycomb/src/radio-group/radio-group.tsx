@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Radio as BaseRadio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
-import * as styles from './radio-group.css';
+import { radioGroupStyles } from './radio-group.css';
 
 export type RadioOption<Value extends string = string> = {
   value: Value;
@@ -44,7 +44,7 @@ export function RadioGroup<Value extends string = string>({
   return (
     <BaseRadioGroup
       {...aria}
-      className={styles.group({ kind, direction })}
+      className={radioGroupStyles.group({ kind, direction })}
       // Base UI reads no value as null.
       value={value ?? null}
       onValueChange={next => onValueChange(next as Value)}
@@ -53,28 +53,28 @@ export function RadioGroup<Value extends string = string>({
     >
       {options.map(option => {
         const radio = (
-          <BaseRadio.Root value={option.value} disabled={option.disabled} className={styles.radio}>
-            <BaseRadio.Indicator keepMounted className={styles.dot} />
+          <BaseRadio.Root value={option.value} disabled={option.disabled} className={radioGroupStyles.radio}>
+            <BaseRadio.Indicator keepMounted className={radioGroupStyles.dot} />
           </BaseRadio.Root>
         );
         if (kind === 'radio') {
           return (
-            <label key={option.value} className={styles.option}>
+            <label key={option.value} className={radioGroupStyles.option}>
               {radio}
-              <span className={styles.label}>{option.label}</span>
+              <span className={radioGroupStyles.label}>{option.label}</span>
             </label>
           );
         }
         return (
-          <label key={option.value} className={styles.card}>
-            <span className={styles.head}>
+          <label key={option.value} className={radioGroupStyles.card}>
+            <span className={radioGroupStyles.head}>
               {radio}
-              <span className={styles.title}>{option.label}</span>
+              <span className={radioGroupStyles.title}>{option.label}</span>
             </span>
             {option.description || option.content ? (
-              <span className={styles.content}>
+              <span className={radioGroupStyles.content}>
                 {option.description ? (
-                  <span className={styles.description}>{option.description}</span>
+                  <span className={radioGroupStyles.description}>{option.description}</span>
                 ) : null}
                 {option.content}
               </span>

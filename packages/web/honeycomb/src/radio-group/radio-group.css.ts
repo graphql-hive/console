@@ -7,7 +7,7 @@ import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
 
-export const group = recipe({
+const group = recipe({
   base: [resetStyles.box, layered({ display: 'flex', minWidth: 0 })],
   variants: {
     kind: {
@@ -31,7 +31,7 @@ export const group = recipe({
   ],
 });
 
-export const card = style([
+const card = style([
   resetStyles.box,
   layered({
     ...transition('box-shadow', 'background-color'),
@@ -61,7 +61,7 @@ export const card = style([
   }),
 ]);
 
-export const radio = style([
+const radio = style([
   resetStyles.box,
   layered({
     ...focusRing,
@@ -89,7 +89,7 @@ export const radio = style([
   }),
 ]);
 
-export const dot = style([
+const dot = style([
   resetStyles.box,
   layered({
     ...transition('transform', 'opacity'),
@@ -105,7 +105,7 @@ export const dot = style([
   }),
 ]);
 
-export const option = style([
+const option = style([
   resetStyles.box,
   layered({
     display: 'inline-flex',
@@ -118,7 +118,7 @@ export const option = style([
   }),
 ]);
 
-export const label = style([
+const label = style([
   resetStyles.box,
   layered({
     ...typography.body,
@@ -129,12 +129,12 @@ export const label = style([
   }),
 ]);
 
-export const head = style([
+const head = style([
   resetStyles.box,
   layered({ display: 'flex', alignItems: 'center', gap: vars.space[2], minWidth: 0 }),
 ]);
 
-export const title = style([
+const title = style([
   resetStyles.box,
   layered({
     ...typography.heading,
@@ -146,12 +146,14 @@ export const title = style([
   }),
 ]);
 
-export const content = style([
+const content = style([
   resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[1.5], minWidth: 0 }),
 ]);
 
-export const description = style([
+const description = style([
   resetStyles.box,
   layered({ ...typography.bodyDense, color: vars.text.secondary }),
 ]);
+
+export const radioGroupStyles = { group, card, radio, dot, option, label, head, title, content, description };

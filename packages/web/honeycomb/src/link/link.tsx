@@ -1,7 +1,7 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { Icon, type IconName } from '../icon/icon';
-import * as styles from './link.css';
+import { linkStyles } from './link.css';
 
 export type LinkKind = 'internal' | 'external' | 'add' | 'inline' | 'back';
 
@@ -43,7 +43,7 @@ export const Link = forwardRef<HTMLElement, LinkProps>(function Link(
     ref,
     props: {
       ...rest,
-      className: styles.link({ kind }),
+      className: linkStyles.link({ kind }),
       children: (
         <>
           {kind === 'back' ? <Icon name="caret-left" size={12} /> : null}

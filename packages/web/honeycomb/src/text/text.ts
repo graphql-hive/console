@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { resetStyles } from '../styles/reset.css';
-import * as styles from './text.css';
+import { textStyles } from './text.css';
 
 type Kebab<S extends string> = S extends `${infer Head}${infer Tail}`
   ? Tail extends Uncapitalize<Tail>
@@ -10,9 +10,9 @@ type Kebab<S extends string> = S extends `${infer Head}${infer Tail}`
   : S;
 
 /** The Figma text style names: `body`, `body-dense`, `voice-lede` and so on. */
-export type TextVariant = Kebab<keyof typeof styles.variant>;
+export type TextVariant = Kebab<keyof typeof textStyles.variant>;
 
-export type TextTone = keyof typeof styles.tone;
+export type TextTone = keyof typeof textStyles.tone;
 
 export type TextProps = {
   variant?: TextVariant;
@@ -28,8 +28,8 @@ const camel = (name: string) => name.replace(/-([a-z])/g, (_, char: string) => c
 export function Text({ variant = 'body', tone, render, children }: TextProps): ReactElement {
   const className = [
     resetStyles.box,
-    styles.variant[camel(variant) as keyof typeof styles.variant],
-    tone && styles.tone[tone],
+    textStyles.variant[camel(variant) as keyof typeof textStyles.variant],
+    tone && textStyles.tone[tone],
   ]
     .filter(Boolean)
     .join(' ');

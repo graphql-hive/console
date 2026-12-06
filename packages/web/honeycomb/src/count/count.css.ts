@@ -4,7 +4,7 @@ import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-export const count = recipe({
+const count = recipe({
   base: [
     resetStyles.box,
     layered({
@@ -39,3 +39,5 @@ export const count = recipe({
     },
   },
 });
+
+export const countStyles = { count };

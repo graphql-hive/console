@@ -4,7 +4,7 @@ import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-export const header = style([
+const header = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -17,7 +17,7 @@ export const header = style([
   }),
 ]);
 
-export const home = style([
+const home = style([
   resetStyles.box,
   layered({
     ...focusRing,
@@ -28,15 +28,17 @@ export const home = style([
   }),
 ]);
 
-export const context = style([
+const context = style([
   resetStyles.box,
   layered({ display: 'flex', alignItems: 'center', gap: vars.space[0.5] }),
 ]);
 
-export const spacer = style([resetStyles.box, layered({ flex: 1 })]);
+const spacer = style([resetStyles.box, layered({ flex: 1 })]);
 
 // The search gives way first when the bar runs out of room; the names truncate only after it.
-export const search = style([
+const search = style([
   resetStyles.box,
   layered({ display: 'flex', flex: '0 1000 22.5rem', minWidth: '12rem' }),
 ]);
+
+export const headerStyles = { header, home, context, spacer, search };

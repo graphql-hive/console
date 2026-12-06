@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import { Button as BaseButton } from '@base-ui/react/button';
 import { Icon, type IconName } from '../icon/icon';
 import { Tag } from '../tag/tag';
-import * as styles from './context-button.css';
+import { contextButtonStyles } from './context-button.css';
 
 export type ContextButtonProps = Omit<BaseButton.Props, 'className' | 'style' | 'children'> & {
   /** The icon of the first name. */
@@ -21,24 +21,24 @@ export const ContextButton = forwardRef<HTMLElement, ContextButtonProps>(functio
   ref,
 ) {
   return (
-    <BaseButton ref={ref} {...rest} className={styles.button}>
-      <span className={styles.leadIcon}>
+    <BaseButton ref={ref} {...rest} className={contextButtonStyles.button}>
+      <span className={contextButtonStyles.leadIcon}>
         <Icon name={icon} size={14} />
       </span>
-      <span className={styles.project}>{project}</span>
+      <span className={contextButtonStyles.project}>{project}</span>
       {target ? (
         <>
-          <span className={styles.separator} aria-hidden>
+          <span className={contextButtonStyles.separator} aria-hidden>
             ·
           </span>
-          <span className={styles.targetIcon}>
+          <span className={contextButtonStyles.targetIcon}>
             <Icon name="target" size={14} />
           </span>
-          <span className={styles.target}>{target}</span>
+          <span className={contextButtonStyles.target}>{target}</span>
           {graph ? <Tag tone="accent">{graph}</Tag> : null}
         </>
       ) : null}
-      <span className={styles.leadIcon}>
+      <span className={contextButtonStyles.leadIcon}>
         <Icon name="caret-up-down" size={14} />
       </span>
     </BaseButton>

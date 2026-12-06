@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Status, type StatusProps } from '../status/status';
-import * as styles from './facts.css';
+import { factsStyles } from './facts.css';
 
 export type FactEntry = {
   label: ReactNode;
@@ -25,12 +25,12 @@ export type FactsProps = {
 /** A list of facts about one thing, usually in a tray: each a label and its value at the end. */
 export function Facts({ items }: FactsProps): ReactElement {
   return (
-    <dl className={styles.facts}>
+    <dl className={factsStyles.facts}>
       {items.map((fact, index) => {
-        const face = fact.kind === 'code' ? styles.value.code : styles.value.text;
+        const face = fact.kind === 'code' ? factsStyles.value.code : factsStyles.value.text;
         return (
-          <div key={index} className={styles.row}>
-            <dt className={styles.label}>{fact.label}</dt>
+          <div key={index} className={factsStyles.row}>
+            <dt className={factsStyles.label}>{fact.label}</dt>
             <dd className={face}>
               {fact.kind === 'status' ? <Status tone={fact.tone}>{fact.value}</Status> : fact.value}
             </dd>

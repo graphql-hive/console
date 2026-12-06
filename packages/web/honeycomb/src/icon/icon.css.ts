@@ -1,7 +1,7 @@
 import { style } from '@vanilla-extract/css';
 import { layersStyles } from '../styles/layers.css';
 
-export const icon = style({
+const icon = style({
   '@layer': {
     [layersStyles.components]: {
       display: 'inline-block',
@@ -11,3 +11,5 @@ export const icon = style({
     },
   },
 });
+
+export const iconStyles = { icon };

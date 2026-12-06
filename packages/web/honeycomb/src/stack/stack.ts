@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import type { Space } from '../styles/space';
-import * as styles from './stack.css';
+import { stackStyles } from './stack.css';
 
 export type StackProps = {
   /** The space between children, as a step of the spacing scale. */
@@ -16,6 +16,6 @@ export function Stack({ gap, render, children }: StackProps): ReactElement {
   return useRender({
     defaultTagName: 'div',
     render,
-    props: { className: styles.stack({ gap }), children },
+    props: { className: stackStyles.stack({ gap }), children },
   });
 }

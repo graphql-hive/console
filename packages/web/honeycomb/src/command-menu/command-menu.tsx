@@ -20,8 +20,8 @@ import {
   type MenuItemAction,
 } from '../menu/menu';
 import { MenuEmptyState, MenuFooter, MenuSkeletonRow } from '../menu/menu-panel';
-import * as floating from '../floating/floating.css';
-import * as styles from './command-menu.css';
+import { floatingStyles } from '../floating/floating.css';
+import { commandMenuStyles } from './command-menu.css';
 
 export type CommandMenuItem = RowLink & {
   id: string;
@@ -218,17 +218,17 @@ export function CommandMenu({
   return (
     <BaseDialog.Root open={open} onOpenChange={next => onOpenChange(next)}>
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className={floating.scrim} />
+        <BaseDialog.Backdrop className={floatingStyles.scrim} />
         <BaseDialog.Popup
           aria-label={labels.search}
           initialFocus={input}
-          className={`${floating.floating({ kind: 'panel' })} ${styles.popup}`}
+          className={`${floatingStyles.floating({ kind: 'panel' })} ${commandMenuStyles.popup}`}
         >
-          <label className={styles.search}>
+          <label className={commandMenuStyles.search}>
             <Icon name="magnifying-glass" />
             <input
               ref={input}
-              className={styles.input}
+              className={commandMenuStyles.input}
               role="combobox"
               aria-expanded
               aria-controls={`${id}-results`}
@@ -250,7 +250,7 @@ export function CommandMenu({
           </label>
           {tabs && tab !== undefined ? (
             // A tab picked with the pointer hands focus back to the query, so typing carries on.
-            <div className={styles.tabs} onClick={() => input.current?.focus()}>
+            <div className={commandMenuStyles.tabs} onClick={() => input.current?.focus()}>
               <MenuTabs
                 value={tab}
                 onValueChange={next => {
@@ -268,7 +268,7 @@ export function CommandMenu({
             tabIndex={-1}
             aria-label={labels.results}
             aria-busy={loading}
-            className={styles.results}
+            className={commandMenuStyles.results}
             data-keyboard=""
             // Clicking a result must not take focus from the query.
             onMouseDown={event => event.preventDefault()}
@@ -298,7 +298,7 @@ export function CommandMenu({
                       key={group.label}
                       role="group"
                       aria-label={group.label}
-                      className={styles.group}
+                      className={commandMenuStyles.group}
                     >
                       <MenuSectionHead>{group.label}</MenuSectionHead>
                       {group.items.map(item => {
@@ -331,7 +331,7 @@ export function CommandMenu({
                             type={isCopied ? labels.linkCopied : item.type}
                             end={
                               isCopied ? (
-                                <span className={styles.copied}>
+                                <span className={commandMenuStyles.copied}>
                                   <Icon name="check" />
                                 </span>
                               ) : (

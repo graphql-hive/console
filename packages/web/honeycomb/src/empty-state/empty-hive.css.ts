@@ -46,16 +46,16 @@ const burst = sweat.map(({ shown, gone }) =>
   }),
 );
 
-export const hive = style(
+const hive = style(
   layered({ display: 'block', flex: 'none', shapeRendering: 'crispEdges' }),
 );
 
-export const size = styleVariants({
+const size = styleVariants({
   page: layered({ width: '13.5rem', height: '9rem' }),
   block: layered({ width: '6.75rem', height: '4.5rem' }),
 });
 
-export const tone = styleVariants({
+const tone = styleVariants({
   light: layered({ fill: vars.bg.surface }),
   mid: layered({ fill: vars.border.strong }),
   dark: layered({ fill: vars.text.secondary }),
@@ -70,7 +70,7 @@ const loop = (name: string) => ({
 });
 
 /** Still at its first frame for people who asked for less motion. */
-export const bee = style(
+const bee = style(
   layered({
     fill: vars.meadow.honey,
     transform: move(frames[0]![0], frames[0]![1]),
@@ -80,4 +80,6 @@ export const bee = style(
 
 const drop = layered({ fill: vars.text.secondary, opacity: 0 });
 
-export const drops = burst.map(name => style([drop, layered(loop(name))]));
+const drops = burst.map(name => style([drop, layered(loop(name))]));
+
+export const emptyHiveStyles = { hive, size, tone, bee, drops };

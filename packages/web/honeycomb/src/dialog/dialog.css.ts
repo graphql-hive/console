@@ -3,7 +3,7 @@ import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-export const popup = style([
+const popup = style([
   resetStyles.box,
   layered({
     position: 'fixed',
@@ -20,17 +20,17 @@ export const popup = style([
   }),
 ]);
 
-export const title = style([
+const title = style([
   resetStyles.box,
   layered({ ...typography.voiceHeading, color: vars.text.primary }),
 ]);
 
-export const body = style([
+const body = style([
   resetStyles.box,
   layered({ ...typography.voiceBody, color: vars.text.secondary }),
 ]);
 
-export const actions = style([
+const actions = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -40,3 +40,5 @@ export const actions = style([
     paddingBlockStart: vars.space[2],
   }),
 ]);
+
+export const dialogStyles = { popup, title, body, actions };

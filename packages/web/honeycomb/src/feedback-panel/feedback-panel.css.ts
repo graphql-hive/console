@@ -4,7 +4,7 @@ import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
 
-export const panel = style([
+const panel = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -14,7 +14,7 @@ export const panel = style([
   }),
 ]);
 
-export const body = style([
+const body = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -27,19 +27,19 @@ export const body = style([
   }),
 ]);
 
-export const form = style([
+const form = style([
   resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: vars.space[3] }),
 ]);
 
-export const prompt = style([
+const prompt = style([
   resetStyles.box,
   layered({ ...typography.bodyDense, color: vars.text.secondary }),
 ]);
 
-export const kind = style([resetStyles.box, layered({ display: 'flex' })]);
+const kind = style([resetStyles.box, layered({ display: 'flex' })]);
 
-export const context = style([
+const context = style([
   resetStyles.box,
   layered({
     ...typography.bodyDense,
@@ -52,12 +52,12 @@ export const context = style([
   }),
 ]);
 
-export const actions = style([
+const actions = style([
   resetStyles.box,
   layered({ display: 'flex', alignItems: 'center', gap: vars.space[3] }),
 ]);
 
-export const reply = style([
+const reply = style([
   resetStyles.box,
   layered({
     ...typography.help,
@@ -68,7 +68,7 @@ export const reply = style([
   }),
 ]);
 
-export const publicIssue = style([
+const publicIssue = style([
   resetStyles.box,
   layered({
     ...typography.help,
@@ -80,3 +80,5 @@ export const publicIssue = style([
     color: vars.text.tertiary,
   }),
 ]);
+
+export const feedbackPanelStyles = { panel, body, form, prompt, kind, context, actions, reply, publicIssue };

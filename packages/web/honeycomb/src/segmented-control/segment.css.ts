@@ -8,7 +8,7 @@ import { resetStyles } from '../styles/reset.css';
 
 // The track and its segments, shared by SegmentedControl and by Tabs drawn as a track.
 
-export const track = recipe({
+const track = recipe({
   base: [
     resetStyles.box,
     layered({
@@ -27,7 +27,7 @@ export const track = recipe({
 // Base UI marks the current one `data-active` on a tab and `data-pressed` on a toggle.
 const on = '&[data-active], &[data-pressed]';
 
-export const segment = recipe({
+const segment = recipe({
   base: [
     resetStyles.box,
     layered({
@@ -72,7 +72,7 @@ export const segment = recipe({
 // One thumb per track, under the labels. It is placed over the selected segment with the
 // `--active-tab-*` variables (Base UI's Tabs sets them; SegmentedControl measures its own), so it
 // slides when the selection changes.
-export const thumb = style([
+const thumb = style([
   resetStyles.box,
   layered({
     ...transition('transform', 'width'),
@@ -88,3 +88,5 @@ export const thumb = style([
     pointerEvents: 'none',
   }),
 ]);
+
+export const segmentStyles = { track, segment, thumb };

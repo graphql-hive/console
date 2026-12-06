@@ -6,7 +6,7 @@ import { resetStyles } from '../styles/reset.css';
 
 const withIcon = layered({ display: 'inline-flex', alignItems: 'center', gap: vars.space[1] });
 
-export const link = recipe({
+const link = recipe({
   base: [
     resetStyles.box,
     layered({
@@ -38,3 +38,5 @@ export const link = recipe({
     },
   },
 });
+
+export const linkStyles = { link };

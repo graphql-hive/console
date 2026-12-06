@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { Icon, type IconName } from '../icon/icon';
 import { ActionLink, type LinkAction, type LinkKind } from '../link/link';
-import * as styles from './block-message.css';
+import { blockMessageStyles } from './block-message.css';
 
 export type BlockMessageKind = 'empty' | 'error' | 'no-access' | 'unavailable';
 
@@ -37,14 +37,14 @@ export function BlockMessage({
   children,
 }: BlockMessageProps): ReactElement {
   return (
-    <div className={styles.message} role={kind === 'error' ? 'alert' : 'status'}>
+    <div className={blockMessageStyles.message} role={kind === 'error' ? 'alert' : 'status'}>
       {icon ? (
-        <span className={styles.icon} data-kind={kind}>
+        <span className={blockMessageStyles.icon} data-kind={kind}>
           <Icon name={icons[kind]} />
         </span>
       ) : null}
-      <div className={styles.text}>
-        <p className={styles.body}>{children}</p>
+      <div className={blockMessageStyles.text}>
+        <p className={blockMessageStyles.body}>{children}</p>
         {action ? <ActionLink ref={actionRef} kind={action.kind} action={action} /> : null}
       </div>
     </div>

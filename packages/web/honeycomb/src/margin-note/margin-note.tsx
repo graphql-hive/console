@@ -1,6 +1,6 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { Link, type LinkProps } from '../link/link';
-import * as styles from './margin-note.css';
+import { marginNoteStyles } from './margin-note.css';
 
 export type MarginNoteProps = {
   /** `accent` explains something, such as What's a project?; `neutral` holds data, such as Recently. */
@@ -21,11 +21,11 @@ export function MarginNote({
 }: MarginNoteProps): ReactElement {
   const id = useId();
   return (
-    <aside className={styles.note[tone]} aria-labelledby={id}>
-      <h2 id={id} className={styles.title}>
+    <aside className={marginNoteStyles.note[tone]} aria-labelledby={id}>
+      <h2 id={id} className={marginNoteStyles.title}>
         {title}
       </h2>
-      <div className={styles.body}>{children}</div>
+      <div className={marginNoteStyles.body}>{children}</div>
       {link ? <Link kind="external" {...link} /> : null}
     </aside>
   );

@@ -4,7 +4,7 @@ import { dotStyles } from '../styles/dot.css';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-export const status = style([
+const status = style([
   resetStyles.box,
   layered({
     ...typography.bodyDense,
@@ -16,7 +16,7 @@ export const status = style([
   }),
 ]);
 
-export const dot = styleVariants(
+const dot = styleVariants(
   {
     success: vars.status.success,
     // The lighter amber, so a warning dot can be told apart from a danger dot beside it.
@@ -27,3 +27,5 @@ export const dot = styleVariants(
   },
   background => [dotStyles.dot, layered({ background })],
 );
+
+export const statusStyles = { status, dot };

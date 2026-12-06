@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Link, type LinkProps } from '../link/link';
-import * as styles from './page-head.css';
+import { pageHeadStyles } from './page-head.css';
 
 export type PageHeadProps = {
   /** `hero` is for the page a place opens on. Everything else is `report`. */
@@ -40,25 +40,25 @@ export function PageHead({
   const kind = `${size}-${titleKind}` as const;
 
   return (
-    <div className={styles.head} aria-busy={loading || undefined}>
+    <div className={pageHeadStyles.head} aria-busy={loading || undefined}>
       {back ? <Link kind="back" {...back} /> : null}
-      {overline ? <p className={styles.overline}>{overline}</p> : null}
-      <div className={styles.textSize[size]}>
+      {overline ? <p className={pageHeadStyles.overline}>{overline}</p> : null}
+      <div className={pageHeadStyles.textSize[size]}>
         {loading ? (
-          <div className={styles.titleLine[kind]}>
-            <span className={styles.titleBar} />
+          <div className={pageHeadStyles.titleLine[kind]}>
+            <span className={pageHeadStyles.titleBar} />
           </div>
         ) : (
-          <h1 className={styles.titleStyle[kind]}>{title}</h1>
+          <h1 className={pageHeadStyles.titleStyle[kind]}>{title}</h1>
         )}
         {lede || docsLink ? (
-          <div className={styles.bodySize[size]}>
+          <div className={pageHeadStyles.bodySize[size]}>
             {loading ? (
-              <div className={styles.ledeLine[size]}>
-                <span className={styles.ledeBar} />
+              <div className={pageHeadStyles.ledeLine[size]}>
+                <span className={pageHeadStyles.ledeBar} />
               </div>
             ) : lede ? (
-              <p className={styles.ledeSize[size]}>{lede}</p>
+              <p className={pageHeadStyles.ledeSize[size]}>{lede}</p>
             ) : null}
             {docsLink ? <Link kind="external" {...docsLink} /> : null}
           </div>

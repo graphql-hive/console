@@ -15,8 +15,8 @@ import { MenuSectionHead } from '../menu/menu';
 import { isPlainShortcut, useShortcut } from '../shortcut/use-shortcut';
 import { Tooltip } from '../tooltip/tooltip';
 import { SidebarItem, SidebarPageItem } from './sidebar-item';
-import * as floating from '../floating/floating.css';
-import * as styles from './sidebar.css';
+import { floatingStyles } from '../floating/floating.css';
+import { sidebarStyles } from './sidebar.css';
 
 type Destination = {
   label: string;
@@ -138,14 +138,14 @@ function Flyout({ entry, footer = false }: EntryProps): ReactElement {
           side="right"
           align={footer ? 'end' : 'start'}
           sideOffset={space[2]}
-          className={floating.positioner}
+          className={floatingStyles.positioner}
         >
           <BasePopover.Popup
             ref={popup}
             aria-label={label}
             initialFocus={false}
             finalFocus={false}
-            className={`${floating.floating({ kind: 'menu' })} ${styles.flyout}`}
+            className={`${floatingStyles.floating({ kind: 'menu' })} ${sidebarStyles.flyout}`}
             onPointerEnter={() => schedule(true, 0)}
             onPointerLeave={() => schedule(false, 150)}
             onBlur={event => {
@@ -194,7 +194,7 @@ function Entry({ entry, collapsed, footer }: EntryProps): ReactElement {
   const open = !collapsed && (!!current || pageIsCurrent);
 
   return (
-    <li className={styles.entry}>
+    <li className={sidebarStyles.entry}>
       {collapsed && hasPages ? (
         <Flyout entry={entry} collapsed footer={footer} />
       ) : (
@@ -214,11 +214,11 @@ function Entry({ entry, collapsed, footer }: EntryProps): ReactElement {
         </Tooltip>
       )}
       {hasPages ? (
-        <div className={styles.pagesWrap} {...(open ? { 'data-open': '' } : { inert: '' })}>
-          <div className={styles.pagesClip}>
-            <ul className={styles.pages}>
+        <div className={sidebarStyles.pagesWrap} {...(open ? { 'data-open': '' } : { inert: '' })}>
+          <div className={sidebarStyles.pagesClip}>
+            <ul className={sidebarStyles.pages}>
               {pages.map(({ label: pageLabel, ...page }) => (
-                <li key={pageLabel} className={styles.entry}>
+                <li key={pageLabel} className={sidebarStyles.entry}>
                   <SidebarPageItem {...page}>{pageLabel}</SidebarPageItem>
                 </li>
               ))}
@@ -283,21 +283,21 @@ export function Sidebar({
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- arrow keys move between the links inside
     <nav
       ref={nav}
-      className={styles.sidebar}
+      className={sidebarStyles.sidebar}
       aria-label={label}
       onKeyDown={moveFocus}
       {...(collapsed ? { 'data-collapsed': '' } : {})}
     >
-      <ul className={styles.list}>
+      <ul className={sidebarStyles.list}>
         {items.map(entry => (
           <Entry key={entry.label} entry={entry} collapsed={collapsed} />
         ))}
       </ul>
-      <div className={styles.spacer} />
+      <div className={sidebarStyles.spacer} />
       {footerItems && footerItems.length > 0 ? (
         <>
-          <div className={styles.divider} />
-          <ul className={styles.list}>
+          <div className={sidebarStyles.divider} />
+          <ul className={sidebarStyles.list}>
             {footerItems.map(entry => (
               <Entry key={entry.label} entry={entry} collapsed={collapsed} footer />
             ))}
@@ -305,7 +305,7 @@ export function Sidebar({
         </>
       ) : null}
       {onCollapsedChange && labels ? (
-        <div className={styles.toggle}>
+        <div className={sidebarStyles.toggle}>
           <Tooltip content={toggleLabel} keys={collapseKeys} side="right">
             <Button
               iconOnly

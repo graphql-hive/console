@@ -1,7 +1,7 @@
 import { forwardRef, useRef, type ComponentPropsWithoutRef } from 'react';
 import { Icon } from '../icon/icon';
 import { KeyCombo } from '../kbd/kbd';
-import * as styles from './search-field.css';
+import { searchFieldStyles } from './search-field.css';
 
 export type SearchFieldProps = Omit<
   ComponentPropsWithoutRef<'input'>,
@@ -34,7 +34,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   const clear = value ? (
     <button
       type="button"
-      className={styles.clear}
+      className={searchFieldStyles.clear}
       aria-label={clearLabel}
       onClick={() => {
         onValueChange('');
@@ -46,7 +46,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   ) : null;
 
   return (
-    <label className={styles.field({ variant })}>
+    <label className={searchFieldStyles.field({ variant })}>
       {variant === 'bar' ? null : <Icon name="magnifying-glass" />}
       <input
         ref={element => {
@@ -62,11 +62,11 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
         {...rest}
         type="text"
         aria-label={label}
-        className={styles.input}
+        className={searchFieldStyles.input}
         value={value}
         onChange={event => onValueChange(event.target.value)}
       />
-      {count ? <span className={styles.count}>{count}</span> : null}
+      {count ? <span className={searchFieldStyles.count}>{count}</span> : null}
       {shortcut && !value ? <KeyCombo keys={shortcut} size="sm" /> : null}
       {clear ?? (variant === 'bar' ? <Icon name="magnifying-glass" /> : null)}
     </label>

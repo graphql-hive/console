@@ -1,10 +1,10 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Button, type ButtonAction } from '../button/button';
 import { ActionLink, type LinkAction } from '../link/link';
-import * as styles from './banner.css';
+import { bannerStyles } from './banner.css';
 
 export type BannerProps = {
-  tone?: keyof typeof styles.banner;
+  tone?: keyof typeof bannerStyles.banner;
   /** The first few words, set bold: what happened. */
   lead?: ReactNode;
   /** The rest of the sentence. */
@@ -27,10 +27,10 @@ export function Banner({
   dismiss,
 }: BannerProps): ReactElement {
   return (
-    <div className={styles.banner[tone]} role={tone === 'danger' ? 'alert' : 'status'}>
-      <span className={styles.dot[tone]} />
-      <p className={styles.message}>
-        {lead ? <strong className={styles.lead}>{lead}</strong> : null}
+    <div className={bannerStyles.banner[tone]} role={tone === 'danger' ? 'alert' : 'status'}>
+      <span className={bannerStyles.dot[tone]} />
+      <p className={bannerStyles.message}>
+        {lead ? <strong className={bannerStyles.lead}>{lead}</strong> : null}
         {lead ? ' ' : null}
         {children}
       </p>

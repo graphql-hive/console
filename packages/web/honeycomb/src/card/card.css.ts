@@ -4,7 +4,7 @@ import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-export const card = recipe({
+const card = recipe({
   base: [resetStyles.box, layered({ display: 'flex', flexDirection: 'column', gap: vars.space[2.5] })],
   variants: {
     variant: {
@@ -27,3 +27,5 @@ export const card = recipe({
     },
   },
 });
+
+export const cardStyles = { card };

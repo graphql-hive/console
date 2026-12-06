@@ -10,9 +10,9 @@ import type { StatusProps } from '../status/status';
 import { Tag } from '../tag/tag';
 import { ToggleMark } from '../toggle/toggle-mark';
 import { Tooltip } from '../tooltip/tooltip';
-import * as floating from '../floating/floating.css';
-import * as statusStyles from '../status/status.css';
-import * as styles from './menu.css';
+import { floatingStyles } from '../floating/floating.css';
+import { statusStyles } from '../status/status.css';
+import { menuStyles } from './menu.css';
 
 // Whether the menu is being driven by the keyboard. Submenus read it for their own popup.
 const KeyboardContext = createContext(false);
@@ -68,10 +68,10 @@ export function Menu({
           side={side}
           align={align}
           sideOffset={sideOffset}
-          className={floating.positioner}
+          className={floatingStyles.positioner}
         >
           <BaseMenu.Popup
-            className={[floating.floating({ kind: 'menu' }), styles.list, wide && styles.wide]
+            className={[floatingStyles.floating({ kind: 'menu' }), menuStyles.list, wide && menuStyles.wide]
               .filter(Boolean)
               .join(' ')}
             finalFocus={finalFocus}
@@ -114,7 +114,7 @@ type RowSlots = RowProps & { start?: ReactNode; end?: ReactNode };
 
 export function rowAttributes({ indent, unseen }: Pick<RowProps, 'indent' | 'unseen'>) {
   return {
-    className: styles.row,
+    className: menuStyles.row,
     ...(indent ? { 'data-indent': '' } : {}),
     ...(unseen ? { 'data-unseen': '' } : {}),
   };
@@ -136,21 +136,21 @@ export function RowContent({
     <>
       {start}
       {icon ? (
-        <span className={styles.lead}>
+        <span className={menuStyles.lead}>
           <Icon name={icon} />
         </span>
       ) : null}
-      <span className={styles.text}>
-        <span className={styles.titleRow}>
-          <span className={styles.title}>{children}</span>
+      <span className={menuStyles.text}>
+        <span className={menuStyles.titleRow}>
+          <span className={menuStyles.title}>{children}</span>
           {badge ? <Tag>{badge}</Tag> : null}
         </span>
-        {subtitle ? <span className={styles.subtitle}>{subtitle}</span> : null}
+        {subtitle ? <span className={menuStyles.subtitle}>{subtitle}</span> : null}
       </span>
       {status ? (
         <span className={statusStyles.dot[status.tone]} role="img" aria-label={status.label} />
       ) : null}
-      {type ? <span className={styles.type}>{type}</span> : null}
+      {type ? <span className={menuStyles.type}>{type}</span> : null}
       {count === undefined ? null : <Count>{count}</Count>}
       {end}
     </>
@@ -203,24 +203,24 @@ export function ItemEnd({
     <>
       {shortcut ? <KeyCombo keys={shortcut} size="sm" /> : null}
       {selected ? (
-        <span className={styles.check}>
+        <span className={menuStyles.check}>
           <Icon name="check" />
         </span>
       ) : null}
       {trailingIcon ? (
-        <span className={styles.trailing}>
+        <span className={menuStyles.trailing}>
           <Icon name={trailingIcon} />
         </span>
       ) : null}
       {actions ? (
-        <span className={styles.actions} data-count={actions.length}>
+        <span className={menuStyles.actions} data-count={actions.length}>
           {actions.map((action, index) => (
             <button
               key={action.label}
               type="button"
               tabIndex={-1}
               aria-label={action.label}
-              className={styles.action}
+              className={menuStyles.action}
               {...(index === activeAction ? { 'data-active': '' } : {})}
               onClick={event => {
                 event.stopPropagation();
@@ -304,7 +304,7 @@ function MenuSubmenu({ label, disabled, children, ...row }: MenuSubmenuProps): R
         <RowContent
           {...row}
           end={
-            <span className={styles.trailing}>
+            <span className={menuStyles.trailing}>
               <Icon name="caret-right" />
             </span>
           }
@@ -316,10 +316,10 @@ function MenuSubmenu({ label, disabled, children, ...row }: MenuSubmenuProps): R
         <BaseMenu.Positioner
           sideOffset={space[2] + space[1.5]}
           alignOffset={-space[2]}
-          className={floating.positioner}
+          className={floatingStyles.positioner}
         >
           <BaseMenu.Popup
-            className={`${floating.floating({ kind: 'menu' })} ${styles.submenu}`}
+            className={`${floatingStyles.floating({ kind: 'menu' })} ${menuStyles.submenu}`}
             {...(keyboard ? { 'data-keyboard': '' } : {})}
           >
             {children}
@@ -347,7 +347,7 @@ function MenuRadioGroup<Value extends string>({
     <BaseMenu.RadioGroup
       value={value}
       onValueChange={next => onValueChange(next as Value)}
-      className={styles.group.plain}
+      className={menuStyles.group.plain}
     >
       {children}
     </BaseMenu.RadioGroup>
@@ -369,7 +369,7 @@ function MenuRadioItem({ value, disabled, ...row }: MenuRadioItemProps): ReactEl
             {...row}
             end={
               state.checked ? (
-                <span className={styles.check}>
+                <span className={menuStyles.check}>
                   <Icon name="check" />
                 </span>
               ) : null
@@ -386,7 +386,7 @@ type MenuInfoProps = Pick<RowProps, 'icon' | 'subtitle' | 'children'>;
 /** A row that only says something, such as who is signed in. It can't be chosen. */
 function MenuInfo(row: MenuInfoProps): ReactElement {
   return (
-    <div className={styles.info}>
+    <div className={menuStyles.info}>
       <RowContent {...row} />
     </div>
   );
@@ -461,7 +461,7 @@ type MenuLinkProps = {
 /** A link in a menu, for a row that takes you somewhere else instead of doing something here. */
 function MenuLink({ href, kind = 'internal', render, children }: MenuLinkProps): ReactElement {
   return (
-    <BaseMenu.LinkItem href={href} render={render} className={styles.linkRow}>
+    <BaseMenu.LinkItem href={href} render={render} className={menuStyles.linkRow}>
       <Link kind={kind} render={<span />}>
         {children}
       </Link>
@@ -471,7 +471,7 @@ function MenuLink({ href, kind = 'internal', render, children }: MenuLinkProps):
 
 /** A line between groups of rows. */
 export function MenuDivider(): ReactElement {
-  return <BaseMenu.Separator className={styles.divider} />;
+  return <BaseMenu.Separator className={menuStyles.divider} />;
 }
 
 export type MenuHeadActionProps = {
@@ -487,11 +487,11 @@ export type MenuHeadActionProps = {
 function MenuHeadAction({ icon, label, href, onClick }: MenuHeadActionProps): ReactElement {
   const shared = {
     'aria-label': label,
-    className: styles.headAction,
+    className: menuStyles.headAction,
     onClick: onClick ? () => onClick() : undefined,
   };
   const glyph = (
-    <span className={styles.headActionIcon}>
+    <span className={menuStyles.headActionIcon}>
       <Icon name={icon} />
     </span>
   );
@@ -525,11 +525,11 @@ function HeadContent({
 }: Omit<HeadProps, 'action'> & { children: ReactNode }): ReactElement {
   return (
     <>
-      <span className={styles.headLead}>
-        <span className={styles.headLabel}>{children}</span>
+      <span className={menuStyles.headLead}>
+        <span className={menuStyles.headLabel}>{children}</span>
         {count === undefined ? null : <Count>{count}</Count>}
       </span>
-      {rule ? <span className={styles.headRule} /> : null}
+      {rule ? <span className={menuStyles.headRule} /> : null}
     </>
   );
 }
@@ -544,8 +544,8 @@ export function MenuSectionHead({
   children,
 }: MenuSectionHeadProps): ReactElement {
   return (
-    <div className={styles.sectionHead}>
-      <div className={styles.head}>
+    <div className={menuStyles.sectionHead}>
+      <div className={menuStyles.head}>
         <HeadContent count={count} rule={rule}>
           {children}
         </HeadContent>
@@ -573,10 +573,10 @@ function MenuGroup({
   children,
 }: MenuGroupProps): ReactElement {
   return (
-    <BaseMenu.Group className={styles.group[tone]}>
+    <BaseMenu.Group className={menuStyles.group[tone]}>
       {label ? (
-        <div className={styles.sectionHead}>
-          <BaseMenu.GroupLabel className={styles.head}>
+        <div className={menuStyles.sectionHead}>
+          <BaseMenu.GroupLabel className={menuStyles.head}>
             <HeadContent count={count} rule={rule}>
               {label}
             </HeadContent>

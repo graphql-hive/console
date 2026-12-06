@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
-import * as styles from '../floating/floating.css';
+import { floatingStyles } from '../floating/floating.css';
 
 export type PopoverProps = {
   /** The element that opens the popover. It must take a ref and spread its props. */
@@ -42,9 +42,9 @@ export function Popover({
           side={side}
           align={align}
           sideOffset={space[1.5]}
-          className={styles.positioner}
+          className={floatingStyles.positioner}
         >
-          <BasePopover.Popup aria-label={label} className={styles.floating({ kind })}>
+          <BasePopover.Popup aria-label={label} className={floatingStyles.floating({ kind })}>
             {children}
           </BasePopover.Popup>
         </BasePopover.Positioner>

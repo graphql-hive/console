@@ -14,16 +14,16 @@ const panelBase = style([
 ]);
 
 /** The box that changes size between views. Its height is measured from the view inside. */
-export const panel = styleVariants(widths, width => [panelBase, layered({ width })]);
+const panel = styleVariants(widths, width => [panelBase, layered({ width })]);
 
 const viewBase = style([resetStyles.box, layered({ display: 'flex', flexDirection: 'column' })]);
 
 // A view keeps its own width, so its content doesn't reflow while the panel changes size.
-export const view = styleVariants(widths, width => [viewBase, layered({ width })]);
+const view = styleVariants(widths, width => [viewBase, layered({ width })]);
 
-export const columns = style([resetStyles.box, layered({ display: 'flex', height: '19.5rem' })]);
+const columns = style([resetStyles.box, layered({ display: 'flex', height: '19.5rem' })]);
 
-export const projectsColumn = style([
+const projectsColumn = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -48,13 +48,13 @@ const columnBase = style([
   }),
 ]);
 
-export const column = styleVariants({
+const column = styleVariants({
   projects: [columnBase],
   targets: [columnBase, layered({ flex: 'none', width: '17.5rem' })],
   graphs: [columnBase],
 });
 
-export const list = style([
+const list = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -69,7 +69,7 @@ export const list = style([
 // Focus rings sit inside, because the panel clips what is outside it.
 const insideRing = { ...focusRing, outlineOffset: '-2px' };
 
-export const organization = style([
+const organization = style([
   resetStyles.box,
   layered({
     ...typography.bodyStrong,
@@ -93,12 +93,12 @@ export const organization = style([
   }),
 ]);
 
-export const organizationName = style([
+const organizationName = style([
   resetStyles.box,
   layered({ flex: 1, ...truncate }),
 ]);
 
-export const caret = style([
+const caret = style([
   resetStyles.box,
   layered({
     ...transition('transform'),
@@ -111,12 +111,12 @@ export const caret = style([
   }),
 ]);
 
-export const foot = style([
+const foot = style([
   resetStyles.box,
   layered({ flex: 'none', paddingInline: vars.space[2], paddingBlockEnd: vars.space[2] }),
 ]);
 
-export const footLink = style([
+const footLink = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -127,7 +127,7 @@ export const footLink = style([
   }),
 ]);
 
-export const pinned = style([
+const pinned = style([
   resetStyles.box,
   layered({
     ...typography.body,
@@ -151,19 +151,19 @@ export const pinned = style([
   }),
 ]);
 
-export const pinnedIcon = style([
+const pinnedIcon = style([
   resetStyles.box,
   layered({ display: 'flex', flex: 'none', color: vars.text.secondary }),
 ]);
 
-export const pinnedArrow = style([
+const pinnedArrow = style([
   resetStyles.box,
   layered({ display: 'flex', flex: 'none', color: vars.text.tertiary }),
 ]);
 
-export const spacer = style([resetStyles.box, layered({ flex: 1 })]);
+const spacer = style([resetStyles.box, layered({ flex: 1 })]);
 
-export const organizations = style([
+const organizations = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -175,7 +175,7 @@ export const organizations = style([
   }),
 ]);
 
-export const noMatch = style([
+const noMatch = style([
   resetStyles.box,
   layered({
     ...typography.bodyDense,
@@ -184,3 +184,5 @@ export const noMatch = style([
     color: vars.text.secondary,
   }),
 ]);
+
+export const navigatorStyles = { panel, view, columns, projectsColumn, column, list, organization, organizationName, caret, foot, footLink, pinned, pinnedIcon, pinnedArrow, spacer, organizations, noMatch };

@@ -32,8 +32,8 @@ import { MenuEmptyState, MenuFooter } from '../menu/menu-panel';
 import { SearchField } from '../search-field/search-field';
 import { useShortcut } from '../shortcut/use-shortcut';
 import { countPins, PinsView, type NavigatorPins } from './pins';
-import * as floating from '../floating/floating.css';
-import * as styles from './navigator.css';
+import { floatingStyles } from '../floating/floating.css';
+import { navigatorStyles } from './navigator.css';
 
 export type NavigatorGraph = RowLink & {
   name: string;
@@ -187,12 +187,12 @@ export function Navigator({
           side="bottom"
           align="start"
           sideOffset={sideOffset}
-          className={floating.positioner}
+          className={floatingStyles.positioner}
         >
           <BasePopover.Popup
             aria-label={content.labels.navigator}
             initialFocus={initialFocus}
-            className={floating.floating({ kind: 'panel' })}
+            className={floatingStyles.floating({ kind: 'panel' })}
           >
             <Panel
               {...content}
@@ -245,13 +245,13 @@ function Panel({ defaultView, initialFocus, close, ...content }: PanelProps): Re
 
   return (
     <div
-      className={styles.panel[view]}
+      className={navigatorStyles.panel[view]}
       style={{ height }}
       onKeyDownCapture={() => setKeyboard(true)}
       onPointerMove={() => setKeyboard(false)}
       {...(keyboard ? { 'data-keyboard': '' } : {})}
     >
-      <div ref={measured} className={styles.view[view]}>
+      <div ref={measured} className={navigatorStyles.view[view]}>
         {view === 'places' ? (
           <Places
             {...content}
@@ -305,15 +305,15 @@ function OrganizationButton({
     <button
       ref={buttonRef}
       type="button"
-      className={styles.organization}
+      className={navigatorStyles.organization}
       aria-expanded={expanded}
       aria-label={label}
       onClick={onClick}
       onKeyDown={onKeyDown}
     >
       <Avatar name={name} shape="square" size="sm" />
-      <span className={styles.organizationName}>{name}</span>
-      <span className={styles.caret}>
+      <span className={navigatorStyles.organizationName}>{name}</span>
+      <span className={navigatorStyles.caret}>
         <Icon name="caret-down" />
       </span>
     </button>
@@ -593,8 +593,8 @@ function Places({
 
   return (
     <div ref={root} onKeyDown={onKeyDown}>
-      <div className={styles.columns}>
-        <div className={styles.projectsColumn}>
+      <div className={navigatorStyles.columns}>
+        <div className={navigatorStyles.projectsColumn}>
           <OrganizationButton
             label={labels.organizationButton(organization)}
             name={organization}
@@ -608,7 +608,7 @@ function Places({
               }
             }}
           />
-          <div className={styles.column.projects} data-column={0}>
+          <div className={navigatorStyles.column.projects} data-column={0}>
             <MenuSectionHead rule action={docsAction(labels.projects.docs, docs?.project)}>
               {labels.projects.title}
             </MenuSectionHead>
@@ -631,7 +631,7 @@ function Places({
                 {labels.projects.empty.body}
               </MenuEmptyState>
             ) : (
-              <div className={styles.list} role="menu" aria-label={labels.projects.title}>
+              <div className={navigatorStyles.list} role="menu" aria-label={labels.projects.title}>
                 {projects.map((item, index) => (
                   <PlaceRow
                     key={item.name}
@@ -650,8 +650,8 @@ function Places({
             )}
           </div>
           {allProjects && projects.length > 0 ? (
-            <div className={styles.foot}>
-              <div className={styles.footLink}>
+            <div className={navigatorStyles.foot}>
+              <div className={navigatorStyles.footLink}>
                 <Link
                   kind="internal"
                   {...allProjects}
@@ -666,7 +666,7 @@ function Places({
             </div>
           ) : null}
         </div>
-        <div className={styles.column.targets} data-column={1}>
+        <div className={navigatorStyles.column.targets} data-column={1}>
           <MenuSectionHead rule action={docsAction(labels.targets.docs, docs?.target)}>
             {labels.targets.title}
           </MenuSectionHead>
@@ -676,7 +676,7 @@ function Places({
             </MenuEmptyState>
           ) : (
             <div
-              className={styles.list}
+              className={navigatorStyles.list}
               role="menu"
               aria-label={labels.targets.list(project?.name ?? '')}
             >
@@ -696,7 +696,7 @@ function Places({
             </div>
           )}
         </div>
-        <div className={styles.column.graphs} data-column={2}>
+        <div className={navigatorStyles.column.graphs} data-column={2}>
           <MenuSectionHead rule action={docsAction(labels.graphs.docs, docs?.graph)}>
             {labels.graphs.title}
           </MenuSectionHead>
@@ -706,7 +706,7 @@ function Places({
             </MenuEmptyState>
           ) : (
             <div
-              className={styles.list}
+              className={navigatorStyles.list}
               role="menu"
               aria-label={labels.graphs.list(target?.name ?? '')}
             >
@@ -729,15 +729,15 @@ function Places({
         </div>
       </div>
       {pins ? (
-        <button ref={pinnedBar} type="button" className={styles.pinned} onClick={onPins}>
-          <span className={styles.pinnedIcon}>
+        <button ref={pinnedBar} type="button" className={navigatorStyles.pinned} onClick={onPins}>
+          <span className={navigatorStyles.pinnedIcon}>
             <Icon name="push-pin" />
           </span>
           {labels.pinned}
           <Count>{countPins(pins)}</Count>
-          <span className={styles.spacer} />
+          <span className={navigatorStyles.spacer} />
           {pins.keys ? <KeyCombo keys={pins.keys} /> : null}
-          <span className={styles.pinnedArrow}>
+          <span className={navigatorStyles.pinnedArrow}>
             <Icon name="arrow-right" />
           </span>
         </button>
@@ -860,7 +860,7 @@ function Organizations({
         id={`${id}-list`}
         role="listbox"
         aria-label={labels.organizations.list}
-        className={styles.organizations}
+        className={navigatorStyles.organizations}
       >
         {matches.map((item, at) => (
           <div
@@ -880,7 +880,7 @@ function Organizations({
           </div>
         ))}
         {matches.length === 0 ? (
-          <div className={styles.noMatch}>{labels.organizations.noMatch(query.trim())}</div>
+          <div className={navigatorStyles.noMatch}>{labels.organizations.noMatch(query.trim())}</div>
         ) : null}
         {onCreateOrganization ? (
           <>

@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import type { Space } from '../styles/space';
-import * as styles from './row.css';
+import { rowStyles } from './row.css';
 
 export type RowProps = {
   /** The space between children, as a step of the spacing scale. */
@@ -16,6 +16,6 @@ export function Row({ gap, render, children }: RowProps): ReactElement {
   return useRender({
     defaultTagName: 'div',
     render,
-    props: { className: styles.row({ gap }), children },
+    props: { className: rowStyles.row({ gap }), children },
   });
 }

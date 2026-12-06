@@ -14,9 +14,9 @@ import { Icon } from '../icon/icon';
 import { ItemEnd, rowAttributes, RowContent } from '../menu/menu';
 import { SearchField } from '../search-field/search-field';
 import { Tooltip } from '../tooltip/tooltip';
-import * as floating from '../floating/floating.css';
-import * as menuStyles from '../menu/menu.css';
-import * as styles from './pin-button.css';
+import { floatingStyles } from '../floating/floating.css';
+import { menuStyles } from '../menu/menu.css';
+import { pinButtonStyles } from './pin-button.css';
 
 export type PinButtonGroup = {
   id: string;
@@ -209,12 +209,12 @@ export function PinButton({
           side="bottom"
           align="end"
           sideOffset={space[1.5]}
-          className={floating.positioner}
+          className={floatingStyles.positioner}
         >
           <BasePopover.Popup
             aria-label={content === 'groups' ? labels.chooseGroup(page) : labels.pinned}
             initialFocus={false}
-            className={`${floating.floating({ kind: 'menu' })} ${styles.popup}`}
+            className={`${floatingStyles.floating({ kind: 'menu' })} ${pinButtonStyles.popup}`}
             data-showing={content}
             onPointerEnter={() => setHeld(true)}
             onPointerLeave={() => setHeld(false)}
@@ -223,14 +223,14 @@ export function PinButton({
           >
             {content === 'confirmation' ? (
               <>
-                <span className={styles.pin}>
+                <span className={pinButtonStyles.pin}>
                   <Icon name="push-pin" />
                 </span>
-                <span className={styles.text}>
-                  <span className={styles.message} role="status">
+                <span className={pinButtonStyles.text}>
+                  <span className={pinButtonStyles.message} role="status">
                     {labels.pinnedTo(groupName)}
                   </span>
-                  <span className={styles.page}>{place ? `${page} · ${place}` : page}</span>
+                  <span className={pinButtonStyles.page}>{place ? `${page} · ${place}` : page}</span>
                 </span>
                 <Button variant="ghost" size="sm" onClick={openGroups}>
                   {labels.change}
@@ -261,7 +261,7 @@ export function PinButton({
                   role="listbox"
                   tabIndex={-1}
                   aria-label={labels.groups}
-                  className={styles.list}
+                  className={pinButtonStyles.list}
                   // Clicking a group must not take focus from the filter.
                   onMouseDown={event => {
                     if (!(event.target instanceof HTMLInputElement)) {
@@ -288,7 +288,7 @@ export function PinButton({
                               <Icon name="check" label={labels.pinnedHere} />
                             </span>
                           ) : (
-                            <span className={styles.lead} />
+                            <span className={pinButtonStyles.lead} />
                           )
                         }
                         count={index === at && !naming ? undefined : option.count}
@@ -306,7 +306,7 @@ export function PinButton({
                       </span>
                       <input
                         ref={nameField}
-                        className={styles.name}
+                        className={pinButtonStyles.name}
                         aria-label={labels.nameNewGroup}
                         placeholder={labels.newGroupPlaceholder}
                         defaultValue={query.trim()}

@@ -2,8 +2,8 @@ import type { ReactElement, ReactNode } from 'react';
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Button, type ButtonAction } from '../button/button';
-import * as floating from '../floating/floating.css';
-import * as styles from './dialog.css';
+import { floatingStyles } from '../floating/floating.css';
+import { dialogStyles } from './dialog.css';
 
 export type DialogProps = {
   open: boolean;
@@ -35,14 +35,14 @@ export function Dialog({
   return (
     <Base.Root open={open} onOpenChange={next => onOpenChange(next)}>
       <Base.Portal>
-        <Base.Backdrop className={floating.scrim} />
-        <Base.Popup className={`${floating.floating({ kind: 'dialog' })} ${styles.popup}`}>
-          <Base.Title className={styles.title}>{title}</Base.Title>
+        <Base.Backdrop className={floatingStyles.scrim} />
+        <Base.Popup className={`${floatingStyles.floating({ kind: 'dialog' })} ${dialogStyles.popup}`}>
+          <Base.Title className={dialogStyles.title}>{title}</Base.Title>
           {children ? (
-            <Base.Description className={styles.body}>{children}</Base.Description>
+            <Base.Description className={dialogStyles.body}>{children}</Base.Description>
           ) : null}
           {actions?.length ? (
-            <div className={styles.actions}>
+            <div className={dialogStyles.actions}>
               {actions.map(({ label, ...action }, index) => (
                 <Button key={index} {...action}>
                   {label}

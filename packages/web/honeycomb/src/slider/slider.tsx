@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { Slider as BaseSlider } from '@base-ui/react/slider';
-import * as styles from './slider.css';
+import { sliderStyles } from './slider.css';
 
 type Range = readonly [number, number];
 
@@ -45,15 +45,15 @@ export function Slider(props: SliderProps): ReactElement {
   const { min, max, step, disabled, name, format } = props;
   const shared = { min, max, step, disabled, name, format, thumbAlignment: 'edge' as const };
   const track = (labels: readonly string[]) => (
-    <BaseSlider.Control className={styles.control}>
-      <BaseSlider.Track className={styles.track}>
-        <BaseSlider.Indicator className={styles.range} />
+    <BaseSlider.Control className={sliderStyles.control}>
+      <BaseSlider.Track className={sliderStyles.track}>
+        <BaseSlider.Indicator className={sliderStyles.range} />
         {labels.map((label, index) => (
           <BaseSlider.Thumb
             key={index}
             index={index}
             getAriaLabel={() => label}
-            className={styles.thumb}
+            className={sliderStyles.thumb}
           />
         ))}
       </BaseSlider.Track>
@@ -65,7 +65,7 @@ export function Slider(props: SliderProps): ReactElement {
     return (
       <BaseSlider.Root<Range>
         {...shared}
-        className={styles.root}
+        className={sliderStyles.root}
         value={props.value}
         onValueChange={next => onValueChange(next)}
         onValueCommitted={onValueCommitted ? next => onValueCommitted(next) : undefined}
@@ -79,7 +79,7 @@ export function Slider(props: SliderProps): ReactElement {
   return (
     <BaseSlider.Root<number>
       {...shared}
-      className={styles.root}
+      className={sliderStyles.root}
       value={props.value}
       onValueChange={next => onValueChange(next)}
       onValueCommitted={onValueCommitted ? next => onValueCommitted(next) : undefined}

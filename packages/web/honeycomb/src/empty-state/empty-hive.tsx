@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { rest } from './hive-frames';
-import * as styles from './empty-hive.css';
+import { emptyHiveStyles } from './empty-hive.css';
 
 // Path data from Illustration / Empty hive, still in Figma (Components / Layouts): 6px pixels.
 const layers = [
@@ -31,18 +31,18 @@ export type EmptyHiveProps = {
 /** The empty hive, in pixels. Decoration only: the text beside it says what is empty. */
 export function EmptyHive({ size = 'page', animated = false }: EmptyHiveProps): ReactElement {
   return (
-    <svg className={`${styles.hive} ${styles.size[size]}`} viewBox="0 0 216 144" aria-hidden>
+    <svg className={`${emptyHiveStyles.hive} ${emptyHiveStyles.size[size]}`} viewBox="0 0 216 144" aria-hidden>
       {layers.map(layer => (
         <path
           key={layer.tone}
-          className={styles.tone[layer.tone]}
+          className={emptyHiveStyles.tone[layer.tone]}
           transform={`translate(${layer.at[0]} ${layer.at[1]})`}
           d={layer.d}
         />
       ))}
       {animated ? (
         <>
-          {styles.drops.map(drop => (
+          {emptyHiveStyles.drops.map(drop => (
             <rect
               key={drop}
               className={drop}
@@ -52,7 +52,7 @@ export function EmptyHive({ size = 'page', animated = false }: EmptyHiveProps): 
               height={3}
             />
           ))}
-          <rect className={styles.bee} width={6} height={6} />
+          <rect className={emptyHiveStyles.bee} width={6} height={6} />
         </>
       ) : null}
     </svg>

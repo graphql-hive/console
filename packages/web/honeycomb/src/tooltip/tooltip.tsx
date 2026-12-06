@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { space } from '@graphql-hive/design-tokens';
 import { KeyCombo } from '../kbd/kbd';
-import * as styles from '../floating/floating.css';
+import { floatingStyles } from '../floating/floating.css';
 
 export type TooltipProps = {
   /** What the tip says. Keep it to a few words; it is not reachable by touch. */
@@ -34,8 +34,8 @@ export function Tooltip({
     <BaseTooltip.Root disabled={disabled}>
       <BaseTooltip.Trigger render={children} delay={delay} closeOnClick={closeOnClick} />
       <BaseTooltip.Portal>
-        <BaseTooltip.Positioner side={side} sideOffset={space[1.5]} className={styles.positioner}>
-          <BaseTooltip.Popup className={styles.floating({ kind: keys ? 'shortcut' : 'tip' })}>
+        <BaseTooltip.Positioner side={side} sideOffset={space[1.5]} className={floatingStyles.positioner}>
+          <BaseTooltip.Popup className={floatingStyles.floating({ kind: keys ? 'shortcut' : 'tip' })}>
             {content}
             {keys ? <KeyCombo keys={keys} /> : null}
           </BaseTooltip.Popup>

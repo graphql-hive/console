@@ -7,10 +7,12 @@ const columns = (count: number) => ({
   '@layer': { [layersStyles.components]: { gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` } },
 });
 
-export const grid = recipe({
+const grid = recipe({
   base: [resetStyles.box, { '@layer': { [layersStyles.components]: { display: 'grid' } } }],
   variants: {
     columns: { 2: columns(2), 3: columns(3), 4: columns(4) },
     gap: gapVariants([4, 6, 8]),
   },
 });
+
+export const gridStyles = { grid };

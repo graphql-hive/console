@@ -2,8 +2,8 @@ import { cloneElement, type ReactElement, type ReactNode } from 'react';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { Count } from '../count/count';
 import { Icon, type IconName } from '../icon/icon';
-import * as segments from '../segmented-control/segment.css';
-import * as styles from './tabs.css';
+import { segmentStyles } from '../segmented-control/segment.css';
+import { tabsStyles } from './tabs.css';
 
 export type TabEntry = {
   value: string;
@@ -48,8 +48,8 @@ export function Tabs({
   const track = variant === 'track';
 
   return (
-    <BaseTabs.Root {...rest} className={styles.root}>
-      <BaseTabs.List aria-label={label} className={track ? segments.track() : styles.underlineList}>
+    <BaseTabs.Root {...rest} className={tabsStyles.root}>
+      <BaseTabs.List aria-label={label} className={track ? segmentStyles.track() : tabsStyles.underlineList}>
         {tabs.map(({ value, label: title, disabled, icon, count, href, render }) => {
           const link = render
             ? cloneElement(render, href === undefined ? {} : { href })
@@ -60,7 +60,7 @@ export function Tabs({
               value={value}
               disabled={disabled}
               {...(link ? { render: link, nativeButton: false } : {})}
-              className={track ? segments.segment({ size, iconOnly: false }) : styles.underlineTab}
+              className={track ? segmentStyles.segment({ size, iconOnly: false }) : tabsStyles.underlineTab}
             >
               {icon ? <Icon name={icon} /> : null}
               {title}
@@ -68,11 +68,11 @@ export function Tabs({
             </BaseTabs.Tab>
           );
         })}
-        <BaseTabs.Indicator className={track ? segments.thumb : styles.underlineBar} />
+        <BaseTabs.Indicator className={track ? segmentStyles.thumb : tabsStyles.underlineBar} />
       </BaseTabs.List>
       {tabs.map(tab =>
         tab.content === undefined ? null : (
-          <BaseTabs.Panel key={tab.value} value={tab.value} className={styles.panel}>
+          <BaseTabs.Panel key={tab.value} value={tab.value} className={tabsStyles.panel}>
             {tab.content}
           </BaseTabs.Panel>
         ),

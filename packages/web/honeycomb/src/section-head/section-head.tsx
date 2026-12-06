@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { Count } from '../count/count';
 import { Link, type LinkProps } from '../link/link';
-import * as styles from './section-head.css';
+import { sectionHeadStyles } from './section-head.css';
 
 export type SectionHeadProps = {
   label: string;
@@ -33,19 +33,19 @@ export function SectionHead({
   const text = useRender({
     defaultTagName: 'span',
     render: labelRender,
-    props: { className: styles.label, children: label },
+    props: { className: sectionHeadStyles.label, children: label },
   });
 
   return (
-    <div className={styles.head}>
-      <div className={styles.lead}>
+    <div className={sectionHeadStyles.head}>
+      <div className={sectionHeadStyles.lead}>
         {text}
         {count === undefined ? null : <Count>{count}</Count>}
       </div>
-      {rule ? <span className={styles.rule} /> : null}
-      {meta ? <span className={styles.meta}>{meta}</span> : null}
+      {rule ? <span className={sectionHeadStyles.rule} /> : null}
+      {meta ? <span className={sectionHeadStyles.meta}>{meta}</span> : null}
       {link ? <Link {...link} /> : null}
-      {control ? <div className={styles.control}>{control}</div> : null}
+      {control ? <div className={sectionHeadStyles.control}>{control}</div> : null}
     </div>
   );
 }

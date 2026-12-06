@@ -10,7 +10,7 @@ const invalid = '&:has([data-invalid], [aria-invalid="true"])';
 
 // The box around the control. It carries the border and the states, so a trailing icon can sit
 // inside the same outline as the text.
-export const field = recipe({
+const field = recipe({
   base: [
     resetStyles.box,
     layered({
@@ -43,7 +43,7 @@ export const field = recipe({
   },
 });
 
-export const control = style([
+const control = style([
   resetStyles.box,
   layered({
     ...typography.body,
@@ -59,3 +59,5 @@ export const control = style([
     },
   }),
 ]);
+
+export const inputStyles = { field, control };

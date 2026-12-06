@@ -2,7 +2,7 @@ import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react
 import { useRender } from '@base-ui/react/use-render';
 import { Icon, type IconName } from '../icon/icon';
 import { Kbd } from '../kbd/kbd';
-import * as styles from './sidebar.css';
+import { sidebarStyles } from './sidebar.css';
 
 type LinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'className' | 'style' | 'children'> & {
   /** The page the person is on. `section` marks an item whose nested page is the current one. */
@@ -32,7 +32,7 @@ export const SidebarItem = forwardRef<HTMLElement, SidebarItemProps>(function Si
     ref,
     props: {
       ...rest,
-      className: styles.item,
+      className: sidebarStyles.item,
       ...(current
         ? { 'aria-current': current === 'section' ? ('true' as const) : ('page' as const) }
         : {}),
@@ -40,12 +40,12 @@ export const SidebarItem = forwardRef<HTMLElement, SidebarItemProps>(function Si
       ...(shortcutKey ? { 'data-shortcut': shortcutKey } : {}),
       children: (
         <>
-          <span className={styles.itemIcon}>
+          <span className={sidebarStyles.itemIcon}>
             <Icon name={icon} />
           </span>
-          <span className={styles.itemLabel}>{children}</span>
+          <span className={sidebarStyles.itemLabel}>{children}</span>
           {shortcutKey ? (
-            <span className={styles.itemKey}>
+            <span className={sidebarStyles.itemKey}>
               <Kbd size="sm">{shortcutKey}</Kbd>
             </span>
           ) : null}
@@ -69,7 +69,7 @@ export const SidebarPageItem = forwardRef<HTMLElement, SidebarPageItemProps>(
       ref,
       props: {
         ...rest,
-        className: flyout ? styles.flyoutRow : styles.pageItem,
+        className: flyout ? sidebarStyles.flyoutRow : sidebarStyles.pageItem,
         ...(current
           ? { 'aria-current': current === 'section' ? ('true' as const) : ('page' as const) }
           : {}),

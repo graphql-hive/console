@@ -3,7 +3,7 @@ import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-export const panel = style([
+const panel = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -13,7 +13,7 @@ export const panel = style([
   }),
 ]);
 
-export const filter = style([
+const filter = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -23,7 +23,7 @@ export const filter = style([
   }),
 ]);
 
-export const rule = style([
+const rule = style([
   resetStyles.box,
   layered({
     flex: 'none',
@@ -33,7 +33,7 @@ export const rule = style([
   }),
 ]);
 
-export const body = style([
+const body = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -47,14 +47,16 @@ export const body = style([
   }),
 ]);
 
-export const loading = style([
+const loading = style([
   resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
 ]);
 
-export const group = style([
+const group = style([
   resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
 ]);
 
-export const entry = style([resetStyles.box, layered({ textDecoration: 'none' })]);
+const entry = style([resetStyles.box, layered({ textDecoration: 'none' })]);
+
+export const activityPanelStyles = { panel, filter, rule, body, loading, group, entry };

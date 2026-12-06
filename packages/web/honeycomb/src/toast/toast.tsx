@@ -1,7 +1,7 @@
 import { useMemo, type ReactElement, type ReactNode } from 'react';
 import { Toast as BaseToast } from '@base-ui/react/toast';
 import { Button } from '../button/button';
-import * as styles from './toast.css';
+import { toastStyles } from './toast.css';
 
 export type ToastTone = 'success' | 'danger' | 'neutral';
 
@@ -53,7 +53,7 @@ export function ToastProvider({
     <BaseToast.Provider timeout={timeout} limit={limit}>
       {children}
       <BaseToast.Portal>
-        <BaseToast.Viewport className={styles.viewport} aria-label={labels.region}>
+        <BaseToast.Viewport className={toastStyles.viewport} aria-label={labels.region}>
           <Toasts dismissLabel={labels.dismiss} />
         </BaseToast.Viewport>
       </BaseToast.Portal>
@@ -69,15 +69,15 @@ function Toasts({ dismissLabel }: { dismissLabel: string }): ReactElement {
       {toasts.map(toast => {
         const { tone = 'neutral', action, dismissible = true } = toast.data ?? {};
         return (
-          <BaseToast.Root key={toast.id} toast={toast} className={styles.toast}>
-            <BaseToast.Content className={styles.content}>
-              <span className={styles.dotWrap}>
-                <span className={styles.dot[tone]} />
+          <BaseToast.Root key={toast.id} toast={toast} className={toastStyles.toast}>
+            <BaseToast.Content className={toastStyles.content}>
+              <span className={toastStyles.dotWrap}>
+                <span className={toastStyles.dot[tone]} />
               </span>
-              <span className={styles.text}>
-                <BaseToast.Title className={styles.title} />
+              <span className={toastStyles.text}>
+                <BaseToast.Title className={toastStyles.title} />
                 {toast.description ? (
-                  <BaseToast.Description className={styles.description} />
+                  <BaseToast.Description className={toastStyles.description} />
                 ) : null}
               </span>
               {action ? (

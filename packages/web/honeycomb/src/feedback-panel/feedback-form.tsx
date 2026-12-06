@@ -13,7 +13,7 @@ import { Field } from '../field/field';
 import { Link, type LinkProps } from '../link/link';
 import { SegmentedControl } from '../segmented-control/segmented-control';
 import { Textarea } from '../textarea/textarea';
-import * as styles from './feedback-panel.css';
+import { feedbackPanelStyles } from './feedback-panel.css';
 
 export type FeedbackKind = 'idea' | 'problem' | 'praise';
 
@@ -139,7 +139,7 @@ export function FeedbackForm({
 
   return (
     <form
-      className={styles.form}
+      className={feedbackPanelStyles.form}
       noValidate
       onSubmit={event => {
         event.preventDefault();
@@ -149,8 +149,8 @@ export function FeedbackForm({
         onSend({ kind, message: message.trim(), includeContext: include });
       }}
     >
-      <p className={styles.prompt}>{labels.prompt}</p>
-      <div className={styles.kind}>
+      <p className={feedbackPanelStyles.prompt}>{labels.prompt}</p>
+      <div className={feedbackPanelStyles.kind}>
         <SegmentedControl
           size="sm"
           aria-label={labels.kind}
@@ -183,7 +183,7 @@ export function FeedbackForm({
           }}
         />
       </Field>
-      <label className={styles.context}>
+      <label className={feedbackPanelStyles.context}>
         <Checkbox
           checked={include}
           disabled={sending}
@@ -192,7 +192,7 @@ export function FeedbackForm({
         />
         <span id={contextLabel}>{labels.includePage}</span>
       </label>
-      <div className={styles.actions}>
+      <div className={feedbackPanelStyles.actions}>
         <Button
           type="submit"
           variant="primary"
@@ -201,10 +201,10 @@ export function FeedbackForm({
         >
           {sending ? labels.sending : status === 'error' ? labels.tryAgain : labels.send}
         </Button>
-        {replyTo ? <span className={styles.reply}>{labels.replyTo(replyTo)}</span> : null}
+        {replyTo ? <span className={feedbackPanelStyles.reply}>{labels.replyTo(replyTo)}</span> : null}
       </div>
       {publicIssueHref && kind !== 'praise' ? (
-        <p className={styles.publicIssue}>
+        <p className={feedbackPanelStyles.publicIssue}>
           {labels.publicPrompt}
           <Link
             kind="external"

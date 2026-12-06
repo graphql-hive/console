@@ -1,6 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { Input as BaseInput } from '@base-ui/react/input';
-import * as styles from '../input/input.css';
+import { inputStyles } from '../input/input.css';
 
 export type TextareaProps = Omit<ComponentPropsWithoutRef<'textarea'>, 'className' | 'style'> & {
   /** Marks the value as wrong. Inside a Field with an `error`, this is set for you. */
@@ -13,11 +13,11 @@ export const Textarea = forwardRef<HTMLElement, TextareaProps>(function Textarea
   ref,
 ) {
   return (
-    <span className={styles.field({ lines: 'many' })}>
+    <span className={inputStyles.field({ lines: 'many' })}>
       <BaseInput
         ref={ref}
         render={<textarea {...rest} />}
-        className={styles.control}
+        className={inputStyles.control}
         aria-invalid={invalid || undefined}
       />
     </span>

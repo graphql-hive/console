@@ -3,7 +3,7 @@ import { Button as BaseButton } from '@base-ui/react/button';
 import { Icon } from '../icon/icon';
 import { KeyCombo } from '../kbd/kbd';
 import { useShortcut } from '../shortcut/use-shortcut';
-import * as styles from './search-trigger.css';
+import { searchTriggerStyles } from './search-trigger.css';
 
 export type SearchTriggerProps = Omit<BaseButton.Props, 'className' | 'style' | 'children'> & {
   /** The keys that press the trigger from anywhere on the page, shown at its end. */
@@ -31,10 +31,10 @@ export const SearchTrigger = forwardRef<HTMLElement, SearchTriggerProps>(functio
         }
       }}
       {...rest}
-      className={styles.trigger}
+      className={searchTriggerStyles.trigger}
     >
       <Icon name="magnifying-glass" />
-      <span className={styles.label}>{children}</span>
+      <span className={searchTriggerStyles.label}>{children}</span>
       {keys ? <KeyCombo keys={keys} /> : null}
     </BaseButton>
   );

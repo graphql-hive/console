@@ -14,17 +14,17 @@ const base = style([
   }),
 ]);
 
-export const note = styleVariants({
+const note = styleVariants({
   accent: [base, layered({ boxShadow: `inset 2px 0 0 ${vars.accent.line}` })],
   neutral: [base, layered({ boxShadow: `inset 1px 0 0 ${vars.border.default}` })],
 });
 
-export const title = style([
+const title = style([
   resetStyles.box,
   layered({ ...typography.overline, color: vars.text.tertiary }),
 ]);
 
-export const body = style([
+const body = style([
   resetStyles.box,
   layered({
     ...typography.voiceBodyDense,
@@ -35,3 +35,5 @@ export const body = style([
     color: vars.text.secondary,
   }),
 ]);
+
+export const marginNoteStyles = { note, title, body };

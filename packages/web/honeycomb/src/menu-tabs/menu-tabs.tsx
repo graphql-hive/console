@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { Count } from '../count/count';
-import * as styles from './menu-tabs.css';
+import { menuTabsStyles } from './menu-tabs.css';
 
 export type MenuTabsProps<Value extends string> = {
   value: Value;
@@ -30,14 +30,14 @@ export function MenuTabs<Value extends string>({
 }: MenuTabsProps<Value>): ReactElement {
   return (
     <BaseTabs.Root value={value} onValueChange={next => onValueChange(next as Value)}>
-      <BaseTabs.List aria-label={label} activateOnFocus className={styles.list}>
+      <BaseTabs.List aria-label={label} activateOnFocus className={menuTabsStyles.list}>
         {tabs.map(({ value: tab, label: title, count, countChip = false }) => (
-          <BaseTabs.Tab key={tab} value={tab} className={styles.tab}>
+          <BaseTabs.Tab key={tab} value={tab} className={menuTabsStyles.tab}>
             {title}
             {count === undefined ? null : countChip ? (
               <Count>{count}</Count>
             ) : (
-              <span className={styles.count}>{count}</span>
+              <span className={menuTabsStyles.count}>{count}</span>
             )}
           </BaseTabs.Tab>
         ))}

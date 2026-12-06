@@ -8,7 +8,7 @@ import { resetStyles } from '../styles/reset.css';
 
 const sized = (size: string) => ({ width: size, height: size });
 
-export const avatar = recipe({
+const avatar = recipe({
   base: [
     resetStyles.box,
     layered({
@@ -39,7 +39,7 @@ export const avatar = recipe({
   ],
 });
 
-export const button = style([
+const button = style([
   resetStyles.box,
   layered({
     ...focusRing,
@@ -49,3 +49,5 @@ export const button = style([
     cursor: 'pointer',
   }),
 ]);
+
+export const avatarStyles = { avatar, button };

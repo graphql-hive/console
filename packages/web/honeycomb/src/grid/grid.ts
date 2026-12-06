@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
-import * as styles from './grid.css';
+import { gridStyles } from './grid.css';
 
 export type GridProps = {
   columns: 2 | 3 | 4;
@@ -16,6 +16,6 @@ export function Grid({ columns, gap, render, children }: GridProps): ReactElemen
   return useRender({
     defaultTagName: 'div',
     render,
-    props: { className: styles.grid({ columns, gap }), children },
+    props: { className: gridStyles.grid({ columns, gap }), children },
   });
 }

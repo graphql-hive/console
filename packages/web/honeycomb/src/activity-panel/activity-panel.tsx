@@ -14,9 +14,9 @@ import { isPlainClick, rowElement, type RowLink } from '../link/row-link';
 import { MenuSectionHead, rowAttributes, RowContent, type RowProps } from '../menu/menu';
 import { MenuEmptyState, MenuFooter, MenuPanelHead, MenuSkeletonRow } from '../menu/menu-panel';
 import { SegmentedControl } from '../segmented-control/segmented-control';
-import * as floating from '../floating/floating.css';
-import * as menuStyles from '../menu/menu.css';
-import * as styles from './activity-panel.css';
+import { floatingStyles } from '../floating/floating.css';
+import { menuStyles } from '../menu/menu.css';
+import { activityPanelStyles } from './activity-panel.css';
 
 export type ActivityFilter = 'all' | 'needs attention' | 'schema' | 'org';
 
@@ -205,14 +205,14 @@ export function ActivityPanel({
           align="end"
           sideOffset={sideOffset}
           alignOffset={alignOffset}
-          className={floating.positioner}
+          className={floatingStyles.positioner}
         >
           <BasePopover.Popup
             ref={popup}
             initialFocus={popup}
             aria-label={labels.title}
             onKeyDown={onKeyDown}
-            className={`${floating.floating({ kind: 'panel' })} ${styles.panel}`}
+            className={`${floatingStyles.floating({ kind: 'panel' })} ${activityPanelStyles.panel}`}
             onKeyDownCapture={() => setKeyboard(true)}
             onPointerMove={() => setKeyboard(false)}
             {...(keyboard ? { 'data-keyboard': '' } : {})}
@@ -230,7 +230,7 @@ export function ActivityPanel({
             >
               {labels.title}
             </MenuPanelHead>
-            <div className={styles.filter}>
+            <div className={activityPanelStyles.filter}>
               <SegmentedControl
                 size="sm"
                 aria-label={labels.filter}
@@ -248,10 +248,10 @@ export function ActivityPanel({
                 ]}
               />
             </div>
-            <div className={styles.rule} />
-            <div ref={body} className={styles.body} aria-busy={loading}>
+            <div className={activityPanelStyles.rule} />
+            <div ref={body} className={activityPanelStyles.body} aria-busy={loading}>
               {loading ? (
-                <div className={styles.loading}>
+                <div className={activityPanelStyles.loading}>
                   {skeleton.map((length, index) => (
                     <MenuSkeletonRow key={index} lines="two" length={length} />
                   ))}
@@ -271,7 +271,7 @@ export function ActivityPanel({
                   {shown.map(group => (
                     <div
                       key={group.label}
-                      className={styles.group}
+                      className={activityPanelStyles.group}
                       role="group"
                       aria-label={group.label}
                     >

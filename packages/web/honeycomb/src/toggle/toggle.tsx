@@ -1,6 +1,6 @@
 import { forwardRef, type ReactNode } from 'react';
 import { Switch } from '@base-ui/react/switch';
-import * as styles from './toggle.css';
+import { toggleStyles } from './toggle.css';
 
 export type ToggleProps = Omit<Switch.Root.Props, 'className' | 'style' | 'children' | 'render'> & {
   /**
@@ -16,8 +16,8 @@ export const Toggle = forwardRef<HTMLElement, ToggleProps>(function Toggle(
   ref,
 ) {
   const control = (
-    <Switch.Root ref={ref} {...props} className={styles.toggle}>
-      <Switch.Thumb className={styles.knob} />
+    <Switch.Root ref={ref} {...props} className={toggleStyles.toggle}>
+      <Switch.Thumb className={toggleStyles.knob} />
     </Switch.Root>
   );
 
@@ -26,8 +26,8 @@ export const Toggle = forwardRef<HTMLElement, ToggleProps>(function Toggle(
   }
 
   return (
-    <label className={styles.labeled}>
-      <span className={styles.label}>{label}</span>
+    <label className={toggleStyles.labeled}>
+      <span className={toggleStyles.label}>{label}</span>
       {control}
     </label>
   );

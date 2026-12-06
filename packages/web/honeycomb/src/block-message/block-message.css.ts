@@ -3,13 +3,13 @@ import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-export const message = style([
+const message = style([
   resetStyles.box,
   layered({ display: 'flex', alignItems: 'start', gap: vars.space[2.5] }),
 ]);
 
 // As tall as the body's first line, so the icon centers on it.
-export const icon = style([
+const icon = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -21,7 +21,7 @@ export const icon = style([
   }),
 ]);
 
-export const text = style([
+const text = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -33,7 +33,9 @@ export const text = style([
   }),
 ]);
 
-export const body = style([
+const body = style([
   resetStyles.box,
   layered({ ...typography.voiceBody, color: vars.text.secondary }),
 ]);
+
+export const blockMessageStyles = { message, icon, text, body };

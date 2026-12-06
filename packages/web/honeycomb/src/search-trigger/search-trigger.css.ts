@@ -7,7 +7,7 @@ import { transition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
 
-export const trigger = style([
+const trigger = style([
   resetStyles.box,
   layered({
     ...focusRing,
@@ -32,7 +32,7 @@ export const trigger = style([
   }),
 ]);
 
-export const label = style([
+const label = style([
   resetStyles.box,
   layered({
     ...typography.bodyDense,
@@ -41,3 +41,5 @@ export const label = style([
     textAlign: 'start',
   }),
 ]);
+
+export const searchTriggerStyles = { trigger, label };

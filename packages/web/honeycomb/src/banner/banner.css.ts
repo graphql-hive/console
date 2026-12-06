@@ -25,13 +25,15 @@ const tones = {
   success: [vars.status.successBg, vars.status.successEdge, vars.status.success],
 } as const;
 
-export const banner = styleVariants(tones, ([background, edgeColor]) => [
+const banner = styleVariants(tones, ([background, edgeColor]) => [
   base,
   layered({ background, boxShadow: edge(edgeColor) }),
 ]);
 
-export const dot = styleVariants(tones, ([, , background]) => [dotStyles.dot, layered({ background })]);
+const dot = styleVariants(tones, ([, , background]) => [dotStyles.dot, layered({ background })]);
 
-export const message = style([resetStyles.box, layered({ ...typography.voiceBodyDense, flex: 1 })]);
+const message = style([resetStyles.box, layered({ ...typography.voiceBodyDense, flex: 1 })]);
 
-export const lead = style([resetStyles.box, layered(typography.voiceBodyDenseStrong)]);
+const lead = style([resetStyles.box, layered(typography.voiceBodyDenseStrong)]);
+
+export const bannerStyles = { banner, dot, message, lead };

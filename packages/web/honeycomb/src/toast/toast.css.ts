@@ -8,7 +8,7 @@ import { resetStyles } from '../styles/reset.css';
 
 const gap = vars.space[2];
 
-export const viewport = style([
+const viewport = style([
   resetStyles.box,
   layered({
     position: 'fixed',
@@ -22,7 +22,7 @@ export const viewport = style([
 
 const offset = `calc(var(--toast-swipe-movement-y, 0px) - var(--toast-offset-y, 0px) - var(--toast-index, 0) * ${gap})`;
 
-export const toast = style([
+const toast = style([
   resetStyles.box,
   layered({
     ...steadyTransition('transform', 'opacity'),
@@ -52,7 +52,7 @@ export const toast = style([
   }),
 ]);
 
-export const content = style([
+const content = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -66,7 +66,7 @@ export const content = style([
 ]);
 
 // As tall as the title's line, so the dot sits on it.
-export const dotWrap = style([
+const dotWrap = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -76,12 +76,12 @@ export const dotWrap = style([
   }),
 ]);
 
-export const dot = styleVariants(
+const dot = styleVariants(
   { success: vars.status.success, danger: vars.status.danger, neutral: vars.status.info },
   background => [dotStyles.dot, layered({ background })],
 );
 
-export const text = style([
+const text = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -92,12 +92,14 @@ export const text = style([
   }),
 ]);
 
-export const title = style([
+const title = style([
   resetStyles.box,
   layered({ ...typography.voiceHeading, color: vars.text.primary }),
 ]);
 
-export const description = style([
+const description = style([
   resetStyles.box,
   layered({ ...typography.voiceBodyDense, color: vars.text.secondary }),
 ]);
+
+export const toastStyles = { viewport, toast, content, dotWrap, dot, text, title, description };

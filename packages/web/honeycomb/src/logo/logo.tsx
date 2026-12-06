@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import * as styles from './logo.css';
+import { logoStyles } from './logo.css';
 
 // Path data exported from the Figma Logo component (Components / Foundations).
 const kinds = {
@@ -32,7 +32,7 @@ export function Logo({ kind = 'mark', label }: LogoProps): ReactElement {
 
   return (
     <svg
-      className={styles.logo}
+      className={logoStyles.logo}
       viewBox={`0 0 ${width} 24`}
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >

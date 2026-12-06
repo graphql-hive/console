@@ -3,7 +3,7 @@ import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-export const toolbar = style([
+const toolbar = style([
   resetStyles.box,
   layered({
     display: 'inline-flex',
@@ -17,7 +17,7 @@ export const toolbar = style([
   }),
 ]);
 
-export const separator = style([
+const separator = style([
   resetStyles.box,
   layered({
     flex: 'none',
@@ -27,3 +27,5 @@ export const separator = style([
     background: vars.border.subtle,
   }),
 ]);
+
+export const pageToolbarStyles = { toolbar, separator };

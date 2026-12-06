@@ -4,7 +4,7 @@ import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { Count } from '../count/count';
 import { Icon, type IconName } from '../icon/icon';
 import { useActiveRect } from './use-active-rect';
-import * as styles from './segment.css';
+import { segmentStyles } from './segment.css';
 
 type Size = 'md' | 'sm';
 
@@ -59,7 +59,7 @@ export function SegmentedControl({
     <ToggleGroup
       {...rest}
       ref={track}
-      className={styles.track()}
+      className={segmentStyles.track()}
       style={
         active
           ? ({
@@ -87,7 +87,7 @@ export function SegmentedControl({
             value={option}
             disabled={disabled}
             aria-label={alone ? label : undefined}
-            className={styles.segment({ size, iconOnly: alone })}
+            className={segmentStyles.segment({ size, iconOnly: alone })}
           >
             {icon ? <Icon name={icon} /> : null}
             {alone ? null : label}
@@ -95,7 +95,7 @@ export function SegmentedControl({
           </Toggle>
         );
       })}
-      {active ? <span className={styles.thumb} /> : null}
+      {active ? <span className={segmentStyles.thumb} /> : null}
     </ToggleGroup>
   );
 }

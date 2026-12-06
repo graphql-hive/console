@@ -3,7 +3,7 @@ import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-export const popup = style([
+const popup = style([
   resetStyles.box,
   layered({
     position: 'fixed',
@@ -19,7 +19,7 @@ export const popup = style([
   }),
 ]);
 
-export const search = style([
+const search = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -34,7 +34,7 @@ export const search = style([
   }),
 ]);
 
-export const input = style([
+const input = style([
   resetStyles.box,
   layered({
     ...typography.bodyLarge,
@@ -49,7 +49,7 @@ export const input = style([
   }),
 ]);
 
-export const tabs = style([
+const tabs = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -60,7 +60,7 @@ export const tabs = style([
   }),
 ]);
 
-export const results = style([
+const results = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -74,12 +74,14 @@ export const results = style([
   }),
 ]);
 
-export const group = style([
+const group = style([
   resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
 ]);
 
-export const copied = style([
+const copied = style([
   resetStyles.box,
   layered({ display: 'flex', flex: 'none', color: vars.text.secondary }),
 ]);
+
+export const commandMenuStyles = { popup, search, input, tabs, results, group, copied };

@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Button } from '../button/button';
 import { EmptyHive } from './empty-hive';
-import * as styles from './empty-state.css';
+import { emptyStateStyles } from './empty-state.css';
 
 export type EmptyStateProps = {
   /** `page` fills a page's content under its Page head. `block` goes inside a block. */
@@ -39,18 +39,18 @@ export function EmptyState({
   const buttonSize = size === 'page' ? 'md' : 'sm';
 
   return (
-    <div className={styles.state[size]}>
+    <div className={emptyStateStyles.state[size]}>
       {illustration === undefined ? (
         <EmptyHive size={size} animated={size === 'page'} />
       ) : (
         illustration || null
       )}
-      <div className={styles.textSize[size]}>
-        <Title className={styles.titleSize[size]}>{title}</Title>
-        <p className={styles.bodySize[size]}>{children}</p>
+      <div className={emptyStateStyles.textSize[size]}>
+        <Title className={emptyStateStyles.titleSize[size]}>{title}</Title>
+        <p className={emptyStateStyles.bodySize[size]}>{children}</p>
       </div>
       {action || docsLink ? (
-        <div className={styles.actions}>
+        <div className={emptyStateStyles.actions}>
           {action ? (
             <Button variant="primary" size={buttonSize} onClick={action.onClick}>
               {action.label}
@@ -68,7 +68,7 @@ export function EmptyState({
           ) : null}
         </div>
       ) : null}
-      {setUp ? <div className={styles.setUpSize[size]}>{setUp}</div> : null}
+      {setUp ? <div className={emptyStateStyles.setUpSize[size]}>{setUp}</div> : null}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import { Input as BaseInput } from '@base-ui/react/input';
 import { Icon, type IconName } from '../icon/icon';
-import * as styles from './input.css';
+import { inputStyles } from './input.css';
 
 export type InputProps = Omit<BaseInput.Props, 'className' | 'style' | 'render'> & {
   /** Marks the value as wrong. Inside a Field with an `error`, this is set for you. */
@@ -16,11 +16,11 @@ export const Input = forwardRef<HTMLElement, InputProps>(function Input(
   ref,
 ) {
   return (
-    <span className={styles.field({ lines: 'one' })}>
+    <span className={inputStyles.field({ lines: 'one' })}>
       <BaseInput
         ref={ref}
         {...rest}
-        className={styles.control}
+        className={inputStyles.control}
         aria-invalid={invalid || undefined}
       />
       {trailingIcon ? <Icon name={trailingIcon} /> : null}

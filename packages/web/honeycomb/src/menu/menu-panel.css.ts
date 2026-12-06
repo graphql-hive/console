@@ -4,7 +4,7 @@ import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 import { skeletonStyles } from '../styles/skeleton.css';
 
-export const panelHead = style([
+const panelHead = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -16,11 +16,11 @@ export const panelHead = style([
   }),
 ]);
 
-export const panelTitle = style([resetStyles.box, layered(typography.heading)]);
+const panelTitle = style([resetStyles.box, layered(typography.heading)]);
 
-export const spacer = style([resetStyles.box, layered({ flex: 1 })]);
+const spacer = style([resetStyles.box, layered({ flex: 1 })]);
 
-export const footer = style([
+const footer = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -32,7 +32,7 @@ export const footer = style([
   }),
 ]);
 
-export const hint = style([
+const hint = style([
   resetStyles.box,
   layered({
     ...typography.help,
@@ -44,7 +44,7 @@ export const hint = style([
   }),
 ]);
 
-export const empty = style([
+const empty = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -59,7 +59,7 @@ export const empty = style([
   }),
 ]);
 
-export const emptyTile = style([
+const emptyTile = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -73,17 +73,17 @@ export const emptyTile = style([
   }),
 ]);
 
-export const emptyTitle = style([
+const emptyTitle = style([
   resetStyles.box,
   layered({ ...typography.bodyStrong, color: vars.text.primary }),
 ]);
 
-export const emptyBody = style([
+const emptyBody = style([
   resetStyles.box,
   layered({ ...typography.bodyDense, color: vars.text.secondary }),
 ]);
 
-export const skeleton = style([
+const skeleton = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -94,7 +94,7 @@ export const skeleton = style([
   }),
 ]);
 
-export const skeletonLead = style([
+const skeletonLead = style([
   resetStyles.box,
   layered({
     flex: 'none',
@@ -105,7 +105,7 @@ export const skeletonLead = style([
   }),
 ]);
 
-export const skeletonText = style([
+const skeletonText = style([
   resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column' }),
 ]);
@@ -113,17 +113,19 @@ export const skeletonText = style([
 const line = (height: string) =>
   style([resetStyles.box, layered({ display: 'flex', alignItems: 'center', height })]);
 
-export const skeletonTitle = line('1.25rem');
+const skeletonTitle = line('1.25rem');
 
-export const skeletonSubtitle = line('1rem');
+const skeletonSubtitle = line('1rem');
 
 // Bar lengths vary down a list so it doesn't read as a table.
-export const titleBar = styleVariants(
+const titleBar = styleVariants(
   { short: '9rem', medium: '10.75rem', long: '12.5rem' },
   width => [skeletonStyles.bar, layered({ width, height: '0.625rem' })],
 );
 
-export const subtitleBar = styleVariants(
+const subtitleBar = styleVariants(
   { short: '6.625rem', medium: '7.375rem', long: '8.125rem' },
   width => [skeletonStyles.bar, layered({ width, height: '0.5rem' })],
 );
+
+export const menuPanelStyles = { panelHead, panelTitle, spacer, footer, hint, empty, emptyTile, emptyTitle, emptyBody, skeleton, skeletonLead, skeletonText, skeletonTitle, skeletonSubtitle, titleBar, subtitleBar };

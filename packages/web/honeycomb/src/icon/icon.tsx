@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { glyphs } from './glyphs';
-import * as styles from './icon.css';
+import { iconStyles } from './icon.css';
 
 export type IconName = keyof typeof glyphs;
 
@@ -19,7 +19,7 @@ export function Icon({ name, size = 16, label }: IconProps): ReactElement {
 
   return (
     <svg
-      className={styles.icon}
+      className={iconStyles.icon}
       viewBox="0 0 16 16"
       width={rem}
       height={rem}

@@ -3,7 +3,7 @@ import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-export const row = style([
+const row = style([
   resetStyles.box,
   layered({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: vars.space[2] }),
 ]);
@@ -13,6 +13,8 @@ const side = style([
   layered({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: vars.space[2] }),
 ]);
 
-export const leading = side;
+const leading = side;
 
-export const trailing = style([side, layered({ marginInlineStart: 'auto' })]);
+const trailing = style([side, layered({ marginInlineStart: 'auto' })]);
+
+export const controlsRowStyles = { row, leading, trailing };

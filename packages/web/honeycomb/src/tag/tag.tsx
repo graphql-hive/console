@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Icon, type IconName } from '../icon/icon';
-import * as styles from './tag.css';
+import { tagStyles } from './tag.css';
 
 export type TagProps = {
   tone?: 'neutral' | 'accent' | 'borage' | 'heather';
@@ -14,7 +14,7 @@ export type TagProps = {
 /** A small label on a fill. For a state with a meaning, use Status. */
 export function Tag({ tone = 'neutral', icon, mono = false, children }: TagProps): ReactElement {
   return (
-    <span className={styles.tag({ tone, mono })}>
+    <span className={tagStyles.tag({ tone, mono })}>
       {icon ? <Icon name={icon} size={12} /> : null}
       {children}
     </span>

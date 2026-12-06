@@ -5,7 +5,7 @@ import type { IconName } from '../icon/icon';
 import type { MenuItems } from '../menu/menu';
 import { PinButton, type PinButtonProps } from '../pin-button/pin-button';
 import { Tooltip } from '../tooltip/tooltip';
-import * as styles from './page-toolbar.css';
+import { pageToolbarStyles } from './page-toolbar.css';
 
 export type PageToolbarAction = {
   label: string;
@@ -66,7 +66,7 @@ export function PageToolbar({
   const tools = pin !== undefined || onCopyLink !== undefined;
 
   return (
-    <div role="group" aria-label={labels.toolbar} className={styles.toolbar}>
+    <div role="group" aria-label={labels.toolbar} className={pageToolbarStyles.toolbar}>
       {pin ? <PinButton {...pin} /> : null}
       {onCopyLink ? (
         <Tooltip content={copied ? labels.linkCopied : labels.copyLink} closeOnClick={false}>
@@ -83,7 +83,7 @@ export function PageToolbar({
           />
         </Tooltip>
       ) : null}
-      {tools && (action || menuAction) ? <span className={styles.separator} /> : null}
+      {tools && (action || menuAction) ? <span className={pageToolbarStyles.separator} /> : null}
       {action && secondaryAction ? (
         <Button
           variant="ghost"

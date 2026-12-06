@@ -3,7 +3,7 @@ import { style, styleVariants } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-export const page = style([
+const page = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -16,14 +16,14 @@ export const page = style([
   }),
 ]);
 
-export const body = style([
+const body = style([
   resetStyles.box,
   layered({ display: 'flex', flex: 1, minHeight: 0, paddingInlineStart: vars.space[3] }),
 ]);
 
 const navBase = style([resetStyles.box, layered({ flex: 'none', paddingBlock: vars.space[4] })]);
 
-export const nav = styleVariants({
+const nav = styleVariants({
   hug: [navBase],
   // Page / Article keeps the Sidebar's room when it collapses, so the reading column stays put.
   fixed: [navBase, layered({ width: '11rem' })],
@@ -36,7 +36,7 @@ const scrollerBase = style([
 ]);
 
 /** The only part that scrolls. It runs to the window's edge, so the scrollbar sits there. */
-export const scroller = styleVariants({
+const scroller = styleVariants({
   chrome: [
     scrollerBase,
     layered({
@@ -50,7 +50,7 @@ export const scroller = styleVariants({
   ],
 });
 
-export const main = style([
+const main = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -61,7 +61,7 @@ export const main = style([
 ]);
 
 /** Stays under the Header while the page scrolls beneath it. Only the toolbar takes clicks. */
-export const toolbarRow = style([
+const toolbarRow = style([
   resetStyles.box,
   layered({
     position: 'sticky',
@@ -76,22 +76,22 @@ export const toolbarRow = style([
   }),
 ]);
 
-export const toolbar = style([resetStyles.box, layered({ display: 'flex', pointerEvents: 'auto' })]);
+const toolbar = style([resetStyles.box, layered({ display: 'flex', pointerEvents: 'auto' })]);
 
 const stack = { display: 'flex', flexDirection: 'column', minWidth: 0 } as const;
 
 const headRowBase = style([resetStyles.box, layered({ ...stack, gap: vars.space[7] })]);
 
-export const headRow = styleVariants({
+const headRow = styleVariants({
   wide: [headRowBase, layered({ paddingBlockEnd: vars.space[4] })],
   article: [headRowBase, layered({ paddingBlockEnd: vars.space[6] })],
   rail: [headRowBase, layered({ paddingBlockEnd: vars.space[4] })],
 });
 
-export const content = style([resetStyles.box, layered({ ...stack, gap: vars.space[12] })]);
+const content = style([resetStyles.box, layered({ ...stack, gap: vars.space[12] })]);
 
 /** The reading column and its notes, kept together when the window is wider than the design. */
-export const articleColumns = style([
+const articleColumns = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -104,14 +104,14 @@ export const articleColumns = style([
   }),
 ]);
 
-export const centeredColumns = style([
+const centeredColumns = style([
   resetStyles.box,
   layered({ display: 'flex', justifyContent: 'center' }),
 ]);
 
-export const articleMain = style([resetStyles.box, layered({ ...stack, flex: '0 1 47.5rem' })]);
+const articleMain = style([resetStyles.box, layered({ ...stack, flex: '0 1 47.5rem' })]);
 
-export const notes = style([
+const notes = style([
   resetStyles.box,
   layered({
     ...stack,
@@ -124,7 +124,7 @@ export const notes = style([
   }),
 ]);
 
-export const railColumns = style([
+const railColumns = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -136,7 +136,7 @@ export const railColumns = style([
 ]);
 
 /** Stays in view while the content scrolls, and scrolls on its own when taller than the window. */
-export const rail = style([
+const rail = style([
   resetStyles.box,
   layered({
     ...stack,
@@ -159,4 +159,6 @@ export const rail = style([
   }),
 ]);
 
-export const railContent = style([resetStyles.box, layered({ ...stack, flex: 1, gap: vars.space[12] })]);
+const railContent = style([resetStyles.box, layered({ ...stack, flex: 1, gap: vars.space[12] })]);
+
+export const pageStyles = { page, body, nav, scroller, main, toolbarRow, toolbar, headRow, content, articleColumns, centeredColumns, articleMain, notes, railColumns, rail, railContent };

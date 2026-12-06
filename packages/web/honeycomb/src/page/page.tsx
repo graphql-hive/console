@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { Button } from '../button/button';
-import * as styles from './page.css';
+import { pageStyles } from './page.css';
 
 type Chrome = {
   /** The `Header`. */
@@ -20,16 +20,16 @@ type FrameProps = Chrome & {
 /** What the three layouts share: the Header on top, then the Sidebar beside the scrolling page. */
 function Frame({ header, sidebar, toolbar, fixedNav = false, children }: FrameProps): ReactElement {
   return (
-    <div className={styles.page}>
+    <div className={pageStyles.page}>
       {header}
-      <div className={styles.body}>
+      <div className={pageStyles.body}>
         {sidebar ? (
-          <div className={fixedNav ? styles.nav.fixed : styles.nav.hug}>{sidebar}</div>
+          <div className={fixedNav ? pageStyles.nav.fixed : pageStyles.nav.hug}>{sidebar}</div>
         ) : null}
-        <div className={styles.scroller.chrome}>
-          <main className={styles.main}>
-            <div className={styles.toolbarRow}>
-              <div className={styles.toolbar}>{toolbar}</div>
+        <div className={pageStyles.scroller.chrome}>
+          <main className={pageStyles.main}>
+            <div className={pageStyles.toolbarRow}>
+              <div className={pageStyles.toolbar}>{toolbar}</div>
             </div>
             {children}
           </main>
@@ -39,11 +39,11 @@ function Frame({ header, sidebar, toolbar, fixedNav = false, children }: FramePr
   );
 }
 
-type HeadRowProps = { layout: keyof typeof styles.headRow; head?: ReactNode; bar?: ReactNode };
+type HeadRowProps = { layout: keyof typeof pageStyles.headRow; head?: ReactNode; bar?: ReactNode };
 
 function HeadRow({ layout, head, bar }: HeadRowProps): ReactElement | null {
   return head || bar ? (
-    <div className={styles.headRow[layout]}>
+    <div className={pageStyles.headRow[layout]}>
       {head}
       {bar}
     </div>
@@ -64,7 +64,7 @@ export function PageWide({ head, bar, children, ...chrome }: PageWideProps): Rea
   return (
     <Frame {...chrome}>
       <HeadRow layout="wide" head={head} bar={bar} />
-      <div className={styles.content}>{children}</div>
+      <div className={pageStyles.content}>{children}</div>
     </Frame>
   );
 }
@@ -112,19 +112,19 @@ export function PageArticle({
   }, [onClose]);
 
   const column = (
-    <div className={styles.articleMain}>
+    <div className={pageStyles.articleMain}>
       <HeadRow layout="article" head={head} bar={bar} />
-      <div className={styles.content}>{children}</div>
+      <div className={pageStyles.content}>{children}</div>
     </div>
   );
 
   if (close) {
     return (
-      <div ref={root} className={styles.page}>
-        <div className={styles.scroller.bare}>
-          <main className={styles.main}>
-            <div className={styles.toolbarRow}>
-              <div className={styles.toolbar}>
+      <div ref={root} className={pageStyles.page}>
+        <div className={pageStyles.scroller.bare}>
+          <main className={pageStyles.main}>
+            <div className={pageStyles.toolbarRow}>
+              <div className={pageStyles.toolbar}>
                 <Button
                   iconOnly
                   variant="ghost"
@@ -135,7 +135,7 @@ export function PageArticle({
                 />
               </div>
             </div>
-            <div className={styles.centeredColumns}>{column}</div>
+            <div className={pageStyles.centeredColumns}>{column}</div>
           </main>
         </div>
       </div>
@@ -144,9 +144,9 @@ export function PageArticle({
 
   return (
     <Frame {...chrome} fixedNav>
-      <div className={styles.articleColumns}>
+      <div className={pageStyles.articleColumns}>
         {column}
-        {notes ? <div className={styles.notes}>{notes}</div> : null}
+        {notes ? <div className={pageStyles.notes}>{notes}</div> : null}
       </div>
     </Frame>
   );
@@ -166,9 +166,9 @@ export function PageRail({ bar, rail, children, ...chrome }: PageRailProps): Rea
   return (
     <Frame {...chrome}>
       <HeadRow layout="rail" bar={bar} />
-      <div className={styles.railColumns}>
-        <div className={styles.rail}>{rail}</div>
-        <div className={styles.railContent}>{children}</div>
+      <div className={pageStyles.railColumns}>
+        <div className={pageStyles.rail}>{rail}</div>
+        <div className={pageStyles.railContent}>{children}</div>
       </div>
     </Frame>
   );

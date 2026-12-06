@@ -6,7 +6,7 @@ import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
 
-export const toggle = style([
+const toggle = style([
   resetStyles.box,
   layered({
     ...focusRing,
@@ -31,7 +31,7 @@ export const toggle = style([
   }),
 ]);
 
-export const knob = style([
+const knob = style([
   resetStyles.box,
   layered({
     width: '0.875rem',
@@ -47,7 +47,7 @@ export const knob = style([
   }),
 ]);
 
-export const labeled = style([
+const labeled = style([
   resetStyles.box,
   layered({
     display: 'inline-flex',
@@ -60,7 +60,9 @@ export const labeled = style([
   }),
 ]);
 
-export const label = style([
+const label = style([
   resetStyles.box,
   layered({ ...typography.bodyDense, color: vars.text.secondary }),
 ]);
+
+export const toggleStyles = { toggle, knob, labeled, label };

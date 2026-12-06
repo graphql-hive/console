@@ -2,8 +2,8 @@ import { useRef, useState, type ReactElement } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { MenuPanelHead } from '../menu/menu-panel';
 import { FeedbackForm, type FeedbackFormProps } from './feedback-form';
-import * as floating from '../floating/floating.css';
-import * as styles from './feedback-panel.css';
+import { floatingStyles } from '../floating/floating.css';
+import { feedbackPanelStyles } from './feedback-panel.css';
 
 export type FeedbackPanelProps = Omit<FeedbackFormProps, 'messageRef'> & {
   /** The panel's title, such as "Feedback". */
@@ -49,16 +49,16 @@ export function FeedbackPanel({
           align="end"
           sideOffset={sideOffset}
           alignOffset={alignOffset}
-          className={floating.positioner}
+          className={floatingStyles.positioner}
         >
           <BasePopover.Popup
             ref={popup}
             aria-label={title}
             initialFocus={() => message.current ?? popup.current}
-            className={`${floating.floating({ kind: 'panel' })} ${styles.panel}`}
+            className={`${floatingStyles.floating({ kind: 'panel' })} ${feedbackPanelStyles.panel}`}
           >
             <MenuPanelHead>{title}</MenuPanelHead>
-            <div className={styles.body}>
+            <div className={feedbackPanelStyles.body}>
               <FeedbackForm {...form} messageRef={message} />
             </div>
           </BasePopover.Popup>

@@ -6,7 +6,7 @@ import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
 
-export const checkbox = style([
+const checkbox = style([
   resetStyles.box,
   layered({
     ...focusRing,
@@ -33,7 +33,7 @@ export const checkbox = style([
   }),
 ]);
 
-export const tick = style(
+const tick = style(
   layered({
     ...transition('opacity'),
     width: '1rem',
@@ -51,7 +51,7 @@ export const tick = style(
 );
 
 // The path is given a length of 1, so an offset of 1 hides it and 0 draws it in full.
-export const tickPath = style(
+const tickPath = style(
   layered({
     ...transition('stroke-dashoffset'),
     strokeDasharray: 1,
@@ -61,3 +61,5 @@ export const tickPath = style(
     },
   }),
 );
+
+export const checkboxStyles = { checkbox, tick, tickPath };

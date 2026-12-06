@@ -10,7 +10,7 @@ import { resetStyles } from '../styles/reset.css';
 const hover = '&:hover:not([data-disabled])';
 // The button keeps its hover fill and takes an edge while the menu it opened is showing.
 const open = '&:is([aria-expanded="true"], [data-popup-open])';
-export const button = recipe({
+const button = recipe({
   base: [
     resetStyles.box,
     layered({
@@ -66,17 +66,19 @@ export const button = recipe({
   },
 });
 
-export const icon = style([
+const icon = style([
   resetStyles.box,
   layered({ display: 'flex', flex: 'none', color: vars.text.secondary }),
 ]);
 
-export const label = style([
+const label = style([
   resetStyles.box,
   layered({ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }),
 ]);
 
-export const caret = style([
+const caret = style([
   resetStyles.box,
   layered({ display: 'flex', flex: 'none', color: vars.text.tertiary }),
 ]);
+
+export const dropdownButtonStyles = { button, icon, label, caret };

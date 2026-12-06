@@ -2,9 +2,9 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
-import * as base from '../toggle/toggle.css';
+import { toggleStyles } from '../toggle/toggle.css';
 
-export const row = style([
+const row = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -21,23 +21,23 @@ export const row = style([
   }),
 ]);
 
-export const text = style([
+const text = style([
   resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }),
 ]);
 
-export const title = style([
+const title = style([
   resetStyles.box,
   layered({ ...typography.bodyStrong, color: vars.text.primary }),
 ]);
 
-export const description = style([
+const description = style([
   resetStyles.box,
   layered({ ...typography.voiceBodyDense, color: vars.text.secondary }),
 ]);
 
-export const toggle = style([
-  base.toggle,
+const toggle = style([
+  toggleStyles.toggle,
   layered({
     selectors: {
       // The row already dims as a whole.
@@ -45,3 +45,5 @@ export const toggle = style([
     },
   }),
 ]);
+
+export const settingRowStyles = { row, text, title, description, toggle };

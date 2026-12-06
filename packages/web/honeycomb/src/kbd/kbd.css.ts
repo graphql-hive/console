@@ -5,7 +5,7 @@ import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-export const kbd = recipe({
+const kbd = recipe({
   base: [
     resetStyles.box,
     layered({
@@ -45,9 +45,11 @@ export const kbd = recipe({
   },
 });
 
-export const combo = style([
+const combo = style([
   resetStyles.box,
   layered({ display: 'inline-flex', flex: 'none', alignItems: 'center', gap: vars.space[1] }),
 ]);
 
-export const then = style([resetStyles.box, layered({ ...typography.help, color: vars.text.tertiary })]);
+const then = style([resetStyles.box, layered({ ...typography.help, color: vars.text.tertiary })]);
+
+export const kbdStyles = { kbd, combo, then };

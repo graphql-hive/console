@@ -20,9 +20,9 @@ import { ItemEnd, Menu, rowAttributes, RowContent } from '../menu/menu';
 import { MenuEmptyState, MenuFooter } from '../menu/menu-panel';
 import { SegmentedControl } from '../segmented-control/segmented-control';
 import { Tooltip } from '../tooltip/tooltip';
-import * as menuStyles from '../menu/menu.css';
-import * as navigatorStyles from './navigator.css';
-import * as styles from './pins.css';
+import { menuStyles } from '../menu/menu.css';
+import { navigatorStyles } from './navigator.css';
+import { pinsStyles } from './pins.css';
 
 export type NavigatorPin = RowLink & {
   id: string;
@@ -172,13 +172,13 @@ function NameField({ input, name, label, onCommit, onCancel }: NameFieldProps): 
   };
 
   return (
-    <span className={styles.nameSizer}>
-      <span className={styles.nameMirror} aria-hidden>
+    <span className={pinsStyles.nameSizer}>
+      <span className={pinsStyles.nameMirror} aria-hidden>
         {text}
       </span>
       <input
         ref={input}
-        className={styles.nameField}
+        className={pinsStyles.nameField}
         aria-label={label}
         defaultValue={name}
         size={1}
@@ -386,7 +386,7 @@ export function PinsView({
         'data-pin': pin.id,
         ...(movable ? { 'data-movable': '' } : {}),
         ...(drag?.pin?.id === pin.id ? { 'data-dragging': '' } : {}),
-        className: `${rowAttributes({}).className} ${styles.pin}`,
+        className: `${rowAttributes({}).className} ${pinsStyles.pin}`,
         ...(highlight === pin.id ? { 'data-highlighted': '' } : {}),
         onFocus: () => setHighlight(pin.id),
         onBlur: (event: FocusEvent<HTMLElement>) => {
@@ -425,12 +425,12 @@ export function PinsView({
         <RowContent
           start={
             <span className={menuStyles.lead}>
-              <span className={styles.leadIcon}>
+              <span className={pinsStyles.leadIcon}>
                 <Icon name={pin.icon} />
               </span>
               {movable ? (
                 <span
-                  className={styles.grip}
+                  className={pinsStyles.grip}
                   draggable
                   onDragStart={event => {
                     const row = event.currentTarget.closest<HTMLElement>('[data-pin]');
@@ -497,10 +497,10 @@ export function PinsView({
     const group = editable ? card.group : undefined;
     if (!group) {
       return (
-        <div className={styles.header}>
-          <span className={styles.fixedName}>
-            <span className={styles.caret} />
-            <span className={styles.name}>{card.name}</span>
+        <div className={pinsStyles.header}>
+          <span className={pinsStyles.fixedName}>
+            <span className={pinsStyles.caret} />
+            <span className={pinsStyles.name}>{card.name}</span>
             <Count>{card.pins.length}</Count>
           </span>
         </div>
@@ -509,13 +509,13 @@ export function PinsView({
     const toggle = () =>
       setClosed(now => (open ? [...now, card.key] : now.filter(key => key !== card.key)));
     const caret = (
-      <span className={styles.caret}>
+      <span className={pinsStyles.caret}>
         <Icon name={open ? 'caret-down' : 'caret-right'} size={12} />
       </span>
     );
     return (
       <div
-        className={styles.header}
+        className={pinsStyles.header}
         draggable={pins.onMoveGroup !== undefined && naming !== group.id}
         onDragStart={event => {
           event.dataTransfer.effectAllowed = 'move';
@@ -529,7 +529,7 @@ export function PinsView({
         }}
       >
         {naming === group.id ? (
-          <span className={styles.fixedName}>
+          <span className={pinsStyles.fixedName}>
             {caret}
             <NameField
               input={nameField}
@@ -548,13 +548,13 @@ export function PinsView({
         ) : (
           <button
             type="button"
-            className={styles.toggle}
+            className={pinsStyles.toggle}
             aria-expanded={open}
             onClick={toggle}
             onDoubleClick={() => setNaming(group.id)}
           >
             {caret}
-            <span className={styles.name}>{group.name}</span>
+            <span className={pinsStyles.name}>{group.name}</span>
             <Count>{group.pins.length}</Count>
           </button>
         )}
@@ -567,7 +567,7 @@ export function PinsView({
           trigger={
             <button
               type="button"
-              className={styles.more}
+              className={pinsStyles.more}
               aria-label={labels.groupActions(group.name)}
             >
               <Icon name="dots-three" />
@@ -636,15 +636,15 @@ export function PinsView({
         <Count>{total}</Count>
       </button>
       {nothing ? (
-        <div className={styles.list}>
+        <div className={pinsStyles.list}>
           <MenuEmptyState icon="push-pin" title={labels.nothingPinned.title}>
             {labels.nothingPinned.body}
           </MenuEmptyState>
         </div>
       ) : (
         <>
-          <div className={styles.controls}>
-            <span className={styles.showBy}>{labels.showBy}</span>
+          <div className={pinsStyles.controls}>
+            <span className={pinsStyles.showBy}>{labels.showBy}</span>
             <SegmentedControl
               size="sm"
               aria-label={labels.showBy}
@@ -656,11 +656,11 @@ export function PinsView({
                 { value: 'target', label: labels.showByOptions.target },
               ]}
             />
-            <span className={styles.spacer} />
+            <span className={pinsStyles.spacer} />
             {editable ? newGroup : <Tooltip content={labels.newGroupDisabled}>{newGroup}</Tooltip>}
           </div>
           <div
-            className={styles.list}
+            className={pinsStyles.list}
             role="menu"
             tabIndex={-1}
             aria-label={labels.title}
@@ -678,17 +678,17 @@ export function PinsView({
               const target = drag?.pin !== undefined && drop?.card === id;
               const line = (before: string | undefined) =>
                 target && !idle && drop.before === before ? (
-                  <div key="insertion" className={styles.insertion} />
+                  <div key="insertion" className={pinsStyles.insertion} />
                 ) : null;
               return [
                 drag?.group && !idle && drop?.before === id ? (
-                  <div key="insertion" className={styles.groupInsertion} />
+                  <div key="insertion" className={pinsStyles.groupInsertion} />
                 ) : null,
                 <div
                   key={card.key}
                   role="group"
                   aria-label={card.name}
-                  className={`${menuStyles.group.highlight} ${styles.card}`}
+                  className={`${menuStyles.group.highlight} ${pinsStyles.card}`}
                   {...(editable ? { 'data-card': id } : {})}
                   {...(open ? {} : { 'data-collapsed': '' })}
                   {...(target ? { 'data-drop-target': '' } : {})}
@@ -698,20 +698,20 @@ export function PinsView({
                 >
                   {header(card, open)}
                   {!open ? null : card.pins.length > 0 ? (
-                    <div className={styles.rows}>
+                    <div className={pinsStyles.rows}>
                       {card.pins.flatMap(pin => [line(pin.id), row(pin)])}
                       {line(undefined)}
                     </div>
                   ) : (
-                    <div className={styles.dropArea}>{labels.dragPinsHere}</div>
+                    <div className={pinsStyles.dropArea}>{labels.dragPinsHere}</div>
                   )}
                 </div>,
                 // A new group starts under Ungrouped, where the eye already is.
                 editable && index === 0 && naming === 'new' ? (
-                  <div key="new" className={`${menuStyles.group.highlight} ${styles.card}`}>
-                    <div className={styles.header}>
-                      <span className={styles.fixedName}>
-                        <span className={styles.caret}>
+                  <div key="new" className={`${menuStyles.group.highlight} ${pinsStyles.card}`}>
+                    <div className={pinsStyles.header}>
+                      <span className={pinsStyles.fixedName}>
+                        <span className={pinsStyles.caret}>
                           <Icon name="caret-down" size={12} />
                         </span>
                         <NameField
@@ -727,13 +727,13 @@ export function PinsView({
                         <Count>0</Count>
                       </span>
                     </div>
-                    <div className={styles.dropArea}>{labels.dragPinsHere}</div>
+                    <div className={pinsStyles.dropArea}>{labels.dragPinsHere}</div>
                   </div>
                 ) : null,
               ];
             })}
             {drag?.group && !idle && drop?.before === undefined ? (
-              <div className={styles.groupInsertion} />
+              <div className={pinsStyles.groupInsertion} />
             ) : null}
           </div>
         </>

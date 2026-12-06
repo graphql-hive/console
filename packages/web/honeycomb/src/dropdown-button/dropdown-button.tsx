@@ -2,7 +2,7 @@ import { forwardRef, type ReactNode } from 'react';
 import { Button as BaseButton } from '@base-ui/react/button';
 import { Icon, type IconName } from '../icon/icon';
 import { Menu, type MenuItems, type MenuProps } from '../menu/menu';
-import * as styles from './dropdown-button.css';
+import { dropdownButtonStyles } from './dropdown-button.css';
 
 export type DropdownButtonProps = Omit<BaseButton.Props, 'className' | 'style' | 'children'> & {
   /**
@@ -30,14 +30,14 @@ export const DropdownButton = forwardRef<HTMLElement, DropdownButtonProps>(funct
   ref,
 ) {
   const button = (
-    <BaseButton ref={ref} {...rest} className={styles.button({ variant, size })}>
+    <BaseButton ref={ref} {...rest} className={dropdownButtonStyles.button({ variant, size })}>
       {icon ? (
-        <span className={styles.icon}>
+        <span className={dropdownButtonStyles.icon}>
           <Icon name={icon} size={size === 'md' ? 16 : 14} />
         </span>
       ) : null}
-      <span className={styles.label}>{children}</span>
-      <span className={styles.caret}>
+      <span className={dropdownButtonStyles.label}>{children}</span>
+      <span className={dropdownButtonStyles.caret}>
         <Icon name="caret-down" size={size === 'md' ? 14 : 12} />
       </span>
     </BaseButton>

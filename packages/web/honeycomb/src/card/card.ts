@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
-import * as styles from './card.css';
+import { cardStyles } from './card.css';
 
 export type CardProps = {
   /**
@@ -18,6 +18,6 @@ export function Card({ variant = 'panel', render, children }: CardProps): ReactE
   return useRender({
     defaultTagName: 'div',
     render,
-    props: { className: styles.card({ variant }), children },
+    props: { className: cardStyles.card({ variant }), children },
   });
 }

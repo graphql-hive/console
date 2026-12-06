@@ -1,7 +1,7 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { Switch } from '@base-ui/react/switch';
-import * as toggle from '../toggle/toggle.css';
-import * as styles from './setting-row.css';
+import { toggleStyles } from '../toggle/toggle.css';
+import { settingRowStyles } from './setting-row.css';
 
 export type SettingRowProps = {
   title: ReactNode;
@@ -29,13 +29,13 @@ export function SettingRow({
   const descriptionId = `${id}-description`;
 
   return (
-    <label className={styles.row} {...(disabled ? { 'data-disabled': '' } : {})}>
-      <span className={styles.text}>
-        <span id={titleId} className={styles.title}>
+    <label className={settingRowStyles.row} {...(disabled ? { 'data-disabled': '' } : {})}>
+      <span className={settingRowStyles.text}>
+        <span id={titleId} className={settingRowStyles.title}>
           {title}
         </span>
         {description === undefined ? null : (
-          <span id={descriptionId} className={styles.description}>
+          <span id={descriptionId} className={settingRowStyles.description}>
             {description}
           </span>
         )}
@@ -46,9 +46,9 @@ export function SettingRow({
         disabled={disabled}
         aria-labelledby={titleId}
         aria-describedby={description === undefined ? undefined : descriptionId}
-        className={styles.toggle}
+        className={settingRowStyles.toggle}
       >
-        <Switch.Thumb className={toggle.knob} />
+        <Switch.Thumb className={toggleStyles.knob} />
       </Switch.Root>
     </label>
   );

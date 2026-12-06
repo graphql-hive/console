@@ -1,6 +1,6 @@
 import { forwardRef, type ReactElement } from 'react';
 import { Button as BaseButton } from '@base-ui/react/button';
-import * as styles from './avatar.css';
+import { avatarStyles } from './avatar.css';
 
 export type AvatarProps = {
   /** Who or what this is. The initials come from its first two words. */
@@ -32,7 +32,7 @@ export function Avatar({
 }: AvatarProps): ReactElement {
   return (
     <span
-      className={styles.avatar({ shape, size })}
+      className={avatarStyles.avatar({ shape, size })}
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
       {initials ?? initialsOf(name)}
@@ -52,7 +52,7 @@ export const AvatarButton = forwardRef<HTMLElement, AvatarButtonProps>(function 
   ref,
 ) {
   return (
-    <BaseButton ref={ref} {...rest} aria-label={label} className={styles.button}>
+    <BaseButton ref={ref} {...rest} aria-label={label} className={avatarStyles.button}>
       <Avatar name={name} initials={initials} />
     </BaseButton>
   );

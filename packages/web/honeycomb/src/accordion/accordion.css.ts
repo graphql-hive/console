@@ -5,9 +5,9 @@ import { layered } from '../styles/layered';
 import { steadyTransition, transition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
 
-export const root = style([resetStyles.box, layered({ display: 'flex', flexDirection: 'column' })]);
+const root = style([resetStyles.box, layered({ display: 'flex', flexDirection: 'column' })]);
 
-export const item = style([
+const item = style([
   resetStyles.box,
   layered({
     // The rule sits under the content, as Figma's stroke does.
@@ -16,9 +16,9 @@ export const item = style([
   }),
 ]);
 
-export const header = style([resetStyles.box]);
+const header = style([resetStyles.box]);
 
-export const trigger = style([
+const trigger = style([
   resetStyles.box,
   layered({
     ...typography.bodyDense,
@@ -38,7 +38,7 @@ export const trigger = style([
   }),
 ]);
 
-export const caret = style([
+const caret = style([
   resetStyles.box,
   layered({
     ...transition('transform'),
@@ -50,11 +50,11 @@ export const caret = style([
   }),
 ]);
 
-export const title = style([resetStyles.box, layered({ flex: 1, minWidth: 0 })]);
+const title = style([resetStyles.box, layered({ flex: 1, minWidth: 0 })]);
 
-export const meta = style([resetStyles.box, layered({ flex: 'none', color: vars.text.secondary })]);
+const meta = style([resetStyles.box, layered({ flex: 'none', color: vars.text.secondary })]);
 
-export const panel = style([
+const panel = style([
   resetStyles.box,
   layered({
     ...steadyTransition('height'),
@@ -66,7 +66,9 @@ export const panel = style([
   }),
 ]);
 
-export const content = style([
+const content = style([
   resetStyles.box,
   layered({ paddingBlockEnd: vars.space[2], paddingInlineStart: vars.space[6] }),
 ]);
+
+export const accordionStyles = { root, item, header, trigger, caret, title, meta, panel, content };

@@ -5,7 +5,7 @@ import { KeyCombo } from '../kbd/kbd';
 import { ActionLink, type LinkAction } from '../link/link';
 import { Tag } from '../tag/tag';
 import { Menu, type MenuItems } from './menu';
-import * as styles from './menu-panel.css';
+import { menuPanelStyles } from './menu-panel.css';
 
 export type MenuPanelHeadProps = {
   /** A neutral Tag after the title, such as the organization. */
@@ -19,10 +19,10 @@ export type MenuPanelHeadProps = {
 /** The title row of a panel-size popover. */
 export function MenuPanelHead({ tag, action, children }: MenuPanelHeadProps): ReactElement {
   return (
-    <div className={styles.panelHead}>
-      <span className={styles.panelTitle}>{children}</span>
+    <div className={menuPanelStyles.panelHead}>
+      <span className={menuPanelStyles.panelTitle}>{children}</span>
       {tag ? <Tag>{tag}</Tag> : null}
-      <span className={styles.spacer} />
+      <span className={menuPanelStyles.spacer} />
       {action?.items ? (
         <Menu align="end" trigger={headAction(action)} items={action.items} />
       ) : action ? (
@@ -51,15 +51,15 @@ export type MenuFooterProps = {
 /** The footer of a popover: key hints, and one more hint or a link at the end. */
 export function MenuFooter({ hints = [], endHint, link }: MenuFooterProps): ReactElement {
   const hint = ({ keys, label }: MenuHintEntry) => (
-    <span key={keys.join(' ')} className={styles.hint}>
+    <span key={keys.join(' ')} className={menuPanelStyles.hint}>
       <KeyCombo keys={keys} />
       {label}
     </span>
   );
   return (
-    <div className={styles.footer}>
+    <div className={menuPanelStyles.footer}>
       {hints.map(entry => (entry ? hint(entry) : null))}
-      <span className={styles.spacer} />
+      <span className={menuPanelStyles.spacer} />
       {endHint ? hint(endHint) : null}
       {link ? <ActionLink kind="internal" action={link} /> : null}
     </div>
@@ -86,12 +86,12 @@ export function MenuEmptyState({
   children,
 }: MenuEmptyStateProps): ReactElement {
   return (
-    <div className={styles.empty} {...(dimmed ? { 'data-dimmed': '' } : {})}>
-      <span className={styles.emptyTile}>
+    <div className={menuPanelStyles.empty} {...(dimmed ? { 'data-dimmed': '' } : {})}>
+      <span className={menuPanelStyles.emptyTile}>
         <Icon name={icon} />
       </span>
-      <span className={styles.emptyTitle}>{title}</span>
-      <span className={styles.emptyBody}>{children}</span>
+      <span className={menuPanelStyles.emptyTitle}>{title}</span>
+      <span className={menuPanelStyles.emptyBody}>{children}</span>
       {action ? (
         <Button variant="soft" size="sm" disabled={action.disabled} onClick={action.onClick}>
           {action.label}
@@ -115,15 +115,15 @@ export function MenuSkeletonRow({
   lead = true,
 }: MenuSkeletonRowProps): ReactElement {
   return (
-    <div className={styles.skeleton} aria-hidden>
-      {lead ? <span className={styles.skeletonLead} /> : null}
-      <span className={styles.skeletonText}>
-        <span className={styles.skeletonTitle}>
-          <span className={styles.titleBar[length]} />
+    <div className={menuPanelStyles.skeleton} aria-hidden>
+      {lead ? <span className={menuPanelStyles.skeletonLead} /> : null}
+      <span className={menuPanelStyles.skeletonText}>
+        <span className={menuPanelStyles.skeletonTitle}>
+          <span className={menuPanelStyles.titleBar[length]} />
         </span>
         {lines === 'two' ? (
-          <span className={styles.skeletonSubtitle}>
-            <span className={styles.subtitleBar[length]} />
+          <span className={menuPanelStyles.skeletonSubtitle}>
+            <span className={menuPanelStyles.subtitleBar[length]} />
           </span>
         ) : null}
       </span>

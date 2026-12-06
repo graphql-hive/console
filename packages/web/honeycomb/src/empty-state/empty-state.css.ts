@@ -13,7 +13,7 @@ const base = style([
   }),
 ]);
 
-export const state = styleVariants({
+const state = styleVariants({
   page: [
     base,
     layered({ gap: vars.space[6], paddingBlock: vars.space[16], paddingInline: vars.space[8] }),
@@ -29,26 +29,26 @@ const text = style([
   layered({ display: 'flex', flexDirection: 'column', maxWidth: '100%', textAlign: 'center' }),
 ]);
 
-export const textSize = styleVariants({
+const textSize = styleVariants({
   page: [text, layered({ gap: vars.space[2], width: '27.5rem' })],
   block: [text, layered({ gap: vars.space[1], width: '22.5rem' })],
 });
 
 const title = style([resetStyles.box, layered({ color: vars.text.primary })]);
 
-export const titleSize = styleVariants({
+const titleSize = styleVariants({
   page: [title, layered(typography.title)],
   block: [title, layered(typography.heading)],
 });
 
 const body = style([resetStyles.box, layered({ color: vars.text.secondary })]);
 
-export const bodySize = styleVariants({
+const bodySize = styleVariants({
   page: [body, layered(typography.body)],
   block: [body, layered(typography.bodyDense)],
 });
 
-export const actions = style([
+const actions = style([
   resetStyles.box,
   layered({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: vars.space[2] }),
 ]);
@@ -58,7 +58,9 @@ const setUp = style([
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[3], maxWidth: '100%' }),
 ]);
 
-export const setUpSize = styleVariants({
+const setUpSize = styleVariants({
   page: [setUp, layered({ width: '41rem' })],
   block: [setUp, layered({ width: '27rem' })],
 });
+
+export const emptyStateStyles = { state, textSize, titleSize, bodySize, actions, setUpSize };

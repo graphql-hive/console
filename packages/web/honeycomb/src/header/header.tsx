@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { space } from '@graphql-hive/design-tokens';
 import { Logo } from '../logo/logo';
-import * as styles from './header.css';
+import { headerStyles } from './header.css';
 
 /**
  * How far under its trigger a menu or panel opens, so it sits just below the bar: pass it as
@@ -43,20 +43,20 @@ export function Header({
     props: {
       href: homeHref,
       'aria-label': homeLabel,
-      className: styles.home,
+      className: headerStyles.home,
       children: <Logo />,
     },
   });
 
   return (
-    <header className={styles.header}>
+    <header className={headerStyles.header}>
       {home}
-      <div className={styles.context}>
+      <div className={headerStyles.context}>
         {context}
         {pins}
       </div>
-      <div className={styles.spacer} />
-      {search ? <div className={styles.search}>{search}</div> : null}
+      <div className={headerStyles.spacer} />
+      {search ? <div className={headerStyles.search}>{search}</div> : null}
       {children}
     </header>
   );

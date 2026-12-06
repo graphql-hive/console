@@ -5,7 +5,7 @@ import { resetStyles } from '../styles/reset.css';
 
 const tone = (background: string, color: string) => layered({ background, color });
 
-export const tag = recipe({
+const tag = recipe({
   base: [
     resetStyles.box,
     layered({
@@ -32,3 +32,5 @@ export const tag = recipe({
     },
   },
 });
+
+export const tagStyles = { tag };

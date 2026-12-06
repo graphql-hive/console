@@ -4,7 +4,7 @@ import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-export const root = style([
+const root = style([
   resetStyles.box,
   layered({
     width: '100%',
@@ -14,7 +14,7 @@ export const root = style([
   }),
 ]);
 
-export const control = style([
+const control = style([
   resetStyles.box,
   layered({
     display: 'flex',
@@ -29,7 +29,7 @@ export const control = style([
   }),
 ]);
 
-export const track = style([
+const track = style([
   resetStyles.box,
   layered({
     position: 'relative',
@@ -40,12 +40,12 @@ export const track = style([
   }),
 ]);
 
-export const range = style([
+const range = style([
   resetStyles.box,
   layered({ borderRadius: vars.radius.full, background: vars.accent.line }),
 ]);
 
-export const thumb = style([
+const thumb = style([
   resetStyles.box,
   layered({
     width: '1rem',
@@ -61,3 +61,5 @@ export const thumb = style([
     },
   }),
 ]);
+
+export const sliderStyles = { root, control, track, range, thumb };
