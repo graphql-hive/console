@@ -1,4 +1,4 @@
-import { vars } from '@graphql-hive/design-tokens';
+import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
@@ -44,4 +44,22 @@ export const knob = style([
       '&[data-checked]': { transform: 'translateX(0.875rem)', background: vars.on.primary },
     },
   }),
+]);
+
+export const labeled = style([
+  reset.box,
+  layered({
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: vars.space[2],
+    cursor: 'pointer',
+    selectors: {
+      '&:has([data-disabled])': { cursor: 'not-allowed' },
+    },
+  }),
+]);
+
+export const label = style([
+  reset.box,
+  layered({ ...typography.bodyDense, color: vars.text.secondary }),
 ]);

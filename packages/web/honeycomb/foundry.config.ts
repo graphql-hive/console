@@ -88,6 +88,7 @@ export default defineConfig({
         { label: 'Checkbox' },
         { label: 'RadioGroup' },
         { label: 'Toggle' },
+        { label: 'SettingRow' },
         { label: 'SegmentedControl' },
       ],
     },

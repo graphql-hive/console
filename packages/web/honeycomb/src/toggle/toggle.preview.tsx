@@ -1,5 +1,6 @@
 import { createPreview, type NavPath } from 'react-foundry';
 import { Row } from '../row/row';
+import { SectionHead } from '../section-head/section-head';
 import { Stack } from '../stack/stack';
 import { Text } from '../text/text';
 import { Toggle } from './toggle';
@@ -26,6 +27,25 @@ export const States = createPreview(() => (
         <Toggle disabled defaultChecked />
         <Text tone="disabled">Disabled, on</Text>
       </Row>
+    </Stack>
+  </div>
+));
+
+export const Labeled = createPreview(() => (
+  <div className={foundations.page}>
+    <Stack gap={6}>
+      <Row gap={6}>
+        <Toggle label="Show descriptions" />
+        <Toggle label="Show descriptions" defaultChecked />
+        <Toggle label="Show descriptions" disabled />
+      </Row>
+      <div className={foundations.reading}>
+        <SectionHead
+          label="Fields"
+          count={24}
+          control={<Toggle label="Show descriptions" defaultChecked />}
+        />
+      </div>
     </Stack>
   </div>
 ));

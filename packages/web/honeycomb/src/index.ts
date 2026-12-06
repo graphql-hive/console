@@ -134,6 +134,7 @@ export {
   type SegmentedControlOption,
   type SegmentedControlProps,
 } from './segmented-control/segmented-control';
+export { SettingRow, type SettingRowProps } from './setting-row/setting-row';
 export {
   Sidebar,
   type SidebarEntry,
