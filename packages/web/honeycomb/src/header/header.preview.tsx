@@ -8,7 +8,7 @@ import { userMenuLabels } from '../fixtures/labels';
 import { SearchTrigger } from '../search-trigger/search-trigger';
 import { UserMenu, type UserMenuTheme } from '../user-menu/user-menu';
 import { Header, headerOffset } from './header';
-import * as preview from './header.preview.css';
+import { headerPreviewStyles } from './header.preview.css';
 
 export const nav: NavPath = 'Navigation/Header';
 
@@ -26,7 +26,7 @@ function Bar({ place, unseen }: { place: Place; unseen: boolean }) {
   const noop = () => {};
 
   return (
-    <div className={preview.frame}>
+    <div className={headerPreviewStyles.frame}>
       <Header
         homeHref="#home"
         context={<ContextButton {...places[place]} />}

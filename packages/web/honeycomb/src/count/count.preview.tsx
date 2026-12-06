@@ -2,12 +2,12 @@ import { createPreview, type NavPath } from 'react-foundry';
 import { Row } from '../row/row';
 import { Stack } from '../stack/stack';
 import { Count } from './count';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Labels/Count';
 
 export const Tones = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={4}>
       <Row gap={2}>
         <Count tone="accent">3</Count>

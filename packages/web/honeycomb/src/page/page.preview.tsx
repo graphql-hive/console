@@ -6,13 +6,13 @@ import { PageHead } from '../page-head/page-head';
 import { FixtureShell } from '../screens/fixture-shell';
 import { Text } from '../text/text';
 import { PageArticle, PageRail, PageWide } from './page';
-import * as foundations from '../foundations/foundations.css';
-import * as styles from './page.preview.css';
+import { foundationsStyles } from '../foundations/foundations.css';
+import { pagePreviewStyles } from './page.preview.css';
 
 export const nav: NavPath = 'Layout/Page';
 
-const block = (size: keyof typeof styles.block, name: string): ReactElement => (
-  <div className={`${foundations.placeholder} ${styles.block[size]}`}>{name}</div>
+const block = (size: keyof typeof pagePreviewStyles.block, name: string): ReactElement => (
+  <div className={`${foundationsStyles.placeholder} ${pagePreviewStyles.block[size]}`}>{name}</div>
 );
 
 const head = (overline: string, title: string): ReactElement => (
@@ -79,7 +79,7 @@ export const Article = createPreview({
 function Closable(): ReactElement {
   const [closed, setClosed] = useState(0);
   return (
-    <div className={styles.frame}>
+    <div className={pagePreviewStyles.frame}>
       <PageArticle
         head={head('Account', 'Profile settings')}
         close={{ label: closeLabel, onClick: () => setClosed(closed + 1) }}

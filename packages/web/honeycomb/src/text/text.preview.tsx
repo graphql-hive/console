@@ -1,6 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Text, type TextVariant } from './text';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Text';
 
@@ -35,7 +35,7 @@ export const Playground = createPreview({
     children: { type: 'text', default: 'Schema checks caught 3 breaking changes this week' },
   }),
   render: values => (
-    <div className={foundations.page}>
+    <div className={foundationsStyles.page}>
       <Text variant={values.variant} tone={values.tone === 'inherit' ? undefined : values.tone}>
         {values.children}
       </Text>
@@ -44,7 +44,7 @@ export const Playground = createPreview({
 });
 
 export const Tones = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Text tone="primary">Primary: body text, headings, values</Text>
     <Text tone="secondary">Secondary: labels, descriptions, column headers</Text>
     <Text tone="tertiary">Tertiary: timestamps, metadata, placeholders</Text>
@@ -53,7 +53,7 @@ export const Tones = createPreview(() => (
 ));
 
 export const AsOtherElements = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Text variant="title" render={<h2 />}>
       Rendered as an h2
     </Text>

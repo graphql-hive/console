@@ -1,6 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { PageHead } from './page-head';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Layout/PageHead';
 
@@ -19,8 +19,8 @@ export const Playground = createPreview({
     loading: { type: 'boolean', default: false },
   }),
   render: values => (
-    <div className={foundations.page}>
-      <div className={foundations.reading}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.reading}>
         <PageHead
           size={values.size}
           titleKind={values.titleKind}
@@ -41,8 +41,8 @@ export const Playground = createPreview({
 });
 
 export const Name = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.reading}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.reading}>
       <PageHead
         size="hero"
         titleKind="name"

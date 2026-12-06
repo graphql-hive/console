@@ -1,12 +1,12 @@
 import { createPreview, type NavPath } from 'react-foundry';
 import { Stack } from '../stack/stack';
 import { Status } from './status';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Labels/Status';
 
 export const Tones = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={2}>
       <Status tone="success">Composed</Status>
       <Status tone="warning">Pending</Status>

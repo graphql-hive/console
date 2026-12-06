@@ -3,7 +3,7 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { SettingRow } from '../setting-row/setting-row';
 import { Text } from '../text/text';
 import { Accordion, type AccordionEntry } from './accordion';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Surfaces/Accordion';
 
@@ -65,8 +65,8 @@ function Groups({ multiple }: { multiple?: boolean }) {
 export const Playground = createPreview({
   controls: defineControls({ multiple: { type: 'boolean', default: true } }),
   render: ({ multiple }) => (
-    <div className={foundations.page}>
-      <div className={foundations.reading}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.reading}>
         <Groups multiple={multiple} />
       </div>
     </div>

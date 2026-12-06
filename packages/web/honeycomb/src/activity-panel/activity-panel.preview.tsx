@@ -5,8 +5,8 @@ import { activityFor, attentionCount } from '../fixtures/activity';
 import { activityPanelLabels } from '../fixtures/labels';
 import { Text } from '../text/text';
 import { ActivityPanel, type ActivityFilter } from './activity-panel';
-import * as foundations from '../foundations/foundations.css';
-import * as preview from './activity-panel.preview.css';
+import { foundationsStyles } from '../foundations/foundations.css';
+import { activityPanelPreviewStyles } from './activity-panel.preview.css';
 
 export const nav: NavPath = 'Navigation/ActivityPanel';
 
@@ -23,8 +23,8 @@ function Stage({ state, filter: startFilter = 'all' }: StageProps) {
   const blank = state === 'empty';
 
   return (
-    <div className={`${foundations.page} ${preview.stage}`}>
-      <div className={preview.end}>
+    <div className={`${foundationsStyles.page} ${activityPanelPreviewStyles.stage}`}>
+      <div className={activityPanelPreviewStyles.end}>
         <ActivityPanel
           labels={activityPanelLabels}
           trigger={

@@ -3,12 +3,12 @@ import { Row } from '../row/row';
 import { Stack } from '../stack/stack';
 import { Text } from '../text/text';
 import { Checkbox } from './checkbox';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Forms/Checkbox';
 
 export const States = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={3}>
       <Row gap={2} render={<label />}>
         <Checkbox />

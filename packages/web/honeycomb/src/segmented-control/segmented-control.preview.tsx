@@ -3,7 +3,7 @@ import { createPreview, type NavPath } from 'react-foundry';
 import { Stack } from '../stack/stack';
 import { Text } from '../text/text';
 import { SegmentedControl } from './segmented-control';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Forms/SegmentedControl';
 
@@ -11,7 +11,7 @@ export const Sizes = createPreview(() => {
   const [range, setRange] = useState('7d');
 
   return (
-    <div className={foundations.page}>
+    <div className={foundationsStyles.page}>
       <Stack gap={4}>
         <div>
           <SegmentedControl
@@ -43,7 +43,7 @@ export const Sizes = createPreview(() => {
 });
 
 export const IconsAndDisabled = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={4}>
       <div>
         <SegmentedControl

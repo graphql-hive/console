@@ -3,7 +3,7 @@ import { iconNames } from '../icon/icon';
 import { Row } from '../row/row';
 import { Stack } from '../stack/stack';
 import { Button } from './button';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Button';
 
@@ -18,7 +18,7 @@ export const Playground = createPreview({
     children: { type: 'text', default: 'Publish schema' },
   }),
   render: values => (
-    <div className={foundations.page}>
+    <div className={foundationsStyles.page}>
       <Row gap={2}>
         <Button
           variant={values.variant}
@@ -34,7 +34,7 @@ export const Playground = createPreview({
 });
 
 export const Variants = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={4}>
       {(['md', 'sm'] as const).map(size => (
         <Row key={size} gap={2}>
@@ -50,7 +50,7 @@ export const Variants = createPreview(() => (
 ));
 
 export const WithIcon = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Row gap={2}>
       <Button variant="primary" icon="plus">
         New target
@@ -66,7 +66,7 @@ export const WithIcon = createPreview(() => (
 ));
 
 export const IconOnly = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={4}>
       {(['md', 'sm'] as const).map(size => (
         <Row key={size} gap={2}>
@@ -91,7 +91,7 @@ export const IconOnly = createPreview(() => (
 ));
 
 export const Disabled = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Row gap={2}>
       {variants.map(variant => (
         <Button key={variant} variant={variant} disabled>
@@ -103,7 +103,7 @@ export const Disabled = createPreview(() => (
 ));
 
 export const Open = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Row gap={2}>
       {variants.map(variant => (
         <Button key={variant} variant={variant} aria-expanded>
@@ -116,7 +116,7 @@ export const Open = createPreview(() => (
 ));
 
 export const WithShortcut = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Row gap={2}>
       <Button variant="primary" shortcut={['⌘', 'Enter']}>
         Publish
@@ -132,7 +132,7 @@ export const WithShortcut = createPreview(() => (
 ));
 
 export const Split = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={4}>
       {(['md', 'sm'] as const).map(size => (
         <Row key={size} gap={2}>
@@ -164,7 +164,7 @@ export const Split = createPreview(() => (
 ));
 
 export const ActivityDot = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Row gap={2}>
       <Button iconOnly dot variant="ghost" icon="bell" label="Activity, 3 new" />
       <Button iconOnly dot variant="ghost" size="sm" icon="bell" label="Activity, 3 new" />
@@ -176,7 +176,7 @@ export const ActivityDot = createPreview(() => (
 ));
 
 export const AsLink = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Row gap={2}>
       <Button href="#docs">Read the docs</Button>
       <Button href="#new" variant="primary" icon="plus">

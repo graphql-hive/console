@@ -4,7 +4,7 @@ import { toastLabels } from '../fixtures/labels';
 import { Row } from '../row/row';
 import { Stack } from '../stack/stack';
 import { ToastProvider, useToast, type ToastOptions } from './toast';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Feedback/Toast';
 
@@ -17,7 +17,7 @@ function Show({ label, toast }: { label: string; toast: ToastOptions }) {
 
 export const Tones = createPreview(() => (
   <ToastProvider labels={toastLabels}>
-    <div className={foundations.page}>
+    <div className={foundationsStyles.page}>
       <Row gap={2}>
         <Show
           label="Success"
@@ -42,7 +42,7 @@ export const Tones = createPreview(() => (
 
 export const Content = createPreview(() => (
   <ToastProvider labels={toastLabels}>
-    <div className={foundations.page}>
+    <div className={foundationsStyles.page}>
       <Stack gap={2}>
         <Row gap={2}>
           <Show label="Title only" toast={{ tone: 'success', title: 'Link copied' }} />

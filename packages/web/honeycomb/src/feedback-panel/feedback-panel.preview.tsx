@@ -5,8 +5,8 @@ import { feedbackFormLabels, feedbackTitle } from '../fixtures/labels';
 import { Text } from '../text/text';
 import type { Feedback, FeedbackFormProps } from './feedback-form';
 import { FeedbackPanel } from './feedback-panel';
-import * as foundations from '../foundations/foundations.css';
-import * as preview from './feedback-panel.preview.css';
+import { foundationsStyles } from '../foundations/foundations.css';
+import { feedbackPanelPreviewStyles } from './feedback-panel.preview.css';
 
 export const nav: NavPath = 'Navigation/FeedbackPanel';
 
@@ -36,8 +36,8 @@ function Stage({ hosting, sending, publicIssue }: StageProps) {
   };
 
   return (
-    <div className={`${foundations.page} ${preview.stage}`}>
-      <div className={preview.end}>
+    <div className={`${foundationsStyles.page} ${feedbackPanelPreviewStyles.stage}`}>
+      <div className={feedbackPanelPreviewStyles.end}>
         <FeedbackPanel
           title={feedbackTitle}
           labels={feedbackFormLabels}

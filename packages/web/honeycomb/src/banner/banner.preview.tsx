@@ -2,7 +2,7 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { dismissLabel } from '../fixtures/labels';
 import { Stack } from '../stack/stack';
 import { Banner } from './banner';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Feedback/Banner';
 
@@ -14,8 +14,8 @@ export const Playground = createPreview({
     dismissible: { type: 'boolean', default: false },
   }),
   render: values => (
-    <div className={foundations.page}>
-      <div className={foundations.wide}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.wide}>
         <Banner
           tone={values.tone}
           lead={values.lead}
@@ -31,8 +31,8 @@ export const Playground = createPreview({
 });
 
 export const Tones = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.wide}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.wide}>
       <Stack gap={3}>
         <Banner tone="info" lead="Composition is running">
           for 3 subgraphs. This usually takes under a minute.
@@ -52,8 +52,8 @@ export const Tones = createPreview(() => (
 ));
 
 export const WithLinkActionAndDismiss = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.wide}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.wide}>
       <Stack gap={3}>
         <Banner
           tone="warning"

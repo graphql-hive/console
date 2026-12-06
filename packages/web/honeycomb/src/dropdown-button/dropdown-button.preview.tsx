@@ -4,8 +4,8 @@ import { iconNames } from '../icon/icon';
 import { Row } from '../row/row';
 import { Stack } from '../stack/stack';
 import { DropdownButton, type DropdownButtonProps } from './dropdown-button';
-import * as foundations from '../foundations/foundations.css';
-import * as preview from './dropdown-button.preview.css';
+import { foundationsStyles } from '../foundations/foundations.css';
+import { dropdownButtonPreviewStyles } from './dropdown-button.preview.css';
 
 export const nav: NavPath = 'Navigation/DropdownButton';
 
@@ -47,9 +47,9 @@ export const Playground = createPreview({
       />
     );
     return (
-      <div className={foundations.page}>
+      <div className={foundationsStyles.page}>
         <Row gap={2}>
-          {values.variant === 'inset' ? <div className={preview.surface}>{button}</div> : button}
+          {values.variant === 'inset' ? <div className={dropdownButtonPreviewStyles.surface}>{button}</div> : button}
         </Row>
       </div>
     );
@@ -57,7 +57,7 @@ export const Playground = createPreview({
 });
 
 export const Styles = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={4}>
       <Row gap={2}>
         <Views />
@@ -66,7 +66,7 @@ export const Styles = createPreview(() => (
         <Views disabled />
       </Row>
       <Row gap={2}>
-        <div className={preview.surface}>
+        <div className={dropdownButtonPreviewStyles.surface}>
           <Row gap={2}>
             <Views variant="inset" />
             <Views variant="inset" size="sm" />
@@ -80,8 +80,8 @@ export const Styles = createPreview(() => (
 ));
 
 export const LongLabel = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={preview.narrow}>
+  <div className={foundationsStyles.page}>
+    <div className={dropdownButtonPreviewStyles.narrow}>
       <DropdownButton
         items={[
           {

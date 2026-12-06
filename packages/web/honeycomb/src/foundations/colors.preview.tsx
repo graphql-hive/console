@@ -8,7 +8,7 @@ import { Link } from '../link/link';
 import { Tooltip } from '../tooltip/tooltip';
 import { colorsInUse, type InUse as InUseEntry } from './colors-in-use';
 import { oklch } from './oklch';
-import * as styles from './foundations.css';
+import { foundationsStyles } from './foundations.css';
 
 export const nav: NavPath = 'Foundations/Colors';
 
@@ -91,8 +91,8 @@ function InUse(props: { entry: InUseEntry | undefined }): ReactElement | null {
 function Fact(props: { label: string; children: string }): ReactElement {
   return (
     <>
-      <dt className={styles.colorFactLabel}>{props.label}</dt>
-      <dd className={styles.colorFact}>{props.children}</dd>
+      <dt className={foundationsStyles.colorFactLabel}>{props.label}</dt>
+      <dd className={foundationsStyles.colorFact}>{props.children}</dd>
     </>
   );
 }
@@ -101,9 +101,9 @@ function ThemeColor(props: { theme: (typeof themes)[number]; path: string[] }): 
   const { aliases, color } = resolve(props.theme.tree, props.path);
 
   return (
-    <div className={styles.colorTheme}>
-      <div className={styles.swatch} style={{ background: cssColor(color) }} />
-      <dl className={styles.colorFacts}>
+    <div className={foundationsStyles.colorTheme}>
+      <div className={foundationsStyles.swatch} style={{ background: cssColor(color) }} />
+      <dl className={foundationsStyles.colorFacts}>
         <Fact label="Theme">{props.theme.name}</Fact>
         {aliases.length > 0 ? <Fact label="Alias">{aliases.join(' → ')}</Fact> : null}
         <Fact label={color.colorSpace === 'display-p3' ? 'P3' : color.colorSpace}>
@@ -121,27 +121,27 @@ function ThemeColor(props: { theme: (typeof themes)[number]; path: string[] }): 
 
 function ColorGroups(props: { groups: Group[] }): ReactElement {
   return (
-    <div className={styles.page}>
+    <div className={foundationsStyles.page}>
       {props.groups.map(group => (
-        <section key={group} className={styles.group}>
-          <h2 className={styles.groupTitle}>{group}</h2>
-          <div className={styles.colorRows}>
+        <section key={group} className={foundationsStyles.group}>
+          <h2 className={foundationsStyles.groupTitle}>{group}</h2>
+          <div className={foundationsStyles.colorRows}>
             {Object.keys(light[group]).map(key => (
-              <div key={key} className={styles.colorRow}>
-                <div className={styles.colorHead}>
-                  <span className={styles.name}>
+              <div key={key} className={foundationsStyles.colorRow}>
+                <div className={foundationsStyles.colorHead}>
+                  <span className={foundationsStyles.name}>
                     {group}/{key}
                   </span>
                   <InUse entry={inUse(group, camel(key))} />
-                  <p className={styles.colorDescription}>
+                  <p className={foundationsStyles.colorDescription}>
                     {tokenAt(themes[0].tree, [group, key]).$description}
                   </p>
-                  <span className={styles.colorCode}>
+                  <span className={foundationsStyles.colorCode}>
                     --hc-{group}-{key} · vars.{group}
                     {/^\d/.test(key) ? `[${key}]` : `.${camel(key)}`}
                   </span>
                 </div>
-                <div className={styles.colorThemes}>
+                <div className={foundationsStyles.colorThemes}>
                   {themes.map(theme => (
                     <ThemeColor key={theme.name} theme={theme} path={[group, key]} />
                   ))}

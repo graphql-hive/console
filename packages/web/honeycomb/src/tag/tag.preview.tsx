@@ -2,7 +2,7 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { iconNames } from '../icon/icon';
 import { Row } from '../row/row';
 import { Tag } from './tag';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Labels/Tag';
 
@@ -16,7 +16,7 @@ export const Playground = createPreview({
     children: { type: 'text', default: 'Federation' },
   }),
   render: values => (
-    <div className={foundations.page}>
+    <div className={foundationsStyles.page}>
       <Row gap={2}>
         <Tag
           tone={values.tone}
@@ -31,7 +31,7 @@ export const Playground = createPreview({
 });
 
 export const Tones = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Row gap={2}>
       {tones.map(tone => (
         <Tag key={tone} tone={tone}>
@@ -43,7 +43,7 @@ export const Tones = createPreview(() => (
 ));
 
 export const WithIconAndMono = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Row gap={2}>
       <Tag icon="eye-slash">Hidden</Tag>
       <Tag tone="accent" icon="check">

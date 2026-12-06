@@ -3,7 +3,7 @@ import { DropdownButton } from '../dropdown-button/dropdown-button';
 import { SegmentedControl } from '../segmented-control/segmented-control';
 import { Text } from '../text/text';
 import { ControlsRow } from './controls-row';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Layout/ControlsRow';
 
@@ -16,8 +16,8 @@ export const Playground = createPreview({
     },
   }),
   render: values => (
-    <div className={foundations.page}>
-      <div className={foundations.reading}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.reading}>
         <ControlsRow
           leading={
             <>

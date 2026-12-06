@@ -4,12 +4,12 @@ import { SectionHead } from '../section-head/section-head';
 import { Stack } from '../stack/stack';
 import { Text } from '../text/text';
 import { Toggle } from './toggle';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Forms/Toggle';
 
 export const States = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={3}>
       <Row gap={2} render={<label />}>
         <Toggle />
@@ -32,14 +32,14 @@ export const States = createPreview(() => (
 ));
 
 export const Labeled = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={6}>
       <Row gap={6}>
         <Toggle label="Show descriptions" />
         <Toggle label="Show descriptions" defaultChecked />
         <Toggle label="Show descriptions" disabled />
       </Row>
-      <div className={foundations.reading}>
+      <div className={foundationsStyles.reading}>
         <SectionHead
           label="Fields"
           count={24}

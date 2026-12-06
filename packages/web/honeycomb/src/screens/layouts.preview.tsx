@@ -13,15 +13,15 @@ import { SegmentedControl } from '../segmented-control/segmented-control';
 import { Stack } from '../stack/stack';
 import { Text } from '../text/text';
 import { FixtureShell } from './fixture-shell';
-import * as foundations from '../foundations/foundations.css';
-import * as styles from './layouts.preview.css';
+import { foundationsStyles } from '../foundations/foundations.css';
+import { layoutsPreviewStyles } from './layouts.preview.css';
 
 export const nav: NavPath = 'Screens/Layouts';
 
 const noop = () => {};
 
-const stand = (kind: keyof typeof styles.stand, name: string): ReactElement => (
-  <div className={`${foundations.placeholder} ${styles.stand[kind]}`}>{name}</div>
+const stand = (kind: keyof typeof layoutsPreviewStyles.stand, name: string): ReactElement => (
+  <div className={`${foundationsStyles.placeholder} ${layoutsPreviewStyles.stand[kind]}`}>{name}</div>
 );
 
 const section = (label: string, block: ReactElement, link?: string): ReactElement => (
@@ -157,7 +157,7 @@ export const Rail = createPreview(() => (
         rail={
           <Stack gap={3}>
             <SectionHead label="Types" count={types.length} rule={false} />
-            <ul className={styles.index}>
+            <ul className={layoutsPreviewStyles.index}>
               {types.map(name => (
                 <li key={name}>
                   <Text variant="code" tone="secondary">

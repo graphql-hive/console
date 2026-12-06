@@ -3,12 +3,12 @@ import { Row } from '../row/row';
 import { Stack } from '../stack/stack';
 import { Text } from '../text/text';
 import { Kbd, KeyCombo } from './kbd';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Labels/Kbd';
 
 export const Sizes = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={4}>
       <Row gap={1}>
         <Kbd>⌘</Kbd>
@@ -27,7 +27,7 @@ export const Sizes = createPreview(() => (
 ));
 
 export const Combos = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={4}>
       <Row gap={4}>
         <KeyCombo keys={['K']} />

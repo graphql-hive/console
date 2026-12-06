@@ -2,7 +2,7 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { edge } from '../styles/edge';
 
-export const page = style({
+const page = style({
   ...typography.body,
   display: 'grid',
   gap: vars.space[6],
@@ -10,18 +10,18 @@ export const page = style({
   color: vars.text.primary,
 });
 
-export const group = style({
+const group = style({
   display: 'grid',
   gap: vars.space[2],
 });
 
-export const groupTitle = style({
+const groupTitle = style({
   ...typography.overline,
   margin: 0,
   color: vars.text.secondary,
 });
 
-export const rows = style({
+const rows = style({
   display: 'grid',
   maxWidth: '44rem',
   borderRadius: vars.radius.lg,
@@ -29,7 +29,7 @@ export const rows = style({
   boxShadow: vars.shadow.card,
 });
 
-export const row = style({
+const row = style({
   display: 'grid',
   gridTemplateColumns: `${vars.space[10]} minmax(0, 1fr) auto`,
   alignItems: 'center',
@@ -40,9 +40,9 @@ export const row = style({
   },
 });
 
-export const colorRows = style([rows, { maxWidth: '60rem' }]);
+const colorRows = style([rows, { maxWidth: '60rem' }]);
 
-export const colorRow = style({
+const colorRow = style({
   display: 'grid',
   gap: vars.space[3],
   padding: vars.space[4],
@@ -51,14 +51,14 @@ export const colorRow = style({
   },
 });
 
-export const colorHead = style({
+const colorHead = style({
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr) auto',
   alignItems: 'baseline',
   gap: `${vars.space[1]} ${vars.space[4]}`,
 });
 
-export const colorDescription = style({
+const colorDescription = style({
   ...typography.bodyDense,
   gridColumn: '1 / -1',
   maxWidth: '44rem',
@@ -66,26 +66,26 @@ export const colorDescription = style({
   color: vars.text.secondary,
 });
 
-export const colorCode = style({
+const colorCode = style({
   ...typography.codeSmall,
   gridColumn: '1 / -1',
   color: vars.text.tertiary,
 });
 
-export const colorThemes = style({
+const colorThemes = style({
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fit, minmax(19rem, 1fr))',
   gap: vars.space[4],
 });
 
-export const colorTheme = style({
+const colorTheme = style({
   display: 'grid',
   gridTemplateColumns: `${vars.space[10]} minmax(0, 1fr)`,
   alignItems: 'start',
   gap: vars.space[3],
 });
 
-export const colorFacts = style({
+const colorFacts = style({
   ...typography.codeSmall,
   display: 'grid',
   gridTemplateColumns: 'auto minmax(0, 1fr)',
@@ -93,44 +93,44 @@ export const colorFacts = style({
   margin: 0,
 });
 
-export const colorFactLabel = style({
+const colorFactLabel = style({
   color: vars.text.tertiary,
 });
 
-export const colorFact = style({
+const colorFact = style({
   margin: 0,
   overflowWrap: 'anywhere',
 });
 
-export const swatch = style({
+const swatch = style({
   width: vars.space[10],
   height: vars.space[8],
   borderRadius: vars.radius.sm,
   boxShadow: edge(vars.border.default),
 });
 
-export const name = style({
+const name = style({
   ...typography.code,
 });
 
-export const value = style({
+const value = style({
   ...typography.codeSmall,
   color: vars.text.tertiary,
   textAlign: 'right',
 });
 
-export const sample = style({
+const sample = style({
   margin: 0,
   gridColumn: '1 / -1',
 });
 
-export const bar = style({
+const bar = style({
   height: vars.space[3],
   borderRadius: vars.radius.sm,
   background: vars.accent.line,
 });
 
-export const barRow = style({
+const barRow = style({
   display: 'grid',
   gridTemplateColumns: '8rem minmax(0, 1fr) auto',
   alignItems: 'center',
@@ -141,13 +141,13 @@ export const barRow = style({
   },
 });
 
-export const tiles = style({
+const tiles = style({
   display: 'flex',
   flexWrap: 'wrap',
   gap: vars.space[8],
 });
 
-export const tile = style({
+const tile = style({
   display: 'grid',
   placeItems: 'center',
   width: '10rem',
@@ -155,18 +155,18 @@ export const tile = style({
   background: vars.bg.surface,
 });
 
-export const radiusTile = style({
+const radiusTile = style({
   boxShadow: edge(vars.border.control),
 });
 
-export const iconTile = style({
+const iconTile = style({
   display: 'grid',
   justifyItems: 'center',
   gap: vars.space[2],
   width: '8rem',
 });
 
-export const placeholder = style({
+const placeholder = style({
   ...typography.codeSmall,
   padding: `${vars.space[2]} ${vars.space[3]}`,
   borderRadius: vars.radius.sm,
@@ -175,28 +175,30 @@ export const placeholder = style({
   color: vars.on.accentSoft,
 });
 
-export const outline = style({
+const outline = style({
   maxWidth: '40rem',
   padding: vars.space[4],
   borderRadius: vars.radius.lg,
   boxShadow: edge(vars.border.default),
 });
 
-export const narrow = style({
+const narrow = style({
   width: '18.5rem',
 });
 
-export const column = style({
+const column = style({
   display: 'grid',
   gap: vars.space[8],
   width: '22.5rem',
 });
 
-export const wide = style({
+const wide = style({
   width: '35rem',
 });
 
 /** The width of the reading column in the page layouts. */
-export const reading = style({
+const reading = style({
   width: '47.5rem',
 });
+
+export const foundationsStyles = { page, group, groupTitle, rows, row, colorRows, colorRow, colorHead, colorDescription, colorCode, colorThemes, colorTheme, colorFacts, colorFactLabel, colorFact, swatch, name, value, sample, bar, barRow, tiles, tile, radiusTile, iconTile, placeholder, outline, narrow, column, wide, reading };

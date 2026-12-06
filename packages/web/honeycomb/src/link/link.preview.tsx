@@ -2,12 +2,12 @@ import { createPreview, type NavPath } from 'react-foundry';
 import { Stack } from '../stack/stack';
 import { Text } from '../text/text';
 import { Link } from './link';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Link';
 
 export const Kinds = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={4}>
       <div>
         <Link kind="internal" href="#checks">
@@ -34,7 +34,7 @@ export const Kinds = createPreview(() => (
 ));
 
 export const Inline = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Text variant="body" render={<p />}>
       This target has no schema yet.{' '}
       <Link kind="inline" href="#publish">

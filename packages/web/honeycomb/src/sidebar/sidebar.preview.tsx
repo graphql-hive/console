@@ -3,7 +3,7 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { sidebarLabels } from '../fixtures/labels';
 import { sidebars, withCurrent, type Scope } from '../fixtures/navigation';
 import { Sidebar } from './sidebar';
-import * as preview from './sidebar.preview.css';
+import { sidebarPreviewStyles } from './sidebar.preview.css';
 
 export const nav: NavPath = 'Navigation/Sidebar';
 
@@ -32,7 +32,7 @@ function Framed({ scope, current }: { scope: Scope; current: string }) {
   const [collapsed, setCollapsed] = useState(false);
   const [section, page] = current.split(' › ');
   return (
-    <div className={preview.frame}>
+    <div className={sidebarPreviewStyles.frame}>
       <Sidebar
         labels={sidebarLabels}
         label={scope}

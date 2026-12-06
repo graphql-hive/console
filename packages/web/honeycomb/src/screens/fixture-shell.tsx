@@ -33,7 +33,7 @@ import { SearchTrigger } from '../search-trigger/search-trigger';
 import { useShortcut } from '../shortcut/use-shortcut';
 import { Sidebar } from '../sidebar/sidebar';
 import { UserMenu, type UserMenuTheme } from '../user-menu/user-menu';
-import * as styles from './shell.preview.css';
+import { shellPreviewStyles } from './shell.preview.css';
 
 type FixtureShellProps = {
   /** Where the person starts. The Navigator moves them from there. */
@@ -330,7 +330,7 @@ export function FixtureShell({
   );
 
   return (
-    <div className={styles.shell}>
+    <div className={shellPreviewStyles.shell}>
       {children({ header, sidebar, toolbar }, location, here)}
       <CommandMenu
         labels={commandMenuLabels}

@@ -4,7 +4,7 @@ import type { Scope } from '../fixtures/navigation';
 import { usePlace } from '../fixtures/use-place';
 import { Sidebar } from '../sidebar/sidebar';
 import { Text } from '../text/text';
-import * as preview from './flows.preview.css';
+import { flowsPreviewStyles } from './flows.preview.css';
 
 export const nav: NavPath = 'Flows/MovingAround';
 
@@ -12,7 +12,7 @@ function Place({ scope }: { scope: Scope }) {
   const { location, collapsed, setCollapsed, items, footerItems } = usePlace(scope);
 
   return (
-    <div className={preview.shell}>
+    <div className={flowsPreviewStyles.shell}>
       <Sidebar
         labels={sidebarLabels}
         label={scope}
@@ -22,7 +22,7 @@ function Place({ scope }: { scope: Scope }) {
         onCollapsedChange={setCollapsed}
         collapseKeys={['⌘', '\\']}
       />
-      <main className={preview.main}>
+      <main className={flowsPreviewStyles.main}>
         <Text variant="overline" tone="tertiary">
           {location.page ? `${scope} / ${location.section}` : scope}
         </Text>

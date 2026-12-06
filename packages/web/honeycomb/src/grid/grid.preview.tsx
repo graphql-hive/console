@@ -1,6 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Grid } from './grid';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Layout/Grid';
 
@@ -10,11 +10,11 @@ export const Playground = createPreview({
     gap: { type: 'radio', options: ['4', '6', '8'], default: '4' },
   }),
   render: values => (
-    <div className={foundations.page}>
-      <div className={foundations.outline}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.outline}>
         <Grid columns={Number(values.columns) as 2 | 3 | 4} gap={Number(values.gap) as 4 | 6 | 8}>
           {['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'].map(label => (
-            <div key={label} className={foundations.placeholder}>
+            <div key={label} className={foundationsStyles.placeholder}>
               {label}
             </div>
           ))}

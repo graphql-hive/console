@@ -1,15 +1,15 @@
 import { createPreview, type NavPath } from 'react-foundry';
 import { Text } from '../text/text';
 import { Tabs } from './tabs';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Navigation/Tabs';
 
 const view = (name: string) => <Text tone="secondary">The {name} view.</Text>;
 
 export const Underline = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.wide}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.wide}>
       <Tabs
         aria-label="Insights"
         defaultValue="operations"
@@ -25,7 +25,7 @@ export const Underline = createPreview(() => (
 ));
 
 export const Track = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Tabs
       variant="track"
       aria-label="Target"
@@ -41,8 +41,8 @@ export const Track = createPreview(() => (
 ));
 
 export const Routes = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.wide}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.wide}>
       <Tabs
         aria-label="Checks"
         value="checks"

@@ -5,8 +5,8 @@ import { links, organizations, user } from '../fixtures/account';
 import { userMenuLabels } from '../fixtures/labels';
 import { Text } from '../text/text';
 import { UserMenu, type UserMenuTheme } from './user-menu';
-import * as foundations from '../foundations/foundations.css';
-import * as preview from './user-menu.preview.css';
+import { foundationsStyles } from '../foundations/foundations.css';
+import { userMenuPreviewStyles } from './user-menu.preview.css';
 
 export const nav: NavPath = 'Navigation/UserMenu';
 
@@ -17,8 +17,8 @@ function Account({ full }: { full: boolean }) {
   const say = (what: string) => () => setLast(what);
 
   return (
-    <div className={foundations.page}>
-      <div className={preview.stage}>
+    <div className={foundationsStyles.page}>
+      <div className={userMenuPreviewStyles.stage}>
         <UserMenu
           labels={userMenuLabels}
           trigger={<AvatarButton name={user.name} label="Account" />}

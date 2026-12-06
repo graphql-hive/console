@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Stack } from '../stack/stack';
 import { ContextButton } from './context-button';
-import * as foundations from '../foundations/foundations.css';
-import * as preview from './context-button.preview.css';
+import { foundationsStyles } from '../foundations/foundations.css';
+import { contextButtonPreviewStyles } from './context-button.preview.css';
 
 export const nav: NavPath = 'Navigation/ContextButton';
 
@@ -19,7 +19,7 @@ export const Playground = createPreview({
     graph: { type: 'text', default: 'default' },
   }),
   render: values => (
-    <div className={foundations.page}>
+    <div className={foundationsStyles.page}>
       <div>
         <Toggling
           project={values.project}
@@ -32,7 +32,7 @@ export const Playground = createPreview({
 });
 
 export const Places = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={3}>
       <div>
         <ContextButton project="graphql-hive" />
@@ -46,7 +46,7 @@ export const Places = createPreview(() => (
       <div>
         <ContextButton project="graphql-hive" target="production" graph="default" aria-expanded />
       </div>
-      <div className={preview.narrow}>
+      <div className={contextButtonPreviewStyles.narrow}>
         <ContextButton
           project="storefront-federation-gateway"
           target="staging-eu-west-preview"

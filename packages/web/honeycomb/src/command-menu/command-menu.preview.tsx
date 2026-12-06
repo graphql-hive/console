@@ -5,8 +5,8 @@ import { search, startingPins } from '../fixtures/search';
 import { SearchTrigger } from '../search-trigger/search-trigger';
 import { Text } from '../text/text';
 import { CommandMenu } from './command-menu';
-import * as foundations from '../foundations/foundations.css';
-import * as preview from './command-menu.preview.css';
+import { foundationsStyles } from '../foundations/foundations.css';
+import { commandMenuPreviewStyles } from './command-menu.preview.css';
 
 export const nav: NavPath = 'Navigation/CommandMenu';
 
@@ -25,8 +25,8 @@ function Stage({
   const [last, setLast] = useState('Nothing chosen yet.');
 
   return (
-    <div className={foundations.page}>
-      <div className={preview.trigger}>
+    <div className={foundationsStyles.page}>
+      <div className={commandMenuPreviewStyles.trigger}>
         <SearchTrigger keys={['⌘', 'K']} onClick={() => setOpen(true)}>
           Search or jump to…
         </SearchTrigger>

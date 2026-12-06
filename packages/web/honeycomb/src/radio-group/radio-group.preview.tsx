@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Stack } from '../stack/stack';
 import { RadioGroup, type RadioOption } from './radio-group';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Forms/RadioGroup';
 
@@ -66,8 +66,8 @@ export const Playground = createPreview({
     disabled: { type: 'boolean', default: false },
   }),
   render: values => (
-    <div className={foundations.page}>
-      <div className={foundations.wide}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.wide}>
         {values.kind === 'card' ? (
           <Cards direction={values.direction} disabled={values.disabled} />
         ) : (
@@ -79,7 +79,7 @@ export const Playground = createPreview({
 });
 
 export const Radio = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Stack gap={8}>
       <Radios />
       <Radios direction="row" />
@@ -90,8 +90,8 @@ export const Radio = createPreview(() => (
 ));
 
 export const Card = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.wide}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.wide}>
       <Stack gap={8}>
         <Cards direction="row" />
         <Cards />

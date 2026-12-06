@@ -3,7 +3,7 @@ import { Button } from '../button/button';
 import { Stack } from '../stack/stack';
 import { Text } from '../text/text';
 import { Popover } from './popover';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Floating/Popover';
 
@@ -14,7 +14,7 @@ export const Playground = createPreview({
     align: { type: 'radio', options: ['start', 'center', 'end'], default: 'start' },
   }),
   render: values => (
-    <div className={foundations.page}>
+    <div className={foundationsStyles.page}>
       <Popover
         trigger={<Button>Open</Button>}
         label="Schema checks"

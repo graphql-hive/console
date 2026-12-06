@@ -6,8 +6,8 @@ import { usePins } from '../fixtures/pins';
 import { docs, memberships, projectsOf } from '../fixtures/places';
 import { Text } from '../text/text';
 import { Navigator, type NavigatorPlace, type NavigatorView } from './navigator';
-import * as foundations from '../foundations/foundations.css';
-import * as preview from './navigator.preview.css';
+import { foundationsStyles } from '../foundations/foundations.css';
+import { navigatorPreviewStyles } from './navigator.preview.css';
 
 export const nav: NavPath = 'Navigation/Navigator';
 
@@ -40,7 +40,7 @@ function Stage({ view = 'places', restricted = false, noPins = false, ...start }
       ?.targets.find(target => target.name === place.target)?.graphs ?? [];
 
   return (
-    <div className={`${foundations.page} ${preview.stage}`}>
+    <div className={`${foundationsStyles.page} ${navigatorPreviewStyles.stage}`}>
       <div>
         <Navigator
           labels={navigatorLabels}

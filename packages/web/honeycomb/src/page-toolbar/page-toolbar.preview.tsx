@@ -3,8 +3,8 @@ import { pageToolbarLabels, pinButtonLabels } from '../fixtures/labels';
 import { usePins } from '../fixtures/pins';
 import type { MenuItems } from '../menu/menu';
 import { PageToolbar, type PageToolbarProps } from './page-toolbar';
-import * as foundations from '../foundations/foundations.css';
-import * as preview from './page-toolbar.preview.css';
+import { foundationsStyles } from '../foundations/foundations.css';
+import { pageToolbarPreviewStyles } from './page-toolbar.preview.css';
 
 export const nav: NavPath = 'Navigation/PageToolbar';
 
@@ -40,7 +40,7 @@ const actions: Record<
 function Stage({ show, tools = true }: { show: keyof typeof actions; tools?: boolean }) {
   const pins = usePins('acme');
   return (
-    <div className={`${foundations.page} ${preview.stage}`}>
+    <div className={`${foundationsStyles.page} ${pageToolbarPreviewStyles.stage}`}>
       <PageToolbar
         labels={pageToolbarLabels}
         pin={

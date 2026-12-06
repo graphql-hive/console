@@ -1,6 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { BlockMessage } from './block-message';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Feedback/BlockMessage';
 
@@ -16,8 +16,8 @@ export const Playground = createPreview({
     action: { type: 'text', default: 'Send more' },
   }),
   render: values => (
-    <div className={foundations.page}>
-      <div className={foundations.narrow}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.narrow}>
         <BlockMessage
           kind={values.kind}
           icon={values.kind === 'empty' ? values.icon : undefined}

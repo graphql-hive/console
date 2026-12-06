@@ -270,7 +270,7 @@ to match `FONT_STACKS` in `design-tokens/scripts/generate.ts`.
 - One `Playground` per component, first in the file, with a control for every prop.
 - Further previews show states that look different side by side (`Tones`, `Sizes`, `States`). No
   previews that differ only in markup.
-- Wrap the content in `foundations.page`, and lay it out with `Row`, `Stack` and the other helper
+- Wrap the content in `foundationsStyles.page`, and lay it out with `Row`, `Stack` and the other helper
   classes in `foundations/foundations.css.ts`.
 - Use the real component in the way a screen would. No real names, emails or customer slugs as
   example data.

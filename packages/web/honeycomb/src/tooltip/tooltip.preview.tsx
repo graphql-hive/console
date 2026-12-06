@@ -2,7 +2,7 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Button } from '../button/button';
 import { Row } from '../row/row';
 import { Tooltip } from './tooltip';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Floating/Tooltip';
 
@@ -13,7 +13,7 @@ export const Playground = createPreview({
     side: { type: 'radio', options: ['top', 'right', 'bottom', 'left'], default: 'top' },
   }),
   render: values => (
-    <div className={foundations.page}>
+    <div className={foundationsStyles.page}>
       <Tooltip
         content={values.content}
         keys={values.keys.trim() ? values.keys.trim().split(/\s+/) : undefined}
@@ -27,7 +27,7 @@ export const Playground = createPreview({
 });
 
 export const WithShortcut = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Row gap={2}>
       <Tooltip content="Search" keys={['⌘', 'K']}>
         <Button iconOnly icon="magnifying-glass" label="Search" />
@@ -40,7 +40,7 @@ export const WithShortcut = createPreview(() => (
 ));
 
 export const OnIconAndDisabledButtons = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Row gap={2}>
       <Tooltip content="Settings">
         <Button iconOnly icon="gear" label="Settings" variant="ghost" />

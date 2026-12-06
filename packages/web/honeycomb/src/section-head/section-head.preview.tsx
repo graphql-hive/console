@@ -2,7 +2,7 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { SegmentedControl } from '../segmented-control/segmented-control';
 import { Stack } from '../stack/stack';
 import { PageSectionHead, SectionHead } from './section-head';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Layout/SectionHead';
 
@@ -16,8 +16,8 @@ export const Playground = createPreview({
     control: { type: 'boolean', default: false },
   }),
   render: values => (
-    <div className={foundations.page}>
-      <div className={foundations.reading}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.reading}>
         <SectionHead
           label={values.label}
           count={values.count ? 3 : undefined}
@@ -44,16 +44,16 @@ export const Playground = createPreview({
 });
 
 export const PageSections = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.reading}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.reading}>
       <Stack gap={12}>
         <Stack gap={4}>
           <PageSectionHead label="Targets" link={{ href: '#', children: 'All targets' }} />
-          <div className={foundations.placeholder}>Block</div>
+          <div className={foundationsStyles.placeholder}>Block</div>
         </Stack>
         <Stack gap={4}>
           <PageSectionHead label="Recent activity" />
-          <div className={foundations.placeholder}>Block</div>
+          <div className={foundationsStyles.placeholder}>Block</div>
         </Stack>
       </Stack>
     </div>

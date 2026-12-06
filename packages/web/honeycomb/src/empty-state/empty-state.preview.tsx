@@ -1,7 +1,7 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { EmptyHive } from './empty-hive';
 import { EmptyState } from './empty-state';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Feedback/EmptyState';
 
@@ -17,8 +17,8 @@ export const Playground = createPreview({
     setUp: { type: 'boolean', default: false },
   }),
   render: values => (
-    <div className={foundations.page}>
-      <div className={foundations.reading}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.reading}>
         <EmptyState
           size={values.size}
           title={values.title}
@@ -26,7 +26,7 @@ export const Playground = createPreview({
           action={values.action ? { label: 'Create target', onClick: noop } : undefined}
           docsLink={values.docsLink ? { label: 'Read the docs', href: '#' } : undefined}
           setUp={
-            values.setUp ? <div className={foundations.placeholder}>Set-up steps</div> : undefined
+            values.setUp ? <div className={foundationsStyles.placeholder}>Set-up steps</div> : undefined
           }
         >
           A target is one place this project&apos;s schema is published to, such as production or
@@ -43,7 +43,7 @@ export const Hive = createPreview({
     animated: { type: 'boolean', default: true },
   }),
   render: values => (
-    <div className={foundations.page}>
+    <div className={foundationsStyles.page}>
       <EmptyHive size={values.size} animated={values.animated} />
     </div>
   ),

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { SettingRow, type SettingRowProps } from './setting-row';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Forms/SettingRow';
 
@@ -20,8 +20,8 @@ function Setting(props: Omit<SettingRowProps, 'checked' | 'onCheckedChange'> & {
 export const Playground = createPreview({
   controls,
   render: ({ title, description, disabled }) => (
-    <div className={foundations.page}>
-      <div className={foundations.reading}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.reading}>
         <Setting on title={title} description={description || undefined} disabled={disabled} />
       </div>
     </div>
@@ -29,8 +29,8 @@ export const Playground = createPreview({
 });
 
 export const List = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.reading}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.reading}>
       <Setting on title="Slack alerts" description="Post schema changes to #graph-changes." />
       <Setting
         title="Email digest"

@@ -1,13 +1,13 @@
 import { createPreview, type NavPath } from 'react-foundry';
 import { Card } from '../card/card';
 import { Facts } from './facts';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Labels/Facts';
 
 export const Kinds = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.narrow}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.narrow}>
       <Card variant="tray">
         <Facts
           items={[
@@ -24,8 +24,8 @@ export const Kinds = createPreview(() => (
 ));
 
 export const LongContent = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.narrow}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.narrow}>
       <Card variant="tray">
         <Facts
           items={[

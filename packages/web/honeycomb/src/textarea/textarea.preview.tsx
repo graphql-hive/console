@@ -2,13 +2,13 @@ import { createPreview, type NavPath } from 'react-foundry';
 import { Field } from '../field/field';
 import { Stack } from '../stack/stack';
 import { Textarea } from './textarea';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Forms/Textarea';
 
 export const States = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.narrow}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.narrow}>
       <Stack gap={6}>
         <Field label="Your feedback">
           <Textarea defaultValue="The schema search loses my filter when I go back to the list." />

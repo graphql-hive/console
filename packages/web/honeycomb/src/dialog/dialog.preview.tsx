@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Button } from '../button/button';
 import { Dialog } from './dialog';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Floating/Dialog';
 
@@ -12,7 +12,7 @@ function Stage({ title, body, confirm, danger, alert }: StageProps) {
   const [open, setOpen] = useState(true);
 
   return (
-    <div className={foundations.page}>
+    <div className={foundationsStyles.page}>
       <Button variant="secondary" onClick={() => setOpen(true)}>
         Open the dialog
       </Button>

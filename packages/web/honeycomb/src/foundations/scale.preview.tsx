@@ -1,22 +1,22 @@
 import { createPreview, type NavPath } from 'react-foundry';
 import { radius, space, vars } from '@graphql-hive/design-tokens';
-import * as styles from './foundations.css';
+import { foundationsStyles } from './foundations.css';
 
 export const nav: NavPath = 'Foundations/Scale';
 
 export const Spacing = createPreview(() => (
-  <div className={styles.page}>
-    <div className={styles.rows}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.rows}>
       {Object.entries(space)
         .sort(([a], [b]) => Number(a) - Number(b))
         .map(([step, px]) => (
-          <div key={step} className={styles.barRow}>
-            <span className={styles.name}>space/{step}</span>
+          <div key={step} className={foundationsStyles.barRow}>
+            <span className={foundationsStyles.name}>space/{step}</span>
             <div
-              className={styles.bar}
+              className={foundationsStyles.bar}
               style={{ width: vars.space[Number(step) as keyof typeof vars.space] }}
             />
-            <span className={styles.value}>{px}px</span>
+            <span className={foundationsStyles.value}>{px}px</span>
           </div>
         ))}
     </div>
@@ -24,16 +24,16 @@ export const Spacing = createPreview(() => (
 ));
 
 export const Radius = createPreview(() => (
-  <div className={styles.page}>
-    <div className={styles.tiles}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.tiles}>
       {Object.entries(radius).map(([key, px]) => (
         <div
           key={key}
-          className={`${styles.tile} ${styles.radiusTile}`}
+          className={`${foundationsStyles.tile} ${foundationsStyles.radiusTile}`}
           style={{ borderRadius: vars.radius[key as keyof typeof vars.radius] }}
         >
-          <span className={styles.name}>radius/{key}</span>
-          <span className={styles.value}>{px}px</span>
+          <span className={foundationsStyles.name}>radius/{key}</span>
+          <span className={foundationsStyles.value}>{px}px</span>
         </div>
       ))}
     </div>
@@ -41,15 +41,15 @@ export const Radius = createPreview(() => (
 ));
 
 export const Shadows = createPreview(() => (
-  <div className={styles.page}>
-    <div className={styles.tiles}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.tiles}>
       {Object.entries(vars.shadow).map(([key, reference]) => (
         <div
           key={key}
-          className={styles.tile}
+          className={foundationsStyles.tile}
           style={{ borderRadius: vars.radius.lg, boxShadow: reference }}
         >
-          <span className={styles.name}>shadow/{key}</span>
+          <span className={foundationsStyles.name}>shadow/{key}</span>
         </div>
       ))}
     </div>

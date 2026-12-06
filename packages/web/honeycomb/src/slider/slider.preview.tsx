@@ -3,7 +3,7 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Stack } from '../stack/stack';
 import { Text } from '../text/text';
 import { Slider } from './slider';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Forms/Slider';
 
@@ -44,8 +44,8 @@ export const Playground = createPreview({
     disabled: { type: 'boolean', default: false },
   }),
   render: ({ thumbs, step, disabled }) => (
-    <div className={foundations.page}>
-      <div className={foundations.narrow}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.narrow}>
         {thumbs === 'two' ? <Two disabled={disabled} /> : <One step={step} disabled={disabled} />}
       </div>
     </div>
@@ -53,8 +53,8 @@ export const Playground = createPreview({
 });
 
 export const Thumbs = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.narrow}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.narrow}>
       <Stack gap={6}>
         <One />
         <Two />

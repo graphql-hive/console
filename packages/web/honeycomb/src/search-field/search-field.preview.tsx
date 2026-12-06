@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { clearLabel } from '../fixtures/labels';
 import { SearchField, type SearchFieldProps } from './search-field';
-import * as foundations from '../foundations/foundations.css';
-import * as preview from './search-field.preview.css';
+import { foundationsStyles } from '../foundations/foundations.css';
+import { searchFieldPreviewStyles } from './search-field.preview.css';
 
 export const nav: NavPath = 'Forms/SearchField';
 
@@ -27,8 +27,8 @@ export const Playground = createPreview({
     shortcut: { type: 'boolean', default: false },
   }),
   render: values => (
-    <div className={foundations.page}>
-      <div className={preview.width}>
+    <div className={foundationsStyles.page}>
+      <div className={searchFieldPreviewStyles.width}>
         <Field
           variant={values.variant}
           placeholder="Search…"
@@ -41,9 +41,9 @@ export const Playground = createPreview({
 });
 
 export const Variants = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     {(['plain', 'inset', 'raised', 'bar'] as const).map(variant => (
-      <div key={variant} className={preview.width}>
+      <div key={variant} className={searchFieldPreviewStyles.width}>
         <Field variant={variant} placeholder={`Search… (${variant})`} />
       </div>
     ))}

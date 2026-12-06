@@ -1,6 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { MarginNote } from './margin-note';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Layout/MarginNote';
 
@@ -11,8 +11,8 @@ export const Playground = createPreview({
     link: { type: 'boolean', default: true },
   }),
   render: values => (
-    <div className={foundations.page}>
-      <div className={foundations.narrow}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.narrow}>
         <MarginNote
           tone={values.tone}
           title={values.title}

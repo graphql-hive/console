@@ -3,8 +3,8 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Button } from '../button/button';
 import { Menu, MenuSectionHead } from './menu';
 import { MenuEmptyState, MenuFooter, MenuPanelHead, MenuSkeletonRow } from './menu-panel';
-import * as foundations from '../foundations/foundations.css';
-import * as preview from './menu.preview.css';
+import { foundationsStyles } from '../foundations/foundations.css';
+import { menuPreviewStyles } from './menu.preview.css';
 
 export const nav: NavPath = 'Floating/Menu';
 
@@ -16,7 +16,7 @@ export const Playground = createPreview({
     align: { type: 'radio', options: ['start', 'center', 'end'], default: 'start' },
   }),
   render: values => (
-    <div className={foundations.page}>
+    <div className={foundationsStyles.page}>
       <Menu
         trigger={<Button icon="dots-three">On-call</Button>}
         side={values.side}
@@ -45,7 +45,7 @@ export const Playground = createPreview({
 });
 
 export const Rows = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Menu
       trigger={<Button>Rows</Button>}
       defaultOpen
@@ -95,7 +95,7 @@ export const Rows = createPreview(() => (
 ));
 
 export const Groups = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Menu
       trigger={<Button>Groups</Button>}
       defaultOpen
@@ -180,18 +180,18 @@ function SortMenu() {
 }
 
 export const Submenus = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <SortMenu />
   </div>
 ));
 
 export const PanelParts = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={preview.panel}>
+  <div className={foundationsStyles.page}>
+    <div className={menuPreviewStyles.panel}>
       <MenuPanelHead tag="the-guild" action={{ icon: 'dots-three', label: 'More' }}>
         Projects
       </MenuPanelHead>
-      <div className={preview.body}>
+      <div className={menuPreviewStyles.body}>
         <MenuSectionHead>Loading</MenuSectionHead>
         <MenuSkeletonRow length="long" />
         <MenuSkeletonRow lines="two" />

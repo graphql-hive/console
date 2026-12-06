@@ -1,7 +1,7 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Text } from '../text/text';
 import { Card } from './card';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Surfaces/Card';
 
@@ -21,8 +21,8 @@ export const Playground = createPreview({
     variant: { type: 'radio', options: ['panel', 'tray', 'open'], default: 'panel' },
   }),
   render: values => (
-    <div className={foundations.page}>
-      <div className={foundations.column}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.column}>
         <Card variant={values.variant}>
           <Content />
         </Card>
@@ -32,8 +32,8 @@ export const Playground = createPreview({
 });
 
 export const InOneColumn = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.column}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.column}>
       <Card variant="panel">
         <Content />
       </Card>

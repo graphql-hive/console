@@ -1,3 +1,5 @@
 import { style } from '@vanilla-extract/css';
 
-export const narrow = style({ display: 'flex', width: '15rem' });
+const narrow = style({ display: 'flex', width: '15rem' });
+
+export const contextButtonPreviewStyles = { narrow };

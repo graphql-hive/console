@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { MenuTabs } from './menu-tabs';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Floating/MenuTabs';
 
@@ -22,7 +22,7 @@ function Filter() {
 }
 
 export const Playground = createPreview(() => (
-  <div className={foundations.page}>
+  <div className={foundationsStyles.page}>
     <Filter />
   </div>
 ));

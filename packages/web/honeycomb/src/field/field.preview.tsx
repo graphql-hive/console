@@ -5,13 +5,13 @@ import { Stack } from '../stack/stack';
 import { Text } from '../text/text';
 import { Toggle } from '../toggle/toggle';
 import { Field } from './field';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Forms/Field';
 
 export const States = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.narrow}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.narrow}>
       <Stack gap={6}>
         <Field label="Label only">
           <Input defaultValue="products" />
@@ -28,8 +28,8 @@ export const States = createPreview(() => (
 ));
 
 export const AroundAnotherControl = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.narrow}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.narrow}>
       <Field label="Email digest" help="A summary of schema changes, every Monday.">
         <Row gap={2}>
           <Toggle defaultChecked />

@@ -3,7 +3,7 @@ import { Field } from '../field/field';
 import { iconNames } from '../icon/icon';
 import { Stack } from '../stack/stack';
 import { Input } from './input';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Forms/Input';
 
@@ -16,8 +16,8 @@ export const Playground = createPreview({
     trailingIcon: { type: 'select', options: ['none', ...iconNames], default: 'none' },
   }),
   render: values => (
-    <div className={foundations.page}>
-      <div className={foundations.narrow}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.narrow}>
         <Input
           aria-label="Target name"
           placeholder={values.placeholder}
@@ -32,8 +32,8 @@ export const Playground = createPreview({
 });
 
 export const States = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={foundations.narrow}>
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.narrow}>
       <Stack gap={6}>
         <Field label="Target name" help="Lowercase letters, numbers and dashes.">
           <Input defaultValue="products" />

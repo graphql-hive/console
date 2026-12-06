@@ -1,7 +1,7 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import type { Space } from '../styles/space';
 import { Row } from './row';
-import * as foundations from '../foundations/foundations.css';
+import { foundationsStyles } from '../foundations/foundations.css';
 
 export const nav: NavPath = 'Layout/Row';
 
@@ -14,16 +14,16 @@ export const Playground = createPreview({
     },
   }),
   render: values => (
-    <div className={foundations.page}>
-      <div className={foundations.outline}>
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.outline}>
         <Row gap={Number(values.gap) as Space}>
-          <div className={foundations.placeholder}>One</div>
-          <div className={foundations.placeholder}>
+          <div className={foundationsStyles.placeholder}>One</div>
+          <div className={foundationsStyles.placeholder}>
             Two
             <br />
             taller
           </div>
-          <div className={foundations.placeholder}>Three</div>
+          <div className={foundationsStyles.placeholder}>Three</div>
         </Row>
       </div>
     </div>

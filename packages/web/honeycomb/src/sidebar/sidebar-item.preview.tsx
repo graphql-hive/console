@@ -1,8 +1,8 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { iconNames } from '../icon/icon';
 import { SidebarItem, SidebarPageItem } from './sidebar-item';
-import * as foundations from '../foundations/foundations.css';
-import * as preview from './sidebar.preview.css';
+import { foundationsStyles } from '../foundations/foundations.css';
+import { sidebarPreviewStyles } from './sidebar.preview.css';
 
 export const nav: NavPath = 'Navigation/Sidebar';
 
@@ -15,8 +15,8 @@ export const ItemPlayground = createPreview({
     shortcutKey: { type: 'text', default: '' },
   }),
   render: values => (
-    <div className={foundations.page}>
-      <div className={preview.rail}>
+    <div className={foundationsStyles.page}>
+      <div className={sidebarPreviewStyles.rail}>
         <SidebarItem
           href="#insights"
           icon={values.icon}
@@ -32,9 +32,9 @@ export const ItemPlayground = createPreview({
 });
 
 export const Items = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={preview.pair}>
-      <div className={preview.rail}>
+  <div className={foundationsStyles.page}>
+    <div className={sidebarPreviewStyles.pair}>
+      <div className={sidebarPreviewStyles.rail}>
         <SidebarItem href="#overview" icon="house">
           Overview
         </SidebarItem>
@@ -48,7 +48,7 @@ export const Items = createPreview(() => (
           A label too long for the sidebar to show
         </SidebarItem>
       </div>
-      <div className={preview.collapsedRail}>
+      <div className={sidebarPreviewStyles.collapsedRail}>
         <SidebarItem href="#overview" icon="house" collapsed>
           Overview
         </SidebarItem>
@@ -64,8 +64,8 @@ export const Items = createPreview(() => (
 ));
 
 export const PageItems = createPreview(() => (
-  <div className={foundations.page}>
-    <div className={preview.pages}>
+  <div className={foundationsStyles.page}>
+    <div className={sidebarPreviewStyles.pages}>
       <SidebarPageItem href="#operations">Operations</SidebarPageItem>
       <SidebarPageItem href="#clients" current>
         Clients
