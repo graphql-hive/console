@@ -152,6 +152,15 @@ export { Tabs, type TabEntry, type TabsProps } from './tabs/tabs';
 export { Tag, type TagProps } from './tag/tag';
 export { Text, type TextProps, type TextTone, type TextVariant } from './text/text';
 export { Textarea, type TextareaProps } from './textarea/textarea';
+export {
+  ToastProvider,
+  useToast,
+  type ToastApi,
+  type ToastLabels,
+  type ToastOptions,
+  type ToastProviderProps,
+  type ToastTone,
+} from './toast/toast';
 export { Toggle, type ToggleProps } from './toggle/toggle';
 export { Tooltip, type TooltipProps } from './tooltip/tooltip';
 export {
