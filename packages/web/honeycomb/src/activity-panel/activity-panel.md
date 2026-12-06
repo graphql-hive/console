@@ -25,6 +25,11 @@ data. The host passes the entries for the `filter` it is given and hears about e
 - `off`: the kind behind the filter is turned off in Activity settings. What needs attention still
   shows, with a link to turn the kind back on.
 
+## Rows as links
+
+Give an entry an `href`, and a `render` for a router's link, and its row is a real link: ⌘-click
+opens a new tab. A plain click and <kbd>↵</kbd> still report through `onOpenEntry`.
+
 ## Keyboard
 
 <kbd>↑</kbd> <kbd>↓</kbd> move through the rows, across Right now and the days, <kbd>Home</kbd> and

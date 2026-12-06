@@ -1,4 +1,4 @@
-// Written from figma/pull-icons.js: the `Icon / <name>` components in the Console 2026 Figma file.
+// Written from figma/pull-icons.js: the `Icon / <name>` components in the Cnsl_26 Figma file.
 // Most glyphs are Phosphor Icons (Regular), MIT licensed; see LICENSE-phosphor.txt. Do not edit.
 
 /** Path data for each icon, drawn on a 16px grid. */

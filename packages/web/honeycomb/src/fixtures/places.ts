@@ -29,7 +29,7 @@ const environments = (contracts?: string[]) => [
 const project = (name: string, targets = environments()): NavigatorProject => ({ name, targets });
 
 /** Each organization's projects. `acme-labs` has none, for the empty states. */
-export const projectsOf: Record<string, NavigatorProject[]> = {
+const places: Record<string, NavigatorProject[]> = {
   acme: [
     project('billing'),
     project('checkout-gateway'),
@@ -53,6 +53,28 @@ export const projectsOf: Record<string, NavigatorProject[]> = {
   'acme-labs': [],
   northwind: [project('orders'), project('shipping')],
 };
+
+/** Gives every project, target and graph its address, as the app's router would. */
+const withHrefs = (organization: string, projects: NavigatorProject[]): NavigatorProject[] =>
+  projects.map(project => ({
+    ...project,
+    href: `#/${organization}/${project.name}`,
+    targets: project.targets.map(target => ({
+      ...target,
+      href: `#/${organization}/${project.name}/${target.name}`,
+      graphs: target.graphs.map(graph => ({
+        ...graph,
+        href: `#/${organization}/${project.name}/${target.name}?graph=${graph.name}`,
+      })),
+    })),
+  }));
+
+export const projectsOf: Record<string, NavigatorProject[]> = Object.fromEntries(
+  Object.entries(places).map(([organization, projects]) => [
+    organization,
+    withHrefs(organization, projects),
+  ]),
+);
 
 export const docs = {
   project: 'https://example.com/docs/projects',

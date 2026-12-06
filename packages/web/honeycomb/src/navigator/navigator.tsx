@@ -3,10 +3,12 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent,
+  type MouseEvent,
   type MutableRefObject,
+  type PointerEvent,
   type ReactElement,
-  type Ref,
   type RefObject,
 } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
@@ -16,6 +18,7 @@ import { Count } from '../count/count';
 import { Icon } from '../icon/icon';
 import { KeyCombo } from '../kbd/kbd';
 import { Link, type LinkProps } from '../link/link';
+import { isPlainClick, rowElement, type RowLink } from '../link/row-link';
 import {
   ItemEnd,
   MenuDivider,
@@ -33,7 +36,7 @@ import { countPins, PinsView, type NavigatorPins } from './pins';
 import * as floating from '../floating/floating.css';
 import * as styles from './navigator.css';
 
-export type NavigatorGraph = {
+export type NavigatorGraph = RowLink & {
   name: string;
   /** A contract is set in one level, under the graph it is cut from. */
   contract?: boolean;
@@ -41,14 +44,14 @@ export type NavigatorGraph = {
   note?: string;
 };
 
-export type NavigatorTarget = {
+export type NavigatorTarget = RowLink & {
   name: string;
   /** A quiet word at the row's end, such as when it was last published. */
   note?: string;
   graphs: readonly NavigatorGraph[];
 };
 
-export type NavigatorProject = {
+export type NavigatorProject = RowLink & {
   name: string;
   /** A dot before the note, for a project that needs attention. */
   status?: RowProps['status'];
@@ -268,18 +271,19 @@ function OrganizationButton({
   );
 }
 
-type PlaceRowProps = RowProps & {
-  index: number;
-  current: boolean;
-  /** The row whose children the next column lists. */
-  shown: boolean;
-  tabbable: boolean;
-  highlighted: boolean;
-  actions?: readonly [MenuItemAction] | readonly [MenuItemAction, MenuItemAction];
-  rowRef?: MutableRefObject<HTMLElement | null>;
-  onHighlight: (on: boolean) => void;
-  onChoose: () => void;
-};
+type PlaceRowProps = RowProps &
+  RowLink & {
+    index: number;
+    current: boolean;
+    /** The row whose children the next column lists. */
+    shown: boolean;
+    tabbable: boolean;
+    highlighted: boolean;
+    actions?: readonly [MenuItemAction] | readonly [MenuItemAction, MenuItemAction];
+    rowRef?: MutableRefObject<HTMLElement | null>;
+    onHighlight: (on: boolean) => void;
+    onChoose: () => void;
+  };
 
 function PlaceRow({
   index,
@@ -291,35 +295,44 @@ function PlaceRow({
   rowRef,
   onHighlight,
   onChoose,
+  href,
+  render,
   ...row
 }: PlaceRowProps): ReactElement {
-  return (
-    <div
-      ref={rowRef as Ref<HTMLDivElement> | undefined}
-      role="menuitem"
-      tabIndex={tabbable ? 0 : -1}
-      data-index={index}
-      {...rowAttributes(row)}
-      {...(highlighted ? { 'data-highlighted': '' } : {})}
-      {...(shown ? { 'data-popup-open': '' } : {})}
-      {...(current ? { 'aria-current': 'true' as const } : {})}
-      onFocus={() => onHighlight(true)}
-      onBlur={event => {
+  return rowElement(
+    { href, render },
+    undefined,
+    {
+      ref: rowRef,
+      role: 'menuitem',
+      tabIndex: tabbable ? 0 : -1,
+      'data-index': index,
+      ...rowAttributes(row),
+      ...(highlighted ? { 'data-highlighted': '' } : {}),
+      ...(shown ? { 'data-popup-open': '' } : {}),
+      ...(current ? { 'aria-current': 'true' as const } : {}),
+      onFocus: () => onHighlight(true),
+      onBlur: (event: FocusEvent<HTMLElement>) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           onHighlight(false);
         }
-      }}
-      onPointerMove={event => {
+      },
+      onPointerMove: (event: PointerEvent<HTMLElement>) => {
         if (!highlighted) {
           event.currentTarget.focus({ preventScroll: true });
           onHighlight(true);
         }
-      }}
-      onPointerLeave={() => onHighlight(false)}
-      onClick={onChoose}
-    >
-      <RowContent {...row} end={<ItemEnd actions={actions} />} />
-    </div>
+      },
+      onPointerLeave: () => onHighlight(false),
+      // A plain click moves through the panel. The link is for opening the place somewhere else.
+      onClick: (event: MouseEvent<HTMLElement>) => {
+        if (isPlainClick(event)) {
+          event.preventDefault();
+          onChoose();
+        }
+      },
+    },
+    <RowContent {...row} end={<ItemEnd actions={actions} />} />,
   );
 }
 
@@ -572,6 +585,8 @@ function Places({
                 {projects.map((item, index) => (
                   <PlaceRow
                     key={item.name}
+                    href={item.href}
+                    render={item.render}
                     {...rowProps(0, index, item.name)}
                     current={item.name === current?.project}
                     shown={index === projectIndex}
@@ -614,6 +629,8 @@ function Places({
               {targets.map((item, index) => (
                 <PlaceRow
                   key={item.name}
+                  href={item.href}
+                  render={item.render}
                   {...rowProps(1, index, item.name)}
                   current={inCurrentProject && item.name === current?.target}
                   shown={index === targetIndex}
@@ -638,6 +655,8 @@ function Places({
               {graphs.map((item, index) => (
                 <PlaceRow
                   key={item.name}
+                  href={item.href}
+                  render={item.render}
                   {...rowProps(2, index, item.name)}
                   current={item.name === currentGraph}
                   shown={false}

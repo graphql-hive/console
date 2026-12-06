@@ -1,7 +1,16 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactElement,
+} from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Icon, type IconName } from '../icon/icon';
 import { Kbd } from '../kbd/kbd';
+import { isPlainClick, rowElement, type RowLink } from '../link/row-link';
 import { MenuTabs } from '../menu-tabs/menu-tabs';
 import {
   ItemEnd,
@@ -14,7 +23,7 @@ import { MenuEmptyState, MenuFooter, MenuSkeletonRow } from '../menu/menu-panel'
 import * as floating from '../floating/floating.css';
 import * as styles from './command-menu.css';
 
-export type CommandMenuItem = {
+export type CommandMenuItem = RowLink & {
   id: string;
   icon: IconName;
   title: string;
@@ -168,7 +177,8 @@ export function CommandMenu({
       if (chosen) {
         chosen.onClick();
       } else {
-        choose(current);
+        // Through the row's own click, so a link row also goes where its link goes.
+        document.getElementById(optionId(current))?.click();
       }
     } else if (event.key === 'ArrowRight') {
       // The Right arrow still moves the caret until it is at the end of the query.
@@ -272,42 +282,46 @@ export function CommandMenu({
                       {group.items.map(item => {
                         const isActive = item.id === current?.id;
                         const isCopied = item.id === copied;
-                        return (
-                          <div
-                            key={item.id}
-                            id={optionId(item)}
-                            role="option"
-                            tabIndex={-1}
-                            aria-selected={isActive}
-                            {...rowAttributes({})}
-                            {...(isActive ? { 'data-highlighted': '' } : {})}
-                            onPointerMove={() => {
+                        return rowElement(
+                          item,
+                          item.id,
+                          {
+                            id: optionId(item),
+                            role: 'option',
+                            tabIndex: -1,
+                            'aria-selected': isActive,
+                            ...rowAttributes({}),
+                            ...(isActive ? { 'data-highlighted': '' } : {}),
+                            onPointerMove: () => {
                               if (!isActive) {
                                 move(items.indexOf(item));
                               }
-                            }}
-                            onClick={() => choose(item)}
-                          >
-                            <RowContent
-                              icon={item.icon}
-                              subtitle={item.subtitle}
-                              type={isCopied ? 'Link copied' : item.type}
-                              end={
-                                isCopied ? (
-                                  <span className={styles.copied}>
-                                    <Icon name="check" />
-                                  </span>
-                                ) : (
-                                  <ItemEnd
-                                    actions={actionsOf(item) as never}
-                                    activeAction={isActive ? action : undefined}
-                                  />
-                                )
+                            },
+                            onClick: (event: MouseEvent<HTMLElement>) => {
+                              if (isPlainClick(event)) {
+                                choose(item);
                               }
-                            >
-                              {item.title}
-                            </RowContent>
-                          </div>
+                            },
+                          },
+                          <RowContent
+                            icon={item.icon}
+                            subtitle={item.subtitle}
+                            type={isCopied ? 'Link copied' : item.type}
+                            end={
+                              isCopied ? (
+                                <span className={styles.copied}>
+                                  <Icon name="check" />
+                                </span>
+                              ) : (
+                                <ItemEnd
+                                  actions={actionsOf(item) as never}
+                                  activeAction={isActive ? action : undefined}
+                                />
+                              )
+                            }
+                          >
+                            {item.title}
+                          </RowContent>,
                         );
                       })}
                     </div>

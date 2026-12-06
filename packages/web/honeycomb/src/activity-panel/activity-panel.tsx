@@ -1,8 +1,16 @@
-import { useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import {
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactElement,
+} from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
 import type { IconName } from '../icon/icon';
-import { Link, type LinkProps } from '../link/link';
+import { ActionLink, type LinkProps } from '../link/link';
+import { isPlainClick, rowElement, type RowLink } from '../link/row-link';
 import { MenuSectionHead, rowAttributes, RowContent, type RowProps } from '../menu/menu';
 import { MenuEmptyState, MenuFooter, MenuPanelHead, MenuSkeletonRow } from '../menu/menu-panel';
 import { SegmentedControl } from '../segmented-control/segmented-control';
@@ -12,7 +20,7 @@ import * as styles from './activity-panel.css';
 
 export type ActivityFilter = 'all' | 'needs attention' | 'schema' | 'org';
 
-export type ActivityEntry = {
+export type ActivityEntry = RowLink & {
   id: string;
   icon: IconName;
   title: string;
@@ -129,32 +137,36 @@ export function ActivityPanel({
     rows[to]?.focus();
   };
 
-  const row = (entry: ActivityEntry, first: boolean) => (
-    <div
-      key={entry.id}
-      role="menuitem"
-      tabIndex={highlight === entry.id || (highlight === undefined && first) ? 0 : -1}
-      data-entry=""
-      {...rowAttributes({ unseen: entry.unseen })}
-      {...(highlight === entry.id ? { 'data-highlighted': '' } : {})}
-      onFocus={() => setHighlight(entry.id)}
-      onPointerMove={event => {
-        if (highlight !== entry.id) {
-          event.currentTarget.focus({ preventScroll: true });
-        }
-      }}
-      onClick={() => {
-        onOpenEntry(entry);
-        setOpen(false);
-      }}
-      onKeyDown={event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onOpenEntry(entry);
-          setOpen(false);
-        }
-      }}
-    >
+  const row = (entry: ActivityEntry, first: boolean) =>
+    rowElement(
+      entry,
+      entry.id,
+      {
+        role: 'menuitem',
+        tabIndex: highlight === entry.id || (highlight === undefined && first) ? 0 : -1,
+        'data-entry': '',
+        ...rowAttributes({ unseen: entry.unseen }),
+        ...(highlight === entry.id ? { 'data-highlighted': '' } : {}),
+        onFocus: () => setHighlight(entry.id),
+        onPointerMove: (event: PointerEvent<HTMLElement>) => {
+          if (highlight !== entry.id) {
+            event.currentTarget.focus({ preventScroll: true });
+          }
+        },
+        onClick: (event: MouseEvent<HTMLElement>) => {
+          if (isPlainClick(event)) {
+            onOpenEntry(entry);
+            setOpen(false);
+          }
+        },
+        onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            // Through the row's own click, so a link row also goes where its link goes.
+            event.currentTarget.click();
+          }
+        },
+      },
       <RowContent
         icon={entry.icon}
         subtitle={entry.subtitle}
@@ -162,9 +174,8 @@ export function ActivityPanel({
         type={entry.time}
       >
         {entry.title}
-      </RowContent>
-    </div>
-  );
+      </RowContent>,
+    );
 
   const firstId = now[0]?.id ?? shown[0]?.entries[0]?.id;
 
@@ -255,16 +266,10 @@ export function ActivityPanel({
                       </MenuEmptyState>
                       {onTurnOn ? (
                         <div className={menuStyles.linkRow}>
-                          <Link
+                          <ActionLink
                             kind="internal"
-                            href="#"
-                            onClick={event => {
-                              event.preventDefault();
-                              onTurnOn();
-                            }}
-                          >
-                            Turn {names[filter]} on
-                          </Link>
+                            action={{ label: `Turn ${names[filter]} on`, onClick: onTurnOn }}
+                          />
                         </div>
                       ) : null}
                     </>

@@ -1,6 +1,6 @@
 # Developing `@graphql-hive/honeycomb`
 
-The Console 2026 design system: layout primitives, controls and presentational parts, styled with
+The Cnsl_26 design system: layout primitives, controls and presentational parts, styled with
 vanilla-extract from `@graphql-hive/design-tokens`.
 
 Honeycomb has to work outside the console (Apiary will use it without the app around it), which is
@@ -195,7 +195,7 @@ its content lines up with a tray or open card beside it.
 ## Icons
 
 There is no icon package (lint bans `@phosphor-icons/**` and `lucide-react`). The icons are the
-`Icon / <name>` components on the **Components / Foundations** page of the Console 2026 Figma file
+`Icon / <name>` components on the **Components / Foundations** page of the Cnsl_26 Figma file
 (`MwW8L0WcuLCuiDhlU5X0fF`), kept as path data in `src/icon/glyphs.ts`.
 
 To add or change one:

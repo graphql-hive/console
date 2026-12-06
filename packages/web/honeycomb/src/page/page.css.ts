@@ -31,7 +31,8 @@ export const nav = styleVariants({
 
 const scrollerBase = style([
   reset.box,
-  layered({ flex: 1, minWidth: 0, overflowY: 'auto', containerType: 'inline-size' }),
+  // A size container, so the Rail can be as tall as the scroller and no taller.
+  layered({ flex: 1, minWidth: 0, overflowY: 'auto', containerType: 'size' }),
 ]);
 
 /** The only part that scrolls. It runs to the window's edge, so the scrollbar sits there. */
@@ -134,14 +135,26 @@ export const railColumns = style([
   }),
 ]);
 
+/** Stays in view while the content scrolls, and scrolls on its own when taller than the window. */
 export const rail = style([
   reset.box,
   layered({
     ...stack,
+    position: 'sticky',
+    insetBlockStart: 0,
+    alignSelf: 'flex-start',
     flex: 'none',
     width: '17rem',
+    maxHeight: `calc(100cqb - ${vars.space[2]})`,
+    overflowY: 'auto',
     '@container': {
-      '(max-width: 50rem)': { width: 'auto' },
+      '(max-width: 50rem)': {
+        position: 'static',
+        alignSelf: 'stretch',
+        width: 'auto',
+        maxHeight: 'none',
+        overflowY: 'visible',
+      },
     },
   }),
 ]);

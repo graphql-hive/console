@@ -83,6 +83,7 @@ export function usePins(organization: string, empty = false) {
         ? [
             {
               id,
+              href: `#/${organization}/${encodeURIComponent(id)}`,
               icon: item.icon ?? 'push-pin',
               title: String(item.title),
               subtitle: item.subtitle === undefined ? undefined : String(item.subtitle),

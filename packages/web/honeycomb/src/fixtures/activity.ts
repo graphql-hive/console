@@ -108,11 +108,15 @@ export function activityFor(
     (filter === 'needs attention' ? entry.attention === true : entry.kind === filter);
 
   return {
-    now: filter === 'all' || filter === 'needs attention' ? rightNow : [],
+    now:
+      filter === 'all' || filter === 'needs attention'
+        ? rightNow.map(entry => ({ ...entry, href: hrefOf(entry.id) }))
+        : [],
     groups: log.map(group => ({
       label: group.label,
       entries: group.entries.filter(keep).map(({ kind: _, attention: __, ...entry }) => ({
         ...entry,
+        href: hrefOf(entry.id),
         unseen: seen ? false : entry.unseen,
       })),
     })),
@@ -133,3 +137,12 @@ export const destinations: Record<string, PinnedPage> = {
   'alert-recovered': { ...production, location: { section: 'Metric Alerts', page: 'History' } },
   'member-joined': { location: { section: 'Membership', page: 'Members' } },
 };
+
+/** An entry's address, as the app's router would give it. */
+function hrefOf(id: string): string | undefined {
+  const to = destinations[id];
+  return (
+    to &&
+    `#/${['acme', to.project, to.target, to.location.page ?? to.location.section].filter(Boolean).join('/')}`
+  );
+}

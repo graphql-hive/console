@@ -1,4 +1,10 @@
-import { forwardRef, type ReactElement, type ReactNode } from 'react';
+import {
+  forwardRef,
+  type ComponentPropsWithoutRef,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { Button as BaseButton } from '@base-ui/react/button';
 import { Icon, type IconName } from '../icon/icon';
 import { KeyCombo } from '../kbd/kbd';
@@ -8,6 +14,10 @@ import * as styles from './button.css';
 type Shared = Omit<BaseButton.Props, 'className' | 'style' | 'children'> & {
   /** One `primary` per view. `danger` is for destructive actions. */
   variant?: 'primary' | 'soft' | 'secondary' | 'ghost' | 'danger';
+  /** Makes the button a link. With a router, wrap `Button` once (TanStack's `createLink`). */
+  href?: string;
+  target?: string;
+  rel?: string;
 };
 
 export type ButtonSplit = {
@@ -37,14 +47,21 @@ type LabelButtonProps = Shared & {
 
 type IconOnlyButtonProps = Shared & {
   iconOnly: true;
-  /** `xs` is for tight places and is drawn for `ghost` only. */
-  size?: 'md' | 'sm' | 'xs';
   icon: IconName;
   /** What the button does, for assistive technology. An icon alone says nothing. */
   label: string;
-  /** Marks unseen activity. Say so in `label` too, such as "Activity, 3 new". */
-  dot?: boolean;
-};
+} & (
+    | {
+        size?: 'md' | 'sm';
+        /** Marks unseen activity. Say so in `label` too, such as "Activity, 3 new". */
+        dot?: boolean;
+      }
+    | {
+        /** `xs` is for tight places, is drawn for `ghost` only and takes no dot. */
+        size: 'xs';
+        dot?: never;
+      }
+  );
 
 export type ButtonProps = LabelButtonProps | IconOnlyButtonProps;
 
@@ -57,6 +74,28 @@ export type ButtonAction = {
   disabled?: boolean;
 };
 
+type RootProps = Omit<Shared, 'variant'> & { className: string; children: ReactNode };
+
+/** A real anchor when given `href`, so it reads as a link and opens in a new tab like one. */
+const Root = forwardRef<HTMLElement, RootProps>(function Root({ href, target, rel, ...rest }, ref) {
+  if (href === undefined) {
+    return <BaseButton ref={ref} {...rest} />;
+  }
+  const { disabled, focusableWhenDisabled: _f, nativeButton: _n, render: _r, ...anchor } = rest;
+  return (
+    // oxlint-disable-next-line jsx-a11y/anchor-has-content -- the content arrives in the spread props
+    <a
+      ref={ref as Ref<HTMLAnchorElement>}
+      {...(anchor as ComponentPropsWithoutRef<'a'>)}
+      href={disabled ? undefined : href}
+      target={target}
+      rel={rel}
+      aria-disabled={disabled || undefined}
+      data-disabled={disabled ? '' : undefined}
+    />
+  );
+});
+
 /**
  * A button. Disabled is the resting look at half opacity; pass `focusableWhenDisabled` and pair
  * it with a tooltip that says why.
@@ -65,7 +104,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(props
   if (props.iconOnly) {
     const { variant = 'secondary', size = 'md', iconOnly: _, icon, label, dot, ...rest } = props;
     return (
-      <BaseButton
+      <Root
         ref={ref}
         {...rest}
         className={styles.button({ variant, size, iconOnly: true })}
@@ -79,7 +118,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(props
         ) : (
           <Icon name={icon} />
         )}
-      </BaseButton>
+      </Root>
     );
   }
 
@@ -94,11 +133,11 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(props
     ...rest
   } = props;
   const button = (
-    <BaseButton ref={ref} {...rest} className={styles.button({ variant, size, iconOnly: false })}>
+    <Root ref={ref} {...rest} className={styles.button({ variant, size, iconOnly: false })}>
       {icon ? <Icon name={icon} /> : null}
       {children}
       {shortcut ? <KeyCombo keys={shortcut} size={size} /> : null}
-    </BaseButton>
+    </Root>
   );
 
   if (!split) {

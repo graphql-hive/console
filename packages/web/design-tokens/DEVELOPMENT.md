@@ -1,7 +1,7 @@
 # Developing `@graphql-hive/design-tokens`
 
-The Console 2026 design tokens, generated from the Figma file. This package depends on nothing in
-the workspace; `@graphql-hive/honeycomb` and everything above it read their values from here.
+The Cnsl_26 design tokens, generated from the Figma file. This package depends on nothing in the
+workspace; `@graphql-hive/honeycomb` and everything above it read their values from here.
 
 Nothing in `tokens/` or `src/` is written by hand. To change a token, change it in Figma, pull, and
 generate.
@@ -31,7 +31,7 @@ make the release tooling treat it as publishable.
 
 ## Updating tokens from Figma
 
-1. Make the change in the Console 2026 Figma file (`MwW8L0WcuLCuiDhlU5X0fF`).
+1. Make the change in the Cnsl_26 Figma file (`MwW8L0WcuLCuiDhlU5X0fF`).
 2. Run `JSON.stringify(await pull())` with the contents of `figma/pull.js` inside that file, through
    the Figma MCP server or a plugin console, and save the result as `figma/raw.json`. The script
    uses the plugin API because the Variables REST API is Enterprise-only.

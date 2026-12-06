@@ -15,6 +15,8 @@ them, so a screen only fills the slots. Every screen sits on one of these.
 - The toolbar stays at the top right, 8px under the Header, while the page scrolls beneath it.
 - `head` takes the Page head and `bar` takes controls for the whole page. Blocks in the content are
   48px apart, and the page ends with 80px of room.
+- In `PageRail` the rail stays in view while the content scrolls. A rail taller than the window
+  scrolls on its own.
 - In `PageArticle` the content keeps its place when the Sidebar collapses. In the other two it grows
   into the room.
 
@@ -23,7 +25,7 @@ them, so a screen only fills the slots. Every screen sits on one of these.
 - In a wide window `PageWide` and `PageRail` fill it. `PageArticle` keeps its 760px column, and the
   notes stay 156px beside it.
 - In a narrow window the columns stack: the notes go under the reading column, and the rail goes
-  above the content.
+  above the content, where it scrolls away with the page.
 
 ## A page outside any organization
 

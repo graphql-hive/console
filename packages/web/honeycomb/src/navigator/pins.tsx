@@ -4,14 +4,18 @@ import {
   useRef,
   useState,
   type DragEvent,
+  type FocusEvent,
   type KeyboardEvent,
+  type MouseEvent,
   type MutableRefObject,
+  type PointerEvent,
   type ReactElement,
 } from 'react';
 import { Button } from '../button/button';
 import { Count } from '../count/count';
 import { Dialog } from '../dialog/dialog';
 import { Icon, type IconName } from '../icon/icon';
+import { isPlainClick, rowElement, type RowLink } from '../link/row-link';
 import { ItemEnd, Menu, rowAttributes, RowContent } from '../menu/menu';
 import { MenuEmptyState, MenuFooter } from '../menu/menu-panel';
 import { SegmentedControl } from '../segmented-control/segmented-control';
@@ -20,7 +24,7 @@ import * as menuStyles from '../menu/menu.css';
 import * as navigatorStyles from './navigator.css';
 import * as styles from './pins.css';
 
-export type NavigatorPin = {
+export type NavigatorPin = RowLink & {
   id: string;
   icon: IconName;
   title: string;
@@ -327,44 +331,51 @@ export function PinsView({
       close();
     };
     const onCopyLink = pins.onCopyLink;
-    return (
-      <div
-        key={pin.id}
-        role="menuitem"
-        tabIndex={highlight === pin.id || (highlight === undefined && pin === firstPin) ? 0 : -1}
-        data-pin={pin.id}
-        {...(movable ? { 'data-movable': '' } : {})}
-        {...(drag?.pin?.id === pin.id ? { 'data-dragging': '' } : {})}
-        className={`${rowAttributes({}).className} ${styles.pin}`}
-        {...(highlight === pin.id ? { 'data-highlighted': '' } : {})}
-        onFocus={() => setHighlight(pin.id)}
-        onBlur={event => {
+    return rowElement(
+      pin,
+      pin.id,
+      {
+        role: 'menuitem',
+        tabIndex: highlight === pin.id || (highlight === undefined && pin === firstPin) ? 0 : -1,
+        'data-pin': pin.id,
+        ...(movable ? { 'data-movable': '' } : {}),
+        ...(drag?.pin?.id === pin.id ? { 'data-dragging': '' } : {}),
+        className: `${rowAttributes({}).className} ${styles.pin}`,
+        ...(highlight === pin.id ? { 'data-highlighted': '' } : {}),
+        onFocus: () => setHighlight(pin.id),
+        onBlur: (event: FocusEvent<HTMLElement>) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
             setHighlight(now => (now === pin.id ? undefined : now));
           }
-        }}
-        onPointerMove={event => {
+        },
+        onPointerMove: (event: PointerEvent<HTMLElement>) => {
           // Set here too: a row that kept the focus through a drag gets no focus event.
           if (highlight !== pin.id) {
             setHighlight(pin.id);
             event.currentTarget.focus({ preventScroll: true });
           }
-        }}
-        onPointerLeave={() => setHighlight(now => (now === pin.id ? undefined : now))}
-        onClick={open}
-        onKeyDown={event => {
+        },
+        onPointerLeave: () => setHighlight(now => (now === pin.id ? undefined : now)),
+        onClick: (event: MouseEvent<HTMLElement>) => {
+          if (isPlainClick(event)) {
+            open();
+          }
+        },
+        onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
           if (event.target !== event.currentTarget) {
             return;
           }
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            open();
+            // Through the row's own click, so a link row also goes where its link goes.
+            event.currentTarget.click();
           } else if (event.key === 'Backspace' || event.key === 'Delete') {
             event.preventDefault();
             unpin(pin);
           }
-        }}
-      >
+        },
+      },
+      <>
         <RowContent
           start={
             <span className={menuStyles.lead}>
@@ -432,7 +443,7 @@ export function PinsView({
         >
           {pin.title}
         </RowContent>
-      </div>
+      </>,
     );
   };
 

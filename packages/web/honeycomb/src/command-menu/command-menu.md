@@ -25,6 +25,12 @@ Focus stays in the query the whole time.
 - Clicking a tab hands focus back to the query. With the keyboard, <kbd>Tab</kbd> reaches the tabs
   and the arrow keys switch them.
 
+## Rows as links
+
+Give a result an `href`, and a `render` for a router's link, and its row is a real link: ⌘-click
+opens a new tab and the address can be copied. A plain click and <kbd>↵</kbd> still report through
+`onSelect`.
+
 ## States
 
 `loading` shows five MenuSkeletonRows. A query with no results shows "Nothing matches" with the

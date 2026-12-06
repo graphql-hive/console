@@ -13,7 +13,8 @@ per view. `danger` is for an action that destroys something.
 
 Pass `iconOnly` with an `icon` and a `label`. The label is required because an icon alone says
 nothing to assistive technology. `dot` marks unseen activity; say so in the label too, such as
-"Activity, 3 new".
+"Activity, 3 new". The dot's ring is the button's own fill, so it follows hover and pressed. There
+is no dot at `xs`.
 
 ```tsx
 <Button iconOnly variant="ghost" icon="gear" label="Settings" />
@@ -28,7 +29,12 @@ for the keys.
 
 `split` adds a second click target at the end, usually a menu of other ways to do the same thing.
 Give it `items`, the same entries `Menu` takes, to open them in a menu, or an `onClick` for a
-segment that does something else.
+segment that does something else. The segment is close to square at both sizes.
+
+## As a link
+
+Pass `href` and the button is a real `a`, so it reads as a link and ⌘-click opens a new tab. With a
+router, wrap `Button` once, as TanStack Router's `createLink(Button)` does, and use that.
 
 ## Disabled
 

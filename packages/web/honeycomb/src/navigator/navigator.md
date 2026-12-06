@@ -26,6 +26,12 @@ bar at the foot.
   along, <kbd>←</kbd> <kbd>→</kbd> change column, and <kbd>↵</kbd> opens the row the focus is on,
   whichever column it is in.
 
+## Rows as links
+
+Give a project, target, graph or pin an `href`, and a `render` for a router's link, and its row is a
+real link, so ⌘-click opens it in a new tab. A plain click on a place row still reports through
+`onOpen`, because the host decides which page to keep.
+
 ## Organizations
 
 Click the organization at the top left and the panel narrows into the switcher. The list shows the

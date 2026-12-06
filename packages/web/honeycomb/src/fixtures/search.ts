@@ -131,6 +131,7 @@ export function search(
   const text = query.trim().toLowerCase();
   const all = [...everything(organization), ...pinnedPages].map(item => ({
     ...item,
+    href: `#/${organization}/${encodeURIComponent(item.id)}`,
     pinned: pins.includes(item.id),
   }));
   const found = text ? all.filter(item => matches(item, text)) : all;

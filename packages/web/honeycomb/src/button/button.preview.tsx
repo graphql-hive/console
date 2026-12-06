@@ -168,8 +168,24 @@ export const ActivityDot = createPreview(() => (
     <Row gap={2}>
       <Button iconOnly dot variant="ghost" icon="bell" label="Activity, 3 new" />
       <Button iconOnly dot variant="ghost" size="sm" icon="bell" label="Activity, 3 new" />
-      <Button iconOnly dot variant="ghost" size="xs" icon="bell" label="Activity, 3 new" />
       <Button iconOnly dot variant="secondary" icon="bell" label="Activity, 3 new" />
+      <Button iconOnly dot variant="soft" icon="bell" label="Activity, 3 new" />
+      <Button iconOnly dot variant="primary" icon="bell" label="Activity, 3 new" />
+    </Row>
+  </div>
+));
+
+export const AsLink = createPreview(() => (
+  <div className={foundations.page}>
+    <Row gap={2}>
+      <Button href="#docs">Read the docs</Button>
+      <Button href="#new" variant="primary" icon="plus">
+        New project
+      </Button>
+      <Button href="#settings" iconOnly variant="ghost" icon="gear" label="Settings" />
+      <Button href="#docs" disabled>
+        Disabled
+      </Button>
     </Row>
   </div>
 ));
