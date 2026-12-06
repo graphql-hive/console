@@ -3,7 +3,7 @@ import { style, styleVariants } from '@vanilla-extract/css';
 import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
 
 const column = layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] });
@@ -15,7 +15,7 @@ export const wide = style(layered({ minWidth: '18.5rem' }));
 // A submenu is anchored to a row, so it doesn't take the anchor's width.
 export const submenu = style([column, layered({ minWidth: '12rem' })]);
 
-const groupBase = style([reset.box, column]);
+const groupBase = style([resetStyles.box, column]);
 
 export const group = styleVariants({
   plain: [groupBase],
@@ -30,7 +30,7 @@ export const group = styleVariants({
 });
 
 export const row = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...transition('background-color', 'box-shadow'),
     position: 'relative',
@@ -73,7 +73,7 @@ export const row = style([
 ]);
 
 export const info = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     alignItems: 'center',
@@ -85,7 +85,7 @@ export const info = style([
 ]);
 
 export const lead = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flex: 'none',
@@ -98,18 +98,18 @@ export const lead = style([
 ]);
 
 export const text = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flex: 1, flexDirection: 'column' }),
 ]);
 
 export const titleRow = style([
-  reset.box,
+  resetStyles.box,
   // The title's line height, so a Tag beside the title doesn't make the row taller.
   layered({ display: 'flex', alignItems: 'center', gap: vars.space[2], height: '1.25rem' }),
 ]);
 
 export const title = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.body,
     ...truncate,
@@ -127,23 +127,23 @@ const quiet = layered({
   },
 });
 
-export const subtitle = style([reset.box, quiet, layered(truncate)]);
+export const subtitle = style([resetStyles.box, quiet, layered(truncate)]);
 
-export const type = style([reset.box, quiet, layered({ flex: 'none', whiteSpace: 'nowrap' })]);
+export const type = style([resetStyles.box, quiet, layered({ flex: 'none', whiteSpace: 'nowrap' })]);
 
 export const trailing = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flex: 'none', color: vars.text.tertiary }),
 ]);
 
 export const check = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flex: 'none', color: vars.text.secondary }),
 ]);
 
 // Actions take no room until the row is hovered or focused, then slide in beside the row's end.
 export const actions = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...transition('opacity', 'width', 'margin-inline-start'),
     display: 'flex',
@@ -164,7 +164,7 @@ export const actions = style([
 ]);
 
 export const action = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...transition('color'),
     display: 'flex',
@@ -181,7 +181,7 @@ export const action = style([
 ]);
 
 export const linkRow = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...transition('background-color', 'box-shadow'),
     display: 'flex',
@@ -202,7 +202,7 @@ export const linkRow = style([
 ]);
 
 export const divider = style([
-  reset.box,
+  resetStyles.box,
   layered({
     flex: 'none',
     height: '1px',
@@ -212,7 +212,7 @@ export const divider = style([
 ]);
 
 export const sectionHead = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     alignItems: 'center',
@@ -223,27 +223,27 @@ export const sectionHead = style([
 ]);
 
 export const head = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flex: 1, alignItems: 'center', gap: vars.space[3] }),
 ]);
 
 export const headLead = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', alignItems: 'center', gap: vars.space[1.5], minHeight: '1.125rem' }),
 ]);
 
 export const headLabel = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.overline, color: vars.text.tertiary }),
 ]);
 
 export const headRule = style([
-  reset.box,
+  resetStyles.box,
   layered({ flex: 1, height: '1px', background: vars.border.default }),
 ]);
 
 export const headAction = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...transition('color'),
     position: 'relative',

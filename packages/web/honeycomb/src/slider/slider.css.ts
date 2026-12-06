@@ -2,10 +2,10 @@ import { vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const root = style([
-  reset.box,
+  resetStyles.box,
   layered({
     width: '100%',
     selectors: {
@@ -15,7 +15,7 @@ export const root = style([
 ]);
 
 export const control = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     alignItems: 'center',
@@ -30,7 +30,7 @@ export const control = style([
 ]);
 
 export const track = style([
-  reset.box,
+  resetStyles.box,
   layered({
     position: 'relative',
     width: '100%',
@@ -41,12 +41,12 @@ export const track = style([
 ]);
 
 export const range = style([
-  reset.box,
+  resetStyles.box,
   layered({ borderRadius: vars.radius.full, background: vars.accent.line }),
 ]);
 
 export const thumb = style([
-  reset.box,
+  resetStyles.box,
   layered({
     width: '1rem',
     height: '1rem',

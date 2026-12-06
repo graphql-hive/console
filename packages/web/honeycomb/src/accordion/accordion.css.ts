@@ -3,12 +3,12 @@ import { style } from '@vanilla-extract/css';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { steadyTransition, transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
-export const root = style([reset.box, layered({ display: 'flex', flexDirection: 'column' })]);
+export const root = style([resetStyles.box, layered({ display: 'flex', flexDirection: 'column' })]);
 
 export const item = style([
-  reset.box,
+  resetStyles.box,
   layered({
     // The rule sits under the content, as Figma's stroke does.
     paddingBlockEnd: '1px',
@@ -16,10 +16,10 @@ export const item = style([
   }),
 ]);
 
-export const header = style([reset.box]);
+export const header = style([resetStyles.box]);
 
 export const trigger = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.bodyDense,
     ...focusRing,
@@ -39,7 +39,7 @@ export const trigger = style([
 ]);
 
 export const caret = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...transition('transform'),
     display: 'inline-flex',
@@ -50,12 +50,12 @@ export const caret = style([
   }),
 ]);
 
-export const title = style([reset.box, layered({ flex: 1, minWidth: 0 })]);
+export const title = style([resetStyles.box, layered({ flex: 1, minWidth: 0 })]);
 
-export const meta = style([reset.box, layered({ flex: 'none', color: vars.text.secondary })]);
+export const meta = style([resetStyles.box, layered({ flex: 'none', color: vars.text.secondary })]);
 
 export const panel = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...steadyTransition('height'),
     height: 'var(--accordion-panel-height)',
@@ -67,6 +67,6 @@ export const panel = style([
 ]);
 
 export const content = style([
-  reset.box,
+  resetStyles.box,
   layered({ paddingBlockEnd: vars.space[2], paddingInlineStart: vars.space[6] }),
 ]);

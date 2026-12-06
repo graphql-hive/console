@@ -1,10 +1,10 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const popup = style([
-  reset.box,
+  resetStyles.box,
   layered({
     position: 'fixed',
     top: '50%',
@@ -21,17 +21,17 @@ export const popup = style([
 ]);
 
 export const title = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.voiceHeading, color: vars.text.primary }),
 ]);
 
 export const body = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.voiceBody, color: vars.text.secondary }),
 ]);
 
 export const actions = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     alignItems: 'center',

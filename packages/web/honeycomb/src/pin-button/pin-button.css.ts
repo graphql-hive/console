@@ -1,7 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
 
 /** On top of the floating menu surface: each of the two things the popup shows has its own box. */
@@ -27,27 +27,27 @@ export const popup = style([
 ]);
 
 export const pin = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flex: 'none', color: vars.text.secondary }),
 ]);
 
 export const text = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flex: 1, flexDirection: 'column', minWidth: 0 }),
 ]);
 
 export const message = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.bodyDenseStrong, ...truncate, color: vars.text.primary }),
 ]);
 
 export const page = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.help, ...truncate, color: vars.text.secondary }),
 ]);
 
 export const list = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flexDirection: 'column',
@@ -59,10 +59,10 @@ export const list = style([
 ]);
 
 /** Holds the lead's 16px when a row has no check, so the names line up. */
-export const lead = style([reset.box, layered({ flex: 'none', width: '1rem', height: '1rem' })]);
+export const lead = style([resetStyles.box, layered({ flex: 'none', width: '1rem', height: '1rem' })]);
 
 export const name = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.body,
     flex: 1,

@@ -1,9 +1,9 @@
 import { style } from '@vanilla-extract/css';
-import * as layers from './layers.css';
+import { layersStyles } from './layers.css';
 
-export const box = style({
+const box = style({
   '@layer': {
-    [layers.reset]: {
+    [layersStyles.reset]: {
       boxSizing: 'border-box',
       minWidth: 0,
       margin: 0,
@@ -20,3 +20,5 @@ export const box = style({
     },
   },
 });
+
+export const resetStyles = { box };

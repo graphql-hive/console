@@ -1,10 +1,10 @@
 import { vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const page = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flexDirection: 'column',
@@ -17,11 +17,11 @@ export const page = style([
 ]);
 
 export const body = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flex: 1, minHeight: 0, paddingInlineStart: vars.space[3] }),
 ]);
 
-const navBase = style([reset.box, layered({ flex: 'none', paddingBlock: vars.space[4] })]);
+const navBase = style([resetStyles.box, layered({ flex: 'none', paddingBlock: vars.space[4] })]);
 
 export const nav = styleVariants({
   hug: [navBase],
@@ -30,7 +30,7 @@ export const nav = styleVariants({
 });
 
 const scrollerBase = style([
-  reset.box,
+  resetStyles.box,
   // A size container, so the Rail can be as tall as the scroller and no taller.
   layered({ flex: 1, minWidth: 0, overflowY: 'auto', containerType: 'size' }),
 ]);
@@ -51,7 +51,7 @@ export const scroller = styleVariants({
 });
 
 export const main = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flexDirection: 'column',
@@ -62,7 +62,7 @@ export const main = style([
 
 /** Stays under the Header while the page scrolls beneath it. Only the toolbar takes clicks. */
 export const toolbarRow = style([
-  reset.box,
+  resetStyles.box,
   layered({
     position: 'sticky',
     // Sticky offsets start inside the scroller's padding, so 0 holds the row that padding under the Header.
@@ -76,11 +76,11 @@ export const toolbarRow = style([
   }),
 ]);
 
-export const toolbar = style([reset.box, layered({ display: 'flex', pointerEvents: 'auto' })]);
+export const toolbar = style([resetStyles.box, layered({ display: 'flex', pointerEvents: 'auto' })]);
 
 const stack = { display: 'flex', flexDirection: 'column', minWidth: 0 } as const;
 
-const headRowBase = style([reset.box, layered({ ...stack, gap: vars.space[7] })]);
+const headRowBase = style([resetStyles.box, layered({ ...stack, gap: vars.space[7] })]);
 
 export const headRow = styleVariants({
   wide: [headRowBase, layered({ paddingBlockEnd: vars.space[4] })],
@@ -88,11 +88,11 @@ export const headRow = styleVariants({
   rail: [headRowBase, layered({ paddingBlockEnd: vars.space[4] })],
 });
 
-export const content = style([reset.box, layered({ ...stack, gap: vars.space[12] })]);
+export const content = style([resetStyles.box, layered({ ...stack, gap: vars.space[12] })]);
 
 /** The reading column and its notes, kept together when the window is wider than the design. */
 export const articleColumns = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     justifyContent: 'space-between',
@@ -105,14 +105,14 @@ export const articleColumns = style([
 ]);
 
 export const centeredColumns = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', justifyContent: 'center' }),
 ]);
 
-export const articleMain = style([reset.box, layered({ ...stack, flex: '0 1 47.5rem' })]);
+export const articleMain = style([resetStyles.box, layered({ ...stack, flex: '0 1 47.5rem' })]);
 
 export const notes = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...stack,
     flex: 'none',
@@ -125,7 +125,7 @@ export const notes = style([
 ]);
 
 export const railColumns = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     gap: vars.space[12],
@@ -137,7 +137,7 @@ export const railColumns = style([
 
 /** Stays in view while the content scrolls, and scrolls on its own when taller than the window. */
 export const rail = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...stack,
     position: 'sticky',
@@ -159,4 +159,4 @@ export const rail = style([
   }),
 ]);
 
-export const railContent = style([reset.box, layered({ ...stack, flex: 1, gap: vars.space[12] })]);
+export const railContent = style([resetStyles.box, layered({ ...stack, flex: 1, gap: vars.space[12] })]);

@@ -1,10 +1,10 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 const base = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flexDirection: 'column',
@@ -20,12 +20,12 @@ export const note = styleVariants({
 });
 
 export const title = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.overline, color: vars.text.tertiary }),
 ]);
 
 export const body = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.voiceBodyDense,
     display: 'flex',

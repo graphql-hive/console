@@ -5,7 +5,7 @@ import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 const hover = '&:hover:not([data-disabled])';
 // A button stays pressed while the menu or panel it opened is showing.
@@ -28,7 +28,7 @@ const fill = ({ rest, edge: edgeColor, text, ...states }: Fill): StyleRule =>
     },
   });
 
-const split = style([reset.box, layered({ display: 'inline-flex', flex: 'none' })]);
+const split = style([resetStyles.box, layered({ display: 'inline-flex', flex: 'none' })]);
 
 const fills = {
   primary: {
@@ -63,7 +63,7 @@ const fills = {
 
 const button = recipe({
   base: [
-    reset.box,
+    resetStyles.box,
     layered({
       ...focusRing,
       ...transition('background-color', 'color', 'box-shadow'),
@@ -160,7 +160,7 @@ const segmentFill = ({ rest, edge: edgeColor, text, ...states }: Required<Fill>)
 /** The second click target of a split button: a rule and a 12px icon. */
 const segment = recipe({
   base: [
-    reset.box,
+    resetStyles.box,
     layered({
       ...focusRing,
       ...transition('background-color', 'color'),
@@ -224,11 +224,11 @@ const segment = recipe({
   ],
 });
 
-const iconWrap = style([reset.box, layered({ position: 'relative', display: 'flex' })]);
+const iconWrap = style([resetStyles.box, layered({ position: 'relative', display: 'flex' })]);
 
 /** Unseen activity: a 7px dot on the icon's top corner, ringed so it reads on any icon. */
 const dot = style([
-  reset.box,
+  resetStyles.box,
   layered({
     position: 'absolute',
     insetBlockStart: '-2px',

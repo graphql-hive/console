@@ -4,13 +4,13 @@ import { recipe } from '@vanilla-extract/recipes';
 import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
-export const positioner = style([reset.box, layered({ outline: 0 })]);
+export const positioner = style([resetStyles.box, layered({ outline: 0 })]);
 
 /** The dim behind a dialog or the CommandMenu: bg/scrim with a 4px blur, as Figma's Scrim. */
 export const scrim = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...transition('opacity'),
     position: 'fixed',
@@ -26,7 +26,7 @@ export const scrim = style([
 /** The surface of anything that floats: fill, edge, radius, padding and the popover shadow. */
 export const floating = recipe({
   base: [
-    reset.box,
+    resetStyles.box,
     layered({
       boxShadow: vars.shadow.popover,
       transformOrigin: 'var(--transform-origin)',

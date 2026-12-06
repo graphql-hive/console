@@ -4,7 +4,7 @@ import { recipe } from '@vanilla-extract/recipes';
 import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 const invalid = '&:has([data-invalid], [aria-invalid="true"])';
 
@@ -12,7 +12,7 @@ const invalid = '&:has([data-invalid], [aria-invalid="true"])';
 // inside the same outline as the text.
 export const field = recipe({
   base: [
-    reset.box,
+    resetStyles.box,
     layered({
       ...transition('background-color', 'box-shadow'),
       display: 'flex',
@@ -44,7 +44,7 @@ export const field = recipe({
 });
 
 export const control = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.body,
     flex: 1,

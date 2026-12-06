@@ -2,11 +2,11 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { recipe } from '@vanilla-extract/recipes';
 import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const count = recipe({
   base: [
-    reset.box,
+    resetStyles.box,
     layered({
       display: 'inline-flex',
       flex: 'none',

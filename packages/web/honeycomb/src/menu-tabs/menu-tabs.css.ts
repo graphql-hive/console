@@ -3,15 +3,15 @@ import { style } from '@vanilla-extract/css';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const list = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', alignItems: 'center', gap: vars.space[1] }),
 ]);
 
 export const tab = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.bodyDense,
     ...focusRing,
@@ -37,4 +37,4 @@ export const tab = style([
   }),
 ]);
 
-export const count = style([reset.box, layered({ ...typography.help, color: vars.text.tertiary })]);
+export const count = style([resetStyles.box, layered({ ...typography.help, color: vars.text.tertiary })]);

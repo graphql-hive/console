@@ -5,11 +5,11 @@ import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const field = recipe({
   base: [
-    reset.box,
+    resetStyles.box,
     layered({
       ...typography.body,
       ...transition('box-shadow'),
@@ -48,7 +48,7 @@ export const field = recipe({
 });
 
 export const input = style([
-  reset.box,
+  resetStyles.box,
   layered({
     flex: 1,
     minWidth: 0,
@@ -62,12 +62,12 @@ export const input = style([
 ]);
 
 export const count = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.codeSmall, flex: 'none', whiteSpace: 'nowrap' }),
 ]);
 
 export const clear = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...focusRing,
     ...transition('color'),

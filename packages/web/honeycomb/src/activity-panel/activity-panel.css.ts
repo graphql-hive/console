@@ -1,10 +1,10 @@
 import { vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const panel = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flexDirection: 'column',
@@ -14,7 +14,7 @@ export const panel = style([
 ]);
 
 export const filter = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flex: 'none',
@@ -24,7 +24,7 @@ export const filter = style([
 ]);
 
 export const rule = style([
-  reset.box,
+  resetStyles.box,
   layered({
     flex: 'none',
     height: '1px',
@@ -34,7 +34,7 @@ export const rule = style([
 ]);
 
 export const body = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flex: 1,
@@ -48,13 +48,13 @@ export const body = style([
 ]);
 
 export const loading = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
 ]);
 
 export const group = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
 ]);
 
-export const entry = style([reset.box, layered({ textDecoration: 'none' })]);
+export const entry = style([resetStyles.box, layered({ textDecoration: 'none' })]);

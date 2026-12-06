@@ -1,10 +1,10 @@
 import { vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const toolbar = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'inline-flex',
     flex: 'none',
@@ -18,7 +18,7 @@ export const toolbar = style([
 ]);
 
 export const separator = style([
-  reset.box,
+  resetStyles.box,
   layered({
     flex: 'none',
     width: '1px',

@@ -1,10 +1,10 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 const base = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flexDirection: 'column',
@@ -25,7 +25,7 @@ export const state = styleVariants({
 });
 
 const text = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', maxWidth: '100%', textAlign: 'center' }),
 ]);
 
@@ -34,14 +34,14 @@ export const textSize = styleVariants({
   block: [text, layered({ gap: vars.space[1], width: '22.5rem' })],
 });
 
-const title = style([reset.box, layered({ color: vars.text.primary })]);
+const title = style([resetStyles.box, layered({ color: vars.text.primary })]);
 
 export const titleSize = styleVariants({
   page: [title, layered(typography.title)],
   block: [title, layered(typography.heading)],
 });
 
-const body = style([reset.box, layered({ color: vars.text.secondary })]);
+const body = style([resetStyles.box, layered({ color: vars.text.secondary })]);
 
 export const bodySize = styleVariants({
   page: [body, layered(typography.body)],
@@ -49,12 +49,12 @@ export const bodySize = styleVariants({
 });
 
 export const actions = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: vars.space[2] }),
 ]);
 
 const setUp = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[3], maxWidth: '100%' }),
 ]);
 

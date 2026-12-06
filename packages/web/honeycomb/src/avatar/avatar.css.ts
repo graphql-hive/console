@@ -4,13 +4,13 @@ import { recipe } from '@vanilla-extract/recipes';
 import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 const sized = (size: string) => ({ width: size, height: size });
 
 export const avatar = recipe({
   base: [
-    reset.box,
+    resetStyles.box,
     layered({
       display: 'inline-flex',
       flex: 'none',
@@ -40,7 +40,7 @@ export const avatar = recipe({
 });
 
 export const button = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...focusRing,
     display: 'inline-flex',

@@ -4,11 +4,11 @@ import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
 
 export const controls = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flex: 'none',
@@ -21,14 +21,14 @@ export const controls = style([
 ]);
 
 export const showBy = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.help, color: vars.text.secondary }),
 ]);
 
-export const spacer = style([reset.box, layered({ flex: 1 })]);
+export const spacer = style([resetStyles.box, layered({ flex: 1 })]);
 
 export const list = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flexDirection: 'column',
@@ -42,7 +42,7 @@ export const list = style([
 
 // On top of the Menu's highlight group: the edge, and no padding above the header.
 export const card = style([
-  reset.box,
+  resetStyles.box,
   layered({
     flex: 'none',
     gap: vars.space[0.5],
@@ -59,7 +59,7 @@ export const card = style([
 ]);
 
 export const header = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     alignItems: 'center',
@@ -78,7 +78,7 @@ export const header = style([
 const headerText = { ...typography.overline, color: vars.text.secondary };
 
 export const toggle = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...headerText,
     display: 'flex',
@@ -94,18 +94,18 @@ export const toggle = style([
 ]);
 
 export const fixedName = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...headerText, display: 'flex', flex: 1, alignItems: 'center', gap: vars.space[1.5] }),
 ]);
 
 // Where a group has its caret, so every header's name starts at the same place.
 export const caret = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flex: 'none', width: '0.75rem', color: vars.text.secondary }),
 ]);
 
 export const name = style([
-  reset.box,
+  resetStyles.box,
   layered(truncate),
 ]);
 
@@ -118,15 +118,15 @@ const nameBox = {
 };
 
 // The field is as wide as its text: a hidden copy of the text sizes the box they share.
-export const nameSizer = style([reset.box, layered({ display: 'inline-grid', minWidth: 0 })]);
+export const nameSizer = style([resetStyles.box, layered({ display: 'inline-grid', minWidth: 0 })]);
 
 export const nameMirror = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...nameBox, visibility: 'hidden', whiteSpace: 'pre' }),
 ]);
 
 export const nameField = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...nameBox,
     width: '100%',
@@ -141,7 +141,7 @@ export const nameField = style([
 ]);
 
 export const more = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...focusRing,
     ...transition('opacity'),
@@ -159,7 +159,7 @@ export const more = style([
 ]);
 
 export const rows = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
 ]);
 
@@ -173,13 +173,13 @@ export const pin = style([
 
 /** Where a dragged pin would land. */
 export const insertion = style([
-  reset.box,
+  resetStyles.box,
   layered({ flex: 'none', height: '2px', background: vars.focus.ring }),
 ]);
 
 /** Where a dragged group would land: centered in the gap between two cards, taking no room. */
 export const groupInsertion = style([
-  reset.box,
+  resetStyles.box,
   layered({
     flex: 'none',
     height: '2px',
@@ -190,7 +190,7 @@ export const groupInsertion = style([
 
 // The pointer is on a pin that can be dragged. A pin the keyboard is on keeps its icon.
 export const leadIcon = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     selectors: {
@@ -204,7 +204,7 @@ export const leadIcon = style([
 
 /** Takes the icon's place on a hovered pin that can be dragged. The only place a drag starts. */
 export const grip = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'none',
     cursor: 'grab',
@@ -219,7 +219,7 @@ export const grip = style([
 ]);
 
 export const dropArea = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.bodyDense,
     paddingBlock: vars.space[3],

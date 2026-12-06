@@ -3,10 +3,10 @@ import { style, styleVariants } from '@vanilla-extract/css';
 import { dotStyles } from '../styles/dot.css';
 import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 const base = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     alignItems: 'center',
@@ -32,6 +32,6 @@ export const banner = styleVariants(tones, ([background, edgeColor]) => [
 
 export const dot = styleVariants(tones, ([, , background]) => [dotStyles.dot, layered({ background })]);
 
-export const message = style([reset.box, layered({ ...typography.voiceBodyDense, flex: 1 })]);
+export const message = style([resetStyles.box, layered({ ...typography.voiceBodyDense, flex: 1 })]);
 
-export const lead = style([reset.box, layered(typography.voiceBodyDenseStrong)]);
+export const lead = style([resetStyles.box, layered(typography.voiceBodyDenseStrong)]);

@@ -1,11 +1,11 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
-import { bar } from '../styles/skeleton.css';
+import { resetStyles } from '../styles/reset.css';
+import { skeletonStyles } from '../styles/skeleton.css';
 
 export const head = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flexDirection: 'column',
@@ -17,12 +17,12 @@ export const head = style([
 ]);
 
 export const overline = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.overline, color: vars.text.tertiary }),
 ]);
 
 const text = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', alignSelf: 'stretch' }),
 ]);
 
@@ -31,7 +31,7 @@ export const textSize = styleVariants({
   hero: [text, layered({ gap: vars.space[5] })],
 });
 
-const title = style([reset.box, layered({ color: vars.text.primary })]);
+const title = style([resetStyles.box, layered({ color: vars.text.primary })]);
 
 export const titleStyle = styleVariants({
   'report-name': [title, layered(typography.display)],
@@ -41,7 +41,7 @@ export const titleStyle = styleVariants({
 });
 
 const body = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flexDirection: 'column',
@@ -55,14 +55,14 @@ export const bodySize = styleVariants({
   hero: [body, layered({ maxWidth: '45rem' })],
 });
 
-const lede = style([reset.box, layered({ color: vars.text.secondary })]);
+const lede = style([resetStyles.box, layered({ color: vars.text.secondary })]);
 
 export const ledeSize = styleVariants({
   report: [lede, layered(typography.voiceLede)],
   hero: [lede, layered(typography.voiceTitle)],
 });
 
-const line = style([reset.box, layered({ display: 'flex', alignItems: 'center' })]);
+const line = style([resetStyles.box, layered({ display: 'flex', alignItems: 'center' })]);
 
 /** As tall as one line of the text it stands in for, so the head doesn't jump when the text arrives. */
 export const titleLine = styleVariants({
@@ -78,11 +78,11 @@ export const ledeLine = styleVariants({
 });
 
 export const titleBar = style([
-  bar,
+  skeletonStyles.bar,
   layered({ width: '26.25rem', maxWidth: '100%', height: '0.875rem' }),
 ]);
 
 export const ledeBar = style([
-  bar,
+  skeletonStyles.bar,
   layered({ width: '35rem', maxWidth: '100%', height: '0.625rem' }),
 ]);

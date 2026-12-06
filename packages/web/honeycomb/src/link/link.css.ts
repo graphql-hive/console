@@ -2,13 +2,13 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { recipe } from '@vanilla-extract/recipes';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 const withIcon = layered({ display: 'inline-flex', alignItems: 'center', gap: vars.space[1] });
 
 export const link = recipe({
   base: [
-    reset.box,
+    resetStyles.box,
     layered({
       ...focusRing,
       borderRadius: vars.radius.sm,

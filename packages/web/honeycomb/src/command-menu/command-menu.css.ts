@@ -1,10 +1,10 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const popup = style([
-  reset.box,
+  resetStyles.box,
   layered({
     position: 'fixed',
     top: '7.5rem',
@@ -20,7 +20,7 @@ export const popup = style([
 ]);
 
 export const search = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flex: 'none',
@@ -35,7 +35,7 @@ export const search = style([
 ]);
 
 export const input = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.bodyLarge,
     flex: 1,
@@ -50,7 +50,7 @@ export const input = style([
 ]);
 
 export const tabs = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flex: 'none',
@@ -61,7 +61,7 @@ export const tabs = style([
 ]);
 
 export const results = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flex: 1,
@@ -75,11 +75,11 @@ export const results = style([
 ]);
 
 export const group = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
 ]);
 
 export const copied = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flex: 'none', color: vars.text.secondary }),
 ]);

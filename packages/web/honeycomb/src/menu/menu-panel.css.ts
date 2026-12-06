@@ -1,11 +1,11 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
-import { bar } from '../styles/skeleton.css';
+import { resetStyles } from '../styles/reset.css';
+import { skeletonStyles } from '../styles/skeleton.css';
 
 export const panelHead = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     alignItems: 'center',
@@ -16,12 +16,12 @@ export const panelHead = style([
   }),
 ]);
 
-export const panelTitle = style([reset.box, layered(typography.heading)]);
+export const panelTitle = style([resetStyles.box, layered(typography.heading)]);
 
-export const spacer = style([reset.box, layered({ flex: 1 })]);
+export const spacer = style([resetStyles.box, layered({ flex: 1 })]);
 
 export const footer = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     alignItems: 'center',
@@ -33,7 +33,7 @@ export const footer = style([
 ]);
 
 export const hint = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.help,
     display: 'inline-flex',
@@ -45,7 +45,7 @@ export const hint = style([
 ]);
 
 export const empty = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flexDirection: 'column',
@@ -60,7 +60,7 @@ export const empty = style([
 ]);
 
 export const emptyTile = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     alignItems: 'center',
@@ -74,17 +74,17 @@ export const emptyTile = style([
 ]);
 
 export const emptyTitle = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.bodyStrong, color: vars.text.primary }),
 ]);
 
 export const emptyBody = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.bodyDense, color: vars.text.secondary }),
 ]);
 
 export const skeleton = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     alignItems: 'center',
@@ -95,7 +95,7 @@ export const skeleton = style([
 ]);
 
 export const skeletonLead = style([
-  reset.box,
+  resetStyles.box,
   layered({
     flex: 'none',
     width: '1rem',
@@ -106,12 +106,12 @@ export const skeletonLead = style([
 ]);
 
 export const skeletonText = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column' }),
 ]);
 
 const line = (height: string) =>
-  style([reset.box, layered({ display: 'flex', alignItems: 'center', height })]);
+  style([resetStyles.box, layered({ display: 'flex', alignItems: 'center', height })]);
 
 export const skeletonTitle = line('1.25rem');
 
@@ -120,10 +120,10 @@ export const skeletonSubtitle = line('1rem');
 // Bar lengths vary down a list so it doesn't read as a table.
 export const titleBar = styleVariants(
   { short: '9rem', medium: '10.75rem', long: '12.5rem' },
-  width => [bar, layered({ width, height: '0.625rem' })],
+  width => [skeletonStyles.bar, layered({ width, height: '0.625rem' })],
 );
 
 export const subtitleBar = styleVariants(
   { short: '6.625rem', medium: '7.375rem', long: '8.125rem' },
-  width => [bar, layered({ width, height: '0.5rem' })],
+  width => [skeletonStyles.bar, layered({ width, height: '0.5rem' })],
 );

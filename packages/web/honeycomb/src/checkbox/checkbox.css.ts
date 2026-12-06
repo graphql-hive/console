@@ -4,10 +4,10 @@ import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const checkbox = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...focusRing,
     ...transition('background-color', 'box-shadow'),

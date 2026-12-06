@@ -1,9 +1,9 @@
 import { style } from '@vanilla-extract/css';
-import * as layers from '../styles/layers.css';
+import { layersStyles } from '../styles/layers.css';
 
 export const icon = style({
   '@layer': {
-    [layers.components]: {
+    [layersStyles.components]: {
       display: 'inline-block',
       flex: 'none',
       fill: 'currentColor',

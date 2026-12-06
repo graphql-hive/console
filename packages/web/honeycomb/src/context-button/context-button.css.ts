@@ -3,11 +3,11 @@ import { style } from '@vanilla-extract/css';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
 
 export const button = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...focusRing,
     ...transition('background-color'),
@@ -31,21 +31,21 @@ export const button = style([
 
 const icon = layered({ display: 'flex', flex: 'none' });
 
-export const leadIcon = style([reset.box, icon, layered({ color: vars.text.tertiary })]);
+export const leadIcon = style([resetStyles.box, icon, layered({ color: vars.text.tertiary })]);
 
-export const targetIcon = style([reset.box, icon, layered({ color: vars.text.secondary })]);
+export const targetIcon = style([resetStyles.box, icon, layered({ color: vars.text.secondary })]);
 
 export const project = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.body, ...truncate, color: vars.text.secondary }),
 ]);
 
 export const separator = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.body, flex: 'none', color: vars.text.tertiary }),
 ]);
 
 export const target = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.bodyStrong, ...truncate, color: vars.text.primary }),
 ]);

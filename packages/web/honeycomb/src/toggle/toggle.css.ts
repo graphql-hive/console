@@ -4,10 +4,10 @@ import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const toggle = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...focusRing,
     ...transition('background-color', 'box-shadow'),
@@ -32,7 +32,7 @@ export const toggle = style([
 ]);
 
 export const knob = style([
-  reset.box,
+  resetStyles.box,
   layered({
     width: '0.875rem',
     height: '0.875rem',
@@ -48,7 +48,7 @@ export const knob = style([
 ]);
 
 export const labeled = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'inline-flex',
     alignItems: 'center',
@@ -61,6 +61,6 @@ export const labeled = style([
 ]);
 
 export const label = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.bodyDense, color: vars.text.secondary }),
 ]);

@@ -1,11 +1,11 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
 
 export const panel = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flexDirection: 'column',
@@ -15,7 +15,7 @@ export const panel = style([
 ]);
 
 export const body = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flexDirection: 'column',
@@ -28,19 +28,19 @@ export const body = style([
 ]);
 
 export const form = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: vars.space[3] }),
 ]);
 
 export const prompt = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.bodyDense, color: vars.text.secondary }),
 ]);
 
-export const kind = style([reset.box, layered({ display: 'flex' })]);
+export const kind = style([resetStyles.box, layered({ display: 'flex' })]);
 
 export const context = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.bodyDense,
     display: 'flex',
@@ -53,12 +53,12 @@ export const context = style([
 ]);
 
 export const actions = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', alignItems: 'center', gap: vars.space[3] }),
 ]);
 
 export const reply = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.help,
     flex: 1,
@@ -69,7 +69,7 @@ export const reply = style([
 ]);
 
 export const publicIssue = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.help,
     display: 'flex',

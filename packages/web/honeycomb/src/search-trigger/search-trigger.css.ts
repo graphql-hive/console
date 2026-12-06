@@ -4,11 +4,11 @@ import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
 
 export const trigger = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...focusRing,
     ...transition('box-shadow'),
@@ -33,7 +33,7 @@ export const trigger = style([
 ]);
 
 export const label = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.bodyDense,
     flex: 1,

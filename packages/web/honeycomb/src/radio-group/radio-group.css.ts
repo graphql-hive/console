@@ -5,10 +5,10 @@ import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const group = recipe({
-  base: [reset.box, layered({ display: 'flex', minWidth: 0 })],
+  base: [resetStyles.box, layered({ display: 'flex', minWidth: 0 })],
   variants: {
     kind: {
       radio: layered({ gap: vars.space[3] }),
@@ -32,7 +32,7 @@ export const group = recipe({
 });
 
 export const card = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...transition('box-shadow', 'background-color'),
     display: 'flex',
@@ -62,7 +62,7 @@ export const card = style([
 ]);
 
 export const radio = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...focusRing,
     ...transition('background-color', 'box-shadow'),
@@ -90,7 +90,7 @@ export const radio = style([
 ]);
 
 export const dot = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...transition('transform', 'opacity'),
     width: '0.375rem',
@@ -106,7 +106,7 @@ export const dot = style([
 ]);
 
 export const option = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'inline-flex',
     alignItems: 'center',
@@ -119,7 +119,7 @@ export const option = style([
 ]);
 
 export const label = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.body,
     color: vars.text.primary,
@@ -130,12 +130,12 @@ export const label = style([
 ]);
 
 export const head = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', alignItems: 'center', gap: vars.space[2], minWidth: 0 }),
 ]);
 
 export const title = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.heading,
     minWidth: 0,
@@ -147,11 +147,11 @@ export const title = style([
 ]);
 
 export const content = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[1.5], minWidth: 0 }),
 ]);
 
 export const description = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.bodyDense, color: vars.text.secondary }),
 ]);

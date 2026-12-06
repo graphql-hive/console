@@ -146,7 +146,7 @@ Everything is vanilla-extract: `style`, `styleVariants`, and `recipe` from
 ```ts
 export const tag = recipe({
   base: [
-    reset.box,
+    resetStyles.box,
     layered({
       ...typography.tag,
       ...focusRing,
@@ -170,7 +170,7 @@ All honeycomb CSS sits in the global layers `hc.reset`, `hc.base` and `hc.compon
 that order in `styles/layers.css.ts`. The names are global so a host can place `hc` among its own
 layers. Unlayered host CSS wins over all of it, which is what lets a consumer restyle a component.
 
-- Every component rule goes through `layered()` (or `'@layer': { [layers.components]: ... }`), in
+- Every component rule goes through `layered()` (or `'@layer': { [layersStyles.components]: ... }`), in
   the base and in every variant. A rule left unlayered beats every layered one, including the
   variants meant to override it.
 - The styles in `foundations/foundations.css.ts` are for previews only and are unlayered.
@@ -178,7 +178,7 @@ layers. Unlayered host CSS wins over all of it, which is what lets a consumer re
 ### Reset
 
 Honeycomb can't count on a host's reset, so every element a component renders starts from
-`reset.box`, whatever tag it is: `border-box`, no margin, padding, border or background, and
+`resetStyles.box`, whatever tag it is: `border-box`, no margin, padding, border or background, and
 inherited color and font. Put it first in the `style([...])` or recipe `base` array.
 
 ### Tokens
@@ -195,7 +195,7 @@ inherited color and font. Put it first in the `style([...])` or recipe `base` ar
 | Helper                       | Use                                                                                                                     |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `layered(rule)`              | Puts a rule in `hc.components`                                                                                          |
-| `reset.box`                  | The reset class, first in every element's styles                                                                        |
+| `resetStyles.box`                  | The reset class, first in every element's styles                                                                        |
 | `focusRing`                  | The 2px focus ring. Spread into a layered rule                                                                          |
 | `truncate`                   | One line, cut off with an ellipsis. Spread into a layered rule                                                          |
 | `edge(color)`                | The 1px inside edge, as a `boxShadow` value or the first shadow in a list                                               |

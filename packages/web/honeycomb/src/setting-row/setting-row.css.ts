@@ -1,11 +1,11 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 import * as base from '../toggle/toggle.css';
 
 export const row = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     alignItems: 'center',
@@ -22,17 +22,17 @@ export const row = style([
 ]);
 
 export const text = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }),
 ]);
 
 export const title = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.bodyStrong, color: vars.text.primary }),
 ]);
 
 export const description = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.voiceBodyDense, color: vars.text.secondary }),
 ]);
 

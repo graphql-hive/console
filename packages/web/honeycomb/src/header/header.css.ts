@@ -2,10 +2,10 @@ import { vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const header = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     alignItems: 'center',
@@ -18,7 +18,7 @@ export const header = style([
 ]);
 
 export const home = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...focusRing,
     display: 'flex',
@@ -29,14 +29,14 @@ export const home = style([
 ]);
 
 export const context = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', alignItems: 'center', gap: vars.space[0.5] }),
 ]);
 
-export const spacer = style([reset.box, layered({ flex: 1 })]);
+export const spacer = style([resetStyles.box, layered({ flex: 1 })]);
 
 // The search gives way first when the bar runs out of room; the names truncate only after it.
 export const search = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flex: '0 1000 22.5rem', minWidth: '12rem' }),
 ]);

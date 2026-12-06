@@ -4,7 +4,7 @@ import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
 
 const current = '&[aria-current]';
@@ -34,7 +34,7 @@ const rowBase = layered({
 });
 
 export const item = style([
-  reset.box,
+  resetStyles.box,
   rowBase,
   layered({
     ...typography.body,
@@ -48,7 +48,7 @@ export const item = style([
 ]);
 
 export const itemIcon = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...transition('color'),
     display: 'flex',
@@ -62,7 +62,7 @@ export const itemIcon = style([
 ]);
 
 export const itemLabel = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...transition('opacity'),
     flex: 1,
@@ -76,7 +76,7 @@ export const itemLabel = style([
 ]);
 
 export const itemKey = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flex: 'none',
@@ -87,7 +87,7 @@ export const itemKey = style([
 ]);
 
 export const pageItem = style([
-  reset.box,
+  resetStyles.box,
   rowBase,
   layered({
     ...typography.bodyDense,
@@ -99,7 +99,7 @@ export const pageItem = style([
 ]);
 
 export const sidebar = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flexDirection: 'column',
@@ -119,7 +119,7 @@ export const sidebar = style([
 ]);
 
 export const toggle = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...transition('padding'),
     display: 'flex',
@@ -134,13 +134,13 @@ export const toggle = style([
 ]);
 
 export const flyout = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5], width: '12.5rem' }),
 ]);
 
 // A flyout page looks like a menu row: flat hover, and the current page on the selected fill.
 export const flyoutRow = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.body,
     ...focusRing,
@@ -165,16 +165,16 @@ export const flyoutRow = style([
 ]);
 
 export const list = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
 ]);
 
-export const entry = style([reset.box, layered({ display: 'flex', flexDirection: 'column' })]);
+export const entry = style([resetStyles.box, layered({ display: 'flex', flexDirection: 'column' })]);
 
-export const spacer = style([reset.box, layered({ flex: 1 })]);
+export const spacer = style([resetStyles.box, layered({ flex: 1 })]);
 
 export const divider = style([
-  reset.box,
+  resetStyles.box,
   layered({
     flex: 'none',
     height: '1px',
@@ -185,7 +185,7 @@ export const divider = style([
 
 // The page list opens by growing its grid row, so it can animate to a height it doesn't know.
 export const pagesWrap = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...transition('grid-template-rows'),
     display: 'grid',
@@ -198,7 +198,7 @@ export const pagesWrap = style([
 
 // Clips the list while it grows. The end padding leaves room for the current pill's shadow.
 export const pagesClip = style([
-  reset.box,
+  resetStyles.box,
   layered({
     minHeight: 0,
     marginInlineEnd: `calc(-1 * ${vars.space[1]})`,
@@ -209,7 +209,7 @@ export const pagesClip = style([
 ]);
 
 export const pages = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flexDirection: 'column',

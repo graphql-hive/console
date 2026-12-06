@@ -1,16 +1,16 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const message = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', alignItems: 'start', gap: vars.space[2.5] }),
 ]);
 
 // As tall as the body's first line, so the icon centers on it.
 export const icon = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flex: 'none',
@@ -22,7 +22,7 @@ export const icon = style([
 ]);
 
 export const text = style([
-  reset.box,
+  resetStyles.box,
   layered({
     display: 'flex',
     flex: 1,
@@ -34,6 +34,6 @@ export const text = style([
 ]);
 
 export const body = style([
-  reset.box,
+  resetStyles.box,
   layered({ ...typography.voiceBody, color: vars.text.secondary }),
 ]);

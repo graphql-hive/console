@@ -2,10 +2,10 @@ import { vars } from '@graphql-hive/design-tokens';
 import { recipe } from '@vanilla-extract/recipes';
 import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const card = recipe({
-  base: [reset.box, layered({ display: 'flex', flexDirection: 'column', gap: vars.space[2.5] })],
+  base: [resetStyles.box, layered({ display: 'flex', flexDirection: 'column', gap: vars.space[2.5] })],
   variants: {
     variant: {
       // The only surface that reaches outside its column: it hangs one step into the gutter on

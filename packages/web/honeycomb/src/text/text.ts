@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 import * as styles from './text.css';
 
 type Kebab<S extends string> = S extends `${infer Head}${infer Tail}`
@@ -27,7 +27,7 @@ const camel = (name: string) => name.replace(/-([a-z])/g, (_, char: string) => c
 
 export function Text({ variant = 'body', tone, render, children }: TextProps): ReactElement {
   const className = [
-    reset.box,
+    resetStyles.box,
     styles.variant[camel(variant) as keyof typeof styles.variant],
     tone && styles.tone[tone],
   ]

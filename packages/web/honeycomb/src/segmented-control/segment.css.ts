@@ -4,13 +4,13 @@ import { recipe } from '@vanilla-extract/recipes';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 // The track and its segments, shared by SegmentedControl and by Tabs drawn as a track.
 
 export const track = recipe({
   base: [
-    reset.box,
+    resetStyles.box,
     layered({
       position: 'relative',
       isolation: 'isolate',
@@ -29,7 +29,7 @@ const on = '&[data-active], &[data-pressed]';
 
 export const segment = recipe({
   base: [
-    reset.box,
+    resetStyles.box,
     layered({
       ...focusRing,
       ...transition('color'),
@@ -73,7 +73,7 @@ export const segment = recipe({
 // `--active-tab-*` variables (Base UI's Tabs sets them; SegmentedControl measures its own), so it
 // slides when the selection changes.
 export const thumb = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...transition('transform', 'width'),
     position: 'absolute',

@@ -3,11 +3,11 @@ import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const kbd = recipe({
   base: [
-    reset.box,
+    resetStyles.box,
     layered({
       display: 'inline-flex',
       flex: 'none',
@@ -46,8 +46,8 @@ export const kbd = recipe({
 });
 
 export const combo = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'inline-flex', flex: 'none', alignItems: 'center', gap: vars.space[1] }),
 ]);
 
-export const then = style([reset.box, layered({ ...typography.help, color: vars.text.tertiary })]);
+export const then = style([resetStyles.box, layered({ ...typography.help, color: vars.text.tertiary })]);

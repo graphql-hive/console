@@ -1,6 +1,6 @@
 import { vars } from '@graphql-hive/design-tokens';
 import type { StyleRule } from '@vanilla-extract/css';
-import * as layers from './layers.css';
+import { layersStyles } from './layers.css';
 
 /** A step of the spacing scale: 1 is 4px, 1.5 is 6px, 12 is 48px. */
 export type Space = keyof typeof vars.space;
@@ -11,7 +11,7 @@ export function gapVariants<Step extends Space = Space>(
 ): Record<Step, StyleRule> {
   const variants = {} as Record<Step, StyleRule>;
   for (const step of steps) {
-    variants[step] = { '@layer': { [layers.components]: { gap: vars.space[step] } } };
+    variants[step] = { '@layer': { [layersStyles.components]: { gap: vars.space[step] } } };
   }
   return variants;
 }

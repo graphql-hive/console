@@ -2,10 +2,10 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { dotStyles } from '../styles/dot.css';
 import { layered } from '../styles/layered';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 export const status = style([
-  reset.box,
+  resetStyles.box,
   layered({
     ...typography.bodyDense,
     display: 'inline-flex',

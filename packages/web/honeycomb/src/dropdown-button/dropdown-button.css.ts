@@ -5,14 +5,14 @@ import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import * as reset from '../styles/reset.css';
+import { resetStyles } from '../styles/reset.css';
 
 const hover = '&:hover:not([data-disabled])';
 // The button keeps its hover fill and takes an edge while the menu it opened is showing.
 const open = '&:is([aria-expanded="true"], [data-popup-open])';
 export const button = recipe({
   base: [
-    reset.box,
+    resetStyles.box,
     layered({
       ...focusRing,
       ...transition('background-color', 'box-shadow'),
@@ -67,16 +67,16 @@ export const button = recipe({
 });
 
 export const icon = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flex: 'none', color: vars.text.secondary }),
 ]);
 
 export const label = style([
-  reset.box,
+  resetStyles.box,
   layered({ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }),
 ]);
 
 export const caret = style([
-  reset.box,
+  resetStyles.box,
   layered({ display: 'flex', flex: 'none', color: vars.text.tertiary }),
 ]);
