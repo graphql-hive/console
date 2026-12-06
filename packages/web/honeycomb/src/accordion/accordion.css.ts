@@ -5,19 +5,6 @@ import { layered } from '../styles/layered';
 import { steadyTransition, transition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
 
-const root = style([resetStyles.box, layered({ display: 'flex', flexDirection: 'column' })]);
-
-const item = style([
-  resetStyles.box,
-  layered({
-    // The rule sits under the content, as Figma's stroke does.
-    paddingBlockEnd: '1px',
-    boxShadow: `inset 0 -1px 0 ${vars.border.subtle}`,
-  }),
-]);
-
-const header = style([resetStyles.box]);
-
 const trigger = style([
   resetStyles.box,
   layered({
@@ -38,37 +25,50 @@ const trigger = style([
   }),
 ]);
 
-const caret = style([
-  resetStyles.box,
-  layered({
-    ...transition('transform'),
-    display: 'inline-flex',
-    flex: 'none',
-    selectors: {
-      [`${trigger}[data-panel-open] &`]: { transform: 'rotate(90deg)' },
-    },
-  }),
-]);
+export const accordionStyles = {
+  root: style([resetStyles.box, layered({ display: 'flex', flexDirection: 'column' })]),
 
-const title = style([resetStyles.box, layered({ flex: 1, minWidth: 0 })]);
+  item: style([
+    resetStyles.box,
+    layered({
+      // The rule sits under the content, as Figma's stroke does.
+      paddingBlockEnd: '1px',
+      boxShadow: `inset 0 -1px 0 ${vars.border.subtle}`,
+    }),
+  ]),
 
-const meta = style([resetStyles.box, layered({ flex: 'none', color: vars.text.secondary })]);
+  header: style([resetStyles.box]),
+  trigger,
 
-const panel = style([
-  resetStyles.box,
-  layered({
-    ...steadyTransition('height'),
-    height: 'var(--accordion-panel-height)',
-    overflow: 'hidden',
-    selectors: {
-      '&[data-starting-style], &[data-ending-style]': { height: 0 },
-    },
-  }),
-]);
+  caret: style([
+    resetStyles.box,
+    layered({
+      ...transition('transform'),
+      display: 'inline-flex',
+      flex: 'none',
+      selectors: {
+        [`${trigger}[data-panel-open] &`]: { transform: 'rotate(90deg)' },
+      },
+    }),
+  ]),
 
-const content = style([
-  resetStyles.box,
-  layered({ paddingBlockEnd: vars.space[2], paddingInlineStart: vars.space[6] }),
-]);
+  title: style([resetStyles.box, layered({ flex: 1, minWidth: 0 })]),
+  meta: style([resetStyles.box, layered({ flex: 'none', color: vars.text.secondary })]),
 
-export const accordionStyles = { root, item, header, trigger, caret, title, meta, panel, content };
+  panel: style([
+    resetStyles.box,
+    layered({
+      ...steadyTransition('height'),
+      height: 'var(--accordion-panel-height)',
+      overflow: 'hidden',
+      selectors: {
+        '&[data-starting-style], &[data-ending-style]': { height: 0 },
+      },
+    }),
+  ]),
+
+  content: style([
+    resetStyles.box,
+    layered({ paddingBlockEnd: vars.space[2], paddingInlineStart: vars.space[6] }),
+  ]),
+};

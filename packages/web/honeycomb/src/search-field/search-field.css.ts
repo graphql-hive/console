@@ -7,81 +7,81 @@ import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
 
-const field = recipe({
-  base: [
+export const searchFieldStyles = {
+  field: recipe({
+    base: [
+      resetStyles.box,
+      layered({
+        ...typography.body,
+        ...transition('box-shadow'),
+        display: 'flex',
+        alignItems: 'center',
+        gap: vars.space[2],
+        height: '2rem',
+        paddingInline: vars.space[2.5],
+        borderRadius: vars.radius.md,
+        color: vars.text.tertiary,
+        cursor: 'text',
+      }),
+    ],
+    variants: {
+      variant: {
+        plain: {},
+        inset: layered({
+          background: vars.bg.inset,
+          selectors: { '&:focus-within': { boxShadow: edge(vars.border.control) } },
+        }),
+        raised: layered({
+          ...typography.bodyDense,
+          paddingInline: `${vars.space[2.5]} ${vars.space[2]}`,
+          background: vars.bg.surface,
+          boxShadow: vars.shadow.lift,
+          selectors: {
+            '&:focus-within': { boxShadow: `${edge(vars.border.control)}, ${vars.shadow.lift}` },
+          },
+        }),
+        bar: layered({
+          height: '2.75rem',
+          paddingInline: vars.space[4],
+          borderRadius: 0,
+          boxShadow: `inset 0 -1px 0 ${vars.border.default}`,
+        }),
+      },
+    },
+  }),
+
+  input: style([
     resetStyles.box,
     layered({
-      ...typography.body,
-      ...transition('box-shadow'),
-      display: 'flex',
-      alignItems: 'center',
-      gap: vars.space[2],
-      height: '2rem',
-      paddingInline: vars.space[2.5],
-      borderRadius: vars.radius.md,
-      color: vars.text.tertiary,
-      cursor: 'text',
+      flex: 1,
+      minWidth: 0,
+      outline: 0,
+      color: vars.text.primary,
+      textOverflow: 'ellipsis',
+      selectors: {
+        '&::placeholder': { color: vars.text.tertiary },
+      },
     }),
-  ],
-  variants: {
-    variant: {
-      plain: {},
-      inset: layered({
-        background: vars.bg.inset,
-        selectors: { '&:focus-within': { boxShadow: edge(vars.border.control) } },
-      }),
-      raised: layered({
-        ...typography.bodyDense,
-        paddingInline: `${vars.space[2.5]} ${vars.space[2]}`,
-        background: vars.bg.surface,
-        boxShadow: vars.shadow.lift,
-        selectors: {
-          '&:focus-within': { boxShadow: `${edge(vars.border.control)}, ${vars.shadow.lift}` },
-        },
-      }),
-      bar: layered({
-        height: '2.75rem',
-        paddingInline: vars.space[4],
-        borderRadius: 0,
-        boxShadow: `inset 0 -1px 0 ${vars.border.default}`,
-      }),
-    },
-  },
-});
+  ]),
 
-const input = style([
-  resetStyles.box,
-  layered({
-    flex: 1,
-    minWidth: 0,
-    outline: 0,
-    color: vars.text.primary,
-    textOverflow: 'ellipsis',
-    selectors: {
-      '&::placeholder': { color: vars.text.tertiary },
-    },
-  }),
-]);
+  count: style([
+    resetStyles.box,
+    layered({ ...typography.codeSmall, flex: 'none', whiteSpace: 'nowrap' }),
+  ]),
 
-const count = style([
-  resetStyles.box,
-  layered({ ...typography.codeSmall, flex: 'none', whiteSpace: 'nowrap' }),
-]);
-
-const clear = style([
-  resetStyles.box,
-  layered({
-    ...focusRing,
-    ...transition('color'),
-    display: 'flex',
-    flex: 'none',
-    borderRadius: vars.radius.xs,
-    cursor: 'pointer',
-    selectors: {
-      ...focusRing.selectors,
-      '&:hover': { color: vars.text.primary },
-    },
-  }),
-]);
-
-export const searchFieldStyles = { field, input, count, clear };
+  clear: style([
+    resetStyles.box,
+    layered({
+      ...focusRing,
+      ...transition('color'),
+      display: 'flex',
+      flex: 'none',
+      borderRadius: vars.radius.xs,
+      cursor: 'pointer',
+      selectors: {
+        ...focusRing.selectors,
+        '&:hover': { color: vars.text.primary },
+      },
+    }),
+  ]),
+};

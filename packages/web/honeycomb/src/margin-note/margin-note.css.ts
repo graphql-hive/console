@@ -14,26 +14,23 @@ const base = style([
   }),
 ]);
 
-const note = styleVariants({
-  accent: [base, layered({ boxShadow: `inset 2px 0 0 ${vars.accent.line}` })],
-  neutral: [base, layered({ boxShadow: `inset 1px 0 0 ${vars.border.default}` })],
-});
-
-const title = style([
-  resetStyles.box,
-  layered({ ...typography.overline, color: vars.text.tertiary }),
-]);
-
-const body = style([
-  resetStyles.box,
-  layered({
-    ...typography.voiceBodyDense,
-    display: 'flex',
-    flexDirection: 'column',
-    alignSelf: 'stretch',
-    gap: vars.space[2],
-    color: vars.text.secondary,
+export const marginNoteStyles = {
+  note: styleVariants({
+    accent: [base, layered({ boxShadow: `inset 2px 0 0 ${vars.accent.line}` })],
+    neutral: [base, layered({ boxShadow: `inset 1px 0 0 ${vars.border.default}` })],
   }),
-]);
 
-export const marginNoteStyles = { note, title, body };
+  title: style([resetStyles.box, layered({ ...typography.overline, color: vars.text.tertiary })]),
+
+  body: style([
+    resetStyles.box,
+    layered({
+      ...typography.voiceBodyDense,
+      display: 'flex',
+      flexDirection: 'column',
+      alignSelf: 'stretch',
+      gap: vars.space[2],
+      color: vars.text.secondary,
+    }),
+  ]),
+};

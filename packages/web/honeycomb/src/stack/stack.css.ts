@@ -3,12 +3,12 @@ import { gapVariants } from '../styles/space';
 import { layersStyles } from '../styles/layers.css';
 import { resetStyles } from '../styles/reset.css';
 
-const stack = recipe({
-  base: [
-    resetStyles.box,
-    { '@layer': { [layersStyles.components]: { display: 'flex', flexDirection: 'column' } } },
-  ],
-  variants: { gap: gapVariants() },
-});
-
-export const stackStyles = { stack };
+export const stackStyles = {
+  stack: recipe({
+    base: [
+      resetStyles.box,
+      { '@layer': { [layersStyles.components]: { display: 'flex', flexDirection: 'column' } } },
+    ],
+    variants: { gap: gapVariants() },
+  }),
+};

@@ -144,26 +144,26 @@ Everything is vanilla-extract: `style`, `styleVariants`, and `recipe` from
 (lint bans the last two).
 
 ```ts
-const tag = recipe({
-  base: [
-    resetStyles.box,
-    layered({
-      ...typography.tag,
-      ...focusRing,
-      ...transition('background-color'),
-      display: 'inline-flex',
-      gap: vars.space[1],
-      borderRadius: vars.radius.sm
-    })
-  ],
-  variants: {
-    tone: {
-      neutral: layered({ background: vars.fill.neutral, color: vars.text.secondary })
+export const tagStyles = {
+  tag: recipe({
+    base: [
+      resetStyles.box,
+      layered({
+        ...typography.tag,
+        ...focusRing,
+        ...transition('background-color'),
+        display: 'inline-flex',
+        gap: vars.space[1],
+        borderRadius: vars.radius.sm
+      })
+    ],
+    variants: {
+      tone: {
+        neutral: layered({ background: vars.fill.neutral, color: vars.text.secondary })
+      }
     }
-  }
-})
-
-export const tagStyles = { tag }
+  })
+}
 ```
 
 ```tsx
@@ -228,10 +228,10 @@ layered({
 ### Conventions
 
 - **One export per style file**: `<fileName>Styles` (`menu-panel.css.ts` → `menuPanelStyles`,
-  `sidebar.preview.css.ts` → `sidebarPreviewStyles`), imported by name, never `import * as`. Each
-  style stays a local `const`; list them in the object on the file's last line instead of writing
-  them inside it, which keeps the dev class names short (`button_segment`, not
-  `button_buttonStyles_segment`).
+  `sidebar.preview.css.ts` → `sidebarPreviewStyles`), imported by name, never `import * as`. Write
+  each style inside the object. Helpers, and a style that another style in the file refers to (as
+  `${item}:hover &` or in a `style([...])` array), are `const`s above it; list the style in the
+  object by name. Dev class names carry the object name (`button_buttonStyles_segment`).
 - **Edges are inset box-shadows**, not borders: `boxShadow: edge(vars.border.default)`, or
   `` `${edge(vars.border.default)}, ${vars.shadow.popover}` `` with another shadow. That matches an
   inside stroke in Figma and keeps the edge out of the box's size.

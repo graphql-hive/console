@@ -3,12 +3,12 @@ import { gapVariants } from '../styles/space';
 import { layersStyles } from '../styles/layers.css';
 import { resetStyles } from '../styles/reset.css';
 
-const row = recipe({
-  base: [
-    resetStyles.box,
-    { '@layer': { [layersStyles.components]: { display: 'flex', alignItems: 'center' } } },
-  ],
-  variants: { gap: gapVariants() },
-});
-
-export const rowStyles = { row };
+export const rowStyles = {
+  row: recipe({
+    base: [
+      resetStyles.box,
+      { '@layer': { [layersStyles.components]: { display: 'flex', alignItems: 'center' } } },
+    ],
+    variants: { gap: gapVariants() },
+  }),
+};

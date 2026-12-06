@@ -4,41 +4,41 @@ import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-const header = style([
-  resetStyles.box,
-  layered({
-    display: 'flex',
-    alignItems: 'center',
-    gap: vars.space[3],
-    height: '3.5rem',
-    paddingInline: `${vars.space[7]} ${vars.space[10]}`,
-    background: vars.bg.canvas,
-    boxShadow: `inset 0 -1px 0 0 ${vars.border.subtle}`,
-  }),
-]);
+export const headerStyles = {
+  header: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      alignItems: 'center',
+      gap: vars.space[3],
+      height: '3.5rem',
+      paddingInline: `${vars.space[7]} ${vars.space[10]}`,
+      background: vars.bg.canvas,
+      boxShadow: `inset 0 -1px 0 0 ${vars.border.subtle}`,
+    }),
+  ]),
 
-const home = style([
-  resetStyles.box,
-  layered({
-    ...focusRing,
-    display: 'flex',
-    flex: 'none',
-    borderRadius: vars.radius.xs,
-    color: vars.text.primary,
-  }),
-]);
+  home: style([
+    resetStyles.box,
+    layered({
+      ...focusRing,
+      display: 'flex',
+      flex: 'none',
+      borderRadius: vars.radius.xs,
+      color: vars.text.primary,
+    }),
+  ]),
 
-const context = style([
-  resetStyles.box,
-  layered({ display: 'flex', alignItems: 'center', gap: vars.space[0.5] }),
-]);
+  context: style([
+    resetStyles.box,
+    layered({ display: 'flex', alignItems: 'center', gap: vars.space[0.5] }),
+  ]),
 
-const spacer = style([resetStyles.box, layered({ flex: 1 })]);
+  spacer: style([resetStyles.box, layered({ flex: 1 })]),
 
-// The search gives way first when the bar runs out of room; the names truncate only after it.
-const search = style([
-  resetStyles.box,
-  layered({ display: 'flex', flex: '0 1000 22.5rem', minWidth: '12rem' }),
-]);
-
-export const headerStyles = { header, home, context, spacer, search };
+  // The search gives way first when the bar runs out of room; the names truncate only after it.
+  search: style([
+    resetStyles.box,
+    layered({ display: 'flex', flex: '0 1000 22.5rem', minWidth: '12rem' }),
+  ]),
+};

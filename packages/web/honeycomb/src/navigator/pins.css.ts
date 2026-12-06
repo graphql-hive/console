@@ -7,57 +7,6 @@ import { transition } from '../styles/motion';
 import { truncate } from '../styles/truncate';
 import { resetStyles } from '../styles/reset.css';
 
-const controls = style([
-  resetStyles.box,
-  layered({
-    display: 'flex',
-    flex: 'none',
-    alignItems: 'center',
-    gap: vars.space[2],
-    paddingBlock: vars.space[2.5],
-    paddingInline: vars.space[4],
-    borderBottom: `1px solid ${vars.border.subtle}`,
-  }),
-]);
-
-const showBy = style([
-  resetStyles.box,
-  layered({ ...typography.help, color: vars.text.secondary }),
-]);
-
-const spacer = style([resetStyles.box, layered({ flex: 1 })]);
-
-const list = style([
-  resetStyles.box,
-  layered({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: vars.space[2],
-    maxHeight: '38rem',
-    paddingBlock: `${vars.space[1]} ${vars.space[2]}`,
-    paddingInline: vars.space[2],
-    overflowY: 'auto',
-  }),
-]);
-
-// On top of the Menu's highlight group: the edge, and no padding above the header.
-const card = style([
-  resetStyles.box,
-  layered({
-    flex: 'none',
-    gap: vars.space[0.5],
-    ...transition('box-shadow', 'opacity'),
-    paddingBlockStart: 0,
-    boxShadow: edge(vars.border.subtle),
-    selectors: {
-      // The padding under the header is for the rows.
-      '&[data-collapsed]': { paddingBlockEnd: 0 },
-      '&[data-drop-target]': { boxShadow: `inset 0 0 0 2px ${vars.focus.ring}` },
-      '&[data-dragging]': { opacity: 0.5 },
-    },
-  }),
-]);
-
 const header = style([
   resetStyles.box,
   layered({
@@ -77,35 +26,6 @@ const header = style([
 
 const headerText = { ...typography.overline, color: vars.text.secondary };
 
-const toggle = style([
-  resetStyles.box,
-  layered({
-    ...headerText,
-    display: 'flex',
-    flex: 1,
-    alignItems: 'center',
-    alignSelf: 'stretch',
-    gap: vars.space[1.5],
-    minWidth: 0,
-    outline: 0,
-    textAlign: 'start',
-    cursor: 'pointer',
-  }),
-]);
-
-const fixedName = style([
-  resetStyles.box,
-  layered({ ...headerText, display: 'flex', flex: 1, alignItems: 'center', gap: vars.space[1.5] }),
-]);
-
-// Where a group has its caret, so every header's name starts at the same place.
-const caret = style([
-  resetStyles.box,
-  layered({ display: 'flex', flex: 'none', width: '0.75rem', color: vars.text.secondary }),
-]);
-
-const name = style([resetStyles.box, layered(truncate)]);
-
 const nameBox = {
   ...headerText,
   gridArea: '1 / 1',
@@ -113,52 +33,6 @@ const nameBox = {
   paddingBlock: vars.space[0.5],
   paddingInline: vars.space[1.5],
 };
-
-// The field is as wide as its text: a hidden copy of the text sizes the box they share.
-const nameSizer = style([resetStyles.box, layered({ display: 'inline-grid', minWidth: 0 })]);
-
-const nameMirror = style([
-  resetStyles.box,
-  layered({ ...nameBox, visibility: 'hidden', whiteSpace: 'pre' }),
-]);
-
-const nameField = style([
-  resetStyles.box,
-  layered({
-    ...nameBox,
-    width: '100%',
-    borderRadius: vars.radius.xs,
-    outline: 0,
-    background: vars.bg.raised,
-    boxShadow: edge(vars.focus.ring),
-    selectors: {
-      '&::selection': { background: vars.focus.ring, color: vars.bg.raised },
-    },
-  }),
-]);
-
-const more = style([
-  resetStyles.box,
-  layered({
-    ...focusRing,
-    ...transition('opacity'),
-    display: 'flex',
-    flex: 'none',
-    borderRadius: vars.radius.xs,
-    color: vars.text.secondary,
-    opacity: 0.35,
-    cursor: 'pointer',
-    selectors: {
-      ...focusRing.selectors,
-      [`${header}:hover &, ${header}:focus-within &, &[data-popup-open]`]: { opacity: 1 },
-    },
-  }),
-]);
-
-const rows = style([
-  resetStyles.box,
-  layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
-]);
 
 /** On top of the Menu's row. */
 const pin = style([
@@ -168,85 +42,196 @@ const pin = style([
   }),
 ]);
 
-/** Where a dragged pin would land. */
-const insertion = style([
-  resetStyles.box,
-  layered({ flex: 'none', height: '2px', background: vars.focus.ring }),
-]);
-
-/** Where a dragged group would land: centered in the gap between two cards, taking no room. */
-const groupInsertion = style([
-  resetStyles.box,
-  layered({
-    flex: 'none',
-    height: '2px',
-    marginBlock: `calc((${vars.space[2]} + 2px) / -2)`,
-    background: vars.focus.ring,
-  }),
-]);
-
-// The pointer is on a pin that can be dragged. A pin the keyboard is on keeps its icon.
-const leadIcon = style([
-  resetStyles.box,
-  layered({
-    display: 'flex',
-    selectors: {
-      [`${pin}[data-movable]:is([data-highlighted], [data-dragging]) &`]: { display: 'none' },
-      [`[data-keyboard] ${pin}[data-movable][data-highlighted]:not([data-dragging]) &`]: {
-        display: 'flex',
-      },
-    },
-  }),
-]);
-
-/** Takes the icon's place on a hovered pin that can be dragged. The only place a drag starts. */
-const grip = style([
-  resetStyles.box,
-  layered({
-    display: 'none',
-    cursor: 'grab',
-    selectors: {
-      [`${pin}[data-movable]:is([data-highlighted], [data-dragging]) &`]: { display: 'flex' },
-      [`[data-keyboard] ${pin}[data-movable][data-highlighted]:not([data-dragging]) &`]: {
-        display: 'none',
-      },
-      '&:active': { cursor: 'grabbing' },
-    },
-  }),
-]);
-
-const dropArea = style([
-  resetStyles.box,
-  layered({
-    ...typography.bodyDense,
-    paddingBlock: vars.space[3],
-    border: `1px dashed ${vars.border.default}`,
-    borderRadius: vars.radius.md,
-    color: vars.text.tertiary,
-    textAlign: 'center',
-  }),
-]);
-
 export const pinsStyles = {
-  controls,
-  showBy,
-  spacer,
-  list,
-  card,
+  controls: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flex: 'none',
+      alignItems: 'center',
+      gap: vars.space[2],
+      paddingBlock: vars.space[2.5],
+      paddingInline: vars.space[4],
+      borderBottom: `1px solid ${vars.border.subtle}`,
+    }),
+  ]),
+
+  showBy: style([resetStyles.box, layered({ ...typography.help, color: vars.text.secondary })]),
+
+  spacer: style([resetStyles.box, layered({ flex: 1 })]),
+
+  list: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flexDirection: 'column',
+      gap: vars.space[2],
+      maxHeight: '38rem',
+      paddingBlock: `${vars.space[1]} ${vars.space[2]}`,
+      paddingInline: vars.space[2],
+      overflowY: 'auto',
+    }),
+  ]),
+
+  // On top of the Menu's highlight group: the edge, and no padding above the header.
+  card: style([
+    resetStyles.box,
+    layered({
+      flex: 'none',
+      gap: vars.space[0.5],
+      ...transition('box-shadow', 'opacity'),
+      paddingBlockStart: 0,
+      boxShadow: edge(vars.border.subtle),
+      selectors: {
+        // The padding under the header is for the rows.
+        '&[data-collapsed]': { paddingBlockEnd: 0 },
+        '&[data-drop-target]': { boxShadow: `inset 0 0 0 2px ${vars.focus.ring}` },
+        '&[data-dragging]': { opacity: 0.5 },
+      },
+    }),
+  ]),
+
   header,
-  toggle,
-  fixedName,
-  caret,
-  name,
-  nameSizer,
-  nameMirror,
-  nameField,
-  more,
-  rows,
+
+  toggle: style([
+    resetStyles.box,
+    layered({
+      ...headerText,
+      display: 'flex',
+      flex: 1,
+      alignItems: 'center',
+      alignSelf: 'stretch',
+      gap: vars.space[1.5],
+      minWidth: 0,
+      outline: 0,
+      textAlign: 'start',
+      cursor: 'pointer',
+    }),
+  ]),
+
+  fixedName: style([
+    resetStyles.box,
+    layered({
+      ...headerText,
+      display: 'flex',
+      flex: 1,
+      alignItems: 'center',
+      gap: vars.space[1.5],
+    }),
+  ]),
+
+  // Where a group has its caret, so every header's name starts at the same place.
+  caret: style([
+    resetStyles.box,
+    layered({ display: 'flex', flex: 'none', width: '0.75rem', color: vars.text.secondary }),
+  ]),
+
+  name: style([resetStyles.box, layered(truncate)]),
+
+  // The field is as wide as its text: a hidden copy of the text sizes the box they share.
+  nameSizer: style([resetStyles.box, layered({ display: 'inline-grid', minWidth: 0 })]),
+
+  nameMirror: style([
+    resetStyles.box,
+    layered({ ...nameBox, visibility: 'hidden', whiteSpace: 'pre' }),
+  ]),
+
+  nameField: style([
+    resetStyles.box,
+    layered({
+      ...nameBox,
+      width: '100%',
+      borderRadius: vars.radius.xs,
+      outline: 0,
+      background: vars.bg.raised,
+      boxShadow: edge(vars.focus.ring),
+      selectors: {
+        '&::selection': { background: vars.focus.ring, color: vars.bg.raised },
+      },
+    }),
+  ]),
+
+  more: style([
+    resetStyles.box,
+    layered({
+      ...focusRing,
+      ...transition('opacity'),
+      display: 'flex',
+      flex: 'none',
+      borderRadius: vars.radius.xs,
+      color: vars.text.secondary,
+      opacity: 0.35,
+      cursor: 'pointer',
+      selectors: {
+        ...focusRing.selectors,
+        [`${header}:hover &, ${header}:focus-within &, &[data-popup-open]`]: { opacity: 1 },
+      },
+    }),
+  ]),
+
+  rows: style([
+    resetStyles.box,
+    layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
+  ]),
+
   pin,
-  insertion,
-  groupInsertion,
-  leadIcon,
-  grip,
-  dropArea,
+
+  /** Where a dragged pin would land. */
+  insertion: style([
+    resetStyles.box,
+    layered({ flex: 'none', height: '2px', background: vars.focus.ring }),
+  ]),
+
+  /** Where a dragged group would land: centered in the gap between two cards, taking no room. */
+  groupInsertion: style([
+    resetStyles.box,
+    layered({
+      flex: 'none',
+      height: '2px',
+      marginBlock: `calc((${vars.space[2]} + 2px) / -2)`,
+      background: vars.focus.ring,
+    }),
+  ]),
+
+  // The pointer is on a pin that can be dragged. A pin the keyboard is on keeps its icon.
+  leadIcon: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      selectors: {
+        [`${pin}[data-movable]:is([data-highlighted], [data-dragging]) &`]: { display: 'none' },
+        [`[data-keyboard] ${pin}[data-movable][data-highlighted]:not([data-dragging]) &`]: {
+          display: 'flex',
+        },
+      },
+    }),
+  ]),
+
+  /** Takes the icon's place on a hovered pin that can be dragged. The only place a drag starts. */
+  grip: style([
+    resetStyles.box,
+    layered({
+      display: 'none',
+      cursor: 'grab',
+      selectors: {
+        [`${pin}[data-movable]:is([data-highlighted], [data-dragging]) &`]: { display: 'flex' },
+        [`[data-keyboard] ${pin}[data-movable][data-highlighted]:not([data-dragging]) &`]: {
+          display: 'none',
+        },
+        '&:active': { cursor: 'grabbing' },
+      },
+    }),
+  ]),
+
+  dropArea: style([
+    resetStyles.box,
+    layered({
+      ...typography.bodyDense,
+      paddingBlock: vars.space[3],
+      border: `1px dashed ${vars.border.default}`,
+      borderRadius: vars.radius.md,
+      color: vars.text.tertiary,
+      textAlign: 'center',
+    }),
+  ]),
 };

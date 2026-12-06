@@ -7,30 +7,6 @@ import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
 
-const group = recipe({
-  base: [resetStyles.box, layered({ display: 'flex', minWidth: 0 })],
-  variants: {
-    kind: {
-      radio: layered({ gap: vars.space[3] }),
-      card: layered({ gap: vars.space[3] }),
-    },
-    direction: {
-      column: layered({ flexDirection: 'column', alignItems: 'flex-start' }),
-      row: layered({ flexDirection: 'row', flexWrap: 'wrap', columnGap: vars.space[4] }),
-    },
-  },
-  compoundVariants: [
-    {
-      variants: { kind: 'card', direction: 'column' },
-      style: layered({ alignItems: 'stretch' }),
-    },
-    {
-      variants: { kind: 'card', direction: 'row' },
-      style: layered({ flexWrap: 'nowrap', alignItems: 'stretch', columnGap: vars.space[3] }),
-    },
-  ],
-});
-
 const card = style([
   resetStyles.box,
   layered({
@@ -61,50 +37,6 @@ const card = style([
   }),
 ]);
 
-const radio = style([
-  resetStyles.box,
-  layered({
-    ...focusRing,
-    ...transition('background-color', 'box-shadow'),
-    display: 'inline-flex',
-    flex: 'none',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '1rem',
-    height: '1rem',
-    borderRadius: vars.radius.full,
-    background: vars.bg.surface,
-    boxShadow: edge(vars.border.control),
-    cursor: 'pointer',
-    selectors: {
-      ...focusRing.selectors,
-      '&[data-checked]': {
-        background: vars.fill.primary,
-        boxShadow: edge(vars.fill.primaryEdge),
-      },
-      '&[data-disabled]': { opacity: 0.5, cursor: 'not-allowed' },
-      // In a card the ring goes around the card.
-      [`${card} &:focus-visible`]: { outlineColor: 'transparent' },
-    },
-  }),
-]);
-
-const dot = style([
-  resetStyles.box,
-  layered({
-    ...transition('transform', 'opacity'),
-    width: '0.375rem',
-    height: '0.375rem',
-    borderRadius: vars.radius.full,
-    background: vars.on.primary,
-    opacity: 0,
-    transform: 'scale(0.5)',
-    selectors: {
-      '&[data-checked]': { opacity: 1, transform: 'none' },
-    },
-  }),
-]);
-
 const option = style([
   resetStyles.box,
   layered({
@@ -118,53 +50,114 @@ const option = style([
   }),
 ]);
 
-const label = style([
-  resetStyles.box,
-  layered({
-    ...typography.body,
-    color: vars.text.primary,
-    selectors: {
-      [`${option}:has([data-disabled]) &`]: { color: vars.text.disabled },
-    },
-  }),
-]);
-
-const head = style([
-  resetStyles.box,
-  layered({ display: 'flex', alignItems: 'center', gap: vars.space[2], minWidth: 0 }),
-]);
-
-const title = style([
-  resetStyles.box,
-  layered({
-    ...typography.heading,
-    minWidth: 0,
-    color: vars.text.primary,
-    selectors: {
-      [`${card}:has([data-disabled]) &`]: { color: vars.text.secondary },
-    },
-  }),
-]);
-
-const content = style([
-  resetStyles.box,
-  layered({ display: 'flex', flexDirection: 'column', gap: vars.space[1.5], minWidth: 0 }),
-]);
-
-const description = style([
-  resetStyles.box,
-  layered({ ...typography.bodyDense, color: vars.text.secondary }),
-]);
-
 export const radioGroupStyles = {
-  group,
+  group: recipe({
+    base: [resetStyles.box, layered({ display: 'flex', minWidth: 0 })],
+    variants: {
+      kind: {
+        radio: layered({ gap: vars.space[3] }),
+        card: layered({ gap: vars.space[3] }),
+      },
+      direction: {
+        column: layered({ flexDirection: 'column', alignItems: 'flex-start' }),
+        row: layered({ flexDirection: 'row', flexWrap: 'wrap', columnGap: vars.space[4] }),
+      },
+    },
+    compoundVariants: [
+      {
+        variants: { kind: 'card', direction: 'column' },
+        style: layered({ alignItems: 'stretch' }),
+      },
+      {
+        variants: { kind: 'card', direction: 'row' },
+        style: layered({ flexWrap: 'nowrap', alignItems: 'stretch', columnGap: vars.space[3] }),
+      },
+    ],
+  }),
+
   card,
-  radio,
-  dot,
+
+  radio: style([
+    resetStyles.box,
+    layered({
+      ...focusRing,
+      ...transition('background-color', 'box-shadow'),
+      display: 'inline-flex',
+      flex: 'none',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: '1rem',
+      height: '1rem',
+      borderRadius: vars.radius.full,
+      background: vars.bg.surface,
+      boxShadow: edge(vars.border.control),
+      cursor: 'pointer',
+      selectors: {
+        ...focusRing.selectors,
+        '&[data-checked]': {
+          background: vars.fill.primary,
+          boxShadow: edge(vars.fill.primaryEdge),
+        },
+        '&[data-disabled]': { opacity: 0.5, cursor: 'not-allowed' },
+        // In a card the ring goes around the card.
+        [`${card} &:focus-visible`]: { outlineColor: 'transparent' },
+      },
+    }),
+  ]),
+
+  dot: style([
+    resetStyles.box,
+    layered({
+      ...transition('transform', 'opacity'),
+      width: '0.375rem',
+      height: '0.375rem',
+      borderRadius: vars.radius.full,
+      background: vars.on.primary,
+      opacity: 0,
+      transform: 'scale(0.5)',
+      selectors: {
+        '&[data-checked]': { opacity: 1, transform: 'none' },
+      },
+    }),
+  ]),
+
   option,
-  label,
-  head,
-  title,
-  content,
-  description,
+
+  label: style([
+    resetStyles.box,
+    layered({
+      ...typography.body,
+      color: vars.text.primary,
+      selectors: {
+        [`${option}:has([data-disabled]) &`]: { color: vars.text.disabled },
+      },
+    }),
+  ]),
+
+  head: style([
+    resetStyles.box,
+    layered({ display: 'flex', alignItems: 'center', gap: vars.space[2], minWidth: 0 }),
+  ]),
+
+  title: style([
+    resetStyles.box,
+    layered({
+      ...typography.heading,
+      minWidth: 0,
+      color: vars.text.primary,
+      selectors: {
+        [`${card}:has([data-disabled]) &`]: { color: vars.text.secondary },
+      },
+    }),
+  ]),
+
+  content: style([
+    resetStyles.box,
+    layered({ display: 'flex', flexDirection: 'column', gap: vars.space[1.5], minWidth: 0 }),
+  ]),
+
+  description: style([
+    resetStyles.box,
+    layered({ ...typography.bodyDense, color: vars.text.secondary }),
+  ]),
 };

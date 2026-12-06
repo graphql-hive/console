@@ -10,78 +10,79 @@ import { resetStyles } from '../styles/reset.css';
 const hover = '&:hover:not([data-disabled])';
 // The button keeps its hover fill and takes an edge while the menu it opened is showing.
 const open = '&:is([aria-expanded="true"], [data-popup-open])';
-const button = recipe({
-  base: [
-    resetStyles.box,
-    layered({
-      ...focusRing,
-      ...transition('background-color', 'box-shadow'),
-      display: 'inline-flex',
-      flex: 'none',
-      alignItems: 'center',
-      maxWidth: '100%',
-      borderRadius: vars.radius.md,
-      color: vars.text.primary,
-      whiteSpace: 'nowrap',
-      cursor: 'pointer',
-      userSelect: 'none',
-      selectors: {
-        ...focusRing.selectors,
-        '&[data-disabled]': { opacity: 0.5, cursor: 'not-allowed' },
-      },
-    }),
-  ],
-  variants: {
-    variant: {
-      raised: layered({
-        background: vars.bg.surface,
-        boxShadow: vars.shadow.lift,
+
+export const dropdownButtonStyles = {
+  button: recipe({
+    base: [
+      resetStyles.box,
+      layered({
+        ...focusRing,
+        ...transition('background-color', 'box-shadow'),
+        display: 'inline-flex',
+        flex: 'none',
+        alignItems: 'center',
+        maxWidth: '100%',
+        borderRadius: vars.radius.md,
+        color: vars.text.primary,
+        whiteSpace: 'nowrap',
+        cursor: 'pointer',
+        userSelect: 'none',
         selectors: {
-          [hover]: { background: vars.bg.hover },
-          [open]: {
-            background: vars.bg.hover,
-            boxShadow: `${edge(vars.border.strong)}, ${vars.shadow.lift}`,
+          ...focusRing.selectors,
+          '&[data-disabled]': { opacity: 0.5, cursor: 'not-allowed' },
+        },
+      }),
+    ],
+    variants: {
+      variant: {
+        raised: layered({
+          background: vars.bg.surface,
+          boxShadow: vars.shadow.lift,
+          selectors: {
+            [hover]: { background: vars.bg.hover },
+            [open]: {
+              background: vars.bg.hover,
+              boxShadow: `${edge(vars.border.strong)}, ${vars.shadow.lift}`,
+            },
           },
-        },
-      }),
-      inset: layered({
-        background: vars.bg.inset,
-        selectors: {
-          [hover]: { background: vars.bg.pressed },
-          [open]: { background: vars.bg.pressed, boxShadow: edge(vars.border.strong) },
-        },
-      }),
+        }),
+        inset: layered({
+          background: vars.bg.inset,
+          selectors: {
+            [hover]: { background: vars.bg.pressed },
+            [open]: { background: vars.bg.pressed, boxShadow: edge(vars.border.strong) },
+          },
+        }),
+      },
+      size: {
+        md: layered({
+          ...typography.control,
+          gap: vars.space[2],
+          height: '2.125rem',
+          paddingInline: vars.space[3],
+        }),
+        sm: layered({
+          ...typography.controlSmall,
+          gap: vars.space[1.5],
+          height: '1.75rem',
+          paddingInline: vars.space[2.5],
+        }),
+      },
     },
-    size: {
-      md: layered({
-        ...typography.control,
-        gap: vars.space[2],
-        height: '2.125rem',
-        paddingInline: vars.space[3],
-      }),
-      sm: layered({
-        ...typography.controlSmall,
-        gap: vars.space[1.5],
-        height: '1.75rem',
-        paddingInline: vars.space[2.5],
-      }),
-    },
-  },
-});
+  }),
 
-const icon = style([
-  resetStyles.box,
-  layered({ display: 'flex', flex: 'none', color: vars.text.secondary }),
-]);
+  icon: style([
+    resetStyles.box,
+    layered({ display: 'flex', flex: 'none', color: vars.text.secondary }),
+  ]),
 
-const label = style([
-  resetStyles.box,
-  layered({ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }),
-]);
+  label: style([
+    resetStyles.box,
+    layered({ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }),
+  ]),
 
-const caret = style([
-  resetStyles.box,
-  layered({ display: 'flex', flex: 'none', color: vars.text.tertiary }),
-]);
-
-export const dropdownButtonStyles = { button, icon, label, caret };
+  caret: style([
+    resetStyles.box,
+    layered({ display: 'flex', flex: 'none', color: vars.text.tertiary }),
+  ]),
+};

@@ -46,19 +46,6 @@ const burst = sweat.map(({ shown, gone }) =>
   }),
 );
 
-const hive = style(layered({ display: 'block', flex: 'none', shapeRendering: 'crispEdges' }));
-
-const size = styleVariants({
-  page: layered({ width: '13.5rem', height: '9rem' }),
-  block: layered({ width: '6.75rem', height: '4.5rem' }),
-});
-
-const tone = styleVariants({
-  light: layered({ fill: vars.bg.surface }),
-  mid: layered({ fill: vars.border.strong }),
-  dark: layered({ fill: vars.text.secondary }),
-});
-
 const loop = (name: string) => ({
   '@media': {
     '(prefers-reduced-motion: no-preference)': {
@@ -78,6 +65,20 @@ const bee = style(
 
 const drop = layered({ fill: vars.text.secondary, opacity: 0 });
 
-const drops = burst.map(name => style([drop, layered(loop(name))]));
+export const emptyHiveStyles = {
+  hive: style(layered({ display: 'block', flex: 'none', shapeRendering: 'crispEdges' })),
 
-export const emptyHiveStyles = { hive, size, tone, bee, drops };
+  size: styleVariants({
+    page: layered({ width: '13.5rem', height: '9rem' }),
+    block: layered({ width: '6.75rem', height: '4.5rem' }),
+  }),
+
+  tone: styleVariants({
+    light: layered({ fill: vars.bg.surface }),
+    mid: layered({ fill: vars.border.strong }),
+    dark: layered({ fill: vars.text.secondary }),
+  }),
+
+  bee,
+  drops: burst.map(name => style([drop, layered(loop(name))])),
+};

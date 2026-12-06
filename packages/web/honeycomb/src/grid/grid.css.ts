@@ -9,12 +9,12 @@ const columns = (count: number) => ({
   },
 });
 
-const grid = recipe({
-  base: [resetStyles.box, { '@layer': { [layersStyles.components]: { display: 'grid' } } }],
-  variants: {
-    columns: { 2: columns(2), 3: columns(3), 4: columns(4) },
-    gap: gapVariants([4, 6, 8]),
-  },
-});
-
-export const gridStyles = { grid };
+export const gridStyles = {
+  grid: recipe({
+    base: [resetStyles.box, { '@layer': { [layersStyles.components]: { display: 'grid' } } }],
+    variants: {
+      columns: { 2: columns(2), 3: columns(3), 4: columns(4) },
+      gap: gapVariants([4, 6, 8]),
+    },
+  }),
+};

@@ -4,28 +4,28 @@ import { layered } from '../styles/layered';
 import { dotStyles } from '../styles/dot.css';
 import { resetStyles } from '../styles/reset.css';
 
-const status = style([
-  resetStyles.box,
-  layered({
-    ...typography.bodyDense,
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: vars.space[1.5],
-    color: vars.text.primary,
-    whiteSpace: 'nowrap',
-  }),
-]);
+export const statusStyles = {
+  status: style([
+    resetStyles.box,
+    layered({
+      ...typography.bodyDense,
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: vars.space[1.5],
+      color: vars.text.primary,
+      whiteSpace: 'nowrap',
+    }),
+  ]),
 
-const dot = styleVariants(
-  {
-    success: vars.status.success,
-    // The lighter amber, so a warning dot can be told apart from a danger dot beside it.
-    warning: vars.status.warningFill,
-    danger: vars.status.danger,
-    info: vars.status.info,
-    neutral: vars.text.tertiary,
-  },
-  background => [dotStyles.dot, layered({ background })],
-);
-
-export const statusStyles = { status, dot };
+  dot: styleVariants(
+    {
+      success: vars.status.success,
+      // The lighter amber, so a warning dot can be told apart from a danger dot beside it.
+      warning: vars.status.warningFill,
+      danger: vars.status.danger,
+      info: vars.status.info,
+      neutral: vars.text.tertiary,
+    },
+    background => [dotStyles.dot, layered({ background })],
+  ),
+};
