@@ -34,10 +34,8 @@ export type HeatmapSpikeProps = {
   onReady?: () => void;
 };
 
-// Figma's Chart axes: a 48px gutter for the y labels and 27px under the plot for the x labels.
-export const gutter = 48;
+// Figma's Time series plot is 225px tall.
 export const plotHeight = 225;
-export const chartHeight = 252;
 
 const day = 24 * 60 * 60 * 1000;
 
@@ -65,28 +63,4 @@ export const dayLabels = (start: number, step: number, count: number) => {
     at: (index + 0.5) / days,
     label: dayFormat.format(start + index * day),
   }));
-};
-
-export const yTicks = (yMax: number, yStep: number): number[] =>
-  Array.from({ length: Math.round(yMax / yStep) + 1 }, (_, index) => index * yStep);
-
-/** Moves the active point with the keyboard. Returns undefined for a key that isn't handled. */
-export const nextIndex = (key: string, active: number | undefined, count: number, page: number) => {
-  const from = active ?? -1;
-  switch (key) {
-    case 'ArrowRight':
-      return Math.min(count - 1, from + 1);
-    case 'ArrowLeft':
-      return Math.max(0, (active ?? count) - 1);
-    case 'PageDown':
-      return Math.min(count - 1, from + page);
-    case 'PageUp':
-      return Math.max(0, (active ?? count) - page);
-    case 'Home':
-      return 0;
-    case 'End':
-      return count - 1;
-    default:
-      return undefined;
-  }
 };

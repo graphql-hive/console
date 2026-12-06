@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useMemo, useState, type ReactElement } from 'react';
+import { ChartFrame } from '../chart/chart-frame';
+import { useWidth } from '../chart/use-width';
 import type { HeatmapSpikeProps } from './types';
-import { useWidth } from './use-width';
 import { chartSpikeStyles } from './chart-spike.css';
 
 // Figma's Latency heatmap: rows 16.5px apart with 1px between cells and a 1.5px corner.
@@ -19,13 +20,6 @@ export function Heatmap({ label, columns, rows, cells, onReady }: HeatmapSpikePr
     height: rowPitch - 1,
     rx: 1.5,
   });
-
-  useEffect(() => {
-    if (width > 0) {
-      const frame = requestAnimationFrame(() => onReady?.());
-      return () => cancelAnimationFrame(frame);
-    }
-  }, [width > 0]);
 
   const marks = useMemo(
     () =>
@@ -65,57 +59,50 @@ export function Heatmap({ label, columns, rows, cells, onReady }: HeatmapSpikePr
     setActive(best ?? active);
   };
 
+  const keys: Record<string, [number, number]> = {
+    ArrowRight: [1, 0],
+    ArrowLeft: [-1, 0],
+    ArrowUp: [0, 1],
+    ArrowDown: [0, -1],
+  };
+
   return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- arrow keys move the active point
-    <div
-      ref={element}
-      role="group"
-      aria-label={label}
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the chart takes focus so its points can be read by keyboard
-      tabIndex={0}
-      className={chartSpikeStyles.chart}
-      onKeyDown={event => {
-        const by = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[
-          event.key
-        ];
+    <ChartFrame
+      label={label}
+      frameRef={element}
+      width={width}
+      height={height}
+      readout={readout}
+      onReady={onReady}
+      onLeave={() => setActive(undefined)}
+      onKey={key => {
+        const by = keys[key];
         if (by) {
-          event.preventDefault();
-          move(by[0]!, by[1]!);
-        } else if (event.key === 'Escape') {
-          setActive(undefined);
+          move(by[0], by[1]);
         }
+        return by !== undefined;
       }}
-      onBlur={() => setActive(undefined)}
+      onPointerMove={event => {
+        const group = (event.target as Element).closest('[data-index]');
+        setActive(group ? Number(group.getAttribute('data-index')) : undefined);
+      }}
+      tooltip={
+        current
+          ? {
+              x: place(current.column, current.row).x,
+              y: place(current.column, current.row).y,
+              width: pitch,
+              gap: 8,
+              flip: current.column > columns * 0.7,
+              content: readout,
+            }
+          : undefined
+      }
     >
-      <svg
-        width={width}
-        height={height}
-        className={chartSpikeStyles.svg}
-        aria-hidden
-        onPointerMove={event => {
-          const group = (event.target as Element).closest('[data-index]');
-          setActive(group ? Number(group.getAttribute('data-index')) : undefined);
-        }}
-        onPointerLeave={() => setActive(undefined)}
-      >
-        {marks}
-        {current ? (
-          <rect {...place(current.column, current.row)} className={chartSpikeStyles.heatActive} />
-        ) : null}
-      </svg>
+      {marks}
       {current ? (
-        <div
-          className={chartSpikeStyles.tooltip}
-          style={{
-            transform: `translate(${place(current.column, current.row).x + pitch + 8}px, ${place(current.column, current.row).y}px)${current.column > columns * 0.7 ? ` translateX(calc(-100% - ${pitch + 16}px))` : ''}`,
-          }}
-        >
-          {readout}
-        </div>
+        <rect {...place(current.column, current.row)} className={chartSpikeStyles.heatActive} />
       ) : null}
-      <span aria-live="polite" className={chartSpikeStyles.visuallyHidden}>
-        {readout}
-      </span>
-    </div>
+    </ChartFrame>
   );
 }

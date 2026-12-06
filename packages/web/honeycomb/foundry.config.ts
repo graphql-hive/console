@@ -94,6 +94,8 @@ export default defineConfig({
         { label: 'Table' },
         { label: 'Bars' },
         { label: 'OperationList' },
+        { label: 'Legend' },
+        { label: 'ChartParts' },
         { label: 'ChartSpike' },
       ],
     },

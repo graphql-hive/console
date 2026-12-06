@@ -56,6 +56,7 @@ export { Header, headerOffset, type HeaderProps } from './header/header';
 export { Icon, iconNames, type IconName, type IconProps } from './icon/icon';
 export { Input, type InputProps } from './input/input';
 export { Kbd, KeyCombo, type KbdProps, type KeyComboProps } from './kbd/kbd';
+export { Legend, type LegendEntry, type LegendProps } from './legend/legend';
 export { Link, type LinkAction, type LinkKind, type LinkProps } from './link/link';
 export { Logo, type LogoProps } from './logo/logo';
 export { MarginNote, type MarginNoteProps } from './margin-note/margin-note';
