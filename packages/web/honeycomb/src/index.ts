@@ -1,3 +1,4 @@
+export { Accordion, type AccordionEntry, type AccordionProps } from './accordion/accordion';
 export {
   ActivityPanel,
   type ActivityEntry,

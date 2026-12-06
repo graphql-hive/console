@@ -61,7 +61,7 @@ export default defineConfig({
         { label: 'PageToolbar' },
       ],
     },
-    { label: 'Surfaces', children: [{ label: 'Card' }] },
+    { label: 'Surfaces', children: [{ label: 'Card' }, { label: 'Accordion' }] },
     {
       label: 'Feedback',
       children: [{ label: 'Banner' }, { label: 'BlockMessage' }, { label: 'EmptyState' }],
