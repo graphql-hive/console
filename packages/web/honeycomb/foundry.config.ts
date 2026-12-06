@@ -83,6 +83,7 @@ export default defineConfig({
         { label: 'MenuTabs' },
       ],
     },
+    { label: 'Data', children: [{ label: 'ChartSpike' }] },
     {
       label: 'Flows',
       children: [{ label: 'MovingAround' }, { label: 'Tasks' }, { label: 'MultiStepForm' }],
