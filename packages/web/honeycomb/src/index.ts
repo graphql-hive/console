@@ -129,6 +129,7 @@ export {
 } from './pin-button/pin-button';
 export { Popover, type PopoverProps } from './popover/popover';
 export { RadioGroup, type RadioGroupProps, type RadioOption } from './radio-group/radio-group';
+export { ReviewRows, type ReviewRowEntry, type ReviewRowsProps } from './review-rows/review-rows';
 export { Row, type RowProps } from './row/row';
 export { SearchField, type SearchFieldProps } from './search-field/search-field';
 export { SearchTrigger, type SearchTriggerProps } from './search-trigger/search-trigger';
@@ -159,6 +160,7 @@ export {
   type SidebarProps,
 } from './sidebar/sidebar';
 export { Slider, type SliderProps } from './slider/slider';
+export { Steps, type StepEntry, type StepsProps } from './steps/steps';
 export { Stack, type StackProps } from './stack/stack';
 export { Status, type StatusProps } from './status/status';
 export type { Space } from './styles/space';
