@@ -135,6 +135,8 @@ export const Playground = createPreview({
 
 const total = operations.reduce((sum, row) => Math.max(sum, row.requests), 0);
 
+const subgraphs = ['products', 'reviews', 'inventory', 'accounts'];
+
 const fullColumns: TableColumn<OperationRow>[] = [
   {
     key: 'select',
@@ -158,6 +160,13 @@ const fullColumns: TableColumn<OperationRow>[] = [
     align: 'end',
     sortable: true,
     value: row => formatCount(row.requests),
+  },
+  {
+    key: 'subgraphs',
+    header: 'Subgraphs',
+    kind: 'labels',
+    width: 200,
+    labels: row => subgraphs.slice(0, (row.p95 % 4) + 1).map(label => ({ label, icon: 'package' })),
   },
   { key: 'share', header: 'Share', kind: 'bar', width: 140, share: row => row.requests / total },
   {

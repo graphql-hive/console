@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
+import { CodeLabel, type CodeLabelProps } from '../code-label/code-label';
 import { Status, type StatusProps } from '../status/status';
 import { factsStyles } from './facts.css';
 
@@ -14,6 +15,12 @@ export type FactEntry = {
       /** `status` draws the value as a Status, a dot and a word. */
       kind: 'status';
       tone?: StatusProps['tone'];
+    }
+  | {
+      /** `label` draws the value as a Code label, for a name or a state from the schema. */
+      kind: 'label';
+      tone?: CodeLabelProps['tone'];
+      icon?: CodeLabelProps['icon'];
     }
 );
 
@@ -32,7 +39,15 @@ export function Facts({ items }: FactsProps): ReactElement {
           <div key={index} className={factsStyles.row}>
             <dt className={factsStyles.label}>{fact.label}</dt>
             <dd className={face}>
-              {fact.kind === 'status' ? <Status tone={fact.tone}>{fact.value}</Status> : fact.value}
+              {fact.kind === 'status' ? (
+                <Status tone={fact.tone}>{fact.value}</Status>
+              ) : fact.kind === 'label' ? (
+                <CodeLabel tone={fact.tone} icon={fact.icon}>
+                  {fact.value}
+                </CodeLabel>
+              ) : (
+                fact.value
+              )}
             </dd>
           </div>
         );

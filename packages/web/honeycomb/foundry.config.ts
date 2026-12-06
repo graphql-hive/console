@@ -39,6 +39,7 @@ export default defineConfig({
       children: [
         { label: 'Tag' },
         { label: 'Status' },
+        { label: 'CodeLabel' },
         { label: 'Facts' },
         { label: 'Count' },
         { label: 'Kbd' },
@@ -91,6 +92,8 @@ export default defineConfig({
         { label: 'MetricCard' },
         { label: 'Sparkline' },
         { label: 'Table' },
+        { label: 'Bars' },
+        { label: 'OperationList' },
         { label: 'ChartSpike' },
       ],
     },

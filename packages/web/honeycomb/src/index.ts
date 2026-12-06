@@ -9,6 +9,7 @@ export {
 } from './activity-panel/activity-panel';
 export { Avatar, AvatarButton, type AvatarButtonProps, type AvatarProps } from './avatar/avatar';
 export { Banner, type BannerProps } from './banner/banner';
+export { Bars, type BarEntry, type BarsProps } from './bars/bars';
 export {
   BlockMessage,
   type BlockMessageKind,
@@ -17,6 +18,7 @@ export {
 export { Button, type ButtonAction, type ButtonProps, type ButtonSplit } from './button/button';
 export { Card, type CardProps } from './card/card';
 export { Checkbox, type CheckboxProps } from './checkbox/checkbox';
+export { CodeLabel, type CodeLabelProps, type CodeLabelTone } from './code-label/code-label';
 export {
   CommandMenu,
   type CommandMenuGroup,
@@ -108,6 +110,11 @@ export type {
   NavigatorPinsLabels,
 } from './navigator/pins';
 export {
+  OperationList,
+  type OperationEntry,
+  type OperationListProps,
+} from './operation-list/operation-list';
+export {
   PageArticle,
   PageRail,
   PageWide,
@@ -172,6 +179,7 @@ export {
   Table,
   type TableColumn,
   type TableDensity,
+  type TableLabel,
   type TableProps,
   type TableSort,
   type TableStatus,

@@ -161,26 +161,16 @@ const hash = style([
   layered({ ...typography.codeSmall, flex: 'none', color: vars.text.tertiary }),
 ]);
 
-const bar = style([
+const fullWidth = style(layered({ width: '100%' }));
+
+const labels = style([
   resetStyles.box,
-  layered({
-    display: 'block',
-    width: '100%',
-    height: vars.space[1],
-    borderRadius: vars.radius.full,
-    background: vars.bg.track,
-    overflow: 'hidden',
-  }),
+  layered({ display: 'flex', alignItems: 'center', gap: vars.space[1], minWidth: 0 }),
 ]);
 
-const barFill = style([
+const more = style([
   resetStyles.box,
-  layered({
-    display: 'block',
-    height: '100%',
-    borderRadius: vars.radius.full,
-    background: vars.accent.line,
-  }),
+  layered({ ...typography.codeSmall, flex: 'none', color: vars.text.primary }),
 ]);
 
 // The whole row is the link's click target; the link itself stays where its text is.
@@ -268,8 +258,9 @@ export const tableStyles = {
   text,
   operation,
   hash,
-  bar,
-  barFill,
+  fullWidth,
+  labels,
+  more,
   rowLink,
   raised,
   actions,

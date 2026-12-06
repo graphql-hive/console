@@ -62,3 +62,23 @@ export const formatCount = (value: number): string =>
     : value >= 1000
       ? `${(value / 1000).toFixed(1)}K`
       : String(value);
+
+export const clientVersions = [
+  { label: 'Hive CLI', detail: '4.2.0', value: '41%', share: 0.41 },
+  {
+    label: 'Apollo Client',
+    detail: '3.11.8',
+    value: '27%',
+    share: 0.27,
+    sub: '3.10.4 · 3 older versions',
+  },
+  { label: 'urql', detail: '4.1.0', value: '18%', share: 0.18 },
+  {
+    label: 'A client with a very long name that has to truncate',
+    detail: '0.44.2',
+    value: '9%',
+    share: 0.09,
+  },
+  { label: 'Relay', value: '5%', share: 0.05 },
+  { label: 'unknown', value: '0%', share: 0 },
+];

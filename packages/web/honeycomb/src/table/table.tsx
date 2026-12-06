@@ -4,10 +4,12 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { BlockMessage, type BlockMessageProps } from '../block-message/block-message';
 import { Button, type ButtonAction } from '../button/button';
 import { Checkbox } from '../checkbox/checkbox';
+import { CodeLabel, type CodeLabelProps } from '../code-label/code-label';
 import { Icon } from '../icon/icon';
 import { Menu, type MenuItems } from '../menu/menu';
 import { ScrollArea } from '../scroll-area/scroll-area';
 import { Status, type StatusProps } from '../status/status';
+import { barStyles } from '../bars/bar.css';
 import { skeletonStyles } from '../styles/skeleton.css';
 import { tableStyles } from './table.css';
 
@@ -18,6 +20,8 @@ export type TableSort = { key: string; direction: 'asc' | 'desc' };
 export type TableTextTone = 'primary' | 'secondary' | 'tertiary' | 'danger';
 
 export type TableStatus = { tone?: StatusProps['tone']; label: ReactNode };
+
+export type TableLabel = Pick<CodeLabelProps, 'tone' | 'icon' | 'dot'> & { label: string };
 
 type ColumnBase = {
   /** Names the column in `sort`, and must be unique in the table. */
@@ -51,6 +55,11 @@ export type TableColumn<Row> = ColumnBase &
         /** An operation: its short hash, then its name, which truncates. */
         kind: 'operation';
         operation: (row: Row) => { hash: string; name: string };
+      }
+    | {
+        /** Up to two Code labels, then a count of the rest: "+3". */
+        kind: 'labels';
+        labels: (row: Row) => readonly TableLabel[];
       }
     | {
         /** A share of a total as a bar. Put the number in a column beside it. */
@@ -176,12 +185,30 @@ function Cell<Row>({ column, row, rowId, density, selection, link }: CellProps<R
     );
   }
 
+  if (column.kind === 'labels') {
+    const labels = column.labels(row);
+    return (
+      <div role="cell" className={cell}>
+        <span className={tableStyles.labels}>
+          {labels.slice(0, 2).map(({ label, ...look }) => (
+            <CodeLabel key={label} {...look} truncate>
+              {label}
+            </CodeLabel>
+          ))}
+          {labels.length > 2 ? (
+            <span className={tableStyles.more}>+{labels.length - 2}</span>
+          ) : null}
+        </span>
+      </div>
+    );
+  }
+
   if (column.kind === 'bar') {
     const share = Math.min(1, Math.max(0, column.share(row)));
     return (
       <div role="cell" className={cell} aria-hidden>
-        <span className={tableStyles.bar}>
-          <span className={tableStyles.barFill} style={{ width: `${share * 100}%` }} />
+        <span className={`${barStyles.track} ${tableStyles.fullWidth}`}>
+          <span className={barStyles.fill} style={{ width: `${share * 100}%` }} />
         </span>
       </div>
     );
