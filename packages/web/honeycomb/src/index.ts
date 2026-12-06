@@ -143,6 +143,7 @@ export {
   type PinButtonProps,
 } from './pin-button/pin-button';
 export { Popover, type PopoverProps } from './popover/popover';
+export { RadioGroup, type RadioGroupProps, type RadioOption } from './radio-group/radio-group';
 export { Row, type RowProps } from './row/row';
 export { SearchField, type SearchFieldProps } from './search-field/search-field';
 export { SearchTrigger, type SearchTriggerProps } from './search-trigger/search-trigger';

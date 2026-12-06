@@ -86,6 +86,7 @@ export default defineConfig({
         { label: 'SearchField' },
         { label: 'Textarea' },
         { label: 'Checkbox' },
+        { label: 'RadioGroup' },
         { label: 'Toggle' },
         { label: 'SegmentedControl' },
       ],
