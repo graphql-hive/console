@@ -46,9 +46,7 @@ const burst = sweat.map(({ shown, gone }) =>
   }),
 );
 
-const hive = style(
-  layered({ display: 'block', flex: 'none', shapeRendering: 'crispEdges' }),
-);
+const hive = style(layered({ display: 'block', flex: 'none', shapeRendering: 'crispEdges' }));
 
 const size = styleVariants({
   page: layered({ width: '13.5rem', height: '9rem' }),

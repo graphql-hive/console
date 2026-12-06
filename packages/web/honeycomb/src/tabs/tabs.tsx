@@ -49,7 +49,10 @@ export function Tabs({
 
   return (
     <BaseTabs.Root {...rest} className={tabsStyles.root}>
-      <BaseTabs.List aria-label={label} className={track ? segmentStyles.track() : tabsStyles.underlineList}>
+      <BaseTabs.List
+        aria-label={label}
+        className={track ? segmentStyles.track() : tabsStyles.underlineList}
+      >
         {tabs.map(({ value, label: title, disabled, icon, count, href, render }) => {
           const link = render
             ? cloneElement(render, href === undefined ? {} : { href })
@@ -60,7 +63,9 @@ export function Tabs({
               value={value}
               disabled={disabled}
               {...(link ? { render: link, nativeButton: false } : {})}
-              className={track ? segmentStyles.segment({ size, iconOnly: false }) : tabsStyles.underlineTab}
+              className={
+                track ? segmentStyles.segment({ size, iconOnly: false }) : tabsStyles.underlineTab
+              }
             >
               {icon ? <Icon name={icon} /> : null}
               {title}

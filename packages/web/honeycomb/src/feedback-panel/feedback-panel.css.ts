@@ -1,8 +1,8 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
+import { resetStyles } from '../styles/reset.css';
 
 const panel = style([
   resetStyles.box,
@@ -81,4 +81,14 @@ const publicIssue = style([
   }),
 ]);
 
-export const feedbackPanelStyles = { panel, body, form, prompt, kind, context, actions, reply, publicIssue };
+export const feedbackPanelStyles = {
+  panel,
+  body,
+  form,
+  prompt,
+  kind,
+  context,
+  actions,
+  reply,
+  publicIssue,
+};

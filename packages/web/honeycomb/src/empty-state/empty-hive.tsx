@@ -31,7 +31,11 @@ export type EmptyHiveProps = {
 /** The empty hive, in pixels. Decoration only: the text beside it says what is empty. */
 export function EmptyHive({ size = 'page', animated = false }: EmptyHiveProps): ReactElement {
   return (
-    <svg className={`${emptyHiveStyles.hive} ${emptyHiveStyles.size[size]}`} viewBox="0 0 216 144" aria-hidden>
+    <svg
+      className={`${emptyHiveStyles.hive} ${emptyHiveStyles.size[size]}`}
+      viewBox="0 0 216 144"
+      aria-hidden
+    >
       {layers.map(layer => (
         <path
           key={layer.tone}

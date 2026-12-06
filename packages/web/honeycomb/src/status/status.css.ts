@@ -1,7 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
-import { dotStyles } from '../styles/dot.css';
 import { layered } from '../styles/layered';
+import { dotStyles } from '../styles/dot.css';
 import { resetStyles } from '../styles/reset.css';
 
 const status = style([

@@ -5,7 +5,10 @@ import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
 const card = recipe({
-  base: [resetStyles.box, layered({ display: 'flex', flexDirection: 'column', gap: vars.space[2.5] })],
+  base: [
+    resetStyles.box,
+    layered({ display: 'flex', flexDirection: 'column', gap: vars.space[2.5] }),
+  ],
   variants: {
     variant: {
       // The only surface that reaches outside its column: it hangs one step into the gutter on

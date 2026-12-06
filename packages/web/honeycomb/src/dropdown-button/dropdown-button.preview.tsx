@@ -49,7 +49,11 @@ export const Playground = createPreview({
     return (
       <div className={foundationsStyles.page}>
         <Row gap={2}>
-          {values.variant === 'inset' ? <div className={dropdownButtonPreviewStyles.surface}>{button}</div> : button}
+          {values.variant === 'inset' ? (
+            <div className={dropdownButtonPreviewStyles.surface}>{button}</div>
+          ) : (
+            button
+          )}
         </Row>
       </div>
     );

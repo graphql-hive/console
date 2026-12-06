@@ -26,7 +26,9 @@ export const Playground = createPreview({
           action={values.action ? { label: 'Create target', onClick: noop } : undefined}
           docsLink={values.docsLink ? { label: 'Read the docs', href: '#' } : undefined}
           setUp={
-            values.setUp ? <div className={foundationsStyles.placeholder}>Set-up steps</div> : undefined
+            values.setUp ? (
+              <div className={foundationsStyles.placeholder}>Set-up steps</div>
+            ) : undefined
           }
         >
           A target is one place this project&apos;s schema is published to, such as production or

@@ -3,8 +3,8 @@ import { style, styleVariants } from '@vanilla-extract/css';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { steadyTransition, transition } from '../styles/motion';
-import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
+import { resetStyles } from '../styles/reset.css';
 
 const widths = { places: '55rem', orgs: '27.5rem', pins: '45rem' };
 
@@ -93,10 +93,7 @@ const organization = style([
   }),
 ]);
 
-const organizationName = style([
-  resetStyles.box,
-  layered({ flex: 1, ...truncate }),
-]);
+const organizationName = style([resetStyles.box, layered({ flex: 1, ...truncate })]);
 
 const caret = style([
   resetStyles.box,
@@ -185,4 +182,22 @@ const noMatch = style([
   }),
 ]);
 
-export const navigatorStyles = { panel, view, columns, projectsColumn, column, list, organization, organizationName, caret, foot, footLink, pinned, pinnedIcon, pinnedArrow, spacer, organizations, noMatch };
+export const navigatorStyles = {
+  panel,
+  view,
+  columns,
+  projectsColumn,
+  column,
+  list,
+  organization,
+  organizationName,
+  caret,
+  foot,
+  footLink,
+  pinned,
+  pinnedIcon,
+  pinnedArrow,
+  spacer,
+  organizations,
+  noMatch,
+};

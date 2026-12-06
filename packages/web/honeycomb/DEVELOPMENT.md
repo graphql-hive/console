@@ -32,7 +32,7 @@ vanilla-extract plugin in its bundler to compile the `.css.ts` files.
 src/
   index.ts                  every public export
   fonts.ts, fonts/          the opt-in font files
-  styles/                   shared style helpers (layers, reset, focus, motion, space)
+  styles/                   shared style helpers (layers, reset, focus, motion, space, edge, truncate, dot)
   foundations/              previews of the tokens, and the styles previews share
   icon/glyphs.ts            icon path data, written from Figma
   <component>/
@@ -144,7 +144,7 @@ Everything is vanilla-extract: `style`, `styleVariants`, and `recipe` from
 (lint bans the last two).
 
 ```ts
-export const tag = recipe({
+const tag = recipe({
   base: [
     resetStyles.box,
     layered({
@@ -162,6 +162,14 @@ export const tag = recipe({
     }
   }
 })
+
+export const tagStyles = { tag }
+```
+
+```tsx
+import { tagStyles } from './tag.css'
+
+const Tag = ({ tone }: TagProps) => <span className={tagStyles.tag({ tone })} />
 ```
 
 ### Cascade layers
@@ -170,8 +178,8 @@ All honeycomb CSS sits in the global layers `hc.reset`, `hc.base` and `hc.compon
 that order in `styles/layers.css.ts`. The names are global so a host can place `hc` among its own
 layers. Unlayered host CSS wins over all of it, which is what lets a consumer restyle a component.
 
-- Every component rule goes through `layered()` (or `'@layer': { [layersStyles.components]: ... }`), in
-  the base and in every variant. A rule left unlayered beats every layered one, including the
+- Every component rule goes through `layered()` (or `'@layer': { [layersStyles.components]: ... }`),
+  in the base and in every variant. A rule left unlayered beats every layered one, including the
   variants meant to override it.
 - The styles in `foundations/foundations.css.ts` are for previews only and are unlayered.
 
@@ -195,7 +203,7 @@ inherited color and font. Put it first in the `style([...])` or recipe `base` ar
 | Helper                       | Use                                                                                                                     |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `layered(rule)`              | Puts a rule in `hc.components`                                                                                          |
-| `resetStyles.box`                  | The reset class, first in every element's styles                                                                        |
+| `resetStyles.box`            | The reset class, first in every element's styles                                                                        |
 | `focusRing`                  | The 2px focus ring. Spread into a layered rule                                                                          |
 | `truncate`                   | One line, cut off with an ellipsis. Spread into a layered rule                                                          |
 | `edge(color)`                | The 1px inside edge, as a `boxShadow` value or the first shadow in a list                                               |
@@ -219,6 +227,11 @@ layered({
 
 ### Conventions
 
+- **One export per style file**: `<fileName>Styles` (`menu-panel.css.ts` → `menuPanelStyles`,
+  `sidebar.preview.css.ts` → `sidebarPreviewStyles`), imported by name, never `import * as`. Each
+  style stays a local `const`; list them in the object on the file's last line instead of writing
+  them inside it, which keeps the dev class names short (`button_segment`, not
+  `button_buttonStyles_segment`).
 - **Edges are inset box-shadows**, not borders: `boxShadow: edge(vars.border.default)`, or
   `` `${edge(vars.border.default)}, ${vars.shadow.popover}` `` with another shadow. That matches an
   inside stroke in Figma and keeps the edge out of the box's size.
@@ -270,8 +283,8 @@ to match `FONT_STACKS` in `design-tokens/scripts/generate.ts`.
 - One `Playground` per component, first in the file, with a control for every prop.
 - Further previews show states that look different side by side (`Tones`, `Sizes`, `States`). No
   previews that differ only in markup.
-- Wrap the content in `foundationsStyles.page`, and lay it out with `Row`, `Stack` and the other helper
-  classes in `foundations/foundations.css.ts`.
+- Wrap the content in `foundationsStyles.page`, and lay it out with `Row`, `Stack` and the other
+  helper classes in `foundations/foundations.css.ts`.
 - Use the real component in the way a screen would. No real names, emails or customer slugs as
   example data.
 - Keep the `nav` tree in `foundry.config.ts` organized by the existing groups: Foundations, Layout,

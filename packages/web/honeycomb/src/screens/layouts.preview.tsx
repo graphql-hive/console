@@ -21,7 +21,9 @@ export const nav: NavPath = 'Screens/Layouts';
 const noop = () => {};
 
 const stand = (kind: keyof typeof layoutsPreviewStyles.stand, name: string): ReactElement => (
-  <div className={`${foundationsStyles.placeholder} ${layoutsPreviewStyles.stand[kind]}`}>{name}</div>
+  <div className={`${foundationsStyles.placeholder} ${layoutsPreviewStyles.stand[kind]}`}>
+    {name}
+  </div>
 );
 
 const section = (label: string, block: ReactElement, link?: string): ReactElement => (

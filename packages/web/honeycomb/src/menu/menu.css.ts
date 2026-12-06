@@ -3,8 +3,8 @@ import { style, styleVariants } from '@vanilla-extract/css';
 import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
+import { resetStyles } from '../styles/reset.css';
 
 const column = layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] });
 
@@ -269,4 +269,30 @@ const headAction = style([
 
 const headActionIcon = style(layered({ position: 'relative', display: 'flex' }));
 
-export const menuStyles = { list, wide, submenu, group, row, info, lead, text, titleRow, title, subtitle, type, trailing, check, actions, action, linkRow, divider, sectionHead, head, headLead, headLabel, headRule, headAction, headActionIcon };
+export const menuStyles = {
+  list,
+  wide,
+  submenu,
+  group,
+  row,
+  info,
+  lead,
+  text,
+  titleRow,
+  title,
+  subtitle,
+  type,
+  trailing,
+  check,
+  actions,
+  action,
+  linkRow,
+  divider,
+  sectionHead,
+  head,
+  headLead,
+  headLabel,
+  headRule,
+  headAction,
+  headActionIcon,
+};

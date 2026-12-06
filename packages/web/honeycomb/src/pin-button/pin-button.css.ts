@@ -1,8 +1,8 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
+import { resetStyles } from '../styles/reset.css';
 
 /** On top of the floating menu surface: each of the two things the popup shows has its own box. */
 const popup = style([

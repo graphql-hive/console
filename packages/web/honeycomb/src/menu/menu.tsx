@@ -71,7 +71,11 @@ export function Menu({
           className={floatingStyles.positioner}
         >
           <BaseMenu.Popup
-            className={[floatingStyles.floating({ kind: 'menu' }), menuStyles.list, wide && menuStyles.wide]
+            className={[
+              floatingStyles.floating({ kind: 'menu' }),
+              menuStyles.list,
+              wide && menuStyles.wide,
+            ]
               .filter(Boolean)
               .join(' ')}
             finalFocus={finalFocus}

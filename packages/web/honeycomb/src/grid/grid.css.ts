@@ -4,7 +4,9 @@ import { layersStyles } from '../styles/layers.css';
 import { resetStyles } from '../styles/reset.css';
 
 const columns = (count: number) => ({
-  '@layer': { [layersStyles.components]: { gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` } },
+  '@layer': {
+    [layersStyles.components]: { gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` },
+  },
 });
 
 const grid = recipe({

@@ -36,7 +36,9 @@ export function Dialog({
     <Base.Root open={open} onOpenChange={next => onOpenChange(next)}>
       <Base.Portal>
         <Base.Backdrop className={floatingStyles.scrim} />
-        <Base.Popup className={`${floatingStyles.floating({ kind: 'dialog' })} ${dialogStyles.popup}`}>
+        <Base.Popup
+          className={`${floatingStyles.floating({ kind: 'dialog' })} ${dialogStyles.popup}`}
+        >
           <Base.Title className={dialogStyles.title}>{title}</Base.Title>
           {children ? (
             <Base.Description className={dialogStyles.body}>{children}</Base.Description>

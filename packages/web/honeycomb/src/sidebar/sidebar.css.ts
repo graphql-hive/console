@@ -4,8 +4,8 @@ import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
+import { resetStyles } from '../styles/reset.css';
 
 const current = '&[aria-current]';
 const hover = '&:hover:not([aria-current])';
@@ -221,4 +221,21 @@ const pages = style([
   }),
 ]);
 
-export const sidebarStyles = { item, itemIcon, itemLabel, itemKey, pageItem, sidebar, toggle, flyout, flyoutRow, list, entry, spacer, divider, pagesWrap, pagesClip, pages };
+export const sidebarStyles = {
+  item,
+  itemIcon,
+  itemLabel,
+  itemKey,
+  pageItem,
+  sidebar,
+  toggle,
+  flyout,
+  flyoutRow,
+  list,
+  entry,
+  spacer,
+  divider,
+  pagesWrap,
+  pagesClip,
+  pages,
+};

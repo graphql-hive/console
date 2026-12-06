@@ -880,7 +880,9 @@ function Organizations({
           </div>
         ))}
         {matches.length === 0 ? (
-          <div className={navigatorStyles.noMatch}>{labels.organizations.noMatch(query.trim())}</div>
+          <div className={navigatorStyles.noMatch}>
+            {labels.organizations.noMatch(query.trim())}
+          </div>
         ) : null}
         {onCreateOrganization ? (
           <>

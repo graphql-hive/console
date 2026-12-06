@@ -87,4 +87,15 @@ const ledeBar = style([
   layered({ width: '35rem', maxWidth: '100%', height: '0.625rem' }),
 ]);
 
-export const pageHeadStyles = { head, overline, textSize, titleStyle, bodySize, ledeSize, titleLine, ledeLine, titleBar, ledeBar };
+export const pageHeadStyles = {
+  head,
+  overline,
+  textSize,
+  titleStyle,
+  bodySize,
+  ledeSize,
+  titleLine,
+  ledeLine,
+  titleBar,
+  ledeBar,
+};

@@ -156,4 +156,15 @@ const description = style([
   layered({ ...typography.bodyDense, color: vars.text.secondary }),
 ]);
 
-export const radioGroupStyles = { group, card, radio, dot, option, label, head, title, content, description };
+export const radioGroupStyles = {
+  group,
+  card,
+  radio,
+  dot,
+  option,
+  label,
+  head,
+  title,
+  content,
+  description,
+};

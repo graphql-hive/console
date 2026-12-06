@@ -4,8 +4,8 @@ import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
-import { resetStyles } from '../styles/reset.css';
 import { truncate } from '../styles/truncate';
+import { resetStyles } from '../styles/reset.css';
 
 const controls = style([
   resetStyles.box,
@@ -104,10 +104,7 @@ const caret = style([
   layered({ display: 'flex', flex: 'none', width: '0.75rem', color: vars.text.secondary }),
 ]);
 
-const name = style([
-  resetStyles.box,
-  layered(truncate),
-]);
+const name = style([resetStyles.box, layered(truncate)]);
 
 const nameBox = {
   ...headerText,
@@ -230,4 +227,26 @@ const dropArea = style([
   }),
 ]);
 
-export const pinsStyles = { controls, showBy, spacer, list, card, header, toggle, fixedName, caret, name, nameSizer, nameMirror, nameField, more, rows, pin, insertion, groupInsertion, leadIcon, grip, dropArea };
+export const pinsStyles = {
+  controls,
+  showBy,
+  spacer,
+  list,
+  card,
+  header,
+  toggle,
+  fixedName,
+  caret,
+  name,
+  nameSizer,
+  nameMirror,
+  nameField,
+  more,
+  rows,
+  pin,
+  insertion,
+  groupInsertion,
+  leadIcon,
+  grip,
+  dropArea,
+};

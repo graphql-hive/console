@@ -118,14 +118,31 @@ const skeletonTitle = line('1.25rem');
 const skeletonSubtitle = line('1rem');
 
 // Bar lengths vary down a list so it doesn't read as a table.
-const titleBar = styleVariants(
-  { short: '9rem', medium: '10.75rem', long: '12.5rem' },
-  width => [skeletonStyles.bar, layered({ width, height: '0.625rem' })],
-);
+const titleBar = styleVariants({ short: '9rem', medium: '10.75rem', long: '12.5rem' }, width => [
+  skeletonStyles.bar,
+  layered({ width, height: '0.625rem' }),
+]);
 
 const subtitleBar = styleVariants(
   { short: '6.625rem', medium: '7.375rem', long: '8.125rem' },
   width => [skeletonStyles.bar, layered({ width, height: '0.5rem' })],
 );
 
-export const menuPanelStyles = { panelHead, panelTitle, spacer, footer, hint, empty, emptyTile, emptyTitle, emptyBody, skeleton, skeletonLead, skeletonText, skeletonTitle, skeletonSubtitle, titleBar, subtitleBar };
+export const menuPanelStyles = {
+  panelHead,
+  panelTitle,
+  spacer,
+  footer,
+  hint,
+  empty,
+  emptyTile,
+  emptyTitle,
+  emptyBody,
+  skeleton,
+  skeletonLead,
+  skeletonText,
+  skeletonTitle,
+  skeletonSubtitle,
+  titleBar,
+  subtitleBar,
+};

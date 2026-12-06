@@ -39,7 +39,12 @@ export function Accordion({
       multiple={multiple}
     >
       {items.map(({ value: item, title, meta, content, disabled }) => (
-        <BaseAccordion.Item key={item} value={item} disabled={disabled} className={accordionStyles.item}>
+        <BaseAccordion.Item
+          key={item}
+          value={item}
+          disabled={disabled}
+          className={accordionStyles.item}
+        >
           <BaseAccordion.Header className={accordionStyles.header}>
             <BaseAccordion.Trigger className={accordionStyles.trigger}>
               <span className={accordionStyles.caret}>

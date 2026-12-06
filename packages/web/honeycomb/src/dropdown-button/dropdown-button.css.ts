@@ -38,7 +38,10 @@ const button = recipe({
         boxShadow: vars.shadow.lift,
         selectors: {
           [hover]: { background: vars.bg.hover },
-          [open]: { background: vars.bg.hover, boxShadow: `${edge(vars.border.strong)}, ${vars.shadow.lift}` },
+          [open]: {
+            background: vars.bg.hover,
+            boxShadow: `${edge(vars.border.strong)}, ${vars.shadow.lift}`,
+          },
         },
       }),
       inset: layered({

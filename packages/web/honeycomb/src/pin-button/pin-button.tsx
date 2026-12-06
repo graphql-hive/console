@@ -230,7 +230,9 @@ export function PinButton({
                   <span className={pinButtonStyles.message} role="status">
                     {labels.pinnedTo(groupName)}
                   </span>
-                  <span className={pinButtonStyles.page}>{place ? `${page} · ${place}` : page}</span>
+                  <span className={pinButtonStyles.page}>
+                    {place ? `${page} · ${place}` : page}
+                  </span>
                 </span>
                 <Button variant="ghost" size="sm" onClick={openGroups}>
                   {labels.change}

@@ -34,8 +34,14 @@ export function Tooltip({
     <BaseTooltip.Root disabled={disabled}>
       <BaseTooltip.Trigger render={children} delay={delay} closeOnClick={closeOnClick} />
       <BaseTooltip.Portal>
-        <BaseTooltip.Positioner side={side} sideOffset={space[1.5]} className={floatingStyles.positioner}>
-          <BaseTooltip.Popup className={floatingStyles.floating({ kind: keys ? 'shortcut' : 'tip' })}>
+        <BaseTooltip.Positioner
+          side={side}
+          sideOffset={space[1.5]}
+          className={floatingStyles.positioner}
+        >
+          <BaseTooltip.Popup
+            className={floatingStyles.floating({ kind: keys ? 'shortcut' : 'tip' })}
+          >
             {content}
             {keys ? <KeyCombo keys={keys} /> : null}
           </BaseTooltip.Popup>

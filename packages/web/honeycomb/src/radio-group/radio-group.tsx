@@ -53,7 +53,11 @@ export function RadioGroup<Value extends string = string>({
     >
       {options.map(option => {
         const radio = (
-          <BaseRadio.Root value={option.value} disabled={option.disabled} className={radioGroupStyles.radio}>
+          <BaseRadio.Root
+            value={option.value}
+            disabled={option.disabled}
+            className={radioGroupStyles.radio}
+          >
             <BaseRadio.Indicator keepMounted className={radioGroupStyles.dot} />
           </BaseRadio.Root>
         );

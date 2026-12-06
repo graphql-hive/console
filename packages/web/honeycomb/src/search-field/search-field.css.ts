@@ -35,7 +35,9 @@ const field = recipe({
         paddingInline: `${vars.space[2.5]} ${vars.space[2]}`,
         background: vars.bg.surface,
         boxShadow: vars.shadow.lift,
-        selectors: { '&:focus-within': { boxShadow: `${edge(vars.border.control)}, ${vars.shadow.lift}` } },
+        selectors: {
+          '&:focus-within': { boxShadow: `${edge(vars.border.control)}, ${vars.shadow.lift}` },
+        },
       }),
       bar: layered({
         height: '2.75rem',

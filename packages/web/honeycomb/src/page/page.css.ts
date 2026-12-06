@@ -161,4 +161,21 @@ const rail = style([
 
 const railContent = style([resetStyles.box, layered({ ...stack, flex: 1, gap: vars.space[12] })]);
 
-export const pageStyles = { page, body, nav, scroller, main, toolbarRow, toolbar, headRow, content, articleColumns, centeredColumns, articleMain, notes, railColumns, rail, railContent };
+export const pageStyles = {
+  page,
+  body,
+  nav,
+  scroller,
+  main,
+  toolbarRow,
+  toolbar,
+  headRow,
+  content,
+  articleColumns,
+  centeredColumns,
+  articleMain,
+  notes,
+  railColumns,
+  rail,
+  railContent,
+};

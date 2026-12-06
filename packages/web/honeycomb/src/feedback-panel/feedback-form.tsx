@@ -201,7 +201,9 @@ export function FeedbackForm({
         >
           {sending ? labels.sending : status === 'error' ? labels.tryAgain : labels.send}
         </Button>
-        {replyTo ? <span className={feedbackPanelStyles.reply}>{labels.replyTo(replyTo)}</span> : null}
+        {replyTo ? (
+          <span className={feedbackPanelStyles.reply}>{labels.replyTo(replyTo)}</span>
+        ) : null}
       </div>
       {publicIssueHref && kind !== 'praise' ? (
         <p className={feedbackPanelStyles.publicIssue}>
