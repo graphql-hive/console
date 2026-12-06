@@ -1,6 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
+import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import * as reset from '../styles/reset.css';
@@ -16,7 +17,7 @@ export const avatar = recipe({
       alignItems: 'center',
       justifyContent: 'center',
       background: vars.fill.neutral,
-      boxShadow: `inset 0 0 0 1px ${vars.border.default}`,
+      boxShadow: edge(vars.border.default),
       color: vars.text.secondary,
       textTransform: 'uppercase',
       userSelect: 'none',

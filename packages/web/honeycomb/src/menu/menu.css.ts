@@ -1,12 +1,12 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
+import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import * as reset from '../styles/reset.css';
+import { truncate } from '../styles/truncate';
 
 const column = layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] });
-
-const truncate = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
 
 export const list = style([column, layered({ minWidth: 'max(12rem, var(--anchor-width))' })]);
 
@@ -28,8 +28,6 @@ export const group = styleVariants({
     }),
   ],
 });
-
-const edge = (color: string) => `inset 0 0 0 1px ${color}`;
 
 export const row = style([
   reset.box,

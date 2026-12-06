@@ -1,6 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
+import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
@@ -42,7 +43,7 @@ export const card = style([
     padding: vars.space[4],
     borderRadius: vars.radius.lg,
     background: vars.bg.raised,
-    boxShadow: `inset 0 0 0 1px ${vars.border.subtle}, ${vars.shadow.card}`,
+    boxShadow: `${edge(vars.border.subtle)}, ${vars.shadow.card}`,
     cursor: 'pointer',
     outline: '2px solid transparent',
     outlineOffset: '2px',
@@ -53,7 +54,7 @@ export const card = style([
       },
       '&:has([data-disabled])': {
         background: vars.bg.inset,
-        boxShadow: `inset 0 0 0 1px ${vars.border.subtle}`,
+        boxShadow: edge(vars.border.subtle),
         cursor: 'not-allowed',
       },
     },
@@ -73,13 +74,13 @@ export const radio = style([
     height: '1rem',
     borderRadius: vars.radius.full,
     background: vars.bg.surface,
-    boxShadow: `inset 0 0 0 1px ${vars.border.control}`,
+    boxShadow: edge(vars.border.control),
     cursor: 'pointer',
     selectors: {
       ...focusRing.selectors,
       '&[data-checked]': {
         background: vars.fill.primary,
-        boxShadow: `inset 0 0 0 1px ${vars.fill.primaryEdge}`,
+        boxShadow: edge(vars.fill.primaryEdge),
       },
       '&[data-disabled]': { opacity: 0.5, cursor: 'not-allowed' },
       // In a card the ring goes around the card.

@@ -1,9 +1,11 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
+import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import * as reset from '../styles/reset.css';
+import { truncate } from '../styles/truncate';
 
 export const controls = style([
   reset.box,
@@ -46,7 +48,7 @@ export const card = style([
     gap: vars.space[0.5],
     ...transition('box-shadow', 'opacity'),
     paddingBlockStart: 0,
-    boxShadow: `inset 0 0 0 1px ${vars.border.subtle}`,
+    boxShadow: edge(vars.border.subtle),
     selectors: {
       // The padding under the header is for the rows.
       '&[data-collapsed]': { paddingBlockEnd: 0 },
@@ -104,7 +106,7 @@ export const caret = style([
 
 export const name = style([
   reset.box,
-  layered({ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }),
+  layered(truncate),
 ]);
 
 const nameBox = {
@@ -131,7 +133,7 @@ export const nameField = style([
     borderRadius: vars.radius.xs,
     outline: 0,
     background: vars.bg.raised,
-    boxShadow: `inset 0 0 0 1px ${vars.focus.ring}`,
+    boxShadow: edge(vars.focus.ring),
     selectors: {
       '&::selection': { background: vars.focus.ring, color: vars.bg.raised },
     },

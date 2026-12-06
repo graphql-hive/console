@@ -2,6 +2,7 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import * as reset from '../styles/reset.css';
+import { truncate } from '../styles/truncate';
 
 /** On top of the floating menu surface: each of the two things the popup shows has its own box. */
 export const popup = style([
@@ -35,16 +36,14 @@ export const text = style([
   layered({ display: 'flex', flex: 1, flexDirection: 'column', minWidth: 0 }),
 ]);
 
-const line = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
-
 export const message = style([
   reset.box,
-  layered({ ...typography.bodyDenseStrong, ...line, color: vars.text.primary }),
+  layered({ ...typography.bodyDenseStrong, ...truncate, color: vars.text.primary }),
 ]);
 
 export const page = style([
   reset.box,
-  layered({ ...typography.help, ...line, color: vars.text.secondary }),
+  layered({ ...typography.help, ...truncate, color: vars.text.secondary }),
 ]);
 
 export const list = style([

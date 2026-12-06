@@ -2,6 +2,7 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import * as reset from '../styles/reset.css';
+import { truncate } from '../styles/truncate';
 
 export const panel = style([
   reset.box,
@@ -62,10 +63,8 @@ export const reply = style([
     ...typography.help,
     flex: 1,
     minWidth: 0,
-    overflow: 'hidden',
+    ...truncate,
     color: vars.text.tertiary,
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
   }),
 ]);
 

@@ -1,5 +1,6 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { recipe } from '@vanilla-extract/recipes';
+import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import * as reset from '../styles/reset.css';
 
@@ -32,7 +33,7 @@ export const count = recipe({
         paddingInline: vars.space[1],
         borderRadius: vars.radius.xs,
         background: vars.bg.raised,
-        boxShadow: `inset 0 0 0 1px ${vars.border.default}`,
+        boxShadow: edge(vars.border.default),
         color: vars.text.secondary,
       }),
     },

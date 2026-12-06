@@ -4,6 +4,7 @@ import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { steadyTransition, transition } from '../styles/motion';
 import * as reset from '../styles/reset.css';
+import { truncate } from '../styles/truncate';
 
 const widths = { places: '55rem', orgs: '27.5rem', pins: '45rem' };
 
@@ -94,7 +95,7 @@ export const organization = style([
 
 export const organizationName = style([
   reset.box,
-  layered({ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }),
+  layered({ flex: 1, ...truncate }),
 ]);
 
 export const caret = style([

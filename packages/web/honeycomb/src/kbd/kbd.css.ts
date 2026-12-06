@@ -1,6 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
+import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import * as reset from '../styles/reset.css';
 
@@ -29,7 +30,7 @@ export const kbd = recipe({
         paddingInline: vars.space[1.5],
         paddingBlockEnd: '2px',
         borderRadius: vars.radius.sm,
-        boxShadow: `inset 0 0 0 1px ${vars.kbd.edge}, inset 0 -3px 0 0 ${vars.kbd.edge}, ${vars.shadow.kbd}`,
+        boxShadow: `${edge(vars.kbd.edge)}, inset 0 -3px 0 0 ${vars.kbd.edge}, ${vars.shadow.kbd}`,
       }),
       sm: layered({
         ...typography.kbdSmall,
@@ -38,7 +39,7 @@ export const kbd = recipe({
         paddingInline: vars.space[1],
         paddingBlockEnd: '1px',
         borderRadius: vars.radius.xs,
-        boxShadow: `inset 0 0 0 1px ${vars.kbd.edge}, inset 0 -2px 0 0 ${vars.kbd.edge}, ${vars.shadow.kbdSmall}`,
+        boxShadow: `${edge(vars.kbd.edge)}, inset 0 -2px 0 0 ${vars.kbd.edge}, ${vars.shadow.kbdSmall}`,
       }),
     },
   },

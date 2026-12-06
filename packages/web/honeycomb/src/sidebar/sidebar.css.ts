@@ -1,9 +1,11 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
+import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import * as reset from '../styles/reset.css';
+import { truncate } from '../styles/truncate';
 
 const current = '&[aria-current]';
 const hover = '&:hover:not([aria-current])';
@@ -64,9 +66,7 @@ export const itemLabel = style([
   layered({
     ...transition('opacity'),
     flex: 1,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
+    ...truncate,
     selectors: {
       // The collapsed row is only as wide as its icon, so the label has no room; it is still
       // read by assistive technology.
@@ -158,7 +158,7 @@ export const flyoutRow = style([
       '&[aria-current]': {
         ...typography.bodyStrong,
         background: vars.bg.selected,
-        boxShadow: `inset 0 0 0 1px ${vars.accent.selectedEdge}`,
+        boxShadow: edge(vars.accent.selectedEdge),
       },
     },
   }),

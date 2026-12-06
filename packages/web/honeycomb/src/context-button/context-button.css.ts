@@ -4,8 +4,7 @@ import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import * as reset from '../styles/reset.css';
-
-const truncate = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
+import { truncate } from '../styles/truncate';
 
 export const button = style([
   reset.box,

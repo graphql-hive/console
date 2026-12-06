@@ -1,6 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
+import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import * as reset from '../styles/reset.css';
@@ -67,7 +68,7 @@ export const floating = recipe({
         borderRadius: vars.radius.lg,
         background: vars.bg.raised,
         color: vars.text.primary,
-        boxShadow: `inset 0 0 0 1px ${vars.border.default}, ${vars.shadow.popover}`,
+        boxShadow: `${edge(vars.border.default)}, ${vars.shadow.popover}`,
       }),
       panel: layered({
         maxWidth: 'var(--available-width)',

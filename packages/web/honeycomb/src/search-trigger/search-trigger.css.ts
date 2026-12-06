@@ -1,9 +1,11 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
+import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import * as reset from '../styles/reset.css';
+import { truncate } from '../styles/truncate';
 
 export const trigger = style([
   reset.box,
@@ -24,7 +26,7 @@ export const trigger = style([
     selectors: {
       ...focusRing.selectors,
       '&:is([aria-expanded="true"], [data-popup-open])': {
-        boxShadow: `inset 0 0 0 1px ${vars.border.control}, ${vars.shadow.lift}`,
+        boxShadow: `${edge(vars.border.control)}, ${vars.shadow.lift}`,
       },
     },
   }),
@@ -35,9 +37,7 @@ export const label = style([
   layered({
     ...typography.bodyDense,
     flex: 1,
-    overflow: 'hidden',
+    ...truncate,
     textAlign: 'start',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
   }),
 ]);

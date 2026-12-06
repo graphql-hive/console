@@ -1,5 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
+import { dotStyles } from '../styles/dot.css';
+import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import { steadyTransition } from '../styles/motion';
 import * as reset from '../styles/reset.css';
@@ -30,7 +32,7 @@ export const toast = style([
     width: '100%',
     borderRadius: vars.radius.lg,
     background: vars.bg.raised,
-    boxShadow: `inset 0 0 0 1px ${vars.border.default}, ${vars.shadow.popover}`,
+    boxShadow: `${edge(vars.border.default)}, ${vars.shadow.popover}`,
     transform: `translateX(var(--toast-swipe-movement-x, 0px)) translateY(${offset})`,
     userSelect: 'none',
     selectors: {
@@ -74,14 +76,9 @@ export const dotWrap = style([
   }),
 ]);
 
-const dotBase = style([
-  reset.box,
-  layered({ width: '0.4375rem', height: '0.4375rem', borderRadius: vars.radius.full }),
-]);
-
 export const dot = styleVariants(
   { success: vars.status.success, danger: vars.status.danger, neutral: vars.status.info },
-  background => [dotBase, layered({ background })],
+  background => [dotStyles.dot, layered({ background })],
 );
 
 export const text = style([

@@ -1,5 +1,6 @@
 import { vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
+import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import * as reset from '../styles/reset.css';
 
@@ -51,7 +52,7 @@ export const thumb = style([
     height: '1rem',
     borderRadius: vars.radius.full,
     background: vars.bg.surface,
-    boxShadow: `inset 0 0 0 1px ${vars.border.control}`,
+    boxShadow: edge(vars.border.control),
     outline: '2px solid transparent',
     outlineOffset: '2px',
     selectors: {

@@ -1,5 +1,6 @@
 import { vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
+import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
@@ -18,14 +19,14 @@ export const checkbox = style([
     height: '1rem',
     borderRadius: vars.radius.sm,
     background: vars.bg.surface,
-    boxShadow: `inset 0 0 0 1px ${vars.border.control}`,
+    boxShadow: edge(vars.border.control),
     color: vars.on.primary,
     cursor: 'pointer',
     selectors: {
       ...focusRing.selectors,
       '&[data-checked]': {
         background: vars.fill.primary,
-        boxShadow: `inset 0 0 0 1px ${vars.fill.primaryEdge}`,
+        boxShadow: edge(vars.fill.primaryEdge),
       },
       '&[data-disabled]': { opacity: 0.5, cursor: 'not-allowed' },
     },

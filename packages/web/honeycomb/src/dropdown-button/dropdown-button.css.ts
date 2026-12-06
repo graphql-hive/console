@@ -1,6 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
+import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
@@ -9,8 +10,6 @@ import * as reset from '../styles/reset.css';
 const hover = '&:hover:not([data-disabled])';
 // The button keeps its hover fill and takes an edge while the menu it opened is showing.
 const open = '&:is([aria-expanded="true"], [data-popup-open])';
-const edge = `inset 0 0 0 1px ${vars.border.strong}`;
-
 export const button = recipe({
   base: [
     reset.box,
@@ -39,14 +38,14 @@ export const button = recipe({
         boxShadow: vars.shadow.lift,
         selectors: {
           [hover]: { background: vars.bg.hover },
-          [open]: { background: vars.bg.hover, boxShadow: `${edge}, ${vars.shadow.lift}` },
+          [open]: { background: vars.bg.hover, boxShadow: `${edge(vars.border.strong)}, ${vars.shadow.lift}` },
         },
       }),
       inset: layered({
         background: vars.bg.inset,
         selectors: {
           [hover]: { background: vars.bg.pressed },
-          [open]: { background: vars.bg.pressed, boxShadow: edge },
+          [open]: { background: vars.bg.pressed, boxShadow: edge(vars.border.strong) },
         },
       }),
     },

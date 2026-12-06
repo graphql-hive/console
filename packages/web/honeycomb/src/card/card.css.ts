@@ -1,5 +1,6 @@
 import { vars } from '@graphql-hive/design-tokens';
 import { recipe } from '@vanilla-extract/recipes';
+import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import * as reset from '../styles/reset.css';
 
@@ -20,7 +21,7 @@ export const card = recipe({
         padding: vars.space[3],
         borderRadius: vars.radius.lg,
         background: vars.bg.inset,
-        boxShadow: `inset 0 0 0 1px ${vars.border.subtle}`,
+        boxShadow: edge(vars.border.subtle),
       }),
       open: layered({ padding: vars.space[3] }),
     },

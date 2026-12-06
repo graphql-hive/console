@@ -197,6 +197,9 @@ inherited color and font. Put it first in the `style([...])` or recipe `base` ar
 | `layered(rule)`              | Puts a rule in `hc.components`                                                                                          |
 | `reset.box`                  | The reset class, first in every element's styles                                                                        |
 | `focusRing`                  | The 2px focus ring. Spread into a layered rule                                                                          |
+| `truncate`                   | One line, cut off with an ellipsis. Spread into a layered rule                                                          |
+| `edge(color)`                | The 1px inside edge, as a `boxShadow` value or the first shadow in a list                                               |
+| `dotStyles.dot`              | The 7px round status dot. Compose it and give it a `background`                                                         |
 | `transition(...props)`       | Animates the named properties on the one curve at the quick duration, only for people who haven't asked for less motion |
 | `steadyTransition(...props)` | The same at the steady duration, for a surface that changes size or moves                                               |
 | `gapVariants(steps?)`        | One recipe variant per spacing step, for a `gap` prop typed `Space`                                                     |
@@ -216,8 +219,9 @@ layered({
 
 ### Conventions
 
-- **Edges are inset box-shadows**, not borders: `boxShadow: inset 0 0 0 1px ${vars.border.default}`.
-  That matches an inside stroke in Figma and keeps the edge out of the box's size.
+- **Edges are inset box-shadows**, not borders: `boxShadow: edge(vars.border.default)`, or
+  `` `${edge(vars.border.default)}, ${vars.shadow.popover}` `` with another shadow. That matches an
+  inside stroke in Figma and keeps the edge out of the box's size.
 - **States come from attributes**, not toggled classes: `:hover`, `:focus-visible`, `:active`, and
   the attributes Base UI sets (`data-disabled`, `data-active`, `data-pressed`, `data-popup-open`,
   `data-invalid`). Exclude disabled from hover and pressed: `'&:hover:not([data-disabled])'`.

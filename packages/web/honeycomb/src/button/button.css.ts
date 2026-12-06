@@ -1,6 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { createVar, fallbackVar, style, type StyleRule } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
+import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
@@ -15,12 +16,12 @@ type Fill = { rest: string; hover: string; pressed: string; edge?: string; text:
 // What the button is filled with right now, so the dot's ring can match it.
 const surface = createVar();
 
-const fill = ({ rest, edge, text, ...states }: Fill): StyleRule =>
+const fill = ({ rest, edge: edgeColor, text, ...states }: Fill): StyleRule =>
   layered({
     vars: { [surface]: rest },
     background: surface,
     color: text,
-    boxShadow: edge ? `inset 0 0 0 1px ${edge}` : 'none',
+    boxShadow: edgeColor ? edge(edgeColor) : 'none',
     selectors: {
       [hover]: { vars: { [surface]: states.hover } },
       [pressed]: { vars: { [surface]: states.pressed } },
@@ -145,11 +146,11 @@ export const button = recipe({
 });
 
 // The segment takes the same hover and pressed fills as the label half.
-const segmentFill = ({ rest, edge, text, ...states }: Fill): StyleRule =>
+const segmentFill = ({ rest, edge: edgeColor, text, ...states }: Required<Fill>): StyleRule =>
   layered({
     background: rest,
     color: text,
-    boxShadow: `inset 0 0 0 1px ${edge}`,
+    boxShadow: edge(edgeColor),
     selectors: {
       [hover]: { background: states.hover },
       [pressed]: { background: states.pressed },

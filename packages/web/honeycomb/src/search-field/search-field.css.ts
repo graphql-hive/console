@@ -1,12 +1,11 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
+import { edge } from '../styles/edge';
 import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import * as reset from '../styles/reset.css';
-
-const edge = `inset 0 0 0 1px ${vars.border.control}`;
 
 export const field = recipe({
   base: [
@@ -29,14 +28,14 @@ export const field = recipe({
       plain: {},
       inset: layered({
         background: vars.bg.inset,
-        selectors: { '&:focus-within': { boxShadow: edge } },
+        selectors: { '&:focus-within': { boxShadow: edge(vars.border.control) } },
       }),
       raised: layered({
         ...typography.bodyDense,
         paddingInline: `${vars.space[2.5]} ${vars.space[2]}`,
         background: vars.bg.surface,
         boxShadow: vars.shadow.lift,
-        selectors: { '&:focus-within': { boxShadow: `${edge}, ${vars.shadow.lift}` } },
+        selectors: { '&:focus-within': { boxShadow: `${edge(vars.border.control)}, ${vars.shadow.lift}` } },
       }),
       bar: layered({
         height: '2.75rem',

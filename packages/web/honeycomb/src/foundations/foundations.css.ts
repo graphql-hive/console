@@ -1,5 +1,6 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
+import { edge } from '../styles/edge';
 
 export const page = style({
   ...typography.body,
@@ -105,7 +106,7 @@ export const swatch = style({
   width: vars.space[10],
   height: vars.space[8],
   borderRadius: vars.radius.sm,
-  boxShadow: `inset 0 0 0 1px ${vars.border.default}`,
+  boxShadow: edge(vars.border.default),
 });
 
 export const name = style({
@@ -155,7 +156,7 @@ export const tile = style({
 });
 
 export const radiusTile = style({
-  boxShadow: `inset 0 0 0 1px ${vars.border.control}`,
+  boxShadow: edge(vars.border.control),
 });
 
 export const iconTile = style({
@@ -170,7 +171,7 @@ export const placeholder = style({
   padding: `${vars.space[2]} ${vars.space[3]}`,
   borderRadius: vars.radius.sm,
   background: vars.fill.accentSoft,
-  boxShadow: `inset 0 0 0 1px ${vars.accent.softEdge}`,
+  boxShadow: edge(vars.accent.softEdge),
   color: vars.on.accentSoft,
 });
 
@@ -178,7 +179,7 @@ export const outline = style({
   maxWidth: '40rem',
   padding: vars.space[4],
   borderRadius: vars.radius.lg,
-  boxShadow: `inset 0 0 0 1px ${vars.border.default}`,
+  boxShadow: edge(vars.border.default),
 });
 
 export const narrow = style({

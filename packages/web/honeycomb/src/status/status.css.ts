@@ -1,5 +1,6 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
+import { dotStyles } from '../styles/dot.css';
 import { layered } from '../styles/layered';
 import * as reset from '../styles/reset.css';
 
@@ -15,16 +16,6 @@ export const status = style([
   }),
 ]);
 
-const dotBase = style([
-  reset.box,
-  layered({
-    flex: 'none',
-    width: '0.4375rem',
-    height: '0.4375rem',
-    borderRadius: vars.radius.full,
-  }),
-]);
-
 export const dot = styleVariants(
   {
     success: vars.status.success,
@@ -34,5 +25,5 @@ export const dot = styleVariants(
     info: vars.status.info,
     neutral: vars.text.tertiary,
   },
-  background => [dotBase, layered({ background })],
+  background => [dotStyles.dot, layered({ background })],
 );

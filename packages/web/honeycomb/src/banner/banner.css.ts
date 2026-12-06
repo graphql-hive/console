@@ -1,5 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
+import { dotStyles } from '../styles/dot.css';
+import { edge } from '../styles/edge';
 import { layered } from '../styles/layered';
 import * as reset from '../styles/reset.css';
 
@@ -23,22 +25,12 @@ const tones = {
   success: [vars.status.successBg, vars.status.successEdge, vars.status.success],
 } as const;
 
-export const banner = styleVariants(tones, ([background, edge]) => [
+export const banner = styleVariants(tones, ([background, edgeColor]) => [
   base,
-  layered({ background, boxShadow: `inset 0 0 0 1px ${edge}` }),
+  layered({ background, boxShadow: edge(edgeColor) }),
 ]);
 
-const dotBase = style([
-  reset.box,
-  layered({
-    flex: 'none',
-    width: '0.4375rem',
-    height: '0.4375rem',
-    borderRadius: vars.radius.full,
-  }),
-]);
-
-export const dot = styleVariants(tones, ([, , background]) => [dotBase, layered({ background })]);
+export const dot = styleVariants(tones, ([, , background]) => [dotStyles.dot, layered({ background })]);
 
 export const message = style([reset.box, layered({ ...typography.voiceBodyDense, flex: 1 })]);
 
