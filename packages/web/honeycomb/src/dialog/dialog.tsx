@@ -12,6 +12,11 @@ export type DialogProps = {
   title: ReactNode;
   /** What it means and what can't be undone, in a sentence or two. */
   children?: ReactNode;
+  /**
+   * A Form under the sentence, for a short form. Give the Form its own `actions` and no title,
+   * and leave `actions` out here, so Enter in a field and the button both submit it.
+   */
+  content?: ReactNode;
   /** Buttons at the end: Cancel (`secondary`) first, then one `primary` or `danger`. */
   actions?: readonly ButtonAction[];
   /**
@@ -27,6 +32,7 @@ export function Dialog({
   onOpenChange,
   title,
   children,
+  content,
   actions,
   alert,
 }: DialogProps): ReactElement {
@@ -43,6 +49,7 @@ export function Dialog({
           {children ? (
             <Base.Description className={dialogStyles.body}>{children}</Base.Description>
           ) : null}
+          {content}
           {actions?.length ? (
             <div className={dialogStyles.actions}>
               {actions.map(({ label, ...action }, index) => (

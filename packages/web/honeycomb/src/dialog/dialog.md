@@ -16,6 +16,13 @@ instead.
 - Name the button after what it does ("Delete group"), not "OK" or "Confirm".
 - Focus starts on the first button, so <kbd>↵</kbd> on a destructive confirmation cancels.
 
+## A form
+
+Pass a `Form` as `content`, with its fields and its own `actions`, and leave the Dialog's `actions`
+out. The Dialog keeps the title and the sentence; the Form gets no title of its own. Focus starts in
+the first field, <kbd>↵</kbd> in a field submits, and a failed request shows as the Form's `error`
+over the fields.
+
 ## `alert`
 
 Turn it on for a confirmation that has to be answered: a click on the scrim no longer closes it.

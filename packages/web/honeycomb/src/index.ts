@@ -42,6 +42,13 @@ export {
 } from './feedback-panel/feedback-form';
 export { FeedbackPanel, type FeedbackPanelProps } from './feedback-panel/feedback-panel';
 export { Field, type FieldProps } from './field/field';
+export {
+  Form,
+  FormActions,
+  type FormAction,
+  type FormActionsProps,
+  type FormProps,
+} from './form/form';
 export { Grid, type GridProps } from './grid/grid';
 export { Header, headerOffset, type HeaderProps } from './header/header';
 export { Icon, iconNames, type IconName, type IconProps } from './icon/icon';

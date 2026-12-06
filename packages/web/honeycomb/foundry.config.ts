@@ -88,6 +88,7 @@ export default defineConfig({
     {
       label: 'Forms',
       children: [
+        { label: 'Form' },
         { label: 'Field' },
         { label: 'Input' },
         { label: 'SearchField' },
