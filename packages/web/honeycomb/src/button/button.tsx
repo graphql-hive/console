@@ -9,7 +9,7 @@ import { Button as BaseButton } from '@base-ui/react/button';
 import { Icon, type IconName } from '../icon/icon';
 import { KeyCombo } from '../kbd/kbd';
 import { Menu, type MenuItems } from '../menu/menu';
-import * as styles from './button.css';
+import { buttonStyles } from './button.css';
 
 type Shared = Omit<BaseButton.Props, 'className' | 'style' | 'children'> & {
   /** One `primary` per view. `danger` is for destructive actions. */
@@ -105,13 +105,13 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(props
       <Root
         ref={ref}
         {...rest}
-        className={styles.button({ variant, size, iconOnly: true })}
+        className={buttonStyles.button({ variant, size, iconOnly: true })}
         aria-label={label}
       >
         {dot ? (
-          <span className={styles.iconWrap}>
+          <span className={buttonStyles.iconWrap}>
             <Icon name={icon} />
-            <span className={styles.dot} />
+            <span className={buttonStyles.dot} />
           </span>
         ) : (
           <Icon name={icon} />
@@ -131,7 +131,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(props
     ...rest
   } = props;
   const button = (
-    <Root ref={ref} {...rest} className={styles.button({ variant, size, iconOnly: false })}>
+    <Root ref={ref} {...rest} className={buttonStyles.button({ variant, size, iconOnly: false })}>
       {icon ? <Icon name={icon} /> : null}
       {children}
       {shortcut ? <KeyCombo keys={shortcut} size={size} /> : null}
@@ -144,7 +144,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(props
 
   const segment: ReactElement<Record<string, unknown>> = (
     <BaseButton
-      className={styles.segment({ variant, size })}
+      className={buttonStyles.segment({ variant, size })}
       aria-label={split.label}
       disabled={rest.disabled}
       onClick={split.onClick ? () => split.onClick?.() : undefined}
@@ -154,7 +154,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(props
   );
 
   return (
-    <span className={styles.split}>
+    <span className={buttonStyles.split}>
       {button}
       {split.items ? <Menu trigger={segment} align="end" items={split.items} /> : segment}
     </span>

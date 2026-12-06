@@ -28,7 +28,7 @@ const fill = ({ rest, edge: edgeColor, text, ...states }: Fill): StyleRule =>
     },
   });
 
-export const split = style([reset.box, layered({ display: 'inline-flex', flex: 'none' })]);
+const split = style([reset.box, layered({ display: 'inline-flex', flex: 'none' })]);
 
 const fills = {
   primary: {
@@ -61,7 +61,7 @@ const fills = {
   },
 } satisfies Record<string, Fill>;
 
-export const button = recipe({
+const button = recipe({
   base: [
     reset.box,
     layered({
@@ -158,7 +158,7 @@ const segmentFill = ({ rest, edge: edgeColor, text, ...states }: Required<Fill>)
   });
 
 /** The second click target of a split button: a rule and a 12px icon. */
-export const segment = recipe({
+const segment = recipe({
   base: [
     reset.box,
     layered({
@@ -224,10 +224,10 @@ export const segment = recipe({
   ],
 });
 
-export const iconWrap = style([reset.box, layered({ position: 'relative', display: 'flex' })]);
+const iconWrap = style([reset.box, layered({ position: 'relative', display: 'flex' })]);
 
 /** Unseen activity: a 7px dot on the icon's top corner, ringed so it reads on any icon. */
-export const dot = style([
+const dot = style([
   reset.box,
   layered({
     position: 'absolute',
@@ -240,3 +240,5 @@ export const dot = style([
     boxShadow: `0 0 0 1.5px ${fallbackVar(surface, vars.bg.canvas)}`,
   }),
 ]);
+
+export const buttonStyles = { split, button, segment, iconWrap, dot };
