@@ -191,6 +191,15 @@ export { Tag, type TagProps } from './tag/tag';
 export { Text, type TextProps, type TextTone, type TextVariant } from './text/text';
 export { Textarea, type TextareaProps } from './textarea/textarea';
 export {
+  TimeSeries,
+  type TimeSeriesBand,
+  type TimeSeriesCell,
+  type TimeSeriesEntry,
+  type TimeSeriesMark,
+  type TimeSeriesNote,
+  type TimeSeriesProps,
+} from './time-series/time-series';
+export {
   ToastProvider,
   useToast,
   type ToastApi,

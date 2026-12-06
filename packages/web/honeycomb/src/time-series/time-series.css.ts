@@ -1,0 +1,58 @@
+import { vars } from '@graphql-hive/design-tokens';
+import { style, styleVariants } from '@vanilla-extract/css';
+import { layered } from '../styles/layered';
+import { resetStyles } from '../styles/reset.css';
+
+const fills = {
+  accent: vars.accent.area,
+  danger: vars.status.danger,
+  muted: vars.text.tertiary,
+  other: vars.border.strong,
+  // Series 1 is always pollen, so it takes the pollen area fill.
+  1: vars.accent.area,
+  2: vars.chart[2],
+  3: vars.chart[3],
+  4: vars.chart[4],
+  5: vars.chart[5],
+  6: vars.chart[6],
+} as const;
+
+export const timeSeriesStyles = {
+  root: style([
+    resetStyles.box,
+    layered({ display: 'flex', flexDirection: 'column', minWidth: 0 }),
+  ]),
+
+  /** Under a line, and a bar. */
+  area: styleVariants(fills, fill => layered({ fill, opacity: 0.28 })),
+
+  /** A layer of a stack: opaque enough to tell from the layer under it. */
+  stackedArea: styleVariants(fills, (fill, name) =>
+    layered({ fill, opacity: name === 'accent' || String(name) === '1' ? 0.28 : 0.32 }),
+  ),
+
+  barOutline: style(layered({ fill: 'none', strokeWidth: 1 })),
+
+  dashed: style(layered({ strokeDasharray: '4 3' })),
+  reference: style(layered({ opacity: 0.7 })),
+
+  alertBand: style(layered({ fill: vars.status.danger, opacity: 0.1 })),
+
+  threshold: styleVariants({ warning: vars.status.warning, neutral: vars.text.secondary }, stroke =>
+    layered({ stroke, strokeWidth: 1, strokeDasharray: '4 3' }),
+  ),
+
+  heatCell: style(layered({ fill: vars.accent.area, opacity: 0.45 })),
+  heatShade: style(layered({ fill: vars.accent.line })),
+  heatActive: style(layered({ fill: 'none', stroke: vars.text.primary, strokeWidth: 1.5 })),
+
+  tooltipRow: style([
+    resetStyles.box,
+    layered({ display: 'flex', alignItems: 'center', gap: vars.space[1.5] }),
+  ]),
+
+  tooltipSwatch: style([
+    resetStyles.box,
+    layered({ flex: 'none', width: vars.space[2.5], height: vars.space[0.5] }),
+  ]),
+};

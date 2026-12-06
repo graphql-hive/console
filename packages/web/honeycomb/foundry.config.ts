@@ -96,6 +96,7 @@ export default defineConfig({
         { label: 'OperationList' },
         { label: 'Legend' },
         { label: 'ChartParts' },
+        { label: 'TimeSeries' },
         { label: 'ChartSpike' },
       ],
     },

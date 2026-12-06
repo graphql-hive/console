@@ -107,3 +107,147 @@ export const latencyHeatHourly = (() => {
   }
   return { columns, rows, cells };
 })();
+
+const day = 24 * hour;
+const dayFormat = new Intl.DateTimeFormat('en-US', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+const timeFormat = new Intl.DateTimeFormat('en-US', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'UTC',
+});
+const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+
+/** The wording a chart is given for its values and points. */
+export const formatCompact = (value: number): string => compact.format(value);
+export const formatMs = (value: number): string => `${Math.round(value)} ms`;
+export const formatDay = (time: number): string => dayFormat.format(time);
+export const formatTime = (time: number): string => timeFormat.format(time);
+
+/** Ticks up the y axis, one every `step`. */
+export const valueTicks = (yMax: number, step: number, format: (value: number) => string) =>
+  Array.from({ length: Math.floor(yMax / step) + 1 }, (_, index) => ({
+    at: (index * step) / yMax,
+    label: format(index * step),
+  }));
+
+/** One tick per day, in the middle of the day. */
+export const dayTicks = (start: number, days: number, every = 1) =>
+  Array.from({ length: Math.ceil(days / every) }, (_, index) => ({
+    at: (index * every + 0.5) / days,
+    label: formatDay(start + index * every * day),
+  }));
+
+const hours = requestsHourly.requests.length;
+const peak = Math.max(...requestsHourly.requests);
+
+/** Requests per hour split by project: four projects and the rest, for a stack. */
+export const requestsByProject = (() => {
+  const random = seeded(19);
+  const shares = [0.38, 0.24, 0.17, 0.12, 0.09];
+  const names = ['storefront', 'checkout', 'inventory', 'partner-api', 'Other'];
+  return names.map((label, at) => ({
+    label,
+    values: requestsHourly.requests.map(value =>
+      Math.round(value * shares[at]! * (0.85 + random() * 0.3)),
+    ),
+  }));
+})();
+
+/** p95 latency per hour for four subgraphs, in ms. */
+export const latencyBySubgraph = (() => {
+  const random = seeded(23);
+  const base = [120, 210, 90, 320];
+  const names = ['products', 'inventory', 'reviews', 'shipping'];
+  return names.map((label, at) => ({
+    label,
+    values: requestsHourly.requests.map(value =>
+      Math.round(base[at]! * (0.75 + (value / peak) * 0.6 + random() * 0.15)),
+    ),
+  }));
+})();
+
+/** p95 and p99 latency per hour against a 400 ms alert, with the hours the alert fired. */
+export const latencyAlert = (() => {
+  const random = seeded(29);
+  const p95 = requestsHourly.requests.map(value =>
+    Math.round(160 + (value / peak) * 300 + random() * 30),
+  );
+  const p99 = p95.map(value => Math.round(value * (1.25 + random() * 0.15)));
+  const fired: { from: number; to: number }[] = [];
+  let from: number | undefined;
+  for (let index = 0; index <= hours; index++) {
+    const over = index < hours && p95[index]! > 400;
+    if (over && from === undefined) {
+      from = index;
+    } else if (!over && from !== undefined) {
+      fired.push({ from, to: index - 1 });
+      from = undefined;
+    }
+  }
+  return { threshold: 400, p95, p99, fired };
+})();
+
+/** The same latency for a target that only started reporting on day 3, with an hour missing later. */
+export const latencySparse = latencyAlert.p95.map((value, index) =>
+  index < 52 || (index >= 100 && index < 106) ? null : value,
+);
+
+/** Operations used through a 30 day month: used to today, projected after, and the plan's limit. */
+export const usageMonth = (() => {
+  const random = seeded(31);
+  const days = 30;
+  const today = 17;
+  const limit = 100_000_000;
+  const used: (number | null)[] = [];
+  const projected: (number | null)[] = [];
+  let total = 0;
+  for (let index = 0; index < days; index++) {
+    if (index <= today) {
+      total += 3_600_000 + random() * 1_600_000;
+      used.push(Math.round(total));
+      projected.push(index === today ? Math.round(total) : null);
+    } else {
+      const reached = total >= limit;
+      total += 4_400_000;
+      used.push(null);
+      projected.push(reached ? null : Math.min(limit, Math.round(total)));
+    }
+  }
+  const reaches = projected.indexOf(limit);
+  return {
+    start: Date.UTC(2026, 10, 1),
+    days,
+    today,
+    limit,
+    used,
+    projected,
+    usedToday: used[today]!,
+    reaches,
+  };
+})();
+
+/** Requests per hour through one day, for bars. */
+export const requestsDay = {
+  start: chartStart + 2 * day,
+  step: hour,
+  requests: requestsHourly.requests.slice(48, 72),
+};
+
+/** How many requests took how long: 28 buckets of 25 ms. */
+export const latencyBuckets = (() => {
+  const random = seeded(37);
+  const step = 25;
+  const counts = Array.from({ length: 28 }, (_, index) => {
+    const main = Math.exp(-((index - 6) ** 2) / 14);
+    const tail = 0.18 * Math.exp(-((index - 19) ** 2) / 10);
+    return Math.round((main + tail) * 42_000 * (0.9 + random() * 0.2));
+  });
+  return { step, counts };
+})();
