@@ -89,6 +89,7 @@ export {
   type MenuSkeletonRowProps,
 } from './menu/menu-panel';
 export { MenuTabs, type MenuTabEntry, type MenuTabsProps } from './menu-tabs/menu-tabs';
+export { MetricCard, type MetricCardProps, type MetricCardSeries } from './metric-card/metric-card';
 export {
   Navigator,
   type NavigatorGraph,
@@ -160,8 +161,10 @@ export {
   type SidebarProps,
 } from './sidebar/sidebar';
 export { Slider, type SliderProps } from './slider/slider';
+export { Sparkline, type SparklineProps } from './sparkline/sparkline';
 export { Steps, type StepEntry, type StepsProps } from './steps/steps';
 export { Stack, type StackProps } from './stack/stack';
+export { Stat, type StatProps, type StatTone } from './stat/stat';
 export { Status, type StatusProps } from './status/status';
 export type { Space } from './styles/space';
 export { Tabs, type TabEntry, type TabsProps } from './tabs/tabs';
