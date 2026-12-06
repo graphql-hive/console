@@ -15,4 +15,11 @@ export const flowsPreviewStyles = {
     gap: vars.space[1],
     padding: vars.space[8],
   }),
+
+  step: style({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: vars.space[3],
+    outline: 0,
+  }),
 };
