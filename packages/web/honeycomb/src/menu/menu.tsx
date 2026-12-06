@@ -32,9 +32,7 @@ export type MenuProps = {
   /** Where focus goes when the menu closes, the trigger by default. */
   finalFocus?: BaseMenu.Popup.Props['finalFocus'];
   /** The rows, top to bottom. */
-  items?: MenuItems;
-  /** Rows as elements. `items` replaces this. */
-  children?: ReactNode;
+  items: MenuItems;
 };
 
 /** A list of actions that opens from a trigger, with arrow keys, typeahead and Escape. */
@@ -49,7 +47,6 @@ export function Menu({
   wide = false,
   finalFocus,
   items,
-  children,
 }: MenuProps): ReactElement {
   // Hover and keyboard focus look different, and CSS can't tell them apart on a focused row.
   const [keyboard, setKeyboard] = useState(false);
@@ -83,7 +80,7 @@ export function Menu({
             {...(keyboard ? { 'data-keyboard': '' } : {})}
           >
             <KeyboardContext.Provider value={keyboard}>
-              {items ? <MenuEntries items={items} /> : children}
+              <MenuEntries items={items} />
             </KeyboardContext.Provider>
           </BaseMenu.Popup>
         </BaseMenu.Positioner>
@@ -167,7 +164,7 @@ export type MenuItemAction = {
   onClick: () => void;
 };
 
-export type MenuItemProps = RowProps & {
+type MenuItemProps = RowProps & {
   /** `danger` is for an action that destroys something. */
   tone?: 'default' | 'danger';
   /** The page the person is on. */
@@ -240,7 +237,7 @@ export function ItemEnd({
 }
 
 /** One row of a menu: an action or a link. */
-export function MenuItem({
+function MenuItem({
   tone = 'default',
   current = false,
   selected = false,
@@ -291,7 +288,7 @@ export function MenuItem({
   );
 }
 
-export type MenuSubmenuProps = Pick<RowProps, 'icon' | 'subtitle' | 'disabled'> & {
+type MenuSubmenuProps = Pick<RowProps, 'icon' | 'subtitle' | 'disabled'> & {
   /** The title of the row that opens the submenu. */
   label: ReactNode;
   /** The rows of the submenu. */
@@ -299,7 +296,7 @@ export type MenuSubmenuProps = Pick<RowProps, 'icon' | 'subtitle' | 'disabled'> 
 };
 
 /** A row that opens another menu beside it, on hover, on click and with the Right arrow key. */
-export function MenuSubmenu({ label, disabled, children, ...row }: MenuSubmenuProps): ReactElement {
+function MenuSubmenu({ label, disabled, children, ...row }: MenuSubmenuProps): ReactElement {
   const keyboard = useContext(KeyboardContext);
   return (
     <BaseMenu.SubmenuRoot disabled={disabled}>
@@ -333,7 +330,7 @@ export function MenuSubmenu({ label, disabled, children, ...row }: MenuSubmenuPr
   );
 }
 
-export type MenuRadioGroupProps<Value extends string> = {
+type MenuRadioGroupProps<Value extends string> = {
   value: Value;
   onValueChange: (value: Value) => void;
   /** MenuRadioItem rows. */
@@ -341,7 +338,7 @@ export type MenuRadioGroupProps<Value extends string> = {
 };
 
 /** A set of rows where one is picked. The menu stays open. */
-export function MenuRadioGroup<Value extends string>({
+function MenuRadioGroup<Value extends string>({
   value,
   onValueChange,
   children,
@@ -357,10 +354,10 @@ export function MenuRadioGroup<Value extends string>({
   );
 }
 
-export type MenuRadioItemProps = RowProps & { value: string };
+type MenuRadioItemProps = RowProps & { value: string };
 
 /** One option of a MenuRadioGroup. The picked one shows a check at its end. */
-export function MenuRadioItem({ value, disabled, ...row }: MenuRadioItemProps): ReactElement {
+function MenuRadioItem({ value, disabled, ...row }: MenuRadioItemProps): ReactElement {
   return (
     <BaseMenu.RadioItem
       {...rowAttributes(row)}
@@ -384,10 +381,10 @@ export function MenuRadioItem({ value, disabled, ...row }: MenuRadioItemProps): 
   );
 }
 
-export type MenuInfoProps = Pick<RowProps, 'icon' | 'subtitle' | 'children'>;
+type MenuInfoProps = Pick<RowProps, 'icon' | 'subtitle' | 'children'>;
 
 /** A row that only says something, such as who is signed in. It can't be chosen. */
-export function MenuInfo(row: MenuInfoProps): ReactElement {
+function MenuInfo(row: MenuInfoProps): ReactElement {
   return (
     <div className={styles.info}>
       <RowContent {...row} />
@@ -401,10 +398,10 @@ type CheckedProps = RowProps & {
   onCheckedChange?: (checked: boolean) => void;
 };
 
-export type MenuCheckboxItemProps = CheckedProps;
+type MenuCheckboxItemProps = CheckedProps;
 
 /** A row with a checkbox, for a list you pick several from. The menu stays open. */
-export function MenuCheckboxItem({
+function MenuCheckboxItem({
   checked,
   defaultChecked,
   onCheckedChange,
@@ -427,10 +424,10 @@ export function MenuCheckboxItem({
   );
 }
 
-export type MenuSwitchItemProps = CheckedProps;
+type MenuSwitchItemProps = CheckedProps;
 
 /** A row with a switch at its end, for a setting that is on or off. The menu stays open. */
-export function MenuSwitchItem({
+function MenuSwitchItem({
   checked,
   defaultChecked,
   onCheckedChange,
@@ -453,7 +450,7 @@ export function MenuSwitchItem({
   );
 }
 
-export type MenuLinkProps = {
+type MenuLinkProps = {
   href?: string;
   kind?: Extract<LinkKind, 'internal' | 'external' | 'add'>;
   /** The element to render, an `a` by default. Pass a router's link here. */
@@ -462,12 +459,7 @@ export type MenuLinkProps = {
 };
 
 /** A link in a menu, for a row that takes you somewhere else instead of doing something here. */
-export function MenuLink({
-  href,
-  kind = 'internal',
-  render,
-  children,
-}: MenuLinkProps): ReactElement {
+function MenuLink({ href, kind = 'internal', render, children }: MenuLinkProps): ReactElement {
   return (
     <BaseMenu.LinkItem href={href} render={render} className={styles.linkRow}>
       <Link kind={kind} render={<span />}>
@@ -492,7 +484,7 @@ export type MenuHeadActionProps = {
 };
 
 /** An icon-only action at the end of a section head. */
-export function MenuHeadAction({ icon, label, href, onClick }: MenuHeadActionProps): ReactElement {
+function MenuHeadAction({ icon, label, href, onClick }: MenuHeadActionProps): ReactElement {
   const shared = {
     'aria-label': label,
     className: styles.headAction,
@@ -522,8 +514,8 @@ type HeadProps = {
   count?: ReactNode;
   /** Draws a rule from the label to the end of the row. */
   rule?: boolean;
-  /** A MenuHeadAction at the end of the row. */
-  action?: ReactNode;
+  /** An icon-only action at the end of the row. */
+  action?: MenuHeadActionProps;
 };
 
 function HeadContent({
@@ -544,7 +536,7 @@ function HeadContent({
 
 export type MenuSectionHeadProps = HeadProps & { children: ReactNode };
 
-/** A heading over a section of a popover. In a Menu, give MenuGroup a `label` instead. */
+/** A heading over a section of a popover. In a Menu, use a `group` entry with a `label` instead. */
 export function MenuSectionHead({
   count,
   rule = false,
@@ -558,12 +550,12 @@ export function MenuSectionHead({
           {children}
         </HeadContent>
       </div>
-      {action}
+      {action ? <MenuHeadAction {...action} /> : null}
     </div>
   );
 }
 
-export type MenuGroupProps = HeadProps & {
+type MenuGroupProps = HeadProps & {
   /** The heading over the group, which also names it for assistive technology. */
   label?: ReactNode;
   /** `highlight` sets the group on an inset band, for rows that need to stand apart. */
@@ -572,7 +564,7 @@ export type MenuGroupProps = HeadProps & {
 };
 
 /** A section of a menu: an optional heading and its rows. */
-export function MenuGroup({
+function MenuGroup({
   label,
   count,
   rule = false,
@@ -589,7 +581,7 @@ export function MenuGroup({
               {label}
             </HeadContent>
           </BaseMenu.GroupLabel>
-          {action}
+          {action ? <MenuHeadAction {...action} /> : null}
         </div>
       ) : null}
       {children}
@@ -646,10 +638,8 @@ export type MenuSubmenuEntry = Pick<RowProps, 'icon' | 'subtitle' | 'disabled'> 
 };
 
 /** A section: an optional heading and its rows. */
-export type MenuGroupEntry = Pick<MenuGroupProps, 'label' | 'count' | 'rule' | 'tone'> & {
+export type MenuGroupEntry = Omit<MenuGroupProps, 'children'> & {
   type: 'group';
-  /** An icon-only action at the end of the heading. */
-  action?: MenuHeadActionProps;
   items: MenuItems;
 };
 
@@ -708,9 +698,9 @@ function Entry({ entry }: { entry: MenuEntry }): ReactElement {
       );
     }
     case 'group': {
-      const { type: _, items, action, ...rest } = entry;
+      const { type: _, items, ...rest } = entry;
       return (
-        <MenuGroup {...rest} action={action ? <MenuHeadAction {...action} /> : undefined}>
+        <MenuGroup {...rest}>
           <MenuEntries items={items} />
         </MenuGroup>
       );
@@ -733,6 +723,6 @@ function Entry({ entry }: { entry: MenuEntry }): ReactElement {
 }
 
 /** Draws a list of entries as menu rows. Entries keep their place, so their index is their key. */
-export function MenuEntries({ items }: { items: MenuItems }): ReactElement {
+function MenuEntries({ items }: { items: MenuItems }): ReactElement {
   return <>{items.map((entry, index) => (entry ? <Entry key={index} entry={entry} /> : null))}</>;
 }

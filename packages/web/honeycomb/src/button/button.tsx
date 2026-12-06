@@ -27,8 +27,6 @@ export type ButtonSplit = {
   icon?: IconName;
   /** Menu rows. The segment opens them in a Menu under the button's end. */
   items?: MenuItems;
-  /** Menu rows as elements. `items` replaces this. */
-  menu?: ReactNode;
   /** For a segment that does something other than open a menu. */
   onClick?: () => void;
 };
@@ -158,13 +156,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(props
   return (
     <span className={styles.split}>
       {button}
-      {split.items || split.menu ? (
-        <Menu trigger={segment} align="end" items={split.items}>
-          {split.menu}
-        </Menu>
-      ) : (
-        segment
-      )}
+      {split.items ? <Menu trigger={segment} align="end" items={split.items} /> : segment}
     </span>
   );
 });

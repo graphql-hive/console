@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
+import { useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { Count } from '../count/count';
@@ -15,8 +7,6 @@ import { useActiveRect } from './use-active-rect';
 import * as styles from './segment.css';
 
 type Size = 'md' | 'sm';
-
-const SizeContext = createContext<Size>('md');
 
 export type SegmentedControlProps = {
   /** The selected segment's value. Leave it out and pass `defaultValue` to let the control keep it. */
@@ -30,9 +20,7 @@ export type SegmentedControlProps = {
   /** Names the group for assistive technology, for example "Time range". */
   'aria-label': string;
   /** The segments, in order. */
-  options?: readonly SegmentedControlOption[];
-  /** Segments as elements. `options` replaces this. */
-  children?: ReactNode;
+  options: readonly SegmentedControlOption[];
 };
 
 export type SegmentedControlOption = {
@@ -58,7 +46,6 @@ export function SegmentedControl({
   onValueChange,
   size = 'md',
   options,
-  children,
   ...rest
 }: SegmentedControlProps): ReactElement {
   // Kept here even when the caller doesn't control it, so that pressing the selected segment
@@ -69,85 +56,46 @@ export function SegmentedControl({
   const active = useActiveRect(track, '[data-pressed]');
 
   return (
-    <SizeContext.Provider value={size}>
-      <ToggleGroup
-        {...rest}
-        ref={track}
-        className={styles.track()}
-        style={
-          active
-            ? ({
-                '--active-tab-left': `${active.left}px`,
-                '--active-tab-top': `${active.top}px`,
-                '--active-tab-width': `${active.width}px`,
-                '--active-tab-height': `${active.height}px`,
-              } as CSSProperties)
-            : undefined
+    <ToggleGroup
+      {...rest}
+      ref={track}
+      className={styles.track()}
+      style={
+        active
+          ? ({
+              '--active-tab-left': `${active.left}px`,
+              '--active-tab-top': `${active.top}px`,
+              '--active-tab-width': `${active.width}px`,
+              '--active-tab-height': `${active.height}px`,
+            } as CSSProperties)
+          : undefined
+      }
+      value={selected === undefined ? [] : [selected]}
+      onValueChange={next => {
+        if (next.length === 0) {
+          return;
         }
-        value={selected === undefined ? [] : [selected]}
-        onValueChange={next => {
-          if (next.length === 0) {
-            return;
-          }
-          setOwn(String(next[0]));
-          onValueChange?.(String(next[0]));
-        }}
-      >
-        {options
-          ? options.map(({ label, icon, iconOnly, count, ...option }) =>
-              iconOnly && icon ? (
-                <Segment key={option.value} {...option} icon={icon} label={label} />
-              ) : (
-                <Segment key={option.value} {...option} icon={icon} count={count}>
-                  {label}
-                </Segment>
-              ),
-            )
-          : children}
-        {active ? <span className={styles.thumb} /> : null}
-      </ToggleGroup>
-    </SizeContext.Provider>
-  );
-}
-
-type SegmentShared = {
-  value: string;
-  disabled?: boolean;
-};
-
-export type SegmentProps = SegmentShared &
-  (
-    | {
-        /** A 16px icon before the label, in the label's color. */
-        icon?: IconName;
-        /** A number shown after the label. */
-        count?: ReactNode;
-        children: ReactNode;
-        label?: never;
-      }
-    | {
-        icon: IconName;
-        /** What the segment selects, for assistive technology. An icon alone says nothing. */
-        label: string;
-        children?: never;
-        count?: never;
-      }
-  );
-
-export function Segment(props: SegmentProps): ReactElement {
-  const size = useContext(SizeContext);
-  const iconOnly = props.children === undefined;
-
-  return (
-    <Toggle
-      value={props.value}
-      disabled={props.disabled}
-      aria-label={props.label}
-      className={styles.segment({ size, iconOnly })}
+        setOwn(String(next[0]));
+        onValueChange?.(String(next[0]));
+      }}
     >
-      {props.icon ? <Icon name={props.icon} /> : null}
-      {props.children}
-      {props.count === undefined ? null : <Count tone="accent">{props.count}</Count>}
-    </Toggle>
+      {options.map(({ value: option, label, icon, iconOnly, count, disabled }) => {
+        const alone = !!(iconOnly && icon);
+        return (
+          <Toggle
+            key={option}
+            value={option}
+            disabled={disabled}
+            aria-label={alone ? label : undefined}
+            className={styles.segment({ size, iconOnly: alone })}
+          >
+            {icon ? <Icon name={icon} /> : null}
+            {alone ? null : label}
+            {alone || count === undefined ? null : <Count tone="accent">{count}</Count>}
+          </Toggle>
+        );
+      })}
+      {active ? <span className={styles.thumb} /> : null}
+    </ToggleGroup>
   );
 }

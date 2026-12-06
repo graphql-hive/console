@@ -39,23 +39,6 @@ const headAction = ({ icon, label, onClick }: NonNullable<MenuPanelHeadProps['ac
 /** One key hint in a footer: one or two keys, and what they do in a word or two. */
 export type MenuHintEntry = { keys: readonly string[]; label: ReactNode };
 
-export type MenuHintProps = {
-  /** One or two keys. */
-  keys: readonly string[];
-  /** What the keys do, in a word or two. */
-  children: ReactNode;
-};
-
-/** One key hint in a MenuFooter. */
-export function MenuHint({ keys, children }: MenuHintProps): ReactElement {
-  return (
-    <span className={styles.hint}>
-      <KeyCombo keys={keys} />
-      {children}
-    </span>
-  );
-}
-
 export type MenuFooterProps = {
   /** Key hints, read from the start. */
   hints?: readonly (MenuHintEntry | false | undefined)[];
@@ -68,9 +51,10 @@ export type MenuFooterProps = {
 /** The footer of a popover: key hints, and one more hint or a link at the end. */
 export function MenuFooter({ hints = [], endHint, link }: MenuFooterProps): ReactElement {
   const hint = ({ keys, label }: MenuHintEntry) => (
-    <MenuHint key={keys.join(' ')} keys={keys}>
+    <span key={keys.join(' ')} className={styles.hint}>
+      <KeyCombo keys={keys} />
       {label}
-    </MenuHint>
+    </span>
   );
   return (
     <div className={styles.footer}>

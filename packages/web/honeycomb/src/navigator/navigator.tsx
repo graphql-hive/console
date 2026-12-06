@@ -22,7 +22,6 @@ import { isPlainClick, rowElement, type RowLink } from '../link/row-link';
 import {
   ItemEnd,
   MenuDivider,
-  MenuHeadAction,
   MenuSectionHead,
   rowAttributes,
   RowContent,
@@ -590,7 +589,7 @@ function Places({
   };
 
   const docsAction = (label: string, href: string | undefined) =>
-    href === undefined ? undefined : <MenuHeadAction icon="docs" label={label} href={href} />;
+    href === undefined ? undefined : { icon: 'docs' as const, label, href };
 
   return (
     <div ref={root} onKeyDown={onKeyDown}>

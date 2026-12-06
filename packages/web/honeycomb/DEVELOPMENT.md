@@ -58,7 +58,9 @@ import '@graphql-hive/honeycomb/fonts' // optional
 
 1. Build it in `src/<name>/` as the three files above. Start from the Figma component: variant and
    property names follow Figma's.
-2. Export the component and its props type from `src/index.ts`, in alphabetical order.
+2. Export the component and its props type from `src/index.ts`, in alphabetical order. For a
+   component that takes a list, export the entry type too, and not the component that draws one
+   entry (see The props rule).
 3. Add it to the `nav` tree in `foundry.config.ts` under the right group, and set
    `export const nav: NavPath = 'Group/Name'` in the preview file.
 4. Write `<name>.md` if the component needs a docs page (see Docs pages).
@@ -91,6 +93,49 @@ entry or switching branches, a `NavPath` type error usually means that file is s
   `forwardRef`.
 - **Doc comments** go on the exported component and on each prop that needs one, and say when to use
   it, not what its type is. They are the documentation a consumer sees in their editor.
+
+## The props rule
+
+A host uses a honeycomb component by passing props. It never assembles one from parts.
+
+1. **Data in, callbacks out.** No fetching, storage, URL reading or clipboard, and no provider
+   required around a component. Toasts are the one exception: they use what Base UI supplies.
+2. **App state is controlled.** Open state, selection, sort, page, filter value, date range and form
+   values are props with a change callback. State that is only about the look stays inside: hover, a
+   "copied" confirmation, a flyout delay.
+3. **Lists are arrays.** A menu, tab row, segmented control, radio group, table, legend or button
+   row takes an array prop: `items`, `tabs`, `options`, `steps`, `columns` and `rows`, `actions`.
+   The entry type is exported (`MenuEntry`, `TabEntry`, `RadioOption`). The component that draws one
+   entry is not: `index.ts` exports no `MenuItem`, `Tab` or `Segment`. Inside honeycomb a component
+   may still build itself from those parts.
+4. **Slots are for bigger pieces.** Header takes its Context button and search, a Page its head and
+   body, a Dialog or Popover its body, a Card its content, a panel its trigger.
+5. **Buttons and links inside a component are data**, not slots: `action`, `link` and `actions` take
+   props objects such as `{ label, onClick }` (`ButtonAction`, `LinkAction`).
+6. **A look is a variant** before it is a new component.
+7. **Anything that goes somewhere works with a router**, without honeycomb depending on one. A
+   single link component (`Link`, a `Button` with `href`) takes anchor props and a ref, so a host
+   wraps it once with TanStack's `createLink`. An entry in an array takes `href` and `render`, so a
+   host passes `render={<RouterLink to="..." />}` per entry.
+8. **Shortcuts are opt-in.** A component listens on the window only when given keys.
+9. **All copy is props.** No visible string and no label for assistive technology is written inside
+   a component. A component with wording takes a required `labels` object, typed per component; a
+   string with a value in it is a function. Honeycomb exports no English.
+10. **Fixtures live in `src/fixtures`.** Only previews, flows and screens import them. The wording
+    they pass is in `src/fixtures/labels.ts`.
+
+```tsx
+<Menu
+  trigger={<Button>Actions</Button>}
+  items={[
+    { label: 'Rename', icon: 'pencil-simple', onSelect: rename },
+    { type: 'checkbox', label: 'Show archived', checked, onCheckedChange },
+    { type: 'divider' },
+    { label: 'Docs', href: docsHref, render: <RouterLink to="/docs" /> },
+    { label: 'Delete', tone: 'danger', onSelect: remove }
+  ]}
+/>
+```
 
 ## Styles
 
@@ -238,7 +283,7 @@ Write one when there is something the previews and the prop doc comments can't s
 
 - a choice between this component and one like it (Tabs or SegmentedControl, Status or Tag)
 - a rule for using it (one `primary` Button per view, a Banner is not for the result of an action)
-- parts that are put together (Menu and its rows, Tabs and its panels)
+- the kinds of entry a list takes (Menu's `items`, Tabs' `tabs`)
 - for a flow, what the flow covers and what to try in it
 
 A component whose doc comment says it all (Count, Avatar, Logo) gets no page. Decide this for every

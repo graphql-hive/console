@@ -50,60 +50,36 @@ export { Logo, type LogoProps } from './logo/logo';
 export { MarginNote, type MarginNoteProps } from './margin-note/margin-note';
 export {
   Menu,
-  MenuCheckboxItem,
-  MenuDivider,
-  MenuGroup,
-  MenuHeadAction,
-  MenuInfo,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuSubmenu,
-  MenuItem,
-  MenuLink,
   MenuSectionHead,
-  MenuSwitchItem,
   type MenuCheckboxEntry,
-  type MenuCheckboxItemProps,
   type MenuDividerEntry,
   type MenuEntry,
   type MenuGroupEntry,
-  type MenuGroupProps,
   type MenuHeadActionProps,
   type MenuInfoEntry,
   type MenuItemAction,
   type MenuItemEntry,
-  type MenuItemProps,
   type MenuItems,
   type MenuLinkEntry,
-  type MenuLinkProps,
   type MenuProps,
   type MenuRadioEntry,
   type MenuRadioOption,
   type MenuSectionHeadProps,
   type MenuSubmenuEntry,
   type MenuSwitchEntry,
-  type MenuSwitchItemProps,
 } from './menu/menu';
 export {
   MenuEmptyState,
   MenuFooter,
-  MenuHint,
   MenuPanelHead,
   MenuSkeletonRow,
   type MenuEmptyStateProps,
   type MenuFooterProps,
   type MenuHintEntry,
-  type MenuHintProps,
   type MenuPanelHeadProps,
   type MenuSkeletonRowProps,
 } from './menu/menu-panel';
-export {
-  MenuTab,
-  MenuTabs,
-  type MenuTabEntry,
-  type MenuTabProps,
-  type MenuTabsProps,
-} from './menu-tabs/menu-tabs';
+export { MenuTabs, type MenuTabEntry, type MenuTabsProps } from './menu-tabs/menu-tabs';
 export {
   Navigator,
   type NavigatorGraph,
@@ -154,11 +130,9 @@ export {
   type SectionHeadProps,
 } from './section-head/section-head';
 export {
-  Segment,
   SegmentedControl,
   type SegmentedControlOption,
   type SegmentedControlProps,
-  type SegmentProps,
 } from './segmented-control/segmented-control';
 export {
   Sidebar,
@@ -167,26 +141,10 @@ export {
   type SidebarPage,
   type SidebarProps,
 } from './sidebar/sidebar';
-export {
-  SidebarItem,
-  SidebarPageItem,
-  type SidebarItemProps,
-  type SidebarPageItemProps,
-} from './sidebar/sidebar-item';
 export { Stack, type StackProps } from './stack/stack';
 export { Status, type StatusProps } from './status/status';
 export type { Space } from './styles/space';
-export {
-  Tab,
-  TabList,
-  TabPanel,
-  Tabs,
-  type TabListProps,
-  type TabPanelProps,
-  type TabProps,
-  type TabEntry,
-  type TabsProps,
-} from './tabs/tabs';
+export { Tabs, type TabEntry, type TabsProps } from './tabs/tabs';
 export { Tag, type TagProps } from './tag/tag';
 export { Text, type TextProps, type TextTone, type TextVariant } from './text/text';
 export { Textarea, type TextareaProps } from './textarea/textarea';

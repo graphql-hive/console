@@ -1,16 +1,18 @@
-import { cloneElement, createContext, useContext, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, type ReactElement, type ReactNode } from 'react';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { Count } from '../count/count';
 import { Icon, type IconName } from '../icon/icon';
 import * as segments from '../segmented-control/segment.css';
 import * as styles from './tabs.css';
 
-type Look = { variant: 'underline' | 'track'; size: 'md' | 'sm' };
-
-const LookContext = createContext<Look>({ variant: 'underline', size: 'md' });
-
-export type TabEntry = Omit<TabProps, 'children'> & {
+export type TabEntry = {
+  value: string;
   label: ReactNode;
+  disabled?: boolean;
+  /** A 16px icon before the label, in the label's color. */
+  icon?: IconName;
+  /** A number shown after the label. */
+  count?: ReactNode;
   /** What the tab shows. Leave it out for a tab that is a route and goes to its own page. */
   content?: ReactNode;
   /** Makes the tab a link, for a tab that is a route. */
@@ -24,127 +26,57 @@ const anchor = (href: string | undefined) =>
   // oxlint-disable-next-line jsx-a11y/anchor-has-content
   href === undefined ? undefined : <a href={href} />;
 
-export type TabsProps = Omit<BaseTabs.Root.Props, 'className' | 'style' | 'render' | 'children'> &
-  Pick<TabListProps, 'variant' | 'size' | 'aria-label'> & {
-    /** The tabs, in order. Each carries its label and what it shows. */
-    tabs?: readonly TabEntry[];
-    /** A TabList and TabPanels as elements. `tabs` replaces this. */
-    children?: ReactNode;
-  };
+export type TabsProps = Omit<BaseTabs.Root.Props, 'className' | 'style' | 'render' | 'children'> & {
+  /** The tabs, in order. Each carries its label and what it shows. */
+  tabs: readonly TabEntry[];
+  /** `underline` sits on a divider across the page; `track` is the segmented look. */
+  variant?: 'underline' | 'track';
+  /** Only the track has sizes: `sm` is for filters and rows of page controls. */
+  size?: 'md' | 'sm';
+  /** Names the set of tabs for assistive technology when no visible heading does. */
+  'aria-label'?: string;
+};
 
 /** Switches which view is shown: a row of tabs, and under it what the picked tab shows. */
 export function Tabs({
   tabs,
-  variant,
-  size,
+  variant = 'underline',
+  size = 'md',
   'aria-label': label,
-  children,
   ...rest
 }: TabsProps): ReactElement {
-  if (!tabs) {
-    return (
-      <BaseTabs.Root aria-label={label} {...rest}>
-        {children}
-      </BaseTabs.Root>
-    );
-  }
+  const track = variant === 'track';
 
   return (
     <BaseTabs.Root {...rest} className={styles.root}>
-      <TabList variant={variant} size={size} aria-label={label}>
-        {tabs.map(({ label: title, content: _, href, render, ...tab }) => (
-          <Tab
-            key={tab.value}
-            {...tab}
-            link={render ? cloneElement(render, href === undefined ? {} : { href }) : anchor(href)}
-          >
-            {title}
-          </Tab>
-        ))}
-      </TabList>
+      <BaseTabs.List aria-label={label} className={track ? segments.track() : styles.underlineList}>
+        {tabs.map(({ value, label: title, disabled, icon, count, href, render }) => {
+          const link = render
+            ? cloneElement(render, href === undefined ? {} : { href })
+            : anchor(href);
+          return (
+            <BaseTabs.Tab
+              key={value}
+              value={value}
+              disabled={disabled}
+              {...(link ? { render: link, nativeButton: false } : {})}
+              className={track ? segments.segment({ size, iconOnly: false }) : styles.underlineTab}
+            >
+              {icon ? <Icon name={icon} /> : null}
+              {title}
+              {count === undefined ? null : <Count tone="accent">{count}</Count>}
+            </BaseTabs.Tab>
+          );
+        })}
+        <BaseTabs.Indicator className={track ? segments.thumb : styles.underlineBar} />
+      </BaseTabs.List>
       {tabs.map(tab =>
         tab.content === undefined ? null : (
-          <TabPanel key={tab.value} value={tab.value}>
+          <BaseTabs.Panel key={tab.value} value={tab.value} className={styles.panel}>
             {tab.content}
-          </TabPanel>
+          </BaseTabs.Panel>
         ),
       )}
     </BaseTabs.Root>
   );
-}
-
-export type TabListProps = {
-  /** `underline` sits on a divider across the page; `track` is the segmented look. */
-  variant?: Look['variant'];
-  /** Only the track has sizes: `sm` is for filters and rows of page controls. */
-  size?: Look['size'];
-  /** Names the set of tabs for assistive technology when no visible heading does. */
-  'aria-label'?: string;
-  children: ReactNode;
-};
-
-export function TabList({
-  variant = 'underline',
-  size = 'md',
-  children,
-  ...rest
-}: TabListProps): ReactElement {
-  return (
-    <LookContext.Provider value={{ variant, size }}>
-      <BaseTabs.List
-        {...rest}
-        className={variant === 'track' ? segments.track() : styles.underlineList}
-      >
-        {children}
-        <BaseTabs.Indicator
-          className={variant === 'track' ? segments.thumb : styles.underlineBar}
-        />
-      </BaseTabs.List>
-    </LookContext.Provider>
-  );
-}
-
-export type TabProps = {
-  /** Matches the `value` of the TabPanel this tab shows. */
-  value: string;
-  disabled?: boolean;
-  /** A 16px icon before the label, in the label's color. */
-  icon?: IconName;
-  /** A number shown after the label. */
-  count?: ReactNode;
-  children: ReactNode;
-};
-
-export function Tab({
-  icon,
-  count,
-  children,
-  link,
-  ...rest
-}: TabProps & { link?: ReactElement<Record<string, unknown>> }): ReactElement {
-  const { variant, size } = useContext(LookContext);
-
-  return (
-    <BaseTabs.Tab
-      {...rest}
-      {...(link ? { render: link, nativeButton: false } : {})}
-      className={
-        variant === 'track' ? segments.segment({ size, iconOnly: false }) : styles.underlineTab
-      }
-    >
-      {icon ? <Icon name={icon} /> : null}
-      {children}
-      {count === undefined ? null : <Count tone="accent">{count}</Count>}
-    </BaseTabs.Tab>
-  );
-}
-
-export type TabPanelProps = {
-  /** Matches the `value` of the Tab that shows this panel. */
-  value: string;
-  children: ReactNode;
-};
-
-export function TabPanel(props: TabPanelProps): ReactElement {
-  return <BaseTabs.Panel {...props} className={styles.panel} />;
 }
