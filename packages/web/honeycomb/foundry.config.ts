@@ -38,6 +38,7 @@ export default defineConfig({
       children: [
         { label: 'Tag' },
         { label: 'Status' },
+        { label: 'Facts' },
         { label: 'Count' },
         { label: 'Kbd' },
         { label: 'Avatar' },
