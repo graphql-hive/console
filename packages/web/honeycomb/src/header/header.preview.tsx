@@ -4,6 +4,7 @@ import { AvatarButton } from '../avatar/avatar';
 import { Button } from '../button/button';
 import { ContextButton } from '../context-button/context-button';
 import { links, organizations, user } from '../fixtures/account';
+import { userMenuLabels } from '../fixtures/labels';
 import { SearchTrigger } from '../search-trigger/search-trigger';
 import { UserMenu, type UserMenuTheme } from '../user-menu/user-menu';
 import { Header, headerOffset } from './header';
@@ -42,6 +43,7 @@ function Bar({ place, unseen }: { place: Place; unseen: boolean }) {
           dot={unseen}
         />
         <UserMenu
+          labels={userMenuLabels}
           trigger={<AvatarButton name={user.name} label="Account" />}
           sideOffset={headerOffset.sm}
           name={user.name}

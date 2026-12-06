@@ -17,6 +17,8 @@ export type SearchFieldProps = Omit<
   onValueChange: (value: string) => void;
   /** Names the field for assistive technology. The placeholder is not a name. */
   label: string;
+  /** Names the button that empties the field, for assistive technology. */
+  clearLabel: string;
   /** Where the person is in the matches, such as "1 of 3". */
   count?: string;
   /** The keys that focus the field, shown while it is empty. */
@@ -25,7 +27,7 @@ export type SearchFieldProps = Omit<
 
 /** A search input. It only holds the text: the host does the searching. */
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
-  { variant = 'plain', value, onValueChange, label, count, shortcut, ...rest },
+  { variant = 'plain', value, onValueChange, label, clearLabel, count, shortcut, ...rest },
   ref,
 ) {
   const inner = useRef<HTMLInputElement | null>(null);
@@ -33,7 +35,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
     <button
       type="button"
       className={styles.clear}
-      aria-label="Clear"
+      aria-label={clearLabel}
       onClick={() => {
         onValueChange('');
         inner.current?.focus();

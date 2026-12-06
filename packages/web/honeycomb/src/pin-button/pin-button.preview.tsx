@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { pinButtonLabels } from '../fixtures/labels';
 import { usePins } from '../fixtures/pins';
 import { PinButton } from './pin-button';
 import * as foundations from '../foundations/foundations.css';
@@ -29,6 +30,7 @@ function Stage({ noGroups = false, long = false, startPinned = false }: StagePro
   return (
     <div className={`${foundations.page} ${preview.stage}`}>
       <PinButton
+        labels={pinButtonLabels}
         pinned={pins.ids.includes(page)}
         page={long ? 'Schema checks and composition history' : 'Insights'}
         place={

@@ -9,6 +9,17 @@ import type { FeedbackFormProps } from '../feedback-panel/feedback-form';
 import { FeedbackPanel } from '../feedback-panel/feedback-panel';
 import { contexts, links, organizations, user } from '../fixtures/account';
 import { activityFor, attentionCount, destinations } from '../fixtures/activity';
+import {
+  activityPanelLabels,
+  commandMenuLabels,
+  feedbackFormLabels,
+  feedbackTitle,
+  navigatorLabels,
+  pageToolbarLabels,
+  pinButtonLabels,
+  sidebarLabels,
+  userMenuLabels,
+} from '../fixtures/labels';
 import type { Scope } from '../fixtures/navigation';
 import { pageId, pageOf, scopeOf, usePins, type PinnedPage } from '../fixtures/pins';
 import { docs, memberships, projectsOf } from '../fixtures/places';
@@ -135,6 +146,7 @@ export function FixtureShell({
       homeHref="#home"
       context={
         <Navigator
+          labels={navigatorLabels}
           trigger={
             place.project ? (
               <ContextButton
@@ -205,6 +217,8 @@ export function FixtureShell({
       }
     >
       <FeedbackPanel
+        title={feedbackTitle}
+        labels={feedbackFormLabels}
         trigger={<Button iconOnly variant="ghost" size="sm" icon="megaphone" label="Feedback" />}
         sideOffset={headerOffset.sm}
         alignOffset={-2 * (space[7] + space[3])}
@@ -225,6 +239,7 @@ export function FixtureShell({
         }
       />
       <ActivityPanel
+        labels={activityPanelLabels}
         trigger={
           <Button
             iconOnly
@@ -260,6 +275,7 @@ export function FixtureShell({
         whatsNew={{ href: '#whats-new' }}
       />
       <UserMenu
+        labels={userMenuLabels}
         trigger={<AvatarButton name={user.name} label="Account" />}
         sideOffset={headerOffset.sm}
         name={user.name}
@@ -285,6 +301,7 @@ export function FixtureShell({
   );
   const sidebar = (
     <Sidebar
+      labels={sidebarLabels}
       label={here}
       items={items}
       footerItems={footerItems}
@@ -295,7 +312,9 @@ export function FixtureShell({
   );
   const toolbar = (
     <PageToolbar
+      labels={pageToolbarLabels}
       pin={{
+        labels: pinButtonLabels,
         pinned: pins.ids.includes(page),
         page: location.page ?? location.section,
         place: [place.project, place.target].filter(Boolean).join(' / ') || organization,
@@ -314,6 +333,7 @@ export function FixtureShell({
     <div className={styles.shell}>
       {children({ header, sidebar, toolbar }, location, here)}
       <CommandMenu
+        labels={commandMenuLabels}
         open={searching}
         onOpenChange={setSearching}
         query={query}

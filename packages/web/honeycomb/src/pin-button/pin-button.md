@@ -28,3 +28,8 @@ Once the confirmation has gone, this button only unpins. It has no other way to 
 The button keeps no pins. Pass `pinned`, `groups` and `group`, and handle `onPinnedChange`,
 `onGroupChange` (no id means Ungrouped) and `onCreateGroup`, which makes the group and moves the pin
 into it.
+
+## Wording
+
+The component holds no wording of its own. `labels` (`PinButtonLabels`) holds every word the button
+and its popup show. Strings with a name in them are functions, such as `pinnedTo(group)`.

@@ -29,3 +29,8 @@ keys that do the same, shown in the control's tip.
 Organization, Project and Target are the sidebars of the three kinds of place. Item Playground,
 Items and Page Items show the rows on their own. Flows / MovingAround wires a sidebar to a page so
 you can click through it.
+
+## Wording
+
+The component holds no wording of its own. With `onCollapsedChange`, `labels` (`SidebarLabels`)
+names the collapse control in both states.

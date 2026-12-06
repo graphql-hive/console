@@ -43,3 +43,9 @@ that puts its end at the end of the header instead of the end of the bell. Clear
 `onOpenChange`: opening the panel is what marks activity as noticed.
 
 What's new in the footer goes to the product changelog, not to more activity.
+
+## Wording
+
+The component holds no wording of its own. `labels` (`ActivityPanelLabels`) holds every word the
+panel shows: the title, the filter names, the empty states, the footer hints. Strings with a name in
+them are functions, such as `off.title(filter)`.

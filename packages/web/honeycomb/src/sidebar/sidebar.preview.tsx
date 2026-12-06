@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { sidebarLabels } from '../fixtures/labels';
 import { sidebars, withCurrent, type Scope } from '../fixtures/navigation';
 import { Sidebar } from './sidebar';
 import * as preview from './sidebar.preview.css';
@@ -33,6 +34,7 @@ function Framed({ scope, current }: { scope: Scope; current: string }) {
   return (
     <div className={preview.frame}>
       <Sidebar
+        labels={sidebarLabels}
         label={scope}
         {...withCurrent(sidebars[scope], section ?? '', page)}
         collapsed={collapsed}

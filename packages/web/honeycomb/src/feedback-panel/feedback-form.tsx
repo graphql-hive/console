@@ -24,7 +24,35 @@ export type Feedback = {
   includeContext: boolean;
 };
 
+export type FeedbackFormLabels = {
+  /** The line above the form. */
+  prompt: string;
+  /** Names the kind control for assistive technology. */
+  kind: string;
+  kinds: Record<FeedbackKind, string>;
+  message: string;
+  messagePlaceholder: string;
+  includePage: string;
+  send: string;
+  sending: string;
+  tryAgain: string;
+  /** Under the message when sending failed. */
+  error: string;
+  /** Beside the send button, such as "We'll reply to you@example.com". */
+  replyTo: (email: string) => string;
+  /** Before the public issue link, such as "Prefer it public?". */
+  publicPrompt: string;
+  publicIssue: string;
+  /** After sending. */
+  sent: string;
+  sendMore: string;
+  /** For `selfHosted`: where to send feedback instead, and its link. */
+  selfHosted: string;
+  openIssue: string;
+};
+
 export type FeedbackFormProps = {
+  labels: FeedbackFormLabels;
   /** Where sending is. The host sets it: the form does no sending of its own. */
   status?: 'idle' | 'sending' | 'sent' | 'error';
   onSend: (feedback: Feedback) => void;
@@ -51,6 +79,7 @@ export type FeedbackFormProps = {
 
 /** Feedback to The Guild: what kind, the message, and what to send along with it. */
 export function FeedbackForm({
+  labels,
   status = 'idle',
   onSend,
   onSendMore,
@@ -83,10 +112,9 @@ export function FeedbackForm({
     return (
       <BlockMessage
         kind="unavailable"
-        action={{ ...issues, kind: 'external', label: 'Open an issue on GitHub' }}
+        action={{ ...issues, kind: 'external', label: labels.openIssue }}
       >
-        Tell us what to fix or build next. Message us in your shared Slack channel if you’re an
-        Enterprise customer, or open an issue on GitHub.
+        {labels.selfHosted}
       </BlockMessage>
     );
   }
@@ -97,14 +125,14 @@ export function FeedbackForm({
         icon
         actionRef={sendMore}
         action={{
-          label: 'Send more',
+          label: labels.sendMore,
           onClick: () => {
             setMessage('');
             onSendMore();
           },
         }}
       >
-        Thanks. Your feedback is on its way to The Guild.
+        {labels.sent}
       </BlockMessage>
     );
   }
@@ -121,27 +149,22 @@ export function FeedbackForm({
         onSend({ kind, message: message.trim(), includeContext: include });
       }}
     >
-      <p className={styles.prompt}>
-        Tell The Guild what to fix or build next. We read every message.
-      </p>
+      <p className={styles.prompt}>{labels.prompt}</p>
       <div className={styles.kind}>
         <SegmentedControl
           size="sm"
-          aria-label="Kind of feedback"
+          aria-label={labels.kind}
           value={kind}
           disabled={sending}
           onValueChange={next => setKind(next as FeedbackKind)}
           options={[
-            { value: 'idea', label: 'Idea' },
-            { value: 'problem', label: 'Problem' },
-            { value: 'praise', label: 'Praise' },
+            { value: 'idea', label: labels.kinds.idea },
+            { value: 'problem', label: labels.kinds.problem },
+            { value: 'praise', label: labels.kinds.praise },
           ]}
         />
       </div>
-      <Field
-        label="Your feedback"
-        error={status === 'error' ? 'Couldn’t send. Your text is kept, so try again.' : undefined}
-      >
+      <Field label={labels.message} error={status === 'error' ? labels.error : undefined}>
         <Textarea
           ref={node => {
             ownMessage.current = node;
@@ -151,7 +174,7 @@ export function FeedbackForm({
           }}
           value={message}
           readOnly={sending}
-          placeholder="What would make Hive better for you?"
+          placeholder={labels.messagePlaceholder}
           onChange={event => setMessage(event.target.value)}
           onKeyDown={event => {
             if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
@@ -167,7 +190,7 @@ export function FeedbackForm({
           aria-labelledby={contextLabel}
           onCheckedChange={next => setInclude(next)}
         />
-        <span id={contextLabel}>Include the page you’re on</span>
+        <span id={contextLabel}>{labels.includePage}</span>
       </label>
       <div className={styles.actions}>
         <Button
@@ -176,20 +199,20 @@ export function FeedbackForm({
           size="sm"
           disabled={sending || message.trim() === ''}
         >
-          {sending ? 'Sending…' : status === 'error' ? 'Try again' : 'Send feedback'}
+          {sending ? labels.sending : status === 'error' ? labels.tryAgain : labels.send}
         </Button>
-        {replyTo ? <span className={styles.reply}>We’ll reply to {replyTo}</span> : null}
+        {replyTo ? <span className={styles.reply}>{labels.replyTo(replyTo)}</span> : null}
       </div>
       {publicIssueHref && kind !== 'praise' ? (
         <p className={styles.publicIssue}>
-          Prefer it public?
+          {labels.publicPrompt}
           <Link
             kind="external"
             href={publicIssueHref({ kind, message: message.trim() })}
             target="_blank"
             rel="noreferrer"
           >
-            Open as a GitHub issue
+            {labels.publicIssue}
           </Link>
         </p>
       ) : null}

@@ -16,18 +16,21 @@ export function Kbd({ size = 'md', children }: KbdProps): ReactElement {
 export type KeyComboProps = {
   /** One to three keys, in the order they are pressed. */
   keys: readonly string[];
-  /** The keys are pressed one after another (G then O), not held together (⌘ K). */
-  then?: boolean;
+  /**
+   * The word between the keys, such as "then", for keys pressed one after another (G then O), not
+   * held together (⌘ K).
+   */
+  then?: string;
   size?: KbdProps['size'];
 };
 
 /** A shortcut as keycaps: one key, a chord, or a sequence. */
-export function KeyCombo({ keys, then = false, size = 'md' }: KeyComboProps): ReactElement {
+export function KeyCombo({ keys, then, size = 'md' }: KeyComboProps): ReactElement {
   return (
     <span className={styles.combo}>
       {keys.map((key, index) => (
         <Fragment key={key}>
-          {then && index > 0 ? <span className={styles.then}>then</span> : null}
+          {then && index > 0 ? <span className={styles.then}>{then}</span> : null}
           <Kbd size={size}>{key}</Kbd>
         </Fragment>
       ))}

@@ -80,3 +80,10 @@ Pass `onMovePin` and `onMoveGroup` and, in Show by Groups, pins and groups can b
 - The group under the pointer takes a 2px ring, and a line shows where the pin would land.
 - Drag a group by its header to reorder the groups. Ungrouped stays first.
 - Dragging is pointer only. There is no way to move a pin or a group with the keyboard yet.
+
+## Wording
+
+The component holds no wording of its own. `labels` (`NavigatorLabels`) holds every word of places
+and the organization switcher, and `pins.labels` (`NavigatorPinsLabels`) those of the Pinned view.
+Strings with a name or a number in them are functions, such as `targets.list(project)` and
+`deleteDialog.body(pins)`, so the host writes its own plurals.

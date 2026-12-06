@@ -1,4 +1,5 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { sidebarLabels } from '../fixtures/labels';
 import type { Scope } from '../fixtures/navigation';
 import { usePlace } from '../fixtures/use-place';
 import { Sidebar } from '../sidebar/sidebar';
@@ -13,6 +14,7 @@ function Place({ scope }: { scope: Scope }) {
   return (
     <div className={preview.shell}>
       <Sidebar
+        labels={sidebarLabels}
         label={scope}
         items={items}
         footerItems={footerItems}

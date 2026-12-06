@@ -77,9 +77,9 @@ export type PageArticleProps = Chrome & {
   /**
    * For a page outside any organization, such as Profile settings: pass this and leave `header`,
    * `sidebar` and `toolbar` out. The column is centered, a close button takes the toolbar's place,
-   * and Escape closes too.
+   * and Escape closes too. `label` names the close button for assistive technology.
    */
-  onClose?: () => void;
+  close?: { label: string; onClick: () => void };
   /** The page's blocks, 48px apart, in a 760px reading column. */
   children: ReactNode;
 };
@@ -89,10 +89,11 @@ export function PageArticle({
   head,
   bar,
   notes,
-  onClose,
+  close,
   children,
   ...chrome
 }: PageArticleProps): ReactElement {
+  const onClose = close?.onClick;
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -117,7 +118,7 @@ export function PageArticle({
     </div>
   );
 
-  if (onClose) {
+  if (close) {
     return (
       <div ref={root} className={styles.page}>
         <div className={styles.scroller.bare}>
@@ -129,8 +130,8 @@ export function PageArticle({
                   variant="ghost"
                   size="sm"
                   icon="x"
-                  label="Close"
-                  onClick={onClose}
+                  label={close.label}
+                  onClick={close.onClick}
                 />
               </div>
             </div>

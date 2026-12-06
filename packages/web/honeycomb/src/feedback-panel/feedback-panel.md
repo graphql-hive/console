@@ -40,3 +40,9 @@ and sets `status` as sending goes: `sending`, then `sent` or `error`.
 
 Pass `headerOffset.sm` as `sideOffset`, so the panel opens 4px under the bar, and an `alignOffset`
 that puts its end at the end of the header.
+
+## Wording
+
+The component holds no wording of its own. `labels` (`FeedbackFormLabels`) holds every word of the
+form, and `title` is the panel's title. Strings with a value in them are functions, such as
+`replyTo(email)`.

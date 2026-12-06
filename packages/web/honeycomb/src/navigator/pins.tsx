@@ -38,7 +38,48 @@ export type NavigatorPin = RowLink & {
 
 export type NavigatorPinGroup = { id: string; name: string; pins: readonly NavigatorPin[] };
 
+export type NavigatorPinsLabels = {
+  /** The view's title, such as "Pinned". */
+  title: string;
+  /** Names the title button for assistive technology, such as "Pinned. Back to places". */
+  back: string;
+  /** The name of the pins that are in no group. */
+  ungrouped: string;
+  nothingPinned: { title: string; body: string };
+  showBy: string;
+  showByOptions: { groups: string; project: string; target: string };
+  newGroup: string;
+  /** The tip on New group while Show by isn't Groups. */
+  newGroupDisabled: string;
+  /** Names the new group's field for assistive technology. */
+  nameNewGroup: string;
+  /** In an empty group. */
+  dragPinsHere: string;
+  /** In the row's type for a moment after copying. */
+  linkCopied: string;
+  copyLink: (pin: string) => string;
+  unpin: (pin: string) => string;
+  /** Names a group's `···` button, such as "On-call actions". */
+  groupActions: (group: string) => string;
+  rename: string;
+  /** Names the rename field, such as "Rename On-call". */
+  renameGroup: (group: string) => string;
+  /** The turned-off Share with team row: its title, its second line and the word at its end. */
+  share: { label: string; subtitle: string; note: string };
+  deleteGroup: string;
+  /** Under Delete group, such as "Also removes its 3 pins". `pins` can be 0. */
+  deleteGroupSubtitle: (pins: number) => string;
+  deleteDialog: {
+    title: (group: string) => string;
+    /** Such as "Its 3 pins are removed with it." `pins` can be 0. */
+    body: (pins: number) => string;
+    cancel: string;
+    confirm: string;
+  };
+};
+
 export type NavigatorPins = {
+  labels: NavigatorPinsLabels;
   /** Pins in no group. A page pinned from the toolbar lands here. */
   ungrouped: readonly NavigatorPin[];
   /** The person's own groups, in their order. */
@@ -81,9 +122,10 @@ const firstBelow = (items: HTMLElement[], y: number): HTMLElement | undefined =>
 type Card = { key: string; name: string; pins: readonly NavigatorPin[]; group?: NavigatorPinGroup };
 
 function arrange(pins: NavigatorPins, by: ShowBy, organization: string): Card[] {
+  const labels = pins.labels;
   if (by === 'groups') {
     return [
-      { key: 'ungrouped', name: 'Ungrouped', pins: pins.ungrouped },
+      { key: 'ungrouped', name: labels.ungrouped, pins: pins.ungrouped },
       ...pins.groups.map(group => ({ key: group.id, name: group.name, pins: group.pins, group })),
     ];
   }
@@ -157,6 +199,8 @@ function NameField({ input, name, label, onCommit, onCancel }: NameFieldProps): 
 
 type PinsViewProps = {
   pins: NavigatorPins;
+  /** The Navigator's key hints, shared with its other views. */
+  hints: { move: string; unpin: string; open: string; back: string; searchEverything: string };
   organization: string;
   searchKeys?: readonly string[];
   initialFocus: MutableRefObject<HTMLElement | null>;
@@ -167,12 +211,14 @@ type PinsViewProps = {
 /** The Navigator's Pinned view: the person's pins in this organization, in their groups. */
 export function PinsView({
   pins,
+  hints,
   organization,
   searchKeys,
   initialFocus,
   close,
   onBack,
 }: PinsViewProps): ReactElement {
+  const labels = pins.labels;
   const root = useRef<HTMLDivElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
   const nameField = useRef<HTMLInputElement | null>(null);
@@ -410,7 +456,7 @@ export function PinsView({
             </span>
           }
           subtitle={pin.subtitle}
-          type={copied === pin.id ? 'Link copied' : pin.type}
+          type={copied === pin.id ? labels.linkCopied : pin.type}
           end={
             <ItemEnd
               actions={
@@ -418,7 +464,7 @@ export function PinsView({
                   ? [
                       {
                         icon: copied === pin.id ? 'check' : 'link',
-                        label: `Copy link to ${pin.title}`,
+                        label: labels.copyLink(pin.title),
                         onClick: () => {
                           onCopyLink(pin);
                           setCopied(pin.id);
@@ -426,14 +472,14 @@ export function PinsView({
                       },
                       {
                         icon: 'push-pin-slash',
-                        label: `Unpin ${pin.title}`,
+                        label: labels.unpin(pin.title),
                         onClick: () => unpin(pin),
                       },
                     ]
                   : [
                       {
                         icon: 'push-pin-slash',
-                        label: `Unpin ${pin.title}`,
+                        label: labels.unpin(pin.title),
                         onClick: () => unpin(pin),
                       },
                     ]
@@ -488,7 +534,7 @@ export function PinsView({
             <NameField
               input={nameField}
               name={group.name}
-              label={`Rename ${group.name}`}
+              label={labels.renameGroup(group.name)}
               onCommit={next => {
                 setNaming(undefined);
                 if (next !== group.name) {
@@ -519,7 +565,11 @@ export function PinsView({
           // Rename hands focus to the name field instead of back to the button.
           finalFocus={() => nameField.current ?? true}
           trigger={
-            <button type="button" className={styles.more} aria-label={`${group.name} actions`}>
+            <button
+              type="button"
+              className={styles.more}
+              aria-label={labels.groupActions(group.name)}
+            >
               <Icon name="dots-three" />
             </button>
           }
@@ -528,26 +578,27 @@ export function PinsView({
               type: 'group',
               label: group.name,
               items: [
-                { label: 'Rename', icon: 'pencil-simple', onSelect: () => setNaming(group.id) },
+                {
+                  label: labels.rename,
+                  icon: 'pencil-simple',
+                  onSelect: () => setNaming(group.id),
+                },
               ],
             },
             { type: 'divider' },
             {
-              label: 'Share with team',
+              label: labels.share.label,
               icon: 'users',
               disabled: true,
-              subtitle: 'Teammates see a live, read-only copy',
-              typeLabel: 'Later',
+              subtitle: labels.share.subtitle,
+              typeLabel: labels.share.note,
             },
             { type: 'divider' },
             {
-              label: 'Delete group',
+              label: labels.deleteGroup,
               icon: 'x',
               tone: 'danger',
-              subtitle:
-                group.pins.length === 0
-                  ? 'It has no pins'
-                  : `Also removes its ${group.pins.length} ${group.pins.length === 1 ? 'pin' : 'pins'}`,
+              subtitle: labels.deleteGroupSubtitle(group.pins.length),
               onSelect: () => setDeleting(group),
             },
           ]}
@@ -565,7 +616,7 @@ export function PinsView({
       focusableWhenDisabled
       onClick={() => setNaming('new')}
     >
-      New group
+      {labels.newGroup}
     </Button>
   );
 
@@ -575,49 +626,44 @@ export function PinsView({
         ref={backButton}
         type="button"
         className={navigatorStyles.organization}
-        aria-label="Pinned. Back to places"
+        aria-label={labels.back}
         onClick={onBack}
       >
         <span className={navigatorStyles.pinnedArrow}>
           <Icon name="caret-left" />
         </span>
-        Pinned
+        {labels.title}
         <Count>{total}</Count>
       </button>
       {nothing ? (
         <div className={styles.list}>
-          <MenuEmptyState icon="push-pin" title="Nothing pinned yet">
-            Pin any page with the pin button in the toolbar, or hover a project, target or graph in
-            the Navigator. Pins are personal to you and this organization.
+          <MenuEmptyState icon="push-pin" title={labels.nothingPinned.title}>
+            {labels.nothingPinned.body}
           </MenuEmptyState>
         </div>
       ) : (
         <>
           <div className={styles.controls}>
-            <span className={styles.showBy}>Show by</span>
+            <span className={styles.showBy}>{labels.showBy}</span>
             <SegmentedControl
               size="sm"
-              aria-label="Show by"
+              aria-label={labels.showBy}
               value={by}
               onValueChange={next => setBy(next as ShowBy)}
               options={[
-                { value: 'groups', label: 'Groups' },
-                { value: 'project', label: 'Project' },
-                { value: 'target', label: 'Target' },
+                { value: 'groups', label: labels.showByOptions.groups },
+                { value: 'project', label: labels.showByOptions.project },
+                { value: 'target', label: labels.showByOptions.target },
               ]}
             />
             <span className={styles.spacer} />
-            {editable ? (
-              newGroup
-            ) : (
-              <Tooltip content="Groups are edited in Show by Groups">{newGroup}</Tooltip>
-            )}
+            {editable ? newGroup : <Tooltip content={labels.newGroupDisabled}>{newGroup}</Tooltip>}
           </div>
           <div
             className={styles.list}
             role="menu"
             tabIndex={-1}
-            aria-label="Pinned"
+            aria-label={labels.title}
             onDragOver={onDragOver}
             onDragLeave={event => {
               if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -657,7 +703,7 @@ export function PinsView({
                       {line(undefined)}
                     </div>
                   ) : (
-                    <div className={styles.dropArea}>Drag pins here</div>
+                    <div className={styles.dropArea}>{labels.dragPinsHere}</div>
                   )}
                 </div>,
                 // A new group starts under Ungrouped, where the eye already is.
@@ -670,8 +716,8 @@ export function PinsView({
                         </span>
                         <NameField
                           input={nameField}
-                          name="New group"
-                          label="Name the new group"
+                          name={labels.newGroup}
+                          label={labels.nameNewGroup}
                           onCommit={next => {
                             setNaming(undefined);
                             pins.onCreateGroup(next);
@@ -681,7 +727,7 @@ export function PinsView({
                         <Count>0</Count>
                       </span>
                     </div>
-                    <div className={styles.dropArea}>Drag pins here</div>
+                    <div className={styles.dropArea}>{labels.dragPinsHere}</div>
                   </div>
                 ) : null,
               ];
@@ -694,12 +740,12 @@ export function PinsView({
       )}
       <MenuFooter
         hints={[
-          { keys: ['↑', '↓'], label: 'move' },
-          !nothing && { keys: ['⌫'], label: 'unpin' },
-          { keys: ['↵'], label: 'open' },
-          { keys: ['esc'], label: 'back' },
+          { keys: ['↑', '↓'], label: hints.move },
+          !nothing && { keys: ['⌫'], label: hints.unpin },
+          { keys: ['↵'], label: hints.open },
+          { keys: ['esc'], label: hints.back },
         ]}
-        endHint={searchKeys ? { keys: searchKeys, label: 'search everything' } : undefined}
+        endHint={searchKeys ? { keys: searchKeys, label: hints.searchEverything } : undefined}
       />
       <Dialog
         alert
@@ -709,11 +755,15 @@ export function PinsView({
             setDeleting(undefined);
           }
         }}
-        title={`Delete ${deleting?.name ?? 'group'}?`}
+        title={labels.deleteDialog.title(deleting?.name ?? '')}
         actions={[
-          { label: 'Cancel', variant: 'secondary', onClick: () => setDeleting(undefined) },
           {
-            label: 'Delete group',
+            label: labels.deleteDialog.cancel,
+            variant: 'secondary',
+            onClick: () => setDeleting(undefined),
+          },
+          {
+            label: labels.deleteDialog.confirm,
             variant: 'danger',
             onClick: () => {
               if (deleting) {
@@ -724,9 +774,7 @@ export function PinsView({
           },
         ]}
       >
-        {deleting && deleting.pins.length > 0
-          ? `Its ${deleting.pins.length} ${deleting.pins.length === 1 ? 'pin is' : 'pins are'} removed with it. The pages themselves stay where they are.`
-          : 'The group is empty, so no pins are removed.'}
+        {labels.deleteDialog.body(deleting?.pins.length ?? 0)}
       </Dialog>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { NavigatorPin, NavigatorPinGroup, NavigatorPins } from '../navigator/pins';
 import { contexts } from './account';
+import { navigatorPinsLabels } from './labels';
 import { sidebars, type Scope } from './navigation';
 import { everything, type SearchResult } from './search';
 import type { Location } from './use-place';
@@ -131,6 +132,7 @@ export function usePins(organization: string, empty = false) {
       })),
     navigator: (handlers: Handlers): NavigatorPins => ({
       ...handlers,
+      labels: navigatorPinsLabels,
       ungrouped: resolve(layout.ungrouped),
       groups: layout.groups.map(group => ({ ...group, pins: resolve(group.pins) })),
       keys: ['⌘', 'P'],

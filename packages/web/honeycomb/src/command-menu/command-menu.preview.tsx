@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { commandMenuLabels } from '../fixtures/labels';
 import { search, startingPins } from '../fixtures/search';
 import { SearchTrigger } from '../search-trigger/search-trigger';
 import { Text } from '../text/text';
@@ -32,6 +33,7 @@ function Stage({
       </div>
       <Text tone="tertiary">Last action: {last}</Text>
       <CommandMenu
+        labels={commandMenuLabels}
         open={open}
         onOpenChange={setOpen}
         query={query}

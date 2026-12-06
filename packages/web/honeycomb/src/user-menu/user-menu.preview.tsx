@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { AvatarButton } from '../avatar/avatar';
 import { links, organizations, user } from '../fixtures/account';
+import { userMenuLabels } from '../fixtures/labels';
 import { Text } from '../text/text';
 import { UserMenu, type UserMenuTheme } from './user-menu';
 import * as foundations from '../foundations/foundations.css';
@@ -19,6 +20,7 @@ function Account({ full }: { full: boolean }) {
     <div className={foundations.page}>
       <div className={preview.stage}>
         <UserMenu
+          labels={userMenuLabels}
           trigger={<AvatarButton name={user.name} label="Account" />}
           name={user.name}
           email={user.email}

@@ -14,10 +14,19 @@ export type PageToolbarAction = {
   onClick: () => void;
 };
 
+export type PageToolbarLabels = {
+  /** Names the toolbar for assistive technology, such as "Page". */
+  toolbar: string;
+  copyLink: string;
+  /** Shown for a moment after copying, such as "Link copied". */
+  linkCopied: string;
+};
+
 export type PageToolbarProps = {
+  labels: PageToolbarLabels;
   /** Pin page. Leave it out on a page that can't be pinned. */
   pin?: PinButtonProps;
-  /** Copy link. The toolbar says "Link copied"; the host does the copying. */
+  /** Copy link. The toolbar confirms it; the host does the copying. */
   onCopyLink?: () => void;
   /**
    * The page's main action, such as New project. With `split` it has siblings: the label is the
@@ -37,6 +46,7 @@ export type PageToolbarProps = {
 
 /** The floating toolbar at the top right of every page: Pin page, Copy link and the page's actions. */
 export function PageToolbar({
+  labels,
   pin,
   onCopyLink,
   action,
@@ -56,16 +66,16 @@ export function PageToolbar({
   const tools = pin !== undefined || onCopyLink !== undefined;
 
   return (
-    <div role="group" aria-label="Page" className={styles.toolbar}>
+    <div role="group" aria-label={labels.toolbar} className={styles.toolbar}>
       {pin ? <PinButton {...pin} /> : null}
       {onCopyLink ? (
-        <Tooltip content={copied ? 'Link copied' : 'Copy link'} closeOnClick={false}>
+        <Tooltip content={copied ? labels.linkCopied : labels.copyLink} closeOnClick={false}>
           <Button
             iconOnly
             variant="ghost"
             size="sm"
             icon={copied ? 'check' : 'link'}
-            label="Copy link"
+            label={labels.copyLink}
             onClick={() => {
               onCopyLink();
               setCopied(true);

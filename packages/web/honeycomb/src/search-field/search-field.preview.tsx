@@ -1,14 +1,23 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { clearLabel } from '../fixtures/labels';
 import { SearchField, type SearchFieldProps } from './search-field';
 import * as foundations from '../foundations/foundations.css';
 import * as preview from './search-field.preview.css';
 
 export const nav: NavPath = 'Forms/SearchField';
 
-function Field(props: Omit<SearchFieldProps, 'value' | 'onValueChange' | 'label'>) {
+function Field(props: Omit<SearchFieldProps, 'value' | 'onValueChange' | 'label' | 'clearLabel'>) {
   const [value, setValue] = useState('');
-  return <SearchField {...props} value={value} onValueChange={setValue} label="Search" />;
+  return (
+    <SearchField
+      {...props}
+      value={value}
+      onValueChange={setValue}
+      label="Search"
+      clearLabel={clearLabel}
+    />
+  );
 }
 
 export const Playground = createPreview({

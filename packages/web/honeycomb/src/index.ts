@@ -3,6 +3,7 @@ export {
   type ActivityEntry,
   type ActivityFilter,
   type ActivityGroup,
+  type ActivityPanelLabels,
   type ActivityPanelProps,
 } from './activity-panel/activity-panel';
 export { Avatar, AvatarButton, type AvatarButtonProps, type AvatarProps } from './avatar/avatar';
@@ -19,6 +20,7 @@ export {
   CommandMenu,
   type CommandMenuGroup,
   type CommandMenuItem,
+  type CommandMenuLabels,
   type CommandMenuProps,
   type CommandMenuTab,
 } from './command-menu/command-menu';
@@ -32,6 +34,7 @@ export { EmptyState, type EmptyStateProps } from './empty-state/empty-state';
 export {
   FeedbackForm,
   type Feedback,
+  type FeedbackFormLabels,
   type FeedbackFormProps,
   type FeedbackKind,
 } from './feedback-panel/feedback-form';
@@ -108,10 +111,16 @@ export {
   type NavigatorView,
   type NavigatorPlace,
   type NavigatorProject,
+  type NavigatorLabels,
   type NavigatorProps,
   type NavigatorTarget,
 } from './navigator/navigator';
-export type { NavigatorPin, NavigatorPinGroup, NavigatorPins } from './navigator/pins';
+export type {
+  NavigatorPin,
+  NavigatorPinGroup,
+  NavigatorPins,
+  NavigatorPinsLabels,
+} from './navigator/pins';
 export {
   PageArticle,
   PageRail,
@@ -124,9 +133,15 @@ export { PageHead, type PageHeadProps } from './page-head/page-head';
 export {
   PageToolbar,
   type PageToolbarAction,
+  type PageToolbarLabels,
   type PageToolbarProps,
 } from './page-toolbar/page-toolbar';
-export { PinButton, type PinButtonGroup, type PinButtonProps } from './pin-button/pin-button';
+export {
+  PinButton,
+  type PinButtonGroup,
+  type PinButtonLabels,
+  type PinButtonProps,
+} from './pin-button/pin-button';
 export { Popover, type PopoverProps } from './popover/popover';
 export { Row, type RowProps } from './row/row';
 export { SearchField, type SearchFieldProps } from './search-field/search-field';
@@ -144,7 +159,13 @@ export {
   type SegmentedControlProps,
   type SegmentProps,
 } from './segmented-control/segmented-control';
-export { Sidebar, type SidebarEntry, type SidebarPage, type SidebarProps } from './sidebar/sidebar';
+export {
+  Sidebar,
+  type SidebarEntry,
+  type SidebarLabels,
+  type SidebarPage,
+  type SidebarProps,
+} from './sidebar/sidebar';
 export {
   SidebarItem,
   SidebarPageItem,
@@ -173,6 +194,7 @@ export { Tooltip, type TooltipProps } from './tooltip/tooltip';
 export {
   UserMenu,
   type UserMenuOrganization,
+  type UserMenuLabels,
   type UserMenuProps,
   type UserMenuTheme,
 } from './user-menu/user-menu';

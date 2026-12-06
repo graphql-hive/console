@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Button } from '../button/button';
+import { feedbackFormLabels, feedbackTitle } from '../fixtures/labels';
 import { Text } from '../text/text';
 import type { Feedback, FeedbackFormProps } from './feedback-form';
 import { FeedbackPanel } from './feedback-panel';
@@ -38,6 +39,8 @@ function Stage({ hosting, sending, publicIssue }: StageProps) {
     <div className={`${foundations.page} ${preview.stage}`}>
       <div className={preview.end}>
         <FeedbackPanel
+          title={feedbackTitle}
+          labels={feedbackFormLabels}
           trigger={<Button iconOnly variant="ghost" size="sm" icon="megaphone" label="Feedback" />}
           defaultOpen
           onOpenChange={open => {

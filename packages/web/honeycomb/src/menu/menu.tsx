@@ -172,7 +172,7 @@ export type MenuItemProps = RowProps & {
   tone?: 'default' | 'danger';
   /** The page the person is on. */
   current?: boolean;
-  /** Shows a check at the row's end, for the picked option in a list. */
+  /** Shows a check at the row's end, for the picked option in a list. The row is marked current for assistive technology. */
   selected?: boolean;
   /** The keys that do the same thing, shown as keycaps. */
   shortcut?: readonly string[];
@@ -207,7 +207,7 @@ export function ItemEnd({
       {shortcut ? <KeyCombo keys={shortcut} size="sm" /> : null}
       {selected ? (
         <span className={styles.check}>
-          <Icon name="check" label="Selected" />
+          <Icon name="check" />
         </span>
       ) : null}
       {trailingIcon ? (
@@ -271,7 +271,7 @@ export function MenuItem({
   const shared = {
     ...rowAttributes(row),
     ...(tone === 'danger' ? { 'data-tone': 'danger' } : {}),
-    ...(current ? { 'aria-current': 'page' as const } : {}),
+    ...(current ? { 'aria-current': 'page' as const } : selected ? { 'aria-current': true } : {}),
     closeOnClick,
     onClick: onClick ? () => onClick() : undefined,
   };

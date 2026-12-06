@@ -33,11 +33,11 @@ export const Combos = createPreview(() => (
         <KeyCombo keys={['K']} />
         <KeyCombo keys={['⌘', 'K']} />
         <KeyCombo keys={['⌘', '⇧', 'P']} />
-        <KeyCombo keys={['G', 'O']} then />
+        <KeyCombo keys={['G', 'O']} then="then" />
       </Row>
       <Row gap={4}>
         <KeyCombo size="sm" keys={['⌘', 'K']} />
-        <KeyCombo size="sm" keys={['G', 'O']} then />
+        <KeyCombo size="sm" keys={['G', 'O']} then="then" />
         <Text variant="body-dense" tone="secondary">
           Small, as in a menu row
         </Text>

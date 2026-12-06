@@ -29,7 +29,7 @@ them, so a screen only fills the slots. Every screen sits on one of these.
 
 ## A page outside any organization
 
-Profile settings and pages like it have no Header or Sidebar. Pass `onClose` to `PageArticle` and
-leave `header`, `sidebar` and `toolbar` out: the column is centered, a close button takes the
-toolbar's place, and <kbd>esc</kbd> closes too, unless a menu or a dialog is open. The host decides
-where closing goes, which is back to where the person came from.
+Profile settings and pages like it have no Header or Sidebar. Pass `close` (the button's `label` and
+an `onClick`) to `PageArticle` and leave `header`, `sidebar` and `toolbar` out: the column is
+centered, a close button takes the toolbar's place, and <kbd>esc</kbd> closes too, unless a menu or
+a dialog is open. The host decides where closing goes, which is back to where the person came from.

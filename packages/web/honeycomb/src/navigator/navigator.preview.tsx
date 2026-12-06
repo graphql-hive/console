@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { ContextButton } from '../context-button/context-button';
+import { navigatorLabels } from '../fixtures/labels';
 import { usePins } from '../fixtures/pins';
 import { docs, memberships, projectsOf } from '../fixtures/places';
 import { Text } from '../text/text';
@@ -42,6 +43,7 @@ function Stage({ view = 'places', restricted = false, noPins = false, ...start }
     <div className={`${foundations.page} ${preview.stage}`}>
       <div>
         <Navigator
+          labels={navigatorLabels}
           trigger={
             place.project ? (
               <ContextButton

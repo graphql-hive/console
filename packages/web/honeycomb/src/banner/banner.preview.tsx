@@ -1,4 +1,5 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { dismissLabel } from '../fixtures/labels';
 import { Stack } from '../stack/stack';
 import { Banner } from './banner';
 import * as foundations from '../foundations/foundations.css';
@@ -18,7 +19,9 @@ export const Playground = createPreview({
         <Banner
           tone={values.tone}
           lead={values.lead}
-          onDismiss={values.dismissible ? () => undefined : undefined}
+          dismiss={
+            values.dismissible ? { label: dismissLabel, onClick: () => undefined } : undefined
+          }
         >
           {values.children}
         </Banner>
@@ -69,7 +72,7 @@ export const WithLinkActionAndDismiss = createPreview(() => (
         <Banner
           tone="info"
           lead="A new composition version is available."
-          onDismiss={() => undefined}
+          dismiss={{ label: dismissLabel, onClick: () => undefined }}
         >
           Nothing changes until you move to it.
         </Banner>

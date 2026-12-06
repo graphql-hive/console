@@ -6,6 +6,8 @@ import * as floating from '../floating/floating.css';
 import * as styles from './feedback-panel.css';
 
 export type FeedbackPanelProps = Omit<FeedbackFormProps, 'messageRef'> & {
+  /** The panel's title, such as "Feedback". */
+  title: string;
   /** The megaphone Button in the Header. */
   trigger: ReactElement;
   open?: boolean;
@@ -19,6 +21,7 @@ export type FeedbackPanelProps = Omit<FeedbackFormProps, 'messageRef'> & {
 
 /** The panel the megaphone opens: the FeedbackForm under a title. A draft survives closing it. */
 export function FeedbackPanel({
+  title,
   trigger,
   open,
   defaultOpen,
@@ -50,11 +53,11 @@ export function FeedbackPanel({
         >
           <BasePopover.Popup
             ref={popup}
-            aria-label="Feedback"
+            aria-label={title}
             initialFocus={() => message.current ?? popup.current}
             className={`${floating.floating({ kind: 'panel' })} ${styles.panel}`}
           >
-            <MenuPanelHead>Feedback</MenuPanelHead>
+            <MenuPanelHead>{title}</MenuPanelHead>
             <div className={styles.body}>
               <FeedbackForm {...form} messageRef={message} />
             </div>

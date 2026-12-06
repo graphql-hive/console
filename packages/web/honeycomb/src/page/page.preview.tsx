@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { closeLabel } from '../fixtures/labels';
 import { MarginNote } from '../margin-note/margin-note';
 import { PageHead } from '../page-head/page-head';
 import { FixtureShell } from '../screens/fixture-shell';
@@ -79,7 +80,10 @@ function Closable(): ReactElement {
   const [closed, setClosed] = useState(0);
   return (
     <div className={styles.frame}>
-      <PageArticle head={head('Account', 'Profile settings')} onClose={() => setClosed(closed + 1)}>
+      <PageArticle
+        head={head('Account', 'Profile settings')}
+        close={{ label: closeLabel, onClick: () => setClosed(closed + 1) }}
+      >
         <Text tone="secondary">Closed {closed} times. Click Close or press Escape.</Text>
         {block('tall', 'Block')}
         {block('tall', 'Block')}

@@ -36,7 +36,29 @@ export type ActivityEntry = RowLink & {
 
 export type ActivityGroup = { label: string; entries: readonly ActivityEntry[] };
 
+export type ActivityPanelLabels = {
+  /** The panel's title, such as "Activity". */
+  title: string;
+  /** Names the `···` button for assistive technology. */
+  moreActions: string;
+  markAllSeen: string;
+  settings: string;
+  /** Names the filter for assistive technology. */
+  filter: string;
+  filters: Record<ActivityFilter, string>;
+  /** The head of what is still true, such as "Right now". */
+  rightNow: string;
+  /** The filter's kind is turned off. `filter` is its name from `filters`. */
+  off: { title: (filter: string) => string; body: string; turnOn: (filter: string) => string };
+  nothingNeedsAttention: { title: string; body: string };
+  nothingYet: { title: string; body: (organization: string) => string };
+  /** The key hints in the footer. */
+  hints: { move: string; open: string; close: string };
+  whatsNew: string;
+};
+
 export type ActivityPanelProps = {
+  labels: ActivityPanelLabels;
   /** The element that opens the panel, the bell. It must take a ref and spread its props. */
   trigger: ReactElement<Record<string, unknown>>;
   open?: boolean;
@@ -70,17 +92,11 @@ export type ActivityPanelProps = {
   whatsNew?: Pick<LinkProps, 'href' | 'render' | 'onClick'>;
 };
 
-const names: Record<ActivityFilter, string> = {
-  all: 'All',
-  'needs attention': 'Needs attention',
-  schema: 'Schema',
-  org: 'Org',
-};
-
 const skeleton = ['long', 'medium', 'short', 'long', 'medium'] as const;
 
 /** The log the bell opens: what is going on right now, then what happened, newest first. */
 export function ActivityPanel({
+  labels,
   trigger,
   open,
   defaultOpen,
@@ -101,6 +117,7 @@ export function ActivityPanel({
   onSettings,
   whatsNew,
 }: ActivityPanelProps): ReactElement {
+  const names = labels.filters;
   const [inner, setInner] = useState(defaultOpen ?? false);
   const [keyboard, setKeyboard] = useState(false);
   const [highlight, setHighlight] = useState<string>();
@@ -193,7 +210,7 @@ export function ActivityPanel({
           <BasePopover.Popup
             ref={popup}
             initialFocus={popup}
-            aria-label="Activity"
+            aria-label={labels.title}
             onKeyDown={onKeyDown}
             className={`${floating.floating({ kind: 'panel' })} ${styles.panel}`}
             onKeyDownCapture={() => setKeyboard(true)}
@@ -204,19 +221,19 @@ export function ActivityPanel({
               tag={organization}
               action={{
                 icon: 'dots-three',
-                label: 'More actions',
+                label: labels.moreActions,
                 items: [
-                  { label: 'Mark all as seen', icon: 'check', onSelect: onMarkAllSeen },
-                  { label: 'Activity settings', icon: 'gear', onSelect: onSettings },
+                  { label: labels.markAllSeen, icon: 'check', onSelect: onMarkAllSeen },
+                  { label: labels.settings, icon: 'gear', onSelect: onSettings },
                 ],
               }}
             >
-              Activity
+              {labels.title}
             </MenuPanelHead>
             <div className={styles.filter}>
               <SegmentedControl
                 size="sm"
-                aria-label="Show"
+                aria-label={labels.filter}
                 value={filter}
                 onValueChange={next => onFilterChange(next as ActivityFilter)}
                 options={[
@@ -242,8 +259,12 @@ export function ActivityPanel({
               ) : (
                 <>
                   {now.length > 0 ? (
-                    <div className={menuStyles.group.highlight} role="group" aria-label="Right now">
-                      <MenuSectionHead rule>Right now</MenuSectionHead>
+                    <div
+                      className={menuStyles.group.highlight}
+                      role="group"
+                      aria-label={labels.rightNow}
+                    >
+                      <MenuSectionHead rule>{labels.rightNow}</MenuSectionHead>
                       {now.map(entry => row(entry, entry.id === firstId))}
                     </div>
                   ) : null}
@@ -260,27 +281,25 @@ export function ActivityPanel({
                   ))}
                   {off ? (
                     <>
-                      <MenuEmptyState icon="bell" title={`${names[filter]} is off`}>
-                        You turned it off in your Activity settings. Only what needs attention shows
-                        here.
+                      <MenuEmptyState icon="bell" title={labels.off.title(names[filter])}>
+                        {labels.off.body}
                       </MenuEmptyState>
                       {onTurnOn ? (
                         <div className={menuStyles.linkRow}>
                           <ActionLink
                             kind="internal"
-                            action={{ label: `Turn ${names[filter]} on`, onClick: onTurnOn }}
+                            action={{ label: labels.off.turnOn(names[filter]), onClick: onTurnOn }}
                           />
                         </div>
                       ) : null}
                     </>
                   ) : empty && filter === 'needs attention' ? (
-                    <MenuEmptyState icon="check-circle" title="Nothing needs attention">
-                      Firing alerts, failed checks and usage limits show up here until they’re
-                      resolved.
+                    <MenuEmptyState icon="check-circle" title={labels.nothingNeedsAttention.title}>
+                      {labels.nothingNeedsAttention.body}
                     </MenuEmptyState>
                   ) : empty ? (
-                    <MenuEmptyState icon="bell" title="Nothing yet">
-                      Schema publishes, checks and alerts in {organization} show up here.
+                    <MenuEmptyState icon="bell" title={labels.nothingYet.title}>
+                      {labels.nothingYet.body(organization)}
                     </MenuEmptyState>
                   ) : null}
                 </>
@@ -288,11 +307,11 @@ export function ActivityPanel({
             </div>
             <MenuFooter
               hints={[
-                { keys: ['↑', '↓'], label: 'move' },
-                { keys: ['↵'], label: 'open' },
-                { keys: ['esc'], label: 'close' },
+                { keys: ['↑', '↓'], label: labels.hints.move },
+                { keys: ['↵'], label: labels.hints.open },
+                { keys: ['esc'], label: labels.hints.close },
               ]}
-              link={whatsNew ? { ...whatsNew, label: 'What’s new' } : undefined}
+              link={whatsNew ? { ...whatsNew, label: labels.whatsNew } : undefined}
             />
           </BasePopover.Popup>
         </BasePopover.Positioner>

@@ -73,7 +73,54 @@ export type NavigatorView = 'places' | 'orgs' | 'pins';
 /** A project, one of its targets, or one graph of that target. */
 export type NavigatorPlace = { project: string; target?: string; graph?: string };
 
+type ColumnLabels = {
+  /** The column's head, such as "Projects". */
+  title: string;
+  /** The tip of the docs icon at the column's head, such as "What's a project?". */
+  docs: string;
+  /** The empty column. */
+  empty: { title: string; body: string };
+};
+
+export type NavigatorLabels = {
+  /** Names the panel for assistive technology, such as "Navigator". */
+  navigator: string;
+  /** Names the organization button, such as "Organization: acme. Switch organization". */
+  organizationButton: (name: string) => string;
+  /** Names a row's house action, such as "storefront-api overview". */
+  overview: (name: string) => string;
+  /** Names a row's pin action, such as "Pin storefront-api". */
+  pin: (name: string) => string;
+  projects: ColumnLabels & { create: string; all: string };
+  /** `list` names the list for assistive technology, such as "Targets of storefront-api". */
+  targets: ColumnLabels & { list: (project: string) => string };
+  graphs: ColumnLabels & { list: (target: string) => string };
+  /** The bar at the foot that opens the Pinned view. */
+  pinned: string;
+  /** The key hints in the footers. */
+  hints: {
+    move: string;
+    column: string;
+    open: string;
+    close: string;
+    switch: string;
+    back: string;
+    unpin: string;
+    searchEverything: string;
+  };
+  organizations: {
+    /** The filter field's name and placeholder. */
+    find: string;
+    clear: string;
+    /** Names the list for assistive technology. */
+    list: string;
+    noMatch: (query: string) => string;
+    create: string;
+  };
+};
+
 export type NavigatorProps = {
+  labels: NavigatorLabels;
   /** The element that opens the panel, a ContextButton. It must take a ref and spread its props. */
   trigger: ReactElement<Record<string, unknown>>;
   open?: boolean;
@@ -144,7 +191,7 @@ export function Navigator({
           className={floating.positioner}
         >
           <BasePopover.Popup
-            aria-label="Navigator"
+            aria-label={content.labels.navigator}
             initialFocus={initialFocus}
             className={floating.floating({ kind: 'panel' })}
           >
@@ -217,6 +264,7 @@ function Panel({ defaultView, initialFocus, close, ...content }: PanelProps): Re
           />
         ) : view === 'pins' && content.pins ? (
           <PinsView
+            hints={content.labels.hints}
             pins={content.pins}
             organization={content.organization}
             searchKeys={content.searchKeys}
@@ -238,6 +286,7 @@ function Panel({ defaultView, initialFocus, close, ...content }: PanelProps): Re
 }
 
 type OrganizationButtonProps = {
+  label: string;
   name: string;
   expanded: boolean;
   buttonRef?: RefObject<HTMLButtonElement>;
@@ -246,6 +295,7 @@ type OrganizationButtonProps = {
 };
 
 function OrganizationButton({
+  label,
   name,
   expanded,
   buttonRef,
@@ -258,7 +308,7 @@ function OrganizationButton({
       type="button"
       className={styles.organization}
       aria-expanded={expanded}
-      aria-label={`Organization: ${name}. Switch organization`}
+      aria-label={label}
       onClick={onClick}
       onKeyDown={onKeyDown}
     >
@@ -345,6 +395,7 @@ type PlacesProps = Content & {
 };
 
 function Places({
+  labels,
   organization,
   projects,
   current,
@@ -508,7 +559,7 @@ function Places({
     if (column < 2) {
       actions.push({
         icon: 'house',
-        label: `${name} overview`,
+        label: labels.overview(name),
         onClick: () => {
           if (place) {
             onOpenOverview(place);
@@ -518,7 +569,7 @@ function Places({
       });
     }
     if (onPin && place) {
-      actions.push({ icon: 'push-pin', label: `Pin ${name}`, onClick: () => onPin(place) });
+      actions.push({ icon: 'push-pin', label: labels.pin(name), onClick: () => onPin(place) });
     }
     return {
       index,
@@ -546,6 +597,7 @@ function Places({
       <div className={styles.columns}>
         <div className={styles.projectsColumn}>
           <OrganizationButton
+            label={labels.organizationButton(organization)}
             name={organization}
             expanded={false}
             buttonRef={organizationButton}
@@ -558,17 +610,17 @@ function Places({
             }}
           />
           <div className={styles.column.projects} data-column={0}>
-            <MenuSectionHead rule action={docsAction('What’s a project?', docs?.project)}>
-              Projects
+            <MenuSectionHead rule action={docsAction(labels.projects.docs, docs?.project)}>
+              {labels.projects.title}
             </MenuSectionHead>
             {projects.length === 0 ? (
               <MenuEmptyState
                 icon="cube"
-                title="No projects yet"
+                title={labels.projects.empty.title}
                 action={
                   onCreateProject
                     ? {
-                        label: 'Create project',
+                        label: labels.projects.create,
                         onClick: () => {
                           onCreateProject();
                           close();
@@ -577,11 +629,10 @@ function Places({
                     : undefined
                 }
               >
-                A project is one GraphQL API. Create one to get targets for production, staging and
-                development.
+                {labels.projects.empty.body}
               </MenuEmptyState>
             ) : (
-              <div className={styles.list} role="menu" aria-label="Projects">
+              <div className={styles.list} role="menu" aria-label={labels.projects.title}>
                 {projects.map((item, index) => (
                   <PlaceRow
                     key={item.name}
@@ -610,22 +661,26 @@ function Places({
                     close();
                   }}
                 >
-                  All projects
+                  {labels.projects.all}
                 </Link>
               </div>
             </div>
           ) : null}
         </div>
         <div className={styles.column.targets} data-column={1}>
-          <MenuSectionHead rule action={docsAction('What’s a target?', docs?.target)}>
-            Targets
+          <MenuSectionHead rule action={docsAction(labels.targets.docs, docs?.target)}>
+            {labels.targets.title}
           </MenuSectionHead>
           {targets.length === 0 ? (
-            <MenuEmptyState icon="target" title="Targets appear here" dimmed>
-              Each project starts with production, staging and development.
+            <MenuEmptyState icon="target" title={labels.targets.empty.title} dimmed>
+              {labels.targets.empty.body}
             </MenuEmptyState>
           ) : (
-            <div className={styles.list} role="menu" aria-label={`Targets of ${project?.name}`}>
+            <div
+              className={styles.list}
+              role="menu"
+              aria-label={labels.targets.list(project?.name ?? '')}
+            >
               {targets.map((item, index) => (
                 <PlaceRow
                   key={item.name}
@@ -643,15 +698,19 @@ function Places({
           )}
         </div>
         <div className={styles.column.graphs} data-column={2}>
-          <MenuSectionHead rule action={docsAction('What’s a graph?', docs?.graph)}>
-            Graphs
+          <MenuSectionHead rule action={docsAction(labels.graphs.docs, docs?.graph)}>
+            {labels.graphs.title}
           </MenuSectionHead>
           {graphs.length === 0 ? (
-            <MenuEmptyState icon="graph" title="Graphs appear here" dimmed>
-              A graph is the schema published to a target.
+            <MenuEmptyState icon="graph" title={labels.graphs.empty.title} dimmed>
+              {labels.graphs.empty.body}
             </MenuEmptyState>
           ) : (
-            <div className={styles.list} role="menu" aria-label={`Graphs of ${target?.name}`}>
+            <div
+              className={styles.list}
+              role="menu"
+              aria-label={labels.graphs.list(target?.name ?? '')}
+            >
               {graphs.map((item, index) => (
                 <PlaceRow
                   key={item.name}
@@ -675,7 +734,7 @@ function Places({
           <span className={styles.pinnedIcon}>
             <Icon name="push-pin" />
           </span>
-          Pinned
+          {labels.pinned}
           <Count>{countPins(pins)}</Count>
           <span className={styles.spacer} />
           {pins.keys ? <KeyCombo keys={pins.keys} /> : null}
@@ -686,12 +745,14 @@ function Places({
       ) : null}
       <MenuFooter
         hints={[
-          { keys: ['↑', '↓'], label: 'move' },
-          { keys: ['←', '→'], label: 'column' },
-          { keys: ['↵'], label: 'open' },
-          { keys: ['esc'], label: 'close' },
+          { keys: ['↑', '↓'], label: labels.hints.move },
+          { keys: ['←', '→'], label: labels.hints.column },
+          { keys: ['↵'], label: labels.hints.open },
+          { keys: ['esc'], label: labels.hints.close },
         ]}
-        endHint={searchKeys ? { keys: searchKeys, label: 'search everything' } : undefined}
+        endHint={
+          searchKeys ? { keys: searchKeys, label: labels.hints.searchEverything } : undefined
+        }
       />
     </div>
   );
@@ -704,6 +765,7 @@ type OrganizationsProps = Content & {
 };
 
 function Organizations({
+  labels,
   organization,
   organizations,
   onOrganizationChange,
@@ -773,7 +835,12 @@ function Organizations({
 
   return (
     <div onKeyDown={onKeyDown}>
-      <OrganizationButton name={organization} expanded onClick={onBack} />
+      <OrganizationButton
+        label={labels.organizationButton(organization)}
+        name={organization}
+        expanded
+        onClick={onBack}
+      />
       <SearchField
         ref={input}
         variant="bar"
@@ -781,8 +848,9 @@ function Organizations({
         aria-expanded
         aria-controls={`${id}-list`}
         aria-activedescendant={count > 0 ? `${id}-${active}` : undefined}
-        label="Find an organization"
-        placeholder="Find an organization"
+        label={labels.organizations.find}
+        clearLabel={labels.organizations.clear}
+        placeholder={labels.organizations.find}
         value={query}
         onValueChange={next => {
           setQuery(next);
@@ -792,11 +860,16 @@ function Organizations({
       <div
         id={`${id}-list`}
         role="listbox"
-        aria-label="Organizations"
+        aria-label={labels.organizations.list}
         className={styles.organizations}
       >
         {matches.map((item, at) => (
-          <div key={item.name} {...rowAttributes({})} {...optionProps(at)}>
+          <div
+            key={item.name}
+            {...rowAttributes({})}
+            {...optionProps(at)}
+            {...(item.name === organization ? { 'aria-current': true } : {})}
+          >
             <RowContent
               start={<Avatar name={item.name} shape="square" size="xs" />}
               badge={item.plan}
@@ -808,22 +881,22 @@ function Organizations({
           </div>
         ))}
         {matches.length === 0 ? (
-          <div className={styles.noMatch}>No organization matches “{query.trim()}”.</div>
+          <div className={styles.noMatch}>{labels.organizations.noMatch(query.trim())}</div>
         ) : null}
         {onCreateOrganization ? (
           <>
             <MenuDivider />
             <div {...rowAttributes({})} {...optionProps(matches.length)}>
-              <RowContent icon="plus">Create organization</RowContent>
+              <RowContent icon="plus">{labels.organizations.create}</RowContent>
             </div>
           </>
         ) : null}
       </div>
       <MenuFooter
         hints={[
-          { keys: ['↑', '↓'], label: 'move' },
-          { keys: ['↵'], label: 'switch' },
-          { keys: ['esc'], label: 'back' },
+          { keys: ['↑', '↓'], label: labels.hints.move },
+          { keys: ['↵'], label: labels.hints.switch },
+          { keys: ['esc'], label: labels.hints.back },
         ]}
       />
     </div>

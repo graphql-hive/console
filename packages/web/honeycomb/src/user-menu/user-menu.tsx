@@ -10,7 +10,22 @@ export type UserMenuOrganization = {
   onSelect: () => void;
 };
 
+export type UserMenuLabels = {
+  switchOrganization: string;
+  createOrganization: string;
+  scheduleMeeting: string;
+  profileSettings: string;
+  theme: string;
+  themes: Record<UserMenuTheme, string>;
+  documentation: string;
+  support: string;
+  statusPage: string;
+  leaveOrganization: string;
+  logOut: string;
+};
+
 export type UserMenuProps = {
+  labels: UserMenuLabels;
   /** The element that opens the menu, the avatar in the header. It must take a ref and spread its props. */
   trigger: ReactElement<Record<string, unknown>>;
   open?: boolean;
@@ -37,6 +52,7 @@ export type UserMenuProps = {
 
 /** The menu under the avatar at the end of the header. */
 export function UserMenu({
+  labels,
   trigger,
   open,
   onOpenChange,
@@ -67,7 +83,7 @@ export function UserMenu({
         organizations && {
           type: 'submenu',
           icon: 'squares-four',
-          label: 'Switch organization',
+          label: labels.switchOrganization,
           items: [
             ...organizations.map(
               (organization): MenuEntry => ({
@@ -78,20 +94,20 @@ export function UserMenu({
             ),
             onCreateOrganization && { type: 'divider' },
             onCreateOrganization && {
-              label: 'Create organization',
+              label: labels.createOrganization,
               trailingIcon: 'plus',
               onSelect: onCreateOrganization,
             },
           ],
         },
         {
-          label: 'Schedule a meeting',
+          label: labels.scheduleMeeting,
           icon: 'calendar-blank',
           trailingIcon: 'arrow-up-right',
           href: links.meeting,
         },
         onProfileSettings && {
-          label: 'Profile settings',
+          label: labels.profileSettings,
           icon: 'gear',
           onSelect: onProfileSettings,
         },
@@ -99,41 +115,41 @@ export function UserMenu({
         {
           type: 'submenu',
           icon: 'sun',
-          label: 'Theme',
+          label: labels.theme,
           items: [
             {
               type: 'radio',
               value: theme,
               onValueChange: (next: UserMenuTheme) => onThemeChange(next),
               options: [
-                { value: 'light', label: 'Light', icon: 'sun' },
-                { value: 'dark', label: 'Dark', icon: 'moon' },
-                { value: 'system', label: 'System', icon: 'devices' },
+                { value: 'light', label: labels.themes.light, icon: 'sun' },
+                { value: 'dark', label: labels.themes.dark, icon: 'moon' },
+                { value: 'system', label: labels.themes.system, icon: 'devices' },
               ],
             },
           ],
         },
         { type: 'divider' },
         {
-          label: 'Documentation',
+          label: labels.documentation,
           icon: 'docs',
           trailingIcon: 'arrow-up-right',
           href: links.documentation,
         },
-        onSupport && { label: 'Support', icon: 'lifebuoy', onSelect: onSupport },
+        onSupport && { label: labels.support, icon: 'lifebuoy', onSelect: onSupport },
         {
-          label: 'Status page',
+          label: labels.statusPage,
           icon: 'warning',
           trailingIcon: 'arrow-up-right',
           href: links.status,
         },
         { type: 'divider' },
         onLeaveOrganization && {
-          label: 'Leave organization',
+          label: labels.leaveOrganization,
           icon: 'user-minus',
           onSelect: onLeaveOrganization,
         },
-        { label: 'Log out', icon: 'sign-out', onSelect: onLogOut },
+        { label: labels.logOut, icon: 'sign-out', onSelect: onLogOut },
       ]}
     />
   );

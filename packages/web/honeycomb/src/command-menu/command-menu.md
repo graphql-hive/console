@@ -41,3 +41,9 @@ searches.
 
 The menu is controlled: the host owns `open`. In the Header, the `SearchTrigger` opens it on click
 and on its `keys`.
+
+## Wording
+
+The component holds no wording of its own. `labels` (`CommandMenuLabels`) holds every word the menu
+shows: the placeholder, the row actions, the empty states, the footer hints. Tab and group names
+come with `tabs` and `groups`.

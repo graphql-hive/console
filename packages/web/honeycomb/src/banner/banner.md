@@ -18,7 +18,7 @@ banner that pushes the page down.
 
 - `link` is a trailing link, as `{ label, href }`, and `action` a trailing small button, as
   `{ label, onClick }`.
-- `onDismiss` shows the dismiss control.
+- `dismiss` shows the dismiss control. It takes the control's `label` and an `onClick`.
 
 ## Tones
 

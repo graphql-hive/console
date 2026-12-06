@@ -25,7 +25,35 @@ export type PinButtonGroup = {
   count: number;
 };
 
+export type PinButtonLabels = {
+  /** The button's name and its tip while the page isn't pinned, such as "Pin page". */
+  pin: string;
+  /** The tip while the page is pinned, such as "Unpin page". */
+  unpin: string;
+  /** The name of the pins that are in no group. */
+  ungrouped: string;
+  /** Names the confirmation for assistive technology, such as "Pinned". */
+  pinned: string;
+  /** The confirmation, such as "Pinned to On-call". */
+  pinnedTo: (group: string) => string;
+  /** The button that opens the group picker. */
+  change: string;
+  /** Names the group picker and its field, such as "Pin Insights to a group". */
+  chooseGroup: (page: string) => string;
+  filterPlaceholder: (page: string) => string;
+  clearFilter: string;
+  /** Names the list of groups for assistive technology. */
+  groups: string;
+  /** Marks the group the pin is in, for assistive technology. */
+  pinnedHere: string;
+  newGroup: string;
+  /** Names the new group's field for assistive technology. */
+  nameNewGroup: string;
+  newGroupPlaceholder: string;
+};
+
 export type PinButtonProps = {
+  labels: PinButtonLabels;
   pinned: boolean;
   /** The page's name, such as Insights. */
   page: string;
@@ -52,6 +80,7 @@ type Showing = 'closed' | 'confirmation' | 'groups';
  * swaps the confirmation for the group picker.
  */
 export function PinButton({
+  labels,
   pinned,
   page,
   place,
@@ -97,7 +126,7 @@ export function PinButton({
   }, [showing, naming]);
 
   const text = query.trim().toLowerCase();
-  const options = [{ id: undefined, name: 'Ungrouped', count: undefined }, ...groups].filter(
+  const options = [{ id: undefined, name: labels.ungrouped, count: undefined }, ...groups].filter(
     option => option.name.toLowerCase().includes(text),
   );
   // One more stop after the groups, for New group.
@@ -142,7 +171,7 @@ export function PinButton({
     event.preventDefault();
   };
 
-  const groupName = groups.find(option => option.id === group)?.name ?? 'Ungrouped';
+  const groupName = groups.find(option => option.id === group)?.name ?? labels.ungrouped;
   const content = showing === 'closed' ? last : showing;
 
   return (
@@ -155,7 +184,7 @@ export function PinButton({
         }
       }}
     >
-      <Tooltip content={pinned ? 'Unpin page' : 'Pin page'} disabled={showing !== 'closed'}>
+      <Tooltip content={pinned ? labels.unpin : labels.pin} disabled={showing !== 'closed'}>
         <BasePopover.Trigger
           render={
             <Button
@@ -164,7 +193,7 @@ export function PinButton({
               variant="ghost"
               size="sm"
               icon="push-pin"
-              label="Pin page"
+              label={labels.pin}
               aria-pressed={pinned}
               onClick={() => {
                 onPinnedChange(!pinned);
@@ -183,7 +212,7 @@ export function PinButton({
           className={floating.positioner}
         >
           <BasePopover.Popup
-            aria-label={content === 'groups' ? `Pin ${page} to a group` : 'Pinned'}
+            aria-label={content === 'groups' ? labels.chooseGroup(page) : labels.pinned}
             initialFocus={false}
             className={`${floating.floating({ kind: 'menu' })} ${styles.popup}`}
             data-showing={content}
@@ -199,12 +228,12 @@ export function PinButton({
                 </span>
                 <span className={styles.text}>
                   <span className={styles.message} role="status">
-                    Pinned to {groupName}
+                    {labels.pinnedTo(groupName)}
                   </span>
                   <span className={styles.page}>{place ? `${page} · ${place}` : page}</span>
                 </span>
                 <Button variant="ghost" size="sm" onClick={openGroups}>
-                  Change
+                  {labels.change}
                 </Button>
               </>
             ) : (
@@ -212,8 +241,9 @@ export function PinButton({
                 <SearchField
                   ref={filter}
                   variant="inset"
-                  label={`Pin ${page} to a group`}
-                  placeholder={`Pin “${page}” to…`}
+                  label={labels.chooseGroup(page)}
+                  clearLabel={labels.clearFilter}
+                  placeholder={labels.filterPlaceholder(page)}
                   role="combobox"
                   aria-expanded
                   aria-controls={`${id}-groups`}
@@ -230,7 +260,7 @@ export function PinButton({
                   id={`${id}-groups`}
                   role="listbox"
                   tabIndex={-1}
-                  aria-label="Groups"
+                  aria-label={labels.groups}
                   className={styles.list}
                   // Clicking a group must not take focus from the filter.
                   onMouseDown={event => {
@@ -255,7 +285,7 @@ export function PinButton({
                         start={
                           option.id === group ? (
                             <span className={menuStyles.lead}>
-                              <Icon name="check" label="Pinned here" />
+                              <Icon name="check" label={labels.pinnedHere} />
                             </span>
                           ) : (
                             <span className={styles.lead} />
@@ -277,8 +307,8 @@ export function PinButton({
                       <input
                         ref={nameField}
                         className={styles.name}
-                        aria-label="Name the new group"
-                        placeholder="Group name"
+                        aria-label={labels.nameNewGroup}
+                        placeholder={labels.newGroupPlaceholder}
                         defaultValue={query.trim()}
                         autoComplete="off"
                         onBlur={() => setNaming(false)}
@@ -307,7 +337,7 @@ export function PinButton({
                       onPointerMove={() => setActive(options.length)}
                       onClick={() => setNaming(true)}
                     >
-                      <RowContent icon="plus">New group…</RowContent>
+                      <RowContent icon="plus">{labels.newGroup}</RowContent>
                     </div>
                   )}
                 </div>

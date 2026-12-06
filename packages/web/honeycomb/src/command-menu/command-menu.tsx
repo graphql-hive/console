@@ -44,12 +44,33 @@ export type CommandMenuTab = {
   count?: number;
 };
 
+export type CommandMenuLabels = {
+  /** Names the menu and its field for assistive technology, such as "Search". */
+  search: string;
+  placeholder: string;
+  /** Names the tabs for assistive technology. */
+  tabs: string;
+  /** Names the list of results for assistive technology. */
+  results: string;
+  copyLink: string;
+  /** In the row's type for a moment after copying. */
+  linkCopied: string;
+  pin: string;
+  unpin: string;
+  /** A query with no results. */
+  nothingMatches: { title: (query: string) => string; body: string };
+  /** No query and nothing to list. */
+  noPins: { title: string; body: string };
+  /** The key hints in the footer. */
+  hints: { navigate: string; open: string; actions: string; close: string };
+};
+
 export type CommandMenuProps = {
+  labels: CommandMenuLabels;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   query: string;
   onQueryChange: (query: string) => void;
-  placeholder?: string;
   /** Filters under the search row. Leave them out for one unfiltered list. */
   tabs?: readonly CommandMenuTab[];
   tab?: string;
@@ -73,11 +94,11 @@ const skeleton = ['medium', 'long', 'short', 'long', 'medium'] as const;
  * does no searching; the host passes the results for the query it is given.
  */
 export function CommandMenu({
+  labels,
   open,
   onOpenChange,
   query,
   onQueryChange,
-  placeholder = 'Jump to a pin, page, project, target or graph',
   tabs,
   tab,
   onTabChange,
@@ -134,7 +155,7 @@ export function CommandMenu({
     if (onCopyLink) {
       actions.push({
         icon: 'link',
-        label: 'Copy link',
+        label: labels.copyLink,
         onClick: () => {
           onCopyLink(item);
           setCopied(item.id);
@@ -145,8 +166,8 @@ export function CommandMenu({
     if (onPinChange) {
       actions.push(
         item.pinned
-          ? { icon: 'push-pin-slash', label: 'Unpin', onClick: () => onPinChange(item, false) }
-          : { icon: 'push-pin', label: 'Pin', onClick: () => onPinChange(item, true) },
+          ? { icon: 'push-pin-slash', label: labels.unpin, onClick: () => onPinChange(item, false) }
+          : { icon: 'push-pin', label: labels.pin, onClick: () => onPinChange(item, true) },
       );
     }
     return actions;
@@ -199,7 +220,7 @@ export function CommandMenu({
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className={floating.scrim} />
         <BaseDialog.Popup
-          aria-label="Search"
+          aria-label={labels.search}
           initialFocus={input}
           className={`${floating.floating({ kind: 'panel' })} ${styles.popup}`}
         >
@@ -214,8 +235,8 @@ export function CommandMenu({
               aria-activedescendant={
                 current && showing === 'results' ? optionId(current) : undefined
               }
-              aria-label="Search"
-              placeholder={placeholder}
+              aria-label={labels.search}
+              placeholder={labels.placeholder}
               autoComplete="off"
               spellCheck={false}
               value={query}
@@ -236,7 +257,7 @@ export function CommandMenu({
                   onTabChange?.(next);
                   move(0);
                 }}
-                label="Show"
+                label={labels.tabs}
                 tabs={tabs.map(item => ({ ...item, countChip: true }))}
               />
             </div>
@@ -245,7 +266,7 @@ export function CommandMenu({
             id={`${id}-results`}
             role="listbox"
             tabIndex={-1}
-            aria-label="Results"
+            aria-label={labels.results}
             aria-busy={loading}
             className={styles.results}
             data-keyboard=""
@@ -258,15 +279,16 @@ export function CommandMenu({
                 ))
               : null}
             {showing === 'none' ? (
-              <MenuEmptyState icon="magnifying-glass" title={`Nothing matches “${query.trim()}”`}>
-                Check the spelling, or try the name of a project, target, graph or page. Search
-                looks in this organization only.
+              <MenuEmptyState
+                icon="magnifying-glass"
+                title={labels.nothingMatches.title(query.trim())}
+              >
+                {labels.nothingMatches.body}
               </MenuEmptyState>
             ) : null}
             {showing === 'idle' ? (
-              <MenuEmptyState icon="push-pin" title="No pins yet">
-                Pin a page from its toolbar, or a project, target or graph from its row here, and it
-                shows up in this list. Type to search this organization.
+              <MenuEmptyState icon="push-pin" title={labels.noPins.title}>
+                {labels.noPins.body}
               </MenuEmptyState>
             ) : null}
             {showing === 'results'
@@ -306,7 +328,7 @@ export function CommandMenu({
                           <RowContent
                             icon={item.icon}
                             subtitle={item.subtitle}
-                            type={isCopied ? 'Link copied' : item.type}
+                            type={isCopied ? labels.linkCopied : item.type}
                             end={
                               isCopied ? (
                                 <span className={styles.copied}>
@@ -331,10 +353,10 @@ export function CommandMenu({
           </div>
           <MenuFooter
             hints={[
-              { keys: ['↑', '↓'], label: 'navigate' },
-              { keys: ['↵'], label: 'open' },
-              { keys: ['→'], label: 'actions' },
-              { keys: ['esc'], label: 'close' },
+              { keys: ['↑', '↓'], label: labels.hints.navigate },
+              { keys: ['↵'], label: labels.hints.open },
+              { keys: ['→'], label: labels.hints.actions },
+              { keys: ['esc'], label: labels.hints.close },
             ]}
           />
         </BaseDialog.Popup>

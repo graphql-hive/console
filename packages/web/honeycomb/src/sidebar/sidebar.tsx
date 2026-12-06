@@ -37,6 +37,13 @@ export type SidebarEntry = Destination & {
   pages?: readonly SidebarPage[];
 };
 
+export type SidebarLabels = {
+  /** The collapse control while the sidebar is open, such as "Collapse sidebar". */
+  collapse: string;
+  /** The same control while it is collapsed, such as "Expand sidebar". */
+  expand: string;
+};
+
 export type SidebarProps = {
   /** Names the navigation for assistive technology, such as "Target". */
   label: string;
@@ -46,11 +53,17 @@ export type SidebarProps = {
   footerItems?: readonly SidebarEntry[];
   /** Shows the rail of icons. A section's pages then open in a flyout beside it. */
   collapsed?: boolean;
-  /** Adds the control that collapses and expands the sidebar. */
-  onCollapsedChange?: (collapsed: boolean) => void;
   /** The keys that collapse and expand the sidebar, shown in the control's tip. */
   collapseKeys?: readonly string[];
-};
+} & (
+  | { onCollapsedChange?: undefined; labels?: undefined }
+  | {
+      /** Adds the control that collapses and expands the sidebar. */
+      onCollapsedChange: (collapsed: boolean) => void;
+      /** The wording of that control. */
+      labels: SidebarLabels;
+    }
+);
 
 type EntryProps = { entry: SidebarEntry; collapsed: boolean; footer?: boolean };
 
@@ -244,8 +257,9 @@ export function Sidebar({
   collapsed = false,
   onCollapsedChange,
   collapseKeys,
+  labels,
 }: SidebarProps): ReactElement {
-  const toggleLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  const toggleLabel = (collapsed ? labels?.expand : labels?.collapse) ?? '';
   const nav = useRef<HTMLElement>(null);
 
   useShortcut(onCollapsedChange ? collapseKeys : undefined, () => onCollapsedChange?.(!collapsed));
@@ -290,7 +304,7 @@ export function Sidebar({
           </ul>
         </>
       ) : null}
-      {onCollapsedChange ? (
+      {onCollapsedChange && labels ? (
         <div className={styles.toggle}>
           <Tooltip content={toggleLabel} keys={collapseKeys} side="right">
             <Button

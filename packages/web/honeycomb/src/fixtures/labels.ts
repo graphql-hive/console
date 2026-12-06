@@ -1,0 +1,223 @@
+import type { ActivityPanelLabels } from '../activity-panel/activity-panel';
+import type { CommandMenuLabels } from '../command-menu/command-menu';
+import type { FeedbackFormLabels } from '../feedback-panel/feedback-form';
+import type { NavigatorLabels } from '../navigator/navigator';
+import type { NavigatorPinsLabels } from '../navigator/pins';
+import type { PageToolbarLabels } from '../page-toolbar/page-toolbar';
+import type { PinButtonLabels } from '../pin-button/pin-button';
+import type { SidebarLabels } from '../sidebar/sidebar';
+import type { UserMenuLabels } from '../user-menu/user-menu';
+
+// The wording the previews, flows and screens pass. Components hold none of their own.
+
+const pins = (count: number, one: string, many: string) => (count === 1 ? one : many);
+
+export const dismissLabel = 'Dismiss';
+export const closeLabel = 'Close';
+export const clearLabel = 'Clear';
+export const feedbackTitle = 'Feedback';
+
+export const sidebarLabels: SidebarLabels = {
+  collapse: 'Collapse sidebar',
+  expand: 'Expand sidebar',
+};
+
+export const pageToolbarLabels: PageToolbarLabels = {
+  toolbar: 'Page',
+  copyLink: 'Copy link',
+  linkCopied: 'Link copied',
+};
+
+export const pinButtonLabels: PinButtonLabels = {
+  pin: 'Pin page',
+  unpin: 'Unpin page',
+  ungrouped: 'Ungrouped',
+  pinned: 'Pinned',
+  pinnedTo: group => `Pinned to ${group}`,
+  change: 'Change',
+  chooseGroup: page => `Pin ${page} to a group`,
+  filterPlaceholder: page => `Pin “${page}” to…`,
+  clearFilter: clearLabel,
+  groups: 'Groups',
+  pinnedHere: 'Pinned here',
+  newGroup: 'New group…',
+  nameNewGroup: 'Name the new group',
+  newGroupPlaceholder: 'Group name',
+};
+
+export const userMenuLabels: UserMenuLabels = {
+  switchOrganization: 'Switch organization',
+  createOrganization: 'Create organization',
+  scheduleMeeting: 'Schedule a meeting',
+  profileSettings: 'Profile settings',
+  theme: 'Theme',
+  themes: { light: 'Light', dark: 'Dark', system: 'System' },
+  documentation: 'Documentation',
+  support: 'Support',
+  statusPage: 'Status page',
+  leaveOrganization: 'Leave organization',
+  logOut: 'Log out',
+};
+
+export const feedbackFormLabels: FeedbackFormLabels = {
+  prompt: 'Tell The Guild what to fix or build next. We read every message.',
+  kind: 'Kind of feedback',
+  kinds: { idea: 'Idea', problem: 'Problem', praise: 'Praise' },
+  message: 'Your feedback',
+  messagePlaceholder: 'What would make Hive better for you?',
+  includePage: 'Include the page you’re on',
+  send: 'Send feedback',
+  sending: 'Sending…',
+  tryAgain: 'Try again',
+  error: 'Couldn’t send. Your text is kept, so try again.',
+  replyTo: email => `We’ll reply to ${email}`,
+  publicPrompt: 'Prefer it public?',
+  publicIssue: 'Open as a GitHub issue',
+  sent: 'Thanks. Your feedback is on its way to The Guild.',
+  sendMore: 'Send more',
+  selfHosted:
+    'Tell us what to fix or build next. Message us in your shared Slack channel if you’re an Enterprise customer, or open an issue on GitHub.',
+  openIssue: 'Open an issue on GitHub',
+};
+
+export const activityPanelLabels: ActivityPanelLabels = {
+  title: 'Activity',
+  moreActions: 'More actions',
+  markAllSeen: 'Mark all as seen',
+  settings: 'Activity settings',
+  filter: 'Show',
+  filters: {
+    all: 'All',
+    'needs attention': 'Needs attention',
+    schema: 'Schema',
+    org: 'Org',
+  },
+  rightNow: 'Right now',
+  off: {
+    title: filter => `${filter} is off`,
+    body: 'You turned it off in your Activity settings. Only what needs attention shows here.',
+    turnOn: filter => `Turn ${filter} on`,
+  },
+  nothingNeedsAttention: {
+    title: 'Nothing needs attention',
+    body: 'Firing alerts, failed checks and usage limits show up here until they’re resolved.',
+  },
+  nothingYet: {
+    title: 'Nothing yet',
+    body: organization => `Schema publishes, checks and alerts in ${organization} show up here.`,
+  },
+  hints: { move: 'move', open: 'open', close: 'close' },
+  whatsNew: 'What’s new',
+};
+
+export const commandMenuLabels: CommandMenuLabels = {
+  search: 'Search',
+  placeholder: 'Jump to a pin, page, project, target or graph',
+  tabs: 'Show',
+  results: 'Results',
+  copyLink: 'Copy link',
+  linkCopied: 'Link copied',
+  pin: 'Pin',
+  unpin: 'Unpin',
+  nothingMatches: {
+    title: query => `Nothing matches “${query}”`,
+    body: 'Check the spelling, or try the name of a project, target, graph or page. Search looks in this organization only.',
+  },
+  noPins: {
+    title: 'No pins yet',
+    body: 'Pin a page from its toolbar, or a project, target or graph from its row here, and it shows up in this list. Type to search this organization.',
+  },
+  hints: { navigate: 'navigate', open: 'open', actions: 'actions', close: 'close' },
+};
+
+export const navigatorLabels: NavigatorLabels = {
+  navigator: 'Navigator',
+  organizationButton: name => `Organization: ${name}. Switch organization`,
+  overview: name => `${name} overview`,
+  pin: name => `Pin ${name}`,
+  projects: {
+    title: 'Projects',
+    docs: 'What’s a project?',
+    empty: {
+      title: 'No projects yet',
+      body: 'A project is one GraphQL API. Create one to get targets for production, staging and development.',
+    },
+    create: 'Create project',
+    all: 'All projects',
+  },
+  targets: {
+    title: 'Targets',
+    docs: 'What’s a target?',
+    list: project => `Targets of ${project}`,
+    empty: {
+      title: 'Targets appear here',
+      body: 'Each project starts with production, staging and development.',
+    },
+  },
+  graphs: {
+    title: 'Graphs',
+    docs: 'What’s a graph?',
+    list: target => `Graphs of ${target}`,
+    empty: {
+      title: 'Graphs appear here',
+      body: 'A graph is the schema published to a target.',
+    },
+  },
+  pinned: 'Pinned',
+  hints: {
+    move: 'move',
+    column: 'column',
+    open: 'open',
+    close: 'close',
+    switch: 'switch',
+    back: 'back',
+    unpin: 'unpin',
+    searchEverything: 'search everything',
+  },
+  organizations: {
+    find: 'Find an organization',
+    clear: clearLabel,
+    list: 'Organizations',
+    noMatch: query => `No organization matches “${query}”.`,
+    create: 'Create organization',
+  },
+};
+
+export const navigatorPinsLabels: NavigatorPinsLabels = {
+  title: 'Pinned',
+  back: 'Pinned. Back to places',
+  ungrouped: 'Ungrouped',
+  nothingPinned: {
+    title: 'Nothing pinned yet',
+    body: 'Pin any page with the pin button in the toolbar, or hover a project, target or graph in the Navigator. Pins are personal to you and this organization.',
+  },
+  showBy: 'Show by',
+  showByOptions: { groups: 'Groups', project: 'Project', target: 'Target' },
+  newGroup: 'New group',
+  newGroupDisabled: 'Groups are edited in Show by Groups',
+  nameNewGroup: 'Name the new group',
+  dragPinsHere: 'Drag pins here',
+  linkCopied: 'Link copied',
+  copyLink: pin => `Copy link to ${pin}`,
+  unpin: pin => `Unpin ${pin}`,
+  groupActions: group => `${group} actions`,
+  rename: 'Rename',
+  renameGroup: group => `Rename ${group}`,
+  share: {
+    label: 'Share with team',
+    subtitle: 'Teammates see a live, read-only copy',
+    note: 'Later',
+  },
+  deleteGroup: 'Delete group',
+  deleteGroupSubtitle: count =>
+    count === 0 ? 'It has no pins' : `Also removes its ${count} ${pins(count, 'pin', 'pins')}`,
+  deleteDialog: {
+    title: group => `Delete ${group}?`,
+    body: count =>
+      count === 0
+        ? 'The group is empty, so no pins are removed.'
+        : `Its ${count} ${pins(count, 'pin is', 'pins are')} removed with it. The pages themselves stay where they are.`,
+    cancel: 'Cancel',
+    confirm: 'Delete group',
+  },
+};

@@ -1,4 +1,5 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { pageToolbarLabels, pinButtonLabels } from '../fixtures/labels';
 import { usePins } from '../fixtures/pins';
 import type { MenuItems } from '../menu/menu';
 import { PageToolbar, type PageToolbarProps } from './page-toolbar';
@@ -41,9 +42,11 @@ function Stage({ show, tools = true }: { show: keyof typeof actions; tools?: boo
   return (
     <div className={`${foundations.page} ${preview.stage}`}>
       <PageToolbar
+        labels={pageToolbarLabels}
         pin={
           tools
             ? {
+                labels: pinButtonLabels,
                 pinned: pins.ids.includes(page),
                 page: 'Insights',
                 place: 'acme / production',

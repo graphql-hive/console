@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Button } from '../button/button';
 import { activityFor, attentionCount } from '../fixtures/activity';
+import { activityPanelLabels } from '../fixtures/labels';
 import { Text } from '../text/text';
 import { ActivityPanel, type ActivityFilter } from './activity-panel';
 import * as foundations from '../foundations/foundations.css';
@@ -25,6 +26,7 @@ function Stage({ state, filter: startFilter = 'all' }: StageProps) {
     <div className={`${foundations.page} ${preview.stage}`}>
       <div className={preview.end}>
         <ActivityPanel
+          labels={activityPanelLabels}
           trigger={
             <Button
               iconOnly

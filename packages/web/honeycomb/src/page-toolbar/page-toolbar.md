@@ -28,3 +28,8 @@ handlers.
 
 At the end of a row 8px under the Header and 40px from the page's edge. The page layouts place it;
 the toolbar has no position of its own.
+
+## Wording
+
+The component holds no wording of its own. `labels` (`PageToolbarLabels`) names the toolbar and Copy
+link. The pin button's wording goes in `pin.labels`.

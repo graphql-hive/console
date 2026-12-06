@@ -13,8 +13,8 @@ export type BannerProps = {
   link?: LinkAction;
   /** A trailing action, drawn as a small button. */
   action?: ButtonAction;
-  /** Shows a dismiss control and is called when it is pressed. */
-  onDismiss?: () => void;
+  /** Shows a dismiss control. `label` names it for assistive technology. */
+  dismiss?: { label: string; onClick: () => void };
 };
 
 /** A message across the top of the content it is about. A danger banner is announced at once. */
@@ -24,7 +24,7 @@ export function Banner({
   children,
   link,
   action,
-  onDismiss,
+  dismiss,
 }: BannerProps): ReactElement {
   return (
     <div className={styles.banner[tone]} role={tone === 'danger' ? 'alert' : 'status'}>
@@ -46,8 +46,15 @@ export function Banner({
           {action.label}
         </Button>
       ) : null}
-      {onDismiss ? (
-        <Button iconOnly variant="ghost" size="sm" icon="x" label="Dismiss" onClick={onDismiss} />
+      {dismiss ? (
+        <Button
+          iconOnly
+          variant="ghost"
+          size="sm"
+          icon="x"
+          label={dismiss.label}
+          onClick={dismiss.onClick}
+        />
       ) : null}
     </div>
   );
