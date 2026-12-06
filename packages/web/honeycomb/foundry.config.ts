@@ -89,6 +89,7 @@ export default defineConfig({
         { label: 'Stat' },
         { label: 'MetricCard' },
         { label: 'Sparkline' },
+        { label: 'Table' },
         { label: 'ChartSpike' },
       ],
     },

@@ -84,6 +84,9 @@ catalogs:
     '@tailwindcss/vite':
       specifier: 4.3.3
       version: 4.3.3
+    '@tanstack/react-virtual':
+      specifier: 3.14.13
+      version: 3.14.13
     '@theguild/federation-composition':
       specifier: 0.28.0
       version: 0.28.0
@@ -2295,7 +2298,7 @@ importers:
         specifier: 8.20.6
         version: 8.20.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@tanstack/react-virtual':
-        specifier: 3.14.13
+        specifier: 'catalog:'
         version: 3.14.13(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@testing-library/dom':
         specifier: 10.4.2
@@ -2474,6 +2477,9 @@ importers:
       '@graphql-hive/design-tokens':
         specifier: workspace:*
         version: link:../design-tokens
+      '@tanstack/react-virtual':
+        specifier: 'catalog:'
+        version: 3.14.13(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@vanilla-extract/css':
         specifier: 1.21.3
         version: 1.21.3(babel-plugin-macros@3.1.0)

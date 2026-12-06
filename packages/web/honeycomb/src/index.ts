@@ -167,6 +167,15 @@ export { Stack, type StackProps } from './stack/stack';
 export { Stat, type StatProps, type StatTone } from './stat/stat';
 export { Status, type StatusProps } from './status/status';
 export type { Space } from './styles/space';
+export {
+  Table,
+  type TableColumn,
+  type TableDensity,
+  type TableProps,
+  type TableSort,
+  type TableStatus,
+  type TableTextTone,
+} from './table/table';
 export { Tabs, type TabEntry, type TabsProps } from './tabs/tabs';
 export { Tag, type TagProps } from './tag/tag';
 export { Text, type TextProps, type TextTone, type TextVariant } from './text/text';
