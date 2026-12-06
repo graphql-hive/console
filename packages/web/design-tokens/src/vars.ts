@@ -185,6 +185,8 @@ export const vars = {
     primary: 'var(--hc-on-primary)',
   },
   radius: {
+    /** The top corners of a chart bar. */
+    '2xs': 'var(--hc-radius-2xs)',
     /** Status dots, toggles, avatars, progress bars. */
     full: 'var(--hc-radius-full)',
     /** Cards and panels. */

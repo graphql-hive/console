@@ -42,6 +42,19 @@
     }
   },
   "radius": {
+    "2xs": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "The top corners of a chart bar.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1670:1197"
+        }
+      }
+    },
     "full": {
       "$type": "dimension",
       "$value": {

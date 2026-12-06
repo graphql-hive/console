@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { ChartFrame } from '../chart/chart-frame';
+import { ChartAxes, chartFooter, chartGutter } from '../chart/chart-parts';
 import { useWidth } from '../chart/use-width';
 import type { TimeSeriesHeatmapProps } from './time-series';
 import { timeSeriesStyles } from './time-series.css';
@@ -13,15 +14,20 @@ export function Heatmap({
   columns,
   rows,
   cells,
+  yTicks,
+  xTicks,
   formatCell,
   onReady,
 }: TimeSeriesHeatmapProps): ReactElement {
   const [element, width] = useWidth<HTMLDivElement>();
   const [active, setActive] = useState<number>();
-  const pitch = width / columns;
-  const height = rows * rowPitch + 4;
+  const gutter = yTicks?.length ? chartGutter : 0;
+  const plot = Math.max(0, width - gutter);
+  const pitch = plot / columns;
+  const cellsHeight = rows * rowPitch;
+  const height = cellsHeight + (xTicks?.length ? chartFooter : 4);
   const place = (column: number, row: number) => ({
-    x: column * pitch + 0.5,
+    x: gutter + column * pitch + 0.5,
     y: (rows - 1 - row) * rowPitch + 0.5,
     width: Math.max(0, pitch - 1),
     height: rowPitch - 1,
@@ -41,7 +47,7 @@ export function Heatmap({
             );
           })
         : null,
-    [width, columns, rows, cells],
+    [width, gutter, columns, rows, cells],
   );
 
   const current = active === undefined ? undefined : cells[active];
@@ -104,6 +110,17 @@ export function Heatmap({
           : undefined
       }
     >
+      {yTicks?.length || xTicks?.length ? (
+        <g transform={`translate(${gutter - chartGutter} 0)`}>
+          <ChartAxes
+            width={plot}
+            height={cellsHeight}
+            yTicks={yTicks ?? []}
+            xTicks={xTicks}
+            lines={false}
+          />
+        </g>
+      ) : null}
       {marks}
       {current ? (
         <rect {...place(current.column, current.row)} className={timeSeriesStyles.heatActive} />

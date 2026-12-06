@@ -2615,6 +2615,16 @@
       }
     },
     {
+      "id": "VariableID:1670:1197",
+      "name": "radius/2xs",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:3:4",
+      "description": "The top corners of a chart bar.",
+      "values": {
+        "3:3": 2
+      }
+    },
+    {
       "id": "VariableID:3:155",
       "name": "radius/full",
       "type": "FLOAT",

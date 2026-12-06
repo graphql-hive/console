@@ -19,23 +19,33 @@ export type ChartAxesProps = {
   height: number;
   yTicks: readonly ChartTick[];
   xTicks?: readonly ChartTick[];
+  /** Off for a chart that is its own grid, such as a heatmap: only the labels are drawn. */
+  lines?: boolean;
 };
 
 /** Gridlines with their y labels in the gutter, and x labels under the plot. Drawn from the chart's left edge. */
-export function ChartAxes({ width, height, yTicks, xTicks = [] }: ChartAxesProps): ReactElement {
+export function ChartAxes({
+  width,
+  height,
+  yTicks,
+  xTicks = [],
+  lines = true,
+}: ChartAxesProps): ReactElement {
   return (
     <>
       {yTicks.map(tick => {
         const y = height - tick.at * height;
         return (
           <g key={tick.at}>
-            <rect
-              x={chartGutter}
-              y={Math.round(y)}
-              width={width}
-              height={1}
-              className={tick.at === 0 ? chartStyles.baseline : chartStyles.grid}
-            />
+            {lines ? (
+              <rect
+                x={chartGutter}
+                y={Math.round(y)}
+                width={width}
+                height={1}
+                className={tick.at === 0 ? chartStyles.baseline : chartStyles.grid}
+              />
+            ) : null}
             <text
               x={chartGutter - 8}
               y={y}

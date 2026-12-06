@@ -22,7 +22,7 @@ export type TimeSeriesEntry = {
   color: SeriesColor;
   /** One value per point, oldest first. `null` is a point with no data: the line breaks there. */
   values: readonly (number | null)[];
-  /** Fills under the line. */
+  /** Fills under the line. On by default when the chart's `kind` is `area`, off when it is `line`. */
   area?: boolean;
   /** Draws the line dashed, for a projection. */
   dashed?: boolean;
@@ -73,6 +73,10 @@ export type TimeSeriesHeatmapProps = {
   rows: number;
   /** The cells with something in them. The rest are left empty. */
   cells: readonly TimeSeriesCell[];
+  /** Labels up the left, for the rows. */
+  yTicks?: readonly ChartTick[];
+  /** Labels under the cells, for the columns. */
+  xTicks?: readonly ChartTick[];
   /** A cell in words, such as "13 Nov, 200 to 400 ms: 12% of requests". */
   formatCell: (cell: TimeSeriesCell) => string;
   /** Called once the chart has drawn. */
@@ -82,8 +86,11 @@ export type TimeSeriesHeatmapProps = {
 export type TimeSeriesSeriesProps = {
   /** Names the chart for assistive technology. */
   label: string;
-  /** `line` draws each series as a line, `bars` as one bar per point. */
-  kind?: 'line' | 'bars';
+  /**
+   * `line` draws each series as a line and `area` fills under it. `bars` draws one bar per point
+   * in time, and `histogram` one bar per bucket of a value.
+   */
+  kind?: 'line' | 'area' | 'bars' | 'histogram';
   series: readonly TimeSeriesEntry[];
   /** Draws each series on top of the one before, so the top edge is the total. */
   stacked?: boolean;
@@ -118,7 +125,7 @@ function barPath(left: number, top: number, wide: number, bottom: number, inset:
   const x1 = left + wide - inset;
   const y0 = top + inset;
   const y1 = Math.max(y0, bottom - inset);
-  const r = Math.max(0, Math.min(radius.xs - inset, (x1 - x0) / 2, y1 - y0));
+  const r = Math.max(0, Math.min(radius['2xs'] - inset, (x1 - x0) / 2, y1 - y0));
   return `M${x0},${y1} V${y0 + r} Q${x0},${y0} ${x0 + r},${y0} H${x1 - r} Q${x1},${y0} ${x1},${y0 + r} V${y1} Z`;
 }
 
@@ -150,7 +157,8 @@ function Series({
   const [active, setActive] = useState<number>();
   const plot = Math.max(0, width - chartGutter);
   const count = series[0]?.values.length ?? 0;
-  const bars = kind === 'bars';
+  const bars = kind === 'bars' || kind === 'histogram';
+  const filled = kind === 'area';
   const thresholdTone = threshold?.tone ?? 'warning';
   const pitch = count > 0 ? plot / count : 0;
   const x = (index: number) =>
@@ -276,7 +284,7 @@ function Series({
                           : `${to},${height} ${from},${height}`;
                       return (
                         <g key={run.first}>
-                          {entry.area ? (
+                          {(entry.area ?? filled) ? (
                             <polygon
                               points={`${path} ${under}`}
                               className={

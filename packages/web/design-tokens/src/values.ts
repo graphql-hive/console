@@ -278,6 +278,7 @@ export const space = {
 
 /** Corner radii in px. */
 export const radius = {
+  '2xs': 2,
   full: 9999,
   lg: 12,
   md: 8,

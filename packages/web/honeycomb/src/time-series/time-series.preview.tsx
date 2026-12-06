@@ -76,49 +76,72 @@ const widths = {
   squeezed: timeSeriesPreviewStyles.squeezed,
 };
 
+const sixHourly = Array.from({ length: 28 }, (_, at) =>
+  Math.round(
+    requestsHourly.requests.slice(at * 6, at * 6 + 6).reduce((sum, value) => sum + value, 0) / 6,
+  ),
+);
+
 export const Playground = createPreview({
   controls: defineControls({
-    kind: { type: 'select', options: ['line', 'bars'], default: 'line' },
+    kind: { type: 'select', options: ['line', 'area', 'bars', 'histogram'], default: 'area' },
     width: { type: 'select', options: ['full', 'half', 'squeezed'], default: 'full' },
-    area: { type: 'boolean', default: true },
     band: { type: 'boolean', default: true },
     note: { type: 'boolean', default: true },
     legend: { type: 'boolean', default: true },
     legendNote: { type: 'text', default: 'The weekend dip is normal for this target.' },
   }),
-  render: ({ kind, width, area, band, note, legend, legendNote }) => (
-    <div className={timeSeriesPreviewStyles.page}>
-      <div className={widths[width]}>
-        <TimeSeries
-          {...week(requestsHourly, 60_000, 15_000)}
-          label="Requests over time, 11 to 17 Nov"
-          kind={kind}
-          series={[
-            { label: 'Requests', color: 'accent', area, values: requestsHourly.requests },
-            ...(kind === 'line'
-              ? [{ label: 'Failed', color: 'danger', values: requestsHourly.failed } as const]
-              : []),
-          ]}
-          height={225}
-          bands={band ? [{ from: 72, to: 120, label: 'Weekend · 14–15 Nov' }] : undefined}
-          notes={
-            note
-              ? [
-                  {
-                    at: 62,
-                    value: requestsHourly.requests[62],
-                    title: 'Peak · 13 Nov 14:00',
-                    detail: '45.3K requests in one hour',
-                  },
-                ]
-              : undefined
-          }
-          legend={legend}
-          legendNote={legendNote || undefined}
-        />
+  render: ({ kind, width, band, note, legend, legendNote }) => {
+    // A week of hourly bars is too thin to read as bars, so they are drawn per six hours.
+    const every = kind === 'bars' || kind === 'histogram' ? 6 : 1;
+    const peak = Math.floor(62 / every);
+    const requests = every === 1 ? requestsHourly.requests : sixHourly;
+    return (
+      <div className={timeSeriesPreviewStyles.page}>
+        <div className={widths[width]}>
+          <TimeSeries
+            {...week(requestsHourly, 60_000, 15_000)}
+            label="Requests over time, 11 to 17 Nov"
+            kind={kind}
+            series={[
+              { label: 'Requests', color: 'accent', values: requests },
+              ...(every === 1
+                ? [
+                    {
+                      label: 'Failed',
+                      color: 'danger',
+                      area: false,
+                      values: requestsHourly.failed,
+                    } as const,
+                  ]
+                : []),
+            ]}
+            formatPoint={index => hourAt(index * every)}
+            height={225}
+            bands={
+              band
+                ? [{ from: 72 / every, to: 120 / every, label: 'Weekend · 14–15 Nov' }]
+                : undefined
+            }
+            notes={
+              note
+                ? [
+                    {
+                      at: peak,
+                      value: requests[peak],
+                      title: 'Peak · 13 Nov',
+                      detail: `${formatCompact(requests[peak]!)} requests an hour`,
+                    },
+                  ]
+                : undefined
+            }
+            legend={legend}
+            legendNote={legendNote || undefined}
+          />
+        </div>
       </div>
-    </div>
-  ),
+    );
+  },
 });
 
 export const Latency = createPreview(() => (
@@ -262,7 +285,7 @@ export const Histogram = createPreview(() => (
     <div className={timeSeriesPreviewStyles.series}>
       <TimeSeries
         label="Requests by how long they took"
-        kind="bars"
+        kind="histogram"
         series={[{ label: 'Requests', color: 'accent', values: latencyBuckets.counts }]}
         yMax={50_000}
         yTicks={valueTicks(50_000, 10_000, formatCompact)}
@@ -288,6 +311,8 @@ export const Heatmap = createPreview(() => (
         {...latencyHeat}
         kind="heatmap"
         label="Latency against time"
+        yTicks={[0, 3, 6, 9, 12].map(row => ({ at: row / 12, label: formatMs(row * 50) }))}
+        xTicks={dayTicks(requestsHourly.start, 7)}
         formatCell={cellInWords}
       />
     </div>

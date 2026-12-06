@@ -100,6 +100,7 @@
   --hc-motion-duration-quick: 150ms;
   --hc-motion-duration-steady: 280ms;
   --hc-motion-ease-authentic: cubic-bezier(0.4, 0, 0.2, 1);
+  --hc-radius-2xs: 2px;
   --hc-radius-full: 9999px;
   --hc-radius-lg: 12px;
   --hc-radius-md: 8px;
