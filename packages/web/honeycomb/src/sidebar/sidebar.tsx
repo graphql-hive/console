@@ -12,6 +12,7 @@ import { space } from '@graphql-hive/design-tokens';
 import { Button } from '../button/button';
 import type { IconName } from '../icon/icon';
 import { MenuSectionHead } from '../menu/menu';
+import { Scroller } from '../scroll-area/scroll-area';
 import { isPlainShortcut, useShortcut } from '../shortcut/use-shortcut';
 import { Tooltip } from '../tooltip/tooltip';
 import { SidebarItem, SidebarPageItem } from './sidebar-item';
@@ -288,36 +289,40 @@ export function Sidebar({
       onKeyDown={moveFocus}
       {...(collapsed ? { 'data-collapsed': '' } : {})}
     >
-      <ul className={sidebarStyles.list}>
-        {items.map(entry => (
-          <Entry key={entry.label} entry={entry} collapsed={collapsed} />
-        ))}
-      </ul>
-      <div className={sidebarStyles.spacer} />
-      {footerItems && footerItems.length > 0 ? (
-        <>
-          <div className={sidebarStyles.divider} />
+      <Scroller className={sidebarStyles.scroll} fill focusable={false}>
+        <div className={sidebarStyles.inner}>
           <ul className={sidebarStyles.list}>
-            {footerItems.map(entry => (
-              <Entry key={entry.label} entry={entry} collapsed={collapsed} footer />
+            {items.map(entry => (
+              <Entry key={entry.label} entry={entry} collapsed={collapsed} />
             ))}
           </ul>
-        </>
-      ) : null}
-      {onCollapsedChange && labels ? (
-        <div className={sidebarStyles.toggle}>
-          <Tooltip content={toggleLabel} keys={collapseKeys} side="right">
-            <Button
-              iconOnly
-              variant="ghost"
-              size="sm"
-              icon={collapsed ? 'caret-right' : 'caret-left'}
-              label={toggleLabel}
-              onClick={() => onCollapsedChange(!collapsed)}
-            />
-          </Tooltip>
+          <div className={sidebarStyles.spacer} />
+          {footerItems && footerItems.length > 0 ? (
+            <>
+              <div className={sidebarStyles.divider} />
+              <ul className={sidebarStyles.list}>
+                {footerItems.map(entry => (
+                  <Entry key={entry.label} entry={entry} collapsed={collapsed} footer />
+                ))}
+              </ul>
+            </>
+          ) : null}
+          {onCollapsedChange && labels ? (
+            <div className={sidebarStyles.toggle}>
+              <Tooltip content={toggleLabel} keys={collapseKeys} side="right">
+                <Button
+                  iconOnly
+                  variant="ghost"
+                  size="sm"
+                  icon={collapsed ? 'caret-right' : 'caret-left'}
+                  label={toggleLabel}
+                  onClick={() => onCollapsedChange(!collapsed)}
+                />
+              </Tooltip>
+            </div>
+          ) : null}
         </div>
-      ) : null}
+      </Scroller>
     </nav>
   );
 }

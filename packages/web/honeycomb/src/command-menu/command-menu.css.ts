@@ -61,17 +61,15 @@ export const commandMenuStyles = {
     }),
   ]),
 
+  resultsScroll: style(layered({ flex: 1, maxHeight: '26.5rem' })),
+
   results: style([
     resetStyles.box,
     layered({
       display: 'flex',
-      flex: 1,
       flexDirection: 'column',
-      minHeight: 0,
-      maxHeight: '26.5rem',
       paddingBlock: `${vars.space[1]} ${vars.space[2]}`,
       paddingInline: vars.space[2],
-      overflowY: 'auto',
     }),
   ]),
 

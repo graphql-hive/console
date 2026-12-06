@@ -29,6 +29,7 @@ import {
   type RowProps,
 } from '../menu/menu';
 import { MenuEmptyState, MenuFooter } from '../menu/menu-panel';
+import { Scroller } from '../scroll-area/scroll-area';
 import { SearchField } from '../search-field/search-field';
 import { useShortcut } from '../shortcut/use-shortcut';
 import { countPins, PinsView, type NavigatorPins } from './pins';
@@ -631,22 +632,28 @@ function Places({
                 {labels.projects.empty.body}
               </MenuEmptyState>
             ) : (
-              <div className={navigatorStyles.list} role="menu" aria-label={labels.projects.title}>
-                {projects.map((item, index) => (
-                  <PlaceRow
-                    key={item.name}
-                    href={item.href}
-                    render={item.render}
-                    {...rowProps(0, index, item.name)}
-                    current={item.name === current?.project}
-                    shown={index === projectIndex}
-                    status={item.status}
-                    type={item.note}
-                  >
-                    {item.name}
-                  </PlaceRow>
-                ))}
-              </div>
+              <Scroller className={navigatorStyles.listScroll} focusable={false}>
+                <div
+                  className={navigatorStyles.list}
+                  role="menu"
+                  aria-label={labels.projects.title}
+                >
+                  {projects.map((item, index) => (
+                    <PlaceRow
+                      key={item.name}
+                      href={item.href}
+                      render={item.render}
+                      {...rowProps(0, index, item.name)}
+                      current={item.name === current?.project}
+                      shown={index === projectIndex}
+                      status={item.status}
+                      type={item.note}
+                    >
+                      {item.name}
+                    </PlaceRow>
+                  ))}
+                </div>
+              </Scroller>
             )}
           </div>
           {allProjects && projects.length > 0 ? (
@@ -675,25 +682,27 @@ function Places({
               {labels.targets.empty.body}
             </MenuEmptyState>
           ) : (
-            <div
-              className={navigatorStyles.list}
-              role="menu"
-              aria-label={labels.targets.list(project?.name ?? '')}
-            >
-              {targets.map((item, index) => (
-                <PlaceRow
-                  key={item.name}
-                  href={item.href}
-                  render={item.render}
-                  {...rowProps(1, index, item.name)}
-                  current={inCurrentProject && item.name === current?.target}
-                  shown={index === targetIndex}
-                  type={item.note}
-                >
-                  {item.name}
-                </PlaceRow>
-              ))}
-            </div>
+            <Scroller className={navigatorStyles.listScroll} focusable={false}>
+              <div
+                className={navigatorStyles.list}
+                role="menu"
+                aria-label={labels.targets.list(project?.name ?? '')}
+              >
+                {targets.map((item, index) => (
+                  <PlaceRow
+                    key={item.name}
+                    href={item.href}
+                    render={item.render}
+                    {...rowProps(1, index, item.name)}
+                    current={inCurrentProject && item.name === current?.target}
+                    shown={index === targetIndex}
+                    type={item.note}
+                  >
+                    {item.name}
+                  </PlaceRow>
+                ))}
+              </div>
+            </Scroller>
           )}
         </div>
         <div className={navigatorStyles.column.graphs} data-column={2}>
@@ -705,26 +714,28 @@ function Places({
               {labels.graphs.empty.body}
             </MenuEmptyState>
           ) : (
-            <div
-              className={navigatorStyles.list}
-              role="menu"
-              aria-label={labels.graphs.list(target?.name ?? '')}
-            >
-              {graphs.map((item, index) => (
-                <PlaceRow
-                  key={item.name}
-                  href={item.href}
-                  render={item.render}
-                  {...rowProps(2, index, item.name)}
-                  current={item.name === currentGraph}
-                  shown={false}
-                  indent={item.contract}
-                  type={item.note}
-                >
-                  {item.name}
-                </PlaceRow>
-              ))}
-            </div>
+            <Scroller className={navigatorStyles.listScroll} focusable={false}>
+              <div
+                className={navigatorStyles.list}
+                role="menu"
+                aria-label={labels.graphs.list(target?.name ?? '')}
+              >
+                {graphs.map((item, index) => (
+                  <PlaceRow
+                    key={item.name}
+                    href={item.href}
+                    render={item.render}
+                    {...rowProps(2, index, item.name)}
+                    current={item.name === currentGraph}
+                    shown={false}
+                    indent={item.contract}
+                    type={item.note}
+                  >
+                    {item.name}
+                  </PlaceRow>
+                ))}
+              </div>
+            </Scroller>
           )}
         </div>
       </div>
@@ -856,43 +867,45 @@ function Organizations({
           setIndex(0);
         }}
       />
-      <div
-        id={`${id}-list`}
-        role="listbox"
-        aria-label={labels.organizations.list}
-        className={navigatorStyles.organizations}
-      >
-        {matches.map((item, at) => (
-          <div
-            key={item.name}
-            {...rowAttributes({})}
-            {...optionProps(at)}
-            {...(item.name === organization ? { 'aria-current': true } : {})}
-          >
-            <RowContent
-              start={<Avatar name={item.name} shape="square" size="xs" />}
-              badge={item.plan}
-              type={item.role}
-              end={<ItemEnd selected={item.name === organization} />}
+      <Scroller className={navigatorStyles.organizationsScroll} focusable={false}>
+        <div
+          id={`${id}-list`}
+          role="listbox"
+          aria-label={labels.organizations.list}
+          className={navigatorStyles.organizations}
+        >
+          {matches.map((item, at) => (
+            <div
+              key={item.name}
+              {...rowAttributes({})}
+              {...optionProps(at)}
+              {...(item.name === organization ? { 'aria-current': true } : {})}
             >
-              {item.name}
-            </RowContent>
-          </div>
-        ))}
-        {matches.length === 0 ? (
-          <div className={navigatorStyles.noMatch}>
-            {labels.organizations.noMatch(query.trim())}
-          </div>
-        ) : null}
-        {onCreateOrganization ? (
-          <>
-            <MenuDivider />
-            <div {...rowAttributes({})} {...optionProps(matches.length)}>
-              <RowContent icon="plus">{labels.organizations.create}</RowContent>
+              <RowContent
+                start={<Avatar name={item.name} shape="square" size="xs" />}
+                badge={item.plan}
+                type={item.role}
+                end={<ItemEnd selected={item.name === organization} />}
+              >
+                {item.name}
+              </RowContent>
             </div>
-          </>
-        ) : null}
-      </div>
+          ))}
+          {matches.length === 0 ? (
+            <div className={navigatorStyles.noMatch}>
+              {labels.organizations.noMatch(query.trim())}
+            </div>
+          ) : null}
+          {onCreateOrganization ? (
+            <>
+              <MenuDivider />
+              <div {...rowAttributes({})} {...optionProps(matches.length)}>
+                <RowContent icon="plus">{labels.organizations.create}</RowContent>
+              </div>
+            </>
+          ) : null}
+        </div>
+      </Scroller>
       <MenuFooter
         hints={[
           { keys: ['↑', '↓'], label: labels.hints.move },

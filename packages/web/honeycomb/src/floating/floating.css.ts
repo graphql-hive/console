@@ -79,7 +79,6 @@ export const floatingStyles = {
           overflow: 'hidden',
         }),
         dialog: layered({
-          padding: vars.space[5],
           borderRadius: vars.radius.lg,
           background: vars.bg.raised,
           color: vars.text.primary,

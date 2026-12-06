@@ -12,6 +12,7 @@ import { space } from '@graphql-hive/design-tokens';
 import { Button } from '../button/button';
 import { Icon } from '../icon/icon';
 import { ItemEnd, rowAttributes, RowContent } from '../menu/menu';
+import { Scroller } from '../scroll-area/scroll-area';
 import { SearchField } from '../search-field/search-field';
 import { Tooltip } from '../tooltip/tooltip';
 import { floatingStyles } from '../floating/floating.css';
@@ -258,91 +259,93 @@ export function PinButton({
                   onKeyDown={onKeyDown}
                 />
                 <div role="separator" className={menuStyles.divider} />
-                <div
-                  id={`${id}-groups`}
-                  role="listbox"
-                  tabIndex={-1}
-                  aria-label={labels.groups}
-                  className={pinButtonStyles.list}
-                  // Clicking a group must not take focus from the filter.
-                  onMouseDown={event => {
-                    if (!(event.target instanceof HTMLInputElement)) {
-                      event.preventDefault();
-                    }
-                  }}
-                >
-                  {options.map((option, index) => (
-                    <div
-                      key={option.id ?? ''}
-                      id={optionId(index)}
-                      role="option"
-                      tabIndex={-1}
-                      aria-selected={option.id === group}
-                      {...rowAttributes({})}
-                      {...(index === at && !naming ? { 'data-highlighted': '' } : {})}
-                      onPointerMove={() => setActive(index)}
-                      onClick={() => choose(index)}
-                    >
-                      <RowContent
-                        start={
-                          option.id === group ? (
-                            <span className={menuStyles.lead}>
-                              <Icon name="check" label={labels.pinnedHere} />
-                            </span>
-                          ) : (
-                            <span className={pinButtonStyles.lead} />
-                          )
-                        }
-                        count={index === at && !naming ? undefined : option.count}
-                        end={index === at && !naming ? <ItemEnd shortcut={['↵']} /> : null}
+                <Scroller className={pinButtonStyles.listScroll} focusable={false}>
+                  <div
+                    id={`${id}-groups`}
+                    role="listbox"
+                    tabIndex={-1}
+                    aria-label={labels.groups}
+                    className={pinButtonStyles.list}
+                    // Clicking a group must not take focus from the filter.
+                    onMouseDown={event => {
+                      if (!(event.target instanceof HTMLInputElement)) {
+                        event.preventDefault();
+                      }
+                    }}
+                  >
+                    {options.map((option, index) => (
+                      <div
+                        key={option.id ?? ''}
+                        id={optionId(index)}
+                        role="option"
+                        tabIndex={-1}
+                        aria-selected={option.id === group}
+                        {...rowAttributes({})}
+                        {...(index === at && !naming ? { 'data-highlighted': '' } : {})}
+                        onPointerMove={() => setActive(index)}
+                        onClick={() => choose(index)}
                       >
-                        {option.name}
-                      </RowContent>
-                    </div>
-                  ))}
-                  <div role="separator" className={menuStyles.divider} />
-                  {naming ? (
-                    <label {...rowAttributes({})} data-highlighted="">
-                      <span className={menuStyles.lead}>
-                        <Icon name="plus" />
-                      </span>
-                      <input
-                        ref={nameField}
-                        className={pinButtonStyles.name}
-                        aria-label={labels.nameNewGroup}
-                        placeholder={labels.newGroupPlaceholder}
-                        defaultValue={query.trim()}
-                        autoComplete="off"
-                        onBlur={() => setNaming(false)}
-                        onKeyDown={event => {
-                          const name = event.currentTarget.value.trim();
-                          if (event.key === 'Enter' && name) {
-                            // Or the Enter would also press the pin button that takes the focus.
-                            event.preventDefault();
-                            onCreateGroup(name);
-                            confirm();
-                          } else if (event.key === 'Escape') {
-                            event.stopPropagation();
-                            filter.current?.focus();
+                        <RowContent
+                          start={
+                            option.id === group ? (
+                              <span className={menuStyles.lead}>
+                                <Icon name="check" label={labels.pinnedHere} />
+                              </span>
+                            ) : (
+                              <span className={pinButtonStyles.lead} />
+                            )
                           }
-                        }}
-                      />
-                    </label>
-                  ) : (
-                    <div
-                      id={optionId(options.length)}
-                      role="option"
-                      tabIndex={-1}
-                      aria-selected={false}
-                      {...rowAttributes({})}
-                      {...(at === options.length ? { 'data-highlighted': '' } : {})}
-                      onPointerMove={() => setActive(options.length)}
-                      onClick={() => setNaming(true)}
-                    >
-                      <RowContent icon="plus">{labels.newGroup}</RowContent>
-                    </div>
-                  )}
-                </div>
+                          count={index === at && !naming ? undefined : option.count}
+                          end={index === at && !naming ? <ItemEnd shortcut={['↵']} /> : null}
+                        >
+                          {option.name}
+                        </RowContent>
+                      </div>
+                    ))}
+                    <div role="separator" className={menuStyles.divider} />
+                    {naming ? (
+                      <label {...rowAttributes({})} data-highlighted="">
+                        <span className={menuStyles.lead}>
+                          <Icon name="plus" />
+                        </span>
+                        <input
+                          ref={nameField}
+                          className={pinButtonStyles.name}
+                          aria-label={labels.nameNewGroup}
+                          placeholder={labels.newGroupPlaceholder}
+                          defaultValue={query.trim()}
+                          autoComplete="off"
+                          onBlur={() => setNaming(false)}
+                          onKeyDown={event => {
+                            const name = event.currentTarget.value.trim();
+                            if (event.key === 'Enter' && name) {
+                              // Or the Enter would also press the pin button that takes the focus.
+                              event.preventDefault();
+                              onCreateGroup(name);
+                              confirm();
+                            } else if (event.key === 'Escape') {
+                              event.stopPropagation();
+                              filter.current?.focus();
+                            }
+                          }}
+                        />
+                      </label>
+                    ) : (
+                      <div
+                        id={optionId(options.length)}
+                        role="option"
+                        tabIndex={-1}
+                        aria-selected={false}
+                        {...rowAttributes({})}
+                        {...(at === options.length ? { 'data-highlighted': '' } : {})}
+                        onPointerMove={() => setActive(options.length)}
+                        onClick={() => setNaming(true)}
+                      >
+                        <RowContent icon="plus">{labels.newGroup}</RowContent>
+                      </div>
+                    )}
+                  </div>
+                </Scroller>
               </>
             )}
           </BasePopover.Popup>

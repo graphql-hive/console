@@ -20,6 +20,7 @@ import {
   type MenuItemAction,
 } from '../menu/menu';
 import { MenuEmptyState, MenuFooter, MenuSkeletonRow } from '../menu/menu-panel';
+import { Scroller } from '../scroll-area/scroll-area';
 import { floatingStyles } from '../floating/floating.css';
 import { commandMenuStyles } from './command-menu.css';
 
@@ -262,95 +263,97 @@ export function CommandMenu({
               />
             </div>
           ) : null}
-          <div
-            id={`${id}-results`}
-            role="listbox"
-            tabIndex={-1}
-            aria-label={labels.results}
-            aria-busy={loading}
-            className={commandMenuStyles.results}
-            data-keyboard=""
-            // Clicking a result must not take focus from the query.
-            onMouseDown={event => event.preventDefault()}
-          >
-            {showing === 'loading'
-              ? skeleton.map((length, index) => (
-                  <MenuSkeletonRow key={index} lines="two" length={length} />
-                ))
-              : null}
-            {showing === 'none' ? (
-              <MenuEmptyState
-                icon="magnifying-glass"
-                title={labels.nothingMatches.title(query.trim())}
-              >
-                {labels.nothingMatches.body}
-              </MenuEmptyState>
-            ) : null}
-            {showing === 'idle' ? (
-              <MenuEmptyState icon="push-pin" title={labels.noPins.title}>
-                {labels.noPins.body}
-              </MenuEmptyState>
-            ) : null}
-            {showing === 'results'
-              ? groups.map(group =>
-                  group.items.length === 0 ? null : (
-                    <div
-                      key={group.label}
-                      role="group"
-                      aria-label={group.label}
-                      className={commandMenuStyles.group}
-                    >
-                      <MenuSectionHead>{group.label}</MenuSectionHead>
-                      {group.items.map(item => {
-                        const isActive = item.id === current?.id;
-                        const isCopied = item.id === copied;
-                        return rowElement(
-                          item,
-                          item.id,
-                          {
-                            id: optionId(item),
-                            role: 'option',
-                            tabIndex: -1,
-                            'aria-selected': isActive,
-                            ...rowAttributes({}),
-                            ...(isActive ? { 'data-highlighted': '' } : {}),
-                            onPointerMove: () => {
-                              if (!isActive) {
-                                move(items.indexOf(item));
-                              }
+          <Scroller className={commandMenuStyles.resultsScroll} focusable={false}>
+            <div
+              id={`${id}-results`}
+              role="listbox"
+              tabIndex={-1}
+              aria-label={labels.results}
+              aria-busy={loading}
+              className={commandMenuStyles.results}
+              data-keyboard=""
+              // Clicking a result must not take focus from the query.
+              onMouseDown={event => event.preventDefault()}
+            >
+              {showing === 'loading'
+                ? skeleton.map((length, index) => (
+                    <MenuSkeletonRow key={index} lines="two" length={length} />
+                  ))
+                : null}
+              {showing === 'none' ? (
+                <MenuEmptyState
+                  icon="magnifying-glass"
+                  title={labels.nothingMatches.title(query.trim())}
+                >
+                  {labels.nothingMatches.body}
+                </MenuEmptyState>
+              ) : null}
+              {showing === 'idle' ? (
+                <MenuEmptyState icon="push-pin" title={labels.noPins.title}>
+                  {labels.noPins.body}
+                </MenuEmptyState>
+              ) : null}
+              {showing === 'results'
+                ? groups.map(group =>
+                    group.items.length === 0 ? null : (
+                      <div
+                        key={group.label}
+                        role="group"
+                        aria-label={group.label}
+                        className={commandMenuStyles.group}
+                      >
+                        <MenuSectionHead>{group.label}</MenuSectionHead>
+                        {group.items.map(item => {
+                          const isActive = item.id === current?.id;
+                          const isCopied = item.id === copied;
+                          return rowElement(
+                            item,
+                            item.id,
+                            {
+                              id: optionId(item),
+                              role: 'option',
+                              tabIndex: -1,
+                              'aria-selected': isActive,
+                              ...rowAttributes({}),
+                              ...(isActive ? { 'data-highlighted': '' } : {}),
+                              onPointerMove: () => {
+                                if (!isActive) {
+                                  move(items.indexOf(item));
+                                }
+                              },
+                              onClick: (event: MouseEvent<HTMLElement>) => {
+                                if (isPlainClick(event)) {
+                                  choose(item);
+                                }
+                              },
                             },
-                            onClick: (event: MouseEvent<HTMLElement>) => {
-                              if (isPlainClick(event)) {
-                                choose(item);
+                            <RowContent
+                              icon={item.icon}
+                              subtitle={item.subtitle}
+                              type={isCopied ? labels.linkCopied : item.type}
+                              end={
+                                isCopied ? (
+                                  <span className={commandMenuStyles.copied}>
+                                    <Icon name="check" />
+                                  </span>
+                                ) : (
+                                  <ItemEnd
+                                    actions={actionsOf(item) as never}
+                                    activeAction={isActive ? action : undefined}
+                                  />
+                                )
                               }
-                            },
-                          },
-                          <RowContent
-                            icon={item.icon}
-                            subtitle={item.subtitle}
-                            type={isCopied ? labels.linkCopied : item.type}
-                            end={
-                              isCopied ? (
-                                <span className={commandMenuStyles.copied}>
-                                  <Icon name="check" />
-                                </span>
-                              ) : (
-                                <ItemEnd
-                                  actions={actionsOf(item) as never}
-                                  activeAction={isActive ? action : undefined}
-                                />
-                              )
-                            }
-                          >
-                            {item.title}
-                          </RowContent>,
-                        );
-                      })}
-                    </div>
-                  ),
-                )
-              : null}
-          </div>
+                            >
+                              {item.title}
+                            </RowContent>,
+                          );
+                        })}
+                      </div>
+                    ),
+                  )
+                : null}
+            </div>
+          </Scroller>
           <MenuFooter
             hints={[
               { keys: ['↑', '↓'], label: labels.hints.navigate },

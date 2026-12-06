@@ -52,7 +52,6 @@ export const shortcutsListStyles = {
       gap: vars.space[4],
       paddingBlock: `${vars.space[1]} ${vars.space[2]}`,
       paddingInline: vars.space[2],
-      overflowY: 'auto',
     }),
   ]),
 

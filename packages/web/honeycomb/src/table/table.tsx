@@ -3,6 +3,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { BlockMessage, type BlockMessageProps } from '../block-message/block-message';
 import { Button, type ButtonAction } from '../button/button';
 import { Icon } from '../icon/icon';
+import { ScrollArea } from '../scroll-area/scroll-area';
 import { Status, type StatusProps } from '../status/status';
 import { tableStyles } from './table.css';
 
@@ -281,22 +282,22 @@ export function Table<Row>({
       </div>
     );
 
+  const table = (
+    <div role="table" aria-label={label} aria-rowcount={rows.length + 1}>
+      {head}
+      {body}
+    </div>
+  );
+
   return (
     <div className={tableStyles.root} style={template as CSSProperties}>
-      <div
-        ref={scroller}
-        role="table"
-        aria-label={label}
-        aria-rowcount={rows.length + 1}
-        className={virtualized ? tableStyles.scroller : undefined}
-        style={virtualized ? { maxHeight: `${virtualized.height / 16}rem` } : undefined}
-        // A scrolling region has to be reachable by keyboard.
-        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region
-        tabIndex={virtualized ? 0 : undefined}
-      >
-        {head}
-        {body}
-      </div>
+      {virtualized ? (
+        <ScrollArea label={label} maxHeight={virtualized.height} viewportRef={scroller}>
+          {table}
+        </ScrollArea>
+      ) : (
+        table
+      )}
       {footer ? (
         <div className={tableStyles.footer[density]}>
           <span className={tableStyles.footerText}>{footer.text}</span>

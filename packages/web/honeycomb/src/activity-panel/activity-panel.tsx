@@ -13,6 +13,7 @@ import { ActionLink, type LinkProps } from '../link/link';
 import { isPlainClick, rowElement, type RowLink } from '../link/row-link';
 import { MenuSectionHead, rowAttributes, RowContent, type RowProps } from '../menu/menu';
 import { MenuEmptyState, MenuFooter, MenuPanelHead, MenuSkeletonRow } from '../menu/menu-panel';
+import { Scroller } from '../scroll-area/scroll-area';
 import { SegmentedControl } from '../segmented-control/segmented-control';
 import { floatingStyles } from '../floating/floating.css';
 import { menuStyles } from '../menu/menu.css';
@@ -249,62 +250,70 @@ export function ActivityPanel({
               />
             </div>
             <div className={activityPanelStyles.rule} />
-            <div ref={body} className={activityPanelStyles.body} aria-busy={loading}>
-              {loading ? (
-                <div className={activityPanelStyles.loading}>
-                  {skeleton.map((length, index) => (
-                    <MenuSkeletonRow key={index} lines="two" length={length} />
-                  ))}
-                </div>
-              ) : (
-                <>
-                  {now.length > 0 ? (
-                    <div
-                      className={menuStyles.group.highlight}
-                      role="group"
-                      aria-label={labels.rightNow}
-                    >
-                      <MenuSectionHead rule>{labels.rightNow}</MenuSectionHead>
-                      {now.map(entry => row(entry, entry.id === firstId))}
-                    </div>
-                  ) : null}
-                  {shown.map(group => (
-                    <div
-                      key={group.label}
-                      className={activityPanelStyles.group}
-                      role="group"
-                      aria-label={group.label}
-                    >
-                      <MenuSectionHead rule>{group.label}</MenuSectionHead>
-                      {group.entries.map(entry => row(entry, entry.id === firstId))}
-                    </div>
-                  ))}
-                  {off ? (
-                    <>
-                      <MenuEmptyState icon="bell" title={labels.off.title(names[filter])}>
-                        {labels.off.body}
+            <Scroller className={activityPanelStyles.bodyScroll} focusable={false}>
+              <div ref={body} className={activityPanelStyles.body} aria-busy={loading}>
+                {loading ? (
+                  <div className={activityPanelStyles.loading}>
+                    {skeleton.map((length, index) => (
+                      <MenuSkeletonRow key={index} lines="two" length={length} />
+                    ))}
+                  </div>
+                ) : (
+                  <>
+                    {now.length > 0 ? (
+                      <div
+                        className={menuStyles.group.highlight}
+                        role="group"
+                        aria-label={labels.rightNow}
+                      >
+                        <MenuSectionHead rule>{labels.rightNow}</MenuSectionHead>
+                        {now.map(entry => row(entry, entry.id === firstId))}
+                      </div>
+                    ) : null}
+                    {shown.map(group => (
+                      <div
+                        key={group.label}
+                        className={activityPanelStyles.group}
+                        role="group"
+                        aria-label={group.label}
+                      >
+                        <MenuSectionHead rule>{group.label}</MenuSectionHead>
+                        {group.entries.map(entry => row(entry, entry.id === firstId))}
+                      </div>
+                    ))}
+                    {off ? (
+                      <>
+                        <MenuEmptyState icon="bell" title={labels.off.title(names[filter])}>
+                          {labels.off.body}
+                        </MenuEmptyState>
+                        {onTurnOn ? (
+                          <div className={menuStyles.linkRow}>
+                            <ActionLink
+                              kind="internal"
+                              action={{
+                                label: labels.off.turnOn(names[filter]),
+                                onClick: onTurnOn,
+                              }}
+                            />
+                          </div>
+                        ) : null}
+                      </>
+                    ) : empty && filter === 'needs attention' ? (
+                      <MenuEmptyState
+                        icon="check-circle"
+                        title={labels.nothingNeedsAttention.title}
+                      >
+                        {labels.nothingNeedsAttention.body}
                       </MenuEmptyState>
-                      {onTurnOn ? (
-                        <div className={menuStyles.linkRow}>
-                          <ActionLink
-                            kind="internal"
-                            action={{ label: labels.off.turnOn(names[filter]), onClick: onTurnOn }}
-                          />
-                        </div>
-                      ) : null}
-                    </>
-                  ) : empty && filter === 'needs attention' ? (
-                    <MenuEmptyState icon="check-circle" title={labels.nothingNeedsAttention.title}>
-                      {labels.nothingNeedsAttention.body}
-                    </MenuEmptyState>
-                  ) : empty ? (
-                    <MenuEmptyState icon="bell" title={labels.nothingYet.title}>
-                      {labels.nothingYet.body(organization)}
-                    </MenuEmptyState>
-                  ) : null}
-                </>
-              )}
-            </div>
+                    ) : empty ? (
+                      <MenuEmptyState icon="bell" title={labels.nothingYet.title}>
+                        {labels.nothingYet.body(organization)}
+                      </MenuEmptyState>
+                    ) : null}
+                  </>
+                )}
+              </div>
+            </Scroller>
             <MenuFooter
               hints={[
                 { keys: ['↑', '↓'], label: labels.hints.move },

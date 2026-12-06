@@ -8,7 +8,7 @@ const navBase = style([resetStyles.box, layered({ flex: 'none', paddingBlock: va
 const scrollerBase = style([
   resetStyles.box,
   // A size container, so the Rail can be as tall as the scroller and no taller.
-  layered({ flex: 1, minWidth: 0, overflowY: 'auto', containerType: 'size' }),
+  layered({ containerType: 'size' }),
 ]);
 
 const stack = { display: 'flex', flexDirection: 'column', minWidth: 0 } as const;
@@ -41,6 +41,8 @@ export const pageStyles = {
   }),
 
   /** The only part that scrolls. It runs to the window's edge, so the scrollbar sits there. */
+  scrollArea: style(layered({ flex: 1, minWidth: 0 })),
+
   scroller: styleVariants({
     chrome: [
       scrollerBase,
@@ -144,7 +146,6 @@ export const pageStyles = {
       flex: 'none',
       width: '17rem',
       maxHeight: `calc(100cqb - ${vars.space[2]})`,
-      overflowY: 'auto',
       '@container': {
         '(max-width: 50rem)': {
           position: 'static',

@@ -24,7 +24,6 @@ export const feedbackPanelStyles = {
       minHeight: 0,
       paddingBlock: `${vars.space[2]} ${vars.space[4]}`,
       paddingInline: vars.space[4],
-      overflowY: 'auto',
     }),
   ]),
 

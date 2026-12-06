@@ -47,14 +47,14 @@ export const pinButtonStyles = {
     layered({ ...typography.help, ...truncate, color: vars.text.secondary }),
   ]),
 
+  listScroll: style(layered({ maxHeight: '16rem' })),
+
   list: style([
     resetStyles.box,
     layered({
       display: 'flex',
       flexDirection: 'column',
       gap: vars.space[0.5],
-      maxHeight: '16rem',
-      overflowY: 'auto',
       outline: 0,
     }),
   ]),

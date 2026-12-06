@@ -2,6 +2,7 @@ import { useRef, type ReactElement, type ReactNode } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Kbd, KeyCombo } from '../kbd/kbd';
 import { MenuSectionHead } from '../menu/menu';
+import { Scroller } from '../scroll-area/scroll-area';
 import { useShortcut } from '../shortcut/use-shortcut';
 import { floatingStyles } from '../floating/floating.css';
 import { shortcutsListStyles } from './shortcuts-list.css';
@@ -66,26 +67,28 @@ export function ShortcutsList({
             </BaseDialog.Title>
             <Kbd>{labels.closeKey}</Kbd>
           </div>
-          <div className={shortcutsListStyles.body}>
-            {groups.map(group => (
-              <div key={group.label} className={shortcutsListStyles.group}>
-                <MenuSectionHead>{group.label}</MenuSectionHead>
-                <dl aria-label={group.label} className={shortcutsListStyles.group}>
-                  {group.items.map((shortcut, index) => (
-                    <div key={index} className={shortcutsListStyles.row}>
-                      <dt className={shortcutsListStyles.label}>{shortcut.label}</dt>
-                      <dd className={shortcutsListStyles.keys}>
-                        <KeyCombo
-                          keys={shortcut.keys}
-                          then={shortcut.sequence ? labels.then : undefined}
-                        />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            ))}
-          </div>
+          <Scroller>
+            <div className={shortcutsListStyles.body}>
+              {groups.map(group => (
+                <div key={group.label} className={shortcutsListStyles.group}>
+                  <MenuSectionHead>{group.label}</MenuSectionHead>
+                  <dl aria-label={group.label} className={shortcutsListStyles.group}>
+                    {group.items.map((shortcut, index) => (
+                      <div key={index} className={shortcutsListStyles.row}>
+                        <dt className={shortcutsListStyles.label}>{shortcut.label}</dt>
+                        <dd className={shortcutsListStyles.keys}>
+                          <KeyCombo
+                            keys={shortcut.keys}
+                            then={shortcut.sequence ? labels.then : undefined}
+                          />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+          </Scroller>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>

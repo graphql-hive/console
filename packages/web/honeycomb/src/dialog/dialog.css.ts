@@ -13,11 +13,20 @@ export const dialogStyles = {
       translate: '-50% -50%',
       display: 'flex',
       flexDirection: 'column',
-      gap: vars.space[3],
       width: `min(26.25rem, calc(100vw - 2 * ${vars.space[4]}))`,
       maxHeight: `calc(100dvh - 2 * ${vars.space[4]})`,
-      overflowY: 'auto',
+      overflow: 'hidden',
       transformOrigin: 'center',
+    }),
+  ]),
+
+  inner: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flexDirection: 'column',
+      gap: vars.space[3],
+      padding: vars.space[5],
     }),
   ]),
 

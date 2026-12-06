@@ -16,6 +16,7 @@ export default defineConfig({
         { label: 'Stack' },
         { label: 'Row' },
         { label: 'Grid' },
+        { label: 'ScrollArea' },
         { label: 'Page' },
         { label: 'MarginNote' },
         { label: 'PageHead' },

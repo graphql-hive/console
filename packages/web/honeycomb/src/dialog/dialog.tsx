@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Button, type ButtonAction } from '../button/button';
+import { Scroller } from '../scroll-area/scroll-area';
 import { floatingStyles } from '../floating/floating.css';
 import { dialogStyles } from './dialog.css';
 
@@ -45,20 +46,24 @@ export function Dialog({
         <Base.Popup
           className={`${floatingStyles.floating({ kind: 'dialog' })} ${dialogStyles.popup}`}
         >
-          <Base.Title className={dialogStyles.title}>{title}</Base.Title>
-          {children ? (
-            <Base.Description className={dialogStyles.body}>{children}</Base.Description>
-          ) : null}
-          {content}
-          {actions?.length ? (
-            <div className={dialogStyles.actions}>
-              {actions.map(({ label, ...action }, index) => (
-                <Button key={index} {...action}>
-                  {label}
-                </Button>
-              ))}
+          <Scroller focusable={false}>
+            <div className={dialogStyles.inner}>
+              <Base.Title className={dialogStyles.title}>{title}</Base.Title>
+              {children ? (
+                <Base.Description className={dialogStyles.body}>{children}</Base.Description>
+              ) : null}
+              {content}
+              {actions?.length ? (
+                <div className={dialogStyles.actions}>
+                  {actions.map(({ label, ...action }, index) => (
+                    <Button key={index} {...action}>
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              ) : null}
             </div>
-          ) : null}
+          </Scroller>
         </Base.Popup>
       </Base.Portal>
     </Base.Root>

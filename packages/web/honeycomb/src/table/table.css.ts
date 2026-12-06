@@ -14,11 +14,6 @@ const root = style([
   layered({ display: 'flex', flexDirection: 'column', minWidth: 0 }),
 ]);
 
-const scroller = style([
-  resetStyles.box,
-  layered({ ...focusRing, overflowY: 'auto', selectors: { ...focusRing.selectors } }),
-]);
-
 const stickyHead = style([
   resetStyles.box,
   layered({ position: 'sticky', insetBlockStart: 0, zIndex: 1, background: vars.bg.canvas }),
@@ -198,7 +193,6 @@ const virtualRow = style([
 
 export const tableStyles = {
   root,
-  scroller,
   stickyHead,
   headerRow,
   row,

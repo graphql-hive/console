@@ -60,16 +60,16 @@ export const pinsStyles = {
 
   spacer: style([resetStyles.box, layered({ flex: 1 })]),
 
+  listScroll: style(layered({ maxHeight: '38rem' })),
+
   list: style([
     resetStyles.box,
     layered({
       display: 'flex',
       flexDirection: 'column',
       gap: vars.space[2],
-      maxHeight: '38rem',
       paddingBlock: `${vars.space[1]} ${vars.space[2]}`,
       paddingInline: vars.space[2],
-      overflowY: 'auto',
     }),
   ]),
 

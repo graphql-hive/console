@@ -34,17 +34,15 @@ export const activityPanelStyles = {
     }),
   ]),
 
+  bodyScroll: style(layered({ flex: 1, maxHeight: '32.625rem' })),
+
   body: style([
     resetStyles.box,
     layered({
       display: 'flex',
-      flex: 1,
       flexDirection: 'column',
       gap: vars.space[1],
-      minHeight: 0,
-      maxHeight: '32.625rem',
       padding: vars.space[2],
-      overflowY: 'auto',
     }),
   ]),
 

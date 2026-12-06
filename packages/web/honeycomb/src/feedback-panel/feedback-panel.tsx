@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactElement } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { MenuPanelHead } from '../menu/menu-panel';
+import { Scroller } from '../scroll-area/scroll-area';
 import { FeedbackForm, type FeedbackFormProps } from './feedback-form';
 import { floatingStyles } from '../floating/floating.css';
 import { feedbackPanelStyles } from './feedback-panel.css';
@@ -58,9 +59,11 @@ export function FeedbackPanel({
             className={`${floatingStyles.floating({ kind: 'panel' })} ${feedbackPanelStyles.panel}`}
           >
             <MenuPanelHead>{title}</MenuPanelHead>
-            <div className={feedbackPanelStyles.body}>
-              <FeedbackForm {...form} messageRef={message} />
-            </div>
+            <Scroller focusable={false}>
+              <div className={feedbackPanelStyles.body}>
+                <FeedbackForm {...form} messageRef={message} />
+              </div>
+            </Scroller>
           </BasePopover.Popup>
         </BasePopover.Positioner>
       </BasePopover.Portal>

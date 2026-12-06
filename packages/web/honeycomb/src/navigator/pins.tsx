@@ -18,6 +18,7 @@ import { Icon, type IconName } from '../icon/icon';
 import { isPlainClick, rowElement, type RowLink } from '../link/row-link';
 import { ItemEnd, Menu, rowAttributes, RowContent } from '../menu/menu';
 import { MenuEmptyState, MenuFooter } from '../menu/menu-panel';
+import { Scroller } from '../scroll-area/scroll-area';
 import { SegmentedControl } from '../segmented-control/segmented-control';
 import { Tooltip } from '../tooltip/tooltip';
 import { menuStyles } from '../menu/menu.css';
@@ -636,11 +637,13 @@ export function PinsView({
         <Count>{total}</Count>
       </button>
       {nothing ? (
-        <div className={pinsStyles.list}>
-          <MenuEmptyState icon="push-pin" title={labels.nothingPinned.title}>
-            {labels.nothingPinned.body}
-          </MenuEmptyState>
-        </div>
+        <Scroller className={pinsStyles.listScroll} focusable={false}>
+          <div className={pinsStyles.list}>
+            <MenuEmptyState icon="push-pin" title={labels.nothingPinned.title}>
+              {labels.nothingPinned.body}
+            </MenuEmptyState>
+          </div>
+        </Scroller>
       ) : (
         <>
           <div className={pinsStyles.controls}>
@@ -659,83 +662,85 @@ export function PinsView({
             <span className={pinsStyles.spacer} />
             {editable ? newGroup : <Tooltip content={labels.newGroupDisabled}>{newGroup}</Tooltip>}
           </div>
-          <div
-            className={pinsStyles.list}
-            role="menu"
-            tabIndex={-1}
-            aria-label={labels.title}
-            onDragOver={onDragOver}
-            onDragLeave={event => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                setDrop(undefined);
-              }
-            }}
-            onDrop={onDrop}
-          >
-            {cards.map((card, index) => {
-              const open = !editable || !card.group || !closed.includes(card.key);
-              const id = card.group?.id ?? '';
-              const target = drag?.pin !== undefined && drop?.card === id;
-              const line = (before: string | undefined) =>
-                target && !idle && drop.before === before ? (
-                  <div key="insertion" className={pinsStyles.insertion} />
-                ) : null;
-              return [
-                drag?.group && !idle && drop?.before === id ? (
-                  <div key="insertion" className={pinsStyles.groupInsertion} />
-                ) : null,
-                <div
-                  key={card.key}
-                  role="group"
-                  aria-label={card.name}
-                  className={`${menuStyles.group.highlight} ${pinsStyles.card}`}
-                  {...(editable ? { 'data-card': id } : {})}
-                  {...(open ? {} : { 'data-collapsed': '' })}
-                  {...(target ? { 'data-drop-target': '' } : {})}
-                  {...(drag?.group && drag.group.id === card.group?.id
-                    ? { 'data-dragging': '' }
-                    : {})}
-                >
-                  {header(card, open)}
-                  {!open ? null : card.pins.length > 0 ? (
-                    <div className={pinsStyles.rows}>
-                      {card.pins.flatMap(pin => [line(pin.id), row(pin)])}
-                      {line(undefined)}
-                    </div>
-                  ) : (
-                    <div className={pinsStyles.dropArea}>{labels.dragPinsHere}</div>
-                  )}
-                </div>,
-                // A new group starts under Ungrouped, where the eye already is.
-                editable && index === 0 && naming === 'new' ? (
-                  <div key="new" className={`${menuStyles.group.highlight} ${pinsStyles.card}`}>
-                    <div className={pinsStyles.header}>
-                      <span className={pinsStyles.fixedName}>
-                        <span className={pinsStyles.caret}>
-                          <Icon name="caret-down" size={12} />
+          <Scroller className={pinsStyles.listScroll} focusable={false}>
+            <div
+              className={pinsStyles.list}
+              role="menu"
+              tabIndex={-1}
+              aria-label={labels.title}
+              onDragOver={onDragOver}
+              onDragLeave={event => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  setDrop(undefined);
+                }
+              }}
+              onDrop={onDrop}
+            >
+              {cards.map((card, index) => {
+                const open = !editable || !card.group || !closed.includes(card.key);
+                const id = card.group?.id ?? '';
+                const target = drag?.pin !== undefined && drop?.card === id;
+                const line = (before: string | undefined) =>
+                  target && !idle && drop.before === before ? (
+                    <div key="insertion" className={pinsStyles.insertion} />
+                  ) : null;
+                return [
+                  drag?.group && !idle && drop?.before === id ? (
+                    <div key="insertion" className={pinsStyles.groupInsertion} />
+                  ) : null,
+                  <div
+                    key={card.key}
+                    role="group"
+                    aria-label={card.name}
+                    className={`${menuStyles.group.highlight} ${pinsStyles.card}`}
+                    {...(editable ? { 'data-card': id } : {})}
+                    {...(open ? {} : { 'data-collapsed': '' })}
+                    {...(target ? { 'data-drop-target': '' } : {})}
+                    {...(drag?.group && drag.group.id === card.group?.id
+                      ? { 'data-dragging': '' }
+                      : {})}
+                  >
+                    {header(card, open)}
+                    {!open ? null : card.pins.length > 0 ? (
+                      <div className={pinsStyles.rows}>
+                        {card.pins.flatMap(pin => [line(pin.id), row(pin)])}
+                        {line(undefined)}
+                      </div>
+                    ) : (
+                      <div className={pinsStyles.dropArea}>{labels.dragPinsHere}</div>
+                    )}
+                  </div>,
+                  // A new group starts under Ungrouped, where the eye already is.
+                  editable && index === 0 && naming === 'new' ? (
+                    <div key="new" className={`${menuStyles.group.highlight} ${pinsStyles.card}`}>
+                      <div className={pinsStyles.header}>
+                        <span className={pinsStyles.fixedName}>
+                          <span className={pinsStyles.caret}>
+                            <Icon name="caret-down" size={12} />
+                          </span>
+                          <NameField
+                            input={nameField}
+                            name={labels.newGroup}
+                            label={labels.nameNewGroup}
+                            onCommit={next => {
+                              setNaming(undefined);
+                              pins.onCreateGroup(next);
+                            }}
+                            onCancel={() => setNaming(undefined)}
+                          />
+                          <Count>0</Count>
                         </span>
-                        <NameField
-                          input={nameField}
-                          name={labels.newGroup}
-                          label={labels.nameNewGroup}
-                          onCommit={next => {
-                            setNaming(undefined);
-                            pins.onCreateGroup(next);
-                          }}
-                          onCancel={() => setNaming(undefined)}
-                        />
-                        <Count>0</Count>
-                      </span>
+                      </div>
+                      <div className={pinsStyles.dropArea}>{labels.dragPinsHere}</div>
                     </div>
-                    <div className={pinsStyles.dropArea}>{labels.dragPinsHere}</div>
-                  </div>
-                ) : null,
-              ];
-            })}
-            {drag?.group && !idle && drop?.before === undefined ? (
-              <div className={pinsStyles.groupInsertion} />
-            ) : null}
-          </div>
+                  ) : null,
+                ];
+              })}
+              {drag?.group && !idle && drop?.before === undefined ? (
+                <div className={pinsStyles.groupInsertion} />
+              ) : null}
+            </div>
+          </Scroller>
         </>
       )}
       <MenuFooter

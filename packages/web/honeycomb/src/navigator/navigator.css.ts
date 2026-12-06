@@ -82,15 +82,14 @@ export const navigatorStyles = {
     graphs: [columnBase],
   }),
 
+  listScroll: style(layered({ flex: 1 })),
+
   list: style([
     resetStyles.box,
     layered({
       display: 'flex',
-      flex: 1,
       flexDirection: 'column',
       gap: vars.space[0.5],
-      minHeight: 0,
-      overflowY: 'auto',
     }),
   ]),
 
@@ -162,15 +161,15 @@ export const navigatorStyles = {
 
   spacer: style([resetStyles.box, layered({ flex: 1 })]),
 
+  organizationsScroll: style(layered({ maxHeight: '19.5rem' })),
+
   organizations: style([
     resetStyles.box,
     layered({
       display: 'flex',
       flexDirection: 'column',
       gap: vars.space[0.5],
-      maxHeight: '19.5rem',
       padding: vars.space[2],
-      overflowY: 'auto',
     }),
   ]),
 

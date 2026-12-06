@@ -52,17 +52,31 @@ const sidebar = style([
   layered({
     display: 'flex',
     flexDirection: 'column',
-    gap: vars.space[0.5],
-    ...transition('width', 'padding'),
+    ...transition('width'),
     flex: 'none',
     width: '11rem',
     height: '100%',
+    overflowX: 'hidden',
+    selectors: {
+      '&[data-collapsed]': { width: '3.5rem' },
+    },
+  }),
+]);
+
+const scroll = style(layered({ flex: 1 }));
+
+const inner = style([
+  resetStyles.box,
+  layered({
+    display: 'flex',
+    flex: 1,
+    flexDirection: 'column',
+    gap: vars.space[0.5],
+    ...transition('padding'),
     paddingBlock: `${vars.space[1]} ${vars.space[4]}`,
     paddingInline: vars.space[2],
-    overflowX: 'hidden',
-    overflowY: 'auto',
     selectors: {
-      '&[data-collapsed]': { width: '3.5rem', paddingInline: vars.space[2.5] },
+      [`${sidebar}[data-collapsed] &`]: { paddingInline: vars.space[2.5] },
     },
   }),
 ]);
@@ -122,6 +136,8 @@ export const sidebarStyles = {
   ]),
 
   sidebar,
+  scroll,
+  inner,
 
   toggle: style([
     resetStyles.box,

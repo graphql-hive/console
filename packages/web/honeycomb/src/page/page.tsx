@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { Button } from '../button/button';
+import { Scroller } from '../scroll-area/scroll-area';
 import { pageStyles } from './page.css';
 
 type Chrome = {
@@ -26,14 +27,18 @@ function Frame({ header, sidebar, toolbar, fixedNav = false, children }: FramePr
         {sidebar ? (
           <div className={fixedNav ? pageStyles.nav.fixed : pageStyles.nav.hug}>{sidebar}</div>
         ) : null}
-        <div className={pageStyles.scroller.chrome}>
+        <Scroller
+          className={pageStyles.scrollArea}
+          viewportClassName={pageStyles.scroller.chrome}
+          focusable={false}
+        >
           <main className={pageStyles.main}>
             <div className={pageStyles.toolbarRow}>
               <div className={pageStyles.toolbar}>{toolbar}</div>
             </div>
             {children}
           </main>
-        </div>
+        </Scroller>
       </div>
     </div>
   );
@@ -121,7 +126,11 @@ export function PageArticle({
   if (close) {
     return (
       <div ref={root} className={pageStyles.page}>
-        <div className={pageStyles.scroller.bare}>
+        <Scroller
+          className={pageStyles.scrollArea}
+          viewportClassName={pageStyles.scroller.bare}
+          focusable={false}
+        >
           <main className={pageStyles.main}>
             <div className={pageStyles.toolbarRow}>
               <div className={pageStyles.toolbar}>
@@ -137,7 +146,7 @@ export function PageArticle({
             </div>
             <div className={pageStyles.centeredColumns}>{column}</div>
           </main>
-        </div>
+        </Scroller>
       </div>
     );
   }
@@ -167,7 +176,9 @@ export function PageRail({ bar, rail, children, ...chrome }: PageRailProps): Rea
     <Frame {...chrome}>
       <HeadRow layout="rail" bar={bar} />
       <div className={pageStyles.railColumns}>
-        <div className={pageStyles.rail}>{rail}</div>
+        <div className={pageStyles.rail}>
+          <Scroller focusable={false}>{rail}</Scroller>
+        </div>
         <div className={pageStyles.railContent}>{children}</div>
       </div>
     </Frame>
