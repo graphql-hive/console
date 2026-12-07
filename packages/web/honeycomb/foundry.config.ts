@@ -102,7 +102,13 @@ export default defineConfig({
     },
     {
       label: 'Filters',
-      children: [{ label: 'FilterRow' }, { label: 'FilterMenu' }, { label: 'FilterPanel' }],
+      children: [
+        { label: 'FilterRow' },
+        { label: 'FilterMenu' },
+        { label: 'FilterPanel' },
+        { label: 'DateRangeMenu' },
+        { label: 'DateRangeCalendar' },
+      ],
     },
     {
       label: 'Flows',

@@ -2,6 +2,7 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 import { edge } from '../styles/edge';
+import { focusRing } from '../styles/focus';
 import { layered } from '../styles/layered';
 import { transition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
@@ -61,6 +62,32 @@ export const inputStyles = {
         '&::placeholder': { color: vars.text.tertiary, opacity: 1 },
         '&[readonly]': typography.code,
         '&:disabled': { cursor: 'not-allowed' },
+      },
+    }),
+  ]),
+
+  /** A button at the end of the field. It reaches the field's edge, so it is easy to hit. */
+  action: style([
+    resetStyles.box,
+    layered({
+      ...focusRing,
+      ...transition('background-color', 'color'),
+      display: 'flex',
+      flex: 'none',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: vars.space[6],
+      height: vars.space[6],
+      marginInlineEnd: `calc(${vars.space[1.5]} * -1)`,
+      borderRadius: vars.radius.sm,
+      color: vars.text.secondary,
+      cursor: 'pointer',
+      selectors: {
+        ...focusRing.selectors,
+        '&:hover, &[aria-pressed="true"]': {
+          background: vars.fill.neutral,
+          color: vars.text.primary,
+        },
       },
     }),
   ]),

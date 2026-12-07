@@ -1,5 +1,7 @@
 import type { ActivityPanelLabels } from '../activity-panel/activity-panel';
 import type { CommandMenuLabels } from '../command-menu/command-menu';
+import type { DateRangeCalendarLabels } from '../date-range-calendar/date-range-calendar';
+import type { DateRangeMenuLabels } from '../date-range-menu/date-range-menu';
 import type { FeedbackFormLabels } from '../feedback-panel/feedback-form';
 import type { FilterRowLabels } from '../filter-row/filter-row';
 import type { NavigatorLabels } from '../navigator/navigator';
@@ -237,4 +239,19 @@ export const filterRowLabels: FilterRowLabels = {
   row: 'Filters',
   filter: 'Filter',
   remove: name => `Remove the ${name} filter`,
+};
+
+export const dateRangeCalendarLabels: DateRangeCalendarLabels = {
+  calendar: 'Date range',
+  previous: 'Previous month',
+  next: 'Next month',
+};
+
+export const dateRangeMenuLabels: DateRangeMenuLabels = {
+  title: 'Custom range',
+  from: 'From',
+  to: 'To',
+  apply: 'Apply range',
+  pickOnCalendar: field => `Pick ${field} on a calendar`,
+  ranges: 'Ranges',
 };

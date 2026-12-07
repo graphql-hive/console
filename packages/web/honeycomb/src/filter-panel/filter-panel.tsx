@@ -216,6 +216,7 @@ function Options(props: FilterPanelItemsProps | FilterPanelSingleProps): ReactEl
               role="option"
               tabIndex={-1}
               aria-selected={picked(option)}
+              aria-current={props.kind === 'single' && picked(option) ? 'true' : undefined}
               aria-disabled={option.disabled || undefined}
               {...rowAttributes({})}
               {...(option.disabled ? { 'data-disabled': '' } : {})}

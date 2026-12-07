@@ -36,6 +36,20 @@ export {
   type CoordinateUsagePanelProps,
 } from './coordinate-usage-panel/coordinate-usage-panel';
 export { Count, type CountProps } from './count/count';
+export {
+  DateRangeCalendar,
+  type DateRangeCalendarLabels,
+  type DateRangeCalendarProps,
+  type DateRangeDays,
+} from './date-range-calendar/date-range-calendar';
+export {
+  DateRangeMenu,
+  type DateRangeMenuCalendar,
+  type DateRangeMenuLabels,
+  type DateRangeMenuProps,
+  type DateRangeOption,
+  type DateRangeText,
+} from './date-range-menu/date-range-menu';
 export { Dialog, type DialogProps } from './dialog/dialog';
 export { DropdownButton, type DropdownButtonProps } from './dropdown-button/dropdown-button';
 export { EmptyHive, type EmptyHiveProps } from './empty-state/empty-hive';

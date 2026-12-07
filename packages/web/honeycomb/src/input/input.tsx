@@ -8,11 +8,13 @@ export type InputProps = Omit<BaseInput.Props, 'className' | 'style' | 'render'>
   invalid?: boolean;
   /** A 16px icon at the end of the field. */
   trailingIcon?: IconName;
+  /** An icon button at the end of the field, such as one that opens a calendar. */
+  trailingAction?: { icon: IconName; label: string; onClick: () => void; pressed?: boolean };
 };
 
 /** A one-line text input. Give it a label by putting it in a Field. */
 export const Input = forwardRef<HTMLElement, InputProps>(function Input(
-  { invalid, trailingIcon, ...rest },
+  { invalid, trailingIcon, trailingAction, ...rest },
   ref,
 ) {
   return (
@@ -24,6 +26,17 @@ export const Input = forwardRef<HTMLElement, InputProps>(function Input(
         aria-invalid={invalid || undefined}
       />
       {trailingIcon ? <Icon name={trailingIcon} /> : null}
+      {trailingAction ? (
+        <button
+          type="button"
+          className={inputStyles.action}
+          aria-label={trailingAction.label}
+          aria-pressed={trailingAction.pressed}
+          onClick={trailingAction.onClick}
+        >
+          <Icon name={trailingAction.icon} />
+        </button>
+      ) : null}
     </span>
   );
 });
