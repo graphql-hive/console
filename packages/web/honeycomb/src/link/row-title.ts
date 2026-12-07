@@ -4,7 +4,7 @@ import type { RowLink } from './row-link';
 import { rowTitleStyles } from './row-title.css';
 
 export type RowTitleProps = RowLink & {
-  /** The text style: `heading` for a row's name, `title` for a larger one, `bodyDense` for a compact row, `codeSmall` for an identifier. */
+  /** The text style: `heading` for a row's name, `title` for a larger one, `bodyDense` for a compact row, `code` and `codeSmall` for an identifier. */
   variant?: keyof typeof rowTitleStyles.text;
   children: ReactNode;
 };

@@ -44,6 +44,7 @@ export {
   type CoordinateUsagePanelLabels,
   type CoordinateUsagePanelProps,
 } from './coordinate-usage-panel/coordinate-usage-panel';
+export { CountSummary, type CountSummaryProps } from './count-summary/count-summary';
 export { Count, type CountProps } from './count/count';
 export {
   DateRangeCalendar,
@@ -268,6 +269,11 @@ export {
   type TableStatus,
   type TableTextTone,
 } from './table/table';
+export {
+  SubgraphList,
+  type SubgraphEntry,
+  type SubgraphListProps,
+} from './subgraph-list/subgraph-list';
 export { Tabs, type TabEntry, type TabsProps } from './tabs/tabs';
 export { Tag, type TagProps } from './tag/tag';
 export { TargetList, type TargetEntry, type TargetListProps } from './target-list/target-list';

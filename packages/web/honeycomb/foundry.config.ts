@@ -91,6 +91,8 @@ export default defineConfig({
         { label: 'TokenList' },
         { label: 'TicketList' },
         { label: 'ActionList' },
+        { label: 'SubgraphList' },
+        { label: 'CountSummary' },
       ],
     },
     {
