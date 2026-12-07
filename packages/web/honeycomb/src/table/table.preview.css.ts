@@ -14,5 +14,9 @@ export const tablePreviewStyles = {
     maxWidth: '100%',
   }),
   affected: style({ width: '39.625rem', maxWidth: '100%' }),
+  // What a preview puts under an open row.
+  editor: style({ display: 'flex', flexDirection: 'column', gap: vars.space[3] }),
+  editorActions: style({ display: 'flex', gap: vars.space[2] }),
+  panel: style({ padding: vars.space[3] }),
   search: style({ width: '20rem', maxWidth: '100%', marginBlockEnd: vars.space[3] }),
 };

@@ -116,6 +116,11 @@ export type TableProps<Row> = {
   rowHref?: (row: Row) => string | undefined;
   /** The router's link for a row, such as TanStack's `<Link to="…" />`. Used with `rowHref`. */
   rowRender?: (row: Row) => useRender.RenderProp | undefined;
+  /**
+   * What a row opens under itself, such as an editor for it. Return nothing for a closed row. The
+   * row is filled while it is open.
+   */
+  rowDetail?: (row: Row) => ReactNode;
   /** Draws this many placeholder rows in place of `rows` while the first page loads. */
   loading?: number;
   /** Shown under the headings when there are no rows. */
@@ -310,7 +315,10 @@ function Cell<Row>({ column, row, rowId, density, selection, link }: CellProps<R
   );
 }
 
-type RowProps<Row> = Pick<TableProps<Row>, 'columns' | 'rowKey' | 'rowHref' | 'rowRender'> & {
+type RowProps<Row> = Pick<
+  TableProps<Row>,
+  'columns' | 'rowKey' | 'rowHref' | 'rowRender' | 'rowDetail'
+> & {
   row: Row;
   density: TableDensity;
   index: number;
@@ -329,6 +337,7 @@ function Row<Row>({
   rowKey,
   rowHref,
   rowRender,
+  rowDetail,
   density,
   index,
   selection,
@@ -337,14 +346,17 @@ function Row<Row>({
   const href = rowHref?.(row);
   const linkAt = href === undefined ? -1 : columns.findIndex(holdsLink);
   const isSelected = selection?.selected.has(rowId) ?? false;
+  const detail = rowDetail?.(row);
+  const open = detail !== undefined && detail !== null && detail !== false;
 
-  return (
+  const cells = (
     <div
       role="row"
       aria-rowindex={index + 2}
       aria-selected={selection ? isSelected : undefined}
+      aria-expanded={rowDetail ? open : undefined}
       className={tableStyles.row[density]}
-      {...(isSelected ? { 'data-selected': '' } : {})}
+      {...(isSelected || open ? { 'data-selected': '' } : {})}
     >
       {columns.map((column, at) => (
         <Cell
@@ -361,11 +373,24 @@ function Row<Row>({
       ))}
     </div>
   );
+
+  return open ? (
+    <>
+      {cells}
+      <div role="row">
+        <div role="cell" aria-colspan={columns.length} className={tableStyles.detail[density]}>
+          {detail}
+        </div>
+      </div>
+    </>
+  ) : (
+    cells
+  );
 }
 
 type RowsProps<Row> = Pick<
   TableProps<Row>,
-  'columns' | 'rows' | 'rowKey' | 'rowHref' | 'rowRender'
+  'columns' | 'rows' | 'rowKey' | 'rowHref' | 'rowRender' | 'rowDetail'
 > & {
   density: TableDensity;
   selection?: Selection;
@@ -380,6 +405,7 @@ function VirtualRows<Row>({
   rowKey,
   rowHref,
   rowRender,
+  rowDetail,
   density,
   selection,
   scroller,
@@ -413,6 +439,7 @@ function VirtualRows<Row>({
             rowKey={rowKey}
             rowHref={rowHref}
             rowRender={rowRender}
+            rowDetail={rowDetail}
             density={density}
             index={item.index}
             selection={selection}
@@ -436,6 +463,7 @@ export function Table<Row>({
   onSelectedChange,
   rowHref,
   rowRender,
+  rowDetail,
   loading,
   empty,
   footer,
@@ -576,6 +604,7 @@ export function Table<Row>({
         rowKey={rowKey}
         rowHref={rowHref}
         rowRender={rowRender}
+        rowDetail={rowDetail}
         density={density}
         selection={selection}
         scroller={() => scroller.current}
@@ -590,6 +619,7 @@ export function Table<Row>({
             rowKey={rowKey}
             rowHref={rowHref}
             rowRender={rowRender}
+            rowDetail={rowDetail}
             density={density}
             index={index}
             selection={selection}

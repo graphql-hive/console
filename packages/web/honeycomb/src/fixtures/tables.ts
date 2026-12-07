@@ -1,3 +1,4 @@
+import type { MenuItems } from '../menu/menu';
 import type { TableColumn } from '../table/table';
 import { formatCompact } from './charts';
 import { formatLatency, insightsOperations, type InsightsOperation } from './insights';
@@ -288,3 +289,151 @@ export const fieldColumns = (
             ]
           : []),
       ];
+
+/** A saved filter as the Insights Saved filters page lists it. */
+export type SavedFilterRow = {
+  id: string;
+  name: string;
+  /** What it narrows to, in words: "3 operations · last 7 days". */
+  filters: string;
+  visibility: 'shared' | 'private';
+  /** What depends on it, such as an alert. */
+  usedBy?: string;
+  views: number;
+  created: string;
+  modified: string;
+};
+
+export const savedFilterRows: SavedFilterRow[] = [
+  {
+    id: 'checkout',
+    name: 'Checkout mutations',
+    filters: '3 operations · last 7 days',
+    visibility: 'shared',
+    usedBy: '1 alert',
+    views: 84,
+    created: '2 Oct 2026',
+    modified: '12 Nov 2026',
+  },
+  {
+    id: 'mobile',
+    name: 'Mobile clients',
+    filters: '2 clients · last 30 days',
+    visibility: 'shared',
+    views: 61,
+    created: '18 Sep 2026',
+    modified: '18 Sep 2026',
+  },
+  {
+    id: 'slow',
+    name: 'Slow queries, web',
+    filters: '1 client · 4 operations · last 24 hours',
+    visibility: 'shared',
+    usedBy: '1 alert',
+    views: 40,
+    created: '6 Oct 2026',
+    modified: '9 Nov 2026',
+  },
+  {
+    id: 'no-cli',
+    name: 'Everything but Hive CLI',
+    filters: 'all clients except 1 · last 7 days',
+    visibility: 'shared',
+    views: 19,
+    created: '30 Oct 2026',
+    modified: '30 Oct 2026',
+  },
+  {
+    id: 'debugging',
+    name: 'My debugging view',
+    filters: '1 operation · 2 fields · last hour',
+    visibility: 'private',
+    views: 6,
+    created: '14 Nov 2026',
+    modified: '16 Nov 2026',
+  },
+  {
+    id: 'full-name',
+    name: 'User.fullName callers',
+    filters: '1 field · last 7 days',
+    visibility: 'private',
+    views: 2,
+    created: '15 Nov 2026',
+    modified: '15 Nov 2026',
+  },
+];
+
+export const savedFilterRowsEdge: SavedFilterRow[] = [
+  {
+    id: 'long',
+    name: 'Deprecated fields still in use by the mobile clients and every partner integration',
+    filters: '14 clients · 212 operations · 38 fields · all subgraphs except 3 · last 90 days',
+    visibility: 'shared',
+    usedBy: '12 alerts · 3 dashboards',
+    views: 1_204_800,
+    created: '30 September 2026',
+    modified: '30 November 2026',
+  },
+  ...savedFilterRows.slice(0, 2),
+];
+
+const visibilities = {
+  shared: { tone: 'info', label: 'Shared' },
+  private: { tone: 'neutral', label: 'Private' },
+} as const;
+
+const quiet = (
+  key: 'filters' | 'usedBy' | 'created' | 'modified',
+  header: string,
+  width: number,
+): TableColumn<SavedFilterRow> => ({
+  key,
+  header,
+  width,
+  font: 'interface',
+  tone: 'secondary',
+  value: row => row[key] ?? '–',
+});
+
+/**
+ * The columns of Figma's Content / Saved filters. `menu` gives the steps behind a row's "more"
+ * button, such as the one that opens its editor.
+ */
+export const savedFilterColumns = (
+  menu: (row: SavedFilterRow) => MenuItems,
+): TableColumn<SavedFilterRow>[] => [
+  {
+    key: 'name',
+    header: 'Name',
+    width: 'minmax(12rem, 1fr)',
+    font: 'interface',
+    value: row => row.name,
+  },
+  quiet('filters', 'What it filters', 290),
+  {
+    key: 'visibility',
+    header: 'Visibility',
+    kind: 'status',
+    width: 96,
+    status: row => visibilities[row.visibility],
+  },
+  quiet('usedBy', 'Used by', 88),
+  {
+    key: 'views',
+    header: 'Views',
+    align: 'end',
+    width: 56,
+    font: 'interface',
+    tone: 'secondary',
+    value: row => formatCompact(row.views),
+  },
+  quiet('created', 'Created', 96),
+  quiet('modified', 'Modified', 96),
+  {
+    key: 'actions',
+    header: '',
+    kind: 'action',
+    width: 28,
+    menu: { label: row => `More for ${row.name}`, items: menu },
+  },
+];

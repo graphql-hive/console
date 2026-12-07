@@ -98,6 +98,7 @@ export default defineConfig({
         { label: 'ActivityList' },
         { label: 'CheckRules' },
         { label: 'Chart' },
+        { label: 'SavedFilters' },
       ],
     },
     {

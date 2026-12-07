@@ -9,9 +9,10 @@ import { resetStyles } from '../styles/reset.css';
 
 const columns = 'var(--hc-table-columns)';
 
+// Its own stacking context, so raised cells and the sticky head never sit over a menu or a popover.
 const root = style([
   resetStyles.box,
-  layered({ display: 'flex', flexDirection: 'column', minWidth: 0 }),
+  layered({ display: 'flex', flexDirection: 'column', minWidth: 0, isolation: 'isolate' }),
 ]);
 
 const stickyHead = style([
@@ -83,6 +84,16 @@ const row = styleVariants({
     }),
   ],
 });
+
+// What an open row shows under itself, ruled off from the next row.
+const detail = styleVariants({ compact: vars.space[2], comfortable: vars.space[3] }, inline => [
+  resetStyles.box,
+  layered({
+    paddingBlock: `${vars.space[3]} ${vars.space[4]}`,
+    paddingInline: inline,
+    boxShadow: `inset 0 -1px 0 ${vars.border.subtle}`,
+  }),
+]);
 
 const cellBase = style([
   resetStyles.box,
@@ -261,6 +272,7 @@ export const tableStyles = {
   stickyHead,
   headerRow,
   row,
+  detail,
   cell,
   bodyCell,
   header,
