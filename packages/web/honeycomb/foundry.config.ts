@@ -82,6 +82,7 @@ export default defineConfig({
         { label: 'AttentionList' },
         { label: 'ChecksList' },
         { label: 'VersionList' },
+        { label: 'MetricAlert' },
       ],
     },
     {

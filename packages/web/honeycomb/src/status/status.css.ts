@@ -14,8 +14,15 @@ export const statusStyles = {
       alignItems: 'center',
       gap: vars.space[1.5],
       color: vars.text.primary,
+      maxWidth: '100%',
       whiteSpace: 'nowrap',
     }),
+  ]),
+
+  // A word with no room is cut with an ellipsis, not pushed out of its row.
+  label: style([
+    resetStyles.box,
+    layered({ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }),
   ]),
 
   hidden: style(

@@ -151,6 +151,11 @@ export {
   type MenuSkeletonRowProps,
 } from './menu/menu-panel';
 export { MenuTabs, type MenuTabEntry, type MenuTabsProps } from './menu-tabs/menu-tabs';
+export {
+  MetricAlert,
+  type MetricAlertProps,
+  type MetricAlertSegment,
+} from './metric-alert/metric-alert';
 export { MetricCard, type MetricCardProps, type MetricCardSeries } from './metric-card/metric-card';
 export {
   Navigator,

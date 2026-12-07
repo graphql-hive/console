@@ -18,7 +18,7 @@ export function Status({
   return (
     <span className={statusStyles.status}>
       <span className={statusStyles.dot[tone]} />
-      {labelHidden ? <span className={statusStyles.hidden}>{children}</span> : children}
+      <span className={labelHidden ? statusStyles.hidden : statusStyles.label}>{children}</span>
     </span>
   );
 }
