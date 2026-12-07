@@ -75,7 +75,12 @@ export default defineConfig({
     },
     {
       label: 'Blocks',
-      children: [{ label: 'ProjectList' }, { label: 'TargetList' }, { label: 'Members' }],
+      children: [
+        { label: 'ProjectList' },
+        { label: 'TargetList' },
+        { label: 'Members' },
+        { label: 'AttentionList' },
+      ],
     },
     {
       label: 'Feedback',

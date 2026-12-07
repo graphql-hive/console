@@ -7,6 +7,11 @@ export {
   type ActivityPanelLabels,
   type ActivityPanelProps,
 } from './activity-panel/activity-panel';
+export {
+  AttentionList,
+  type AttentionEntry,
+  type AttentionListProps,
+} from './attention-list/attention-list';
 export { Avatar, AvatarButton, type AvatarButtonProps, type AvatarProps } from './avatar/avatar';
 export { Banner, type BannerProps } from './banner/banner';
 export { Bars, type BarEntry, type BarsProps } from './bars/bars';
