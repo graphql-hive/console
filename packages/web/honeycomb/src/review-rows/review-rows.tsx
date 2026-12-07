@@ -13,15 +13,21 @@ export type ReviewRowsProps = {
   items: readonly ReviewRowEntry[];
 };
 
+function ReviewRowsItem({ label, value }: ReviewRowEntry): ReactElement {
+  return (
+    <div className={reviewRowsStyles.row}>
+      <dt className={reviewRowsStyles.label}>{label}</dt>
+      <dd className={reviewRowsStyles.value}>{value}</dd>
+    </div>
+  );
+}
+
 /** What the person entered, read back on the last step of a form before it is sent. */
 export function ReviewRows({ items }: ReviewRowsProps): ReactElement {
   return (
     <dl className={reviewRowsStyles.rows}>
       {items.map((item, index) => (
-        <div key={index} className={reviewRowsStyles.row}>
-          <dt className={reviewRowsStyles.label}>{item.label}</dt>
-          <dd className={reviewRowsStyles.value}>{item.value}</dd>
-        </div>
+        <ReviewRowsItem key={index} {...item} />
       ))}
     </dl>
   );

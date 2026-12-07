@@ -36,6 +36,32 @@ export type SegmentedControlOption = {
   disabled?: boolean;
 };
 
+type SegmentedControlItemProps = SegmentedControlOption & { size: Size };
+
+function SegmentedControlItem({
+  size,
+  value,
+  label,
+  icon,
+  iconOnly,
+  count,
+  disabled,
+}: SegmentedControlItemProps): ReactElement {
+  const alone = !!(iconOnly && icon);
+  return (
+    <Toggle
+      value={value}
+      disabled={disabled}
+      aria-label={alone ? label : undefined}
+      className={segmentStyles.segment({ size, iconOnly: alone })}
+    >
+      {icon ? <Icon name={icon} /> : null}
+      {alone ? null : label}
+      {alone || count === undefined ? null : <Count tone="accent">{count}</Count>}
+    </Toggle>
+  );
+}
+
 /**
  * One option out of a few, in a track. Use it to set a value or filter one list; to switch which
  * view is shown, use Tabs with `variant="track"`.
@@ -79,22 +105,9 @@ export function SegmentedControl({
         onValueChange?.(String(next[0]));
       }}
     >
-      {options.map(({ value: option, label, icon, iconOnly, count, disabled }) => {
-        const alone = !!(iconOnly && icon);
-        return (
-          <Toggle
-            key={option}
-            value={option}
-            disabled={disabled}
-            aria-label={alone ? label : undefined}
-            className={segmentStyles.segment({ size, iconOnly: alone })}
-          >
-            {icon ? <Icon name={icon} /> : null}
-            {alone ? null : label}
-            {alone || count === undefined ? null : <Count tone="accent">{count}</Count>}
-          </Toggle>
-        );
-      })}
+      {options.map(option => (
+        <SegmentedControlItem key={option.value} size={size} {...option} />
+      ))}
       {active ? <span className={segmentStyles.thumb} /> : null}
     </ToggleGroup>
   );

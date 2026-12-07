@@ -24,6 +24,25 @@ export type AccordionProps = {
   multiple?: boolean;
 };
 
+function AccordionItem({ value, title, meta, content, disabled }: AccordionEntry): ReactElement {
+  return (
+    <BaseAccordion.Item value={value} disabled={disabled} className={accordionStyles.item}>
+      <BaseAccordion.Header className={accordionStyles.header}>
+        <BaseAccordion.Trigger className={accordionStyles.trigger}>
+          <span className={accordionStyles.caret}>
+            <Icon name="caret-right" />
+          </span>
+          <span className={accordionStyles.title}>{title}</span>
+          {meta === undefined ? null : <span className={accordionStyles.meta}>{meta}</span>}
+        </BaseAccordion.Trigger>
+      </BaseAccordion.Header>
+      <BaseAccordion.Panel className={accordionStyles.panel}>
+        <div className={accordionStyles.content}>{content}</div>
+      </BaseAccordion.Panel>
+    </BaseAccordion.Item>
+  );
+}
+
 /** A stack of collapsible groups, each with a caret, a title and an optional meta. */
 export function Accordion({
   items,
@@ -38,26 +57,8 @@ export function Accordion({
       onValueChange={next => onValueChange(next)}
       multiple={multiple}
     >
-      {items.map(({ value: item, title, meta, content, disabled }) => (
-        <BaseAccordion.Item
-          key={item}
-          value={item}
-          disabled={disabled}
-          className={accordionStyles.item}
-        >
-          <BaseAccordion.Header className={accordionStyles.header}>
-            <BaseAccordion.Trigger className={accordionStyles.trigger}>
-              <span className={accordionStyles.caret}>
-                <Icon name="caret-right" />
-              </span>
-              <span className={accordionStyles.title}>{title}</span>
-              {meta === undefined ? null : <span className={accordionStyles.meta}>{meta}</span>}
-            </BaseAccordion.Trigger>
-          </BaseAccordion.Header>
-          <BaseAccordion.Panel className={accordionStyles.panel}>
-            <div className={accordionStyles.content}>{content}</div>
-          </BaseAccordion.Panel>
-        </BaseAccordion.Item>
+      {items.map(item => (
+        <AccordionItem key={item.value} {...item} />
       ))}
     </BaseAccordion.Root>
   );

@@ -29,29 +29,33 @@ export type FactsProps = {
   items: readonly FactEntry[];
 };
 
+function FactsItem(fact: FactEntry): ReactElement {
+  const face = fact.kind === 'code' ? factsStyles.value.code : factsStyles.value.text;
+  return (
+    <div className={factsStyles.row}>
+      <dt className={factsStyles.label}>{fact.label}</dt>
+      <dd className={face}>
+        {fact.kind === 'status' ? (
+          <Status tone={fact.tone}>{fact.value}</Status>
+        ) : fact.kind === 'label' ? (
+          <CodeLabel tone={fact.tone} icon={fact.icon}>
+            {fact.value}
+          </CodeLabel>
+        ) : (
+          fact.value
+        )}
+      </dd>
+    </div>
+  );
+}
+
 /** A list of facts about one thing, usually in a tray: each a label and its value at the end. */
 export function Facts({ items }: FactsProps): ReactElement {
   return (
     <dl className={factsStyles.facts}>
-      {items.map((fact, index) => {
-        const face = fact.kind === 'code' ? factsStyles.value.code : factsStyles.value.text;
-        return (
-          <div key={index} className={factsStyles.row}>
-            <dt className={factsStyles.label}>{fact.label}</dt>
-            <dd className={face}>
-              {fact.kind === 'status' ? (
-                <Status tone={fact.tone}>{fact.value}</Status>
-              ) : fact.kind === 'label' ? (
-                <CodeLabel tone={fact.tone} icon={fact.icon}>
-                  {fact.value}
-                </CodeLabel>
-              ) : (
-                fact.value
-              )}
-            </dd>
-          </div>
-        );
-      })}
+      {items.map((fact, index) => (
+        <FactsItem key={index} {...fact} />
+      ))}
     </dl>
   );
 }

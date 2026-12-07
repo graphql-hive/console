@@ -30,6 +30,45 @@ export type RadioGroupProps<Value extends string = string> = {
   'aria-labelledby'?: string;
 };
 
+type RadioGroupItemProps = RadioOption & { kind: NonNullable<RadioGroupProps['kind']> };
+
+function RadioGroupItem({
+  kind,
+  value,
+  label,
+  description,
+  content,
+  disabled,
+}: RadioGroupItemProps): ReactElement {
+  const radio = (
+    <BaseRadio.Root value={value} disabled={disabled} className={radioGroupStyles.radio}>
+      <BaseRadio.Indicator keepMounted className={radioGroupStyles.dot} />
+    </BaseRadio.Root>
+  );
+  if (kind === 'radio') {
+    return (
+      <label className={radioGroupStyles.option}>
+        {radio}
+        <span className={radioGroupStyles.label}>{label}</span>
+      </label>
+    );
+  }
+  return (
+    <label className={radioGroupStyles.card}>
+      <span className={radioGroupStyles.head}>
+        {radio}
+        <span className={radioGroupStyles.title}>{label}</span>
+      </span>
+      {description || content ? (
+        <span className={radioGroupStyles.content}>
+          {description ? <span className={radioGroupStyles.description}>{description}</span> : null}
+          {content}
+        </span>
+      ) : null}
+    </label>
+  );
+}
+
 /** One choice out of several. Arrow keys move the choice; Tab enters and leaves the group. */
 export function RadioGroup<Value extends string = string>({
   kind = 'radio',
@@ -51,41 +90,9 @@ export function RadioGroup<Value extends string = string>({
       disabled={disabled}
       name={name}
     >
-      {options.map(option => {
-        const radio = (
-          <BaseRadio.Root
-            value={option.value}
-            disabled={option.disabled}
-            className={radioGroupStyles.radio}
-          >
-            <BaseRadio.Indicator keepMounted className={radioGroupStyles.dot} />
-          </BaseRadio.Root>
-        );
-        if (kind === 'radio') {
-          return (
-            <label key={option.value} className={radioGroupStyles.option}>
-              {radio}
-              <span className={radioGroupStyles.label}>{option.label}</span>
-            </label>
-          );
-        }
-        return (
-          <label key={option.value} className={radioGroupStyles.card}>
-            <span className={radioGroupStyles.head}>
-              {radio}
-              <span className={radioGroupStyles.title}>{option.label}</span>
-            </span>
-            {option.description || option.content ? (
-              <span className={radioGroupStyles.content}>
-                {option.description ? (
-                  <span className={radioGroupStyles.description}>{option.description}</span>
-                ) : null}
-                {option.content}
-              </span>
-            ) : null}
-          </label>
-        );
-      })}
+      {options.map(option => (
+        <RadioGroupItem key={option.value} kind={kind} {...option} />
+      ))}
     </BaseRadioGroup>
   );
 }

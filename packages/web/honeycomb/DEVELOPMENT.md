@@ -106,8 +106,9 @@ A host uses a honeycomb component by passing props. It never assembles one from 
 3. **Lists are arrays.** A menu, tab row, segmented control, radio group, table, legend or button
    row takes an array prop: `items`, `tabs`, `options`, `steps`, `columns` and `rows`, `actions`.
    The entry type is exported (`MenuEntry`, `TabEntry`, `RadioOption`). The component that draws one
-   entry is not: `index.ts` exports no `MenuItem`, `Tab` or `Segment`. Inside honeycomb a component
-   may still build itself from those parts.
+   entry is not: `index.ts` exports no `MenuItem`, `Tab` or `Segment`. Inside honeycomb every list
+   draws its entries with a named component in the same file (`ProjectListItem`, `BarsItem`), never
+   inline in the `map`.
 4. **Slots are for bigger pieces.** Header takes its Context button and search, a Page its head and
    body, a Dialog or Popover its body, a Card its content, a panel its trigger.
 5. **Buttons and links inside a component are data**, not slots: `action`, `link` and `actions` take

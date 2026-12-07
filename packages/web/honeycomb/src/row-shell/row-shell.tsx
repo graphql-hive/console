@@ -16,6 +16,17 @@ export type RowShellProps = {
   columns: readonly RowShellColumn[];
 };
 
+function RowShellItem({ size, ...content }: RowShellColumn): ReactElement {
+  return (
+    <div
+      className={`${blockStyles.content} ${blockStyles.reveal} ${rowShellStyles.column} ${rowShellStyles.size[size]}`}
+      aria-busy={content.loading || undefined}
+    >
+      <BlockContent {...content} labelRender={content.labelRender ?? <h3 />} />
+    </div>
+  );
+}
+
 /**
  * A row of blocks that belong together, on one raised surface with hairlines between them instead
  * of gaps. Ordinary blocks stay apart, each a Block.
@@ -24,14 +35,8 @@ export function RowShell({ label, columns }: RowShellProps): ReactElement {
   return (
     <Card variant="panel" render={<section aria-label={label} />}>
       <div className={rowShellStyles.columns}>
-        {columns.map(({ size, ...content }) => (
-          <div
-            key={content.label}
-            className={`${blockStyles.content} ${blockStyles.reveal} ${rowShellStyles.column} ${rowShellStyles.size[size]}`}
-            aria-busy={content.loading || undefined}
-          >
-            <BlockContent {...content} labelRender={content.labelRender ?? <h3 />} />
-          </div>
+        {columns.map(column => (
+          <RowShellItem key={column.label} {...column} />
         ))}
       </div>
     </Card>

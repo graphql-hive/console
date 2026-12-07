@@ -21,6 +21,19 @@ export type MenuTabEntry<Value extends string = string> = {
   countChip?: boolean;
 };
 
+function MenuTabsItem({ value, label, count, countChip = false }: MenuTabEntry): ReactElement {
+  return (
+    <BaseTabs.Tab value={value} className={menuTabsStyles.tab}>
+      {label}
+      {count === undefined ? null : countChip ? (
+        <Count>{count}</Count>
+      ) : (
+        <span className={menuTabsStyles.count}>{count}</span>
+      )}
+    </BaseTabs.Tab>
+  );
+}
+
 /** Filter tabs inside a menu or panel: they narrow one list, they don't switch views. */
 export function MenuTabs<Value extends string>({
   value,
@@ -31,15 +44,8 @@ export function MenuTabs<Value extends string>({
   return (
     <BaseTabs.Root value={value} onValueChange={next => onValueChange(next as Value)}>
       <BaseTabs.List aria-label={label} activateOnFocus className={menuTabsStyles.list}>
-        {tabs.map(({ value: tab, label: title, count, countChip = false }) => (
-          <BaseTabs.Tab key={tab} value={tab} className={menuTabsStyles.tab}>
-            {title}
-            {count === undefined ? null : countChip ? (
-              <Count>{count}</Count>
-            ) : (
-              <span className={menuTabsStyles.count}>{count}</span>
-            )}
-          </BaseTabs.Tab>
+        {tabs.map(tab => (
+          <MenuTabsItem key={tab.value} {...tab} />
         ))}
       </BaseTabs.List>
     </BaseTabs.Root>

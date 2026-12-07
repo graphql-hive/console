@@ -43,6 +43,27 @@ const range = 43;
 
 const colors = [1, 2, 3, 4, 5, 6] as const;
 
+type MetricCardItemProps = MetricCardSeries & { color: (typeof colors)[number] };
+
+function MetricCardSegment({ share, color }: MetricCardItemProps): ReactElement {
+  return (
+    <span
+      className={`${metricCardStyles.segment} ${metricCardStyles.color[color]}`}
+      style={{ flexGrow: share }}
+    />
+  );
+}
+
+function MetricCardItem({ label, value, color }: MetricCardItemProps): ReactElement {
+  return (
+    <li className={metricCardStyles.row}>
+      <span className={`${metricCardStyles.dot} ${metricCardStyles.color[color]}`} />
+      <span className={metricCardStyles.series}>{label}</span>
+      <span className={metricCardStyles.seriesValue}>{value}</span>
+    </li>
+  );
+}
+
 /** A card for one metric: a number over time, or a total split into series. */
 export function MetricCard(props: MetricCardProps): ReactElement {
   const fade = useId();
@@ -55,23 +76,13 @@ export function MetricCard(props: MetricCardProps): ReactElement {
         <span className={metricCardStyles.barWrap}>
           <span className={metricCardStyles.bar} aria-hidden>
             {items.map((item, index) => (
-              <span
-                key={index}
-                className={`${metricCardStyles.segment} ${metricCardStyles.color[colors[index]!]}`}
-                style={{ flexGrow: item.share }}
-              />
+              <MetricCardSegment key={index} color={colors[index]!} {...item} />
             ))}
           </span>
         </span>
         <ul className={metricCardStyles.legend}>
           {items.map((item, index) => (
-            <li key={index} className={metricCardStyles.row}>
-              <span
-                className={`${metricCardStyles.dot} ${metricCardStyles.color[colors[index]!]}`}
-              />
-              <span className={metricCardStyles.series}>{item.label}</span>
-              <span className={metricCardStyles.seriesValue}>{item.value}</span>
-            </li>
+            <MetricCardItem key={index} color={colors[index]!} {...item} />
           ))}
         </ul>
       </div>

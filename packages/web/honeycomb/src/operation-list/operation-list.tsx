@@ -16,6 +16,25 @@ export type OperationListProps = {
   items: readonly OperationEntry[];
 };
 
+type OperationListItemProps = OperationEntry & { shares: boolean };
+
+function OperationListItem({
+  hash,
+  name,
+  requests,
+  share,
+  shares,
+}: OperationListItemProps): ReactElement {
+  return (
+    <li className={operationListStyles.row}>
+      <span className={operationListStyles.hash}>{hash}</span>
+      <span className={operationListStyles.name}>{name}</span>
+      <span className={operationListStyles.requests}>{requests}</span>
+      {shares ? <span className={operationListStyles.share}>{share}</span> : null}
+    </li>
+  );
+}
+
 /** The operations in a usage list: short hash, name, request count and an optional share. */
 export function OperationList({ items }: OperationListProps): ReactElement {
   const shares = items.some(item => item.share !== undefined);
@@ -23,12 +42,7 @@ export function OperationList({ items }: OperationListProps): ReactElement {
   return (
     <ul className={operationListStyles.list}>
       {items.map(item => (
-        <li key={item.hash} className={operationListStyles.row}>
-          <span className={operationListStyles.hash}>{item.hash}</span>
-          <span className={operationListStyles.name}>{item.name}</span>
-          <span className={operationListStyles.requests}>{item.requests}</span>
-          {shares ? <span className={operationListStyles.share}>{item.share}</span> : null}
-        </li>
+        <OperationListItem key={item.hash} shares={shares} {...item} />
       ))}
     </ul>
   );

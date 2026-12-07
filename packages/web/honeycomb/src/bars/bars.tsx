@@ -39,57 +39,61 @@ function Bar({ share, short = false, muted = false }: BarProps): ReactElement {
   );
 }
 
-/** Shares of a total, one bar each. */
-export function Bars({ layout = 'stacked', items }: BarsProps): ReactElement {
+type BarsItemProps = BarEntry & { layout: NonNullable<BarsProps['layout']> };
+
+function BarsItem({
+  layout,
+  label,
+  detail,
+  value,
+  sub,
+  share,
+  muted,
+}: BarsItemProps): ReactElement {
   if (layout === 'inline') {
     return (
-      <ul className={barsStyles.list}>
-        {items.map((item, index) => (
-          <li key={index} className={barsStyles.inline}>
-            <span
-              className={
-                item.muted
-                  ? `${barsStyles.inlineLabel} ${barsStyles.mutedLabel}`
-                  : barsStyles.inlineLabel
-              }
-            >
-              {item.label}
-            </span>
-            {item.detail === undefined ? null : (
-              <span className={barsStyles.detail}>{item.detail}</span>
-            )}
-            <span className={barsStyles.leader} />
-            <Bar share={item.share} muted={item.muted} short />
-            <span className={barsStyles.inlineValue}>{item.value}</span>
-          </li>
-        ))}
-      </ul>
+      <li className={barsStyles.inline}>
+        <span
+          className={
+            muted ? `${barsStyles.inlineLabel} ${barsStyles.mutedLabel}` : barsStyles.inlineLabel
+          }
+        >
+          {label}
+        </span>
+        {detail === undefined ? null : <span className={barsStyles.detail}>{detail}</span>}
+        <span className={barsStyles.leader} />
+        <Bar share={share} muted={muted} short />
+        <span className={barsStyles.inlineValue}>{value}</span>
+      </li>
     );
   }
 
   return (
+    <li className={barsStyles.stacked}>
+      <span className={barsStyles.top}>
+        <span
+          className={
+            muted ? `${barsStyles.stackedLabel} ${barsStyles.mutedLabel}` : barsStyles.stackedLabel
+          }
+        >
+          {label}
+        </span>
+        {detail === undefined ? null : <span className={barsStyles.detail}>{detail}</span>}
+        <span className={barsStyles.spacer} />
+        <span className={barsStyles.value}>{value}</span>
+      </span>
+      {sub === undefined ? null : <span className={barsStyles.sub}>{sub}</span>}
+      <Bar share={share} muted={muted} />
+    </li>
+  );
+}
+
+/** Shares of a total, one bar each. */
+export function Bars({ layout = 'stacked', items }: BarsProps): ReactElement {
+  return (
     <ul className={barsStyles.list}>
       {items.map((item, index) => (
-        <li key={index} className={barsStyles.stacked}>
-          <span className={barsStyles.top}>
-            <span
-              className={
-                item.muted
-                  ? `${barsStyles.stackedLabel} ${barsStyles.mutedLabel}`
-                  : barsStyles.stackedLabel
-              }
-            >
-              {item.label}
-            </span>
-            {item.detail === undefined ? null : (
-              <span className={barsStyles.detail}>{item.detail}</span>
-            )}
-            <span className={barsStyles.spacer} />
-            <span className={barsStyles.value}>{item.value}</span>
-          </span>
-          {item.sub === undefined ? null : <span className={barsStyles.sub}>{item.sub}</span>}
-          <Bar share={item.share} muted={item.muted} />
-        </li>
+        <BarsItem key={index} layout={layout} {...item} />
       ))}
     </ul>
   );

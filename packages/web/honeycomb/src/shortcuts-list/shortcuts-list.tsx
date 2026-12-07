@@ -41,6 +41,34 @@ export type ShortcutsListProps = {
   keys?: readonly string[];
 };
 
+type ShortcutsListItemProps = ShortcutEntry & { then: string };
+
+function ShortcutsListItem({ label, keys, sequence, then }: ShortcutsListItemProps): ReactElement {
+  return (
+    <div className={shortcutsListStyles.row}>
+      <dt className={shortcutsListStyles.label}>{label}</dt>
+      <dd className={shortcutsListStyles.keys}>
+        <KeyCombo keys={keys} then={sequence ? then : undefined} />
+      </dd>
+    </div>
+  );
+}
+
+type ShortcutsListGroupProps = ShortcutGroupEntry & { then: string };
+
+function ShortcutsListGroup({ label, items, then }: ShortcutsListGroupProps): ReactElement {
+  return (
+    <div className={shortcutsListStyles.group}>
+      <MenuSectionHead>{label}</MenuSectionHead>
+      <dl aria-label={label} className={shortcutsListStyles.group}>
+        {items.map((shortcut, index) => (
+          <ShortcutsListItem key={index} then={then} {...shortcut} />
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 /** The list of keyboard shortcuts, over a scrim. It only shows them; the host makes them work. */
 export function ShortcutsList({
   labels,
@@ -70,22 +98,7 @@ export function ShortcutsList({
           <Scroller>
             <div className={shortcutsListStyles.body}>
               {groups.map(group => (
-                <div key={group.label} className={shortcutsListStyles.group}>
-                  <MenuSectionHead>{group.label}</MenuSectionHead>
-                  <dl aria-label={group.label} className={shortcutsListStyles.group}>
-                    {group.items.map((shortcut, index) => (
-                      <div key={index} className={shortcutsListStyles.row}>
-                        <dt className={shortcutsListStyles.label}>{shortcut.label}</dt>
-                        <dd className={shortcutsListStyles.keys}>
-                          <KeyCombo
-                            keys={shortcut.keys}
-                            then={shortcut.sequence ? labels.then : undefined}
-                          />
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
+                <ShortcutsListGroup key={group.label} then={labels.then} {...group} />
               ))}
             </div>
           </Scroller>

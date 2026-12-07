@@ -37,6 +37,42 @@ export type TabsProps = Omit<BaseTabs.Root.Props, 'className' | 'style' | 'rende
   'aria-label'?: string;
 };
 
+type TabsItemProps = TabEntry & { track: boolean; size: NonNullable<TabsProps['size']> };
+
+function TabsItem({
+  track,
+  size,
+  value,
+  label,
+  disabled,
+  icon,
+  count,
+  href,
+  render,
+}: TabsItemProps): ReactElement {
+  const link = render ? cloneElement(render, href === undefined ? {} : { href }) : anchor(href);
+  return (
+    <BaseTabs.Tab
+      value={value}
+      disabled={disabled}
+      {...(link ? { render: link, nativeButton: false } : {})}
+      className={track ? segmentStyles.segment({ size, iconOnly: false }) : tabsStyles.underlineTab}
+    >
+      {icon ? <Icon name={icon} /> : null}
+      {label}
+      {count === undefined ? null : <Count tone="accent">{count}</Count>}
+    </BaseTabs.Tab>
+  );
+}
+
+function TabsPanel({ value, content }: TabEntry): ReactElement | null {
+  return content === undefined ? null : (
+    <BaseTabs.Panel value={value} className={tabsStyles.panel}>
+      {content}
+    </BaseTabs.Panel>
+  );
+}
+
 /** Switches which view is shown: a row of tabs, and under it what the picked tab shows. */
 export function Tabs({
   tabs,
@@ -53,35 +89,14 @@ export function Tabs({
         aria-label={label}
         className={track ? segmentStyles.track() : tabsStyles.underlineList}
       >
-        {tabs.map(({ value, label: title, disabled, icon, count, href, render }) => {
-          const link = render
-            ? cloneElement(render, href === undefined ? {} : { href })
-            : anchor(href);
-          return (
-            <BaseTabs.Tab
-              key={value}
-              value={value}
-              disabled={disabled}
-              {...(link ? { render: link, nativeButton: false } : {})}
-              className={
-                track ? segmentStyles.segment({ size, iconOnly: false }) : tabsStyles.underlineTab
-              }
-            >
-              {icon ? <Icon name={icon} /> : null}
-              {title}
-              {count === undefined ? null : <Count tone="accent">{count}</Count>}
-            </BaseTabs.Tab>
-          );
-        })}
+        {tabs.map(tab => (
+          <TabsItem key={tab.value} track={track} size={size} {...tab} />
+        ))}
         <BaseTabs.Indicator className={track ? segmentStyles.thumb : tabsStyles.underlineBar} />
       </BaseTabs.List>
-      {tabs.map(tab =>
-        tab.content === undefined ? null : (
-          <BaseTabs.Panel key={tab.value} value={tab.value} className={tabsStyles.panel}>
-            {tab.content}
-          </BaseTabs.Panel>
-        ),
-      )}
+      {tabs.map(tab => (
+        <TabsPanel key={tab.value} {...tab} />
+      ))}
     </BaseTabs.Root>
   );
 }

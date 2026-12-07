@@ -14,18 +14,22 @@ export type LegendProps = {
   note?: ReactNode;
 };
 
+function LegendItem({ label, color }: LegendEntry): ReactElement {
+  return (
+    <li className={legendStyles.item}>
+      <span className={`${legendStyles.swatch} ${seriesColorStyles.background[color]}`} />
+      {label}
+    </li>
+  );
+}
+
 /** Names a chart's series: a swatch and a name each, then an optional note. */
 export function Legend({ items, note }: LegendProps): ReactElement {
   return (
     <div className={legendStyles.legend}>
       <ul className={legendStyles.items}>
         {items.map((item, index) => (
-          <li key={index} className={legendStyles.item}>
-            <span
-              className={`${legendStyles.swatch} ${seriesColorStyles.background[item.color]}`}
-            />
-            {item.label}
-          </li>
+          <LegendItem key={index} {...item} />
         ))}
       </ul>
       {note === undefined ? null : <span className={legendStyles.note}>{note}</span>}
