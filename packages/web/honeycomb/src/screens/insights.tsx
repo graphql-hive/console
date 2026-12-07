@@ -31,7 +31,8 @@ import { Grid } from '../grid/grid';
 import { Link } from '../link/link';
 import { PageHead } from '../page-head/page-head';
 import { SegmentedControl } from '../segmented-control/segmented-control';
-import { Stat, type StatProps } from '../stat/stat';
+import { StatGroup } from '../stat-group/stat-group';
+import type { StatProps } from '../stat/stat';
 import { Table, type TableColumn, type TableSort } from '../table/table';
 import { TimeSeries, type TimeSeriesCell } from '../time-series/time-series';
 import { InsightsBar } from './insights-bar';
@@ -68,11 +69,7 @@ function InsightsBlock({ variant, ...block }: InsightsBlockProps): ReactElement 
 function Stats({ label, items }: { label: string; items: readonly StatProps[] }): ReactElement {
   return (
     <InsightsBlock variant="tray" label={label}>
-      <Grid columns={4} gap={6}>
-        {items.map(item => (
-          <Stat key={String(item.label)} {...item} />
-        ))}
-      </Grid>
+      <StatGroup items={items} />
     </InsightsBlock>
   );
 }

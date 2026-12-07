@@ -253,6 +253,7 @@ export { Sparkline, type SparklineProps } from './sparkline/sparkline';
 export { Steps, type StepEntry, type StepsProps } from './steps/steps';
 export { Stack, type StackProps } from './stack/stack';
 export { Stat, type StatProps, type StatTone } from './stat/stat';
+export { StatGroup, type StatGroupEntry, type StatGroupProps } from './stat-group/stat-group';
 export { Status, type StatusProps } from './status/status';
 export type { Space } from './styles/space';
 export {

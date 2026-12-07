@@ -5,7 +5,7 @@ import { clientShares, trafficStats } from '../fixtures/insights';
 import { blockLabels, cardStyleOptions } from '../fixtures/labels';
 import { Grid } from '../grid/grid';
 import { SegmentedControl } from '../segmented-control/segmented-control';
-import { Stat } from '../stat/stat';
+import { StatGroup } from '../stat-group/stat-group';
 import { Block, type BlockProps } from './block';
 import { foundationsStyles } from '../foundations/foundations.css';
 import { blockPreviewStyles } from './block.preview.css';
@@ -142,11 +142,7 @@ export const EdgeContent = createPreview(() => (
         description="How much the graph was used, and how much of that went well."
         footer={{ href: '#', children: 'Open Insights' }}
       >
-        <Grid columns={4} gap={6}>
-          {trafficStats.map(stat => (
-            <Stat key={stat.label} {...stat} />
-          ))}
-        </Grid>
+        <StatGroup items={trafficStats} />
       </Block>
       <Block
         label="Clients of the storefront-api project in production"

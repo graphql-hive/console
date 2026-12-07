@@ -83,6 +83,7 @@ export default defineConfig({
         { label: 'ChecksList' },
         { label: 'VersionList' },
         { label: 'MetricAlert' },
+        { label: 'StatGroup' },
       ],
     },
     {
