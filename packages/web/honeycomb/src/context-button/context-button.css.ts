@@ -40,13 +40,13 @@ export const contextButtonStyles = {
     layered({ ...typography.body, ...truncate, color: vars.text.secondary }),
   ]),
 
-  separator: style([
-    resetStyles.box,
-    layered({ ...typography.body, flex: 'none', color: vars.text.tertiary }),
-  ]),
-
   target: style([
     resetStyles.box,
-    layered({ ...typography.bodyStrong, ...truncate, color: vars.text.primary }),
+    layered({
+      ...typography.bodyStrong,
+      ...truncate,
+      color: vars.text.primary,
+      marginRight: vars.space[0.5],
+    }),
   ]),
 };

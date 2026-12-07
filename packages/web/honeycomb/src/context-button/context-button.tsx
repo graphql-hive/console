@@ -28,13 +28,16 @@ export const ContextButton = forwardRef<HTMLElement, ContextButtonProps>(functio
       <span className={contextButtonStyles.project}>{project}</span>
       {target ? (
         <>
-          <span className={contextButtonStyles.separator} aria-hidden>
-            ·
+          <span className={contextButtonStyles.targetIcon}>
+            <Icon name="caret-right" size={12} />
           </span>
           <span className={contextButtonStyles.targetIcon}>
             <Icon name="target" size={14} />
           </span>
           <span className={contextButtonStyles.target}>{target}</span>
+          <span className={contextButtonStyles.targetIcon}>
+            <Icon name="caret-right" size={12} />
+          </span>
           {graph ? <Tag tone="accent">{graph}</Tag> : null}
         </>
       ) : null}
