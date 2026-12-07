@@ -112,6 +112,7 @@ export { Legend, type LegendEntry, type LegendProps } from './legend/legend';
 export { Link, type LinkAction, type LinkKind, type LinkProps } from './link/link';
 export { Logo, type LogoProps } from './logo/logo';
 export { MarginNote, type MarginNoteProps } from './margin-note/margin-note';
+export { Members, type InvitationEntry, type MembersProps } from './members/members';
 export {
   Menu,
   MenuSectionHead,
