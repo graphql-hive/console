@@ -272,6 +272,7 @@ export { Tag, type TagProps } from './tag/tag';
 export { TargetList, type TargetEntry, type TargetListProps } from './target-list/target-list';
 export { Text, type TextProps, type TextTone, type TextVariant } from './text/text';
 export { Textarea, type TextareaProps } from './textarea/textarea';
+export { TicketList, type TicketEntry, type TicketListProps } from './ticket-list/ticket-list';
 export {
   TimeSeries,
   type TimeSeriesBand,
@@ -292,6 +293,7 @@ export {
   type ToastTone,
 } from './toast/toast';
 export { Toggle, type ToggleProps } from './toggle/toggle';
+export { TokenList, type TokenEntry, type TokenListProps } from './token-list/token-list';
 export { Tooltip, type TooltipProps } from './tooltip/tooltip';
 export {
   UserMenu,

@@ -290,7 +290,8 @@ rows link, hover or divide is made once:
   is its click target, the name underlines on hover and the focus ring goes around the row. The row
   is `position: relative`. `variant` picks the text style.
 - The entry type is `RowLink & { ... }`, so every list takes `href` and `render` the same way.
-- The list is `listStyles.list` and the row composes `listStyles.rule`.
+- The list is `listStyles.list` and the row composes `listStyles.rule`, or the list adds
+  `listStyles.spaced` when its rows are set apart by space with no hairline.
 
 ## Previews
 

@@ -88,6 +88,8 @@ export default defineConfig({
         { label: 'Latency' },
         { label: 'ErrorCodes' },
         { label: 'PlanUsage' },
+        { label: 'TokenList' },
+        { label: 'TicketList' },
       ],
     },
     {

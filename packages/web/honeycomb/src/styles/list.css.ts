@@ -10,6 +10,9 @@ export const listStyles = {
     layered({ display: 'flex', flexDirection: 'column', minWidth: 0, listStyle: 'none' }),
   ]),
 
+  /** Rows set apart by space alone, with no hairline. Goes on the list beside `list`. */
+  spaced: style(layered({ gap: vars.space[3.5] })),
+
   // On a row. `above` rules off every row from what is over it, the block's head included;
   // `between` only separates rows from each other.
   rule: styleVariants({

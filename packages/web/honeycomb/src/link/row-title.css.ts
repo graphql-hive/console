@@ -11,6 +11,7 @@ const faces = {
   heading: typography.heading,
   title: typography.title,
   bodyDense: typography.bodyDense,
+  codeSmall: typography.codeSmall,
 };
 
 const base = style([
