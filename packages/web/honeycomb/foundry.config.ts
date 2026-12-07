@@ -93,6 +93,8 @@ export default defineConfig({
         { label: 'ActionList' },
         { label: 'SubgraphList' },
         { label: 'CountSummary' },
+        { label: 'Operations' },
+        { label: 'FieldsTable' },
       ],
     },
     {

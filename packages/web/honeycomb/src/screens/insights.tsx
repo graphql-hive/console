@@ -1,11 +1,9 @@
 import { useState, type ReactElement } from 'react';
 import { Bars } from '../bars/bars';
 import { Block, type BlockProps } from '../block/block';
-import { formatCompact } from '../fixtures/charts';
 import {
   clientShares,
   clientVersionShares,
-  formatLatency,
   insightsHead,
   insightsOperations,
   latencyStats,
@@ -14,13 +12,14 @@ import {
 } from '../fixtures/insights';
 import { latencyChart, requestsChart, type LatencyChartOptions } from '../fixtures/insights-charts';
 import { blockLabels, cardStyleOptions } from '../fixtures/labels';
+import { operationColumns, operationKey } from '../fixtures/tables';
 import { Grid } from '../grid/grid';
 import { Link } from '../link/link';
 import { PageHead } from '../page-head/page-head';
 import { SegmentedControl } from '../segmented-control/segmented-control';
 import { StatGroup } from '../stat-group/stat-group';
 import type { StatProps } from '../stat/stat';
-import { Table, type TableColumn, type TableSort } from '../table/table';
+import { Table, type TableSort } from '../table/table';
 import { TimeSeries } from '../time-series/time-series';
 import { InsightsBar } from './insights-bar';
 import { insightsStyles } from './insights.css';
@@ -154,76 +153,6 @@ function Clients(): ReactElement {
   );
 }
 
-const operationKey = (row: InsightsOperation) => `${row.hash}_${row.name}`;
-const mostRequests = Math.max(...insightsOperations.map(row => row.requests));
-
-const latencyColumn = (key: 'p90' | 'p95' | 'p99'): TableColumn<InsightsOperation> => ({
-  key,
-  header: key,
-  align: 'end',
-  width: 72,
-  font: 'code',
-  sortable: true,
-  value: row => formatLatency(row[key]),
-});
-
-const operationColumns: TableColumn<InsightsOperation>[] = [
-  {
-    key: 'name',
-    header: 'Operation',
-    kind: 'operation',
-    sortable: true,
-    width: 'minmax(12rem, 1fr)',
-    operation: row => ({ hash: row.hash, name: row.name }),
-  },
-  {
-    key: 'kind',
-    header: 'Kind',
-    width: 90,
-    font: 'interface',
-    tone: 'secondary',
-    value: row => row.kind,
-  },
-  latencyColumn('p90'),
-  latencyColumn('p95'),
-  latencyColumn('p99'),
-  {
-    key: 'failureRate',
-    header: 'Failure rate',
-    align: 'end',
-    width: 96,
-    font: 'interface',
-    sortable: true,
-    tone: row => (row.failureRate >= 0.2 ? 'danger' : 'primary'),
-    value: row => `${row.failureRate.toFixed(2)}%`,
-  },
-  {
-    key: 'requests',
-    header: 'Requests',
-    align: 'end',
-    width: 96,
-    font: 'interface',
-    sortable: true,
-    value: row => formatCompact(row.requests),
-  },
-  {
-    key: 'impact',
-    header: 'Impact',
-    align: 'end',
-    width: 88,
-    font: 'interface',
-    sortable: true,
-    value: row => formatCompact(row.impact),
-  },
-  {
-    key: 'traffic',
-    header: 'Traffic',
-    kind: 'bar',
-    width: 140,
-    share: row => row.requests / mostRequests,
-  },
-];
-
 const sorted = (sort: TableSort): InsightsOperation[] => {
   const key = sort.key as keyof InsightsOperation;
   const way = sort.direction === 'asc' ? 1 : -1;
@@ -254,7 +183,7 @@ function Operations(): ReactElement {
       <Table
         label="Operations"
         density="comfortable"
-        columns={operationColumns}
+        columns={operationColumns()}
         rows={sorted(sort).slice(0, shown)}
         rowKey={operationKey}
         rowHref={row => `#${operationKey(row)}`}

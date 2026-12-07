@@ -1,5 +1,5 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
-import { style } from '@vanilla-extract/css';
+import { style, styleVariants } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
@@ -10,29 +10,35 @@ export const blockMessageStyles = {
   ]),
 
   // As tall as the body's first line, so the icon centers on it.
-  icon: style([
-    resetStyles.box,
-    layered({
-      display: 'flex',
-      flex: 'none',
-      alignItems: 'center',
-      height: typography.voiceBody.lineHeight,
-      color: vars.text.secondary,
-      selectors: { '&[data-kind="empty"]': { color: vars.text.tertiary } },
-    }),
-  ]),
+  icon: styleVariants(
+    { m: typography.voiceBody.lineHeight, s: typography.voiceBodyDense.lineHeight },
+    height => [
+      resetStyles.box,
+      layered({
+        display: 'flex',
+        flex: 'none',
+        alignItems: 'center',
+        height,
+        color: vars.text.secondary,
+        selectors: { '&[data-kind="empty"]': { color: vars.text.tertiary } },
+      }),
+    ],
+  ),
 
-  text: style([
+  text: styleVariants({ m: vars.space[1.5], s: vars.space[2] }, gap => [
     resetStyles.box,
     layered({
       display: 'flex',
       flex: 1,
       flexDirection: 'column',
       alignItems: 'start',
-      gap: vars.space[1.5],
+      gap,
       minWidth: 0,
     }),
   ]),
 
-  body: style([resetStyles.box, layered({ ...typography.voiceBody, color: vars.text.secondary })]),
+  body: styleVariants({ m: typography.voiceBody, s: typography.voiceBodyDense }, type => [
+    resetStyles.box,
+    layered({ ...type, color: vars.text.secondary }),
+  ]),
 };

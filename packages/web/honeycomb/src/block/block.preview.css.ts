@@ -22,6 +22,7 @@ export const blockPreviewStyles = {
   width: styleVariants({
     s: { width: '19.6875rem' },
     m: { width: '40.375rem' },
+    l: { width: '61.0625rem' },
     full: { width: '100%' },
   }),
 };

@@ -161,6 +161,16 @@ const hash = style([
   layered({ ...typography.codeSmall, flex: 'none', color: vars.text.tertiary }),
 ]);
 
+const signature = style([
+  resetStyles.box,
+  layered({ display: 'flex', alignItems: 'center', gap: vars.space[1], minWidth: 0 }),
+]);
+
+const signatureType = style([
+  resetStyles.box,
+  layered({ ...typography.codeSmall, flex: 'none', color: vars.syntax.type }),
+]);
+
 const fullWidth = style(layered({ width: '100%' }));
 
 const labels = style([
@@ -258,6 +268,8 @@ export const tableStyles = {
   text,
   operation,
   hash,
+  signature,
+  signatureType,
   fullWidth,
   labels,
   more,

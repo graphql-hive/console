@@ -57,6 +57,16 @@ export type TableColumn<Row> = ColumnBase &
         operation: (row: Row) => { hash: string; name: string };
       }
     | {
+        /** A schema field: its name, a colon and its type, as `User.legacyId : String`. */
+        kind: 'signature';
+        signature: (row: Row) => {
+          name: string;
+          type?: string;
+          /** `secondary` quiets the name, for a field nothing uses. */
+          tone?: 'primary' | 'secondary';
+        };
+      }
+    | {
         /** Up to two Code labels, then a count of the rest: "+3". */
         kind: 'labels';
         labels: (row: Row) => readonly TableLabel[];
@@ -185,6 +195,27 @@ function Cell<Row>({ column, row, rowId, density, selection, link }: CellProps<R
     );
   }
 
+  if (column.kind === 'signature') {
+    const { name, type, tone = 'primary' } = column.signature(row);
+    return (
+      <div role="cell" className={cell}>
+        {linked(
+          <span className={tableStyles.signature}>
+            <span className={tableStyles.text({ font: 'code', density: 'compact', tone })}>
+              {name}
+            </span>
+            {type === undefined ? null : (
+              <>
+                <span className={tableStyles.hash}>:</span>
+                <span className={tableStyles.signatureType}>{type}</span>
+              </>
+            )}
+          </span>,
+        )}
+      </div>
+    );
+  }
+
   if (column.kind === 'labels') {
     const labels = column.labels(row);
     return (
@@ -287,7 +318,10 @@ type RowProps<Row> = Pick<TableProps<Row>, 'columns' | 'rowKey' | 'rowHref' | 'r
 };
 
 const holdsLink = (column: TableColumn<never>): boolean =>
-  column.kind === undefined || column.kind === 'text' || column.kind === 'operation';
+  column.kind === undefined ||
+  column.kind === 'text' ||
+  column.kind === 'operation' ||
+  column.kind === 'signature';
 
 function Row<Row>({
   columns,

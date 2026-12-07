@@ -11,6 +11,8 @@ export type BlockMessageProps = {
    * person, and `unavailable` can't work here at all.
    */
   kind?: BlockMessageKind;
+  /** `s` is a quieter note beside content that still shows, such as above a table. */
+  size?: 'm' | 's';
   /** `empty` has no icon unless this is on. The other kinds always have theirs. */
   icon?: boolean;
   /** One link under the sentence: the way forward. `kind` is `internal` unless given. */
@@ -31,6 +33,7 @@ const icons: Record<BlockMessageKind, IconName> = {
 /** What a block says in place of its content: a sentence in the voice face and one way forward. */
 export function BlockMessage({
   kind = 'empty',
+  size = 'm',
   icon = kind !== 'empty',
   action,
   actionRef,
@@ -39,12 +42,12 @@ export function BlockMessage({
   return (
     <div className={blockMessageStyles.message} role={kind === 'error' ? 'alert' : 'status'}>
       {icon ? (
-        <span className={blockMessageStyles.icon} data-kind={kind}>
+        <span className={blockMessageStyles.icon[size]} data-kind={kind}>
           <Icon name={icons[kind]} />
         </span>
       ) : null}
-      <div className={blockMessageStyles.text}>
-        <p className={blockMessageStyles.body}>{children}</p>
+      <div className={blockMessageStyles.text[size]}>
+        <p className={blockMessageStyles.body[size]}>{children}</p>
         {action ? <ActionLink ref={actionRef} kind={action.kind} action={action} /> : null}
       </div>
     </div>
