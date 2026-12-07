@@ -292,3 +292,4 @@ export {
   type UserMenuProps,
   type UserMenuTheme,
 } from './user-menu/user-menu';
+export { VersionList, type VersionEntry, type VersionListProps } from './version-list/version-list';

@@ -81,6 +81,7 @@ export default defineConfig({
         { label: 'Members' },
         { label: 'AttentionList' },
         { label: 'ChecksList' },
+        { label: 'VersionList' },
       ],
     },
     {
