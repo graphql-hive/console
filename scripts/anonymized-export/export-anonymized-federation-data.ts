@@ -367,21 +367,28 @@ async function fetchTopOperations(
   `;
   return clickhouse(
     sql`
-      SELECT "hash", sum("count") AS "count", argMax("target", "count") AS "target"
+      -- ClickHouse aliases are visible in the whole SELECT, so none of them may reuse a column
+      -- name used inside an aggregate (\`sum("count") AS "count"\` would nest aggregates).
+      SELECT
+        "hash"
+        , sum("target_total") AS "operation_total"
+        , argMax("target_id", "target_total") AS "top_target"
       FROM (
-        SELECT "hash", "target", sum("total") AS "count"
+        SELECT "hash", "target" AS "target_id", sum("total") AS "target_total"
         FROM (
           ${daily('operations_daily')}
           UNION ALL
           ${daily('subscription_operations_daily')}
         )
-        GROUP BY "hash", "target"
+        GROUP BY "hash", "target_id"
       )
       GROUP BY "hash"
-      ORDER BY "count" DESC, "hash" ASC
+      ORDER BY "operation_total" DESC, "hash" ASC
       LIMIT ${sql.raw(String(limit))}
     `,
-    z.object({ hash: z.string(), count, target: z.string() }),
+    z
+      .object({ hash: z.string(), operation_total: count, top_target: z.string() })
+      .transform(row => ({ hash: row.hash, count: row.operation_total, target: row.top_target })),
   );
 }
 
@@ -394,21 +401,28 @@ async function fetchOperationDetails(
     sql`
       SELECT
         "hash"
-        , any("name") AS "name"
+        , any("name") AS "operation_name"
         , any("operation_kind") AS "kind"
-        , any("body") AS "body"
+        , any("body") AS "operation_body"
       FROM "operation_collection"
       PREWHERE
         "target" IN (${sql.array(targetIds, 'String')})
         AND "hash" IN (${sql.longArray(hashes, 'String')})
       GROUP BY "hash"
     `,
-    z.object({
-      hash: z.string(),
-      name: z.string(),
-      kind: z.string(),
-      body: z.string(),
-    }),
+    z
+      .object({
+        hash: z.string(),
+        operation_name: z.string(),
+        kind: z.string(),
+        operation_body: z.string(),
+      })
+      .transform(row => ({
+        hash: row.hash,
+        name: row.operation_name,
+        kind: row.kind,
+        body: row.operation_body,
+      })),
   );
 }
 
