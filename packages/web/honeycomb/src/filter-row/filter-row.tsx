@@ -1,0 +1,184 @@
+import type { ReactElement, ReactNode } from 'react';
+import { Button, type ButtonAction } from '../button/button';
+import { Count } from '../count/count';
+import { Icon, type IconName } from '../icon/icon';
+import { Popover } from '../popover/popover';
+import { Tooltip } from '../tooltip/tooltip';
+import { filterRowStyles } from './filter-row.css';
+
+export type FilterRowLabels = {
+  /** Names the row for assistive technology: "Filters". */
+  row: string;
+  /** The button that starts the row: "Filter". */
+  filter: string;
+  /** Names a chip's clear button: `name => "Remove the Client filter"`. */
+  remove: (name: string) => string;
+};
+
+/** What a chip or the Filter button opens, and its open state when the host keeps it. */
+export type FilterPanel = {
+  content: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
+
+export type FilterChipProps = {
+  /** Must be unique in the row. */
+  id: string;
+  /** What is filtered: "Client". Shown before the value, or in a tooltip when the chip has an `icon`. */
+  name: string;
+  /** Stands in for the name. Figma gives one to Operation, Client, Field, Subgraph, Schema and the date range. */
+  icon?: IconName;
+  /** "is" or "is not", for a filter that can exclude. */
+  operator?: ReactNode;
+  /** What it is narrowed to: one value, or a count such as "3 operations". */
+  value: ReactNode;
+  /** Clears the filter. Leave it out for one that is always there, such as the date range. */
+  onRemove?: () => void;
+  /** Makes the value a button that opens this, for a filter with several values, a range or a date. */
+  panel?: FilterPanel;
+};
+
+export type FilterRowProps = {
+  labels: FilterRowLabels;
+  /** One chip per filter in use, after the Filter button, in this order. */
+  filters: readonly FilterChipProps[];
+  /** What the Filter button opens. */
+  menu?: FilterPanel;
+  /** How many filters are in use, beside the Filter button's label. */
+  count?: ReactNode;
+  /** The saved filter that is on. Its name takes the Filter button's place and still opens `menu`. */
+  saved?: { name: ReactNode; onRemove: () => void };
+  /** A button after the chips, such as Save filter. */
+  action?: ButtonAction;
+};
+
+function Separator(): ReactElement {
+  return <span className={filterRowStyles.separator} aria-hidden />;
+}
+
+type OpensProps = { label: string; panel?: FilterPanel; trigger: ReactElement };
+
+function Opens({ label, panel, trigger }: OpensProps): ReactElement {
+  return panel ? (
+    <Popover
+      kind="panel"
+      label={label}
+      trigger={trigger}
+      open={panel.open}
+      onOpenChange={panel.onOpenChange}
+    >
+      {panel.content}
+    </Popover>
+  ) : (
+    trigger
+  );
+}
+
+type ClearProps = { label: string; onClick: () => void };
+
+function Clear({ label, onClick }: ClearProps): ReactElement {
+  return (
+    <>
+      <Separator />
+      <button type="button" className={filterRowStyles.clear} aria-label={label} onClick={onClick}>
+        <Icon name="x" size={14} />
+      </button>
+    </>
+  );
+}
+
+function Chip({ chip, labels }: { chip: FilterChipProps; labels: FilterRowLabels }): ReactElement {
+  const { name, icon, operator, value, onRemove, panel } = chip;
+  const text = <span className={filterRowStyles.text}>{value}</span>;
+
+  return (
+    <div className={filterRowStyles.chip} role="group" aria-label={name}>
+      {icon ? (
+        <Tooltip content={name}>
+          <span className={filterRowStyles.key}>
+            <Icon name={icon} size={14} />
+          </span>
+        </Tooltip>
+      ) : (
+        <span className={filterRowStyles.key}>{name}</span>
+      )}
+      <Separator />
+      {operator ? (
+        <>
+          <span className={filterRowStyles.key}>{operator}</span>
+          <Separator />
+        </>
+      ) : null}
+      {panel ? (
+        <Opens
+          label={name}
+          panel={panel}
+          trigger={
+            <button type="button" className={filterRowStyles.valueButton}>
+              {text}
+              <span className={filterRowStyles.caret}>
+                <Icon name="caret-down" size={12} />
+              </span>
+            </button>
+          }
+        />
+      ) : (
+        <span className={filterRowStyles.value}>{text}</span>
+      )}
+      {onRemove ? <Clear label={labels.remove(name)} onClick={onRemove} /> : null}
+    </div>
+  );
+}
+
+/**
+ * The filters of a page: the Filter button, then a chip for each filter in use. It goes in the
+ * `leading` of a Controls row. A filter shows a chip only while it narrows the results.
+ */
+export function FilterRow({
+  labels,
+  filters,
+  menu,
+  count,
+  saved,
+  action,
+}: FilterRowProps): ReactElement {
+  return (
+    <div className={filterRowStyles.row} role="group" aria-label={labels.row}>
+      {saved ? (
+        <div className={filterRowStyles.chip}>
+          <Opens
+            label={labels.filter}
+            panel={menu}
+            trigger={
+              <button type="button" className={filterRowStyles.valueButton}>
+                <span className={filterRowStyles.text}>{saved.name}</span>
+              </button>
+            }
+          />
+          <Clear label={labels.remove(String(saved.name))} onClick={saved.onRemove} />
+        </div>
+      ) : (
+        <Opens
+          label={labels.filter}
+          panel={menu}
+          trigger={
+            <button type="button" className={filterRowStyles.button}>
+              <Icon name="funnel-simple" size={14} />
+              {labels.filter}
+              {count === undefined ? null : <Count tone="accent">{count}</Count>}
+            </button>
+          }
+        />
+      )}
+      {filters.map(chip => (
+        <Chip key={chip.id} chip={chip} labels={labels} />
+      ))}
+      {action ? (
+        <Button variant={action.variant ?? 'secondary'} size="sm" {...action}>
+          {action.label}
+        </Button>
+      ) : null}
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 import type { ActivityPanelLabels } from '../activity-panel/activity-panel';
 import type { CommandMenuLabels } from '../command-menu/command-menu';
 import type { FeedbackFormLabels } from '../feedback-panel/feedback-form';
+import type { FilterRowLabels } from '../filter-row/filter-row';
 import type { NavigatorLabels } from '../navigator/navigator';
 import type { NavigatorPinsLabels } from '../navigator/pins';
 import type { PageToolbarLabels } from '../page-toolbar/page-toolbar';
@@ -230,4 +231,10 @@ export const navigatorPinsLabels: NavigatorPinsLabels = {
     cancel: 'Cancel',
     confirm: 'Delete group',
   },
+};
+
+export const filterRowLabels: FilterRowLabels = {
+  row: 'Filters',
+  filter: 'Filter',
+  remove: name => `Remove the ${name} filter`,
 };
