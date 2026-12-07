@@ -1,13 +1,14 @@
 /**
  * Exports anonymized federation data, grouped by project:
  *
- * 1. every federation schema version published in the last `--days` days (contract versions
- *    excluded), with its supergraph and public API schema,
+ * 1. every federation schema version published in the last `--days` days by a target that uses
+ *    Hive's native composition (no legacy Federation v1 or external composition; contract
+ *    versions excluded), with its supergraph and public API schema,
  * 2. the subgraph schemas of those versions. A version references every subgraph, but most
  *    subgraphs don't change between versions, so each schema log entry is fetched and written
  *    once and versions reference it by id,
  * 3. the top `--operations` operations of each of those projects over the same period, ranked by
- *    request count across all targets of the project.
+ *    request count across the project's native-composition targets.
  *
  * Everything goes through `anonymize-graphql.ts` with the key from HIVE_ANON_KEY. Use the same key
  * for every export that has to line up. Ids (organization, project, target, version, schema log,
@@ -197,6 +198,25 @@ const VersionRow = z.object({
 });
 type VersionRow = z.infer<typeof VersionRow>;
 
+/**
+ * Targets composed by Hive's own composition (`@theguild/federation-composition`), mirroring
+ * `checkProjectNativeFederationSupport`: a federation project with native federation enabled
+ * (NULL means legacy), and a target the organization hasn't forced back to legacy composition.
+ * Native takes precedence over external composition, and enabling either one disables the other,
+ * so projects with external composition are excluded as well.
+ *
+ * Expects `"t"` (targets), `"p"` (projects) and `"o"` (organizations) in scope. This reflects the
+ * current settings, not the ones at the time a version was composed.
+ */
+const nativeCompositionTarget = psql`
+  "p"."type" = 'FEDERATION'
+  AND "p"."native_federation" IS TRUE
+  AND NOT (
+    COALESCE("o"."feature_flags" -> 'forceLegacyCompositionInTargets', '[]'::jsonb)
+      @> to_jsonb("t"."id"::text)
+  )
+`;
+
 async function fetchVersions(pg: PostgresDatabasePool, days: number, projectIds: string[]) {
   const rows = await pg.any(psql`/* exportFederationVersions */
     SELECT
@@ -209,8 +229,9 @@ async function fetchVersions(pg: PostgresDatabasePool, days: number, projectIds:
     FROM "schema_versions" AS "sv"
     INNER JOIN "targets" AS "t" ON "t"."id" = "sv"."target_id"
     INNER JOIN "projects" AS "p" ON "p"."id" = "t"."project_id"
+    INNER JOIN "organizations" AS "o" ON "o"."id" = "p"."org_id"
     WHERE
-      "p"."type" = 'FEDERATION'
+      ${nativeCompositionTarget}
       AND "sv"."source_schema_version_id" IS NULL
       AND "sv"."created_at" >= now() - make_interval(days => ${days})
       ${projectIds.length ? psql`AND "p"."id" = ANY(${psql.array(projectIds, 'uuid')})` : psql``}
@@ -291,7 +312,13 @@ async function fetchSubgraphSdls(pg: PostgresDatabasePool, schemaLogIds: string[
 
 async function fetchTargetIds(pg: PostgresDatabasePool, projectId: string) {
   const rows = await pg.anyFirst(psql`/* exportFederationTargets */
-    SELECT "id" FROM "targets" WHERE "project_id" = ${projectId}
+    SELECT "t"."id"
+    FROM "targets" AS "t"
+    INNER JOIN "projects" AS "p" ON "p"."id" = "t"."project_id"
+    INNER JOIN "organizations" AS "o" ON "o"."id" = "p"."org_id"
+    WHERE
+      "t"."project_id" = ${projectId}
+      AND ${nativeCompositionTarget}
   `);
   return z.array(z.string()).parse(rows);
 }
@@ -631,7 +658,7 @@ async function main() {
       versionsByProject.set(version.projectId, list);
     }
     console.log(
-      `${versions.length} federation schema versions in ${versionsByProject.size} projects (last ${options.days} days)`,
+      `${versions.length} native-composition schema versions in ${versionsByProject.size} projects (last ${options.days} days)`,
     );
 
     const totals = {
@@ -672,6 +699,7 @@ async function main() {
       generatedAt: new Date().toISOString(),
       days: options.days,
       operationsPerProject: options.operationsPerProject,
+      composition: 'native',
       projects: versionsByProject.size,
       ...totals,
       failures,
