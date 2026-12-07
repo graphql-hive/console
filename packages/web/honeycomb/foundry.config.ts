@@ -80,6 +80,7 @@ export default defineConfig({
         { label: 'TargetList' },
         { label: 'Members' },
         { label: 'AttentionList' },
+        { label: 'ChecksList' },
       ],
     },
     {

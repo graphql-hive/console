@@ -25,6 +25,7 @@ export { Block, type BlockContentProps, type BlockProps } from './block/block';
 export { type BlockSkeletonKind } from './block/block-skeleton';
 export { Card, type CardProps } from './card/card';
 export { Checkbox, type CheckboxProps } from './checkbox/checkbox';
+export { ChecksList, type CheckEntry, type ChecksListProps } from './checks-list/checks-list';
 export { CodeLabel, type CodeLabelProps, type CodeLabelTone } from './code-label/code-label';
 export {
   CommandMenu,
