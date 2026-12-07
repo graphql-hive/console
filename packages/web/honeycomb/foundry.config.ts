@@ -158,7 +158,10 @@ export default defineConfig({
         { label: 'FilterAReport' },
       ],
     },
-    { label: 'Screens', children: [{ label: 'Shell' }, { label: 'Layouts' }] },
+    {
+      label: 'Screens',
+      children: [{ label: 'Shell' }, { label: 'Layouts' }, { label: 'InsightsBlocks' }],
+    },
     {
       label: 'Forms',
       children: [

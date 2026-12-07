@@ -238,3 +238,35 @@ export const insightsOperations: InsightsOperation[] = (() => {
   }
   return rows;
 })();
+
+/** Figma's Block / Insights / Versions: one client's requests by the version that sent them. */
+export const versionShares = [
+  { label: '2.4.1', sub: 'newest', value: '41%', share: 0.41 },
+  { label: '2.4.0', value: '33%', share: 0.33 },
+  { label: '2.3.2', value: '14%', share: 0.14 },
+  { label: '2.1.0', sub: 'oldest still calling', value: '8%', share: 0.08 },
+];
+
+/** Figma's Block / Insights / Operation: the text of one operation, by kind. */
+export const operationBodies = {
+  query: `query MemberList($organizationSlug: String!) {
+  organization(slug: $organizationSlug) {
+    members {
+      id
+      fullName
+    }
+  }
+}`,
+  mutation: `mutation UpdateProfile($input: UpdateMeInput!) {
+  updateMe(input: $input) {
+    id
+    fullName
+  }
+}`,
+  subscription: `subscription MemberAdded($organizationSlug: String!) {
+  memberAdded(organizationSlug: $organizationSlug) {
+    id
+    fullName
+  }
+}`,
+};

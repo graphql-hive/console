@@ -1,205 +1,16 @@
-import { useState, type ReactElement } from 'react';
-import { Bars } from '../bars/bars';
-import { Block, type BlockProps } from '../block/block';
-import {
-  clientShares,
-  clientVersionShares,
-  insightsHead,
-  insightsOperations,
-  latencyStats,
-  trafficStats,
-  type InsightsOperation,
-} from '../fixtures/insights';
-import { latencyChart, requestsChart, type LatencyChartOptions } from '../fixtures/insights-charts';
-import { blockLabels, cardStyleOptions } from '../fixtures/labels';
-import { operationColumns, operationKey } from '../fixtures/tables';
+import type { ReactElement } from 'react';
+import { insightsHead } from '../fixtures/insights';
 import { Grid } from '../grid/grid';
-import { Link } from '../link/link';
 import { PageHead } from '../page-head/page-head';
-import { SegmentedControl } from '../segmented-control/segmented-control';
-import { StatGroup } from '../stat-group/stat-group';
-import type { StatProps } from '../stat/stat';
-import { Table, type TableSort } from '../table/table';
-import { TimeSeries } from '../time-series/time-series';
 import { InsightsBar } from './insights-bar';
-import { insightsStyles } from './insights.css';
-
-type InsightsBlockProps = Pick<BlockProps, 'label' | 'control' | 'description' | 'children'> & {
-  /** The card style the block starts in. The pencil in its head changes it. */
-  variant: NonNullable<BlockProps['variant']>;
-};
-
-// A block of the page, with the Card style menu behind its pencil.
-function InsightsBlock({ variant, ...block }: InsightsBlockProps): ReactElement {
-  const [style, setStyle] = useState<string>(variant);
-  return (
-    <Block
-      {...block}
-      variant={style as BlockProps['variant']}
-      edit={{
-        label: blockLabels.edit(block.label),
-        items: [
-          {
-            type: 'radio',
-            label: blockLabels.cardStyle,
-            value: style,
-            onValueChange: setStyle,
-            options: cardStyleOptions,
-          },
-        ],
-      }}
-    />
-  );
-}
-
-function Stats({ label, items }: { label: string; items: readonly StatProps[] }): ReactElement {
-  return (
-    <InsightsBlock variant="tray" label={label}>
-      <StatGroup items={items} />
-    </InsightsBlock>
-  );
-}
-
-function Requests(): ReactElement {
-  const [unit, setUnit] = useState('requests');
-  const [view, setView] = useState('line');
-  return (
-    <InsightsBlock
-      variant="panel"
-      label="Requests over time"
-      control={
-        <div className={insightsStyles.controls}>
-          <SegmentedControl
-            aria-label="Count"
-            size="sm"
-            value={unit}
-            onValueChange={setUnit}
-            options={[
-              { value: 'requests', label: 'Requests' },
-              { value: 'minute', label: 'Per minute' },
-            ]}
-          />
-          <SegmentedControl
-            aria-label="Chart"
-            size="sm"
-            value={view}
-            onValueChange={setView}
-            options={[
-              { value: 'line', label: 'Line' },
-              { value: 'bars', label: 'Bars' },
-            ]}
-          />
-        </div>
-      }
-    >
-      <TimeSeries
-        {...requestsChart({ unit: unit as 'requests' | 'minute', view: view as 'line' | 'bars' })}
-      />
-    </InsightsBlock>
-  );
-}
-
-function Latency(): ReactElement {
-  const [view, setView] = useState('line');
-  return (
-    <InsightsBlock
-      variant="open"
-      label="Latency"
-      description="How long operations took, by percentile. p99 is the slowest 1 in 100 requests, where users notice first."
-      control={
-        <SegmentedControl
-          aria-label="Chart"
-          size="sm"
-          value={view}
-          onValueChange={setView}
-          options={[
-            { value: 'line', label: 'Line' },
-            { value: 'histogram', label: 'Histogram' },
-            { value: 'heatmap', label: 'Heatmap' },
-          ]}
-        />
-      }
-    >
-      <TimeSeries {...latencyChart({ view: view as LatencyChartOptions['view'] })} height="fill" />
-    </InsightsBlock>
-  );
-}
-
-function Clients(): ReactElement {
-  const [view, setView] = useState('clients');
-  return (
-    <InsightsBlock
-      variant="open"
-      label="Clients"
-      description="Share of requests by client name. Send a name and version with each request to tell them apart."
-      control={
-        <SegmentedControl
-          aria-label="Group by"
-          size="sm"
-          value={view}
-          onValueChange={setView}
-          options={[
-            { value: 'clients', label: 'Clients' },
-            { value: 'versions', label: 'Versions' },
-          ]}
-        />
-      }
-    >
-      <Bars items={view === 'versions' ? clientVersionShares : clientShares} />
-      <div>
-        <Link href="#">All 21 clients</Link>
-      </div>
-    </InsightsBlock>
-  );
-}
-
-const sorted = (sort: TableSort): InsightsOperation[] => {
-  const key = sort.key as keyof InsightsOperation;
-  const way = sort.direction === 'asc' ? 1 : -1;
-  return [...insightsOperations].sort((a, b) => {
-    const left = a[key];
-    const right = b[key];
-    return (
-      way *
-      (typeof left === 'number' && typeof right === 'number'
-        ? left - right
-        : String(left).localeCompare(String(right)))
-    );
-  });
-};
-
-function Operations(): ReactElement {
-  const [sort, setSort] = useState<TableSort>({ key: 'requests', direction: 'desc' });
-  const [shown, setShown] = useState(8);
-  const total = insightsOperations.length;
-  const more = Math.min(25, total - shown);
-
-  return (
-    <InsightsBlock
-      variant="tray"
-      label="Operations"
-      description="Sorted by requests. Impact is requests × p95, so it ranks what’s worth making faster. Click a row to see its clients, latency and the fields it touches."
-    >
-      <Table
-        label="Operations"
-        density="comfortable"
-        columns={operationColumns()}
-        rows={sorted(sort).slice(0, shown)}
-        rowKey={operationKey}
-        rowHref={row => `#${operationKey(row)}`}
-        sort={sort}
-        onSortChange={setSort}
-        footer={{
-          text: `Showing ${shown} of ${total}`,
-          action:
-            more > 0
-              ? { label: `Show ${more} more`, onClick: () => setShown(shown + more) }
-              : undefined,
-        }}
-      />
-    </InsightsBlock>
-  );
-}
+import {
+  ClientsBlock,
+  LatencyBlock,
+  LatencyStatsBlock,
+  OperationsBlock,
+  RequestsBlock,
+  TrafficBlock,
+} from './insights-blocks';
 
 /** The head of the Insights page. */
 export const insightsPageHead = (
@@ -218,15 +29,15 @@ export function InsightsBlocks(): ReactElement {
   return (
     <>
       <Grid columns={2} gap={8}>
-        <Stats label="Traffic" items={trafficStats} />
-        <Stats label="Latency & errors" items={latencyStats} />
+        <TrafficBlock />
+        <LatencyStatsBlock />
       </Grid>
-      <Requests />
+      <RequestsBlock />
       <Grid columns={2} gap={8}>
-        <Latency />
-        <Clients />
+        <LatencyBlock />
+        <ClientsBlock />
       </Grid>
-      <Operations />
+      <OperationsBlock />
     </>
   );
 }

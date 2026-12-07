@@ -130,6 +130,13 @@ export const fieldOperations: FieldOperation[] = [
   },
 ];
 
+/** Figma's Block / Insights / Client operations: what one client sent, with its share of the client's requests. */
+export const clientOperations: FieldOperation[] = [
+  { ...fieldOperations[0]!, requests: '61.4K', ofTotal: '42%' },
+  { ...fieldOperations[1]!, requests: '44.1K', ofTotal: '30%' },
+  { ...fieldOperations[2]!, requests: '12.3K', ofTotal: '8%' },
+];
+
 const operationCell: TableColumn<FieldOperation> = {
   key: 'name',
   header: 'Operation',
