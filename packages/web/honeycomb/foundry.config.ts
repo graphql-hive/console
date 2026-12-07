@@ -121,6 +121,7 @@ export default defineConfig({
         { label: 'ShortcutsList' },
         { label: 'Menu' },
         { label: 'MenuTabs' },
+        { label: 'AuditLogExport' },
       ],
     },
     {

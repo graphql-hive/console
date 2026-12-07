@@ -101,3 +101,17 @@ export const rangeLabel = (range: DateRangeText): string =>
   (/^now-(\d+)([mhdwMy])$/.test(range.from) && range.to === 'now'
     ? last(Number(/\d+/.exec(range.from)![0]), range.from.slice(-1)).label
     : `${range.from} to ${range.to}`);
+
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** A day as the Audit log export writes it: "1 Nov 2026". */
+export const toShortDateText = (date: Date): string =>
+  `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+
+export const fromShortDateText = (text: string): Date | undefined => {
+  const typed = /^(\d{1,2}) ([A-Za-z]{3}) (\d{4})$/.exec(text.trim());
+  const month = typed
+    ? months.findIndex(name => name.toLowerCase() === typed[2]!.toLowerCase())
+    : -1;
+  return typed && month !== -1 ? new Date(Number(typed[3]), month, Number(typed[1])) : undefined;
+};

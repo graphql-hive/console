@@ -285,3 +285,22 @@ export const cardStyleOptions = [
   { value: 'panel', label: 'Panel' },
   { value: 'tray', label: 'Tray' },
 ];
+
+/** The wording of Figma's Audit log export panel. */
+export const auditExportLabels = {
+  title: 'Export audit log',
+  subtitle: (organization: string) => `A CSV of every recorded action in ${organization}.`,
+  range: 'Range',
+  ranges: [
+    { value: '7d', label: '7d' },
+    { value: '30d', label: '30d' },
+    { value: 'month', label: 'This month' },
+    { value: 'custom', label: 'Custom' },
+  ],
+  from: 'From',
+  to: 'To',
+  hint: 'We’ll also email you the link.',
+  dateMissing: 'Enter a date.',
+  pickOnCalendar: (field: string) => `Pick ${field} on a calendar`,
+  labels: { cancel: 'Cancel', submit: 'Export CSV' },
+};
