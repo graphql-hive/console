@@ -3,7 +3,7 @@ are live. Wide draws real blocks; the blocks of Article and Rail are stand-ins.
 
 - **Wide** is Insights for a target: a statement Page head, a Controls row in the bar, two trays of
   Stats, Requests over time in a panel, Latency and Clients side by side, and the Operations table.
-  The filter and the range in the bar are stand-ins until Filters are built.
+  The filters and the range in the bar work; Flows/FilterAReport walks through them.
 - **Article** is the page a project opens on: a hero Page head with a name, the page's main action
   in the PageToolbar, MarginNotes beside the column, and a block-size Empty state.
 - **Rail** is the schema: a Controls row across both columns, an index in the rail and one section

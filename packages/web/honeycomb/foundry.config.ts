@@ -114,7 +114,12 @@ export default defineConfig({
     },
     {
       label: 'Flows',
-      children: [{ label: 'MovingAround' }, { label: 'Tasks' }, { label: 'MultiStepForm' }],
+      children: [
+        { label: 'MovingAround' },
+        { label: 'Tasks' },
+        { label: 'MultiStepForm' },
+        { label: 'FilterAReport' },
+      ],
     },
     { label: 'Screens', children: [{ label: 'Shell' }, { label: 'Layouts' }] },
     {

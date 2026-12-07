@@ -1,0 +1,16 @@
+import { createPreview, type NavPath } from 'react-foundry';
+import { PageWide } from '../page/page';
+import { FixtureShell } from '../screens/fixture-shell';
+import { insightsBar, InsightsBlocks, insightsPageHead } from '../screens/insights';
+
+export const nav: NavPath = 'Flows/FilterAReport';
+
+export const Insights = createPreview(() => (
+  <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Overview' }}>
+    {chrome => (
+      <PageWide {...chrome} head={insightsPageHead} bar={insightsBar}>
+        <InsightsBlocks />
+      </PageWide>
+    )}
+  </FixtureShell>
+));

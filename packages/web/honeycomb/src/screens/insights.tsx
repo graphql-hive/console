@@ -1,9 +1,6 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { Bars } from '../bars/bars';
-import { Button } from '../button/button';
 import { Card, type CardProps } from '../card/card';
-import { ControlsRow } from '../controls-row/controls-row';
-import { DropdownButton } from '../dropdown-button/dropdown-button';
 import {
   dayTicks,
   formatCompact,
@@ -38,9 +35,8 @@ import { Stat, type StatProps } from '../stat/stat';
 import { Table, type TableColumn, type TableSort } from '../table/table';
 import { Text } from '../text/text';
 import { TimeSeries, type TimeSeriesCell } from '../time-series/time-series';
+import { InsightsBar } from './insights-bar';
 import { insightsStyles } from './insights.css';
-
-const noop = () => {};
 
 type BlockProps = {
   variant: CardProps['variant'];
@@ -421,26 +417,8 @@ export const insightsPageHead = (
   />
 );
 
-/** The controls of the Insights page. The filter and the range are stand-ins until Filters are built. */
-export const insightsBar = (
-  <ControlsRow
-    leading={
-      <>
-        <Button variant="secondary" size="sm" icon="funnel-simple" onClick={noop}>
-          Filter
-        </Button>
-        <DropdownButton size="sm" icon="calendar-blank">
-          Last 7 days
-        </DropdownButton>
-      </>
-    }
-    trailing={
-      <Text variant="help" tone="tertiary">
-        {insightsHead.compared}
-      </Text>
-    }
-  />
-);
+/** The controls of the Insights page. */
+export const insightsBar = <InsightsBar />;
 
 /** The blocks of the Insights page for a target, on fixture data. Not a component to ship. */
 export function InsightsBlocks(): ReactElement {

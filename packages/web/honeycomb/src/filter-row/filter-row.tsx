@@ -1,4 +1,4 @@
-import { useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { Button, type ButtonAction } from '../button/button';
 import { Count } from '../count/count';
 import { Icon, type IconName } from '../icon/icon';
@@ -176,9 +176,39 @@ export function FilterRow({
   action,
 }: FilterRowProps): ReactElement {
   const savedChip = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLDivElement>(null);
+  const focusWithin = useRef(false);
+  const isSaved = saved !== undefined;
+  const hasAction = action !== undefined;
+  const chips = filters.length;
+  const before = useRef({ isSaved, hasAction, chips });
+
+  // Saving, picking a saved filter or removing a chip takes away the button that had the focus.
+  // Keep it in the row.
+  useEffect(() => {
+    const was = before.current;
+    const gone = was.isSaved !== isSaved || (was.hasAction && !hasAction) || chips < was.chips;
+    before.current = { isSaved, hasAction, chips };
+    if (gone && focusWithin.current && document.activeElement === document.body) {
+      row.current?.querySelector('button')?.focus();
+    }
+  }, [isSaved, hasAction, chips]);
 
   return (
-    <div className={filterRowStyles.row} role="group" aria-label={labels.row}>
+    <div
+      ref={row}
+      className={filterRowStyles.row}
+      role="group"
+      aria-label={labels.row}
+      onFocus={() => {
+        focusWithin.current = true;
+      }}
+      onBlur={event => {
+        if (event.relatedTarget) {
+          focusWithin.current = false;
+        }
+      }}
+    >
       {saved ? (
         <div ref={savedChip} className={filterRowStyles.chip}>
           <Opens
