@@ -73,7 +73,7 @@ export default defineConfig({
         { label: 'Accordion' },
       ],
     },
-    { label: 'Blocks', children: [{ label: 'ProjectList' }] },
+    { label: 'Blocks', children: [{ label: 'ProjectList' }, { label: 'TargetList' }] },
     {
       label: 'Feedback',
       children: [

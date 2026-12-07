@@ -44,7 +44,7 @@ export const pageToolbarLabels: PageToolbarLabels = {
 
 export const pinButtonLabels: PinButtonLabels = {
   pin: 'Pin page',
-  unpin: 'Unpin page',
+  unpin: 'Unpin',
   ungrouped: 'Ungrouped',
   pinned: 'Pinned',
   pinnedTo: group => `Pinned to ${group}`,

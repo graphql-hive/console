@@ -255,6 +255,7 @@ export {
 } from './table/table';
 export { Tabs, type TabEntry, type TabsProps } from './tabs/tabs';
 export { Tag, type TagProps } from './tag/tag';
+export { TargetList, type TargetEntry, type TargetListProps } from './target-list/target-list';
 export { Text, type TextProps, type TextTone, type TextVariant } from './text/text';
 export { Textarea, type TextareaProps } from './textarea/textarea';
 export {
