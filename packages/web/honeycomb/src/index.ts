@@ -261,6 +261,7 @@ export {
   type ShortcutsListLabels,
   type ShortcutsListProps,
 } from './shortcuts-list/shortcuts-list';
+export { SidePanel, type SidePanelProps } from './side-panel/side-panel';
 export {
   Sidebar,
   type SidebarEntry,

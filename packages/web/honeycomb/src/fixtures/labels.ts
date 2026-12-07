@@ -304,3 +304,5 @@ export const auditExportLabels = {
   pickOnCalendar: (field: string) => `Pick ${field} on a calendar`,
   labels: { cancel: 'Cancel', submit: 'Export CSV' },
 };
+
+export const sidePanelLabels = { close: 'Close' };
