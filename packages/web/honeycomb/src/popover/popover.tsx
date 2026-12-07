@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode, RefObject } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
 import { floatingStyles } from '../floating/floating.css';
@@ -12,6 +12,8 @@ export type PopoverProps = {
   label: string;
   side?: 'top' | 'right' | 'bottom' | 'left';
   align?: 'start' | 'center' | 'end';
+  /** The element to line up with when it is not the trigger, such as the chip a trigger sits in. */
+  anchor?: RefObject<Element | null>;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -25,6 +27,7 @@ export function Popover({
   label,
   side = 'bottom',
   align = 'start',
+  anchor,
   open,
   defaultOpen,
   onOpenChange,
@@ -41,6 +44,7 @@ export function Popover({
         <BasePopover.Positioner
           side={side}
           align={align}
+          anchor={anchor}
           sideOffset={space[1.5]}
           className={floatingStyles.positioner}
         >

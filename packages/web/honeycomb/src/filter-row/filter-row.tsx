@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import { useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { Button, type ButtonAction } from '../button/button';
 import { Count } from '../count/count';
 import { Icon, type IconName } from '../icon/icon';
@@ -16,7 +16,7 @@ export type FilterRowLabels = {
 };
 
 /** What a chip or the Filter button opens, and its open state when the host keeps it. */
-export type FilterPanel = {
+export type FilterPopover = {
   content: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -36,7 +36,7 @@ export type FilterChipProps = {
   /** Clears the filter. Leave it out for one that is always there, such as the date range. */
   onRemove?: () => void;
   /** Makes the value a button that opens this, for a filter with several values, a range or a date. */
-  panel?: FilterPanel;
+  panel?: FilterPopover;
 };
 
 export type FilterRowProps = {
@@ -44,7 +44,7 @@ export type FilterRowProps = {
   /** One chip per filter in use, after the Filter button, in this order. */
   filters: readonly FilterChipProps[];
   /** What the Filter button opens. */
-  menu?: FilterPanel;
+  menu?: FilterPopover;
   /** How many filters are in use, beside the Filter button's label. */
   count?: ReactNode;
   /** The saved filter that is on. Its name takes the Filter button's place and still opens `menu`. */
@@ -57,14 +57,21 @@ function Separator(): ReactElement {
   return <span className={filterRowStyles.separator} aria-hidden />;
 }
 
-type OpensProps = { label: string; panel?: FilterPanel; trigger: ReactElement };
+type OpensProps = {
+  label: string;
+  panel?: FilterPopover;
+  trigger: ReactElement;
+  /** The chip the trigger sits in. The panel lines up with its edge. */
+  anchor?: RefObject<Element | null>;
+};
 
-function Opens({ label, panel, trigger }: OpensProps): ReactElement {
+function Opens({ label, panel, trigger, anchor }: OpensProps): ReactElement {
   return panel ? (
     <Popover
       kind="panel"
       label={label}
       trigger={trigger}
+      anchor={anchor}
       open={panel.open}
       onOpenChange={panel.onOpenChange}
     >
@@ -91,9 +98,10 @@ function Clear({ label, onClick }: ClearProps): ReactElement {
 function Chip({ chip, labels }: { chip: FilterChipProps; labels: FilterRowLabels }): ReactElement {
   const { name, icon, operator, value, onRemove, panel } = chip;
   const text = <span className={filterRowStyles.text}>{value}</span>;
+  const root = useRef<HTMLDivElement>(null);
 
   return (
-    <div className={filterRowStyles.chip} role="group" aria-label={name}>
+    <div ref={root} className={filterRowStyles.chip} role="group" aria-label={name}>
       {icon ? (
         <Tooltip content={name}>
           <span className={filterRowStyles.key}>
@@ -114,6 +122,7 @@ function Chip({ chip, labels }: { chip: FilterChipProps; labels: FilterRowLabels
         <Opens
           label={name}
           panel={panel}
+          anchor={root}
           trigger={
             <button type="button" className={filterRowStyles.valueButton}>
               {text}
@@ -143,13 +152,16 @@ export function FilterRow({
   saved,
   action,
 }: FilterRowProps): ReactElement {
+  const savedChip = useRef<HTMLDivElement>(null);
+
   return (
     <div className={filterRowStyles.row} role="group" aria-label={labels.row}>
       {saved ? (
-        <div className={filterRowStyles.chip}>
+        <div ref={savedChip} className={filterRowStyles.chip}>
           <Opens
             label={labels.filter}
             panel={menu}
+            anchor={savedChip}
             trigger={
               <button type="button" className={filterRowStyles.valueButton}>
                 <span className={filterRowStyles.text}>{saved.name}</span>
