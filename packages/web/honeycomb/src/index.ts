@@ -51,9 +51,20 @@ export {
 export { FeedbackPanel, type FeedbackPanelProps } from './feedback-panel/feedback-panel';
 export { Field, type FieldProps } from './field/field';
 export {
+  FilterPanel,
+  type FilterOption,
+  type FilterPanelItemsProps,
+  type FilterPanelListProps,
+  type FilterPanelProps,
+  type FilterPanelRangeProps,
+  type FilterPanelSearch,
+  type FilterPanelSingleProps,
+  type FilterPanelTextProps,
+} from './filter-panel/filter-panel';
+export {
   FilterRow,
   type FilterChipProps,
-  type FilterPanel,
+  type FilterPopover,
   type FilterRowLabels,
   type FilterRowProps,
 } from './filter-row/filter-row';

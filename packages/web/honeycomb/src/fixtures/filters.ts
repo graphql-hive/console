@@ -19,3 +19,48 @@ export const longFilter: Omit<FilterChipProps, 'onRemove' | 'panel'> = {
   icon: 'code',
   value: 'ProductRecommendationsForTheHomePageHeroCarouselWithFallbacks',
 };
+
+const option = (value: string) => ({ value, label: value });
+
+/** The six clients Figma's FilterPanel draws. */
+export const clientOptions = [
+  'admin-app',
+  'web',
+  'hive-app',
+  'hive-public-api',
+  'Hive CLI',
+  'graphql-federation-migration',
+].map(option);
+
+export const subgraphOptions = [
+  { value: '', label: 'All subgraphs' },
+  ...['inventory', 'orders', 'payments', 'products', 'reviews', 'users'].map(option),
+];
+
+/** Enough operations to need a search, one of them gone from the schema. */
+export const operationOptions = [
+  'AccountMenu',
+  'AddToCart',
+  'CartSummary',
+  'CheckoutSubmit',
+  'InventoryLevels',
+  'MemberList',
+  'OrderHistory',
+  'ProductPage',
+  'ProductRecommendationsForTheHomePageHeroCarouselWithFallbacks',
+  'ReviewList',
+  'SearchSuggestions',
+  'ShippingEstimate',
+  'WishlistItems',
+  'updateCart',
+  'updateProfile',
+  'updateShippingAddress',
+]
+  .map(option)
+  .map(entry => (entry.value === 'updateProfile' ? { ...entry, struck: true } : entry));
+
+export const traceIds = [
+  '3f9c2a71d04e8b6655c1a0b37e92f41d',
+  'a817e0d2b94c4f13aa0276c5d8e1b309',
+  '5bd2096f17e34c8890ee41a7c20fd65b',
+];
