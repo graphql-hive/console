@@ -89,11 +89,17 @@ export const usageStateNames = Object.keys(states) as UsageStateName[];
 export const usageHeadline = (state: UsageStateName): UsageState['headline'] =>
   states[state].headline;
 
-/** The ranges the block's menu offers. */
-export const usageRanges = ['This month', 'Last month', 'Last 3 months'].map(label => ({
-  label,
-  onSelect: () => undefined,
-}));
+/** The ranges the block's chip offers, with the first one in use. */
+export const usageRanges = ['This month', 'Last month', 'Last 3 months'].map(
+  (label, index) =>
+    ({
+      type: 'action',
+      id: label,
+      label,
+      current: index === 0,
+      onSelect: () => undefined,
+    }) as const,
+);
 
 /** The month chart of the same block: used to today, projected after, the limit and the pause. */
 export const usageChart = (name: UsageStateName): TimeSeriesSeriesProps => {

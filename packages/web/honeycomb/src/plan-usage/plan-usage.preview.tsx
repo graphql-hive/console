@@ -1,4 +1,5 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { FilterMenu } from '../filter-menu/filter-menu';
 import { BlockStage, BlockStates } from '../fixtures/block-states';
 import { usageChart, usageHeadline, usageRanges, usageStateNames } from '../fixtures/usage';
 import { TimeSeries } from '../time-series/time-series';
@@ -8,7 +9,11 @@ import { blockPreviewStyles } from '../block/block.preview.css';
 export const nav: NavPath = 'Blocks/PlanUsage';
 
 const label = 'Usage against your plan';
-const range = { label: 'This month', items: usageRanges, variant: 'inset' } as const;
+const range = {
+  name: 'Range',
+  value: 'This month',
+  panel: { kind: 'menu', content: <FilterMenu label="Range" items={usageRanges} /> },
+} as const;
 
 export const Playground = createPreview({
   controls: defineControls({

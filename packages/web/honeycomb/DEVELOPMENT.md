@@ -292,6 +292,8 @@ rows link, hover or divide is made once:
 - The entry type is `RowLink & { ... }`, so every list takes `href` and `render` the same way.
 - The list is `listStyles.list` and the row composes `listStyles.rule`, or the list adds
   `listStyles.spaced` when its rows are set apart by space with no hairline.
+- A row drawn like a menu row (`AttentionList`, `ActionList`) is `listStyles.menuRow` around the
+  menu's `RowContent`. It lifts on hover when it is a link or a button.
 
 ## Previews
 

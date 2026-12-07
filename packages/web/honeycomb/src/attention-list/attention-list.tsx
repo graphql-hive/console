@@ -37,7 +37,7 @@ function AttentionListItem({
       {rowElement(
         link,
         undefined,
-        { className: attentionListStyles.row },
+        { className: listStyles.menuRow },
         <RowContent
           start={
             <span className={attentionListStyles.lead[tone]}>

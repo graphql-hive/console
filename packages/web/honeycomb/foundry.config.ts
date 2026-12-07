@@ -90,6 +90,7 @@ export default defineConfig({
         { label: 'PlanUsage' },
         { label: 'TokenList' },
         { label: 'TicketList' },
+        { label: 'ActionList' },
       ],
     },
     {

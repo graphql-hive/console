@@ -103,7 +103,14 @@ function Clear({ label, onClick }: ClearProps): ReactElement {
   );
 }
 
-function Chip({ chip, labels }: { chip: FilterChipProps; labels: FilterRowLabels }): ReactElement {
+type ChipProps = {
+  chip: Omit<FilterChipProps, 'id'>;
+  /** Needed for a chip that can be removed. */
+  labels?: Pick<FilterRowLabels, 'remove'>;
+};
+
+/** One chip of the row. Also used alone, as the range of a PlanUsage block. */
+export function FilterChip({ chip, labels }: ChipProps): ReactElement {
   const { name, icon, operator, value, onRemove, panel } = chip;
   const text = <span className={filterRowStyles.text}>{value}</span>;
   const root = useRef<HTMLDivElement>(null);
@@ -143,7 +150,7 @@ function Chip({ chip, labels }: { chip: FilterChipProps; labels: FilterRowLabels
       ) : (
         <span className={filterRowStyles.value}>{text}</span>
       )}
-      {onRemove ? <Clear label={labels.remove(name)} onClick={onRemove} /> : null}
+      {onRemove && labels ? <Clear label={labels.remove(name)} onClick={onRemove} /> : null}
     </div>
   );
 }
@@ -237,7 +244,7 @@ export function FilterRow({
         />
       )}
       {filters.map(chip => (
-        <Chip key={chip.id} chip={chip} labels={labels} />
+        <FilterChip key={chip.id} chip={chip} labels={labels} />
       ))}
       {action ? <Action action={action} /> : null}
     </div>
