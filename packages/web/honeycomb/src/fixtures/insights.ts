@@ -115,8 +115,8 @@ export const clientShares = [
   { label: 'graphql-federation-migration', value: '26%', share: 0.26 },
   { label: 'hive-public-api', value: '10%', share: 0.1 },
   { label: 'hive-app', value: '8%', share: 0.08 },
-  { label: '16 others', value: '10%', share: 0.1 },
-  { label: 'unknown', value: '5%', share: 0.05 },
+  { label: '16 others', value: '10%', share: 0.1, muted: true },
+  { label: 'unknown', value: '5%', share: 0.05, muted: true },
 ];
 
 export const clientVersionShares = [
@@ -136,8 +136,8 @@ export const clientVersionShares = [
     value: '8%',
     share: 0.08,
   },
-  { label: '16 others', value: '10%', share: 0.1 },
-  { label: 'unknown', value: '5%', share: 0.05 },
+  { label: '16 others', value: '10%', share: 0.1, muted: true },
+  { label: 'unknown', value: '5%', share: 0.05, muted: true },
 ];
 
 export type InsightsOperation = {
