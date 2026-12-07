@@ -99,6 +99,7 @@ export default defineConfig({
         { label: 'CheckRules' },
         { label: 'Chart' },
         { label: 'SavedFilters' },
+        { label: 'GettingStarted' },
       ],
     },
     {

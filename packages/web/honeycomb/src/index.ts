@@ -116,6 +116,11 @@ export {
   type FormActionsProps,
   type FormProps,
 } from './form/form';
+export {
+  GettingStarted,
+  type GettingStartedProps,
+  type GettingStartedStep,
+} from './getting-started/getting-started';
 export { Grid, type GridProps } from './grid/grid';
 export { Header, headerOffset, type HeaderProps } from './header/header';
 export { Icon, iconNames, type IconName, type IconProps } from './icon/icon';
