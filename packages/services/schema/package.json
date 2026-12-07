@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@apollo/federation": "catalog:",
-    "@graphql-hive/federation-composition-napi": "0.1.2-alpha-20261203141318-4f8b256051c5f1beb354e28142a356a12eaa7328",
+    "@graphql-hive/federation-composition-napi": "0.1.2-alpha-20261203150127-4fce4e409e518363b0f939c855a54913364d1043",
     "@graphql-tools/merge": "catalog:",
     "@graphql-tools/stitch": "11.0.0",
     "@graphql-tools/stitching-directives": "5.0.0",
