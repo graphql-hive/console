@@ -10,9 +10,12 @@ export function isProviderEnabled(provider: Provider) {
 }
 
 /**
- * Whether a visitor can create an account, either with an email address and a password or through
- * one of the enabled providers.
+ * Whether the sign-up page offers a way to create an account, either with an email address and a
+ * password or through Google, GitHub or Okta. OIDC does not count: SSO users are created when they
+ * first sign in through their organization, which the sign-in page already offers.
  */
 export function isSignUpAvailable() {
-  return env.auth.emailPasswordRegistration || enabledProviders.length > 0;
+  return (
+    env.auth.emailPasswordRegistration || enabledProviders.some(provider => provider !== 'oidc')
+  );
 }

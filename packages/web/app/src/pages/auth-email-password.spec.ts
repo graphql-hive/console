@@ -176,6 +176,10 @@ describe('email and password registration', () => {
     api.signIn.mockReset();
     api.signUp.mockReset();
   });
+  afterAll(() => {
+    signedIn.current = false;
+    emailPasswordRegistration.current = true;
+  });
 
   it('links the sign-in page to the sign-up page', async () => {
     renderAtUrl('/auth/sign-in', { client: createTestClient() });
