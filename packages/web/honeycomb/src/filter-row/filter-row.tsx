@@ -52,7 +52,13 @@ export type FilterRowProps = {
   /** The saved filter that is on. Its name takes the Filter button's place and still opens `menu`. */
   saved?: { name: ReactNode; onRemove: () => void };
   /** A button after the chips, such as Save filter. */
-  action?: ButtonAction;
+  action?: FilterRowAction;
+};
+
+/** With a `panel`, the button opens it, as Save filter opens a SaveFilterPanel. */
+export type FilterRowAction = Omit<ButtonAction, 'onClick'> & {
+  onClick?: () => void;
+  panel?: Omit<FilterPopover, 'kind'>;
 };
 
 function Separator(): ReactElement {
@@ -142,6 +148,21 @@ function Chip({ chip, labels }: { chip: FilterChipProps; labels: FilterRowLabels
   );
 }
 
+function Action({ action }: { action: FilterRowAction }): ReactElement {
+  const { label, panel, variant = 'secondary', ...rest } = action;
+  return (
+    <Opens
+      label={String(label)}
+      panel={panel}
+      trigger={
+        <Button variant={variant} size="sm" {...rest}>
+          {label}
+        </Button>
+      }
+    />
+  );
+}
+
 /**
  * The filters of a page: the Filter button, then a chip for each filter in use. It goes in the
  * `leading` of a Controls row. A filter shows a chip only while it narrows the results.
@@ -188,11 +209,7 @@ export function FilterRow({
       {filters.map(chip => (
         <Chip key={chip.id} chip={chip} labels={labels} />
       ))}
-      {action ? (
-        <Button variant={action.variant ?? 'secondary'} size="sm" {...action}>
-          {action.label}
-        </Button>
-      ) : null}
+      {action ? <Action action={action} /> : null}
     </div>
   );
 }

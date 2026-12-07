@@ -3,7 +3,7 @@ import { Popover as BasePopover } from '@base-ui/react/popover';
 import { useRender } from '@base-ui/react/use-render';
 import { space } from '@graphql-hive/design-tokens';
 import { Icon, type IconName } from '../icon/icon';
-import { MenuDivider, RowContent } from '../menu/menu';
+import { ItemEnd, MenuDivider, RowContent } from '../menu/menu';
 import { ToggleMark } from '../toggle/toggle-mark';
 import { floatingStyles } from '../floating/floating.css';
 import { menuStyles } from '../menu/menu.css';
@@ -44,6 +44,8 @@ export type FilterMenuToggleEntry = RowBase & {
 /** A row that does something or goes somewhere, such as Manage saved filters. */
 export type FilterMenuActionEntry = RowBase & {
   type: 'action';
+  /** Shows a check at the row's end: the saved filter that is on. */
+  current?: boolean;
   onSelect?: () => void;
   href?: string;
   /** The router's link, such as TanStack's `<Link to="…" />`. Used with `href`. */
@@ -85,7 +87,8 @@ const leavesPanel = (event: KeyboardEvent<HTMLElement>): boolean => {
 
 type ListProps = FilterMenuProps & { nested?: boolean };
 
-function List({ label, items, nested = false }: ListProps): ReactElement {
+/** The rows alone, for a list that opens beside the menu, such as the SavedFilterList. */
+export function FilterMenuList({ label, items, nested = false }: ListProps): ReactElement {
   const entries = items.filter((entry): entry is FilterMenuEntry => !!entry);
   const rows = entries.filter((entry): entry is Row => entry.type !== 'divider');
   const [active, setActive] = useState<string | undefined>(rows[0]?.id);
@@ -99,9 +102,10 @@ function List({ label, items, nested = false }: ListProps): ReactElement {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    // Keys pressed inside an open panel belong to the panel.
-    const id = event.target instanceof HTMLElement ? event.target.dataset.row : undefined;
-    if (id === undefined) {
+    // Keys pressed inside an open panel belong to the panel, a list of rows included.
+    const target = event.target instanceof HTMLElement ? event.target : undefined;
+    const id = target?.dataset.row;
+    if (id === undefined || target?.closest('[role="menu"]') !== list.current) {
       return;
     }
     const enabled = rows.filter(row => !row.disabled);
@@ -188,7 +192,7 @@ function List({ label, items, nested = false }: ListProps): ReactElement {
             }}
           >
             {row.type === 'nested' ? (
-              <List label={row.label} items={row.items} nested />
+              <FilterMenuList label={row.label} items={row.items} nested />
             ) : (
               row.panel
             )}
@@ -248,8 +252,13 @@ function Action({ entry, shared }: ActionProps): ReactElement {
       ...rest,
       ...(entry.href === undefined ? { type: 'button' as const, disabled } : { href: entry.href }),
       role: 'menuitem',
+      ...(entry.current ? { 'aria-current': true } : {}),
       onClick: entry.onSelect,
-      children: <RowContent icon={entry.icon}>{entry.label}</RowContent>,
+      children: (
+        <RowContent icon={entry.icon} end={entry.current ? <ItemEnd selected /> : undefined}>
+          {entry.label}
+        </RowContent>
+      ),
     },
   });
 }
@@ -260,5 +269,5 @@ function Action({ entry, shared }: ActionProps): ReactElement {
  * `kind: 'menu'`.
  */
 export function FilterMenu({ label, items }: FilterMenuProps): ReactElement {
-  return <List label={label} items={items} />;
+  return <FilterMenuList label={label} items={items} />;
 }

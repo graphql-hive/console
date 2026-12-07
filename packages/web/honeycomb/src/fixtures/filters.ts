@@ -1,4 +1,5 @@
 import type { FilterChipProps } from '../filter-row/filter-row';
+import type { SavedFilterEntry } from '../saved-filter-list/saved-filter-list';
 
 /** The filters a preview starts with, as the Insights page draws them. */
 export const insightsFilters: Omit<FilterChipProps, 'onRemove' | 'panel'>[] = [
@@ -63,4 +64,23 @@ export const traceIds = [
   '3f9c2a71d04e8b6655c1a0b37e92f41d',
   'a817e0d2b94c4f13aa0276c5d8e1b309',
   '5bd2096f17e34c8890ee41a7c20fd65b',
+];
+
+type Saved = Pick<SavedFilterEntry, 'id' | 'name'>;
+
+/** The saved filters Figma's SavedFilterList draws. */
+export const mySavedFilters: Saved[] = [
+  { id: 'mobile', name: 'Mobile, last 7 days' },
+  { id: 'checkout', name: 'Checkout operations' },
+  { id: 'admin-errors', name: 'Admin app errors' },
+];
+
+export const sharedSavedFilters: Saved[] = [
+  { id: 'slow', name: 'Slow operations, last 24 hours' },
+  { id: 'deprecated', name: 'Deprecated fields still in use by the mobile clients' },
+];
+
+export const visibilityOptions = [
+  { value: 'private', label: 'Only me' },
+  { value: 'shared', label: 'Shared' },
 ];

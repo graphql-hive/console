@@ -108,6 +108,8 @@ export default defineConfig({
         { label: 'FilterPanel' },
         { label: 'DateRangeMenu' },
         { label: 'DateRangeCalendar' },
+        { label: 'SaveFilterPanel' },
+        { label: 'SavedFilterList' },
       ],
     },
     {

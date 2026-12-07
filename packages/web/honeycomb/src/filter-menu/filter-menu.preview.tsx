@@ -2,23 +2,21 @@ import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { FilterPanel } from '../filter-panel/filter-panel';
 import { FilterRow, type FilterChipProps } from '../filter-row/filter-row';
-import { clientOptions, operationOptions, subgraphOptions } from '../fixtures/filters';
-import { clearLabel, filterRowLabels } from '../fixtures/labels';
-import { Text } from '../text/text';
+import {
+  clientOptions,
+  mySavedFilters,
+  operationOptions,
+  sharedSavedFilters,
+  subgraphOptions,
+} from '../fixtures/filters';
+import { clearLabel, filterRowLabels, saveFilterLabels } from '../fixtures/labels';
+import { SavedFilterList, type SavedFilterEntry } from '../saved-filter-list/saved-filter-list';
 import { FilterMenu, type FilterMenuEntry } from './filter-menu';
 import { filterMenuPreviewStyles } from './filter-menu.preview.css';
 
 export const nav: NavPath = 'Filters/FilterMenu';
 
 const search = (placeholder: string) => ({ label: placeholder, placeholder, clearLabel });
-
-const stand = (name: string) => (
-  <div className={filterMenuPreviewStyles.stand}>
-    <Text variant="body-dense" tone="secondary">
-      {name} goes here.
-    </Text>
-  </div>
-);
 
 const summary = (picked: readonly string[], many: string) =>
   picked.length === 1 ? picked[0]! : `${picked.length} ${many}`;
@@ -38,6 +36,19 @@ function Filters({ page, startOpen }: { page: Page; startOpen: boolean }): React
   const [subgraph, setSubgraph] = useState('');
   const [onlyChanges, setOnlyChanges] = useState(false);
   const [meta, setMeta] = useState<Record<string, string[]>>({});
+  const [savedOn, setSavedOn] = useState<string>();
+  const [open, setOpen] = useState(startOpen);
+
+  const all = [...mySavedFilters, ...sharedSavedFilters];
+  const pick = (entries: readonly Pick<SavedFilterEntry, 'id' | 'name'>[]) =>
+    entries.map(entry => ({
+      ...entry,
+      current: entry.id === savedOn,
+      onSelect: () => {
+        setSavedOn(entry.id);
+        setOpen(startOpen);
+      },
+    }));
 
   const operation: FilterMenuEntry = {
     id: 'operation',
@@ -105,12 +116,29 @@ function Filters({ page, startOpen }: { page: Page; startOpen: boolean }): React
   };
   const saved: FilterMenuEntry[] = [
     { type: 'divider' },
-    { id: 'mine', label: 'My saved filters', kind: 'menu', panel: stand('The SavedFilterList') },
+    {
+      id: 'mine',
+      label: saveFilterLabels.mine,
+      kind: 'menu',
+      panel: (
+        <SavedFilterList
+          label={saveFilterLabels.mine}
+          items={pick(mySavedFilters)}
+          empty={saveFilterLabels.empty}
+        />
+      ),
+    },
     {
       id: 'shared',
-      label: 'Shared saved filters',
+      label: saveFilterLabels.shared,
       kind: 'menu',
-      panel: stand('The SavedFilterList'),
+      panel: (
+        <SavedFilterList
+          label={saveFilterLabels.shared}
+          items={pick(sharedSavedFilters)}
+          empty={saveFilterLabels.empty}
+        />
+      ),
     },
     { type: 'action', id: 'manage', label: 'Manage saved filters', href: '#saved-filters' },
   ];
@@ -215,10 +243,19 @@ function Filters({ page, startOpen }: { page: Page; startOpen: boolean }): React
     <FilterRow
       labels={filterRowLabels}
       count={chips.length > 0 ? chips.length : undefined}
+      saved={
+        savedOn === undefined
+          ? undefined
+          : {
+              name: all.find(entry => entry.id === savedOn)?.name,
+              onRemove: () => setSavedOn(undefined),
+            }
+      }
       menu={{
         kind: 'menu',
         content: <FilterMenu label="Filters" items={menus[page]} />,
-        ...(startOpen ? { open: true } : {}),
+        open,
+        onOpenChange: next => setOpen(startOpen || next),
       }}
       filters={chips}
     />

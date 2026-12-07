@@ -255,3 +255,20 @@ export const dateRangeMenuLabels: DateRangeMenuLabels = {
   pickOnCalendar: field => `Pick ${field} on a calendar`,
   ranges: 'Ranges',
 };
+
+export const saveFilterLabels = {
+  save: { title: 'Save this filter', labels: { cancel: 'Cancel', submit: 'Save filter' } },
+  update: {
+    title: (name: string) => `Update \u201c${name}\u201d?`,
+    description: 'It will use the filters and date range on this page.',
+    labels: { cancel: 'Cancel', submit: 'Update' },
+  },
+  name: 'Name',
+  nameTaken: 'You already have a saved filter with this name.',
+  visibility: 'Who can see it',
+  action: 'Save filter',
+  updateAction: 'Update',
+  mine: 'My saved filters',
+  shared: 'Shared saved filters',
+  empty: 'No saved filters yet',
+};
