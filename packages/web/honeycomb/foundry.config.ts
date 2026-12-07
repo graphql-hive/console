@@ -79,6 +79,7 @@ export default defineConfig({
         { label: 'Banner' },
         { label: 'BlockMessage' },
         { label: 'EmptyState' },
+        { label: 'Explainer' },
         { label: 'Toast' },
       ],
     },

@@ -56,6 +56,7 @@ export { Dialog, type DialogProps } from './dialog/dialog';
 export { DropdownButton, type DropdownButtonProps } from './dropdown-button/dropdown-button';
 export { EmptyHive, type EmptyHiveProps } from './empty-state/empty-hive';
 export { EmptyState, type EmptyStateProps } from './empty-state/empty-state';
+export { Explainer, type ExplainerProps } from './explainer/explainer';
 export { Facts, type FactEntry, type FactsProps } from './facts/facts';
 export {
   FeedbackForm,

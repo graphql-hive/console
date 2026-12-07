@@ -18,6 +18,7 @@ import type { UserMenuLabels } from '../user-menu/user-menu';
 const pins = (count: number, one: string, many: string) => (count === 1 ? one : many);
 
 export const dismissLabel = 'Dismiss';
+export const newLabel = 'New';
 export const closeLabel = 'Close';
 export const clearLabel = 'Clear';
 export const feedbackTitle = 'Feedback';
