@@ -51,6 +51,16 @@ export {
 export { FeedbackPanel, type FeedbackPanelProps } from './feedback-panel/feedback-panel';
 export { Field, type FieldProps } from './field/field';
 export {
+  FilterMenu,
+  type FilterMenuActionEntry,
+  type FilterMenuDividerEntry,
+  type FilterMenuEntry,
+  type FilterMenuFilterEntry,
+  type FilterMenuNestedEntry,
+  type FilterMenuProps,
+  type FilterMenuToggleEntry,
+} from './filter-menu/filter-menu';
+export {
   FilterPanel,
   type FilterOption,
   type FilterPanelItemsProps,

@@ -100,7 +100,10 @@ export default defineConfig({
         { label: 'CoordinateUsagePanel' },
       ],
     },
-    { label: 'Filters', children: [{ label: 'FilterRow' }, { label: 'FilterPanel' }] },
+    {
+      label: 'Filters',
+      children: [{ label: 'FilterRow' }, { label: 'FilterMenu' }, { label: 'FilterPanel' }],
+    },
     {
       label: 'Flows',
       children: [{ label: 'MovingAround' }, { label: 'Tasks' }, { label: 'MultiStepForm' }],

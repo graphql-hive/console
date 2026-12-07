@@ -18,6 +18,8 @@ export type FilterRowLabels = {
 /** What a chip or the Filter button opens, and its open state when the host keeps it. */
 export type FilterPopover = {
   content: ReactNode;
+  /** `menu` has an edge and padding, for a FilterMenu; `panel` has neither, for a FilterPanel. */
+  kind?: 'menu' | 'panel';
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 };
@@ -68,7 +70,7 @@ type OpensProps = {
 function Opens({ label, panel, trigger, anchor }: OpensProps): ReactElement {
   return panel ? (
     <Popover
-      kind="panel"
+      kind={panel.kind ?? 'panel'}
       label={label}
       trigger={trigger}
       anchor={anchor}
