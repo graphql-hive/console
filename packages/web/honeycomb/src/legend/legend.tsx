@@ -6,6 +6,8 @@ export type LegendEntry = {
   label: ReactNode;
   /** The series' color: `accent`, `danger`, `muted` for a reference series, `other`, or 1 to 6. */
   color: SeriesColor;
+  /** What the swatch stands for: a `line`, a `dashed` line such as a projection, or a `band` of time. */
+  look?: 'line' | 'dashed' | 'band';
 };
 
 export type LegendProps = {
@@ -14,10 +16,10 @@ export type LegendProps = {
   note?: ReactNode;
 };
 
-function LegendItem({ label, color }: LegendEntry): ReactElement {
+function LegendItem({ label, color, look = 'line' }: LegendEntry): ReactElement {
   return (
     <li className={legendStyles.item}>
-      <span className={`${legendStyles.swatch} ${seriesColorStyles.background[color]}`} />
+      <span className={`${legendStyles.swatch[look]} ${seriesColorStyles.background[color]}`} />
       {label}
     </li>
   );

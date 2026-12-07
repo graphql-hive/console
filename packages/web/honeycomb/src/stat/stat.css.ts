@@ -8,6 +8,18 @@ const stat = style([
   layered({ display: 'flex', flexDirection: 'column', gap: vars.space[1], minWidth: 0 }),
 ]);
 
+const inline = style([
+  resetStyles.box,
+  layered({
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    columnGap: vars.space[1.5],
+    rowGap: vars.space[0.5],
+    minWidth: 0,
+  }),
+]);
+
 const label = style([
   resetStyles.box,
   layered({ ...typography.bodyDense, color: vars.text.secondary }),
@@ -33,4 +45,4 @@ const caption = style([
   layered({ ...typography.help, color: vars.text.tertiary }),
 ]);
 
-export const statStyles = { stat, label, value, delta, change, caption };
+export const statStyles = { stat, inline, label, value, delta, change, caption };

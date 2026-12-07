@@ -1,5 +1,5 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
-import { style } from '@vanilla-extract/css';
+import { style, styleVariants } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
@@ -28,9 +28,9 @@ export const legendStyles = {
     }),
   ]),
 
-  swatch: style([
+  swatch: styleVariants({ line: 1, dashed: 0.5, band: 0.35 }, opacity => [
     resetStyles.box,
-    layered({ flex: 'none', width: vars.space[2.5], height: vars.space[0.5] }),
+    layered({ flex: 'none', width: vars.space[2.5], height: vars.space[0.5], opacity }),
   ]),
 
   note: style([resetStyles.box, layered({ color: vars.text.tertiary })]),

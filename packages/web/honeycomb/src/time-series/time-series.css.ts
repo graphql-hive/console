@@ -8,6 +8,8 @@ const fills = {
   danger: vars.status.danger,
   muted: vars.text.tertiary,
   other: vars.border.strong,
+  neutral: vars.text.secondary,
+  warning: vars.status.warning,
   // Series 1 is always pollen, so it takes the pollen area fill.
   1: vars.accent.area,
   2: vars.chart[2],

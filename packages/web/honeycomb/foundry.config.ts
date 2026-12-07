@@ -87,6 +87,7 @@ export default defineConfig({
         { label: 'Requests' },
         { label: 'Latency' },
         { label: 'ErrorCodes' },
+        { label: 'PlanUsage' },
       ],
     },
     {

@@ -4,8 +4,8 @@ import { statStyles } from './stat.css';
 export type StatTone = 'success' | 'danger' | 'neutral';
 
 export type StatProps = {
-  /** What is counted, such as "Requests". */
-  label: ReactNode;
+  /** What is counted, such as "Requests". Left out when the block's heading already says it. */
+  label?: ReactNode;
   /** The number, already formatted: "1.8M". */
   value: ReactNode;
   /** How it moved, with its arrow: "↑ 4.2%". */
@@ -14,18 +14,46 @@ export type StatProps = {
   tone?: StatTone;
   /** A few plain words under the change, such as "total served". */
   caption?: ReactNode;
+  /**
+   * `stack` sets the parts one under another. `inline` is a headline: the number, then the caption
+   * and the change beside it on one baseline, wrapping when there is no room.
+   */
+  layout?: 'stack' | 'inline';
 };
 
 /** One number with its change and a caption. */
-export function Stat({ label, value, change, tone = 'neutral', caption }: StatProps): ReactElement {
+export function Stat({
+  label,
+  value,
+  change,
+  tone = 'neutral',
+  caption,
+  layout = 'stack',
+}: StatProps): ReactElement {
+  const changed =
+    change === undefined ? null : <span className={statStyles.change[tone]}>{change}</span>;
+  const captioned =
+    caption === undefined ? null : <span className={statStyles.caption}>{caption}</span>;
+
+  if (layout === 'inline') {
+    return (
+      <div className={statStyles.inline}>
+        {label === undefined ? null : <span className={statStyles.label}>{label}</span>}
+        <span className={statStyles.value}>{value}</span>
+        {captioned}
+        {changed}
+      </div>
+    );
+  }
+
   return (
     <div className={statStyles.stat}>
-      <span className={statStyles.label}>{label}</span>
+      {label === undefined ? null : <span className={statStyles.label}>{label}</span>}
       <span className={statStyles.value}>{value}</span>
       {change === undefined && caption === undefined ? null : (
         <span className={statStyles.delta}>
-          {change === undefined ? null : <span className={statStyles.change[tone]}>{change}</span>}
-          {caption === undefined ? null : <span className={statStyles.caption}>{caption}</span>}
+          {changed}
+          {captioned}
         </span>
       )}
     </div>

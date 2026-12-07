@@ -200,6 +200,7 @@ export {
   type PinButtonLabels,
   type PinButtonProps,
 } from './pin-button/pin-button';
+export { PlanUsage, type PlanUsageProps, type PlanUsageRange } from './plan-usage/plan-usage';
 export { Popover, type PopoverProps } from './popover/popover';
 export { ProjectList, type ProjectEntry, type ProjectListProps } from './project-list/project-list';
 export { RadioGroup, type RadioGroupProps, type RadioOption } from './radio-group/radio-group';

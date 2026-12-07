@@ -9,6 +9,9 @@ const colors = {
   muted: vars.text.tertiary,
   /** Everything past the sixth series, grouped. */
   other: vars.border.strong,
+  /** A limit, and a threshold an alert watches. */
+  neutral: vars.text.secondary,
+  warning: vars.status.warning,
   1: vars.chart[1],
   2: vars.chart[2],
   3: vars.chart[3],

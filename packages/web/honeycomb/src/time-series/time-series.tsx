@@ -11,7 +11,7 @@ import {
 } from '../chart/chart-parts';
 import { linePoints, nearestIndex, nextIndex, runs } from '../chart/scale';
 import { useSize } from '../chart/use-width';
-import { Legend } from '../legend/legend';
+import { Legend, type LegendEntry } from '../legend/legend';
 import { Heatmap } from './heatmap';
 import { chartStyles } from '../chart/chart.css';
 import { seriesColorStyles, type SeriesColor } from '../chart/series-color.css';
@@ -35,6 +35,8 @@ export type TimeSeriesBand = {
   /** `neutral` marks a span of time with dashed edges. `danger` fills it, for when an alert fired. */
   tone?: 'neutral' | 'danger';
   label?: string;
+  /** Where the label goes: on the `plot`, or in the `legend` with a swatch. */
+  labelIn?: 'plot' | 'legend';
 };
 
 export type TimeSeriesNote = {
@@ -120,7 +122,13 @@ export type TimeSeriesSeriesProps = {
   /** Dashed lines up the plot with a name on top, such as the percentiles on a histogram. */
   markers?: readonly TimeSeriesMarker[];
   /** A dashed line across the plot: `warning` for an alert's threshold, `neutral` for a limit. */
-  threshold?: { value: number; tone?: 'warning' | 'neutral'; label?: string };
+  threshold?: {
+    value: number;
+    tone?: 'warning' | 'neutral';
+    label?: string;
+    /** Where the label goes: on the `plot`, or in the `legend` with a swatch. */
+    labelIn?: 'plot' | 'legend';
+  };
   /**
    * The plot's height in px. `fill` takes the height the chart's container has to spare, and never
    * less than 200px: for a chart in a block that is as tall as the block beside it.
@@ -227,7 +235,7 @@ function Series({
                   height={height}
                   className={timeSeriesStyles.alertBand}
                 />
-                {band.label ? (
+                {band.label && band.labelIn !== 'legend' ? (
                   <text
                     x={edge(band.from) + 8}
                     y={14}
@@ -244,7 +252,7 @@ function Series({
                 from={edge(band.from)}
                 to={edge(band.to)}
                 height={height}
-                label={band.label ?? ''}
+                label={band.labelIn === 'legend' ? '' : (band.label ?? '')}
               />
             ),
           )}
@@ -360,7 +368,7 @@ function Series({
                 y2={y(threshold.value)}
                 className={timeSeriesStyles.threshold[thresholdTone]}
               />
-              {threshold.label ? (
+              {threshold.label && threshold.labelIn !== 'legend' ? (
                 <text
                   x={plot}
                   y={y(threshold.value) - 9}
@@ -432,6 +440,24 @@ function Series({
     markers,
     threshold,
   ]);
+
+  const legendItems: LegendEntry[] = [
+    ...series.map(entry => ({
+      label: entry.label,
+      color: entry.color,
+      look: entry.dashed ? ('dashed' as const) : undefined,
+    })),
+    ...(threshold?.label && threshold.labelIn === 'legend'
+      ? [{ label: threshold.label, color: thresholdTone }]
+      : []),
+    ...(bands ?? [])
+      .filter(band => band.label && band.labelIn === 'legend')
+      .map(band => ({
+        label: band.label,
+        color: band.tone === 'danger' ? ('danger' as const) : ('other' as const),
+        look: 'band' as const,
+      })),
+  ];
 
   const values =
     active === undefined
@@ -537,10 +563,7 @@ function Series({
       </ChartFrame>
       {legend || legendNote !== undefined ? (
         <div className={timeSeriesStyles.legend}>
-          <Legend
-            items={legend ? series.map(entry => ({ label: entry.label, color: entry.color })) : []}
-            note={legendNote}
-          />
+          <Legend items={legend ? legendItems : []} note={legendNote} />
         </div>
       ) : null}
     </div>

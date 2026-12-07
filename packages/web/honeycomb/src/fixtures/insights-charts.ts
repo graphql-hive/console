@@ -118,7 +118,7 @@ const heatmap = (traces: boolean): TimeSeriesHeatmapProps => ({
   xTicks: weekTicks,
   formatCell: cellInWords,
   legendNote: traces
-    ? 'Darker cells hold more requests. Each row doubles the latency of the one below.'
+    ? 'Stronger cells hold more requests. Each row doubles the latency of the one below.'
     : 'This target doesn’t send traces, so a cell can’t be opened.',
 });
 
