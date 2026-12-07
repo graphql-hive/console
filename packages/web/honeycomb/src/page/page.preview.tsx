@@ -1,11 +1,12 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { closeLabel } from '../fixtures/labels';
+import { user } from '../fixtures/account';
+import { closeLabel, entryBrand, pageFocusLabels, pageFocusText } from '../fixtures/labels';
 import { MarginNote } from '../margin-note/margin-note';
 import { PageHead } from '../page-head/page-head';
 import { FixtureShell } from '../screens/fixture-shell';
 import { Text } from '../text/text';
-import { PageArticle, PageRail, PageWide } from './page';
+import { PageArticle, PageEntry, PageFocus, PageFull, PageRail, PageWide } from './page';
 import { foundationsStyles } from '../foundations/foundations.css';
 import { pagePreviewStyles } from './page.preview.css';
 
@@ -114,3 +115,71 @@ export const Rail = createPreview({
     </FixtureShell>
   ),
 });
+
+export const Full = createPreview({
+  controls: defineControls({
+    bar: { type: 'boolean', default: true },
+  }),
+  render: values => (
+    <FixtureShell scope="target">
+      {chrome => (
+        <PageFull {...chrome} bar={values.bar ? block('fullBar', 'Bar') : undefined}>
+          {block('pane', 'Pane')}
+          {block('pane', 'Pane')}
+        </PageFull>
+      )}
+    </FixtureShell>
+  ),
+});
+
+function Focused({ back, account }: { back: boolean; account: boolean }): ReactElement {
+  const [signedOut, setSignedOut] = useState(0);
+  return (
+    <div className={pagePreviewStyles.frame}>
+      <PageFocus
+        labels={pageFocusLabels}
+        back={back ? { label: pageFocusText.back, href: '#' } : undefined}
+        account={
+          account
+            ? {
+                email: user.email,
+                signOut: {
+                  label: pageFocusText.signOut,
+                  onClick: () => setSignedOut(signedOut + 1),
+                },
+              }
+            : undefined
+        }
+      >
+        {block('task', 'Content · 480')}
+        <Text tone="secondary">Signed out {signedOut} times.</Text>
+      </PageFocus>
+    </div>
+  );
+}
+
+export const Focus = createPreview({
+  controls: defineControls({
+    back: { type: 'boolean', default: false },
+    account: { type: 'boolean', default: true },
+  }),
+  render: values => <Focused back={values.back} account={values.account} />,
+});
+
+export const EntryBrand = createPreview(() => (
+  <div className={pagePreviewStyles.frame}>
+    <PageEntry chrome="brand" brand={entryBrand}>
+      {block('task', 'Content · 400')}
+    </PageEntry>
+  </div>
+));
+
+export const EntryHeader = createPreview(() => (
+  <FixtureShell scope="organization">
+    {chrome => (
+      <PageEntry chrome="header" header={chrome.header}>
+        {block('task', 'Content · 400')}
+      </PageEntry>
+    )}
+  </FixtureShell>
+));

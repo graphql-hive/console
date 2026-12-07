@@ -1,5 +1,5 @@
-The three page layouts. Each one takes the `Header`, the `Sidebar` and the `PageToolbar` and places
-them, so a screen only fills the slots. Every screen sits on one of these.
+The page layouts. Most take the `Header`, the `Sidebar` and the `PageToolbar` and place them, so a
+screen only fills the slots. Every screen sits on one of these.
 
 ## Which one
 
@@ -33,3 +33,22 @@ Profile settings and pages like it have no Header or Sidebar. Pass `close` (the 
 an `onClick`) to `PageArticle` and leave `header`, `sidebar` and `toolbar` out: the column is
 centered, a close button takes the toolbar's place, and <kbd>esc</kbd> closes too, unless a menu or
 a dialog is open. The host decides where closing goes, which is back to where the person came from.
+
+## A page that doesn't scroll
+
+`PageFull` fills the window: the Laboratory, a schema explorer, a trace. `bar` sits in the same row
+as the toolbar, and the content takes the rest of the window. What goes in the content scrolls on
+its own; panes side by side are 8px apart.
+
+## Before a person is inside an organization
+
+- `PageEntry` is for sign in, sign up and invitations. With `chrome="brand"` the person is signed
+  out and a brand panel sits beside a centered 400px column; the panel hides in a window under
+  1024px. With `chrome="header"` the person is signed in, so the `Header` sits on top with no
+  Sidebar.
+- `PageFocus` is for one task with nothing else around it: create an organization, join one, accept
+  a transfer. It has the logo, an optional `back` link, the signed-in `account` with its way out,
+  and a centered 480px column.
+
+Both scroll when the window is shorter than the content. The result of an action is a Toast, as
+everywhere else.

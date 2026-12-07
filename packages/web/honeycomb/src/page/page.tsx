@@ -1,5 +1,7 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { Button } from '../button/button';
+import { ActionLink, type LinkAction } from '../link/link';
+import { Logo } from '../logo/logo';
 import { Scroller } from '../scroll-area/scroll-area';
 import { pageStyles } from './page.css';
 
@@ -182,5 +184,135 @@ export function PageRail({ bar, rail, children, ...chrome }: PageRailProps): Rea
         <div className={pageStyles.railContent}>{children}</div>
       </div>
     </Frame>
+  );
+}
+
+export type PageFullProps = Chrome & {
+  /** Controls for the whole page, in the row the toolbar sits in. */
+  bar?: ReactNode;
+  /** What fills the rest of the window: an editor, a canvas, panes side by side. It scrolls on its own. */
+  children: ReactNode;
+};
+
+/** A page that fills the window and doesn't scroll: the Laboratory, a schema explorer, a trace. */
+export function PageFull({ header, sidebar, toolbar, bar, children }: PageFullProps): ReactElement {
+  return (
+    <div className={pageStyles.page}>
+      {header}
+      <div className={pageStyles.fullBody}>
+        {sidebar ? <div className={pageStyles.nav.hug}>{sidebar}</div> : null}
+        <main className={pageStyles.fullMain}>
+          <div className={pageStyles.fullBarRow}>
+            <div className={pageStyles.fullBar}>{bar}</div>
+            {toolbar}
+          </div>
+          <div className={pageStyles.fullContent}>{children}</div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export type PageFocusProps = {
+  labels: {
+    /** Names the logo for assistive technology: "Hive". */
+    logo: string;
+  };
+  /** A way back, beside the logo: "Back to sign in". */
+  back?: LinkAction;
+  /** The signed-in account and its way out. */
+  account?: { email: ReactNode; signOut: { label: string; onClick: () => void } };
+  /** One task, in a centered 480px column. */
+  children: ReactNode;
+};
+
+/**
+ * A page with no Header or Sidebar, for what a person meets before they are inside an
+ * organization: create organization, join, accept a transfer.
+ */
+export function PageFocus({ labels, back, account, children }: PageFocusProps): ReactElement {
+  return (
+    <div className={pageStyles.page}>
+      <div className={pageStyles.focusBar}>
+        <Logo kind="mark" label={labels.logo} />
+        {back ? <ActionLink kind="back" action={back} /> : null}
+        {account ? (
+          <div className={pageStyles.focusAccount}>
+            <span className={pageStyles.focusEmail}>{account.email}</span>
+            <Button size="sm" variant="secondary" onClick={account.signOut.onClick}>
+              {account.signOut.label}
+            </Button>
+          </div>
+        ) : null}
+      </div>
+      <main className={pageStyles.focusBody}>
+        <div className={pageStyles.focusContent}>{children}</div>
+      </main>
+    </div>
+  );
+}
+
+export type PageEntryBrand = {
+  /** Names the logo for assistive technology: "Hive". */
+  logoLabel: string;
+  /** The pitch: "Open-source GraphQL management platform". */
+  title: ReactNode;
+  body?: ReactNode;
+  /** Ways out to the docs and the source, at the foot of the panel. */
+  links?: readonly LinkAction[];
+};
+
+export type PageEntryProps = (
+  | {
+      /** Signed out: the brand panel beside the content. The panel hides in a window under 1024px. */
+      chrome: 'brand';
+      brand: PageEntryBrand;
+    }
+  | {
+      /** Signed in but not yet inside an organization: the `Header` on top, with no Sidebar. */
+      chrome: 'header';
+      header: ReactNode;
+    }
+) & {
+  /** One block, in a centered 400px column: a sign-in form, an invitation. */
+  children: ReactNode;
+};
+
+function BrandLink(link: LinkAction): ReactElement {
+  return <ActionLink kind="external" action={link} />;
+}
+
+function BrandPanel({ logoLabel, title, body, links }: PageEntryBrand): ReactElement {
+  return (
+    <div className={pageStyles.brand}>
+      <Logo kind="wordmark" label={logoLabel} />
+      <div className={pageStyles.pitch}>
+        <p className={pageStyles.pitchTitle}>{title}</p>
+        {body ? <p className={pageStyles.pitchBody}>{body}</p> : null}
+      </div>
+      <div className={pageStyles.brandLinks}>
+        {links?.map((link, index) => <BrandLink key={index} {...link} />)}
+      </div>
+    </div>
+  );
+}
+
+/** The layout for pages outside the app shell: sign in, sign up, an invitation. */
+export function PageEntry(props: PageEntryProps): ReactElement {
+  const main = (
+    <main className={pageStyles.entryMain}>
+      <div className={pageStyles.entryContent}>{props.children}</div>
+    </main>
+  );
+  return props.chrome === 'header' ? (
+    <div className={pageStyles.page}>
+      {props.header}
+      {main}
+    </div>
+  ) : (
+    <div className={pageStyles.entry}>
+      <BrandPanel {...props.brand} />
+      {main}
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { vars } from '@graphql-hive/design-tokens';
+import { typography, vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
@@ -10,6 +10,9 @@ const scrollerBase = style([
   // A size container, so the Rail can be as tall as the scroller and no taller.
   layered({ containerType: 'size' }),
 ]);
+
+// The Header's height, which the Focus top bar shares.
+const bar = '3.5rem';
 
 const stack = { display: 'flex', flexDirection: 'column', minWidth: 0 } as const;
 
@@ -159,4 +162,171 @@ export const pageStyles = {
   ]),
 
   railContent: style([resetStyles.box, layered({ ...stack, flex: 1, gap: vars.space[12] })]),
+
+  fullBody: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flex: 1,
+      gap: vars.space[3],
+      minHeight: 0,
+      paddingInline: `${vars.space[3]} ${vars.space[4]}`,
+    }),
+  ]),
+
+  fullMain: style([
+    resetStyles.box,
+    layered({
+      ...stack,
+      flex: 1,
+      gap: vars.space[3],
+      minHeight: 0,
+      paddingBlock: `${vars.space[2]} ${vars.space[4]}`,
+    }),
+  ]),
+
+  fullBarRow: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flex: 'none',
+      alignItems: 'center',
+      gap: vars.space[4],
+      minHeight: '2rem',
+    }),
+  ]),
+
+  fullBar: style([
+    resetStyles.box,
+    layered({ display: 'flex', flex: 1, alignItems: 'center', gap: vars.space[3], minWidth: 0 }),
+  ]),
+
+  fullContent: style([
+    resetStyles.box,
+    layered({ display: 'flex', flex: 1, gap: vars.space[2], minWidth: 0, minHeight: 0 }),
+  ]),
+
+  focusBar: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flex: 'none',
+      alignItems: 'center',
+      gap: vars.space[4],
+      height: bar,
+      paddingInline: `${vars.space[7]} ${vars.space[10]}`,
+      color: vars.text.primary,
+    }),
+  ]),
+
+  focusAccount: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      alignItems: 'center',
+      gap: vars.space[3],
+      minWidth: 0,
+      marginInlineStart: 'auto',
+    }),
+  ]),
+
+  focusEmail: style([
+    resetStyles.box,
+    layered({
+      ...typography.bodyDense,
+      minWidth: 0,
+      overflow: 'hidden',
+      color: vars.text.secondary,
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+    }),
+  ]),
+
+  focusBody: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flex: 1,
+      minHeight: 0,
+      // As much room under the content as the bar takes above it, so it centers on the window.
+      paddingBlockEnd: bar,
+      paddingInline: vars.space[10],
+      overflowY: 'auto',
+    }),
+  ]),
+
+  focusContent: style([
+    resetStyles.box,
+    layered({
+      ...stack,
+      alignItems: 'center',
+      gap: vars.space[4],
+      width: '30rem',
+      maxWidth: '100%',
+      margin: 'auto',
+    }),
+  ]),
+
+  entry: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      height: '100%',
+      minHeight: 0,
+      containerType: 'inline-size',
+      background: vars.bg.canvas,
+    }),
+  ]),
+
+  brand: style([
+    resetStyles.box,
+    layered({
+      ...stack,
+      flex: 'none',
+      alignItems: 'start',
+      justifyContent: 'space-between',
+      width: '30rem',
+      padding: vars.space[10],
+      borderInlineEnd: `1px solid ${vars.border.subtle}`,
+      background: vars.bg.inset,
+      color: vars.text.primary,
+      '@container': {
+        '(max-width: 63.9375rem)': { display: 'none' },
+      },
+    }),
+  ]),
+
+  pitch: style([resetStyles.box, layered({ ...stack, gap: vars.space[4] })]),
+
+  pitchTitle: style([
+    resetStyles.box,
+    layered({ ...typography.voiceDisplay, color: vars.text.primary }),
+  ]),
+
+  pitchBody: style([
+    resetStyles.box,
+    layered({ ...typography.voiceBody, color: vars.text.secondary }),
+  ]),
+
+  brandLinks: style([
+    resetStyles.box,
+    layered({ display: 'flex', flexWrap: 'wrap', gap: vars.space[6] }),
+  ]),
+
+  entryMain: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flex: 1,
+      minWidth: 0,
+      minHeight: 0,
+      padding: vars.space[12],
+      overflowY: 'auto',
+    }),
+  ]),
+
+  entryContent: style([
+    resetStyles.box,
+    layered({ ...stack, width: '25rem', maxWidth: '100%', margin: 'auto' }),
+  ]),
 };

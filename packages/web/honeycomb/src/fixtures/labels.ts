@@ -306,3 +306,17 @@ export const auditExportLabels = {
 };
 
 export const sidePanelLabels = { close: 'Close' };
+
+export const pageFocusLabels = { logo: 'Hive' };
+
+export const pageFocusText = { back: 'Back to sign in', signOut: 'Sign out' };
+
+export const entryBrand = {
+  logoLabel: 'Hive',
+  title: 'Open-source GraphQL management platform',
+  body: 'Prevent breaking changes, monitor the performance of your GraphQL API, and manage your API gateway.',
+  links: [
+    { label: 'Documentation', href: '#' },
+    { label: 'GitHub', href: '#' },
+  ],
+};

@@ -13,5 +13,11 @@ export const pagePreviewStyles = {
     short: { height: '8rem' },
     tall: { height: '24rem' },
     rail: { height: '32rem' },
+    // The bar of a page that doesn't scroll, as tall as the toolbar beside it.
+    fullBar: { boxSizing: 'border-box', flex: 1, height: '2rem' },
+    // Fills a pane of a page that doesn't scroll.
+    pane: { flex: 1 },
+    // One block in the Entry and Focus columns.
+    task: { alignSelf: 'stretch', height: '20rem' },
   }),
 };

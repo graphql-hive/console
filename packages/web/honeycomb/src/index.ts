@@ -200,9 +200,16 @@ export {
 } from './operation-list/operation-list';
 export {
   PageArticle,
+  PageEntry,
+  PageFocus,
+  PageFull,
   PageRail,
   PageWide,
   type PageArticleProps,
+  type PageEntryBrand,
+  type PageEntryProps,
+  type PageFocusProps,
+  type PageFullProps,
   type PageRailProps,
   type PageWideProps,
 } from './page/page';
