@@ -272,3 +272,15 @@ export const saveFilterLabels = {
   shared: 'Shared saved filters',
   empty: 'No saved filters yet',
 };
+
+export const blockLabels = {
+  edit: (block: string) => `Edit the ${block} block`,
+  more: (block: string) => `More actions for ${block}`,
+  cardStyle: 'Card style',
+};
+
+export const cardStyleOptions = [
+  { value: 'open', label: 'Open' },
+  { value: 'panel', label: 'Panel' },
+  { value: 'tray', label: 'Tray' },
+];

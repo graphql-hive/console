@@ -1,8 +1,21 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
+import { Button } from '../button/button';
 import { Count } from '../count/count';
+import type { IconName } from '../icon/icon';
 import { Link, type LinkProps } from '../link/link';
+import { Menu, type MenuItems } from '../menu/menu';
 import { sectionHeadStyles } from './section-head.css';
+
+/** A menu behind an icon button in the head. */
+export type SectionHeadMenu = {
+  /** Names the button for assistive technology: "Edit block" or "More actions". */
+  label: string;
+  /** The menu's rows. */
+  items: MenuItems;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
 
 export type SectionHeadProps = {
   label: string;
@@ -18,7 +31,32 @@ export type SectionHeadProps = {
   link?: LinkProps;
   /** A segmented control or a picker at the end. Leave 8px under a head that has one. */
   control?: ReactNode;
+  /** A pencil right after the label that opens a menu, for a block that can be changed. */
+  edit?: SectionHeadMenu;
+  /** A ⋯ button at the end that opens a menu. */
+  menu?: SectionHeadMenu;
 };
+
+type HeadMenuProps = {
+  icon: IconName;
+  menu: SectionHeadMenu;
+  align: 'start' | 'end';
+  edit?: boolean;
+};
+
+function HeadMenu({ icon, menu, align, edit = false }: HeadMenuProps): ReactElement {
+  return (
+    <span className={edit ? sectionHeadStyles.edit : sectionHeadStyles.button}>
+      <Menu
+        align={align}
+        open={menu.open}
+        onOpenChange={menu.onOpenChange}
+        items={menu.items}
+        trigger={<Button iconOnly variant="ghost" size="xs" icon={icon} label={menu.label} />}
+      />
+    </span>
+  );
+}
 
 /** The head of a section, a menu or a block: an overline label, a rule, and what sits at the end. */
 export function SectionHead({
@@ -29,6 +67,8 @@ export function SectionHead({
   meta,
   link,
   control,
+  edit,
+  menu,
 }: SectionHeadProps): ReactElement {
   const text = useRender({
     defaultTagName: 'span',
@@ -41,11 +81,13 @@ export function SectionHead({
       <div className={sectionHeadStyles.lead}>
         {text}
         {count === undefined ? null : <Count>{count}</Count>}
+        {edit ? <HeadMenu icon="pencil-simple" menu={edit} align="start" edit /> : null}
       </div>
       {rule ? <span className={sectionHeadStyles.rule} /> : null}
       {meta ? <span className={sectionHeadStyles.meta}>{meta}</span> : null}
       {link ? <Link {...link} /> : null}
       {control ? <div className={sectionHeadStyles.control}>{control}</div> : null}
+      {menu ? <HeadMenu icon="dots-three" menu={menu} align="end" /> : null}
     </div>
   );
 }

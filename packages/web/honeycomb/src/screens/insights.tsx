@@ -1,6 +1,6 @@
-import { useState, type ReactElement, type ReactNode } from 'react';
+import { useState, type ReactElement } from 'react';
 import { Bars } from '../bars/bars';
-import { Card, type CardProps } from '../card/card';
+import { Block, type BlockProps } from '../block/block';
 import {
   dayTicks,
   formatCompact,
@@ -26,52 +26,54 @@ import {
   trafficStats,
   type InsightsOperation,
 } from '../fixtures/insights';
+import { blockLabels, cardStyleOptions } from '../fixtures/labels';
 import { Grid } from '../grid/grid';
 import { Link } from '../link/link';
 import { PageHead } from '../page-head/page-head';
-import { SectionHead } from '../section-head/section-head';
 import { SegmentedControl } from '../segmented-control/segmented-control';
 import { Stat, type StatProps } from '../stat/stat';
 import { Table, type TableColumn, type TableSort } from '../table/table';
-import { Text } from '../text/text';
 import { TimeSeries, type TimeSeriesCell } from '../time-series/time-series';
 import { InsightsBar } from './insights-bar';
 import { insightsStyles } from './insights.css';
 
-type BlockProps = {
-  variant: CardProps['variant'];
-  label: string;
-  control?: ReactNode;
-  description?: string;
-  children: ReactNode;
+type InsightsBlockProps = Pick<BlockProps, 'label' | 'control' | 'description' | 'children'> & {
+  /** The card style the block starts in. The pencil in its head changes it. */
+  variant: NonNullable<BlockProps['variant']>;
 };
 
-// Stands in for the Block component until it is built.
-function Block({ variant, label, control, description, children }: BlockProps): ReactElement {
+// A block of the page, with the Card style menu behind its pencil.
+function InsightsBlock({ variant, ...block }: InsightsBlockProps): ReactElement {
+  const [style, setStyle] = useState<string>(variant);
   return (
-    <Card variant={variant} render={<section />}>
-      <SectionHead label={label} labelRender={<h2 />} control={control} />
-      {description ? (
-        <div className={insightsStyles.description}>
-          <Text variant="voice-body-dense" tone="tertiary" render={<p />}>
-            {description}
-          </Text>
-        </div>
-      ) : null}
-      {children}
-    </Card>
+    <Block
+      {...block}
+      variant={style as BlockProps['variant']}
+      edit={{
+        label: blockLabels.edit(block.label),
+        items: [
+          {
+            type: 'radio',
+            label: blockLabels.cardStyle,
+            value: style,
+            onValueChange: setStyle,
+            options: cardStyleOptions,
+          },
+        ],
+      }}
+    />
   );
 }
 
 function Stats({ label, items }: { label: string; items: readonly StatProps[] }): ReactElement {
   return (
-    <Block variant="tray" label={label}>
+    <InsightsBlock variant="tray" label={label}>
       <Grid columns={4} gap={6}>
         {items.map(item => (
           <Stat key={String(item.label)} {...item} />
         ))}
       </Grid>
-    </Block>
+    </InsightsBlock>
   );
 }
 
@@ -98,7 +100,7 @@ function Requests(): ReactElement {
   const perHour = unit === 'minute' ? 'requests a minute' : 'requests in one hour';
 
   return (
-    <Block
+    <InsightsBlock
       variant="panel"
       label="Requests over time"
       control={
@@ -164,7 +166,7 @@ function Requests(): ReactElement {
         }
         legendNote="The weekend dip is normal for this graph."
       />
-    </Block>
+    </InsightsBlock>
   );
 }
 
@@ -239,7 +241,7 @@ function LatencyChart({ view }: { view: string }): ReactElement {
 function Latency(): ReactElement {
   const [view, setView] = useState('line');
   return (
-    <Block
+    <InsightsBlock
       variant="open"
       label="Latency"
       description="How long operations took, by percentile. p99 is the slowest 1 in 100 requests, where users notice first."
@@ -258,14 +260,14 @@ function Latency(): ReactElement {
       }
     >
       <LatencyChart view={view} />
-    </Block>
+    </InsightsBlock>
   );
 }
 
 function Clients(): ReactElement {
   const [view, setView] = useState('clients');
   return (
-    <Block
+    <InsightsBlock
       variant="open"
       label="Clients"
       description="Share of requests by client name. Send a name and version with each request to tell them apart."
@@ -286,7 +288,7 @@ function Clients(): ReactElement {
       <div>
         <Link href="#">All 21 clients</Link>
       </div>
-    </Block>
+    </InsightsBlock>
   );
 }
 
@@ -382,7 +384,7 @@ function Operations(): ReactElement {
   const more = Math.min(25, total - shown);
 
   return (
-    <Block
+    <InsightsBlock
       variant="tray"
       label="Operations"
       description="Sorted by requests. Impact is requests × p95, so it ranks what’s worth making faster. Click a row to see its clients, latency and the fields it touches."
@@ -404,7 +406,7 @@ function Operations(): ReactElement {
               : undefined,
         }}
       />
-    </Block>
+    </InsightsBlock>
   );
 }
 

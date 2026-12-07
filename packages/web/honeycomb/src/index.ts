@@ -16,6 +16,8 @@ export {
   type BlockMessageProps,
 } from './block-message/block-message';
 export { Button, type ButtonAction, type ButtonProps, type ButtonSplit } from './button/button';
+export { Block, type BlockContentProps, type BlockProps } from './block/block';
+export { type BlockSkeletonKind } from './block/block-skeleton';
 export { Card, type CardProps } from './card/card';
 export { Checkbox, type CheckboxProps } from './checkbox/checkbox';
 export { CodeLabel, type CodeLabelProps, type CodeLabelTone } from './code-label/code-label';
@@ -189,6 +191,7 @@ export { Popover, type PopoverProps } from './popover/popover';
 export { RadioGroup, type RadioGroupProps, type RadioOption } from './radio-group/radio-group';
 export { ReviewRows, type ReviewRowEntry, type ReviewRowsProps } from './review-rows/review-rows';
 export { Row, type RowProps } from './row/row';
+export { RowShell, type RowShellColumn, type RowShellProps } from './row-shell/row-shell';
 export {
   SaveFilterPanel,
   type SaveFilterPanelProps,
@@ -208,6 +211,7 @@ export {
   PageSectionHead,
   SectionHead,
   type PageSectionHeadProps,
+  type SectionHeadMenu,
   type SectionHeadProps,
 } from './section-head/section-head';
 export {

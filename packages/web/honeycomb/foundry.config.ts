@@ -64,7 +64,15 @@ export default defineConfig({
         { label: 'PageToolbar' },
       ],
     },
-    { label: 'Surfaces', children: [{ label: 'Card' }, { label: 'Accordion' }] },
+    {
+      label: 'Surfaces',
+      children: [
+        { label: 'Card' },
+        { label: 'Block' },
+        { label: 'RowShell' },
+        { label: 'Accordion' },
+      ],
+    },
     {
       label: 'Feedback',
       children: [
