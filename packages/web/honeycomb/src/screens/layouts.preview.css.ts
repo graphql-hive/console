@@ -2,11 +2,9 @@ import { vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
 
 export const layoutsPreviewStyles = {
-  /** Stand-ins for what a block holds: a stat, a chart, a table. */
+  /** Stand-ins for what a block holds: a chart, a card. */
   stand: styleVariants({
-    stat: { height: '4rem' },
     chart: { height: '15rem' },
-    table: { height: '20rem' },
     card: { height: '6rem' },
   }),
 

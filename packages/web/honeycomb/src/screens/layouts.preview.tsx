@@ -9,10 +9,10 @@ import { MarginNote } from '../margin-note/margin-note';
 import { PageHead } from '../page-head/page-head';
 import { PageArticle, PageRail, PageWide } from '../page/page';
 import { PageSectionHead, SectionHead } from '../section-head/section-head';
-import { SegmentedControl } from '../segmented-control/segmented-control';
 import { Stack } from '../stack/stack';
 import { Text } from '../text/text';
 import { FixtureShell } from './fixture-shell';
+import { insightsBar, InsightsBlocks, insightsPageHead } from './insights';
 import { foundationsStyles } from '../foundations/foundations.css';
 import { layoutsPreviewStyles } from './layouts.preview.css';
 
@@ -33,52 +33,11 @@ const section = (label: string, block: ReactElement, link?: string): ReactElemen
   </Stack>
 );
 
-const range = (
-  <DropdownButton size="sm" icon="calendar-blank">
-    Last 7 days
-  </DropdownButton>
-);
-
 export const Wide = createPreview(() => (
   <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Overview' }}>
     {chrome => (
-      <PageWide
-        {...chrome}
-        head={
-          <PageHead
-            overline="Insights · Last 7 days"
-            title="Traffic is steady, and two operations got slower this week."
-            lede="Requests, latency and errors for every operation this target served."
-          />
-        }
-        bar={
-          <ControlsRow
-            leading={
-              <>
-                {range}
-                <DropdownButton size="sm">All clients</DropdownButton>
-              </>
-            }
-            trailing={
-              <SegmentedControl
-                aria-label="View"
-                defaultValue="operations"
-                options={[
-                  { value: 'operations', label: 'Operations' },
-                  { value: 'clients', label: 'Clients' },
-                ]}
-              />
-            }
-          />
-        }
-      >
-        <Grid columns={3} gap={4}>
-          <Card variant="tray">{stand('stat', 'Requests')}</Card>
-          <Card variant="tray">{stand('stat', 'Latency')}</Card>
-          <Card variant="tray">{stand('stat', 'Errors')}</Card>
-        </Grid>
-        {section('Requests over time', <Card>{stand('chart', 'Chart')}</Card>)}
-        {section('Operations', <Card>{stand('table', 'Table')}</Card>, 'All operations')}
+      <PageWide {...chrome} head={insightsPageHead} bar={insightsBar}>
+        <InsightsBlocks />
       </PageWide>
     )}
   </FixtureShell>
