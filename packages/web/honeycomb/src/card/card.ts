@@ -13,7 +13,7 @@ export type CardProps = {
   children?: ReactNode;
 };
 
-/** A surface for one group of content, stacked with a 10px gap. */
+/** A surface for one group of content, stacked with an 8px gap. */
 export function Card({ variant = 'panel', render, children }: CardProps): ReactElement {
   return useRender({
     defaultTagName: 'div',

@@ -1,4 +1,4 @@
-A surface for one group of content. Its children are stacked with a 10px gap.
+A surface for one group of content. Its children are stacked with an 8px gap.
 
 ## Variants
 

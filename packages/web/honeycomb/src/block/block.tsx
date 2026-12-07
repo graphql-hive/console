@@ -43,7 +43,9 @@ export function BlockContent({
 }: BlockContentProps): ReactElement {
   return (
     <>
-      <SectionHead labelRender={labelRender} {...head} />
+      <div className={blockStyles.head}>
+        <SectionHead labelRender={labelRender} {...head} />
+      </div>
       {scope || filters ? (
         <div className={blockStyles.scope}>
           {scope ? <Tag icon="target">{scope}</Tag> : null}

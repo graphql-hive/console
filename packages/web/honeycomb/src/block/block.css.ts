@@ -21,8 +21,11 @@ export const blockStyles = {
   /** A block's parts without a card around them, as a column of a RowShell holds them. */
   content: style([
     resetStyles.box,
-    layered({ display: 'flex', flexDirection: 'column', gap: vars.space[2.5], minWidth: 0 }),
+    layered({ display: 'flex', flexDirection: 'column', gap: vars.space[2], minWidth: 0 }),
   ]),
+
+  // With the 8px between a block's parts, 14px sits under the head.
+  head: style([resetStyles.box, layered({ paddingBlockEnd: vars.space[1.5] })]),
 
   scope: style([
     resetStyles.box,

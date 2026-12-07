@@ -8,7 +8,7 @@ export const cardStyles = {
   card: recipe({
     base: [
       resetStyles.box,
-      layered({ display: 'flex', flexDirection: 'column', gap: vars.space[2.5] }),
+      layered({ display: 'flex', flexDirection: 'column', gap: vars.space[2] }),
     ],
     variants: {
       variant: {
