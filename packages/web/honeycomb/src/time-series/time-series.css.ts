@@ -1,4 +1,4 @@
-import { vars } from '@graphql-hive/design-tokens';
+import { typography, vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
@@ -49,6 +49,12 @@ export const timeSeriesStyles = {
   threshold: styleVariants({ warning: vars.status.warning, neutral: vars.text.secondary }, stroke =>
     layered({ stroke, strokeWidth: 1, strokeDasharray: '4 3' }),
   ),
+
+  /** Lines the legend up with the plot, past the gutter of y labels. */
+  legend: style([resetStyles.box, layered({ paddingInlineStart: vars.space[12] })]),
+
+  marker: style(layered({ strokeWidth: 1.25, strokeDasharray: '3 3' })),
+  markerLabel: style(layered(typography.help)),
 
   heatCell: style(layered({ fill: vars.accent.area, opacity: 0.45 })),
   heatShade: style(layered({ fill: vars.accent.line })),

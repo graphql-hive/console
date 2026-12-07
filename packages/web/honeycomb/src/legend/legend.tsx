@@ -27,11 +27,13 @@ function LegendItem({ label, color }: LegendEntry): ReactElement {
 export function Legend({ items, note }: LegendProps): ReactElement {
   return (
     <div className={legendStyles.legend}>
-      <ul className={legendStyles.items}>
-        {items.map((item, index) => (
-          <LegendItem key={index} {...item} />
-        ))}
-      </ul>
+      {items.length > 0 ? (
+        <ul className={legendStyles.items}>
+          {items.map((item, index) => (
+            <LegendItem key={index} {...item} />
+          ))}
+        </ul>
+      ) : null}
       {note === undefined ? null : <span className={legendStyles.note}>{note}</span>}
     </div>
   );

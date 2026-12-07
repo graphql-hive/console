@@ -277,6 +277,7 @@ export {
   type TimeSeriesCell,
   type TimeSeriesEntry,
   type TimeSeriesMark,
+  type TimeSeriesMarker,
   type TimeSeriesNote,
   type TimeSeriesProps,
 } from './time-series/time-series';

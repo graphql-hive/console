@@ -1,31 +1,18 @@
 import { useState, type ReactElement } from 'react';
 import { Bars } from '../bars/bars';
 import { Block, type BlockProps } from '../block/block';
-import {
-  dayTicks,
-  formatCompact,
-  formatTime,
-  latencyHeat,
-  requestsHourly,
-  valueTicks,
-} from '../fixtures/charts';
+import { formatCompact } from '../fixtures/charts';
 import {
   clientShares,
   clientVersionShares,
   formatLatency,
-  formatSeconds,
-  heatCellPeak,
-  heatRowStep,
   insightsHead,
   insightsOperations,
-  latencyHistogram,
-  latencyPercentiles,
   latencyStats,
-  requestsPeak,
-  requestsSixHourly,
   trafficStats,
   type InsightsOperation,
 } from '../fixtures/insights';
+import { latencyChart, requestsChart, type LatencyChartOptions } from '../fixtures/insights-charts';
 import { blockLabels, cardStyleOptions } from '../fixtures/labels';
 import { Grid } from '../grid/grid';
 import { Link } from '../link/link';
@@ -34,7 +21,7 @@ import { SegmentedControl } from '../segmented-control/segmented-control';
 import { StatGroup } from '../stat-group/stat-group';
 import type { StatProps } from '../stat/stat';
 import { Table, type TableColumn, type TableSort } from '../table/table';
-import { TimeSeries, type TimeSeriesCell } from '../time-series/time-series';
+import { TimeSeries } from '../time-series/time-series';
 import { InsightsBar } from './insights-bar';
 import { insightsStyles } from './insights.css';
 
@@ -74,28 +61,9 @@ function Stats({ label, items }: { label: string; items: readonly StatProps[] })
   );
 }
 
-const weekTicks = dayTicks(requestsHourly.start, 7);
-
-// The smallest round ceiling over `max` that splits into four even steps.
-const ceiling = (max: number): { yMax: number; step: number } => {
-  const rough = max / 4;
-  const power = 10 ** Math.floor(Math.log10(rough));
-  const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(nice => nice * power >= rough)! * power;
-  return { yMax: step * 4, step };
-};
-
 function Requests(): ReactElement {
   const [unit, setUnit] = useState('requests');
   const [view, setView] = useState('line');
-  const bars = view === 'bars';
-  const minutes = unit === 'minute' ? (bars ? 360 : 60) : 1;
-  const scale = (values: readonly number[]) => values.map(value => Math.round(value / minutes));
-  const requests = scale(bars ? requestsSixHourly : requestsHourly.requests);
-  const every = bars ? 6 : 1;
-  const { yMax, step } = ceiling(Math.max(...requests));
-  const peak = Math.floor(requestsPeak / every);
-  const perHour = unit === 'minute' ? 'requests a minute' : 'requests in one hour';
-
   return (
     <InsightsBlock
       variant="panel"
@@ -126,115 +94,9 @@ function Requests(): ReactElement {
       }
     >
       <TimeSeries
-        label="Requests over time, 11 to 17 Nov"
-        kind={bars ? 'bars' : 'area'}
-        series={[
-          { label: 'Requests', color: 'accent', values: requests },
-          ...(bars
-            ? []
-            : [
-                {
-                  label: 'Failed',
-                  color: 'danger',
-                  area: false,
-                  values: scale(requestsHourly.failed),
-                } as const,
-              ]),
-        ]}
-        yMax={yMax}
-        yTicks={valueTicks(yMax, step, formatCompact)}
-        xTicks={weekTicks}
-        formatPoint={index =>
-          formatTime(requestsHourly.start + index * every * requestsHourly.step)
-        }
-        formatValue={formatCompact}
-        bands={[{ from: 72 / every, to: 120 / every, label: 'Weekend · 14–15 Nov' }]}
-        notes={
-          bars
-            ? undefined
-            : [
-                {
-                  at: peak,
-                  value: requests[peak],
-                  title: 'Peak · 13 Nov 14:00',
-                  detail: `${formatCompact(requests[peak]!)} ${perHour}`,
-                },
-              ]
-        }
-        legendNote="The weekend dip is normal for this graph."
+        {...requestsChart({ unit: unit as 'requests' | 'minute', view: view as 'line' | 'bars' })}
       />
     </InsightsBlock>
-  );
-}
-
-const pointAt = (index: number) =>
-  formatTime(latencyPercentiles.start + index * latencyPercentiles.step);
-
-const bucket = (index: number) =>
-  `${formatLatency(index * latencyHistogram.step)} to ${formatLatency((index + 1) * latencyHistogram.step)}`;
-
-const cellInWords = (cell: TimeSeriesCell) => {
-  const from = requestsHourly.start + cell.column * 6 * requestsHourly.step;
-  const latency = `${formatLatency(cell.row * heatRowStep)} to ${formatLatency((cell.row + 1) * heatRowStep)}`;
-  const count = formatCompact(Math.round(cell.share * heatCellPeak));
-  return `${formatTime(from)}, 6 hours · ${latency} · ${count} requests`;
-};
-
-function LatencyChart({ view }: { view: string }): ReactElement {
-  if (view === 'histogram') {
-    return (
-      <TimeSeries
-        label="Requests by how long they took, 11 to 17 Nov"
-        kind="histogram"
-        height="fill"
-        series={[{ label: 'Requests', color: 'accent', values: latencyHistogram.counts }]}
-        yMax={50_000}
-        yTicks={valueTicks(50_000, 10_000, formatCompact)}
-        xTicks={[0, 4, 8, 12, 16, 20, 24, 28].map(at => ({
-          at: at / 28,
-          label: formatSeconds(at * latencyHistogram.step),
-        }))}
-        formatPoint={bucket}
-        formatValue={formatCompact}
-        legend={false}
-      />
-    );
-  }
-  if (view === 'heatmap') {
-    return (
-      <TimeSeries
-        {...latencyHeat}
-        kind="heatmap"
-        height="fill"
-        label="Latency against time, 11 to 17 Nov"
-        yTicks={[0, 3, 6, 9, 12].map(row => ({
-          at: row / 12,
-          label: formatSeconds(row * heatRowStep),
-        }))}
-        xTicks={weekTicks}
-        formatCell={cellInWords}
-      />
-    );
-  }
-  return (
-    <TimeSeries
-      label="Latency by percentile, 11 to 17 Nov"
-      height="fill"
-      series={latencyPercentiles.series}
-      yMax={20_000}
-      yTicks={valueTicks(20_000, 5000, formatSeconds)}
-      xTicks={weekTicks}
-      formatPoint={pointAt}
-      formatValue={formatLatency}
-      notes={[
-        {
-          at: latencyPercentiles.spike,
-          value: 17_200,
-          title: '17.2s · 13 Nov 21:00',
-          detail: '7ff8_CLI_SchemaCheckMutation',
-        },
-      ]}
-    />
   );
 }
 
@@ -259,7 +121,7 @@ function Latency(): ReactElement {
         />
       }
     >
-      <LatencyChart view={view} />
+      <TimeSeries {...latencyChart({ view: view as LatencyChartOptions['view'] })} height="fill" />
     </InsightsBlock>
   );
 }

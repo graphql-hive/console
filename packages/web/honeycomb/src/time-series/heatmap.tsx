@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactElement } from 'react';
 import { ChartFrame } from '../chart/chart-frame';
 import { ChartAxes, chartFooter, chartGutter } from '../chart/chart-parts';
 import { useSize } from '../chart/use-width';
+import { Legend } from '../legend/legend';
 import type { TimeSeriesHeatmapProps } from './time-series';
 import { timeSeriesStyles } from './time-series.css';
 
@@ -18,6 +19,7 @@ export function Heatmap({
   xTicks,
   formatCell,
   height: heightProp,
+  legendNote,
   onReady,
 }: TimeSeriesHeatmapProps): ReactElement {
   const [element, width, frameHeight] = useSize<HTMLDivElement>();
@@ -133,6 +135,11 @@ export function Heatmap({
           <rect {...place(current.column, current.row)} className={timeSeriesStyles.heatActive} />
         ) : null}
       </ChartFrame>
+      {legendNote === undefined ? null : (
+        <div className={gutter ? timeSeriesStyles.legend : undefined}>
+          <Legend items={[]} note={legendNote} />
+        </div>
+      )}
     </div>
   );
 }

@@ -84,6 +84,9 @@ export default defineConfig({
         { label: 'VersionList' },
         { label: 'MetricAlert' },
         { label: 'StatGroup' },
+        { label: 'Requests' },
+        { label: 'Latency' },
+        { label: 'ErrorCodes' },
       ],
     },
     {

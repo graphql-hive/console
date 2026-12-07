@@ -1,4 +1,4 @@
-import { chartStart, latencyBuckets, requestsHourly } from './charts';
+import { chartStart, requestsHourly } from './charts';
 
 // A small seeded generator, so every load draws the same numbers.
 const seeded = (seed: number) => () => {
@@ -101,14 +101,38 @@ export const latencyPercentiles = (() => {
   };
 })();
 
-/** How many requests took how long: 28 buckets of 250 ms. */
-export const latencyHistogram = { step: 250, counts: latencyBuckets.counts };
+/** The week's failed requests in the same six-hour buckets. */
+export const failedSixHourly = Array.from({ length: 28 }, (_, at) =>
+  requestsHourly.failed.slice(at * 6, at * 6 + 6).reduce((sum, value) => sum + value, 0),
+);
 
-/** The latency one heatmap row covers, in ms. */
-export const heatRowStep = 500;
+/**
+ * How many requests took how long, as Figma draws it: 14 ranges that widen to the right, each
+ * named by where it ends in ms, with the percentiles in ranges from the left.
+ */
+export const latencyHistogram = {
+  ends: [50, 100, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000, 7500, 10_000],
+  counts: [53, 240, 560, 640, 426, 240, 160, 107, 80, 67, 40, 27, 16, 11].map(
+    count => count * 1000,
+  ),
+  markers: [
+    { at: 7.87, label: 'p90', color: 3 },
+    { at: 9.49, label: 'p95', color: 4 },
+    { at: 11.96, label: 'p99', color: 5 },
+  ] as const,
+};
+
+/** Where the lowest heatmap row starts, in ms. Each row doubles the latency of the one below. */
+export const heatRowFrom = 8;
 
 /** How many requests the fullest heatmap cell holds. */
 export const heatCellPeak = 4200;
+
+/** Figma's Content / Error codes: the share of one field's errors by GraphQL error code. */
+export const errorCodeShares = [
+  { label: 'BAD_USER_INPUT', value: '82%', share: 0.82 },
+  { label: 'UNAUTHENTICATED', value: '18%', share: 0.18 },
+];
 
 export const clientShares = [
   { label: 'Hive CLI', value: '41%', share: 0.41 },

@@ -55,6 +55,13 @@ export type TimeSeriesMark = {
   color: SeriesColor;
 };
 
+export type TimeSeriesMarker = {
+  /** Where it stands, in points from the start. A fraction puts it part way through a bar. */
+  at: number;
+  label: string;
+  color: SeriesColor;
+};
+
 export type TimeSeriesCell = {
   /** Counted from 0 at the start. */
   column: number;
@@ -81,6 +88,8 @@ export type TimeSeriesHeatmapProps = {
   formatCell: (cell: TimeSeriesCell) => string;
   /** `fill` makes the rows taller to take the height the chart's container has to spare. */
   height?: 'fill';
+  /** One line under the chart, such as how to read the shading. */
+  legendNote?: ReactNode;
   /** Called once the chart has drawn. */
   onReady?: () => void;
 };
@@ -90,7 +99,8 @@ export type TimeSeriesSeriesProps = {
   label: string;
   /**
    * `line` draws each series as a line and `area` fills under it. `bars` draws one bar per point
-   * in time, and `histogram` one bar per bucket of a value.
+   * in time, and `histogram` one bar per bucket of a value. Unless `stacked`, the first series is
+   * the bars and each later one is a solid strip along their base, such as the failed requests.
    */
   kind?: 'line' | 'area' | 'bars' | 'histogram';
   series: readonly TimeSeriesEntry[];
@@ -107,6 +117,8 @@ export type TimeSeriesSeriesProps = {
   bands?: readonly TimeSeriesBand[];
   notes?: readonly TimeSeriesNote[];
   marks?: readonly TimeSeriesMark[];
+  /** Dashed lines up the plot with a name on top, such as the percentiles on a histogram. */
+  markers?: readonly TimeSeriesMarker[];
   /** A dashed line across the plot: `warning` for an alert's threshold, `neutral` for a limit. */
   threshold?: { value: number; tone?: 'warning' | 'neutral'; label?: string };
   /**
@@ -116,7 +128,7 @@ export type TimeSeriesSeriesProps = {
   height?: number | 'fill';
   /** Under the chart: every series by name. Off for a chart whose heading says it all. */
   legend?: boolean;
-  /** One line after the legend. */
+  /** One line after the legend, or on its own under the chart when `legend` is off. */
   legendNote?: ReactNode;
   /** Called once the chart has drawn. */
   onReady?: () => void;
@@ -126,6 +138,12 @@ export type TimeSeriesProps = TimeSeriesSeriesProps | TimeSeriesHeatmapProps;
 
 // The least plot height of a chart that fills its container.
 const fillFrom = 200;
+
+// The least height of a strip along the base of the bars, so a small count still shows.
+const stripFrom = 2;
+
+// A marker's line starts under its name.
+const markerTop = 16;
 
 /** A bar with its top corners rounded. `inset` moves the edge in, so a 1px stroke stays inside. */
 function barPath(left: number, top: number, wide: number, bottom: number, inset: number): string {
@@ -155,6 +173,7 @@ function Series({
   bands,
   notes,
   marks,
+  markers,
   threshold,
   height: heightProp = 200,
   legend = true,
@@ -248,6 +267,23 @@ function Series({
                     bottom: Math.round(y(under)),
                   };
                 });
+                if (!stacked && at > 0) {
+                  return (
+                    <g key={entry.label} className={seriesColorStyles.fill[entry.color]}>
+                      {shapes.map(shape =>
+                        shape ? (
+                          <rect
+                            key={shape.index}
+                            x={shape.left}
+                            y={Math.min(shape.top, height - stripFrom)}
+                            width={Math.max(1, wide)}
+                            height={Math.max(stripFrom, height - shape.top)}
+                          />
+                        ) : null,
+                      )}
+                    </g>
+                  );
+                }
                 return (
                   <g key={entry.label}>
                     <g className={timeSeriesStyles.area[entry.color]}>
@@ -337,6 +373,26 @@ function Series({
               ) : null}
             </>
           ) : null}
+          {markers?.map((marker, index) => (
+            <g key={index}>
+              <line
+                x1={edge(marker.at)}
+                x2={edge(marker.at)}
+                y1={markerTop}
+                y2={height}
+                className={`${timeSeriesStyles.marker} ${seriesColorStyles.stroke[marker.color]}`}
+              />
+              <text
+                x={edge(marker.at)}
+                y={markerTop / 2}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className={`${timeSeriesStyles.markerLabel} ${seriesColorStyles.fill[marker.color]}`}
+              >
+                {marker.label}
+              </text>
+            </g>
+          ))}
           {marks?.map((mark, index) => (
             <circle
               key={index}
@@ -373,6 +429,7 @@ function Series({
     bands,
     notes,
     marks,
+    markers,
     threshold,
   ]);
 
@@ -478,11 +535,13 @@ function Series({
           />
         </g>
       </ChartFrame>
-      {legend ? (
-        <Legend
-          items={series.map(entry => ({ label: entry.label, color: entry.color }))}
-          note={legendNote}
-        />
+      {legend || legendNote !== undefined ? (
+        <div className={timeSeriesStyles.legend}>
+          <Legend
+            items={legend ? series.map(entry => ({ label: entry.label, color: entry.color })) : []}
+            note={legendNote}
+          />
+        </div>
       ) : null}
     </div>
   );
