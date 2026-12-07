@@ -29,7 +29,7 @@ export type PinButtonGroup = {
 export type PinButtonLabels = {
   /** The button's name and its tip while the page isn't pinned, such as "Pin page". */
   pin: string;
-  /** The tip while the page is pinned, such as "Unpin page". */
+  /** The confirmation's button that removes the pin, such as "Unpin". */
   unpin: string;
   /** The name of the pins that are in no group. */
   ungrouped: string;
@@ -77,8 +77,9 @@ export type PinButtonProps = {
 type Showing = 'closed' | 'confirmation' | 'groups';
 
 /**
- * The page's pin button. Pinning confirms under the button for a few seconds, and Change there
- * swaps the confirmation for the group picker.
+ * The page's pin button. Pinning confirms under the button for a few seconds; on a pinned page the
+ * button opens the same confirmation and keeps it open. Change there swaps it for the group picker,
+ * and Unpin removes the pin.
  */
 export function PinButton({
   labels,
@@ -100,6 +101,8 @@ export function PinButton({
   // The last thing shown, so the popup doesn't empty while it fades out.
   const [last, setLast] = useState<Exclude<Showing, 'closed'>>('confirmation');
   const [held, setHeld] = useState(false);
+  // Opened from a pinned page: it stays until dismissed.
+  const [kept, setKept] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const [naming, setNaming] = useState(false);
@@ -112,12 +115,12 @@ export function PinButton({
   };
 
   useEffect(() => {
-    if (showing !== 'confirmation' || held) {
+    if (showing !== 'confirmation' || held || kept) {
       return;
     }
     const timer = setTimeout(() => setShowing('closed'), duration);
     return () => clearTimeout(timer);
-  }, [showing, held, duration, group]);
+  }, [showing, held, kept, duration, group]);
 
   // Focus moves in the commit that swaps the content, so it never falls out of the popup.
   useLayoutEffect(() => {
@@ -172,6 +175,12 @@ export function PinButton({
     event.preventDefault();
   };
 
+  const unpin = () => {
+    button.current?.focus();
+    onPinnedChange(false);
+    setShowing('closed');
+  };
+
   const groupName = groups.find(option => option.id === group)?.name ?? labels.ungrouped;
   const content = showing === 'closed' ? last : showing;
 
@@ -179,13 +188,16 @@ export function PinButton({
     <BasePopover.Root
       open={showing !== 'closed'}
       onOpenChange={(next, details) => {
-        // The button pins and unpins. It doesn't toggle the popup.
+        // The button's own click decides what the popup does.
         if (!next && details.reason !== 'trigger-press') {
           setShowing('closed');
         }
       }}
     >
-      <Tooltip content={pinned ? labels.unpin : labels.pin} disabled={showing !== 'closed'}>
+      <Tooltip
+        content={pinned ? labels.pinnedTo(groupName) : labels.pin}
+        disabled={showing !== 'closed'}
+      >
         <BasePopover.Trigger
           render={
             <Button
@@ -197,9 +209,15 @@ export function PinButton({
               label={labels.pin}
               aria-pressed={pinned}
               onClick={() => {
-                onPinnedChange(!pinned);
                 setHeld(false);
-                show(pinned ? 'closed' : 'confirmation');
+                if (pinned) {
+                  setKept(true);
+                  show(showing === 'closed' ? 'confirmation' : 'closed');
+                  return;
+                }
+                onPinnedChange(true);
+                setKept(false);
+                show('confirmation');
               }}
             />
           }
@@ -235,9 +253,14 @@ export function PinButton({
                     {place ? `${page} · ${place}` : page}
                   </span>
                 </span>
-                <Button variant="ghost" size="sm" onClick={openGroups}>
-                  {labels.change}
-                </Button>
+                <span className={pinButtonStyles.actions}>
+                  <Button variant="ghost" size="sm" onClick={openGroups}>
+                    {labels.change}
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={unpin}>
+                    {labels.unpin}
+                  </Button>
+                </span>
               </>
             ) : (
               <>

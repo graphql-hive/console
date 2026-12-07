@@ -13,7 +13,7 @@ export const pinButtonStyles = {
           display: 'flex',
           alignItems: 'center',
           gap: vars.space[2.5],
-          width: '19.5rem',
+          width: '22.875rem',
           paddingBlock: vars.space[1.5],
           paddingInline: `${vars.space[3]} ${vars.space[1.5]}`,
         },
@@ -31,6 +31,9 @@ export const pinButtonStyles = {
     resetStyles.box,
     layered({ display: 'flex', flex: 'none', color: vars.text.secondary }),
   ]),
+
+  /** Change and Unpin, with no gap: the ghost buttons' padding spaces them. */
+  actions: style([resetStyles.box, layered({ display: 'flex', flex: 'none' })]),
 
   text: style([
     resetStyles.box,
