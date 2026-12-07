@@ -102,3 +102,44 @@ export const statsEdge: StatGroupEntry[] = [
   { label: 'Per minute', value: '177' },
   { label: 'Operations', value: '311', caption: 'distinct, by hash' },
 ];
+
+const rule = (label: string, value: string, caption: string): StatGroupEntry => ({
+  size: 's',
+  label,
+  value,
+  caption,
+});
+
+/** Figma's Content / Check rules, by state: what decides whether a check passes on a target. */
+export const checkRules: Record<string, StatGroupEntry[]> = {
+  populated: [
+    rule('Breaking changes', 'Safe when unused', 'no requests in 7 days'),
+    rule('Dangerous changes', 'Pass', 'not treated as breaking'),
+    rule('Self-approval', 'Off', 'someone else approves'),
+    rule('Schema policy', '12 rules', '3 fail the check'),
+    rule('Contracts', '3', 'checked every time'),
+    rule('Composition', 'Composition 1', 'what production uses'),
+  ],
+  'usage-off': [
+    rule('Breaking changes', 'Always fail', 'the usage rule is off'),
+    rule('Dangerous changes', 'Fail', '2 kinds need approval'),
+    rule('Self-approval', 'On', 'authors can approve'),
+    rule('Schema policy', 'No rules', 'nothing is linted'),
+    rule('Contracts', 'None', 'default graph only'),
+    rule('Composition', 'Composition 2', 'what production uses'),
+  ],
+};
+
+/** A project without contracts drops that cell. */
+export const checkRulesNoContracts: StatGroupEntry[] = checkRules.populated!.filter(
+  entry => entry.label !== 'Contracts',
+);
+
+export const checkRulesEdge: StatGroupEntry[] = [
+  rule(
+    'Breaking changes',
+    'Safe when unused by every client except the ones excluded',
+    'no requests in 90 days from 14 targets',
+  ),
+  ...checkRules.populated!.slice(1),
+];

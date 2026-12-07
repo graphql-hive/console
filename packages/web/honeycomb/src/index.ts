@@ -1,6 +1,11 @@
 export { Accordion, type AccordionEntry, type AccordionProps } from './accordion/accordion';
 export { ActionList, type ActionEntry, type ActionListProps } from './action-list/action-list';
 export {
+  ActivityList,
+  type ActivityListEntry,
+  type ActivityListProps,
+} from './activity-list/activity-list';
+export {
   ActivityPanel,
   type ActivityEntry,
   type ActivityFilter,

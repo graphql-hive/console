@@ -19,6 +19,8 @@ export type StatProps = {
    * and the change beside it on one baseline, wrapping when there is no room.
    */
   layout?: 'stack' | 'inline';
+  /** `s` is for a value in words, such as a setting: "Safe when unused". */
+  size?: 'm' | 's';
 };
 
 /** One number with its change and a caption. */
@@ -29,17 +31,18 @@ export function Stat({
   tone = 'neutral',
   caption,
   layout = 'stack',
+  size = 'm',
 }: StatProps): ReactElement {
   const changed =
     change === undefined ? null : <span className={statStyles.change[tone]}>{change}</span>;
   const captioned =
-    caption === undefined ? null : <span className={statStyles.caption}>{caption}</span>;
+    caption === undefined ? null : <span className={statStyles.caption[size]}>{caption}</span>;
 
   if (layout === 'inline') {
     return (
       <div className={statStyles.inline}>
         {label === undefined ? null : <span className={statStyles.label}>{label}</span>}
-        <span className={statStyles.value}>{value}</span>
+        <span className={statStyles.value[size]}>{value}</span>
         {captioned}
         {changed}
       </div>
@@ -47,9 +50,9 @@ export function Stat({
   }
 
   return (
-    <div className={statStyles.stat}>
+    <div className={statStyles.stat[size]}>
       {label === undefined ? null : <span className={statStyles.label}>{label}</span>}
-      <span className={statStyles.value}>{value}</span>
+      <span className={statStyles.value[size]}>{value}</span>
       {change === undefined && caption === undefined ? null : (
         <span className={statStyles.delta}>
           {changed}

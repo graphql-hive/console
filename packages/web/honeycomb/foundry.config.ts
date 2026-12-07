@@ -95,6 +95,8 @@ export default defineConfig({
         { label: 'CountSummary' },
         { label: 'Operations' },
         { label: 'FieldsTable' },
+        { label: 'ActivityList' },
+        { label: 'CheckRules' },
       ],
     },
     {

@@ -3,9 +3,9 @@ import { style, styleVariants } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { resetStyles } from '../styles/reset.css';
 
-const stat = style([
+const stat = styleVariants({ m: vars.space[1], s: vars.space[0.5] }, gap => [
   resetStyles.box,
-  layered({ display: 'flex', flexDirection: 'column', gap: vars.space[1], minWidth: 0 }),
+  layered({ display: 'flex', flexDirection: 'column', gap, minWidth: 0 }),
 ]);
 
 const inline = style([
@@ -25,7 +25,10 @@ const label = style([
   layered({ ...typography.bodyDense, color: vars.text.secondary }),
 ]);
 
-const value = style([resetStyles.box, layered({ ...typography.metric, color: vars.text.primary })]);
+const value = styleVariants({ m: typography.metric, s: typography.heading }, type => [
+  resetStyles.box,
+  layered({ ...type, color: vars.text.primary }),
+]);
 
 const delta = style([
   resetStyles.box,
@@ -40,9 +43,9 @@ const change = styleVariants({
   neutral: [changeBase, layered({ color: vars.text.tertiary })],
 });
 
-const caption = style([
+const caption = styleVariants({ m: typography.help, s: typography.label }, type => [
   resetStyles.box,
-  layered({ ...typography.help, color: vars.text.tertiary }),
+  layered({ ...type, color: vars.text.tertiary }),
 ]);
 
 export const statStyles = { stat, inline, label, value, delta, change, caption };

@@ -13,7 +13,7 @@ export type StatGroupEntry = StatProps & {
 export type StatGroupProps = {
   /** `row` sets the stats side by side, for a block half the page wide or wider; `grid` is two by two. */
   layout?: 'row' | 'grid';
-  /** Up to five stats in a row, four in a grid. */
+  /** Up to five stats in a row, or six at `size: 's'`; four in a grid. */
   items: readonly StatGroupEntry[];
   /** What to say under the stats, such as a BlockMessage for a target that has no usage yet. */
   note?: ReactNode;
