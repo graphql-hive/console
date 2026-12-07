@@ -1,12 +1,12 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { ChartFrame } from '../chart/chart-frame';
 import { ChartAxes, chartFooter, chartGutter } from '../chart/chart-parts';
-import { useWidth } from '../chart/use-width';
+import { useSize } from '../chart/use-width';
 import type { TimeSeriesHeatmapProps } from './time-series';
 import { timeSeriesStyles } from './time-series.css';
 
 // Figma's Latency heatmap: rows 16.5px apart with 1px between cells and a 1.5px corner.
-const rowPitch = 16.5;
+const rowPitchFrom = 16.5;
 
 /** A pollen cell with the line color over it by share. */
 export function Heatmap({
@@ -17,15 +17,20 @@ export function Heatmap({
   yTicks,
   xTicks,
   formatCell,
+  height: heightProp,
   onReady,
 }: TimeSeriesHeatmapProps): ReactElement {
-  const [element, width] = useWidth<HTMLDivElement>();
+  const [element, width, frameHeight] = useSize<HTMLDivElement>();
+  const fill = heightProp === 'fill';
+  const footer = xTicks?.length ? chartFooter : 4;
+  // A heatmap that fills its container gets taller rows, never shorter ones.
+  const rowPitch = fill ? Math.max(rowPitchFrom, (frameHeight - footer) / rows) : rowPitchFrom;
   const [active, setActive] = useState<number>();
   const gutter = yTicks?.length ? chartGutter : 0;
   const plot = Math.max(0, width - gutter);
   const pitch = plot / columns;
   const cellsHeight = rows * rowPitch;
-  const height = cellsHeight + (xTicks?.length ? chartFooter : 4);
+  const height = cellsHeight + footer;
   const place = (column: number, row: number) => ({
     x: gutter + column * pitch + 0.5,
     y: (rows - 1 - row) * rowPitch + 0.5,
@@ -47,7 +52,7 @@ export function Heatmap({
             );
           })
         : null,
-    [width, gutter, columns, rows, cells],
+    [width, gutter, columns, rows, cells, rowPitch],
   );
 
   const current = active === undefined ? undefined : cells[active];
@@ -78,53 +83,56 @@ export function Heatmap({
   };
 
   return (
-    <ChartFrame
-      label={label}
-      frameRef={element}
-      width={width}
-      height={height}
-      readout={readout}
-      onReady={onReady}
-      onLeave={() => setActive(undefined)}
-      onKey={key => {
-        const by = keys[key];
-        if (by) {
-          move(by[0], by[1]);
+    <div className={fill ? timeSeriesStyles.fill : timeSeriesStyles.root}>
+      <ChartFrame
+        label={label}
+        frameRef={element}
+        width={width}
+        height={height}
+        fillFrom={fill ? rows * rowPitchFrom + footer : undefined}
+        readout={readout}
+        onReady={onReady}
+        onLeave={() => setActive(undefined)}
+        onKey={key => {
+          const by = keys[key];
+          if (by) {
+            move(by[0], by[1]);
+          }
+          return by !== undefined;
+        }}
+        onPointerMove={event => {
+          const group = (event.target as Element).closest('[data-index]');
+          setActive(group ? Number(group.getAttribute('data-index')) : undefined);
+        }}
+        tooltip={
+          current
+            ? {
+                x: place(current.column, current.row).x,
+                y: place(current.column, current.row).y,
+                width: pitch,
+                gap: 8,
+                flip: current.column > columns * 0.7,
+                content: readout,
+              }
+            : undefined
         }
-        return by !== undefined;
-      }}
-      onPointerMove={event => {
-        const group = (event.target as Element).closest('[data-index]');
-        setActive(group ? Number(group.getAttribute('data-index')) : undefined);
-      }}
-      tooltip={
-        current
-          ? {
-              x: place(current.column, current.row).x,
-              y: place(current.column, current.row).y,
-              width: pitch,
-              gap: 8,
-              flip: current.column > columns * 0.7,
-              content: readout,
-            }
-          : undefined
-      }
-    >
-      {yTicks?.length || xTicks?.length ? (
-        <g transform={`translate(${gutter - chartGutter} 0)`}>
-          <ChartAxes
-            width={plot}
-            height={cellsHeight}
-            yTicks={yTicks ?? []}
-            xTicks={xTicks}
-            lines={false}
-          />
-        </g>
-      ) : null}
-      {marks}
-      {current ? (
-        <rect {...place(current.column, current.row)} className={timeSeriesStyles.heatActive} />
-      ) : null}
-    </ChartFrame>
+      >
+        {yTicks?.length || xTicks?.length ? (
+          <g transform={`translate(${gutter - chartGutter} 0)`}>
+            <ChartAxes
+              width={plot}
+              height={cellsHeight}
+              yTicks={yTicks ?? []}
+              xTicks={xTicks}
+              lines={false}
+            />
+          </g>
+        ) : null}
+        {marks}
+        {current ? (
+          <rect {...place(current.column, current.row)} className={timeSeriesStyles.heatActive} />
+        ) : null}
+      </ChartFrame>
+    </div>
   );
 }

@@ -28,6 +28,8 @@ export type ChartFrameProps = {
   width: number;
   /** The drawing's height in px. */
   height: number;
+  /** The least height of a frame that takes the height its container has to spare. */
+  fillFrom?: number;
   /** The active point in words, read out as it changes. Empty when there is none. */
   readout: string;
   tooltip?: ChartTooltip;
@@ -51,6 +53,7 @@ export function ChartFrame({
   frameRef,
   width,
   height,
+  fillFrom,
   readout,
   tooltip,
   onKey,
@@ -76,7 +79,10 @@ export function ChartFrame({
       aria-label={label}
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the chart takes focus so its points can be read by keyboard
       tabIndex={0}
-      className={chartStyles.frame}
+      className={
+        fillFrom === undefined ? chartStyles.frame : `${chartStyles.frame} ${chartStyles.fill}`
+      }
+      style={fillFrom === undefined ? undefined : { minHeight: fillFrom }}
       onKeyDown={event => {
         if (event.key === 'Escape') {
           onLeave();
@@ -89,7 +95,9 @@ export function ChartFrame({
       <svg
         width={width}
         height={height}
-        className={chartStyles.svg}
+        className={
+          fillFrom === undefined ? chartStyles.svg : `${chartStyles.svg} ${chartStyles.fillSvg}`
+        }
         aria-hidden
         onPointerMove={onPointerMove}
         onPointerLeave={onLeave}

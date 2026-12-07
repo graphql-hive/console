@@ -189,6 +189,7 @@ function LatencyChart({ view }: { view: string }): ReactElement {
       <TimeSeries
         label="Requests by how long they took, 11 to 17 Nov"
         kind="histogram"
+        height="fill"
         series={[{ label: 'Requests', color: 'accent', values: latencyHistogram.counts }]}
         yMax={50_000}
         yTicks={valueTicks(50_000, 10_000, formatCompact)}
@@ -207,6 +208,7 @@ function LatencyChart({ view }: { view: string }): ReactElement {
       <TimeSeries
         {...latencyHeat}
         kind="heatmap"
+        height="fill"
         label="Latency against time, 11 to 17 Nov"
         yTicks={[0, 3, 6, 9, 12].map(row => ({
           at: row / 12,
@@ -220,6 +222,7 @@ function LatencyChart({ view }: { view: string }): ReactElement {
   return (
     <TimeSeries
       label="Latency by percentile, 11 to 17 Nov"
+      height="fill"
       series={latencyPercentiles.series}
       yMax={20_000}
       yTicks={valueTicks(20_000, 5000, formatSeconds)}

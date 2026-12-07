@@ -10,7 +10,7 @@ import {
   type ChartTick,
 } from '../chart/chart-parts';
 import { linePoints, nearestIndex, nextIndex, runs } from '../chart/scale';
-import { useWidth } from '../chart/use-width';
+import { useSize } from '../chart/use-width';
 import { Legend } from '../legend/legend';
 import { Heatmap } from './heatmap';
 import { chartStyles } from '../chart/chart.css';
@@ -79,6 +79,8 @@ export type TimeSeriesHeatmapProps = {
   xTicks?: readonly ChartTick[];
   /** A cell in words, such as "13 Nov, 200 to 400 ms: 12% of requests". */
   formatCell: (cell: TimeSeriesCell) => string;
+  /** `fill` makes the rows taller to take the height the chart's container has to spare. */
+  height?: 'fill';
   /** Called once the chart has drawn. */
   onReady?: () => void;
 };
@@ -107,8 +109,11 @@ export type TimeSeriesSeriesProps = {
   marks?: readonly TimeSeriesMark[];
   /** A dashed line across the plot: `warning` for an alert's threshold, `neutral` for a limit. */
   threshold?: { value: number; tone?: 'warning' | 'neutral'; label?: string };
-  /** The plot's height in px. */
-  height?: number;
+  /**
+   * The plot's height in px. `fill` takes the height the chart's container has to spare, and never
+   * less than 200px: for a chart in a block that is as tall as the block beside it.
+   */
+  height?: number | 'fill';
   /** Under the chart: every series by name. Off for a chart whose heading says it all. */
   legend?: boolean;
   /** One line after the legend. */
@@ -118,6 +123,9 @@ export type TimeSeriesSeriesProps = {
 };
 
 export type TimeSeriesProps = TimeSeriesSeriesProps | TimeSeriesHeatmapProps;
+
+// The least plot height of a chart that fills its container.
+const fillFrom = 200;
 
 /** A bar with its top corners rounded. `inset` moves the edge in, so a 1px stroke stays inside. */
 function barPath(left: number, top: number, wide: number, bottom: number, inset: number): string {
@@ -148,12 +156,15 @@ function Series({
   notes,
   marks,
   threshold,
-  height = 200,
+  height: heightProp = 200,
   legend = true,
   legendNote,
   onReady,
 }: TimeSeriesSeriesProps): ReactElement {
-  const [frame, width] = useWidth<HTMLDivElement>();
+  const [frame, width, frameHeight] = useSize<HTMLDivElement>();
+  const fill = heightProp === 'fill';
+  const footer = xTicks?.length ? chartFooter : 0;
+  const height = fill ? Math.max(fillFrom, frameHeight - footer) : heightProp;
   const [active, setActive] = useState<number>();
   const plot = Math.max(0, width - chartGutter);
   const count = series[0]?.values.length ?? 0;
@@ -383,12 +394,13 @@ function Series({
           .join(': ');
 
   return (
-    <div className={timeSeriesStyles.root}>
+    <div className={fill ? timeSeriesStyles.fill : timeSeriesStyles.root}>
       <ChartFrame
         label={label}
         frameRef={frame}
         width={width}
-        height={height + (xTicks?.length ? chartFooter : 0)}
+        height={height + footer}
+        fillFrom={fill ? fillFrom + footer : undefined}
         readout={readout}
         onReady={onReady}
         onLeave={() => setActive(undefined)}

@@ -17,11 +17,19 @@ const fills = {
   6: vars.chart[6],
 } as const;
 
+// Figma keeps 12px over the plot, so the top axis label clears what sits above the chart.
+const root = {
+  display: 'flex',
+  flexDirection: 'column',
+  minWidth: 0,
+  paddingBlockStart: vars.space[3],
+} as const;
+
 export const timeSeriesStyles = {
-  root: style([
-    resetStyles.box,
-    layered({ display: 'flex', flexDirection: 'column', minWidth: 0 }),
-  ]),
+  root: style([resetStyles.box, layered(root)]),
+
+  /** Takes the height left in a flex column, such as a Block stretched to the row's height. */
+  fill: style([resetStyles.box, layered({ ...root, flex: '1 1 auto' })]),
 
   /** Under a line, and a bar. */
   area: styleVariants(fills, fill => layered({ fill, opacity: 0.28 })),

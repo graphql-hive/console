@@ -18,6 +18,10 @@ export const chartStyles = {
 
   svg: style(layered({ display: 'block', overflow: 'visible' })),
 
+  /** A frame that grows into the height left in its column. Its drawing is taken out of the flow so the frame can shrink again. */
+  fill: style(layered({ flex: '1 1 auto' })),
+  fillSvg: style(layered({ position: 'absolute', top: 0, left: 0 })),
+
   grid: style(layered({ fill: vars.border.subtle })),
   baseline: style(layered({ fill: vars.border.default })),
   axisLabel: style(layered({ ...typography.codeSmall, fill: vars.text.tertiary })),
