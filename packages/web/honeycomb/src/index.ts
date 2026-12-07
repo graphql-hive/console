@@ -29,6 +29,12 @@ export {
 } from './command-menu/command-menu';
 export { ContextButton, type ContextButtonProps } from './context-button/context-button';
 export { ControlsRow, type ControlsRowProps } from './controls-row/controls-row';
+export {
+  CoordinateUsagePanel,
+  type CoordinateUsage,
+  type CoordinateUsagePanelLabels,
+  type CoordinateUsagePanelProps,
+} from './coordinate-usage-panel/coordinate-usage-panel';
 export { Count, type CountProps } from './count/count';
 export { Dialog, type DialogProps } from './dialog/dialog';
 export { DropdownButton, type DropdownButtonProps } from './dropdown-button/dropdown-button';

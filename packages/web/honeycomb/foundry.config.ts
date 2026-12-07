@@ -97,6 +97,7 @@ export default defineConfig({
         { label: 'Legend' },
         { label: 'ChartParts' },
         { label: 'TimeSeries' },
+        { label: 'CoordinateUsagePanel' },
       ],
     },
     {
