@@ -3,14 +3,8 @@ import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 import { layered } from '../styles/layered';
 import { truncate } from '../styles/truncate';
+import { rowTitleInsetEnd } from '../link/row-title.css';
 import { resetStyles } from '../styles/reset.css';
-
-const name = {
-  ...typography.title,
-  ...truncate,
-  maxWidth: '100%',
-  color: vars.text.primary,
-} as const;
 
 export const targetListStyles = {
   root: style([
@@ -38,6 +32,8 @@ export const targetListStyles = {
         alignItems: 'flex-start',
         minWidth: 0,
         paddingInlineEnd: vars.space[6],
+        // The link's click target stops where the target's own content does.
+        vars: { [rowTitleInsetEnd]: vars.space[6] },
       }),
     ],
     variants: {
@@ -72,32 +68,6 @@ export const targetListStyles = {
   line: style([
     resetStyles.box,
     layered({ flex: 1, height: '2px', background: vars.border.default }),
-  ]),
-
-  name: style([resetStyles.box, layered(name)]),
-
-  // The whole entry is the link's click target, up to the room it keeps before the next one.
-  link: style([
-    resetStyles.box,
-    layered({
-      ...name,
-      outline: 0,
-      textDecorationLine: 'none',
-      selectors: {
-        '&::after': {
-          content: '',
-          position: 'absolute',
-          inset: 0,
-          insetInlineEnd: vars.space[6],
-        },
-        '&:hover': { textDecorationLine: 'underline' },
-        '&:focus-visible::after': {
-          outline: `2px solid ${vars.focus.ring}`,
-          outlineOffset: '2px',
-          borderRadius: vars.radius.sm,
-        },
-      },
-    }),
   ]),
 
   version: style([

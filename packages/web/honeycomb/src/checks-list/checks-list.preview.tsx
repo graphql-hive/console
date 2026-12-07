@@ -1,25 +1,13 @@
-import type { ReactNode } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { BlockMessage } from '../block-message/block-message';
-import { Block } from '../block/block';
+import { BlockStage, BlockStates } from '../fixtures/block-states';
 import { checkRows, checkRowsEdge } from '../fixtures/checks';
 import { ChecksList } from './checks-list';
 import { blockPreviewStyles } from '../block/block.preview.css';
-import { checksListPreviewStyles } from './checks-list.preview.css';
 
 export const nav: NavPath = 'Blocks/ChecksList';
 
+const label = 'Schema checks';
 const footer = { href: '#/acme/storefront-api/staging/checks', children: 'All checks' };
-
-function Stage({ narrow, children }: { narrow?: boolean; children: ReactNode }) {
-  return (
-    <div className={narrow ? checksListPreviewStyles.narrow : checksListPreviewStyles.width}>
-      <Block label="Schema checks" variant="panel">
-        {children}
-      </Block>
-    </div>
-  );
-}
 
 export const Playground = createPreview({
   controls: defineControls({
@@ -28,60 +16,45 @@ export const Playground = createPreview({
   }),
   render: values => (
     <div className={blockPreviewStyles.page}>
-      <div
-        className={values.narrow ? checksListPreviewStyles.narrow : checksListPreviewStyles.width}
+      <BlockStage
+        label={label}
+        size={values.narrow ? 's' : 'm'}
+        variant={values.variant}
+        footer={footer}
       >
-        <Block label="Schema checks" variant={values.variant} footer={footer}>
-          <ChecksList items={checkRows} />
-        </Block>
-      </div>
+        <ChecksList items={checkRows} />
+      </BlockStage>
     </div>
   ),
 });
 
 export const States = createPreview(() => (
-  <div className={blockPreviewStyles.page}>
-    <div className={checksListPreviewStyles.states}>
-      <Stage>
-        <BlockMessage kind="empty" icon={false}>
-          No schema checks on storefront-api / staging in the last 7 days.
-        </BlockMessage>
-      </Stage>
-      <Stage>
-        <BlockMessage kind="unavailable" action={{ label: 'Swap block', onClick: () => undefined }}>
-          The target storefront-api / staging was deleted.
-        </BlockMessage>
-      </Stage>
-      <Stage>
-        <BlockMessage kind="no-access">
-          You don’t have access to storefront-api / staging.
-        </BlockMessage>
-      </Stage>
-      <div className={checksListPreviewStyles.width}>
-        <Block label="Schema checks" variant="panel" loading skeleton="rows" />
-      </div>
-      <Stage>
-        <BlockMessage
-          kind="error"
-          icon={false}
-          action={{ label: 'Retry', onClick: () => undefined }}
-        >
-          Couldn’t load this block.
-        </BlockMessage>
-      </Stage>
-    </div>
-  </div>
+  <BlockStates
+    label={label}
+    size="m"
+    states={[
+      { kind: 'empty', text: 'No schema checks on storefront-api / staging in the last 7 days.' },
+      {
+        kind: 'unavailable',
+        text: 'The target storefront-api / staging was deleted.',
+        action: 'Swap block',
+      },
+      { kind: 'no-access', text: 'You don’t have access to storefront-api / staging.' },
+      'loading',
+      'error',
+    ]}
+  />
 ));
 
 export const EdgeContent = createPreview(() => (
   <div className={blockPreviewStyles.page}>
-    <div className={checksListPreviewStyles.states}>
-      <Stage>
+    <div className={blockPreviewStyles.stack}>
+      <BlockStage label={label} size="m">
         <ChecksList items={checkRowsEdge} />
-      </Stage>
-      <Stage narrow>
+      </BlockStage>
+      <BlockStage label={label}>
         <ChecksList items={checkRowsEdge} />
-      </Stage>
+      </BlockStage>
     </div>
   </div>
 ));

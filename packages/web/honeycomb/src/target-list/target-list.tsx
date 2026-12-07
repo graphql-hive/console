@@ -1,9 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
-import { useRender } from '@base-ui/react/use-render';
 import { ActionLink, type LinkAction } from '../link/link';
+import type { RowLink } from '../link/row-link';
+import { RowTitle } from '../link/row-title';
 import { targetListStyles } from './target-list.css';
 
-export type TargetEntry = {
+/** With `href`, the whole target is the link's click target. */
+export type TargetEntry = RowLink & {
   name: string;
   /** The hash of the target's latest schema version, such as "a91c0e4". */
   version?: string;
@@ -17,10 +19,6 @@ export type TargetEntry = {
   graphs?: { count: ReactNode; names: ReactNode };
   /** Fills the target's dot on the rail. Figma fills the last target, production. */
   filled?: boolean;
-  /** Where the target goes. The whole entry is the link's click target. */
-  href?: string;
-  /** The router's link, such as TanStack's `<Link to="…" />`. Used with `href`. */
-  render?: useRender.RenderProp;
 };
 
 export type TargetListProps = {
@@ -32,20 +30,6 @@ export type TargetListProps = {
   /** A link after the note, such as Compare. */
   link?: LinkAction;
 };
-
-type NameProps = Pick<TargetEntry, 'name' | 'href' | 'render'>;
-
-function Name({ name, href, render }: NameProps): ReactElement {
-  return useRender({
-    defaultTagName: href === undefined ? 'span' : 'a',
-    render: href === undefined ? undefined : render,
-    props: {
-      href,
-      className: href === undefined ? targetListStyles.name : targetListStyles.link,
-      children: name,
-    },
-  });
-}
 
 type TargetListItemProps = TargetEntry & {
   size: NonNullable<TargetListProps['size']>;
@@ -74,7 +58,9 @@ function TargetListItem({
           {last ? null : <span className={targetListStyles.line} />}
         </span>
       ) : null}
-      <Name name={name} href={href} render={render} />
+      <RowTitle variant="title" href={href} render={render}>
+        {name}
+      </RowTitle>
       <span className={targetListStyles.version}>
         {version === undefined ? (
           noVersion ? (

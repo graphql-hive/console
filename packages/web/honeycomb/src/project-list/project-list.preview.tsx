@@ -1,10 +1,8 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { BlockMessage } from '../block-message/block-message';
-import { Block } from '../block/block';
+import { BlockStage, BlockStates } from '../fixtures/block-states';
 import { projectRows, projectRowsEdge } from '../fixtures/projects';
 import { ProjectList, type ProjectListProps } from './project-list';
 import { blockPreviewStyles } from '../block/block.preview.css';
-import { projectListPreviewStyles } from './project-list.preview.css';
 
 export const nav: NavPath = 'Blocks/ProjectList';
 
@@ -19,66 +17,46 @@ export const Playground = createPreview({
   }),
   render: values => (
     <div className={blockPreviewStyles.page}>
-      <div className={projectListPreviewStyles.width[values.size]}>
-        <Block label="Projects" count={12} variant={values.variant} footer={footer}>
-          <ProjectList size={values.size} items={projectRows} />
-        </Block>
-      </div>
+      <BlockStage
+        label="Projects"
+        count={12}
+        size={values.size}
+        variant={values.variant}
+        footer={footer}
+      >
+        <ProjectList size={values.size} items={projectRows} />
+      </BlockStage>
     </div>
   ),
 });
 
 export const Sizes = createPreview(() => (
   <div className={blockPreviewStyles.page}>
-    <div className={projectListPreviewStyles.sizes}>
+    <div className={blockPreviewStyles.stack}>
       {sizes.map(size => (
-        <div key={size} className={projectListPreviewStyles.width[size]}>
-          <Block label="Projects" count={12} variant="panel" footer={footer}>
-            <ProjectList size={size} items={projectRows} />
-          </Block>
-        </div>
+        <BlockStage key={size} label="Projects" count={12} size={size} footer={footer}>
+          <ProjectList size={size} items={projectRows} />
+        </BlockStage>
       ))}
     </div>
   </div>
 ));
 
 export const States = createPreview(() => (
-  <div className={blockPreviewStyles.page}>
-    <div className={projectListPreviewStyles.sizes}>
-      <div className={projectListPreviewStyles.width.m}>
-        <Block label="Projects" variant="panel">
-          <BlockMessage kind="empty" icon={false}>
-            No projects yet.
-          </BlockMessage>
-        </Block>
-      </div>
-      <div className={projectListPreviewStyles.width.m}>
-        <Block label="Projects" variant="panel" loading skeleton="rows" />
-      </div>
-      <div className={projectListPreviewStyles.width.m}>
-        <Block label="Projects" variant="panel">
-          <BlockMessage
-            kind="error"
-            icon={false}
-            action={{ label: 'Try again', onClick: () => undefined }}
-          >
-            Projects could not be loaded.
-          </BlockMessage>
-        </Block>
-      </div>
-    </div>
-  </div>
+  <BlockStates
+    label="Projects"
+    size="m"
+    states={[{ kind: 'empty', text: 'No projects yet.' }, 'loading', 'error']}
+  />
 ));
 
 export const EdgeContent = createPreview(() => (
   <div className={blockPreviewStyles.page}>
-    <div className={projectListPreviewStyles.sizes}>
+    <div className={blockPreviewStyles.stack}>
       {sizes.map(size => (
-        <div key={size} className={projectListPreviewStyles.width[size]}>
-          <Block label="Projects" count={3} variant="panel">
-            <ProjectList size={size} items={projectRowsEdge} />
-          </Block>
-        </div>
+        <BlockStage key={size} label="Projects" count={3} size={size}>
+          <ProjectList size={size} items={projectRowsEdge} />
+        </BlockStage>
       ))}
     </div>
   </div>

@@ -1,5 +1,5 @@
 import { vars } from '@graphql-hive/design-tokens';
-import { style } from '@vanilla-extract/css';
+import { style, styleVariants } from '@vanilla-extract/css';
 
 export const blockPreviewStyles = {
   // The width of a Wide page, so blocks take the columns they would on a screen.
@@ -12,5 +12,16 @@ export const blockPreviewStyles = {
     marginInline: 'auto',
     padding: vars.space[8],
     color: vars.text.primary,
+  }),
+
+  // Several blocks in one preview, one under another or side by side.
+  stack: style({ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2rem' }),
+  wrap: style({ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '2rem' }),
+
+  // The widths Figma draws a block's content at, with the panel's padding around it.
+  width: styleVariants({
+    s: { width: '19.6875rem' },
+    m: { width: '40.375rem' },
+    full: { width: '100%' },
   }),
 };

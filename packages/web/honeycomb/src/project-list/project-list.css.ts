@@ -3,25 +3,15 @@ import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 import { layered } from '../styles/layered';
 import { truncate } from '../styles/truncate';
+import { listStyles } from '../styles/list.css';
 import { resetStyles } from '../styles/reset.css';
 
-const name = { ...typography.heading, ...truncate, color: vars.text.primary } as const;
-
 export const projectListStyles = {
-  list: style([
-    resetStyles.box,
-    layered({ display: 'flex', flexDirection: 'column', minWidth: 0, listStyle: 'none' }),
-  ]),
-
   row: recipe({
     base: [
       resetStyles.box,
-      layered({
-        position: 'relative',
-        display: 'flex',
-        alignItems: 'center',
-        boxShadow: `inset 0 1px 0 ${vars.border.subtle}`,
-      }),
+      listStyles.rule.above,
+      layered({ position: 'relative', display: 'flex', alignItems: 'center' }),
     ],
     variants: {
       size: {
@@ -45,27 +35,6 @@ export const projectListStyles = {
       },
     },
   }),
-
-  name: style([resetStyles.box, layered(name)]),
-
-  // The whole row is the link's click target; the link itself stays where its text is.
-  link: style([
-    resetStyles.box,
-    layered({
-      ...name,
-      outline: 0,
-      textDecorationLine: 'none',
-      selectors: {
-        '&::after': { content: '', position: 'absolute', inset: 0 },
-        '&:hover': { textDecorationLine: 'underline' },
-        '&:focus-visible::after': {
-          outline: `2px solid ${vars.focus.ring}`,
-          outlineOffset: '2px',
-          borderRadius: vars.radius.sm,
-        },
-      },
-    }),
-  ]),
 
   meta: style([
     resetStyles.box,

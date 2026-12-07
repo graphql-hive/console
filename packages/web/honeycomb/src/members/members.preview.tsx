@@ -1,7 +1,5 @@
-import type { ReactNode } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { BlockMessage } from '../block-message/block-message';
-import { Block } from '../block/block';
+import { BlockStage, BlockStates } from '../fixtures/block-states';
 import {
   invitationRows,
   invitationRowsEmailFailed,
@@ -13,22 +11,11 @@ import {
 } from '../fixtures/members';
 import { Members, type MembersProps } from './members';
 import { blockPreviewStyles } from '../block/block.preview.css';
-import { membersPreviewStyles } from './members.preview.css';
 
 export const nav: NavPath = 'Blocks/Members';
 
 const shared = { count: '12', roles: memberRoles, invitationsLabel: 'Pending invitations' };
 const footer = { href: '#/acme/members', children: 'All members' };
-
-function Stage({ children }: { children: ReactNode }) {
-  return (
-    <div className={membersPreviewStyles.width}>
-      <Block label="Members" variant="panel" footer={footer}>
-        {children}
-      </Block>
-    </div>
-  );
-}
 
 const states: Record<string, Partial<MembersProps>> = {
   populated: { invitations: invitationRows },
@@ -50,49 +37,34 @@ export const Playground = createPreview({
   }),
   render: values => (
     <div className={blockPreviewStyles.page}>
-      <div className={membersPreviewStyles.width}>
-        <Block label="Members" variant={values.variant} footer={footer}>
-          <Members {...shared} invitations={[]} {...states[values.state]} />
-        </Block>
-      </div>
+      <BlockStage label="Members" variant={values.variant} footer={footer}>
+        <Members {...shared} invitations={[]} {...states[values.state]} />
+      </BlockStage>
     </div>
   ),
 });
 
 export const Invitations = createPreview(() => (
   <div className={blockPreviewStyles.page}>
-    <div className={membersPreviewStyles.states}>
+    <div className={blockPreviewStyles.wrap}>
       {Object.entries(states).map(([state, props]) => (
-        <Stage key={state}>
+        <BlockStage key={state} label="Members" footer={footer}>
           <Members {...shared} invitations={[]} {...props} />
-        </Stage>
+        </BlockStage>
       ))}
     </div>
   </div>
 ));
 
 export const States = createPreview(() => (
-  <div className={blockPreviewStyles.page}>
-    <div className={membersPreviewStyles.states}>
-      <div className={membersPreviewStyles.width}>
-        <Block label="Members" variant="panel">
-          <BlockMessage kind="no-access">You don’t have permission to see members.</BlockMessage>
-        </Block>
-      </div>
-      <div className={membersPreviewStyles.width}>
-        <Block label="Members" variant="panel" loading skeleton="stat" />
-      </div>
-      <div className={membersPreviewStyles.width}>
-        <Block label="Members" variant="panel">
-          <BlockMessage
-            kind="error"
-            icon={false}
-            action={{ label: 'Retry', onClick: () => undefined }}
-          >
-            Couldn’t load this block.
-          </BlockMessage>
-        </Block>
-      </div>
-    </div>
-  </div>
+  <BlockStates
+    label="Members"
+    layout="wrap"
+    skeleton="stat"
+    states={[
+      { kind: 'no-access', text: 'You don’t have permission to see members.' },
+      'loading',
+      'error',
+    ]}
+  />
 ));

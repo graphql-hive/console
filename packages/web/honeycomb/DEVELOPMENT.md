@@ -212,6 +212,8 @@ inherited color and font. Put it first in the `style([...])` or recipe `base` ar
 | `transition(...props)`       | Animates the named properties on the one curve at the quick duration, only for people who haven't asked for less motion |
 | `steadyTransition(...props)` | The same at the steady duration, for a surface that changes size or moves                                               |
 | `gapVariants(steps?)`        | One recipe variant per spacing step, for a `gap` prop typed `Space`                                                     |
+| `listStyles.list`            | The `ul` of a list block: a column with no markers                                                                      |
+| `listStyles.rule`            | The hairline of a list row: `above` every row, or `between` rows. Compose it into the row                               |
 
 `focusRing` carries its own `selectors`. A rule that spreads it and also has `selectors` has to
 spread them again, or the ring is lost:
@@ -279,6 +281,17 @@ The woff2 files in `src/fonts/` are copied from the Fontsource builds, with thei
 beside them, instead of depending on the Fontsource packages. The family names in `fonts.css` have
 to match `FONT_STACKS` in `design-tokens/scripts/generate.ts`.
 
+### List blocks
+
+A list block (`ProjectList`, `ChecksList`) builds its rows from shared parts, so a change to how
+rows link, hover or divide is made once:
+
+- The row's name is `RowTitle` (`src/link/row-title.ts`). With `href` it is the link, the whole row
+  is its click target, the name underlines on hover and the focus ring goes around the row. The row
+  is `position: relative`. `variant` picks the text style.
+- The entry type is `RowLink & { ... }`, so every list takes `href` and `render` the same way.
+- The list is `listStyles.list` and the row composes `listStyles.rule`.
+
 ## Previews
 
 - One `Playground` per component, first in the file, with a control for every prop.
@@ -290,6 +303,9 @@ to match `FONT_STACKS` in `design-tokens/scripts/generate.ts`.
   example data.
 - Keep the `nav` tree in `foundry.config.ts` organized by the existing groups: Foundations, Layout,
   Primitives, Labels, Navigation, Surfaces, Forms.
+- A content block's previews use `BlockStage` and `BlockStates` from
+  `src/fixtures/block-states.tsx`: a stage is the block at the width Figma draws it (`s`, `m`,
+  `full`), and `BlockStates` draws the empty, no-access, loading and error blocks from a list.
 
 ### Docs pages
 

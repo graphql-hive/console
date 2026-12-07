@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Icon, type IconName } from '../icon/icon';
 import { rowElement, type RowLink } from '../link/row-link';
 import { RowContent } from '../menu/menu';
+import { listStyles } from '../styles/list.css';
 import { attentionListStyles } from './attention-list.css';
 
 export type AttentionEntry = RowLink & {
@@ -57,7 +58,7 @@ function AttentionListItem({
 export function AttentionList({ items, footnote }: AttentionListProps): ReactElement {
   return (
     <div className={attentionListStyles.root}>
-      <ul className={attentionListStyles.list}>
+      <ul className={listStyles.list}>
         {items.map((item, index) => (
           <AttentionListItem key={index} {...item} />
         ))}

@@ -1,19 +1,18 @@
 import type { ReactElement, ReactNode } from 'react';
-import { useRender } from '@base-ui/react/use-render';
+import type { RowLink } from '../link/row-link';
+import { RowTitle } from '../link/row-title';
 import { Status, type StatusProps } from '../status/status';
+import { listStyles } from '../styles/list.css';
 import { checksListStyles } from './checks-list.css';
 
-export type CheckEntry = {
+/** With `href`, the whole row is the link's click target. */
+export type CheckEntry = RowLink & {
   /** What the check is about: "Remove User.legacyId". */
   title: string;
   /** Where it came from and when: "pr/1482 · 18 min ago". */
   meta?: ReactNode;
   /** How the check ended. */
   status: { tone: StatusProps['tone']; label: string };
-  /** Where the row goes. The whole row is the link's click target. */
-  href?: string;
-  /** The router's link, such as TanStack's `<Link to="…" />`. Used with `href`. */
-  render?: useRender.RenderProp;
 };
 
 export type ChecksListProps = {
@@ -21,25 +20,13 @@ export type ChecksListProps = {
   items: readonly CheckEntry[];
 };
 
-type TitleProps = Pick<CheckEntry, 'title' | 'href' | 'render'>;
-
-function Title({ title, href, render }: TitleProps): ReactElement {
-  return useRender({
-    defaultTagName: href === undefined ? 'span' : 'a',
-    render: href === undefined ? undefined : render,
-    props: {
-      href,
-      className: href === undefined ? checksListStyles.title : checksListStyles.link,
-      children: title,
-    },
-  });
-}
-
 function ChecksListItem({ title, meta, status, href, render }: CheckEntry): ReactElement {
   return (
     <li className={checksListStyles.row}>
       <div className={checksListStyles.text}>
-        <Title title={title} href={href} render={render} />
+        <RowTitle variant="bodyDense" href={href} render={render}>
+          {title}
+        </RowTitle>
         {meta ? <span className={checksListStyles.meta}>{meta}</span> : null}
       </div>
       <span className={checksListStyles.status}>
@@ -52,7 +39,7 @@ function ChecksListItem({ title, meta, status, href, render }: CheckEntry): Reac
 /** The latest schema checks of a target: what each was about, where it came from and how it ended. */
 export function ChecksList({ items }: ChecksListProps): ReactElement {
   return (
-    <ul className={checksListStyles.list}>
+    <ul className={listStyles.list}>
       {items.map((item, index) => (
         <ChecksListItem key={index} {...item} />
       ))}

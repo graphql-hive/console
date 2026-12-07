@@ -1,10 +1,13 @@
 import type { ReactElement, ReactNode } from 'react';
-import { useRender } from '@base-ui/react/use-render';
+import type { RowLink } from '../link/row-link';
+import { RowTitle } from '../link/row-title';
 import { Sparkline } from '../sparkline/sparkline';
 import { Status, type StatusProps } from '../status/status';
+import { listStyles } from '../styles/list.css';
 import { projectListStyles } from './project-list.css';
 
-export type ProjectEntry = {
+/** With `href`, the whole row is the link's click target. */
+export type ProjectEntry = RowLink & {
   name: string;
   /** The line under the name, such as "Federation · 14 subgraphs". Not shown at `s`. */
   meta?: ReactNode;
@@ -16,10 +19,6 @@ export type ProjectEntry = {
   requests?: ReactNode;
   /** The state of the project's schema checks. At `s` only the dot shows; the label is still read out. */
   status?: { tone: StatusProps['tone']; label: string };
-  /** Where the row goes. The whole row is the link's click target. */
-  href?: string;
-  /** The router's link, such as TanStack's `<Link to="…" />`. Used with `href`. */
-  render?: useRender.RenderProp;
 };
 
 export type ProjectListProps = {
@@ -27,20 +26,6 @@ export type ProjectListProps = {
   size?: 'full' | 'm' | 's';
   items: readonly ProjectEntry[];
 };
-
-type NameProps = Pick<ProjectEntry, 'name' | 'href' | 'render'>;
-
-function Name({ name, href, render }: NameProps): ReactElement {
-  return useRender({
-    defaultTagName: href === undefined ? 'span' : 'a',
-    render: href === undefined ? undefined : render,
-    props: {
-      href,
-      className: href === undefined ? projectListStyles.name : projectListStyles.link,
-      children: name,
-    },
-  });
-}
 
 type ProjectListItemProps = ProjectEntry & { size: NonNullable<ProjectListProps['size']> };
 
@@ -58,7 +43,9 @@ function ProjectListItem({
   return (
     <li className={projectListStyles.row({ size })}>
       <div className={projectListStyles.title({ size })}>
-        <Name name={name} href={href} render={render} />
+        <RowTitle href={href} render={render}>
+          {name}
+        </RowTitle>
         {size !== 's' && meta ? <span className={projectListStyles.meta}>{meta}</span> : null}
       </div>
       {size === 's' ? null : (
@@ -83,7 +70,7 @@ function ProjectListItem({
 /** The projects of an organization: name, a week of requests and the state of its checks. */
 export function ProjectList({ size = 'full', items }: ProjectListProps): ReactElement {
   return (
-    <ul className={projectListStyles.list}>
+    <ul className={listStyles.list}>
       {items.map(item => (
         <ProjectListItem key={item.name} size={size} {...item} />
       ))}

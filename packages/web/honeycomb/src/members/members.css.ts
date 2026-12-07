@@ -2,6 +2,7 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { truncate } from '../styles/truncate';
+import { listStyles } from '../styles/list.css';
 import { resetStyles } from '../styles/reset.css';
 
 const column = { display: 'flex', flexDirection: 'column', minWidth: 0 } as const;
@@ -20,7 +21,7 @@ export const membersStyles = {
 
   invitations: style([resetStyles.box, layered({ ...column, gap: vars.space[3.5] })]),
 
-  list: style([resetStyles.box, layered({ ...column, gap: vars.space[3.5], listStyle: 'none' })]),
+  list: style([listStyles.list, layered({ gap: vars.space[3.5] })]),
 
   quiet: style([resetStyles.box, layered({ ...typography.bodyDense, color: vars.text.tertiary })]),
 

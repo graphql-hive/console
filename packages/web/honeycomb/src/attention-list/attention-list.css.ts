@@ -14,11 +14,6 @@ export const attentionListStyles = {
     layered({ display: 'flex', flexDirection: 'column', minWidth: 0 }),
   ]),
 
-  list: style([
-    resetStyles.box,
-    layered({ display: 'flex', flexDirection: 'column', minWidth: 0, listStyle: 'none' }),
-  ]),
-
   item: style([
     resetStyles.box,
     layered({ display: 'flex', flexDirection: 'column', minWidth: 0 }),
