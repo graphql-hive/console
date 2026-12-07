@@ -29,6 +29,6 @@ export const requestsByClient = [
   { label: 'android-app-with-a-very-long-client-name-for-truncation', value: '9.7M', share: 9.7 },
   { label: 'partner-api', value: '4.2M', share: 4.2 },
   { label: 'internal-tools', value: '2.6M', share: 2.6 },
-  { label: 'unknown', value: '1.2M', share: 1.2 },
+  { label: 'unknown', value: '1.2M', share: 1.2, muted: true },
   { label: 'a-seventh-client', value: '0.4M', share: 0.4 },
 ];

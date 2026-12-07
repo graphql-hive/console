@@ -80,5 +80,5 @@ export const clientVersions = [
     share: 0.09,
   },
   { label: 'Relay', value: '5%', share: 0.05 },
-  { label: 'unknown', value: '0%', share: 0 },
+  { label: 'unknown', value: '0%', share: 0, muted: true },
 ];

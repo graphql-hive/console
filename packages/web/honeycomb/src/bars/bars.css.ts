@@ -74,6 +74,9 @@ export const barsStyles = {
     }),
   ]),
 
+  mutedLabel: style(layered({ color: vars.text.secondary })),
+  mutedFill: style(layered({ background: vars.text.tertiary })),
+
   fullBar: style(layered({ width: '100%' })),
   shortBar: style(layered({ flex: 'none', width: '5rem' })),
 };
