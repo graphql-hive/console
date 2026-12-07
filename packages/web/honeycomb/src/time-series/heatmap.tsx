@@ -18,6 +18,8 @@ export function Heatmap({
   yTicks,
   xTicks,
   formatCell,
+  cellHref,
+  onCellOpen,
   height: heightProp,
   legendNote,
   onReady,
@@ -46,15 +48,47 @@ export function Heatmap({
       width > 0
         ? cells.map((cell, index) => {
             const box = place(cell.column, cell.row);
-            return (
-              <g key={index} data-index={index}>
+            const href = cellHref?.(cell);
+            const shapes = (
+              <>
                 <rect {...box} className={timeSeriesStyles.heatCell} />
                 <rect {...box} className={timeSeriesStyles.heatShade} opacity={cell.share} />
-              </g>
+              </>
+            );
+            if (href === undefined) {
+              return (
+                <g
+                  key={index}
+                  data-index={index}
+                  className={onCellOpen ? timeSeriesStyles.heatOpens : undefined}
+                  onClick={onCellOpen ? () => onCellOpen(cell) : undefined}
+                >
+                  {shapes}
+                </g>
+              );
+            }
+            return (
+              // Out of the tab order: the arrow keys move between cells and Enter opens one.
+              <a
+                key={index}
+                data-index={index}
+                href={href}
+                tabIndex={-1}
+                className={timeSeriesStyles.heatOpens}
+                onClick={event => {
+                  const plain = !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+                  if (onCellOpen && plain) {
+                    event.preventDefault();
+                    onCellOpen(cell);
+                  }
+                }}
+              >
+                {shapes}
+              </a>
             );
           })
         : null,
-    [width, gutter, columns, rows, cells, rowPitch],
+    [width, gutter, columns, rows, cells, rowPitch, cellHref, onCellOpen],
   );
 
   const current = active === undefined ? undefined : cells[active];
@@ -77,6 +111,19 @@ export function Heatmap({
     setActive(best ?? active);
   };
 
+  const open = (): boolean => {
+    if (current === undefined) {
+      return false;
+    }
+    if (onCellOpen) {
+      onCellOpen(current);
+      return true;
+    }
+    const link = element.current?.querySelector(`a[data-index="${active}"]`);
+    link?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    return link !== null && link !== undefined;
+  };
+
   const keys: Record<string, [number, number]> = {
     ArrowRight: [1, 0],
     ArrowLeft: [-1, 0],
@@ -96,6 +143,9 @@ export function Heatmap({
         onReady={onReady}
         onLeave={() => setActive(undefined)}
         onKey={key => {
+          if (key === 'Enter') {
+            return open();
+          }
           const by = keys[key];
           if (by) {
             move(by[0], by[1]);

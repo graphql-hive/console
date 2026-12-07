@@ -88,6 +88,13 @@ export type TimeSeriesHeatmapProps = {
   xTicks?: readonly ChartTick[];
   /** A cell in words, such as "13 Nov, 200 to 400 ms: 12% of requests". */
   formatCell: (cell: TimeSeriesCell) => string;
+  /**
+   * Where a cell goes, such as the traces in its bucket. A cell with an address is a link, so it
+   * can be opened in a new tab; Enter opens the cell the arrow keys are on.
+   */
+  cellHref?: (cell: TimeSeriesCell) => string | undefined;
+  /** A cell was opened by a plain click or Enter. With it the link isn't followed: navigate here. */
+  onCellOpen?: (cell: TimeSeriesCell) => void;
   /** `fill` makes the rows taller to take the height the chart's container has to spare. */
   height?: 'fill';
   /** One line under the chart, such as how to read the shading. */

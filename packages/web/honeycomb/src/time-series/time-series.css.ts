@@ -60,7 +60,11 @@ export const timeSeriesStyles = {
 
   heatCell: style(layered({ fill: vars.accent.area, opacity: 0.45 })),
   heatShade: style(layered({ fill: vars.accent.line })),
-  heatActive: style(layered({ fill: 'none', stroke: vars.text.primary, strokeWidth: 1.5 })),
+  heatOpens: style(layered({ cursor: 'pointer' })),
+  // Clicks go through the outline to the cell under it.
+  heatActive: style(
+    layered({ fill: 'none', stroke: vars.text.primary, strokeWidth: 1.5, pointerEvents: 'none' }),
+  ),
 
   tooltipRow: style([
     resetStyles.box,

@@ -121,6 +121,10 @@ const heatmap = (traces: boolean): TimeSeriesHeatmapProps => ({
   yTicks: ['8ms', '64ms', '512ms', '4s', '32s'].map((label, at) => ({ at: at / 4, label })),
   xTicks: weekTicks,
   formatCell: cellInWords,
+  cellHref: traces
+    ? cell =>
+        `#/acme/storefront-api/production/traces?from=${requestsHourly.start + cell.column * 6 * requestsHourly.step}&latency=${rowStart(cell.row)}-${rowStart(cell.row + 1)}`
+    : undefined,
   legendNote: traces
     ? 'Stronger cells hold more requests. Each row doubles the latency of the one below.'
     : 'This target doesn’t send traces, so a cell can’t be opened.',
