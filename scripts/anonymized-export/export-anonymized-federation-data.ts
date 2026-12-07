@@ -1,14 +1,16 @@
 /**
  * Exports anonymized federation data, grouped by project:
  *
- * 1. every federation schema version published in the last `--days` days by a target that uses
- *    Hive's native composition (no legacy Federation v1 or external composition; contract
- *    versions excluded), with its supergraph and public API schema,
- * 2. the subgraph schemas of those versions. A version references every subgraph, but most
- *    subgraphs don't change between versions, so each schema log entry is fetched and written
- *    once and versions reference it by id,
- * 3. the top `--operations` operations of each of those projects over the same period, ranked by
- *    request count across the project's native-composition targets.
+ * 1. the latest composable schema version of every target that uses Hive's native composition
+ *    (no legacy Federation v1 or external composition; contract versions excluded), if it was
+ *    created within the last `--version-max-age-days` days (default: a year), with its
+ *    supergraph and public API schema,
+ * 2. the subgraph schemas of those versions. Each schema log entry is fetched once and versions
+ *    reference it by id; identical SDLs (e.g. the same subgraph in staging and production) are
+ *    written once,
+ * 3. the top `--operations` operations of each of those projects over the last `--days` days
+ *    (default: 7), ranked by request count across the project's native-composition targets.
+ *    `--days` only applies to operations.
  *
  * Everything goes through `anonymize-graphql.ts` with the key from HIVE_ANON_KEY. Use the same key
  * for every export that has to line up. Ids (organization, project, target, version, schema log,
@@ -18,7 +20,8 @@
  *
  * Usage:
  *   HIVE_ANON_KEY=$(cat anon.key) pnpm tsx scripts/anonymized-export/export-anonymized-federation-data.ts \
- *     --out <directory> [--days 7] [--operations 10000] [--project <id>]...
+ *     --out <directory> [--days 7] [--operations 10000] [--version-max-age-days 365] \
+ *     [--project <id>]...
  *
  * Connection settings are read from the environment, as in `packages/services/server/.env`:
  *   POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_HOST, POSTGRES_PORT, POSTGRES_DB, POSTGRES_SSL
@@ -81,6 +84,7 @@ function parseOptions() {
   const { values } = parseArgs({
     options: {
       days: { type: 'string', default: '7' },
+      'version-max-age-days': { type: 'string', default: '365' },
       operations: { type: 'string', default: '10000' },
       project: { type: 'string', multiple: true },
       out: { type: 'string' },
@@ -90,6 +94,7 @@ function parseOptions() {
   if (!values.out) throw new Error('--out <directory> is required');
   return {
     days: positiveInt(values.days, '--days'),
+    versionMaxAgeDays: positiveInt(values['version-max-age-days'], '--version-max-age-days'),
     operationsPerProject: positiveInt(values.operations, '--operations'),
     projectIds: values.project ?? [],
     out: values.out,
@@ -217,25 +222,43 @@ const nativeCompositionTarget = psql`
   )
 `;
 
-async function fetchVersions(pg: PostgresDatabasePool, days: number, projectIds: string[]) {
-  const rows = await pg.any(psql`/* exportFederationVersions */
+/**
+ * The latest composable version of every native-composition target, if it was created within the
+ * last `maxAgeDays` days. Composable versions are the ones the CDN serves and the only ones with
+ * a supergraph. The lateral subquery matches the `schema_versions_cursor_pagination_composable`
+ * index (`target_id, created_at DESC, id DESC WHERE is_composable`).
+ */
+async function fetchLatestVersions(
+  pg: PostgresDatabasePool,
+  maxAgeDays: number,
+  projectIds: string[],
+) {
+  const rows = await pg.any(psql`/* exportFederationLatestVersions */
     SELECT
       "sv"."id"
       , "p"."org_id" AS "organizationId"
       , "p"."id" AS "projectId"
-      , "sv"."target_id" AS "targetId"
+      , "t"."id" AS "targetId"
       , to_json("sv"."created_at") #>> '{}' AS "createdAt"
       , "sv"."is_composable" AS "isComposable"
-    FROM "schema_versions" AS "sv"
-    INNER JOIN "targets" AS "t" ON "t"."id" = "sv"."target_id"
+    FROM "targets" AS "t"
     INNER JOIN "projects" AS "p" ON "p"."id" = "t"."project_id"
     INNER JOIN "organizations" AS "o" ON "o"."id" = "p"."org_id"
+    INNER JOIN LATERAL (
+      SELECT "id", "created_at", "is_composable"
+      FROM "schema_versions"
+      WHERE
+        "target_id" = "t"."id"
+        AND "is_composable" = TRUE
+        AND "source_schema_version_id" IS NULL
+      ORDER BY "created_at" DESC, "id" DESC
+      LIMIT 1
+    ) AS "sv" ON TRUE
     WHERE
       ${nativeCompositionTarget}
-      AND "sv"."source_schema_version_id" IS NULL
-      AND "sv"."created_at" >= now() - make_interval(days => ${days})
+      AND "sv"."created_at" >= now() - make_interval(days => ${maxAgeDays})
       ${projectIds.length ? psql`AND "p"."id" = ANY(${psql.array(projectIds, 'uuid')})` : psql``}
-    ORDER BY "sv"."created_at" ASC
+    ORDER BY "p"."id", "sv"."created_at" ASC
   `);
   return z.array(VersionRow).parse(rows);
 }
@@ -650,7 +673,7 @@ async function main() {
   };
 
   try {
-    const versions = await fetchVersions(pg, options.days, options.projectIds);
+    const versions = await fetchLatestVersions(pg, options.versionMaxAgeDays, options.projectIds);
     const versionsByProject = new Map<string, VersionRow[]>();
     for (const version of versions) {
       const list = versionsByProject.get(version.projectId) ?? [];
@@ -658,7 +681,7 @@ async function main() {
       versionsByProject.set(version.projectId, list);
     }
     console.log(
-      `${versions.length} native-composition schema versions in ${versionsByProject.size} projects (last ${options.days} days)`,
+      `${versions.length} native-composition targets with a version from the last ${options.versionMaxAgeDays} days, in ${versionsByProject.size} projects`,
     );
 
     const totals = {
@@ -697,7 +720,8 @@ async function main() {
 
     const manifest = {
       generatedAt: new Date().toISOString(),
-      days: options.days,
+      versionMaxAgeDays: options.versionMaxAgeDays,
+      operationDays: options.days,
       operationsPerProject: options.operationsPerProject,
       composition: 'native',
       projects: versionsByProject.size,
