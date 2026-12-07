@@ -573,17 +573,6 @@ export class OrganizationManager {
     },
     req: FastifyRequest,
   ) {
-    if (
-      await this.rateLimiter.isActionRateLimited(
-        req,
-        'inviteToOrganizationByEmail',
-        5_000, // 5 seconds
-        6, // 6 invites
-      )
-    ) {
-      throw new HiveError(`Exceeded rate limit for inviting to organization by email.`);
-    }
-
     const { organizationId } = await this.idTranslator.resolveOrganizationReference({
       reference: input.organization,
       onError: () => {
@@ -598,6 +587,23 @@ export class OrganizationManager {
         organizationId,
       },
     });
+
+    if (
+      await this.rateLimiter.isOrganizationRateLimited(
+        req,
+        organizationId,
+        'inviteToOrganizationByEmail',
+        60, // 1 minute
+        30, // 30 invites
+      )
+    ) {
+      return {
+        error: {
+          message: 'Exceeded rate limit for inviting to organization by email.',
+          inputErrors: {},
+        },
+      };
+    }
 
     const result = InviteByEmailInputModel.safeParse(input);
 
