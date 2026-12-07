@@ -9,6 +9,7 @@ export const statusStyles = {
     resetStyles.box,
     layered({
       ...typography.bodyDense,
+      position: 'relative',
       display: 'inline-flex',
       alignItems: 'center',
       gap: vars.space[1.5],
@@ -16,6 +17,16 @@ export const statusStyles = {
       whiteSpace: 'nowrap',
     }),
   ]),
+
+  hidden: style(
+    layered({
+      position: 'absolute',
+      width: '1px',
+      height: '1px',
+      overflow: 'hidden',
+      clipPath: 'inset(50%)',
+    }),
+  ),
 
   dot: styleVariants(
     {
