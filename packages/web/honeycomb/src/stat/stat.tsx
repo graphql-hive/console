@@ -16,9 +16,10 @@ export type StatProps = {
   caption?: ReactNode;
   /**
    * `stack` sets the parts one under another. `inline` is a headline: the number, then the caption
-   * and the change beside it on one baseline, wrapping when there is no room.
+   * and the change beside it on one baseline, wrapping when there is no room. `compare` is the
+   * same line with the change first, for a caption that says what it is against: "vs last week".
    */
-  layout?: 'stack' | 'inline';
+  layout?: 'stack' | 'inline' | 'compare';
   /** `s` is for a value in words, such as a setting: "Safe when unused". */
   size?: 'm' | 's';
 };
@@ -38,13 +39,13 @@ export function Stat({
   const captioned =
     caption === undefined ? null : <span className={statStyles.caption[size]}>{caption}</span>;
 
-  if (layout === 'inline') {
+  if (layout !== 'stack') {
     return (
       <div className={statStyles.inline}>
         {label === undefined ? null : <span className={statStyles.label}>{label}</span>}
         <span className={statStyles.value[size]}>{value}</span>
-        {captioned}
-        {changed}
+        {layout === 'compare' ? changed : captioned}
+        {layout === 'compare' ? captioned : changed}
       </div>
     );
   }

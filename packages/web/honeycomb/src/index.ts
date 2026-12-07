@@ -164,6 +164,7 @@ export {
   type MetricAlertSegment,
 } from './metric-alert/metric-alert';
 export { MetricCard, type MetricCardProps, type MetricCardSeries } from './metric-card/metric-card';
+export { MetricChart, type MetricChartProps } from './metric-chart/metric-chart';
 export {
   Navigator,
   type NavigatorGraph,

@@ -1,3 +1,4 @@
+import type { MetricChartProps } from '../metric-chart/metric-chart';
 import type {
   TimeSeriesCell,
   TimeSeriesHeatmapProps,
@@ -8,7 +9,10 @@ import {
   dayTicks,
   formatCompact,
   formatTime,
+  latencyAlert,
   latencyHeat,
+  latencySparse,
+  requestsByProject,
   requestsHourly,
   valueTicks,
 } from './charts';
@@ -171,5 +175,98 @@ export const latencyChart = ({
         detail: '7ff8_CLI_SchemaCheckMutation',
       },
     ],
+  };
+};
+
+export type SavedFilterChartState = 'populated' | 'sparse' | 'alert-firing' | 'by-project';
+
+// The saved filter's latency runs in seconds: the shared alert series, stretched to a 5s alert.
+const stretch = 5000 / latencyAlert.threshold;
+const seconds = (values: readonly (number | null)[]) =>
+  values.map(value => (value === null ? null : Math.round(value * stretch)));
+
+const total = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0);
+
+const headlines: Record<SavedFilterChartState, MetricChartProps['headline']> = {
+  populated: { value: '2.3s', change: '↑ 6%', tone: 'danger', caption: 'vs previous 7 days' },
+  sparse: { value: '2.2s', change: '↓ 3%', tone: 'success', caption: 'vs previous 7 days' },
+  'alert-firing': {
+    value: '2.6s',
+    change: '↑ 18%',
+    tone: 'danger',
+    caption: 'vs previous 7 days',
+  },
+  'by-project': undefined,
+};
+
+/**
+ * Figma's Content / Chart: the p95 latency of the saved filter "Checkout" against its alert, or
+ * the organization's requests with one line per project.
+ */
+export const savedFilterChart = (
+  state: SavedFilterChartState = 'populated',
+): Pick<MetricChartProps, 'headline' | 'status'> & { chart: TimeSeriesSeriesProps } => {
+  if (state === 'by-project') {
+    return {
+      chart: {
+        label: 'Requests by project, 11 to 17 Nov',
+        series: requestsByProject.slice(0, 4).map((entry, index) => ({
+          label: `${entry.label} · ${formatCompact(total(entry.values))}`,
+          color: ([1, 2, 3, 4] as const)[index]!,
+          values: entry.values,
+        })),
+        yMax: 60_000,
+        yTicks: valueTicks(60_000, 15_000, formatCompact),
+        xTicks: weekTicks,
+        formatPoint: index => formatTime(requestsHourly.start + index * requestsHourly.step),
+        formatValue: formatCompact,
+        height: 254,
+      },
+    };
+  }
+
+  const sparse = state === 'sparse';
+  const firing = state === 'alert-firing';
+  const fired = latencyAlert.fired.map(span => ({ ...span, tone: 'danger' as const }));
+  return {
+    headline: headlines[state],
+    status: firing ? { tone: 'danger', label: 'Alert firing' } : undefined,
+    chart: {
+      label: 'p95 latency of the saved filter Checkout, 11 to 17 Nov',
+      series: [
+        {
+          label: 'p95',
+          color: 'accent',
+          area: true,
+          values: seconds(sparse ? latencySparse : latencyAlert.p95),
+        },
+        {
+          label: 'p99',
+          color: 'muted',
+          values: seconds(
+            sparse
+              ? latencyAlert.p99.map((value, index) =>
+                  latencySparse[index] === null ? null : value,
+                )
+              : latencyAlert.p99,
+          ),
+        },
+      ],
+      yMax: 10_000,
+      yTicks: valueTicks(10_000, 2500, formatSeconds),
+      xTicks: weekTicks,
+      formatPoint: index => formatTime(requestsHourly.start + index * requestsHourly.step),
+      formatValue: formatLatency,
+      threshold: sparse
+        ? undefined
+        : { value: 5000, label: 'Alert threshold · 5s', labelIn: 'legend' },
+      // While the alert fires, the last hours of the week are over the line as well.
+      bands: sparse
+        ? undefined
+        : firing
+          ? [...fired, { from: 160, to: 167, tone: 'danger' }]
+          : fired,
+      legendNote: sparse ? 'Gaps are hours with no matching requests.' : undefined,
+    },
   };
 };

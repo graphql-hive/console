@@ -97,6 +97,7 @@ export default defineConfig({
         { label: 'FieldsTable' },
         { label: 'ActivityList' },
         { label: 'CheckRules' },
+        { label: 'Chart' },
       ],
     },
     {
