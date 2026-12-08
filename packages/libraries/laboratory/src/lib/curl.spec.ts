@@ -100,6 +100,18 @@ describe('buildCurlCommand', () => {
     expect(read).toContain('operationName=Me');
   });
 
+  it('posts a document that cannot be parsed even when GET is enabled for queries', () => {
+    const command = buildCurlCommand({
+      endpoint: ENDPOINT,
+      query: 'query {',
+      settings: { fetch: { credentials: 'same-origin', useGETForQueries: true } },
+    });
+
+    expect(command).toContain('-X POST');
+    expect(command).toContain('"query":"query {"');
+    expect(command).not.toContain('query=');
+  });
+
   it('escapes single quotes so the command stays one shell token', () => {
     const command = buildCurlCommand({
       endpoint: ENDPOINT,
