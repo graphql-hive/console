@@ -18,7 +18,9 @@ const header = style([
     borderRadius: vars.radius.md,
     outline: '2px solid transparent',
     outlineOffset: '-2px',
+    userSelect: 'none',
     selectors: {
+      '[data-dragging] &': { cursor: 'grabbing' },
       '&:has(> button:first-child:focus-visible)': { outlineColor: vars.focus.ring },
     },
   }),
@@ -38,11 +40,39 @@ const nameBox = {
 const pin = style([
   layered({
     ...transition('background-color', 'box-shadow', 'opacity'),
-    selectors: { '&[data-dragging]': { opacity: 0.5 } },
+    selectors: {
+      '&[data-dragging]': { opacity: 0.5 },
+      '[data-dragging] &': { cursor: 'grabbing' },
+    },
   }),
 ]);
 
 export const pinsStyles = {
+  /** While a pin or a group is dragged, the whole view shows the closed hand and selects no text. */
+  view: style([
+    resetStyles.box,
+    layered({
+      selectors: {
+        '&[data-dragging]': { cursor: 'grabbing', userSelect: 'none' },
+      },
+    }),
+  ]),
+
+  /** The copy of a row or a header that follows the pointer. */
+  ghost: style([
+    resetStyles.box,
+    layered({
+      position: 'fixed',
+      insetBlockStart: 0,
+      left: 0,
+      zIndex: 1,
+      borderRadius: vars.radius.md,
+      background: vars.bg.raised,
+      boxShadow: vars.shadow.popover,
+      pointerEvents: 'none',
+    }),
+  ]),
+
   controls: style([
     resetStyles.box,
     layered({
@@ -106,6 +136,7 @@ export const pinsStyles = {
       outline: 0,
       textAlign: 'start',
       cursor: 'pointer',
+      selectors: { '[data-dragging] &': { cursor: 'grabbing' } },
     }),
   ]),
 
@@ -213,12 +244,14 @@ export const pinsStyles = {
     layered({
       display: 'none',
       cursor: 'grab',
+      // A finger on the grip drags the pin, not the list.
+      touchAction: 'none',
       selectors: {
         [`${pin}[data-movable]:is([data-highlighted], [data-dragging]) &`]: { display: 'flex' },
         [`[data-keyboard] ${pin}[data-movable][data-highlighted]:not([data-dragging]) &`]: {
           display: 'none',
         },
-        '&:active': { cursor: 'grabbing' },
+        '&:active, [data-dragging] &': { cursor: 'grabbing' },
       },
     }),
   ]),

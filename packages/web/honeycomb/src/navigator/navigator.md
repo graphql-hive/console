@@ -79,6 +79,10 @@ Pass `onMovePin` and `onMoveGroup` and, in Show by Groups, pins and groups can b
   or collapsed group included.
 - The group under the pointer takes a 2px ring, and a line shows where the pin would land.
 - Drag a group by its header to reorder the groups. Ungrouped stays first.
+- A copy of the pin or the header follows the pointer, and the list scrolls when it is held near the
+  top or bottom edge. Escape calls the drag off and leaves the panel on Pinned.
+- It is built on pointer events, as the Dashboard is, so a mouse and a pen work alike. A finger
+  can't start a drag yet: the grip shows on hover only, and a finger on a header scrolls the list.
 - Dragging is pointer only. There is no way to move a pin or a group with the keyboard yet.
 
 ## Wording

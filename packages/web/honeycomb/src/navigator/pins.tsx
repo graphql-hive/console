@@ -3,7 +3,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type DragEvent,
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -109,10 +108,75 @@ export const countPins = (pins: NavigatorPins): number =>
 
 type ShowBy = 'groups' | 'project' | 'target';
 
+/** How far a pressed pointer travels before it is a drag and not a click. */
+const slop = 4;
+/** How near the list's top or bottom edge a held pin scrolls it. */
+const scrollEdge = 40;
+
 type Drag = { pin: NavigatorPin; group?: never } | { group: NavigatorPinGroup; pin?: never };
 
 /** Where the dragged thing would land: in `card` (a group's id, or '' for Ungrouped), before `before`. */
 type Drop = { card?: string; before?: string };
+
+/** One press of a pointer, from the press to the drop. */
+type Session = {
+  drag: Drag;
+  /** The row or header that is dragged. */
+  source: HTMLElement;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  /** Where in the source the pointer took hold. */
+  offsetX: number;
+  offsetY: number;
+  x: number;
+  y: number;
+  /** A copy of the source that follows the pointer once the drag has begun. */
+  ghost?: HTMLElement;
+  /** Where the browser puts the copy before it is moved. */
+  originX: number;
+  originY: number;
+  scroller?: HTMLElement;
+  frame?: number;
+};
+
+const sameDrop = (a: Drop | undefined, b: Drop | undefined) =>
+  a?.card === b?.card && a?.before === b?.before && (a === undefined) === (b === undefined);
+
+const pinsIn = (pins: NavigatorPins, card: string | undefined) =>
+  card ? (pins.groups.find(group => group.id === card)?.pins ?? []) : pins.ungrouped;
+
+const after = <Item extends { id: string }>(list: readonly Item[], id: string) =>
+  list[list.findIndex(item => item.id === id) + 1]?.id;
+
+/** A drop that would put the thing back where it already is. */
+const isIdle = (pins: NavigatorPins, drag: Drag | undefined, drop: Drop | undefined): boolean =>
+  !drag ||
+  !drop ||
+  (drag.pin
+    ? pinsIn(pins, drop.card).some(pin => pin.id === drag.pin.id) &&
+      (drop.before === drag.pin.id || drop.before === after(pinsIn(pins, drop.card), drag.pin.id))
+    : drop.before === drag.group.id || drop.before === after(pins.groups, drag.group.id));
+
+const scrollerOf = (element: HTMLElement | null): HTMLElement | undefined => {
+  for (let node = element?.parentElement; node; node = node.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(node).overflowY)) {
+      return node;
+    }
+  }
+  return undefined;
+};
+
+const swallow = (event: Event) => {
+  event.stopPropagation();
+  event.preventDefault();
+};
+
+/** A drag ends with a click on whatever the pointer was let go over. That click does nothing. */
+const swallowClick = () => {
+  window.addEventListener('click', swallow, { capture: true, once: true });
+  setTimeout(() => window.removeEventListener('click', swallow, true), 0);
+};
 
 const firstBelow = (items: HTMLElement[], y: number): HTMLElement | undefined =>
   items.find(item => {
@@ -221,6 +285,7 @@ export function PinsView({
 }: PinsViewProps): ReactElement {
   const labels = pins.labels;
   const root = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
   const nameField = useRef<HTMLInputElement | null>(null);
   const [by, setBy] = useState<ShowBy>('groups');
@@ -234,6 +299,14 @@ export function PinsView({
   const [drag, setDrag] = useState<Drag>();
   const [drop, setDrop] = useState<Drop>();
   const dropped = useRef<{ x: number; y: number; pin?: string }>();
+  const session = useRef<Session | undefined>(undefined);
+  /** Where the drop stands, for the window's listeners. */
+  const landing = useRef<Drop | undefined>(undefined);
+  /** A drag was called off with the button still down. Its click is still to come. */
+  const swallowNext = useRef(false);
+  // The window's listeners outlive the render that added them, so they read what is current here.
+  const now = useRef(pins);
+  now.current = pins;
 
   const total = countPins(pins);
   const cards = arrange(pins, by, organization);
@@ -241,63 +314,211 @@ export function PinsView({
   const nothing = total === 0 && pins.groups.length === 0 && naming === undefined;
   const firstPin = cards.find(card => !closed.includes(card.key) && card.pins.length > 0)?.pins[0];
 
-  const pinsIn = (card: string | undefined) =>
-    card ? (pins.groups.find(group => group.id === card)?.pins ?? []) : pins.ungrouped;
-  const after = <Item extends { id: string }>(list: readonly Item[], id: string) =>
-    list[list.findIndex(item => item.id === id) + 1]?.id;
-  // A drop that would put the thing back where it already is.
-  const idle =
-    !drag ||
-    !drop ||
-    (drag.pin
-      ? pinsIn(drop.card).some(pin => pin.id === drag.pin.id) &&
-        (drop.before === drag.pin.id || drop.before === after(pinsIn(drop.card), drag.pin.id))
-      : drop.before === drag.group.id || drop.before === after(pins.groups, drag.group.id));
+  const idle = isIdle(pins, drag, drop);
 
-  const onDragOver = (event: DragEvent<HTMLDivElement>) => {
-    if (!drag) {
-      return;
+  /** Where the pointer asks to drop, or `false` to keep the last place. */
+  const dropUnder = (current: Session): Drop | undefined | false => {
+    const under = document.elementFromPoint(current.x, current.y);
+    if (!list.current || !under || !list.current.contains(under)) {
+      return undefined;
     }
-    let next: Drop | undefined;
-    if (drag.pin) {
-      const card = (event.target as HTMLElement).closest<HTMLElement>('[data-card]');
-      if (card) {
-        const rows = [...card.querySelectorAll<HTMLElement>('[data-pin]')];
-        next = { card: card.dataset.card, before: firstBelow(rows, event.clientY)?.dataset.pin };
+    if (current.drag.pin) {
+      const card = under.closest<HTMLElement>('[data-card]');
+      // Between two cards the last place stands, so the line can't flicker.
+      if (!card) {
+        return false;
       }
-    } else {
-      const groups = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-card]')];
-      next = { before: firstBelow(groups.slice(1), event.clientY)?.dataset.card };
+      const rows = [...card.querySelectorAll<HTMLElement>('[data-pin]')];
+      return { card: card.dataset.card, before: firstBelow(rows, current.y)?.dataset.pin };
     }
-    if (next) {
-      event.preventDefault();
-      event.dataTransfer.dropEffect = 'move';
-    }
-    setDrop(now => (now?.card === next?.card && now?.before === next?.before ? now : next));
+    const groups = [...list.current.querySelectorAll<HTMLElement>('[data-card]')];
+    return { before: firstBelow(groups.slice(1), current.y)?.dataset.card };
   };
 
-  const endDrag = () => {
+  const track = (current: Session) => {
+    if (current.ghost) {
+      const left = current.x - current.offsetX - current.originX;
+      const top = current.y - current.offsetY - current.originY;
+      current.ghost.style.transform = `translate(${left}px, ${top}px)`;
+    }
+    const next = dropUnder(current);
+    if (next !== false && !sameDrop(landing.current, next)) {
+      landing.current = next;
+      setDrop(next);
+    }
+  };
+
+  /** The drag begins: a copy of the row or header leaves its place and follows the pointer. */
+  const lift = (current: Session) => {
+    const box = current.source.getBoundingClientRect();
+    const ghost = document.createElement('div');
+    ghost.className = pinsStyles.ghost;
+    ghost.style.width = `${box.width}px`;
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.inert = true;
+    const copy = current.source.cloneNode(true) as HTMLElement;
+    // The copy is a picture. Nothing looks it up by what the real one is.
+    for (const node of [copy, ...copy.querySelectorAll<HTMLElement>('*')]) {
+      for (const name of ['id', 'data-pin', 'data-dragging', 'data-highlighted', 'tabindex']) {
+        node.removeAttribute(name);
+      }
+    }
+    ghost.append(copy);
+    root.current?.append(ghost);
+    // From wherever the browser put it, so it sits under the pointer inside a moved panel too.
+    const origin = ghost.getBoundingClientRect();
+    current.ghost = ghost;
+    current.originX = origin.left;
+    current.originY = origin.top;
+    current.scroller = scrollerOf(list.current);
+    setDrag(current.drag);
+    current.frame = requestAnimationFrame(scrollNearEdge);
+  };
+
+  const finish = (commit: boolean) => {
+    const current = session.current;
+    if (!current) {
+      return;
+    }
+    session.current = undefined;
+    if (current.frame !== undefined) {
+      cancelAnimationFrame(current.frame);
+    }
+    if (current.ghost) {
+      current.ghost.remove();
+      const all = now.current;
+      const place = landing.current;
+      const moved = current.drag;
+      if (commit && place && !isIdle(all, moved, place)) {
+        const others = (moved.pin ? pinsIn(all, place.card) : all.groups).filter(
+          item => item.id !== (moved.pin ?? moved.group).id,
+        );
+        const at = others.findIndex(item => item.id === place.before);
+        const index = at === -1 ? others.length : at;
+        if (moved.pin) {
+          all.onMovePin?.(moved.pin, { group: place.card || undefined, index });
+        } else {
+          all.onMoveGroup?.(moved.group, index);
+        }
+      }
+      dropped.current = { x: current.x, y: current.y, pin: moved.pin?.id };
+    }
+    landing.current = undefined;
     setDrag(undefined);
     setDrop(undefined);
   };
 
-  const onDrop = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    if (drag && drop && !idle) {
-      const others = (drag.pin ? pinsIn(drop.card) : pins.groups).filter(
-        item => item.id !== (drag.pin ?? drag.group).id,
-      );
-      const at = others.findIndex(item => item.id === drop.before);
-      const index = at === -1 ? others.length : at;
-      if (drag.pin) {
-        pins.onMovePin?.(drag.pin, { group: drop.card || undefined, index });
-      } else {
-        pins.onMoveGroup?.(drag.group, index);
+  // Scrolls the list while a pin or a group is held near its top or bottom edge.
+  const scrollNearEdge = () => {
+    const current = session.current;
+    if (!current?.ghost) {
+      return;
+    }
+    const box = current.scroller?.getBoundingClientRect();
+    if (current.scroller && box) {
+      const over =
+        Math.max(0, box.top + scrollEdge - current.y) -
+        Math.max(0, current.y - (box.bottom - scrollEdge));
+      if (over !== 0) {
+        current.scroller.scrollBy(
+          0,
+          -Math.sign(over) * Math.ceil(Math.min(Math.abs(over), scrollEdge) / 4),
+        );
+        track(current);
       }
     }
-    dropped.current = { x: event.clientX, y: event.clientY, pin: drag?.pin?.id };
-    endDrag();
+    current.frame = requestAnimationFrame(scrollNearEdge);
   };
+
+  /** A press that may become a drag. */
+  const begin = (event: PointerEvent<HTMLElement>, moved: Drag, source: HTMLElement | null) => {
+    // The main button of a mouse, a finger or a pen. Control-click on a Mac opens a menu.
+    if (event.button !== 0 || event.ctrlKey || !event.isPrimary || session.current || !source) {
+      return;
+    }
+    const box = source.getBoundingClientRect();
+    session.current = {
+      drag: moved,
+      source,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      offsetX: event.clientX - box.left,
+      offsetY: event.clientY - box.top,
+      x: event.clientX,
+      y: event.clientY,
+      originX: 0,
+      originY: 0,
+    };
+  };
+
+  useEffect(() => {
+    const onPointerMove = (event: globalThis.PointerEvent) => {
+      const current = session.current;
+      if (!current || event.pointerId !== current.pointerId) {
+        return;
+      }
+      current.x = event.clientX;
+      current.y = event.clientY;
+      if (!current.ghost) {
+        if (Math.hypot(current.x - current.startX, current.y - current.startY) < slop) {
+          return;
+        }
+        lift(current);
+      }
+      track(current);
+    };
+    const onPointerUp = (event: globalThis.PointerEvent) => {
+      const current = session.current;
+      if (current && event.pointerId === current.pointerId) {
+        if (current.ghost) {
+          swallowClick();
+        }
+        finish(true);
+      } else if (swallowNext.current) {
+        swallowNext.current = false;
+        swallowClick();
+      }
+    };
+    const onPointerCancel = (event: globalThis.PointerEvent) => {
+      if (event.pointerId === session.current?.pointerId) {
+        finish(false);
+      }
+    };
+    const onKeyDownWindow = (event: globalThis.KeyboardEvent) => {
+      // Escape calls the drag off and stops there: the panel stays on Pinned.
+      if (event.key === 'Escape' && session.current?.ghost) {
+        event.preventDefault();
+        event.stopPropagation();
+        swallowNext.current = true;
+        finish(false);
+      }
+    };
+    const onScroll = () => {
+      if (session.current?.ghost) {
+        track(session.current);
+      }
+    };
+    const onBlur = () => finish(false);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
+    window.addEventListener('keydown', onKeyDownWindow, true);
+    window.addEventListener('scroll', onScroll, true);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerCancel);
+      window.removeEventListener('keydown', onKeyDownWindow, true);
+      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('blur', onBlur);
+      session.current?.ghost?.remove();
+      if (session.current?.frame !== undefined) {
+        cancelAnimationFrame(session.current.frame);
+      }
+    };
+  }, []);
 
   // After a drop the pointer rests on a row without having moved onto it, so no pointer event
   // says so. The row under it takes the hover look, or else the pin that was dropped.
@@ -397,7 +618,7 @@ export function PinsView({
         },
         onPointerMove: (event: PointerEvent<HTMLElement>) => {
           // Set here too: a row that kept the focus through a drag gets no focus event.
-          if (highlight !== pin.id) {
+          if (highlight !== pin.id && !session.current?.ghost) {
             setHighlight(pin.id);
             event.currentTarget.focus({ preventScroll: true });
           }
@@ -432,22 +653,11 @@ export function PinsView({
               {movable ? (
                 <span
                   className={pinsStyles.grip}
-                  draggable
-                  onDragStart={event => {
-                    const row = event.currentTarget.closest<HTMLElement>('[data-pin]');
-                    if (row) {
-                      const box = row.getBoundingClientRect();
-                      event.dataTransfer.setDragImage(
-                        row,
-                        event.clientX - box.left,
-                        event.clientY - box.top,
-                      );
-                    }
-                    event.dataTransfer.effectAllowed = 'move';
-                    event.dataTransfer.setData('text/plain', pin.title);
-                    setDrag({ pin });
-                  }}
-                  onDragEnd={endDrag}
+                  onPointerDown={event =>
+                    begin(event, { pin }, event.currentTarget.closest<HTMLElement>('[data-pin]'))
+                  }
+                  // No text selection and no dragging of the row's link by the browser.
+                  onMouseDown={event => event.preventDefault()}
                   // The grip only drags. A click on it doesn't open the pin.
                   onClick={event => event.stopPropagation()}
                 >
@@ -509,6 +719,7 @@ export function PinsView({
     }
     const toggle = () =>
       setClosed(now => (open ? [...now, card.key] : now.filter(key => key !== card.key)));
+    const movableGroup = pins.onMoveGroup !== undefined && naming !== group.id;
     const caret = (
       <span className={pinsStyles.caret}>
         <Icon name={open ? 'caret-down' : 'caret-right'} size={12} />
@@ -517,13 +728,14 @@ export function PinsView({
     return (
       <div
         className={pinsStyles.header}
-        draggable={pins.onMoveGroup !== undefined && naming !== group.id}
-        onDragStart={event => {
-          event.dataTransfer.effectAllowed = 'move';
-          event.dataTransfer.setData('text/plain', group.name);
-          setDrag({ group });
+        {...(movableGroup ? { 'data-movable': '' } : {})}
+        onPointerDown={event => {
+          // A finger on a header scrolls the list. The ⋯ button is only a button.
+          const held = event.target as HTMLElement;
+          if (movableGroup && event.pointerType !== 'touch' && !held.closest('[data-more]')) {
+            begin(event, { group }, event.currentTarget);
+          }
         }}
-        onDragEnd={endDrag}
         onContextMenu={event => {
           event.preventDefault();
           setMenu(group.id);
@@ -569,6 +781,7 @@ export function PinsView({
             <button
               type="button"
               className={pinsStyles.more}
+              data-more=""
               aria-label={labels.groupActions(group.name)}
             >
               <Icon name="dots-three" />
@@ -622,7 +835,12 @@ export function PinsView({
   );
 
   return (
-    <div ref={root} onKeyDown={onKeyDown}>
+    <div
+      ref={root}
+      className={pinsStyles.view}
+      onKeyDown={onKeyDown}
+      {...(drag ? { 'data-dragging': '' } : {})}
+    >
       <button
         ref={backButton}
         type="button"
@@ -666,15 +884,9 @@ export function PinsView({
             <div
               className={pinsStyles.list}
               role="menu"
+              ref={list}
               tabIndex={-1}
               aria-label={labels.title}
-              onDragOver={onDragOver}
-              onDragLeave={event => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                  setDrop(undefined);
-                }
-              }}
-              onDrop={onDrop}
             >
               {cards.map((card, index) => {
                 const open = !editable || !card.group || !closed.includes(card.key);
