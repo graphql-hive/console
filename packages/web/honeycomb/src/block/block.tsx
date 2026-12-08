@@ -4,11 +4,12 @@ import { Link, type LinkProps } from '../link/link';
 import { SectionHead, type SectionHeadProps } from '../section-head/section-head';
 import { Tag } from '../tag/tag';
 import { BlockSkeleton, type BlockSkeletonKind } from './block-skeleton';
+import { revealScope } from '../section-head/section-head.css';
 import { blockStyles } from './block.css';
 
 export type BlockContentProps = Pick<
   SectionHeadProps,
-  'label' | 'labelRender' | 'count' | 'meta' | 'link' | 'control' | 'edit' | 'menu'
+  'label' | 'labelRender' | 'count' | 'meta' | 'link' | 'control' | 'menu'
 > & {
   /** Where the block reads from when that isn't the page it is on: "graphql-hive / production". */
   scope?: ReactNode;
@@ -71,8 +72,9 @@ export type BlockProps = BlockContentProps & {
 
 /**
  * One block of a page or the dashboard: a head, what explains it, the content and a footer link, in
- * a Card. It takes the width its grid gives it. With `edit`, the pencil shows while the block is
- * hovered or holds the focus.
+ * a Card. It takes the width its grid gives it, and the footer keeps to the bottom when the grid
+ * makes it taller than its content. `menu` is a pencil at the end of the head; a `quiet` one shows
+ * while the block is hovered or holds the focus.
  */
 export function Block({ variant = 'open', ...content }: BlockProps): ReactElement {
   return (
@@ -80,7 +82,7 @@ export function Block({ variant = 'open', ...content }: BlockProps): ReactElemen
       variant={variant}
       render={
         <section
-          className={blockStyles.reveal}
+          className={revealScope}
           aria-label={content.label}
           aria-busy={content.loading || undefined}
         />

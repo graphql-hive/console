@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type Ref } from 'react';
 import { Button, type ButtonSplit } from '../button/button';
 import { DropdownButton } from '../dropdown-button/dropdown-button';
 import type { IconName } from '../icon/icon';
@@ -12,6 +12,14 @@ export type PageToolbarAction = {
   icon?: IconName;
   disabled?: boolean;
   onClick: () => void;
+};
+
+/** One action of a mode the page is in, such as Undo or Done while editing a layout. */
+export type PageToolbarModeAction = PageToolbarAction & {
+  /** `ghost` by default. `soft` is the one that ends the mode. */
+  variant?: 'ghost' | 'secondary' | 'soft';
+  /** The button, for a panel that opens beside it. */
+  ref?: Ref<HTMLElement>;
 };
 
 export type PageToolbarLabels = {
@@ -42,7 +50,14 @@ export type PageToolbarProps = {
     disabled?: boolean;
     items: MenuItems;
   };
+  /**
+   * The actions of a mode the page is in, such as Edit layout. While given, they take the place of
+   * the page's own actions, and the focus follows from one set to the other.
+   */
+  modeActions?: PageToolbarModeAction[];
 };
+
+const off = (is: boolean) => (is ? { 'data-off': '' } : {});
 
 /** The floating toolbar at the top right of every page: Pin page, Copy link and the page's actions. */
 export function PageToolbar({
@@ -52,8 +67,44 @@ export function PageToolbar({
   action,
   secondaryAction,
   menuAction,
+  modeActions,
 }: PageToolbarProps): ReactElement {
   const [copied, setCopied] = useState(false);
+  const inMode = modeActions !== undefined;
+  // The last mode's actions stay while they fade out.
+  const [kept, setKept] = useState(modeActions);
+  if (modeActions && modeActions !== kept) {
+    setKept(modeActions);
+  }
+  // A mode that starts after the toolbar is on the page comes in from nothing.
+  const [entered, setEntered] = useState(inMode);
+  const root = useRef<HTMLDivElement>(null);
+  const was = useRef(inMode);
+  const handoff = useRef(false);
+
+  useEffect(() => {
+    if (!inMode || entered) {
+      return;
+    }
+    const frame = requestAnimationFrame(() => setEntered(true));
+    return () => cancelAnimationFrame(frame);
+  }, [inMode, entered]);
+
+  // The focus follows from the set going out to the set coming in, once that one can take it.
+  useEffect(() => {
+    if (was.current !== inMode) {
+      was.current = inMode;
+      handoff.current = root.current?.contains(document.activeElement) ?? false;
+    }
+    if (handoff.current && (entered || !inMode)) {
+      handoff.current = false;
+      // The mode's last action ends it, so the same key goes in and comes back out.
+      const buttons = root.current
+        ?.querySelector(inMode ? '[data-mode]' : '[data-page]')
+        ?.querySelectorAll<HTMLElement>(':is(button, a):not(:disabled)');
+      buttons?.[inMode ? buttons.length - 1 : 0]?.focus();
+    }
+  }, [inMode, entered]);
 
   useEffect(() => {
     if (!copied) {
@@ -64,9 +115,10 @@ export function PageToolbar({
   }, [copied]);
 
   const tools = pin !== undefined || onCopyLink !== undefined;
+  const mode = modeActions ?? kept;
 
   return (
-    <div role="group" aria-label={labels.toolbar} className={pageToolbarStyles.toolbar}>
+    <div ref={root} role="group" aria-label={labels.toolbar} className={pageToolbarStyles.toolbar}>
       {pin ? <PinButton {...pin} /> : null}
       {onCopyLink ? (
         <Tooltip content={copied ? labels.linkCopied : labels.copyLink} closeOnClick={false}>
@@ -83,39 +135,56 @@ export function PageToolbar({
           />
         </Tooltip>
       ) : null}
-      {tools && (action || menuAction) ? <span className={pageToolbarStyles.separator} /> : null}
-      {action && secondaryAction ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={secondaryAction.icon}
-          disabled={secondaryAction.disabled}
-          onClick={secondaryAction.onClick}
-        >
-          {secondaryAction.label}
-        </Button>
+      {tools && (action || menuAction || mode) ? (
+        <span className={pageToolbarStyles.separator} />
       ) : null}
-      {action ? (
-        <Button
-          variant="soft"
-          size="sm"
-          icon={action.icon}
-          disabled={action.disabled}
-          split={action.split}
-          onClick={action.onClick}
-        >
-          {action.label}
-        </Button>
-      ) : menuAction ? (
-        <DropdownButton
-          size="sm"
-          align="end"
-          icon={menuAction.icon}
-          disabled={menuAction.disabled}
-          items={menuAction.items}
-        >
-          {menuAction.label}
-        </DropdownButton>
+      <span className={pageToolbarStyles.group} data-page="" {...off(inMode)}>
+        <span className={pageToolbarStyles.actions}>
+          {action && secondaryAction ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={secondaryAction.icon}
+              disabled={secondaryAction.disabled}
+              onClick={secondaryAction.onClick}
+            >
+              {secondaryAction.label}
+            </Button>
+          ) : null}
+          {action ? (
+            <Button
+              variant="soft"
+              size="sm"
+              icon={action.icon}
+              disabled={action.disabled}
+              split={action.split}
+              onClick={action.onClick}
+            >
+              {action.label}
+            </Button>
+          ) : menuAction ? (
+            <DropdownButton
+              size="sm"
+              align="end"
+              icon={menuAction.icon}
+              disabled={menuAction.disabled}
+              items={menuAction.items}
+            >
+              {menuAction.label}
+            </DropdownButton>
+          ) : null}
+        </span>
+      </span>
+      {mode ? (
+        <span className={pageToolbarStyles.group} data-mode="" {...off(!inMode || !entered)}>
+          <span className={pageToolbarStyles.actions}>
+            {mode.map(({ label, variant = 'ghost', ...button }) => (
+              <Button key={label} variant={variant} size="sm" {...button}>
+                {label}
+              </Button>
+            ))}
+          </span>
+        </span>
       ) : null}
     </div>
   );

@@ -21,7 +21,6 @@ export const Playground = createPreview({
     meta: { type: 'boolean', default: false },
     link: { type: 'boolean', default: false },
     control: { type: 'boolean', default: false },
-    edit: { type: 'boolean', default: false },
     menu: { type: 'boolean', default: false },
   }),
   render: values => (
@@ -33,9 +32,6 @@ export const Playground = createPreview({
           rule={values.rule}
           meta={values.meta ? 'last 7 days' : undefined}
           link={values.link ? { href: '#', children: 'View all' } : undefined}
-          edit={
-            values.edit ? { label: blockLabels.edit(values.label), items: menuItems } : undefined
-          }
           menu={
             values.menu ? { label: blockLabels.more(values.label), items: menuItems } : undefined
           }

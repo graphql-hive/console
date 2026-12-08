@@ -4,8 +4,11 @@ import { space } from '@graphql-hive/design-tokens';
 import { floatingStyles } from '../floating/floating.css';
 
 export type PopoverProps = {
-  /** The element that opens the popover. It must take a ref and spread its props. */
-  trigger: ReactElement<Record<string, unknown>>;
+  /**
+   * The element that opens the popover. It must take a ref and spread its props. Leave it out for a
+   * popover something else opens, such as a menu row: pass `open` and the `anchor` to sit beside.
+   */
+  trigger?: ReactElement<Record<string, unknown>>;
   /** `menu` has an edge and padding for a short list or form; `panel` has neither, for content that brings its own layout. */
   kind?: 'menu' | 'panel';
   /** What the popover is, for assistive technology. */
@@ -39,7 +42,7 @@ export function Popover({
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange ? next => onOpenChange(next) : undefined}
     >
-      <BasePopover.Trigger render={trigger} />
+      {trigger ? <BasePopover.Trigger render={trigger} /> : null}
       <BasePopover.Portal>
         <BasePopover.Positioner
           side={side}

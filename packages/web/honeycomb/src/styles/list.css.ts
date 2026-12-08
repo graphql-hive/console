@@ -1,10 +1,16 @@
 import { vars } from '@graphql-hive/design-tokens';
-import { style, styleVariants } from '@vanilla-extract/css';
+import { createVar, fallbackVar, style, styleVariants } from '@vanilla-extract/css';
 import { edge } from './edge';
 import { focusRing } from './focus';
 import { layered } from './layered';
 import { transition } from './motion';
 import { resetStyles } from './reset.css';
+
+/**
+ * How a row that is a link or a button answers hover. On the canvas it lifts onto a raised
+ * surface. A panel is that surface already, so it sets these to a plain fill with no edge.
+ */
+export const rowHover = { fill: createVar(), shadow: createVar() };
 
 /** What every list block shares: the list itself and the hairlines between its rows. */
 export const listStyles = {
@@ -49,8 +55,11 @@ export const listStyles = {
           insetBlock: 0,
           insetInline: `calc(-1 * ${vars.space[2]})`,
           borderRadius: vars.radius.md,
-          background: vars.bg.raised,
-          boxShadow: `${edge(vars.border.subtle)}, ${vars.shadow.lift}`,
+          background: fallbackVar(rowHover.fill, vars.bg.raised),
+          boxShadow: fallbackVar(
+            rowHover.shadow,
+            `${edge(vars.border.subtle)}, ${vars.shadow.lift}`,
+          ),
           opacity: 0,
         },
         '&:is(a, button):hover::before': { opacity: 1 },

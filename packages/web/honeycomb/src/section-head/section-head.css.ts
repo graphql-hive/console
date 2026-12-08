@@ -1,11 +1,11 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
-import { createVar, fallbackVar, style, type StyleRule } from '@vanilla-extract/css';
+import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
 import { steadyTransition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
 
-/** Set to 0 by a block that shows its pencil only while it is hovered or holds the focus. */
-export const editOpacity = createVar();
+/** Goes on a block, so a quiet menu button in its head shows only while the block is in use. */
+export const revealScope = style({});
 
 // A 24px button that takes 16px in the row and hangs over it by 4px on every side.
 const button = {
@@ -15,17 +15,16 @@ const button = {
   margin: `calc(${vars.space[1]} * -1)`,
 } as const;
 
-// A hidden button gives its place back, with the gap before it, and fades as it does.
-const hides = steadyTransition('opacity', 'visibility', 'width', 'margin');
-const hidden = (gap: string): StyleRule['selectors'] => ({
-  '&[data-hidden]': {
-    width: 0,
-    marginInline: `calc(${gap} * -1) 0`,
-    overflow: 'clip',
-    opacity: 0,
-    visibility: 'hidden',
-  },
-});
+// A button out of sight gives its place back, with the gap before it, and fades as it does.
+const away = {
+  width: 0,
+  marginInline: `calc(${vars.space[3]} * -1) 0`,
+  overflow: 'clip',
+  opacity: 0,
+} as const;
+// Focus only counts when it shows a ring: a menu closed with the pointer hands the focus back to
+// its button, and that alone should not hold the button in sight.
+const idle = `${revealScope}:not(:hover, :has(:focus-visible), :has([aria-expanded="true"]))`;
 
 export const sectionHeadStyles = {
   /** 18px tall whatever it holds: a count or a control hangs over the row evenly above and below. */
@@ -56,18 +55,22 @@ export const sectionHeadStyles = {
     layered({ display: 'flex', flex: 'none', alignItems: 'center', gap: vars.space[2] }),
   ]),
 
+  // A quiet button stays in reach of the keyboard while it is out of sight: focus brings it in.
   button: style([
-    resetStyles.box,
-    layered({ ...button, ...hides, selectors: hidden(vars.space[3]) }),
-  ]),
-
-  edit: style([
     resetStyles.box,
     layered({
       ...button,
-      ...hides,
-      opacity: fallbackVar(editOpacity, '1'),
-      selectors: hidden(vars.space[1.5]),
+      selectors: { '&[data-hidden]': { ...away, visibility: 'hidden' } },
+      '@media': {
+        ...steadyTransition('opacity', 'visibility', 'width', 'margin')['@media'],
+        // It waits a beat before going, so the moment between a menu closing and the focus coming
+        // back doesn't send it out and in again.
+        '(hover: hover)': {
+          selectors: {
+            [`${idle} &[data-quiet]`]: { ...away, transitionDelay: vars.motion.duration.steady },
+          },
+        },
+      },
     }),
   ]),
 };

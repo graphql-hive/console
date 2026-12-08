@@ -83,6 +83,11 @@ export const floatingStyles = {
           background: vars.bg.raised,
           color: vars.text.primary,
         }),
+        sheet: layered({
+          borderRadius: vars.radius.xl,
+          background: vars.bg.raised,
+          color: vars.text.primary,
+        }),
       },
     },
   }),

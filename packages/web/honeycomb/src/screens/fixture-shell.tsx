@@ -44,6 +44,10 @@ type FixtureShellProps = {
   unseen?: boolean;
   /** The page's main action, in the PageToolbar. */
   action?: PageToolbarProps['action'];
+  /** A second page action before the main one, such as Edit layout. */
+  secondaryAction?: PageToolbarProps['secondaryAction'];
+  /** The actions of a mode the page is in, such as Edit layout. */
+  modeActions?: PageToolbarProps['modeActions'];
   /** The page, on one of the page layouts, given the chrome and where the person is. */
   children: (chrome: FixtureChrome, location: Location, scope: Scope) => ReactNode;
 };
@@ -60,6 +64,8 @@ export function FixtureShell({
   startOn,
   unseen = false,
   action,
+  secondaryAction,
+  modeActions,
   children,
 }: FixtureShellProps): ReactElement {
   const [organization, setOrganization] = useState<string>(contexts.organization.project);
@@ -326,6 +332,8 @@ export function FixtureShell({
       }}
       onCopyLink={noop}
       action={action}
+      secondaryAction={secondaryAction}
+      modeActions={modeActions}
     />
   );
 

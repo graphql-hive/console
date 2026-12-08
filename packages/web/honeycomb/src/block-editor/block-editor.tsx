@@ -13,6 +13,7 @@ import {
   SegmentedControl,
   type SegmentedControlOption,
 } from '../segmented-control/segmented-control';
+import { Toggle } from '../toggle/toggle';
 import { fieldStyles } from '../field/field.css';
 import { menuStyles } from '../menu/menu.css';
 import { blockEditorStyles as styles } from './block-editor.css';
@@ -68,12 +69,15 @@ export type BlockEditorProps = {
   target?: BlockEditorTarget;
   /** The time the block covers. */
   range?: BlockEditorChoice;
-  /** Where the block's filter comes from, with what the chosen kind shows under it. */
-  filter?: BlockEditorChoice & {
-    /** The saved filter in use. Pass it while the saved kind is chosen. */
+  /** A block follows a saved filter or has no filter: a switch, with the saved filter under it. */
+  filter?: {
+    /** "Saved filter". */
+    label: string;
+    /** Whether the block follows a saved filter. */
+    on: boolean;
+    onChange: (on: boolean) => void;
+    /** The saved filter in use. Pass it while the switch is on. */
     saved?: BlockEditorSavedFilter;
-    /** The filter built here, such as a Filters row. Pass it while the custom kind is chosen. */
-    custom?: ReactNode;
     /** One quiet line under it: "Edits to the saved filter in Insights show up here too." */
     hint?: ReactNode;
   };
@@ -244,6 +248,7 @@ export function BlockEditor({
   onSubmit,
 }: BlockEditorProps): ReactElement {
   const titleId = useId();
+  const filterId = useId();
 
   return (
     <form
@@ -270,16 +275,20 @@ export function BlockEditor({
         {target ? <EditorTarget {...target} /> : null}
         {range ? <EditorChoice {...range} /> : null}
         {filter ? (
-          <EditorChoice
-            label={filter.label}
-            value={filter.value}
-            onValueChange={filter.onValueChange}
-            options={filter.options}
-          >
+          <div className={styles.choice}>
+            <div className={styles.switch}>
+              <span id={filterId} className={styles.label}>
+                {filter.label}
+              </span>
+              <Toggle
+                aria-labelledby={filterId}
+                checked={filter.on}
+                onCheckedChange={filter.onChange}
+              />
+            </div>
             {filter.saved ? <EditorSavedFilter {...filter.saved} /> : null}
-            {filter.custom ? <div className={styles.custom}>{filter.custom}</div> : null}
             {filter.hint ? <p className={styles.hint}>{filter.hint}</p> : null}
-          </EditorChoice>
+          </div>
         ) : null}
       </div>
       <div className={menuStyles.divider} />

@@ -8,6 +8,7 @@ import {
   type ReactElement,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
+  type Ref,
 } from 'react';
 import type { CardProps } from '../card/card';
 import { Icon } from '../icon/icon';
@@ -47,8 +48,11 @@ export type DashboardProps = {
    * it out and blocks can't be moved.
    */
   onMove?: (id: string, index: number) => void;
-  /** The tile after the last block while editing: "Add block". */
-  add?: { label: string; onClick: () => void };
+  /**
+   * The tile after the last block while editing: "Add block". `ref` reaches the tile, to open a
+   * panel beside it.
+   */
+  add?: { label: string; onClick: () => void; ref?: Ref<HTMLButtonElement> };
 };
 
 // Figma's Corner grip: seven columns of 2px dots, 4px apart, one dot shorter each column.
@@ -569,6 +573,7 @@ export function Dashboard({
         ) : null}
         {add && addShown ? (
           <button
+            ref={add.ref}
             type="button"
             className={styles.add}
             disabled={!editing}

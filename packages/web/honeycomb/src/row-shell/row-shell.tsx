@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { BlockContent, type BlockContentProps } from '../block/block';
 import { Card } from '../card/card';
 import { blockStyles } from '../block/block.css';
+import { revealScope } from '../section-head/section-head.css';
 import { rowShellStyles } from './row-shell.css';
 
 export type RowShellColumn = BlockContentProps & {
@@ -19,7 +20,7 @@ export type RowShellProps = {
 function RowShellItem({ size, ...content }: RowShellColumn): ReactElement {
   return (
     <div
-      className={`${blockStyles.content} ${blockStyles.reveal} ${rowShellStyles.column} ${rowShellStyles.size[size]}`}
+      className={`${blockStyles.content} ${revealScope} ${rowShellStyles.column} ${rowShellStyles.size[size]}`}
       aria-busy={content.loading || undefined}
     >
       <BlockContent {...content} labelRender={content.labelRender ?? <h3 />} />

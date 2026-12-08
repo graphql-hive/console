@@ -79,7 +79,17 @@ export const blockEditorStyles = {
     }),
   ]),
 
-  custom: style([resetStyles.box, layered({ alignSelf: 'stretch', minWidth: 0 })]),
+  /** A label with its switch at the end of the row. */
+  switch: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      alignSelf: 'stretch',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: vars.space[3],
+    }),
+  ]),
 
   hint: style([resetStyles.box, layered({ ...typography.bodyDense, color: vars.text.tertiary })]),
 

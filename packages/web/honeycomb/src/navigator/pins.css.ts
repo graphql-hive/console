@@ -235,6 +235,10 @@ export const pinsStyles = {
           display: 'flex',
         },
       },
+      // Without hover the grip is always there, so a finger has something to drag by.
+      '@media': {
+        '(hover: none)': { selectors: { [`${pin}[data-movable] &`]: { display: 'none' } } },
+      },
     }),
   ]),
 
@@ -252,6 +256,9 @@ export const pinsStyles = {
           display: 'none',
         },
         '&:active, [data-dragging] &': { cursor: 'grabbing' },
+      },
+      '@media': {
+        '(hover: none)': { selectors: { [`${pin}[data-movable] &`]: { display: 'flex' } } },
       },
     }),
   ]),

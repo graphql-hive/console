@@ -120,6 +120,7 @@ export default defineConfig({
         { label: 'Tooltip' },
         { label: 'Popover' },
         { label: 'Dialog' },
+        { label: 'Sheet' },
         { label: 'ShortcutsList' },
         { label: 'Menu' },
         { label: 'MenuTabs' },
@@ -162,11 +163,17 @@ export default defineConfig({
         { label: 'Tasks' },
         { label: 'MultiStepForm' },
         { label: 'FilterAReport' },
+        { label: 'RearrangeDashboard' },
       ],
     },
     {
       label: 'Screens',
-      children: [{ label: 'Shell' }, { label: 'Layouts' }, { label: 'InsightsBlocks' }],
+      children: [
+        { label: 'Shell' },
+        { label: 'Layouts' },
+        { label: 'InsightsBlocks' },
+        { label: 'OrgDashboard' },
+      ],
     },
     {
       label: 'Forms',

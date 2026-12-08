@@ -83,7 +83,8 @@ Pass `onMovePin` and `onMoveGroup` and, in Show by Groups, pins and groups can b
   top or bottom edge. Escape calls the drag off and leaves the panel on Pinned.
 - It is built on pointer events, as the Dashboard is, so a mouse and a pen work alike. A finger
   can't start a drag yet: the grip shows on hover only, and a finger on a header scrolls the list.
-- Dragging is pointer only. There is no way to move a pin or a group with the keyboard yet.
+- Dragging is pointer only, by mouse, pen or finger: a finger drags a pin by its grip, which always
+  shows where there is no hover. Pins and groups don't move with the keyboard.
 
 ## Wording
 

@@ -18,13 +18,17 @@ type Variant = NonNullable<BlockProps['variant']>;
 const clients = <Bars items={clientShares} />;
 
 // The Card style menu behind the pencil, as on a screen-only block.
-function Styled(props: Omit<BlockProps, 'edit'> & { variant: Variant }): ReactElement {
+function Styled({
+  quiet = true,
+  ...props
+}: Omit<BlockProps, 'menu'> & { variant: Variant; quiet?: boolean }): ReactElement {
   const [style, setStyle] = useState<string>(props.variant);
   return (
     <Block
       {...props}
       variant={style as Variant}
-      edit={{
+      menu={{
+        quiet,
         label: blockLabels.edit(props.label),
         items: [
           {
@@ -45,8 +49,8 @@ export const Playground = createPreview({
     variant: { type: 'radio', options: ['open', 'panel', 'tray'], default: 'open' },
     loading: { type: 'boolean', default: false },
     skeleton: { type: 'select', options: ['rows', 'chart', 'stat', 'list'], default: 'list' },
-    edit: { type: 'boolean', default: true },
-    menu: { type: 'boolean', default: false },
+    menu: { type: 'boolean', default: true },
+    quiet: { type: 'boolean', default: true },
     control: { type: 'boolean', default: false },
     scope: { type: 'boolean', default: false },
     filters: { type: 'boolean', default: false },
@@ -67,12 +71,6 @@ export const Playground = createPreview({
         ? 'Share of requests by client name. Send a name and version with each request to tell them apart.'
         : undefined,
       footer: values.footer ? { href: '#', children: 'All 21 clients' } : undefined,
-      menu: values.menu
-        ? {
-            label: blockLabels.more('Clients'),
-            items: [{ label: 'Remove from dashboard', tone: 'danger', onSelect: noop }] as const,
-          }
-        : undefined,
       control: values.control ? (
         <SegmentedControl
           aria-label="Group by"
@@ -89,8 +87,13 @@ export const Playground = createPreview({
     return (
       <div className={foundationsStyles.page}>
         <div className={foundationsStyles.reading}>
-          {values.edit ? (
-            <Styled key={values.variant} {...shared} variant={values.variant} />
+          {values.menu ? (
+            <Styled
+              key={values.variant}
+              {...shared}
+              variant={values.variant}
+              quiet={values.quiet}
+            />
           ) : (
             <Block {...shared} variant={values.variant} />
           )}

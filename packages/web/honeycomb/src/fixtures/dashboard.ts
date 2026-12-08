@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CardProps } from '../card/card';
 import type { DashboardSize } from '../dashboard/dashboard';
 import type { MenuItems } from '../menu/menu';
+import type { StatGroupEntry } from '../stat-group/stat-group';
 import { blockLabels, cardStyleOptions, dashboardSizeOptions, dashboardText } from './labels';
 
 type Variant = NonNullable<CardProps['variant']>;
@@ -20,9 +21,50 @@ export type DashboardPlacement = {
   filter?: boolean;
   /** Blocks with an Insights page can open it. */
   insights?: boolean;
+  /** Which block of the catalogue it is, when it was added from the picker. */
+  kind?: string;
 };
 
-/** Hive's default organization dashboard, as Figma's Edit layout screen draws it. */
+/** Figma's This week block: the organization's traffic from 11 to 17 Nov. */
+export const weekStats: StatGroupEntry[] = [
+  { label: 'Requests', value: '1.8M', change: '↑ 4.2%', tone: 'success', caption: 'total served' },
+  { label: 'Operations', value: '311', change: '6 new', caption: 'distinct, by hash' },
+  {
+    label: 'Success rate',
+    value: '99.46%',
+    change: '↓ 0.02 pts',
+    tone: 'danger',
+    caption: 'no GraphQL errors',
+  },
+  {
+    label: 'p95 latency',
+    value: '2.47s',
+    change: '↑ 120ms',
+    tone: 'danger',
+    caption: '19 in 20 are faster',
+  },
+];
+
+/** The row a block is in, counted from 1, when the blocks fill rows of four quarters in order. */
+export function rowOf(layout: readonly DashboardPlacement[], id: string): number {
+  const quarters = { s: 1, m: 2, l: 3, full: 4 } as const;
+  let row = 1;
+  let used = 0;
+  for (const block of layout) {
+    const width = quarters[block.size];
+    if (used + width > 4) {
+      row += 1;
+      used = 0;
+    }
+    used += width;
+    if (block.id === id) {
+      return row;
+    }
+  }
+  return row;
+}
+
+/** Hive's default organization dashboard, as Figma's Screen / Org dashboard draws it. */
 export const defaultDashboard: DashboardPlacement[] = [
   {
     id: 'attention',
@@ -45,16 +87,16 @@ export const defaultDashboard: DashboardPlacement[] = [
     id: 'requests',
     name: 'Requests by project',
     size: 'full',
-    variant: 'open',
+    variant: 'panel',
     sizes: ['m', 'l', 'full'],
     filter: true,
     insights: true,
   },
   {
     id: 'latency',
-    name: 'Checkout p95 latency',
+    name: 'Checkout · p95 latency',
     size: 'm',
-    variant: 'open',
+    variant: 'tray',
     sizes: ['m', 'l', 'full'],
     filter: true,
     insights: true,
@@ -68,10 +110,10 @@ export const defaultDashboard: DashboardPlacement[] = [
     filter: true,
     insights: true,
   },
-  { id: 'members', name: 'Members', size: 's', variant: 'open', sizes: ['s', 'm'] },
-  { id: 'usage', name: 'Usage', size: 'm', variant: 'open', sizes: ['m', 'l'] },
-  { id: 'settings', name: 'Settings', size: 's', variant: 'tray', sizes: ['s', 'm'] },
+  { id: 'members', name: 'Members', size: 's', variant: 'panel', sizes: ['s', 'm'] },
+  { id: 'usage', name: 'Usage', size: 'm', variant: 'open', sizes: ['s', 'm', 'l'] },
   { id: 'exports', name: 'Exports', size: 's', variant: 'open', sizes: ['s', 'm'] },
+  { id: 'settings', name: 'Settings', size: 's', variant: 'open', sizes: ['s', 'm'] },
 ];
 
 type BlockMenuActions = {
@@ -149,6 +191,8 @@ export function useDashboardLayout(start: DashboardPlacement[]) {
       setChanges([...changes, layout]);
       setLayout(next);
     },
+    // Without remembering it, as a change made outside Edit layout is.
+    replace: setLayout,
     canUndo: changes.length > 0,
     undo: () => {
       const last = changes.at(-1);

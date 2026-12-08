@@ -1,0 +1,92 @@
+import { useRef, type ReactElement, type ReactNode } from 'react';
+import { Dialog as BaseDialog } from '@base-ui/react/dialog';
+import { Button, type ButtonAction } from '../button/button';
+import { Kbd } from '../kbd/kbd';
+import { Scroller } from '../scroll-area/scroll-area';
+import { floatingStyles } from '../floating/floating.css';
+import { sheetStyles as styles } from './sheet.css';
+
+export type SheetProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** What the sheet holds: "Operation details", "New access token". */
+  title: ReactNode;
+  /** A sentence or two under the title. */
+  description?: ReactNode;
+  /** The details of a row, or a form too long for a dialog. */
+  children?: ReactNode;
+  /** Buttons under the content: Cancel (`secondary`) first, then one `primary` or `danger`. */
+  actions?: readonly ButtonAction[];
+  labels: {
+    /** Names the close button: "Close". */
+    close: string;
+    /** The key beside the close button: "esc". */
+    closeKey: string;
+  };
+};
+
+/**
+ * A sheet along the end edge of the window, over the page, for the details of a row or a longer
+ * form. The page behind is tinted and stays readable. <kbd>esc</kbd>, the close button and a click
+ * outside close it, and the focus goes back to what opened it.
+ */
+export function Sheet({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  actions,
+  labels,
+}: SheetProps): ReactElement {
+  const content = useRef<HTMLDivElement>(null);
+  return (
+    <BaseDialog.Root open={open} onOpenChange={next => onOpenChange(next)}>
+      <BaseDialog.Portal>
+        <BaseDialog.Backdrop className={styles.underlay} />
+        <BaseDialog.Popup
+          className={`${floatingStyles.floating({ kind: 'sheet' })} ${styles.popup}`}
+          // A form's first field takes the focus. Without one, the close button does.
+          initialFocus={() =>
+            content.current?.querySelector<HTMLElement>(
+              'input, textarea, select, [role="combobox"]',
+            ) ?? true
+          }
+        >
+          <Scroller focusable={false}>
+            <div className={styles.inner}>
+              <div className={styles.head}>
+                <BaseDialog.Title className={styles.title}>{title}</BaseDialog.Title>
+                <span className={styles.close}>
+                  <Kbd size="sm">{labels.closeKey}</Kbd>
+                  <BaseDialog.Close
+                    render={
+                      <Button iconOnly variant="ghost" size="sm" icon="x" label={labels.close} />
+                    }
+                  />
+                </span>
+              </div>
+              {description ? (
+                <BaseDialog.Description className={styles.description}>
+                  {description}
+                </BaseDialog.Description>
+              ) : null}
+              <div ref={content} className={styles.content}>
+                {children}
+              </div>
+              {actions?.length ? (
+                <div className={styles.actions}>
+                  {actions.map(({ label, ...action }, index) => (
+                    <Button key={index} {...action}>
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </Scroller>
+        </BaseDialog.Popup>
+      </BaseDialog.Portal>
+    </BaseDialog.Root>
+  );
+}

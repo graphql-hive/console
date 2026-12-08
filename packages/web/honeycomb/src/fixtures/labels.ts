@@ -333,12 +333,7 @@ export const blockEditorText = {
     { value: '30d', label: '30d' },
     { value: '90d', label: '90d' },
   ],
-  filter: 'Filter',
-  filters: [
-    { value: 'saved', label: 'Saved filter' },
-    { value: 'custom', label: 'Custom' },
-    { value: 'none', label: 'None' },
-  ],
+  filter: 'Saved filter',
   savedOn: (target: string, operations: number) =>
     `Saved filter on ${target} · ${operations} operations`,
   savedHint: 'Edits to the saved filter in Insights show up here too.',
@@ -378,7 +373,17 @@ export const blockPickerText = {
   swapHints: { move: 'move', confirm: 'swap', close: 'close' },
 };
 
+export const orgDashboardText = {
+  overline: 'Organization',
+  title: 'Dashboard',
+  lede: 'Two projects need you. The other two are quiet.',
+  newProject: 'New project',
+  goesHere: (block: string) => `The ${block} block goes here.`,
+};
+
 export const sidePanelLabels = { close: 'Close' };
+
+export const sheetLabels = { close: 'Close', closeKey: 'esc' };
 
 export const pageFocusLabels = { logo: 'Hive' };
 

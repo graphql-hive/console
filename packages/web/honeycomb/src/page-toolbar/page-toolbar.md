@@ -24,6 +24,16 @@ shows together with `action`.
 The toolbar picks the button types and sizes, so a page can't change them. Pass labels, icons and
 handlers.
 
+## A mode's actions
+
+`modeActions` is for a mode the page is in, such as Edit layout on the dashboard: Undo, Reset to
+default, Add block and Done. While it is given, its buttons take the place of the page's actions.
+The one set closes as the other opens, and when the focus was on the toolbar it moves with them: to
+the mode's last button going in and to the page's first button coming out, so Enter on Edit layout
+lands on Done and Enter on Done lands back on Edit layout. Put the action that ends the mode last.
+Each entry is a ghost `sm` Button unless it says `secondary` or `soft`; `soft` is for the one that
+ends the mode. Pass `undefined` to leave the mode.
+
 ## Where it goes
 
 At the end of a row 8px under the Header and 40px from the page's edge. The page layouts place it;

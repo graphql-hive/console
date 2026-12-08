@@ -282,6 +282,7 @@ export {
   type SegmentedControlProps,
 } from './segmented-control/segmented-control';
 export { SettingRow, type SettingRowProps } from './setting-row/setting-row';
+export { Sheet, type SheetProps } from './sheet/sheet';
 export {
   ShortcutsList,
   type ShortcutEntry,

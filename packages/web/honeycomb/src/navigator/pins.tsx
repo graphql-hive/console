@@ -339,7 +339,7 @@ export function PinsView({
     if (current.ghost) {
       const left = current.x - current.offsetX - current.originX;
       const top = current.y - current.offsetY - current.originY;
-      current.ghost.style.transform = `translate(${left}px, ${top}px)`;
+      current.ghost.style.transform = `translate(${left}px, ${top}px) rotate(2deg)`;
     }
     const next = dropUnder(current);
     if (next !== false && !sameDrop(landing.current, next)) {

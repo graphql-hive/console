@@ -72,7 +72,8 @@ function InsightsBlock({
       variant={style as BlockProps['variant']}
       loading={state === 'loading'}
       footer={replaced ? undefined : footer}
-      edit={{
+      menu={{
+        quiet: true,
         label: blockLabels.edit(block.label),
         items: [
           {

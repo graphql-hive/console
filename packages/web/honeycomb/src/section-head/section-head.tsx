@@ -2,7 +2,6 @@ import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { Button } from '../button/button';
 import { Count } from '../count/count';
-import type { IconName } from '../icon/icon';
 import { Link, type LinkProps } from '../link/link';
 import { Menu, type MenuItems } from '../menu/menu';
 import { sectionHeadStyles } from './section-head.css';
@@ -17,6 +16,11 @@ export type SectionHeadMenu = {
   onOpenChange?: (open: boolean) => void;
   /** Keeps the button in the page but out of sight and out of reach, so it fades in and out. */
   hidden?: boolean;
+  /**
+   * In a block, shows the button only while the block is hovered, holds the focus or has the menu
+   * open. It slides in from the end. Always shown where there is no hover.
+   */
+  quiet?: boolean;
 };
 
 export type SectionHeadProps = {
@@ -33,31 +37,25 @@ export type SectionHeadProps = {
   link?: LinkProps;
   /** A segmented control or a picker at the end. Leave 8px under a head that has one. */
   control?: ReactNode;
-  /** A pencil right after the label that opens a menu, for a block that can be changed. */
-  edit?: SectionHeadMenu;
-  /** A ⋯ button at the end that opens a menu. */
+  /** A pencil at the end that opens a menu. */
   menu?: SectionHeadMenu;
 };
 
-type HeadMenuProps = {
-  icon: IconName;
-  menu: SectionHeadMenu;
-  align: 'start' | 'end';
-  edit?: boolean;
-};
-
-function HeadMenu({ icon, menu, align, edit = false }: HeadMenuProps): ReactElement {
+function HeadMenu({ menu }: { menu: SectionHeadMenu }): ReactElement {
   return (
     <span
-      className={edit ? sectionHeadStyles.edit : sectionHeadStyles.button}
+      className={sectionHeadStyles.button}
       {...(menu.hidden ? { 'data-hidden': '' } : {})}
+      {...(menu.quiet ? { 'data-quiet': '' } : {})}
     >
       <Menu
-        align={align}
+        align="end"
         open={menu.open}
         onOpenChange={menu.onOpenChange}
         items={menu.items}
-        trigger={<Button iconOnly variant="ghost" size="xs" icon={icon} label={menu.label} />}
+        trigger={
+          <Button iconOnly variant="ghost" size="xs" icon="pencil-simple" label={menu.label} />
+        }
       />
     </span>
   );
@@ -72,7 +70,6 @@ export function SectionHead({
   meta,
   link,
   control,
-  edit,
   menu,
 }: SectionHeadProps): ReactElement {
   const text = useRender({
@@ -86,13 +83,12 @@ export function SectionHead({
       <div className={sectionHeadStyles.lead}>
         {text}
         {count === undefined ? null : <Count>{count}</Count>}
-        {edit ? <HeadMenu icon="pencil-simple" menu={edit} align="start" edit /> : null}
       </div>
       {rule ? <span className={sectionHeadStyles.rule} /> : null}
       {meta ? <span className={sectionHeadStyles.meta}>{meta}</span> : null}
       {link ? <Link {...link} /> : null}
       {control ? <div className={sectionHeadStyles.control}>{control}</div> : null}
-      {menu ? <HeadMenu icon="dots-three" menu={menu} align="end" /> : null}
+      {menu ? <HeadMenu menu={menu} /> : null}
     </div>
   );
 }

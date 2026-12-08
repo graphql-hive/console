@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { pageToolbarLabels, pinButtonLabels } from '../fixtures/labels';
 import { usePins } from '../fixtures/pins';
@@ -82,3 +83,30 @@ export const WithActions = createPreview(() => <Stage show="secondary" />);
 export const SplitAction = createPreview(() => <Stage show="split" />);
 
 export const MenuAction = createPreview(() => <Stage show="menu" />);
+
+function EditingStage() {
+  const [editing, setEditing] = useState(false);
+  return (
+    <div className={`${foundationsStyles.page} ${pageToolbarPreviewStyles.stage}`}>
+      <PageToolbar
+        labels={pageToolbarLabels}
+        onCopyLink={noop}
+        action={{ label: 'New project', icon: 'plus', onClick: noop }}
+        secondaryAction={{ label: 'Edit layout', onClick: () => setEditing(true) }}
+        modeActions={
+          editing
+            ? [
+                { label: 'Undo', disabled: true, onClick: noop },
+                { label: 'Reset to default', onClick: noop },
+                { label: 'Add block', variant: 'secondary', onClick: noop },
+                { label: 'Done', variant: 'soft', onClick: () => setEditing(false) },
+              ]
+            : undefined
+        }
+      />
+    </div>
+  );
+}
+
+/** Edit layout swaps the page's actions for the mode's, and Done swaps them back. */
+export const ModeActions = createPreview(() => <EditingStage />);
