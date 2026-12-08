@@ -69,28 +69,26 @@ test('patch', () => {
   );
 });
 
-test('native federation formats the composed supergraph', async ({ expect }) => {
-  const result = (
-    await composeFederationV2(
-      [
-        {
-          typeDefs: parse(/* GraphQL */ `
-            extend schema @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key"])
+test('native federation formats the composed supergraph', ({ expect }) => {
+  const result = composeFederationV2(
+    [
+      {
+        typeDefs: parse(/* GraphQL */ `
+          extend schema @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key"])
 
-            type Product @key(fields: "id") {
-              id: ID!
-            }
+          type Product @key(fields: "id") {
+            id: ID!
+          }
 
-            type Query {
-              product: Product
-            }
-          `),
-          name: 'products',
-          url: 'https://products.example.com/graphql',
-        },
-      ],
-      [],
-    )
+          type Query {
+            product: Product
+          }
+        `),
+        name: 'products',
+        url: 'https://products.example.com/graphql',
+      },
+    ],
+    [],
   ).supergraph;
 
   expect(result.type).toBe('success');

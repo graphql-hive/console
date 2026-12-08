@@ -1694,9 +1694,6 @@ importers:
       '@apollo/federation':
         specifier: 'catalog:'
         version: 0.38.1(patch_hash=98a6f7e2562880404647ced0ab484b972d159cc58e542449c691a99cbb6658b5)(encoding@0.1.13)(graphql@17.1.0)
-      '@graphql-hive/federation-composition-napi':
-        specifier: 0.1.2
-        version: 0.1.2
       '@graphql-tools/merge':
         specifier: 'catalog:'
         version: 10.0.10(graphql@17.1.0)
@@ -3773,30 +3770,6 @@ packages:
     engines: {node: '>=22.18.0'}
     peerDependencies:
       graphql: 17.1.0
-
-  '@graphql-hive/federation-composition-napi-darwin-arm64@0.1.2':
-    resolution: {integrity: sha512-MVOsNWr/Te8noCYncOG+84TkB9IiXuPneneg/N4wGhOv5ibmZ/QJxKHIRyNnqz46SKiHB25LxmpV2jESNqdWNA==}
-    engines: {node: '>=26'}
-    cpu: [arm64]
-    os: [darwin]
-
-  '@graphql-hive/federation-composition-napi-linux-arm64-gnu@0.1.2':
-    resolution: {integrity: sha512-aTQQ34BV2HmY9s0TB5+DGmNswriR1NnsvGiYdkgtmlKWV5cTwkjq7+Xbd0XrvbQaiSG+ac64Zo6Q3xWByPE9hw==}
-    engines: {node: '>=26'}
-    cpu: [arm64]
-    os: [linux]
-    libc: [glibc]
-
-  '@graphql-hive/federation-composition-napi-linux-x64-gnu@0.1.2':
-    resolution: {integrity: sha512-kpIBOAqfSEIWnAwOuy0Pqjij1buP7PJK6PaS/a6PyyxNw/6I+JD7d1IGX7ZHOgCjXj+4inJNPHBK6Vc/aNU35w==}
-    engines: {node: '>=26'}
-    cpu: [x64]
-    os: [linux]
-    libc: [glibc]
-
-  '@graphql-hive/federation-composition-napi@0.1.2':
-    resolution: {integrity: sha512-ci/PxRUJaYwc3ZylWw1j2iGpyisajvv/chlGJwH25SYFkfP5tU1sRxDkeYzC22GZtxTeiqKnbkwyh5nMctZAbQ==}
-    engines: {node: '>=26'}
 
   '@graphql-hive/gateway-runtime@3.0.0':
     resolution: {integrity: sha512-iXR9o/4TXFysvCO/FPJ1fp9Ug1rUqyY0r7iyjaLpsx1tQliYlTe81PTf55K6DxTXsgVlABVzTSW+TCixikcYVA==}
@@ -7777,6 +7750,7 @@ packages:
   '@sentry/cli@3.8.2':
     resolution: {integrity: sha512-JbB/UTBPRQREkI6CaxD8Cs0ppNc3YT8CROgRV7WeaqPn7mZOAgTYqtcxiW/OF7OquOIHUd0u6gu2vL+g5ITdHQ==}
     engines: {node: '>= 18'}
+    deprecated: Use the sentry package instead.
     hasBin: true
 
   '@sentry/conventions@0.27.0':
@@ -9221,6 +9195,10 @@ packages:
   ansi-escapes@4.3.2:
     resolution: {integrity: sha512-gKXj5ALrKWQLsYG9jlTRmR/xKluxHV+Z9QEwNIgCfM1/uwPMCuzVVnh5mwTd+OuBZcwSIMbqssNWRm1lE51QaQ==}
     engines: {node: '>=8'}
+
+  ansi-escapes@7.1.1:
+    resolution: {integrity: sha512-Zhl0ErHcSRUaVfGUeUdDuLgpkEo8KIFjB4Y9uAc46ScOpdDiU1Dbyplh7qWJeJ/ZHpbyMSM26+X3BySgnIz40Q==}
+    engines: {node: '>=18'}
 
   ansi-escapes@7.3.0:
     resolution: {integrity: sha512-BvU8nYgGQBxcmMuEeUEmNTvrMVjJNSH7RgW24vXexN4Ven6qCvy4TntnvlnwnMLTVlcRQQdbRY8NKnaIoeWDNg==}
@@ -13828,6 +13806,10 @@ packages:
     resolution: {integrity: sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ==}
     engines: {node: '>=18'}
 
+  string-width@8.2.2:
+    resolution: {integrity: sha512-GaPUh5gfdrYzqeVNZvUfT23vYYxXzKYidUcnMtJg/3rxRV63EFZy3k6xfKlmfeJD0176lnUV/Usr3XcwSvFzpg==}
+    engines: {node: '>=20'}
+
   string-width@8.3.0:
     resolution: {integrity: sha512-ZbmZM0JCihQN91dWnxoipT2KOEyHqEyfRXUyjuRhW8b/xnqPDoq4gWEVApTVa9db2wN8mmoikgFBbjh71+cGeQ==}
     engines: {node: '>=20'}
@@ -16590,21 +16572,6 @@ snapshots:
       graphql-tag: 2.12.7(graphql@17.1.0)
       parse-filepath: 1.0.2
       tslib: 2.8.1
-
-  '@graphql-hive/federation-composition-napi-darwin-arm64@0.1.2':
-    optional: true
-
-  '@graphql-hive/federation-composition-napi-linux-arm64-gnu@0.1.2':
-    optional: true
-
-  '@graphql-hive/federation-composition-napi-linux-x64-gnu@0.1.2':
-    optional: true
-
-  '@graphql-hive/federation-composition-napi@0.1.2':
-    optionalDependencies:
-      '@graphql-hive/federation-composition-napi-darwin-arm64': 0.1.2
-      '@graphql-hive/federation-composition-napi-linux-arm64-gnu': 0.1.2
-      '@graphql-hive/federation-composition-napi-linux-x64-gnu': 0.1.2
 
   '@graphql-hive/gateway-runtime@3.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)':
     dependencies:
@@ -22309,7 +22276,7 @@ snapshots:
 
   '@types/react-transition-group@4.4.5':
     dependencies:
-      '@types/react': 19.3.3
+      '@types/react': 18.3.18
 
   '@types/react@18.3.18':
     dependencies:
@@ -22710,6 +22677,10 @@ snapshots:
   ansi-escapes@4.3.2:
     dependencies:
       type-fest: 0.21.3
+
+  ansi-escapes@7.1.1:
+    dependencies:
+      environment: 1.1.0
 
   ansi-escapes@7.3.0:
     dependencies:
@@ -23276,7 +23247,7 @@ snapshots:
   cli-truncate@5.2.0:
     dependencies:
       slice-ansi: 8.0.0
-      string-width: 8.3.0
+      string-width: 8.2.2
 
   cli-truncate@6.2.0:
     dependencies:
@@ -25737,7 +25708,7 @@ snapshots:
 
   log-update@6.1.0:
     dependencies:
-      ansi-escapes: 7.3.0
+      ansi-escapes: 7.1.1
       cli-cursor: 5.0.0
       slice-ansi: 7.1.2
       strip-ansi: 7.2.0
@@ -28034,6 +28005,11 @@ snapshots:
       get-east-asian-width: 1.6.0
       strip-ansi: 7.2.0
 
+  string-width@8.2.2:
+    dependencies:
+      get-east-asian-width: 1.6.0
+      strip-ansi: 7.2.0
+
   string-width@8.3.0:
     dependencies:
       get-east-asian-width: 1.6.0
@@ -28878,7 +28854,7 @@ snapshots:
   wrap-ansi@10.0.0:
     dependencies:
       ansi-styles: 6.2.3
-      string-width: 8.3.0
+      string-width: 8.2.2
       strip-ansi: 7.2.0
 
   wrap-ansi@6.2.0:
@@ -28959,7 +28935,7 @@ snapshots:
       cliui: 9.0.1
       escalade: 3.2.0
       get-caller-file: 2.0.5
-      string-width: 8.3.0
+      string-width: 8.2.2
       y18n: 5.0.8
       yargs-parser: 22.0.0
 

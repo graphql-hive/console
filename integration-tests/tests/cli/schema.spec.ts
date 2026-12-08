@@ -1123,8 +1123,7 @@ test.concurrent(
   },
 );
 
-// Disabled: the native (Rust) composition needs far less memory, so this schema no longer runs out of memory.
-test.concurrent.skip(
+test.concurrent(
   'huge schema causing composition to go OOM gives correct error message',
   async ({ expect }) => {
     const { createOrg } = await initSeed().createOwner();

@@ -5,11 +5,7 @@ import type { FastifyBaseLogger } from 'fastify';
 import { GraphQLError } from 'graphql';
 import type { Logger } from '@hive/api';
 import { CompositionResponse } from './api';
-import {
-  createComposeFederation,
-  type ComposeFederationArgs,
-  type FederationCompositionDuration,
-} from './composition/federation';
+import { createComposeFederation, type ComposeFederationArgs } from './composition/federation';
 import { composeSingle, type ComposeSingleArgs } from './composition/single';
 import { composeStitching, type ComposeStitchingArgs } from './composition/stitching';
 import type { env } from './environment';
@@ -59,7 +55,6 @@ export function createCompositionWorker(args: {
         // ignore if memory was freed during execution
         if (memoryDiff > 0) {
           result.ctx = {
-            ...result.ctx,
             heapUsed: memoryDiff,
           };
         }
@@ -71,16 +66,12 @@ export function createCompositionWorker(args: {
     try {
       if (message.event === 'composition') {
         if (message.data.type === 'federation') {
-          let compositionDuration: FederationCompositionDuration | undefined;
           const composeFederation = createComposeFederation({
             decrypt,
             logger: logger as FastifyBaseLogger,
             requestTimeoutMs: args.env.timings.schemaExternalCompositionTimeout,
             transformToPublicSdl: args.env.transformExternalSupergraphToPublicSdl,
             requestId: message.requestId,
-            onCompositionDuration(duration) {
-              compositionDuration = duration;
-            },
           });
           const composed = await composeFederation(message.data.args);
 
@@ -107,7 +98,6 @@ export function createCompositionWorker(args: {
                 includesException: composed.result.includesException === true,
               },
             },
-            ctx: compositionDuration ? { federationComposition: compositionDuration } : undefined,
           } satisfies CompositionResultEvent);
           return;
         }
@@ -211,8 +201,6 @@ export type CompositionResultEvent = {
   ctx?: {
     /** Amount of memory used during composition. Can be undefined if memory was freed during the run or if trackMemoryUsage is disabled */
     heapUsed?: number;
-    /** Time spent in the federation composition calls. Only set for federation compositions that ran. */
-    federationComposition?: FederationCompositionDuration;
   };
 };
 
