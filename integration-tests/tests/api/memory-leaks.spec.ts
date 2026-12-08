@@ -3,7 +3,7 @@ import { ProjectType } from 'testkit/gql/graphql';
 import { getServiceHost } from 'testkit/utils';
 import { initSeed } from '../../testkit/seed';
 
-const TEST_SCHEMA_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
+const TEST_SCHEMA_SIZE_BYTES = 10 * 1024 * 1024; // 5MB
 const ITERATIONS = 3;
 const WAIT_TIME_SETTLE = 3000; // 3 seconds
 const TEST_TIMEOUT = 5 * 60_000;
