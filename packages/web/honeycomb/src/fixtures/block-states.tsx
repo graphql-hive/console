@@ -1,7 +1,10 @@
 import type { ReactElement, ReactNode } from 'react';
-import { BlockMessage, type BlockMessageKind } from '../block-message/block-message';
-import { Block, type BlockProps } from '../block/block';
-import { blockPreviewStyles } from '../block/block.preview.css';
+import {
+  BlockMessage,
+  type BlockMessageKind,
+} from '../components/blocks/block-message/block-message';
+import { Block, type BlockProps } from '../components/blocks/block/block';
+import { blockPreviewStyles } from '../components/blocks/block/block.preview.css';
 
 type Size = keyof typeof blockPreviewStyles.width;
 

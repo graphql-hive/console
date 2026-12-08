@@ -1,4 +1,4 @@
-import type { CoordinateUsagePanelLabels } from '../coordinate-usage-panel/coordinate-usage-panel';
+import type { CoordinateUsagePanelLabels } from '../components/data/coordinate-usage-panel/coordinate-usage-panel';
 
 export const coordinateUsagePanelLabels: CoordinateUsagePanelLabels = {
   selected: 'Selected field',

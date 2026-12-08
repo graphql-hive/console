@@ -1,9 +1,16 @@
 import { useState, type ReactElement } from 'react';
-import { ControlsRow } from '../controls-row/controls-row';
-import { DateRangeMenu, type DateRangeText } from '../date-range-menu/date-range-menu';
-import { FilterMenu, type FilterMenuEntry } from '../filter-menu/filter-menu';
-import { FilterPanel } from '../filter-panel/filter-panel';
-import { FilterRow, type FilterChipProps } from '../filter-row/filter-row';
+import {
+  DateRangeMenu,
+  type DateRangeText,
+} from '../components/filters/date-range-menu/date-range-menu';
+import { FilterMenu, type FilterMenuEntry } from '../components/filters/filter-menu/filter-menu';
+import { FilterPanel } from '../components/filters/filter-panel/filter-panel';
+import { FilterRow, type FilterChipProps } from '../components/filters/filter-row/filter-row';
+import { SaveFilterPanel } from '../components/filters/save-filter-panel/save-filter-panel';
+import { SavedFilterList } from '../components/filters/saved-filter-list/saved-filter-list';
+import { ToastProvider, useToast } from '../components/floating/toast/toast';
+import { ControlsRow } from '../components/layouts/controls-row/controls-row';
+import { Text } from '../components/primitives/text/text';
 import {
   oldestDay,
   rangeErrors,
@@ -29,10 +36,6 @@ import {
   saveFilterLabels,
   toastLabels,
 } from '../fixtures/labels';
-import { SaveFilterPanel } from '../save-filter-panel/save-filter-panel';
-import { SavedFilterList } from '../saved-filter-list/saved-filter-list';
-import { Text } from '../text/text';
-import { ToastProvider, useToast } from '../toast/toast';
 
 type Filters = { operations: string[]; clients: string[]; field: string; range: DateRangeText };
 type Saved = { id: string; name: string; shared: boolean; filters: Filters };

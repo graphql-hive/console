@@ -1,7 +1,11 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
-import { Bars } from '../bars/bars';
-import { BlockMessage } from '../block-message/block-message';
-import { Block, type BlockProps } from '../block/block';
+import { BlockMessage } from '../components/blocks/block-message/block-message';
+import { Block, type BlockProps } from '../components/blocks/block/block';
+import { StatGroup, type StatGroupEntry } from '../components/blocks/stat-group/stat-group';
+import { Bars } from '../components/data/bars/bars';
+import { Table, type TableSort } from '../components/data/table/table';
+import { TimeSeries } from '../components/data/time-series/time-series';
+import { SegmentedControl } from '../components/primitives/segmented-control/segmented-control';
 import {
   clientShares,
   clientVersionShares,
@@ -23,10 +27,6 @@ import {
   operationKey,
   savedFilterRows,
 } from '../fixtures/tables';
-import { SegmentedControl } from '../segmented-control/segmented-control';
-import { StatGroup, type StatGroupEntry } from '../stat-group/stat-group';
-import { Table, type TableSort } from '../table/table';
-import { TimeSeries } from '../time-series/time-series';
 import { insightsStyles } from './insights.css';
 
 /** `empty` is a range or a filter with nothing in it. */

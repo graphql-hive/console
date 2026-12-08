@@ -1,4 +1,4 @@
-import type { ShortcutGroupEntry } from '../shortcuts-list/shortcuts-list';
+import type { ShortcutGroupEntry } from '../components/floating/shortcuts-list/shortcuts-list';
 
 const goTo = (label: string, key: string) => ({ label, keys: ['G', key], sequence: true });
 

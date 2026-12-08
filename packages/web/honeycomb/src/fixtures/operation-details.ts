@@ -1,4 +1,4 @@
-import type { FactEntry } from '../facts/facts';
+import type { FactEntry } from '../components/primitives/facts/facts';
 
 export type OperationDetails = { name: string; facts: FactEntry[] };
 

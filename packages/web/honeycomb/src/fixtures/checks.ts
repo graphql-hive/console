@@ -1,4 +1,4 @@
-import type { CheckEntry } from '../checks-list/checks-list';
+import type { CheckEntry } from '../components/blocks/checks-list/checks-list';
 
 /** The latest schema checks on `storefront-api / staging`. */
 export const checkRows: CheckEntry[] = [

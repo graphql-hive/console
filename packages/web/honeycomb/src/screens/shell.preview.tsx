@@ -1,6 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { PageHead } from '../page-head/page-head';
-import { PageWide } from '../page/page';
+import { PageHead } from '../components/layouts/page-head/page-head';
+import { PageWide } from '../components/layouts/page/page';
 import { FixtureShell } from './fixture-shell';
 
 export const nav: NavPath = 'Screens/Shell';

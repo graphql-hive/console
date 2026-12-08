@@ -1,4 +1,4 @@
-import type { TargetEntry } from '../target-list/target-list';
+import type { TargetEntry } from '../components/blocks/target-list/target-list';
 
 /** The targets of `storefront-api`, as the Targets block lists them. */
 export const targetRows: TargetEntry[] = [

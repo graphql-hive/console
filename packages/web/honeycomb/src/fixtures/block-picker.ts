@@ -1,5 +1,8 @@
-import type { BlockPickerGroup, BlockPickerItem } from '../block-picker/block-picker';
-import type { DashboardSize } from '../dashboard/dashboard';
+import type {
+  BlockPickerGroup,
+  BlockPickerItem,
+} from '../components/blocks/editing/block-picker/block-picker';
+import type { DashboardSize } from '../components/blocks/editing/dashboard/dashboard';
 
 /** A block of the catalogue: its row in the picker, and what it needs before it is added. */
 export type CatalogueBlock = Pick<BlockPickerItem, 'id' | 'icon' | 'title'> & {

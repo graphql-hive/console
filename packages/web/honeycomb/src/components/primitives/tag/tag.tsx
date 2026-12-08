@@ -1,0 +1,22 @@
+import type { ReactElement, ReactNode } from 'react';
+import { Icon, type IconName } from '../../foundations/icon/icon';
+import { tagStyles } from './tag.css';
+
+export type TagProps = {
+  tone?: 'neutral' | 'accent' | 'borage' | 'heather';
+  /** A 12px icon before the label, in the label's color. */
+  icon?: IconName;
+  /** Sets the label in the mono face, for hashes and IDs. */
+  mono?: boolean;
+  children: ReactNode;
+};
+
+/** A small label on a fill. For a state with a meaning, use Status. */
+export function Tag({ tone = 'neutral', icon, mono = false, children }: TagProps): ReactElement {
+  return (
+    <span className={tagStyles.tag({ tone, mono })}>
+      {icon ? <Icon name={icon} size={12} /> : null}
+      {children}
+    </span>
+  );
+}

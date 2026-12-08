@@ -1,9 +1,9 @@
 import type { ReactElement } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
+import { PageHead } from '../components/layouts/page-head/page-head';
+import { PageWide } from '../components/layouts/page/page';
 import type { Scope } from '../fixtures/navigation';
 import type { Location } from '../fixtures/use-place';
-import { PageHead } from '../page-head/page-head';
-import { PageWide } from '../page/page';
 import { FixtureShell } from '../screens/fixture-shell';
 
 export const nav: NavPath = 'Flows/Tasks';

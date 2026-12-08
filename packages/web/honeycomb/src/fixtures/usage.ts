@@ -1,5 +1,5 @@
-import type { PlanUsageProps } from '../plan-usage/plan-usage';
-import type { TimeSeriesSeriesProps } from '../time-series/time-series';
+import type { PlanUsageProps } from '../components/blocks/plan-usage/plan-usage';
+import type { TimeSeriesSeriesProps } from '../components/data/time-series/time-series';
 import { formatCompact, formatDay, valueTicks } from './charts';
 
 const day = 24 * 60 * 60 * 1000;

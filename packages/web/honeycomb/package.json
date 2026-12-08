@@ -11,7 +11,7 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
-    "./fonts": "./src/fonts.ts"
+    "./fonts": "./src/fonts/index.ts"
   },
   "scripts": {
     "foundry": "foundry dev",

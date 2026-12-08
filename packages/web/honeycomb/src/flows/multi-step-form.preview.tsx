@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
-import { Button } from '../button/button';
-import { Field } from '../field/field';
+import { Sheet } from '../components/floating/sheet/sheet';
+import { ToastProvider, useToast } from '../components/floating/toast/toast';
+import { Field } from '../components/forms/field/field';
+import { Form, type FormAction } from '../components/forms/form/form';
+import { ReviewRows } from '../components/forms/review-rows/review-rows';
+import { Steps } from '../components/forms/steps/steps';
+import { Button } from '../components/primitives/button/button';
+import { Input } from '../components/primitives/input/input';
+import { SettingRow } from '../components/primitives/setting-row/setting-row';
+import { Textarea } from '../components/primitives/textarea/textarea';
 import { sheetLabels, toastLabels } from '../fixtures/labels';
 import { reservedRoleNames, rolePermissions } from '../fixtures/roles';
-import { Form, type FormAction } from '../form/form';
-import { Input } from '../input/input';
-import { ReviewRows } from '../review-rows/review-rows';
-import { SettingRow } from '../setting-row/setting-row';
-import { Sheet } from '../sheet/sheet';
-import { Steps } from '../steps/steps';
-import { Textarea } from '../textarea/textarea';
-import { ToastProvider, useToast } from '../toast/toast';
 import { foundationsStyles } from '../foundations/foundations.css';
 import { flowsPreviewStyles } from './flows.preview.css';
 

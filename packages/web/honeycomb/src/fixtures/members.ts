@@ -1,4 +1,4 @@
-import type { InvitationEntry } from '../members/members';
+import type { InvitationEntry } from '../components/blocks/members/members';
 
 const resend = { label: 'Resend', onClick: () => undefined };
 

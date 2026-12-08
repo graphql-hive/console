@@ -31,15 +31,31 @@ vanilla-extract plugin in its bundler to compile the `.css.ts` files.
 ```
 src/
   index.ts                  every public export
-  fonts.ts, fonts/          the opt-in font files
+  components/               one folder per Figma "Components / …" page
+    foundations/            Icon (icon/glyphs.ts is the path data, written from Figma) and Logo
+    layouts/                Stack, Row, Grid, Page and the rest of the page frame
+    primitives/             the small parts: Button, Input, Tag, Card, Tabs…
+    patterns/               Avatar, Explainer
+    floating/               anything that floats: Floating itself, Tooltip, Popover, Dialog,
+                            Sheet, Toast, Menu
+    navigation/             Header, Sidebar, Navigator, CommandMenu, the panels, PageToolbar…
+    forms/                  Field, Form, Steps, ReviewRows
+    data/                   Table, Stat, the charts…
+    filters/                the filter row, menus and panels, and the date range
+    blocks/                 Block and the content blocks
+      editing/              the dashboard and its editing parts
+    <group>/<component>/
+      <component>.tsx         the component (.ts when it has no JSX)
+      <component>.css.ts      its styles
+      <component>.preview.tsx its foundry previews
+      <component>.md          its foundry docs page, when it needs one
+  fonts/                    the opt-in font files (index.ts is the `./fonts` export)
   styles/                   shared style helpers (layers, reset, focus, motion, space, edge, truncate, dot)
+  hooks/                    shared hooks (use-shortcut)
+  fixtures/                 the data and wording previews, flows and screens pass in
   foundations/              previews of the tokens, and the styles previews share
-  icon/glyphs.ts            icon path data, written from Figma
-  <component>/
-    <component>.tsx         the component (.ts when it has no JSX)
-    <component>.css.ts      its styles
-    <component>.preview.tsx its foundry previews
-    <component>.md          its foundry docs page, when it needs one
+  screens/, flows/          whole pages, and tasks done from start to finish
+  testing/                  helpers for the browser specs
 figma/pull-icons.js         exports the icons from the Figma file
 ```
 
@@ -56,12 +72,13 @@ import '@graphql-hive/honeycomb/fonts' // optional
 
 ## Adding a component
 
-1. Build it in `src/<name>/` as the three files above. Start from the Figma component: variant and
-   property names follow Figma's.
+1. Build it in `src/components/<group>/<name>/` as the three files above, in the group named after
+   the Figma page it is on. Start from the Figma component: variant and property names follow
+   Figma's.
 2. Export the component and its props type from `src/index.ts`, in alphabetical order. For a
    component that takes a list, export the entry type too, and not the component that draws one
    entry (see The props rule).
-3. Add it to the `nav` tree in `foundry.config.ts` under the right group, and set
+3. Add it to the `nav` tree in `foundry.config.ts` under the same group, and set
    `export const nav: NavPath = 'Group/Name'` in the preview file.
 4. Write `<name>.md` if the component needs a docs page (see Docs pages).
 5. If it is the first to use a color for its job, add the entry to
@@ -261,7 +278,7 @@ its content lines up with a tray or open card beside it.
 
 There is no icon package (lint bans `@phosphor-icons/**` and `lucide-react`). The icons are the
 `Icon / <name>` components on the **Components / Foundations** page of the Cnsl_26 Figma file
-(`MwW8L0WcuLCuiDhlU5X0fF`), kept as path data in `src/icon/glyphs.ts`.
+(`MwW8L0WcuLCuiDhlU5X0fF`), kept as path data in `src/components/foundations/icon/glyphs.ts`.
 
 To add or change one:
 
@@ -269,11 +286,12 @@ To add or change one:
    pull throws on anything else.
 2. Run `JSON.stringify(await pullIcons())` with the contents of `figma/pull-icons.js` inside the
    file, through the Figma MCP server or a plugin console.
-3. Write the result into `src/icon/glyphs.ts`, keeping the header and the name order. `IconName` and
-   `iconNames` follow from it.
+3. Write the result into `src/components/foundations/icon/glyphs.ts`, keeping the header and the
+   name order. `IconName` and `iconNames` follow from it.
 
-Most glyphs are Phosphor Icons (Regular), which is why `src/icon/LICENSE-phosphor.txt` ships beside
-them. Icons fill with `currentColor` and are sized in rem: 16 by default, 12 in small places.
+Most glyphs are Phosphor Icons (Regular), which is why
+`src/components/foundations/icon/LICENSE-phosphor.txt` ships beside them. Icons fill with
+`currentColor` and are sized in rem: 16 by default, 12 in small places.
 
 ## Fonts
 
@@ -286,9 +304,9 @@ to match `FONT_STACKS` in `design-tokens/scripts/generate.ts`.
 A list block (`ProjectList`, `ChecksList`) builds its rows from shared parts, so a change to how
 rows link, hover or divide is made once:
 
-- The row's name is `RowTitle` (`src/link/row-title.ts`). With `href` it is the link, the whole row
-  is its click target, the name underlines on hover and the focus ring goes around the row. The row
-  is `position: relative`. `variant` picks the text style.
+- The row's name is `RowTitle` (`src/components/primitives/link/row-title.ts`). With `href` it is
+  the link, the whole row is its click target, the name underlines on hover and the focus ring goes
+  around the row. The row is `position: relative`. `variant` picks the text style.
 - The entry type is `RowLink & { ... }`, so every list takes `href` and `render` the same way.
 - The list is `listStyles.list` and the row composes `listStyles.rule`, or the list adds
   `listStyles.spaced` when its rows are set apart by space with no hairline.

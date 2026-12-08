@@ -1,4 +1,4 @@
-import type { ActivityListEntry } from '../activity-list/activity-list';
+import type { ActivityListEntry } from '../components/blocks/activity-list/activity-list';
 
 const event = (
   icon: ActivityListEntry['icon'],

@@ -1,5 +1,8 @@
-import type { CommandMenuGroup, CommandMenuItem } from '../command-menu/command-menu';
-import type { NavigatorPlace } from '../navigator/navigator';
+import type {
+  CommandMenuGroup,
+  CommandMenuItem,
+} from '../components/navigation/command-menu/command-menu';
+import type { NavigatorPlace } from '../components/navigation/navigator/navigator';
 import { projectsOf } from './places';
 import type { Location } from './use-place';
 

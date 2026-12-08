@@ -1,4 +1,4 @@
-import type { AttentionEntry } from '../attention-list/attention-list';
+import type { AttentionEntry } from '../components/blocks/attention-list/attention-list';
 
 /** What needs the person in `acme`, most urgent first. */
 export const attentionRowsOverflow: AttentionEntry[] = [

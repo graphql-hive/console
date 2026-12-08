@@ -1,4 +1,4 @@
-import type { VersionEntry } from '../version-list/version-list';
+import type { VersionEntry } from '../components/blocks/version-list/version-list';
 
 /** The latest schema versions of `storefront-api / production`, newest first. */
 export const versionRows: VersionEntry[] = [

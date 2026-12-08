@@ -1,5 +1,5 @@
 import { createPreview, type NavPath } from 'react-foundry';
-import { PageWide } from '../page/page';
+import { PageWide } from '../components/layouts/page/page';
 import { FixtureShell } from '../screens/fixture-shell';
 import { insightsBar, InsightsBlocks, insightsPageHead } from '../screens/insights';
 

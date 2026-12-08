@@ -1,11 +1,11 @@
 import { useState, type ReactElement } from 'react';
-import { Button } from '../button/button';
-import { FilterRow } from '../filter-row/filter-row';
-import { Table } from '../table/table';
-import { Text } from '../text/text';
+import { Table } from '../components/data/table/table';
+import { FilterRow } from '../components/filters/filter-row/filter-row';
+import { Button } from '../components/primitives/button/button';
+import { Text } from '../components/primitives/text/text';
 import { filterRowLabels } from './labels';
 import { savedFilterColumns, savedFilterRows, type SavedFilterRow } from './tables';
-import { tablePreviewStyles } from '../table/table.preview.css';
+import { tablePreviewStyles } from '../components/data/table/table.preview.css';
 
 const noop = () => undefined;
 

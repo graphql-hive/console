@@ -1,5 +1,5 @@
-import type { FilterChipProps } from '../filter-row/filter-row';
-import type { SavedFilterEntry } from '../saved-filter-list/saved-filter-list';
+import type { FilterChipProps } from '../components/filters/filter-row/filter-row';
+import type { SavedFilterEntry } from '../components/filters/saved-filter-list/saved-filter-list';
 
 /** The filters a preview starts with, as the Insights page draws them. */
 export const insightsFilters: Omit<FilterChipProps, 'onRemove' | 'panel'>[] = [

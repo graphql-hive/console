@@ -1,4 +1,4 @@
-import type { GettingStartedStep } from '../getting-started/getting-started';
+import type { GettingStartedStep } from '../components/blocks/getting-started/getting-started';
 
 const docs = { kind: 'external', href: 'https://the-guild.dev/graphql/hive/docs' } as const;
 

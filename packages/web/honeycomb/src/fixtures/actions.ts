@@ -1,4 +1,4 @@
-import type { ActionEntry } from '../action-list/action-list';
+import type { ActionEntry } from '../components/blocks/action-list/action-list';
 
 const nothing = () => undefined;
 

@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from 'react';
-import type { SidebarEntry } from '../sidebar/sidebar';
+import type { SidebarEntry } from '../components/navigation/sidebar/sidebar';
 import { sidebars, withCurrent, type Scope } from './navigation';
 
 export type Location = { section: string; page?: string };

@@ -1,4 +1,7 @@
-import type { DateRangeOption, DateRangeText } from '../date-range-menu/date-range-menu';
+import type {
+  DateRangeOption,
+  DateRangeText,
+} from '../components/filters/date-range-menu/date-range-menu';
 
 const day = 24 * 60 * 60 * 1000;
 

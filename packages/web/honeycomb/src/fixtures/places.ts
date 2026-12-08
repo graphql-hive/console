@@ -2,7 +2,7 @@ import type {
   NavigatorOrganization,
   NavigatorProject,
   NavigatorTarget,
-} from '../navigator/navigator';
+} from '../components/navigation/navigator/navigator';
 
 /** The organizations the signed-in person belongs to, as the Navigator lists them. */
 export const memberships: NavigatorOrganization[] = [

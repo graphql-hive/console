@@ -2,7 +2,7 @@ import type {
   ActivityEntry,
   ActivityFilter,
   ActivityGroup,
-} from '../activity-panel/activity-panel';
+} from '../components/navigation/activity-panel/activity-panel';
 import type { PinnedPage } from './pins';
 
 type Logged = ActivityEntry & { kind: 'schema' | 'org'; attention?: boolean };

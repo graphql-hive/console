@@ -1,4 +1,4 @@
-import type { ProjectEntry } from '../project-list/project-list';
+import type { ProjectEntry } from '../components/blocks/project-list/project-list';
 import { trendDown, trendNone, trendSteady, trendUp } from './metrics';
 
 const trendLabel = 'Requests over the last 7 days';

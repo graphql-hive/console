@@ -1,17 +1,17 @@
-import type { ActivityPanelLabels } from '../activity-panel/activity-panel';
-import type { CommandMenuLabels } from '../command-menu/command-menu';
-import type { DateRangeCalendarLabels } from '../date-range-calendar/date-range-calendar';
-import type { DateRangeMenuLabels } from '../date-range-menu/date-range-menu';
-import type { FeedbackFormLabels } from '../feedback-panel/feedback-form';
-import type { FilterRowLabels } from '../filter-row/filter-row';
-import type { NavigatorLabels } from '../navigator/navigator';
-import type { NavigatorPinsLabels } from '../navigator/pins';
-import type { PageToolbarLabels } from '../page-toolbar/page-toolbar';
-import type { PinButtonLabels } from '../pin-button/pin-button';
-import type { ShortcutsListLabels } from '../shortcuts-list/shortcuts-list';
-import type { SidebarLabels } from '../sidebar/sidebar';
-import type { ToastLabels } from '../toast/toast';
-import type { UserMenuLabels } from '../user-menu/user-menu';
+import type { DateRangeCalendarLabels } from '../components/filters/date-range-calendar/date-range-calendar';
+import type { DateRangeMenuLabels } from '../components/filters/date-range-menu/date-range-menu';
+import type { FilterRowLabels } from '../components/filters/filter-row/filter-row';
+import type { ShortcutsListLabels } from '../components/floating/shortcuts-list/shortcuts-list';
+import type { ToastLabels } from '../components/floating/toast/toast';
+import type { ActivityPanelLabels } from '../components/navigation/activity-panel/activity-panel';
+import type { CommandMenuLabels } from '../components/navigation/command-menu/command-menu';
+import type { FeedbackFormLabels } from '../components/navigation/feedback-panel/feedback-form';
+import type { NavigatorLabels } from '../components/navigation/navigator/navigator';
+import type { NavigatorPinsLabels } from '../components/navigation/navigator/pins';
+import type { PageToolbarLabels } from '../components/navigation/page-toolbar/page-toolbar';
+import type { PinButtonLabels } from '../components/navigation/pin-button/pin-button';
+import type { SidebarLabels } from '../components/navigation/sidebar/sidebar';
+import type { UserMenuLabels } from '../components/navigation/user-menu/user-menu';
 
 // The wording the previews, flows and screens pass. Components hold none of their own.
 

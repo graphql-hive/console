@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Grid } from '../grid/grid';
+import { Grid } from '../components/layouts/grid/grid';
 import {
   ClientOperationsBlock,
   ClientsBlock,
@@ -16,7 +16,7 @@ import {
   VersionsBlock,
   type InsightsBlockState,
 } from './insights-blocks';
-import { blockPreviewStyles } from '../block/block.preview.css';
+import { blockPreviewStyles } from '../components/blocks/block/block.preview.css';
 
 export const nav: NavPath = 'Screens/InsightsBlocks';
 

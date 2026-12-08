@@ -1,4 +1,4 @@
-import type { StatGroupEntry } from '../stat-group/stat-group';
+import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group';
 import { latencyStats, trafficStats } from './insights';
 import { trendDown, trendSteady, trendUp } from './metrics';
 

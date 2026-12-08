@@ -1,4 +1,4 @@
-import type { SidebarEntry } from '../sidebar/sidebar';
+import type { SidebarEntry } from '../components/navigation/sidebar/sidebar';
 
 export type Scope = 'organization' | 'project' | 'target';
 

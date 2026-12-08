@@ -1,4 +1,4 @@
-// Feeds src/icon/glyphs.ts. How to run it: ../DEVELOPMENT.md, "Icons".
+// Feeds src/components/foundations/icon/glyphs.ts. How to run it: ../DEVELOPMENT.md, "Icons".
 async function pullIcons() {
   const page = figma.root.children.find(p => p.name === 'Components / Foundations');
   await page.loadAsync();

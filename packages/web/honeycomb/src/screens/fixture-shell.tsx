@@ -1,12 +1,28 @@
 import { useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { space } from '@graphql-hive/design-tokens';
-import { ActivityPanel, type ActivityFilter } from '../activity-panel/activity-panel';
-import { AvatarButton } from '../avatar/avatar';
-import { Button } from '../button/button';
-import { CommandMenu } from '../command-menu/command-menu';
-import { ContextButton } from '../context-button/context-button';
-import type { FeedbackFormProps } from '../feedback-panel/feedback-form';
-import { FeedbackPanel } from '../feedback-panel/feedback-panel';
+import {
+  ActivityPanel,
+  type ActivityFilter,
+} from '../components/navigation/activity-panel/activity-panel';
+import { CommandMenu } from '../components/navigation/command-menu/command-menu';
+import { ContextButton } from '../components/navigation/context-button/context-button';
+import type { FeedbackFormProps } from '../components/navigation/feedback-panel/feedback-form';
+import { FeedbackPanel } from '../components/navigation/feedback-panel/feedback-panel';
+import { Header, headerOffset } from '../components/navigation/header/header';
+import {
+  Navigator,
+  type NavigatorPlace,
+  type NavigatorView,
+} from '../components/navigation/navigator/navigator';
+import {
+  PageToolbar,
+  type PageToolbarProps,
+} from '../components/navigation/page-toolbar/page-toolbar';
+import { SearchTrigger } from '../components/navigation/search-trigger/search-trigger';
+import { Sidebar } from '../components/navigation/sidebar/sidebar';
+import { UserMenu, type UserMenuTheme } from '../components/navigation/user-menu/user-menu';
+import { AvatarButton } from '../components/patterns/avatar/avatar';
+import { Button } from '../components/primitives/button/button';
 import { contexts, links, organizations, user } from '../fixtures/account';
 import { activityFor, attentionCount, destinations } from '../fixtures/activity';
 import {
@@ -26,13 +42,7 @@ import { docs, memberships, projectsOf } from '../fixtures/places';
 import { everything, search } from '../fixtures/search';
 import { useFoundryTheme } from '../fixtures/use-foundry-theme';
 import { home, usePlace, type Location } from '../fixtures/use-place';
-import { Header, headerOffset } from '../header/header';
-import { Navigator, type NavigatorPlace, type NavigatorView } from '../navigator/navigator';
-import { PageToolbar, type PageToolbarProps } from '../page-toolbar/page-toolbar';
-import { SearchTrigger } from '../search-trigger/search-trigger';
-import { useShortcut } from '../shortcut/use-shortcut';
-import { Sidebar } from '../sidebar/sidebar';
-import { UserMenu, type UserMenuTheme } from '../user-menu/user-menu';
+import { useShortcut } from '../hooks/use-shortcut';
 import { shellPreviewStyles } from './shell.preview.css';
 
 type FixtureShellProps = {

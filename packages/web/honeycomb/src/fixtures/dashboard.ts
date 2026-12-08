@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import type { CardProps } from '../card/card';
-import type { DashboardSize } from '../dashboard/dashboard';
-import type { MenuItems } from '../menu/menu';
-import type { StatGroupEntry } from '../stat-group/stat-group';
+import type { DashboardSize } from '../components/blocks/editing/dashboard/dashboard';
+import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group';
+import type { MenuItems } from '../components/floating/menu/menu';
+import type { CardProps } from '../components/primitives/card/card';
 import { blockLabels, cardStyleOptions, dashboardSizeOptions, dashboardText } from './labels';
 
 type Variant = NonNullable<CardProps['variant']>;

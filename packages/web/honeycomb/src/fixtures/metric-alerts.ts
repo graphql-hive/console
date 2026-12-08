@@ -1,4 +1,7 @@
-import type { MetricAlertProps, MetricAlertSegment } from '../metric-alert/metric-alert';
+import type {
+  MetricAlertProps,
+  MetricAlertSegment,
+} from '../components/blocks/metric-alert/metric-alert';
 
 /** Seven days of one alert: normal, a short firing, normal again, then firing until now. */
 export const alertSegments: MetricAlertSegment[] = [

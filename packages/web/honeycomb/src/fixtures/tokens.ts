@@ -1,5 +1,5 @@
-import type { TicketEntry } from '../ticket-list/ticket-list';
-import type { TokenEntry } from '../token-list/token-list';
+import type { TicketEntry } from '../components/blocks/ticket-list/ticket-list';
+import type { TokenEntry } from '../components/blocks/token-list/token-list';
 
 /** The access tokens of `acme` that expire in the next 30 days. */
 export const expiringTokens: TokenEntry[] = [

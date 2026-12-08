@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
+import { Grid } from '../components/layouts/grid/grid';
+import { PageHead } from '../components/layouts/page-head/page-head';
 import { insightsHead } from '../fixtures/insights';
-import { Grid } from '../grid/grid';
-import { PageHead } from '../page-head/page-head';
 import { InsightsBar } from './insights-bar';
 import {
   ClientsBlock,

@@ -1,10 +1,10 @@
-import type { MetricChartProps } from '../metric-chart/metric-chart';
+import type { MetricChartProps } from '../components/blocks/metric-chart/metric-chart';
 import type {
   TimeSeriesCell,
   TimeSeriesHeatmapProps,
   TimeSeriesProps,
   TimeSeriesSeriesProps,
-} from '../time-series/time-series';
+} from '../components/data/time-series/time-series';
 import {
   dayTicks,
   formatCompact,

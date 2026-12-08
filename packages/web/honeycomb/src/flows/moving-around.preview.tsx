@@ -1,9 +1,9 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Sidebar } from '../components/navigation/sidebar/sidebar';
+import { Text } from '../components/primitives/text/text';
 import { sidebarLabels } from '../fixtures/labels';
 import type { Scope } from '../fixtures/navigation';
 import { usePlace } from '../fixtures/use-place';
-import { Sidebar } from '../sidebar/sidebar';
-import { Text } from '../text/text';
 import { flowsPreviewStyles } from './flows.preview.css';
 
 export const nav: NavPath = 'Flows/MovingAround';

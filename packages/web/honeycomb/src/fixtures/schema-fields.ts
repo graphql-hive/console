@@ -1,5 +1,5 @@
-import type { CountSummaryProps } from '../count-summary/count-summary';
-import type { SubgraphEntry } from '../subgraph-list/subgraph-list';
+import type { CountSummaryProps } from '../components/blocks/count-summary/count-summary';
+import type { SubgraphEntry } from '../components/blocks/subgraph-list/subgraph-list';
 
 type Summary = Pick<CountSummaryProps, 'count' | 'examples' | 'more'> & { sentence: string };
 
