@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
-import { textStyles, themeContract } from '../../../theme';
+import { typography, vars } from '../../../theme';
 import type { EditorDiagnostic } from '../sdl-shared/diagnostics';
 import { makeSupergraph } from '../sdl-viewer/__fixtures__/sdl';
 import { SdlEditor } from './sdl-editor';
@@ -65,7 +65,7 @@ const Host = ({
         height={height}
         minHeight={320}
       />
-      <span style={{ ...textStyles.body, color: themeContract.text.tertiary }}>{status}</span>
+      <span style={{ ...typography.body, color: vars.text.tertiary }}>{status}</span>
     </div>
   );
 };

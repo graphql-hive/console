@@ -1,4 +1,4 @@
-import { recipe, style, themeContract } from '../../../theme';
+import { recipe, style, vars } from '../../../theme';
 
 export const resizerStyles = {
   container: recipe({
@@ -28,7 +28,7 @@ export const resizerStyles = {
   handle: recipe({
     base: {
       position: 'relative',
-      transition: `background-color 0.2s ${themeContract.motion.authentic}`,
+      transition: `background-color 0.2s ${vars.motion.ease.authentic}`,
       flexShrink: 0,
 
       selectors: {
@@ -45,7 +45,7 @@ export const resizerStyles = {
         },
 
         '&:hover::after': {
-          backgroundColor: themeContract.border.emphasis,
+          backgroundColor: vars.border.emphasis,
         },
       },
     },

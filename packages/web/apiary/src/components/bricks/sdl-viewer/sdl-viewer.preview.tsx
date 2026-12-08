@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
-import { textStyles, themeContract } from '../../../theme';
+import { typography, vars } from '../../../theme';
 import { Button } from '../../primitives/button/button';
 import type { SdlMessage } from '../sdl-shared/message-rows';
 import { makeLineData, makeSupergraph, subgraphSdl } from './__fixtures__/sdl';
@@ -30,9 +30,9 @@ const typeHref = (name: string) =>
     : undefined;
 
 // Host content, loosely after the design: the brick only supplies the card.
-const muted = { color: themeContract.text.tertiary };
-const eyebrow = { ...textStyles.overline, ...muted };
-const mono = { fontFamily: themeContract.fonts.mono };
+const muted = { color: vars.text.tertiary };
+const eyebrow = { ...typography.overline, ...muted };
+const mono = { fontFamily: vars.font.mono };
 
 const HoverContent = ({
   coordinate,

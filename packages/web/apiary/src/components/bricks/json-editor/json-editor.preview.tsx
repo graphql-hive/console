@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
-import { textStyles, themeContract } from '../../../theme';
+import { typography, vars } from '../../../theme';
 import type { EditorDiagnostic } from '../sdl-shared/diagnostics';
 import { naming, namingSchema } from './__fixtures__/naming';
 import { JsonEditor } from './json-editor';
@@ -34,7 +34,7 @@ const Host = ({ initial, readOnly }: { initial: string; readOnly?: boolean }) =>
         frame="bordered"
         height="auto"
       />
-      <span style={{ ...textStyles.body, color: themeContract.text.tertiary }}>{status}</span>
+      <span style={{ ...typography.body, color: vars.text.tertiary }}>{status}</span>
     </div>
   );
 };

@@ -11,6 +11,7 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
+    "./fonts.css": "./fonts/fonts.css",
     "./tokens.css": "./src/tokens.css",
     "./tokens/*.json": "./tokens/*.json"
   },

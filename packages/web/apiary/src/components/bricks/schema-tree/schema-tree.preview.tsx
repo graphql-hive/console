@@ -15,7 +15,7 @@ export const nav: NavPath = 'Bricks/Schema Tree';
 // Each preview gets its own provider so switching between them does not leave
 // the previous schema in shared state.
 const withSchema = (schema: GraphQLSchema) => () => (
-  <ApiaryProvider schema={schema} theme={false}>
+  <ApiaryProvider schema={schema}>
     <SchemaTree />
   </ApiaryProvider>
 );

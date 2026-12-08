@@ -1,3 +1,4 @@
+import { scope } from '../../../theme/scope';
 import { pillClass } from './pill.css';
 
 export type PillProps = {
@@ -5,5 +6,9 @@ export type PillProps = {
 };
 
 export const Pill = ({ text }: PillProps) => {
-  return <div className={pillClass}>{text}</div>;
+  return (
+    <div {...scope} className={pillClass}>
+      {text}
+    </div>
+  );
 };

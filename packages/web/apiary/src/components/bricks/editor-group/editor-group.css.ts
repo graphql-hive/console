@@ -1,15 +1,15 @@
-import { style, themeContract } from '../../../theme';
+import { style, vars } from '../../../theme';
 
 export const editorGroupStyles = {
   container: style(
     {
       display: 'flex',
       flexDirection: 'column',
-      border: `1px solid ${themeContract.border.subtle}`,
-      borderRadius: themeContract.radii.md,
+      border: `1px solid ${vars.border.subtle}`,
+      borderRadius: vars.radius.md,
       overflow: 'hidden',
       height: '100%',
-      padding: themeContract.px[12],
+      padding: vars.space[3],
     },
     'editor-group-container',
   ),

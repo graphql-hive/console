@@ -1,4 +1,4 @@
-import { style, themeContract } from '../../../theme';
+import { style, vars } from '../../../theme';
 
 export const editorGroupTabsStyles = style({
   width: '100%',
@@ -6,9 +6,9 @@ export const editorGroupTabsStyles = style({
   flexDirection: 'row',
   justifyContent: 'space-between',
   alignItems: 'center',
-  backgroundColor: themeContract.bg.surface,
-  borderBottom: `1px solid ${themeContract.border.subtle}`,
+  backgroundColor: vars.bg.surface,
+  borderBottom: `1px solid ${vars.border.subtle}`,
 
-  paddingRight: themeContract.px[12],
-  paddingLeft: themeContract.px[8],
+  paddingRight: vars.space[3],
+  paddingLeft: vars.space[2],
 });

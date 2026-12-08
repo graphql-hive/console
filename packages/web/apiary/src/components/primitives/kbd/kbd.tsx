@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { formatToken, spokenCombo } from '../../../keyboard/format';
 import { isApplePlatform } from '../../../keyboard/platform';
 import { SHORTCUTS, type KeyToken, type ShortcutId } from '../../../keyboard/shortcuts';
+import { scope } from '../../../theme/scope';
 import { kbdStyles } from './kbd.css';
 
 export type KbdProps = {
@@ -26,7 +27,7 @@ export const Kbd = ({ tone = 'default', shortcut, keys }: KbdProps) => {
   return (
     // The spec's own idiom for a combination: one kbd per key, wrapped in a kbd
     // for the whole gesture.
-    <kbd className={kbdStyles.root}>
+    <kbd {...scope} className={kbdStyles.root}>
       {/* Glyphs are hidden from assistive tech, which would otherwise announce
           "⌘⇧L" as punctuation, and the spoken form is exposed instead. */}
       <span className={kbdStyles.spoken}>{spokenCombo(combo, mac)}</span>

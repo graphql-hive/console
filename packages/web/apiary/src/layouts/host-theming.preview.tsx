@@ -2,55 +2,53 @@ import type { CSSProperties } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { DocsEditor } from '../recipes';
 import { ApiaryProvider } from '../state';
-import { darkTheme, themeVars, tokens } from '../style';
 import { endpointFor, SCHEMAS } from './fixtures';
 
 export const nav: NavPath = 'Layouts/Host Theming';
 
 /** The accent has no single token: a fill, its ink, a line and the focus ring. */
 const accent = (color: string, ink: string) =>
-  themeVars({
-    fill: { primary: color },
-    on: { primary: ink },
-    accent: { line: color },
-    focus: { ring: color },
-  });
+  ({
+    '--hc-fill-primary': color,
+    '--hc-on-primary': ink,
+    '--hc-accent-line': color,
+    '--hc-focus-ring': color,
+  }) as CSSProperties;
 
 const accentOnly = accent('oklch(60% 0.18 250)', 'white');
 
 /**
- * The darkTheme class scopes the whole dark theme to the wrapper, and themeVars
- * still layers an accent override on top. tokens keeps the host's own
- * background and text on the same scale.
+ * `data-theme` scopes the whole dark theme to the wrapper, and the accent override still layers
+ * on top. The host's own background and text read the same tokens.
  */
 const scopedDark = {
-  className: darkTheme,
+  theme: 'dark',
   style: {
     ...accent('oklch(72% 0.17 150)', 'black'),
-    background: tokens.bg.canvas,
-    color: tokens.text.primary,
+    background: 'var(--hc-bg-canvas)',
+    color: 'var(--hc-text-primary)',
     padding: 12,
     borderRadius: 8,
   },
-};
+} as const;
 
 const Instance = ({
   name,
-  className,
+  theme,
   style,
   caption,
 }: {
   name: 'graphiql' | 'veterinary';
-  className?: string;
+  theme?: 'dark';
   style: CSSProperties;
   caption: string;
 }) => {
   const { schema, path } = SCHEMAS[name];
 
   return (
-    <div className={className} style={{ flex: 1, minWidth: 0, ...style }}>
+    <div data-theme={theme} style={{ flex: 1, minWidth: 0, ...style }}>
       <p style={{ fontSize: 12, marginBottom: 8 }}>{caption}</p>
-      <ApiaryProvider schema={schema} endpoint={endpointFor(path)} theme={false}>
+      <ApiaryProvider schema={schema} endpoint={endpointFor(path)}>
         <DocsEditor height={360} />
       </ApiaryProvider>
     </div>

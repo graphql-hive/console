@@ -43,18 +43,10 @@ export type DiffEditorProps = {
   onSelect?: (row: SdlRow) => void;
   typeHref?: TypeHref;
   renderHover?: RenderHover;
-  theme?: 'light' | 'dark';
 };
 
 /** One diff in an editor. Mount another for the next diff. */
-export const DiffEditor = ({
-  diff,
-  details,
-  onSelect,
-  typeHref,
-  renderHover,
-  theme,
-}: DiffEditorProps) => {
+export const DiffEditor = ({ diff, details, onSelect, typeHref, renderHover }: DiffEditorProps) => {
   // eslint-disable-next-line react/hook-use-state
   const [{ handle, extensions: base }] = useState(() => createBase(diff));
 
@@ -71,7 +63,7 @@ export const DiffEditor = ({
 
   return (
     <>
-      <Editor value={diff.text} readOnly theme={theme} extensions={extensions} />
+      <Editor value={diff.text} readOnly extensions={extensions} />
       {findPanel &&
         createPortal(
           <FindBar view={findPanel.view} store={findPanel.store} withColumn={false} />,

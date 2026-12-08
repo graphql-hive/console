@@ -23,12 +23,7 @@ query Countries {
 export const Playground = createPreview({
   label: 'Endpoint + docs editor in a card',
   render: () => (
-    <ApiaryProvider
-      endpoint={COUNTRIES_ENDPOINT}
-      autoConnect
-      defaultQuery={starterQuery}
-      theme={false}
-    >
+    <ApiaryProvider endpoint={COUNTRIES_ENDPOINT} autoConnect defaultQuery={starterQuery}>
       <div
         style={{
           display: 'flex',

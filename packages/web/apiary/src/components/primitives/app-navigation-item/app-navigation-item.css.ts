@@ -1,39 +1,39 @@
-import { globalStyle, recipe, themeContract } from '../../../theme';
+import { globalStyle, recipe, vars } from '../../../theme';
 
 export const appNavigationItemClass = recipe({
   base: {
     display: 'flex',
     alignItems: 'center',
-    fontSize: themeContract.px[14],
+    fontSize: vars.type.body.size,
     cursor: 'pointer',
-    transition: `all .15s ${themeContract.motion.authentic}`,
+    transition: `all .15s ${vars.motion.ease.authentic}`,
 
     ':hover': {
-      color: themeContract.text.primary,
+      color: vars.text.primary,
     },
   },
 
   variants: {
     active: {
       false: {
-        color: themeContract.text.secondary,
+        color: vars.text.secondary,
         fontWeight: 500,
       },
       true: {
-        color: themeContract.text.primary,
+        color: vars.text.primary,
         fontWeight: 600,
       },
     },
     orientation: {
       horizontal: {
-        height: themeContract.px[32],
+        height: '2rem',
         flexDirection: 'row',
         gap: 4,
       },
       vertical: {
         flexDirection: 'column',
-        width: themeContract.px[40],
-        height: themeContract.px[40],
+        width: '2.5rem',
+        height: '2.5rem',
         overflow: 'hidden',
       },
     },
@@ -41,9 +41,9 @@ export const appNavigationItemClass = recipe({
 });
 
 globalStyle(`${appNavigationItemClass.classNames.variants.active.true} svg path`, {
-  fill: themeContract.text.primary,
+  fill: vars.text.primary,
 });
 
 globalStyle(`${appNavigationItemClass()}:hover svg path`, {
-  fill: themeContract.text.primary,
+  fill: vars.text.primary,
 });

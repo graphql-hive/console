@@ -1,28 +1,28 @@
-import { globalStyle, recipe, textStyles, themeContract } from '../../../theme';
+import { globalStyle, recipe, typography, vars } from '../../../theme';
 
 export const buttonClass = recipe({
   base: [
     {
-      height: themeContract.px[24],
+      height: '1.5rem',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: themeContract.px[4],
-      paddingLeft: themeContract.px[8],
-      paddingRight: themeContract.px[8],
+      gap: vars.space[1],
+      paddingLeft: vars.space[2],
+      paddingRight: vars.space[2],
 
-      ...textStyles.label,
-      color: themeContract.text.secondary,
-      backgroundColor: themeContract.bg.surface,
+      ...typography.label,
+      color: vars.text.secondary,
+      backgroundColor: vars.bg.surface,
 
-      border: `1px solid ${themeContract.border.default}`,
-      borderRadius: themeContract.radii.md,
-      transition: `all .15s ${themeContract.motion.authentic}`,
+      border: `1px solid ${vars.border.default}`,
+      borderRadius: vars.radius.md,
+      transition: `all .15s ${vars.motion.ease.authentic}`,
 
       ':hover': {
-        backgroundColor: themeContract.bg.hover,
-        border: `1px solid ${themeContract.border.strong}`,
-        color: themeContract.text.primary,
+        backgroundColor: vars.bg.hover,
+        border: `1px solid ${vars.border.strong}`,
+        color: vars.text.primary,
       },
     },
   ],
@@ -33,7 +33,7 @@ export const buttonClass = recipe({
       true: {
         paddingLeft: 0,
         paddingRight: 0,
-        color: themeContract.text.primary,
+        color: vars.text.primary,
         backgroundColor: 'transparent',
         border: '1px solid transparent',
 
@@ -64,5 +64,5 @@ export const buttonClass = recipe({
 });
 
 globalStyle(`${buttonClass()}:hover svg path`, {
-  fill: themeContract.text.primary,
+  fill: vars.text.primary,
 });

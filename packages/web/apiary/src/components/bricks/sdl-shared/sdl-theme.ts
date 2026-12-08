@@ -1,6 +1,6 @@
 import { Prec, type Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import { textStyles, themeContract } from '../../../theme';
+import { typography, vars } from '../../../theme';
 import { MESSAGE_ROW_HEIGHT, MESSAGE_WIDTH_VAR } from './message-rows';
 
 /** Fixed row height, so the annotation column lines up with the code. */
@@ -14,61 +14,61 @@ const lines = EditorView.theme({
 
 const colors = EditorView.theme({
   // Punctuation is the only text without a token class.
-  '.cm-line': { color: themeContract.syntax.punctuation },
-  '.cm-sdl-keyword': { color: themeContract.syntax.keyword },
-  '.cm-sdl-type': { color: themeContract.syntax.type },
+  '.cm-line': { color: vars.syntax.punctuation },
+  '.cm-sdl-keyword': { color: vars.syntax.keyword },
+  '.cm-sdl-type': { color: vars.syntax.type },
   '.cm-sdl-field, .cm-sdl-argument, .cm-sdl-enumValue': {
-    color: themeContract.text.primary,
+    color: vars.text.primary,
   },
-  '.cm-sdl-directive': { color: themeContract.syntax.function },
-  '.cm-sdl-string': { color: themeContract.syntax.string },
-  '.cm-sdl-number': { color: themeContract.syntax.number },
-  '.cm-sdl-comment': { color: themeContract.syntax.comment },
+  '.cm-sdl-directive': { color: vars.syntax.function },
+  '.cm-sdl-string': { color: vars.syntax.string },
+  '.cm-sdl-number': { color: vars.syntax.number },
+  '.cm-sdl-comment': { color: vars.syntax.comment },
 });
 
 /** Message rows, tinted through the gutters. */
 const messages = EditorView.theme({
   '.cm-sdl-message-warning': {
-    backgroundColor: themeContract.status.warningBg,
+    backgroundColor: vars.status.warningBg,
   },
-  '.cm-sdl-message-danger': { backgroundColor: themeContract.status.dangerBg },
+  '.cm-sdl-message-danger': { backgroundColor: vars.status.dangerBg },
   '.cm-sdl-message': {
     display: 'flex',
     alignItems: 'baseline',
-    gap: themeContract.px[7],
+    gap: vars.space[2],
     minHeight: `${MESSAGE_ROW_HEIGHT}px`,
     boxSizing: 'border-box',
-    paddingBlock: themeContract.px[6],
+    paddingBlock: vars.space[1.5],
     // Lines up with the code.
-    paddingInlineStart: themeContract.px[6],
+    paddingInlineStart: vars.space[1.5],
     // Wraps in view, rather than at the end of the longest line.
-    paddingInlineEnd: `calc(${themeContract.px[16]} + max(0px, 100% - var(${MESSAGE_WIDTH_VAR}, 100%)))`,
+    paddingInlineEnd: `calc(${vars.space[4]} + max(0px, 100% - var(${MESSAGE_WIDTH_VAR}, 100%)))`,
     // Long text must not widen the code.
     contain: 'inline-size',
     whiteSpace: 'normal',
-    ...textStyles.bodyDense,
-    color: themeContract.text.primary,
+    ...typography.bodyDense,
+    color: vars.text.primary,
   },
   '.cm-sdl-message-dot': {
     flexShrink: 0,
-    width: themeContract.px[7],
-    height: themeContract.px[7],
+    width: '0.4375rem',
+    height: '0.4375rem',
     borderRadius: '50%',
     // An empty box's baseline is its bottom edge.
     transform: 'translateY(-1px)',
   },
   '.cm-sdl-message-warning .cm-sdl-message-dot': {
-    backgroundColor: themeContract.status.warning,
+    backgroundColor: vars.status.warning,
   },
   '.cm-sdl-message-danger .cm-sdl-message-dot': {
-    backgroundColor: themeContract.status.danger,
+    backgroundColor: vars.status.danger,
   },
   '.cm-sdl-message-code': {
     // A name that does not fit moves to the next line whole.
     display: 'inline-block',
-    marginInlineStart: themeContract.px[10],
-    ...textStyles.codeSmall,
-    color: themeContract.text.secondary,
+    marginInlineStart: vars.space[2.5],
+    ...typography.codeSmall,
+    color: vars.text.secondary,
   },
 });
 
@@ -79,9 +79,9 @@ const viewer = EditorView.theme({
 
   // Rows. The selected row replaces CodeMirror's active line.
   '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'transparent' },
-  '.cm-sdl-hover': { backgroundColor: themeContract.bg.hover },
-  '.cm-sdl-selected': { backgroundColor: themeContract.bg.selected },
-  '.cm-gutterElement.cm-sdl-selected': { color: themeContract.text.primary },
+  '.cm-sdl-hover': { backgroundColor: vars.bg.hover },
+  '.cm-sdl-selected': { backgroundColor: vars.bg.selected },
+  '.cm-gutterElement.cm-sdl-selected': { color: vars.text.primary },
   '.cm-sdl-dimmed': { opacity: 0.35 },
   // A click places a selection, which would outline brackets in a read-only view.
   '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': { outline: 'none' },
@@ -97,97 +97,97 @@ const viewer = EditorView.theme({
 
   // Hover card: the popover's surface around the host's content.
   '.cm-tooltip.cm-tooltip-hover': {
-    marginTop: themeContract.px[4],
-    borderRadius: themeContract.radii.lg,
+    marginTop: vars.space[1],
+    borderRadius: vars.radius.lg,
     overflow: 'hidden',
   },
   '.cm-sdl-card': {
     width: '360px',
     maxWidth: 'calc(100vw - 32px)',
     boxSizing: 'border-box',
-    padding: themeContract.px[16],
-    ...textStyles.bodyDense,
+    padding: vars.space[4],
+    ...typography.bodyDense,
   },
   '.cm-sdl-card a': {
-    color: themeContract.text.link,
-    textDecorationColor: themeContract.link.underline,
+    color: vars.text.link,
+    textDecorationColor: vars.link.underline,
   },
 
   // Find bar panel and its matches.
   '.cm-panels': {
-    color: themeContract.text.secondary,
-    backgroundColor: themeContract.bg.surface,
+    color: vars.text.secondary,
+    backgroundColor: vars.bg.surface,
   },
   '.cm-panels.cm-panels-top': {
-    borderBottom: `1px solid ${themeContract.border.subtle}`,
+    borderBottom: `1px solid ${vars.border.subtle}`,
   },
   '.cm-searchMatch': {
-    backgroundColor: themeContract.fill.accentSoftHover,
+    backgroundColor: vars.fill.accentSoftHover,
     outline: 'none',
   },
   '.cm-searchMatch.cm-searchMatch-selected': {
-    outline: `1px solid ${themeContract.accent.line}`,
+    outline: `1px solid ${vars.accent.line}`,
   },
 
   // Annotation column. Long lines scroll under it, so it needs an edge.
   '.cm-gutters.cm-gutters-after': {
-    borderInlineStart: `1px solid ${themeContract.border.subtle}`,
+    borderInlineStart: `1px solid ${vars.border.subtle}`,
     // Clips the column while its width slides.
     overflow: 'hidden',
   },
   '.cm-sdl-annotations': { flexShrink: 0 },
   '.cm-sdl-annotations .cm-gutterElement': {
-    paddingInlineStart: themeContract.px[8],
-    paddingInlineEnd: themeContract.px[14],
+    paddingInlineStart: vars.space[2],
+    paddingInlineEnd: vars.space[3.5],
   },
   '.cm-sdl-annotation': {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    gap: themeContract.px[12],
+    gap: vars.space[3],
     height: row,
   },
   // Sized up front, as the icon renders just after the row is measured.
   '.cm-sdl-tag-icon': {
     flexShrink: 0,
-    width: themeContract.px[12],
-    height: themeContract.px[12],
+    width: '0.75rem',
+    height: '0.75rem',
   },
   '.cm-sdl-bar': {
     display: 'block',
     width: '90px',
-    height: themeContract.px[4],
-    borderRadius: themeContract.px[2],
-    backgroundColor: themeContract.bg.track,
+    height: '0.25rem',
+    borderRadius: vars.radius['2xs'],
+    backgroundColor: vars.bg.track,
     overflow: 'hidden',
   },
   '.cm-sdl-bar > span': {
     display: 'block',
     height: '100%',
-    borderRadius: themeContract.px[2],
-    backgroundColor: themeContract.accent.line,
+    borderRadius: vars.radius['2xs'],
+    backgroundColor: vars.accent.line,
   },
   '.cm-sdl-error': {
     display: 'flex',
     alignItems: 'center',
-    gap: themeContract.px[8],
-    fontFamily: themeContract.fonts.sans,
-    fontSize: themeContract.px[12],
-    color: themeContract.text.secondary,
+    gap: vars.space[2],
+    fontFamily: vars.font.sans,
+    fontSize: vars.type.label.size,
+    color: vars.text.secondary,
     whiteSpace: 'nowrap',
   },
   '.cm-sdl-error::before': {
     content: '""',
-    width: themeContract.px[6],
-    height: themeContract.px[6],
+    width: '0.375rem',
+    height: '0.375rem',
     borderRadius: '50%',
-    backgroundColor: themeContract.status.danger,
+    backgroundColor: vars.status.danger,
   },
   '.cm-sdl-value': {
     minWidth: '56px',
     textAlign: 'end',
-    ...textStyles.codeSmall,
-    color: themeContract.text.primary,
+    ...typography.codeSmall,
+    color: vars.text.primary,
   },
 });
 

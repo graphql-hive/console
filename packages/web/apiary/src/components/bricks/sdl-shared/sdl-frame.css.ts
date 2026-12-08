@@ -1,4 +1,4 @@
-import { recipe, style, textStyles, themeContract } from '../../../theme';
+import { recipe, style, typography, vars } from '../../../theme';
 
 export const sdlFrameStyles = {
   root: recipe(
@@ -9,14 +9,14 @@ export const sdlFrameStyles = {
         height: '100%',
         width: '100%',
         minWidth: 0,
-        backgroundColor: themeContract.bg.surface,
+        backgroundColor: vars.bg.surface,
       },
       variants: {
         frame: {
           none: {},
           bordered: {
-            border: `1px solid ${themeContract.border.subtle}`,
-            borderRadius: themeContract.radii.md,
+            border: `1px solid ${vars.border.subtle}`,
+            borderRadius: vars.radius.md,
             overflow: 'hidden',
           },
         },
@@ -44,7 +44,7 @@ export const sdlFrameStyles = {
     inset: 0,
     display: 'flex',
     flexDirection: 'column',
-    backgroundColor: themeContract.bg.surface,
+    backgroundColor: vars.bg.surface,
   }),
 
   empty: style({
@@ -52,9 +52,9 @@ export const sdlFrameStyles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: themeContract.px[40],
-    ...textStyles.bodyDense,
-    color: themeContract.text.secondary,
+    padding: vars.space[10],
+    ...typography.bodyDense,
+    color: vars.text.secondary,
     textAlign: 'center',
   }),
 };

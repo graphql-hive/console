@@ -19,7 +19,7 @@ export const HostPage = createPreview({
     const { schema, path } = SCHEMAS.graphiql;
 
     return (
-      <ApiaryProvider schema={schema} endpoint={endpointFor(path)} theme={false}>
+      <ApiaryProvider schema={schema} endpoint={endpointFor(path)}>
         <div
           style={{
             display: 'grid',

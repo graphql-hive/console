@@ -94,12 +94,7 @@ const editorQuery = `query Countries {
 export const EditorWithTable = createPreview({
   label: 'Editor with a table instead of JSON',
   render: () => (
-    <ApiaryProvider
-      endpoint={COUNTRIES_ENDPOINT}
-      autoConnect
-      defaultQuery={editorQuery}
-      theme={false}
-    >
+    <ApiaryProvider endpoint={COUNTRIES_ENDPOINT} autoConnect defaultQuery={editorQuery}>
       <div style={{ display: 'flex', height: 560, width: '100%' }}>
         <Resizer
           orientation="horizontal"
@@ -148,7 +143,7 @@ const ContinentPicker = () => {
 export const HostOwnedQuery = createPreview({
   label: 'useOperation into a host table',
   render: () => (
-    <ApiaryProvider endpoint={COUNTRIES_ENDPOINT} autoConnect theme={false}>
+    <ApiaryProvider endpoint={COUNTRIES_ENDPOINT} autoConnect>
       <div style={{ maxWidth: 640 }}>
         <ContinentPicker />
       </div>

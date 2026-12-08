@@ -24,10 +24,10 @@ const renderTwoTrees = () => {
 
   render(
     <>
-      <ApiaryProvider store={first} theme={false}>
+      <ApiaryProvider store={first}>
         <SchemaTree />
       </ApiaryProvider>
-      <ApiaryProvider store={second} theme={false}>
+      <ApiaryProvider store={second}>
         <SchemaTree />
       </ApiaryProvider>
     </>,
@@ -71,11 +71,11 @@ describe('keyboard shortcuts across providers', () => {
 
     render(
       <>
-        <ApiaryProvider store={first} theme={false}>
+        <ApiaryProvider store={first}>
           <SchemaTree />
           <CustomBrick />
         </ApiaryProvider>
-        <ApiaryProvider store={second} theme={false}>
+        <ApiaryProvider store={second}>
           <SchemaTree />
         </ApiaryProvider>
       </>,

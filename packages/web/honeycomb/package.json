@@ -10,8 +10,7 @@
   "license": "MIT",
   "private": true,
   "exports": {
-    ".": "./src/index.ts",
-    "./fonts": "./src/fonts/index.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "foundry": "foundry dev",

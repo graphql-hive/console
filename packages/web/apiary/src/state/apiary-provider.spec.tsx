@@ -190,9 +190,9 @@ describe('ApiaryProvider', () => {
       children: null,
     });
 
-    act(() => store().getState().setTheme('dark'));
+    act(() => store().getState().setObjectFieldInsertionMode('bare'));
 
-    expect(values.get('apiary-a')).toContain('dark');
+    expect(values.get('apiary-a')).toContain('bare');
     expect(values.get('apiary-b')).toBeUndefined();
   });
 });

@@ -1,4 +1,4 @@
-import { style, textStyles, themeContract } from '../../../theme';
+import { style, typography, vars } from '../../../theme';
 
 export const sharedStyles = {
   container: style(
@@ -8,24 +8,24 @@ export const sharedStyles = {
       alignItems: 'center',
       justifyContent: 'space-between',
       width: '100%',
-      height: themeContract.px[40],
-      backgroundColor: themeContract.bg.surface,
-      borderBottom: `1px solid ${themeContract.border.subtle}`,
-      paddingLeft: themeContract.px[12],
+      height: '2.5rem',
+      backgroundColor: vars.bg.surface,
+      borderBottom: `1px solid ${vars.border.subtle}`,
+      paddingLeft: vars.space[3],
     },
     'document-response-headers-container',
   ),
 
   left: style(
     {
-      paddingRight: themeContract.px[6],
+      paddingRight: vars.space[1.5],
     },
     'document-response-headers-left',
   ),
 
   title: style({
-    ...textStyles.overline,
-    color: themeContract.text.tertiary,
+    ...typography.overline,
+    color: vars.text.tertiary,
   }),
 
   right: style(
@@ -33,10 +33,10 @@ export const sharedStyles = {
       display: 'flex',
       flexDirection: 'row',
       alignItems: 'center',
-      gap: themeContract.px[8],
-      height: themeContract.px[24],
+      gap: vars.space[2],
+      height: '1.5rem',
 
-      paddingRight: themeContract.px[8],
+      paddingRight: vars.space[2],
     },
     'document-response-headers-right',
   ),

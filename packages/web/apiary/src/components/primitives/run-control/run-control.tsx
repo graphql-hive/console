@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import { scope } from '../../../theme/scope';
 import { Button } from '../button/button';
 import { runControlStyles } from './run-control.css';
 
@@ -29,7 +30,7 @@ export const RunControl = forwardRef<HTMLDivElement, RunControlProps>(function R
   const running = status === 'fetching' || status === 'streaming';
 
   return (
-    <div {...props} ref={ref} className={runControlStyles.container}>
+    <div {...scope} {...props} ref={ref} className={runControlStyles.container}>
       {/* In the DOM rather than only in a tooltip, so the message is reachable
           without hovering. */}
       {status === 'error' && error && (

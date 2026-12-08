@@ -1,4 +1,5 @@
 import type { RecipeVariants } from '../../../theme';
+import { scope } from '../../../theme/scope';
 import type { IconButtonProps } from '../icon-button/icon-button';
 import { IconButton } from '../icon-button/icon-button';
 import { Icon } from '../icon/icon';
@@ -16,7 +17,7 @@ export type AppNavigationItemProps = {
 
 export const AppNavigationItem = ({ active, icon, orientation, text }: AppNavigationItemProps) => {
   return (
-    <div className={appNavigationItemClass({ active, orientation })}>
+    <div {...scope} className={appNavigationItemClass({ active, orientation })}>
       {orientation === 'horizontal' ? <Icon name={icon.name} /> : <IconButton {...icon} />}
       {text}
     </div>

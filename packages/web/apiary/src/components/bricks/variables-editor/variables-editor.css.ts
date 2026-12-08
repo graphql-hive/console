@@ -1,20 +1,20 @@
-import { style, textStyles, themeContract } from '../../../theme';
+import { style, typography, vars } from '../../../theme';
 
 export const variablesEditorStyles = {
   container: style({
     display: 'flex',
     flexDirection: 'column',
-    gap: themeContract.px[4],
+    gap: vars.space[1],
     minHeight: 0,
   }),
 
   label: style({
-    ...textStyles.overline,
-    color: themeContract.text.tertiary,
+    ...typography.overline,
+    color: vars.text.tertiary,
   }),
 
   error: style({
-    color: themeContract.status.danger,
-    fontSize: themeContract.px[10],
+    color: vars.status.danger,
+    fontSize: vars.type.help.size,
   }),
 };

@@ -1,4 +1,4 @@
-import { globalStyle, recipe, themeContract } from '../../../theme';
+import { globalStyle, recipe, vars } from '../../../theme';
 import { iconClass } from '../icon/icon.css';
 
 export const iconButtonClass = recipe({
@@ -8,27 +8,27 @@ export const iconButtonClass = recipe({
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
-      borderRadius: themeContract.radii.md,
+      borderRadius: vars.radius.md,
       border: `1px solid transparent`,
       transform: 'rotate(0deg)',
-      transition: `all .15s ${themeContract.motion.authentic}`,
+      transition: `all .15s ${vars.motion.ease.authentic}`,
     },
   ],
 
   variants: {
     ghost: {
       false: {
-        border: `1px solid ${themeContract.border.default}`,
-        backgroundColor: themeContract.bg.surface,
+        border: `1px solid ${vars.border.default}`,
+        backgroundColor: vars.bg.surface,
 
         ':hover': {
-          border: `1px solid ${themeContract.border.strong}`,
-          backgroundColor: themeContract.bg.hover,
+          border: `1px solid ${vars.border.strong}`,
+          backgroundColor: vars.bg.hover,
         },
       },
       true: {
         ':hover': {
-          backgroundColor: themeContract.fill.neutral,
+          backgroundColor: vars.fill.neutral,
         },
       },
     },
@@ -45,20 +45,20 @@ export const iconButtonClass = recipe({
     },
     size: {
       mini: {
-        height: themeContract.px[24],
-        width: themeContract.px[24],
+        height: '1.5rem',
+        width: '1.5rem',
       },
       small: {
-        height: themeContract.px[32],
-        width: themeContract.px[32],
+        height: '2rem',
+        width: '2rem',
       },
       medium: {
-        height: themeContract.px[40],
-        width: themeContract.px[40],
+        height: '2.5rem',
+        width: '2.5rem',
       },
       large: {
-        height: themeContract.px[40],
-        width: themeContract.px[40],
+        height: '2.5rem',
+        width: '2.5rem',
       },
     },
     state: {
@@ -72,7 +72,7 @@ export const iconButtonClass = recipe({
 });
 
 globalStyle(`${iconButtonClass()}:hover svg path`, {
-  fill: themeContract.text.primary,
+  fill: vars.text.primary,
 });
 
 // hover over icon-button scales the underlying icon
@@ -86,17 +86,17 @@ globalStyle(`${iconButtonClass.classNames.variants.state.disabled}:hover ${iconC
 });
 
 globalStyle(`${iconButtonClass.classNames.variants.state.highlight} svg path`, {
-  fill: themeContract.accent.line,
+  fill: vars.accent.line,
 });
 
 globalStyle(`${iconButtonClass.classNames.variants.state.active} svg path`, {
-  fill: themeContract.text.primary,
+  fill: vars.text.primary,
 });
 
 globalStyle(`${iconButtonClass.classNames.variants.state.disabled} svg path`, {
-  fill: themeContract.text.secondary,
+  fill: vars.text.secondary,
 });
 
 globalStyle(`${iconButtonClass.classNames.variants.state.disabled}:hover svg path`, {
-  fill: themeContract.text.secondary,
+  fill: vars.text.secondary,
 });

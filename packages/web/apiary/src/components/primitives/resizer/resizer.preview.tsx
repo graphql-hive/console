@@ -1,5 +1,5 @@
 import { createPreview, type NavPath } from 'react-foundry';
-import { themeContract } from '../../../theme';
+import { vars } from '../../../theme';
 import { DemoGrid, DemoGridItem } from '../../utility-components/previews/components';
 import { Resizer } from './resizer';
 
@@ -12,15 +12,15 @@ const paneBase: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  color: themeContract.text.primary,
+  color: vars.text.primary,
 };
 const firstPane: React.CSSProperties = {
   ...paneBase,
-  backgroundColor: themeContract.bg.inset,
+  backgroundColor: vars.bg.inset,
 };
 const secondPane: React.CSSProperties = {
   ...paneBase,
-  backgroundColor: themeContract.bg.hover,
+  backgroundColor: vars.bg.hover,
 };
 
 export const HorizontalResizer = createPreview(() => (

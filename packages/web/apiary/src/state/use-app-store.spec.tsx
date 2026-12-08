@@ -122,7 +122,7 @@ describe('two providers on one page', () => {
     const a = createTestStore({}, { persist: true, storage, storageKey: 'apiary-a' });
     createTestStore({}, { persist: true, storage, storageKey: 'apiary-b' });
 
-    act(() => a.getState().setTheme('dark'));
+    act(() => a.getState().setShowFieldTypes(true));
 
     expect(values.get('apiary-b')).toBeUndefined();
   });

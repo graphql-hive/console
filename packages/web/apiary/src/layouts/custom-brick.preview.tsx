@@ -103,7 +103,6 @@ export const HostBuilt = createPreview({
         schema={schema}
         endpoint={endpointFor(path)}
         defaultQuery={'query Start {\n  isTest\n}\n'}
-        theme={false}
       >
         <div
           style={{

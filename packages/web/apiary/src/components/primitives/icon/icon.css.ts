@@ -1,10 +1,10 @@
-import { globalStyle, recipe, themeContract } from '../../../theme';
+import { globalStyle, recipe, vars } from '../../../theme';
 
 export const iconClass = recipe({
   base: {
     display: 'flex',
     transform: 'rotate(0deg)',
-    transition: `all .15s ${themeContract.motion.authentic}`,
+    transition: `all .15s ${vars.motion.ease.authentic}`,
   },
 
   variants: {
@@ -21,22 +21,22 @@ export const iconClass = recipe({
     },
     size: {
       small: {
-        height: themeContract.px[12],
-        width: themeContract.px[12],
+        height: '0.75rem',
+        width: '0.75rem',
       },
       medium: {
-        height: themeContract.px[16],
-        width: themeContract.px[16],
+        height: '1rem',
+        width: '1rem',
       },
       large: {
-        height: themeContract.px[20],
-        width: themeContract.px[20],
+        height: '1.25rem',
+        width: '1.25rem',
       },
     },
   },
 });
 
 globalStyle(`${iconClass()} svg path`, {
-  fill: themeContract.text.secondary,
-  transition: `all .15s ${themeContract.motion.authentic}`,
+  fill: vars.text.secondary,
+  transition: `all .15s ${vars.motion.ease.authentic}`,
 });

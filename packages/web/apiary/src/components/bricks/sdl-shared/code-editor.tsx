@@ -1,4 +1,5 @@
 import type { Extension } from '@codemirror/state';
+import { scope } from '../../../theme/scope';
 import { Editor } from '../editor/editor';
 import type { Report } from './diagnostics';
 import { codeEditorStyles } from './code-editor.css';
@@ -21,8 +22,6 @@ export type CodeEditorProps = {
   readOnly?: boolean;
   /** Accessible name. */
   label?: string;
-  /** Overrides the surrounding ThemeProvider. Light when neither is set. */
-  theme?: 'light' | 'dark';
   /** Optional visual frame around the editor. */
   frame?: 'none' | 'bordered';
   /** Defaults to filling the parent. `auto` grows with the text. */
@@ -35,7 +34,7 @@ type Props = Omit<CodeEditorProps, 'onDiagnostics' | 'label'> & {
 };
 
 export const CodeEditor = ({ frame, height, minHeight, ...editor }: Props) => (
-  <div className={codeEditorStyles.root({ frame })} style={{ height, minHeight }}>
+  <div {...scope} className={codeEditorStyles.root({ frame })} style={{ height, minHeight }}>
     <Editor {...editor} />
   </div>
 );

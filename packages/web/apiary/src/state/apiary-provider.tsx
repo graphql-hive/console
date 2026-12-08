@@ -2,14 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { GraphQLSchema } from 'graphql';
 import type { StateStorage } from 'zustand/middleware';
 import type { StoreApi } from 'zustand/vanilla';
-import {
-  createApiaryStore,
-  type AppState,
-  type Theme,
-  type Transport,
-  type TransportFactory,
-} from '../store';
-import { ThemeProvider } from '../style/theme-provider';
+import { createApiaryStore, type AppState, type Transport, type TransportFactory } from '../store';
 import { ApiaryStoreContext } from './apiary-store-context';
 
 type ProviderConfig = {
@@ -21,7 +14,6 @@ type ProviderConfig = {
   /** Seeded once. Later changes are ignored so edits are never clobbered. */
   defaultQuery?: string;
   defaultVariables?: string;
-  defaultTheme?: Theme;
   /** Replaces endpoint-based transport selection. */
   transport?: Transport | TransportFactory;
   fetch?: typeof globalThis.fetch;
@@ -33,8 +25,6 @@ type ProviderConfig = {
 
 export type ApiaryProviderProps = {
   children: ReactNode;
-  /** Set false when the host owns theming. */
-  theme?: boolean;
 } & (
   | ({ store: StoreApi<AppState> } & { [K in keyof ProviderConfig]?: never })
   | ({ store?: never } & ProviderConfig)
@@ -52,13 +42,11 @@ const shallowEqual = (
 };
 
 /**
- * Creates the store every Apiary component reads, and supplies the ThemeProvider
- * they need. Config props seed the store once; endpoint, headers and schema also
+ * Creates the store every Apiary component reads. Config props seed the store once; endpoint, headers and schema also
  * follow later prop changes.
  */
 export const ApiaryProvider = ({
   children,
-  theme = true,
   store: providedStore,
   endpoint,
   headers,
@@ -66,7 +54,6 @@ export const ApiaryProvider = ({
   autoConnect,
   defaultQuery,
   defaultVariables,
-  defaultTheme,
   transport,
   fetch,
   persist,
@@ -90,7 +77,6 @@ export const ApiaryProvider = ({
         schema,
         query: defaultQuery,
         variables: defaultVariables,
-        theme: defaultTheme,
       },
     }),
   );
@@ -129,9 +115,5 @@ export const ApiaryProvider = ({
     void store.getState().connect();
   }, [autoConnect, schema, store, endpoint]);
 
-  return (
-    <ApiaryStoreContext.Provider value={store}>
-      {theme ? <ThemeProvider>{children}</ThemeProvider> : children}
-    </ApiaryStoreContext.Provider>
-  );
+  return <ApiaryStoreContext.Provider value={store}>{children}</ApiaryStoreContext.Provider>;
 };

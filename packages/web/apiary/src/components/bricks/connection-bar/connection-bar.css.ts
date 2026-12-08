@@ -1,4 +1,4 @@
-import { recipe, style, themeContract } from '../../../theme';
+import { recipe, style, vars } from '../../../theme';
 
 export const connectionBarStyles = {
   container: style(
@@ -6,12 +6,12 @@ export const connectionBarStyles = {
       display: 'flex',
       flexDirection: 'row',
       alignItems: 'center',
-      gap: themeContract.px[8],
+      gap: vars.space[2],
       width: '100%',
-      padding: themeContract.px[8],
-      backgroundColor: themeContract.bg.surface,
-      border: `1px solid ${themeContract.border.subtle}`,
-      borderRadius: themeContract.radii.md,
+      padding: vars.space[2],
+      backgroundColor: vars.bg.surface,
+      border: `1px solid ${vars.border.subtle}`,
+      borderRadius: vars.radius.md,
     },
     'connection-bar-container',
   ),
@@ -23,7 +23,7 @@ export const connectionBarStyles = {
       display: 'flex',
       flexDirection: 'row',
       alignItems: 'center',
-      gap: themeContract.px[6],
+      gap: vars.space[1.5],
       flexShrink: 0,
     },
     'connection-bar-actions',
@@ -33,9 +33,9 @@ export const connectionBarStyles = {
     {
       display: 'flex',
       alignItems: 'center',
-      gap: themeContract.px[6],
-      fontSize: themeContract.px[12],
-      color: themeContract.text.tertiary,
+      gap: vars.space[1.5],
+      fontSize: vars.type.label.size,
+      color: vars.text.tertiary,
       whiteSpace: 'nowrap',
     },
     'connection-bar-status',
@@ -48,15 +48,15 @@ export const connectionBarStyles = {
         height: 8,
         borderRadius: '50%',
         flexShrink: 0,
-        backgroundColor: themeContract.border.strong,
-        transition: `background-color 0.15s ${themeContract.motion.authentic}`,
+        backgroundColor: vars.border.strong,
+        transition: `background-color 0.15s ${vars.motion.ease.authentic}`,
       },
       variants: {
         tone: {
           idle: {},
-          connecting: { backgroundColor: themeContract.text.tertiary },
-          connected: { backgroundColor: themeContract.status.success },
-          error: { backgroundColor: themeContract.status.danger },
+          connecting: { backgroundColor: vars.text.tertiary },
+          connected: { backgroundColor: vars.status.success },
+          error: { backgroundColor: vars.status.danger },
         },
       },
     },

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RecipeVariants } from '../../../theme';
+import { scope } from '../../../theme/scope';
 import { resizerStyles } from './resizer.css';
 
 const KEYBOARD_STEP = 2;
@@ -141,7 +142,7 @@ export const Resizer = ({
   );
 
   return (
-    <div ref={containerRef} className={resizerStyles.container({ orientation })}>
+    <div {...scope} ref={containerRef} className={resizerStyles.container({ orientation })}>
       <div className={resizerStyles.pane} style={firstPaneStyle}>
         {firstPane}
       </div>

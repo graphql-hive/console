@@ -5,8 +5,7 @@ import { cleanup } from '@testing-library/react';
 // so rendered trees leak between tests. register it explicitly instead.
 afterEach(cleanup);
 
-// jsdom has no working matchMedia, and ApiaryProvider supplies a ThemeProvider
-// that reads it on mount. Files needing a specific response stub their own.
+// jsdom has no working matchMedia. Files needing a specific response stub their own.
 vi.stubGlobal('matchMedia', (query: string) => ({
   matches: false,
   media: query,

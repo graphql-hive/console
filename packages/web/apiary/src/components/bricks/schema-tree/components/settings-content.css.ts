@@ -1,14 +1,14 @@
-import { style, textStyles, themeContract } from '../../../../theme';
+import { style, typography, vars } from '../../../../theme';
 
 export const settingsContentStyles = {
   container: style({
     display: 'flex',
     flexDirection: 'column',
-    gap: themeContract.px[8],
+    gap: vars.space[2],
   }),
   title: style({
-    ...textStyles.label,
-    color: themeContract.text.secondary,
+    ...typography.label,
+    color: vars.text.secondary,
   }),
   // A heading that carries a shortcut chip, kept at the trailing edge like the
   // one on a labeled control.
@@ -16,19 +16,19 @@ export const settingsContentStyles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: themeContract.px[16],
+    gap: vars.space[4],
   }),
   group: style({
     display: 'flex',
     flexDirection: 'column',
-    gap: themeContract.px[6],
+    gap: vars.space[1.5],
   }),
   option: style({
     display: 'flex',
     alignItems: 'center',
-    gap: themeContract.px[8],
-    ...textStyles.bodyDense,
-    color: themeContract.text.primary,
+    gap: vars.space[2],
+    ...typography.bodyDense,
+    color: vars.text.primary,
     cursor: 'pointer',
   }),
 
@@ -37,15 +37,15 @@ export const settingsContentStyles = {
   shortcutOption: style({
     display: 'flex',
     alignItems: 'center',
-    gap: themeContract.px[8],
-    ...textStyles.bodyDense,
-    color: themeContract.text.primary,
+    gap: vars.space[2],
+    ...typography.bodyDense,
+    color: vars.text.primary,
     cursor: 'pointer',
   }),
 
   optionText: style({
     flex: 1,
-    marginRight: themeContract.px[16],
+    marginRight: vars.space[4],
   }),
   radio: style({
     display: 'grid',
@@ -54,12 +54,12 @@ export const settingsContentStyles = {
     height: 16,
     padding: 0,
     borderRadius: '50%',
-    border: `1px solid ${themeContract.border.control}`,
-    backgroundColor: themeContract.bg.inset,
+    border: `1px solid ${vars.border.control}`,
+    backgroundColor: vars.bg.inset,
     cursor: 'pointer',
     selectors: {
       '&[data-checked]': {
-        borderColor: themeContract.accent.line,
+        borderColor: vars.accent.line,
       },
     },
   }),
@@ -67,7 +67,7 @@ export const settingsContentStyles = {
     width: 8,
     height: 8,
     borderRadius: '50%',
-    backgroundColor: themeContract.accent.line,
+    backgroundColor: vars.accent.line,
     selectors: {
       '&[data-unchecked]': {
         display: 'none',
@@ -83,13 +83,13 @@ export const settingsContentStyles = {
     width: 16,
     height: 16,
     padding: 0,
-    borderRadius: themeContract.px[4],
-    border: `1px solid ${themeContract.border.control}`,
-    backgroundColor: themeContract.bg.inset,
+    borderRadius: vars.radius.xs,
+    border: `1px solid ${vars.border.control}`,
+    backgroundColor: vars.bg.inset,
     cursor: 'pointer',
     selectors: {
       '&[data-checked]': {
-        borderColor: themeContract.accent.line,
+        borderColor: vars.accent.line,
       },
     },
   }),
@@ -100,7 +100,7 @@ export const settingsContentStyles = {
     width: 8,
     height: 8,
     borderRadius: 1,
-    backgroundColor: themeContract.accent.line,
+    backgroundColor: vars.accent.line,
     selectors: {
       '&[data-unchecked]': {
         display: 'none',

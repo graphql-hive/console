@@ -1,4 +1,4 @@
-import { recipe, themeContract } from '../../../theme';
+import { recipe, vars } from '../../../theme';
 
 export const codeEditorStyles = {
   root: recipe(
@@ -10,14 +10,14 @@ export const codeEditorStyles = {
         height: '100%',
         width: '100%',
         minWidth: 0,
-        backgroundColor: themeContract.bg.surface,
+        backgroundColor: vars.bg.surface,
       },
       variants: {
         frame: {
           none: {},
           bordered: {
-            border: `1px solid ${themeContract.border.default}`,
-            borderRadius: themeContract.radii.lg,
+            border: `1px solid ${vars.border.default}`,
+            borderRadius: vars.radius.lg,
             overflow: 'hidden',
           },
         },

@@ -36,7 +36,6 @@ const Embedded = ({
       schema={graphiqlTestSchema}
       defaultQuery={query}
       defaultVariables={variables}
-      theme={false}
     >
       {children}
     </ApiaryProvider>

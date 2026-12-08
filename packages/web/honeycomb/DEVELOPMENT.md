@@ -49,7 +49,6 @@ src/
       <component>.css.ts      its styles
       <component>.preview.tsx its foundry previews
       <component>.md          its foundry docs page, when it needs one
-  fonts/                    the opt-in font files (index.ts is the `./fonts` export)
   styles/                   shared style helpers (layers, reset, focus, motion, space, edge, truncate, dot)
   hooks/                    shared hooks (use-shortcut)
   fixtures/                 the data and wording previews, flows and screens pass in
@@ -63,7 +62,7 @@ figma/pull-icons.js         exports the icons from the Figma file
 
 ```ts
 import '@graphql-hive/design-tokens/tokens.css'
-import '@graphql-hive/honeycomb/fonts' // optional
+import '@graphql-hive/design-tokens/fonts.css' // optional
 ```
 
 - Set `data-theme="light"` or `"dark"` on the root element.
@@ -295,9 +294,8 @@ Most glyphs are Phosphor Icons (Regular), which is why
 
 ## Fonts
 
-The woff2 files in `src/fonts/` are copied from the Fontsource builds, with their OFL license texts
-beside them, instead of depending on the Fontsource packages. The family names in `fonts.css` have
-to match `FONT_STACKS` in `design-tokens/scripts/generate.ts`.
+The font files live in `design-tokens/fonts/`, so every package that reads the tokens can load them
+without depending on honeycomb. See the design-tokens `DEVELOPMENT.md`.
 
 ### List blocks
 

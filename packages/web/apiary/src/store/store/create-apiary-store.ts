@@ -29,7 +29,6 @@ export type ApiaryInitialState = Partial<
     | 'query'
     | 'variables'
     | 'schema'
-    | 'theme'
     | 'objectFieldInsertionMode'
     | 'showFieldTypes'
   >

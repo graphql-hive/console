@@ -29,7 +29,6 @@ export const Editors = createPreview({
           schema={graphiqlTestSchema}
           defaultQuery={'query Left {\n  isTest\n}\n'}
           storageKey="apiary-preview-left"
-          theme={false}
         >
           <DocsEditor height={400} />
         </ApiaryProvider>
@@ -42,7 +41,6 @@ export const Editors = createPreview({
           schema={veterinaryOfficeSchema}
           defaultQuery={'query Right {\n  __typename\n}\n'}
           storageKey="apiary-preview-right"
-          theme={false}
         >
           <DocsEditor height={400} />
         </ApiaryProvider>
@@ -59,7 +57,6 @@ const Ide = ({ name }: { name: 'graphiql' | 'veterinary' }) => {
       schema={schema}
       endpoint={endpointFor(path)}
       storageKey={`apiary-preview-${name}`}
-      theme={false}
     >
       <div style={{ display: 'flex', height: 520 }}>
         <Resizer

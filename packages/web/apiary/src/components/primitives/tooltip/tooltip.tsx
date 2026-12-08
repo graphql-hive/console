@@ -1,5 +1,6 @@
 import { type ReactElement } from 'react';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
+import { scope } from '../../../theme/scope';
 import { tooltipStyles } from './tooltip.css';
 
 export type TooltipProps = {
@@ -25,7 +26,7 @@ export const Tooltip = ({ content, side = 'top', trigger }: TooltipProps) => {
         <BaseTooltip.Trigger render={trigger as ReactElement} />
         <BaseTooltip.Portal>
           <BaseTooltip.Positioner side={side}>
-            <BaseTooltip.Popup className={tooltipStyles.content}>
+            <BaseTooltip.Popup {...scope} className={tooltipStyles.content}>
               {content}
               <BaseTooltip.Arrow className={tooltipStyles.arrow} />
             </BaseTooltip.Popup>

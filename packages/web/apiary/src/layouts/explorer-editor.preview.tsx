@@ -18,7 +18,7 @@ export const ClickToInsert = createPreview({
     const { schema, path } = SCHEMAS[values.schema];
 
     return (
-      <ApiaryProvider schema={schema} endpoint={endpointFor(path)} theme={false}>
+      <ApiaryProvider schema={schema} endpoint={endpointFor(path)}>
         <div style={{ display: 'flex', gap: 12, height: 560, width: '100%' }}>
           <Resizer
             orientation="horizontal"

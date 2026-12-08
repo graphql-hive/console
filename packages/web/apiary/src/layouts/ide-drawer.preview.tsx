@@ -50,7 +50,7 @@ const DrawerPage = ({ drawer }: { drawer: ReactNode }) => {
 export const ProviderOutside = createPreview({
   label: 'Provider outside (state survives)',
   render: () => (
-    <ApiaryProvider schema={schema} endpoint={endpointFor(path)} theme={false}>
+    <ApiaryProvider schema={schema} endpoint={endpointFor(path)}>
       <DrawerPage drawer={<Ide />} />
     </ApiaryProvider>
   ),
@@ -66,7 +66,7 @@ export const ProviderInside = createPreview({
   render: () => (
     <DrawerPage
       drawer={
-        <ApiaryProvider schema={schema} endpoint={endpointFor(path)} theme={false}>
+        <ApiaryProvider schema={schema} endpoint={endpointFor(path)}>
           <Ide />
         </ApiaryProvider>
       }

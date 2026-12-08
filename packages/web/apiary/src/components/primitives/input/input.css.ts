@@ -1,4 +1,4 @@
-import { globalStyle, recipe, style, themeContract } from '../../../theme';
+import { globalStyle, recipe, style, vars } from '../../../theme';
 
 export const inputStyles = {
   container: recipe(
@@ -7,22 +7,22 @@ export const inputStyles = {
         position: 'relative',
         display: 'flex',
         alignItems: 'center',
-        height: themeContract.px[40],
+        height: '2.5rem',
         width: '100%',
-        backgroundColor: themeContract.bg.inset,
+        backgroundColor: vars.bg.inset,
       },
 
       variants: {
         withClearValue: {
           false: {},
           true: {
-            paddingRight: themeContract.px[24],
+            paddingRight: vars.space[6],
           },
         },
         withLeftIcon: {
           false: {},
           true: {
-            paddingLeft: themeContract.px[16],
+            paddingLeft: vars.space[4],
           },
         },
       },
@@ -35,20 +35,20 @@ export const inputStyles = {
       border: '1px solid transparent',
       height: '100%',
       width: '100%',
-      paddingLeft: themeContract.px[8],
-      backgroundColor: themeContract.bg.inset,
-      color: themeContract.text.secondary,
+      paddingLeft: vars.space[2],
+      backgroundColor: vars.bg.inset,
+      color: vars.text.secondary,
 
       selectors: {
         '&::placeholder': {
-          color: themeContract.text.tertiary,
+          color: vars.text.tertiary,
         },
         '&:focus': {
           outline: 'none',
-          color: themeContract.text.primary,
+          color: vars.text.primary,
         },
         '&:focus&::placeholder': {
-          color: themeContract.text.disabled,
+          color: vars.text.disabled,
         },
       },
     },
@@ -67,10 +67,10 @@ export const inputStyles = {
       variants: {
         location: {
           left: {
-            left: themeContract.px[8],
+            left: vars.space[2],
           },
           right: {
-            right: themeContract.px[8],
+            right: vars.space[2],
           },
         },
       },
@@ -81,7 +81,7 @@ export const inputStyles = {
 
 // below we're styling the left icon when focused within the container
 globalStyle(`${inputStyles.container()}:focus-within [data-location="left"] svg path`, {
-  fill: themeContract.text.primary,
+  fill: vars.text.primary,
 });
 
 globalStyle(`${inputStyles.container()}:focus-within [data-location="left"] svg`, {

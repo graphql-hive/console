@@ -1,21 +1,20 @@
-import { style, themeContract } from '../../theme';
+import { style, vars } from '../../theme';
 
 export const runButtonStyles = {
-  // A pre rather than an Editor: this can be dropped anywhere, including where
-  // no ThemeProvider is in scope, and it keeps CodeMirror out of the bundle.
+  // A pre rather than an Editor: it keeps CodeMirror out of the bundle.
   result: style({
     margin: 0,
     maxHeight: 320,
     maxWidth: 480,
     overflow: 'auto',
-    fontSize: themeContract.px[11],
-    color: themeContract.text.secondary,
+    fontSize: vars.type.codeSmall.size,
+    color: vars.text.secondary,
   }),
 
   error: style({
     margin: 0,
     maxWidth: 480,
-    color: themeContract.status.danger,
-    fontSize: themeContract.px[11],
+    color: vars.status.danger,
+    fontSize: vars.type.help.size,
   }),
 };

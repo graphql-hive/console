@@ -1,9 +1,9 @@
-import { recipe, style, textStyles, themeContract } from '../../../theme';
+import { recipe, style, typography, vars } from '../../../theme';
 
 // The emphasized look shared by the hover state and the active (in-document)
 // state, so a selected field reads the same as a hovered one.
 const emphasizedName = {
-  color: themeContract.text.primary,
+  color: vars.text.primary,
   fontVariationSettings: `"wght" 600`,
 };
 
@@ -12,7 +12,7 @@ const listItemDetail = style(
   {
     display: 'flex',
     alignItems: 'center',
-    gap: themeContract.px[6],
+    gap: vars.space[1.5],
     flex: 1,
   },
   'schema-tree-list-item-detail',
@@ -23,9 +23,9 @@ export const schemaTreeStyles = {
     {
       display: 'flex',
       flexDirection: 'column',
-      backgroundColor: themeContract.bg.surface,
-      border: `1px solid ${themeContract.border.subtle}`,
-      borderRadius: themeContract.radii.md,
+      backgroundColor: vars.bg.surface,
+      border: `1px solid ${vars.border.subtle}`,
+      borderRadius: vars.radius.md,
       overflow: 'hidden',
       height: '100%',
     },
@@ -37,7 +37,7 @@ export const schemaTreeStyles = {
       position: 'relative',
       display: 'flex',
       flexDirection: 'row',
-      height: themeContract.px[40],
+      height: '2.5rem',
       width: '100%',
       flex: 0,
 
@@ -49,7 +49,7 @@ export const schemaTreeStyles = {
           left: 0,
           height: 1,
           width: '100%',
-          backgroundColor: themeContract.border.subtle,
+          backgroundColor: vars.border.subtle,
           zIndex: 2,
         },
       },
@@ -63,11 +63,11 @@ export const schemaTreeStyles = {
       flexDirection: 'row',
       justifyContent: 'center',
       alignItems: 'center',
-      width: themeContract.px[40],
-      height: themeContract.px[40],
+      width: '2.5rem',
+      height: '2.5rem',
       flexShrink: 0,
-      borderBottom: `1px solid ${themeContract.border.subtle}`,
-      borderLeft: `1px solid ${themeContract.border.subtle}`,
+      borderBottom: `1px solid ${vars.border.subtle}`,
+      borderLeft: `1px solid ${vars.border.subtle}`,
     },
     'schema-tree-header-action-container',
   ),
@@ -77,7 +77,7 @@ export const schemaTreeStyles = {
       flex: 1,
       height: '100%',
       overflow: 'auto',
-      padding: themeContract.px[8],
+      padding: vars.space[2],
     },
     'schema-tree-tree-container',
   ),
@@ -86,9 +86,9 @@ export const schemaTreeStyles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: themeContract.px[32],
-    ...textStyles.bodyDense,
-    color: themeContract.text.secondary,
+    padding: vars.space[8],
+    ...typography.bodyDense,
+    color: vars.text.secondary,
     textAlign: 'center',
   }),
 
@@ -107,11 +107,11 @@ export const schemaTreeStyles = {
       // The row is the tree's focus target, so keyboard focus has to be visible
       // on it and not only on the controls inside it.
       outline: 'none',
-      borderRadius: themeContract.radii.sm,
+      borderRadius: vars.radius.sm,
 
       selectors: {
         '&:focus-visible': {
-          outline: `2px solid ${themeContract.focus.ring}`,
+          outline: `2px solid ${vars.focus.ring}`,
           outlineOffset: -1,
         },
       },
@@ -129,7 +129,7 @@ export const schemaTreeStyles = {
         position: 'absolute',
         top: 0,
         width: 1,
-        backgroundColor: themeContract.border.default,
+        backgroundColor: vars.border.default,
       },
 
       variants: {
@@ -148,7 +148,7 @@ export const schemaTreeStyles = {
       base: {
         display: 'flex',
         alignItems: 'center',
-        gap: themeContract.px[4],
+        gap: vars.space[1],
         position: 'relative',
       },
 
@@ -163,7 +163,7 @@ export const schemaTreeStyles = {
               left: -8,
               height: 1,
               width: 12,
-              backgroundColor: themeContract.border.default,
+              backgroundColor: vars.border.default,
             },
           },
         },
@@ -174,8 +174,8 @@ export const schemaTreeStyles = {
 
   listItemLeafIndicatorContainer: style(
     {
-      height: themeContract.px[24],
-      width: themeContract.px[24],
+      height: '1.5rem',
+      width: '1.5rem',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -188,10 +188,10 @@ export const schemaTreeStyles = {
   listItemName: recipe(
     {
       base: {
-        color: themeContract.text.secondary,
+        color: vars.text.secondary,
         cursor: 'pointer',
         fontVariationSettings: `"wght" 400`,
-        transition: `all 0.1s ${themeContract.motion.authentic}`,
+        transition: `all 0.1s ${vars.motion.ease.authentic}`,
 
         ':hover': emphasizedName,
       },
@@ -231,9 +231,9 @@ export const schemaTreeStyles = {
   // subordinate to it, since the name is what a user scans for.
   listItemTypeLabel: style(
     {
-      fontFamily: themeContract.fonts.mono,
-      fontSize: themeContract.px[11],
-      color: themeContract.text.tertiary,
+      fontFamily: vars.font.mono,
+      fontSize: vars.type.codeSmall.size,
+      color: vars.text.tertiary,
       whiteSpace: 'nowrap',
       // Sits outside the name button, so it is never part of the click target.
       pointerEvents: 'none',
@@ -243,11 +243,8 @@ export const schemaTreeStyles = {
 
   listItemArgumentsLabel: style(
     {
-      color: themeContract.text.tertiary,
-      fontSize: themeContract.px[9],
-      fontWeight: 600,
-      textTransform: 'uppercase',
-      letterSpacing: '1px',
+      ...typography.overline,
+      color: vars.text.tertiary,
     },
     'schema-tree-list-item-arguments-label',
   ),
@@ -255,7 +252,7 @@ export const schemaTreeStyles = {
   // Hidden by default; revealed on row hover or keyboard focus-within.
   listItemActionsContainer: style(
     {
-      transition: `all .35s ${themeContract.motion.authentic}`,
+      transition: `all .35s ${vars.motion.ease.authentic}`,
       opacity: 0,
       visibility: 'hidden',
       selectors: {

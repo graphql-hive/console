@@ -10,7 +10,7 @@ import {
   type Text,
 } from '@codemirror/state';
 import { EditorView, logException, ViewPlugin, type ViewUpdate } from '@codemirror/view';
-import { themeContract } from '../../../theme';
+import { vars } from '../../../theme';
 import { checkDelay } from './check-delay';
 import { initMessageRows, setMessages, type SdlMessages } from './message-rows';
 
@@ -191,8 +191,8 @@ const underline = (color: string) => ({
 });
 
 const theme = EditorView.theme({
-  '.cm-lintRange-error': underline(themeContract.status.danger),
-  '.cm-lintRange-warning': underline(themeContract.status.warning),
+  '.cm-lintRange-error': underline(vars.status.danger),
+  '.cm-lintRange-warning': underline(vars.status.warning),
 });
 
 // The message row already says it. An empty list would open an empty tooltip.

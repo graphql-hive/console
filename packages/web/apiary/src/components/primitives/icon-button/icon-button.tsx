@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import type { RecipeVariants } from '../../../theme';
+import { scope } from '../../../theme/scope';
 import { Icon, type IconNames } from '../icon/icon';
 import type { TooltipProps } from '../tooltip/tooltip';
 import { Tooltip } from '../tooltip/tooltip';
@@ -29,11 +30,11 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       <Tooltip
         content={restProps.label}
         side={tooltipOptions.side}
-        trigger={<Component {...restProps} ref={ref} />}
+        trigger={<Component {...scope} {...restProps} ref={ref} />}
       />
     );
   }
-  return <Component {...restProps} ref={ref} />;
+  return <Component {...scope} {...restProps} ref={ref} />;
 });
 
 const Component = forwardRef<

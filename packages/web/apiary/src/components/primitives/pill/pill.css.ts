@@ -1,16 +1,16 @@
-import { style, themeContract } from '../../../theme';
+import { style, vars } from '../../../theme';
 
 export const pillClass = style({
   display: 'flex',
   alignItems: 'center',
-  gap: themeContract.px[4],
+  gap: vars.space[1],
   height: '22px',
-  paddingInline: themeContract.px[8],
-  color: themeContract.text.secondary,
-  backgroundColor: themeContract.fill.neutral,
-  borderRadius: themeContract.radii.sm,
-  fontFamily: themeContract.fonts.sans,
-  fontSize: themeContract.px[12],
-  lineHeight: themeContract.px[16],
+  paddingInline: vars.space[2],
+  color: vars.text.secondary,
+  backgroundColor: vars.fill.neutral,
+  borderRadius: vars.radius.sm,
+  fontFamily: vars.font.sans,
+  fontSize: vars.type.tag.size,
+  lineHeight: vars.type.tag.lineHeight,
   whiteSpace: 'nowrap',
 });

@@ -31,7 +31,6 @@ export const ProviderPerStep = createPreview({
             endpoint={LOCAL_ENDPOINT}
             schema={graphiqlTestSchema}
             defaultQuery={step.query}
-            theme={false}
           >
             <DocsEditor height={240} />
           </ApiaryProvider>
@@ -53,7 +52,6 @@ export const SharedProvider = createPreview({
       endpoint={LOCAL_ENDPOINT}
       schema={graphiqlTestSchema}
       defaultQuery={STEPS[0]?.query}
-      theme={false}
     >
       <article style={{ maxWidth: 680 }}>
         {STEPS.map((step, index) => (

@@ -33,7 +33,6 @@ export const Page = createPreview({
       endpoint={LOCAL_ENDPOINT}
       schema={graphiqlTestSchema}
       defaultQuery={starterQuery}
-      theme={false}
     >
       <article style={{ maxWidth: 680 }}>
         <h1 style={{ fontSize: 22 }}>Querying the API</h1>

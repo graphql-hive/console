@@ -15,7 +15,7 @@ export const Sidebar = createPreview({
   label: 'Schema tree as a docs sidebar',
   controls: { schema: schemaControl('veterinary') },
   render: values => (
-    <ApiaryProvider schema={SCHEMAS[values.schema].schema} theme={false}>
+    <ApiaryProvider schema={SCHEMAS[values.schema].schema}>
       <div
         style={{
           display: 'grid',

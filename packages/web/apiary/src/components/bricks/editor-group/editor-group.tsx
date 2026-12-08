@@ -1,3 +1,4 @@
+import { scope } from '../../../theme/scope';
 import { DocumentPane } from '../../panes/document-pane/document-pane';
 import { ResponsePane } from '../../panes/response-pane/response-pane';
 import { Resizer } from '../../primitives/resizer/resizer';
@@ -10,7 +11,7 @@ import { editorGroupStyles } from './editor-group.css';
  * whatever the user had typed whenever its identity changed.
  */
 export const EditorGroup = () => (
-  <div className={editorGroupStyles.container}>
+  <div {...scope} className={editorGroupStyles.container}>
     <Resizer orientation="horizontal" firstPane={<DocumentPane />} secondPane={<ResponsePane />} />
   </div>
 );

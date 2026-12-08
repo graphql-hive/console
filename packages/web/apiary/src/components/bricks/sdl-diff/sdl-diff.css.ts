@@ -1,10 +1,10 @@
-import { style, textStyles, themeContract } from '../../../theme';
+import { style, typography, vars } from '../../../theme';
 
 export const sdlDiffStyles = {
   notice: style({
     flex: 1,
-    padding: themeContract.px[16],
-    ...textStyles.bodyDense,
-    color: themeContract.text.secondary,
+    padding: vars.space[4],
+    ...typography.bodyDense,
+    color: vars.text.secondary,
   }),
 };

@@ -18,12 +18,11 @@ export const SETTINGS_STORAGE_KEY = 'apiary-settings';
  * this library does not have yet, so persisting it flat now would build a
  * migration we would have to unwind later.
  */
-type PersistedSettings = Pick<AppState, 'objectFieldInsertionMode' | 'showFieldTypes' | 'theme'>;
+type PersistedSettings = Pick<AppState, 'objectFieldInsertionMode' | 'showFieldTypes'>;
 
 const partialize = (state: AppState): PersistedSettings => ({
   objectFieldInsertionMode: state.objectFieldInsertionMode,
   showFieldTypes: state.showFieldTypes,
-  theme: state.theme,
 });
 
 /**
@@ -47,10 +46,6 @@ const validSettings = (persisted: unknown): Partial<PersistedSettings> => {
 
   if (typeof candidate.showFieldTypes === 'boolean') {
     valid.showFieldTypes = candidate.showFieldTypes;
-  }
-
-  if (candidate.theme === 'light' || candidate.theme === 'dark' || candidate.theme === 'system') {
-    valid.theme = candidate.theme;
   }
 
   return valid;

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
+import { scope } from '../../../theme/scope';
 import type { TabTriggerProps } from './tab-trigger';
 import { TabTrigger } from './tab-trigger';
 import { tabsStyles } from './tabs.css';
@@ -27,6 +28,7 @@ export const Tabs = ({ defaultActiveTab, value, onValueChange, items, label }: T
 
   return (
     <BaseTabs.Root
+      {...scope}
       className={tabsStyles.root}
       value={activeTab}
       onValueChange={next => handleChange(next as string)}

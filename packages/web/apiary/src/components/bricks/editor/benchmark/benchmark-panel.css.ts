@@ -1,39 +1,39 @@
-import { style, textStyles, themeContract } from '../../../../theme';
+import { style, typography, vars } from '../../../../theme';
 
 export const panel = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: themeContract.px[12],
-  padding: themeContract.px[16],
-  color: themeContract.text.secondary,
-  ...textStyles.label,
+  gap: vars.space[3],
+  padding: vars.space[4],
+  color: vars.text.secondary,
+  ...typography.label,
   fontWeight: 400,
 });
 
 export const header = style({
   display: 'flex',
   alignItems: 'center',
-  gap: themeContract.px[8],
+  gap: vars.space[2],
 });
 
 export const intro = style({
   maxWidth: '54ch',
   lineHeight: 1.5,
-  color: themeContract.text.tertiary,
+  color: vars.text.tertiary,
 });
 
 export const progressTrack = style({
-  height: themeContract.px[4],
+  height: '0.25rem',
   width: '100%',
-  backgroundColor: themeContract.bg.track,
-  borderRadius: themeContract.radii.full,
+  backgroundColor: vars.bg.track,
+  borderRadius: vars.radius.full,
   overflow: 'hidden',
 });
 
 export const progressFill = style({
   height: '100%',
-  backgroundColor: themeContract.accent.line,
-  transition: `width .15s ${themeContract.motion.authentic}`,
+  backgroundColor: vars.accent.line,
+  transition: `width .15s ${vars.motion.ease.authentic}`,
 });
 
 export const tableWrap = style({
@@ -47,52 +47,50 @@ export const table = style({
 });
 
 export const th = style({
-  padding: `${themeContract.px[4]} ${themeContract.px[8]}`,
+  padding: `${vars.space[1]} ${vars.space[2]}`,
   textAlign: 'left',
   fontWeight: 600,
-  color: themeContract.text.tertiary,
-  borderBottom: `1px solid ${themeContract.border.default}`,
+  color: vars.text.tertiary,
+  borderBottom: `1px solid ${vars.border.default}`,
   whiteSpace: 'nowrap',
 });
 
 export const td = style({
-  padding: `${themeContract.px[3]} ${themeContract.px[8]}`,
-  borderBottom: `1px solid ${themeContract.border.subtle}`,
+  padding: `${vars.space[1]} ${vars.space[2]}`,
+  borderBottom: `1px solid ${vars.border.subtle}`,
   whiteSpace: 'nowrap',
 });
 
 export const num = style({
-  fontFamily: themeContract.fonts.mono,
+  fontFamily: vars.font.mono,
   textAlign: 'right',
 });
 
 export const groupCell = style({
   fontWeight: 600,
-  color: themeContract.text.secondary,
+  color: vars.text.secondary,
 });
 
 export const variantCell = style({
-  color: themeContract.text.tertiary,
+  color: vars.text.tertiary,
 });
 
 export const budget = style({
   display: 'inline-flex',
   alignItems: 'center',
-  gap: themeContract.px[4],
-  textTransform: 'uppercase',
-  fontSize: themeContract.px[10],
-  letterSpacing: themeContract.px[1],
-  color: themeContract.text.tertiary,
+  gap: vars.space[1],
+  ...typography.overline,
+  color: vars.text.tertiary,
 });
 
 const dotBase = style({
-  width: themeContract.px[8],
-  height: themeContract.px[8],
+  width: '0.5rem',
+  height: '0.5rem',
   borderRadius: '50%',
   flexShrink: 0,
 });
 
-export const dotOk = style([dotBase, { backgroundColor: themeContract.status.success }]);
-export const dotJank = style([dotBase, { backgroundColor: themeContract.status.warning }]);
-export const dotBlock = style([dotBase, { backgroundColor: themeContract.status.danger }]);
-export const dotOnce = style([dotBase, { backgroundColor: themeContract.border.strong }]);
+export const dotOk = style([dotBase, { backgroundColor: vars.status.success }]);
+export const dotJank = style([dotBase, { backgroundColor: vars.status.warning }]);
+export const dotBlock = style([dotBase, { backgroundColor: vars.status.danger }]);
+export const dotOnce = style([dotBase, { backgroundColor: vars.border.strong }]);

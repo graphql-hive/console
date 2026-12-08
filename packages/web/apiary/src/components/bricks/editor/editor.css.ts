@@ -1,4 +1,4 @@
-import { recipe, themeContract } from '../../../theme';
+import { recipe, vars } from '../../../theme';
 
 export const editorStyles = {
   container: recipe(
@@ -13,8 +13,8 @@ export const editorStyles = {
         frame: {
           none: {},
           bordered: {
-            border: `1px solid ${themeContract.border.subtle}`,
-            borderRadius: themeContract.radii.md,
+            border: `1px solid ${vars.border.subtle}`,
+            borderRadius: vars.radius.md,
             overflow: 'hidden',
           },
         },

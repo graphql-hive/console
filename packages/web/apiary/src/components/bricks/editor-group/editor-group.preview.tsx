@@ -25,12 +25,7 @@ query ExampleQuery {
 // arrives through the provider rather than props.
 const Framed = ({ endpoint: url, children }: React.PropsWithChildren<{ endpoint: string }>) => (
   <div style={{ height: 520, width: '100%' }}>
-    <ApiaryProvider
-      endpoint={url}
-      schema={graphiqlTestSchema}
-      defaultQuery={starterQuery}
-      theme={false}
-    >
+    <ApiaryProvider endpoint={url} schema={graphiqlTestSchema} defaultQuery={starterQuery}>
       {children}
     </ApiaryProvider>
   </div>

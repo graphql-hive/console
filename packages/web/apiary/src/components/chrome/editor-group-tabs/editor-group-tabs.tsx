@@ -1,10 +1,11 @@
+import { scope } from '../../../theme/scope';
 import { IconButton } from '../../primitives/icon-button/icon-button';
 import { Tabs } from '../../primitives/tabs/tabs';
 import { editorGroupTabsStyles } from './editor-group-tabs.css';
 
 export const EditorGroupTabs = () => {
   return (
-    <div className={editorGroupTabsStyles}>
+    <div {...scope} className={editorGroupTabsStyles}>
       <Tabs
         items={[
           {

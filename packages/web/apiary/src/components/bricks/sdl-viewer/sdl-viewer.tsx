@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { scope } from '../../../theme/scope';
 import { Button } from '../../primitives/button/button';
 import { Editor } from '../editor/editor';
 import { FindBar } from '../sdl-shared/find-bar';
@@ -70,8 +71,6 @@ export type SdlViewerProps = {
    * (it still shows while loading).
    */
   status?: string;
-  /** Overrides the surrounding ThemeProvider. Light when neither is set. */
-  theme?: 'light' | 'dark';
   /** Optional visual frame around the viewer. */
   frame?: 'none' | 'bordered';
   /** Explicit height; defaults to filling the parent. */
@@ -133,7 +132,6 @@ export const SdlViewer = ({
   columnCollapsed,
   onColumnCollapsedChange,
   status,
-  theme,
   frame,
   height,
 }: SdlViewerProps) => {
@@ -160,6 +158,7 @@ export const SdlViewer = ({
 
   return (
     <div
+      {...scope}
       className={frameStyles.root({ frame })}
       style={height !== undefined ? { height } : undefined}
       aria-busy={loading || undefined}
@@ -167,7 +166,7 @@ export const SdlViewer = ({
       <div className={frameStyles.body}>
         {/* Stays mounted under the overlays, so its state never goes stale. */}
         <div {...(loading || isEmpty ? { inert: '' } : {})} className={frameStyles.editor}>
-          <Editor value={text} readOnly theme={theme} extensions={extensions} />
+          <Editor value={text} readOnly extensions={extensions} />
         </div>
         {loading && (
           <div className={frameStyles.overlay}>

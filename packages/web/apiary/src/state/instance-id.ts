@@ -1,5 +1,6 @@
 import type { StoreApi } from 'zustand/vanilla';
 import type { AppState } from '../store';
+import { scope } from '../theme/scope';
 import { useApiaryStore } from './apiary-store-context';
 
 /** Marks a brick's root so the shortcut bus can tell which instance an element belongs to. */
@@ -21,4 +22,4 @@ const instanceIdFor = (store: StoreApi<AppState>) => {
 export const useInstanceId = () => instanceIdFor(useApiaryStore());
 
 /** Spread onto a brick's root element. */
-export const useInstanceAttr = () => ({ [INSTANCE_ATTR]: useInstanceId() });
+export const useInstanceAttr = () => ({ ...scope, [INSTANCE_ATTR]: useInstanceId() });

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { scope } from '../../../theme/scope';
 import type { RenderHover } from '../sdl-shared/hover-card';
 import { LoadingShell } from '../sdl-shared/loading-shell';
 import type { SdlRow } from '../sdl-shared/sdl-rows';
@@ -42,8 +43,6 @@ export type SdlDiffProps = {
   renderHover?: RenderHover;
   /** Called with what each comparison found, in either view. */
   onResult?: (result: SdlDiffResult) => void;
-  /** Overrides the surrounding ThemeProvider. Light when neither is set. */
-  theme?: 'light' | 'dark';
   /** Optional visual frame around the diff. */
   frame?: 'none' | 'bordered';
   /** Explicit height; defaults to filling the parent. */
@@ -69,7 +68,6 @@ export const SdlDiff = ({
   typeHref,
   renderHover,
   onResult,
-  theme,
   frame,
   height,
 }: SdlDiffProps) => {
@@ -98,6 +96,7 @@ export const SdlDiff = ({
 
   return (
     <div
+      {...scope}
       className={frameStyles.root({ frame })}
       style={height !== undefined ? { height } : undefined}
       aria-busy={result === undefined || undefined}
@@ -118,7 +117,6 @@ export const SdlDiff = ({
               onSelect={onSelect}
               typeHref={typeHref}
               renderHover={renderHover}
-              theme={theme}
             />
           </div>
         )}

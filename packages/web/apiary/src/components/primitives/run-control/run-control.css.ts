@@ -1,20 +1,20 @@
-import { style, themeContract } from '../../../theme';
+import { style, vars } from '../../../theme';
 
 export const runControlStyles = {
   container: style({
     display: 'flex',
     alignItems: 'center',
-    gap: themeContract.px[8],
+    gap: vars.space[2],
   }),
 
   // Truncated rather than wrapped: this sits in a single-row toolbar, and the
   // full text stays available to screen readers and the title attribute.
   error: style({
-    maxWidth: themeContract.px[60],
+    maxWidth: '3.75rem',
     overflow: 'hidden',
     whiteSpace: 'nowrap',
     textOverflow: 'ellipsis',
-    color: themeContract.status.danger,
-    fontSize: themeContract.px[10],
+    color: vars.status.danger,
+    fontSize: vars.type.help.size,
   }),
 };

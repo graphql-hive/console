@@ -1,4 +1,4 @@
-import { themeContract } from '../../../theme';
+import { vars } from '../../../theme';
 import { Icon } from '../../primitives/icon/icon';
 import { findBarStyles } from './find-bar.css';
 import { skeletonStyles as styles } from './loading-shell.css';
@@ -32,10 +32,7 @@ const ROWS: Row[] = BLOCKS.flatMap((block, b) => {
 /** Placeholder lines and a disabled find bar while the schema loads. */
 export const LoadingShell = ({ label, withColumn }: { label?: string; withColumn: boolean }) => (
   <>
-    <div
-      className={findBarStyles.bar}
-      style={{ borderBottom: `1px solid ${themeContract.border.subtle}` }}
-    >
+    <div className={findBarStyles.bar} style={{ borderBottom: `1px solid ${vars.border.subtle}` }}>
       <div className={findBarStyles.field}>
         <Icon name="Search" size="small" />
         <input

@@ -10,7 +10,6 @@
   "license": "MIT",
   "private": true,
   "exports": {
-    "./style": "./src/style/index.ts",
     "./state": "./src/state/index.ts",
     "./components": "./src/components/index.ts",
     "./recipes": "./src/recipes/index.ts"
@@ -38,6 +37,7 @@
     "@codemirror/search": "6.7.1",
     "@codemirror/state": "6.7.1",
     "@codemirror/view": "6.43.6",
+    "@graphql-hive/design-tokens": "workspace:*",
     "@graphql-tools/executor": "1.5.7",
     "@graphql-tools/executor-http": "3.3.0",
     "@graphql-tools/utils": "catalog:",

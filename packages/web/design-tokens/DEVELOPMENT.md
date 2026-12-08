@@ -70,7 +70,11 @@ It throws, naming the variable or style, when one of these does not hold.
   height in pixels and letter spacing in percent.
 - Every effect style is made of drop or inner shadows only, each with its color bound to a variable.
 - A new font family needs an entry in `FONT_STACKS`: the name the font is loaded under, then the
-  fallbacks. Those names have to match the `@font-face` rules in `honeycomb/src/fonts/fonts.css`.
+  fallbacks. Those names have to match the `@font-face` rules in `fonts/fonts.css`.
+- The woff2 files in `fonts/` are copied from the Fontsource builds, with their OFL license texts
+  beside them, instead of depending on the Fontsource packages. `fonts/` is the one folder here kept
+  by hand. A host imports `@graphql-hive/design-tokens/fonts.css`, or skips it when it already
+  serves the three families.
 
 ## Naming
 

@@ -12,7 +12,7 @@ const COUNTRIES_ENDPOINT = 'https://countries.trevorblades.com/';
 export const Connect = createPreview({
   label: 'Connect to an endpoint',
   render: () => (
-    <ApiaryProvider endpoint={COUNTRIES_ENDPOINT} theme={false}>
+    <ApiaryProvider endpoint={COUNTRIES_ENDPOINT}>
       <ConnectionBar />
     </ApiaryProvider>
   ),

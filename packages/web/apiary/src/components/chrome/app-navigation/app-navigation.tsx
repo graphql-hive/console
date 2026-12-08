@@ -1,4 +1,5 @@
 import type { RecipeVariants } from '../../../theme';
+import { scope } from '../../../theme/scope';
 import { AppNavigationItem } from '../../primitives/app-navigation-item/app-navigation-item';
 import { IconButton } from '../../primitives/icon-button/icon-button';
 import { Separator } from '../../primitives/separator/separator';
@@ -13,7 +14,7 @@ export type AppNavigationProps = {
 
 export const AppNavigation = ({ orientation }: AppNavigationProps) => {
   return (
-    <div className={appNavigationStyles.container({ orientation })}>
+    <div {...scope} className={appNavigationStyles.container({ orientation })}>
       <IconButton ghost name="GraphQL" size="large" state="highlight" label="GraphQL" />
       <Separator orientation={orientation === 'horizontal' ? 'vertical' : 'horizontal'} />
       <div className={appNavigationStyles.list({ orientation })}>

@@ -1,4 +1,4 @@
-import { keyframes, style, themeContract } from '../../../theme';
+import { keyframes, style, vars } from '../../../theme';
 
 const slideUpAndFade = keyframes({
   from: {
@@ -49,17 +49,17 @@ export const popoverStyles = {
     position: 'relative',
     zIndex: 2,
     width: 260,
-    padding: themeContract.px[20],
-    backgroundColor: themeContract.bg.raised,
-    borderRadius: themeContract.radii.lg,
-    boxShadow: themeContract.shadows.popover,
+    padding: vars.space[5],
+    backgroundColor: vars.bg.raised,
+    borderRadius: vars.radius.lg,
+    boxShadow: vars.shadow.popover,
     animationDuration: '400ms',
     animationTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
     willChange: 'transform, opacity',
 
     selectors: {
       '&:focus': {
-        // boxShadow: themeContract.shadows.boxFocus,
+        // boxShadow: vars.shadow.boxFocus,
       },
 
       '&[data-open][data-side="top"]': {
@@ -81,12 +81,12 @@ export const popoverStyles = {
   }),
 
   arrow: style({
-    fill: themeContract.bg.raised,
+    fill: vars.bg.raised,
   }),
 
   close: style({
     position: 'absolute',
-    top: themeContract.px[8],
-    right: themeContract.px[8],
+    top: vars.space[2],
+    right: vars.space[2],
   }),
 };

@@ -1,4 +1,5 @@
 import type { RecipeVariants } from '../../../theme';
+import { scope } from '../../../theme/scope';
 import { separatorClass } from './separator.css';
 
 export type SeparatorProps = {
@@ -9,5 +10,5 @@ export type SeparatorProps = {
 };
 
 export const Separator = ({ orientation }: SeparatorProps) => {
-  return <span className={separatorClass({ orientation })} />;
+  return <span {...scope} className={separatorClass({ orientation })} />;
 };

@@ -1,11 +1,11 @@
 import { Prec, type Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import { textStyles, themeContract } from '../../../theme';
+import { typography, vars } from '../../../theme';
 import { rowTheme } from './sdl-theme';
 
 const theme = EditorView.theme({
   '&': { minHeight: 'inherit' },
-  '.cm-content': { paddingBlock: themeContract.px[12] },
+  '.cm-content': { paddingBlock: '0.75rem' },
   '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'transparent' },
 
   // Completion, after the design's menu.
@@ -13,35 +13,35 @@ const theme = EditorView.theme({
     boxSizing: 'border-box',
     width: '296px',
     maxWidth: 'calc(100vw - 32px)',
-    padding: themeContract.px[8],
-    border: `1px solid ${themeContract.border.default}`,
-    borderRadius: themeContract.radii.lg,
+    padding: vars.space[2],
+    border: `1px solid ${vars.border.default}`,
+    borderRadius: vars.radius.lg,
   },
   '.cm-tooltip.cm-tooltip-autocomplete > ul': {
     display: 'grid',
-    gap: themeContract.px[2],
+    gap: vars.space[0.5],
     minWidth: 0,
     maxWidth: 'none',
     // Eight rows.
     maxHeight: '270px',
     borderRadius: 0,
-    fontFamily: themeContract.fonts.sans,
+    fontFamily: vars.font.sans,
   },
   '.cm-tooltip.cm-tooltip-autocomplete > ul > li': {
     display: 'flex',
     alignItems: 'center',
-    gap: themeContract.px[12],
+    gap: vars.space[3],
     boxSizing: 'border-box',
-    height: themeContract.px[32],
-    paddingBlock: themeContract.px[6],
-    paddingInline: themeContract.px[10],
-    borderRadius: themeContract.radii.md,
-    ...textStyles.body,
-    color: themeContract.text.primary,
+    height: '2rem',
+    paddingBlock: vars.space[1.5],
+    paddingInline: vars.space[2.5],
+    borderRadius: vars.radius.md,
+    ...typography.body,
+    color: vars.text.primary,
   },
   '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': {
-    color: themeContract.text.primary,
-    backgroundColor: themeContract.bg.hover,
+    color: vars.text.primary,
+    backgroundColor: vars.bg.hover,
     boxShadow: 'none',
   },
   '.cm-completionLabel': {
@@ -54,10 +54,10 @@ const theme = EditorView.theme({
   '.cm-completionDetail': {
     flexShrink: 0,
     marginInlineStart: 0,
-    fontSize: themeContract.px[12],
-    lineHeight: themeContract.px[16],
+    fontSize: vars.type.label.size,
+    lineHeight: vars.type.label.lineHeight,
     fontStyle: 'normal',
-    color: themeContract.text.tertiary,
+    color: vars.text.tertiary,
   },
 });
 

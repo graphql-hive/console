@@ -1,8 +1,7 @@
-import { useContext, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { GraphQLSchema } from 'graphql';
 import type { Extension } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
-import { ThemeContext } from '../../../../style';
 import {
   reconfigureExtensions,
   reconfigureLanguage,
@@ -12,6 +11,7 @@ import {
 import { updateSchema } from '../codemirror/languages';
 import { createEditorView } from '../codemirror/setup';
 import type { EditorLanguage } from '../codemirror/types';
+import { useColorScheme } from './use-color-scheme';
 
 export type UseCodemirrorParams = {
   /** Controlled document value. Kept in sync with the editor when provided. */
@@ -21,8 +21,6 @@ export type UseCodemirrorParams = {
   language?: EditorLanguage;
   schema?: GraphQLSchema;
   readOnly?: boolean;
-  /** Overrides the surrounding ThemeProvider. Light when neither is set. */
-  theme?: 'light' | 'dark';
   /** Caller extensions. Keep the value stable; a new one reconfigures. */
   extensions?: Extension;
   onChange?: (value: string) => void;
@@ -39,15 +37,12 @@ export const useCodemirror = ({
   language,
   schema,
   readOnly = false,
-  theme,
   extensions,
   onChange,
 }: UseCodemirrorParams) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
-  // Read directly, not through useTheme, so Editor works without a provider.
-  const themeContext = useContext(ThemeContext);
-  const resolvedTheme = theme ?? themeContext?.resolvedTheme ?? 'light';
+  const resolvedTheme = useColorScheme(containerRef);
 
   // Keep the latest callbacks without recreating the view; guard programmatic
   // value syncs from re-firing them.

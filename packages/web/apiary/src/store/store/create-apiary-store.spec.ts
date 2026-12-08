@@ -77,7 +77,7 @@ describe('createApiaryStore initialState', () => {
 
   it('keeps actions intact through hydration', () => {
     const state = createApiaryStore({
-      storage: storageSeededWith({ theme: 'dark' }),
+      storage: storageSeededWith({ showFieldTypes: true }),
       initialState: { query: '{ seeded }' },
     }).getState();
 
@@ -89,20 +89,20 @@ describe('createApiaryStore initialState', () => {
   // A stored preference is the user's; a seed is only the host's default.
   it('lets a persisted setting win over a seeded one', () => {
     const state = createApiaryStore({
-      storage: storageSeededWith({ theme: 'dark' }),
-      initialState: { theme: 'light' },
+      storage: storageSeededWith({ objectFieldInsertionMode: 'bare' }),
+      initialState: { objectFieldInsertionMode: 'typename' },
     }).getState();
 
-    expect(state.theme).toBe('dark');
+    expect(state.objectFieldInsertionMode).toBe('bare');
   });
 
   it('uses the seeded setting when storage holds nothing', () => {
     const state = createApiaryStore({
       persist: false,
-      initialState: { theme: 'light' },
+      initialState: { objectFieldInsertionMode: 'bare' },
     }).getState();
 
-    expect(state.theme).toBe('light');
+    expect(state.objectFieldInsertionMode).toBe('bare');
   });
 });
 

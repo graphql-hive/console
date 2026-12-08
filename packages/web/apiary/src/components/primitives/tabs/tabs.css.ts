@@ -1,4 +1,4 @@
-import { recipe, style, themeContract } from '../../../theme';
+import { recipe, style, vars } from '../../../theme';
 
 export const tabsStyles = {
   root: style(
@@ -15,11 +15,11 @@ export const tabsStyles = {
       display: 'flex',
       alignItems: 'center',
       flexDirection: 'row',
-      gap: themeContract.px[8],
-      paddingLeft: themeContract.px[8],
-      paddingRight: themeContract.px[8],
+      gap: vars.space[2],
+      paddingLeft: vars.space[2],
+      paddingRight: vars.space[2],
 
-      borderBottom: `1px solid ${themeContract.border.subtle}`,
+      borderBottom: `1px solid ${vars.border.subtle}`,
     },
     'list',
   ),
@@ -33,28 +33,28 @@ export const tabsStyles = {
     {
       base: {
         width: '100%',
-        height: themeContract.px[40],
+        height: '2.5rem',
         display: 'flex',
         flex: 0,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: themeContract.px[2],
-        paddingLeft: themeContract.px[8],
-        paddingRight: themeContract.px[8],
-        fontSize: themeContract.px[13],
+        gap: vars.space[0.5],
+        paddingLeft: vars.space[2],
+        paddingRight: vars.space[2],
+        fontSize: vars.type.control.size,
         border: '1px solid transparent',
 
         position: 'relative',
 
         selectors: {
           '&:not([data-active])': {
-            color: themeContract.text.secondary,
+            color: vars.text.secondary,
           },
           '&:not([data-active]):hover': {
-            color: themeContract.text.primary,
+            color: vars.text.primary,
           },
           '&[data-active]': {
-            color: themeContract.text.primary,
+            color: vars.text.primary,
           },
           '&[data-active]::after': {
             content: '',
@@ -62,8 +62,8 @@ export const tabsStyles = {
             bottom: 0,
             left: 0,
             width: '100%',
-            height: themeContract.px[2],
-            backgroundColor: themeContract.accent.line,
+            height: '0.125rem',
+            backgroundColor: vars.accent.line,
           },
         },
       },
@@ -86,7 +86,7 @@ export const tabsStyles = {
       display: 'flex',
       flexDirection: 'row',
       alignItems: 'center',
-      gap: themeContract.px[2],
+      gap: vars.space[0.5],
       position: 'relative',
     },
     'trigger-container',

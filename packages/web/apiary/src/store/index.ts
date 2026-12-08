@@ -6,7 +6,7 @@ export type { AppState } from './store/types';
 export type { DocumentSlice, ToggleFieldTarget, PendingSelection } from './slices/document/types';
 export type { ExecutionSlice, ExecutionStatus } from './slices/execution/types';
 export type { SchemaSlice, SchemaStatus } from './slices/schema/types';
-export type { SettingsSlice, ObjectFieldInsertionMode, Theme } from './slices/settings/types';
+export type { SettingsSlice, ObjectFieldInsertionMode } from './slices/settings/types';
 
 export { createTransport, LOCAL_ENDPOINT } from './transport/transport';
 

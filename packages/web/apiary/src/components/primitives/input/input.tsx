@@ -1,4 +1,5 @@
 import type { RecipeVariants } from '../../../theme';
+import { scope } from '../../../theme/scope';
 import { IconButton } from '../../primitives/icon-button/icon-button';
 import { Icon, type IconNames } from '../../primitives/icon/icon';
 import { inputStyles } from './input.css';
@@ -27,6 +28,7 @@ export const Input = ({
 }: InputProps) => {
   return (
     <div
+      {...scope}
       className={inputStyles.container({
         withClearValue,
         withLeftIcon: !!leftIcon,

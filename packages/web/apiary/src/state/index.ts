@@ -18,7 +18,6 @@ export type {
   ExecutionStatus,
   GraphQLRequest,
   SchemaStatus,
-  Theme,
   Transport,
   TransportFactory,
 } from '../store';

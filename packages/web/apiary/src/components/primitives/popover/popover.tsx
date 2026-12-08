@@ -1,5 +1,6 @@
 import { type ReactElement, type ReactNode } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
+import { scope } from '../../../theme/scope';
 import { IconButton } from '../icon-button/icon-button';
 import { popoverStyles } from './popover.css';
 
@@ -17,7 +18,7 @@ export const Popover = ({ content, trigger, open, defaultOpen, onOpenChange }: P
     <BasePopover.Trigger render={trigger as ReactElement} />
     <BasePopover.Portal>
       <BasePopover.Positioner sideOffset={5}>
-        <BasePopover.Popup className={popoverStyles.content}>
+        <BasePopover.Popup {...scope} className={popoverStyles.content}>
           {/* Close renders straight into the IconButton, so there is one
               labeled control rather than a labeled span wrapping one. The
               wrapper carries the positioning IconButton would overwrite. */}

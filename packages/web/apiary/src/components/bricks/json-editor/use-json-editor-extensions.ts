@@ -4,7 +4,7 @@ import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { Prec, type Extension } from '@codemirror/state';
 import { EditorView, ViewPlugin } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
-import { themeContract } from '../../../theme';
+import { vars } from '../../../theme';
 import { codeEditorTheme } from '../sdl-shared/code-editor-theme';
 import { diagnostics, recheck, type Report } from '../sdl-shared/diagnostics';
 import { createJsonCheck, type JsonSchema } from './diagnose-json';
@@ -18,7 +18,7 @@ export type UseJsonEditorExtensionsParams = {
 // Other languages here color property names as text.
 const keyColor = Prec.high(
   syntaxHighlighting(
-    HighlightStyle.define([{ tag: tags.propertyName, color: themeContract.syntax.function }]),
+    HighlightStyle.define([{ tag: tags.propertyName, color: vars.syntax.function }]),
   ),
 );
 

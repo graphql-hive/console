@@ -7,7 +7,7 @@ import { RunButton } from './run-button';
 export const nav: NavPath = 'Recipes/Run Button';
 
 const Host = ({ children }: React.PropsWithChildren) => (
-  <ApiaryProvider endpoint={LOCAL_ENDPOINT} schema={graphiqlTestSchema} theme={false}>
+  <ApiaryProvider endpoint={LOCAL_ENDPOINT} schema={graphiqlTestSchema}>
     {children}
   </ApiaryProvider>
 );

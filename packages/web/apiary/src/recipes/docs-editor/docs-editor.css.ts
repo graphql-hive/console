@@ -1,15 +1,15 @@
-import { recipe, style, textStyles, themeContract } from '../../theme';
+import { recipe, style, typography, vars } from '../../theme';
 
 export const docsEditorStyles = {
   container: recipe({
     base: {
       display: 'flex',
       minHeight: 0,
-      gap: themeContract.px[8],
-      border: `1px solid ${themeContract.border.subtle}`,
-      borderRadius: themeContract.radii.md,
-      padding: themeContract.px[8],
-      backgroundColor: themeContract.bg.surface,
+      gap: vars.space[2],
+      border: `1px solid ${vars.border.subtle}`,
+      borderRadius: vars.radius.md,
+      padding: vars.space[2],
+      backgroundColor: vars.bg.surface,
     },
     variants: {
       orientation: {
@@ -34,12 +34,12 @@ export const docsEditorStyles = {
     flex: 1,
     minHeight: 0,
     minWidth: 0,
-    gap: themeContract.px[4],
+    gap: vars.space[1],
   }),
 
   paneLabel: style({
-    ...textStyles.overline,
-    color: themeContract.text.tertiary,
+    ...typography.overline,
+    color: vars.text.tertiary,
   }),
 
   editor: style({

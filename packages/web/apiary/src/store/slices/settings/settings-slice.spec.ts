@@ -78,27 +78,6 @@ describe('settings slice', () => {
   });
 });
 
-describe('theme', () => {
-  it('follows the OS until told otherwise', () => {
-    expect(createApiaryStore().getState().theme).toBe('system');
-  });
-
-  it('survives to the next store, like any other preference', () => {
-    const { storage } = sharedStorage();
-
-    createApiaryStore({ storage }).getState().setTheme('dark');
-
-    expect(createApiaryStore({ storage }).getState().theme).toBe('dark');
-  });
-
-  it('ignores a stored value that is not a theme', () => {
-    const { storage, seed } = sharedStorage();
-    seed({ theme: 'chartreuse' });
-
-    expect(createApiaryStore({ storage }).getState().theme).toBe('system');
-  });
-});
-
 describe('settings persistence', () => {
   it('carries preferences to the next store on the same storage', () => {
     const { storage } = sharedStorage();
@@ -120,7 +99,6 @@ describe('settings persistence', () => {
     expect(Object.keys(read().state ?? {}).sort()).toEqual([
       'objectFieldInsertionMode',
       'showFieldTypes',
-      'theme',
     ]);
   });
 

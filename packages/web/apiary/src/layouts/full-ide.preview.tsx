@@ -29,12 +29,7 @@ export const FullIde = createPreview({
     const { schema, path } = SCHEMAS[values.schema];
 
     return (
-      <ApiaryProvider
-        schema={schema}
-        endpoint={endpointFor(path)}
-        defaultQuery={starterQuery}
-        theme={false}
-      >
+      <ApiaryProvider schema={schema} endpoint={endpointFor(path)} defaultQuery={starterQuery}>
         <div
           style={{
             display: 'flex',

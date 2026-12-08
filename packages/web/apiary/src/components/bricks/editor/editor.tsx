@@ -1,5 +1,6 @@
 import type { GraphQLSchema } from 'graphql';
 import type { Extension } from '@codemirror/state';
+import { scope } from '../../../theme/scope';
 import type { EditorLanguage } from './codemirror/types';
 import { useCodemirror } from './hooks/use-codemirror';
 import { editorStyles } from './editor.css';
@@ -20,8 +21,6 @@ export type EditorProps = {
   schema?: GraphQLSchema;
   /** Render the document read-only. */
   readOnly?: boolean;
-  /** Overrides the surrounding ThemeProvider. Light when neither is set. */
-  theme?: 'light' | 'dark';
   /**
    * Extra CodeMirror extensions, e.g. from useOperationExtensions. Keep the
    * value stable: a new one reconfigures the editor.
@@ -34,7 +33,7 @@ export type EditorProps = {
 };
 
 /**
- * A basic editor: text, language, read-only and theme. Anything more arrives as
+ * A basic editor: text, language and read-only. Anything more arrives as
  * extensions. Works with or without ApiaryProvider.
  */
 export const Editor = ({
@@ -44,7 +43,6 @@ export const Editor = ({
   onChange,
   schema,
   readOnly,
-  theme,
   extensions,
   frame,
   height,
@@ -55,13 +53,13 @@ export const Editor = ({
     language,
     schema,
     readOnly,
-    theme,
     extensions,
     onChange,
   });
 
   return (
     <div
+      {...scope}
       ref={containerRef}
       className={editorStyles.container({ frame })}
       style={height !== undefined ? { height } : undefined}

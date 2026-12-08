@@ -1,19 +1,19 @@
-import { recipe, themeContract } from '../../../theme';
+import { recipe, vars } from '../../../theme';
 
 export const separatorClass = recipe({
   base: {
     display: 'block',
-    backgroundColor: themeContract.border.default,
+    backgroundColor: vars.border.default,
   },
 
   variants: {
     orientation: {
       horizontal: {
-        height: themeContract.px[1],
+        height: '0.0625rem',
         width: '100%',
       },
       vertical: {
-        width: themeContract.px[1],
+        width: '0.0625rem',
         height: '100%',
       },
     },

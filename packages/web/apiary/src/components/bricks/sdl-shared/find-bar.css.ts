@@ -1,14 +1,14 @@
-import { style, textStyles, themeContract } from '../../../theme';
+import { style, typography, vars } from '../../../theme';
 
 export const findBarStyles = {
   bar: style({
     display: 'flex',
     alignItems: 'center',
-    gap: themeContract.px[8],
+    gap: vars.space[2],
     height: '44px',
-    paddingInline: themeContract.px[6],
-    fontFamily: themeContract.fonts.sans,
-    color: themeContract.text.secondary,
+    paddingInline: vars.space[1.5],
+    fontFamily: vars.font.sans,
+    color: vars.text.secondary,
   }),
 
   field: style({
@@ -16,14 +16,14 @@ export const findBarStyles = {
     minWidth: 0,
     display: 'flex',
     alignItems: 'center',
-    gap: themeContract.px[8],
-    height: themeContract.px[32],
-    paddingInline: themeContract.px[10],
-    borderRadius: themeContract.radii.md,
-    backgroundColor: themeContract.bg.inset,
+    gap: vars.space[2],
+    height: '2rem',
+    paddingInline: vars.space[2.5],
+    borderRadius: vars.radius.md,
+    backgroundColor: vars.bg.inset,
     border: '1px solid transparent',
     selectors: {
-      '&:focus-within': { borderColor: themeContract.border.control },
+      '&:focus-within': { borderColor: vars.border.control },
     },
   }),
 
@@ -34,18 +34,18 @@ export const findBarStyles = {
     border: 'none',
     outline: 'none',
     backgroundColor: 'transparent',
-    ...textStyles.body,
-    color: themeContract.text.primary,
-    caretColor: themeContract.text.primary,
+    ...typography.body,
+    color: vars.text.primary,
+    caretColor: vars.text.primary,
     selectors: {
-      '&::placeholder': { color: themeContract.text.tertiary },
+      '&::placeholder': { color: vars.text.tertiary },
     },
   }),
 
   count: style({
     flexShrink: 0,
-    ...textStyles.codeSmall,
-    color: themeContract.text.tertiary,
+    ...typography.codeSmall,
+    color: vars.text.tertiary,
   }),
 
   heading: style({
@@ -54,19 +54,19 @@ export const findBarStyles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    gap: themeContract.px[8],
+    gap: vars.space[2],
     // Over the annotation column, so out to the bar's edge.
-    marginInlineEnd: `calc(-1 * ${themeContract.px[6]})`,
-    paddingInlineEnd: themeContract.px[14],
-    ...textStyles.overline,
-    color: themeContract.text.tertiary,
+    marginInlineEnd: `calc(-1 * ${vars.space[1.5]})`,
+    paddingInlineEnd: vars.space[3.5],
+    ...typography.overline,
+    color: vars.text.tertiary,
   }),
 
   label: style({ marginInlineStart: 'auto' }),
 
   divider: style({
     width: '1px',
-    height: themeContract.px[16],
-    backgroundColor: themeContract.border.default,
+    height: '1rem',
+    backgroundColor: vars.border.default,
   }),
 };

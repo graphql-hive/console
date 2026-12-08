@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { Compartment, type Extension } from '@codemirror/state';
 import { EditorView, ViewPlugin } from '@codemirror/view';
-import { themeContract } from '../../../theme';
+import { vars } from '../../../theme';
 import { annotationGutter } from './annotation-gutter';
 import { findExtensions, FindStore } from './find';
 import { hoverCard, type HoverCard, type RenderHover } from './hover-card';
@@ -59,7 +59,7 @@ class Handlers {
 }
 
 const COLUMN_SLIDE_MS = 200;
-const EASING_VAR = themeContract.motion.authentic.slice(4, -1);
+const EASING_VAR = vars.motion.ease.authentic.slice(4, -1);
 
 /** Shows or hides the annotation column, sliding its width. */
 const slideColumn = (view: EditorView, handlers: Handlers, column: Compartment, show: boolean) => {

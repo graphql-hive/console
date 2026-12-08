@@ -1,4 +1,4 @@
-import { keyframes, style, themeContract } from '../../../theme';
+import { keyframes, style, vars } from '../../../theme';
 
 const slideUpAndFade = keyframes({
   from: {
@@ -47,17 +47,17 @@ const slideLeftAndFade = keyframes({
 export const tooltipStyles = {
   content: style({
     userSelect: 'none',
-    paddingTop: themeContract.px[6],
-    paddingBottom: themeContract.px[6],
-    paddingLeft: themeContract.px[8],
-    paddingRight: themeContract.px[8],
-    fontSize: themeContract.px[12],
-    color: themeContract.on.inverse,
-    backgroundColor: themeContract.fill.inverse,
-    borderRadius: themeContract.radii.sm,
-    boxShadow: themeContract.shadows.lift,
+    paddingTop: vars.space[1.5],
+    paddingBottom: vars.space[1.5],
+    paddingLeft: vars.space[2],
+    paddingRight: vars.space[2],
+    fontSize: vars.type.label.size,
+    color: vars.on.inverse,
+    backgroundColor: vars.fill.inverse,
+    borderRadius: vars.radius.sm,
+    boxShadow: vars.shadow.lift,
     animationDuration: '400ms',
-    animationTimingFunction: themeContract.motion.authentic,
+    animationTimingFunction: vars.motion.ease.authentic,
     willChange: 'transform, opacity',
 
     selectors: {
@@ -77,6 +77,6 @@ export const tooltipStyles = {
   }),
 
   arrow: style({
-    fill: themeContract.fill.inverse,
+    fill: vars.fill.inverse,
   }),
 };
