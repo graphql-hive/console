@@ -1,6 +1,5 @@
 import {
   Kind,
-  parse,
   visit,
   type ConstDirectiveNode,
   type FieldDefinitionNode,
@@ -25,6 +24,7 @@ import {
   extractTagsFromDocument,
 } from '../lib/federation-tag-extraction';
 import { extractMetadata, mergeMetadata } from '../lib/metadata-extraction';
+import { parseSdl } from '../lib/parse-sdl';
 import { SetMap } from '../lib/setmap';
 import { trimDescriptions } from '../lib/trim-descriptions';
 import type { ComposeAndValidateInput, ExternalComposition } from '../types';
@@ -71,7 +71,7 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
       .map(schema => {
         deps.logger?.debug(`Parsing subgraph schema SDL (name=%s)`, schema.source);
         return {
-          typeDefs: trimDescriptions(parse(schema.raw, { noLocation: true })),
+          typeDefs: trimDescriptions(parseSdl(schema.raw)),
           name: schema.source,
           url: 'url' in schema && typeof schema.url === 'string' ? schema.url : undefined,
         };
