@@ -18,11 +18,13 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
+    "graphql": "^17.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
+    "@graphql-hive/apiary": "workspace:*",
     "@graphql-hive/design-tokens": "workspace:*",
     "@graphql-hive/honeycomb-primitives": "workspace:*",
     "@tanstack/react-virtual": "catalog:",
@@ -35,6 +37,7 @@
     "@types/react-dom": "catalog:",
     "@vanilla-extract/vite-plugin": "catalog:",
     "@vitest/browser-playwright": "catalog:",
+    "graphql": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-foundry": "catalog:",

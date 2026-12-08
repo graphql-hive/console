@@ -2616,6 +2616,9 @@ importers:
       '@base-ui/react':
         specifier: 'catalog:'
         version: 1.8.0(@date-fns/tz@1.5.0)(@types/react@18.3.18)(date-fns@4.4.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@graphql-hive/apiary':
+        specifier: workspace:*
+        version: link:../apiary
       '@graphql-hive/design-tokens':
         specifier: workspace:*
         version: link:../design-tokens
@@ -2647,6 +2650,9 @@ importers:
       '@vitest/browser-playwright':
         specifier: 'catalog:'
         version: 5.1.2(msw@2.12.7(@types/node@26.6.6)(typescript@7.0.2))(playwright@1.60.0)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))(vitest@5.1.2)
+      graphql:
+        specifier: 17.1.0
+        version: 17.1.0
       react:
         specifier: 'catalog:'
         version: 18.3.1

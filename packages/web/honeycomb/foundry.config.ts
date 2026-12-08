@@ -14,6 +14,7 @@ export default defineConfig({
         { label: 'Scale' },
         { label: 'Icon' },
         { label: 'Logo' },
+        { label: 'Apiary' },
       ],
     },
     {
