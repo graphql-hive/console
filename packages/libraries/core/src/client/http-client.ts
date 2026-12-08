@@ -1,7 +1,7 @@
 import asyncRetry from 'async-retry';
 import { Logger } from '@graphql-hive/logger';
 import { abortSignalAny } from '@graphql-hive/signal';
-import { crypto, fetch, URL } from '@whatwg-node/fetch';
+import { fetch, URL } from '@whatwg-node/fetch';
 import type { LegacyLogger } from './types';
 
 export interface HttpCallConfig {

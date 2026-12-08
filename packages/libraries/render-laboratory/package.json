@@ -58,7 +58,7 @@
     "check": "tsc --pretty --noEmit"
   },
   "peerDependencies": {
-    "graphql-yoga": "^5 || ^6"
+    "graphql-yoga": "^6.0.1"
   },
   "dependencies": {
     "@graphql-hive/laboratory": "workspace:*"
