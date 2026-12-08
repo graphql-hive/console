@@ -346,6 +346,38 @@ export const blockEditorText = {
   labels: { cancel: 'Cancel', submit: 'Save' },
 };
 
+export const blockPickerText = {
+  add: 'Add block',
+  swapFor: (block: string) => `Swap ${block} for…`,
+  scope: 'Scope',
+  scopes: [
+    { value: 'all', label: 'All' },
+    { value: 'organization', label: 'Organization' },
+    { value: 'project', label: 'Project' },
+    { value: 'target', label: 'Target' },
+    { value: 'saved', label: 'Saved filters' },
+  ],
+  search: 'Search blocks',
+  clearSearch: 'Clear search',
+  empty: { title: 'No block matches', body: 'Try another word or another scope.' },
+  size: 'Size',
+  nothingToSet: 'Nothing to set',
+  preview: (size: string) => `Preview · ${size}`,
+  addNote: 'Goes in a new row at the bottom. Drag it anywhere afterwards.',
+  swapNote: (block: string, row: number) =>
+    `Takes ${block}${block.endsWith('s') ? '’' : '’s'} place in row ${row}.`,
+  lastRange: {
+    '1h': 'last hour',
+    '7d': 'last 7 days',
+    '30d': 'last 30 days',
+    '90d': 'last 90 days',
+  } as Record<string, string>,
+  addLabels: { list: 'Blocks', cancel: 'Cancel', confirm: 'Add block' },
+  swapLabels: { list: 'Blocks', cancel: 'Cancel', confirm: 'Swap block' },
+  addHints: { move: 'move', confirm: 'add', close: 'close' },
+  swapHints: { move: 'move', confirm: 'swap', close: 'close' },
+};
+
 export const sidePanelLabels = { close: 'Close' };
 
 export const pageFocusLabels = { logo: 'Hive' };

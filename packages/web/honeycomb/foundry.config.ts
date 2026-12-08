@@ -125,6 +125,7 @@ export default defineConfig({
         { label: 'MenuTabs' },
         { label: 'AuditLogExport' },
         { label: 'BlockEditor' },
+        { label: 'BlockPicker' },
       ],
     },
     {

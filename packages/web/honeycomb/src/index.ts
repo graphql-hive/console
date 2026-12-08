@@ -36,6 +36,12 @@ export {
   type BlockEditorTarget,
 } from './block-editor/block-editor';
 export {
+  BlockPicker,
+  type BlockPickerGroup,
+  type BlockPickerItem,
+  type BlockPickerProps,
+} from './block-picker/block-picker';
+export {
   BlockMessage,
   type BlockMessageKind,
   type BlockMessageProps,

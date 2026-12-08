@@ -112,9 +112,18 @@ function EditorField({
   );
 }
 
-function EditorChoice({ label, value, onValueChange, options }: BlockEditorChoice): ReactElement {
+type EditorChoiceProps = BlockEditorChoice & { children?: ReactNode };
+
+/** A label over a segmented control. Shared with the BlockPicker; not exported from the package. */
+export function EditorChoice({
+  label,
+  value,
+  onValueChange,
+  options,
+  children,
+}: EditorChoiceProps): ReactElement {
   return (
-    <>
+    <div className={styles.choice}>
       <span className={styles.label}>{label}</span>
       <SegmentedControl
         size="sm"
@@ -123,11 +132,18 @@ function EditorChoice({ label, value, onValueChange, options }: BlockEditorChoic
         onValueChange={onValueChange}
         options={options}
       />
-    </>
+      {children}
+    </div>
   );
 }
 
-function EditorTarget({ label, text, picker }: BlockEditorTarget): ReactElement {
+/** The target as a button that opens its list. Shared with the BlockPicker; not exported from the package. */
+export function EditorTarget({
+  label,
+  text,
+  picker,
+  variant = 'inset',
+}: BlockEditorTarget & { variant?: 'raised' | 'inset' }): ReactElement {
   const labelId = useId();
   const textId = useId();
   const [open, setOpen] = useState(false);
@@ -142,7 +158,7 @@ function EditorTarget({ label, text, picker }: BlockEditorTarget): ReactElement 
         open={open}
         onOpenChange={setOpen}
         trigger={
-          <DropdownButton variant="inset" aria-labelledby={`${labelId} ${textId}`}>
+          <DropdownButton variant={variant} aria-labelledby={`${labelId} ${textId}`}>
             <span id={textId}>{text}</span>
           </DropdownButton>
         }
@@ -252,18 +268,18 @@ export function BlockEditor({
           <EditorField key={field.id} {...field} />
         ))}
         {target ? <EditorTarget {...target} /> : null}
-        {range ? (
-          <div className={styles.choice}>
-            <EditorChoice {...range} />
-          </div>
-        ) : null}
+        {range ? <EditorChoice {...range} /> : null}
         {filter ? (
-          <div className={styles.choice}>
-            <EditorChoice {...filter} />
+          <EditorChoice
+            label={filter.label}
+            value={filter.value}
+            onValueChange={filter.onValueChange}
+            options={filter.options}
+          >
             {filter.saved ? <EditorSavedFilter {...filter.saved} /> : null}
             {filter.custom ? <div className={styles.custom}>{filter.custom}</div> : null}
             {filter.hint ? <p className={styles.hint}>{filter.hint}</p> : null}
-          </div>
+          </EditorChoice>
         ) : null}
       </div>
       <div className={menuStyles.divider} />
