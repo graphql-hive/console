@@ -67,7 +67,7 @@ export const sectionHeadStyles = {
         // back doesn't send it out and in again.
         '(hover: hover)': {
           selectors: {
-            [`${idle} &[data-quiet]`]: { ...away, transitionDelay: vars.motion.duration.steady },
+            [`${idle} &[data-quiet]`]: { ...away, transitionDelay: vars.motion.duration.quick },
           },
         },
       },
