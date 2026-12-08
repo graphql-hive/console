@@ -28,6 +28,14 @@ export { Avatar, AvatarButton, type AvatarButtonProps, type AvatarProps } from '
 export { Banner, type BannerProps } from './banner/banner';
 export { Bars, type BarEntry, type BarsProps } from './bars/bars';
 export {
+  BlockEditor,
+  type BlockEditorChoice,
+  type BlockEditorField,
+  type BlockEditorProps,
+  type BlockEditorSavedFilter,
+  type BlockEditorTarget,
+} from './block-editor/block-editor';
+export {
   BlockMessage,
   type BlockMessageKind,
   type BlockMessageProps,

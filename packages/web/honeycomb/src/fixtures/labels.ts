@@ -305,6 +305,47 @@ export const auditExportLabels = {
   labels: { cancel: 'Cancel', submit: 'Export CSV' },
 };
 
+export const blockEditorText = {
+  title: 'Edit block',
+  subtitle: 'Changes apply to this block only.',
+  fields: { title: 'Title', target: 'Target' },
+  titleMissing: 'Enter a title.',
+  targets: 'Targets',
+  targetOptions: [
+    'acme / production',
+    'acme / staging',
+    'acme / development',
+    'storefront-api / production',
+    'storefront-api / staging',
+    'inventory / production',
+    'inventory / staging',
+  ].map(value => ({ value, label: value })),
+  findTarget: 'Find a target',
+  clearSearch: 'Clear search',
+  noTarget: 'No target matches.',
+  savedFilters: 'Saved filters',
+  savedFilterNames: ['Checkout', 'Mobile clients', 'Slow operations'],
+  noSavedFilters: 'No saved filters yet',
+  range: 'Range',
+  ranges: [
+    { value: '1h', label: '1h' },
+    { value: '7d', label: '7d' },
+    { value: '30d', label: '30d' },
+    { value: '90d', label: '90d' },
+  ],
+  filter: 'Filter',
+  filters: [
+    { value: 'saved', label: 'Saved filter' },
+    { value: 'custom', label: 'Custom' },
+    { value: 'none', label: 'None' },
+  ],
+  savedOn: (target: string, operations: number) =>
+    `Saved filter on ${target} · ${operations} operations`,
+  savedHint: 'Edits to the saved filter in Insights show up here too.',
+  openInInsights: 'Open in Insights',
+  labels: { cancel: 'Cancel', submit: 'Save' },
+};
+
 export const sidePanelLabels = { close: 'Close' };
 
 export const pageFocusLabels = { logo: 'Hive' };
