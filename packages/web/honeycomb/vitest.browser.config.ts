@@ -36,6 +36,8 @@ const mouse: BrowserCommand<[steps: MouseStep[], width: number]> = async (
 // pointer events behave as they do for people. Local only for now: `pnpm test:browser`.
 export default defineConfig({
   plugins: [vanillaExtractPlugin()],
+  // Found late through the primitives package otherwise, and the reload that follows fails a run.
+  optimizeDeps: { include: ['@vanilla-extract/recipes/createRuntimeFn'] },
   test: {
     globals: true,
     include: ['src/**/*.browser.spec.tsx'],

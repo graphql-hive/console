@@ -2,7 +2,7 @@ import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import { clientShares, trafficStats } from '../../../fixtures/insights';
-import { blockLabels, cardStyleOptions } from '../../../fixtures/labels';
+import { blockLabels, dataBlockLabels } from '../../../fixtures/labels';
 import { Bars } from '../../data/bars/bars';
 import { Grid } from '../../layouts/grid/grid';
 import { StatGroup } from '../stat-group/stat-group';
@@ -22,24 +22,15 @@ function Styled({
   quiet = true,
   ...props
 }: Omit<BlockProps, 'menu'> & { variant: Variant; quiet?: boolean }): ReactElement {
-  const [style, setStyle] = useState<string>(props.variant);
+  const [style, setStyle] = useState<Variant>(props.variant);
+  const labels = dataBlockLabels(props.label);
   return (
     <Block
       {...props}
-      variant={style as Variant}
-      menu={{
-        quiet,
-        label: blockLabels.edit(props.label),
-        items: [
-          {
-            type: 'radio',
-            label: blockLabels.cardStyle,
-            value: style,
-            onValueChange: setStyle,
-            options: cardStyleOptions,
-          },
-        ],
-      }}
+      variant={style}
+      onVariantChange={setStyle}
+      styleLabels={labels}
+      menu={quiet ? undefined : { quiet: false, label: labels.edit, items: [] }}
     />
   );
 }

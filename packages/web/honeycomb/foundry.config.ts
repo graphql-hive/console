@@ -167,6 +167,8 @@ export default defineConfig({
         { label: 'BlockEditor' },
         { label: 'BlockPicker' },
         { label: 'InsightsBlocks' },
+        { label: 'StatsBlock' },
+        { label: 'RequestsBlock' },
       ],
     },
     {

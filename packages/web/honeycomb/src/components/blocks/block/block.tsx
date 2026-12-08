@@ -70,10 +70,24 @@ export function BlockContent({
   );
 }
 
+export type BlockVariant = NonNullable<CardProps['variant']>;
+
+/** The wording of the Card style choice. `edit` names the pencil when the block has no `menu`. */
+export type BlockStyleLabels = { edit: string; cardStyle: string } & Record<BlockVariant, string>;
+
 export type BlockProps = BlockContentProps & {
   /** `open` has no surface, `panel` is raised and `tray` is inset. Each place has its default. */
-  variant?: CardProps['variant'];
+  variant?: BlockVariant;
+  /**
+   * Lets the person pick the card style: a Card style choice in the pencil's menu, after the rows
+   * of `menu`. The caller holds the choice and passes it back as `variant`.
+   */
+  onVariantChange?: (variant: BlockVariant) => void;
+  /** Needed with `onVariantChange`. */
+  styleLabels?: BlockStyleLabels;
 };
+
+const VARIANTS: readonly BlockVariant[] = ['open', 'panel', 'tray'];
 
 /**
  * One block of a page or the dashboard: a head, what explains it, the content and a footer link, in
@@ -81,7 +95,31 @@ export type BlockProps = BlockContentProps & {
  * makes it taller than its content. `menu` is a pencil at the end of the head; a `quiet` one shows
  * while the block is hovered or holds the focus.
  */
-export function Block({ variant = 'open', ...content }: BlockProps): ReactElement {
+export function Block({
+  variant = 'open',
+  onVariantChange,
+  styleLabels,
+  menu,
+  ...content
+}: BlockProps): ReactElement {
+  const withStyle: BlockContentProps['menu'] =
+    onVariantChange && styleLabels
+      ? {
+          quiet: true,
+          label: styleLabels.edit,
+          ...menu,
+          items: [
+            ...(menu?.items ?? []),
+            {
+              type: 'radio',
+              label: styleLabels.cardStyle,
+              value: variant,
+              onValueChange: value => onVariantChange(value as BlockVariant),
+              options: VARIANTS.map(value => ({ value, label: styleLabels[value] })),
+            },
+          ],
+        }
+      : menu;
   return (
     <Card
       variant={variant}
@@ -93,7 +131,7 @@ export function Block({ variant = 'open', ...content }: BlockProps): ReactElemen
         />
       }
     >
-      <BlockContent {...content} />
+      <BlockContent {...content} menu={withStyle} />
     </Card>
   );
 }

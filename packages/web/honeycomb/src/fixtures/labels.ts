@@ -1,3 +1,6 @@
+import type { DataBlockLabels } from '../components/blocks/block/data-block';
+import type { RequestsBlockLabels } from '../components/blocks/insights/requests-block';
+import type { StatsBlockLabels } from '../components/blocks/insights/stats-block';
 import type { DateRangeCalendarLabels } from '../components/filters/date-range-calendar/date-range-calendar';
 import type { DateRangeMenuLabels } from '../components/filters/date-range-menu/date-range-menu';
 import type { FilterRowLabels } from '../components/filters/filter-row/filter-row';
@@ -285,6 +288,33 @@ export const cardStyleOptions = [
   { value: 'panel', label: 'Panel' },
   { value: 'tray', label: 'Tray' },
 ];
+
+/** The wording every block that loads data shares, for a block with this name. */
+export const dataBlockLabels = (block: string): DataBlockLabels => ({
+  edit: blockLabels.edit(block),
+  cardStyle: blockLabels.cardStyle,
+  open: 'Open',
+  panel: 'Panel',
+  tray: 'Tray',
+  error: 'Couldn’t load this block.',
+  retry: 'Retry',
+});
+
+export const statsBlockLabels = (title: string): StatsBlockLabels => ({
+  ...dataBlockLabels(title),
+  title,
+});
+
+export const requestsBlockLabels = (title = 'Requests over time'): RequestsBlockLabels => ({
+  ...dataBlockLabels(title),
+  title,
+  unit: 'Count',
+  units: { requests: 'Requests', minute: 'Per minute' },
+  view: 'Chart',
+  views: { line: 'Line', bars: 'Bars' },
+  noData: 'No operations matched this filter in the last 7 days.',
+  editFilter: 'Edit filter and range',
+});
 
 /** The wording of Figma's Audit log export panel. */
 export const auditExportLabels = {

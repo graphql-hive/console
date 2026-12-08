@@ -1,8 +1,15 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import { BlockMessage } from '../../../components/blocks/block-message/block-message';
-import { Block, type BlockProps } from '../../../components/blocks/block/block';
-import { StatGroup, type StatGroupEntry } from '../../../components/blocks/stat-group/stat-group';
+import type { BlockProps, BlockVariant } from '../../../components/blocks/block/block';
+import { DataBlock } from '../../../components/blocks/block/data-block';
+import {
+  RequestsBlock as LibraryRequestsBlock,
+  type RequestsUnit,
+  type RequestsView,
+} from '../../../components/blocks/insights/requests-block';
+import { StatsBlock } from '../../../components/blocks/insights/stats-block';
+import type { StatGroupEntry } from '../../../components/blocks/stat-group/stat-group';
 import { Bars } from '../../../components/data/bars/bars';
 import { Table, type TableSort } from '../../../components/data/table/table';
 import { TimeSeries } from '../../../components/data/time-series/time-series';
@@ -21,7 +28,7 @@ import {
   requestsChart,
   type LatencyChartOptions,
 } from '../../../fixtures/insights-charts';
-import { blockLabels, cardStyleOptions } from '../../../fixtures/labels';
+import { dataBlockLabels, requestsBlockLabels, statsBlockLabels } from '../../../fixtures/labels';
 import { SavedFilters } from '../../../fixtures/saved-filters-table';
 import { statGroups, statsNoData } from '../../../fixtures/stats';
 import {
@@ -44,7 +51,7 @@ type InsightsBlockProps = Pick<
 > &
   InsightsBlockOptions & {
     /** The card style the block starts in. The pencil in its head changes it. */
-    variant: NonNullable<BlockProps['variant']>;
+    variant: BlockVariant;
     /** What `empty` says in place of the content. Without it, `empty` shows the content. */
     empty?: ReactNode;
   };
@@ -59,47 +66,24 @@ const noFilterMatch = (
   </BlockMessage>
 );
 
-// A block of an Insights page, with the Card style menu behind its pencil.
+// A block of an Insights page that isn't in the library yet, holding its own card style.
 function InsightsBlock({
   variant,
   state = 'populated',
   empty,
-  footer,
-  children,
   ...block
 }: InsightsBlockProps): ReactElement {
-  const [style, setStyle] = useState<string>(variant);
-  const replaced = state === 'error' || (state === 'empty' && empty !== undefined);
+  const [style, setStyle] = useState<BlockVariant>(variant);
   return (
-    <Block
+    <DataBlock
       {...block}
-      variant={style as BlockProps['variant']}
-      loading={state === 'loading'}
-      footer={replaced ? undefined : footer}
-      menu={{
-        quiet: true,
-        label: blockLabels.edit(block.label),
-        items: [
-          {
-            type: 'radio',
-            label: blockLabels.cardStyle,
-            value: style,
-            onValueChange: setStyle,
-            options: cardStyleOptions,
-          },
-        ],
-      }}
-    >
-      {state === 'error' ? (
-        <BlockMessage kind="error" action={{ label: 'Retry', onClick: () => undefined }}>
-          Couldn’t load this block.
-        </BlockMessage>
-      ) : state === 'empty' && empty !== undefined ? (
-        empty
-      ) : (
-        children
-      )}
-    </Block>
+      variant={style}
+      onVariantChange={setStyle}
+      state={state === 'empty' ? 'populated' : state}
+      message={state === 'empty' ? empty : undefined}
+      labels={dataBlockLabels(block.label)}
+      onRetry={() => undefined}
+    />
   );
 }
 
@@ -110,11 +94,17 @@ type StatsProps = InsightsBlockOptions & {
   none?: readonly StatGroupEntry[];
 };
 
-function Stats({ label, items, none = items, state }: StatsProps): ReactElement {
+function Stats({ label, items, none = items, state = 'populated' }: StatsProps): ReactElement {
+  const [style, setStyle] = useState<BlockVariant>('tray');
   return (
-    <InsightsBlock variant="tray" label={label} state={state} skeleton="stat">
-      <StatGroup items={state === 'empty' ? none : items} />
-    </InsightsBlock>
+    <StatsBlock
+      state={state === 'empty' ? 'populated' : state}
+      items={state === 'empty' ? none : items}
+      labels={statsBlockLabels(label)}
+      variant={style}
+      onVariantChange={setStyle}
+      onRetry={() => undefined}
+    />
   );
 }
 
@@ -151,46 +141,25 @@ export function SavedFiltersSummaryBlock(options: InsightsBlockOptions): ReactEl
  */
 export function RequestsBlock({
   label = 'Requests over time',
-  state,
+  state = 'populated',
 }: InsightsBlockOptions & { label?: string }): ReactElement {
-  const [unit, setUnit] = useState('requests');
-  const [view, setView] = useState('line');
+  const [unit, setUnit] = useState<RequestsUnit>('requests');
+  const [view, setView] = useState<RequestsView>('line');
+  const [style, setStyle] = useState<BlockVariant>('panel');
   return (
-    <InsightsBlock
-      variant="panel"
-      label={label}
-      state={state}
-      skeleton="chart"
-      empty={noFilterMatch}
-      control={
-        <div className={insightsStyles.controls}>
-          <SegmentedControl
-            aria-label="Count"
-            size="sm"
-            value={unit}
-            onValueChange={setUnit}
-            options={[
-              { value: 'requests', label: 'Requests' },
-              { value: 'minute', label: 'Per minute' },
-            ]}
-          />
-          <SegmentedControl
-            aria-label="Chart"
-            size="sm"
-            value={view}
-            onValueChange={setView}
-            options={[
-              { value: 'line', label: 'Line' },
-              { value: 'bars', label: 'Bars' },
-            ]}
-          />
-        </div>
-      }
-    >
-      <TimeSeries
-        {...requestsChart({ unit: unit as 'requests' | 'minute', view: view as 'line' | 'bars' })}
-      />
-    </InsightsBlock>
+    <LibraryRequestsBlock
+      state={state === 'empty' ? 'no-data' : state}
+      unit={unit}
+      onUnitChange={setUnit}
+      view={view}
+      onViewChange={setView}
+      chart={requestsChart({ unit, view })}
+      labels={requestsBlockLabels(label)}
+      variant={style}
+      onVariantChange={setStyle}
+      onRetry={() => undefined}
+      onEditFilter={() => undefined}
+    />
   );
 }
 

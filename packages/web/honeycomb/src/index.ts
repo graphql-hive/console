@@ -65,7 +65,32 @@ export {
   type ButtonProps,
   type ButtonSplit,
 } from '@graphql-hive/honeycomb-primitives';
-export { Block, type BlockContentProps, type BlockProps } from './components/blocks/block/block';
+export {
+  Block,
+  type BlockContentProps,
+  type BlockProps,
+  type BlockStyleLabels,
+  type BlockVariant,
+} from './components/blocks/block/block';
+export {
+  DataBlock,
+  type DataBlockLabels,
+  type DataBlockOptions,
+  type DataBlockProps,
+  type DataBlockState,
+} from './components/blocks/block/data-block';
+export {
+  RequestsBlock,
+  type RequestsBlockLabels,
+  type RequestsBlockProps,
+  type RequestsUnit,
+  type RequestsView,
+} from './components/blocks/insights/requests-block';
+export {
+  StatsBlock,
+  type StatsBlockLabels,
+  type StatsBlockProps,
+} from './components/blocks/insights/stats-block';
 export { type BlockSkeletonKind } from './components/blocks/block/block-skeleton';
 export { Card, type CardProps } from '@graphql-hive/honeycomb-primitives';
 export { Checkbox, type CheckboxProps } from '@graphql-hive/honeycomb-primitives';
