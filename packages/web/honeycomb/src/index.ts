@@ -58,6 +58,13 @@ export {
 export { CountSummary, type CountSummaryProps } from './count-summary/count-summary';
 export { Count, type CountProps } from './count/count';
 export {
+  Dashboard,
+  type DashboardBlock,
+  type DashboardLabels,
+  type DashboardProps,
+  type DashboardSize,
+} from './dashboard/dashboard';
+export {
   DateRangeCalendar,
   type DateRangeCalendarLabels,
   type DateRangeCalendarProps,

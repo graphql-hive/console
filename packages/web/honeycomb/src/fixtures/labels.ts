@@ -320,3 +320,29 @@ export const entryBrand = {
     { label: 'GitHub', href: '#' },
   ],
 };
+
+export const dashboardLabels = {
+  move: (name: string) => `Move ${name}`,
+  moveHint: 'Drag, or use the arrow keys.',
+  moved: (name: string, position: number, total: number) => `${name}, ${position} of ${total}`,
+};
+
+export const dashboardText = {
+  add: 'Add block',
+  edit: 'Edit layout',
+  done: 'Done',
+  reset: 'Reset to default',
+  undo: 'Undo',
+  swap: 'Swap block',
+  editFilter: 'Edit filter and range',
+  openInInsights: 'Open in Insights',
+  size: 'Size',
+  remove: 'Remove',
+};
+
+export const dashboardSizeOptions = [
+  { value: 's', label: 'Small' },
+  { value: 'm', label: 'Medium' },
+  { value: 'l', label: 'Large' },
+  { value: 'full', label: 'Full' },
+];

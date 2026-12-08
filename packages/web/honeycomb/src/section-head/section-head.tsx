@@ -15,6 +15,8 @@ export type SectionHeadMenu = {
   items: MenuItems;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Keeps the button in the page but out of sight and out of reach, so it fades in and out. */
+  hidden?: boolean;
 };
 
 export type SectionHeadProps = {
@@ -46,7 +48,10 @@ type HeadMenuProps = {
 
 function HeadMenu({ icon, menu, align, edit = false }: HeadMenuProps): ReactElement {
   return (
-    <span className={edit ? sectionHeadStyles.edit : sectionHeadStyles.button}>
+    <span
+      className={edit ? sectionHeadStyles.edit : sectionHeadStyles.button}
+      {...(menu.hidden ? { 'data-hidden': '' } : {})}
+    >
       <Menu
         align={align}
         open={menu.open}

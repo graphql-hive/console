@@ -1,7 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
-import { createVar, fallbackVar, style } from '@vanilla-extract/css';
+import { createVar, fallbackVar, style, type StyleRule } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import { transition } from '../styles/motion';
+import { steadyTransition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
 
 /** Set to 0 by a block that shows its pencil only while it is hovered or holds the focus. */
@@ -11,8 +11,21 @@ export const editOpacity = createVar();
 const button = {
   display: 'flex',
   flex: 'none',
+  width: vars.space[6],
   margin: `calc(${vars.space[1]} * -1)`,
 } as const;
+
+// A hidden button gives its place back, with the gap before it, and fades as it does.
+const hides = steadyTransition('opacity', 'visibility', 'width', 'margin');
+const hidden = (gap: string): StyleRule['selectors'] => ({
+  '&[data-hidden]': {
+    width: 0,
+    marginInline: `calc(${gap} * -1) 0`,
+    overflow: 'clip',
+    opacity: 0,
+    visibility: 'hidden',
+  },
+});
 
 export const sectionHeadStyles = {
   /** 18px tall whatever it holds: a count or a control hangs over the row evenly above and below. */
@@ -43,10 +56,18 @@ export const sectionHeadStyles = {
     layered({ display: 'flex', flex: 'none', alignItems: 'center', gap: vars.space[2] }),
   ]),
 
-  button: style([resetStyles.box, layered(button)]),
+  button: style([
+    resetStyles.box,
+    layered({ ...button, ...hides, selectors: hidden(vars.space[3]) }),
+  ]),
 
   edit: style([
     resetStyles.box,
-    layered({ ...button, ...transition('opacity'), opacity: fallbackVar(editOpacity, '1') }),
+    layered({
+      ...button,
+      ...hides,
+      opacity: fallbackVar(editOpacity, '1'),
+      selectors: hidden(vars.space[1.5]),
+    }),
   ]),
 };

@@ -101,6 +101,7 @@ export default defineConfig({
         { label: 'Chart' },
         { label: 'SavedFilters' },
         { label: 'GettingStarted' },
+        { label: 'Dashboard' },
       ],
     },
     {
