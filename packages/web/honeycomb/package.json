@@ -15,6 +15,7 @@
   },
   "scripts": {
     "foundry": "foundry dev",
+    "test:browser": "vitest --config vitest.browser.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
@@ -33,10 +34,12 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vanilla-extract/vite-plugin": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-foundry": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   },
   "sideEffects": [
     "**/*.css",

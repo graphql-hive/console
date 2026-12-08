@@ -1,6 +1,6 @@
 {
   "extends": "../../../tsconfig.json",
-  "include": ["src", "foundry.config.ts", "foundry.providers.tsx"],
+  "include": ["src", "foundry.config.ts", "foundry.providers.tsx", "vitest.browser.config.ts"],
   "exclude": ["node_modules"],
   "compilerOptions": {
     "lib": ["esnext", "dom", "dom.iterable"],

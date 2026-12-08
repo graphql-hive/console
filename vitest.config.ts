@@ -56,6 +56,8 @@ export default defineConfig({
       'integration-tests',
       'packages/migrations/test',
       'docker/.hive-dev',
+      // Honeycomb's interaction specs need a real browser: `pnpm test:browser` in packages/web/honeycomb.
+      '**/*.browser.spec.tsx',
     ],
     setupFiles: [new URL('./scripts/serializer.ts', import.meta.url).pathname],
     projects: [
