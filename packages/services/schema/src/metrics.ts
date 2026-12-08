@@ -33,6 +33,21 @@ export const compositionWorkerDurationMS = new metrics.Histogram({
   buckets: msBuckets,
 });
 
+/**
+ * Fine-grained around the 5-500 ms range, where native (Rust) compositions of real graphs land,
+ * while still covering the slower JavaScript and external compositions up to the composition timeout.
+ */
+const compositionMsBuckets = [
+  1, 2.5, 5, 10, 15, 25, 50, 75, 100, 150, 250, 500, 1_000, 2_500, 5_000, 10_000, 30_000, 60_000,
+];
+
+export const compositionFederationDurationMS = new metrics.Histogram({
+  name: 'composition_federation_duration_ms',
+  help: 'Time spent composing a federated supergraph and its contracts (excludes SDL parsing, metadata extraction and worker overhead)',
+  labelNames: ['path' /* native, v1 or external */, 'contracts' /* true or false */],
+  buckets: compositionMsBuckets,
+});
+
 export const compositionCacheValueSizeBytes = new metrics.Histogram({
   name: 'composition_cache_value_size_bytes',
   help: 'The size of the cache entries.',

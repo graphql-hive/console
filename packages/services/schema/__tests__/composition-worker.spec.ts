@@ -64,7 +64,6 @@ test.each<CompositionEvent['data']>([
       external: null,
       native: true,
       contracts: undefined,
-      requestId: 'request',
     },
   },
 ])('a syntax error in a submitted $type SDL is reported as a graphql error', async data => {
@@ -75,6 +74,42 @@ test.each<CompositionEvent['data']>([
       result: {
         sdl: null,
         errors: [{ source: 'graphql', message: expect.stringMatching(/Syntax Error/) }],
+      },
+    },
+  });
+});
+
+test('a federation composition reports its composition duration', async () => {
+  const event = await compose({
+    type: 'federation',
+    args: {
+      schemas: [
+        {
+          raw: /* GraphQL */ `
+            extend schema @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key"])
+
+            type Query {
+              hello: String
+            }
+          `,
+          source: 'hello',
+          url: null,
+        },
+      ],
+      external: null,
+      native: true,
+      contracts: undefined,
+    },
+  });
+
+  expect(event).toMatchObject({
+    event: 'compositionResult',
+    data: { result: { errors: [] } },
+    ctx: {
+      federationComposition: {
+        path: 'native',
+        hasContracts: false,
+        durationMs: expect.any(Number),
       },
     },
   });

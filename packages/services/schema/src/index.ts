@@ -93,7 +93,12 @@ async function main() {
             failure: env.timings.cacheTTL,
           },
         });
-        return { cache, req, broker: env.requestBroker, compositionScheduler };
+        return {
+          cache,
+          req,
+          broker: env.requestBroker,
+          compositionScheduler,
+        };
       },
     });
 
