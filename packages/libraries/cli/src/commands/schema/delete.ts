@@ -1,4 +1,5 @@
-import { Args, Errors, Flags, ux } from '@oclif/core';
+import { createInterface } from 'node:readline/promises';
+import { Args, Errors, Flags } from '@oclif/core';
 import Command from '../../base-command';
 import { DocumentType, graphql, useFragment } from '../../gql';
 import * as GraphQLSchema from '../../gql/graphql';
@@ -103,7 +104,7 @@ export default class SchemaDelete extends Command<typeof SchemaDelete> {
       const service: string = args.service;
 
       if (!flags.confirm && !flags.dryRun) {
-        const confirmed = await ux.confirm(
+        const confirmed = await confirm(
           `Are you sure you want to delete "${service}" from the registry? (y/n)`,
         );
 
@@ -217,5 +218,18 @@ export default class SchemaDelete extends Command<typeof SchemaDelete> {
         throw new UnexpectedError(error);
       }
     }
+  }
+}
+
+async function confirm(message: string): Promise<boolean> {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    for (;;) {
+      const answer = (await rl.question(`${message} `)).trim().toLowerCase();
+      if (answer === 'y' || answer === 'yes') return true;
+      if (answer === 'n' || answer === 'no') return false;
+    }
+  } finally {
+    rl.close();
   }
 }

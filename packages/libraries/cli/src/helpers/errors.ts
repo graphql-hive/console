@@ -1,7 +1,7 @@
 import { extname } from 'node:path';
 import { env } from 'node:process';
 import { GraphQLError, Source } from 'graphql';
-import { CLIError } from '@oclif/core/lib/errors';
+import { Errors } from '@oclif/core';
 import { CompositionFailure } from '@theguild/federation-composition';
 import { FragmentType, makeFragmentData } from '../gql/index';
 import { renderErrors, RenderErrors_SchemaErrorConnectionFragment } from './schema';
@@ -44,7 +44,7 @@ export interface HiveCLIErrorClass {
   readonly fix: string;
 }
 
-export abstract class HiveCLIError extends CLIError {
+export abstract class HiveCLIError extends Errors.CLIError {
   static readonly code: number;
   static readonly exitCode: ExitCode;
   static readonly title: string;
