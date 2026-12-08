@@ -1,5 +1,101 @@
 # hive
 
+## 15.10.0
+
+### Minor Changes
+
+- [#9043](https://github.com/graphql-hive/console/pull/9043)
+  [`cf78ec0`](https://github.com/graphql-hive/console/commit/cf78ec014a03d06d70add228452618abbfaf9168)
+  Thanks [@officialasishkumar](https://github.com/officialasishkumar)! - Add the
+  `AUTH_EMAIL_PASSWORD_REGISTRATION` environment variable for disabling sign up with email and
+  password, e.g. for self-hosted instances where everyone should sign in through SSO.
+
+  Set `AUTH_EMAIL_PASSWORD_REGISTRATION=0` on both the `server` and the `app` service. The server
+  then rejects new email and password sign ups, and the app no longer shows the sign up form. If
+  GitHub, Google and Okta are disabled as well, the "Sign up" link is hidden too, even with SSO
+  enabled, as SSO users get their account when they first sign in. Users that already have an email
+  and password account can still sign in. The default is `1`, which keeps the current behaviour.
+
+  An organization owner still has to use email and password authentication, so create the owner
+  account before setting `AUTH_EMAIL_PASSWORD_REGISTRATION=0`.
+
+- [#9028](https://github.com/graphql-hive/console/pull/9028)
+  [`67bf474`](https://github.com/graphql-hive/console/commit/67bf474075f9a8469ed6550ce217ca2ecd87d063)
+  Thanks [@jdolle](https://github.com/jdolle)! - Deleting a target, a project or an organization now
+  removes the CDN objects of the deleted targets from S3: schema artifacts, CDN access keys, and app
+  deployment documents and manifests. The workflows service does this in the background, about five
+  minutes after the deletion.
+
+  Self-hosters: give the workflows service the same `S3_*` environment variables as the server (and
+  the `S3_MIRROR_*` ones, if you use a mirror) to enable this. Without them the workflows service
+  starts as before and the cleanup jobs wait in the queue until the variables are set. On Docker
+  Compose the workflows service now has `stop_grace_period: 60s`, because a cleanup run can take up
+  to 45 seconds; add it if you maintain your own compose file.
+
+- [#9031](https://github.com/graphql-hive/console/pull/9031)
+  [`b901b75`](https://github.com/graphql-hive/console/commit/b901b7535c97da6a4a2a8f4946698775b34c63a5)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Native Federation v2 composition now runs on
+  [`@graphql-hive/federation-composition-napi`](https://www.npmjs.com/package/@graphql-hive/federation-composition-napi),
+  the Rust port of `@theguild/federation-composition`, instead of the JavaScript library. It
+  produces the same supergraph, public API schema and composition errors, and composes about 7x
+  faster while using a fraction of the memory. Schema checks and publishes of projects using native
+  Federation v2 composition are faster, especially for large graphs and targets with contracts.
+
+  The `schema` service ships prebuilt binaries for Linux (x64 and arm64, glibc) and macOS (arm64),
+  and the official Docker images are covered. Self-hosters running the `schema` service outside of
+  the official images on another platform (for example Alpine/musl or Windows) can no longer use
+  native Federation v2 composition.
+
+  The `schema` service exposes a new Prometheus histogram, `composition_federation_duration_ms`,
+  with the time spent composing a federated supergraph and its contracts, labelled by composition
+  path (`native`, `v1` or `external`) and whether contracts were composed.
+
+### Patch Changes
+
+- [#9041](https://github.com/graphql-hive/console/pull/9041)
+  [`042a4f0`](https://github.com/graphql-hive/console/commit/042a4f0cb89d915592de1263e531bd177d66321c)
+  Thanks [@jdolle](https://github.com/jdolle)! - Fix the rate limit of
+  `Mutation.inviteToOrganizationByEmail`. It allowed 6 invites per 83 minutes per client IP address
+  and was counted before the permission check. It now allows 30 invites per minute per organization,
+  only counts callers that are allowed to invite, and is reported through the `error` field of the
+  mutation result instead of a top-level GraphQL error.
+
+- [#9030](https://github.com/graphql-hive/console/pull/9030)
+  [`497a541`](https://github.com/graphql-hive/console/commit/497a541be5056440e38b260a02888648671569ca)
+  Thanks [@Urigo](https://github.com/Urigo)! - Typecheck the Pulumi program with TypeScript 7 and
+  stop installing TypeScript 6 for it. Pulumi now runs the program with tsx instead of ts-node. This
+  only changes deployment tooling and has no runtime impact.
+
+- [#9039](https://github.com/graphql-hive/console/pull/9039)
+  [`b4a53c9`](https://github.com/graphql-hive/console/commit/b4a53c9029f8a086c7558654174813ebc5897b65)
+  Thanks [@dependabot](https://github.com/apps/dependabot)! - Update DOMPurify to 3.5.0 to address
+  [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j) and
+  [GHSA-qm7q-q8h9-jg8q](https://github.com/advisories/GHSA-qm7q-q8h9-jg8q).
+
+- [#9051](https://github.com/graphql-hive/console/pull/9051)
+  [`843ef05`](https://github.com/graphql-hive/console/commit/843ef05359b4195dffacf1950d79eaea653da00d)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Fix the schema explorer, the unused schema, the
+  deprecated schema and the schema coordinate insights failing to load for a schema version with an
+  invalid default value inside an input object default, for example
+  `order: Order! = { field: "name" }` where `Order` has no `field` field. Building the explorer
+  snapshot of such a version failed, so these pages could not be shown for it. The invalid default
+  value is now left out, and the rest of the schema is shown.
+
+  Schemas published or checked now fail composition for such default values, so this only affects
+  schema versions that were stored before default values were validated, or that were composed with
+  an external composition service.
+
+- [#9024](https://github.com/graphql-hive/console/pull/9024)
+  [`4bc1895`](https://github.com/graphql-hive/console/commit/4bc18954d1ec332faa9e2bc5d18f848dc0695eaf)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update to Node.js
+  [`26.14.0`](https://nodejs.org/en/blog/release/v26.14.0).
+
+- [#9026](https://github.com/graphql-hive/console/pull/9026)
+  [`4b176ac`](https://github.com/graphql-hive/console/commit/4b176ac45fc265c9f9e26f3a85c72b4d2f5ea85c)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Fix spurious "Failed to extend lock" warnings and
+  errors after a schema publish released its lock while a lock extension was still in flight. Lock
+  errors are now logged with the request id.
+
 ## 15.9.1
 
 ### Patch Changes

@@ -1,5 +1,16 @@
 # @graphql-hive/core
 
+## 0.25.1
+
+### Patch Changes
+
+- [#9049](https://github.com/graphql-hive/console/pull/9049)
+  [`1069ce1`](https://github.com/graphql-hive/console/commit/1069ce10cce24eb91037a6e8cf7ea673ed2a4bdf)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update `@whatwg-node/fetch` to `^0.12.1` to address
+  a vulnerability, and use the global Web Crypto API (`globalThis.crypto`, available in all
+  supported Node.js versions) instead of the `crypto` export that `@whatwg-node/fetch` 0.12 no
+  longer provides.
+
 ## 0.25.0
 
 ### Minor Changes

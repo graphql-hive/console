@@ -1,5 +1,18 @@
 # @graphql-hive/cli
 
+## 0.69.1
+
+### Patch Changes
+
+- [#9025](https://github.com/graphql-hive/console/pull/9025)
+  [`bd91c0a`](https://github.com/graphql-hive/console/commit/bd91c0a5ae07c02634fcdbc0ed9ae4ef04a41c4c)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Upgrade the oclif framework (`@oclif/core` v5,
+  `@oclif/plugin-help` v7, `@oclif/plugin-update` v5).
+
+- Updated dependencies
+  [[`1069ce1`](https://github.com/graphql-hive/console/commit/1069ce10cce24eb91037a6e8cf7ea673ed2a4bdf)]:
+  - @graphql-hive/core@0.25.1
+
 ## 0.69.0
 
 ### Minor Changes
