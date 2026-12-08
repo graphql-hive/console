@@ -238,6 +238,11 @@ export class SchemaManager {
           targetId: selector.targetId,
         }),
         contracts: null,
+        target: {
+          organizationId: selector.organizationId,
+          projectId: selector.projectId,
+          targetId: selector.targetId,
+        },
       },
     );
 
@@ -608,6 +613,11 @@ export class SchemaManager {
           // when testing external composition, do not use native composition during the check
           native: false,
           contracts: null,
+          target: {
+            organizationId: selector.organizationId,
+            projectId: selector.projectId,
+            targetId: null,
+          },
         },
       );
 
@@ -1397,6 +1407,11 @@ export class SchemaManager {
               enabled: false,
             },
             contracts: null,
+            target: {
+              organizationId: target.orgId,
+              projectId: target.projectId,
+              targetId: target.id,
+            },
           },
         );
 

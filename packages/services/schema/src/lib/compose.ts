@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import got, { RequestError } from 'got';
-import { ASTNode, DocumentNode, GraphQLError, parse, print, printSchema } from 'graphql';
+import { ASTNode, DocumentNode, GraphQLError, print, printSchema } from 'graphql';
 import { validateSDL } from 'graphql/validation/validate.js';
 import { z } from 'zod';
 import { composeAndValidate, compositionHasErrors } from '@apollo/federation';
@@ -13,6 +13,7 @@ import {
 } from '@theguild/federation-composition';
 import type { ExternalComposition } from '../types';
 import { toValidationError } from './errors';
+import { parseSdl } from './parse-sdl';
 
 interface BrokerPayload {
   method: 'POST';
@@ -112,9 +113,9 @@ export function composeFederationV1(
     type: 'success',
     result: {
       sdl,
-      sdlDocumentNode: parse(sdl),
+      sdlDocumentNode: parseSdl(sdl),
       supergraph: result.supergraphSdl,
-      supergraphDocumentNode: parse(result.supergraphSdl),
+      supergraphDocumentNode: parseSdl(result.supergraphSdl),
     },
   };
 }
@@ -176,10 +177,16 @@ export async function composeFederationV2(
         removeUnreachableTypes: contract.removeUnreachableTypes,
       })),
     );
-    return {
-      supergraph: napiToComposerMethodResult(result.supergraph, logger),
-      contracts: result.contracts.map(contract => napiToComposerMethodResult(contract, logger)),
-    };
+    try {
+      return {
+        supergraph: napiToComposerMethodResult(result.supergraph, logger),
+        contracts: result.contracts.map(contract => napiToComposerMethodResult(contract, logger)),
+      };
+    } finally {
+      // The SDLs are read above. Free the native memory now: V8 does not account for it,
+      // so it would otherwise stay allocated until a GC happens to collect the results.
+      result.dispose();
+    }
   } catch (error) {
     const failure = unexpectedCompositionFailure(error, logger);
     return { supergraph: failure, contracts: contracts.map(() => failure) };
@@ -213,13 +220,25 @@ function napiToComposerMethodResult(
   // Callers catch that through `composeFederationV2`.
   const sdl = result.publicSdl;
 
+  const supergraph = result.supergraphSdl;
+  let supergraphDocumentNode: DocumentNode | undefined;
+  let sdlDocumentNode: DocumentNode | undefined;
+
   return {
     type: 'success',
     result: {
-      supergraph: result.supergraphSdl,
-      supergraphDocumentNode: parse(result.supergraphSdl),
+      supergraph,
       sdl,
-      sdlDocumentNode: parse(sdl),
+      // The ASTs are parsed when first read. For large supergraphs each is up to hundreds of MB,
+      // and most are never read: contracts use only the SDLs, the supergraph only
+      // `supergraphDocumentNode`. Parsing all of them eagerly pushed compositions past the
+      // worker's heap limit (ERR_WORKER_OUT_OF_MEMORY).
+      get supergraphDocumentNode() {
+        return (supergraphDocumentNode ??= parseSdl(supergraph));
+      },
+      get sdlDocumentNode() {
+        return (sdlDocumentNode ??= parseSdl(sdl));
+      },
     },
   };
 }
@@ -338,7 +357,7 @@ export async function composeExternalFederation(args: {
     const supergraph = parseResult.data.result.supergraph;
     let sdl = parseResult.data.result.sdl;
     try {
-      const supergraphDocumentNode = parse(supergraph);
+      const supergraphDocumentNode = parseSdl(supergraph);
 
       let sdlDocumentNode: ASTNode;
       if (args.transformToPublicSdl) {
@@ -350,7 +369,7 @@ export async function composeExternalFederation(args: {
         sdlDocumentNode = transformSupergraphToPublicSchema(supergraphDocumentNode);
         sdl = print(sdlDocumentNode);
       } else {
-        sdlDocumentNode = parse(sdl);
+        sdlDocumentNode = parseSdl(sdl);
       }
       return {
         type: 'success',
@@ -387,7 +406,7 @@ async function checkExternalCompositionCompatibility(
   let parsed: DocumentNode | undefined;
   let errors: ReadonlyArray<GraphQLError> | undefined;
   try {
-    parsed = parse(maybeSdl);
+    parsed = parseSdl(maybeSdl);
     errors = validateSDL(parsed);
   } catch (err) {
     if (parsed === undefined) {
