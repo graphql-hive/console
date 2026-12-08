@@ -1,5 +1,13 @@
 # @graphql-hive/apollo
 
+## 0.49.1
+
+### Patch Changes
+
+- Updated dependencies
+  [[`1069ce1`](https://github.com/graphql-hive/console/commit/1069ce10cce24eb91037a6e8cf7ea673ed2a4bdf)]:
+  - @graphql-hive/core@0.25.1
+
 ## 0.49.0
 
 ### Minor Changes
