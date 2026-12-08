@@ -112,9 +112,9 @@ export function composeFederationV1(
     type: 'success',
     result: {
       sdl,
-      sdlDocumentNode: parse(sdl),
+      sdlDocumentNode: parse(sdl, { noLocation: true }),
       supergraph: result.supergraphSdl,
-      supergraphDocumentNode: parse(result.supergraphSdl),
+      supergraphDocumentNode: parse(result.supergraphSdl, { noLocation: true }),
     },
   };
 }
@@ -176,10 +176,16 @@ export async function composeFederationV2(
         removeUnreachableTypes: contract.removeUnreachableTypes,
       })),
     );
-    return {
-      supergraph: napiToComposerMethodResult(result.supergraph, logger),
-      contracts: result.contracts.map(contract => napiToComposerMethodResult(contract, logger)),
-    };
+    try {
+      return {
+        supergraph: napiToComposerMethodResult(result.supergraph, logger),
+        contracts: result.contracts.map(contract => napiToComposerMethodResult(contract, logger)),
+      };
+    } finally {
+      // The SDLs are read above. Free the native memory now: V8 does not account for it,
+      // so it would otherwise stay allocated until a GC happens to collect the results.
+      result.dispose();
+    }
   } catch (error) {
     const failure = unexpectedCompositionFailure(error, logger);
     return { supergraph: failure, contracts: contracts.map(() => failure) };
@@ -213,13 +219,26 @@ function napiToComposerMethodResult(
   // Callers catch that through `composeFederationV2`.
   const sdl = result.publicSdl;
 
+  const supergraph = result.supergraphSdl;
+  let supergraphDocumentNode: DocumentNode | undefined;
+  let sdlDocumentNode: DocumentNode | undefined;
+
   return {
     type: 'success',
     result: {
-      supergraph: result.supergraphSdl,
-      supergraphDocumentNode: parse(result.supergraphSdl),
+      supergraph,
       sdl,
-      sdlDocumentNode: parse(sdl),
+      // The ASTs are parsed when first read, and without locations. For large supergraphs, each
+      // AST is hundreds of MB (the `loc` and token objects alone more than double it), and most are
+      // never read: contracts use only the SDLs, the supergraph only `supergraphDocumentNode`.
+      // Parsing all of them eagerly pushed compositions past the worker's heap limit
+      // (ERR_WORKER_OUT_OF_MEMORY).
+      get supergraphDocumentNode() {
+        return (supergraphDocumentNode ??= parse(supergraph, { noLocation: true }));
+      },
+      get sdlDocumentNode() {
+        return (sdlDocumentNode ??= parse(sdl, { noLocation: true }));
+      },
     },
   };
 }
@@ -338,7 +357,7 @@ export async function composeExternalFederation(args: {
     const supergraph = parseResult.data.result.supergraph;
     let sdl = parseResult.data.result.sdl;
     try {
-      const supergraphDocumentNode = parse(supergraph);
+      const supergraphDocumentNode = parse(supergraph, { noLocation: true });
 
       let sdlDocumentNode: ASTNode;
       if (args.transformToPublicSdl) {
@@ -350,7 +369,7 @@ export async function composeExternalFederation(args: {
         sdlDocumentNode = transformSupergraphToPublicSchema(supergraphDocumentNode);
         sdl = print(sdlDocumentNode);
       } else {
-        sdlDocumentNode = parse(sdl);
+        sdlDocumentNode = parse(sdl, { noLocation: true });
       }
       return {
         type: 'success',
@@ -387,7 +406,7 @@ async function checkExternalCompositionCompatibility(
   let parsed: DocumentNode | undefined;
   let errors: ReadonlyArray<GraphQLError> | undefined;
   try {
-    parsed = parse(maybeSdl);
+    parsed = parse(maybeSdl, { noLocation: true });
     errors = validateSDL(parsed);
   } catch (err) {
     if (parsed === undefined) {

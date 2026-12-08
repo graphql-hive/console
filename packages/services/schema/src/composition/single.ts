@@ -20,7 +20,7 @@ export type ComposeSingleArgs = {
 
 export async function composeSingle(args: ComposeSingleArgs) {
   const schema = args.schemas[0];
-  let schemaAst = parse(schema.raw);
+  let schemaAst = parse(schema.raw, { noLocation: true });
 
   // If the schema contains type system extension nodes, merge them into the schema.
   // We don't want to show many type extension of User, we want to show single User type.

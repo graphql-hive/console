@@ -17,7 +17,7 @@ import type { ComposeAndValidateInput } from '../types';
 import type { CompositionErrorType } from './shared';
 
 const { allStitchingDirectivesTypeDefs, stitchingDirectivesValidator } = stitchingDirectives();
-const parsedStitchingDirectives = parse(allStitchingDirectivesTypeDefs);
+const parsedStitchingDirectives = parse(allStitchingDirectivesTypeDefs, { noLocation: true });
 const stitchingDirectivesNames = extractDirectiveNames(parsedStitchingDirectives);
 
 function extractDirectiveNames(doc: DocumentNode) {
@@ -73,7 +73,7 @@ export async function composeStitching(args: ComposeStitchingArgs) {
   for (const schema of args.schemas) {
     // parse inside a loop instead of using map to avoid holding on to the parsed schema
     // in memory. This matters for large schemas.
-    const parsed = parse(schema.raw);
+    const parsed = parse(schema.raw, { noLocation: true });
     const stitchedErrors = validateStitchedSchema(parsed);
     if (stitchedErrors.length) {
       errors.push(...stitchedErrors);

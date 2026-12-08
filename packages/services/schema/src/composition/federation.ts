@@ -71,7 +71,7 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
       .map(schema => {
         deps.logger?.debug(`Parsing subgraph schema SDL (name=%s)`, schema.source);
         return {
-          typeDefs: trimDescriptions(parse(schema.raw)),
+          typeDefs: trimDescriptions(parse(schema.raw, { noLocation: true })),
           name: schema.source,
           url: 'url' in schema && typeof schema.url === 'string' ? schema.url : undefined,
         };
