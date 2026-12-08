@@ -6,13 +6,16 @@ import {
   type MutableRefObject,
   type ReactElement,
 } from 'react';
+import {
+  Button,
+  Checkbox,
+  Link,
+  SegmentedControl,
+  Textarea,
+  type LinkProps,
+} from '@graphql-hive/honeycomb-primitives';
 import { BlockMessage } from '../../blocks/block-message/block-message';
 import { Field } from '../../forms/field/field';
-import { Button } from '../../primitives/button/button';
-import { Checkbox } from '../../primitives/checkbox/checkbox';
-import { Link, type LinkProps } from '../../primitives/link/link';
-import { SegmentedControl } from '../../primitives/segmented-control/segmented-control';
-import { Textarea } from '../../primitives/textarea/textarea';
 import { feedbackPanelStyles } from './feedback-panel.css';
 
 export type FeedbackKind = 'idea' | 'problem' | 'praise';

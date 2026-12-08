@@ -1,8 +1,7 @@
 import { createPreview, type NavPath } from 'react-foundry';
+import { Checkbox, Text } from '@graphql-hive/honeycomb-primitives';
 import { Row } from '../../layouts/row/row';
 import { Stack } from '../../layouts/stack/stack';
-import { Text } from '../text/text';
-import { Checkbox } from './checkbox';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Checkbox';

@@ -1,11 +1,11 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
+import { SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import { BlockMessage } from '../components/blocks/block-message/block-message';
 import { Block, type BlockProps } from '../components/blocks/block/block';
 import { StatGroup, type StatGroupEntry } from '../components/blocks/stat-group/stat-group';
 import { Bars } from '../components/data/bars/bars';
 import { Table, type TableSort } from '../components/data/table/table';
 import { TimeSeries } from '../components/data/time-series/time-series';
-import { SegmentedControl } from '../components/primitives/segmented-control/segmented-control';
 import {
   clientShares,
   clientVersionShares,

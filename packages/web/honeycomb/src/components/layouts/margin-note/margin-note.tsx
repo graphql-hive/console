@@ -1,5 +1,5 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
-import { Link, type LinkProps } from '../../primitives/link/link';
+import { Link, type LinkProps } from '@graphql-hive/honeycomb-primitives';
 import { marginNoteStyles } from './margin-note.css';
 
 export type MarginNoteProps = {

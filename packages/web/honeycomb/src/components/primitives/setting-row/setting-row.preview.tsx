@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { SettingRow, type SettingRowProps } from './setting-row';
+import { SettingRow, type SettingRowProps } from '@graphql-hive/honeycomb-primitives';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/SettingRow';

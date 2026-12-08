@@ -1,6 +1,6 @@
 import { vars } from '@graphql-hive/design-tokens';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { keyframes, style, styleVariants } from '@vanilla-extract/css';
-import { layered } from '../../../styles/layered';
 import { bee as frames, rest, sweat } from './hive-frames';
 
 const total = frames.reduce((sum, [, , seconds]) => sum + seconds, 0);

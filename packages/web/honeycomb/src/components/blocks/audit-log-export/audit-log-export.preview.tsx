@@ -1,9 +1,8 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Button, Popover } from '@graphql-hive/honeycomb-primitives';
 import { fromShortDateText, toShortDateText } from '../../../fixtures/dates';
 import { auditExportLabels, dateRangeCalendarLabels } from '../../../fixtures/labels';
-import { Popover } from '../../floating/popover/popover';
-import { Button } from '../../primitives/button/button';
 import { AuditLogExport } from './audit-log-export';
 import { filterPanelPreviewStyles } from '../../filters/filter-panel/filter-panel.preview.css';
 

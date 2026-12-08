@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { RadioGroup, type RadioOption } from '@graphql-hive/honeycomb-primitives';
 import { Stack } from '../../layouts/stack/stack';
-import { RadioGroup, type RadioOption } from './radio-group';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/RadioGroup';

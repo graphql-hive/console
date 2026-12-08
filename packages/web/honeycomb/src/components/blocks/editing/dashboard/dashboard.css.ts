@@ -1,9 +1,9 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { steadyTransition, transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { keyframes, style, styleVariants, type StyleRule } from '@vanilla-extract/css';
-import { focusRing } from '../../../../styles/focus';
-import { layered } from '../../../../styles/layered';
-import { steadyTransition, transition } from '../../../../styles/motion';
-import { resetStyles } from '../../../../styles/reset.css';
 
 // Four quarters in a wide window, two halves in a narrow one, one column on a phone.
 const narrow = '(max-width: 56rem)';

@@ -9,24 +9,27 @@ import {
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
 import {
+  ActionLink,
+  isPlainClick,
   MenuSectionHead,
   rowAttributes,
   RowContent,
+  rowElement,
+  SegmentedControl,
+  type IconName,
+  type LinkProps,
+  type RowLink,
   type RowProps,
-} from '../../floating/menu/menu';
+} from '@graphql-hive/honeycomb-primitives';
+import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
+import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
 import {
   MenuEmptyState,
   MenuFooter,
   MenuPanelHead,
   MenuSkeletonRow,
 } from '../../floating/menu/menu-panel';
-import type { IconName } from '../../foundations/icon/icon';
 import { Scroller } from '../../layouts/scroll-area/scroll-area';
-import { ActionLink, type LinkProps } from '../../primitives/link/link';
-import { isPlainClick, rowElement, type RowLink } from '../../primitives/link/row-link';
-import { SegmentedControl } from '../../primitives/segmented-control/segmented-control';
-import { floatingStyles } from '../../floating/floating/floating.css';
-import { menuStyles } from '../../floating/menu/menu.css';
 import { activityPanelStyles } from './activity-panel.css';
 
 export type ActivityFilter = 'all' | 'needs attention' | 'schema' | 'org';

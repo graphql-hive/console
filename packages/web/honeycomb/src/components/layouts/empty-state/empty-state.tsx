@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Button } from '../../primitives/button/button';
+import { Button } from '@graphql-hive/honeycomb-primitives';
 import { EmptyHive } from './empty-hive';
 import { emptyStateStyles } from './empty-state.css';
 

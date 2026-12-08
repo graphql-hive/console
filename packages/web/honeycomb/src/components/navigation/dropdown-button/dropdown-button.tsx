@@ -1,7 +1,12 @@
 import { forwardRef, type ReactNode } from 'react';
 import { Button as BaseButton } from '@base-ui/react/button';
-import { Menu, type MenuItems, type MenuProps } from '../../floating/menu/menu';
-import { Icon, type IconName } from '../../foundations/icon/icon';
+import {
+  Icon,
+  Menu,
+  type IconName,
+  type MenuItems,
+  type MenuProps,
+} from '@graphql-hive/honeycomb-primitives';
 import { dropdownButtonStyles } from './dropdown-button.css';
 
 export type DropdownButtonProps = Omit<BaseButton.Props, 'className' | 'style' | 'children'> & {

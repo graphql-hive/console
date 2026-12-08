@@ -1,7 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style, styleVariants } from '@vanilla-extract/css';
-import { layered } from '../../../styles/layered';
-import { resetStyles } from '../../../styles/reset.css';
 
 export const blockMessageStyles = {
   message: style([

@@ -1,4 +1,10 @@
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import {
+  Popover,
+  SegmentedControl,
+  Text,
+  type MenuItems,
+} from '@graphql-hive/honeycomb-primitives';
 import { ActionList } from '../components/blocks/action-list/action-list';
 import { AttentionList } from '../components/blocks/attention-list/attention-list';
 import { Block, type BlockProps } from '../components/blocks/block/block';
@@ -11,12 +17,8 @@ import { StatGroup } from '../components/blocks/stat-group/stat-group';
 import { Bars } from '../components/data/bars/bars';
 import { TimeSeries } from '../components/data/time-series/time-series';
 import { FilterMenu } from '../components/filters/filter-menu/filter-menu';
-import type { MenuItems } from '../components/floating/menu/menu';
-import { Popover } from '../components/floating/popover/popover';
 import { PageHead } from '../components/layouts/page-head/page-head';
 import { PageWide } from '../components/layouts/page/page';
-import { SegmentedControl } from '../components/primitives/segmented-control/segmented-control';
-import { Text } from '../components/primitives/text/text';
 import { exportRows, settingRows } from '../fixtures/actions';
 import { attentionRows } from '../fixtures/attention';
 import { catalogueBlock, type CatalogueBlock } from '../fixtures/block-picker';

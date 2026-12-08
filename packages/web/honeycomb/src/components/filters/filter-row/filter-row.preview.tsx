@@ -1,9 +1,9 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Text } from '@graphql-hive/honeycomb-primitives';
 import { insightsFilters, longFilter, namedFilters } from '../../../fixtures/filters';
 import { filterRowLabels } from '../../../fixtures/labels';
 import { ControlsRow } from '../../layouts/controls-row/controls-row';
-import { Text } from '../../primitives/text/text';
 import { FilterRow, type FilterChipProps } from './filter-row';
 import { filterRowPreviewStyles } from './filter-row.preview.css';
 

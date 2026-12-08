@@ -1,7 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
-import { Icon, type IconName } from '../../foundations/icon/icon';
-import { Kbd } from '../../primitives/kbd/kbd';
+import { Icon, Kbd, type IconName } from '@graphql-hive/honeycomb-primitives';
 import { sidebarStyles } from './sidebar.css';
 
 type LinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'className' | 'style' | 'children'> & {

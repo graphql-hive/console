@@ -1,9 +1,12 @@
 import type { ReactElement, ReactNode } from 'react';
+import {
+  RowTitle,
+  Status,
+  type RowLink,
+  type StatusProps,
+} from '@graphql-hive/honeycomb-primitives';
+import { listStyles } from '@graphql-hive/honeycomb-primitives/styles/list.css';
 import { Sparkline } from '../../data/sparkline/sparkline';
-import type { RowLink } from '../../primitives/link/row-link';
-import { RowTitle } from '../../primitives/link/row-title';
-import { Status, type StatusProps } from '../../primitives/status/status';
-import { listStyles } from '../../../styles/list.css';
 import { projectListStyles } from './project-list.css';
 
 /** With `href`, the whole row is the link's click target. */

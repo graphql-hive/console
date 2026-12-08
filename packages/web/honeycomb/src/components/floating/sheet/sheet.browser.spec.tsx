@@ -1,10 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import { userEvent } from 'vitest/browser';
+import { Button, Input } from '@graphql-hive/honeycomb-primitives';
 import { sheetLabels } from '../../../fixtures/labels';
 import { render } from '../../../testing/render';
 import { Field } from '../../forms/field/field';
-import { Button } from '../../primitives/button/button';
-import { Input } from '../../primitives/input/input';
 import { Sheet } from './sheet';
 
 function Opener({ children }: { children: ReactNode }) {

@@ -2,7 +2,7 @@ export {
   Accordion,
   type AccordionEntry,
   type AccordionProps,
-} from './components/primitives/accordion/accordion';
+} from '@graphql-hive/honeycomb-primitives';
 export {
   ActionList,
   type ActionEntry,
@@ -38,7 +38,7 @@ export {
   type AvatarButtonProps,
   type AvatarProps,
 } from './components/patterns/avatar/avatar';
-export { Banner, type BannerProps } from './components/primitives/banner/banner';
+export { Banner, type BannerProps } from '@graphql-hive/honeycomb-primitives';
 export { Bars, type BarEntry, type BarsProps } from './components/data/bars/bars';
 export {
   BlockEditor,
@@ -64,11 +64,11 @@ export {
   type ButtonAction,
   type ButtonProps,
   type ButtonSplit,
-} from './components/primitives/button/button';
+} from '@graphql-hive/honeycomb-primitives';
 export { Block, type BlockContentProps, type BlockProps } from './components/blocks/block/block';
 export { type BlockSkeletonKind } from './components/blocks/block/block-skeleton';
-export { Card, type CardProps } from './components/primitives/card/card';
-export { Checkbox, type CheckboxProps } from './components/primitives/checkbox/checkbox';
+export { Card, type CardProps } from '@graphql-hive/honeycomb-primitives';
+export { Checkbox, type CheckboxProps } from '@graphql-hive/honeycomb-primitives';
 export {
   ChecksList,
   type CheckEntry,
@@ -78,7 +78,7 @@ export {
   CodeLabel,
   type CodeLabelProps,
   type CodeLabelTone,
-} from './components/data/code-label/code-label';
+} from '@graphql-hive/honeycomb-primitives';
 export {
   CommandMenu,
   type CommandMenuGroup,
@@ -102,7 +102,7 @@ export {
   CountSummary,
   type CountSummaryProps,
 } from './components/blocks/count-summary/count-summary';
-export { Count, type CountProps } from './components/primitives/count/count';
+export { Count, type CountProps } from '@graphql-hive/honeycomb-primitives';
 export {
   Dashboard,
   type DashboardBlock,
@@ -132,7 +132,7 @@ export {
 export { EmptyHive, type EmptyHiveProps } from './components/layouts/empty-state/empty-hive';
 export { EmptyState, type EmptyStateProps } from './components/layouts/empty-state/empty-state';
 export { Explainer, type ExplainerProps } from './components/patterns/explainer/explainer';
-export { Facts, type FactEntry, type FactsProps } from './components/primitives/facts/facts';
+export { Facts, type FactEntry, type FactsProps } from '@graphql-hive/honeycomb-primitives';
 export {
   FeedbackForm,
   type Feedback,
@@ -188,16 +188,21 @@ export {
 } from './components/blocks/getting-started/getting-started';
 export { Grid, type GridProps } from './components/layouts/grid/grid';
 export { Header, headerOffset, type HeaderProps } from './components/navigation/header/header';
-export { Icon, iconNames, type IconName, type IconProps } from './components/foundations/icon/icon';
-export { Input, type InputProps } from './components/primitives/input/input';
-export { Kbd, KeyCombo, type KbdProps, type KeyComboProps } from './components/primitives/kbd/kbd';
+export { Icon, iconNames, type IconName, type IconProps } from '@graphql-hive/honeycomb-primitives';
+export { Input, type InputProps } from '@graphql-hive/honeycomb-primitives';
+export {
+  Kbd,
+  KeyCombo,
+  type KbdProps,
+  type KeyComboProps,
+} from '@graphql-hive/honeycomb-primitives';
 export { Legend, type LegendEntry, type LegendProps } from './components/data/legend/legend';
 export {
   Link,
   type LinkAction,
   type LinkKind,
   type LinkProps,
-} from './components/primitives/link/link';
+} from '@graphql-hive/honeycomb-primitives';
 export { Logo, type LogoProps } from './components/foundations/logo/logo';
 export { MarginNote, type MarginNoteProps } from './components/layouts/margin-note/margin-note';
 export {
@@ -224,7 +229,7 @@ export {
   type MenuSectionHeadProps,
   type MenuSubmenuEntry,
   type MenuSwitchEntry,
-} from './components/floating/menu/menu';
+} from '@graphql-hive/honeycomb-primitives';
 export {
   MenuEmptyState,
   MenuFooter,
@@ -307,7 +312,7 @@ export {
   type PlanUsageProps,
   type PlanUsageRange,
 } from './components/blocks/plan-usage/plan-usage';
-export { Popover, type PopoverProps } from './components/floating/popover/popover';
+export { Popover, type PopoverProps } from '@graphql-hive/honeycomb-primitives';
 export {
   ProjectList,
   type ProjectEntry,
@@ -317,7 +322,7 @@ export {
   RadioGroup,
   type RadioGroupProps,
   type RadioOption,
-} from './components/primitives/radio-group/radio-group';
+} from '@graphql-hive/honeycomb-primitives';
 export {
   ReviewRows,
   type ReviewRowEntry,
@@ -342,10 +347,7 @@ export {
   type SavedFilterListProps,
 } from './components/filters/saved-filter-list/saved-filter-list';
 export { ScrollArea, type ScrollAreaProps } from './components/layouts/scroll-area/scroll-area';
-export {
-  SearchField,
-  type SearchFieldProps,
-} from './components/primitives/search-field/search-field';
+export { SearchField, type SearchFieldProps } from '@graphql-hive/honeycomb-primitives';
 export {
   SearchTrigger,
   type SearchTriggerProps,
@@ -356,13 +358,13 @@ export {
   type PageSectionHeadProps,
   type SectionHeadMenu,
   type SectionHeadProps,
-} from './components/primitives/section-head/section-head';
+} from '@graphql-hive/honeycomb-primitives';
 export {
   SegmentedControl,
   type SegmentedControlOption,
   type SegmentedControlProps,
-} from './components/primitives/segmented-control/segmented-control';
-export { SettingRow, type SettingRowProps } from './components/primitives/setting-row/setting-row';
+} from '@graphql-hive/honeycomb-primitives';
+export { SettingRow, type SettingRowProps } from '@graphql-hive/honeycomb-primitives';
 export { Sheet, type SheetProps } from './components/floating/sheet/sheet';
 export {
   ShortcutsList,
@@ -378,7 +380,7 @@ export {
   type SidebarPage,
   type SidebarProps,
 } from './components/navigation/sidebar/sidebar';
-export { Slider, type SliderProps } from './components/primitives/slider/slider';
+export { Slider, type SliderProps } from '@graphql-hive/honeycomb-primitives';
 export { Sparkline, type SparklineProps } from './components/data/sparkline/sparkline';
 export { Steps, type StepEntry, type StepsProps } from './components/forms/steps/steps';
 export { Stack, type StackProps } from './components/layouts/stack/stack';
@@ -388,7 +390,7 @@ export {
   type StatGroupEntry,
   type StatGroupProps,
 } from './components/blocks/stat-group/stat-group';
-export { Status, type StatusProps } from './components/primitives/status/status';
+export { Status, type StatusProps } from '@graphql-hive/honeycomb-primitives';
 export type { Space } from './styles/space';
 export {
   Table,
@@ -405,8 +407,8 @@ export {
   type SubgraphEntry,
   type SubgraphListProps,
 } from './components/blocks/subgraph-list/subgraph-list';
-export { Tabs, type TabEntry, type TabsProps } from './components/primitives/tabs/tabs';
-export { Tag, type TagProps } from './components/primitives/tag/tag';
+export { Tabs, type TabEntry, type TabsProps } from '@graphql-hive/honeycomb-primitives';
+export { Tag, type TagProps } from '@graphql-hive/honeycomb-primitives';
 export {
   TargetList,
   type TargetEntry,
@@ -417,8 +419,8 @@ export {
   type TextProps,
   type TextTone,
   type TextVariant,
-} from './components/primitives/text/text';
-export { Textarea, type TextareaProps } from './components/primitives/textarea/textarea';
+} from '@graphql-hive/honeycomb-primitives';
+export { Textarea, type TextareaProps } from '@graphql-hive/honeycomb-primitives';
 export {
   TicketList,
   type TicketEntry,
@@ -443,13 +445,13 @@ export {
   type ToastProviderProps,
   type ToastTone,
 } from './components/floating/toast/toast';
-export { Toggle, type ToggleProps } from './components/primitives/toggle/toggle';
+export { Toggle, type ToggleProps } from '@graphql-hive/honeycomb-primitives';
 export {
   TokenList,
   type TokenEntry,
   type TokenListProps,
 } from './components/blocks/token-list/token-list';
-export { Tooltip, type TooltipProps } from './components/floating/tooltip/tooltip';
+export { Tooltip, type TooltipProps } from '@graphql-hive/honeycomb-primitives';
 export {
   UserMenu,
   type UserMenuOrganization,

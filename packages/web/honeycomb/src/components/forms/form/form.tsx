@@ -1,6 +1,5 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
-import { Banner } from '../../primitives/banner/banner';
-import { Button, type ButtonAction } from '../../primitives/button/button';
+import { Banner, Button, type ButtonAction } from '@graphql-hive/honeycomb-primitives';
 import { formStyles } from './form.css';
 
 /** A button at the end of a form. With `submit` it sends the form, as Enter in a field does. */

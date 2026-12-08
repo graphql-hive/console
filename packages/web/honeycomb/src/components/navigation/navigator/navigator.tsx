@@ -13,27 +13,30 @@ import {
 } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
-import { useShortcut } from '../../../hooks/use-shortcut';
 import {
+  Count,
+  Icon,
+  isPlainClick,
   ItemEnd,
+  KeyCombo,
+  Link,
   MenuDivider,
   MenuSectionHead,
   rowAttributes,
   RowContent,
+  rowElement,
+  SearchField,
+  type LinkProps,
   type MenuItemAction,
+  type RowLink,
   type RowProps,
-} from '../../floating/menu/menu';
+} from '@graphql-hive/honeycomb-primitives';
+import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
+import { useShortcut } from '../../../hooks/use-shortcut';
 import { MenuEmptyState, MenuFooter } from '../../floating/menu/menu-panel';
-import { Icon } from '../../foundations/icon/icon';
 import { Scroller } from '../../layouts/scroll-area/scroll-area';
 import { Avatar } from '../../patterns/avatar/avatar';
-import { Count } from '../../primitives/count/count';
-import { KeyCombo } from '../../primitives/kbd/kbd';
-import { Link, type LinkProps } from '../../primitives/link/link';
-import { isPlainClick, rowElement, type RowLink } from '../../primitives/link/row-link';
-import { SearchField } from '../../primitives/search-field/search-field';
 import { countPins, PinsView, type NavigatorPins } from './pins';
-import { floatingStyles } from '../../floating/floating/floating.css';
 import { navigatorStyles } from './navigator.css';
 
 export type NavigatorGraph = RowLink & {

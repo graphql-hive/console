@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { space } from '@graphql-hive/design-tokens';
+import { Button } from '@graphql-hive/honeycomb-primitives';
 import {
   ActivityPanel,
   type ActivityFilter,
@@ -22,7 +23,6 @@ import { SearchTrigger } from '../components/navigation/search-trigger/search-tr
 import { Sidebar } from '../components/navigation/sidebar/sidebar';
 import { UserMenu, type UserMenuTheme } from '../components/navigation/user-menu/user-menu';
 import { AvatarButton } from '../components/patterns/avatar/avatar';
-import { Button } from '../components/primitives/button/button';
 import { contexts, links, organizations, user } from '../fixtures/account';
 import { activityFor, attentionCount, destinations } from '../fixtures/activity';
 import {

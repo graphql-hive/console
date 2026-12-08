@@ -6,16 +6,19 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import { rowAttributes, RowContent } from '../../floating/menu/menu';
+import {
+  Button,
+  CheckboxMark,
+  Icon,
+  Input,
+  rowAttributes,
+  RowContent,
+  SearchField,
+  Slider,
+} from '@graphql-hive/honeycomb-primitives';
+import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
 import { Field } from '../../forms/field/field';
-import { Icon } from '../../foundations/icon/icon';
 import { Scroller } from '../../layouts/scroll-area/scroll-area';
-import { Button } from '../../primitives/button/button';
-import { CheckboxMark } from '../../primitives/checkbox/checkbox-mark';
-import { Input } from '../../primitives/input/input';
-import { SearchField } from '../../primitives/search-field/search-field';
-import { Slider } from '../../primitives/slider/slider';
-import { menuStyles } from '../../floating/menu/menu.css';
 import { filterPanelStyles } from './filter-panel.css';
 
 export type FilterOption = {

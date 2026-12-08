@@ -10,8 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type Ref,
 } from 'react';
-import { Icon } from '../../../foundations/icon/icon';
-import type { CardProps } from '../../../primitives/card/card';
+import { Icon, type CardProps } from '@graphql-hive/honeycomb-primitives';
 import { dashboardStyles as styles } from './dashboard.css';
 
 /** How much of a row a block takes: a quarter, a half, three quarters or all of it. */

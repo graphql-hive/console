@@ -1,5 +1,5 @@
+import type { MenuItems } from '@graphql-hive/honeycomb-primitives';
 import type { TableColumn } from '../components/data/table/table';
-import type { MenuItems } from '../components/floating/menu/menu';
 import { formatCompact } from './charts';
 import { formatLatency, insightsOperations, type InsightsOperation } from './insights';
 

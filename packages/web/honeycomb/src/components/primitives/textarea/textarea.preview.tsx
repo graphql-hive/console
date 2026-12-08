@@ -1,7 +1,7 @@
 import { createPreview, type NavPath } from 'react-foundry';
+import { Textarea } from '@graphql-hive/honeycomb-primitives';
 import { Field } from '../../forms/field/field';
 import { Stack } from '../../layouts/stack/stack';
-import { Textarea } from './textarea';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Textarea';

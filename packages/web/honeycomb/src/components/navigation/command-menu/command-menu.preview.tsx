@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Text } from '@graphql-hive/honeycomb-primitives';
 import { commandMenuLabels } from '../../../fixtures/labels';
 import { search, startingPins } from '../../../fixtures/search';
-import { Text } from '../../primitives/text/text';
 import { SearchTrigger } from '../search-trigger/search-trigger';
 import { CommandMenu } from './command-menu';
 import { foundationsStyles } from '../../../foundations/foundations.css';

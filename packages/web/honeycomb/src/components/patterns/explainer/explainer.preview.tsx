@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Button } from '@graphql-hive/honeycomb-primitives';
 import { dismissLabel, newLabel } from '../../../fixtures/labels';
 import { Stack } from '../../layouts/stack/stack';
-import { Button } from '../../primitives/button/button';
 import { Explainer } from './explainer';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 

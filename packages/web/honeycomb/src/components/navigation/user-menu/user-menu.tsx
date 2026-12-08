@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { Menu, type MenuEntry } from '../../floating/menu/menu';
+import { Menu, type MenuEntry } from '@graphql-hive/honeycomb-primitives';
 
 export type UserMenuTheme = 'light' | 'dark' | 'system';
 

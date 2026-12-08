@@ -10,17 +10,25 @@ import {
   type PointerEvent,
   type ReactElement,
 } from 'react';
+import {
+  Button,
+  Count,
+  Icon,
+  isPlainClick,
+  ItemEnd,
+  Menu,
+  rowAttributes,
+  RowContent,
+  rowElement,
+  SegmentedControl,
+  Tooltip,
+  type IconName,
+  type RowLink,
+} from '@graphql-hive/honeycomb-primitives';
+import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
 import { Dialog } from '../../floating/dialog/dialog';
-import { ItemEnd, Menu, rowAttributes, RowContent } from '../../floating/menu/menu';
 import { MenuEmptyState, MenuFooter } from '../../floating/menu/menu-panel';
-import { Tooltip } from '../../floating/tooltip/tooltip';
-import { Icon, type IconName } from '../../foundations/icon/icon';
 import { Scroller } from '../../layouts/scroll-area/scroll-area';
-import { Button } from '../../primitives/button/button';
-import { Count } from '../../primitives/count/count';
-import { isPlainClick, rowElement, type RowLink } from '../../primitives/link/row-link';
-import { SegmentedControl } from '../../primitives/segmented-control/segmented-control';
-import { menuStyles } from '../../floating/menu/menu.css';
 import { navigatorStyles } from './navigator.css';
 import { pinsStyles } from './pins.css';
 

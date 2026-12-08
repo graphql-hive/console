@@ -1,5 +1,5 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { CodeLabel } from './code-label';
+import { CodeLabel } from '@graphql-hive/honeycomb-primitives';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 import { dataPreviewStyles } from '../stat/stat.preview.css';
 

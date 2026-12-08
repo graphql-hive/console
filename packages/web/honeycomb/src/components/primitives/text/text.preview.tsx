@@ -1,5 +1,5 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Text, type TextVariant } from './text';
+import { Text, type TextVariant } from '@graphql-hive/honeycomb-primitives';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Text';

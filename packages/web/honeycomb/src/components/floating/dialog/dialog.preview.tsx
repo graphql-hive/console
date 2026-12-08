@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Button, Input } from '@graphql-hive/honeycomb-primitives';
 import { Field } from '../../forms/field/field';
 import { Form } from '../../forms/form/form';
-import { Button } from '../../primitives/button/button';
-import { Input } from '../../primitives/input/input';
 import { Dialog } from './dialog';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 

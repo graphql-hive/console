@@ -1,8 +1,12 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
-import { Icon, type IconName } from '../../foundations/icon/icon';
-import { Button } from '../../primitives/button/button';
-import { ActionLink, type LinkAction } from '../../primitives/link/link';
-import { Tag } from '../../primitives/tag/tag';
+import {
+  ActionLink,
+  Button,
+  Icon,
+  Tag,
+  type IconName,
+  type LinkAction,
+} from '@graphql-hive/honeycomb-primitives';
 import { explainerStyles } from './explainer.css';
 
 export type ExplainerProps = {

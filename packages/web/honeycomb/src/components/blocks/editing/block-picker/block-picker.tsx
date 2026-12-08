@@ -6,23 +6,24 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import { MenuSectionHead, RowContent } from '../../../floating/menu/menu';
-import { MenuEmptyState, MenuFooter } from '../../../floating/menu/menu-panel';
-import type { IconName } from '../../../foundations/icon/icon';
-import { Scroller } from '../../../layouts/scroll-area/scroll-area';
-import { Button } from '../../../primitives/button/button';
-import { SearchField } from '../../../primitives/search-field/search-field';
 import {
+  Button,
+  MenuSectionHead,
+  RowContent,
+  SearchField,
   SegmentedControl,
+  type IconName,
   type SegmentedControlOption,
-} from '../../../primitives/segmented-control/segmented-control';
+} from '@graphql-hive/honeycomb-primitives';
+import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
+import { MenuEmptyState, MenuFooter } from '../../../floating/menu/menu-panel';
+import { Scroller } from '../../../layouts/scroll-area/scroll-area';
 import {
   EditorChoice,
   EditorTarget,
   type BlockEditorChoice,
   type BlockEditorTarget,
 } from '../block-editor/block-editor';
-import { menuStyles } from '../../../floating/menu/menu.css';
 import { blockPickerStyles as styles } from './block-picker.css';
 
 /** One block that can go on the dashboard. */

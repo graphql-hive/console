@@ -1,7 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { iconNames } from '../../foundations/icon/icon';
+import { iconNames, Tag } from '@graphql-hive/honeycomb-primitives';
 import { Row } from '../../layouts/row/row';
-import { Tag } from './tag';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Tag';

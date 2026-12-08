@@ -1,10 +1,10 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { dotStyles } from '@graphql-hive/honeycomb-primitives/styles/dot.css';
+import { edge } from '@graphql-hive/honeycomb-primitives/styles/edge';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { steadyTransition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style, styleVariants } from '@vanilla-extract/css';
-import { edge } from '../../../styles/edge';
-import { layered } from '../../../styles/layered';
-import { steadyTransition } from '../../../styles/motion';
-import { dotStyles } from '../../../styles/dot.css';
-import { resetStyles } from '../../../styles/reset.css';
 
 const gap = vars.space[2];
 

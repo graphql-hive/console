@@ -1,7 +1,6 @@
 import { createPreview, type NavPath } from 'react-foundry';
+import { Link, Text } from '@graphql-hive/honeycomb-primitives';
 import { Stack } from '../../layouts/stack/stack';
-import { Text } from '../text/text';
-import { Link } from './link';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Link';

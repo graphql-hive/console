@@ -1,5 +1,19 @@
 import { useId, useState, type ReactElement, type ReactNode } from 'react';
 import {
+  ActionLink,
+  Button,
+  Icon,
+  Input,
+  Popover,
+  RowContent,
+  SegmentedControl,
+  Toggle,
+  type IconName,
+  type LinkAction,
+  type SegmentedControlOption,
+} from '@graphql-hive/honeycomb-primitives';
+import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
+import {
   FilterPanel,
   type FilterPanelSingleProps,
 } from '../../../filters/filter-panel/filter-panel';
@@ -7,20 +21,8 @@ import {
   SavedFilterList,
   type SavedFilterListProps,
 } from '../../../filters/saved-filter-list/saved-filter-list';
-import { RowContent } from '../../../floating/menu/menu';
-import { Popover } from '../../../floating/popover/popover';
 import { Field } from '../../../forms/field/field';
-import { Icon, type IconName } from '../../../foundations/icon/icon';
 import { DropdownButton } from '../../../navigation/dropdown-button/dropdown-button';
-import { Button } from '../../../primitives/button/button';
-import { Input } from '../../../primitives/input/input';
-import { ActionLink, type LinkAction } from '../../../primitives/link/link';
-import {
-  SegmentedControl,
-  type SegmentedControlOption,
-} from '../../../primitives/segmented-control/segmented-control';
-import { Toggle } from '../../../primitives/toggle/toggle';
-import { menuStyles } from '../../../floating/menu/menu.css';
 import { fieldStyles } from '../../../forms/field/field.css';
 import { blockEditorStyles as styles } from './block-editor.css';
 

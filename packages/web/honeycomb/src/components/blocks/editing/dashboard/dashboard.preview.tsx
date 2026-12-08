@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Button, Text } from '@graphql-hive/honeycomb-primitives';
 import {
   dashboardBlockMenu,
   defaultDashboard,
@@ -7,8 +8,6 @@ import {
   type DashboardPlacement,
 } from '../../../../fixtures/dashboard';
 import { blockLabels, dashboardLabels, dashboardText } from '../../../../fixtures/labels';
-import { Button } from '../../../primitives/button/button';
-import { Text } from '../../../primitives/text/text';
 import { Block } from '../../block/block';
 import { Dashboard } from './dashboard';
 import { dashboardPreviewStyles as styles } from './dashboard.preview.css';

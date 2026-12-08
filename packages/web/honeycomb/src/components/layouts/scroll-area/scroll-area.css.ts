@@ -1,9 +1,9 @@
 import { vars } from '@graphql-hive/design-tokens';
+import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
-import { focusRing } from '../../../styles/focus';
-import { layered } from '../../../styles/layered';
-import { transition } from '../../../styles/motion';
-import { resetStyles } from '../../../styles/reset.css';
 
 const root = style([
   resetStyles.box,

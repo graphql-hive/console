@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from 'react';
+import { Text } from '@graphql-hive/honeycomb-primitives';
 import {
   DateRangeMenu,
   type DateRangeText,
@@ -10,7 +11,6 @@ import { SaveFilterPanel } from '../components/filters/save-filter-panel/save-fi
 import { SavedFilterList } from '../components/filters/saved-filter-list/saved-filter-list';
 import { ToastProvider, useToast } from '../components/floating/toast/toast';
 import { ControlsRow } from '../components/layouts/controls-row/controls-row';
-import { Text } from '../components/primitives/text/text';
 import {
   oldestDay,
   rangeErrors,

@@ -1,8 +1,7 @@
 import { forwardRef, useRef, type ReactNode } from 'react';
 import { Button as BaseButton } from '@base-ui/react/button';
+import { Icon, KeyCombo } from '@graphql-hive/honeycomb-primitives';
 import { useShortcut } from '../../../hooks/use-shortcut';
-import { Icon } from '../../foundations/icon/icon';
-import { KeyCombo } from '../../primitives/kbd/kbd';
 import { searchTriggerStyles } from './search-trigger.css';
 
 export type SearchTriggerProps = Omit<BaseButton.Props, 'className' | 'style' | 'children'> & {

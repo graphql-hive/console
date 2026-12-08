@@ -2,11 +2,16 @@ import { useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { useRender } from '@base-ui/react/use-render';
 import { space } from '@graphql-hive/design-tokens';
-import { ItemEnd, MenuDivider, RowContent } from '../../floating/menu/menu';
-import { Icon, type IconName } from '../../foundations/icon/icon';
-import { ToggleMark } from '../../primitives/toggle/toggle-mark';
-import { floatingStyles } from '../../floating/floating/floating.css';
-import { menuStyles } from '../../floating/menu/menu.css';
+import {
+  Icon,
+  ItemEnd,
+  MenuDivider,
+  RowContent,
+  ToggleMark,
+  type IconName,
+} from '@graphql-hive/honeycomb-primitives';
+import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
+import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
 import { filterMenuStyles } from './filter-menu.css';
 
 type RowBase = {

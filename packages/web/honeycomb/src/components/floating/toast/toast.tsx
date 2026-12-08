@@ -1,6 +1,6 @@
 import { useMemo, type ReactElement, type ReactNode } from 'react';
 import { Toast as BaseToast } from '@base-ui/react/toast';
-import { Button } from '../../primitives/button/button';
+import { Button } from '@graphql-hive/honeycomb-primitives';
 import { toastStyles } from './toast.css';
 
 export type ToastTone = 'success' | 'danger' | 'neutral';

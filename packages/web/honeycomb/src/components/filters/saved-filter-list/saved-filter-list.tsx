@@ -1,8 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
 import type { useRender } from '@base-ui/react/use-render';
-import { RowContent } from '../../floating/menu/menu';
+import { RowContent } from '@graphql-hive/honeycomb-primitives';
+import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
 import { FilterMenuList } from '../filter-menu/filter-menu';
-import { menuStyles } from '../../floating/menu/menu.css';
 import { savedFilterListStyles } from './saved-filter-list.css';
 
 export type SavedFilterEntry = {

@@ -1,6 +1,6 @@
 import { vars } from '@graphql-hive/design-tokens';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { styleVariants } from '@vanilla-extract/css';
-import { layered } from '../../../styles/layered';
 
 const colors = {
   accent: vars.accent.line,

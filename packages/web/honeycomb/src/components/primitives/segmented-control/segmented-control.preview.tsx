@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
+import { SegmentedControl, Text } from '@graphql-hive/honeycomb-primitives';
 import { Stack } from '../../layouts/stack/stack';
-import { Text } from '../text/text';
-import { SegmentedControl } from './segmented-control';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/SegmentedControl';

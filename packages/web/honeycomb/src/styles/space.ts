@@ -1,6 +1,6 @@
 import { vars } from '@graphql-hive/design-tokens';
+import { layersStyles } from '@graphql-hive/honeycomb-primitives/styles/layers.css';
 import type { StyleRule } from '@vanilla-extract/css';
-import { layersStyles } from './layers.css';
 
 /** A step of the spacing scale: 1 is 4px, 1.5 is 6px, 12 is 48px. */
 export type Space = keyof typeof vars.space;

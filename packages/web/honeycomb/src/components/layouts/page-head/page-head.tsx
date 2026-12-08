@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Link, type LinkProps } from '../../primitives/link/link';
+import { Link, type LinkProps } from '@graphql-hive/honeycomb-primitives';
 import { pageHeadStyles } from './page-head.css';
 
 export type PageHeadProps = {

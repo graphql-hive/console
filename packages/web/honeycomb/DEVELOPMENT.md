@@ -8,8 +8,21 @@ where most of the rules below come from: plain props, its own reset, its own cas
 assumptions.
 
 ```
-design-tokens  ->  honeycomb  ->  apiary, web/app
+design-tokens  ->  honeycomb-primitives  ->  apiary  ->  honeycomb  ->  web/app
 ```
+
+## The primitives package
+
+The primitives, Icon, Tooltip, Popover, Menu, CodeLabel and the style helpers they use live in
+`@graphql-hive/honeycomb-primitives` (`packages/web/honeycomb-primitives`). Apiary builds on them,
+and honeycomb builds on Apiary, so the primitives can't sit in honeycomb without a cycle.
+
+- Honeycomb re-exports every primitive from `src/index.ts`. Hosts keep importing from honeycomb.
+- Inside honeycomb, import components from `@graphql-hive/honeycomb-primitives` and style helpers by
+  path, such as `@graphql-hive/honeycomb-primitives/styles/layered`.
+- A primitive's previews and docs page stay here, in the folder the component used to be in, because
+  previews use Stack, Row and the preview styles. The primitives package has no foundry.
+- Nothing in the primitives package imports honeycomb or Apiary.
 
 ## Commands
 
@@ -192,8 +205,9 @@ const Tag = ({ tone }: TagProps) => <span className={tagStyles.tag({ tone })} />
 ### Cascade layers
 
 All honeycomb CSS sits in the global layers `hc.reset`, `hc.base` and `hc.components`, declared in
-that order in `styles/layers.css.ts`. The names are global so a host can place `hc` among its own
-layers. Unlayered host CSS wins over all of it, which is what lets a consumer restyle a component.
+that order in `../honeycomb-primitives/src/styles/layers.css.ts`. The names are global so a host can
+place `hc` among its own layers. Unlayered host CSS wins over all of it, which is what lets a
+consumer restyle a component.
 
 - Every component rule goes through `layered()` (or `'@layer': { [layersStyles.components]: ... }`),
   in the base and in every variant. A rule left unlayered beats every layered one, including the
@@ -215,7 +229,7 @@ inherited color and font. Put it first in the `style([...])` or recipe `base` ar
 - Sizes specific to one component (a control's height, a minimum width) are written in `rem`.
   Hairlines, outlines and shadow offsets are `px`.
 
-### Shared helpers (`src/styles/`)
+### Shared helpers (`../honeycomb-primitives/src/styles/`, with `space` and `skeleton` in `src/styles/`)
 
 | Helper                       | Use                                                                                                                     |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -277,7 +291,8 @@ its content lines up with a tray or open card beside it.
 
 There is no icon package (lint bans `@phosphor-icons/**` and `lucide-react`). The icons are the
 `Icon / <name>` components on the **Components / Foundations** page of the Cnsl_26 Figma file
-(`MwW8L0WcuLCuiDhlU5X0fF`), kept as path data in `src/components/foundations/icon/glyphs.ts`.
+(`MwW8L0WcuLCuiDhlU5X0fF`), kept as path data in
+`../honeycomb-primitives/src/components/foundations/icon/glyphs.ts`.
 
 To add or change one:
 
@@ -285,12 +300,11 @@ To add or change one:
    pull throws on anything else.
 2. Run `JSON.stringify(await pullIcons())` with the contents of `figma/pull-icons.js` inside the
    file, through the Figma MCP server or a plugin console.
-3. Write the result into `src/components/foundations/icon/glyphs.ts`, keeping the header and the
-   name order. `IconName` and `iconNames` follow from it.
+3. Write the result into that `glyphs.ts`, keeping the header and the name order. `IconName` and
+   `iconNames` follow from it.
 
-Most glyphs are Phosphor Icons (Regular), which is why
-`src/components/foundations/icon/LICENSE-phosphor.txt` ships beside them. Icons fill with
-`currentColor` and are sized in rem: 16 by default, 12 in small places.
+Most glyphs are Phosphor Icons (Regular), which is why `LICENSE-phosphor.txt` ships beside them.
+Icons fill with `currentColor` and are sized in rem: 16 by default, 12 in small places.
 
 ## Fonts
 
@@ -302,8 +316,9 @@ without depending on honeycomb. See the design-tokens `DEVELOPMENT.md`.
 A list block (`ProjectList`, `ChecksList`) builds its rows from shared parts, so a change to how
 rows link, hover or divide is made once:
 
-- The row's name is `RowTitle` (`src/components/primitives/link/row-title.ts`). With `href` it is
-  the link, the whole row is its click target, the name underlines on hover and the focus ring goes
+- The row's name is `RowTitle`
+  (`../honeycomb-primitives/src/components/primitives/link/row-title.ts`). With `href` it is the
+  link, the whole row is its click target, the name underlines on hover and the focus ring goes
   around the row. The row is `position: relative`. `variant` picks the text style.
 - The entry type is `RowLink & { ... }`, so every list takes `href` and `render` the same way.
 - The list is `listStyles.list` and the row composes `listStyles.rule`, or the list adds

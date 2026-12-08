@@ -1,0 +1,39 @@
+{
+  "name": "@graphql-hive/honeycomb-primitives",
+  "version": "0.0.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/graphql-hive/console",
+    "directory": "packages/web/honeycomb-primitives"
+  },
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "@base-ui/react": "catalog:",
+    "@graphql-hive/design-tokens": "workspace:*",
+    "@vanilla-extract/css": "catalog:",
+    "@vanilla-extract/recipes": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "sideEffects": [
+    "**/*.css",
+    "**/*.css.ts"
+  ]
+}

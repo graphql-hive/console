@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Text } from '@graphql-hive/honeycomb-primitives';
 import { navigatorLabels } from '../../../fixtures/labels';
 import { usePins } from '../../../fixtures/pins';
 import { docs, memberships, projectsOf } from '../../../fixtures/places';
-import { Text } from '../../primitives/text/text';
 import { ContextButton } from '../context-button/context-button';
 import { Navigator, type NavigatorPlace, type NavigatorView } from './navigator';
 import { foundationsStyles } from '../../../foundations/foundations.css';

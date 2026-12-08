@@ -1,6 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Text } from '@graphql-hive/honeycomb-primitives';
 import { Sidebar } from '../components/navigation/sidebar/sidebar';
-import { Text } from '../components/primitives/text/text';
 import { sidebarLabels } from '../fixtures/labels';
 import type { Scope } from '../fixtures/navigation';
 import { usePlace } from '../fixtures/use-place';

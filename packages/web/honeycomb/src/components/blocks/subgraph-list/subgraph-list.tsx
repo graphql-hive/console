@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
-import type { RowLink } from '../../primitives/link/row-link';
-import { RowTitle } from '../../primitives/link/row-title';
-import { listStyles } from '../../../styles/list.css';
+import { RowTitle, type RowLink } from '@graphql-hive/honeycomb-primitives';
+import { listStyles } from '@graphql-hive/honeycomb-primitives/styles/list.css';
 import { subgraphListStyles } from './subgraph-list.css';
 
 /** With `href`, the whole row is the link's click target. */

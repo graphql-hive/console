@@ -1,8 +1,7 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { iconNames, Input } from '@graphql-hive/honeycomb-primitives';
 import { Field } from '../../forms/field/field';
-import { iconNames } from '../../foundations/icon/icon';
 import { Stack } from '../../layouts/stack/stack';
-import { Input } from './input';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Input';

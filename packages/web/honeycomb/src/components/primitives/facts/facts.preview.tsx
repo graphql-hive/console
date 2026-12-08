@@ -1,6 +1,5 @@
 import { createPreview, type NavPath } from 'react-foundry';
-import { Card } from '../card/card';
-import { Facts } from './facts';
+import { Card, Facts } from '@graphql-hive/honeycomb-primitives';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Facts';

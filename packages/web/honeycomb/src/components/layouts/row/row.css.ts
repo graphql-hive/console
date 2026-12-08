@@ -1,7 +1,7 @@
+import { layersStyles } from '@graphql-hive/honeycomb-primitives/styles/layers.css';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { recipe } from '@vanilla-extract/recipes';
 import { gapVariants } from '../../../styles/space';
-import { layersStyles } from '../../../styles/layers.css';
-import { resetStyles } from '../../../styles/reset.css';
 
 export const rowStyles = {
   row: recipe({

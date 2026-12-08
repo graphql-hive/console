@@ -1,6 +1,10 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Icon } from '../../foundations/icon/icon';
-import { ActionLink, type LinkAction, type LinkKind } from '../../primitives/link/link';
+import {
+  ActionLink,
+  Icon,
+  type LinkAction,
+  type LinkKind,
+} from '@graphql-hive/honeycomb-primitives';
 import { Block } from '../block/block';
 import { gettingStartedStyles } from './getting-started.css';
 

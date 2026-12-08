@@ -9,19 +9,22 @@ import {
 } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import {
+  Icon,
+  isPlainClick,
   ItemEnd,
+  Kbd,
   MenuSectionHead,
   rowAttributes,
   RowContent,
+  rowElement,
+  type IconName,
   type MenuItemAction,
-} from '../../floating/menu/menu';
+  type RowLink,
+} from '@graphql-hive/honeycomb-primitives';
+import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { MenuEmptyState, MenuFooter, MenuSkeletonRow } from '../../floating/menu/menu-panel';
-import { Icon, type IconName } from '../../foundations/icon/icon';
 import { Scroller } from '../../layouts/scroll-area/scroll-area';
-import { Kbd } from '../../primitives/kbd/kbd';
-import { isPlainClick, rowElement, type RowLink } from '../../primitives/link/row-link';
 import { MenuTabs } from '../menu-tabs/menu-tabs';
-import { floatingStyles } from '../../floating/floating/floating.css';
 import { commandMenuStyles } from './command-menu.css';
 
 export type CommandMenuItem = RowLink & {

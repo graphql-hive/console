@@ -1,16 +1,15 @@
 import { useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
+import { Button, Input } from '@graphql-hive/honeycomb-primitives';
+import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { Field } from '../../forms/field/field';
-import { Button } from '../../primitives/button/button';
-import { Input } from '../../primitives/input/input';
 import {
   DateRangeCalendar,
   type DateRangeCalendarProps,
   type DateRangeDays,
 } from '../date-range-calendar/date-range-calendar';
 import { FilterPanel, type FilterPanelSearch } from '../filter-panel/filter-panel';
-import { floatingStyles } from '../../floating/floating/floating.css';
 import { dateRangeMenuStyles as styles } from './date-range-menu.css';
 
 /** A range as text: dates, or date math such as "now-7d" and "now". */

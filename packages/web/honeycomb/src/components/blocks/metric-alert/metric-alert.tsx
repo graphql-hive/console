@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Status, type StatusProps } from '../../primitives/status/status';
+import { Status, type StatusProps } from '@graphql-hive/honeycomb-primitives';
 import { metricAlertStyles } from './metric-alert.css';
 
 type Tone = NonNullable<StatusProps['tone']>;

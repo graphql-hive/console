@@ -1,11 +1,11 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
+import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
-import { focusRing } from '../../../styles/focus';
-import { layered } from '../../../styles/layered';
-import { transition } from '../../../styles/motion';
-import { truncate } from '../../../styles/truncate';
-import { resetStyles } from '../../../styles/reset.css';
 
 const columns = 'var(--hc-table-columns)';
 

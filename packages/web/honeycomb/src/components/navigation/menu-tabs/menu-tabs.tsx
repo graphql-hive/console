@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
-import { Count } from '../../primitives/count/count';
+import { Count } from '@graphql-hive/honeycomb-primitives';
 import { menuTabsStyles } from './menu-tabs.css';
 
 export type MenuTabsProps<Value extends string> = {

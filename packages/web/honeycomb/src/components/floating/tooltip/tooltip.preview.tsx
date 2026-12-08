@@ -1,7 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Button, Tooltip } from '@graphql-hive/honeycomb-primitives';
 import { Row } from '../../layouts/row/row';
-import { Button } from '../../primitives/button/button';
-import { Tooltip } from './tooltip';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Floating/Tooltip';

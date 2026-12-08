@@ -9,14 +9,16 @@ import {
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import type { useRender } from '@base-ui/react/use-render';
 import { space } from '@graphql-hive/design-tokens';
+import {
+  Button,
+  MenuSectionHead,
+  Tooltip,
+  type IconName,
+} from '@graphql-hive/honeycomb-primitives';
+import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { isPlainShortcut, useShortcut } from '../../../hooks/use-shortcut';
-import { MenuSectionHead } from '../../floating/menu/menu';
-import { Tooltip } from '../../floating/tooltip/tooltip';
-import type { IconName } from '../../foundations/icon/icon';
 import { Scroller } from '../../layouts/scroll-area/scroll-area';
-import { Button } from '../../primitives/button/button';
 import { SidebarItem, SidebarPageItem } from './sidebar-item';
-import { floatingStyles } from '../../floating/floating/floating.css';
 import { sidebarStyles } from './sidebar.css';
 
 type Destination = {

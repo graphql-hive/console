@@ -1,5 +1,5 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { iconNames } from '../../foundations/icon/icon';
+import { iconNames } from '@graphql-hive/honeycomb-primitives';
 import { SidebarItem, SidebarPageItem } from './sidebar-item';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 import { sidebarPreviewStyles } from './sidebar.preview.css';

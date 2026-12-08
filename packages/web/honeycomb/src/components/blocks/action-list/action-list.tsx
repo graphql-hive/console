@@ -1,9 +1,13 @@
 import type { ReactElement, ReactNode } from 'react';
-import { RowContent } from '../../floating/menu/menu';
-import { Icon, type IconName } from '../../foundations/icon/icon';
-import { rowElement, type RowLink } from '../../primitives/link/row-link';
-import type { StatusProps } from '../../primitives/status/status';
-import { listStyles } from '../../../styles/list.css';
+import {
+  Icon,
+  RowContent,
+  rowElement,
+  type IconName,
+  type RowLink,
+  type StatusProps,
+} from '@graphql-hive/honeycomb-primitives';
+import { listStyles } from '@graphql-hive/honeycomb-primitives/styles/list.css';
 import { actionListStyles } from './action-list.css';
 
 /** A row is a link with `href` or `render`, a button with `onClick`, and plain text with neither. */

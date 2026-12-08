@@ -1,10 +1,15 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Card, type CardProps } from '../../primitives/card/card';
-import { Link, type LinkProps } from '../../primitives/link/link';
-import { SectionHead, type SectionHeadProps } from '../../primitives/section-head/section-head';
-import { Tag } from '../../primitives/tag/tag';
+import {
+  Card,
+  Link,
+  SectionHead,
+  Tag,
+  type CardProps,
+  type LinkProps,
+  type SectionHeadProps,
+} from '@graphql-hive/honeycomb-primitives';
+import { revealScope } from '@graphql-hive/honeycomb-primitives/components/primitives/section-head/section-head.css';
 import { BlockSkeleton, type BlockSkeletonKind } from './block-skeleton';
-import { revealScope } from '../../primitives/section-head/section-head.css';
 import { blockStyles } from './block.css';
 
 export type BlockContentProps = Pick<

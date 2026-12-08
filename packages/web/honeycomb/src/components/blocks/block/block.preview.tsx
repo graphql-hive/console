@@ -1,10 +1,10 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import { clientShares, trafficStats } from '../../../fixtures/insights';
 import { blockLabels, cardStyleOptions } from '../../../fixtures/labels';
 import { Bars } from '../../data/bars/bars';
 import { Grid } from '../../layouts/grid/grid';
-import { SegmentedControl } from '../../primitives/segmented-control/segmented-control';
 import { StatGroup } from '../stat-group/stat-group';
 import { Block, type BlockProps } from './block';
 import { foundationsStyles } from '../../../foundations/foundations.css';

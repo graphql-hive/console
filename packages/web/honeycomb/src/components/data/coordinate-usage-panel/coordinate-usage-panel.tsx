@@ -1,9 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
+import { CodeLabel, Link, SectionHead, type LinkProps } from '@graphql-hive/honeycomb-primitives';
 import { MenuEmptyState } from '../../floating/menu/menu-panel';
-import { Link, type LinkProps } from '../../primitives/link/link';
-import { SectionHead } from '../../primitives/section-head/section-head';
 import { Bars, type BarEntry } from '../bars/bars';
-import { CodeLabel } from '../code-label/code-label';
 import { OperationList, type OperationEntry } from '../operation-list/operation-list';
 import { Stat } from '../stat/stat';
 import { coordinateUsagePanelStyles as styles } from './coordinate-usage-panel.css';

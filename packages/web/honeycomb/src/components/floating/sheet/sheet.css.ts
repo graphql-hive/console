@@ -1,8 +1,8 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { steadyTransition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
-import { layered } from '../../../styles/layered';
-import { steadyTransition } from '../../../styles/motion';
-import { resetStyles } from '../../../styles/reset.css';
 
 // Figma keeps the sheet 16px from the window's edges and draws it 540px wide.
 const inset = vars.space[4];

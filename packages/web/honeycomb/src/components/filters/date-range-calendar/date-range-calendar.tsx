@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { DayPicker, type DayPickerProps } from 'react-day-picker';
-import { Icon } from '../../foundations/icon/icon';
+import { Icon } from '@graphql-hive/honeycomb-primitives';
 import { dateRangeCalendarStyles as styles } from './date-range-calendar.css';
 
 export type DateRangeCalendarLabels = {

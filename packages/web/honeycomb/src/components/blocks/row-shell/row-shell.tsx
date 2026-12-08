@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
-import { Card } from '../../primitives/card/card';
+import { Card } from '@graphql-hive/honeycomb-primitives';
+import { revealScope } from '@graphql-hive/honeycomb-primitives/components/primitives/section-head/section-head.css';
 import { BlockContent, type BlockContentProps } from '../block/block';
-import { revealScope } from '../../primitives/section-head/section-head.css';
 import { blockStyles } from '../block/block.css';
 import { rowShellStyles } from './row-shell.css';
 

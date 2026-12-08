@@ -1,9 +1,9 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { edge } from '@graphql-hive/honeycomb-primitives/styles/edge';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
-import { edge } from '../../../../styles/edge';
-import { layered } from '../../../../styles/layered';
-import { transition } from '../../../../styles/motion';
-import { resetStyles } from '../../../../styles/reset.css';
 
 const column = { display: 'flex', flexDirection: 'column' } as const;
 

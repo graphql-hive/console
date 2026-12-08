@@ -1,8 +1,7 @@
 import { useState } from 'react';
+import type { CardProps, MenuItems } from '@graphql-hive/honeycomb-primitives';
 import type { DashboardSize } from '../components/blocks/editing/dashboard/dashboard';
 import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group';
-import type { MenuItems } from '../components/floating/menu/menu';
-import type { CardProps } from '../components/primitives/card/card';
 import { blockLabels, cardStyleOptions, dashboardSizeOptions, dashboardText } from './labels';
 
 type Variant = NonNullable<CardProps['variant']>;

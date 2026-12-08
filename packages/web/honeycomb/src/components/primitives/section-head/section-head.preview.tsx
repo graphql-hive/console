@@ -1,8 +1,7 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { PageSectionHead, SectionHead, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import { blockLabels } from '../../../fixtures/labels';
 import { Stack } from '../../layouts/stack/stack';
-import { SegmentedControl } from '../segmented-control/segmented-control';
-import { PageSectionHead, SectionHead } from './section-head';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/SectionHead';

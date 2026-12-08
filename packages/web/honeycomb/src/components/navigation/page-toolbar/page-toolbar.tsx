@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type ReactElement, type Ref } from 'react';
-import type { MenuItems } from '../../floating/menu/menu';
-import { Tooltip } from '../../floating/tooltip/tooltip';
-import type { IconName } from '../../foundations/icon/icon';
-import { Button, type ButtonSplit } from '../../primitives/button/button';
+import {
+  Button,
+  Tooltip,
+  type ButtonSplit,
+  type IconName,
+  type MenuItems,
+} from '@graphql-hive/honeycomb-primitives';
 import { DropdownButton } from '../dropdown-button/dropdown-button';
 import { PinButton, type PinButtonProps } from '../pin-button/pin-button';
 import { pageToolbarStyles } from './page-toolbar.css';

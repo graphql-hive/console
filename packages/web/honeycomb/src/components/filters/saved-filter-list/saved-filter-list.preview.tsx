@@ -1,9 +1,9 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { mySavedFilters, sharedSavedFilters } from '../../../fixtures/filters';
 import { saveFilterLabels } from '../../../fixtures/labels';
 import { SavedFilterList, type SavedFilterEntry } from './saved-filter-list';
-import { floatingStyles } from '../../floating/floating/floating.css';
 import { filterPanelPreviewStyles } from '../filter-panel/filter-panel.preview.css';
 
 export const nav: NavPath = 'Filters/SavedFilterList';

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
+import { Button } from '@graphql-hive/honeycomb-primitives';
 import { shortcutsListLabels } from '../../../fixtures/labels';
 import { shortcutGroups } from '../../../fixtures/shortcuts';
-import { Button } from '../../primitives/button/button';
 import { ShortcutsList, type ShortcutGroupEntry } from './shortcuts-list';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 

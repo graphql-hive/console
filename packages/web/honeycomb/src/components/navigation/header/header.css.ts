@@ -1,8 +1,8 @@
 import { vars } from '@graphql-hive/design-tokens';
+import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
-import { focusRing } from '../../../styles/focus';
-import { layered } from '../../../styles/layered';
-import { resetStyles } from '../../../styles/reset.css';
 
 export const headerStyles = {
   header: style([

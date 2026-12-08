@@ -1,7 +1,7 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Banner } from '@graphql-hive/honeycomb-primitives';
 import { dismissLabel } from '../../../fixtures/labels';
 import { Stack } from '../../layouts/stack/stack';
-import { Banner } from './banner';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Banner';

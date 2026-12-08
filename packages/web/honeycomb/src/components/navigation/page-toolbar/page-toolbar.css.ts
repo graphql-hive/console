@@ -1,8 +1,8 @@
 import { vars } from '@graphql-hive/design-tokens';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { steadyTransition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
-import { layered } from '../../../styles/layered';
-import { steadyTransition } from '../../../styles/motion';
-import { resetStyles } from '../../../styles/reset.css';
 
 export const pageToolbarStyles = {
   toolbar: style([

@@ -1,8 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { SettingRow } from '../setting-row/setting-row';
-import { Text } from '../text/text';
-import { Accordion, type AccordionEntry } from './accordion';
+import {
+  Accordion,
+  SettingRow,
+  Text,
+  type AccordionEntry,
+} from '@graphql-hive/honeycomb-primitives';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Accordion';

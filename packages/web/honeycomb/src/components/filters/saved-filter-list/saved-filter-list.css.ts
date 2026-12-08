@@ -1,6 +1,6 @@
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
-import { layered } from '../../../styles/layered';
-import { resetStyles } from '../../../styles/reset.css';
 
 export const savedFilterListStyles = {
   // Figma draws the list 240px wide with its 8px padding, which the menu's popover brings.

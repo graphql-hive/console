@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Button, Text } from '@graphql-hive/honeycomb-primitives';
 import { activityFor, attentionCount } from '../../../fixtures/activity';
 import { activityPanelLabels } from '../../../fixtures/labels';
-import { Button } from '../../primitives/button/button';
-import { Text } from '../../primitives/text/text';
 import { ActivityPanel, type ActivityFilter } from './activity-panel';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 import { activityPanelPreviewStyles } from './activity-panel.preview.css';

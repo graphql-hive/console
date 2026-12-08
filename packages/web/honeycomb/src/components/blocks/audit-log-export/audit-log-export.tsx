@@ -2,19 +2,19 @@ import { useId, useRef, useState, type ReactElement, type ReactNode, type RefObj
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
 import {
+  Button,
+  Input,
+  SegmentedControl,
+  type SegmentedControlOption,
+} from '@graphql-hive/honeycomb-primitives';
+import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
+import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
+import {
   DateRangeCalendar,
   type DateRangeCalendarProps,
   type DateRangeDays,
 } from '../../filters/date-range-calendar/date-range-calendar';
 import { Field } from '../../forms/field/field';
-import { Button } from '../../primitives/button/button';
-import { Input } from '../../primitives/input/input';
-import {
-  SegmentedControl,
-  type SegmentedControlOption,
-} from '../../primitives/segmented-control/segmented-control';
-import { floatingStyles } from '../../floating/floating/floating.css';
-import { menuStyles } from '../../floating/menu/menu.css';
 import { auditLogExportStyles as styles } from './audit-log-export.css';
 
 type End = 'from' | 'to';

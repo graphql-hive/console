@@ -1,10 +1,10 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { edge } from '@graphql-hive/honeycomb-primitives/styles/edge';
+import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style, styleVariants } from '@vanilla-extract/css';
-import { edge } from '../../../styles/edge';
-import { focusRing } from '../../../styles/focus';
-import { layered } from '../../../styles/layered';
-import { transition } from '../../../styles/motion';
-import { resetStyles } from '../../../styles/reset.css';
 
 const base = style([
   resetStyles.box,

@@ -1,9 +1,7 @@
 import { createPreview, type NavPath } from 'react-foundry';
+import { Input, Text, Toggle } from '@graphql-hive/honeycomb-primitives';
 import { Row } from '../../layouts/row/row';
 import { Stack } from '../../layouts/stack/stack';
-import { Input } from '../../primitives/input/input';
-import { Text } from '../../primitives/text/text';
-import { Toggle } from '../../primitives/toggle/toggle';
 import { Field } from './field';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 

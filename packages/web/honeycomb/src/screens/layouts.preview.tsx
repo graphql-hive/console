@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
+import { Card, PageSectionHead, SectionHead, Text } from '@graphql-hive/honeycomb-primitives';
 import { ControlsRow } from '../components/layouts/controls-row/controls-row';
 import { EmptyState } from '../components/layouts/empty-state/empty-state';
 import { Grid } from '../components/layouts/grid/grid';
@@ -8,9 +9,6 @@ import { PageHead } from '../components/layouts/page-head/page-head';
 import { PageArticle, PageRail, PageWide } from '../components/layouts/page/page';
 import { Stack } from '../components/layouts/stack/stack';
 import { DropdownButton } from '../components/navigation/dropdown-button/dropdown-button';
-import { Card } from '../components/primitives/card/card';
-import { PageSectionHead, SectionHead } from '../components/primitives/section-head/section-head';
-import { Text } from '../components/primitives/text/text';
 import { FixtureShell } from './fixture-shell';
 import { insightsBar, InsightsBlocks, insightsPageHead } from './insights';
 import { foundationsStyles } from '../foundations/foundations.css';

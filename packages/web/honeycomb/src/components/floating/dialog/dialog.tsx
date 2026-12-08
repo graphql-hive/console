@@ -1,9 +1,9 @@
 import type { ReactElement, ReactNode } from 'react';
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
+import { Button, type ButtonAction } from '@graphql-hive/honeycomb-primitives';
+import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { Scroller } from '../../layouts/scroll-area/scroll-area';
-import { Button, type ButtonAction } from '../../primitives/button/button';
-import { floatingStyles } from '../floating/floating.css';
 import { dialogStyles } from './dialog.css';
 
 export type DialogProps = {

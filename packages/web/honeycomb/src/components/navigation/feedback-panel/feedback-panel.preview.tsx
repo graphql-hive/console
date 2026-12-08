@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Button, Text } from '@graphql-hive/honeycomb-primitives';
 import { feedbackFormLabels, feedbackTitle } from '../../../fixtures/labels';
-import { Button } from '../../primitives/button/button';
-import { Text } from '../../primitives/text/text';
 import type { Feedback, FeedbackFormProps } from './feedback-form';
 import { FeedbackPanel } from './feedback-panel';
 import { foundationsStyles } from '../../../foundations/foundations.css';

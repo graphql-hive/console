@@ -1,6 +1,6 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { edge } from '@graphql-hive/honeycomb-primitives/styles/edge';
 import { style } from '@vanilla-extract/css';
-import { edge } from '../styles/edge';
 
 const rows = style({
   display: 'grid',

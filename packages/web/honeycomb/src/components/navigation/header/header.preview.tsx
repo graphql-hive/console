@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Button } from '@graphql-hive/honeycomb-primitives';
 import { links, organizations, user } from '../../../fixtures/account';
 import { userMenuLabels } from '../../../fixtures/labels';
 import { AvatarButton } from '../../patterns/avatar/avatar';
-import { Button } from '../../primitives/button/button';
 import { ContextButton } from '../context-button/context-button';
 import { SearchTrigger } from '../search-trigger/search-trigger';
 import { UserMenu, type UserMenuTheme } from '../user-menu/user-menu';

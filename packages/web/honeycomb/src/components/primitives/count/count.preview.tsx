@@ -1,7 +1,7 @@
 import { createPreview, type NavPath } from 'react-foundry';
+import { Count } from '@graphql-hive/honeycomb-primitives';
 import { Row } from '../../layouts/row/row';
 import { Stack } from '../../layouts/stack/stack';
-import { Count } from './count';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Count';

@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Button, type ButtonAction } from '../../primitives/button/button';
+import { Button, type ButtonAction } from '@graphql-hive/honeycomb-primitives';
 import { BlockMessage } from '../block-message/block-message';
 import { membersStyles } from './members.css';
 

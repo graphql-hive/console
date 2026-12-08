@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
+import { Status, type StatusProps } from '@graphql-hive/honeycomb-primitives';
 import { Stat, type StatProps } from '../../data/stat/stat';
-import { Status, type StatusProps } from '../../primitives/status/status';
 import { metricChartStyles } from './metric-chart.css';
 
 export type MetricChartProps = {

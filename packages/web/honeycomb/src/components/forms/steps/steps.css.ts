@@ -1,9 +1,9 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
+import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { style } from '@vanilla-extract/css';
-import { layered } from '../../../styles/layered';
-import { transition } from '../../../styles/motion';
-import { truncate } from '../../../styles/truncate';
-import { resetStyles } from '../../../styles/reset.css';
 
 const steps = style([resetStyles.box, layered({ display: 'flex', gap: vars.space[2] })]);
 

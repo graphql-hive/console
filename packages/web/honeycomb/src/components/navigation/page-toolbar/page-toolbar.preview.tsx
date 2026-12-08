@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import type { MenuItems } from '@graphql-hive/honeycomb-primitives';
 import { pageToolbarLabels, pinButtonLabels } from '../../../fixtures/labels';
 import { usePins } from '../../../fixtures/pins';
-import type { MenuItems } from '../../floating/menu/menu';
 import { PageToolbar, type PageToolbarProps } from './page-toolbar';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 import { pageToolbarPreviewStyles } from './page-toolbar.preview.css';

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Button } from '../../primitives/button/button';
-import { Menu, MenuSectionHead } from './menu';
+import { Button, Menu, MenuSectionHead } from '@graphql-hive/honeycomb-primitives';
 import { MenuEmptyState, MenuFooter, MenuPanelHead, MenuSkeletonRow } from './menu-panel';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 import { menuPreviewStyles } from './menu.preview.css';

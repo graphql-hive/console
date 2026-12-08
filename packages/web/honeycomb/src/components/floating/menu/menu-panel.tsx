@@ -1,10 +1,16 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Icon, type IconName } from '../../foundations/icon/icon';
-import { Button, type ButtonAction } from '../../primitives/button/button';
-import { KeyCombo } from '../../primitives/kbd/kbd';
-import { ActionLink, type LinkAction } from '../../primitives/link/link';
-import { Tag } from '../../primitives/tag/tag';
-import { Menu, type MenuItems } from './menu';
+import {
+  ActionLink,
+  Button,
+  Icon,
+  KeyCombo,
+  Menu,
+  Tag,
+  type ButtonAction,
+  type IconName,
+  type LinkAction,
+  type MenuItems,
+} from '@graphql-hive/honeycomb-primitives';
 import { menuPanelStyles } from './menu-panel.css';
 
 export type MenuPanelHeadProps = {

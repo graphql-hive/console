@@ -183,6 +183,7 @@
           "e2e/**/*.ts",
           "packages/libraries/laboratory/**",
           "packages/web/honeycomb/**",
+          "packages/web/honeycomb-primitives/**",
           "packages/web/apiary/**",
           "playwright.config.ts",
           "**/*.spec.ts",
@@ -217,7 +218,12 @@
       }
     },
     {
-      "files": ["packages/web/app/**", "packages/web/honeycomb/**", "packages/web/apiary/**"],
+      "files": [
+        "packages/web/app/**",
+        "packages/web/honeycomb/**",
+        "packages/web/honeycomb-primitives/**",
+        "packages/web/apiary/**"
+      ],
       "env": {
         "browser": true
       },
@@ -641,7 +647,7 @@
       }
     },
     {
-      "files": ["packages/web/honeycomb/**"],
+      "files": ["packages/web/honeycomb/**", "packages/web/honeycomb-primitives/**"],
       "rules": {
         "jsx-a11y/heading-has-content": "off",
         "no-restricted-imports": [

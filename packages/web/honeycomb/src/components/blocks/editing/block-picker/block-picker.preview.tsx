@@ -1,9 +1,8 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Button, Popover } from '@graphql-hive/honeycomb-primitives';
 import { FixtureBlockPicker } from '../../../../fixtures/dashboard-panels';
 import { blockPickerText as text } from '../../../../fixtures/labels';
-import { Popover } from '../../../floating/popover/popover';
-import { Button } from '../../../primitives/button/button';
 import { blockPickerPreviewStyles as styles } from './block-picker.preview.css';
 
 export const nav: NavPath = 'Blocks/BlockPicker';

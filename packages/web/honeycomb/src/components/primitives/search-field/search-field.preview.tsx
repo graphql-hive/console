@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { SearchField, type SearchFieldProps } from '@graphql-hive/honeycomb-primitives';
 import { clearLabel } from '../../../fixtures/labels';
-import { SearchField, type SearchFieldProps } from './search-field';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 import { searchFieldPreviewStyles } from './search-field.preview.css';
 

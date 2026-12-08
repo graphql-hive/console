@@ -1,9 +1,9 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Text } from '@graphql-hive/honeycomb-primitives';
 import { user } from '../../../fixtures/account';
 import { closeLabel, entryBrand, pageFocusLabels, pageFocusText } from '../../../fixtures/labels';
 import { FixtureShell } from '../../../screens/fixture-shell';
-import { Text } from '../../primitives/text/text';
 import { MarginNote } from '../margin-note/margin-note';
 import { PageHead } from '../page-head/page-head';
 import { PageArticle, PageEntry, PageFocus, PageFull, PageRail, PageWide } from './page';

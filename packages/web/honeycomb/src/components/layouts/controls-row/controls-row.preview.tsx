@@ -1,7 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { SegmentedControl, Text } from '@graphql-hive/honeycomb-primitives';
 import { DropdownButton } from '../../navigation/dropdown-button/dropdown-button';
-import { SegmentedControl } from '../../primitives/segmented-control/segmented-control';
-import { Text } from '../../primitives/text/text';
 import { ControlsRow } from './controls-row';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 

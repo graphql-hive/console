@@ -1,8 +1,12 @@
 import type { ReactElement, ReactNode } from 'react';
-import { RowContent } from '../../floating/menu/menu';
-import { Icon, type IconName } from '../../foundations/icon/icon';
-import { rowElement, type RowLink } from '../../primitives/link/row-link';
-import { listStyles } from '../../../styles/list.css';
+import {
+  Icon,
+  RowContent,
+  rowElement,
+  type IconName,
+  type RowLink,
+} from '@graphql-hive/honeycomb-primitives';
+import { listStyles } from '@graphql-hive/honeycomb-primitives/styles/list.css';
 import { attentionListStyles } from './attention-list.css';
 
 export type AttentionEntry = RowLink & {

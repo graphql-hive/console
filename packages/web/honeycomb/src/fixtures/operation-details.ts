@@ -1,4 +1,4 @@
-import type { FactEntry } from '../components/primitives/facts/facts';
+import type { FactEntry } from '@graphql-hive/honeycomb-primitives';
 
 export type OperationDetails = { name: string; facts: FactEntry[] };
 

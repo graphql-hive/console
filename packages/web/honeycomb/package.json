@@ -24,6 +24,7 @@
   "dependencies": {
     "@base-ui/react": "catalog:",
     "@graphql-hive/design-tokens": "workspace:*",
+    "@graphql-hive/honeycomb-primitives": "workspace:*",
     "@tanstack/react-virtual": "catalog:",
     "@vanilla-extract/css": "catalog:",
     "@vanilla-extract/recipes": "catalog:",

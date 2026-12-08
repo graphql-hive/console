@@ -1,10 +1,10 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { rowTitleInsetEnd } from '@graphql-hive/honeycomb-primitives/components/primitives/link/row-title.css';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
+import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
-import { layered } from '../../../styles/layered';
-import { truncate } from '../../../styles/truncate';
-import { resetStyles } from '../../../styles/reset.css';
-import { rowTitleInsetEnd } from '../../primitives/link/row-title.css';
 
 export const targetListStyles = {
   root: style([

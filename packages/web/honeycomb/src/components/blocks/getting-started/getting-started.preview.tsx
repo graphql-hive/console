@@ -1,11 +1,11 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Text } from '@graphql-hive/honeycomb-primitives';
 import {
   gettingStartedEdge,
   newMemberNotes,
   newOrganizationSteps,
 } from '../../../fixtures/getting-started';
-import { Text } from '../../primitives/text/text';
 import { GettingStarted } from './getting-started';
 import { blockPreviewStyles } from '../block/block.preview.css';
 

@@ -1,9 +1,13 @@
 import { useEffect, useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
-import { Popover } from '../../floating/popover/popover';
-import { Tooltip } from '../../floating/tooltip/tooltip';
-import { Icon, type IconName } from '../../foundations/icon/icon';
-import { Button, type ButtonAction } from '../../primitives/button/button';
-import { Count } from '../../primitives/count/count';
+import {
+  Button,
+  Count,
+  Icon,
+  Popover,
+  Tooltip,
+  type ButtonAction,
+  type IconName,
+} from '@graphql-hive/honeycomb-primitives';
 import { filterRowStyles } from './filter-row.css';
 
 export type FilterRowLabels = {

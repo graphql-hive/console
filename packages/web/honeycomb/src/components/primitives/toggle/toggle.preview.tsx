@@ -1,9 +1,7 @@
 import { createPreview, type NavPath } from 'react-foundry';
+import { SectionHead, Text, Toggle } from '@graphql-hive/honeycomb-primitives';
 import { Row } from '../../layouts/row/row';
 import { Stack } from '../../layouts/stack/stack';
-import { SectionHead } from '../section-head/section-head';
-import { Text } from '../text/text';
-import { Toggle } from './toggle';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Toggle';

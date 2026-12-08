@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
+import { Button, Input, SettingRow, Textarea } from '@graphql-hive/honeycomb-primitives';
 import { Sheet } from '../components/floating/sheet/sheet';
 import { ToastProvider, useToast } from '../components/floating/toast/toast';
 import { Field } from '../components/forms/field/field';
 import { Form, type FormAction } from '../components/forms/form/form';
 import { ReviewRows } from '../components/forms/review-rows/review-rows';
 import { Steps } from '../components/forms/steps/steps';
-import { Button } from '../components/primitives/button/button';
-import { Input } from '../components/primitives/input/input';
-import { SettingRow } from '../components/primitives/setting-row/setting-row';
-import { Textarea } from '../components/primitives/textarea/textarea';
 import { sheetLabels, toastLabels } from '../fixtures/labels';
 import { reservedRoleNames, rolePermissions } from '../fixtures/roles';
 import { foundationsStyles } from '../foundations/foundations.css';

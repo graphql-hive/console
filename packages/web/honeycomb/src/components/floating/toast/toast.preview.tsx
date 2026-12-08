@@ -1,8 +1,8 @@
 import { createPreview, type NavPath } from 'react-foundry';
+import { Button } from '@graphql-hive/honeycomb-primitives';
 import { toastLabels } from '../../../fixtures/labels';
 import { Row } from '../../layouts/row/row';
 import { Stack } from '../../layouts/stack/stack';
-import { Button } from '../../primitives/button/button';
 import { ToastProvider, useToast, type ToastOptions } from './toast';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 

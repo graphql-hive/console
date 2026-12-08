@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Text } from '../../primitives/text/text';
+import { Text } from '@graphql-hive/honeycomb-primitives';
 import { SearchTrigger } from './search-trigger';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 import { searchTriggerPreviewStyles } from './search-trigger.preview.css';

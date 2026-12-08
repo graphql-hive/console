@@ -1,10 +1,10 @@
 import { useState, type ReactElement } from 'react';
+import { Text } from '@graphql-hive/honeycomb-primitives';
 import { Block } from '../components/blocks/block/block';
 import { ChecksList } from '../components/blocks/checks-list/checks-list';
 import { BlockEditor } from '../components/blocks/editing/block-editor/block-editor';
 import { BlockPicker } from '../components/blocks/editing/block-picker/block-picker';
 import type { DashboardSize } from '../components/blocks/editing/dashboard/dashboard';
-import { Text } from '../components/primitives/text/text';
 import { catalogueBlock, pickerGroups, sizeName, type CatalogueBlock } from './block-picker';
 import { checkRows } from './checks';
 import { blockEditorText as editorText, blockPickerText as pickerText } from './labels';

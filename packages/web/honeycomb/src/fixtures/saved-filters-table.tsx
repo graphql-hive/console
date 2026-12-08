@@ -1,8 +1,7 @@
 import { useState, type ReactElement } from 'react';
+import { Button, Text } from '@graphql-hive/honeycomb-primitives';
 import { Table } from '../components/data/table/table';
 import { FilterRow } from '../components/filters/filter-row/filter-row';
-import { Button } from '../components/primitives/button/button';
-import { Text } from '../components/primitives/text/text';
 import { filterRowLabels } from './labels';
 import { savedFilterColumns, savedFilterRows, type SavedFilterRow } from './tables';
 import { tablePreviewStyles } from '../components/data/table/table.preview.css';

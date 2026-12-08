@@ -1,6 +1,11 @@
 import type { ReactElement, ReactNode, Ref } from 'react';
-import { Icon, type IconName } from '../../foundations/icon/icon';
-import { ActionLink, type LinkAction, type LinkKind } from '../../primitives/link/link';
+import {
+  ActionLink,
+  Icon,
+  type IconName,
+  type LinkAction,
+  type LinkKind,
+} from '@graphql-hive/honeycomb-primitives';
 import { blockMessageStyles } from './block-message.css';
 
 export type BlockMessageKind = 'empty' | 'error' | 'no-access' | 'unavailable';

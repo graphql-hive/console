@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { SearchField } from '@graphql-hive/honeycomb-primitives';
 import { BlockStage, BlockStates } from '../../../fixtures/block-states';
 import { insightsOperations } from '../../../fixtures/insights';
 import { clearLabel } from '../../../fixtures/labels';
@@ -12,7 +13,6 @@ import {
   type OperationsSize,
 } from '../../../fixtures/tables';
 import { BlockMessage } from '../../blocks/block-message/block-message';
-import { SearchField } from '../../primitives/search-field/search-field';
 import { Table } from './table';
 import { blockPreviewStyles } from '../../blocks/block/block.preview.css';
 import { tablePreviewStyles } from './table.preview.css';

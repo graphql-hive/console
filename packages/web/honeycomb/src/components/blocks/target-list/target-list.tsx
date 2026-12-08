@@ -1,7 +1,10 @@
 import type { ReactElement, ReactNode } from 'react';
-import { ActionLink, type LinkAction } from '../../primitives/link/link';
-import type { RowLink } from '../../primitives/link/row-link';
-import { RowTitle } from '../../primitives/link/row-title';
+import {
+  ActionLink,
+  RowTitle,
+  type LinkAction,
+  type RowLink,
+} from '@graphql-hive/honeycomb-primitives';
 import { targetListStyles } from './target-list.css';
 
 /** With `href`, the whole target is the link's click target. */

@@ -1,8 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Button, Popover, Text } from '@graphql-hive/honeycomb-primitives';
 import { Stack } from '../../layouts/stack/stack';
-import { Button } from '../../primitives/button/button';
-import { Text } from '../../primitives/text/text';
-import { Popover } from './popover';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Floating/Popover';

@@ -1,11 +1,11 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { edge } from '@graphql-hive/honeycomb-primitives/styles/edge';
+import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
-import { edge } from '../../../styles/edge';
-import { focusRing } from '../../../styles/focus';
-import { layered } from '../../../styles/layered';
-import { transition } from '../../../styles/motion';
-import { resetStyles } from '../../../styles/reset.css';
 
 const hover = '&:hover:not([data-disabled])';
 // The button keeps its hover fill and takes an edge while the menu it opened is showing.

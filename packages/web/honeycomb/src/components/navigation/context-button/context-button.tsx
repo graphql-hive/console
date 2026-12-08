@@ -1,7 +1,6 @@
 import { forwardRef } from 'react';
 import { Button as BaseButton } from '@base-ui/react/button';
-import { Icon, type IconName } from '../../foundations/icon/icon';
-import { Tag } from '../../primitives/tag/tag';
+import { Icon, Tag, type IconName } from '@graphql-hive/honeycomb-primitives';
 import { contextButtonStyles } from './context-button.css';
 
 export type ContextButtonProps = Omit<BaseButton.Props, 'className' | 'style' | 'children'> & {

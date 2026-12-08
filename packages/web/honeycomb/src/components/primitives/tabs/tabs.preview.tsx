@@ -1,6 +1,5 @@
 import { createPreview, type NavPath } from 'react-foundry';
-import { Text } from '../text/text';
-import { Tabs } from './tabs';
+import { Tabs, Text } from '@graphql-hive/honeycomb-primitives';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Tabs';

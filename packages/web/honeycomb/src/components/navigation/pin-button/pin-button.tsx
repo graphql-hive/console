@@ -9,14 +9,18 @@ import {
 } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
-import { ItemEnd, rowAttributes, RowContent } from '../../floating/menu/menu';
-import { Tooltip } from '../../floating/tooltip/tooltip';
-import { Icon } from '../../foundations/icon/icon';
+import {
+  Button,
+  Icon,
+  ItemEnd,
+  rowAttributes,
+  RowContent,
+  SearchField,
+  Tooltip,
+} from '@graphql-hive/honeycomb-primitives';
+import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
+import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
 import { Scroller } from '../../layouts/scroll-area/scroll-area';
-import { Button } from '../../primitives/button/button';
-import { SearchField } from '../../primitives/search-field/search-field';
-import { floatingStyles } from '../../floating/floating/floating.css';
-import { menuStyles } from '../../floating/menu/menu.css';
 import { pinButtonStyles } from './pin-button.css';
 
 export type PinButtonGroup = {

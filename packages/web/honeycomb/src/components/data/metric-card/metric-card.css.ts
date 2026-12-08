@@ -1,9 +1,9 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { dotStyles } from '@graphql-hive/honeycomb-primitives/styles/dot.css';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
+import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { style, styleVariants } from '@vanilla-extract/css';
-import { layered } from '../../../styles/layered';
-import { truncate } from '../../../styles/truncate';
-import { dotStyles } from '../../../styles/dot.css';
-import { resetStyles } from '../../../styles/reset.css';
 
 const card = style([
   resetStyles.box,

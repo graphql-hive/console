@@ -1,8 +1,7 @@
 import { createPreview, type NavPath } from 'react-foundry';
+import { Kbd, KeyCombo, Text } from '@graphql-hive/honeycomb-primitives';
 import { Row } from '../../layouts/row/row';
 import { Stack } from '../../layouts/stack/stack';
-import { Text } from '../text/text';
-import { Kbd, KeyCombo } from './kbd';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/Kbd';

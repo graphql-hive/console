@@ -1,14 +1,20 @@
 import { useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
+import {
+  Button,
+  Checkbox,
+  CodeLabel,
+  Icon,
+  Menu,
+  Status,
+  type ButtonAction,
+  type CodeLabelProps,
+  type MenuItems,
+  type StatusProps,
+} from '@graphql-hive/honeycomb-primitives';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { BlockMessage, type BlockMessageProps } from '../../blocks/block-message/block-message';
-import { Menu, type MenuItems } from '../../floating/menu/menu';
-import { Icon } from '../../foundations/icon/icon';
 import { ScrollArea } from '../../layouts/scroll-area/scroll-area';
-import { Button, type ButtonAction } from '../../primitives/button/button';
-import { Checkbox } from '../../primitives/checkbox/checkbox';
-import { Status, type StatusProps } from '../../primitives/status/status';
-import { CodeLabel, type CodeLabelProps } from '../code-label/code-label';
 import { skeletonStyles } from '../../../styles/skeleton.css';
 import { barStyles } from '../bars/bar.css';
 import { tableStyles } from './table.css';
