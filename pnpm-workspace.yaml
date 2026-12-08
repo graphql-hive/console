@@ -55,6 +55,8 @@ catalog:
   '@types/react-dom': 18.3.5
   '@types/service-worker-mock': 2.0.4
   '@typescript/native': 'npm:typescript@7.0.2'
+  '@vanilla-extract/css': 1.21.3
+  '@vanilla-extract/recipes': 0.5.7
   '@vanilla-extract/vite-plugin': 5.2.6
   '@vitejs/plugin-react': 6.1.2
   # Moves with vitest: the provider pins the exact vitest version.

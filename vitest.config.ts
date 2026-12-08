@@ -63,7 +63,21 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: 'default' },
+        test: { name: 'default', exclude: ['packages/web/apiary/**'] },
+      },
+      {
+        // Apiary's specs render CodeMirror, so they run in jsdom with the package's own setup.
+        extends: true,
+        test: {
+          name: 'apiary',
+          include: ['packages/web/apiary/src/**/*.spec.{ts,tsx}'],
+          environment: 'jsdom',
+          setupFiles: [
+            new URL('./packages/web/apiary/src/test-setup.ts', import.meta.url).pathname,
+          ],
+          // Inlined so their `graphql` import goes through the single-instance plugin above.
+          server: { deps: { inline: ['graphql-language-service', '@graphql-tools/executor'] } },
+        },
       },
       {
         // Runs the `@graphql-hive/yoga` tests a second time against graphql-yoga@5 (the default project covers v6).

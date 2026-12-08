@@ -183,6 +183,7 @@
           "e2e/**/*.ts",
           "packages/libraries/laboratory/**",
           "packages/web/honeycomb/**",
+          "packages/web/apiary/**",
           "playwright.config.ts",
           "**/*.spec.ts",
           "**/*.test.ts",
@@ -216,7 +217,7 @@
       }
     },
     {
-      "files": ["packages/web/app/**", "packages/web/honeycomb/**"],
+      "files": ["packages/web/app/**", "packages/web/honeycomb/**", "packages/web/apiary/**"],
       "env": {
         "browser": true
       },
@@ -624,7 +625,11 @@
       }
     },
     {
-      "files": ["packages/web/app/**/*.preview.tsx", "packages/web/honeycomb/**/*.preview.tsx"],
+      "files": [
+        "packages/web/app/**/*.preview.tsx",
+        "packages/web/honeycomb/**/*.preview.tsx",
+        "packages/web/apiary/**/*.preview.tsx"
+      ],
       "rules": {
         "react/rules-of-hooks": "off"
       }

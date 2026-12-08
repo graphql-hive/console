@@ -26,8 +26,8 @@
     "@base-ui/react": "catalog:",
     "@graphql-hive/design-tokens": "workspace:*",
     "@tanstack/react-virtual": "catalog:",
-    "@vanilla-extract/css": "1.21.3",
-    "@vanilla-extract/recipes": "0.5.7",
+    "@vanilla-extract/css": "catalog:",
+    "@vanilla-extract/recipes": "catalog:",
     "react-day-picker": "catalog:"
   },
   "devDependencies": {

@@ -1,0 +1,24 @@
+{
+  "extends": "../../../tsconfig.json",
+  "include": ["src", "dev", "foundry.config.ts", "foundry.providers.tsx", "vitest.bench.config.ts"],
+  "exclude": ["node_modules"],
+  "compilerOptions": {
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "types": ["vite/client", "node"],
+    "paths": {},
+    "rootDir": ".",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "allowJs": false,
+    "resolvePackageJsonExports": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "experimentalDecorators": false,
+    "emitDecoratorMetadata": false
+  }
+}
