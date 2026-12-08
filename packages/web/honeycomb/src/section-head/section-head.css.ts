@@ -1,7 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { layered } from '../styles/layered';
-import { steadyTransition } from '../styles/motion';
+import { transition } from '../styles/motion';
 import { resetStyles } from '../styles/reset.css';
 
 /** Goes on a block, so a quiet menu button in its head shows only while the block is in use. */
@@ -62,14 +62,8 @@ export const sectionHeadStyles = {
       ...button,
       selectors: { '&[data-hidden]': { ...away, visibility: 'hidden' } },
       '@media': {
-        ...steadyTransition('opacity', 'visibility', 'width', 'margin')['@media'],
-        // It waits a beat before going, so the moment between a menu closing and the focus coming
-        // back doesn't send it out and in again.
-        '(hover: hover)': {
-          selectors: {
-            [`${idle} &[data-quiet]`]: { ...away, transitionDelay: vars.motion.duration.quick },
-          },
-        },
+        ...transition('opacity', 'visibility', 'width', 'margin')['@media'],
+        '(hover: hover)': { selectors: { [`${idle} &[data-quiet]`]: away } },
       },
     }),
   ]),
