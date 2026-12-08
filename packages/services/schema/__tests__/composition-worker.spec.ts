@@ -33,7 +33,6 @@ createCompositionWorker({
   port: port as unknown as MessagePort,
   env: {
     encryptionSecret: 'secret',
-    compositionWorker: { trackMemoryUsage: false },
     timings: { schemaExternalCompositionTimeout: 1_000 },
     transformExternalSupergraphToPublicSdl: false,
   } as typeof env,

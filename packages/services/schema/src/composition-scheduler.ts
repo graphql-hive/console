@@ -10,10 +10,14 @@ import type {
   ErrorResultEvent,
 } from './composition-worker';
 import {
+  COMPOSITION_HEAP_NEAR_LIMIT_RATIO,
   compositionFederationDurationMS,
   compositionQueueDurationMS,
   compositionTotalDurationMS,
   compositionWorkerDurationMS,
+  compositionWorkerHeapNearLimitCounter,
+  compositionWorkerHeapPeakRatio,
+  compositionWorkerOutOfMemoryCounter,
 } from './metrics';
 
 type WorkerRunArgs = {
@@ -26,11 +30,19 @@ type WorkerRunArgs = {
 
 type Task = Omit<PromiseWithResolvers<CompositionResultEvent>, 'promise'>;
 
+export type CompositionTaskResult = CompositionResultEvent['data'] & {
+  /**
+   * Peak used JS heap of the worker while composing, relative to the worker's heap limit
+   * (`COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB`). `null` if the worker did not measure it.
+   */
+  heapPeakRatio: number | null;
+};
+
 type WorkerInterface = {
   readonly isIdle: boolean;
   name: string;
   /** Run a task on the worker. */
-  run: (args: WorkerRunArgs) => Promise<CompositionResultEvent['data']>;
+  run: (args: WorkerRunArgs) => Promise<CompositionTaskResult>;
   /** Terminate the worker thread. */
   terminate: () => Promise<number>;
 };
@@ -49,7 +61,7 @@ export class CompositionScheduler {
   /** List of all workers */
   private workers: Array<WorkerInterface>;
 
-  private queue: fastq.queueAsPromised<QueueData, CompositionResultEvent['data']>;
+  private queue: fastq.queueAsPromised<QueueData, CompositionTaskResult>;
 
   constructor(
     logger: Logger,
@@ -135,6 +147,9 @@ export class CompositionScheduler {
             ? new Error(err)
             : new Error(JSON.stringify(err));
       this.logger.error('Worker error (error=%s)', error.message);
+      if ('code' in error && error.code === 'ERR_WORKER_OUT_OF_MEMORY' && workerState) {
+        compositionWorkerOutOfMemoryCounter.inc({ type: workerState.args.data.type });
+      }
       Sentry.captureException(error, {
         extra: {
           requestId: workerState?.args.requestId ?? '',
@@ -231,11 +246,25 @@ export class CompositionScheduler {
               federationComposition.durationMs,
             );
           }
-          if (result.ctx?.heapUsed) {
-            const usedPercent = result.ctx.heapUsed / (maxOldGenerationSizeMb * 1024 * 1024);
-            args.span?.setAttribute('hive.composition.heap.percent', Math.round(usedPercent * 100));
+          let heapPeakRatio: number | null = null;
+          if (result.ctx?.heapPeakBytes) {
+            const type = args.data.type;
+            heapPeakRatio = result.ctx.heapPeakBytes / (maxOldGenerationSizeMb * 1024 * 1024);
+            compositionWorkerHeapPeakRatio.observe({ type }, heapPeakRatio);
+            if (heapPeakRatio >= COMPOSITION_HEAP_NEAR_LIMIT_RATIO) {
+              compositionWorkerHeapNearLimitCounter.inc({ type });
+              logger.warn(
+                'Composition worker heap peaked close to its limit. (percent=%d, heapPeakBytes=%d)',
+                Math.round(heapPeakRatio * 100),
+                result.ctx.heapPeakBytes,
+              );
+            }
+            args.span?.setAttribute(
+              'hive.composition.heap.percent',
+              Math.round(heapPeakRatio * 100),
+            );
           }
-          return result.data;
+          return { ...result.data, heapPeakRatio } satisfies CompositionTaskResult;
         });
     }
 
@@ -253,7 +282,7 @@ export class CompositionScheduler {
   }
 
   /** Process a composition task in a worker (once the next worker is free). */
-  process(args: WorkerRunArgs): Promise<CompositionResultEvent['data']> {
+  process(args: WorkerRunArgs): Promise<CompositionTaskResult> {
     return this.queue.push({
       args: { ...args, span: args.span ?? trace.getActiveSpan() },
       addedToQueueTime: now(),

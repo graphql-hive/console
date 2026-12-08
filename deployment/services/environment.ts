@@ -59,10 +59,30 @@ export function prepareEnvironment(input: {
           idleTimeout: 905,
         },
       },
-      schemaService: {
-        memoryLimit: isProduction || isStaging ? '3584Mi' : '1Gi',
-        replicas: isProduction ? 6 : isStaging ? 3 : 1,
-      },
+      schemaService: (() => {
+        // COMPOSITION_WORKER_COUNT and COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB
+        const compositionWorkerCount = 4;
+        const compositionWorkerMaxOldGenerationSizeMb = 716;
+        // Native composition (Rust) memory of a worker, outside of its heap limit. A large graph
+        // takes ~180 MB without contracts and ~370 MB with 3 (~60 MB per contract).
+        const compositionWorkerNativeAllowanceMb = 512;
+        // The main thread, which only receives requests and passes them to the workers.
+        const mainThreadMb = 512;
+        return {
+          compositionWorkerCount,
+          compositionWorkerMaxOldGenerationSizeMb,
+          // Every worker can use its heap limit and native allowance at the same time.
+          memoryLimit:
+            isProduction || isStaging
+              ? `${
+                  compositionWorkerCount *
+                    (compositionWorkerMaxOldGenerationSizeMb + compositionWorkerNativeAllowanceMb) +
+                  mainThreadMb
+                }Mi`
+              : '1Gi',
+          replicas: isProduction ? 6 : isStaging ? 3 : 1,
+        };
+      })(),
       usageService: {
         replicas: isProduction ? 18 : isStaging ? 3 : 1,
         cpuMin: isProduction || isStaging ? '200m' : '100m',

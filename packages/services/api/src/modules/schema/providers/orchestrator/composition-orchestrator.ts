@@ -20,6 +20,9 @@ type ExternalCompositionConfig = {
   encryptedSecret: string;
 } | null;
 
+// Same as COMPOSITION_HEAP_NEAR_LIMIT_RATIO in packages/services/schema/src/metrics.ts
+const COMPOSITION_HEAP_NEAR_LIMIT_RATIO = 0.8;
+
 function compositionMethod(
   compositionType: 'federation' | 'single' | 'stitching',
   config: { native: boolean; external: Project['externalComposition'] },
@@ -158,7 +161,7 @@ export class CompositionOrchestrator {
     this.incomingRequestAbortSignal.addEventListener('abort', onIncomingRequestAbort);
 
     try {
-      const result = await this.schemaService.composeAndValidate.mutate(
+      const { heapPeakRatio, ...result } = await this.schemaService.composeAndValidate.mutate(
         {
           type: compositionType,
           schemas: schemas.map(s => ({
@@ -182,7 +185,17 @@ export class CompositionOrchestrator {
       );
 
       if (result.errors.some(error => error.code === 'ERR_WORKER_OUT_OF_MEMORY')) {
-        await this.reportOutOfMemory(compositionType, schemas, config);
+        await this.reportMemoryLimit({ kind: 'exceeded' }, compositionType, schemas, config);
+      } else if (
+        heapPeakRatio !== undefined &&
+        heapPeakRatio >= COMPOSITION_HEAP_NEAR_LIMIT_RATIO
+      ) {
+        await this.reportMemoryLimit(
+          { kind: 'near', heapPeakRatio },
+          compositionType,
+          schemas,
+          config,
+        );
       }
 
       return result;
@@ -215,11 +228,16 @@ export class CompositionOrchestrator {
   }
 
   /**
-   * A composition that runs out of memory fails for the user with "Composition exceeded resource
-   * limits", so we report it to Sentry, grouped into a single issue, to react before they reach
-   * out. The subgraphs are written to S3 to reproduce it.
+   * Reports a composition that ran out of memory, or came close to it, to Sentry, so we can react
+   * before the user reaches out. The subgraphs are written to S3 to reproduce it.
+   *
+   * - `exceeded`: the composition failed for the user with "Composition exceeded resource limits".
+   *   All of them are grouped into a single issue.
+   * - `near`: the composition succeeded, but its worker heap peaked close to the limit. Grouped
+   *   into one issue per target, as a large target composes on every check and publish.
    */
-  private async reportOutOfMemory(
+  private async reportMemoryLimit(
+    report: { kind: 'exceeded' } | { kind: 'near'; heapPeakRatio: number },
     compositionType: 'federation' | 'single' | 'stitching',
     schemas: CompositionSchemaInput[],
     config: {
@@ -248,9 +266,25 @@ export class CompositionOrchestrator {
       null,
     );
 
-    Sentry.captureMessage('Composition exceeded the memory limit of the schema service', {
-      level: 'error',
-      fingerprint: ['composition-out-of-memory'],
+    const event =
+      report.kind === 'exceeded'
+        ? {
+            message: 'Composition exceeded the memory limit of the schema service',
+            level: 'error' as const,
+            fingerprint: ['composition-out-of-memory'],
+          }
+        : {
+            message: 'Composition is close to the memory limit of the schema service',
+            level: 'warning' as const,
+            fingerprint: [
+              'composition-near-memory-limit',
+              config.target.targetId ?? config.target.projectId,
+            ],
+          };
+
+    Sentry.captureMessage(event.message, {
+      level: event.level,
+      fingerprint: event.fingerprint,
       tags: {
         request_id: this.requestId,
         organization_id: config.target.organizationId,
@@ -268,6 +302,8 @@ export class CompositionOrchestrator {
           largestSubgraphSdlBytes: largest?.bytes,
           debugArtifactId: debugArtifact?.id,
           debugArtifactUrl: debugArtifact?.url,
+          heapPeakPercent:
+            report.kind === 'near' ? Math.round(report.heapPeakRatio * 100) : undefined,
         },
       },
     });

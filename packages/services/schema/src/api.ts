@@ -5,6 +5,7 @@ import type { inferRouterInputs } from '@trpc/server';
 import { initTRPC } from '@trpc/server';
 import type { Cache } from './cache';
 import type { CompositionScheduler } from './composition-scheduler';
+import type { CompositionEvent } from './composition-worker';
 import { type ComposeFederationArgs } from './composition/federation';
 import type { CompositionErrorType } from './composition/shared';
 import { ComposeSingleArgs } from './composition/single';
@@ -91,68 +92,64 @@ export const schemaBuilderApiRouter = t.router({
     .mutation(async ({ ctx, input }): Promise<CompositionResponse> => {
       composeAndValidateCounter.inc({ type: input.type });
 
+      let heapPeakRatio: number | null = null;
+      /** Runs the composition in a worker. Only invoked on a cache miss. */
+      const composeInWorker = async (data: CompositionEvent['data'], abortSignal: AbortSignal) => {
+        const result = await ctx.compositionScheduler.process({
+          data,
+          abortSignal,
+          requestId: ctx.req.id,
+        });
+        heapPeakRatio = result.heapPeakRatio;
+        return result.result;
+      };
+      /**
+       * Adds the heap peak to the response of the request that ran the composition, so a cache hit
+       * does not report the composition's memory usage again. The cached response stays without it.
+       */
+      const withHeapPeakRatio = (response: CompositionResponse): CompositionResponse =>
+        heapPeakRatio === null ? response : { ...response, heapPeakRatio };
+
       try {
         if (input.type === 'federation') {
-          return await ctx.cache.reuse(
-            'federation',
-            async (args: ComposeFederationArgs, abortSignal) => {
-              const result = await ctx.compositionScheduler.process({
-                data: {
-                  type: 'federation',
-                  args,
-                },
-                abortSignal,
-                requestId: ctx.req.id,
-              });
-              return result.result;
-            },
-            result =>
-              result.includesNetworkError === true || result.includesException === true
-                ? 'short'
-                : 'long',
-          )({
-            schemas: input.schemas,
-            external:
-              'external' in input && input.external
-                ? {
-                    ...input.external,
-                    broker: ctx.broker,
-                  }
-                : null,
-            native: 'native' in input && input.native ? true : false,
-            contracts: 'contracts' in input && input.contracts ? input.contracts : undefined,
-          });
+          return withHeapPeakRatio(
+            await ctx.cache.reuse(
+              'federation',
+              (args: ComposeFederationArgs, abortSignal) =>
+                composeInWorker({ type: 'federation', args }, abortSignal),
+              result =>
+                result.includesNetworkError === true || result.includesException === true
+                  ? 'short'
+                  : 'long',
+            )({
+              schemas: input.schemas,
+              external:
+                'external' in input && input.external
+                  ? {
+                      ...input.external,
+                      broker: ctx.broker,
+                    }
+                  : null,
+              native: 'native' in input && input.native ? true : false,
+              contracts: 'contracts' in input && input.contracts ? input.contracts : undefined,
+            }),
+          );
         }
 
         if (input.type === 'stitching') {
-          return await ctx.cache.reuse(
-            'stitching',
-            async (args: ComposeStitchingArgs, abortSignal) => {
-              const result = await ctx.compositionScheduler.process({
-                data: {
-                  type: 'stitching',
-                  args,
-                },
-                abortSignal,
-                requestId: ctx.req.id,
-              });
-              return result.result;
-            },
-          )({ schemas: input.schemas });
+          return withHeapPeakRatio(
+            await ctx.cache.reuse('stitching', (args: ComposeStitchingArgs, abortSignal) =>
+              composeInWorker({ type: 'stitching', args }, abortSignal),
+            )({ schemas: input.schemas }),
+          );
         }
 
         if (input.type === 'single') {
-          return await ctx.cache.reuse('single', async (args: ComposeSingleArgs, abortSignal) => {
-            const result = await ctx.compositionScheduler.process({
-              data: {
-                type: 'single',
-                args,
-              },
-              abortSignal,
-              requestId: ctx.req.id,
-            });
-            return result.result;
-          })({ schemas: input.schemas });
+          return withHeapPeakRatio(
+            await ctx.cache.reuse('single', (args: ComposeSingleArgs, abortSignal) =>
+              composeInWorker({ type: 'single', args }, abortSignal),
+            )({ schemas: input.schemas }),
+          );
         }
 
         assertAllCasesExhausted(input);
@@ -235,4 +232,10 @@ export type CompositionResponse = {
   tags: Array<string> | null;
   includesNetworkError?: boolean;
   includesException?: boolean;
+  /**
+   * Peak used JS heap of the composition worker relative to its heap limit
+   * (`COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB`). Only set on the response of the request that
+   * ran the composition, not on cache hits.
+   */
+  heapPeakRatio?: number;
 };

@@ -49,8 +49,12 @@ export function deploySchema({
         SCHEMA_CACHE_POLL_INTERVAL_MS: '150',
         SCHEMA_CACHE_TTL_MS: '65000' /* 65s */,
         SCHEMA_CACHE_SUCCESS_TTL_MS: String(hourInMS * 2),
-        COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB: '716',
-        COMPOSITION_WORKER_TRACK_MEMORY_USAGE: '1',
+        COMPOSITION_WORKER_COUNT: String(
+          environment.podsConfig.schemaService.compositionWorkerCount,
+        ),
+        COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB: String(
+          environment.podsConfig.schemaService.compositionWorkerMaxOldGenerationSizeMb,
+        ),
         OPENTELEMETRY_COLLECTOR_ENDPOINT:
           observability.enabled && observability.tracingEndpoint
             ? observability.tracingEndpoint

@@ -39,9 +39,6 @@ const EnvironmentModel = zod.object({
   AWS_REGION: emptyString(zod.string().optional()),
   COMPOSITION_WORKER_COUNT: NumberFromString(1).optional().default(4),
   COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB: NumberFromString(1).optional().default(512),
-  COMPOSITION_WORKER_TRACK_MEMORY_USAGE: emptyString(
-    zod.union([zod.literal('1'), zod.literal('0')]),
-  ).optional(),
   TRANSFORM_EXTERNAL_SUPERGRAPH_TO_PUBLIC_SDL: emptyString(
     zod.union([zod.literal('1'), zod.literal('0')]),
   ).optional(),
@@ -211,7 +208,6 @@ export const env = {
   compositionWorker: {
     count: base.COMPOSITION_WORKER_COUNT,
     maxOldGenerationSizeMb: base.COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB,
-    trackMemoryUsage: base.COMPOSITION_WORKER_TRACK_MEMORY_USAGE === '1',
   },
   transformExternalSupergraphToPublicSdl: base.TRANSFORM_EXTERNAL_SUPERGRAPH_TO_PUBLIC_SDL === '1',
 } as const;

@@ -14,13 +14,15 @@ import { composeSingle, type ComposeSingleArgs } from './composition/single';
 import { composeStitching, type ComposeStitchingArgs } from './composition/stitching';
 import type { env } from './environment';
 import { errorWithSource } from './lib/errors';
+import { measureHeapPeak } from './lib/heap-peak';
 
 export type ErrorResultEvent = {
   event: 'error';
   id: string;
   err: unknown;
   ctx?: {
-    heapUsed?: number;
+    /** Peak used JS heap of the worker while processing the task, in bytes. */
+    heapPeakBytes?: number;
   };
 };
 
@@ -41,10 +43,8 @@ export function createCompositionWorker(args: {
   });
 
   args.port.on('message', async (message: CompositionEvent) => {
-    let startMemoryUsage = 0;
-    if (args.env.compositionWorker.trackMemoryUsage) {
-      startMemoryUsage = process.memoryUsage().heapUsed;
-    }
+    // The worker processes one task at a time, so the peak is this task's.
+    const stopMeasuringHeapPeak = measureHeapPeak();
     const logger = baseLogger.child({
       taskId: message.taskId,
       reqId: message.requestId,
@@ -54,17 +54,10 @@ export function createCompositionWorker(args: {
 
     logger.debug('processing message');
     const postResult = (result: CompositionResultEvent | ErrorResultEvent) => {
-      if (args.env.compositionWorker.trackMemoryUsage) {
-        const memoryDiff = process.memoryUsage().heapUsed - startMemoryUsage;
-        // ignore if memory was freed during execution
-        if (memoryDiff > 0) {
-          result.ctx = {
-            ...result.ctx,
-            heapUsed: memoryDiff,
-          };
-        }
-      }
-
+      result.ctx = {
+        ...result.ctx,
+        heapPeakBytes: stopMeasuringHeapPeak(),
+      };
       args.port.postMessage(result);
     };
 
@@ -209,8 +202,8 @@ export type CompositionResultEvent = {
     };
   };
   ctx?: {
-    /** Amount of memory used during composition. Can be undefined if memory was freed during the run or if trackMemoryUsage is disabled */
-    heapUsed?: number;
+    /** Peak used JS heap of the worker while processing the task, in bytes. */
+    heapPeakBytes?: number;
     /** Time spent in the federation composition calls. Only set for federation compositions that ran. */
     federationComposition?: FederationCompositionDuration;
   };
