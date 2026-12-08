@@ -18,6 +18,16 @@ One page has one of these three, after a separator:
 - `menuAction` is a Dropdown button in the action's place, for a page with several steps and no main
   one.
 
+## A form under the action
+
+`action` with `form` in place of `onClick` is for a short form, such as Create target or Create
+project. The form drops down 8px under the toolbar with right edges aligned, 420 wide, with no
+scrim, and the action stays pressed while it shows. The focus moves to the form's first field, and
+back to the action when the form closes. The action, <kbd>esc</kbd> and a click outside all ask to
+close it through `form.onOpenChange`; the host also closes it once the form is sent, and decides
+whether typed values are kept. Put a `Form` with its own title and actions in `form.content`. A
+complicated form goes in a `Sheet` instead.
+
 `secondaryAction` puts a ghost `sm` Button before the main action, such as Edit layout. It only
 shows together with `action`.
 

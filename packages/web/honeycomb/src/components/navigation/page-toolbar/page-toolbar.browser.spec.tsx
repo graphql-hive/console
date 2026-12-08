@@ -39,3 +39,36 @@ describe('PageToolbar mode actions', () => {
     await expect.poll(focused).toBe('Edit layout');
   });
 });
+
+function FormToolbar() {
+  const [open, setOpen] = useState(false);
+  return (
+    <PageToolbar
+      labels={pageToolbarLabels}
+      action={{
+        label: 'Create target',
+        form: {
+          label: 'Create a target',
+          open,
+          onOpenChange: setOpen,
+          content: <input aria-label="Target slug" />,
+        },
+      }}
+    />
+  );
+}
+
+describe('PageToolbar form', () => {
+  it('moves the focus into the form, and back to the action on Escape', async () => {
+    render(<FormToolbar />);
+    const action = [...document.querySelectorAll('button')].find(
+      button => button.textContent === 'Create target',
+    )!;
+    action.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => document.activeElement?.getAttribute('aria-label')).toBe('Target slug');
+    expect(action.matches('[aria-expanded="true"], [data-popup-open]')).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(focused).toBe('Create target');
+  });
+});

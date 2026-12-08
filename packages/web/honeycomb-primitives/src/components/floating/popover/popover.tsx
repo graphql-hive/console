@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode, RefObject } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
 import { floatingStyles } from '../floating/floating.css';
+import { popoverStyles } from './popover.css';
 
 export type PopoverProps = {
   /**
@@ -9,8 +10,12 @@ export type PopoverProps = {
    * popover something else opens, such as a menu row: pass `open` and the `anchor` to sit beside.
    */
   trigger?: ReactElement<Record<string, unknown>>;
-  /** `menu` has an edge and padding for a short list or form; `panel` has neither, for content that brings its own layout. */
-  kind?: 'menu' | 'panel';
+  /**
+   * `menu` has an edge and padding for a short list or form; `panel` has neither, for content that
+   * brings its own layout; `dialog` is 420 wide with a dialog's padding, for a form that drops down
+   * from a page action.
+   */
+  kind?: 'menu' | 'panel' | 'dialog';
   /** What the popover is, for assistive technology. */
   label: string;
   side?: 'top' | 'right' | 'bottom' | 'left';
@@ -48,10 +53,17 @@ export function Popover({
           side={side}
           align={align}
           anchor={anchor}
-          sideOffset={space[1.5]}
+          sideOffset={kind === 'dialog' ? space[2] : space[1.5]}
           className={floatingStyles.positioner}
         >
-          <BasePopover.Popup aria-label={label} className={floatingStyles.floating({ kind })}>
+          <BasePopover.Popup
+            aria-label={label}
+            className={
+              kind === 'dialog'
+                ? `${floatingStyles.floating({ kind })} ${popoverStyles.dialog}`
+                : floatingStyles.floating({ kind })
+            }
+          >
             {children}
           </BasePopover.Popup>
         </BasePopover.Positioner>

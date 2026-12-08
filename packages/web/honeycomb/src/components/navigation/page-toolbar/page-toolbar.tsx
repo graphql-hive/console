@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ReactElement, type Ref } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode, type Ref } from 'react';
 import {
   Button,
+  Popover,
   Tooltip,
   type ButtonSplit,
   type IconName,
@@ -15,6 +16,17 @@ export type PageToolbarAction = {
   icon?: IconName;
   disabled?: boolean;
   onClick: () => void;
+};
+
+/** A short form that drops down under the page's main action, such as Create target. */
+export type PageToolbarForm = {
+  /** What the form is, for assistive technology: "Create a target". */
+  label: string;
+  open: boolean;
+  /** The action, <kbd>esc</kbd> and a click outside ask for this. Close it too once the form is sent. */
+  onOpenChange: (open: boolean) => void;
+  /** A `Form` with its own title and actions. */
+  content: ReactNode;
 };
 
 /** One action of a mode the page is in, such as Undo or Done while editing a layout. */
@@ -41,9 +53,15 @@ export type PageToolbarProps = {
   onCopyLink?: () => void;
   /**
    * The page's main action, such as New project. With `split` it has siblings: the label is the
-   * step forward and the caret opens the other steps.
+   * step forward and the caret opens the other steps. With `form` it opens a short form under the
+   * toolbar in place of `onClick`.
    */
-  action?: PageToolbarAction & { split?: ButtonSplit };
+  action?:
+    | (PageToolbarAction & { split?: ButtonSplit })
+    | (Omit<PageToolbarAction, 'onClick'> & {
+        /** Opens under the toolbar with right edges aligned. The action stays pressed while it shows. */
+        form: PageToolbarForm;
+      });
   /** A second page action before the main one, such as Edit layout. Only shown with `action`. */
   secondaryAction?: PageToolbarAction;
   /** In the main action's place, when the page has several steps and no main one. */
@@ -154,7 +172,23 @@ export function PageToolbar({
               {secondaryAction.label}
             </Button>
           ) : null}
-          {action ? (
+          {action && 'form' in action ? (
+            <Popover
+              kind="dialog"
+              label={action.form.label}
+              align="end"
+              anchor={root}
+              open={action.form.open}
+              onOpenChange={action.form.onOpenChange}
+              trigger={
+                <Button variant="soft" size="sm" icon={action.icon} disabled={action.disabled}>
+                  {action.label}
+                </Button>
+              }
+            >
+              {action.form.content}
+            </Popover>
+          ) : action ? (
             <Button
               variant="soft"
               size="sm"
