@@ -315,6 +315,7 @@ export class RegistryChecks {
         external: project.externalComposition,
         native: this.checkProjectNativeFederationSupport(targetId, project, organization),
         contracts,
+        target: { organizationId: organization.id, projectId: project.id, targetId },
       },
     );
 
@@ -397,6 +398,11 @@ export class RegistryChecks {
           args.organization,
         ),
         contracts: null,
+        target: {
+          organizationId: args.organization.id,
+          projectId: args.project.id,
+          targetId: args.targetId,
+        },
       },
     );
 
