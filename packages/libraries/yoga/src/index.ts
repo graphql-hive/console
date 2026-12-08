@@ -38,32 +38,18 @@ export type { SupergraphSDLFetcherOptions } from '@graphql-hive/core';
 
 type YogaLogLevel = 'debug' | 'info' | 'warn' | 'error';
 
-/**
- * graphql-yoga@5 exposes a `YogaLogger` as `yoga.logger` (`logger.info(msg, ...args)`), while
- * graphql-yoga@6 exposes a Hive `Logger` as `yoga.log` (`log.info(attrs, msg)`).
- */
 function yogaLog(
   yoga: YogaServer<any, any>,
   level: YogaLogLevel,
   msg: unknown,
   attrs?: unknown,
 ): void {
-  const server = yoga as unknown as {
-    log?: Record<YogaLogLevel, (...args: unknown[]) => void>;
-    logger?: Record<YogaLogLevel, (...args: unknown[]) => void>;
-  };
-  if (server.log) {
-    if (attrs) {
-      server.log[level](attrs, msg);
-    } else {
-      server.log[level](msg);
-    }
-    return;
-  }
+  // `err` from a catch and the writer's nullable attrs/msg don't fit the Logger overloads
+  const log = yoga.log as unknown as Record<YogaLogLevel, (...args: unknown[]) => void>;
   if (attrs) {
-    server.logger?.[level](msg, attrs);
+    log[level](attrs, msg);
   } else {
-    server.logger?.[level](msg);
+    log[level](msg);
   }
 }
 

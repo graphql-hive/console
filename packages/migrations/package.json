@@ -23,7 +23,7 @@
     "@types/bcryptjs": "catalog:",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
-    "@whatwg-node/fetch": "0.10.13",
+    "@whatwg-node/fetch": "^0.12.1",
     "bcryptjs": "catalog:",
     "date-fns": "catalog:",
     "dotenv": "catalog:",
