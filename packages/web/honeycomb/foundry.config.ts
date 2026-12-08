@@ -169,6 +169,10 @@ export default defineConfig({
         { label: 'InsightsBlocks' },
         { label: 'StatsBlock' },
         { label: 'RequestsBlock' },
+        { label: 'LatencyBlock' },
+        { label: 'OperationBlock' },
+        { label: 'BarsBlock' },
+        { label: 'TableBlock' },
       ],
     },
     {

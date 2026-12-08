@@ -80,6 +80,27 @@ export {
   type DataBlockState,
 } from './components/blocks/block/data-block';
 export {
+  BarsBlock,
+  type BarsBlockLabels,
+  type BarsBlockProps,
+} from './components/blocks/bars-block/bars-block';
+export {
+  TableBlock,
+  type TableBlockLabels,
+  type TableBlockProps,
+} from './components/blocks/table-block/table-block';
+export {
+  LatencyBlock,
+  type LatencyBlockLabels,
+  type LatencyBlockProps,
+  type LatencyView,
+} from './components/blocks/insights/latency-block';
+export {
+  OperationBlock,
+  type OperationBlockLabels,
+  type OperationBlockProps,
+} from './components/blocks/insights/operation-block';
+export {
   RequestsBlock,
   type RequestsBlockLabels,
   type RequestsBlockProps,

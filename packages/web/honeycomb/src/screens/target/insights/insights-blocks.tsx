@@ -1,8 +1,11 @@
-import { useState, type ReactElement, type ReactNode } from 'react';
-import { SegmentedControl } from '@graphql-hive/honeycomb-primitives';
-import { BlockMessage } from '../../../components/blocks/block-message/block-message';
-import type { BlockProps, BlockVariant } from '../../../components/blocks/block/block';
-import { DataBlock } from '../../../components/blocks/block/data-block';
+import { useState, type ReactElement } from 'react';
+import { BarsBlock } from '../../../components/blocks/bars-block/bars-block';
+import type { BlockVariant } from '../../../components/blocks/block/block';
+import {
+  LatencyBlock as LibraryLatencyBlock,
+  type LatencyView,
+} from '../../../components/blocks/insights/latency-block';
+import { OperationBlock as LibraryOperationBlock } from '../../../components/blocks/insights/operation-block';
 import {
   RequestsBlock as LibraryRequestsBlock,
   type RequestsUnit,
@@ -10,9 +13,8 @@ import {
 } from '../../../components/blocks/insights/requests-block';
 import { StatsBlock } from '../../../components/blocks/insights/stats-block';
 import type { StatGroupEntry } from '../../../components/blocks/stat-group/stat-group';
-import { Bars } from '../../../components/data/bars/bars';
-import { Table, type TableSort } from '../../../components/data/table/table';
-import { TimeSeries } from '../../../components/data/time-series/time-series';
+import { TableBlock } from '../../../components/blocks/table-block/table-block';
+import type { TableSort } from '../../../components/data/table/table';
 import {
   clientShares,
   clientVersionShares,
@@ -23,13 +25,21 @@ import {
   versionShares,
   type InsightsOperation,
 } from '../../../fixtures/insights';
+import { latencyChart, requestsChart } from '../../../fixtures/insights-charts';
 import {
-  latencyChart,
-  requestsChart,
-  type LatencyChartOptions,
-} from '../../../fixtures/insights-charts';
-import { dataBlockLabels, requestsBlockLabels, statsBlockLabels } from '../../../fixtures/labels';
-import { SavedFilters } from '../../../fixtures/saved-filters-table';
+  clientOperationsBlockLabels,
+  clientsBlockLabels,
+  clientsGrouping,
+  latencyBlockLabels,
+  operationBlockLabels,
+  operationsBlockLabels,
+  requestsBlockLabels,
+  savedFiltersBlockLabels,
+  showMore,
+  statsBlockLabels,
+  versionsBlockLabels,
+} from '../../../fixtures/labels';
+import { useSavedFiltersTable } from '../../../fixtures/saved-filters-table';
 import { statGroups, statsNoData } from '../../../fixtures/stats';
 import {
   clientOperations,
@@ -38,54 +48,13 @@ import {
   operationKey,
   savedFilterRows,
 } from '../../../fixtures/tables';
-import { insightsStyles } from './insights.css';
 
 /** `empty` is a range or a filter with nothing in it. */
 export type InsightsBlockState = 'populated' | 'loading' | 'error' | 'empty';
 
 export type InsightsBlockOptions = { state?: InsightsBlockState };
 
-type InsightsBlockProps = Pick<
-  BlockProps,
-  'label' | 'count' | 'meta' | 'control' | 'description' | 'footer' | 'skeleton' | 'children'
-> &
-  InsightsBlockOptions & {
-    /** The card style the block starts in. The pencil in its head changes it. */
-    variant: BlockVariant;
-    /** What `empty` says in place of the content. Without it, `empty` shows the content. */
-    empty?: ReactNode;
-  };
-
-const noFilterMatch = (
-  <BlockMessage
-    kind="empty"
-    icon={false}
-    action={{ label: 'Edit filter and range', onClick: () => undefined }}
-  >
-    No operations matched this filter in the last 7 days.
-  </BlockMessage>
-);
-
-// A block of an Insights page that isn't in the library yet, holding its own card style.
-function InsightsBlock({
-  variant,
-  state = 'populated',
-  empty,
-  ...block
-}: InsightsBlockProps): ReactElement {
-  const [style, setStyle] = useState<BlockVariant>(variant);
-  return (
-    <DataBlock
-      {...block}
-      variant={style}
-      onVariantChange={setStyle}
-      state={state === 'empty' ? 'populated' : state}
-      message={state === 'empty' ? empty : undefined}
-      labels={dataBlockLabels(block.label)}
-      onRetry={() => undefined}
-    />
-  );
-}
+const noop = () => undefined;
 
 type StatsProps = InsightsBlockOptions & {
   label: string;
@@ -103,7 +72,7 @@ function Stats({ label, items, none = items, state = 'populated' }: StatsProps):
       labels={statsBlockLabels(label)}
       variant={style}
       onVariantChange={setStyle}
-      onRetry={() => undefined}
+      onRetry={noop}
     />
   );
 }
@@ -157,103 +126,73 @@ export function RequestsBlock({
       labels={requestsBlockLabels(label)}
       variant={style}
       onVariantChange={setStyle}
-      onRetry={() => undefined}
-      onEditFilter={() => undefined}
+      onRetry={noop}
+      onEditFilter={noop}
     />
   );
 }
 
-type LatencyView = NonNullable<LatencyChartOptions['view']>;
-
-const latencyDescriptions: Record<LatencyView, string> = {
-  line: 'How long operations took, by percentile. p99 is the slowest 1 in 100 requests, where users notice first.',
-  histogram:
-    'How many requests fell in each latency range, across every operation shown. Most finish in under half a second; the tail on the right is what p95 and p99 measure.',
-  heatmap:
-    'When requests were slow, across every operation shown. Each cell is six hours by a latency range; a lit cell high above the usual band is a rogue request or burst.',
-};
-
 /** Figma's Block / Insights / Latency over time. `traces` off is its no-traces heatmap. */
 export function LatencyBlock({
-  state,
+  state = 'populated',
   traces = true,
 }: InsightsBlockOptions & { traces?: boolean }): ReactElement {
-  const [view, setView] = useState<string>(traces ? 'line' : 'heatmap');
+  const [view, setView] = useState<LatencyView>(traces ? 'line' : 'heatmap');
+  const [style, setStyle] = useState<BlockVariant>('open');
   return (
-    <InsightsBlock
-      variant="open"
-      label="Latency"
-      state={state}
-      skeleton="chart"
-      empty={noFilterMatch}
-      description={latencyDescriptions[view as LatencyView]}
-      control={
-        <SegmentedControl
-          aria-label="Chart"
-          size="sm"
-          value={view}
-          onValueChange={setView}
-          options={[
-            { value: 'line', label: 'Line' },
-            { value: 'histogram', label: 'Histogram' },
-            { value: 'heatmap', label: 'Heatmap' },
-          ]}
-        />
-      }
-    >
-      <TimeSeries {...latencyChart({ view: view as LatencyView, traces })} height="fill" />
-    </InsightsBlock>
+    <LibraryLatencyBlock
+      state={state === 'empty' ? 'no-data' : state}
+      view={view}
+      onViewChange={setView}
+      chart={latencyChart({ view, traces })}
+      labels={latencyBlockLabels()}
+      variant={style}
+      onVariantChange={setStyle}
+      onRetry={noop}
+      onEditFilter={noop}
+    />
   );
 }
 
 /** Figma's Block / Insights / Clients. */
-export function ClientsBlock({ state }: InsightsBlockOptions): ReactElement {
+export function ClientsBlock({ state = 'populated' }: InsightsBlockOptions): ReactElement {
   const [view, setView] = useState('clients');
+  const [style, setStyle] = useState<BlockVariant>('open');
   return (
-    <InsightsBlock
-      variant="open"
-      label="Clients"
+    <BarsBlock
       state={state}
-      description="Share of requests by client name. Send a name and version with each request to tell them apart."
-      empty={
-        <BlockMessage kind="empty" icon={false}>
-          No clients reported operations in the last 7 days.
-        </BlockMessage>
-      }
-      footer={{
+      items={view === 'versions' ? clientVersionShares : clientShares}
+      grouping={{
+        'aria-label': clientsGrouping.label,
+        value: view,
+        onValueChange: setView,
+        options: clientsGrouping.options,
+      }}
+      link={{
         href: '#/acme/storefront-api/production/insights/clients',
         children: 'All 21 clients',
       }}
-      control={
-        <SegmentedControl
-          aria-label="Group by"
-          size="sm"
-          value={view}
-          onValueChange={setView}
-          options={[
-            { value: 'clients', label: 'Clients' },
-            { value: 'versions', label: 'Versions' },
-          ]}
-        />
-      }
-    >
-      <Bars items={view === 'versions' ? clientVersionShares : clientShares} />
-    </InsightsBlock>
+      labels={clientsBlockLabels}
+      variant={style}
+      onVariantChange={setStyle}
+      onRetry={noop}
+    />
   );
 }
 
 /** Figma's Block / Insights / Versions, on a client's page. */
-export function VersionsBlock({ state }: InsightsBlockOptions): ReactElement {
+export function VersionsBlock({ state = 'populated' }: InsightsBlockOptions): ReactElement {
+  const [style, setStyle] = useState<BlockVariant>('open');
   return (
-    <InsightsBlock
-      variant="open"
-      label="Versions"
+    <BarsBlock
+      state={state === 'empty' ? 'populated' : state}
+      items={versionShares}
       count={6}
-      state={state}
-      description="Share of this client’s requests by version. Old versions still calling are the ones a breaking change would hit."
-    >
-      <Bars items={versionShares} />
-    </InsightsBlock>
+      labels={versionsBlockLabels}
+      variant={style}
+      onVariantChange={setStyle}
+      onRetry={noop}
+    />
   );
 }
 
@@ -273,103 +212,101 @@ const sorted = (sort: TableSort): InsightsOperation[] => {
 };
 
 /** Figma's Block / Insights / Operations. */
-export function OperationsBlock({ state }: InsightsBlockOptions): ReactElement {
+export function OperationsBlock({ state = 'populated' }: InsightsBlockOptions): ReactElement {
   const [sort, setSort] = useState<TableSort>({ key: 'requests', direction: 'desc' });
   const [shown, setShown] = useState(8);
+  const [style, setStyle] = useState<BlockVariant>('tray');
   const total = insightsOperations.length;
   const more = Math.min(25, total - shown);
 
   return (
-    <InsightsBlock
-      variant="tray"
-      label="Operations"
-      state={state}
-      empty={noFilterMatch}
-      description="Sorted by requests. Impact is requests × p95, so it ranks what’s worth making faster. Click a row to see its clients, latency and the fields it touches."
-    >
-      <Table
-        label="Operations"
-        density="comfortable"
-        columns={operationColumns()}
-        rows={sorted(sort).slice(0, shown)}
-        rowKey={operationKey}
-        rowHref={row => `#${operationKey(row)}`}
-        sort={sort}
-        onSortChange={setSort}
-        footer={{
-          text: `Showing ${shown} of ${total}`,
-          action:
-            more > 0
-              ? { label: `Show ${more} more`, onClick: () => setShown(shown + more) }
-              : undefined,
-        }}
-      />
-    </InsightsBlock>
+    <TableBlock
+      state={state === 'empty' ? 'none' : state}
+      density="comfortable"
+      columns={operationColumns()}
+      rows={sorted(sort).slice(0, shown)}
+      rowKey={operationKey}
+      rowHref={row => `#${operationKey(row)}`}
+      sort={sort}
+      onSortChange={setSort}
+      tableFooter={{
+        text: showMore.showing(shown, total),
+        action:
+          more > 0
+            ? { label: showMore.more(more), onClick: () => setShown(shown + more) }
+            : undefined,
+      }}
+      labels={operationsBlockLabels}
+      variant={style}
+      onVariantChange={setStyle}
+      onRetry={noop}
+      onEditFilter={noop}
+    />
   );
 }
 
 /** Figma's Block / Insights / Client operations, on a client's page. */
-export function ClientOperationsBlock({ state }: InsightsBlockOptions): ReactElement {
+export function ClientOperationsBlock({ state = 'populated' }: InsightsBlockOptions): ReactElement {
+  const [style, setStyle] = useState<BlockVariant>('open');
   return (
-    <InsightsBlock
-      variant="open"
-      label="Operations"
+    <TableBlock
+      state={state === 'empty' ? 'populated' : state}
+      columns={fieldOperationColumns()}
+      rows={clientOperations}
+      rowKey={row => row.hash}
+      rowHref={row => `#${row.hash}`}
       count={38}
-      state={state}
-      description="Every operation hive-app sent in this range. Open one to see its latency and who else sends it."
-      footer={{
+      link={{
         href: '#/acme/storefront-api/production/insights/clients/hive-app/operations',
         children: 'All 38 operations',
       }}
-    >
-      <Table
-        label="Operations hive-app sent"
-        columns={fieldOperationColumns()}
-        rows={clientOperations}
-        rowKey={row => row.hash}
-        rowHref={row => `#${row.hash}`}
-      />
-    </InsightsBlock>
+      labels={clientOperationsBlockLabels}
+      variant={style}
+      onVariantChange={setStyle}
+      onRetry={noop}
+    />
   );
 }
 
 export type OperationKind = keyof typeof operationBodies;
 
-/**
- * Figma's Block / Insights / Operation. The text is a stand-in: the app draws it with the code
- * viewer from AGI, which honeycomb doesn't hold.
- */
+/** Figma's Block / Insights / Operation. */
 export function OperationBlock({
   kind = 'query',
-  state,
+  state = 'populated',
 }: InsightsBlockOptions & { kind?: OperationKind }): ReactElement {
+  const [style, setStyle] = useState<BlockVariant>('tray');
   const body = operationBodies[kind];
   return (
-    <InsightsBlock
-      variant="tray"
-      label="Operation"
+    <LibraryOperationBlock
+      state={state === 'empty' ? 'populated' : state}
+      body={body}
       meta={`${kind} · ${body.split('\n').length} lines`}
-      state={state}
-    >
-      <pre className={insightsStyles.code}>{body}</pre>
-    </InsightsBlock>
+      labels={operationBlockLabels()}
+      variant={style}
+      onVariantChange={setStyle}
+      onRetry={noop}
+    />
   );
 }
 
 /** Figma's Block / Insights / Saved filters. */
 export function SavedFiltersBlock({
-  state,
+  state = 'populated',
   open,
 }: InsightsBlockOptions & { open?: string }): ReactElement {
+  const [style, setStyle] = useState<BlockVariant>('tray');
+  const table = useSavedFiltersTable({ open });
   return (
-    <InsightsBlock
-      variant="tray"
-      label="Filters"
+    <TableBlock
+      {...table}
+      state={state === 'empty' ? 'populated' : state}
+      loadingRows={4}
       count={savedFilterRows.length}
-      state={state === 'loading' ? 'populated' : state}
-      description="Open a row to change what it filters. New filters are saved from the Insights page."
-    >
-      <SavedFilters open={open} loading={state === 'loading'} />
-    </InsightsBlock>
+      labels={savedFiltersBlockLabels}
+      variant={style}
+      onVariantChange={setStyle}
+      onRetry={noop}
+    />
   );
 }

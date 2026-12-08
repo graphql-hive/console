@@ -1,6 +1,10 @@
+import type { BarsBlockLabels } from '../components/blocks/bars-block/bars-block';
 import type { DataBlockLabels } from '../components/blocks/block/data-block';
+import type { LatencyBlockLabels } from '../components/blocks/insights/latency-block';
+import type { OperationBlockLabels } from '../components/blocks/insights/operation-block';
 import type { RequestsBlockLabels } from '../components/blocks/insights/requests-block';
 import type { StatsBlockLabels } from '../components/blocks/insights/stats-block';
+import type { TableBlockLabels } from '../components/blocks/table-block/table-block';
 import type { DateRangeCalendarLabels } from '../components/filters/date-range-calendar/date-range-calendar';
 import type { DateRangeMenuLabels } from '../components/filters/date-range-menu/date-range-menu';
 import type { FilterRowLabels } from '../components/filters/filter-row/filter-row';
@@ -315,6 +319,85 @@ export const requestsBlockLabels = (title = 'Requests over time'): RequestsBlock
   noData: 'No operations matched this filter in the last 7 days.',
   editFilter: 'Edit filter and range',
 });
+
+const noFilterMatch = {
+  text: 'No operations matched this filter in the last 7 days.',
+  editFilter: 'Edit filter and range',
+};
+
+export const latencyBlockLabels = (title = 'Latency'): LatencyBlockLabels => ({
+  ...dataBlockLabels(title),
+  title,
+  view: 'Chart',
+  views: { line: 'Line', histogram: 'Histogram', heatmap: 'Heatmap' },
+  descriptions: {
+    line: 'How long operations took, by percentile. p99 is the slowest 1 in 100 requests, where users notice first.',
+    histogram:
+      'How many requests fell in each latency range, across every operation shown. Most finish in under half a second; the tail on the right is what p95 and p99 measure.',
+    heatmap:
+      'When requests were slow, across every operation shown. Each cell is six hours by a latency range; a lit cell high above the usual band is a rogue request or burst.',
+  },
+  noData: noFilterMatch.text,
+  editFilter: noFilterMatch.editFilter,
+});
+
+export const barsBlockLabels = (
+  title: string,
+  wording: Pick<BarsBlockLabels, 'description' | 'empty'> = {},
+): BarsBlockLabels => ({ ...dataBlockLabels(title), title, ...wording });
+
+export const clientsBlockLabels = barsBlockLabels('Clients', {
+  description:
+    'Share of requests by client name. Send a name and version with each request to tell them apart.',
+  empty: 'No clients reported operations in the last 7 days.',
+});
+
+export const clientsGrouping = {
+  label: 'Group by',
+  options: [
+    { value: 'clients', label: 'Clients' },
+    { value: 'versions', label: 'Versions' },
+  ],
+};
+
+export const versionsBlockLabels = barsBlockLabels('Versions', {
+  description:
+    'Share of this client’s requests by version. Old versions still calling are the ones a breaking change would hit.',
+});
+
+export const tableBlockLabels = (
+  title: string,
+  wording: Pick<TableBlockLabels, 'table' | 'description' | 'none' | 'editFilter'> = {},
+): TableBlockLabels => ({ ...dataBlockLabels(title), title, ...wording });
+
+export const operationsBlockLabels = tableBlockLabels('Operations', {
+  description:
+    'Sorted by requests. Impact is requests × p95, so it ranks what’s worth making faster. Click a row to see its clients, latency and the fields it touches.',
+  none: noFilterMatch.text,
+  editFilter: noFilterMatch.editFilter,
+});
+
+export const clientOperationsBlockLabels = tableBlockLabels('Operations', {
+  table: 'Operations hive-app sent',
+  description:
+    'Every operation hive-app sent in this range. Open one to see its latency and who else sends it.',
+});
+
+export const savedFiltersBlockLabels = tableBlockLabels('Filters', {
+  table: 'Saved filters',
+  description:
+    'Open a row to change what it filters. New filters are saved from the Insights page.',
+});
+
+export const operationBlockLabels = (title = 'Operation'): OperationBlockLabels => ({
+  ...dataBlockLabels(title),
+  title,
+});
+
+export const showMore = {
+  showing: (shown: number, total: number) => `Showing ${shown} of ${total}`,
+  more: (count: number) => `Show ${count} more`,
+};
 
 /** The wording of Figma's Audit log export panel. */
 export const auditExportLabels = {

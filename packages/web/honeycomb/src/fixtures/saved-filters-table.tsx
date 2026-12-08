@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { Button, Text } from '@graphql-hive/honeycomb-primitives';
-import { Table } from '../components/data/table/table';
+import { Table, type TableProps } from '../components/data/table/table';
 import { FilterRow } from '../components/filters/filter-row/filter-row';
 import { filterRowLabels } from './labels';
 import { savedFilterColumns, savedFilterRows, type SavedFilterRow } from './tables';
@@ -61,36 +61,36 @@ function FilterEditor({ onClose }: { onClose: () => void }): ReactElement {
 
 export type SavedFiltersProps = { rows?: SavedFilterRow[]; open?: string; loading?: boolean };
 
-/** Figma's Content / Saved filters on fixture data: the table, with the row menu opening the editor. */
-export function SavedFilters({
+/** The Saved filters table on fixture data: the row menu's Edit filter opens the editor under a row. */
+export function useSavedFiltersTable({
   rows = savedFilterRows,
   open: openAtFirst,
-  loading = false,
-}: SavedFiltersProps): ReactElement {
+}: Pick<SavedFiltersProps, 'rows' | 'open'> = {}) {
   const [open, setOpen] = useState(openAtFirst);
-  return (
-    <Table
-      label="Saved filters"
-      density="comfortable"
-      columns={savedFilterColumns(row => [
-        { label: 'Edit filter', icon: 'funnel-simple', onSelect: () => setOpen(row.id) },
-        { label: 'Rename', icon: 'pencil-simple', onSelect: noop },
-        {
-          label: row.visibility === 'shared' ? 'Make private' : 'Share',
-          icon: row.visibility === 'shared' ? 'eye-slash' : 'users',
-          onSelect: noop,
-        },
-        { type: 'divider' },
-        { label: 'Delete', tone: 'danger', onSelect: noop },
-      ])}
-      rows={rows}
-      rowKey={row => row.id}
-      rowHref={row => `#/acme/storefront-api/production/insights?filter=${row.id}`}
-      rowDetail={row =>
-        row.id === open ? <FilterEditor onClose={() => setOpen(undefined)} /> : undefined
-      }
-      loading={loading ? 4 : undefined}
-      empty={{ message: 'No saved filters yet. Save one from the filter row on Insights.' }}
-    />
-  );
+  return {
+    density: 'comfortable',
+    columns: savedFilterColumns(row => [
+      { label: 'Edit filter', icon: 'funnel-simple', onSelect: () => setOpen(row.id) },
+      { label: 'Rename', icon: 'pencil-simple', onSelect: noop },
+      {
+        label: row.visibility === 'shared' ? 'Make private' : 'Share',
+        icon: row.visibility === 'shared' ? 'eye-slash' : 'users',
+        onSelect: noop,
+      },
+      { type: 'divider' },
+      { label: 'Delete', tone: 'danger', onSelect: noop },
+    ]),
+    rows,
+    rowKey: row => row.id,
+    rowHref: row => `#/acme/storefront-api/production/insights?filter=${row.id}`,
+    rowDetail: row =>
+      row.id === open ? <FilterEditor onClose={() => setOpen(undefined)} /> : undefined,
+    empty: { message: 'No saved filters yet. Save one from the filter row on Insights.' },
+  } satisfies Partial<TableProps<SavedFilterRow>>;
+}
+
+/** Figma's Content / Saved filters on fixture data: the table, with the row menu opening the editor. */
+export function SavedFilters({ loading = false, ...options }: SavedFiltersProps): ReactElement {
+  const table = useSavedFiltersTable(options);
+  return <Table {...table} label="Saved filters" loading={loading ? 4 : undefined} />;
 }
