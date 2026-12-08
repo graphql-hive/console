@@ -1695,8 +1695,8 @@ importers:
         specifier: 'catalog:'
         version: 0.38.1(patch_hash=98a6f7e2562880404647ced0ab484b972d159cc58e542449c691a99cbb6658b5)(encoding@0.1.13)(graphql@17.1.0)
       '@graphql-hive/federation-composition-napi':
-        specifier: 0.1.2-alpha-20261203150127-4fce4e409e518363b0f939c855a54913364d1043
-        version: 0.1.2-alpha-20261203150127-4fce4e409e518363b0f939c855a54913364d1043
+        specifier: 0.1.2
+        version: 0.1.2
       '@graphql-tools/merge':
         specifier: 'catalog:'
         version: 10.0.10(graphql@17.1.0)
@@ -3774,28 +3774,28 @@ packages:
     peerDependencies:
       graphql: 17.1.0
 
-  '@graphql-hive/federation-composition-napi-darwin-arm64@0.1.2-alpha-20261203150127-4fce4e409e518363b0f939c855a54913364d1043':
-    resolution: {integrity: sha512-U6uON1bTUXJ/SO9JVpHPZO3lwwbZuC6F/13H+mcH2TWsHSKYi6ZsC3wlK+XRTETiHgA/dkqXReZEjzX1vzhFcA==}
+  '@graphql-hive/federation-composition-napi-darwin-arm64@0.1.2':
+    resolution: {integrity: sha512-MVOsNWr/Te8noCYncOG+84TkB9IiXuPneneg/N4wGhOv5ibmZ/QJxKHIRyNnqz46SKiHB25LxmpV2jESNqdWNA==}
     engines: {node: '>=26'}
     cpu: [arm64]
     os: [darwin]
 
-  '@graphql-hive/federation-composition-napi-linux-arm64-gnu@0.1.2-alpha-20261203150127-4fce4e409e518363b0f939c855a54913364d1043':
-    resolution: {integrity: sha512-dAu2PsD9rc2YzNC1dzpf71ic1rstxDNRC2g2adS6G4zOQvVkaqoCOVaXPtoj09oshcvvEmFMdn0AVK+KV98Ttw==}
+  '@graphql-hive/federation-composition-napi-linux-arm64-gnu@0.1.2':
+    resolution: {integrity: sha512-aTQQ34BV2HmY9s0TB5+DGmNswriR1NnsvGiYdkgtmlKWV5cTwkjq7+Xbd0XrvbQaiSG+ac64Zo6Q3xWByPE9hw==}
     engines: {node: '>=26'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@graphql-hive/federation-composition-napi-linux-x64-gnu@0.1.2-alpha-20261203150127-4fce4e409e518363b0f939c855a54913364d1043':
-    resolution: {integrity: sha512-spKZzbCtBtf4VeTUr2GKoWjBtSHZCwHgVilLlEtGvJDeA/qxqc+Ag1VTJxhlGccB/A7/yyXWzCW0Qzp8B3WBQQ==}
+  '@graphql-hive/federation-composition-napi-linux-x64-gnu@0.1.2':
+    resolution: {integrity: sha512-kpIBOAqfSEIWnAwOuy0Pqjij1buP7PJK6PaS/a6PyyxNw/6I+JD7d1IGX7ZHOgCjXj+4inJNPHBK6Vc/aNU35w==}
     engines: {node: '>=26'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@graphql-hive/federation-composition-napi@0.1.2-alpha-20261203150127-4fce4e409e518363b0f939c855a54913364d1043':
-    resolution: {integrity: sha512-EE6OtmQrHs6uiWLeHACi1PAID5+Hmd2FG+L+CjaATvxFrxvhk8dnLcXh1I+TjLL5O6nPQq5P12nZz81wqXo7/A==}
+  '@graphql-hive/federation-composition-napi@0.1.2':
+    resolution: {integrity: sha512-ci/PxRUJaYwc3ZylWw1j2iGpyisajvv/chlGJwH25SYFkfP5tU1sRxDkeYzC22GZtxTeiqKnbkwyh5nMctZAbQ==}
     engines: {node: '>=26'}
 
   '@graphql-hive/gateway-runtime@3.0.0':
@@ -16587,20 +16587,20 @@ snapshots:
       parse-filepath: 1.0.2
       tslib: 2.8.1
 
-  '@graphql-hive/federation-composition-napi-darwin-arm64@0.1.2-alpha-20261203150127-4fce4e409e518363b0f939c855a54913364d1043':
+  '@graphql-hive/federation-composition-napi-darwin-arm64@0.1.2':
     optional: true
 
-  '@graphql-hive/federation-composition-napi-linux-arm64-gnu@0.1.2-alpha-20261203150127-4fce4e409e518363b0f939c855a54913364d1043':
+  '@graphql-hive/federation-composition-napi-linux-arm64-gnu@0.1.2':
     optional: true
 
-  '@graphql-hive/federation-composition-napi-linux-x64-gnu@0.1.2-alpha-20261203150127-4fce4e409e518363b0f939c855a54913364d1043':
+  '@graphql-hive/federation-composition-napi-linux-x64-gnu@0.1.2':
     optional: true
 
-  '@graphql-hive/federation-composition-napi@0.1.2-alpha-20261203150127-4fce4e409e518363b0f939c855a54913364d1043':
+  '@graphql-hive/federation-composition-napi@0.1.2':
     optionalDependencies:
-      '@graphql-hive/federation-composition-napi-darwin-arm64': 0.1.2-alpha-20261203150127-4fce4e409e518363b0f939c855a54913364d1043
-      '@graphql-hive/federation-composition-napi-linux-arm64-gnu': 0.1.2-alpha-20261203150127-4fce4e409e518363b0f939c855a54913364d1043
-      '@graphql-hive/federation-composition-napi-linux-x64-gnu': 0.1.2-alpha-20261203150127-4fce4e409e518363b0f939c855a54913364d1043
+      '@graphql-hive/federation-composition-napi-darwin-arm64': 0.1.2
+      '@graphql-hive/federation-composition-napi-linux-arm64-gnu': 0.1.2
+      '@graphql-hive/federation-composition-napi-linux-x64-gnu': 0.1.2
 
   '@graphql-hive/gateway-runtime@3.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)':
     dependencies:

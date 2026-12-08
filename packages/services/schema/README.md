@@ -32,7 +32,6 @@ of subschemas. Supports Federation, Schema Stitching and Monolithic Schemas.
 | `REQUEST_LOGGING`                   | No       | Log http requests                                                                                        | `1` (enabled) or `0` (disabled)                      |
 | `LOG_LEVEL`                         | No       | The verbosity of the service logs. One of `trace`, `debug`, `info`, `warn` ,`error`, `fatal` or `silent` | `info` (default)                                     |
 | `OPENTELEMETRY_COLLECTOR_ENDPOINT`  | No       | OpenTelemetry Collector endpoint. The expected traces transport is HTTP (port `4318`).                   | `http://localhost:4318/v1/traces`                    |
-| `FORCE_NAPI_COMPOSITION`            | No       | Use the napi (Rust) composition for all native Federation v2 compositions.                               | `1` (enabled) or `0` (disabled)                      |
 
 ## Documentation
 

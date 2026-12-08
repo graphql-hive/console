@@ -8,10 +8,7 @@ import type { ErrorCode } from '@graphql-hive/external-composition';
 import { ServiceLogger, SpanKind, trace } from '@hive/service-common';
 import * as Sentry from '@sentry/node';
 import {
-  composeServicesWithContracts as nativeComposeServicesWithContracts,
-  compositionHasErrors as nativeCompositionHasErrors,
   transformSupergraphToPublicSchema,
-  type CompositionResult as NativeCompositionResult,
   type SchemaContract,
 } from '@theguild/federation-composition';
 import type { ExternalComposition } from '../types';
@@ -128,35 +125,6 @@ export type SubgraphInput = {
   url: string | undefined;
 };
 
-/**
- * Composes the supergraph and its contracts using native federation v2.
- * Contracts are derived from the composed supergraph state instead of being composed from scratch.
- */
-export function composeFederationV2(
-  subgraphs: Array<SubgraphInput>,
-  contracts: Array<SchemaContract>,
-  logger?: ServiceLogger,
-): {
-  supergraph: ComposerMethodResult;
-  contracts: Array<ComposerMethodResult>;
-} {
-  logger?.debug(
-    'Compose subgraphs using native federation v2. (subgraphs=%o, contracts=%s)',
-    subgraphs.map(s => s.name),
-    contracts.length,
-  );
-  try {
-    const result = nativeComposeServicesWithContracts(subgraphs, contracts);
-    return {
-      supergraph: toComposerMethodResult(result.supergraph, logger),
-      contracts: result.contracts.map(contract => toComposerMethodResult(contract, logger)),
-    };
-  } catch (error) {
-    const failure = unexpectedCompositionFailure(error, logger);
-    return { supergraph: failure, contracts: contracts.map(() => failure) };
-  }
-}
-
 type NapiComposition = typeof import('@graphql-hive/federation-composition-napi');
 type NapiCompositionResult = import('@graphql-hive/federation-composition-napi').CompositionResult;
 
@@ -164,7 +132,7 @@ let napiComposition: Promise<NapiComposition> | undefined;
 
 /**
  * Loaded on first use only: the addon throws on import where its platform binary is missing,
- * which must not take down the service for requests that do not opt into it.
+ * which must not take down the service for requests that do not use native composition.
  */
 function loadNapiComposition() {
   napiComposition ??= import('@graphql-hive/federation-composition-napi').catch(error => {
@@ -175,11 +143,11 @@ function loadNapiComposition() {
 }
 
 /**
- * Federation v2 composition through `@graphql-hive/federation-composition-napi`, the Rust port of
- * `@theguild/federation-composition`. Composes the supergraph and its contracts in one go, the
- * same way `composeFederationV2` does.
+ * Native Federation v2 composition through `@graphql-hive/federation-composition-napi`, the Rust port of
+ * `@theguild/federation-composition`. Composes the supergraph and its contracts in one go.
+ * Contracts are derived from the composed supergraph state instead of being composed from scratch.
  */
-export async function composeFederationNapi(
+export async function composeFederationV2(
   subgraphs: Array<SubgraphInput>,
   contracts: Array<SchemaContract>,
   logger?: ServiceLogger,
@@ -242,7 +210,7 @@ function napiToComposerMethodResult(
   logger?.debug('Napi composition succeeded.');
 
   // `publicSdl` is computed when first read, and throws where upstream throws.
-  // Callers catch that through `composeFederationNapi`.
+  // Callers catch that through `composeFederationV2`.
   const sdl = result.publicSdl;
 
   return {
@@ -252,36 +220,6 @@ function napiToComposerMethodResult(
       supergraphDocumentNode: parse(result.supergraphSdl),
       sdl,
       sdlDocumentNode: parse(sdl),
-    },
-  };
-}
-
-function toComposerMethodResult(
-  result: NativeCompositionResult,
-  logger: ServiceLogger | undefined,
-): ComposerMethodResult {
-  if (nativeCompositionHasErrors(result)) {
-    logger?.debug('Native composition failed with composition errors.');
-    return {
-      type: 'failure',
-      result: {
-        errors: result.errors.map(errorWithPossibleCode),
-        sdl: undefined,
-      },
-      includesNetworkError: false,
-      includesException: false,
-    };
-  }
-
-  logger?.debug('Native composition succeeded.');
-
-  return {
-    type: 'success',
-    result: {
-      supergraph: result.supergraphSdl,
-      supergraphDocumentNode: result.supergraphDocumentNode,
-      sdl: result.publicSdl,
-      sdlDocumentNode: result.publicDocumentNode,
     },
   };
 }

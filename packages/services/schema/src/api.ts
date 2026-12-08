@@ -22,8 +22,6 @@ export interface Context {
     signature: string;
   } | null;
   compositionScheduler: CompositionScheduler;
-  /** Use the napi composition for every native federation composition (`FORCE_NAPI_COMPOSITION`). */
-  forceNapiComposition: boolean;
 }
 
 const t = initTRPC.context<Context>().create();
@@ -76,8 +74,6 @@ export const schemaBuilderApiRouter = t.router({
           ),
           external: ExternalValidationModel,
           native: z.boolean().optional(),
-          /** Opt into the napi composition. Only applies together with `native`. */
-          napi: z.boolean().optional(),
           contracts: ContractsInputModel.nullable().optional(),
         }),
         z.object({
@@ -124,7 +120,6 @@ export const schemaBuilderApiRouter = t.router({
                   }
                 : null,
             native: 'native' in input && input.native ? true : false,
-            napi: ctx.forceNapiComposition || ('napi' in input && input.napi ? true : false),
             contracts: 'contracts' in input && input.contracts ? input.contracts : undefined,
           });
         }

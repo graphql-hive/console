@@ -45,7 +45,6 @@ const EnvironmentModel = zod.object({
   TRANSFORM_EXTERNAL_SUPERGRAPH_TO_PUBLIC_SDL: emptyString(
     zod.union([zod.literal('1'), zod.literal('0')]),
   ).optional(),
-  FORCE_NAPI_COMPOSITION: emptyString(zod.union([zod.literal('1'), zod.literal('0')])).optional(),
 });
 
 const RequestBrokerModel = zod.union([
@@ -215,6 +214,4 @@ export const env = {
     trackMemoryUsage: base.COMPOSITION_WORKER_TRACK_MEMORY_USAGE === '1',
   },
   transformExternalSupergraphToPublicSdl: base.TRANSFORM_EXTERNAL_SUPERGRAPH_TO_PUBLIC_SDL === '1',
-  /** Use the napi composition for every native federation composition, regardless of the request's `napi` flag. */
-  forceNapiComposition: base.FORCE_NAPI_COMPOSITION === '1',
 } as const;

@@ -10,6 +10,7 @@ import type {
   ErrorResultEvent,
 } from './composition-worker';
 import {
+  compositionFederationDurationMS,
   compositionQueueDurationMS,
   compositionTotalDurationMS,
   compositionWorkerDurationMS,
@@ -220,6 +221,16 @@ export class CompositionScheduler {
           logger.debug('Time taken: %ds:%dms', endTime[0], endTime[1] / 1000000);
         })
         .then(result => {
+          const federationComposition = result.ctx?.federationComposition;
+          if (federationComposition) {
+            compositionFederationDurationMS.observe(
+              {
+                path: federationComposition.path,
+                contracts: String(federationComposition.hasContracts),
+              },
+              federationComposition.durationMs,
+            );
+          }
           if (result.ctx?.heapUsed) {
             const usedPercent = result.ctx.heapUsed / (maxOldGenerationSizeMb * 1024 * 1024);
             args.span?.setAttribute('hive.composition.heap.percent', Math.round(usedPercent * 100));

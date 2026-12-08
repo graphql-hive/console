@@ -98,7 +98,6 @@ async function main() {
           req,
           broker: env.requestBroker,
           compositionScheduler,
-          forceNapiComposition: env.forceNapiComposition,
         };
       },
     });

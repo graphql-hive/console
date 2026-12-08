@@ -15,7 +15,6 @@ import {
 import type { ContractsInputType } from '../api';
 import {
   composeExternalFederation,
-  composeFederationNapi,
   composeFederationV1,
   composeFederationV2,
   ComposerMethodResult,
@@ -43,14 +42,26 @@ export type ComposeFederationDeps = {
   transformToPublicSdl?: boolean;
   /** Forwarded to the external composition service. Kept out of the args, as they are the cache key. */
   requestId: string;
+  /** Called with the time spent composing the supergraph and its contracts. */
+  onCompositionDuration?: (duration: FederationCompositionDuration) => void;
+};
+
+export type FederationCompositionPath = 'native' | 'v1' | 'external';
+
+export type FederationCompositionDuration = {
+  path: FederationCompositionPath;
+  hasContracts: boolean;
+  /**
+   * Wall time of the composition calls for the supergraph and its contracts.
+   * Excludes SDL parsing, metadata and tag extraction.
+   */
+  durationMs: number;
 };
 
 export type ComposeFederationArgs = {
   schemas: ComposeAndValidateInput;
   external: ExternalComposition;
   native: boolean;
-  /** Compose with `@graphql-hive/federation-composition-napi` instead of the JavaScript library. Only applies to native composition. */
-  napi: boolean;
   contracts: ContractsInputType | undefined;
 };
 
@@ -142,6 +153,28 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
     /** Composes the contracts. Only invoked if the main composition succeeded. */
     let composeContracts: () => Promise<Array<ComposerMethodResult>>;
 
+    const path: FederationCompositionPath = args.native
+      ? 'native'
+      : args.external
+        ? 'external'
+        : 'v1';
+    let compositionDurationMs = 0;
+    /** Runs a composition call and adds its wall time to `compositionDurationMs`. */
+    async function timed<T>(fn: () => Promise<T>): Promise<T> {
+      const start = performance.now();
+      try {
+        return await fn();
+      } finally {
+        compositionDurationMs += performance.now() - start;
+      }
+    }
+    const reportCompositionDuration = () =>
+      deps.onCompositionDuration?.({
+        path,
+        hasContracts: contracts.length > 0,
+        durationMs: compositionDurationMs,
+      });
+
     if (args.native) {
       const schemaContracts = contracts.map(contract => ({
         filter: {
@@ -150,21 +183,13 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
         },
         removeUnreachableTypes: contract.filter.removeUnreachableTypesFromPublicApiSchema,
       }));
-      let native: Awaited<ReturnType<typeof composeFederationNapi>>;
-      if (args.napi) {
-        deps.logger?.debug(
-          'Using napi Federation v2 composition service (schemas=%s)',
-          args.schemas.length,
-        );
-        native = await composeFederationNapi(subgraphs, schemaContracts, deps.logger);
-      } else {
-        // Federation v2
-        deps.logger?.debug(
-          'Using built-in Federation v2 composition service (schemas=%s)',
-          args.schemas.length,
-        );
-        native = composeFederationV2(subgraphs, schemaContracts, deps.logger);
-      }
+      deps.logger?.debug(
+        'Using built-in Federation v2 composition service (schemas=%s)',
+        args.schemas.length,
+      );
+      const native = await timed(() =>
+        composeFederationV2(subgraphs, schemaContracts, deps.logger),
+      );
       composed = native.supergraph;
       composeContracts = () => Promise.resolve(native.contracts);
     } else {
@@ -189,7 +214,7 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
         compose = subgraphs => Promise.resolve(composeFederationV1(subgraphs, deps.logger));
       }
 
-      composed = await compose(subgraphs);
+      composed = await timed(() => compose(subgraphs));
       composeContracts = () =>
         Promise.all(
           contracts.map(async contract => {
@@ -283,10 +308,12 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
 
     if (!args.contracts?.length) {
       // if no contracts, then compose and return the result
+      reportCompositionDuration();
       return result;
     }
 
     if (result.type == 'failure') {
+      reportCompositionDuration();
       return {
         ...result,
         result: {
@@ -313,7 +340,8 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
       };
     }
 
-    const contractCompositionResults = await composeContracts();
+    const contractCompositionResults = await timed(composeContracts);
+    reportCompositionDuration();
     const contractResults: Array<ContractResultType> = args.contracts.map((contract, index) => {
       const compositionResult = contractCompositionResults[index];
 
