@@ -4,7 +4,7 @@ import { Button } from '../button/button';
 import { Facts } from '../facts/facts';
 import { Field } from '../field/field';
 import { sheetLabels } from '../fixtures/labels';
-import { operationDetails, operationDetailsEdge } from '../fixtures/side-panel';
+import { operationDetails, operationDetailsEdge } from '../fixtures/operation-details';
 import { Input } from '../input/input';
 import { Stack } from '../stack/stack';
 import { Sheet } from './sheet';

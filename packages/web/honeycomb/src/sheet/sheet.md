@@ -1,5 +1,5 @@
 A sheet along the end edge of the window, over the page. It is for the details of a row and for a
-form too long for a `Dialog`. It takes the place of the `SidePanel`.
+form too long for a `Dialog`.
 
 - 540px wide and 16px from the window's top, end and bottom edges. On a narrow window it takes the
   width there is.

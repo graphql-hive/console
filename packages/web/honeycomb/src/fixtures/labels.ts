@@ -381,8 +381,6 @@ export const orgDashboardText = {
   goesHere: (block: string) => `The ${block} block goes here.`,
 };
 
-export const sidePanelLabels = { close: 'Close' };
-
 export const sheetLabels = { close: 'Close', closeKey: 'esc' };
 
 export const pageFocusLabels = { logo: 'Hive' };

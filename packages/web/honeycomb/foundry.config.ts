@@ -70,7 +70,6 @@ export default defineConfig({
         { label: 'Card' },
         { label: 'Block' },
         { label: 'RowShell' },
-        { label: 'SidePanel' },
         { label: 'Accordion' },
       ],
     },
