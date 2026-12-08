@@ -197,6 +197,38 @@ test('default values are coerced, including nested input object defaults', () =>
   expect(snapshot.getEntry('I.a')).toMatchObject({ defaultValue: 1 });
 });
 
+test('an invalid nested input object default is left out instead of failing the build', () => {
+  // Invalid SDL that the build accepts (`assumeValid`): `Filter.order` defaults to fields that
+  // `Order` does not have, and `filter: Filter = {}` coerces that default when it fills `Filter`.
+  const snapshot = fromCache(
+    buildSchemaExplorerSnapshot(
+      parse(/* GraphQL */ `
+        type Query {
+          items(filter: Filter = {}): Int
+        }
+        input Filter {
+          limit: Int = 10
+          order: Order! = { field: "name", direction: ASC }
+        }
+        input Order {
+          by: String! = "createdAt"
+          direction: Direction! = desc
+        }
+        enum Direction {
+          asc
+          desc
+        }
+      `),
+      null,
+    ),
+  );
+
+  expect(snapshot.getEntry('Query.items.filter')).not.toHaveProperty('defaultValue');
+  expect(snapshot.getEntry('Filter.order')).not.toHaveProperty('defaultValue');
+  expect(snapshot.getEntry('Filter.limit')).toMatchObject({ defaultValue: 10 });
+  expect(snapshot.getEntry('Order.direction')).toMatchObject({ defaultValue: 'desc' });
+});
+
 test('Object.prototype keys are not entries', () => {
   const snapshot = fromCache(
     buildSchemaExplorerSnapshot(parse(`type Query { constructor: String }`), null),
