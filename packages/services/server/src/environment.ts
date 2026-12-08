@@ -70,6 +70,11 @@ const EnvironmentModel = zod.object({
   AUTH_REQUIRE_EMAIL_VERIFICATION: emptyString(
     zod.union([zod.literal('1'), zod.literal('0')]).optional(),
   ),
+  // Whether new users can sign up with an email address and a password. Defaults to `1`.
+  // Existing email and password users can still sign in when this is disabled.
+  AUTH_EMAIL_PASSWORD_REGISTRATION: emptyString(
+    zod.union([zod.literal('1'), zod.literal('0')]).optional(),
+  ),
   // Comma-separated list of authorization actions (e.g. `*:describe,alert:modify`) superadmins are
   // granted within organizations they are not a member of. Defaults to `*:describe`,
   // the access superadmins had before this was configurable.
@@ -739,6 +744,7 @@ export const env = {
         : null,
     organizationOIDC: authOktaMultiTenant.AUTH_ORGANIZATION_OIDC === '1',
     requireEmailVerification: base.AUTH_REQUIRE_EMAIL_VERIFICATION === '1',
+    emailPasswordRegistration: base.AUTH_EMAIL_PASSWORD_REGISTRATION !== '0',
     superadminForeignOrganizationActions: (
       base.SUPERADMIN_FOREIGN_ORGANIZATION_ACTIONS ?? '*:describe'
     )

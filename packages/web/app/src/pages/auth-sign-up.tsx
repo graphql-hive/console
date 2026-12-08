@@ -130,25 +130,33 @@ export function AuthSignUpPage(props: { redirectToPath: string }) {
       <Meta title="Sign Up" />
       <AuthCard
         title="Register"
-        description="Enter your information to create an account"
+        description={
+          env.auth.emailPasswordRegistration
+            ? 'Enter your information to create an account'
+            : 'Choose how you want to create an account'
+        }
         content={
           <>
             <AuthCardStack>
               <>
-                <SignUpForm
-                  form={form}
-                  onSubmit={onSubmit}
-                  submit={
-                    <Button type="submit" width="full" onSurface="raised" disabled={isPending}>
-                      {signUp.isSuccess && signUp.data.status === 'OK'
-                        ? 'Redirecting...'
-                        : signUp.isPending
-                          ? 'Creating account...'
-                          : 'Create an account'}
-                    </Button>
-                  }
-                />
-                {enabledProviders.length ? <AuthOrSeparator /> : null}
+                {env.auth.emailPasswordRegistration ? (
+                  <>
+                    <SignUpForm
+                      form={form}
+                      onSubmit={onSubmit}
+                      submit={
+                        <Button type="submit" width="full" onSurface="raised" disabled={isPending}>
+                          {signUp.isSuccess && signUp.data.status === 'OK'
+                            ? 'Redirecting...'
+                            : signUp.isPending
+                              ? 'Creating account...'
+                              : 'Create an account'}
+                        </Button>
+                      }
+                    />
+                    {enabledProviders.length ? <AuthOrSeparator /> : null}
+                  </>
+                ) : null}
                 {isProviderEnabled('google') ? (
                   <SignInButton previousSignIn={lastAuthMethod === 'google'} variant="outline">
                     <Button

@@ -421,6 +421,14 @@ export async function registerSupertokensAtHome(
         });
       }
 
+      if (!env.auth.emailPasswordRegistration) {
+        req.log.debug('Email and password sign up is disabled.');
+        return rep.send({
+          status: 'SIGN_UP_NOT_ALLOWED',
+          reason: 'Signing up with email and password is disabled.',
+        });
+      }
+
       const parsedBody = SignUpBodyModel.safeParse(req.body);
 
       if (!parsedBody.success) {

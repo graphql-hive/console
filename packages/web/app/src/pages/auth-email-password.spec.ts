@@ -2,17 +2,24 @@
 import { renderAtUrl } from '@/lib/testing/router';
 import { createTestClient } from '@/lib/testing/urql';
 import type { createAppRouter } from '@/router';
+import { createMemoryHistory } from '@tanstack/react-router';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 
 // The tree imports every page; these stand in for what cannot load under jsdom.
+// No provider is enabled, so email and password is the only way to create an account.
 const requireEmailVerification = vi.hoisted(() => ({ current: false }));
+const emailPasswordRegistration = vi.hoisted(() => ({ current: true }));
 vi.mock('@/env/frontend', async () => {
   const { env } = await import('@/lib/testing/mocks/env');
   return {
     get env() {
       return {
         ...env,
-        auth: { ...env.auth, requireEmailVerification: requireEmailVerification.current },
+        auth: {
+          ...env.auth,
+          requireEmailVerification: requireEmailVerification.current,
+          emailPasswordRegistration: emailPasswordRegistration.current,
+        },
       };
     },
   };
@@ -59,6 +66,17 @@ function submit() {
 // the test client, which answers nothing here.
 function spyNavigate(router: ReturnType<typeof createAppRouter>) {
   return vi.spyOn(router, 'navigate').mockResolvedValue(undefined);
+}
+
+// The route alone, without rendering: where it redirected to is in the router state.
+async function loadAt(url: string) {
+  const { createAppRouter } = await import('@/router');
+  const router = createAppRouter({
+    history: createMemoryHistory({ initialEntries: [url] }),
+    urqlClient: createTestClient(),
+  });
+  await router.load();
+  return router;
 }
 
 describe('email and password sign-in', () => {
@@ -148,5 +166,52 @@ describe('email and password sign-up', () => {
     const navigate = await signUpAt('/auth/sign-up?redirectToPath=%2Fmanage');
     await waitFor(() => expect(navigate).toHaveBeenCalledWith({ to: '/manage' }));
     expect(navigate).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('email and password registration', () => {
+  beforeEach(() => {
+    signedIn.current = false;
+    emailPasswordRegistration.current = true;
+    api.signIn.mockReset();
+    api.signUp.mockReset();
+  });
+  afterAll(() => {
+    signedIn.current = false;
+    emailPasswordRegistration.current = true;
+  });
+
+  it('links the sign-in page to the sign-up page', async () => {
+    renderAtUrl('/auth/sign-in', { client: createTestClient() });
+    await screen.findByText('Sign in');
+    expect(screen.getByRole('link', { name: 'Sign up' })).toBeTruthy();
+  });
+
+  it('sends visitors of the sign-up page to the sign-in page when disabled', async () => {
+    emailPasswordRegistration.current = false;
+    const router = await loadAt('/auth/sign-up?redirectToPath=%2Fmanage');
+    expect(router.state.location.pathname).toBe('/auth/sign-in');
+    expect(router.state.location.search).toEqual({ redirectToPath: '/manage' });
+    expect(router.history.length).toBe(1);
+  });
+
+  it('hides the sign-up link when disabled, but still signs in existing users', async () => {
+    emailPasswordRegistration.current = false;
+    api.signIn.mockImplementation(async () => {
+      signedIn.current = true;
+      return { status: 'OK' };
+    });
+    const { router } = renderAtUrl('/auth/sign-in?redirectToPath=%2Fmanage', {
+      client: createTestClient(),
+    });
+    await screen.findByText('Sign in');
+    expect(screen.queryByRole('link', { name: 'Sign up' })).toBeNull();
+    const navigate = spyNavigate(router);
+
+    fill('email', 'admin@the-guild.dev');
+    fill('password', 'Password123!');
+    submit();
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith({ to: '/manage' }));
   });
 });
