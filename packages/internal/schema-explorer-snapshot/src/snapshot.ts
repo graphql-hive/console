@@ -8,9 +8,11 @@ import {
   isSpecifiedScalarType,
   isUnionType,
   Kind,
+  type ConstValueNode,
   type DocumentNode,
   type GraphQLArgument,
   type GraphQLInputField,
+  type GraphQLInputType,
 } from 'graphql';
 import { extractSuperGraphInformation } from './federation-super-graph';
 import { buildASTSchema } from './schema';
@@ -137,6 +139,19 @@ export type SchemaExplorerSnapshot = {
   subgraphNames: Array<string>;
 };
 
+/**
+ * `coerceInputLiteral`, but an invalid default is left out instead of failing the build.
+ * The schema is built with `assumeValid`, so a default may not match its type. An invalid literal
+ * coerces to `undefined`, but one that fills in an invalid nested input field default throws.
+ */
+function coerceDefaultLiteral(literal: ConstValueNode, type: GraphQLInputType): unknown {
+  try {
+    return coerceInputLiteral(literal, type);
+  } catch {
+    return undefined;
+  }
+}
+
 export function buildSchemaExplorerSnapshot(
   schemaAst: DocumentNode,
   supergraphAst: DocumentNode | null,
@@ -152,7 +167,7 @@ export function buildSchemaExplorerSnapshot(
       deprecationReason: value.deprecationReason,
       type: value.type.toString(),
       defaultValue: value.default?.literal
-        ? coerceInputLiteral(value.default.literal, value.type)
+        ? coerceDefaultLiteral(value.default.literal, value.type)
         : value.default?.value,
     };
     return coordinate;
