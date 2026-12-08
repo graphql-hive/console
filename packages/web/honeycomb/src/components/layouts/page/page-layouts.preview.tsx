@@ -1,20 +1,24 @@
 import type { ReactElement } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { Card, PageSectionHead, SectionHead, Text } from '@graphql-hive/honeycomb-primitives';
-import { ControlsRow } from '../components/layouts/controls-row/controls-row';
-import { EmptyState } from '../components/layouts/empty-state/empty-state';
-import { Grid } from '../components/layouts/grid/grid';
-import { MarginNote } from '../components/layouts/margin-note/margin-note';
-import { PageHead } from '../components/layouts/page-head/page-head';
-import { PageArticle, PageRail, PageWide } from '../components/layouts/page/page';
-import { Stack } from '../components/layouts/stack/stack';
-import { DropdownButton } from '../components/navigation/dropdown-button/dropdown-button';
-import { FixtureShell } from './fixture-shell';
-import { insightsBar, InsightsBlocks, insightsPageHead } from './insights';
-import { foundationsStyles } from '../foundations/foundations.css';
-import { layoutsPreviewStyles } from './layouts.preview.css';
+import { FixtureShell } from '../../../screens/fixture-shell';
+import {
+  insightsBar,
+  InsightsBlocks,
+  insightsPageHead,
+} from '../../../screens/target/insights/insights';
+import { DropdownButton } from '../../navigation/dropdown-button/dropdown-button';
+import { ControlsRow } from '../controls-row/controls-row';
+import { EmptyState } from '../empty-state/empty-state';
+import { Grid } from '../grid/grid';
+import { MarginNote } from '../margin-note/margin-note';
+import { PageHead } from '../page-head/page-head';
+import { Stack } from '../stack/stack';
+import { PageArticle, PageRail, PageWide } from './page';
+import { foundationsStyles } from '../../../foundations/foundations.css';
+import { layoutsPreviewStyles } from './page-layouts.preview.css';
 
-export const nav: NavPath = 'Screens/Layouts';
+export const nav: NavPath = 'Layouts/PageLayouts';
 
 const noop = () => {};
 

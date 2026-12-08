@@ -5,24 +5,27 @@ import {
   Text,
   type MenuItems,
 } from '@graphql-hive/honeycomb-primitives';
-import { ActionList } from '../components/blocks/action-list/action-list';
-import { AttentionList } from '../components/blocks/attention-list/attention-list';
-import { Block, type BlockProps } from '../components/blocks/block/block';
-import { ChecksList } from '../components/blocks/checks-list/checks-list';
-import { Dashboard, type DashboardSize } from '../components/blocks/editing/dashboard/dashboard';
-import { Members } from '../components/blocks/members/members';
-import { MetricChart } from '../components/blocks/metric-chart/metric-chart';
-import { PlanUsage } from '../components/blocks/plan-usage/plan-usage';
-import { StatGroup } from '../components/blocks/stat-group/stat-group';
-import { Bars } from '../components/data/bars/bars';
-import { TimeSeries } from '../components/data/time-series/time-series';
-import { FilterMenu } from '../components/filters/filter-menu/filter-menu';
-import { PageHead } from '../components/layouts/page-head/page-head';
-import { PageWide } from '../components/layouts/page/page';
-import { exportRows, settingRows } from '../fixtures/actions';
-import { attentionRows } from '../fixtures/attention';
-import { catalogueBlock, type CatalogueBlock } from '../fixtures/block-picker';
-import { checkRows } from '../fixtures/checks';
+import { ActionList } from '../../../components/blocks/action-list/action-list';
+import { AttentionList } from '../../../components/blocks/attention-list/attention-list';
+import { Block, type BlockProps } from '../../../components/blocks/block/block';
+import { ChecksList } from '../../../components/blocks/checks-list/checks-list';
+import {
+  Dashboard,
+  type DashboardSize,
+} from '../../../components/blocks/editing/dashboard/dashboard';
+import { Members } from '../../../components/blocks/members/members';
+import { MetricChart } from '../../../components/blocks/metric-chart/metric-chart';
+import { PlanUsage } from '../../../components/blocks/plan-usage/plan-usage';
+import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
+import { Bars } from '../../../components/data/bars/bars';
+import { TimeSeries } from '../../../components/data/time-series/time-series';
+import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
+import { PageHead } from '../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../components/layouts/page/page';
+import { exportRows, settingRows } from '../../../fixtures/actions';
+import { attentionRows } from '../../../fixtures/attention';
+import { catalogueBlock, type CatalogueBlock } from '../../../fixtures/block-picker';
+import { checkRows } from '../../../fixtures/checks';
 import {
   dashboardBlockMenu,
   defaultDashboard,
@@ -30,10 +33,10 @@ import {
   useDashboardLayout,
   weekStats,
   type DashboardPlacement,
-} from '../fixtures/dashboard';
-import { FixtureBlockEditor, FixtureBlockPicker } from '../fixtures/dashboard-panels';
-import { clientShares } from '../fixtures/insights';
-import { savedFilterChart } from '../fixtures/insights-charts';
+} from '../../../fixtures/dashboard';
+import { FixtureBlockEditor, FixtureBlockPicker } from '../../../fixtures/dashboard-panels';
+import { clientShares } from '../../../fixtures/insights';
+import { savedFilterChart } from '../../../fixtures/insights-charts';
 import {
   blockEditorText,
   blockLabels,
@@ -42,10 +45,10 @@ import {
   dashboardLabels,
   dashboardText,
   orgDashboardText as text,
-} from '../fixtures/labels';
-import { invitationRows, memberRoles } from '../fixtures/members';
-import { usageChart, usageHeadline, usageRanges } from '../fixtures/usage';
-import { FixtureShell } from './fixture-shell';
+} from '../../../fixtures/labels';
+import { invitationRows, memberRoles } from '../../../fixtures/members';
+import { usageChart, usageHeadline, usageRanges } from '../../../fixtures/usage';
+import { FixtureShell } from '../../fixture-shell';
 import { orgDashboardStyles as styles } from './dashboard.css';
 
 const noop = () => undefined;

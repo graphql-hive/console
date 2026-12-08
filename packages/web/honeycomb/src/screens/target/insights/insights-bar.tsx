@@ -3,14 +3,17 @@ import { Text } from '@graphql-hive/honeycomb-primitives';
 import {
   DateRangeMenu,
   type DateRangeText,
-} from '../components/filters/date-range-menu/date-range-menu';
-import { FilterMenu, type FilterMenuEntry } from '../components/filters/filter-menu/filter-menu';
-import { FilterPanel } from '../components/filters/filter-panel/filter-panel';
-import { FilterRow, type FilterChipProps } from '../components/filters/filter-row/filter-row';
-import { SaveFilterPanel } from '../components/filters/save-filter-panel/save-filter-panel';
-import { SavedFilterList } from '../components/filters/saved-filter-list/saved-filter-list';
-import { ToastProvider, useToast } from '../components/floating/toast/toast';
-import { ControlsRow } from '../components/layouts/controls-row/controls-row';
+} from '../../../components/filters/date-range-menu/date-range-menu';
+import {
+  FilterMenu,
+  type FilterMenuEntry,
+} from '../../../components/filters/filter-menu/filter-menu';
+import { FilterPanel } from '../../../components/filters/filter-panel/filter-panel';
+import { FilterRow, type FilterChipProps } from '../../../components/filters/filter-row/filter-row';
+import { SaveFilterPanel } from '../../../components/filters/save-filter-panel/save-filter-panel';
+import { SavedFilterList } from '../../../components/filters/saved-filter-list/saved-filter-list';
+import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
+import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import {
   oldestDay,
   rangeErrors,
@@ -19,15 +22,15 @@ import {
   toDateText,
   toDay,
   today,
-} from '../fixtures/dates';
+} from '../../../fixtures/dates';
 import {
   clientOptions,
   mySavedFilters,
   operationOptions,
   sharedSavedFilters,
   visibilityOptions,
-} from '../fixtures/filters';
-import { insightsHead } from '../fixtures/insights';
+} from '../../../fixtures/filters';
+import { insightsHead } from '../../../fixtures/insights';
 import {
   clearLabel,
   dateRangeCalendarLabels,
@@ -35,7 +38,7 @@ import {
   filterRowLabels,
   saveFilterLabels,
   toastLabels,
-} from '../fixtures/labels';
+} from '../../../fixtures/labels';
 
 type Filters = { operations: string[]; clients: string[]; field: string; range: DateRangeText };
 type Saved = { id: string; name: string; shared: boolean; filters: Filters };

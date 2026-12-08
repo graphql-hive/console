@@ -1,5 +1,5 @@
 import { createPreview, type NavPath } from 'react-foundry';
-import { OrgDashboard } from '../screens/dashboard';
+import { OrgDashboard } from '../screens/organization/dashboard/dashboard';
 
 export const nav: NavPath = 'Flows/RearrangeDashboard';
 

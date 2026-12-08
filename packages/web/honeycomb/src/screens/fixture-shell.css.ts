@@ -1,6 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
-export const shellPreviewStyles = {
+export const fixtureShellStyles = {
   shell: style({
     width: '100%',
     // The canvas pads previews by 2rem on each side.

@@ -43,7 +43,7 @@ import { everything, search } from '../fixtures/search';
 import { useFoundryTheme } from '../fixtures/use-foundry-theme';
 import { home, usePlace, type Location } from '../fixtures/use-place';
 import { useShortcut } from '../hooks/use-shortcut';
-import { shellPreviewStyles } from './shell.preview.css';
+import { fixtureShellStyles } from './fixture-shell.css';
 
 type FixtureShellProps = {
   /** Where the person starts. The Navigator moves them from there. */
@@ -348,7 +348,7 @@ export function FixtureShell({
   );
 
   return (
-    <div className={shellPreviewStyles.shell}>
+    <div className={fixtureShellStyles.shell}>
       {children({ header, sidebar, toolbar }, location, here)}
       <CommandMenu
         labels={commandMenuLabels}

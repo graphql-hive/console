@@ -66,7 +66,8 @@ src/
   hooks/                    shared hooks (use-shortcut)
   fixtures/                 the data and wording previews, flows and screens pass in
   foundations/              previews of the tokens, and the styles previews share
-  screens/, flows/          whole pages, and tasks done from start to finish
+  screens/<area>/<page>/    whole pages, as previews only (see "Screens")
+  flows/                    tasks done from start to finish
   testing/                  helpers for the browser specs
 figma/pull-icons.js         exports the icons from the Figma file
 ```
@@ -412,3 +413,17 @@ selection that can't be emptied). The look is checked in the previews.
   shared with another workspace package goes through the pnpm catalog.
 - The package is private. It is in the changeset `ignore` list and guarded in
   `scripts/validate-changesets.ts`; changes here need no changeset.
+
+## Screens
+
+A screen is a foundry preview of a whole page, not a component: the app assembles its routes its own
+way, so everything worth shipping lives in the pieces a screen lays out.
+
+- Folders and nav follow the Figma page names: `src/screens/<area>/<page>/` is
+  `Screens / <Area> / <Page>`. The areas are Getting in, Organization, Project, Target and User.
+- Every screen sits on the page layout its Figma frame uses (`PageWide`, `PageArticle`, `PageRail`,
+  `PageFull`, `PageFocus`, `PageEntry`), inside `FixtureShell` where the layout has the app's
+  chrome. A screen never lays out its own frame, head or bar: the head is a `PageHead`, controls go
+  in the layout's `bar`, and the page's main action goes in the PageToolbar.
+- A page's pieces live beside its preview until a second page uses them, then move to
+  `src/components/<group>/`.

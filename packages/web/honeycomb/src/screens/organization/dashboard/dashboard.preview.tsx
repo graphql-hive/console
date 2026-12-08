@@ -1,7 +1,7 @@
 import { createPreview, type NavPath } from 'react-foundry';
 import { OrgDashboard } from './dashboard';
 
-export const nav: NavPath = 'Screens/OrgDashboard';
+export const nav: NavPath = 'Screens/Organization/Dashboard';
 
 /** Figma's Screen / Org dashboard: the organization's home. */
 export const Dashboard = createPreview(() => <OrgDashboard />);

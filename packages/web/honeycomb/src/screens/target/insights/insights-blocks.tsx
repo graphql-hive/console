@@ -1,11 +1,11 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { SegmentedControl } from '@graphql-hive/honeycomb-primitives';
-import { BlockMessage } from '../components/blocks/block-message/block-message';
-import { Block, type BlockProps } from '../components/blocks/block/block';
-import { StatGroup, type StatGroupEntry } from '../components/blocks/stat-group/stat-group';
-import { Bars } from '../components/data/bars/bars';
-import { Table, type TableSort } from '../components/data/table/table';
-import { TimeSeries } from '../components/data/time-series/time-series';
+import { BlockMessage } from '../../../components/blocks/block-message/block-message';
+import { Block, type BlockProps } from '../../../components/blocks/block/block';
+import { StatGroup, type StatGroupEntry } from '../../../components/blocks/stat-group/stat-group';
+import { Bars } from '../../../components/data/bars/bars';
+import { Table, type TableSort } from '../../../components/data/table/table';
+import { TimeSeries } from '../../../components/data/time-series/time-series';
 import {
   clientShares,
   clientVersionShares,
@@ -15,18 +15,22 @@ import {
   trafficStats,
   versionShares,
   type InsightsOperation,
-} from '../fixtures/insights';
-import { latencyChart, requestsChart, type LatencyChartOptions } from '../fixtures/insights-charts';
-import { blockLabels, cardStyleOptions } from '../fixtures/labels';
-import { SavedFilters } from '../fixtures/saved-filters-table';
-import { statGroups, statsNoData } from '../fixtures/stats';
+} from '../../../fixtures/insights';
+import {
+  latencyChart,
+  requestsChart,
+  type LatencyChartOptions,
+} from '../../../fixtures/insights-charts';
+import { blockLabels, cardStyleOptions } from '../../../fixtures/labels';
+import { SavedFilters } from '../../../fixtures/saved-filters-table';
+import { statGroups, statsNoData } from '../../../fixtures/stats';
 import {
   clientOperations,
   fieldOperationColumns,
   operationColumns,
   operationKey,
   savedFilterRows,
-} from '../fixtures/tables';
+} from '../../../fixtures/tables';
 import { insightsStyles } from './insights.css';
 
 /** `empty` is a range or a filter with nothing in it. */

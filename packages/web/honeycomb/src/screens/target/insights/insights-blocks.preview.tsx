@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Grid } from '../components/layouts/grid/grid';
+import { Grid } from '../../../components/layouts/grid/grid';
 import {
   ClientOperationsBlock,
   ClientsBlock,
@@ -16,9 +16,9 @@ import {
   VersionsBlock,
   type InsightsBlockState,
 } from './insights-blocks';
-import { blockPreviewStyles } from '../components/blocks/block/block.preview.css';
+import { blockPreviewStyles } from '../../../components/blocks/block/block.preview.css';
 
-export const nav: NavPath = 'Screens/InsightsBlocks';
+export const nav: NavPath = 'Blocks/InsightsBlocks';
 
 const states: InsightsBlockState[] = ['populated', 'loading', 'error', 'empty'];
 const state = { type: 'radio', options: states, default: 'populated' } as const;

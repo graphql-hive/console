@@ -29,6 +29,8 @@ export default defineConfig({
         { label: 'PageHead' },
         { label: 'ControlsRow' },
         { label: 'EmptyState' },
+        { label: 'Shell' },
+        { label: 'PageLayouts' },
       ],
     },
     {
@@ -164,6 +166,7 @@ export default defineConfig({
         { label: 'AuditLogExport' },
         { label: 'BlockEditor' },
         { label: 'BlockPicker' },
+        { label: 'InsightsBlocks' },
       ],
     },
     {
@@ -179,10 +182,8 @@ export default defineConfig({
     {
       label: 'Screens',
       children: [
-        { label: 'Shell' },
-        { label: 'Layouts' },
-        { label: 'InsightsBlocks' },
-        { label: 'OrgDashboard' },
+        { label: 'Organization', children: [{ label: 'Dashboard' }] },
+        { label: 'Target', children: [{ label: 'Insights' }] },
       ],
     },
   ],
