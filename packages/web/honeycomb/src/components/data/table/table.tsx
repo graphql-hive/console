@@ -89,7 +89,10 @@ export type TableColumn<Row> = ColumnBase &
         labels: { selectAll: string; selectRow: (row: Row) => string };
       }
     | {
-        /** At the end of a row: one small button, a menu of steps behind a "more" button, or both. */
+        /**
+         * At the end of a row: one small button, a menu of steps behind a "more" button, or both.
+         * A row whose menu has no items gets no "more" button.
+         */
         kind: 'action';
         action?: (row: Row) => ButtonAction | undefined;
         menu?: { label: (row: Row) => string; items: (row: Row) => MenuItems };
@@ -307,6 +310,7 @@ function Cell<Row>({ column, row, rowId, density, selection, link }: CellProps<R
 
   if (column.kind === 'action') {
     const action = column.action?.(row);
+    const menuItems = column.menu?.items(row);
     return (
       <div
         role="cell"
@@ -324,17 +328,17 @@ function Cell<Row>({ column, row, rowId, density, selection, link }: CellProps<R
               {action.label}
             </Button>
           ) : null}
-          {column.menu ? (
+          {menuItems?.length ? (
             <Menu
               align="end"
-              items={column.menu.items(row)}
+              items={menuItems}
               trigger={
                 <Button
                   iconOnly
                   size="sm"
                   variant="ghost"
                   icon="dots-three"
-                  label={column.menu.label(row)}
+                  label={column.menu?.label(row) ?? ''}
                 />
               }
             />

@@ -30,6 +30,8 @@ export type BlockContentProps = Pick<
   skeleton?: BlockSkeletonKind;
   /** A link under the content, such as All activity. */
   footer?: LinkProps;
+  /** `false` leaves the head out, for a row of stats that says what it is. `label` still names the block. */
+  showHead?: boolean;
   /** The content. A block with a control in its head keeps 8px over it. */
   children?: ReactNode;
 };
@@ -43,15 +45,18 @@ export function BlockContent({
   loading = false,
   skeleton = 'rows',
   footer,
+  showHead = true,
   children,
   labelRender = <h2 />,
   ...head
 }: BlockContentProps): ReactElement {
   return (
     <>
-      <div className={blockStyles.head}>
-        <SectionHead labelRender={labelRender} {...head} />
-      </div>
+      {showHead ? (
+        <div className={blockStyles.head}>
+          <SectionHead labelRender={labelRender} {...head} />
+        </div>
+      ) : null}
       {scope || filters ? (
         <div className={blockStyles.scope}>
           {scope ? <Tag icon="target">{scope}</Tag> : null}

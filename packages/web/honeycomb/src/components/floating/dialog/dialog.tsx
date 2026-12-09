@@ -25,6 +25,8 @@ export type DialogProps = {
    * <kbd>esc</kbd> still do.
    */
   alert?: boolean;
+  /** `sm` is a confirmation, `md` a form, `lg` a form with a list in it. */
+  size?: 'sm' | 'md' | 'lg';
 };
 
 /** A dialog over a scrim, in the middle of the window, for a confirmation or a short form. */
@@ -36,6 +38,7 @@ export function Dialog({
   content,
   actions,
   alert,
+  size = 'sm',
 }: DialogProps): ReactElement {
   const Base = alert ? BaseAlertDialog : BaseDialog;
 
@@ -44,7 +47,7 @@ export function Dialog({
       <Base.Portal>
         <Base.Backdrop className={floatingStyles.scrim} />
         <Base.Popup
-          className={`${floatingStyles.floating({ kind: 'dialog' })} ${dialogStyles.popup}`}
+          className={`${floatingStyles.floating({ kind: 'dialog' })} ${dialogStyles.popup} ${dialogStyles.size[size]}`}
         >
           <Scroller focusable={false}>
             <div className={dialogStyles.inner}>
