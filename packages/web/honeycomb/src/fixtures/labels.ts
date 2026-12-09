@@ -622,3 +622,36 @@ export const dashboardSizeOptions = [
   { value: 'l', label: 'Large' },
   { value: 'full', label: 'Full' },
 ];
+
+const slugField = { field: 'Slug', save: 'Save' };
+
+/** Figma's three slug blocks: the same block with each scope's wording. */
+export const slugBlockLabels = {
+  organization: {
+    ...slugField,
+    title: 'Organization slug',
+    description:
+      'This organization’s place in every Hive Console URL. Changing it breaks existing links, and CLI commands that name the organization.',
+    viewOnly: 'View only. Changing the slug needs the Update organization slug permission.',
+  },
+  project: {
+    ...slugField,
+    title: 'Project slug',
+    description:
+      'This project’s place in Hive Console URLs and in CLI commands. Changing it breaks existing links.',
+    viewOnly: 'View only. Changing the slug needs the Modify project settings permission.',
+  },
+  target: {
+    ...slugField,
+    title: 'Target slug',
+    description:
+      'This target’s place in Hive Console URLs and in CLI commands. Changing it breaks existing links.',
+    viewOnly: 'View only. Changing the slug needs the Modify settings permission on this target.',
+  },
+};
+
+export const slugBlockValues = {
+  organization: 'the-guild',
+  project: 'graphql-hive',
+  target: 'production',
+};

@@ -98,6 +98,11 @@ export {
   RunSheetBlock,
   type RunSheetBlockProps,
 } from './components/patterns/run-sheet/run-sheet-block';
+export {
+  SlugBlock,
+  type SlugBlockLabels,
+  type SlugBlockProps,
+} from './components/blocks/settings/slug-block';
 export { CodeExcerpt, type CodeExcerptProps } from './components/blocks/code-excerpt/code-excerpt';
 export {
   NoAccessBlock,

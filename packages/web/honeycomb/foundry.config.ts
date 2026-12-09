@@ -185,6 +185,7 @@ export default defineConfig({
         { label: 'TableBlock' },
         { label: 'NoAccessBlock' },
         { label: 'CodeExcerpt' },
+        { label: 'SlugBlock' },
       ],
     },
     {
