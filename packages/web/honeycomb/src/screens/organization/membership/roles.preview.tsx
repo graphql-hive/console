@@ -3,7 +3,7 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { RolesBlock, type RoleEntry } from '../../../components/blocks/membership/roles-block';
 import { Dialog } from '../../../components/floating/dialog/dialog';
 import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
-import { RoleForm } from '../../../components/forms/role-form/role-form';
+import { RoleForm, type RoleFormStep } from '../../../components/forms/role-form/role-form';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';
@@ -14,14 +14,21 @@ import {
   schemaReviewerPermissions,
 } from '../../../fixtures/membership';
 import { FixtureShell } from '../../fixture-shell';
-import { ConfirmDialog, MembershipNoAccess } from './membership-state';
+import { ConfirmDialog, MembershipNoAccess, RoleSheet } from './membership-state';
 
 export const nav: NavPath = 'Screens/Organization/Roles';
 
 const states = ['default', 'loading', 'couldn’t load', 'no access'] as const;
-const dialogs = ['none', 'view', 'delete'] as const;
+const dialogs = ['none', 'view', 'delete', 'new role', 'edit role'] as const;
+const steps = ['details', 'permissions', 'review'] as const;
 
-type Values = { state: (typeof states)[number]; dialog: (typeof dialogs)[number] };
+type DialogName = (typeof dialogs)[number];
+type Values = {
+  state: (typeof states)[number];
+  dialog: DialogName;
+  step: RoleFormStep;
+  saveFails: boolean;
+};
 
 const text = membership.roles;
 
@@ -55,14 +62,16 @@ function ViewDialog({ role, onClose }: { role: RoleEntry; onClose: () => void })
   );
 }
 
-function Roles({ state, dialog }: Values): ReactElement {
+function Roles({ state, dialog, step, saveFails }: Values): ReactElement {
   const [deleted, setDeleted] = useState<readonly string[]>([]);
   const [retried, setRetried] = useState(false);
-  const [open, setOpen] = useState<{ dialog: 'view' | 'delete'; id: string } | undefined>(
+  const [open, setOpen] = useState<{ dialog: DialogName; id: string } | undefined>(
     dialog === 'none'
       ? undefined
-      : { dialog, id: dialog === 'view' ? 'schema-reviewer' : 'release-manager' },
+      : { dialog, id: dialog === 'delete' ? 'release-manager' : 'schema-reviewer' },
   );
+  // The step control only places the sheet it opens with.
+  const [startStep, setStartStep] = useState<RoleFormStep | undefined>(step);
   const toasts = useToast();
   const close = () => setOpen(undefined);
 
@@ -88,8 +97,10 @@ function Roles({ state, dialog }: Values): ReactElement {
             label: text.menu.edit,
             disabled: system,
             subtitle: system ? text.system : undefined,
-            // Edit role is the Role creation flow's sheet.
-            onSelect: () => toasts.add({ title: `${text.menu.edit} ${role.name}` }),
+            onSelect: () => {
+              setStartStep(undefined);
+              setOpen({ dialog: 'edit role', id: role.id });
+            },
           },
           {
             id: 'delete',
@@ -113,8 +124,10 @@ function Roles({ state, dialog }: Values): ReactElement {
           ? undefined
           : {
               label: membership.newRole,
-              // New role is the Role creation flow's sheet.
-              onClick: () => toasts.add({ title: membership.newRole }),
+              onClick: () => {
+                setStartStep(undefined);
+                setOpen({ dialog: 'new role', id: '' });
+              },
             }
       }
     >
@@ -149,6 +162,23 @@ function Roles({ state, dialog }: Values): ReactElement {
             />
           )}
           {role && open?.dialog === 'view' ? <ViewDialog role={role} onClose={close} /> : null}
+          <RoleSheet
+            open={
+              open?.dialog === 'new role' || (open?.dialog === 'edit role' && role !== undefined)
+            }
+            onOpenChange={next => (next ? undefined : close())}
+            role={
+              open?.dialog === 'edit role' && role
+                ? { name: role.name, about: `${role.description}.` }
+                : undefined
+            }
+            step={startStep}
+            fails={saveFails}
+            onSaved={message => {
+              close();
+              toasts.add({ tone: 'success', title: message });
+            }}
+          />
           {role && open?.dialog === 'delete' ? (
             <ConfirmDialog
               title={text.delete.title(role.name)}
@@ -168,16 +198,21 @@ function Roles({ state, dialog }: Values): ReactElement {
   );
 }
 
-/** Figma's Screen / Org roles, on Page / Wide. A row's "more" button holds View, Edit and Delete. */
+/**
+ * Figma's Screen / Org roles, on Page / Wide. A row's "more" button holds View, Edit and Delete,
+ * and New role and Edit open the Role creation flow's three-step sheet; `step` places it.
+ */
 export const RolesScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'default' },
     dialog: { type: 'radio', options: dialogs, default: 'none' },
+    step: { type: 'radio', options: steps, default: 'details' },
+    saveFails: { type: 'boolean', default: false },
   }),
   render: values => (
     <ToastProvider labels={toastLabels}>
-      <Roles key={`${values.state} ${values.dialog}`} {...values} />
+      <Roles key={`${values.state} ${values.dialog} ${values.step}`} {...values} />
     </ToastProvider>
   ),
 });

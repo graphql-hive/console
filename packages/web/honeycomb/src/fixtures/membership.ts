@@ -429,6 +429,42 @@ export const membership = {
       help: 'Only what this role allows is listed.',
       close: 'Close',
     },
+    form: {
+      description:
+        'A role is a set of permissions. Where they apply is chosen when you give the role to a member or a group.',
+      new: {
+        title: 'New role',
+        submit: 'Create role',
+        saved: (name: string) => `${name} created`,
+      },
+      edit: {
+        title: (name: string) => `Edit ${name}`,
+        submit: 'Save',
+        saved: (name: string) => `${name} saved`,
+      },
+      progress: 'Progress',
+      steps: { details: 'Details', permissions: 'Permissions', review: 'Review' },
+      name: 'Name',
+      namePlaceholder: 'Schema reviewer',
+      nameHelp: 'Capitalized. Not Admin or Viewer.',
+      // Figma draws no errors, no dependent permission and no failed save for the role form:
+      // stand-ins.
+      nameMissing: 'Give the role a name.',
+      nameReserved: (name: string) => `${name} is a system role. Pick another name.`,
+      needs: (permission: string) => `Needs ${permission}.`,
+      failed: 'Couldn’t save the role. Try again.',
+      about: 'Description',
+      aboutPlaceholder: 'What this role is for',
+      none: 'None',
+      permissions: 'Permissions',
+      permissionsHelp:
+        'A permission that depends on another stays off until that one is allowed. Greyed-out permissions are ones your own role can’t give.',
+      allowed: (on: number, of: number) => `${on} of ${of} allowed`,
+      groupCount: (on: number, of: number) => `${on} of ${of}`,
+      cancel: 'Cancel',
+      back: 'Back',
+      next: 'Next',
+    },
     delete: {
       title: (name: string) => `Delete ${name}?`,
       body: 'No members have this role. Deleting it can’t be undone.',

@@ -16,6 +16,11 @@ export type SheetProps = {
   children?: ReactNode;
   /** Buttons under the content: Cancel (`secondary`) first, then one `primary` or `danger`. */
   actions?: readonly ButtonAction[];
+  /**
+   * The content takes the sheet's whole height and scrolls itself, for a form in steps that keeps
+   * its buttons at the bottom.
+   */
+  fill?: boolean;
   labels: {
     /** Names the close button: "Close". */
     close: string;
@@ -36,9 +41,41 @@ export function Sheet({
   description,
   children,
   actions,
+  fill = false,
   labels,
 }: SheetProps): ReactElement {
   const content = useRef<HTMLDivElement>(null);
+  // A sheet that fills leaves the scrolling to what is inside it.
+  const body = (
+    <div className={fill ? styles.innerFill : styles.inner}>
+      <div className={styles.head}>
+        <BaseDialog.Title className={styles.title}>{title}</BaseDialog.Title>
+        <span className={styles.close}>
+          <Kbd size="sm">{labels.closeKey}</Kbd>
+          <BaseDialog.Close
+            render={<Button iconOnly variant="ghost" size="sm" icon="x" label={labels.close} />}
+          />
+        </span>
+      </div>
+      {description ? (
+        <BaseDialog.Description className={styles.description}>
+          {description}
+        </BaseDialog.Description>
+      ) : null}
+      <div ref={content} className={fill ? styles.contentFill : styles.content}>
+        {children}
+      </div>
+      {actions?.length ? (
+        <div className={styles.actions}>
+          {actions.map(({ label, ...action }, index) => (
+            <Button key={index} {...action}>
+              {label}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
   return (
     <BaseDialog.Root open={open} onOpenChange={next => onOpenChange(next)}>
       <BaseDialog.Portal>
@@ -52,38 +89,7 @@ export function Sheet({
             ) ?? true
           }
         >
-          <Scroller focusable={false}>
-            <div className={styles.inner}>
-              <div className={styles.head}>
-                <BaseDialog.Title className={styles.title}>{title}</BaseDialog.Title>
-                <span className={styles.close}>
-                  <Kbd size="sm">{labels.closeKey}</Kbd>
-                  <BaseDialog.Close
-                    render={
-                      <Button iconOnly variant="ghost" size="sm" icon="x" label={labels.close} />
-                    }
-                  />
-                </span>
-              </div>
-              {description ? (
-                <BaseDialog.Description className={styles.description}>
-                  {description}
-                </BaseDialog.Description>
-              ) : null}
-              <div ref={content} className={styles.content}>
-                {children}
-              </div>
-              {actions?.length ? (
-                <div className={styles.actions}>
-                  {actions.map(({ label, ...action }, index) => (
-                    <Button key={index} {...action}>
-                      {label}
-                    </Button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          </Scroller>
+          {fill ? body : <Scroller focusable={false}>{body}</Scroller>}
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>

@@ -7,6 +7,7 @@ const stack = layered({ display: 'flex', flexDirection: 'column', gap: vars.spac
 
 export const formStyles = {
   form: style([resetStyles.box, stack]),
+  formFill: style([resetStyles.box, stack, layered({ flex: 1, minHeight: 0 })]),
 
   title: style([
     resetStyles.box,
@@ -19,6 +20,7 @@ export const formStyles = {
   ]),
 
   fields: style([resetStyles.box, stack]),
+  fieldsFill: style([resetStyles.box, stack, layered({ flex: 1, minHeight: 0 })]),
 
   actions: styleVariants({
     row: [

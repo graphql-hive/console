@@ -63,6 +63,11 @@ export type FormProps = {
   actions?: readonly FormAction[];
   /** How the buttons are laid out. See `FormActions`. */
   actionsLayout?: FormActionsLayout;
+  /**
+   * The form takes the height its surface gives it and keeps its buttons at the bottom. What is
+   * inside scrolls itself when it is taller.
+   */
+  fill?: boolean;
   /** The form was sent, by its submit button or by Enter in a field. */
   onSubmit: () => void;
 };
@@ -78,6 +83,7 @@ export function Form({
   children,
   actions,
   actionsLayout,
+  fill = false,
   onSubmit,
 }: FormProps): ReactElement {
   const id = useId();
@@ -87,7 +93,7 @@ export function Form({
   return (
     <form
       noValidate
-      className={formStyles.form}
+      className={fill ? formStyles.formFill : formStyles.form}
       aria-labelledby={title === undefined ? undefined : titleId}
       aria-describedby={description === undefined ? undefined : descriptionId}
       onSubmit={event => {
@@ -106,7 +112,7 @@ export function Form({
         </p>
       )}
       {error ? <Banner tone="danger">{error}</Banner> : null}
-      <div className={formStyles.fields}>{children}</div>
+      <div className={fill ? formStyles.fieldsFill : formStyles.fields}>{children}</div>
       {actions?.length ? <FormActions actions={actions} layout={actionsLayout} /> : null}
     </form>
   );

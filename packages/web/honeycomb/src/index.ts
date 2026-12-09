@@ -179,7 +179,10 @@ export {
 } from './components/forms/role-access/role-access-fields';
 export {
   RoleForm,
+  type RoleFormEditProps,
   type RoleFormProps,
+  type RoleFormStep,
+  type RoleFormViewProps,
   type RolePermission,
   type RolePermissionGroup,
 } from './components/forms/role-form/role-form';

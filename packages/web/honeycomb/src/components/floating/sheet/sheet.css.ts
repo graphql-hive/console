@@ -7,6 +7,21 @@ import { style } from '@vanilla-extract/css';
 // Figma keeps the sheet 16px from the window's edges and draws it 540px wide.
 const inset = vars.space[4];
 
+const inner = style([
+  resetStyles.box,
+  layered({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: vars.space[3],
+    padding: vars.space[6],
+  }),
+]);
+
+const content = style([
+  resetStyles.box,
+  layered({ display: 'flex', flexDirection: 'column', gap: vars.space[3], minWidth: 0 }),
+]);
+
 export const sheetStyles = {
   /** The tint over the page behind a sheet: bg/underlay with a 4px blur, as Figma's Underlay. */
   underlay: style([
@@ -47,15 +62,8 @@ export const sheetStyles = {
     }),
   ]),
 
-  inner: style([
-    resetStyles.box,
-    layered({
-      display: 'flex',
-      flexDirection: 'column',
-      gap: vars.space[3],
-      padding: vars.space[6],
-    }),
-  ]),
+  inner,
+  innerFill: style([inner, layered({ flex: 1, minHeight: 0 })]),
 
   head: style([
     resetStyles.box,
@@ -85,10 +93,8 @@ export const sheetStyles = {
     }),
   ]),
 
-  content: style([
-    resetStyles.box,
-    layered({ display: 'flex', flexDirection: 'column', gap: vars.space[3], minWidth: 0 }),
-  ]),
+  content,
+  contentFill: style([content, layered({ flex: 1, minHeight: 0 })]),
 
   description: style([
     resetStyles.box,

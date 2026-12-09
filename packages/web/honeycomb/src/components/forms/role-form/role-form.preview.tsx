@@ -1,7 +1,9 @@
 import { useState, type ReactElement } from 'react';
-import { createPreview, type NavPath } from 'react-foundry';
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { membership, schemaReviewerPermissions } from '../../../fixtures/membership';
-import { RoleForm } from './role-form';
+import { schemaReviewerAllowed } from '../../../fixtures/role-permissions';
+import { useRoleForm } from '../../../fixtures/use-role-form';
+import { RoleForm, type RoleFormStep } from './role-form';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Forms/RoleForm';
@@ -41,3 +43,45 @@ export const View = createPreview(() => (
     </div>
   </div>
 ));
+
+const steps = ['details', 'permissions', 'review'] as const;
+
+type StepValues = { step: RoleFormStep; role: 'new' | 'Schema reviewer'; saveFails: boolean };
+
+function HeldSteps({ step, role, saveFails }: StepValues): ReactElement {
+  const wording = role === 'new' ? membership.roles.form.new : membership.roles.form.edit;
+  const form = useRoleForm(
+    role === 'new'
+      ? { step }
+      : {
+          step,
+          name: role,
+          about: 'Approves failed schema checks on the projects it is given.',
+          allowed: schemaReviewerAllowed,
+        },
+    { submit: wording.submit, fails: saveFails, onCancel: () => {}, onSaved: () => {} },
+  );
+  return <RoleForm {...form} />;
+}
+
+/**
+ * `mode = edit`: New role and Edit role in three steps, at the size of Figma's sheet. `step` places
+ * the form; Next and Back move it from there. With `saveFails`, the last step's button shows the
+ * form's error.
+ */
+export const ThreeSteps = createPreview({
+  controls: defineControls({
+    step: { type: 'radio', options: steps, default: 'details' },
+    role: { type: 'radio', options: ['new', 'Schema reviewer'], default: 'new' },
+    saveFails: { type: 'boolean', default: false },
+  }),
+  render: values => (
+    <div className={foundationsStyles.page}>
+      <div
+        style={{ display: 'flex', flexDirection: 'column', width: '30.75rem', height: '44.25rem' }}
+      >
+        <HeldSteps key={`${values.step} ${values.role}`} {...values} />
+      </div>
+    </div>
+  ),
+});
