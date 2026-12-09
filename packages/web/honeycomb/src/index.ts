@@ -38,6 +38,10 @@ export {
   type AvatarButtonProps,
   type AvatarProps,
 } from './components/patterns/avatar/avatar';
+export {
+  ReviewComment,
+  type ReviewCommentProps,
+} from './components/patterns/review-comment/review-comment';
 export { Banner, type BannerProps } from '@graphql-hive/honeycomb-primitives';
 export { Bars, type BarEntry, type BarsProps } from './components/data/bars/bars';
 export {

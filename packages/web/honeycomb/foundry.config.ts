@@ -63,7 +63,7 @@ export default defineConfig({
     },
     {
       label: 'Patterns',
-      children: [{ label: 'Avatar' }, { label: 'Explainer' }],
+      children: [{ label: 'Avatar' }, { label: 'Explainer' }, { label: 'ReviewComment' }],
     },
     {
       label: 'Floating',
