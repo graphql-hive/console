@@ -10,6 +10,7 @@ import { type ComposeFederationArgs } from './composition/federation';
 import type { CompositionErrorType } from './composition/shared';
 import { ComposeSingleArgs } from './composition/single';
 import { ComposeStitchingArgs } from './composition/stitching';
+import { isMemoryLimitError } from './lib/memory-limit';
 import { composeAndValidateCounter } from './metrics';
 import type { Metadata } from './types';
 
@@ -92,7 +93,7 @@ export const schemaBuilderApiRouter = t.router({
     .mutation(async ({ ctx, input }): Promise<CompositionResponse> => {
       composeAndValidateCounter.inc({ type: input.type });
 
-      let heapPeakRatio: number | null = null;
+      let memoryPeakRatio: number | null = null;
       /** Runs the composition in a worker. Only invoked on a cache miss. */
       const composeInWorker = async (data: CompositionEvent['data'], abortSignal: AbortSignal) => {
         const result = await ctx.compositionScheduler.process({
@@ -100,19 +101,19 @@ export const schemaBuilderApiRouter = t.router({
           abortSignal,
           requestId: ctx.req.id,
         });
-        heapPeakRatio = result.heapPeakRatio;
+        memoryPeakRatio = result.memoryPeakRatio;
         return result.result;
       };
       /**
-       * Adds the heap peak to the response of the request that ran the composition, so a cache hit
+       * Adds the memory peak to the response of the request that ran the composition, so a cache hit
        * does not report the composition's memory usage again. The cached response stays without it.
        */
-      const withHeapPeakRatio = (response: CompositionResponse): CompositionResponse =>
-        heapPeakRatio === null ? response : { ...response, heapPeakRatio };
+      const withMemoryPeakRatio = (response: CompositionResponse): CompositionResponse =>
+        memoryPeakRatio === null ? response : { ...response, memoryPeakRatio };
 
       try {
         if (input.type === 'federation') {
-          return withHeapPeakRatio(
+          return withMemoryPeakRatio(
             await ctx.cache.reuse(
               'federation',
               (args: ComposeFederationArgs, abortSignal) =>
@@ -137,7 +138,7 @@ export const schemaBuilderApiRouter = t.router({
         }
 
         if (input.type === 'stitching') {
-          return withHeapPeakRatio(
+          return withMemoryPeakRatio(
             await ctx.cache.reuse('stitching', (args: ComposeStitchingArgs, abortSignal) =>
               composeInWorker({ type: 'stitching', args }, abortSignal),
             )({ schemas: input.schemas }),
@@ -145,7 +146,7 @@ export const schemaBuilderApiRouter = t.router({
         }
 
         if (input.type === 'single') {
-          return withHeapPeakRatio(
+          return withMemoryPeakRatio(
             await ctx.cache.reuse('single', (args: ComposeSingleArgs, abortSignal) =>
               composeInWorker({ type: 'single', args }, abortSignal),
             )({ schemas: input.schemas }),
@@ -154,11 +155,7 @@ export const schemaBuilderApiRouter = t.router({
 
         assertAllCasesExhausted(input);
       } catch (error) {
-        if (
-          error instanceof Error &&
-          'code' in error &&
-          error.code === 'ERR_WORKER_OUT_OF_MEMORY'
-        ) {
+        if (isMemoryLimitError(error)) {
           ctx.req.log.error('Composition memory limit exceeded. (error=%o)', error);
 
           return {
@@ -167,7 +164,7 @@ export const schemaBuilderApiRouter = t.router({
                 message:
                   'Composition exceeded resource limits. Please contact the Hive Console Team.',
                 source: 'composition',
-                code: 'ERR_WORKER_OUT_OF_MEMORY',
+                code: error.code,
               },
             ],
             sdl: null,
@@ -233,9 +230,9 @@ export type CompositionResponse = {
   includesNetworkError?: boolean;
   includesException?: boolean;
   /**
-   * Peak used JS heap of the composition worker relative to its heap limit
-   * (`COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB`). Only set on the response of the request that
-   * ran the composition, not on cache hits.
+   * Peak memory of the composition worker relative to its limit, the larger of the JS heap's and
+   * the WebAssembly memory's. Only set on the response of the request that ran the composition,
+   * not on cache hits.
    */
-  heapPeakRatio?: number;
+  memoryPeakRatio?: number;
 };

@@ -107,17 +107,10 @@ export function composeFederationV1(
     };
   }
 
-  const sdl = printSchema(result.schema);
-
-  return {
-    type: 'success',
-    result: {
-      sdl,
-      sdlDocumentNode: parseSdl(sdl),
-      supergraph: result.supergraphSdl,
-      supergraphDocumentNode: parseSdl(result.supergraphSdl),
-    },
-  };
+  return successWithLazyDocumentNodes({
+    supergraph: result.supergraphSdl,
+    sdl: printSchema(result.schema),
+  });
 }
 
 export type SubgraphInput = {
@@ -126,21 +119,19 @@ export type SubgraphInput = {
   url: string | undefined;
 };
 
-type NapiComposition = typeof import('@graphql-hive/federation-composition-napi');
-type NapiCompositionResult = import('@graphql-hive/federation-composition-napi').CompositionResult;
+type NativeComposition = typeof import('@graphql-hive/federation-composition-napi');
+type NativeCompositionResult =
+  import('@graphql-hive/federation-composition-napi').CompositionResult;
 
-let napiComposition: Promise<NapiComposition> | undefined;
+let nativeComposition: Promise<NativeComposition> | undefined;
 
-/**
- * Loaded on first use only: the addon throws on import where its platform binary is missing,
- * which must not take down the service for requests that do not use native composition.
- */
-function loadNapiComposition() {
-  napiComposition ??= import('@graphql-hive/federation-composition-napi').catch(error => {
-    napiComposition = undefined;
+/** Loaded on first use only: processes that never compose natively skip loading the addon. */
+function loadNativeComposition() {
+  nativeComposition ??= import('@graphql-hive/federation-composition-napi').catch(error => {
+    nativeComposition = undefined;
     throw error;
   });
-  return napiComposition;
+  return nativeComposition;
 }
 
 /**
@@ -157,12 +148,12 @@ export async function composeFederationV2(
   contracts: Array<ComposerMethodResult>;
 }> {
   logger?.debug(
-    'Compose subgraphs using napi federation v2. (subgraphs=%o, contracts=%s)',
+    'Compose subgraphs using native federation v2. (subgraphs=%o, contracts=%s)',
     subgraphs.map(s => s.name),
     contracts.length,
   );
   try {
-    const { composeServicesWithContracts } = await loadNapiComposition();
+    const { composeServicesWithContracts } = await loadNativeComposition();
     const result = composeServicesWithContracts(
       subgraphs.map(subgraph => ({
         name: subgraph.name,
@@ -179,8 +170,8 @@ export async function composeFederationV2(
     );
     try {
       return {
-        supergraph: napiToComposerMethodResult(result.supergraph, logger),
-        contracts: result.contracts.map(contract => napiToComposerMethodResult(contract, logger)),
+        supergraph: toComposerMethodResult(result.supergraph, logger),
+        contracts: result.contracts.map(contract => toComposerMethodResult(contract, logger)),
       };
     } finally {
       // The SDLs are read above. Free the native memory now: V8 does not account for it,
@@ -193,12 +184,12 @@ export async function composeFederationV2(
   }
 }
 
-function napiToComposerMethodResult(
-  result: NapiCompositionResult,
+function toComposerMethodResult(
+  result: NativeCompositionResult,
   logger: ServiceLogger | undefined,
 ): ComposerMethodResult {
   if (result.errors) {
-    logger?.debug('Napi composition failed with composition errors.');
+    logger?.debug('Native composition failed with composition errors.');
     return {
       type: 'failure',
       result: {
@@ -214,13 +205,27 @@ function napiToComposerMethodResult(
     };
   }
 
-  logger?.debug('Napi composition succeeded.');
+  logger?.debug('Native composition succeeded.');
 
   // `publicSdl` is computed when first read, and throws where upstream throws.
   // Callers catch that through `composeFederationV2`.
-  const sdl = result.publicSdl;
+  return successWithLazyDocumentNodes({ supergraph: result.supergraphSdl, sdl: result.publicSdl });
+}
 
-  const supergraph = result.supergraphSdl;
+/**
+ * A successful composition whose ASTs are parsed when first read. For large supergraphs each AST
+ * is up to hundreds of MB, and most are never read: the supergraph only needs
+ * `supergraphDocumentNode` (tags and link imports), and a contract only needs either when it removes
+ * unreachable types. Parsing all of them eagerly pushed compositions past the worker's heap limit
+ * (ERR_WORKER_OUT_OF_MEMORY).
+ *
+ * Only for SDL from our own composition: a syntax error would throw when an AST is read.
+ */
+function successWithLazyDocumentNodes(args: {
+  supergraph: string;
+  sdl: string;
+}): ComposerMethodResultSuccess {
+  const { supergraph, sdl } = args;
   let supergraphDocumentNode: DocumentNode | undefined;
   let sdlDocumentNode: DocumentNode | undefined;
 
@@ -229,10 +234,6 @@ function napiToComposerMethodResult(
     result: {
       supergraph,
       sdl,
-      // The ASTs are parsed when first read. For large supergraphs each is up to hundreds of MB,
-      // and most are never read: contracts use only the SDLs, the supergraph only
-      // `supergraphDocumentNode`. Parsing all of them eagerly pushed compositions past the
-      // worker's heap limit (ERR_WORKER_OUT_OF_MEMORY).
       get supergraphDocumentNode() {
         return (supergraphDocumentNode ??= parseSdl(supergraph));
       },
@@ -356,6 +357,7 @@ export async function composeExternalFederation(args: {
 
     const supergraph = parseResult.data.result.supergraph;
     let sdl = parseResult.data.result.sdl;
+    // Parsed eagerly, unlike our own compositions: parsing validates the SDL the service returned.
     try {
       const supergraphDocumentNode = parseSdl(supergraph);
 

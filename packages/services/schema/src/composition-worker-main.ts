@@ -1,17 +1,23 @@
 import 'reflect-metadata';
-import { parentPort } from 'node:worker_threads';
 import { createMessagePortLogger } from '../../api/src/modules/shared/providers/logger';
-import { createCompositionWorker } from './composition-worker';
+import { createCompositionWorker, type CompositionWorkerPort } from './composition-worker';
 import { env } from './environment';
 
-if (!parentPort) {
-  throw new Error('This script must be run as a worker.');
+const send = process.send?.bind(process);
+if (!send) {
+  throw new Error('This script must be run as a child process with an IPC channel.');
 }
 
-const baseLogger = createMessagePortLogger(parentPort);
+// Without the scheduler, nothing would ever stop this process.
+process.on('disconnect', () => process.exit(0));
+
+const port = {
+  on: (event, listener) => process.on(event, listener),
+  postMessage: message => send(message),
+} satisfies CompositionWorkerPort;
 
 createCompositionWorker({
-  baseLogger,
-  port: parentPort,
+  baseLogger: createMessagePortLogger({ postMessage: message => send(message) }),
+  port,
   env,
 });

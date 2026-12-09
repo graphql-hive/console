@@ -1942,7 +1942,7 @@
       "type": "timeseries",
       "id": 29,
       "title": "CPU per pod",
-      "description": "CPU cores used per pod, including all composition worker threads.",
+      "description": "CPU cores used by the main process per pod. The composition worker processes are not included.",
       "datasource": {
         "type": "prometheus",
         "uid": "PROM_DATASOURCE_UID"
@@ -2006,7 +2006,7 @@
       "type": "timeseries",
       "id": 30,
       "title": "Resident memory per pod",
-      "description": "RSS per pod. Includes worker thread heaps (each capped by COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB).",
+      "description": "RSS of the main process per pod. The composition worker processes are not included; each is capped by COMPOSITION_WORKER_MAX_RSS_MB.",
       "datasource": {
         "type": "prometheus",
         "uid": "PROM_DATASOURCE_UID"
@@ -2069,7 +2069,7 @@
       "type": "timeseries",
       "id": 31,
       "title": "Event loop lag P99 (main thread)",
-      "description": "Event loop lag of the main thread. Composition runs in worker threads, so high lag points at main-thread work (I/O, serialization), not composition.",
+      "description": "Event loop lag of the main process. Composition runs in worker processes, so high lag points at main-process work (I/O, serialization), not composition.",
       "datasource": {
         "type": "prometheus",
         "uid": "PROM_DATASOURCE_UID"
