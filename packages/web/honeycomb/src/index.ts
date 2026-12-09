@@ -99,6 +99,11 @@ export {
   type RunSheetBlockProps,
 } from './components/patterns/run-sheet/run-sheet-block';
 export {
+  IdBlock,
+  type IdBlockLabels,
+  type IdBlockProps,
+} from './components/blocks/settings/id-block';
+export {
   SlugBlock,
   type SlugBlockLabels,
   type SlugBlockProps,

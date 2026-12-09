@@ -655,3 +655,9 @@ export const slugBlockValues = {
   project: 'graphql-hive',
   target: 'production',
 };
+
+export const idBlockLabels = {
+  title: 'Organization ID',
+  copy: 'Copy organization ID',
+  copied: 'Copied',
+};

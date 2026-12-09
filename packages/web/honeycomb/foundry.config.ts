@@ -186,6 +186,7 @@ export default defineConfig({
         { label: 'NoAccessBlock' },
         { label: 'CodeExcerpt' },
         { label: 'SlugBlock' },
+        { label: 'IdBlock' },
       ],
     },
     {
