@@ -45,6 +45,8 @@ export type TokensBlockProps = Pick<BlockProps, 'variant' | 'onVariantChange' | 
   filter?: FilterRowProps;
   /** A line under the list, such as where the organization's tokens are. */
   note?: ReactNode;
+  /** A token's title was chosen: the app shows its details. Without it titles are plain text. */
+  onOpen?: (id: string) => void;
   /** Starts a new token, from the empty list. */
   onCreate: () => void;
   onRetry: () => void;
@@ -54,6 +56,7 @@ export type TokensBlockProps = Pick<BlockProps, 'variant' | 'onVariantChange' | 
 function columns(
   scope: TokensBlockProps['scope'],
   labels: TokensBlockLabels['columns'],
+  onOpen: TokensBlockProps['onOpen'],
 ): TableColumn<TokenRow>[] {
   const wide = scope === 'project';
   return [
@@ -61,7 +64,15 @@ function columns(
       key: 'title',
       header: labels.title,
       kind: 'custom',
-      render: row => <span className={tokensBlockStyles.title}>{row.title}</span>,
+      render: row =>
+        onOpen ? (
+          // Figma opens a token's details "from a row" and draws no way in: a stand-in.
+          <button type="button" className={tokensBlockStyles.open} onClick={() => onOpen(row.id)}>
+            {row.title}
+          </button>
+        ) : (
+          <span className={tokensBlockStyles.title}>{row.title}</span>
+        ),
     },
     ...(wide
       ? []
@@ -104,6 +115,7 @@ export function TokensBlock({
   count,
   filter,
   note,
+  onOpen,
   onCreate,
   onRetry,
   labels,
@@ -132,7 +144,7 @@ export function TokensBlock({
           <Table
             label={labels.title}
             density="comfortable"
-            columns={columns(scope, labels.columns)}
+            columns={columns(scope, labels.columns, onOpen)}
             rows={state === 'loading' ? [] : tokens}
             rowKey={row => row.id}
             empty={state === 'loading' ? { message: labels.loading } : undefined}

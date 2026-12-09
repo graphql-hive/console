@@ -1,19 +1,7 @@
 // Hive's organization permissions as a role form groups them: a part of the real list, with the
 // wording of Figma's Role creation flow where it draws a row.
 
-export type PermissionEntry = {
-  id: string;
-  title: string;
-  description: string;
-  /** Always allowed and never changed. */
-  readOnly?: boolean;
-  /** One the viewer's own role can't give. */
-  locked?: boolean;
-  /** The permission that has to be allowed first. */
-  dependsOn?: string;
-};
-
-export type PermissionGroupEntry = { id: string; title: string; permissions: PermissionEntry[] };
+import type { PermissionGroupEntry } from './permission-groups';
 
 export const permissionGroups: PermissionGroupEntry[] = [
   {

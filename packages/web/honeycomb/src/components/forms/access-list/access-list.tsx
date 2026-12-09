@@ -30,8 +30,8 @@ export type AccessListProps = {
   /** A line's pencil was chosen. The host opens the finder on that line. */
   onEdit?: (id: string) => void;
   onRemove?: (id: string) => void;
-  /** What Add access opens. The host holds its step, ticks and search. */
-  finder: Omit<AccessFinderProps, 'trigger'>;
+  /** What Add access opens. The host holds its step, ticks and search. Without it the list is read only. */
+  finder?: Omit<AccessFinderProps, 'trigger'>;
   labels: AccessListLabels;
 };
 
@@ -96,16 +96,18 @@ export function AccessList({
       ) : (
         <p className={styles.message}>{labels.empty}</p>
       )}
-      <div className={styles.footer}>
-        <AccessFinder
-          {...finder}
-          trigger={
-            <Button variant="soft" size="sm">
-              {labels.add}
-            </Button>
-          }
-        />
-      </div>
+      {finder ? (
+        <div className={styles.footer}>
+          <AccessFinder
+            {...finder}
+            trigger={
+              <Button variant="soft" size="sm">
+                {labels.add}
+              </Button>
+            }
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

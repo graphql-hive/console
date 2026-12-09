@@ -24,13 +24,48 @@ export type RoleAccessProps = {
     label: string;
     value: AccessScope;
     onValueChange(value: AccessScope): void;
-    options: Record<AccessScope, string>;
+    /** The two choices' names. Without them there is no choice and the list always shows. */
+    options?: Record<AccessScope, string>;
     help?: ReactNode;
     error?: ReactNode;
     /** The lines of access, shown for `selected`. */
     list: AccessListProps;
   };
 };
+
+export type AccessFieldProps = RoleAccessProps['access'];
+
+/** Where something applies: everything, or the lines of an AccessList. */
+export function AccessField({
+  label,
+  value,
+  onValueChange,
+  options,
+  help,
+  error,
+  list,
+}: AccessFieldProps): ReactElement {
+  return (
+    <Field label={label} help={help} error={error}>
+      <div className={styles.access}>
+        {options ? (
+          <div className={styles.segments}>
+            <SegmentedControl
+              aria-label={label}
+              value={value}
+              onValueChange={next => onValueChange(next as AccessScope)}
+              options={[
+                { value: 'all', label: options.all },
+                { value: 'selected', label: options.selected },
+              ]}
+            />
+          </div>
+        ) : null}
+        {value === 'selected' || !options ? <AccessList {...list} /> : null}
+      </div>
+    </Field>
+  );
+}
 
 /** The two fields every way of giving a role shares: the role, and where it applies. */
 export function RoleAccessFields({ role, access }: RoleAccessProps): ReactElement {
@@ -46,22 +81,7 @@ export function RoleAccessFields({ role, access }: RoleAccessProps): ReactElemen
           invalid={!!role.error}
         />
       </Field>
-      <Field label={access.label} help={access.help} error={access.error}>
-        <div className={styles.access}>
-          <div className={styles.segments}>
-            <SegmentedControl
-              aria-label={access.label}
-              value={access.value}
-              onValueChange={value => access.onValueChange(value as AccessScope)}
-              options={[
-                { value: 'all', label: access.options.all },
-                { value: 'selected', label: access.options.selected },
-              ]}
-            />
-          </div>
-          {access.value === 'selected' ? <AccessList {...access.list} /> : null}
-        </div>
-      </Field>
+      <AccessField {...access} />
     </>
   );
 }

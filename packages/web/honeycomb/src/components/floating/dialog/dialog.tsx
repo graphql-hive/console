@@ -25,6 +25,11 @@ export type DialogProps = {
    * <kbd>esc</kbd> still do.
    */
   alert?: boolean;
+  /**
+   * `false` for something that must be acted on inside the dialog, such as a token shown once:
+   * neither <kbd>esc</kbd> nor a click outside closes it, and only the app does, by `open`.
+   */
+  dismissible?: boolean;
   /** `sm` is a confirmation, `md` a form, `lg` a form with a list in it. */
   size?: 'sm' | 'md' | 'lg';
 };
@@ -38,12 +43,16 @@ export function Dialog({
   content,
   actions,
   alert,
+  dismissible = true,
   size = 'sm',
 }: DialogProps): ReactElement {
-  const Base = alert ? BaseAlertDialog : BaseDialog;
+  const Base = alert || !dismissible ? BaseAlertDialog : BaseDialog;
 
   return (
-    <Base.Root open={open} onOpenChange={next => onOpenChange(next)}>
+    <Base.Root
+      open={open}
+      onOpenChange={next => (dismissible || next ? onOpenChange(next) : undefined)}
+    >
       <Base.Portal>
         <Base.Backdrop className={floatingStyles.scrim} />
         <Base.Popup

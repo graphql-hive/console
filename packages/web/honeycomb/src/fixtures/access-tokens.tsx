@@ -149,3 +149,99 @@ export const whichTokenRows: Record<'organization' | 'project', TokenKindRow[]> 
   })),
   project: kinds.map(([kind, use], index) => ({ kind, use, where: where.project[index] })),
 };
+
+const shownOnce = 'It is shown once, right after you create it.';
+
+/** The wording of the Access Tokens page and the Access token management flow. */
+export const accessTokens = {
+  organization: 'acme',
+  overline: 'Organization',
+  title: 'Access Tokens',
+  lede: 'For the CLI, CI and gateways. A token can do only what it was given, and only where it was given.',
+  newToken: 'New token',
+  // Figma hides the page without the permission: a stand-in that names it.
+  noAccess:
+    'You need the Manage organization access tokens permission to see access tokens. An organization admin can add it to your role.',
+  noPermission: 'You need the Manage organization access tokens permission to do this.',
+  filter: { name: 'Scope', organization: 'Organization', project: 'Project' },
+  form: {
+    title: {
+      organization: 'New access token',
+      project: 'New access token',
+      personal: 'New personal access token',
+    },
+    description: {
+      organization: `A token can do only what is allowed here, and only where it has access. ${shownOnce}`,
+      project: `For graphql-hive. A project token offers only the permissions that apply inside a project. ${shownOnce}`,
+      personal: `The token acts as you in one organization and can never do more than your role there. ${shownOnce}`,
+    },
+    progress: 'Progress',
+    steps: { details: 'Details', access: 'Access', permissions: 'Permissions', review: 'Review' },
+    organization: 'Organization',
+    organizationHelp: 'A personal token works in one organization.',
+    name: 'Name',
+    namePlaceholder: {
+      organization: 'CI publish',
+      project: 'CI publish',
+      personal: 'Local development',
+    },
+    // Figma draws no errors, no dependent permission and no failed create: stand-ins.
+    nameMissing: 'Give the token a name.',
+    needs: (permission: string) => `Needs ${permission}.`,
+    failed: 'Couldn’t create the token. Try again.',
+    about: 'Description',
+    aboutPlaceholder: 'What this token is for',
+    expires: 'Expires',
+    none: 'None',
+    access: 'Access',
+    accessOptions: { all: 'All resources', selected: 'Selected resources' },
+    accessHelp: {
+      all: 'The permissions apply to every project and target, including ones created later.',
+      selected:
+        'The permissions apply only to what is listed. A project line covers all of its targets, including ones created later.',
+      project:
+        'A project token reaches graphql-hive only. Edit the line to narrow it to single targets.',
+    },
+    permissions: 'Permissions',
+    permissionsHelp: {
+      organization: 'A permission that depends on another stays off until that one is allowed.',
+      project: 'A permission that depends on another stays off until that one is allowed.',
+      personal:
+        'A permission that depends on another stays off until that one is allowed. Greyed-out permissions are ones your role in acme doesn’t have.',
+    },
+    locked: 'Your role in acme doesn’t have this permission.',
+    allowed: (on: number, of: number) => `${on} of ${of} allowed`,
+    nothingAllowed: 'Nothing allowed',
+    cancel: 'Cancel',
+    back: 'Back',
+    next: 'Next',
+    submit: 'Create token',
+  },
+  created: {
+    title: 'Token created',
+    description: 'Copy it now. It is not stored in a readable form and won’t be shown again.',
+    token: 'hvo1/N2MxZjBjNWUtMmI2YS00ZDBlLTlhNDE6c2VjcmV0',
+    acknowledge: 'I have copied this token',
+    copy: 'Copy token',
+    copied: 'Token copied',
+    done: 'Done',
+  },
+  details: {
+    description: (token: string, created: string) =>
+      `Organization token ${token}, created ${created}. A token can’t be edited: revoke it and create a new one.`,
+    created: '2 Oct 2026',
+    about: 'Reports usage from the production gateways.',
+    access: 'All resources: every project and target, including ones created later.',
+    help: 'Only the groups this token has permissions in are listed.',
+    close: 'Close',
+    revoke: 'Revoke token',
+  },
+  revoke: {
+    title: (name: string) => `Revoke ${name}?`,
+    body: 'Anything using this token stops working at once. This can’t be undone; create a new token to replace it.',
+    cancel: 'Cancel',
+    submit: 'Revoke token',
+    done: (name: string) => `${name} revoked`,
+  },
+  deleted: (name: string) => `${name} deleted`,
+};

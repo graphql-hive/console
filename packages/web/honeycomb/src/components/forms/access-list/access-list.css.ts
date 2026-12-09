@@ -5,6 +5,11 @@ import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css
 import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { style } from '@vanilla-extract/css';
 
+const list = style([
+  resetStyles.box,
+  layered({ display: 'flex', flexDirection: 'column', minWidth: 0, listStyle: 'none' }),
+]);
+
 export const accessListStyles = {
   root: style([
     resetStyles.box,
@@ -20,10 +25,7 @@ export const accessListStyles = {
     }),
   ]),
 
-  list: style([
-    resetStyles.box,
-    layered({ display: 'flex', flexDirection: 'column', minWidth: 0, listStyle: 'none' }),
-  ]),
+  list,
 
   row: style([
     resetStyles.box,
@@ -35,6 +37,10 @@ export const accessListStyles = {
       paddingBlock: vars.space[1.5],
       paddingInline: `${vars.space[2]} ${vars.space[1]}`,
       boxShadow: `inset 0 -1px 0 ${vars.border.subtle}`,
+      selectors: {
+        // Read only, nothing follows the last line.
+        [`${list}:last-child > &:last-child`]: { boxShadow: 'none' },
+      },
     }),
   ]),
 

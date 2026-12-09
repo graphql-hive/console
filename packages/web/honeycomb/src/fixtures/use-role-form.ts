@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { RoleFormEditProps, RoleFormStep } from '../components/forms/role-form/role-form';
 import { membership } from './membership';
+import { permissionGroupsFor, withPermission } from './permission-groups';
 import { permissionGroups, reservedRoleNames } from './role-permissions';
 
 const text = membership.roles.form;
@@ -44,29 +45,7 @@ export function useRoleForm(start: RoleFormStart, options: Options): RoleFormEdi
         ? text.nameReserved(trimmed)
         : undefined;
 
-  const groups = permissionGroups.map(group => {
-    const on = group.permissions.filter(entry => allowed.includes(entry.id)).length;
-    return {
-      id: group.id,
-      title: group.title,
-      count: text.groupCount(on, group.permissions.length),
-      meta: text.allowed(on, group.permissions.length),
-      permissions: group.permissions.map(entry => {
-        const needs =
-          entry.dependsOn && !allowed.includes(entry.dependsOn)
-            ? everyPermission.find(other => other.id === entry.dependsOn)
-            : undefined;
-        return {
-          id: entry.id,
-          title: entry.title,
-          description: entry.description,
-          allowed: allowed.includes(entry.id),
-          disabled: entry.readOnly || entry.locked || needs !== undefined,
-          reason: needs ? text.needs(needs.title) : undefined,
-        };
-      }),
-    };
-  });
+  const groups = permissionGroupsFor(permissionGroups, allowed, text);
 
   return {
     mode: 'edit',
@@ -92,22 +71,16 @@ export function useRoleForm(start: RoleFormStart, options: Options): RoleFormEdi
       onOpenChange: setOpen,
       help: text.permissionsHelp,
       onPermissionChange: (id, on) =>
-        setAllowed(now =>
-          on
-            ? [...now, id]
-            : // What needs this one goes off with it.
-              now.filter(
-                other =>
-                  other !== id &&
-                  everyPermission.find(entry => entry.id === other)?.dependsOn !== id,
-              ),
-        ),
+        setAllowed(now => withPermission(permissionGroups, now, id, on)),
     },
     review: [
       { label: text.name, value: trimmed },
       { label: text.about, value: about.trim() || text.none },
       { label: text.permissions, value: text.allowed(allowed.length, everyPermission.length) },
-      ...groups.map(group => ({ label: group.title, value: group.count })),
+      ...groups.map(group => ({
+        label: group.title,
+        value: text.groupCount(group.on, group.permissions.length),
+      })),
     ],
     error: failed ? text.failed : undefined,
     busy,

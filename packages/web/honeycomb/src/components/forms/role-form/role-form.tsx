@@ -1,42 +1,12 @@
-import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
-import { Accordion, Input, SettingRow, Textarea } from '@graphql-hive/honeycomb-primitives';
-import { Scroller } from '../../layouts/scroll-area/scroll-area';
+import type { ReactElement, ReactNode } from 'react';
+import { Input, Textarea } from '@graphql-hive/honeycomb-primitives';
 import { Field } from '../field/field';
 import { Form } from '../form/form';
 import { ReviewRows, type ReviewRowEntry } from '../review-rows/review-rows';
-import { Steps } from '../steps/steps';
-import { roleFormStyles as styles } from './role-form.css';
+import { StepForm, type StepFormLabels } from '../step-form/step-form';
+import { PermissionsField, type PermissionsFieldProps } from './permissions-field';
 
-export type RolePermission = {
-  id: string;
-  /** "View members". */
-  title: string;
-  /** What it lets a member do. */
-  description?: ReactNode;
-  allowed: boolean;
-  /** It can't be changed here: one the viewer's own role can't give, or one that needs another first. */
-  disabled?: boolean;
-  /** Why it is off, under the description: "Needs View members". */
-  reason?: ReactNode;
-};
-
-export type RolePermissionGroup = {
-  id: string;
-  /** What the permissions are about: "Members", "Schema Checks". */
-  title: string;
-  /** Quiet text at the end of the head: "1 allowed", "1 of 2 allowed". */
-  meta?: ReactNode;
-  permissions: readonly RolePermission[];
-};
-
-type RolePermissionsField = {
-  label: string;
-  groups: readonly RolePermissionGroup[];
-  /** The `id` of every open group. */
-  open: readonly string[];
-  onOpenChange: (open: string[]) => void;
-  help?: ReactNode;
-};
+export type { RolePermission, RolePermissionGroup } from './permissions-field';
 
 export type RoleFormViewProps = {
   /** `view` lists what a role allows and changes nothing. */
@@ -44,7 +14,7 @@ export type RoleFormViewProps = {
   /** Leave both out where the dialog around the form already says them. */
   title?: ReactNode;
   description?: ReactNode;
-  permissions: RolePermissionsField;
+  permissions: Omit<PermissionsFieldProps, 'onPermissionChange'>;
   labels: { close: string };
   onClose: () => void;
 };
@@ -71,7 +41,7 @@ export type RoleFormEditProps = {
     onValueChange: (value: string) => void;
     placeholder?: string;
   };
-  permissions: RolePermissionsField & {
+  permissions: PermissionsFieldProps & {
     onPermissionChange: (id: string, allowed: boolean) => void;
   };
   /** What the role will be, read back on the last step. */
@@ -80,16 +50,7 @@ export type RoleFormEditProps = {
   error?: ReactNode;
   /** The role is being saved: the last step's button waits. */
   busy?: boolean;
-  labels: {
-    /** Names the steps for assistive technology: "Progress". */
-    progress: string;
-    steps: Record<RoleFormStep, string>;
-    cancel: string;
-    back: string;
-    next: string;
-    /** The last step's button: "Create role", "Save". */
-    submit: string;
-  };
+  labels: StepFormLabels & { steps: Record<RoleFormStep, string> };
   onCancel: () => void;
   onBack: () => void;
   /** Next was pressed, or Enter in a field, on the first two steps. */
@@ -100,70 +61,6 @@ export type RoleFormEditProps = {
 export type RoleFormProps = RoleFormViewProps | RoleFormEditProps;
 
 const order: readonly RoleFormStep[] = ['details', 'permissions', 'review'];
-const noop = () => {};
-
-type RoleFormPermissionProps = RolePermission & {
-  onChange?: (id: string, allowed: boolean) => void;
-};
-
-function RoleFormPermission({
-  id,
-  title,
-  description,
-  allowed,
-  disabled,
-  reason,
-  onChange,
-}: RoleFormPermissionProps): ReactElement {
-  return (
-    <SettingRow
-      title={title}
-      description={
-        reason ? (
-          <>
-            {description}
-            <span className={styles.reason}>{reason}</span>
-          </>
-        ) : (
-          description
-        )
-      }
-      checked={allowed}
-      onCheckedChange={onChange ? next => onChange(id, next) : noop}
-      disabled={disabled || !onChange}
-    />
-  );
-}
-
-type RoleFormPermissionsProps = RolePermissionsField & {
-  onPermissionChange?: (id: string, allowed: boolean) => void;
-};
-
-function RoleFormPermissions({
-  label,
-  groups,
-  open,
-  onOpenChange,
-  help,
-  onPermissionChange,
-}: RoleFormPermissionsProps): ReactElement {
-  return (
-    <Field label={label} help={help}>
-      <Accordion
-        value={open}
-        onValueChange={onOpenChange}
-        items={groups.map(group => ({
-          value: group.id,
-          title: group.title,
-          meta: group.meta,
-          content: group.permissions.map(permission => (
-            <RoleFormPermission key={permission.id} {...permission} onChange={onPermissionChange} />
-          )),
-        }))}
-      />
-    </Field>
-  );
-}
 
 function RoleFormEdit({
   step,
@@ -171,75 +68,39 @@ function RoleFormEdit({
   about,
   permissions,
   review,
-  error,
-  busy = false,
   labels,
-  onCancel,
-  onBack,
-  onNext,
-  onSubmit,
+  ...form
 }: RoleFormEditProps): ReactElement {
-  const content = useRef<HTMLDivElement>(null);
-  const shown = useRef(step);
-  const first = step === 'details';
-  const last = step === 'review';
-
-  // A new step starts at its first control, or on the answers when there is nothing to fill in.
-  useEffect(() => {
-    if (shown.current === step) {
-      return;
-    }
-    shown.current = step;
-    const control = content.current?.querySelector<HTMLElement>(
-      'input, textarea, [role="switch"]:not([disabled])',
-    );
-    (control ?? content.current)?.focus();
-  }, [step]);
-
   return (
-    <Form
-      fill
-      error={error}
-      onSubmit={last ? onSubmit : onNext}
-      actions={[
-        first
-          ? { label: labels.cancel, variant: 'secondary', onClick: onCancel }
-          : { label: labels.back, variant: 'secondary', onClick: onBack, disabled: busy },
-        { label: last ? labels.submit : labels.next, submit: true, disabled: busy },
-      ]}
+    <StepForm
+      {...form}
+      steps={order.map(entry => labels.steps[entry])}
+      current={order.indexOf(step)}
+      labels={labels}
     >
-      <Steps
-        label={labels.progress}
-        steps={order.map(entry => ({ label: labels.steps[entry] }))}
-        current={order.indexOf(step)}
-      />
-      <Scroller className={styles.scroll} focusable={false}>
-        <div ref={content} tabIndex={-1} className={styles.step}>
-          {step === 'details' ? (
-            <>
-              <Field label={name.label} help={name.help} error={name.error}>
-                <Input
-                  value={name.value}
-                  placeholder={name.placeholder}
-                  onChange={event => name.onValueChange(event.target.value)}
-                />
-              </Field>
-              <Field label={about.label}>
-                <Textarea
-                  value={about.value}
-                  placeholder={about.placeholder}
-                  onChange={event => about.onValueChange(event.target.value)}
-                />
-              </Field>
-            </>
-          ) : step === 'permissions' ? (
-            <RoleFormPermissions {...permissions} />
-          ) : (
-            <ReviewRows items={review} />
-          )}
-        </div>
-      </Scroller>
-    </Form>
+      {step === 'details' ? (
+        <>
+          <Field label={name.label} help={name.help} error={name.error}>
+            <Input
+              value={name.value}
+              placeholder={name.placeholder}
+              onChange={event => name.onValueChange(event.target.value)}
+            />
+          </Field>
+          <Field label={about.label}>
+            <Textarea
+              value={about.value}
+              placeholder={about.placeholder}
+              onChange={event => about.onValueChange(event.target.value)}
+            />
+          </Field>
+        </>
+      ) : step === 'permissions' ? (
+        <PermissionsField {...permissions} />
+      ) : (
+        <ReviewRows items={review} />
+      )}
+    </StepForm>
   );
 }
 
@@ -260,7 +121,7 @@ export function RoleForm(props: RoleFormProps): ReactElement {
       onSubmit={onClose}
       actions={[{ label: labels.close, variant: 'secondary', onClick: onClose }]}
     >
-      <RoleFormPermissions {...permissions} />
+      <PermissionsField {...permissions} />
     </Form>
   );
 }
