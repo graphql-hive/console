@@ -13,12 +13,16 @@ export type FormAction =
 export type FormActionsProps = {
   /** Cancel (`secondary`) first, then the one that submits. */
   actions: readonly FormAction[];
+  /** `stacked` gives each button the form's full width, for a form that is the whole page. */
+  layout?: FormActionsLayout;
 };
 
-/** The button row that ends a form, at the end of the line. */
-export function FormActions({ actions }: FormActionsProps): ReactElement {
+export type FormActionsLayout = 'row' | 'stacked';
+
+/** The buttons that end a form: a row at the end of the line, or stacked at full width. */
+export function FormActions({ actions, layout = 'row' }: FormActionsProps): ReactElement {
   return (
-    <div className={formStyles.actions}>
+    <div className={formStyles.actions[layout]}>
       {actions.map((action, index) =>
         'submit' in action ? (
           <Button
@@ -57,6 +61,8 @@ export type FormProps = {
   children: ReactNode;
   /** Leave them out where the surface around the form has its own buttons. */
   actions?: readonly FormAction[];
+  /** How the buttons are laid out. See `FormActions`. */
+  actionsLayout?: FormActionsLayout;
   /** The form was sent, by its submit button or by Enter in a field. */
   onSubmit: () => void;
 };
@@ -71,6 +77,7 @@ export function Form({
   error,
   children,
   actions,
+  actionsLayout,
   onSubmit,
 }: FormProps): ReactElement {
   const id = useId();
@@ -100,7 +107,7 @@ export function Form({
       )}
       {error ? <Banner tone="danger">{error}</Banner> : null}
       <div className={formStyles.fields}>{children}</div>
-      {actions?.length ? <FormActions actions={actions} /> : null}
+      {actions?.length ? <FormActions actions={actions} layout={actionsLayout} /> : null}
     </form>
   );
 }

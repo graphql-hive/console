@@ -1,7 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
-import { style } from '@vanilla-extract/css';
+import { style, styleVariants } from '@vanilla-extract/css';
 
 const stack = layered({ display: 'flex', flexDirection: 'column', gap: vars.space[3] });
 
@@ -20,15 +20,26 @@ export const formStyles = {
 
   fields: style([resetStyles.box, stack]),
 
-  actions: style([
-    resetStyles.box,
-    layered({
-      display: 'flex',
-      flexWrap: 'wrap',
-      alignItems: 'center',
-      justifyContent: 'end',
-      gap: vars.space[2],
-      paddingBlockStart: vars.space[2],
-    }),
-  ]),
+  actions: styleVariants({
+    row: [
+      resetStyles.box,
+      layered({
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'end',
+        gap: vars.space[2],
+        paddingBlockStart: vars.space[2],
+      }),
+    ],
+    stacked: [
+      resetStyles.box,
+      layered({
+        display: 'flex',
+        flexDirection: 'column',
+        gap: vars.space[4],
+        paddingBlockStart: vars.space[1],
+      }),
+    ],
+  }),
 };

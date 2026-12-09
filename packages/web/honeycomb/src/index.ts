@@ -43,6 +43,27 @@ export {
   type AccessFinderProps,
 } from './components/forms/access-finder/access-finder';
 export {
+  CreateOrganizationForm,
+  type CreateOrganizationFormProps,
+} from './components/blocks/organization-entry/create-organization-form';
+export {
+  EntryNoticeBlock,
+  type EntryNoticeBlockProps,
+} from './components/blocks/entry/entry-notice-block';
+export type { EntryProvider } from './components/blocks/entry/entry-form';
+export {
+  JoinOrganization,
+  type JoinOrganizationProps,
+} from './components/blocks/organization-entry/join-organization';
+export {
+  OwnershipTransfer,
+  type OwnershipTransferProps,
+} from './components/blocks/organization-entry/ownership-transfer';
+export {
+  ResetPasswordBlock,
+  type ResetPasswordBlockProps,
+} from './components/blocks/entry/reset-password-block';
+export {
   ResourcePickerColumn,
   type ResourcePickerColumnProps,
   type ResourcePickerRow,
@@ -107,6 +128,17 @@ export {
   SettingsActionBlock,
   type SettingsActionBlockProps,
 } from './components/blocks/settings/settings-action-block';
+export {
+  SignInBlock,
+  type SignInBlockProps,
+  type SignInValues,
+} from './components/blocks/entry/sign-in-block';
+export {
+  SignUpBlock,
+  type SignUpBlockProps,
+  type SignUpValues,
+} from './components/blocks/entry/sign-up-block';
+export { SsoBlock, type SsoBlockProps } from './components/blocks/entry/sso-block';
 export {
   TokensBlock,
   type TokenRow,
@@ -286,6 +318,7 @@ export {
   Form,
   FormActions,
   type FormAction,
+  type FormActionsLayout,
   type FormActionsProps,
   type FormProps,
 } from './components/forms/form/form';

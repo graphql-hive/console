@@ -191,6 +191,14 @@ export default defineConfig({
         { label: 'SettingsActionBlock' },
         { label: 'TokensBlock' },
         { label: 'WhichTokenBlock' },
+        { label: 'SignInBlock' },
+        { label: 'SignUpBlock' },
+        { label: 'SsoBlock' },
+        { label: 'ResetPasswordBlock' },
+        { label: 'EntryNoticeBlock' },
+        { label: 'CreateOrganizationForm' },
+        { label: 'JoinOrganization' },
+        { label: 'OwnershipTransfer' },
       ],
     },
     {
@@ -206,6 +214,10 @@ export default defineConfig({
     {
       label: 'Screens',
       children: [
+        {
+          label: 'GettingIn',
+          children: [{ label: 'SigningIn' }, { label: 'Organization' }],
+        },
         { label: 'Organization', children: [{ label: 'Dashboard' }] },
         { label: 'Target', children: [{ label: 'Insights' }] },
         { label: 'NotHere' },

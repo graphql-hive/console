@@ -16,6 +16,8 @@ export type EmptyStateProps = {
   illustration?: ReactNode;
   /** The way to add the first one. A primary button. */
   action?: { label: string; onClick: () => void };
+  /** A second way forward, beside the action. A ghost button. */
+  secondaryAction?: { label: string; onClick: () => void };
   /** Opens the docs in a new tab. */
   docsLink?: { label: string; href: string };
   /** Steps or a snippet under the actions, for something that is set up outside the console. */
@@ -32,6 +34,7 @@ export function EmptyState({
   children,
   illustration,
   action,
+  secondaryAction,
   docsLink,
   setUp,
 }: EmptyStateProps): ReactElement {
@@ -49,11 +52,16 @@ export function EmptyState({
         <Title className={emptyStateStyles.titleSize[size]}>{title}</Title>
         <p className={emptyStateStyles.bodySize[size]}>{children}</p>
       </div>
-      {action || docsLink ? (
+      {action || secondaryAction || docsLink ? (
         <div className={emptyStateStyles.actions}>
           {action ? (
             <Button variant="primary" size={buttonSize} onClick={action.onClick}>
               {action.label}
+            </Button>
+          ) : null}
+          {secondaryAction ? (
+            <Button variant="ghost" size={buttonSize} onClick={secondaryAction.onClick}>
+              {secondaryAction.label}
             </Button>
           ) : null}
           {docsLink ? (
