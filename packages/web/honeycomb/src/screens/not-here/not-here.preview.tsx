@@ -56,6 +56,7 @@ function Body({ kind }: { kind: Kind }): ReactElement {
  * organization, with no Sidebar, pins, bell or page toolbar.
  */
 export const NotHereScreen = createPreview({
+  layout: 'fullscreen',
   controls: defineControls({ kind: { type: 'radio', options: kinds, default: 'page' } }),
   render: values => (
     <FixtureShell scope={shell[values.kind]} noOrganization={values.kind === 'organization'}>

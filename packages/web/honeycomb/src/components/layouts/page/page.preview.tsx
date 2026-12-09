@@ -21,6 +21,7 @@ const head = (overline: string, title: string): ReactElement => (
 );
 
 export const Wide = createPreview({
+  layout: 'fullscreen',
   controls: defineControls({
     head: { type: 'boolean', default: true },
     bar: { type: 'boolean', default: true },
@@ -43,6 +44,7 @@ export const Wide = createPreview({
 });
 
 export const Article = createPreview({
+  layout: 'fullscreen',
   controls: defineControls({
     notes: { type: 'boolean', default: true },
   }),
@@ -93,9 +95,13 @@ function Closable(): ReactElement {
   );
 }
 
-export const ArticleWithoutSidebar = createPreview(() => <Closable />);
+export const ArticleWithoutSidebar = createPreview({
+  layout: 'fullscreen',
+  render: () => <Closable />,
+});
 
 export const Rail = createPreview({
+  layout: 'fullscreen',
   controls: defineControls({
     bar: { type: 'boolean', default: true },
   }),
@@ -117,6 +123,7 @@ export const Rail = createPreview({
 });
 
 export const Full = createPreview({
+  layout: 'fullscreen',
   controls: defineControls({
     bar: { type: 'boolean', default: true },
   }),
@@ -159,6 +166,7 @@ function Focused({ back, account }: { back: boolean; account: boolean }): ReactE
 }
 
 export const Focus = createPreview({
+  layout: 'fullscreen',
   controls: defineControls({
     back: { type: 'boolean', default: false },
     account: { type: 'boolean', default: true },
@@ -166,20 +174,26 @@ export const Focus = createPreview({
   render: values => <Focused back={values.back} account={values.account} />,
 });
 
-export const EntryBrand = createPreview(() => (
-  <div className={pagePreviewStyles.frame}>
-    <PageEntry chrome="brand" brand={entryBrand}>
-      {block('task', 'Content · 400')}
-    </PageEntry>
-  </div>
-));
-
-export const EntryHeader = createPreview(() => (
-  <FixtureShell scope="organization">
-    {chrome => (
-      <PageEntry chrome="header" header={chrome.header}>
+export const EntryBrand = createPreview({
+  layout: 'fullscreen',
+  render: () => (
+    <div className={pagePreviewStyles.frame}>
+      <PageEntry chrome="brand" brand={entryBrand}>
         {block('task', 'Content · 400')}
       </PageEntry>
-    )}
-  </FixtureShell>
-));
+    </div>
+  ),
+});
+
+export const EntryHeader = createPreview({
+  layout: 'fullscreen',
+  render: () => (
+    <FixtureShell scope="organization">
+      {chrome => (
+        <PageEntry chrome="header" header={chrome.header}>
+          {block('task', 'Content · 400')}
+        </PageEntry>
+      )}
+    </FixtureShell>
+  ),
+});

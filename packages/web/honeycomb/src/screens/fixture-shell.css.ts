@@ -2,8 +2,9 @@ import { style } from '@vanilla-extract/css';
 
 export const fixtureShellStyles = {
   shell: style({
-    width: '100%',
-    // The canvas pads previews by 2rem on each side.
-    height: 'calc(100vh - 4rem)',
+    // Fills foundry's full-screen canvas, which centers what it holds, and doesn't grow with the page.
+    alignSelf: 'stretch',
+    minHeight: 0,
+    overflow: 'hidden',
   }),
 };

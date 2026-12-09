@@ -2,9 +2,10 @@ import { style, styleVariants } from '@vanilla-extract/css';
 
 export const pagePreviewStyles = {
   frame: style({
-    width: '100%',
-    // The canvas pads previews by 2rem on each side.
-    height: 'calc(100vh - 4rem)',
+    // Fills foundry's full-screen canvas, which centers what it holds, and doesn't grow with the page.
+    alignSelf: 'stretch',
+    minHeight: 0,
+    overflow: 'hidden',
   }),
 
   /** Stand-ins for a page's blocks, tall enough together to scroll. */

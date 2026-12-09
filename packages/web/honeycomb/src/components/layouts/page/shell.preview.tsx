@@ -6,6 +6,7 @@ import { PageWide } from './page';
 export const nav: NavPath = 'Layouts/Shell';
 
 export const Empty = createPreview({
+  layout: 'fullscreen',
   controls: defineControls({
     scope: { type: 'radio', options: ['organization', 'project', 'target'], default: 'target' },
     unseen: { type: 'boolean', default: false },

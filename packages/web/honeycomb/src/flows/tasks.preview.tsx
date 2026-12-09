@@ -32,14 +32,22 @@ function Task({ scope, startOn, unseen }: TaskProps): ReactElement {
   );
 }
 
-export const FindAPage = createPreview(() => <Task scope="organization" />);
+export const FindAPage = createPreview({
+  layout: 'fullscreen',
+  render: () => <Task scope="organization" />,
+});
 
-export const PinAPage = createPreview(() => (
-  <Task scope="target" startOn={{ section: 'Insights', page: 'Operations' }} />
-));
+export const PinAPage = createPreview({
+  layout: 'fullscreen',
+  render: () => <Task scope="target" startOn={{ section: 'Insights', page: 'Operations' }} />,
+});
 
-export const TwoTargets = createPreview(() => (
-  <Task scope="target" startOn={{ section: 'Checks', page: 'Checks' }} />
-));
+export const TwoTargets = createPreview({
+  layout: 'fullscreen',
+  render: () => <Task scope="target" startOn={{ section: 'Checks', page: 'Checks' }} />,
+});
 
-export const NewActivity = createPreview(() => <Task scope="organization" unseen />);
+export const NewActivity = createPreview({
+  layout: 'fullscreen',
+  render: () => <Task scope="organization" unseen />,
+});

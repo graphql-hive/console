@@ -35,110 +35,119 @@ const section = (label: string, block: ReactElement, link?: string): ReactElemen
   </Stack>
 );
 
-export const Wide = createPreview(() => (
-  <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Overview' }}>
-    {chrome => (
-      <PageWide {...chrome} head={insightsPageHead} bar={insightsBar}>
-        <InsightsBlocks />
-      </PageWide>
-    )}
-  </FixtureShell>
-));
+export const Wide = createPreview({
+  layout: 'fullscreen',
+  render: () => (
+    <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Overview' }}>
+      {chrome => (
+        <PageWide {...chrome} head={insightsPageHead} bar={insightsBar}>
+          <InsightsBlocks />
+        </PageWide>
+      )}
+    </FixtureShell>
+  ),
+});
 
-export const Article = createPreview(() => (
-  <FixtureShell scope="project" action={{ label: 'New target', icon: 'plus', onClick: noop }}>
-    {chrome => (
-      <PageArticle
-        {...chrome}
-        head={
-          <PageHead
-            size="hero"
-            titleKind="name"
-            overline="Project"
-            title="Overview"
-            lede="Where this project's schema is published, and what changed lately."
-          />
-        }
-        notes={
-          <>
-            <MarginNote title="What's a target?" link={{ href: '#', children: 'Read the docs' }}>
-              A target is one place a schema is published to, such as production or staging.
-            </MarginNote>
-            <MarginNote tone="neutral" title="Recently">
-              Three schema versions were published this week.
-            </MarginNote>
-          </>
-        }
-      >
-        {section(
-          'Targets',
-          <Grid columns={2} gap={8}>
-            <Card>{stand('card', 'production')}</Card>
-            <Card>{stand('card', 'staging')}</Card>
-          </Grid>,
-          'All targets',
-        )}
-        {section(
-          'Alerts',
-          <Card variant="tray">
-            <EmptyState
-              size="block"
-              title="No alerts yet"
-              action={{ label: 'Create alert', onClick: noop }}
-            >
-              An alert tells a channel when a schema changes. Create the first one to hear about
-              changes as they happen.
-            </EmptyState>
-          </Card>,
-        )}
-      </PageArticle>
-    )}
-  </FixtureShell>
-));
+export const Article = createPreview({
+  layout: 'fullscreen',
+  render: () => (
+    <FixtureShell scope="project" action={{ label: 'New target', icon: 'plus', onClick: noop }}>
+      {chrome => (
+        <PageArticle
+          {...chrome}
+          head={
+            <PageHead
+              size="hero"
+              titleKind="name"
+              overline="Project"
+              title="Overview"
+              lede="Where this project's schema is published, and what changed lately."
+            />
+          }
+          notes={
+            <>
+              <MarginNote title="What's a target?" link={{ href: '#', children: 'Read the docs' }}>
+                A target is one place a schema is published to, such as production or staging.
+              </MarginNote>
+              <MarginNote tone="neutral" title="Recently">
+                Three schema versions were published this week.
+              </MarginNote>
+            </>
+          }
+        >
+          {section(
+            'Targets',
+            <Grid columns={2} gap={8}>
+              <Card>{stand('card', 'production')}</Card>
+              <Card>{stand('card', 'staging')}</Card>
+            </Grid>,
+            'All targets',
+          )}
+          {section(
+            'Alerts',
+            <Card variant="tray">
+              <EmptyState
+                size="block"
+                title="No alerts yet"
+                action={{ label: 'Create alert', onClick: noop }}
+              >
+                An alert tells a channel when a schema changes. Create the first one to hear about
+                changes as they happen.
+              </EmptyState>
+            </Card>,
+          )}
+        </PageArticle>
+      )}
+    </FixtureShell>
+  ),
+});
 
 const types = ['Query', 'Mutation', 'Account', 'Cart', 'Order', 'Product', 'Review', 'Shipment'];
 
-export const Rail = createPreview(() => (
-  <FixtureShell scope="target" startOn={{ section: 'Schema', page: 'Schema' }}>
-    {chrome => (
-      <PageRail
-        {...chrome}
-        bar={
-          <ControlsRow
-            leading={
-              <DropdownButton size="sm" icon="graph">
-                API schema
-              </DropdownButton>
-            }
-            trailing={
-              <Text variant="body-dense" tone="tertiary">
-                Updated 2 min ago
-              </Text>
-            }
-          />
-        }
-        rail={
-          <Stack gap={3}>
-            <SectionHead label="Types" count={types.length} rule={false} />
-            <ul className={layoutsPreviewStyles.index}>
-              {types.map(name => (
-                <li key={name}>
-                  <Text variant="code" tone="secondary">
-                    {name}
-                  </Text>
-                </li>
-              ))}
-            </ul>
-          </Stack>
-        }
-      >
-        {types.slice(0, 4).map(name => (
-          <Stack key={name} gap={4}>
-            <PageSectionHead label={name} />
-            <Card>{stand('chart', 'Fields')}</Card>
-          </Stack>
-        ))}
-      </PageRail>
-    )}
-  </FixtureShell>
-));
+export const Rail = createPreview({
+  layout: 'fullscreen',
+  render: () => (
+    <FixtureShell scope="target" startOn={{ section: 'Schema', page: 'Schema' }}>
+      {chrome => (
+        <PageRail
+          {...chrome}
+          bar={
+            <ControlsRow
+              leading={
+                <DropdownButton size="sm" icon="graph">
+                  API schema
+                </DropdownButton>
+              }
+              trailing={
+                <Text variant="body-dense" tone="tertiary">
+                  Updated 2 min ago
+                </Text>
+              }
+            />
+          }
+          rail={
+            <Stack gap={3}>
+              <SectionHead label="Types" count={types.length} rule={false} />
+              <ul className={layoutsPreviewStyles.index}>
+                {types.map(name => (
+                  <li key={name}>
+                    <Text variant="code" tone="secondary">
+                      {name}
+                    </Text>
+                  </li>
+                ))}
+              </ul>
+            </Stack>
+          }
+        >
+          {types.slice(0, 4).map(name => (
+            <Stack key={name} gap={4}>
+              <PageSectionHead label={name} />
+              <Card>{stand('chart', 'Fields')}</Card>
+            </Stack>
+          ))}
+        </PageRail>
+      )}
+    </FixtureShell>
+  ),
+});

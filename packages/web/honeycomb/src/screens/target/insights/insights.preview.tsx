@@ -6,12 +6,15 @@ import { insightsBar, InsightsBlocks, insightsPageHead } from './insights';
 export const nav: NavPath = 'Screens/Target/Insights';
 
 /** Figma's Screen / Insights: a target's traffic, on Page / Wide. */
-export const Insights = createPreview(() => (
-  <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Overview' }}>
-    {chrome => (
-      <PageWide {...chrome} head={insightsPageHead} bar={insightsBar}>
-        <InsightsBlocks />
-      </PageWide>
-    )}
-  </FixtureShell>
-));
+export const Insights = createPreview({
+  layout: 'fullscreen',
+  render: () => (
+    <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Overview' }}>
+      {chrome => (
+        <PageWide {...chrome} head={insightsPageHead} bar={insightsBar}>
+          <InsightsBlocks />
+        </PageWide>
+      )}
+    </FixtureShell>
+  ),
+});
