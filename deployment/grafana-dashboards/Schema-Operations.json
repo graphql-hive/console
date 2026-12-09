@@ -4596,7 +4596,7 @@
         "type": "prometheus",
         "uid": "PROM_DATASOURCE_UID"
       },
-      "description": "p95 of time a composition waits in the schema-service queue, runs in a worker thread, and the total of both. Only cache misses are measured; queue wait is observed for every dequeued request, worker and total only when the worker returns (failures and timeouts are excluded). Buckets are coarse (50ms to 45s), so values are interpolated.",
+      "description": "p95 of time a composition waits in the schema-service queue, runs in a worker process, and the total of both. Only cache misses are measured; queue wait is observed for every dequeued request, worker and total only when the worker returns (failures and timeouts are excluded). Buckets are coarse (50ms to 45s), so values are interpolated.",
       "fieldConfig": {
         "defaults": {
           "color": {

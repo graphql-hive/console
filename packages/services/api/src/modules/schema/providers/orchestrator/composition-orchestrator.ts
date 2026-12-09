@@ -20,8 +20,10 @@ type ExternalCompositionConfig = {
   encryptedSecret: string;
 } | null;
 
-// Same as COMPOSITION_HEAP_NEAR_LIMIT_RATIO in packages/services/schema/src/metrics.ts
-const COMPOSITION_HEAP_NEAR_LIMIT_RATIO = 0.8;
+// Same as COMPOSITION_MEMORY_NEAR_LIMIT_RATIO in packages/services/schema/src/metrics.ts
+const COMPOSITION_MEMORY_NEAR_LIMIT_RATIO = 0.8;
+// Same as packages/services/schema/src/lib/memory-limit.ts
+const MEMORY_LIMIT_ERROR_CODES = new Set(['ERR_WORKER_OUT_OF_MEMORY']);
 
 function compositionMethod(
   compositionType: 'federation' | 'single' | 'stitching',
@@ -161,7 +163,7 @@ export class CompositionOrchestrator {
     this.incomingRequestAbortSignal.addEventListener('abort', onIncomingRequestAbort);
 
     try {
-      const { heapPeakRatio, ...result } = await this.schemaService.composeAndValidate.mutate(
+      const { memoryPeakRatio, ...result } = await this.schemaService.composeAndValidate.mutate(
         {
           type: compositionType,
           schemas: schemas.map(s => ({
@@ -184,14 +186,22 @@ export class CompositionOrchestrator {
         },
       );
 
-      if (result.errors.some(error => error.code === 'ERR_WORKER_OUT_OF_MEMORY')) {
-        await this.reportMemoryLimit({ kind: 'exceeded' }, compositionType, schemas, config);
+      const memoryLimitError = result.errors.find(
+        error => error.code !== undefined && MEMORY_LIMIT_ERROR_CODES.has(error.code),
+      );
+      if (memoryLimitError?.code) {
+        await this.reportMemoryLimit(
+          { kind: 'exceeded', code: memoryLimitError.code },
+          compositionType,
+          schemas,
+          config,
+        );
       } else if (
-        heapPeakRatio !== undefined &&
-        heapPeakRatio >= COMPOSITION_HEAP_NEAR_LIMIT_RATIO
+        memoryPeakRatio !== undefined &&
+        memoryPeakRatio >= COMPOSITION_MEMORY_NEAR_LIMIT_RATIO
       ) {
         await this.reportMemoryLimit(
-          { kind: 'near', heapPeakRatio },
+          { kind: 'near', memoryPeakRatio },
           compositionType,
           schemas,
           config,
@@ -233,11 +243,11 @@ export class CompositionOrchestrator {
    *
    * - `exceeded`: the composition failed for the user with "Composition exceeded resource limits".
    *   All of them are grouped into a single issue.
-   * - `near`: the composition succeeded, but its worker heap peaked close to the limit. Grouped
+   * - `near`: the composition succeeded, but its worker memory peaked close to the limit. Grouped
    *   into one issue per target, as a large target composes on every check and publish.
    */
   private async reportMemoryLimit(
-    report: { kind: 'exceeded' } | { kind: 'near'; heapPeakRatio: number },
+    report: { kind: 'exceeded'; code: string } | { kind: 'near'; memoryPeakRatio: number },
     compositionType: 'federation' | 'single' | 'stitching',
     schemas: CompositionSchemaInput[],
     config: {
@@ -292,6 +302,7 @@ export class CompositionOrchestrator {
         target_id: config.target.targetId ?? undefined,
         composition_type: compositionType,
         composition_method: compositionMethod(compositionType, config),
+        error_code: report.kind === 'exceeded' ? report.code : undefined,
       },
       contexts: {
         composition: {
@@ -302,8 +313,8 @@ export class CompositionOrchestrator {
           largestSubgraphSdlBytes: largest?.bytes,
           debugArtifactId: debugArtifact?.id,
           debugArtifactUrl: debugArtifact?.url,
-          heapPeakPercent:
-            report.kind === 'near' ? Math.round(report.heapPeakRatio * 100) : undefined,
+          memoryPeakPercent:
+            report.kind === 'near' ? Math.round(report.memoryPeakRatio * 100) : undefined,
         },
       },
     });

@@ -1,4 +1,3 @@
-import type { MessagePort, Worker } from 'node:worker_threads';
 import type { LogLevel } from 'fastify';
 import { Injectable } from 'graphql-modules';
 import { getRequestId, requestIdStorage } from '@hive/service-common';
@@ -41,12 +40,22 @@ export type MessagePortLog = {
   args: [string, ...unknown[]];
 };
 
+/** Where a worker thread or child process posts its messages: a `MessagePort`, or `process.send`. */
+export type LogMessageTarget = {
+  postMessage(message: MessagePortLog): void;
+};
+
+/** A worker thread or child process whose messages can be received. */
+export type LogMessageSource = {
+  on(event: 'message', listener: (data: any) => void): unknown;
+};
+
 /**
  * Create a logger that posts the logs to the message port.
- * The main use-case of this is to forward logs from a worker thread to the main thread.
+ * The main use-case of this is to forward logs from a worker thread or child process to the main thread.
  */
 export function createMessagePortLogger(
-  port: MessagePort,
+  port: LogMessageTarget,
   bindings: Record<string, unknown> = {},
 ): Logger {
   const post = (level: MessagePortLog['level'], args: MessagePortLog['args']) => {
@@ -76,9 +85,9 @@ export function createMessagePortLogger(
  * Register a logger from the message port to log to this threads logger.
  * A `requestId` binding is restored as the active request id, which the main-thread logger reads.
  */
-export function registerWorkerLogging(logger: Logger, worker: Worker, workerId: string) {
+export function registerWorkerLogging(logger: Logger, worker: LogMessageSource, workerId: string) {
   worker.on('message', (data: MessagePortLog) => {
-    if (!('event' in data && data.event === 'log')) {
+    if (!(typeof data === 'object' && data !== null && 'event' in data && data.event === 'log')) {
       return;
     }
 

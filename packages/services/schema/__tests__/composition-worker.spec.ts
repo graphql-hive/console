@@ -1,10 +1,10 @@
 import { EventEmitter } from 'node:events';
-import type { MessagePort } from 'node:worker_threads';
 import type { Logger } from '../../api/src/modules/shared/providers/logger';
 import {
   createCompositionWorker,
   type CompositionEvent,
   type CompositionResultEvent,
+  type CompositionWorkerPort,
   type ErrorResultEvent,
 } from '../src/composition-worker';
 import type { env } from '../src/environment';
@@ -30,11 +30,12 @@ port.postMessage = event => pending.get(event.id)?.(event);
 
 createCompositionWorker({
   baseLogger: createLogger(),
-  port: port as unknown as MessagePort,
+  port: port as unknown as CompositionWorkerPort,
   env: {
     encryptionSecret: 'secret',
     timings: { schemaExternalCompositionTimeout: 1_000 },
     transformExternalSupergraphToPublicSdl: false,
+    compositionWorker: { count: 1, maxOldGenerationSizeMb: 512, maxRssMb: 1536 },
   } as typeof env,
 });
 
@@ -111,5 +112,13 @@ test('a federation composition reports its composition duration', async () => {
         durationMs: expect.any(Number),
       },
     },
+  });
+});
+
+test('a composition reports the memory of the worker process', async () => {
+  const event = await compose({ type: 'single', args: { schemas: [invalidSchema] } });
+  expect(event.ctx).toMatchObject({
+    heapPeakBytes: expect.any(Number),
+    rssBytes: expect.any(Number),
   });
 });

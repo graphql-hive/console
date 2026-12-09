@@ -60,24 +60,27 @@ export function prepareEnvironment(input: {
         },
       },
       schemaService: (() => {
-        // COMPOSITION_WORKER_COUNT and COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB
+        // COMPOSITION_WORKER_COUNT, COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB and
+        // COMPOSITION_WORKER_MAX_RSS_MB. Measured on the production schemas: the largest graph
+        // needs a 278 MB heap, and its worker process peaks at ~1.1 GB with 10 contracts.
         const compositionWorkerCount = 4;
-        const compositionWorkerMaxOldGenerationSizeMb = 716;
-        // Native composition (Rust) memory of a worker, outside of its heap limit. A large graph
-        // takes ~180 MB without contracts and ~370 MB with 3 (~60 MB per contract).
-        const compositionWorkerNativeAllowanceMb = 512;
-        // The main thread, which only receives requests and passes them to the workers.
-        const mainThreadMb = 512;
+        const compositionWorkerMaxOldGenerationSizeMb = 512;
+        const compositionWorkerMaxRssMb = 1536;
+        // How far a worker can grow beyond its RSS limit before the watchdog reads it (every 100 ms).
+        const compositionWorkerRssOvershootMb = 256;
+        // The main process, which only receives requests and passes them to the workers.
+        const mainProcessMb = 512;
         return {
           compositionWorkerCount,
           compositionWorkerMaxOldGenerationSizeMb,
-          // Every worker can use its heap limit and native allowance at the same time.
+          compositionWorkerMaxRssMb,
+          // Every worker can reach its limit at the same time. The RSS includes the heap.
           memoryLimit:
             isProduction || isStaging
               ? `${
                   compositionWorkerCount *
-                    (compositionWorkerMaxOldGenerationSizeMb + compositionWorkerNativeAllowanceMb) +
-                  mainThreadMb
+                    (compositionWorkerMaxRssMb + compositionWorkerRssOvershootMb) +
+                  mainProcessMb
                 }Mi`
               : '1Gi',
           replicas: isProduction ? 6 : isStaging ? 3 : 1,

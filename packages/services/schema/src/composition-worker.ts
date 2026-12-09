@@ -1,5 +1,4 @@
 import * as crypto from 'node:crypto';
-import type { MessagePort } from 'node:worker_threads';
 // IMPORTANT: Must use "type" to avoid runtime dependency
 import type { FastifyBaseLogger } from 'fastify';
 import { GraphQLError } from 'graphql';
@@ -20,15 +19,27 @@ export type ErrorResultEvent = {
   event: 'error';
   id: string;
   err: unknown;
-  ctx?: {
-    /** Peak used JS heap of the worker while processing the task, in bytes. */
-    heapPeakBytes?: number;
-  };
+  /** The `code` of `err`: serialization drops the properties of an `Error` other than its message and stack. */
+  code?: string;
+  ctx?: WorkerMemoryContext;
+};
+
+type WorkerMemoryContext = {
+  /** Peak used JS heap of the worker while processing the task, in bytes. */
+  heapPeakBytes?: number;
+  /** Resident set size of the worker process after the task, in bytes. */
+  rssBytes?: number;
+};
+
+/** How the worker process receives tasks from the scheduler and posts their results back. */
+export type CompositionWorkerPort = {
+  on(event: 'message', listener: (message: CompositionEvent) => void): unknown;
+  postMessage(message: CompositionResultEvent | ErrorResultEvent): void;
 };
 
 export function createCompositionWorker(args: {
   baseLogger: Logger;
-  port: MessagePort;
+  port: CompositionWorkerPort;
   env: typeof env;
 }) {
   const baseLogger = args.baseLogger.child({
@@ -57,6 +68,7 @@ export function createCompositionWorker(args: {
       result.ctx = {
         ...result.ctx,
         heapPeakBytes: stopMeasuringHeapPeak(),
+        rssBytes: process.memoryUsage.rss(),
       };
       args.port.postMessage(result);
     };
@@ -163,6 +175,10 @@ export function createCompositionWorker(args: {
         event: 'error',
         id: message.id,
         err,
+        code:
+          err instanceof Error && 'code' in err && typeof err.code === 'string'
+            ? err.code
+            : undefined,
       });
     }
   });
@@ -201,9 +217,7 @@ export type CompositionResultEvent = {
       includesException?: boolean;
     };
   };
-  ctx?: {
-    /** Peak used JS heap of the worker while processing the task, in bytes. */
-    heapPeakBytes?: number;
+  ctx?: WorkerMemoryContext & {
     /** Time spent in the federation composition calls. Only set for federation compositions that ran. */
     federationComposition?: FederationCompositionDuration;
   };

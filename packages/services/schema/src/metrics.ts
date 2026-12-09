@@ -49,29 +49,29 @@ export const compositionFederationDurationMS = new metrics.Histogram({
 });
 
 /**
- * A composition whose worker heap peaks at or above this share of the worker's heap limit
- * (`COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB`) is close to failing with
- * ERR_WORKER_OUT_OF_MEMORY.
+ * A composition whose worker memory peaks at or above this share of its limit is close to failing:
+ * the JS heap (`COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB`) or the process memory
+ * (`COMPOSITION_WORKER_MAX_RSS_MB`), both with ERR_WORKER_OUT_OF_MEMORY.
  */
-export const COMPOSITION_HEAP_NEAR_LIMIT_RATIO = 0.8;
+export const COMPOSITION_MEMORY_NEAR_LIMIT_RATIO = 0.8;
 
-export const compositionWorkerHeapPeakRatio = new metrics.Histogram({
-  name: 'composition_worker_heap_peak_ratio',
-  help: "Peak used JS heap of a composition worker while composing, relative to the worker's heap limit (COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB)",
-  labelNames: ['type' /* single, federation or stitching */],
+export const compositionWorkerMemoryPeakRatio = new metrics.Histogram({
+  name: 'composition_worker_memory_peak_ratio',
+  help: "Peak memory of a composition worker while composing, relative to the worker's limit for that memory",
+  labelNames: ['type' /* single, federation or stitching */, 'memory' /* heap or rss */],
   buckets: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
 });
 
-export const compositionWorkerHeapNearLimitCounter = new metrics.Counter({
-  name: 'composition_worker_heap_near_limit_total',
-  help: `Number of compositions whose worker heap peaked at or above ${COMPOSITION_HEAP_NEAR_LIMIT_RATIO * 100}% of the worker's heap limit`,
-  labelNames: ['type' /* single, federation or stitching */],
+export const compositionWorkerMemoryNearLimitCounter = new metrics.Counter({
+  name: 'composition_worker_memory_near_limit_total',
+  help: `Number of compositions whose worker memory peaked at or above ${COMPOSITION_MEMORY_NEAR_LIMIT_RATIO * 100}% of the worker's limit for that memory`,
+  labelNames: ['type' /* single, federation or stitching */, 'memory' /* heap or rss */],
 });
 
 export const compositionWorkerOutOfMemoryCounter = new metrics.Counter({
   name: 'composition_worker_out_of_memory_total',
-  help: "Number of compositions that exceeded the worker's heap limit (ERR_WORKER_OUT_OF_MEMORY)",
-  labelNames: ['type' /* single, federation or stitching */],
+  help: 'Number of compositions that failed with ERR_WORKER_OUT_OF_MEMORY because their worker exceeded its heap limit (heap) or its RSS limit (rss)',
+  labelNames: ['type' /* single, federation or stitching */, 'memory' /* heap or rss */],
 });
 
 export const compositionCacheValueSizeBytes = new metrics.Histogram({
