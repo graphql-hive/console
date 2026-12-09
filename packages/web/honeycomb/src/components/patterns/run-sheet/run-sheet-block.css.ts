@@ -32,6 +32,15 @@ export const runSheetBlockStyles = {
     }),
   ]),
 
+  // Figma draws no focused editor: the ring is a stand-in, the same as a field's.
+  editable: style(
+    layered({
+      outline: '2px solid transparent',
+      outlineOffset: '1px',
+      selectors: { '&:focus-within': { outlineColor: vars.focus.ring } },
+    }),
+  ),
+
   caret: style([resetStyles.box, layered({ display: 'flex', color: vars.text.secondary })]),
 
   scroll: style([resetStyles.box, layered({ maxHeight: '12.875rem', overflowY: 'auto' })]),

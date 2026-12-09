@@ -93,6 +93,7 @@ export {
   type DataBlockProps,
   type DataBlockState,
 } from './components/blocks/block/data-block';
+export { RunSheet, type RunSheetProps } from './components/patterns/run-sheet/run-sheet';
 export {
   RunSheetBlock,
   type RunSheetBlockProps,

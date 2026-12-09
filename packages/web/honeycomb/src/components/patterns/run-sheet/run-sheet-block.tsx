@@ -1,6 +1,12 @@
 import { useId, type ReactElement } from 'react';
+import { Editor } from '@graphql-hive/apiary/components';
 import { Icon } from '@graphql-hive/honeycomb-primitives';
-import { CodeExcerpt, type CodeExcerptProps } from '../../blocks/code-excerpt/code-excerpt';
+import {
+  CodeExcerpt,
+  editorLanguage,
+  type CodeExcerptProps,
+} from '../../blocks/code-excerpt/code-excerpt';
+import { codeExcerptStyles } from '../../blocks/code-excerpt/code-excerpt.css';
 import { runSheetBlockStyles } from './run-sheet-block.css';
 
 export type RunSheetBlockProps = Pick<CodeExcerptProps, 'code' | 'language'> & {
@@ -13,23 +19,40 @@ export type RunSheetBlockProps = Pick<CodeExcerptProps, 'code' | 'language'> & {
   toggle?: 'none' | 'closed' | 'open';
   /** Called with the new state when the label is clicked. */
   onToggleChange?: (toggle: 'closed' | 'open') => void;
+  /** Makes the code editable: called with the new text on every edit. */
+  onCodeChange?: (code: string) => void;
 };
 
 /** Figma's RunSheetBlock: one labelled piece of code in RunSheet and RunResultPopover. */
 export function RunSheetBlock({
   label,
   code,
-  language,
+  language = 'graphql',
   toggle = 'none',
   onToggleChange,
+  onCodeChange,
 }: RunSheetBlockProps): ReactElement {
   const codeId = useId();
+  const shown = onCodeChange ? (
+    <div className={`${codeExcerptStyles.root} ${runSheetBlockStyles.editable}`}>
+      <Editor
+        language={editorLanguage[language]}
+        value={code}
+        onChange={onCodeChange}
+        label={label}
+        plain
+        height="auto"
+      />
+    </div>
+  ) : (
+    <CodeExcerpt code={code} language={language} />
+  );
 
   if (toggle === 'none') {
     return (
       <div className={runSheetBlockStyles.root}>
         <span className={runSheetBlockStyles.label}>{label}</span>
-        <CodeExcerpt code={code} language={language} />
+        {shown}
       </div>
     );
   }
@@ -51,7 +74,7 @@ export function RunSheetBlock({
       </button>
       {open && (
         <div id={codeId} className={runSheetBlockStyles.scroll}>
-          <CodeExcerpt code={code} language={language} />
+          {shown}
         </div>
       )}
     </div>

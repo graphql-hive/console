@@ -573,6 +573,16 @@ export const orgDashboardText = {
 
 export const sheetLabels = { close: 'Close', closeKey: 'esc' };
 
+export const runSheetLabels = {
+  ...sheetLabels,
+  run: 'Run',
+  stop: 'Stop',
+  openInLab: 'Open in Lab',
+  empty: 'Run the operation to see its response.',
+  variables: 'Variables',
+  response: 'Response',
+};
+
 export const pageFocusLabels = { logo: 'Hive' };
 
 export const pageFocusText = { back: 'Back to sign in', signOut: 'Sign out' };
