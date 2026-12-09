@@ -104,6 +104,10 @@ export {
   type IdBlockProps,
 } from './components/blocks/settings/id-block';
 export {
+  SettingsActionBlock,
+  type SettingsActionBlockProps,
+} from './components/blocks/settings/settings-action-block';
+export {
   SlugBlock,
   type SlugBlockLabels,
   type SlugBlockProps,
