@@ -7,7 +7,7 @@ import { pageStyles } from './page.css';
 type Chrome = {
   /** The `Header`. */
   header?: ReactNode;
-  /** The `Sidebar`. */
+  /** The `Sidebar`. A page with a Header and no Sidebar keeps the Sidebar's room. */
   sidebar?: ReactNode;
   /** The `PageToolbar`. It stays at the top right while the page scrolls. */
   toolbar?: ReactNode;
@@ -27,6 +27,8 @@ function Frame({ header, sidebar, toolbar, fixedNav = false, children }: FramePr
       <div className={pageStyles.body}>
         {sidebar ? (
           <div className={fixedNav ? pageStyles.nav.fixed : pageStyles.nav.hug}>{sidebar}</div>
+        ) : header ? (
+          <div className={pageStyles.nav.fixed} />
         ) : null}
         <Scroller
           className={pageStyles.scrollArea}

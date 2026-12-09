@@ -39,7 +39,7 @@ export const pageStyles = {
 
   nav: styleVariants({
     hug: [navBase],
-    // Page / Article keeps the Sidebar's room when it collapses, so the reading column stays put.
+    // The Sidebar's room: kept when it collapses on Page / Article, and when a page has none.
     fixed: [navBase, layered({ width: '11rem' })],
   }),
 

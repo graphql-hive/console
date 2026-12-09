@@ -27,6 +27,12 @@ screen only fills the slots. Every screen sits on one of these.
 - In a narrow window the columns stack: the notes go under the reading column, and the rail goes
   above the content, where it scrolls away with the page.
 
+## A page with no Sidebar
+
+A member who is in no organization has a Header and nothing to put in the Sidebar. Leave `sidebar`
+out of `PageWide`, `PageArticle` or `PageRail` and the page keeps the Sidebar's room, so its content
+starts where it does on every other page.
+
 ## A page outside any organization
 
 Profile settings and pages like it have no Header or Sidebar. Pass `close` (the button's `label` and
