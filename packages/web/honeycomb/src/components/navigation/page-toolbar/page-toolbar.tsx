@@ -15,6 +15,8 @@ export type PageToolbarAction = {
   label: string;
   icon?: IconName;
   disabled?: boolean;
+  /** Why the action is off, in a tip on it: the permission it needs. The button stays focusable. */
+  disabledReason?: string;
   onClick: () => void;
 };
 
@@ -172,7 +174,13 @@ export function PageToolbar({
               {secondaryAction.label}
             </Button>
           ) : null}
-          {action && 'form' in action ? (
+          {action?.disabled && action.disabledReason ? (
+            <Tooltip content={action.disabledReason}>
+              <Button variant="soft" size="sm" icon={action.icon} disabled focusableWhenDisabled>
+                {action.label}
+              </Button>
+            </Tooltip>
+          ) : action && 'form' in action ? (
             <Popover
               kind="dialog"
               label={action.form.label}

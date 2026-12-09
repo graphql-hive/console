@@ -149,7 +149,7 @@ export const providerSignIn: Record<string, Notice> = {
   },
   'failed not allowed': {
     title: 'OIDC Authentication Failed',
-    description: 'Please sign in through your organizations identity provider.',
+    description: "Please sign in through your organization's identity provider.",
   },
 };
 

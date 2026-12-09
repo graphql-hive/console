@@ -113,6 +113,8 @@ export default defineConfig({
         { label: 'ResourcePickerColumn' },
         { label: 'AccessFinder' },
         { label: 'PolicyTable' },
+        { label: 'ProjectTypeInput' },
+        { label: 'CreateProjectForm' },
       ],
     },
     {
@@ -199,6 +201,7 @@ export default defineConfig({
         { label: 'CreateOrganizationForm' },
         { label: 'JoinOrganization' },
         { label: 'OwnershipTransfer' },
+        { label: 'OrganizationProjects' },
       ],
     },
     {
@@ -218,7 +221,7 @@ export default defineConfig({
           label: 'GettingIn',
           children: [{ label: 'SigningIn' }, { label: 'Organization' }],
         },
-        { label: 'Organization', children: [{ label: 'Dashboard' }] },
+        { label: 'Organization', children: [{ label: 'Dashboard' }, { label: 'Projects' }] },
         { label: 'Target', children: [{ label: 'Insights' }] },
         { label: 'NotHere' },
       ],
