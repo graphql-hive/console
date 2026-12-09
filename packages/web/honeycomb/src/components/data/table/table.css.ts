@@ -211,6 +211,18 @@ const rowLink = style([
   }),
 ]);
 
+const rowButton = style(
+  layered({
+    padding: 0,
+    border: 0,
+    background: 'none',
+    color: 'inherit',
+    font: 'inherit',
+    textAlign: 'start',
+    cursor: 'pointer',
+  }),
+);
+
 // Above the row's link, so a box or a button in the row takes its own clicks.
 const raised = style(layered({ position: 'relative', zIndex: 1 }));
 
@@ -249,9 +261,10 @@ const footer = styleVariants({
     footerBase,
     layered({ gap: vars.space[3], paddingBlock: vars.space[2.5], paddingInline: vars.space[2] }),
   ],
+  // As Figma draws it: a comfortable table keeps the compact footer.
   comfortable: [
     footerBase,
-    layered({ gap: vars.space[4], paddingBlock: vars.space[3], paddingInline: vars.space[3] }),
+    layered({ gap: vars.space[3], paddingBlock: vars.space[2.5], paddingInline: vars.space[2] }),
   ],
 });
 
@@ -286,6 +299,7 @@ export const tableStyles = {
   labels,
   more,
   rowLink,
+  rowButton,
   raised,
   actions,
   skeleton,

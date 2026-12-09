@@ -202,6 +202,8 @@ export default defineConfig({
         { label: 'JoinOrganization' },
         { label: 'OwnershipTransfer' },
         { label: 'OrganizationProjects' },
+        { label: 'ActivityFeed' },
+        { label: 'AuditLogBlock' },
       ],
     },
     {
@@ -221,7 +223,16 @@ export default defineConfig({
           label: 'GettingIn',
           children: [{ label: 'SigningIn' }, { label: 'Organization' }],
         },
-        { label: 'Organization', children: [{ label: 'Dashboard' }, { label: 'Projects' }] },
+        {
+          label: 'Organization',
+          children: [
+            { label: 'Dashboard' },
+            { label: 'Projects' },
+            { label: 'Policy' },
+            { label: 'Activity' },
+            { label: 'AuditLog' },
+          ],
+        },
         { label: 'Target', children: [{ label: 'Insights' }] },
         { label: 'NotHere' },
       ],

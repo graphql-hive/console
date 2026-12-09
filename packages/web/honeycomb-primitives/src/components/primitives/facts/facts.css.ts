@@ -20,6 +20,8 @@ export const factsStyles = {
     layered({ display: 'flex', flexDirection: 'column', gap: vars.space[2.5] }),
   ]),
 
+  dense: style(layered({ gap: vars.space[1] })),
+
   row: style([
     resetStyles.box,
     layered({ display: 'flex', alignItems: 'center', gap: vars.space[3], minHeight: '1.5rem' }),

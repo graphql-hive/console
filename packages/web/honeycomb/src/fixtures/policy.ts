@@ -191,6 +191,77 @@ export function organizationPolicyRules(values: PolicyValues, set: Set): PolicyR
   ];
 }
 
+const available: [name: string, description: string][] = [
+  ['deprecate-with-reason', 'Every @deprecated says what to use instead.'],
+  ['input-name', 'A mutation takes one argument, named input.'],
+  ['no-case-insensitive-enum-values-duplicates', 'No two values of an enum differ only by case.'],
+  ['no-duplicate-fields', 'A type, a selection or an argument list names each field once.'],
+  ['no-hashtag-description', 'Descriptions are written as strings, not as # comments.'],
+  ['no-root-type', 'A root type the graph does not use is not defined.'],
+  ['no-scalar-result-type-on-mutation', 'A mutation returns an object type, not a scalar.'],
+  ['no-typename-prefix', 'A field does not repeat the name of its type.'],
+  ['relay-arguments', 'A connection field takes first and after, or last and before.'],
+  ['relay-connection-types', 'A connection type has edges and pageInfo.'],
+  ['relay-edge-types', 'An edge type has a node and a cursor.'],
+  ['relay-page-info', 'PageInfo has the four fields Relay expects.'],
+  [
+    'require-field-of-type-query-in-mutation-result',
+    'A mutation result has a field of type Query.',
+  ],
+  ['require-nullable-fields-with-oneof', 'Every field of a @oneOf input is nullable.'],
+  ['require-nullable-result-in-root', 'A root field returns a nullable type.'],
+  ['strict-id-in-types', 'Every object type has one unique id field.'],
+  ['unique-enum-value-names', 'No enum value shares its name with a type.'],
+];
+
+/** The rest of the rules an organization can turn on. None has options. */
+export function organizationPolicyAvailable(values: PolicyValues): PolicyRule[] {
+  return available.map(([name, description]) => ({
+    id: name,
+    name,
+    description,
+    state: (values[`${name}.state`] as PolicyRule['state'] | undefined) ?? 'off',
+    severity: (values[`${name}.severity`] as string | undefined) ?? 'warning',
+  }));
+}
+
+/** How many of the naming-convention styles are not styles, for the page's status line. */
+export function namingConventionErrors(json: string): number {
+  try {
+    return Object.values(JSON.parse(json) as Record<string, unknown>).filter(
+      value => !namingCases.includes(value as string),
+    ).length;
+  } catch {
+    return 1;
+  }
+}
+
+/** The wording of Figma's organization Policy page around the tables. */
+export const policyPage = {
+  overline: 'acme',
+  title: 'Policy',
+  lede: 'Rules for how schemas are written, checked in every project of acme.',
+  summary: (on: number, fail: number, warn: number) =>
+    `${on} ${on === 1 ? 'rule' : 'rules'} on. ${fail} ${fail === 1 ? 'fails' : 'fail'} a check, ${warn} ${warn === 1 ? 'warns' : 'warn'}.`,
+  saved: 'All changes saved',
+  unsaved: 'Unsaved changes',
+  fix: (errors: number) => `Fix ${errors} ${errors === 1 ? 'error' : 'errors'} to save`,
+  save: 'Save',
+  savedToast: 'Policy saved',
+  viewOnly:
+    'You can see this policy but not change it. Ask someone who can modify the organization’s policy.',
+  override: {
+    title: 'Let projects override these rules',
+    description:
+      'A project can change a rule’s severity, turn it off or add its own. Off: every project uses exactly these rules.',
+  },
+  on: 'On',
+  available: 'Available',
+  // Figma draws neither a loading nor a couldn't-load state for Policy: stand-ins.
+  error: 'Couldn’t load the policy.',
+  retry: 'Retry',
+};
+
 /** Figma's Project policy: the organization's rules, one of them overridden here. */
 export function projectPolicyRules(values: PolicyValues): PolicyRule[] {
   return [

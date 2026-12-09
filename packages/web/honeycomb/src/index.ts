@@ -9,6 +9,11 @@ export {
   type ActionListProps,
 } from './components/blocks/action-list/action-list';
 export {
+  ActivityFeed,
+  type ActivityFeedLabels,
+  type ActivityFeedProps,
+} from './components/blocks/activity-feed/activity-feed';
+export {
   ActivityList,
   type ActivityListEntry,
   type ActivityListProps,
@@ -26,6 +31,12 @@ export {
   type AttentionEntry,
   type AttentionListProps,
 } from './components/blocks/attention-list/attention-list';
+export {
+  AuditLogBlock,
+  type AuditLogBlockLabels,
+  type AuditLogBlockProps,
+  type AuditLogEvent,
+} from './components/blocks/audit-log/audit-log-block';
 export {
   AuditLogExport,
   type AuditLogExportCalendar,

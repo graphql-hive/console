@@ -27,6 +27,8 @@ export type FactEntry = {
 export type FactsProps = {
   /** The facts, top to bottom. */
   items: readonly FactEntry[];
+  /** `dense` sets the facts 4px apart, for several lists side by side under a table row. */
+  density?: 'default' | 'dense';
 };
 
 function FactsItem(fact: FactEntry): ReactElement {
@@ -50,9 +52,13 @@ function FactsItem(fact: FactEntry): ReactElement {
 }
 
 /** A list of facts about one thing, usually in a tray: each a label and its value at the end. */
-export function Facts({ items }: FactsProps): ReactElement {
+export function Facts({ items, density = 'default' }: FactsProps): ReactElement {
   return (
-    <dl className={factsStyles.facts}>
+    <dl
+      className={
+        density === 'dense' ? `${factsStyles.facts} ${factsStyles.dense}` : factsStyles.facts
+      }
+    >
       {items.map((fact, index) => (
         <FactsItem key={index} {...fact} />
       ))}
