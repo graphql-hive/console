@@ -35,9 +35,12 @@ type Values = { state: State; filter: ActivityPageFilter };
 
 const kinds = activityPageFilters.filter(filter => filter !== 'all');
 
-// Figma gives Needs attention its own icon and leaves the chip's default on the other three.
-const chipIcon = (filter: ActivityPageFilter) =>
-  filter === 'needs attention' ? 'check-circle' : 'package';
+const chipIcons = {
+  'needs attention': 'check-circle',
+  schema: 'upload-simple',
+  alerts: 'bell',
+  org: 'users',
+} as const;
 
 function Activity({ state, filter: startFilter }: Values): ReactElement {
   const [filter, setFilter] = useState<ActivityPageFilter>(
@@ -82,7 +85,7 @@ function Activity({ state, filter: startFilter }: Values): ReactElement {
                           {
                             id: 'kind',
                             name: activityPage.kind,
-                            icon: chipIcon(filter),
+                            icon: chipIcons[filter],
                             value: activityPage.filters[filter],
                             onRemove: () => setFilter('all'),
                           },

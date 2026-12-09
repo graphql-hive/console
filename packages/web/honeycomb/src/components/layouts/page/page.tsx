@@ -47,15 +47,30 @@ function Frame({ header, sidebar, toolbar, fixedNav = false, children }: FramePr
   );
 }
 
-type HeadRowProps = { layout: keyof typeof pageStyles.headRow; head?: ReactNode; bar?: ReactNode };
+type HeadRowProps = {
+  layout: keyof typeof pageStyles.headRow;
+  head?: ReactNode;
+  bar?: ReactNode;
+  children: ReactNode;
+};
 
-function HeadRow({ layout, head, bar }: HeadRowProps): ReactElement | null {
-  return head || bar ? (
-    <div className={pageStyles.headRow[layout]}>
+// As Figma's layouts: a head with a bar under it is a row of its own over the blocks. Without a
+// bar the head is the first of the blocks, 48px over the next.
+function HeadAndContent({ layout, head, bar, children }: HeadRowProps): ReactElement {
+  return bar ? (
+    <>
+      <div className={pageStyles.headRow[layout]}>
+        {head}
+        {bar}
+      </div>
+      <div className={pageStyles.content}>{children}</div>
+    </>
+  ) : (
+    <div className={pageStyles.content}>
       {head}
-      {bar}
+      {children}
     </div>
-  ) : null;
+  );
 }
 
 export type PageWideProps = Chrome & {
@@ -71,8 +86,9 @@ export type PageWideProps = Chrome & {
 export function PageWide({ head, bar, children, ...chrome }: PageWideProps): ReactElement {
   return (
     <Frame {...chrome}>
-      <HeadRow layout="wide" head={head} bar={bar} />
-      <div className={pageStyles.content}>{children}</div>
+      <HeadAndContent layout="wide" head={head} bar={bar}>
+        {children}
+      </HeadAndContent>
     </Frame>
   );
 }
@@ -121,8 +137,9 @@ export function PageArticle({
 
   const column = (
     <div className={pageStyles.articleMain}>
-      <HeadRow layout="article" head={head} bar={bar} />
-      <div className={pageStyles.content}>{children}</div>
+      <HeadAndContent layout="article" head={head} bar={bar}>
+        {children}
+      </HeadAndContent>
     </div>
   );
 
@@ -177,7 +194,7 @@ export type PageRailProps = Chrome & {
 export function PageRail({ bar, rail, children, ...chrome }: PageRailProps): ReactElement {
   return (
     <Frame {...chrome}>
-      <HeadRow layout="rail" bar={bar} />
+      {bar ? <div className={pageStyles.headRow.rail}>{bar}</div> : null}
       <div className={pageStyles.railColumns}>
         <div className={pageStyles.rail}>
           <Scroller focusable={false}>{rail}</Scroller>
