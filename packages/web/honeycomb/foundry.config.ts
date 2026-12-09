@@ -104,6 +104,7 @@ export default defineConfig({
         { label: 'ReviewRows' },
         { label: 'Field' },
         { label: 'ResourcePickerColumn' },
+        { label: 'AccessFinder' },
       ],
     },
     {

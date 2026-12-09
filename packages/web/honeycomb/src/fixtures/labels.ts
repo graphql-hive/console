@@ -310,6 +310,21 @@ export const dataBlockLabels = (block: string): DataBlockLabels => ({
 
 export const resourcePickerLabels = { retry: 'Retry' };
 
+export const accessFinderLabels = {
+  finder: 'Add access',
+  add: 'Add',
+  cancel: 'Cancel',
+  back: 'Back a step',
+  clear: 'Clear',
+  find: (thing: string) => `Find a ${thing}`,
+  all: {
+    targets: 'All targets, and any created later',
+    subgraphs: 'All subgraphs, and any published later',
+    services: 'All services, and any published later',
+  },
+  none: (thing: string, typed: string) => `No ${thing} matches “${typed}”.`,
+};
+
 export const noAccessBlockLabels: Record<'viewBilling' | 'updateBilling', NoAccessBlockLabels> = {
   viewBilling: {
     title: 'Subscription',

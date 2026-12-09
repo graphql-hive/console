@@ -39,6 +39,10 @@ export {
   type AvatarProps,
 } from './components/patterns/avatar/avatar';
 export {
+  AccessFinder,
+  type AccessFinderProps,
+} from './components/forms/access-finder/access-finder';
+export {
   ResourcePickerColumn,
   type ResourcePickerColumnProps,
   type ResourcePickerRow,
