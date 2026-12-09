@@ -112,6 +112,7 @@ export default defineConfig({
         { label: 'Field' },
         { label: 'ResourcePickerColumn' },
         { label: 'AccessFinder' },
+        { label: 'PolicyTable' },
       ],
     },
     {
@@ -189,6 +190,7 @@ export default defineConfig({
         { label: 'IdBlock' },
         { label: 'SettingsActionBlock' },
         { label: 'TokensBlock' },
+        { label: 'WhichTokenBlock' },
       ],
     },
     {

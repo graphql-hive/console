@@ -114,6 +114,18 @@ export {
   type TokensBlockProps,
 } from './components/blocks/tokens/tokens-block';
 export {
+  WhichTokenBlock,
+  type TokenKindRow,
+  type WhichTokenBlockProps,
+} from './components/blocks/tokens/which-token-block';
+export {
+  PolicyTable,
+  type PolicyRule,
+  type PolicyTableLabels,
+  type PolicyTableProps,
+} from './components/forms/policy-table/policy-table';
+export type { PolicyRuleOption } from './components/forms/policy-table/policy-rule-options';
+export {
   SlugBlock,
   type SlugBlockLabels,
   type SlugBlockProps,

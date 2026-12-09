@@ -1,5 +1,6 @@
 import { Link } from '@graphql-hive/honeycomb-primitives';
 import type { TokenRow, TokensBlockLabels } from '../components/blocks/tokens/tokens-block';
+import type { TokenKindRow } from '../components/blocks/tokens/which-token-block';
 
 const revoke = { label: 'Revoke', onClick: () => {} };
 
@@ -108,3 +109,43 @@ export const projectTokensNote = (
     .
   </>
 );
+
+export const whichTokenLabels = {
+  title: 'Which token?',
+  columns: { kind: 'Kind', use: 'Use it for', where: 'Where it lives' },
+};
+
+const kinds = [
+  ['Organization', 'CI across projects, gateway usage reporting, SCIM'],
+  ['Project', 'CI for one project'],
+  ['Personal', 'Local development and the CLI, acting as you'],
+  ['CDN', 'Gateways fetching the supergraph'],
+  ['Registry (legacy)', 'Older target tokens; revoke only'],
+] as const;
+
+const where = {
+  organization: [
+    'This page',
+    'This page, and the project’s Access Tokens',
+    'Profile settings',
+    'Target › Schema › CDN',
+    'Target › Settings',
+  ],
+  project: [
+    'Organization › Access Tokens',
+    'This page, and Organization › Access Tokens',
+    'Profile settings',
+    'Target › Schema › CDN',
+    'Target › Settings',
+  ],
+};
+
+/** Figma's Which token block: the same five kinds, with Where it lives worded for each page. */
+export const whichTokenRows: Record<'organization' | 'project', TokenKindRow[]> = {
+  organization: kinds.map(([kind, use], index) => ({
+    kind,
+    use,
+    where: where.organization[index],
+  })),
+  project: kinds.map(([kind, use], index) => ({ kind, use, where: where.project[index] })),
+};

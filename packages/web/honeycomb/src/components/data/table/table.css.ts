@@ -235,9 +235,9 @@ const emptyRow = styleVariants({
   comfortable: [
     resetStyles.box,
     layered({
-      ...ruled(vars.space[8], vars.border.subtle),
-      paddingBlockStart: vars.space[8],
-      paddingInline: vars.space[3],
+      ...ruled(vars.space[6], vars.border.subtle),
+      paddingBlockStart: vars.space[6],
+      paddingInline: vars.space[2],
     }),
   ],
 });

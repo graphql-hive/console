@@ -12,5 +12,7 @@ export const tokensBlockStyles = {
   // A long title wraps: the list is narrow and the title is how a token is told apart.
   title: style([resetStyles.box, layered({ ...typography.bodyDense, color: vars.text.primary })]),
 
+  quiet: style([resetStyles.box, layered({ ...typography.bodyDense, color: vars.text.secondary })]),
+
   note: style([resetStyles.box, layered({ ...typography.bodyDense, color: vars.text.tertiary })]),
 };
