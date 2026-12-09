@@ -75,9 +75,9 @@ function Channel({ state, dialog, test, deliveryOpen }: Values): ReactElement {
   if (failed) {
     return (
       <FixtureShell scope="organization" startOn={{ section: 'Notifications', page: 'Channels' }}>
-        {chrome => (
+        {({ toolbar }) => (
           <PageWide
-            {...chrome}
+            toolbar={toolbar}
             head={
               <PageHead
                 titleKind="statement"
@@ -118,9 +118,9 @@ function Channel({ state, dialog, test, deliveryOpen }: Values): ReactElement {
             : { label: text.edit, onClick: () => setEditing(true) }
       }
     >
-      {chrome => (
+      {({ toolbar }) => (
         <PageWide
-          {...chrome}
+          toolbar={toolbar}
           head={
             <PageHead
               titleKind="statement"

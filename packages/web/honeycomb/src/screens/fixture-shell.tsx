@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { space } from '@graphql-hive/design-tokens';
 import { Button } from '@graphql-hive/honeycomb-primitives';
+import { Shell } from '../components/layouts/page/page';
 import {
   ActivityPanel,
   type ActivityFilter,
@@ -64,21 +65,32 @@ type FixtureShellProps = {
   secondaryAction?: PageToolbarProps['secondaryAction'];
   /** The actions of a mode the page is in, such as Edit layout. */
   modeActions?: PageToolbarProps['modeActions'];
-  /** The page, on one of the page layouts, given the chrome and where the person is. */
-  children: (chrome: FixtureChrome, location: Location, scope: Scope) => ReactNode;
-};
+} & (
+  | {
+      /**
+       * The page, on one of the page layouts, given its PageToolbar and where the person is. It
+       * goes in the `Shell`, where a router has its Outlet.
+       */
+      children: (page: FixturePage, location: Location, scope: Scope) => ReactNode;
+      entry?: never;
+    }
+  | {
+      /** A page that takes the Header itself and has no Shell: `PageEntry` with `chrome="header"`. */
+      entry: (header: ReactElement) => ReactNode;
+      children?: never;
+    }
+);
 
-/** The Header, Sidebar and PageToolbar on fixture data, to spread onto a page layout. */
-export type FixtureChrome = {
-  header: ReactElement;
-  sidebar?: ReactElement;
-  toolbar?: ReactElement;
-};
+/** The PageToolbar on fixture data, for the page layout. */
+export type FixturePage = { toolbar?: ReactElement };
 
 const start = (scope: Scope): Partial<NavigatorPlace> =>
   scope === 'organization' ? {} : contexts[scope];
 
-/** The Header, Sidebar and PageToolbar on fixture data, for screen and flow previews. Not a component to ship. */
+/**
+ * The `Shell` with its Header and Sidebar on fixture data, and the PageToolbar for the page inside:
+ * what a layout route is in the app. For screen and flow previews. Not a component to ship.
+ */
 export function FixtureShell({
   scope,
   startOn,
@@ -88,6 +100,7 @@ export function FixtureShell({
   secondaryAction,
   modeActions,
   children,
+  entry,
 }: FixtureShellProps): ReactElement {
   const [organization, setOrganization] = useState<string>(contexts.organization.project);
   const [place, setPlace] = useState(() => start(scope));
@@ -366,7 +379,13 @@ export function FixtureShell({
 
   return (
     <div className={fixtureShellStyles.shell}>
-      {children(noOrganization ? { header } : { header, sidebar, toolbar }, location, here)}
+      {entry ? (
+        entry(header)
+      ) : (
+        <Shell header={header} sidebar={noOrganization ? undefined : sidebar}>
+          {children(noOrganization ? {} : { toolbar }, location, here)}
+        </Shell>
+      )}
       <CommandMenu
         labels={commandMenuLabels}
         open={searching}

@@ -16,6 +16,16 @@ const bar = '3.5rem';
 
 const stack = { display: 'flex', flexDirection: 'column', minWidth: 0 } as const;
 
+const body = style([
+  resetStyles.box,
+  layered({ display: 'flex', flex: 1, minHeight: 0, paddingInlineStart: vars.space[3] }),
+]);
+
+const sidebarRoom = '11rem';
+
+// The page layout under the Shell names itself, so the Shell's columns follow it with no state.
+const onPage = (layout: 'article' | 'full'): string => `${body}:has([data-hc-page='${layout}'])`;
+
 const headRowBase = style([resetStyles.box, layered({ ...stack, gap: vars.space[7] })]);
 
 export const pageStyles = {
@@ -32,16 +42,28 @@ export const pageStyles = {
     }),
   ]),
 
-  body: style([
-    resetStyles.box,
-    layered({ display: 'flex', flex: 1, minHeight: 0, paddingInlineStart: vars.space[3] }),
+  body,
+
+  /** The Sidebar's column. The page layout beside it says how it is kept. */
+  nav: style([
+    navBase,
+    layered({
+      selectors: {
+        // Page / Article keeps the Sidebar's room when it collapses.
+        [`${onPage('article')} > &`]: { width: sidebarRoom },
+        [`${onPage('full')} > &`]: { marginInlineEnd: vars.space[3] },
+      },
+    }),
   ]),
 
-  nav: styleVariants({
-    hug: [navBase],
-    // The Sidebar's room: kept when it collapses on Page / Article, and when a page has none.
-    fixed: [navBase, layered({ width: '11rem' })],
-  }),
+  /** The Sidebar's room under a Header with no Sidebar. */
+  navRoom: style([
+    navBase,
+    layered({
+      width: sidebarRoom,
+      selectors: { [`${onPage('full')} > &`]: { display: 'none' } },
+    }),
+  ]),
 
   /** The only part that scrolls. It runs to the window's edge, so the scrollbar sits there. */
   scrollArea: style(layered({ flex: 1, minWidth: 0 })),
@@ -191,17 +213,6 @@ export const pageStyles = {
 
   railContent: style([resetStyles.box, layered({ ...stack, flex: 1, gap: vars.space[12] })]),
 
-  fullBody: style([
-    resetStyles.box,
-    layered({
-      display: 'flex',
-      flex: 1,
-      gap: vars.space[3],
-      minHeight: 0,
-      paddingInline: `${vars.space[3]} ${vars.space[4]}`,
-    }),
-  ]),
-
   fullMain: style([
     resetStyles.box,
     layered({
@@ -210,6 +221,7 @@ export const pageStyles = {
       gap: vars.space[3],
       minHeight: 0,
       paddingBlock: `${vars.space[2]} ${vars.space[4]}`,
+      paddingInlineEnd: vars.space[4],
     }),
   ]),
 

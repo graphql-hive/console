@@ -4,46 +4,66 @@ import { Logo } from '../../foundations/logo/logo';
 import { Scroller } from '../scroll-area/scroll-area';
 import { pageStyles } from './page.css';
 
-type Chrome = {
+export type ShellProps = {
   /** The `Header`. */
   header?: ReactNode;
-  /** The `Sidebar`. A page with a Header and no Sidebar keeps the Sidebar's room. */
+  /** The `Sidebar`. A Shell with a Header and no Sidebar keeps the Sidebar's room. */
   sidebar?: ReactNode;
-  /** The `PageToolbar`. It stays at the top right while the page scrolls. */
-  toolbar?: ReactNode;
-};
-
-type FrameProps = Chrome & {
-  /** Keeps the Sidebar's room when it is collapsed. */
-  fixedNav?: boolean;
+  /** One page layout: `PageWide`, `PageArticle`, `PageRail` or `PageFull`. In a router, the Outlet. */
   children: ReactNode;
 };
 
-/** What the three layouts share: the Header on top, then the Sidebar beside the scrolling page. */
-function Frame({ header, sidebar, toolbar, fixedNav = false, children }: FrameProps): ReactElement {
+/**
+ * The window: the Header on top, then the Sidebar beside the page. It stays mounted while the
+ * page layout inside it changes.
+ */
+export function Shell({ header, sidebar, children }: ShellProps): ReactElement {
   return (
     <div className={pageStyles.page}>
       {header}
       <div className={pageStyles.body}>
         {sidebar ? (
-          <div className={fixedNav ? pageStyles.nav.fixed : pageStyles.nav.hug}>{sidebar}</div>
+          <div className={pageStyles.nav}>{sidebar}</div>
         ) : header ? (
-          <div className={pageStyles.nav.fixed} />
+          <div className={pageStyles.navRoom} />
         ) : null}
-        <Scroller
-          className={pageStyles.scrollArea}
-          viewportClassName={pageStyles.scroller.chrome}
-          focusable={false}
-        >
-          <main className={pageStyles.main}>
-            <div className={pageStyles.toolbarRow}>
-              <div className={pageStyles.toolbar}>{toolbar}</div>
-            </div>
-            {children}
-          </main>
-        </Scroller>
+        {children}
       </div>
     </div>
+  );
+}
+
+type Scrolling = {
+  /** The `PageToolbar`. It stays at the top right while the page scrolls. */
+  toolbar?: ReactNode;
+  /**
+   * Names the page's scroller for the router's scroll restoration: it is written as
+   * `data-scroll-restoration-id` on the element that scrolls.
+   */
+  scrollId?: string;
+};
+
+type FrameProps = Scrolling & {
+  layout: 'wide' | 'article' | 'rail';
+  children: ReactNode;
+};
+
+/** What the scrolling layouts share: the scroller, with the toolbar's row over the page. */
+function Frame({ layout, toolbar, scrollId, children }: FrameProps): ReactElement {
+  return (
+    <Scroller
+      className={pageStyles.scrollArea}
+      viewportClassName={pageStyles.scroller.chrome}
+      focusable={false}
+      scrollId={scrollId}
+    >
+      <main data-hc-page={layout} className={pageStyles.main}>
+        <div className={pageStyles.toolbarRow}>
+          <div className={pageStyles.toolbar}>{toolbar}</div>
+        </div>
+        {children}
+      </main>
+    </Scroller>
   );
 }
 
@@ -73,7 +93,7 @@ function HeadAndContent({ layout, head, bar, children }: HeadRowProps): ReactEle
   );
 }
 
-export type PageWideProps = Chrome & {
+export type PageWideProps = Scrolling & {
   /** The `PageHead`. */
   head?: ReactNode;
   /** Controls for the whole page, under the head. */
@@ -88,9 +108,9 @@ export type PageWideProps = Chrome & {
 };
 
 /** One column as wide as the window allows: overviews with tables, Insights, dashboards. */
-export function PageWide({ head, bar, aside, children, ...chrome }: PageWideProps): ReactElement {
+export function PageWide({ head, bar, aside, children, ...frame }: PageWideProps): ReactElement {
   return (
-    <Frame {...chrome}>
+    <Frame layout="wide" {...frame}>
       <HeadAndContent layout="wide" head={head} bar={bar}>
         {aside ? (
           <div className={pageStyles.withAside}>
@@ -105,15 +125,15 @@ export function PageWide({ head, bar, aside, children, ...chrome }: PageWideProp
   );
 }
 
-export type PageArticleProps = Chrome & {
+export type PageArticleProps = Scrolling & {
   head?: ReactNode;
   bar?: ReactNode;
   /** `MarginNote`s for the 264px column beside the reading column. */
   notes?: ReactNode;
   /**
-   * For a page outside any organization, such as Profile settings: pass this and leave `header`,
-   * `sidebar` and `toolbar` out. The column is centered, a close button takes the toolbar's place,
-   * and Escape closes too. `label` names the close button for assistive technology.
+   * For a page outside any organization, such as Profile settings: pass this, leave `toolbar` out
+   * and render the page outside the `Shell`. The column is centered, a close button takes the
+   * toolbar's place, and Escape closes too. `label` names the close button for assistive technology.
    */
   close?: { label: string; onClick: () => void };
   /** The page's blocks, 48px apart, in a 760px reading column. */
@@ -127,7 +147,8 @@ export function PageArticle({
   notes,
   close,
   children,
-  ...chrome
+  toolbar,
+  scrollId,
 }: PageArticleProps): ReactElement {
   const onClose = close?.onClick;
   const root = useRef<HTMLDivElement>(null);
@@ -162,6 +183,7 @@ export function PageArticle({
           className={pageStyles.scrollArea}
           viewportClassName={pageStyles.scroller.bare}
           focusable={false}
+          scrollId={scrollId}
         >
           <main className={pageStyles.main}>
             <div className={pageStyles.toolbarRow}>
@@ -184,7 +206,7 @@ export function PageArticle({
   }
 
   return (
-    <Frame {...chrome} fixedNav>
+    <Frame layout="article" toolbar={toolbar} scrollId={scrollId}>
       <div className={pageStyles.articleColumns}>
         {column}
         {notes ? <div className={pageStyles.notes}>{notes}</div> : null}
@@ -193,7 +215,7 @@ export function PageArticle({
   );
 }
 
-export type PageRailProps = Chrome & {
+export type PageRailProps = Scrolling & {
   /** Controls that scope or filter the whole page, across both columns. */
   bar?: ReactNode;
   /** The 272px index or contents column. */
@@ -203,9 +225,9 @@ export type PageRailProps = Chrome & {
 };
 
 /** An index or contents rail beside the content: the schema's type index, long reports. */
-export function PageRail({ bar, rail, children, ...chrome }: PageRailProps): ReactElement {
+export function PageRail({ bar, rail, children, ...frame }: PageRailProps): ReactElement {
   return (
-    <Frame {...chrome}>
+    <Frame layout="rail" {...frame}>
       {bar ? <div className={pageStyles.headRow.rail}>{bar}</div> : null}
       <div className={pageStyles.railColumns}>
         <div className={pageStyles.rail}>
@@ -217,7 +239,9 @@ export function PageRail({ bar, rail, children, ...chrome }: PageRailProps): Rea
   );
 }
 
-export type PageFullProps = Chrome & {
+export type PageFullProps = {
+  /** The `PageToolbar`, at the end of the bar's row. */
+  toolbar?: ReactNode;
   /** Controls for the whole page, in the row the toolbar sits in. */
   bar?: ReactNode;
   /** What fills the rest of the window: an editor, a canvas, panes side by side. It scrolls on its own. */
@@ -225,21 +249,15 @@ export type PageFullProps = Chrome & {
 };
 
 /** A page that fills the window and doesn't scroll: the Laboratory, a schema explorer, a trace. */
-export function PageFull({ header, sidebar, toolbar, bar, children }: PageFullProps): ReactElement {
+export function PageFull({ toolbar, bar, children }: PageFullProps): ReactElement {
   return (
-    <div className={pageStyles.page}>
-      {header}
-      <div className={pageStyles.fullBody}>
-        {sidebar ? <div className={pageStyles.nav.hug}>{sidebar}</div> : null}
-        <main className={pageStyles.fullMain}>
-          <div className={pageStyles.fullBarRow}>
-            <div className={pageStyles.fullBar}>{bar}</div>
-            {toolbar}
-          </div>
-          <div className={pageStyles.fullContent}>{children}</div>
-        </main>
+    <main data-hc-page="full" className={pageStyles.fullMain}>
+      <div className={pageStyles.fullBarRow}>
+        <div className={pageStyles.fullBar}>{bar}</div>
+        {toolbar}
       </div>
-    </div>
+      <div className={pageStyles.fullContent}>{children}</div>
+    </main>
   );
 }
 

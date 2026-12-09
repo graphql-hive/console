@@ -425,5 +425,9 @@ way, so everything worth shipping lives in the pieces a screen lays out.
   `PageFull`, `PageFocus`, `PageEntry`), inside `FixtureShell` where the layout has the app's
   chrome. A screen never lays out its own frame, head or bar: the head is a `PageHead`, controls go
   in the layout's `bar`, and the page's main action goes in the PageToolbar.
+- Foundry and the app have the same structure. `FixtureShell` is what a layout route is: it renders
+  `Shell` with the Header and Sidebar, and the screen inside it is what a leaf route renders at the
+  Outlet, one page layout with its PageToolbar. A route's pending and error components render that
+  same page layout with its blocks loading or failed.
 - A page's pieces live beside its preview until a second page uses them, then move to
   `src/components/<group>/`.

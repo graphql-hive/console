@@ -28,9 +28,9 @@ export const Wide = createPreview({
   }),
   render: values => (
     <FixtureShell scope="target">
-      {chrome => (
+      {({ toolbar }) => (
         <PageWide
-          {...chrome}
+          toolbar={toolbar}
           head={values.head ? head('Target', 'Insights') : undefined}
           bar={values.bar ? block('bar', 'Bar') : undefined}
         >
@@ -50,9 +50,9 @@ export const Article = createPreview({
   }),
   render: values => (
     <FixtureShell scope="project">
-      {chrome => (
+      {({ toolbar }) => (
         <PageArticle
-          {...chrome}
+          toolbar={toolbar}
           head={head('Project', 'Overview')}
           notes={
             values.notes ? (
@@ -107,9 +107,9 @@ export const Rail = createPreview({
   }),
   render: values => (
     <FixtureShell scope="target">
-      {chrome => (
+      {({ toolbar }) => (
         <PageRail
-          {...chrome}
+          toolbar={toolbar}
           bar={values.bar ? block('bar', 'Bar') : undefined}
           rail={block('rail', 'Rail')}
         >
@@ -129,8 +129,8 @@ export const Full = createPreview({
   }),
   render: values => (
     <FixtureShell scope="target">
-      {chrome => (
-        <PageFull {...chrome} bar={values.bar ? block('fullBar', 'Bar') : undefined}>
+      {({ toolbar }) => (
+        <PageFull toolbar={toolbar} bar={values.bar ? block('fullBar', 'Bar') : undefined}>
           {block('pane', 'Pane')}
           {block('pane', 'Pane')}
         </PageFull>
@@ -188,12 +188,13 @@ export const EntryBrand = createPreview({
 export const EntryHeader = createPreview({
   layout: 'fullscreen',
   render: () => (
-    <FixtureShell scope="organization">
-      {chrome => (
-        <PageEntry chrome="header" header={chrome.header}>
+    <FixtureShell
+      scope="organization"
+      entry={header => (
+        <PageEntry chrome="header" header={header}>
           {block('task', 'Content · 400')}
         </PageEntry>
       )}
-    </FixtureShell>
+    />
   ),
 });

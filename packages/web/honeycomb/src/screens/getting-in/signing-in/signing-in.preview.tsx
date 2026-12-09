@@ -93,13 +93,14 @@ export const SignInWithSso = createPreview({
 export const SingleSignOn = createPreview({
   layout: 'fullscreen',
   render: () => (
-    <FixtureShell scope="organization">
-      {chrome => (
-        <PageEntry chrome="header" header={chrome.header}>
+    <FixtureShell
+      scope="organization"
+      entry={header => (
+        <PageEntry chrome="header" header={header}>
           <SingleSignOnState />
         </PageEntry>
       )}
-    </FixtureShell>
+    />
   ),
 });
 

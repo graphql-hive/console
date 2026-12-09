@@ -66,8 +66,8 @@ function Integrations({ state, dialog }: Values): ReactElement {
 
   return (
     <FixtureShell scope="organization" startOn={{ section: 'Settings', page: 'Integrations' }}>
-      {chrome => (
-        <PageArticle {...chrome} head={<SettingsHead page="integrations" />}>
+      {({ toolbar }) => (
+        <PageArticle toolbar={toolbar} head={<SettingsHead page="integrations" />}>
           {state === 'couldn’t load' && !retried ? (
             <SettingsFailed onRetry={() => setRetried(true)} />
           ) : (

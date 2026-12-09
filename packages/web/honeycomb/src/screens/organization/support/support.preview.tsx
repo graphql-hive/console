@@ -107,9 +107,9 @@ function Support({ state, newTicket, more }: Values): ReactElement {
             : { label: text.newTicket, onClick: start }
       }
     >
-      {chrome => (
+      {({ toolbar }) => (
         <PageWide
-          {...chrome}
+          toolbar={toolbar}
           head={
             <PageHead
               titleKind="name"

@@ -39,8 +39,8 @@ export const Wide = createPreview({
   layout: 'fullscreen',
   render: () => (
     <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Overview' }}>
-      {chrome => (
-        <PageWide {...chrome} head={insightsPageHead} bar={insightsBar}>
+      {({ toolbar }) => (
+        <PageWide toolbar={toolbar} head={insightsPageHead} bar={insightsBar}>
           <InsightsBlocks />
         </PageWide>
       )}
@@ -52,9 +52,9 @@ export const Article = createPreview({
   layout: 'fullscreen',
   render: () => (
     <FixtureShell scope="project" action={{ label: 'New target', icon: 'plus', onClick: noop }}>
-      {chrome => (
+      {({ toolbar }) => (
         <PageArticle
-          {...chrome}
+          toolbar={toolbar}
           head={
             <PageHead
               size="hero"
@@ -108,9 +108,9 @@ export const Rail = createPreview({
   layout: 'fullscreen',
   render: () => (
     <FixtureShell scope="target" startOn={{ section: 'Schema', page: 'Schema' }}>
-      {chrome => (
+      {({ toolbar }) => (
         <PageRail
-          {...chrome}
+          toolbar={toolbar}
           bar={
             <ControlsRow
               leading={

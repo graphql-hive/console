@@ -55,9 +55,9 @@ function EmailDeliveries({ state }: Values): ReactElement {
       scope="organization"
       startOn={{ section: 'Notifications', page: 'Email Deliveries' }}
     >
-      {chrome => (
+      {({ toolbar }) => (
         <PageWide
-          {...chrome}
+          toolbar={toolbar}
           head={
             <PageHead
               titleKind="name"

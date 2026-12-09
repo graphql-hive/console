@@ -95,9 +95,9 @@ function Projects({ state, view: startView, form, formState }: Values): ReactEle
             }
       }
     >
-      {chrome => (
+      {({ toolbar }) => (
         <PageWide
-          {...chrome}
+          toolbar={toolbar}
           head={
             <PageHead
               titleKind="name"

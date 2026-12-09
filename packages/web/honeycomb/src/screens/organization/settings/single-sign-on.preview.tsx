@@ -144,8 +144,8 @@ function SingleSignOn({ state, dialog: startDialog, saveFails }: Values): ReactE
 
   return (
     <FixtureShell scope="organization" startOn={{ section: 'Settings', page: 'Single sign-on' }}>
-      {chrome => (
-        <PageArticle {...chrome} head={<SettingsHead page="singleSignOn" />}>
+      {({ toolbar }) => (
+        <PageArticle toolbar={toolbar} head={<SettingsHead page="singleSignOn" />}>
           {state === 'no access' ? (
             <NoAccessBlock labels={{ title: text.title, message: text.noAccess }} />
           ) : state === 'couldn’t load' && !retried ? (

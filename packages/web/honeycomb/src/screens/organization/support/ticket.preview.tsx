@@ -58,10 +58,10 @@ function Ticket({ state }: Values): ReactElement {
 
   return (
     <FixtureShell scope="organization" startOn={{ section: 'Support' }}>
-      {chrome =>
+      {({ toolbar }) =>
         state === 'not found' ? (
           <PageWide
-            {...chrome}
+            toolbar={toolbar}
             head={
               <PageHead
                 titleKind="statement"
@@ -75,7 +75,7 @@ function Ticket({ state }: Values): ReactElement {
           </PageWide>
         ) : (
           <PageWide
-            {...chrome}
+            toolbar={toolbar}
             head={
               <PageHead
                 titleKind="statement"

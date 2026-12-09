@@ -13,9 +13,9 @@ export const Empty = createPreview({
   }),
   render: values => (
     <FixtureShell scope={values.scope} unseen={values.unseen}>
-      {(chrome, location) => (
+      {({ toolbar }, location) => (
         <PageWide
-          {...chrome}
+          toolbar={toolbar}
           head={
             <PageHead
               titleKind="name"

@@ -1,5 +1,33 @@
-The page layouts. Most take the `Header`, the `Sidebar` and the `PageToolbar` and place them, so a
-screen only fills the slots. Every screen sits on one of these.
+The `Shell` and the page layouts. The `Shell` is the window: it places the `Header` and the
+`Sidebar` and holds one page layout. A page layout places the `PageToolbar`, the head, the bar and
+the blocks, so a screen only fills the slots. Every screen sits on one of these.
+
+## In a router
+
+A layout route renders the `Shell` around its Outlet, once, for every organization, project and
+target page. A leaf route renders one page layout. The Header and the Sidebar then stay mounted
+while pages change, and the Sidebar's items follow the route.
+
+```tsx
+// the signed-in layout route
+<Shell header={<Header … />} sidebar={<Sidebar … />}>
+  <Outlet />
+</Shell>
+
+// a leaf route
+<PageWide toolbar={<PageToolbar … />} head={<PageHead … />} scrollId="page">
+  …
+</PageWide>
+```
+
+- A route's pending and error components render the same page layout as the page, with its blocks in
+  their loading or couldn't-load state. The Shell reads which layout is inside it (`PageArticle`
+  keeps the Sidebar's room, `PageFull` sits closer to the Sidebar), so a route that renders none
+  while it loads would move the page when it arrives.
+- `scrollId` names the page's scroller for TanStack Router's scroll restoration: it is written as
+  `data-scroll-restoration-id` on the element that scrolls. `PageFull` doesn't scroll and has none.
+- `PageFocus`, `PageEntry` and `PageArticle` with `close` draw the whole window themselves. Their
+  routes sit outside the Shell.
 
 ## Which one
 
@@ -30,13 +58,13 @@ screen only fills the slots. Every screen sits on one of these.
 ## A page with no Sidebar
 
 A member who is in no organization has a Header and nothing to put in the Sidebar. Leave `sidebar`
-out of `PageWide`, `PageArticle` or `PageRail` and the page keeps the Sidebar's room, so its content
-starts where it does on every other page.
+out of the `Shell` and the page keeps the Sidebar's room, so its content starts where it does on
+every other page.
 
 ## A page outside any organization
 
 Profile settings and pages like it have no Header or Sidebar. Pass `close` (the button's `label` and
-an `onClick`) to `PageArticle` and leave `header`, `sidebar` and `toolbar` out: the column is
+an `onClick`) to `PageArticle`, leave `toolbar` out and render it outside the `Shell`: the column is
 centered, a close button takes the toolbar's place, and <kbd>esc</kbd> closes too, unless a menu or
 a dialog is open. The host decides where closing goes, which is back to where the person came from.
 

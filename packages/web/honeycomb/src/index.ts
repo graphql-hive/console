@@ -590,6 +590,7 @@ export {
   PageFull,
   PageRail,
   PageWide,
+  Shell,
   type PageArticleProps,
   type PageEntryBrand,
   type PageEntryProps,
@@ -597,6 +598,7 @@ export {
   type PageFullProps,
   type PageRailProps,
   type PageWideProps,
+  type ShellProps,
 } from './components/layouts/page/page';
 export {
   NotHere,

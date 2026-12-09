@@ -88,10 +88,10 @@ function Policy({ state }: { state: State }): ReactElement {
 
   return (
     <FixtureShell scope="organization" startOn={{ section: 'Policy' }}>
-      {chrome =>
+      {({ toolbar }) =>
         state === 'loading' || (state === 'couldn’t load' && !retried) ? (
           // Figma draws neither state for Policy: stand-ins.
-          <PageWide {...chrome} head={head}>
+          <PageWide toolbar={toolbar} head={head}>
             {state === 'loading' ? (
               <div className={styles.blocks}>
                 <Block label={policyPage.on} loading />
@@ -110,7 +110,7 @@ function Policy({ state }: { state: State }): ReactElement {
           </PageWide>
         ) : (
           <PageWide
-            {...chrome}
+            toolbar={toolbar}
             head={
               viewOnly ? (
                 <>

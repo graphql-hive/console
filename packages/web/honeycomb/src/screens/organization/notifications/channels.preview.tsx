@@ -82,9 +82,9 @@ function Channels({ state, dialog, form, slackConnected }: Values): ReactElement
           : { label: text.newChannel, onClick: start }
       }
     >
-      {chrome => (
+      {({ toolbar }) => (
         <PageWide
-          {...chrome}
+          toolbar={toolbar}
           head={
             empty ? undefined : (
               <PageHead

@@ -131,9 +131,9 @@ function Roles({ state, dialog, step, saveFails }: Values): ReactElement {
             }
       }
     >
-      {chrome => (
+      {({ toolbar }) => (
         <PageWide
-          {...chrome}
+          toolbar={toolbar}
           head={
             <PageHead
               titleKind="name"

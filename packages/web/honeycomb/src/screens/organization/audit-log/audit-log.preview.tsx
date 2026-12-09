@@ -106,9 +106,9 @@ function AuditLog({ state }: { state: State }): ReactElement {
 
   return (
     <FixtureShell scope="organization" startOn={{ section: 'Activity', page: 'Audit Log' }}>
-      {chrome => (
+      {({ toolbar }) => (
         <PageWide
-          {...chrome}
+          toolbar={toolbar}
           head={
             <PageHead
               titleKind="name"

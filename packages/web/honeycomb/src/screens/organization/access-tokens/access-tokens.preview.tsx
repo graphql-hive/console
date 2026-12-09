@@ -113,9 +113,9 @@ function AccessTokens({ state, dialog, step, createFails }: Values): ReactElemen
             : { label: text.newToken, onClick: start }
       }
     >
-      {chrome => (
+      {({ toolbar }) => (
         <PageArticle
-          {...chrome}
+          toolbar={toolbar}
           head={
             <PageHead
               titleKind="name"

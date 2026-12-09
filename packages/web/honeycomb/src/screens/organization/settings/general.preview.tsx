@@ -111,8 +111,8 @@ function General({ state, dialog: startDialog }: Values): ReactElement {
 
   return (
     <FixtureShell scope="organization" startOn={{ section: 'Settings', page: 'General' }}>
-      {chrome => (
-        <PageArticle {...chrome} head={<SettingsHead page="general" />}>
+      {({ toolbar }) => (
+        <PageArticle toolbar={toolbar} head={<SettingsHead page="general" />}>
           {state === 'couldn’t load' && !retried ? (
             <SettingsFailed onRetry={() => setRetried(true)} />
           ) : (

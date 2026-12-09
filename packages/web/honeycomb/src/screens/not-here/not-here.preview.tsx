@@ -60,8 +60,8 @@ export const NotHereScreen = createPreview({
   controls: defineControls({ kind: { type: 'radio', options: kinds, default: 'page' } }),
   render: values => (
     <FixtureShell scope={shell[values.kind]} noOrganization={values.kind === 'organization'}>
-      {chrome => (
-        <PageWide {...chrome}>
+      {({ toolbar }) => (
+        <PageWide toolbar={toolbar}>
           <Body kind={values.kind} />
         </PageWide>
       )}

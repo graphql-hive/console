@@ -194,9 +194,9 @@ function Members({ state, dialog, owner }: Values): ReactElement {
           : { label: membership.invite, onClick: () => setInviting(true) }
       }
     >
-      {chrome => (
+      {({ toolbar }) => (
         <PageWide
-          {...chrome}
+          toolbar={toolbar}
           head={
             <PageHead
               titleKind="name"

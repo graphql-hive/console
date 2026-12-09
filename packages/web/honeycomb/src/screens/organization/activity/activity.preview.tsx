@@ -59,9 +59,9 @@ function Activity({ state, filter: startFilter }: Values): ReactElement {
 
   return (
     <FixtureShell scope="organization" startOn={{ section: 'Activity', page: 'Activity' }}>
-      {chrome => (
+      {({ toolbar }) => (
         <PageArticle
-          {...chrome}
+          toolbar={toolbar}
           head={
             <PageHead
               titleKind="name"

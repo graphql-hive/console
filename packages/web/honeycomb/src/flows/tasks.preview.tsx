@@ -14,9 +14,9 @@ type TaskProps = { scope: Scope; startOn?: Location; unseen?: boolean };
 function Task({ scope, startOn, unseen }: TaskProps): ReactElement {
   return (
     <FixtureShell scope={scope} startOn={startOn} unseen={unseen}>
-      {(chrome, location) => (
+      {({ toolbar }, location) => (
         <PageWide
-          {...chrome}
+          toolbar={toolbar}
           head={
             <PageHead
               titleKind="name"

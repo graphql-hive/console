@@ -72,9 +72,9 @@ function Groups({ state, dialog }: Values): ReactElement {
 
   return (
     <FixtureShell scope="organization" startOn={{ section: 'Membership', page: 'Groups' }}>
-      {chrome => (
+      {({ toolbar }) => (
         <PageWide
-          {...chrome}
+          toolbar={toolbar}
           head={
             <PageHead
               titleKind="name"

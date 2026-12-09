@@ -297,8 +297,8 @@ export function OrgDashboard({ startEditing = false }: OrgDashboardProps): React
           : undefined
       }
     >
-      {chrome => (
-        <PageWide {...chrome} head={head}>
+      {({ toolbar }) => (
+        <PageWide toolbar={toolbar} head={head}>
           <Dashboard
             labels={dashboardLabels}
             editing={editing}
