@@ -11,6 +11,8 @@ export type RadioOption<Value extends string = string> = {
   description?: ReactNode;
   /** More under the description, such as a price or a list. Cards only. */
   content?: ReactNode;
+  /** A Tag at the end of the title's line, such as "Current plan". Cards only. */
+  tag?: ReactNode;
   disabled?: boolean;
 };
 
@@ -38,6 +40,7 @@ function RadioGroupItem({
   label,
   description,
   content,
+  tag,
   disabled,
 }: RadioGroupItemProps): ReactElement {
   const radio = (
@@ -58,6 +61,7 @@ function RadioGroupItem({
       <span className={radioGroupStyles.head}>
         {radio}
         <span className={radioGroupStyles.title}>{label}</span>
+        {tag ? <span className={radioGroupStyles.tag}>{tag}</span> : null}
       </span>
       {description || content ? (
         <span className={radioGroupStyles.content}>

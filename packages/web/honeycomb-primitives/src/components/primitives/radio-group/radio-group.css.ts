@@ -139,6 +139,11 @@ export const radioGroupStyles = {
     layered({ display: 'flex', alignItems: 'center', gap: vars.space[2], minWidth: 0 }),
   ]),
 
+  tag: style([
+    resetStyles.box,
+    layered({ display: 'flex', flex: 'none', marginInlineStart: 'auto' }),
+  ]),
+
   title: style([
     resetStyles.box,
     layered({

@@ -39,6 +39,8 @@ import { Projects } from '../screens/organization/projects/projects.preview';
 import { General } from '../screens/organization/settings/general.preview';
 import { Integrations } from '../screens/organization/settings/integrations.preview';
 import { SingleSignOn } from '../screens/organization/settings/single-sign-on.preview';
+import { ManageSubscription } from '../screens/organization/subscription/manage.preview';
+import { Subscription } from '../screens/organization/subscription/subscription.preview';
 import { Support } from '../screens/organization/support/support.preview';
 import { Ticket } from '../screens/organization/support/ticket.preview';
 import { routerPreviewStyles as styles } from './router.preview.css';
@@ -215,6 +217,32 @@ function ChannelLeaf({ at }: { at: At }): ReactElement {
   );
 }
 
+const subscriptionPath = '/subscription';
+const managePath = `${subscriptionPath}/manage`;
+
+function SubscriptionLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  return (
+    <Subscription
+      state={state(at, 'pro', 'loading', 'couldn’t load')}
+      usage="this month"
+      dialog="none"
+      onManage={() => void navigate({ to: managePath })}
+    />
+  );
+}
+
+function ManageLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  return (
+    <ManageSubscription
+      state={state(at, 'on pro', 'loading', 'couldn’t load')}
+      backLink={link(subscriptionPath)}
+      onLeave={() => void navigate({ to: subscriptionPath })}
+    />
+  );
+}
+
 const routeTree = rootRoute.addChildren([
   createRoute({
     getParentRoute: () => rootRoute,
@@ -274,6 +302,8 @@ const routeTree = rootRoute.addChildren([
       rowLink={id => link(`${supportPath}/${id}`)}
     />
   )),
+  leaf(subscriptionPath, SubscriptionLeaf),
+  leaf(managePath, ManageLeaf),
   // A ticket has no couldn't-load state of its own, so a failed load is the page-level one.
   leaf(`${supportPath}/$ticketId`, ({ at }) =>
     at === 'failed' ? (
