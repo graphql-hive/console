@@ -26,4 +26,20 @@ export const codeExcerpts = {
   }
 }`,
   },
+  longResponse: {
+    language: 'json',
+    code: JSON.stringify(
+      {
+        data: {
+          organization: {
+            members: Array.from({ length: 40 }, (_, index) => ({
+              id: `m_${String(index + 1).padStart(2, '0')}`,
+            })),
+          },
+        },
+      },
+      null,
+      2,
+    ),
+  },
 } satisfies Record<string, CodeExcerptProps>;

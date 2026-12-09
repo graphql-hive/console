@@ -93,6 +93,10 @@ export {
   type DataBlockProps,
   type DataBlockState,
 } from './components/blocks/block/data-block';
+export {
+  RunSheetBlock,
+  type RunSheetBlockProps,
+} from './components/patterns/run-sheet/run-sheet-block';
 export { CodeExcerpt, type CodeExcerptProps } from './components/blocks/code-excerpt/code-excerpt';
 export {
   NoAccessBlock,
