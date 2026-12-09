@@ -24,6 +24,9 @@ while pages change, and the Sidebar's items follow the route.
   their loading or couldn't-load state. The Shell reads which layout is inside it (`PageArticle`
   keeps the Sidebar's room, `PageFull` sits closer to the Sidebar), so a route that renders none
   while it loads would move the page when it arrives.
+- While a route is pending, React keeps the page before it in the document, hidden. The Shell
+  ignores a hidden page layout, so the page that is loading decides the Sidebar's room.
+- Render the page layout as the route's own root. The Shell reads the layout from that element.
 - `scrollId` names the page's scroller for TanStack Router's scroll restoration: it is written as
   `data-scroll-restoration-id` on the element that scrolls. `PageFull` doesn't scroll and has none.
 - `PageFocus`, `PageEntry` and `PageArticle` with `close` draw the whole window themselves. Their

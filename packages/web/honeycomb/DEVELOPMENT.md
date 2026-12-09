@@ -429,5 +429,7 @@ way, so everything worth shipping lives in the pieces a screen lays out.
   `Shell` with the Header and Sidebar, and the screen inside it is what a leaf route renders at the
   Outlet, one page layout with its PageToolbar. A route's pending and error components render that
   same page layout with its blocks loading or failed.
+- A new screen exports its inner component and gets a route in `src/flows/router.preview.tsx`, with
+  its loading and couldn't-load states as the route's pending and error components.
 - A page's pieces live beside its preview until a second page uses them, then move to
   `src/components/<group>/`.

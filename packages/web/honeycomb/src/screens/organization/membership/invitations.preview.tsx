@@ -25,7 +25,7 @@ type Values = { state: (typeof states)[number]; dialog: (typeof dialogs)[number]
 
 const text = membership.invitations;
 
-function Invitations({ state, dialog }: Values): ReactElement {
+export function Invitations({ state, dialog }: Values): ReactElement {
   const [waiting, setWaiting] = useState(state === 'none' ? [] : membershipInvitations);
   const [inviting, setInviting] = useState(dialog === 'invite');
   const [deleting, setDeleting] = useState(dialog === 'delete' ? 'tomas' : undefined);

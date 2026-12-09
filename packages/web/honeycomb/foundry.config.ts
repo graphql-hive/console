@@ -228,6 +228,7 @@ export default defineConfig({
         { label: 'MultiStepForm' },
         { label: 'FilterAReport' },
         { label: 'RearrangeDashboard' },
+        { label: 'Router' },
       ],
     },
     {

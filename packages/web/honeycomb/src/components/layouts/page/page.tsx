@@ -56,8 +56,9 @@ function Frame({ layout, toolbar, scrollId, children }: FrameProps): ReactElemen
       viewportClassName={pageStyles.scroller.chrome}
       focusable={false}
       scrollId={scrollId}
+      pageLayout={layout}
     >
-      <main data-hc-page={layout} className={pageStyles.main}>
+      <main className={pageStyles.main}>
         <div className={pageStyles.toolbarRow}>
           <div className={pageStyles.toolbar}>{toolbar}</div>
         </div>

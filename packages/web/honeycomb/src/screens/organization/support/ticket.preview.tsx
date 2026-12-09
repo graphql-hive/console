@@ -5,7 +5,7 @@ import { TicketThread, type TicketMessage } from '../../../components/blocks/sup
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { openTicket, solvedTicket, support, ticketThreadLabels } from '../../../fixtures/support';
-import { FixtureShell } from '../../fixture-shell';
+import { FixtureShell, type FixtureLink } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Organization/SupportTicket';
 
@@ -22,9 +22,10 @@ const states = [
 type Values = { state: (typeof states)[number] };
 
 const text = support.ticket;
-const back = { children: text.back, href: '#' };
+const backHere = { children: text.back, href: '#' };
 
-function Ticket({ state }: Values): ReactElement {
+export function Ticket({ state, backLink }: Values & { backLink?: FixtureLink }): ReactElement {
+  const back = { ...backHere, ...backLink };
   const ticket = state === 'solved' ? solvedTicket : openTicket;
   const [reply, setReply] = useState<string>(
     state === 'replying' || state === 'sending' || state === 'couldn’t send' ? text.reply : '',

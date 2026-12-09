@@ -94,7 +94,7 @@ function Export({ onCancel, onExported }: ExportProps): ReactElement {
   );
 }
 
-function AuditLog({ state }: { state: State }): ReactElement {
+export function AuditLog({ state }: { state: State }): ReactElement {
   const [openId, setOpenId] = useState(state === 'event open' ? auditLogEvents[0]?.id : undefined);
   const [exporting, setExporting] = useState(state === 'export open');
   const [eventFilter, setEventFilter] = useState(state === 'nothing matches');

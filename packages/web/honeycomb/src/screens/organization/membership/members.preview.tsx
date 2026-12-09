@@ -101,7 +101,7 @@ function TransferDialog({
   );
 }
 
-function Members({ state, dialog, owner }: Values): ReactElement {
+export function Members({ state, dialog, owner }: Values): ReactElement {
   const scim = state === 'SCIM matches' || state === 'only SCIM matches';
   const viewOnly = state === 'view only';
   const [removed, setRemoved] = useState<readonly string[]>([]);

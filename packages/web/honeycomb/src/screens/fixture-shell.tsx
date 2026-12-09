@@ -1,4 +1,11 @@
-import { useRef, useState, type ReactElement, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { space } from '@graphql-hive/design-tokens';
 import { Button } from '@graphql-hive/honeycomb-primitives';
 import { Shell } from '../components/layouts/page/page';
@@ -21,7 +28,7 @@ import {
   type PageToolbarProps,
 } from '../components/navigation/page-toolbar/page-toolbar';
 import { SearchTrigger } from '../components/navigation/search-trigger/search-trigger';
-import { Sidebar } from '../components/navigation/sidebar/sidebar';
+import { Sidebar, type SidebarEntry } from '../components/navigation/sidebar/sidebar';
 import { UserMenu, type UserMenuTheme } from '../components/navigation/user-menu/user-menu';
 import { AvatarButton } from '../components/patterns/avatar/avatar';
 import { contexts, links, organizations, user } from '../fixtures/account';
@@ -65,6 +72,11 @@ type FixtureShellProps = {
   secondaryAction?: PageToolbarProps['secondaryAction'];
   /** The actions of a mode the page is in, such as Edit layout. */
   modeActions?: PageToolbarProps['modeActions'];
+  /**
+   * Where the person is in the starting scope, held outside: a router's location, with Sidebar
+   * entries that are its links. Without it the shell keeps the place itself.
+   */
+  place?: FixturePlace;
 } & (
   | {
       /**
@@ -84,6 +96,28 @@ type FixtureShellProps = {
 /** The PageToolbar on fixture data, for the page layout. */
 export type FixturePage = { toolbar?: ReactElement };
 
+/** Where a row or a back link goes when a screen sits in a router: the address and its link element. */
+export type FixtureLink = { href: string; render?: SidebarEntry['render'] };
+
+export type FixturePlace = {
+  location: Location;
+  items: readonly SidebarEntry[];
+  footerItems: readonly SidebarEntry[];
+  open: (location: Location) => void;
+};
+
+type PageActions = Pick<FixtureShellProps, 'action' | 'secondaryAction' | 'modeActions'>;
+
+type Outlet = {
+  toolbar: (actions: PageActions) => ReactElement | undefined;
+  location: Location;
+  scope: Scope;
+};
+
+// Set by the shell for what it holds, so a screen rendered at a router's Outlet joins the shell
+// that is already there instead of drawing a second one.
+const OutletContext = createContext<Outlet | undefined>(undefined);
+
 const start = (scope: Scope): Partial<NavigatorPlace> =>
   scope === 'organization' ? {} : contexts[scope];
 
@@ -91,7 +125,15 @@ const start = (scope: Scope): Partial<NavigatorPlace> =>
  * The `Shell` with its Header and Sidebar on fixture data, and the PageToolbar for the page inside:
  * what a layout route is in the app. For screen and flow previews. Not a component to ship.
  */
-export function FixtureShell({
+export function FixtureShell(props: FixtureShellProps): ReactElement {
+  const outlet = useContext(OutletContext);
+  if (outlet && props.children) {
+    return <>{props.children({ toolbar: outlet.toolbar(props) }, outlet.location, outlet.scope)}</>;
+  }
+  return <FixtureFrame {...props} />;
+}
+
+function FixtureFrame({
   scope,
   startOn,
   unseen = false,
@@ -99,6 +141,7 @@ export function FixtureShell({
   action,
   secondaryAction,
   modeActions,
+  place: routed,
   children,
   entry,
 }: FixtureShellProps): ReactElement {
@@ -111,14 +154,13 @@ export function FixtureShell({
     setPlace(start(scope));
   }
   const here: Scope = place.target ? 'target' : place.project ? 'project' : 'organization';
-  const {
-    location,
-    open: openLocation,
-    collapsed,
-    setCollapsed,
-    items,
-    footerItems,
-  } = usePlace(here, startOn);
+  const own = usePlace(here, startOn);
+  const { collapsed, setCollapsed } = own;
+  // A place held outside covers the scope the shell started in. The Navigator can still leave it.
+  const held = routed && here === scope ? routed : undefined;
+  const { location, items, footerItems } = held ?? own;
+  const openLocation = (at: Scope, next: Location) =>
+    routed && at === scope ? routed.open(next) : own.open(at, next);
   const [theme, setTheme] = useState<UserMenuTheme>('system');
   const setFoundryTheme = useFoundryTheme();
   const noop = () => {};
@@ -356,7 +398,7 @@ export function FixtureShell({
       collapseKeys={['⌘', '\\']}
     />
   );
-  const toolbar = (
+  const toolbarWith = (actions: PageActions) => (
     <PageToolbar
       labels={pageToolbarLabels}
       pin={{
@@ -371,11 +413,12 @@ export function FixtureShell({
         onCreateGroup: name => pins.createGroupWith(name, page),
       }}
       onCopyLink={noop}
-      action={action}
-      secondaryAction={secondaryAction}
-      modeActions={modeActions}
+      action={actions.action}
+      secondaryAction={actions.secondaryAction}
+      modeActions={actions.modeActions}
     />
   );
+  const toolbar = toolbarWith({ action, secondaryAction, modeActions });
 
   return (
     <div className={fixtureShellStyles.shell}>
@@ -383,7 +426,15 @@ export function FixtureShell({
         entry(header)
       ) : (
         <Shell header={header} sidebar={noOrganization ? undefined : sidebar}>
-          {children(noOrganization ? {} : { toolbar }, location, here)}
+          <OutletContext.Provider
+            value={{
+              toolbar: actions => (noOrganization ? undefined : toolbarWith(actions)),
+              location,
+              scope: here,
+            }}
+          >
+            {children(noOrganization ? {} : { toolbar }, location, here)}
+          </OutletContext.Provider>
         </Shell>
       )}
       <CommandMenu

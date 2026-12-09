@@ -21,7 +21,7 @@ import {
   healthyDeliveries,
   type ChannelHealth,
 } from '../../../fixtures/notifications';
-import { FixtureShell } from '../../fixture-shell';
+import { FixtureShell, type FixtureLink } from '../../fixture-shell';
 import { ConfirmDialog } from '../settings/settings-state';
 import { ChannelSheet, ChartBlock } from './notifications-state';
 
@@ -49,7 +49,7 @@ type Values = {
 };
 
 const text = channelsText.channel;
-const back = { children: text.back, href: '#' };
+const backHere = { children: text.back, href: '#' };
 const healthOf: Partial<Record<Values['state'], ChannelHealth>> = {
   healthy: 'healthy',
   paused: 'paused',
@@ -57,7 +57,14 @@ const healthOf: Partial<Record<Values['state'], ChannelHealth>> = {
   'no recent calls': 'none',
 };
 
-function Channel({ state, dialog, test, deliveryOpen }: Values): ReactElement {
+export function Channel({
+  state,
+  dialog,
+  test,
+  deliveryOpen,
+  backLink,
+}: Values & { backLink?: FixtureLink }): ReactElement {
+  const back = { ...backHere, ...backLink };
   const toasts = useToast();
   const [retried, setRetried] = useState(false);
   const [health, setHealth] = useState<ChannelHealth>(healthOf[state] ?? 'failing');

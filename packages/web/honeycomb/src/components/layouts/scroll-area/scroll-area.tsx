@@ -17,6 +17,8 @@ type ScrollerProps = {
   viewportRef?: Ref<HTMLDivElement>;
   /** Names the element that scrolls for a router's scroll restoration. */
   scrollId?: string;
+  /** The page layout this is the root of, which the `Shell` reads. */
+  pageLayout?: string;
 };
 
 /** The scrolling region honeycomb's own components are built on. Not exported from the package. */
@@ -30,9 +32,11 @@ export function Scroller({
   label,
   viewportRef,
   scrollId,
+  pageLayout,
 }: ScrollerProps): ReactElement {
   return (
     <Base.Root
+      data-hc-page={pageLayout}
       className={className ? `${scrollAreaStyles.root} ${className}` : scrollAreaStyles.root}
       style={maxHeight === undefined ? undefined : { maxHeight: `${maxHeight / 16}rem` }}
     >

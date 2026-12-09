@@ -103,7 +103,7 @@ function ProviderFields({
   );
 }
 
-function SingleSignOn({ state, dialog: startDialog, saveFails }: Values): ReactElement {
+export function SingleSignOn({ state, dialog: startDialog, saveFails }: Values): ReactElement {
   const toasts = useToast();
   const [dialog, setDialog] = useState<DialogName>(startDialog);
   const [connected, setConnected] = useState(state === 'connected' || state === 'with SCIM');

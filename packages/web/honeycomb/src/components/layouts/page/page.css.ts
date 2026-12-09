@@ -23,8 +23,11 @@ const body = style([
 
 const sidebarRoom = '11rem';
 
-// The page layout under the Shell names itself, so the Shell's columns follow it with no state.
-const onPage = (layout: 'article' | 'full'): string => `${body}:has([data-hc-page='${layout}'])`;
+// The page layout under the Shell names itself on its root, so the Shell's columns follow it with
+// no state. While a route is pending React keeps the page before it in the document, hidden with
+// an inline display: none, and that one doesn't count.
+const onPage = (layout: 'article' | 'full'): string =>
+  `${body}:has([data-hc-page='${layout}']:not([style*='display: none']))`;
 
 const headRowBase = style([resetStyles.box, layered({ ...stack, gap: vars.space[7] })]);
 

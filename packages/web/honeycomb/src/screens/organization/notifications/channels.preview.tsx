@@ -13,7 +13,7 @@ import {
   channelsText,
 } from '../../../fixtures/notifications';
 import { channelFormPresets, type ChannelFormPreset } from '../../../fixtures/use-channel-form';
-import { FixtureShell } from '../../fixture-shell';
+import { FixtureShell, type FixtureLink } from '../../fixture-shell';
 import { ConfirmDialog } from '../settings/settings-state';
 import { ChannelSheet } from './notifications-state';
 
@@ -46,7 +46,13 @@ const docsLink = {
   children: text.docsLabel,
 } as const;
 
-function Channels({ state, dialog, form, slackConnected }: Values): ReactElement {
+export function Channels({
+  state,
+  dialog,
+  form,
+  slackConnected,
+  rowLink,
+}: Values & { rowLink?: (id: string) => FixtureLink }): ReactElement {
   const toasts = useToast();
   const [retried, setRetried] = useState(false);
   const [creating, setCreating] = useState(dialog === 'new channel');
@@ -109,7 +115,10 @@ function Channels({ state, dialog, form, slackConnected }: Values): ReactElement
                       ? 'no-access'
                       : 'list'
             }
-            channels={limited ? channelRowsForSomeProjects : channelRows}
+            channels={(limited ? channelRowsForSomeProjects : channelRows).map(row => ({
+              ...row,
+              ...rowLink?.(row.id),
+            }))}
             docsHref={text.docs}
             onCreate={start}
             onRetry={() => setRetried(true)}

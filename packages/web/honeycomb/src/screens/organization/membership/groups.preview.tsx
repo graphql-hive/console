@@ -40,7 +40,7 @@ const summary = (roles: readonly GroupRole[]) =>
       ? `${roles[0]!.role} ${roles[0]!.scope}`
       : `${roles.length} roles`;
 
-function Groups({ state, dialog }: Values): ReactElement {
+export function Groups({ state, dialog }: Values): ReactElement {
   const [groups, setGroups] = useState(membershipGroups);
   const [search, setSearch] = useState('');
   const [retried, setRetried] = useState(false);

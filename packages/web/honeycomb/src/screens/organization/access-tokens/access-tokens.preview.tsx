@@ -50,7 +50,7 @@ type Values = {
 
 const text = accessTokens;
 
-function AccessTokens({ state, dialog, step, createFails }: Values): ReactElement {
+export function AccessTokens({ state, dialog, step, createFails }: Values): ReactElement {
   const toasts = useToast();
   const viewOnly = state === 'view only';
   const [gone, setGone] = useState<readonly string[]>([]);

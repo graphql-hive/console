@@ -31,7 +31,7 @@ type Values = {
   formState: CreateProjectStateName;
 };
 
-function Projects({ state, view: startView, form, formState }: Values): ReactElement {
+export function Projects({ state, view: startView, form, formState }: Values): ReactElement {
   const [held, setHeld] = useState({ startView, form, view: startView, open: form === 'open' });
   if (held.startView !== startView || held.form !== form) {
     setHeld({ startView, form, view: startView, open: form === 'open' });

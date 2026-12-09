@@ -33,6 +33,7 @@
     "react-day-picker": "catalog:"
   },
   "devDependencies": {
+    "@tanstack/react-router": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vanilla-extract/vite-plugin": "catalog:",

@@ -42,7 +42,7 @@ const chipIcons = {
   org: 'users',
 } as const;
 
-function Activity({ state, filter: startFilter }: Values): ReactElement {
+export function Activity({ state, filter: startFilter }: Values): ReactElement {
   const [filter, setFilter] = useState<ActivityPageFilter>(
     state === 'nothing needs attention'
       ? 'needs attention'

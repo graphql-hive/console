@@ -62,7 +62,7 @@ function ViewDialog({ role, onClose }: { role: RoleEntry; onClose: () => void })
   );
 }
 
-function Roles({ state, dialog, step, saveFails }: Values): ReactElement {
+export function Roles({ state, dialog, step, saveFails }: Values): ReactElement {
   const [deleted, setDeleted] = useState<readonly string[]>([]);
   const [retried, setRetried] = useState(false);
   const [open, setOpen] = useState<{ dialog: DialogName; id: string } | undefined>(

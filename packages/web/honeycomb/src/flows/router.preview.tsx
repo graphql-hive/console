@@ -1,0 +1,319 @@
+import { useMemo, type ReactElement } from 'react';
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Button } from '@graphql-hive/honeycomb-primitives';
+// oxlint-disable-next-line no-restricted-imports -- the one preview that runs a router; components never import it
+import {
+  createMemoryHistory,
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  Link,
+  Outlet,
+  RouterProvider,
+  useNavigate,
+  useParams,
+  useRouter,
+  useRouterState,
+} from '@tanstack/react-router';
+import { ToastProvider } from '../components/floating/toast/toast';
+import { NotHere } from '../components/layouts/not-here/not-here';
+import { PageWide } from '../components/layouts/page/page';
+import type { SidebarEntry } from '../components/navigation/sidebar/sidebar';
+import { notHereText, toastLabels } from '../fixtures/labels';
+import { sidebars, withCurrent } from '../fixtures/navigation';
+import type { Location } from '../fixtures/use-place';
+import { FixtureShell, type FixtureLink } from '../screens/fixture-shell';
+import { AccessTokens } from '../screens/organization/access-tokens/access-tokens.preview';
+import { Activity } from '../screens/organization/activity/activity.preview';
+import { AuditLog } from '../screens/organization/audit-log/audit-log.preview';
+import { OrgDashboard } from '../screens/organization/dashboard/dashboard';
+import { Groups } from '../screens/organization/membership/groups.preview';
+import { Invitations } from '../screens/organization/membership/invitations.preview';
+import { Members } from '../screens/organization/membership/members.preview';
+import { Roles } from '../screens/organization/membership/roles.preview';
+import { Channel } from '../screens/organization/notifications/channel.preview';
+import { Channels } from '../screens/organization/notifications/channels.preview';
+import { EmailDeliveries } from '../screens/organization/notifications/email-deliveries.preview';
+import { Policy } from '../screens/organization/policy/policy.preview';
+import { Projects } from '../screens/organization/projects/projects.preview';
+import { General } from '../screens/organization/settings/general.preview';
+import { Integrations } from '../screens/organization/settings/integrations.preview';
+import { SingleSignOn } from '../screens/organization/settings/single-sign-on.preview';
+import { Support } from '../screens/organization/support/support.preview';
+import { Ticket } from '../screens/organization/support/ticket.preview';
+import { routerPreviewStyles as styles } from './router.preview.css';
+
+export const nav: NavPath = 'Flows/Router';
+
+const loads = ['instant', 'slow', 'fails'] as const;
+
+type Load = (typeof loads)[number];
+
+const slug = (label: string) => label.toLowerCase().replaceAll(' ', '-');
+
+const pathTo = ({ section, page }: Location) =>
+  `/${[section, ...(page ? [page] : [])].map(slug).join('/')}`;
+
+const link = (path: string): FixtureLink => ({ href: path, render: <Link to={path} /> });
+
+// A section with pages opens on its first page.
+const wire = (entry: SidebarEntry): SidebarEntry => ({
+  ...entry,
+  ...link(pathTo({ section: entry.label, page: entry.pages?.[0]?.label })),
+  pages: entry.pages?.map(page => ({
+    ...page,
+    ...link(pathTo({ section: entry.label, page: page.label })),
+  })),
+});
+
+const places: Location[] = [
+  ...sidebars.organization.items,
+  ...sidebars.organization.footerItems,
+].flatMap(entry =>
+  entry.pages
+    ? entry.pages.map(page => ({ section: entry.label, page: page.label }))
+    : [{ section: entry.label }],
+);
+
+// A page under a Sidebar page, such as one channel, is at that page.
+const placeAt = (pathname: string): Location =>
+  places
+    .filter(place => pathname === pathTo(place) || pathname.startsWith(`${pathTo(place)}/`))
+    .sort((a, b) => pathTo(b).length - pathTo(a).length)[0] ?? { section: '' };
+
+/** Stands in for a query: nothing to wait for, a wait, or a wait that ends in a failure. */
+async function arrive(load: Load): Promise<void> {
+  if (load === 'instant') {
+    return;
+  }
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  if (load === 'fails') {
+    throw new Error('The request failed.');
+  }
+}
+
+/** The layout route: the shell, mounted once, around the Outlet. */
+function Layout(): ReactElement {
+  const router = useRouter();
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  const location = placeAt(pathname);
+  const here = withCurrent(sidebars.organization, location.section, location.page);
+
+  return (
+    <div className={styles.frame}>
+      <div className={styles.bar}>
+        <Button
+          iconOnly
+          variant="ghost"
+          size="sm"
+          icon="caret-left"
+          label="Back"
+          onClick={() => router.history.back()}
+        />
+        <Button
+          iconOnly
+          variant="ghost"
+          size="sm"
+          icon="caret-right"
+          label="Forward"
+          onClick={() => router.history.forward()}
+        />
+        <span className={styles.path}>{pathname}</span>
+      </div>
+      <FixtureShell
+        scope="organization"
+        place={{
+          location,
+          items: here.items.map(wire),
+          footerItems: here.footerItems.map(wire),
+          open: to => void navigate({ to: pathTo(to) }),
+        }}
+      >
+        {() => <Outlet />}
+      </FixtureShell>
+    </div>
+  );
+}
+
+function Missing(): ReactElement {
+  const router = useRouter();
+  const text = notHereText.page;
+  return (
+    <FixtureShell scope="organization">
+      {({ toolbar }) => (
+        <PageWide toolbar={toolbar}>
+          <NotHere
+            title={text.title}
+            lede={text.lede}
+            actions={text.actions.map(label => ({ label, onClick: () => router.history.back() }))}
+          />
+        </PageWide>
+      )}
+    </FixtureShell>
+  );
+}
+
+function Failed(): ReactElement {
+  const router = useRouter();
+  const text = notHereText['request failed'];
+  return (
+    <FixtureShell scope="organization">
+      {({ toolbar }) => (
+        <PageWide toolbar={toolbar}>
+          <NotHere
+            title={text.title}
+            lede={text.lede}
+            actions={[{ label: text.actions[0], onClick: () => void router.invalidate() }]}
+          />
+        </PageWide>
+      )}
+    </FixtureShell>
+  );
+}
+
+const rootRoute = createRootRouteWithContext<{ load: Load }>()({
+  component: Layout,
+  notFoundComponent: Missing,
+});
+
+type At = 'ready' | 'loading' | 'failed';
+
+/** The state a screen is in at each point of a route's load. */
+const state = <S extends string>(at: At, ready: S, loading: S, failed: S): S =>
+  ({ ready, loading, failed })[at];
+
+// A leaf is a screen, and its pending and error components are that screen's own states, so the
+// page layout is there from the first frame.
+const leaf = (path: string, Screen: (props: { at: At }) => ReactElement) =>
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path,
+    loader: ({ context }) => arrive(context.load),
+    component: () => <Screen at="ready" />,
+    pendingComponent: () => <Screen at="loading" />,
+    errorComponent: () => <Screen at="failed" />,
+  });
+
+const failedOrLoading = (at: At) => state(at, 'default', 'loading', 'couldn’t load');
+
+const channelsPath = '/notifications/channels';
+const supportPath = '/support';
+
+function ChannelLeaf({ at }: { at: At }): ReactElement {
+  const { channelId } = useParams({ strict: false });
+  // The fixtures hold one channel's page. The failing channel opens as failing, the rest as healthy.
+  const ready = channelId === 'on-call' ? 'failing' : 'healthy';
+  return (
+    <Channel
+      state={state(at, ready, 'loading', 'couldn’t load')}
+      dialog="none"
+      test="idle"
+      deliveryOpen={false}
+      backLink={link(channelsPath)}
+    />
+  );
+}
+
+const routeTree = rootRoute.addChildren([
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/dashboard',
+    component: () => <OrgDashboard />,
+  }),
+  leaf('/projects', ({ at }) => (
+    <Projects state={failedOrLoading(at)} view="list" form="closed" formState="empty" />
+  )),
+  leaf('/membership/members', ({ at }) => (
+    <Members state={failedOrLoading(at)} dialog="none" owner />
+  )),
+  leaf('/membership/roles', ({ at }) => (
+    <Roles state={failedOrLoading(at)} dialog="none" step="details" saveFails={false} />
+  )),
+  leaf('/membership/groups', ({ at }) => <Groups state={failedOrLoading(at)} dialog="none" />),
+  leaf('/membership/invitations', ({ at }) => (
+    <Invitations state={failedOrLoading(at)} dialog="none" />
+  )),
+  leaf('/policy', ({ at }) => <Policy state={failedOrLoading(at)} />),
+  leaf('/activity/activity', ({ at }) => <Activity state={failedOrLoading(at)} filter="all" />),
+  leaf('/activity/audit-log', ({ at }) => <AuditLog state={failedOrLoading(at)} />),
+  leaf(channelsPath, ({ at }) => (
+    <Channels
+      state={failedOrLoading(at)}
+      dialog="none"
+      form="empty"
+      slackConnected
+      rowLink={id => link(`${channelsPath}/${id}`)}
+    />
+  )),
+  leaf(`${channelsPath}/$channelId`, ChannelLeaf),
+  leaf('/notifications/email-deliveries', ({ at }) => (
+    <EmailDeliveries state={state(at, 'default', 'loading', 'unavailable')} />
+  )),
+  leaf('/access-tokens', ({ at }) => (
+    <AccessTokens state={failedOrLoading(at)} dialog="none" step="details" createFails={false} />
+  )),
+  leaf('/settings/general', ({ at }) => (
+    <General state={state(at, 'owner', 'loading', 'couldn’t load')} dialog="none" />
+  )),
+  leaf('/settings/integrations', ({ at }) => (
+    <Integrations state={state(at, 'connected', 'loading', 'couldn’t load')} dialog="none" />
+  )),
+  leaf('/settings/single-sign-on', ({ at }) => (
+    <SingleSignOn
+      state={state(at, 'connected', 'loading', 'couldn’t load')}
+      dialog="none"
+      saveFails={false}
+    />
+  )),
+  leaf(supportPath, ({ at }) => (
+    <Support
+      state={failedOrLoading(at)}
+      newTicket="closed"
+      more={false}
+      rowLink={id => link(`${supportPath}/${id}`)}
+    />
+  )),
+  // A ticket has no couldn't-load state of its own, so a failed load is the page-level one.
+  leaf(`${supportPath}/$ticketId`, ({ at }) =>
+    at === 'failed' ? (
+      <Failed />
+    ) : (
+      <Ticket state={at === 'loading' ? 'loading' : 'open'} backLink={link(supportPath)} />
+    ),
+  ),
+]);
+
+const routerAt = (path: string) =>
+  createRouter({
+    routeTree,
+    // Foundry's own router has the address bar, so this one keeps its history in memory.
+    history: createMemoryHistory({ initialEntries: [path] }),
+    context: { load: 'instant' },
+    defaultPendingMs: 0,
+    defaultPendingMinMs: 0,
+    defaultGcTime: 0,
+    scrollRestoration: false,
+  });
+
+export function Routed({ load, startAt }: { load: Load; startAt: string }): ReactElement {
+  const router = useMemo(() => routerAt(startAt), [startAt]);
+  return (
+    <ToastProvider labels={toastLabels}>
+      <RouterProvider router={router} context={{ load }} />
+    </ToastProvider>
+  );
+}
+
+/**
+ * The shell as a layout route and every organization screen as a leaf route, on TanStack Router. `load` makes
+ * every route wait or fail, and `startAt` is the address it opens on.
+ */
+export const Routes = createPreview({
+  layout: 'fullscreen',
+  controls: defineControls({
+    load: { type: 'radio', options: loads, default: 'instant' },
+    startAt: { type: 'text', default: '/dashboard' },
+  }),
+  render: values => <Routed key={values.startAt} {...values} />,
+});

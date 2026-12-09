@@ -34,7 +34,7 @@
     "@stripe/stripe-js": "5.5.0",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/react-query": "5.104.1",
-    "@tanstack/react-router": "1.170.41",
+    "@tanstack/react-router": "catalog:",
     "@tanstack/react-router-devtools": "1.167.2",
     "@tanstack/react-table": "8.20.6",
     "@tanstack/react-virtual": "catalog:",

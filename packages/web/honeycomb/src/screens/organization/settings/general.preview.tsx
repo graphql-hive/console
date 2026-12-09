@@ -88,7 +88,7 @@ function DeleteFields({ onClose, onDone }: FormProps): ReactElement {
   );
 }
 
-function General({ state, dialog: startDialog }: Values): ReactElement {
+export function General({ state, dialog: startDialog }: Values): ReactElement {
   const toasts = useToast();
   const [dialog, setDialog] = useState<DialogName>(startDialog);
   const [pending, setPending] = useState(state === 'transfer pending');

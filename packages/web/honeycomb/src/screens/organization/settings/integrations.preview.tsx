@@ -21,7 +21,7 @@ type Values = { state: (typeof states)[number]; dialog: (typeof dialogs)[number]
 
 const text = organizationSettings.integrations;
 
-function Integrations({ state, dialog }: Values): ReactElement {
+export function Integrations({ state, dialog }: Values): ReactElement {
   const toasts = useToast();
   const [connected, setConnected] = useState<readonly Service[]>(
     state === 'connected' ? services : [],

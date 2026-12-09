@@ -35,7 +35,7 @@ type Values = { state: (typeof states)[number] };
 const text = emailsText;
 const labels = deliveriesBlockLabels('email');
 
-function EmailDeliveries({ state }: Values): ReactElement {
+export function EmailDeliveries({ state }: Values): ReactElement {
   const [openId, setOpenId] = useState<string | undefined>(
     state === 'details open' ? '3' : undefined,
   );

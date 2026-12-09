@@ -54,7 +54,7 @@ const startValues = (state: State): PolicyValues => ({
 const settings = (values: PolicyValues) =>
   JSON.stringify(Object.entries(values).filter(([key]) => !key.endsWith('.open')));
 
-function Policy({ state }: { state: State }): ReactElement {
+export function Policy({ state }: { state: State }): ReactElement {
   const [values, setValues] = useState(() => startValues(state));
   const [saved, setSaved] = useState(() => settings(startValues(state)));
   const [retried, setRetried] = useState(false);
