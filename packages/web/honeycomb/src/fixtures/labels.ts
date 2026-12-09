@@ -308,6 +308,8 @@ export const dataBlockLabels = (block: string): DataBlockLabels => ({
     'You need the View project permission to see this block. An organization admin can add it to your role.',
 });
 
+export const resourcePickerLabels = { retry: 'Retry' };
+
 export const noAccessBlockLabels: Record<'viewBilling' | 'updateBilling', NoAccessBlockLabels> = {
   viewBilling: {
     title: 'Subscription',

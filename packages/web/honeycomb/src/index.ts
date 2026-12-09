@@ -39,6 +39,12 @@ export {
   type AvatarProps,
 } from './components/patterns/avatar/avatar';
 export {
+  ResourcePickerColumn,
+  type ResourcePickerColumnProps,
+  type ResourcePickerRow,
+  type ResourcePickerSection,
+} from './components/forms/access-finder/resource-picker-column';
+export {
   ReviewComment,
   type ReviewCommentProps,
 } from './components/patterns/review-comment/review-comment';

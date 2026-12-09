@@ -103,6 +103,7 @@ export default defineConfig({
         { label: 'Steps' },
         { label: 'ReviewRows' },
         { label: 'Field' },
+        { label: 'ResourcePickerColumn' },
       ],
     },
     {
