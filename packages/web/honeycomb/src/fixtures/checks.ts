@@ -1,4 +1,5 @@
 import type { CheckEntry } from '../components/blocks/checks-list/checks-list';
+import type { CheckGraph } from '../components/navigation/check-graph-menu/check-graph-menu';
 
 /** The latest schema checks on `storefront-api / staging`. */
 export const checkRows: CheckEntry[] = [
@@ -38,4 +39,22 @@ export const checkRowsEdge: CheckEntry[] = [
     status: { tone: 'neutral', label: 'Running' },
     href: '#/acme/storefront-api/staging/checks/1471',
   },
+];
+
+const failed = { tone: 'danger', label: 'Failed' } as const;
+const passed = { tone: 'success', label: 'Passed' } as const;
+
+/** The graphs of one check, for the graph picker. */
+export const checkDefaultGraph: CheckGraph = {
+  id: 'default',
+  name: 'Default graph',
+  reason: '2 unapproved breaking changes',
+  result: failed,
+};
+
+/** In the order the target lists them: the picker moves the failed one first. */
+export const checkContracts: CheckGraph[] = [
+  { id: 'partner', name: 'partner', reason: '3 safe changes', result: passed },
+  { id: 'public-api', name: 'public-api', reason: '1 unapproved breaking change', result: failed },
+  { id: 'internal', name: 'internal', reason: 'No changes', result: passed },
 ];

@@ -92,6 +92,7 @@ export default defineConfig({
         { label: 'Header' },
         { label: 'PinButton' },
         { label: 'DropdownButton' },
+        { label: 'CheckGraphMenu' },
         { label: 'PageToolbar' },
         { label: 'MenuTabs' },
       ],

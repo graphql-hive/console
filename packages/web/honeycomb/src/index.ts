@@ -191,6 +191,11 @@ export {
 } from './components/filters/date-range-menu/date-range-menu';
 export { Dialog, type DialogProps } from './components/floating/dialog/dialog';
 export {
+  CheckGraphMenu,
+  type CheckGraph,
+  type CheckGraphMenuProps,
+} from './components/navigation/check-graph-menu/check-graph-menu';
+export {
   DropdownButton,
   type DropdownButtonProps,
 } from './components/navigation/dropdown-button/dropdown-button';
