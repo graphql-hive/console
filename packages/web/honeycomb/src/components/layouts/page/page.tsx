@@ -80,14 +80,26 @@ export type PageWideProps = Chrome & {
   bar?: ReactNode;
   /** The page's blocks, 48px apart. */
   children: ReactNode;
+  /**
+   * A 301px column beside the blocks, under the head: what a ticket, a check or a channel is, in
+   * a tray. It goes under the blocks in a narrow window.
+   */
+  aside?: ReactNode;
 };
 
 /** One column as wide as the window allows: overviews with tables, Insights, dashboards. */
-export function PageWide({ head, bar, children, ...chrome }: PageWideProps): ReactElement {
+export function PageWide({ head, bar, aside, children, ...chrome }: PageWideProps): ReactElement {
   return (
     <Frame {...chrome}>
       <HeadAndContent layout="wide" head={head} bar={bar}>
-        {children}
+        {aside ? (
+          <div className={pageStyles.withAside}>
+            <div className={pageStyles.beside}>{children}</div>
+            <div className={pageStyles.aside}>{aside}</div>
+          </div>
+        ) : (
+          children
+        )}
       </HeadAndContent>
     </Frame>
   );

@@ -11,7 +11,13 @@ const side = style([
 export const controlsRowStyles = {
   row: style([
     resetStyles.box,
-    layered({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: vars.space[2] }),
+    layered({
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: vars.space[2],
+      minHeight: '2.25rem',
+    }),
   ]),
 
   leading: side,

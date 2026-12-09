@@ -96,6 +96,34 @@ export const pageStyles = {
 
   content: style([resetStyles.box, layered({ ...stack, gap: vars.space[12] })]),
 
+  withAside: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      alignItems: 'flex-start',
+      gap: vars.space[8],
+      '@container': {
+        '(max-width: 50rem)': { flexDirection: 'column', alignItems: 'stretch' },
+      },
+    }),
+  ]),
+  beside: style([
+    resetStyles.box,
+    layered({ ...stack, flex: 1, gap: vars.space[12], minWidth: 0 }),
+  ]),
+  aside: style([
+    resetStyles.box,
+    layered({
+      ...stack,
+      flex: 'none',
+      gap: vars.space[6],
+      width: '18.8125rem',
+      '@container': {
+        '(max-width: 50rem)': { width: 'auto' },
+      },
+    }),
+  ]),
+
   /** The reading column and its notes, kept together when the window is wider than the design. */
   articleColumns: style([
     resetStyles.box,

@@ -1,3 +1,4 @@
+export { AboutTicket, type AboutTicketProps } from './components/blocks/support/about-ticket';
 export {
   AccessList,
   type AccessGrant,
@@ -108,6 +109,10 @@ export {
   type MembersBlockLabels,
   type MembersBlockProps,
 } from './components/blocks/membership/members-block';
+export {
+  NewTicketForm,
+  type NewTicketFormProps,
+} from './components/forms/new-ticket-form/new-ticket-form';
 export {
   OrganizationProjects,
   type OrganizationProject,
@@ -237,6 +242,22 @@ export {
   type SignUpValues,
 } from './components/blocks/entry/sign-up-block';
 export { SsoBlock, type SsoBlockProps } from './components/blocks/entry/sso-block';
+export {
+  SupportMessage,
+  type SupportMessageProps,
+} from './components/blocks/support/support-message';
+export {
+  TicketsBlock,
+  type TicketRow,
+  type TicketsBlockLabels,
+  type TicketsBlockProps,
+} from './components/blocks/support/tickets-block';
+export {
+  TicketThread,
+  type TicketMessage,
+  type TicketThreadLabels,
+  type TicketThreadProps,
+} from './components/blocks/support/ticket-thread';
 export {
   TokenCreatedForm,
   type TokenCreatedFormProps,
