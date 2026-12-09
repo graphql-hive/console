@@ -1,0 +1,68 @@
+import type { ReactElement } from 'react';
+import { Icon, Menu } from '@graphql-hive/honeycomb-primitives';
+import { inputStyles } from '@graphql-hive/honeycomb-primitives/components/primitives/input/input.css';
+import { selectStyles } from './select.css';
+
+export type MultiSelectProps = {
+  /** The picked options' values. None picked means all of them. */
+  value: readonly string[];
+  // Written as a method so a handler that takes narrower values than `string` still fits.
+  onValueChange(value: readonly string[]): void;
+  options: readonly { value: string; label: string; disabled?: boolean }[];
+  /** The first row, which stands for every option, now and later: "All projects". */
+  allLabel: string;
+  /** What the closed field reads: "All projects", "graphql-hive, 2 more". */
+  display: string;
+  disabled?: boolean;
+  /** Names the field for assistive technology. In a Field, repeat the Field's label. */
+  'aria-label': string;
+};
+
+/**
+ * A field that picks all or some of a list from a menu of checkboxes as wide as the field. Ticking
+ * the first row clears the rest, and ticking any other unticks it. The menu stays open.
+ */
+export function MultiSelect({
+  value,
+  onValueChange,
+  options,
+  allLabel,
+  display,
+  disabled,
+  'aria-label': label,
+}: MultiSelectProps): ReactElement {
+  return (
+    <Menu
+      trigger={
+        <button
+          type="button"
+          className={`${inputStyles.field({ lines: 'one' })} ${selectStyles.trigger}`}
+          aria-label={`${label}: ${display}`}
+          disabled={disabled}
+        >
+          <span className={selectStyles.value}>{display}</span>
+          <Icon name="caret-down" />
+        </button>
+      }
+      items={[
+        {
+          type: 'checkbox',
+          label: allLabel,
+          checked: value.length === 0,
+          onCheckedChange: () => onValueChange([]),
+        },
+        { type: 'divider' },
+        ...options.map(option => ({
+          type: 'checkbox' as const,
+          label: option.label,
+          disabled: option.disabled,
+          checked: value.includes(option.value),
+          onCheckedChange: (checked: boolean) =>
+            onValueChange(
+              checked ? [...value, option.value] : value.filter(picked => picked !== option.value),
+            ),
+        })),
+      ]}
+    />
+  );
+}

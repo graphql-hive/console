@@ -60,6 +60,17 @@ export {
   AccessFinder,
   type AccessFinderProps,
 } from './components/forms/access-finder/access-finder';
+export { ChannelForm, type ChannelFormProps } from './components/forms/channel-form/channel-form';
+export {
+  ChannelManage,
+  type ChannelManageProps,
+} from './components/blocks/notifications/channel-manage';
+export {
+  ChannelsBlock,
+  type ChannelRow,
+  type ChannelsBlockLabels,
+  type ChannelsBlockProps,
+} from './components/blocks/notifications/channels-block';
 export { ConfirmForm, type ConfirmFormProps } from './components/forms/confirm-form/confirm-form';
 export {
   CreateOrganizationForm,
@@ -71,10 +82,17 @@ export {
   type CreateProjectValues,
 } from './components/forms/create-project-form/create-project-form';
 export {
+  DeliveriesBlock,
+  type DeliveriesBlockLabels,
+  type DeliveriesBlockProps,
+  type DeliveryRow,
+} from './components/blocks/notifications/deliveries-block';
+export {
   EntryNoticeBlock,
   type EntryNoticeBlockProps,
 } from './components/blocks/entry/entry-notice-block';
 export type { EntryProvider } from './components/blocks/entry/entry-form';
+export { FactsBlock, type FactsBlockProps } from './components/blocks/facts-block/facts-block';
 export {
   GroupsBlock,
   type GroupEntry,
@@ -109,6 +127,7 @@ export {
   type MembersBlockLabels,
   type MembersBlockProps,
 } from './components/blocks/membership/members-block';
+export { MultiSelect, type MultiSelectProps } from './components/forms/select/multi-select';
 export {
   NewTicketForm,
   type NewTicketFormProps,
@@ -241,6 +260,10 @@ export {
   type SignUpBlockProps,
   type SignUpValues,
 } from './components/blocks/entry/sign-up-block';
+export {
+  SlackConnection,
+  type SlackConnectionProps,
+} from './components/blocks/notifications/slack-connection';
 export { SsoBlock, type SsoBlockProps } from './components/blocks/entry/sso-block';
 export {
   SupportMessage,

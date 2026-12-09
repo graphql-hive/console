@@ -1,4 +1,4 @@
-import { typography, vars } from '@graphql-hive/design-tokens';
+import { vars } from '@graphql-hive/design-tokens';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
@@ -26,8 +26,4 @@ export const supportStyles = {
   reply: style([resetStyles.box, layered({ ...column, gap: vars.space[3] })]),
 
   actions: style([resetStyles.box, layered({ display: 'flex', gap: vars.space[2] })]),
-
-  about: style([resetStyles.box, layered({ ...column, gap: vars.space[2.5] })]),
-
-  note: style([resetStyles.box, layered({ ...typography.bodyDense, color: vars.text.secondary })]),
 };

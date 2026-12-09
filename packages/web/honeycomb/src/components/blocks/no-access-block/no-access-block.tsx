@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { BlockMessage } from '../block-message/block-message';
 import { Block, type BlockProps } from '../block/block';
+import { noAccessBlockStyles } from './no-access-block.css';
 
 export type NoAccessBlockLabels = {
   /** What the person can't reach: "Manage subscription". */
@@ -24,7 +25,9 @@ export function NoAccessBlock({
 }: NoAccessBlockProps): ReactElement {
   return (
     <Block {...style} variant={variant} label={labels.title}>
-      <BlockMessage kind="no-access">{labels.message}</BlockMessage>
+      <div className={noAccessBlockStyles.message}>
+        <BlockMessage kind="no-access">{labels.message}</BlockMessage>
+      </div>
     </Block>
   );
 }
