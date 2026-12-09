@@ -108,6 +108,12 @@ export {
   type SettingsActionBlockProps,
 } from './components/blocks/settings/settings-action-block';
 export {
+  TokensBlock,
+  type TokenRow,
+  type TokensBlockLabels,
+  type TokensBlockProps,
+} from './components/blocks/tokens/tokens-block';
+export {
   SlugBlock,
   type SlugBlockLabels,
   type SlugBlockProps,

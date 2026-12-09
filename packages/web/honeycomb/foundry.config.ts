@@ -188,6 +188,7 @@ export default defineConfig({
         { label: 'SlugBlock' },
         { label: 'IdBlock' },
         { label: 'SettingsActionBlock' },
+        { label: 'TokensBlock' },
       ],
     },
     {

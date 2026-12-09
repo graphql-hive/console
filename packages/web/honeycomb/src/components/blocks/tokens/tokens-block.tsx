@@ -1,0 +1,145 @@
+import type { ReactElement, ReactNode } from 'react';
+import { Banner, Tag, type ButtonAction, type TagProps } from '@graphql-hive/honeycomb-primitives';
+import { Table, type TableColumn } from '../../data/table/table';
+import { FilterRow, type FilterRowProps } from '../../filters/filter-row/filter-row';
+import { EmptyState } from '../../layouts/empty-state/empty-state';
+import { Block, type BlockProps } from '../block/block';
+import { tokensBlockStyles } from './tokens-block.css';
+
+export type TokenRow = {
+  id: string;
+  /** What the token is for: "CI publish". */
+  title: string;
+  /** What it can reach, on the organization's list: "Organization", "Project · graphql-hive". */
+  scope?: { label: string; tone?: TagProps['tone'] };
+  /** The start of the token, the rest hidden: "hvo1/8fK2aQ••••". */
+  token: string;
+  /** When it stops working: "Never", "1 Mar 2027", "Expired 12 Nov". */
+  expires: string;
+  /** Draws `expires` as a problem. */
+  expired?: boolean;
+  /** Revoke, or Delete once it has expired. */
+  action?: ButtonAction;
+};
+
+export type TokensBlockLabels = {
+  /** The block's name: "Tokens". */
+  title: string;
+  columns: { title: string; scope: string; token: string; expires: string; action: string };
+  empty: { title: string; body: ReactNode; action: string };
+  /** Under the headings while the list loads: "Loading tokens…" */
+  loading: string;
+  /** What went wrong and what it didn't touch. */
+  error: ReactNode;
+  retry: string;
+};
+
+export type TokensBlockProps = Pick<BlockProps, 'variant' | 'onVariantChange' | 'styleLabels'> & {
+  /** `organization` lists every token with what it can reach; `project` lists the project's own. */
+  scope: 'organization' | 'project';
+  state?: 'list' | 'empty' | 'loading' | 'error';
+  tokens: readonly TokenRow[];
+  /** How many tokens there are, in a chip after the name. */
+  count?: ReactNode;
+  /** The Filter button and its chips, over the organization's list. */
+  filter?: FilterRowProps;
+  /** A line under the list, such as where the organization's tokens are. */
+  note?: ReactNode;
+  /** Starts a new token, from the empty list. */
+  onCreate: () => void;
+  onRetry: () => void;
+  labels: TokensBlockLabels;
+};
+
+function columns(
+  scope: TokensBlockProps['scope'],
+  labels: TokensBlockLabels['columns'],
+): TableColumn<TokenRow>[] {
+  const wide = scope === 'project';
+  return [
+    {
+      key: 'title',
+      header: labels.title,
+      kind: 'custom',
+      render: row => <span className={tokensBlockStyles.title}>{row.title}</span>,
+    },
+    ...(wide
+      ? []
+      : [
+          {
+            key: 'scope',
+            header: labels.scope,
+            width: 190,
+            kind: 'custom',
+            render: row => (row.scope ? <Tag tone={row.scope.tone}>{row.scope.label}</Tag> : null),
+          } satisfies TableColumn<TokenRow>,
+        ]),
+    {
+      key: 'token',
+      header: labels.token,
+      width: wide ? 170 : 150,
+      font: 'code',
+      tone: 'secondary',
+      value: row => row.token,
+    },
+    {
+      key: 'expires',
+      header: labels.expires,
+      width: wide ? 130 : 110,
+      tone: row => (row.expired ? 'danger' : 'secondary'),
+      value: row => row.expires,
+    },
+    { key: 'action', header: labels.action, width: 84, kind: 'action', action: row => row.action },
+  ];
+}
+
+/**
+ * Figma's Tokens block: the access tokens of an organization or a project. A failed load takes
+ * the whole block's place with a Banner, since nothing about the list can be trusted then.
+ */
+export function TokensBlock({
+  scope,
+  state = 'list',
+  tokens,
+  count,
+  filter,
+  note,
+  onCreate,
+  onRetry,
+  labels,
+  ...style
+}: TokensBlockProps): ReactElement {
+  if (state === 'error') {
+    return (
+      <Banner tone="danger" action={{ label: labels.retry, onClick: onRetry }}>
+        {labels.error}
+      </Banner>
+    );
+  }
+  return (
+    <Block {...style} label={labels.title} count={state === 'list' ? count : undefined}>
+      <div className={tokensBlockStyles.content}>
+        {filter ? <FilterRow {...filter} /> : null}
+        {state === 'empty' ? (
+          <EmptyState
+            size="block"
+            title={labels.empty.title}
+            action={{ label: labels.empty.action, onClick: onCreate }}
+          >
+            {labels.empty.body}
+          </EmptyState>
+        ) : (
+          <Table
+            label={labels.title}
+            density="comfortable"
+            columns={columns(scope, labels.columns)}
+            rows={state === 'loading' ? [] : tokens}
+            rowKey={row => row.id}
+            empty={state === 'loading' ? { message: labels.loading } : undefined}
+          />
+        )}
+        {note ? <p className={tokensBlockStyles.note}>{note}</p> : null}
+      </div>
+    </Block>
+  );
+}
