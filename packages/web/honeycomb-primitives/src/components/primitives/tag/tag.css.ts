@@ -1,6 +1,10 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
+import { edge } from '../../../styles/edge';
+import { focusRing } from '../../../styles/focus';
 import { layered } from '../../../styles/layered';
+import { transition } from '../../../styles/motion';
 import { resetStyles } from '../../../styles/reset.css';
 
 const tone = (background: string, color: string) => layered({ background, color });
@@ -31,6 +35,46 @@ export const tagStyles = {
         true: layered(typography.codeSmall),
         false: layered(typography.tag),
       },
+      removable: {
+        // The x is 16px around a 12px icon, so the gap and the end padding give up 2px each.
+        true: layered({
+          gap: vars.space[0.5],
+          paddingInlineEnd: vars.space[1],
+          boxShadow: edge(vars.border.default),
+        }),
+        false: {},
+      },
     },
+    compoundVariants: [
+      {
+        variants: { tone: 'neutral', removable: true },
+        style: layered({ color: vars.text.primary }),
+      },
+    ],
   }),
+
+  // Figma draws the x at rest only. The hover color and the focus ring stand in until it draws them.
+  remove: style([
+    resetStyles.box,
+    layered({
+      ...focusRing,
+      ...transition('color'),
+      display: 'inline-flex',
+      flex: 'none',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: '1rem',
+      height: '1rem',
+      padding: 0,
+      border: 0,
+      borderRadius: vars.radius.xs,
+      background: 'none',
+      color: vars.text.secondary,
+      cursor: 'pointer',
+      selectors: {
+        ...focusRing.selectors,
+        '&:hover': { color: vars.text.primary },
+      },
+    }),
+  ]),
 };

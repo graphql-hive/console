@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { iconNames, Tag } from '@graphql-hive/honeycomb-primitives';
 import { Row } from '../../layouts/row/row';
@@ -52,3 +53,24 @@ export const WithIconAndMono = createPreview(() => (
     </Row>
   </div>
 ));
+
+/** Figma's RemovableTag: the values of a field that takes several, each removed with its x. */
+export const Removable = createPreview(() => {
+  const [tags, setTags] = useState(['public', 'partner', 'internal-only-do-not-expose']);
+  return (
+    <div className={foundationsStyles.page}>
+      <Row gap={2}>
+        {tags.map(tag => (
+          <Tag
+            key={tag}
+            mono
+            removeLabel={`Remove ${tag}`}
+            onRemove={() => setTags(tags.filter(other => other !== tag))}
+          >
+            {tag}
+          </Tag>
+        ))}
+      </Row>
+    </div>
+  );
+});

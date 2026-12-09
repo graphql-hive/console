@@ -8,15 +8,39 @@ export type TagProps = {
   icon?: IconName;
   /** Sets the label in the mono face, for hashes and IDs. */
   mono?: boolean;
+  /**
+   * Makes the tag a value that can be taken out of a field: an x after the label that calls this.
+   * Needs `removeLabel`.
+   */
+  onRemove?: () => void;
+  /** Names the x for assistive technology: "Remove public". */
+  removeLabel?: string;
   children: ReactNode;
 };
 
 /** A small label on a fill. For a state with a meaning, use Status. */
-export function Tag({ tone = 'neutral', icon, mono = false, children }: TagProps): ReactElement {
+export function Tag({
+  tone = 'neutral',
+  icon,
+  mono = false,
+  onRemove,
+  removeLabel,
+  children,
+}: TagProps): ReactElement {
   return (
-    <span className={tagStyles.tag({ tone, mono })}>
+    <span className={tagStyles.tag({ tone, mono, removable: onRemove !== undefined })}>
       {icon ? <Icon name={icon} size={12} /> : null}
       {children}
+      {onRemove ? (
+        <button
+          type="button"
+          className={tagStyles.remove}
+          aria-label={removeLabel}
+          onClick={onRemove}
+        >
+          <Icon name="x" size={12} />
+        </button>
+      ) : null}
     </span>
   );
 }
