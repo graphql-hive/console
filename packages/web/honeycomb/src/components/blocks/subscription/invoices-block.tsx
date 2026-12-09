@@ -34,6 +34,8 @@ export type InvoicesBlockLabels = DataBlockLabels & {
 export type InvoicesBlockProps = DataBlockOptions & {
   state?: DataBlockState;
   invoices: readonly InvoiceRow[];
+  /** How many there are in all, when only some are listed. The head counts these. */
+  count?: number;
   /** Why there are none: a trial that hasn't ended, or a plan that is never invoiced. */
   empty?: ReactNode;
   /** The count and the way to more, under the last invoice. */
@@ -93,6 +95,7 @@ const columns = (labels: InvoicesBlockLabels): TableColumn<InvoiceRow>[] => [
 export function InvoicesBlock({
   state = 'populated',
   invoices,
+  count = invoices.length,
   empty,
   footer,
   labels,
@@ -105,7 +108,7 @@ export function InvoicesBlock({
       {...options}
       variant={variant}
       label={labels.title}
-      count={state === 'populated' && !none ? invoices.length : undefined}
+      count={state === 'populated' && !none ? count : undefined}
       state={state}
       labels={labels}
       skeleton="rows"

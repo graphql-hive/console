@@ -227,6 +227,7 @@ function SubscriptionLeaf({ at }: { at: At }): ReactElement {
       state={state(at, 'pro', 'loading', 'couldn’t load')}
       usage="this month"
       dialog="none"
+      moreInvoices
       onManage={() => void navigate({ to: managePath })}
     />
   );

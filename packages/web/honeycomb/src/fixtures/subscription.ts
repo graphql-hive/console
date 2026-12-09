@@ -115,7 +115,7 @@ const stat = (label: string, value: string, change: string, caption: string): St
 /** Figma's Plan block: four stats for each plan. */
 export const planStats = {
   pro: [
-    stat('Plan', 'Pro', '$110.00 a month', 'base price and 10M operations'),
+    stat('Plan', 'Pro', '$110.00 a month', 'base price, 10M operations'),
     stat('Next invoice', '$110.00', '1 Dec 2026', 'charged to Visa ending 4242'),
     stat('Operations limit', '10M', 'a month', 'the reserved volume'),
     stat('Retention', '90 days', 'of usage data', 'set by the plan'),
@@ -186,6 +186,20 @@ export const invoices: InvoiceRow[] = [
   invoice('1 Sep 2026', '1 to 31 Aug 2026', '$90.00'),
   invoice('1 Aug 2026', '1 to 31 Jul 2026', '$60.00'),
   invoice('1 Jul 2026', '1 to 30 Jun 2026', '$60.00'),
+];
+
+/** Every invoice acme has, for a list that shows five at a time. */
+export const allInvoices: InvoiceRow[] = [
+  ...invoices,
+  invoice('1 Jun 2026', '1 to 31 May 2026', '$60.00'),
+  invoice('1 May 2026', '1 to 30 Apr 2026', '$60.00'),
+  invoice('1 Apr 2026', '1 to 31 Mar 2026', '$40.00'),
+  invoice('1 Mar 2026', '1 to 28 Feb 2026', '$40.00'),
+  invoice('1 Feb 2026', '1 to 31 Jan 2026', '$40.00'),
+  invoice('1 Jan 2026', '1 to 31 Dec 2025', '$20.00'),
+  invoice('1 Dec 2025', '1 to 30 Nov 2025', '$20.00'),
+  invoice('1 Nov 2025', '1 to 31 Oct 2025', '$20.00'),
+  invoice('1 Oct 2025', '1 to 30 Sep 2025', '$20.00'),
 ];
 
 export const invoicesPaymentFailed: InvoiceRow[] = invoices.map((row, index) =>
@@ -276,6 +290,8 @@ export const subscription = {
   invoices: {
     trial: `No invoices yet. The first one is issued when the free trial ends, on ${trialEnds}.`,
     hobby: 'Hobby is free, so there are no invoices.',
+    showing: (shown: number, total: number) => `Showing ${shown} of ${total}`,
+    loadMore: 'Load more',
   },
   payment: {
     title: 'Payment method',
@@ -334,6 +350,7 @@ export const subscription = {
     discountError: 'This code isn’t valid or has expired.',
     /** The code Figma's state has typed, which the stand-in turns down. */
     discountBad: 'LAUNCH50',
+    sending: { upgrade: 'Upgrading…', volume: 'Updating…', downgrade: 'Downgrading…' },
     submit: {
       upgrade: 'Upgrade to Pro',
       volume: 'Update volume',

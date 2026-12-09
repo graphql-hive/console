@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Input } from '@graphql-hive/honeycomb-primitives';
 import type { CardFieldProps } from '../components/forms/manage-subscription-form/card-field';
 import type { ManageSubscriptionFormProps } from '../components/forms/manage-subscription-form/manage-subscription-form';
@@ -27,6 +27,7 @@ export const manageSubscriptionPresets = [
   'card details not accepted',
   'discount code not valid',
   'upgrade failed',
+  'upgrading',
   'on pro',
   'change volume',
   'volume not valid',
@@ -53,6 +54,7 @@ const starts: Record<
     discount: text.discountBad,
   },
   'upgrade failed': { current: 'hobby', plan: 'pro', card: cardText.good },
+  upgrading: { current: 'hobby', plan: 'pro', card: cardText.good },
   'on pro': { current: 'pro', plan: 'pro' },
   'change volume': { current: 'pro', plan: 'pro', typed: '25M' },
   'volume not valid': { current: 'pro', plan: 'pro', typed: '25 million' },
@@ -107,7 +109,7 @@ export function useCardField(start = '', turnedDown = false): CardFieldProps & {
  */
 export function useManageSubscriptionForm(options: Options): {
   form: ManageSubscriptionFormProps;
-  confirm: { open: boolean; onClose: () => void; onConfirm: () => void };
+  confirm: { open: boolean; busy: boolean; onClose: () => void; onConfirm: () => void };
 } {
   const start = starts[options.preset];
   const typedStart = start.typed ?? formatVolume(reservedVolume);
@@ -118,6 +120,17 @@ export function useManageSubscriptionForm(options: Options): {
   const [discountChecked, setDiscountChecked] = useState(start.discount !== undefined);
   const [fails, setFails] = useState(options.preset === 'upgrade failed');
   const [confirming, setConfirming] = useState(false);
+  // The `upgrading` state stays on its way, so the sending look can be studied.
+  const [busy, setBusy] = useState(options.preset === 'upgrading');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const send = (answer: () => void) => {
+    setBusy(true);
+    timer.current = setTimeout(() => {
+      setBusy(false);
+      answer();
+    }, 900);
+  };
   const card = useCardField(start.card, options.preset === 'card details not accepted');
 
   const { current } = start;
@@ -127,6 +140,7 @@ export function useManageSubscriptionForm(options: Options): {
   const cancel = {
     label: subscription.cancel,
     variant: 'secondary',
+    disabled: busy,
     onClick: options.onCancel,
   } as const;
   const contact = { label: text.submit.contact, onClick: options.onContact } as const;
@@ -142,7 +156,7 @@ export function useManageSubscriptionForm(options: Options): {
     plan: {
       label: text.plan,
       value: plan,
-      onValueChange: value => setPlan(value as Plan),
+      onValueChange: value => (busy ? undefined : setPlan(value as Plan)),
       options: planOptions.map(option => ({ ...option, disabled: contract })),
       current,
       help: current === 'hobby' && plan === 'hobby' ? text.onHobby : undefined,
@@ -156,6 +170,9 @@ export function useManageSubscriptionForm(options: Options): {
             label: text.volume,
             value: volume,
             onValueChange: next => {
+              if (busy) {
+                return;
+              }
               setVolume(next);
               setTyped(formatVolume(next));
             },
@@ -164,6 +181,9 @@ export function useManageSubscriptionForm(options: Options): {
               label: text.volumeField,
               value: typed,
               onValueChange: next => {
+                if (busy) {
+                  return;
+                }
                 setTyped(next);
                 const read = parseVolume(next);
                 if (read !== undefined) {
@@ -222,17 +242,31 @@ export function useManageSubscriptionForm(options: Options): {
       : plan === 'enterprise'
         ? [cancel, contact]
         : upgrading
-          ? [cancel, { label: text.submit.upgrade, submit: true }]
+          ? [
+              cancel,
+              {
+                label: busy ? text.sending.upgrade : text.submit.upgrade,
+                submit: true,
+                disabled: busy,
+              },
+            ]
           : onPro
             ? [
                 cancel,
-                { label: text.submit.volume, submit: true, disabled: !changed || typedWrong },
+                {
+                  label: busy ? text.sending.volume : text.submit.volume,
+                  submit: true,
+                  disabled: busy || !changed || typedWrong,
+                },
               ]
             : downgrading
               ? [cancel, { label: text.submit.downgrade, submit: true, variant: 'danger' }]
               : undefined,
     labels: { ...priceTableLabels, current: text.current },
     onSubmit: () => {
+      if (busy) {
+        return;
+      }
       if (upgrading) {
         setDiscountChecked(true);
         if (discount.trim() === text.discountBad) {
@@ -240,12 +274,12 @@ export function useManageSubscriptionForm(options: Options): {
         }
         if (fails) {
           setFails(false);
-          options.onUpgradeFailed();
+          send(options.onUpgradeFailed);
           return;
         }
-        options.onUpgraded();
+        send(options.onUpgraded);
       } else if (onPro && changed && !typedWrong) {
-        options.onVolumeUpdated(volume);
+        send(() => options.onVolumeUpdated(volume));
       } else if (downgrading) {
         setConfirming(true);
       }
@@ -256,11 +290,13 @@ export function useManageSubscriptionForm(options: Options): {
     form,
     confirm: {
       open: confirming,
+      busy,
       onClose: () => setConfirming(false),
-      onConfirm: () => {
-        setConfirming(false);
-        options.onDowngraded();
-      },
+      onConfirm: () =>
+        send(() => {
+          setConfirming(false);
+          options.onDowngraded();
+        }),
     },
   };
 }

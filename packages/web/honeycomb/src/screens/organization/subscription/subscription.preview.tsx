@@ -18,6 +18,7 @@ import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { noAccessBlockLabels, toastLabels } from '../../../fixtures/labels';
 import {
+  allInvoices,
   invoices,
   invoicesBlockLabels,
   invoicesPaymentFailed,
@@ -61,7 +62,12 @@ const dialogs = [
 
 type State = (typeof states)[number];
 type DialogName = (typeof dialogs)[number];
-type Values = { state: State; usage: (typeof views)[number]; dialog: DialogName };
+type Values = {
+  state: State;
+  usage: (typeof views)[number];
+  dialog: DialogName;
+  moreInvoices: boolean;
+};
 
 const text = subscription;
 const pay = text.payment;
@@ -111,6 +117,7 @@ export function Subscription({
   state,
   usage,
   dialog,
+  moreInvoices,
   onManage,
 }: Values & { onManage?: () => void }): ReactElement {
   const toasts = useToast();
@@ -118,6 +125,8 @@ export function Subscription({
   const [view, setView] = useState<UsageBlockView>(usage === 'this month' ? 'month' : 'months');
   const [changing, setChanging] = useState(dialog !== 'none');
   const [card, setCard] = useState<keyof typeof pay.cards>('visa');
+  const [shown, setShown] = useState(invoices.length);
+  const paged = moreInvoices && state !== 'payment rejected';
 
   const failed = state === 'couldn’t load' && !retried;
   const loading = state === 'loading';
@@ -245,7 +254,27 @@ export function Subscription({
                       ? []
                       : state === 'payment rejected'
                         ? invoicesPaymentFailed
-                        : invoices
+                        : paged
+                          ? allInvoices.slice(0, shown)
+                          : invoices
+                  }
+                  count={plan === 'pro' && paged ? allInvoices.length : undefined}
+                  footer={
+                    plan === 'pro' && paged
+                      ? {
+                          text: text.invoices.showing(
+                            Math.min(shown, allInvoices.length),
+                            allInvoices.length,
+                          ),
+                          action:
+                            shown < allInvoices.length
+                              ? {
+                                  label: text.invoices.loadMore,
+                                  onClick: () => setShown(shown + invoices.length),
+                                }
+                              : undefined,
+                        }
+                      : undefined
                   }
                   empty={plan === 'hobby' ? text.invoices.hobby : text.invoices.trial}
                   labels={invoicesBlockLabels}
@@ -288,10 +317,14 @@ export const SubscriptionScreen = createPreview({
     state: { type: 'radio', options: states, default: 'pro' },
     usage: { type: 'radio', options: views, default: 'this month' },
     dialog: { type: 'radio', options: dialogs, default: 'none' },
+    moreInvoices: { type: 'boolean', default: false },
   }),
   render: values => (
     <ToastProvider labels={toastLabels}>
-      <Subscription key={`${values.state} ${values.usage} ${values.dialog}`} {...values} />
+      <Subscription
+        key={`${values.state} ${values.usage} ${values.dialog} ${values.moreInvoices}`}
+        {...values}
+      />
     </ToastProvider>
   ),
 });

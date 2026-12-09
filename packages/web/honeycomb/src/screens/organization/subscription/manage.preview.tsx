@@ -2,6 +2,7 @@ import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { DataBlock } from '../../../components/blocks/block/data-block';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
+import { Dialog } from '../../../components/floating/dialog/dialog';
 import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { ManageSubscriptionForm } from '../../../components/forms/manage-subscription-form/manage-subscription-form';
 import { MarginNote } from '../../../components/layouts/margin-note/margin-note';
@@ -15,7 +16,6 @@ import {
   type ManageSubscriptionPreset,
 } from '../../../fixtures/use-manage-subscription-form';
 import { FixtureShell, type FixtureLink } from '../../fixture-shell';
-import { ConfirmDialog } from '../settings/settings-state';
 
 export const nav: NavPath = 'Screens/Organization/ManageSubscription';
 
@@ -48,14 +48,28 @@ function Fields({ preset, onLeave }: FieldsProps): ReactElement {
   return (
     <>
       <ManageSubscriptionForm {...form} />
-      <ConfirmDialog
+      <Dialog
         open={confirm.open}
+        alert
+        onOpenChange={next => (next || confirm.busy ? undefined : confirm.onClose())}
         title={text.confirm.title}
-        body={text.confirm.body}
-        submit={text.submit.downgrade}
-        onClose={confirm.onClose}
-        onConfirm={confirm.onConfirm}
-      />
+        actions={[
+          {
+            label: subscription.cancel,
+            variant: 'secondary',
+            disabled: confirm.busy,
+            onClick: confirm.onClose,
+          },
+          {
+            label: confirm.busy ? text.sending.downgrade : text.submit.downgrade,
+            variant: 'danger',
+            disabled: confirm.busy,
+            onClick: confirm.onConfirm,
+          },
+        ]}
+      >
+        {text.confirm.body}
+      </Dialog>
     </>
   );
 }
