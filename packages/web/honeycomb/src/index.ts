@@ -340,6 +340,12 @@ export {
   type PageRailProps,
   type PageWideProps,
 } from './components/layouts/page/page';
+export {
+  NotHere,
+  type NotHereAction,
+  type NotHereErrorId,
+  type NotHereProps,
+} from './components/layouts/not-here/not-here';
 export { PageHead, type PageHeadProps } from './components/layouts/page-head/page-head';
 export {
   PageToolbar,

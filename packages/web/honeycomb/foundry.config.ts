@@ -29,6 +29,7 @@ export default defineConfig({
         { label: 'PageHead' },
         { label: 'ControlsRow' },
         { label: 'EmptyState' },
+        { label: 'NotHere' },
         { label: 'Shell' },
         { label: 'PageLayouts' },
       ],
@@ -190,6 +191,7 @@ export default defineConfig({
       children: [
         { label: 'Organization', children: [{ label: 'Dashboard' }] },
         { label: 'Target', children: [{ label: 'Insights' }] },
+        { label: 'NotHere' },
       ],
     },
   ],

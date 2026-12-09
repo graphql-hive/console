@@ -27,6 +27,7 @@ import { contexts, links, organizations, user } from '../fixtures/account';
 import { activityFor, attentionCount, destinations } from '../fixtures/activity';
 import {
   activityPanelLabels,
+  chooseOrganizationLabel,
   commandMenuLabels,
   feedbackFormLabels,
   feedbackTitle,
@@ -52,6 +53,11 @@ type FixtureShellProps = {
   startOn?: Location;
   /** Marks unseen activity on the bell. */
   unseen?: boolean;
+  /**
+   * The address names an organization that isn't there. The Header asks for one, and there is no
+   * Sidebar, pins, bell or page toolbar.
+   */
+  noOrganization?: boolean;
   /** The page's main action, in the PageToolbar. */
   action?: PageToolbarProps['action'];
   /** A second page action before the main one, such as Edit layout. */
@@ -63,7 +69,11 @@ type FixtureShellProps = {
 };
 
 /** The Header, Sidebar and PageToolbar on fixture data, to spread onto a page layout. */
-export type FixtureChrome = { header: ReactElement; sidebar: ReactElement; toolbar: ReactElement };
+export type FixtureChrome = {
+  header: ReactElement;
+  sidebar?: ReactElement;
+  toolbar?: ReactElement;
+};
 
 const start = (scope: Scope): Partial<NavigatorPlace> =>
   scope === 'organization' ? {} : contexts[scope];
@@ -73,6 +83,7 @@ export function FixtureShell({
   scope,
   startOn,
   unseen = false,
+  noOrganization = false,
   action,
   secondaryAction,
   modeActions,
@@ -164,7 +175,9 @@ export function FixtureShell({
         <Navigator
           labels={navigatorLabels}
           trigger={
-            place.project ? (
+            noOrganization ? (
+              <ContextButton icon={contexts.organization.icon} project={chooseOrganizationLabel} />
+            ) : place.project ? (
               <ContextButton
                 project={place.project}
                 target={place.target}
@@ -217,14 +230,16 @@ export function FixtureShell({
         />
       }
       pins={
-        <Button
-          iconOnly
-          variant="ghost"
-          size="sm"
-          icon="push-pin"
-          label="Pins"
-          onClick={openPins}
-        />
+        noOrganization ? undefined : (
+          <Button
+            iconOnly
+            variant="ghost"
+            size="sm"
+            icon="push-pin"
+            label="Pins"
+            onClick={openPins}
+          />
+        )
       }
       search={
         <SearchTrigger keys={['⌘', 'K']} onClick={() => openSearch()}>
@@ -254,42 +269,44 @@ export function FixtureShell({
           `https://example.com/issues/new?${new URLSearchParams({ labels: kind, body: message })}`
         }
       />
-      <ActivityPanel
-        labels={activityPanelLabels}
-        trigger={
-          <Button
-            iconOnly
-            variant="ghost"
-            size="sm"
-            icon="bell"
-            label={dot ? 'Activity, new entries' : 'Activity'}
-            dot={dot}
-          />
-        }
-        sideOffset={headerOffset.sm}
-        // Lines the panel's end up with the avatar's, the end of the header.
-        alignOffset={-(space[7] + space[3])}
-        onOpenChange={open => {
-          if (open) {
-            setDot(false);
+      {noOrganization ? null : (
+        <ActivityPanel
+          labels={activityPanelLabels}
+          trigger={
+            <Button
+              iconOnly
+              variant="ghost"
+              size="sm"
+              icon="bell"
+              label={dot ? 'Activity, new entries' : 'Activity'}
+              dot={dot}
+            />
           }
-        }}
-        organization={organization}
-        filter={filter}
-        onFilterChange={setFilter}
-        attention={quiet ? undefined : attentionCount}
-        now={quiet ? [] : activity.now}
-        groups={quiet ? [] : activity.groups}
-        onOpenEntry={entry => {
-          const to = destinations[entry.id];
-          if (to) {
-            goTo(to);
-          }
-        }}
-        onMarkAllSeen={() => setSeen(true)}
-        onSettings={noop}
-        whatsNew={{ href: '#whats-new' }}
-      />
+          sideOffset={headerOffset.sm}
+          // Lines the panel's end up with the avatar's, the end of the header.
+          alignOffset={-(space[7] + space[3])}
+          onOpenChange={open => {
+            if (open) {
+              setDot(false);
+            }
+          }}
+          organization={organization}
+          filter={filter}
+          onFilterChange={setFilter}
+          attention={quiet ? undefined : attentionCount}
+          now={quiet ? [] : activity.now}
+          groups={quiet ? [] : activity.groups}
+          onOpenEntry={entry => {
+            const to = destinations[entry.id];
+            if (to) {
+              goTo(to);
+            }
+          }}
+          onMarkAllSeen={() => setSeen(true)}
+          onSettings={noop}
+          whatsNew={{ href: '#whats-new' }}
+        />
+      )}
       <UserMenu
         labels={userMenuLabels}
         trigger={<AvatarButton name={user.name} label="Account" />}
@@ -349,7 +366,7 @@ export function FixtureShell({
 
   return (
     <div className={fixtureShellStyles.shell}>
-      {children({ header, sidebar, toolbar }, location, here)}
+      {children(noOrganization ? { header } : { header, sidebar, toolbar }, location, here)}
       <CommandMenu
         labels={commandMenuLabels}
         open={searching}

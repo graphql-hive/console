@@ -29,6 +29,7 @@ export const newLabel = 'New';
 export const closeLabel = 'Close';
 export const clearLabel = 'Clear';
 export const feedbackTitle = 'Feedback';
+export const chooseOrganizationLabel = 'Choose organization';
 
 export const toastLabels: ToastLabels = { region: 'Notifications', dismiss: 'Dismiss' };
 
@@ -397,6 +398,47 @@ export const operationBlockLabels = (title = 'Operation'): OperationBlockLabels 
 export const showMore = {
   showing: (shown: number, total: number) => `Showing ${shown} of ${total}`,
   more: (count: number) => `Show ${count} more`,
+};
+
+/** The wording of Figma's Not here, by kind. */
+export const notHereText = {
+  page: {
+    title: 'This page isn’t here.',
+    lede: 'Nothing lives at this address. The link may be old or mistyped.',
+    actions: ['Go back'],
+  },
+  organization: {
+    title: 'This organization isn’t here.',
+    lede: 'There is no organization called acme-labs, or you aren’t a member of it. Choose one of yours, or ask an owner there to invite you.',
+    actions: ['Switch organization'],
+  },
+  project: {
+    title: 'This project isn’t here.',
+    lede: 'the-guild has no project called checkout, or your role can’t see it. An organization admin can tell you which.',
+    actions: ['All projects'],
+  },
+  target: {
+    title: 'This target isn’t here.',
+    lede: 'graphql-hive has no target called canary, or your role can’t see it. An organization admin can tell you which.',
+    actions: ['Project overview'],
+  },
+  error: {
+    title: 'Something went wrong.',
+    lede: 'This page hit an error and couldn’t finish. The Hive team was told automatically, so there is nothing you need to send.',
+    actions: ['Reload page', 'Contact support', 'Sign out'],
+  },
+  'request failed': {
+    title: 'Something went wrong.',
+    lede: 'Hive couldn’t load this page. The Hive team was told automatically. If you contact support, the error ID lets them find what happened.',
+    actions: ['Try again', 'Open a support ticket', 'Sign out'],
+  },
+} as const;
+
+export const notHereErrorId = {
+  label: 'Error ID',
+  value: '3f9a6c1e-52b7-4d0a-8e41-7c2b9d5f0a16',
+  copy: 'Copy',
+  copied: 'Copied',
 };
 
 /** The wording of Figma's Audit log export panel. */
