@@ -51,7 +51,7 @@ export const Playground = createPreview({
   controls: defineControls({
     state: {
       type: 'radio',
-      options: ['populated', 'loading', 'error', 'empty'],
+      options: ['populated', 'loading', 'error', 'no-access', 'empty'],
       default: 'populated',
     },
   }),
@@ -67,7 +67,11 @@ export const Playground = createPreview({
 /** Figma's Block / Insights / Versions: the block with a count and no grouping. */
 export const WithCount = createPreview({
   controls: defineControls({
-    state: { type: 'radio', options: ['populated', 'loading', 'error'], default: 'populated' },
+    state: {
+      type: 'radio',
+      options: ['populated', 'loading', 'error', 'no-access'],
+      default: 'populated',
+    },
   }),
   render: values => (
     <div className={blockPreviewStyles.page}>

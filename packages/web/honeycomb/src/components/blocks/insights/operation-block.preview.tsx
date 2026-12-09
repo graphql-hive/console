@@ -30,7 +30,11 @@ function Held({
 
 export const Playground = createPreview({
   controls: defineControls({
-    state: { type: 'radio', options: ['populated', 'loading', 'error'], default: 'populated' },
+    state: {
+      type: 'radio',
+      options: ['populated', 'loading', 'error', 'no-access'],
+      default: 'populated',
+    },
     kind: { type: 'radio', options: ['query', 'mutation', 'subscription'], default: 'query' },
   }),
   render: values => (

@@ -2,14 +2,19 @@ import type { ReactElement, ReactNode } from 'react';
 import { BlockMessage } from '../block-message/block-message';
 import { Block, type BlockProps, type BlockStyleLabels } from './block';
 
-/** What every block that loads data can be in. A block adds its own, such as `no-data`. */
-export type DataBlockState = 'populated' | 'loading' | 'error';
+/**
+ * What every block that loads data can be in. `no-access` is a block this person may not read. A
+ * block adds its own, such as `no-data`.
+ */
+export type DataBlockState = 'populated' | 'loading' | 'error' | 'no-access';
 
 /** The wording every block that loads data needs, with the Card style choice. */
 export type DataBlockLabels = BlockStyleLabels & {
   /** What `error` says: "Couldn't load this block." */
   error: string;
   retry: string;
+  /** What `no-access` says: the permission that is missing, and who can add it. */
+  noAccess: string;
 };
 
 /** What every block that loads data takes, whatever it shows. */
@@ -28,7 +33,8 @@ export type DataBlockProps = Omit<BlockProps, 'loading' | 'styleLabels'> &
 
 /**
  * The frame of a block that loads its own data: the skeleton while it loads, a message with Retry
- * when it couldn't, and the Card style choice behind the pencil.
+ * when it couldn't, the permission it needs when this person may not read it, and the Card style
+ * choice behind the pencil.
  */
 export function DataBlock({
   state,
@@ -37,12 +43,34 @@ export function DataBlock({
   onRetry,
   footer,
   children,
+  label,
+  labelRender,
+  variant,
+  onVariantChange,
   ...block
 }: DataBlockProps): ReactElement {
+  if (state === 'no-access') {
+    // Only the name stays: the counts, controls and filters would say something about the data.
+    return (
+      <Block
+        label={label}
+        labelRender={labelRender}
+        variant={variant}
+        onVariantChange={onVariantChange}
+        styleLabels={labels}
+      >
+        <BlockMessage kind="no-access">{labels.noAccess}</BlockMessage>
+      </Block>
+    );
+  }
   const replaced = state === 'error' || (state === 'populated' && message !== undefined);
   return (
     <Block
       {...block}
+      label={label}
+      labelRender={labelRender}
+      variant={variant}
+      onVariantChange={onVariantChange}
       styleLabels={labels}
       loading={state === 'loading'}
       footer={replaced ? undefined : footer}

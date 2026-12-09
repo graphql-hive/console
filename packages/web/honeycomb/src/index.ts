@@ -80,6 +80,11 @@ export {
   type DataBlockState,
 } from './components/blocks/block/data-block';
 export {
+  NoAccessBlock,
+  type NoAccessBlockLabels,
+  type NoAccessBlockProps,
+} from './components/blocks/no-access-block/no-access-block';
+export {
   BarsBlock,
   type BarsBlockLabels,
   type BarsBlockProps,

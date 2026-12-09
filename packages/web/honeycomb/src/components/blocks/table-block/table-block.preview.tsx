@@ -94,7 +94,7 @@ export const Playground = createPreview({
   controls: defineControls({
     state: {
       type: 'radio',
-      options: ['populated', 'loading', 'error', 'none'],
+      options: ['populated', 'loading', 'error', 'no-access', 'none'],
       default: 'populated',
     },
   }),
@@ -108,7 +108,11 @@ export const Playground = createPreview({
 /** Figma's Block / Insights / Client operations: a count and a link to the whole list. */
 export const WithCountAndLink = createPreview({
   controls: defineControls({
-    state: { type: 'radio', options: ['populated', 'loading', 'error'], default: 'populated' },
+    state: {
+      type: 'radio',
+      options: ['populated', 'loading', 'error', 'no-access'],
+      default: 'populated',
+    },
   }),
   render: values => (
     <div className={blockPreviewStyles.page}>
@@ -122,7 +126,11 @@ export const WithCountAndLink = createPreview({
 /** Figma's Block / Insights / Saved filters: loading keeps the headings, and a row opens its editor. */
 export const RowDetail = createPreview({
   controls: defineControls({
-    state: { type: 'radio', options: ['populated', 'loading', 'error'], default: 'populated' },
+    state: {
+      type: 'radio',
+      options: ['populated', 'loading', 'error', 'no-access'],
+      default: 'populated',
+    },
     open: { type: 'boolean', default: false },
   }),
   render: values => (

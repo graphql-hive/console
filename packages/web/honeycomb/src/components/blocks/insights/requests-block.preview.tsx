@@ -42,7 +42,7 @@ export const Playground = createPreview({
   controls: defineControls({
     state: {
       type: 'radio',
-      options: ['populated', 'loading', 'error', 'no-data'],
+      options: ['populated', 'loading', 'error', 'no-access', 'no-data'],
       default: 'populated',
     },
   }),

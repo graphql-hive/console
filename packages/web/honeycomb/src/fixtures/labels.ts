@@ -4,6 +4,7 @@ import type { LatencyBlockLabels } from '../components/blocks/insights/latency-b
 import type { OperationBlockLabels } from '../components/blocks/insights/operation-block';
 import type { RequestsBlockLabels } from '../components/blocks/insights/requests-block';
 import type { StatsBlockLabels } from '../components/blocks/insights/stats-block';
+import type { NoAccessBlockLabels } from '../components/blocks/no-access-block/no-access-block';
 import type { TableBlockLabels } from '../components/blocks/table-block/table-block';
 import type { DateRangeCalendarLabels } from '../components/filters/date-range-calendar/date-range-calendar';
 import type { DateRangeMenuLabels } from '../components/filters/date-range-menu/date-range-menu';
@@ -303,7 +304,22 @@ export const dataBlockLabels = (block: string): DataBlockLabels => ({
   tray: 'Tray',
   error: 'Couldn’t load this block.',
   retry: 'Retry',
+  noAccess:
+    'You need the View project permission to see this block. An organization admin can add it to your role.',
 });
+
+export const noAccessBlockLabels: Record<'viewBilling' | 'updateBilling', NoAccessBlockLabels> = {
+  viewBilling: {
+    title: 'Subscription',
+    message:
+      'You need the View billing permission to see this organization’s plan, usage and invoices. An organization admin can add it to your role.',
+  },
+  updateBilling: {
+    title: 'Manage subscription',
+    message:
+      'You need the Update billing permission to change this organization’s plan, volume or payment method. An organization admin can add it to your role.',
+  },
+};
 
 export const statsBlockLabels = (title: string): StatsBlockLabels => ({
   ...dataBlockLabels(title),

@@ -174,6 +174,7 @@ export default defineConfig({
         { label: 'OperationBlock' },
         { label: 'BarsBlock' },
         { label: 'TableBlock' },
+        { label: 'NoAccessBlock' },
       ],
     },
     {
