@@ -9,16 +9,35 @@ import type {
   CompositionResultEvent,
   ErrorResultEvent,
 } from './composition-worker';
+import { WASM_MEMORY_LIMIT_ERROR_CODE, WORKER_OUT_OF_MEMORY_ERROR_CODE } from './lib/memory-limit';
 import {
-  COMPOSITION_HEAP_NEAR_LIMIT_RATIO,
+  COMPOSITION_MEMORY_NEAR_LIMIT_RATIO,
   compositionFederationDurationMS,
   compositionQueueDurationMS,
   compositionTotalDurationMS,
   compositionWorkerDurationMS,
-  compositionWorkerHeapNearLimitCounter,
-  compositionWorkerHeapPeakRatio,
+  compositionWorkerMemoryNearLimitCounter,
+  compositionWorkerMemoryPeakRatio,
   compositionWorkerOutOfMemoryCounter,
 } from './metrics';
+
+/**
+ * A worker whose WebAssembly memory exceeds this share of its limit after a task is replaced.
+ * WebAssembly memory never shrinks, so without this every worker that once composed a large graph
+ * would keep that memory for good.
+ */
+const WASM_MEMORY_RECYCLE_RATIO = 0.25;
+
+const MB = 1024 * 1024;
+
+export type CompositionWorkerConfig = {
+  /** The amount of parallel workers. */
+  count: number;
+  /** The JS heap limit of each worker (`resourceLimits.maxOldGenerationSizeMb`). */
+  maxOldGenerationSizeMb: number;
+  /** The WebAssembly memory limit of each worker's composition. */
+  wasmMemoryLimitMb: number;
+};
 
 type WorkerRunArgs = {
   data: CompositionEvent['data'];
@@ -32,10 +51,11 @@ type Task = Omit<PromiseWithResolvers<CompositionResultEvent>, 'promise'>;
 
 export type CompositionTaskResult = CompositionResultEvent['data'] & {
   /**
-   * Peak used JS heap of the worker while composing, relative to the worker's heap limit
-   * (`COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB`). `null` if the worker did not measure it.
+   * Peak memory of the worker while composing, relative to its limit: the larger of the JS heap's
+   * (`COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB`) and the WebAssembly memory's
+   * (`COMPOSITION_WORKER_WASM_MEMORY_LIMIT_MB`). `null` if the worker did not measure it.
    */
-  heapPeakRatio: number | null;
+  memoryPeakRatio: number | null;
 };
 
 type WorkerInterface = {
@@ -54,9 +74,7 @@ type QueueData = {
 
 export class CompositionScheduler {
   private logger: Logger;
-  /** The amount of parallel workers */
-  private workerCount: number;
-  private maxOldGenerationSizeMb: number;
+  private config: CompositionWorkerConfig;
   private workerScriptPath: string;
   /** List of all workers */
   private workers: Array<WorkerInterface>;
@@ -65,15 +83,13 @@ export class CompositionScheduler {
 
   constructor(
     logger: Logger,
-    workerCount: number,
-    maxOldGenerationSizeMb: number,
+    config: CompositionWorkerConfig,
     workerScriptPath = path.join(__dirname, 'composition-worker-main.js'),
   ) {
-    this.workerCount = workerCount;
-    this.maxOldGenerationSizeMb = maxOldGenerationSizeMb;
+    this.config = config;
     this.workerScriptPath = workerScriptPath;
     this.logger = logger.child({ source: 'CompositionScheduler' });
-    const workers = Array.from({ length: this.workerCount }, (_, i) => this.createWorker(i));
+    const workers = Array.from({ length: config.count }, (_, i) => this.createWorker(i));
     this.workers = workers;
 
     this.queue = fastq.promise(
@@ -100,7 +116,7 @@ export class CompositionScheduler {
       },
       // The size needs to be the same as the length of `this.workers`.
       // Otherwise a worker would process more than a single task at a time.
-      this.workerCount,
+      config.count,
     );
   }
 
@@ -110,7 +126,7 @@ export class CompositionScheduler {
     const worker = new Worker(this.workerScriptPath, {
       name,
       resourceLimits: {
-        maxOldGenerationSizeMb: this.maxOldGenerationSizeMb,
+        maxOldGenerationSizeMb: this.config.maxOldGenerationSizeMb,
       },
     });
 
@@ -147,8 +163,11 @@ export class CompositionScheduler {
             ? new Error(err)
             : new Error(JSON.stringify(err));
       this.logger.error('Worker error (error=%s)', error.message);
-      if ('code' in error && error.code === 'ERR_WORKER_OUT_OF_MEMORY' && workerState) {
-        compositionWorkerOutOfMemoryCounter.inc({ type: workerState.args.data.type });
+      if ('code' in error && error.code === WORKER_OUT_OF_MEMORY_ERROR_CODE && workerState) {
+        compositionWorkerOutOfMemoryCounter.inc({
+          type: workerState.args.data.type,
+          memory: 'heap',
+        });
       }
       Sentry.captureException(error, {
         extra: {
@@ -173,7 +192,23 @@ export class CompositionScheduler {
 
     worker.on('message', (data: CompositionResultEvent | ErrorResultEvent) => {
       if (data.event === 'error') {
-        workerState?.task.reject(data.err);
+        const error = data.code && data.err instanceof Error ? data.err : null;
+        if (error) {
+          Object.assign(error, { code: data.code });
+        }
+        if (data.code === WASM_MEMORY_LIMIT_ERROR_CODE && workerState) {
+          compositionWorkerOutOfMemoryCounter.inc({
+            type: workerState.args.data.type,
+            memory: 'wasm',
+          });
+          const pending = workerState;
+          workerState = null;
+          pending.task.reject(error ?? data.err);
+          // The instance that hit the limit holds its memory until it is collected; start afresh.
+          recreate(new Error('WebAssembly memory limit exceeded'));
+          return;
+        }
+        workerState?.task.reject(error ?? data.err);
       }
 
       if (data.event === 'compositionResult') {
@@ -181,7 +216,7 @@ export class CompositionScheduler {
       }
     });
 
-    const { logger: baseLogger, maxOldGenerationSizeMb } = this;
+    const { logger: baseLogger, config } = this;
 
     function run(args: WorkerRunArgs) {
       if (exited || replaced) {
@@ -246,25 +281,46 @@ export class CompositionScheduler {
               federationComposition.durationMs,
             );
           }
-          let heapPeakRatio: number | null = null;
-          if (result.ctx?.heapPeakBytes) {
-            const type = args.data.type;
-            heapPeakRatio = result.ctx.heapPeakBytes / (maxOldGenerationSizeMb * 1024 * 1024);
-            compositionWorkerHeapPeakRatio.observe({ type }, heapPeakRatio);
-            if (heapPeakRatio >= COMPOSITION_HEAP_NEAR_LIMIT_RATIO) {
-              compositionWorkerHeapNearLimitCounter.inc({ type });
+          const type = args.data.type;
+          const observeMemoryPeak = (
+            memory: 'heap' | 'wasm',
+            peakBytes: number,
+            limitMb: number,
+          ) => {
+            const ratio = peakBytes / (limitMb * MB);
+            compositionWorkerMemoryPeakRatio.observe({ type, memory }, ratio);
+            if (ratio >= COMPOSITION_MEMORY_NEAR_LIMIT_RATIO) {
+              compositionWorkerMemoryNearLimitCounter.inc({ type, memory });
               logger.warn(
-                'Composition worker heap peaked close to its limit. (percent=%d, heapPeakBytes=%d)',
-                Math.round(heapPeakRatio * 100),
-                result.ctx.heapPeakBytes,
+                'Composition worker memory peaked close to its limit. (memory=%s, percent=%d, peakBytes=%d)',
+                memory,
+                Math.round(ratio * 100),
+                peakBytes,
               );
             }
-            args.span?.setAttribute(
-              'hive.composition.heap.percent',
-              Math.round(heapPeakRatio * 100),
+            args.span?.setAttribute(`hive.composition.${memory}.percent`, Math.round(ratio * 100));
+            return ratio;
+          };
+
+          let memoryPeakRatio: number | null = null;
+          const { heapPeakBytes, wasmMemoryBytes } = result.ctx ?? {};
+          if (heapPeakBytes) {
+            memoryPeakRatio = observeMemoryPeak(
+              'heap',
+              heapPeakBytes,
+              config.maxOldGenerationSizeMb,
             );
           }
-          return { ...result.data, heapPeakRatio } satisfies CompositionTaskResult;
+          if (wasmMemoryBytes) {
+            memoryPeakRatio = Math.max(
+              memoryPeakRatio ?? 0,
+              observeMemoryPeak('wasm', wasmMemoryBytes, config.wasmMemoryLimitMb),
+            );
+            if (wasmMemoryBytes > config.wasmMemoryLimitMb * MB * WASM_MEMORY_RECYCLE_RATIO) {
+              recreate(new Error('WebAssembly memory above the recycle threshold'));
+            }
+          }
+          return { ...result.data, memoryPeakRatio } satisfies CompositionTaskResult;
         });
     }
 

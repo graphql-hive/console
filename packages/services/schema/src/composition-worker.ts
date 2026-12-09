@@ -13,6 +13,7 @@ import {
 import { composeSingle, type ComposeSingleArgs } from './composition/single';
 import { composeStitching, type ComposeStitchingArgs } from './composition/stitching';
 import type { env } from './environment';
+import { setWasmCompositionMemoryLimit, wasmCompositionMemoryBytes } from './lib/compose';
 import { errorWithSource } from './lib/errors';
 import { measureHeapPeak } from './lib/heap-peak';
 
@@ -20,10 +21,19 @@ export type ErrorResultEvent = {
   event: 'error';
   id: string;
   err: unknown;
-  ctx?: {
-    /** Peak used JS heap of the worker while processing the task, in bytes. */
-    heapPeakBytes?: number;
-  };
+  /** The `code` of `err`: postMessage drops the properties of an `Error` other than its message and stack. */
+  code?: string;
+  ctx?: WorkerMemoryContext;
+};
+
+type WorkerMemoryContext = {
+  /** Peak used JS heap of the worker while processing the task, in bytes. */
+  heapPeakBytes?: number;
+  /**
+   * Size of the worker's WebAssembly composition memory after the task, in bytes. It never shrinks,
+   * so this is the most it has held since the worker started. Unset before the first native composition.
+   */
+  wasmMemoryBytes?: number;
 };
 
 export function createCompositionWorker(args: {
@@ -36,6 +46,7 @@ export function createCompositionWorker(args: {
   });
 
   const decrypt = decryptFactory(args.env.encryptionSecret);
+  setWasmCompositionMemoryLimit(args.env.compositionWorker.wasmMemoryLimitMb * 1024 * 1024);
 
   process.on('unhandledRejection', function (err) {
     console.error('unhandledRejection', err);
@@ -57,6 +68,12 @@ export function createCompositionWorker(args: {
       result.ctx = {
         ...result.ctx,
         heapPeakBytes: stopMeasuringHeapPeak(),
+        // Not after an error: the instance that hit its memory limit was dropped, and reading the
+        // size would load a new one.
+        wasmMemoryBytes:
+          result.event === 'compositionResult'
+            ? (wasmCompositionMemoryBytes() ?? undefined)
+            : undefined,
       };
       args.port.postMessage(result);
     };
@@ -163,6 +180,10 @@ export function createCompositionWorker(args: {
         event: 'error',
         id: message.id,
         err,
+        code:
+          err instanceof Error && 'code' in err && typeof err.code === 'string'
+            ? err.code
+            : undefined,
       });
     }
   });
@@ -201,9 +222,7 @@ export type CompositionResultEvent = {
       includesException?: boolean;
     };
   };
-  ctx?: {
-    /** Peak used JS heap of the worker while processing the task, in bytes. */
-    heapPeakBytes?: number;
+  ctx?: WorkerMemoryContext & {
     /** Time spent in the federation composition calls. Only set for federation compositions that ran. */
     federationComposition?: FederationCompositionDuration;
   };

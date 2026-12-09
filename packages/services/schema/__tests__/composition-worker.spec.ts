@@ -8,6 +8,7 @@ import {
   type ErrorResultEvent,
 } from '../src/composition-worker';
 import type { env } from '../src/environment';
+import { setWasmCompositionMemoryLimit } from '../src/lib/compose';
 
 type PostedEvent = CompositionResultEvent | ErrorResultEvent;
 
@@ -35,6 +36,7 @@ createCompositionWorker({
     encryptionSecret: 'secret',
     timings: { schemaExternalCompositionTimeout: 1_000 },
     transformExternalSupergraphToPublicSdl: false,
+    compositionWorker: { count: 1, maxOldGenerationSizeMb: 512, wasmMemoryLimitMb: 1024 },
   } as typeof env,
 });
 
@@ -112,4 +114,44 @@ test('a federation composition reports its composition duration', async () => {
       },
     },
   });
+});
+
+/** A Federation v2 subgraph with `types` types of 20 fields each. */
+function largeSubgraph(types: number) {
+  const fields = Array.from({ length: 20 }, (_, i) => `field${i}: String`).join(' ');
+  const typeDefs = Array.from({ length: types }, (_, i) => `type T${i} { ${fields} }`);
+  const queryFields = Array.from({ length: types }, (_, i) => `t${i}: T${i}`).join(' ');
+  return {
+    raw: [
+      'extend schema @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key"])',
+      `type Query { ${queryFields} }`,
+      ...typeDefs,
+    ].join('\n'),
+    source: 'large',
+    url: null,
+  };
+}
+
+test('a federation composition beyond the WebAssembly memory limit fails with ERR_WASM_MEMORY_LIMIT', async () => {
+  const data: CompositionEvent['data'] = {
+    type: 'federation',
+    args: { schemas: [largeSubgraph(5_000)], external: null, native: true, contracts: undefined },
+  };
+  try {
+    setWasmCompositionMemoryLimit(16 * 1024 * 1024);
+    const failed = await compose(data);
+    expect(failed).toMatchObject({ event: 'error', code: 'ERR_WASM_MEMORY_LIMIT' });
+    expect(failed.ctx?.wasmMemoryBytes).toBeUndefined();
+  } finally {
+    setWasmCompositionMemoryLimit(1024 * 1024 * 1024);
+  }
+
+  // A fresh instance composes the same schema once the limit allows it, and reports its memory.
+  const composed = await compose(data);
+  expect(composed).toMatchObject({
+    event: 'compositionResult',
+    data: { result: { errors: [] } },
+    ctx: { wasmMemoryBytes: expect.any(Number) },
+  });
+  expect(composed.ctx?.wasmMemoryBytes).toBeGreaterThan(16 * 1024 * 1024);
 });

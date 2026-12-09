@@ -335,8 +335,9 @@ export function deployGrafanaAlerts(envName: string) {
   });
 
   // A composition worker of the schema service that reaches its heap limit
-  // (COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB) fails the composition with "Composition
-  // exceeded resource limits". The near-limit rule fires while compositions still succeed, so we
+  // (COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB) or WebAssembly memory limit
+  // (COMPOSITION_WORKER_WASM_MEMORY_LIMIT_MB) fails the composition with "Composition exceeded
+  // resource limits". The near-limit rule fires while compositions still succeed, so we
   // can act before the user does; the API reports both to Sentry with the affected target.
   const schemaCompositionMemoryRuleGroup = new alerting.RuleGroup('schema-composition-memory', {
     folderUid: folder.uid,
@@ -345,10 +346,10 @@ export function deployGrafanaAlerts(envName: string) {
     rules: [
       increaseAboveZeroRule({
         name: 'SchemaCompositionNearMemoryLimit',
-        expr: 'sum(increase(composition_worker_heap_near_limit_total[15m]))',
+        expr: 'sum(increase(composition_worker_memory_near_limit_total[15m]))',
         summary: 'A schema composition came close to the memory limit of its worker',
         description:
-          'A composition worker heap peaked at 80% or more of COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB in the last 15 minutes. A slightly larger schema of the same target will fail to compose. Find the target in the Sentry issue "Composition is close to the memory limit of the schema service", and raise the limit or reduce the memory the composition needs.',
+          'A composition worker peaked at 80% or more of its heap limit (COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB, memory="heap") or WebAssembly memory limit (COMPOSITION_WORKER_WASM_MEMORY_LIMIT_MB, memory="wasm") in the last 15 minutes. A slightly larger schema of the same target will fail to compose. Find the target in the Sentry issue "Composition is close to the memory limit of the schema service", and raise the limit or reduce the memory the composition needs.',
         severity: 'warning',
       }),
       increaseAboveZeroRule({
@@ -356,7 +357,7 @@ export function deployGrafanaAlerts(envName: string) {
         expr: 'sum(increase(composition_worker_out_of_memory_total[15m]))',
         summary: 'A schema composition exceeded the memory limit of its worker',
         description:
-          'A composition failed with ERR_WORKER_OUT_OF_MEMORY in the last 15 minutes, so a schema check or publish failed with "Composition exceeded resource limits". Find the target and the debug artifact of its subgraphs in the Sentry issue "Composition exceeded the memory limit of the schema service".',
+          'A composition failed with ERR_WORKER_OUT_OF_MEMORY (memory="heap") or ERR_WASM_MEMORY_LIMIT (memory="wasm") in the last 15 minutes, so a schema check or publish failed with "Composition exceeded resource limits". Find the target and the debug artifact of its subgraphs in the Sentry issue "Composition exceeded the memory limit of the schema service".',
         severity: 'critical',
       }),
     ],

@@ -55,6 +55,9 @@ export function deploySchema({
         COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB: String(
           environment.podsConfig.schemaService.compositionWorkerMaxOldGenerationSizeMb,
         ),
+        COMPOSITION_WORKER_WASM_MEMORY_LIMIT_MB: String(
+          environment.podsConfig.schemaService.compositionWorkerWasmMemoryLimitMb,
+        ),
         OPENTELEMETRY_COLLECTOR_ENDPOINT:
           observability.enabled && observability.tracingEndpoint
             ? observability.tracingEndpoint
