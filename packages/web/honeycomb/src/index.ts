@@ -59,6 +59,7 @@ export {
   AccessFinder,
   type AccessFinderProps,
 } from './components/forms/access-finder/access-finder';
+export { ConfirmForm, type ConfirmFormProps } from './components/forms/confirm-form/confirm-form';
 export {
   CreateOrganizationForm,
   type CreateOrganizationFormProps,
@@ -93,6 +94,11 @@ export {
   type MemberRoleFormProps,
 } from './components/forms/role-access/member-role-form';
 export {
+  JoiningBlock,
+  type JoiningBlockProps,
+  type JoiningRule,
+} from './components/blocks/single-sign-on/joining-block';
+export {
   JoinOrganization,
   type JoinOrganizationProps,
 } from './components/blocks/organization-entry/join-organization';
@@ -117,6 +123,11 @@ export {
   type ProjectTypeInputProps,
   type ProjectTypeOption,
 } from './components/forms/project-type-input/project-type-input';
+export {
+  ProviderForm,
+  type ProviderFormField,
+  type ProviderFormProps,
+} from './components/forms/provider-form/provider-form';
 export {
   ResetPasswordBlock,
   type ResetPasswordBlockProps,
@@ -204,6 +215,12 @@ export {
   type IdBlockLabels,
   type IdBlockProps,
 } from './components/blocks/settings/id-block';
+export {
+  ScimBlock,
+  type ScimBlockLabels,
+  type ScimBlockProps,
+  type ScimDecision,
+} from './components/blocks/single-sign-on/scim-block';
 export { Select, type SelectOption, type SelectProps } from './components/forms/select/select';
 export {
   SettingsActionBlock,
@@ -241,6 +258,12 @@ export {
   TransferOwnershipForm,
   type TransferOwnershipFormProps,
 } from './components/forms/transfer-ownership-form/transfer-ownership-form';
+export {
+  VerifiedDomainsBlock,
+  type VerifiedDomain,
+  type VerifiedDomainsBlockLabels,
+  type VerifiedDomainsBlockProps,
+} from './components/blocks/single-sign-on/verified-domains-block';
 export {
   WhichTokenBlock,
   type TokenKindRow,

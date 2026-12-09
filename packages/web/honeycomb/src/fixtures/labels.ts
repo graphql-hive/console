@@ -651,7 +651,7 @@ export const slugBlockLabels = {
 };
 
 export const slugBlockValues = {
-  organization: 'the-guild',
+  organization: 'acme',
   project: 'graphql-hive',
   target: 'production',
 };
