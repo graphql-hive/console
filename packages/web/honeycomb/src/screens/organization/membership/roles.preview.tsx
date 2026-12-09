@@ -70,12 +70,10 @@ function Roles({ state, dialog }: Values): ReactElement {
     .filter(role => !deleted.includes(role.id))
     .map(role => {
       const system = role.tags?.includes('System') ?? false;
-      // Figma says why in a tip beside the row. The Menu has no such tip yet, so the reason is
-      // the row's second line: a stand-in.
       const blocked = system
-        ? text.system(role.name)
+        ? text.system
         : role.members > 0
-          ? text.hasMembers(role.name, role.members)
+          ? text.hasMembers(role.members)
           : undefined;
       return {
         ...role,
@@ -89,6 +87,7 @@ function Roles({ state, dialog }: Values): ReactElement {
             id: 'edit',
             label: text.menu.edit,
             disabled: system,
+            subtitle: system ? text.system : undefined,
             // Edit role is the Role creation flow's sheet.
             onSelect: () => toasts.add({ title: `${text.menu.edit} ${role.name}` }),
           },

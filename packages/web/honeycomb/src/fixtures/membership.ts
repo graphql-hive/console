@@ -435,11 +435,9 @@ export const membership = {
       submit: 'Delete role',
       done: (name: string) => `${name} deleted`,
     },
-    // Figma shows these in a tip beside the disabled menu row.
-    hasMembers: (name: string, members: number) =>
-      `${name} has ${members} members. Give them another role first, then delete this one.`,
-    system: (name: string) =>
-      `System role. ${name} comes with every organization and can’t be changed or deleted.`,
+    // Why a menu row is off, as its second line: short enough for one line of a menu.
+    hasMembers: (members: number) => `Give its ${members} members another role first`,
+    system: 'System roles can’t be changed',
   },
   groups: {
     title: 'Groups',
