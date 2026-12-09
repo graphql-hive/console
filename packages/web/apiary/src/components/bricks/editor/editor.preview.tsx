@@ -86,6 +86,15 @@ export const ReadOnly = createPreview({
   ),
 });
 
+export const Plain = createPreview({
+  label: 'Plain (text only)',
+  render: () => (
+    <div key="plain" style={{ width: '100%' }}>
+      <Editor language="graphql" defaultValue={graphqlDoc} readOnly plain height="auto" />
+    </div>
+  ),
+});
+
 // --- Stress-testing the main-thread graphql-language-service paths ---
 // cm6-graphql runs completion/lint on the main thread (no worker, unlike
 // monaco-graphql), so these previews let you feel autocomplete, lint, hover,

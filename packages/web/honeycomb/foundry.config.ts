@@ -178,6 +178,7 @@ export default defineConfig({
         { label: 'BarsBlock' },
         { label: 'TableBlock' },
         { label: 'NoAccessBlock' },
+        { label: 'CodeExcerpt' },
       ],
     },
     {

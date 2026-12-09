@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react';
-import { Editor } from '@graphql-hive/apiary/components';
 import {
   DataBlock,
   type DataBlockLabels,
   type DataBlockOptions,
   type DataBlockState,
 } from '../block/data-block';
+import { CodeExcerpt } from '../code-excerpt/code-excerpt';
 
 export type OperationBlockLabels = DataBlockLabels & {
   /** The block's name: "Operation". */
@@ -21,7 +21,7 @@ export type OperationBlockProps = DataBlockOptions & {
   labels: OperationBlockLabels;
 };
 
-/** Figma's Block / Insights / Operation: an operation's text, read-only, in Apiary's editor. */
+/** Figma's Block / Insights / Operation: an operation's text in a CodeExcerpt. */
 export function OperationBlock({
   state = 'populated',
   body,
@@ -39,7 +39,7 @@ export function OperationBlock({
       state={state}
       labels={labels}
     >
-      <Editor language="graphql" value={body} readOnly height="auto" />
+      <CodeExcerpt code={body} />
     </DataBlock>
   );
 }

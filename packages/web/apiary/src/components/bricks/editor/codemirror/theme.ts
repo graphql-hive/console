@@ -79,3 +79,12 @@ export const editorTheme = (dark: boolean) =>
     },
     { dark },
   );
+
+/** Just the text: no gutters, no active line and no padding of its own. */
+export const plainTheme = EditorView.theme({
+  '.cm-gutters': { display: 'none' },
+  // Doubled up to win over the editor theme's active line.
+  '&.cm-editor .cm-activeLine': { backgroundColor: 'transparent' },
+  '.cm-content': { padding: 0 },
+  '.cm-line': { padding: 0 },
+});

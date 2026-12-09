@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import type { GraphQLSchema } from 'graphql';
 import type { Extension } from '@codemirror/state';
 import { scope } from '../../../theme/scope';
+import { plainTheme } from './codemirror/theme';
 import type { EditorLanguage } from './codemirror/types';
 import { useCodemirror } from './hooks/use-codemirror';
 import { editorStyles } from './editor.css';
@@ -30,6 +32,11 @@ export type EditorProps = {
   frame?: 'none' | 'bordered';
   /** Explicit height; defaults to filling the parent. */
   height?: number | string;
+  /**
+   * Just the text: no line numbers, fold markers, active line or padding. For
+   * a few lines to read inside a host's own frame.
+   */
+  plain?: boolean;
 };
 
 /**
@@ -46,14 +53,19 @@ export const Editor = ({
   extensions,
   frame,
   height,
+  plain = false,
 }: EditorProps) => {
+  const allExtensions = useMemo(
+    () => (plain ? [plainTheme, extensions ?? []] : extensions),
+    [plain, extensions],
+  );
   const containerRef = useCodemirror({
     value,
     defaultValue,
     language,
     schema,
     readOnly,
-    extensions,
+    extensions: allExtensions,
     onChange,
   });
 
