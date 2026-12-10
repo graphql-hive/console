@@ -383,6 +383,12 @@ export {
   type AlertStateBlockProps,
 } from './components/blocks/metric-alerts/alert-state-block';
 export {
+  AppRetireRule,
+  type AppRetireLogic,
+  type AppRetireRuleProps,
+  type AppRetireRuleValue,
+} from './components/blocks/apps/app-retire-rule';
+export {
   SpanAttributes,
   type SpanAttribute,
   type SpanAttributesProps,

@@ -20,6 +20,7 @@ import { ToastProvider } from '../components/floating/toast/toast';
 import { NotHere } from '../components/layouts/not-here/not-here';
 import { PageWide } from '../components/layouts/page/page';
 import type { SidebarEntry } from '../components/navigation/sidebar/sidebar';
+import type { AppsFilters } from '../fixtures/apps';
 import { defaultGraph, type CdnGateway } from '../fixtures/cdn';
 import { checkRulesPage } from '../fixtures/check-rules';
 import { toDateText } from '../fixtures/dates';
@@ -59,6 +60,8 @@ import { Overview as ProjectOverview } from '../screens/project/overview/overvie
 import { Policy as ProjectPolicy } from '../screens/project/policy/policy.preview';
 import { Settings as ProjectSettings } from '../screens/project/settings/settings.preview';
 import { Report } from '../screens/project/upgrade-report/upgrade-report.preview';
+import { Apps } from '../screens/target/apps/apps.preview';
+import { AppRules } from '../screens/target/apps/rules.preview';
 import { Cdn } from '../screens/target/cdn/cdn.preview';
 import { Check } from '../screens/target/checks/check.preview';
 import { Checks } from '../screens/target/checks/checks.preview';
@@ -189,7 +192,16 @@ const alertsPages: Record<string, (target: string) => string> = {
 
 const tracesPath = (target: string) => `${projectPath}/targets/${target}/traces`;
 
+const appsPath = (target: string) => `${projectPath}/targets/${target}/apps`;
+
+// The same for the Apps item.
+const appsPages: Record<string, (target: string) => string> = {
+  Apps: appsPath,
+  Rules: target => `${appsPath(target)}/rules`,
+};
+
 const targetPages: Record<string, Record<string, (target: string) => string>> = {
+  Apps: appsPages,
   Schema: schemaPages,
   Checks: checksPages,
   Insights: insightsPages,
@@ -859,6 +871,42 @@ function InsightsOverviewLeaf({ at }: { at: At }): ReactElement {
   );
 }
 
+// The Apps filters are part of the address: `?app=web-app&status=active&unused=1`.
+const appsFiltersOf = (search: Search): AppsFilters => ({
+  app: String(search.app ?? ''),
+  status: listOf(search.status),
+  unused: search.unused !== undefined,
+});
+
+function AppsLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
+  const search = useRouterState({ select: state => state.location.search as Search });
+  return (
+    <Apps
+      state={state(at, 'default', 'loading', 'couldn’t load')}
+      filters={appsFiltersOf(search)}
+      onFiltersChange={next =>
+        void navigate({
+          to: appsPath(targetId),
+          search: {
+            ...(next.app === '' ? {} : { app: next.app }),
+            ...(next.status.length === 0 ? {} : { status: next.status.join(',') }),
+            ...(next.unused ? { unused: '1' } : {}),
+          },
+          replace: true,
+          resetScroll: false,
+        })
+      }
+      onPublishSchema={() => void navigate({ to: schemaPath(targetId) })}
+    />
+  );
+}
+
+function AppRulesLeaf({ at }: { at: At }): ReactElement {
+  return <AppRules state={state(at, 'default', 'loading', 'couldn’t load')} />;
+}
+
 function TracesLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
   const { targetId = '' } = useParams({ strict: false });
@@ -1339,6 +1387,8 @@ const targetTree = targetRoute.addChildren([
   leaf('/insights/saved-filters', SavedFiltersLeaf, targetRoute),
   leaf('/insights/operations/$operationId', InsightsOperationLeaf, targetRoute),
   leaf('/insights/clients/$clientName', InsightsClientLeaf, targetRoute),
+  leaf('/apps', AppsLeaf, targetRoute),
+  leaf('/apps/rules', AppRulesLeaf, targetRoute),
   leaf('/traces', TracesLeaf, targetRoute),
   leaf('/traces/$traceId', TraceLeaf, targetRoute),
   leaf('/alerts', AlertHistoryLeaf, targetRoute),
