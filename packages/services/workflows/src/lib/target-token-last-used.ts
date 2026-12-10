@@ -1,4 +1,3 @@
-import z from 'zod';
 import { psql, toDate, type CommonQueryMethods } from '@hive/postgres';
 import type { Redis } from '@hive/service-common';
 
@@ -26,30 +25,14 @@ export async function flushTargetTokenLastUsed(args: {
     };
   });
 
-  const pipeline = args.redis.pipeline();
-  for (const bucket of buckets) {
-    pipeline.smembers(bucket.key);
-  }
-
-  const results = await pipeline.exec();
-  if (results === null) {
-    throw new Error('Target token last-used bucket pipeline was not executed.');
-  }
-
-  const errors: Array<Error> = [];
-  for (const [error] of results) {
-    if (error) errors.push(error);
-  }
-
-  if (errors.length > 0) {
-    throw new AggregateError(errors, 'Failed to read target token last-used buckets.');
-  }
+  // One command per key, also for the DEL below: the buckets are in different Redis Cluster slots,
+  // where ioredis rejects a pipeline across them and Redis rejects a multi-key DEL (CROSSSLOT).
+  const states = await Promise.all(buckets.map(bucket => args.redis.smembers(bucket.key)));
 
   let loadedBucketCount = 0;
   const latestTouches = new Map<string, Date>();
 
-  for (const [index, [, state]] of results.entries()) {
-    const tokens = z.array(z.string()).parse(state);
+  for (const [index, tokens] of states.entries()) {
     if (tokens.length > 0) {
       loadedBucketCount++;
     }
@@ -83,7 +66,7 @@ export async function flushTargetTokenLastUsed(args: {
       AND "token"."deleted_at" IS NULL
   `);
 
-  await args.redis.del(...buckets.map(bucket => bucket.key));
+  await Promise.all(buckets.map(bucket => args.redis.del(bucket.key)));
 
   return { loadedBucketCount, updatedDateCount: touches.length };
 }
