@@ -10,6 +10,7 @@ import {
 import { StatsBlock } from '../../../components/blocks/insights/stats-block';
 import { TableBlock } from '../../../components/blocks/table-block/table-block';
 import type { TableSort } from '../../../components/data/table/table';
+import type { TimeSeriesCell } from '../../../components/data/time-series/time-series';
 import { Grid } from '../../../components/layouts/grid/grid';
 import { PageWide } from '../../../components/layouts/page/page';
 import {
@@ -21,7 +22,7 @@ import {
   latencyStats,
   trafficStats,
 } from '../../../fixtures/insights';
-import { latencyChart, requestsChart } from '../../../fixtures/insights-charts';
+import { heatCellBucket, latencyChart, requestsChart } from '../../../fixtures/insights-charts';
 import {
   clientsBlockLabels,
   clientsGrouping,
@@ -58,6 +59,8 @@ type Props = InsightsHostProps & {
   latency: LatencyView;
   /** Off is a target that sends no traces: the heatmap's cells open nothing. */
   traces: boolean;
+  /** A heatmap cell was opened: the traces of its six hours and its latency range, in ms. */
+  onTracesOpen?: (bucket: { from: number; min: number; max: number }) => void;
 };
 
 const noop = () => undefined;
@@ -68,11 +71,18 @@ export function InsightsOverview({
   requests,
   latency,
   traces,
+  onTracesOpen,
   links,
   ...host
 }: Props): ReactElement {
   const { bar } = useInsightsBar({ ...host, links });
   const [retried, setRetried] = useState(false);
+  const latencyOf = (view: LatencyView) => {
+    const chart = latencyChart({ view, traces });
+    return chart.kind === 'heatmap' && traces && onTracesOpen
+      ? { ...chart, onCellOpen: (cell: TimeSeriesCell) => onTracesOpen(heatCellBucket(cell)) }
+      : chart;
+  };
   const [unit, setUnit] = useState<RequestsUnit>('requests');
   const [requestsView, setRequestsView] = useState(requests);
   const [latencyView, setLatencyView] = useState(latency);
@@ -147,7 +157,7 @@ export function InsightsOverview({
               state={nothing ? 'no-data' : at}
               view={latencyView}
               onViewChange={setLatencyView}
-              chart={latencyChart({ view: latencyView, traces })}
+              chart={latencyOf(latencyView)}
               labels={latencyBlockLabels()}
               onRetry={retry}
               onEditFilter={noop}

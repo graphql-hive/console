@@ -76,6 +76,8 @@ export type TableColumn<Row> = ColumnBase &
         /** Up to two Code labels, then a count of the rest: "+3". */
         kind: 'labels';
         labels: (row: Row) => readonly TableLabel[];
+        /** How many labels to show before the count. Two without it. */
+        max?: number;
       }
     | {
         /** A share of a total as a bar. Put the number in a column beside it. */
@@ -290,16 +292,17 @@ function Cell<Row>({ column, row, rowId, density, selection, link }: CellProps<R
 
   if (column.kind === 'labels') {
     const labels = column.labels(row);
+    const max = column.max ?? 2;
     return (
       <div role="cell" className={cell}>
         <span className={tableStyles.labels}>
-          {labels.slice(0, 2).map(({ label, ...look }) => (
+          {labels.slice(0, max).map(({ label, ...look }) => (
             <CodeLabel key={label} {...look} truncate>
               {label}
             </CodeLabel>
           ))}
-          {labels.length > 2 ? (
-            <span className={tableStyles.more}>+{labels.length - 2}</span>
+          {labels.length > max ? (
+            <span className={tableStyles.more}>+{labels.length - max}</span>
           ) : null}
         </span>
       </div>

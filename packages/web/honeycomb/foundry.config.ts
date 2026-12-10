@@ -356,6 +356,7 @@ export default defineConfig({
                 { label: 'AlertForm' },
               ],
             },
+            { label: 'Traces', children: [{ label: 'Traces' }] },
           ],
         },
         { label: 'User', children: [{ label: 'ProfileSettings' }, { label: 'ManageInstance' }] },

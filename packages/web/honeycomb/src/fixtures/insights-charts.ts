@@ -107,6 +107,13 @@ const axisLatency = (ms: number) => (ms < 1000 ? `${ms}ms` : formatSeconds(ms));
 
 const rowStart = (row: number) => heatRowFrom * 2 ** row;
 
+/** What a heatmap cell holds: its six hours, from `from`, and its latency range in ms. */
+export const heatCellBucket = (cell: TimeSeriesCell) => ({
+  from: requestsHourly.start + cell.column * 6 * requestsHourly.step,
+  min: rowStart(cell.row),
+  max: rowStart(cell.row + 1),
+});
+
 const cellInWords = (cell: TimeSeriesCell) => {
   const from = requestsHourly.start + cell.column * 6 * requestsHourly.step;
   const latency = `${formatLatency(rowStart(cell.row))} to ${formatLatency(rowStart(cell.row + 1))}`;

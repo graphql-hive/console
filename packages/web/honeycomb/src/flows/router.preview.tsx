@@ -22,6 +22,7 @@ import { PageWide } from '../components/layouts/page/page';
 import type { SidebarEntry } from '../components/navigation/sidebar/sidebar';
 import { defaultGraph, type CdnGateway } from '../fixtures/cdn';
 import { checkRulesPage } from '../fixtures/check-rules';
+import { toDateText } from '../fixtures/dates';
 import { versionSceneOf, type VersionTab } from '../fixtures/history';
 import { notHereText, toastLabels } from '../fixtures/labels';
 import { sidebars, withCurrent } from '../fixtures/navigation';
@@ -29,6 +30,7 @@ import { projectTargets } from '../fixtures/project-overview';
 import { proposalSceneOf, proposalScenes, type ProposalTab } from '../fixtures/proposals';
 import { checkSceneOf, type CheckTab } from '../fixtures/schema-checks';
 import { targetOverview } from '../fixtures/target-overview';
+import { noTracesFilters, type TracesFilters } from '../fixtures/traces';
 import type { Location } from '../fixtures/use-place';
 import { FixtureShell, type FixtureLink } from '../screens/fixture-shell';
 import { AccessTokens } from '../screens/organization/access-tokens/access-tokens.preview';
@@ -84,6 +86,7 @@ import { Proposals } from '../screens/target/proposals/proposals.preview';
 import { Overview as SchemaOverview } from '../screens/target/schema/overview.preview';
 import { Sdl as SchemaSdl } from '../screens/target/schema/sdl.preview';
 import { Type as SchemaType } from '../screens/target/schema/type.preview';
+import { Traces } from '../screens/target/traces/traces.preview';
 import { ManageInstance } from '../screens/user/manage-instance/manage-instance.preview';
 import { ProfileSettings } from '../screens/user/profile-settings/profile-settings.preview';
 import { routerPreviewStyles as styles } from './router.preview.css';
@@ -183,6 +186,8 @@ const alertsPages: Record<string, (target: string) => string> = {
   Rules: target => `${alertsPath(target)}/rules`,
 };
 
+const tracesPath = (target: string) => `${projectPath}/targets/${target}/traces`;
+
 const targetPages: Record<string, Record<string, (target: string) => string>> = {
   Schema: schemaPages,
   Checks: checksPages,
@@ -203,7 +208,8 @@ const targetLocation = (pathname: string, target: string): Location =>
       section === 'Metric Alerts' && pathname !== path
         ? { section, page: 'Rules' }
         : { section, page },
-    )[0] ?? { section: 'Overview' };
+    )[0] ??
+  (pathname.startsWith(tracesPath(target)) ? { section: 'Traces' } : { section: 'Overview' });
 
 // The Insights range and filters are part of the address:
 // `?from=now-7d&to=now&client=hive-app&operation=AddToCart,CartSummary&field=User.fullName`.
@@ -230,6 +236,52 @@ const insightsSearchOf = ({ range, clients, operations, field }: InsightsFilters
 // What a link from one Insights page to another keeps: the range and the client filter.
 const insightsCarried = (search: Search) =>
   insightsSearchOf({ ...insightsFiltersOf(search), operations: [], field: '' });
+
+// The Traces filters are part of the address too: `?status=error&min=500&id=3f9c2a71`.
+const tracesFiltersOf = (search: Search): TracesFilters => ({
+  range: { from: String(search.from ?? 'now-7d'), to: String(search.to ?? 'now') },
+  operation: listOf(search.operation),
+  client: listOf(search.client),
+  subgraph: listOf(search.subgraph),
+  status: listOf(search.status),
+  type: listOf(search.type),
+  errorCode: listOf(search.code),
+  httpStatus: listOf(search.httpStatus),
+  httpMethod: listOf(search.method),
+  host: String(search.host ?? ''),
+  route: String(search.route ?? ''),
+  url: String(search.url ?? ''),
+  min: search.min === undefined ? undefined : Number(search.min),
+  max: search.max === undefined ? undefined : Number(search.max),
+  ids: listOf(search.id),
+});
+
+const tracesSearchOf = (filters: TracesFilters): Record<string, string> => {
+  const lists = {
+    operation: filters.operation,
+    client: filters.client,
+    subgraph: filters.subgraph,
+    status: filters.status,
+    type: filters.type,
+    code: filters.errorCode,
+    httpStatus: filters.httpStatus,
+    method: filters.httpMethod,
+    id: filters.ids,
+  };
+  const texts = { host: filters.host, route: filters.route, url: filters.url };
+  return {
+    from: filters.range.from,
+    to: filters.range.to,
+    ...Object.fromEntries(
+      Object.entries(lists)
+        .filter(([, values]) => values.length > 0)
+        .map(([key, values]) => [key, values.join(',')]),
+    ),
+    ...Object.fromEntries(Object.entries(texts).filter(([, value]) => value !== '')),
+    ...(filters.min === undefined ? {} : { min: String(filters.min) }),
+    ...(filters.max === undefined ? {} : { max: String(filters.max) }),
+  };
+};
 
 const linkWith = (path: string, search: Record<string, string>): FixtureLink => ({
   href: `${path}?${new URLSearchParams(search).toString()}`,
@@ -349,6 +401,9 @@ function TargetLayout(): ReactElement {
     if (entry.label === 'Overview') {
       return { ...entry, ...link(targetPath(targetId)) };
     }
+    if (entry.label === 'Traces') {
+      return { ...entry, ...link(tracesPath(targetId)) };
+    }
     const pages = targetPages[entry.label];
     const first = pages?.[entry.pages?.[0]?.label ?? ''];
     // Between the Insights pages the range and the client filter stay.
@@ -382,7 +437,7 @@ function TargetLayout(): ReactElement {
             to: (
               targetPages[to.section]?.[to.page ?? ''] ??
               Object.values(targetPages[to.section] ?? {})[0] ??
-              targetPath
+              (to.section === 'Traces' ? tracesPath : targetPath)
             )(targetId),
           }),
       }}
@@ -779,6 +834,8 @@ function useInsights(page: keyof typeof insightsPages, under = ''): InsightsHost
 }
 
 function InsightsOverviewLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
   return (
     <InsightsOverview
       {...useInsights('Overview')}
@@ -786,6 +843,39 @@ function InsightsOverviewLeaf({ at }: { at: At }): ReactElement {
       requests="line"
       latency="line"
       traces
+      onTracesOpen={({ from, min, max }) =>
+        void navigate({
+          to: tracesPath(targetId),
+          search: tracesSearchOf({
+            ...noTracesFilters,
+            range: { from: toDateText(new Date(from)), to: toDateText(new Date(from)) },
+            min,
+            max,
+          }),
+        })
+      }
+    />
+  );
+}
+
+function TracesLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
+  const search = useRouterState({ select: state => state.location.search as Search });
+  return (
+    <Traces
+      state={state(at, 'default', 'loading', 'couldn’t load')}
+      filters={tracesFiltersOf(search)}
+      onFiltersChange={next =>
+        void navigate({
+          to: tracesPath(targetId),
+          search: tracesSearchOf(next),
+          replace: true,
+          resetScroll: false,
+        })
+      }
+      onCreateToken={() => void navigate({ to: `${projectPath}/access-tokens` })}
+      supportLink={link(supportPath)}
     />
   );
 }
@@ -889,6 +979,7 @@ function AlertLeaf({ at }: { at: At }): ReactElement {
           insightsSearchOf(filter ? savedFilterFilters(filter) : savedFilterFilters('')),
         )
       }
+      tracesLink={linkWith(tracesPath(targetId), { operation: 'checkout', min: '5000' })}
       onDeleted={() => void navigate({ to: rules })}
     />
   );
@@ -1219,6 +1310,7 @@ const targetTree = targetRoute.addChildren([
   leaf('/insights/saved-filters', SavedFiltersLeaf, targetRoute),
   leaf('/insights/operations/$operationId', InsightsOperationLeaf, targetRoute),
   leaf('/insights/clients/$clientName', InsightsClientLeaf, targetRoute),
+  leaf('/traces', TracesLeaf, targetRoute),
   leaf('/alerts', AlertHistoryLeaf, targetRoute),
   leaf('/alerts/rules', AlertRulesLeaf, targetRoute),
   leaf('/alerts/new', NewAlertLeaf, targetRoute),
