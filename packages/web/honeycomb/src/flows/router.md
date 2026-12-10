@@ -1,8 +1,8 @@
 The shell as a layout route and every organization screen as a leaf route, on TanStack Router, with
-a second layout route for a project's screens, and Profile settings and Manage instance as routes
-outside the shell. Nothing here is a new component: the layout route renders `FixtureShell` around
-the Outlet, and each leaf is an existing screen. It shows what the `Shell` split is for, and it is
-where a new screen's route goes when the screen is built.
+layout routes for a project's and a target's screens, and Profile settings and Manage instance as
+routes outside the shell. Nothing here is a new component: the layout route renders `FixtureShell`
+around the Outlet, and each leaf is an existing screen. It shows what the `Shell` split is for, and
+it is where a new screen's route goes when the screen is built.
 
 Foundry has the address bar, so this router keeps its history in memory. The bar at the top shows
 where it is and has its own Back and Forward; the browser's buttons don't move it, and the address
@@ -18,6 +18,8 @@ can't be linked to. `startAt` sets the address it opens on.
   Policy, Access Tokens and Settings each have an address under `/projects/graphql-hive`. From
   Composition, the link on a failing target opens the Upgrade report, and the link over its title
   comes back.
+- Open a target from the project's Overview, or create one with New target: it lands on the new
+  target's Overview with the toast, and the target has no schema yet.
 - On the project's Settings, delete the project: it lands on Projects with a toast.
 - Activity, Access Tokens and the Settings pages are on Page / Article; the rest are on Page / Wide.
   Collapse the Sidebar and move between them: the content moves over on both.
@@ -34,7 +36,8 @@ can't be linked to. `startAt` sets the address it opens on.
 
 - The fixtures hold one project, one channel and one ticket, so every row opens the same one. The
   Header still names the fixture shell's own project.
-- A target row on the project's Overview goes nowhere until the target screens are built.
+- A target has its Overview and nothing else yet, so the rest of its Sidebar goes nowhere. Any
+  target the fixtures don't know opens as one created a moment ago.
 - Moving between the organization and a project mounts the shell again, since each scope has its own
   layout route here. The failing channel opens as failing and the others as healthy.
 - The Navigator still moves between projects and targets on fixture state, not routes.

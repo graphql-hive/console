@@ -576,6 +576,7 @@ export { Grid, type GridProps } from './components/layouts/grid/grid';
 export { Header, headerOffset, type HeaderProps } from './components/navigation/header/header';
 export { Icon, iconNames, type IconName, type IconProps } from '@graphql-hive/honeycomb-primitives';
 export { Input, type InputProps } from '@graphql-hive/honeycomb-primitives';
+export { CodeBlock, type CodeBlockProps } from '@graphql-hive/honeycomb-primitives';
 export {
   Kbd,
   KeyCombo,

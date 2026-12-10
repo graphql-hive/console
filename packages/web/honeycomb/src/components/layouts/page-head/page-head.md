@@ -23,6 +23,8 @@ The lede is always in the serif.
 
 - `back` puts a back link above the overline, on a page opened from a list. Its label is the list's
   name.
+- `highlight` is the opening words of a `hero` `statement`, underlined with the highlighter: "Two
+  publishes". `title` carries on from them. Keep it to a few words, so it stays on one line.
 - `docsLink` puts an external link under the lede.
 - `loading` stands bars in for the headline and the lede, for a headline that is made from data. The
   bars are as tall as one line of each, so a one-line headline arrives without the page moving.

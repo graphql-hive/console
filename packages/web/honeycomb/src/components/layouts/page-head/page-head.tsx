@@ -15,6 +15,11 @@ export type PageHeadProps = {
    * already shows the organization, project and target.
    */
   overline?: string;
+  /**
+   * The opening words of a `hero` `statement`, underlined with the highlighter: "Two publishes".
+   * `title` carries on from them.
+   */
+  highlight?: ReactNode;
   title: ReactNode;
   /** A sentence or two under the headline. */
   lede?: ReactNode;
@@ -31,6 +36,7 @@ export function PageHead({
   size = 'report',
   titleKind = 'statement',
   overline,
+  highlight,
   title,
   lede,
   docsLink,
@@ -49,7 +55,14 @@ export function PageHead({
             <span className={pageHeadStyles.titleBar} />
           </div>
         ) : (
-          <h1 className={pageHeadStyles.titleStyle[kind]}>{title}</h1>
+          <h1 className={pageHeadStyles.titleStyle[kind]}>
+            {highlight ? (
+              <>
+                <mark className={pageHeadStyles.highlight}>{highlight}</mark>{' '}
+              </>
+            ) : null}
+            {title}
+          </h1>
         )}
         {lede || docsLink ? (
           <div className={pageHeadStyles.bodySize[size]}>

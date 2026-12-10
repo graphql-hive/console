@@ -84,8 +84,11 @@ export function Overview({
   formState = 'empty',
   rowLink,
   onOpenComposition,
+  onCreated,
 }: Values & {
   rowLink?: (id: string) => FixtureLink;
+  /** After a target is created: the app opens it. */
+  onCreated?: (slug: string) => void;
   onOpenComposition?: () => void;
 }): ReactElement {
   const [view, setView] = useState(startView);
@@ -125,6 +128,7 @@ export function Overview({
         title: text.createTarget.created,
         description: text.createTarget.createdDescription(name),
       });
+      onCreated?.(name);
     }, 900);
   };
   const failed = state === 'couldn’t load' && !retried;

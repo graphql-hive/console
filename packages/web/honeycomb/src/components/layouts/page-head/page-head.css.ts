@@ -55,6 +55,20 @@ export const pageHeadStyles = {
     'hero-statement': [title, layered(typography.voiceHero)],
   }),
 
+  // As tall as the line, so the highlighter sits on the line's bottom edge as Figma draws it.
+  highlight: style([
+    resetStyles.box,
+    layered({
+      display: 'inline-block',
+      color: 'inherit',
+      backgroundColor: 'transparent',
+      backgroundImage: `linear-gradient(${vars.fill.primary}, ${vars.fill.primary})`,
+      backgroundRepeat: 'no-repeat',
+      backgroundSize: '100% 0.25rem',
+      backgroundPosition: '0 100%',
+    }),
+  ]),
+
   bodySize: styleVariants({
     report: [body, layered({ maxWidth: '42.5rem' })],
     hero: [body, layered({ maxWidth: '45rem' })],

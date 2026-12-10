@@ -9,6 +9,7 @@ export const Playground = createPreview({
     size: { type: 'radio', options: ['report', 'hero'], default: 'report' },
     titleKind: { type: 'radio', options: ['statement', 'name'], default: 'statement' },
     overline: { type: 'text', default: 'Schema · Last 7 days' },
+    highlight: { type: 'text', default: '' },
     title: {
       type: 'text',
       default: 'The users subgraph, with this week’s traffic beside its fields.',
@@ -25,6 +26,7 @@ export const Playground = createPreview({
           size={values.size}
           titleKind={values.titleKind}
           overline={values.overline}
+          highlight={values.highlight || undefined}
           title={values.title}
           lede={
             values.lede

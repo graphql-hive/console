@@ -22,6 +22,7 @@ import { PageWide } from '../components/layouts/page/page';
 import type { SidebarEntry } from '../components/navigation/sidebar/sidebar';
 import { notHereText, toastLabels } from '../fixtures/labels';
 import { sidebars, withCurrent } from '../fixtures/navigation';
+import { projectTargets } from '../fixtures/project-overview';
 import type { Location } from '../fixtures/use-place';
 import { FixtureShell, type FixtureLink } from '../screens/fixture-shell';
 import { AccessTokens } from '../screens/organization/access-tokens/access-tokens.preview';
@@ -50,6 +51,7 @@ import { Overview as ProjectOverview } from '../screens/project/overview/overvie
 import { Policy as ProjectPolicy } from '../screens/project/policy/policy.preview';
 import { Settings as ProjectSettings } from '../screens/project/settings/settings.preview';
 import { Report } from '../screens/project/upgrade-report/upgrade-report.preview';
+import { Overview as TargetOverview } from '../screens/target/overview/overview.preview';
 import { ManageInstance } from '../screens/user/manage-instance/manage-instance.preview';
 import { ProfileSettings } from '../screens/user/profile-settings/profile-settings.preview';
 import { routerPreviewStyles as styles } from './router.preview.css';
@@ -98,6 +100,7 @@ const projectPath = '/projects/graphql-hive';
 const inProject = (place: Location) => `${projectPath}${pathTo(place)}`;
 const compositionPath = inProject({ section: 'Composition' });
 const reportPath = `${compositionPath}/upgrade-report`;
+const targetPath = (target: string) => `${projectPath}/targets/${target}/overview`;
 
 /** Stands in for a query: nothing to wait for, a wait, or a wait that ends in a failure. */
 async function arrive(load: Load): Promise<void> {
@@ -198,6 +201,34 @@ function ProjectLayout(): ReactElement {
   );
 }
 
+/** The target's layout route. Overview is the one target screen so far, so only it has an address. */
+function TargetLayout(): ReactElement {
+  const navigate = useNavigate();
+  const { admin } = rootRoute.useRouteContext();
+  const { targetId = '' } = useParams({ strict: false });
+  const here = withCurrent(sidebars.target, 'Overview');
+  const wireTarget = (entry: SidebarEntry): SidebarEntry =>
+    entry.label === 'Overview'
+      ? { ...entry, ...link(targetPath(targetId)) }
+      : { ...entry, onClick: event => event.preventDefault() };
+
+  return (
+    <FixtureShell
+      scope="target"
+      onProfileSettings={() => void navigate({ to: profilePath })}
+      onManageInstance={admin ? () => void navigate({ to: instancePath }) : undefined}
+      place={{
+        location: { section: 'Overview' },
+        items: here.items.map(wireTarget),
+        footerItems: here.footerItems.map(wireTarget),
+        open: () => void navigate({ to: targetPath(targetId) }),
+      }}
+    >
+      {() => <Outlet />}
+    </FixtureShell>
+  );
+}
+
 function Missing(): ReactElement {
   const router = useRouter();
   const text = notHereText.page;
@@ -245,6 +276,11 @@ const projectRoute = createRoute({
   path: projectPath,
   component: ProjectLayout,
 });
+const targetRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: `${projectPath}/targets/$targetId`,
+  component: TargetLayout,
+});
 
 type At = 'ready' | 'loading' | 'failed';
 
@@ -257,7 +293,7 @@ const state = <S extends string>(at: At, ready: S, loading: S, failed: S): S =>
 const leaf = (
   path: string,
   Screen: (props: { at: At }) => ReactElement,
-  parent: typeof shellRoute | typeof projectRoute = shellRoute,
+  parent: typeof shellRoute | typeof projectRoute | typeof targetRoute = shellRoute,
 ) =>
   createRoute({
     getParentRoute: () => parent,
@@ -379,14 +415,34 @@ const projectLeaf = (path: string, Screen: (props: { at: At }) => ReactElement) 
   leaf(path, Screen, projectRoute);
 
 function ProjectOverviewLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
   return (
     <ProjectOverview
       state={failedOrLoading(at)}
       view="list"
+      rowLink={id => link(targetPath(id))}
+      onCreated={slug => void navigate({ to: targetPath(slug) })}
       onOpenComposition={useOpenComposition()}
     />
   );
 }
+
+function TargetOverviewLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
+  // A target the fixtures know has a schema. Any other was created a moment ago.
+  const known = projectTargets.some(target => target.id === targetId);
+  return (
+    <TargetOverview
+      state={state(at, known ? 'default' : 'no schema', 'loading', 'couldn’t load')}
+      target={targetId}
+      onOpenComposition={useOpenComposition()}
+      onOpenProject={() => void navigate({ to: inProject({ section: 'Overview' }) })}
+    />
+  );
+}
+
+const targetTree = targetRoute.addChildren([leaf('/overview', TargetOverviewLeaf, targetRoute)]);
 
 function ProjectPolicyLeaf({ at }: { at: At }): ReactElement {
   return <ProjectPolicy state={failedOrLoading(at)} onOpenComposition={useOpenComposition()} />;
@@ -513,6 +569,7 @@ const shellTree = shellRoute.addChildren([
 const routeTree = rootRoute.addChildren([
   shellTree,
   projectTree,
+  targetTree,
   outside(profilePath, ProfileLeaf),
   outside(instancePath, InstanceLeaf, true),
 ]);
@@ -548,8 +605,8 @@ export function Routed({
 
 /**
  * The shell as a layout route and every organization screen as a leaf route, on TanStack Router,
- * with a second layout route for a project's screens and Profile settings and Manage instance
- * outside the shell. `load` makes every route wait or
+ * with layout routes for a project's and a target's screens, and Profile settings and Manage
+ * instance outside the shell. `load` makes every route wait or
  * fail, `admin` is whether the person is an instance admin, and `startAt` is the address it opens on.
  */
 export const Routes = createPreview({
