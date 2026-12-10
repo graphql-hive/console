@@ -106,6 +106,16 @@ const withInputType = (field: string) => /* GraphQL */ `
   }
 `;
 
+const withEnumValues = (values: string) => /* GraphQL */ `
+  type Query {
+    role: Role
+  }
+
+  enum Role {
+    ${values}
+  }
+`;
+
 const withRequiredArgument = /* GraphQL */ `
   type Query {
     users(limit: Int, region: String!): [String]
@@ -170,6 +180,17 @@ describe('RegistryChecks.diff', () => {
         status: 'completed',
         result: { breaking: [{ type: 'INPUT_FIELD_ADDED', isSafeBasedOnUsage: true }] },
       });
+
+      await expect(
+        diff(createRegistryChecks({}), {
+          existingSdl: withEnumValues('USER'),
+          incomingSdl: withEnumValues('USER ADMIN'),
+          failDangerousChangeTypes: ['ENUM_VALUE_ADDED'],
+        }),
+      ).resolves.toMatchObject({
+        status: 'completed',
+        result: { breaking: [{ type: 'ENUM_VALUE_ADDED', isSafeBasedOnUsage: true }] },
+      });
     });
 
     test('fails when operations request the field', async () => {
@@ -194,6 +215,17 @@ describe('RegistryChecks.diff', () => {
       ).resolves.toMatchObject({
         status: 'failed',
         reason: { breaking: [{ type: 'INPUT_FIELD_ADDED', isSafeBasedOnUsage: false }] },
+      });
+
+      await expect(
+        diff(createRegistryChecks({ Role: 10 }), {
+          existingSdl: withEnumValues('USER'),
+          incomingSdl: withEnumValues('USER ADMIN'),
+          failDangerousChangeTypes: ['ENUM_VALUE_ADDED'],
+        }),
+      ).resolves.toMatchObject({
+        status: 'failed',
+        reason: { breaking: [{ type: 'ENUM_VALUE_ADDED', isSafeBasedOnUsage: false }] },
       });
     });
 
@@ -222,30 +254,41 @@ describe('RegistryChecks.diff', () => {
       const result = await diff(createRegistryChecks({}), {
         existingSdl: /* GraphQL */ `
           type Query {
-            role: Role
+            search: SearchResult
           }
 
-          enum Role {
-            USER
+          union SearchResult = Image
+
+          type Image {
+            url: String
+          }
+
+          type Video {
+            src: String
           }
         `,
         incomingSdl: /* GraphQL */ `
           type Query {
-            role: Role
+            search: SearchResult
           }
 
-          enum Role {
-            USER
-            ADMIN
+          union SearchResult = Image | Video
+
+          type Image {
+            url: String
+          }
+
+          type Video {
+            src: String
           }
         `,
-        failDangerousChangeTypes: ['ENUM_VALUE_ADDED'],
+        failDangerousChangeTypes: ['UNION_MEMBER_ADDED'],
       });
 
       expect(result).toMatchObject({
         status: 'failed',
         reason: {
-          breaking: [{ type: 'ENUM_VALUE_ADDED', isSafeBasedOnUsage: false }],
+          breaking: [{ type: 'UNION_MEMBER_ADDED', isSafeBasedOnUsage: false }],
         },
       });
     });
