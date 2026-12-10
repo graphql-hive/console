@@ -37,8 +37,8 @@ catalogs:
       specifier: 2.0.0
       version: 2.0.0
     '@graphql-inspector/core':
-      specifier: 8.1.5
-      version: 8.1.5
+      specifier: 9.1.0-alpha-20261210165734-5e746451a66c0375ebde658604037b7aa9551c15
+      version: 9.1.0-alpha-20261210165734-5e746451a66c0375ebde658604037b7aa9551c15
     '@graphql-inspector/patch':
       specifier: 1.0.0
       version: 1.0.0
@@ -374,7 +374,7 @@ importers:
         version: 7.0.9(@types/node@26.6.6)(graphql@17.1.0)
       '@graphql-inspector/core':
         specifier: 'catalog:'
-        version: 8.1.5(graphql@17.1.0)
+        version: 9.1.0-alpha-20261210165734-5e746451a66c0375ebde658604037b7aa9551c15(graphql@17.1.0)
       '@graphql-inspector/patch':
         specifier: 'catalog:'
         version: 1.0.0(graphql@17.1.0)
@@ -755,8 +755,8 @@ importers:
         specifier: 'workspace:'
         version: link:../core/dist
       '@graphql-inspector/core':
-        specifier: ^8.1.5
-        version: 8.1.5(graphql@17.1.0)
+        specifier: ^9.1.0-alpha-20261210165734-5e746451a66c0375ebde658604037b7aa9551c15
+        version: 9.1.0-alpha-20261210165734-5e746451a66c0375ebde658604037b7aa9551c15(graphql@17.1.0)
       '@graphql-tools/code-file-loader':
         specifier: ^9.1.3
         version: 9.1.3(graphql@17.1.0)
@@ -1308,7 +1308,7 @@ importers:
         version: 3.0.0
       '@graphql-inspector/core':
         specifier: 'catalog:'
-        version: 8.1.5(graphql@17.1.0)
+        version: 9.1.0-alpha-20261210165734-5e746451a66c0375ebde658604037b7aa9551c15(graphql@17.1.0)
       '@graphql-tools/merge':
         specifier: 'catalog:'
         version: 10.0.10(graphql@17.1.0)
@@ -1970,7 +1970,7 @@ importers:
     devDependencies:
       '@graphql-inspector/core':
         specifier: 'catalog:'
-        version: 8.1.5(graphql@17.1.0)
+        version: 9.1.0-alpha-20261210165734-5e746451a66c0375ebde658604037b7aa9551c15(graphql@17.1.0)
       '@hive/postgres':
         specifier: workspace:*
         version: link:../../internal/postgres
@@ -2117,7 +2117,7 @@ importers:
         version: 1.1.1(pino@10.3.0)
       '@graphql-inspector/core':
         specifier: 'catalog:'
-        version: 8.1.5(graphql@17.1.0)
+        version: 9.1.0-alpha-20261210165734-5e746451a66c0375ebde658604037b7aa9551c15(graphql@17.1.0)
       '@graphql-inspector/patch':
         specifier: 'catalog:'
         version: 1.0.0(graphql@17.1.0)
@@ -2225,7 +2225,7 @@ importers:
         version: link:../../libraries/laboratory
       '@graphql-inspector/core':
         specifier: 'catalog:'
-        version: 8.1.5(graphql@17.1.0)
+        version: 9.1.0-alpha-20261210165734-5e746451a66c0375ebde658604037b7aa9551c15(graphql@17.1.0)
       '@graphql-inspector/patch':
         specifier: 'catalog:'
         version: 1.0.0(graphql@17.1.0)
@@ -3948,6 +3948,12 @@ packages:
   '@graphql-inspector/core@8.1.5':
     resolution: {integrity: sha512-2V0+05oVRjj9GxYPXuj9cT6KcivsGhU8v1hO+bsGnHUUvRGdK8pxh/y93fX9GbLJepHCFXL372l26EpRXmjOYg==}
     engines: {node: '>=18.0.0'}
+    peerDependencies:
+      graphql: 17.1.0
+
+  '@graphql-inspector/core@9.1.0-alpha-20261210165734-5e746451a66c0375ebde658604037b7aa9551c15':
+    resolution: {integrity: sha512-KFKBnn04t2yd6aclahLlUYPYmG5xuQxs+PyJSaOtgOE2hlSfY1yZ08qdPe8vrh8GfWxDtLq28m/AjKZaYdWpsg==}
+    engines: {node: '>=22.18.0'}
     peerDependencies:
       graphql: 17.1.0
 
@@ -16919,6 +16925,13 @@ snapshots:
       tslib: 2.6.2
 
   '@graphql-inspector/core@8.1.5(graphql@17.1.0)':
+    dependencies:
+      dependency-graph: 1.0.0
+      graphql: 17.1.0
+      object-inspect: 1.13.4
+      tslib: 2.6.2
+
+  '@graphql-inspector/core@9.1.0-alpha-20261210165734-5e746451a66c0375ebde658604037b7aa9551c15(graphql@17.1.0)':
     dependencies:
       dependency-graph: 1.0.0
       graphql: 17.1.0

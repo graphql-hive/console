@@ -381,6 +381,11 @@ export default gql`
     | FieldArgumentDefaultChanged
     | FieldArgumentDescriptionChanged
     | FieldArgumentTypeChanged
+    | FieldArgumentDeprecationAdded
+    | FieldArgumentDeprecationRemoved
+    | FieldArgumentDeprecationReasonChanged
+    | FieldArgumentDeprecationReasonAdded
+    | FieldArgumentDeprecationReasonRemoved
     | DirectiveRemoved
     | DirectiveAdded
     | DirectiveDescriptionChanged
@@ -419,6 +424,11 @@ export default gql`
     | InputFieldDescriptionChanged
     | InputFieldDefaultValueChanged
     | InputFieldTypeChanged
+    | InputFieldDeprecationAdded
+    | InputFieldDeprecationRemoved
+    | InputFieldDeprecationReasonChanged
+    | InputFieldDeprecationReasonAdded
+    | InputFieldDeprecationReasonRemoved
     | ObjectTypeInterfaceAdded
     | ObjectTypeInterfaceRemoved
     | SchemaQueryTypeChanged
@@ -484,6 +494,40 @@ export default gql`
     oldArgumentType: String!
     newArgumentType: String!
     isSafeArgumentTypeChange: Boolean
+  }
+
+  type FieldArgumentDeprecationAdded {
+    typeName: String!
+    fieldName: String!
+    argumentName: String!
+    deprecationReason: String!
+  }
+
+  type FieldArgumentDeprecationRemoved {
+    typeName: String!
+    fieldName: String!
+    argumentName: String!
+  }
+
+  type FieldArgumentDeprecationReasonChanged {
+    typeName: String!
+    fieldName: String!
+    argumentName: String!
+    oldDeprecationReason: String!
+    newDeprecationReason: String!
+  }
+
+  type FieldArgumentDeprecationReasonAdded {
+    typeName: String!
+    fieldName: String!
+    argumentName: String!
+    addedDeprecationReason: String!
+  }
+
+  type FieldArgumentDeprecationReasonRemoved {
+    typeName: String!
+    fieldName: String!
+    argumentName: String!
   }
 
   type DirectiveRemoved {
@@ -743,6 +787,35 @@ export default gql`
     oldInputFieldType: String!
     newInputFieldType: String!
     isInputFieldTypeChangeSafe: Boolean
+  }
+
+  type InputFieldDeprecationAdded {
+    inputName: String!
+    inputFieldName: String!
+    deprecationReason: String!
+  }
+
+  type InputFieldDeprecationRemoved {
+    inputName: String!
+    inputFieldName: String!
+  }
+
+  type InputFieldDeprecationReasonChanged {
+    inputName: String!
+    inputFieldName: String!
+    oldDeprecationReason: String!
+    newDeprecationReason: String!
+  }
+
+  type InputFieldDeprecationReasonAdded {
+    inputName: String!
+    inputFieldName: String!
+    addedDeprecationReason: String!
+  }
+
+  type InputFieldDeprecationReasonRemoved {
+    inputName: String!
+    inputFieldName: String!
   }
 
   # Type

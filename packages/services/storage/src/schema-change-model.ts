@@ -53,6 +53,11 @@ import {
   FieldAddedChange,
   FieldArgumentAddedChange,
   FieldArgumentDefaultChangedChange,
+  FieldArgumentDeprecationAddedChange,
+  FieldArgumentDeprecationReasonAddedChange,
+  FieldArgumentDeprecationReasonChangedChange,
+  FieldArgumentDeprecationReasonRemovedChange,
+  FieldArgumentDeprecationRemovedChange,
   FieldArgumentDescriptionChangedChange,
   FieldArgumentRemovedChange,
   FieldArgumentTypeChangedChange,
@@ -68,6 +73,11 @@ import {
   FieldTypeChangedChange,
   InputFieldAddedChange,
   InputFieldDefaultValueChangedChange,
+  InputFieldDeprecationAddedChange,
+  InputFieldDeprecationReasonAddedChange,
+  InputFieldDeprecationReasonChangedChange,
+  InputFieldDeprecationReasonRemovedChange,
+  InputFieldDeprecationRemovedChange,
   InputFieldDescriptionAddedChange,
   InputFieldDescriptionChangedChange,
   InputFieldDescriptionRemovedChange,
@@ -100,6 +110,16 @@ const FieldArgumentDescriptionChangedLiteral = z.literal("FIELD_ARGUMENT_DESCRIP
 const FieldArgumentDefaultChangedLiteral =  z.literal("FIELD_ARGUMENT_DEFAULT_CHANGED" satisfies `${typeof ChangeType.FieldArgumentDefaultChanged}`)
 // prettier-ignore
 const FieldArgumentTypeChangedLiteral =  z.literal("FIELD_ARGUMENT_TYPE_CHANGED" satisfies `${typeof ChangeType.FieldArgumentTypeChanged}`)
+// prettier-ignore
+const FieldArgumentDeprecationAddedLiteral =  z.literal("FIELD_ARGUMENT_DEPRECATION_ADDED" satisfies `${typeof ChangeType.FieldArgumentDeprecationAdded}`)
+// prettier-ignore
+const FieldArgumentDeprecationRemovedLiteral =  z.literal("FIELD_ARGUMENT_DEPRECATION_REMOVED" satisfies `${typeof ChangeType.FieldArgumentDeprecationRemoved}`)
+// prettier-ignore
+const FieldArgumentDeprecationReasonChangedLiteral =  z.literal("FIELD_ARGUMENT_DEPRECATION_REASON_CHANGED" satisfies `${typeof ChangeType.FieldArgumentDeprecationReasonChanged}`)
+// prettier-ignore
+const FieldArgumentDeprecationReasonAddedLiteral =  z.literal("FIELD_ARGUMENT_DEPRECATION_REASON_ADDED" satisfies `${typeof ChangeType.FieldArgumentDeprecationReasonAdded}`)
+// prettier-ignore
+const FieldArgumentDeprecationReasonRemovedLiteral =  z.literal("FIELD_ARGUMENT_DEPRECATION_REASON_REMOVED" satisfies `${typeof ChangeType.FieldArgumentDeprecationReasonRemoved}`)
 // prettier-ignore
 const DirectiveRemovedLiteral =  z.literal("DIRECTIVE_REMOVED" satisfies `${typeof ChangeType.DirectiveRemoved}`)
 // prettier-ignore
@@ -225,6 +245,16 @@ const InputFieldDefaultValueChangedLiteral =  z.literal("INPUT_FIELD_DEFAULT_VAL
 // prettier-ignore
 const InputFieldTypeChangedLiteral =  z.literal("INPUT_FIELD_TYPE_CHANGED" satisfies `${typeof ChangeType.InputFieldTypeChanged}`)
 // prettier-ignore
+const InputFieldDeprecationAddedLiteral =  z.literal("INPUT_FIELD_DEPRECATION_ADDED" satisfies `${typeof ChangeType.InputFieldDeprecationAdded}`)
+// prettier-ignore
+const InputFieldDeprecationRemovedLiteral =  z.literal("INPUT_FIELD_DEPRECATION_REMOVED" satisfies `${typeof ChangeType.InputFieldDeprecationRemoved}`)
+// prettier-ignore
+const InputFieldDeprecationReasonChangedLiteral =  z.literal("INPUT_FIELD_DEPRECATION_REASON_CHANGED" satisfies `${typeof ChangeType.InputFieldDeprecationReasonChanged}`)
+// prettier-ignore
+const InputFieldDeprecationReasonAddedLiteral =  z.literal("INPUT_FIELD_DEPRECATION_REASON_ADDED" satisfies `${typeof ChangeType.InputFieldDeprecationReasonAdded}`)
+// prettier-ignore
+const InputFieldDeprecationReasonRemovedLiteral =  z.literal("INPUT_FIELD_DEPRECATION_REASON_REMOVED" satisfies `${typeof ChangeType.InputFieldDeprecationReasonRemoved}`)
+// prettier-ignore
 const ObjectTypeInterfaceAddedLiteral =  z.literal("OBJECT_TYPE_INTERFACE_ADDED" satisfies `${typeof ChangeType.ObjectTypeInterfaceAdded}`)
 // prettier-ignore
 const ObjectTypeInterfaceRemovedLiteral =  z.literal("OBJECT_TYPE_INTERFACE_REMOVED" satisfies `${typeof ChangeType.ObjectTypeInterfaceRemoved}`)
@@ -307,6 +337,60 @@ export const FieldArgumentTypeChangedModel = implement<FieldArgumentTypeChangedC
     isSafeArgumentTypeChange: z.boolean(),
   }),
 });
+
+export const FieldArgumentDeprecationAddedModel =
+  implement<FieldArgumentDeprecationAddedChange>().with({
+    type: FieldArgumentDeprecationAddedLiteral,
+    meta: z.object({
+      typeName: z.string(),
+      fieldName: z.string(),
+      argumentName: z.string(),
+      deprecationReason: z.string(),
+    }),
+  });
+
+export const FieldArgumentDeprecationRemovedModel =
+  implement<FieldArgumentDeprecationRemovedChange>().with({
+    type: FieldArgumentDeprecationRemovedLiteral,
+    meta: z.object({
+      typeName: z.string(),
+      fieldName: z.string(),
+      argumentName: z.string(),
+    }),
+  });
+
+export const FieldArgumentDeprecationReasonChangedModel =
+  implement<FieldArgumentDeprecationReasonChangedChange>().with({
+    type: FieldArgumentDeprecationReasonChangedLiteral,
+    meta: z.object({
+      typeName: z.string(),
+      fieldName: z.string(),
+      argumentName: z.string(),
+      oldDeprecationReason: z.string(),
+      newDeprecationReason: z.string(),
+    }),
+  });
+
+export const FieldArgumentDeprecationReasonAddedModel =
+  implement<FieldArgumentDeprecationReasonAddedChange>().with({
+    type: FieldArgumentDeprecationReasonAddedLiteral,
+    meta: z.object({
+      typeName: z.string(),
+      fieldName: z.string(),
+      argumentName: z.string(),
+      addedDeprecationReason: z.string(),
+    }),
+  });
+
+export const FieldArgumentDeprecationReasonRemovedModel =
+  implement<FieldArgumentDeprecationReasonRemovedChange>().with({
+    type: FieldArgumentDeprecationReasonRemovedLiteral,
+    meta: z.object({
+      typeName: z.string(),
+      fieldName: z.string(),
+      argumentName: z.string(),
+    }),
+  });
 
 export const DirectiveRemovedModel = implement<DirectiveRemovedChange>().with({
   type: DirectiveRemovedLiteral,
@@ -986,6 +1070,54 @@ export const InputFieldTypeChangedModel = implement<InputFieldTypeChangedChange>
   }),
 });
 
+export const InputFieldDeprecationAddedModel = implement<InputFieldDeprecationAddedChange>().with({
+  type: InputFieldDeprecationAddedLiteral,
+  meta: z.object({
+    inputName: z.string(),
+    inputFieldName: z.string(),
+    deprecationReason: z.string(),
+  }),
+});
+
+export const InputFieldDeprecationRemovedModel =
+  implement<InputFieldDeprecationRemovedChange>().with({
+    type: InputFieldDeprecationRemovedLiteral,
+    meta: z.object({
+      inputName: z.string(),
+      inputFieldName: z.string(),
+    }),
+  });
+
+export const InputFieldDeprecationReasonChangedModel =
+  implement<InputFieldDeprecationReasonChangedChange>().with({
+    type: InputFieldDeprecationReasonChangedLiteral,
+    meta: z.object({
+      inputName: z.string(),
+      inputFieldName: z.string(),
+      oldDeprecationReason: z.string(),
+      newDeprecationReason: z.string(),
+    }),
+  });
+
+export const InputFieldDeprecationReasonAddedModel =
+  implement<InputFieldDeprecationReasonAddedChange>().with({
+    type: InputFieldDeprecationReasonAddedLiteral,
+    meta: z.object({
+      inputName: z.string(),
+      inputFieldName: z.string(),
+      addedDeprecationReason: z.string(),
+    }),
+  });
+
+export const InputFieldDeprecationReasonRemovedModel =
+  implement<InputFieldDeprecationReasonRemovedChange>().with({
+    type: InputFieldDeprecationReasonRemovedLiteral,
+    meta: z.object({
+      inputName: z.string(),
+      inputFieldName: z.string(),
+    }),
+  });
+
 // Type
 
 export const ObjectTypeInterfaceAddedModel = implement<ObjectTypeInterfaceAddedChange>().with({
@@ -1146,6 +1278,11 @@ export const SchemaChangeModel = z.discriminatedUnion('type', [
   FieldArgumentDescriptionChangedModel,
   FieldArgumentDefaultChangedModel,
   FieldArgumentTypeChangedModel,
+  FieldArgumentDeprecationAddedModel,
+  FieldArgumentDeprecationRemovedModel,
+  FieldArgumentDeprecationReasonChangedModel,
+  FieldArgumentDeprecationReasonAddedModel,
+  FieldArgumentDeprecationReasonRemovedModel,
   DirectiveRemovedModel,
   DirectiveAddedModel,
   DirectiveDescriptionChangedModel,
@@ -1210,6 +1347,11 @@ export const SchemaChangeModel = z.discriminatedUnion('type', [
   InputFieldDescriptionChangedModel,
   InputFieldDefaultValueChangedModel,
   InputFieldTypeChangedModel,
+  InputFieldDeprecationAddedModel,
+  InputFieldDeprecationRemovedModel,
+  InputFieldDeprecationReasonChangedModel,
+  InputFieldDeprecationReasonAddedModel,
+  InputFieldDeprecationReasonRemovedModel,
   ObjectTypeInterfaceAddedModel,
   ObjectTypeInterfaceRemovedModel,
   SchemaQueryTypeChangedModel,

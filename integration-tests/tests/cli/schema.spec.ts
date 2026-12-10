@@ -1117,9 +1117,9 @@ test.concurrent(
     );
 
     expect(result).not.toContain('no longer implements');
-    expect(result).toContain('Field ping was added to object type Query');
-    expect(result).toContain('Field legalName was added to interface FinancialEntity');
-    expect(result).toContain('Field legalName was added to object type Business');
+    expect(result).toContain('Object field Query.ping was added');
+    expect(result).toContain('Interface field FinancialEntity.legalName was added');
+    expect(result).toContain('Object field Business.legalName was added');
   },
 );
 
@@ -1747,7 +1747,7 @@ test.concurrent(
     });
     /** remove colors */
     const cleanOutput = output.replace(/\x1b\[[0-9;]*m/g, '');
-    expect(cleanOutput).toMatch(/Enum value ADMIN was added to enum UserType/);
+    expect(cleanOutput).toMatch(/Enum value UserType.ADMIN was added/);
   },
 );
 
@@ -1829,7 +1829,7 @@ test.concurrent(
     });
     /** remove colors */
     const cleanOutput = output.replace(/\x1b\[[0-9;]*m/g, '');
-    expect(cleanOutput).toMatch(/Enum value ADMIN was added to enum UserType/);
+    expect(cleanOutput).toMatch(/Enum value UserType.ADMIN was added/);
   },
 );
 
@@ -1911,6 +1911,6 @@ test.concurrent(
     });
     /** remove colors */
     const cleanOutput = output.replace(/\x1b\[[0-9;]*m/g, '');
-    expect(cleanOutput).toMatch(/Enum value ADMIN was added to enum UserType/);
+    expect(cleanOutput).toMatch(/Enum value UserType.ADMIN was added/);
   },
 );

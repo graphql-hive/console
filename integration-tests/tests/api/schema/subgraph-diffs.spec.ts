@@ -171,12 +171,12 @@ test.concurrent('federation project schema version has subgraph diff', async ({ 
         edges: [
           {
             node: {
-              message: "Field 'a' was removed from object type 'Query'",
+              message: "Object field 'Query.a' was removed",
             },
           },
           {
             node: {
-              message: "Field 'b' was added to object type 'Query'",
+              message: "Object field 'Query.b' was added",
             },
           },
         ],
@@ -542,12 +542,12 @@ test.concurrent(
           edges: [
             {
               node: {
-                message: "Field 'cc' was removed from object type 'Query'",
+                message: "Object field 'Query.cc' was removed",
               },
             },
             {
               node: {
-                message: "Field 'c' was added to object type 'Query'",
+                message: "Object field 'Query.c' was added",
               },
             },
           ],
