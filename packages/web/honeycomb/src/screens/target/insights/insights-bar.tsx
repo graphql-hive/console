@@ -75,7 +75,15 @@ const savedAs: Record<string, Partial<Filters>> = {
   'admin-errors': { clients: ['admin-app'], range: { from: 'now-24h', to: 'now' } },
   slow: { range: { from: 'now-24h', to: 'now' } },
   deprecated: { clients: ['hive-app'], field: 'User.fullName' },
+  'no-cli': {
+    clients: clientOptions.map(option => option.value).filter(name => name !== 'Hive CLI'),
+  },
+  debugging: { operations: ['MemberList'], range: { from: 'now-1h', to: 'now' } },
+  'full-name': { field: 'User.fullName' },
 };
+
+/** What a saved filter narrows the Insights pages to, by its id. */
+export const savedFilterFilters = (id: string): InsightsFilters => ({ ...none, ...savedAs[id] });
 
 const startingSaved: Saved[] = [
   ...mySavedFilters.map(entry => ({ ...entry, shared: false })),

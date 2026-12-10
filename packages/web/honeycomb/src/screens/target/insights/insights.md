@@ -12,6 +12,7 @@ their rows open.
 - On Operation, change `kind`, press Run and open the caret beside it. Turn `client` on for the page
   as it opens from a client's.
 - On Client, press Run on a row and open an operation.
+- On SavedFilters, open a row, then its menu: rename one, delete one no alert uses.
 - Set `state` to see nothing matching the filters, loading and a failed load with Retry.
 
 ## Stand-ins
@@ -22,3 +23,5 @@ their rows open.
   own state.
 - Nothing is sent when an operation runs. On a client's page every Run opens the run sheet.
 - Tell us what you need and Change range go nowhere.
+- A saved filter's editor holds placeholder panels, and Save changes only shows a toast.
+- Rename and Delete change the list until the page is left.

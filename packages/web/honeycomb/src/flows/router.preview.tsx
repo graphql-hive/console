@@ -67,10 +67,11 @@ import { Versions as HistoryVersions } from '../screens/target/history/versions.
 import { InsightsClient } from '../screens/target/insights/client.preview';
 import { InsightsClients } from '../screens/target/insights/clients.preview';
 import type { InsightsHostProps } from '../screens/target/insights/insights';
-import type { InsightsFilters } from '../screens/target/insights/insights-bar';
+import { savedFilterFilters, type InsightsFilters } from '../screens/target/insights/insights-bar';
 import { InsightsOperation } from '../screens/target/insights/operation.preview';
 import { InsightsOperations } from '../screens/target/insights/operations.preview';
 import { InsightsOverview } from '../screens/target/insights/overview.preview';
+import { SavedFilters } from '../screens/target/insights/saved-filters.preview';
 import { SchemaNotificationsPage } from '../screens/target/notifications/notifications.preview';
 import { Overview as TargetOverview } from '../screens/target/overview/overview.preview';
 import { EditProposal } from '../screens/target/proposals/edit.preview';
@@ -166,6 +167,7 @@ const insightsPages: Record<string, (target: string) => string> = {
   Overview: insightsPath,
   Operations: target => `${insightsPath(target)}/operations`,
   Clients: target => `${insightsPath(target)}/clients`,
+  'Saved filters': target => `${insightsPath(target)}/saved-filters`,
 };
 
 const targetPages: Record<string, Record<string, (target: string) => string>> = {
@@ -759,6 +761,7 @@ function useInsights(page: keyof typeof insightsPages, under = ''): InsightsHost
       }),
     links: {
       overview: linkWith(insightsPath(targetId), carried),
+      savedFilters: link(insightsPages['Saved filters']!(targetId)),
       operations: linkWith(operations, carried),
       clients: linkWith(clients, carried),
       operation: key => linkWith(`${operations}/${key}`, carried),
@@ -785,6 +788,18 @@ function InsightsOperationsLeaf({ at }: { at: At }): ReactElement {
 
 function InsightsClientsLeaf({ at }: { at: At }): ReactElement {
   return <InsightsClients {...useInsights('Clients')} state={insightsState(at)} view="clients" />;
+}
+
+function SavedFiltersLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
+  return (
+    <SavedFilters
+      state={failedOrLoading(at)}
+      onOpenInsights={() => void navigate({ to: insightsPath(targetId) })}
+      viewLink={id => linkWith(insightsPath(targetId), insightsSearchOf(savedFilterFilters(id)))}
+    />
+  );
 }
 
 function InsightsOperationLeaf({ at }: { at: At }): ReactElement {
@@ -1055,6 +1070,7 @@ const targetTree = targetRoute.addChildren([
   leaf('/insights', InsightsOverviewLeaf, targetRoute),
   leaf('/insights/operations', InsightsOperationsLeaf, targetRoute),
   leaf('/insights/clients', InsightsClientsLeaf, targetRoute),
+  leaf('/insights/saved-filters', SavedFiltersLeaf, targetRoute),
   leaf('/insights/operations/$operationId', InsightsOperationLeaf, targetRoute),
   leaf('/insights/clients/$clientName', InsightsClientLeaf, targetRoute),
   leaf('/contracts', ContractsLeaf, targetRoute),

@@ -137,3 +137,38 @@ export const insightsPageText = {
     }),
   },
 };
+
+export const savedFiltersText = {
+  title: 'Saved filters',
+  lede: 'Six filters on this target. Four are shared with everyone who can see it, and two of those feed alert rules.',
+  viewOnly:
+    'You can use shared filters but not change them. That needs the “Manage shared saved filters” permission; your own private filters are still yours to edit.',
+  summary: 'On this target',
+  none: {
+    title: 'No saved filters yet',
+    text: 'Filter Insights down to the operations, clients or fields you care about, then save the view. Saved filters can be kept private, shared with the target, and used by alert rules.',
+    action: 'Go to Insights',
+  },
+  couldntLoad: {
+    lede: 'The filters saved on this target.',
+    lead: 'Saved filters couldn’t load.',
+    text: 'Nothing was changed.',
+    retry: 'Try again',
+  },
+  saved: (name: string) => `Saved “${name}”`,
+  rename: {
+    title: (name: string) => `Rename “${name}”`,
+    field: 'Name',
+    taken: 'Another filter on this target has this name.',
+    submit: 'Rename',
+    cancel: 'Cancel',
+    done: (name: string) => `Renamed to “${name}”`,
+  },
+  delete: {
+    title: (name: string) => `Delete “${name}”?`,
+    text: 'It is removed for everyone who can see it. Links to it open Insights with no filter.',
+    submit: 'Delete filter',
+    cancel: 'Cancel',
+    done: (name: string) => `Deleted “${name}”`,
+  },
+};

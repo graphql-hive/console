@@ -35,6 +35,8 @@ export type TableBlockProps<Row> = DataBlockOptions &
     | 'rowHref'
     | 'rowRender'
     | 'rowDetail'
+    | 'onRowToggle'
+    | 'rowToggles'
     | 'density'
     | 'sort'
     | 'onSortChange'
