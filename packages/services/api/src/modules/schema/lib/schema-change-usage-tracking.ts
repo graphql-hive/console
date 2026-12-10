@@ -6,8 +6,8 @@ type InspectorChangeType = (typeof ChangeType)[keyof typeof ChangeType];
 /**
  * Changes whose coordinate is one the usage collector reports usage for: a field, an argument, an
  * input field or an enum value (packages/libraries/core/src/client/collect-schema-coordinates.ts).
- * An added argument is counted on its field, and an added input field on its input type, which are
- * recorded for every use. Every change has a coordinate; for the others, usage is never recorded
+ * An added argument is counted on its field, an added input field on its input type and a removed
+ * union member on the member type, which are recorded for every use. Every change has a coordinate; for the others, usage is never recorded
  * under it.
  */
 const TRACKED = new Set<InspectorChangeType>([
@@ -20,6 +20,7 @@ const TRACKED = new Set<InspectorChangeType>([
   ChangeType.InputFieldRemoved,
   ChangeType.InputFieldTypeChanged,
   ChangeType.EnumValueRemoved,
+  ChangeType.UnionMemberRemoved,
 ]);
 
 /**

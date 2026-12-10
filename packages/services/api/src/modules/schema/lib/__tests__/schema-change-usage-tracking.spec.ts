@@ -14,6 +14,7 @@ describe('isSchemaChangeUsageTracked', () => {
     [ChangeType.InputFieldRemoved, 'ProductFilter.name'],
     [ChangeType.InputFieldTypeChanged, 'ProductFilter.name'],
     [ChangeType.EnumValueRemoved, 'Status.PENDING'],
+    [ChangeType.UnionMemberRemoved, 'SearchResult'],
   ])('tracks %s, whose coordinate the collector records', (type, path) => {
     expect(isSchemaChangeUsageTracked(change(type, path))).toBe(true);
   });
@@ -24,7 +25,6 @@ describe('isSchemaChangeUsageTracked', () => {
     // The name stays, so no field change carries its usage.
     [ChangeType.TypeKindChanged, 'Status', 'Status'],
     // Fragment type conditions are not collected.
-    [ChangeType.UnionMemberRemoved, 'SearchResult', 'SearchResult'],
     [ChangeType.ObjectTypeInterfaceRemoved, 'Dog', 'Dog'],
     // Directives are not collected, even mid-path.
     [ChangeType.DirectiveRemoved, '@cacheControl', '@cacheControl'],
