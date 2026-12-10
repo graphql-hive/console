@@ -66,7 +66,7 @@ export function prepareEnvironment(input: {
         // ~0.6 GB with 4 contracts (production has at most 4 per target today). WebAssembly memory
         // grows in steps of a quarter of its size, so 1024 MB leaves ~30% headroom.
         // Staging nodes cannot fit a pod requesting the memory of 4 workers at their limits.
-        const compositionWorkerCount = isStaging ? 2 : 4;
+        const compositionWorkerCount = isStaging || isDev ? 2 : 4;
         const compositionWorkerMaxOldGenerationSizeMb = 512;
         const compositionWorkerMaxWasmMemoryMb = 1024;
         // What a worker thread takes besides its old generation and WebAssembly memory: young
