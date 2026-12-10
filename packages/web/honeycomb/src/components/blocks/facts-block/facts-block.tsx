@@ -5,6 +5,8 @@ import { factsBlockStyles as styles } from './facts-block.css';
 
 export type FactsBlockProps = Pick<BlockProps, 'variant' | 'onVariantChange' | 'styleLabels'> & {
   state?: 'default' | 'loading';
+  /** How many facts there are, in a chip after the name, for a list of like things. */
+  count?: BlockProps['count'];
   /** The facts, top to bottom. */
   facts: readonly FactEntry[];
   /** `dense` sets the facts 4px apart, as beside a report. */
@@ -24,6 +26,7 @@ export type FactsBlockProps = Pick<BlockProps, 'variant' | 'onVariantChange' | '
 export function FactsBlock({
   state = 'default',
   facts,
+  count,
   density,
   note,
   labels,
@@ -35,6 +38,7 @@ export function FactsBlock({
       {...style}
       variant={variant}
       label={labels.title}
+      count={count}
       loading={state === 'loading'}
       skeleton="list"
     >

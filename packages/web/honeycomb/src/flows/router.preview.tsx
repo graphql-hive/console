@@ -20,9 +20,11 @@ import { ToastProvider } from '../components/floating/toast/toast';
 import { NotHere } from '../components/layouts/not-here/not-here';
 import { PageWide } from '../components/layouts/page/page';
 import type { SidebarEntry } from '../components/navigation/sidebar/sidebar';
+import { versionSceneOf, type VersionTab } from '../fixtures/history';
 import { notHereText, toastLabels } from '../fixtures/labels';
 import { sidebars, withCurrent } from '../fixtures/navigation';
 import { projectTargets } from '../fixtures/project-overview';
+import { targetOverview } from '../fixtures/target-overview';
 import type { Location } from '../fixtures/use-place';
 import { FixtureShell, type FixtureLink } from '../screens/fixture-shell';
 import { AccessTokens } from '../screens/organization/access-tokens/access-tokens.preview';
@@ -51,6 +53,8 @@ import { Overview as ProjectOverview } from '../screens/project/overview/overvie
 import { Policy as ProjectPolicy } from '../screens/project/policy/policy.preview';
 import { Settings as ProjectSettings } from '../screens/project/settings/settings.preview';
 import { Report } from '../screens/project/upgrade-report/upgrade-report.preview';
+import { Version as HistoryVersion } from '../screens/target/history/version.preview';
+import { Versions as HistoryVersions } from '../screens/target/history/versions.preview';
 import { Overview as TargetOverview } from '../screens/target/overview/overview.preview';
 import { Overview as SchemaOverview } from '../screens/target/schema/overview.preview';
 import { Sdl as SchemaSdl } from '../screens/target/schema/sdl.preview';
@@ -107,6 +111,8 @@ const targetPath = (target: string) => `${projectPath}/targets/${target}/overvie
 const schemaPath = (target: string) => `${projectPath}/targets/${target}/schema`;
 const typePath = (target: string, type: string) => `${schemaPath(target)}/${type}`;
 const sdlPath = (target: string) => `${schemaPath(target)}/sdl`;
+const historyPath = (target: string) => `${projectPath}/targets/${target}/history`;
+const versionPath = (target: string, version: string) => `${historyPath(target)}/${version}`;
 
 /** Stands in for a query: nothing to wait for, a wait, or a wait that ends in a failure. */
 async function arrive(load: Load): Promise<void> {
@@ -213,9 +219,11 @@ function TargetLayout(): ReactElement {
   const { admin } = rootRoute.useRouteContext();
   const { targetId = '' } = useParams({ strict: false });
   const pathname = useRouterState({ select: state => state.location.pathname });
-  const location: Location = pathname.startsWith(schemaPath(targetId))
-    ? { section: 'Schema', page: 'Schema' }
-    : { section: 'Overview' };
+  const location: Location = pathname.startsWith(historyPath(targetId))
+    ? { section: 'Schema', page: 'History' }
+    : pathname.startsWith(schemaPath(targetId))
+      ? { section: 'Schema', page: 'Schema' }
+      : { section: 'Overview' };
   const here = withCurrent(sidebars.target, location.section, location.page);
   const nowhere: Pick<SidebarEntry, 'onClick'> = { onClick: event => event.preventDefault() };
   const wireTarget = (entry: SidebarEntry): SidebarEntry =>
@@ -228,7 +236,9 @@ function TargetLayout(): ReactElement {
             pages: entry.pages?.map(page =>
               page.label === 'Schema'
                 ? { ...page, ...link(schemaPath(targetId)) }
-                : { ...page, ...nowhere },
+                : page.label === 'History'
+                  ? { ...page, ...link(historyPath(targetId)) }
+                  : { ...page, ...nowhere },
             ),
           }
         : { ...entry, ...nowhere };
@@ -244,7 +254,12 @@ function TargetLayout(): ReactElement {
         footerItems: here.footerItems.map(wireTarget),
         open: to =>
           void navigate({
-            to: to.section === 'Schema' ? schemaPath(targetId) : targetPath(targetId),
+            to:
+              to.section === 'Schema'
+                ? to.page === 'History'
+                  ? historyPath(targetId)
+                  : schemaPath(targetId)
+                : targetPath(targetId),
           }),
       }}
     >
@@ -460,6 +475,9 @@ function TargetOverviewLeaf({ at }: { at: At }): ReactElement {
     <TargetOverview
       state={state(at, known ? 'default' : 'no schema', 'loading', 'couldn’t load')}
       target={targetId}
+      linkTo={label =>
+        label === targetOverview.history.link ? link(historyPath(targetId)) : undefined
+      }
       onOpenComposition={useOpenComposition()}
       onOpenProject={() => void navigate({ to: inProject({ section: 'Overview' }) })}
     />
@@ -564,11 +582,50 @@ function SchemaSdlLeaf({ at }: { at: At }): ReactElement {
   );
 }
 
+function HistoryVersionsLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
+  return (
+    <HistoryVersions
+      state={failedOrLoading(at)}
+      project="federation"
+      versionLink={id => link(versionPath(targetId, id))}
+      onVersionOpen={id => void navigate({ to: versionPath(targetId, id) })}
+    />
+  );
+}
+
+function HistoryVersionLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '', versionId = '' } = useParams({ strict: false });
+  // The tab and the subgraph it shows are part of the address: `?tab=subgraphs&subgraph=users`.
+  const { tab, subgraph } = useRouterState({
+    select: state => state.location.search as { tab?: VersionTab; subgraph?: string },
+  });
+  const path = versionPath(targetId, versionId);
+  const go = (search: Record<string, string>) =>
+    void navigate({ to: path, search, replace: true, resetScroll: false });
+  return (
+    <HistoryVersion
+      key={versionId}
+      state={state(at, versionSceneOf(versionId), 'loading', 'couldn’t load')}
+      project="federation"
+      tab={tab}
+      onTabChange={next => go(next === 'changes' ? {} : { tab: next })}
+      subgraph={subgraph}
+      onSubgraphChange={next => go({ tab: 'subgraphs', subgraph: next })}
+      backLink={link(historyPath(targetId))}
+    />
+  );
+}
+
 const targetTree = targetRoute.addChildren([
   leaf('/overview', TargetOverviewLeaf, targetRoute),
   leaf('/schema', SchemaOverviewLeaf, targetRoute),
   leaf('/schema/sdl', SchemaSdlLeaf, targetRoute),
   leaf('/schema/$typeName', SchemaTypeLeaf, targetRoute),
+  leaf('/history', HistoryVersionsLeaf, targetRoute),
+  leaf('/history/$versionId', HistoryVersionLeaf, targetRoute),
 ]);
 
 function ProjectPolicyLeaf({ at }: { at: At }): ReactElement {

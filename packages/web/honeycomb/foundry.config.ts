@@ -118,6 +118,7 @@ export default defineConfig({
         { label: 'ProjectTypeInput' },
         { label: 'CreateProjectForm' },
         { label: 'CreateTargetForm' },
+        { label: 'PromoteForm' },
         { label: 'Select' },
         { label: 'AccessList' },
         { label: 'RoleAccess' },
@@ -244,6 +245,7 @@ export default defineConfig({
         { label: 'TypeDefinition' },
         { label: 'CoordinateHoverCard' },
         { label: 'SchemaSdl' },
+        { label: 'History' },
       ],
     },
     {
@@ -308,6 +310,7 @@ export default defineConfig({
               label: 'Schema',
               children: [{ label: 'Overview' }, { label: 'Type' }, { label: 'SDL' }],
             },
+            { label: 'History', children: [{ label: 'Versions' }, { label: 'Version' }] },
             { label: 'Insights' },
           ],
         },

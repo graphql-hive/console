@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Icon } from '@graphql-hive/honeycomb-primitives';
+import { CodeLabel, Icon } from '@graphql-hive/honeycomb-primitives';
 import { schemaChangesStyles as styles } from './schema-changes.css';
 
 export type SchemaChange = {
@@ -7,6 +7,8 @@ export type SchemaChange = {
   coordinate: string;
   /** What happened to it: "Argument added". */
   change: ReactNode;
+  /** How much the coordinate is used, at the row's end: "44.8K requests", "no usage". */
+  usage?: string;
 };
 
 export type SchemaChangesProps = {
@@ -21,6 +23,7 @@ function SchemaChangeItem({ change }: { change: SchemaChange }): ReactElement {
       <Icon name="caret-right" />
       <span className={styles.coordinate}>{change.coordinate}</span>
       <span className={styles.change}>{change.change}</span>
+      {change.usage ? <CodeLabel>{change.usage}</CodeLabel> : null}
     </li>
   );
 }

@@ -102,6 +102,29 @@ export {
   CreateOrganizationForm,
   type CreateOrganizationFormProps,
 } from './components/blocks/organization-entry/create-organization-form';
+export { CheckedBefore, type CheckedBeforeProps } from './components/blocks/history/checked-before';
+export {
+  FileChanges,
+  type FileChange,
+  type FileChangesProps,
+} from './components/blocks/history/file-changes';
+export {
+  SubgraphPicker,
+  type SubgraphPickerEntry,
+  type SubgraphPickerProps,
+} from './components/blocks/history/subgraph-picker';
+export {
+  VersionSubgraphs,
+  type VersionSubgraphRow,
+  type VersionSubgraphsProps,
+} from './components/blocks/history/version-subgraphs';
+export {
+  VersionsBlock,
+  type VersionRow,
+  type VersionsBlockLabels,
+  type VersionsBlockProps,
+} from './components/blocks/history/versions-block';
+export { PromoteForm, type PromoteFormProps } from './components/forms/promote-form/promote-form';
 export {
   CreateTargetForm,
   type CreateTargetFormProps,

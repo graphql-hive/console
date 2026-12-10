@@ -17,6 +17,8 @@ export type PageToolbarAction = {
   disabled?: boolean;
   /** Why the action is off, in a tip on it: the permission it needs. The button stays focusable. */
   disabledReason?: string;
+  /** A bold line over the reason, when it needs a name: "This version can't be promoted". */
+  disabledTitle?: string;
   onClick: () => void;
 };
 
@@ -175,7 +177,7 @@ export function PageToolbar({
             </Button>
           ) : null}
           {action?.disabled && action.disabledReason ? (
-            <Tooltip content={action.disabledReason}>
+            <Tooltip title={action.disabledTitle} content={action.disabledReason}>
               <Button variant="soft" size="sm" icon={action.icon} disabled focusableWhenDisabled>
                 {action.label}
               </Button>

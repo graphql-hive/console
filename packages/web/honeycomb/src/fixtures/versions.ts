@@ -13,7 +13,7 @@ export const versionRows: VersionEntry[] = [
   {
     version: 'c40de71',
     summary: 'Product.price is now nullable',
-    meta: 'Today 09:15 · products subgraph · Kamil',
+    meta: 'Today 09:15 · products subgraph · Alex',
     status: { tone: 'warning', label: 'Dangerous' },
     href: '#/acme/storefront-api/production/history/c40de71',
   },
