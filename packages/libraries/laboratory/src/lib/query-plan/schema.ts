@@ -223,3 +223,64 @@ export const QueryPlanSchema = z.object({
 });
 
 export type QueryPlan = z.infer<typeof QueryPlanSchema>;
+
+// Hive Router's plan: a flat list of fetches, each saying which fetches it waits for.
+// Selections are selection sets with their braces, so each parses as an operation.
+
+export const FetchPlanVariableSchema = z.object({
+  name: z.string(),
+  type: z.string(),
+  default: z.string().nullish(),
+});
+
+export const FetchPlanContextSchema = z.object({
+  variable: z.string(),
+  path: z.string(),
+  selection: z.string(),
+});
+
+export const FetchPlanCallSchema = z.object({
+  merge: z.array(z.string()),
+  representations: z.string(),
+  selection: z.string(),
+  context: z.array(FetchPlanContextSchema).nullish(),
+});
+export type FetchPlanCall = z.infer<typeof FetchPlanCallSchema>;
+
+export const FetchPlanFetchSchema = z.object({
+  id: z.number(),
+  kind: z.enum(['Root', 'Path', 'Entities']),
+  subgraph: z.string(),
+  operationKind: z.enum(['query', 'mutation', 'subscription']).nullish(),
+  after: z.array(z.number()),
+  defer: z.number().nullish(),
+  merge: z.string().nullish(),
+  calls: z.array(FetchPlanCallSchema).nullish(),
+  variables: z.array(z.string()),
+  operation: z.string(),
+});
+export type FetchPlanFetch = z.infer<typeof FetchPlanFetchSchema>;
+
+export const FetchPlanDeferSchema = z.object({
+  id: z.number(),
+  label: z.string().nullish(),
+  if: z.string().nullish(),
+  parent: z.number().nullish(),
+  path: z.string(),
+  selection: z.string().nullish(),
+  fetches: z.array(z.number()),
+});
+export type FetchPlanDefer = z.infer<typeof FetchPlanDeferSchema>;
+
+export const FetchPlanSchema = z.object({
+  kind: z.literal('FetchPlan'),
+  version: z.number(),
+  variables: z.array(FetchPlanVariableSchema),
+  fetches: z.array(FetchPlanFetchSchema),
+  defers: z.array(FetchPlanDeferSchema).nullish(),
+});
+export type FetchPlan = z.infer<typeof FetchPlanSchema>;
+
+/** Any plan a gateway can send in extensions.queryPlan */
+export const AnyQueryPlanSchema = z.union([QueryPlanSchema, FetchPlanSchema]);
+export type AnyQueryPlan = z.infer<typeof AnyQueryPlanSchema>;

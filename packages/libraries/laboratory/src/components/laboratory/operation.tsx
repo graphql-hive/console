@@ -33,6 +33,8 @@ import type {
   LaboratoryHistorySubscription,
 } from '../../lib/history';
 import type { LaboratoryOperation } from '../../lib/operations';
+import { FetchPlanTree } from '../../lib/query-plan/fetch-plan';
+import { FetchPlanText } from '../../lib/query-plan/fetch-plan-text';
 import { QueryPlanTree, renderQueryPlan } from '../../lib/query-plan/utils';
 import { cn, formatBytes } from '../../lib/utils';
 import { Badge } from '../ui/badge';
@@ -236,7 +238,13 @@ export const ResponseQueryPlan = ({ historyItem }: { historyItem?: LaboratoryHis
         </ToggleGroupItem>
       </ToggleGroup>
       {mode === 'visual' ? (
-        <QueryPlanTree key={historyItem?.id} plan={queryPlan} />
+        queryPlan.kind === 'FetchPlan' ? (
+          <FetchPlanTree key={historyItem?.id} plan={queryPlan} />
+        ) : (
+          <QueryPlanTree key={historyItem?.id} plan={queryPlan} />
+        )
+      ) : queryPlan.kind === 'FetchPlan' ? (
+        <FetchPlanText key={historyItem?.id} plan={queryPlan} />
       ) : (
         <Editor
           value={renderQueryPlan(queryPlan)}
