@@ -14,7 +14,10 @@ import {
   type SchemaChangeType,
 } from '@hive/storage';
 import { ProjectType, toCompositionSchemaInput } from '../../../shared/entities';
-import { AffectAppDeploymentsBySchemaCoordinate } from '../../app-deployments/providers/app-deployments';
+import type {
+  AffectAppDeploymentsBySchemaCoordinate,
+  AppDeploymentCoordinateWithout,
+} from '../../app-deployments/providers/app-deployments';
 import { OperationsReader } from '../../operations/providers/operations-reader';
 import { SchemaPolicyProvider } from '../../policy/providers/schema-policy.provider';
 import { isSchemaChangeUsageTracked } from '../lib/schema-change-usage-tracking';
@@ -57,9 +60,11 @@ export type AffectedAppDeploymentsResult = {
   totalDeployments: number;
 };
 
-export type GetAffectedAppDeployments = (
-  schemaCoordinates: string[],
-) => Promise<AffectAppDeploymentsBySchemaCoordinate>;
+/** The result is keyed by schema coordinate, and for a `withoutCoordinates` lookup by its `without` coordinate. */
+export type GetAffectedAppDeployments = (lookups: {
+  schemaCoordinates: string[];
+  withoutCoordinates: AppDeploymentCoordinateWithout[];
+}) => Promise<AffectAppDeploymentsBySchemaCoordinate>;
 
 // The reason why I'm using `result` and `reason` instead of just `data` for both:
 // https://bit.ly/hive-check-result-data
@@ -591,39 +596,7 @@ export class RegistryChecks {
             return;
           }
 
-          let checkCoordinate = change.breakingChangeSchemaCoordinate;
-          if (isNullToRequiredArgumentChange(change) && breaksOperationsThatOmitIt(change)) {
-            /**
-             * It's necessary to check the parent field in this case because an argument is included in the
-             * usage report's list of coordinates _only if it's in the operation_. E.g. For a schema:
-             *
-             * ```
-             * type Query {
-             *   foo(a: String): String
-             * }
-             * ```
-             *
-             * Operation `query Foo { foo(a: "b") }`
-             * Reports: `Query.foo, Query.foo.a, Query.foo.a!`
-             *
-             * Operation: `query Foo2 { foo }`
-             * Only reports: `Query.foo`.
-             *
-             * And so when changing an argument from nullable to non-nullable, we need to check the parent field
-             * could rather than the argument count. Otherwise, the second example wouldn't trigger the change as "breaking".
-             */
-            checkCoordinate = change.breakingChangeSchemaCoordinate
-              .split('.')
-              .slice(0, 2)
-              .join('.');
-          } else if (
-            isNullToRequiredInputFieldChange(change) &&
-            breaksOperationsThatOmitIt(change)
-          ) {
-            // The input type is recorded for every operation that uses one of its fields (preprocessOperation), and with
-            // processVariables also for a null or absent input-object variable, which then counts as omitting the field.
-            checkCoordinate = change.breakingChangeSchemaCoordinate.split('.')[0];
-          }
+          const checkCoordinate = usageCoordinate(change, change.breakingChangeSchemaCoordinate);
 
           const totalRequestCounts = await this.operationsReader.countCoordinate({
             targetIds: settings.targetIds,
@@ -708,25 +681,31 @@ export class RegistryChecks {
     if (args.getAffectedAppDeployments) {
       // Collect all coordinates from breaking changes and initialize affectedAppDeployments to []
       const breakingCoordinates = new Set<string>();
+      const withoutCoordinates: AppDeploymentCoordinateWithout[] = [];
       for (const change of inspectorChanges) {
         if (isSubjectToUsageCheck(change)) {
           // Initialize affectedAppDeployments to empty array for all breaking changes
           change.affectedAppDeployments = [];
-          const coordinate = change.breakingChangeSchemaCoordinate ?? change.path;
-          if (coordinate) {
-            breakingCoordinates.add(coordinate);
+          const lookup = appDeploymentLookup(change);
+          if (lookup?.without) {
+            withoutCoordinates.push({ coordinate: lookup.coordinate, without: lookup.without });
+          } else if (lookup) {
+            breakingCoordinates.add(lookup.coordinate);
           }
         }
       }
 
-      if (breakingCoordinates.size > 0) {
+      if (breakingCoordinates.size > 0 || withoutCoordinates.length > 0) {
         this.logger.debug(
           'Checking affected app deployments for %d breaking schema coordinates',
           breakingCoordinates.size,
         );
 
         try {
-          const result = await args.getAffectedAppDeployments(Array.from(breakingCoordinates));
+          const result = await args.getAffectedAppDeployments({
+            schemaCoordinates: Array.from(breakingCoordinates),
+            withoutCoordinates,
+          });
 
           if (result.size) {
             this.logger.debug('app deployments affected by breaking changes');
@@ -736,12 +715,12 @@ export class RegistryChecks {
               if (!isSubjectToUsageCheck(change)) {
                 continue;
               }
-              const coordinate = change.breakingChangeSchemaCoordinate ?? change.path;
-              if (!coordinate) {
+              const lookup = appDeploymentLookup(change);
+              if (!lookup) {
                 continue;
               }
 
-              const data = result.get(coordinate);
+              const data = result.get(lookup.without ?? lookup.coordinate);
 
               if (!data) {
                 continue;
@@ -1113,6 +1092,48 @@ const toSchemaCheckWarning = (record: CheckPolicyResponse[number]): SchemaCheckW
 
 function compareAlphaNumeric(a: string, b: string) {
   return a.localeCompare(b, 'en', { numeric: true });
+}
+
+function appDeploymentLookup(change: SchemaChangeType) {
+  const coordinate = change.breakingChangeSchemaCoordinate ?? change.path;
+  if (!coordinate) {
+    return null;
+  }
+  return {
+    coordinate: usageCoordinate(change, coordinate),
+    without: requiresAdvancedNullabilityCheck(change) ? `${coordinate}!` : null,
+  };
+}
+
+function usageCoordinate(change: SchemaChangeType, coordinate: string) {
+  if (isNullToRequiredArgumentChange(change) && breaksOperationsThatOmitIt(change)) {
+    /**
+     * It's necessary to check the parent field in this case because an argument is included in the
+     * usage report's list of coordinates _only if it's in the operation_. E.g. For a schema:
+     *
+     * ```
+     * type Query {
+     *   foo(a: String): String
+     * }
+     * ```
+     *
+     * Operation `query Foo { foo(a: "b") }`
+     * Reports: `Query.foo, Query.foo.a, Query.foo.a!`
+     *
+     * Operation: `query Foo2 { foo }`
+     * Only reports: `Query.foo`.
+     *
+     * And so when changing an argument from nullable to non-nullable, we need to check the parent field
+     * could rather than the argument count. Otherwise, the second example wouldn't trigger the change as "breaking".
+     */
+    return coordinate.split('.').slice(0, 2).join('.');
+  }
+  if (isNullToRequiredInputFieldChange(change) && breaksOperationsThatOmitIt(change)) {
+    // The input type is recorded for every operation that uses one of its fields (preprocessOperation), and with
+    // processVariables also for a null or absent input-object variable, which then counts as omitting the field.
+    return coordinate.split('.')[0];
+  }
+  return coordinate;
 }
 
 function requiresAdvancedNullabilityCheck(change: SchemaChangeType) {
