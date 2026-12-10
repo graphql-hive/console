@@ -84,6 +84,10 @@ can't be linked to. `startAt` sets the address it opens on.
   A row on either page opens its alert at `/alerts/checkout-p95`, under Rules in the Sidebar, with
   the range as `?range=24h`. Delete alert confirms, then lands on Rules with a toast. Checkout in
   Insights opens Insights with that saved filter's parts on.
+- New alert on either list opens the form at `/alerts/new`, and Create alert in a saved filter's
+  menu opens it with that filter picked, as `?filter=checkout`. Create alert lands on the new
+  alert's page with a toast. Edit on an alert opens the same form at `/alerts/checkout-p95/edit`,
+  and Save or Cancel goes back to the alert.
 - On the project's Settings, delete the project: it lands on Projects with a toast.
 - Activity, Access Tokens and the Settings pages are on Page / Article; the rest are on Page / Wide.
   Collapse the Sidebar and move between them: the content moves over on both.
@@ -105,14 +109,15 @@ can't be linked to. `startAt` sets the address it opens on.
   yet, so the rest of its Sidebar goes nowhere. The Insights filters change nothing in the numbers,
   but for one client on an operation's page. An operation Figma draws no page for shows the drawn
   numbers of its kind under its own name, and every client shows hive-app's numbers. View in
-  Insights turns a saved filter's parts on but not its name in the bar. New alert, Edit and Create
-  alert go nowhere until the form is built. An alert Figma draws no page for shows the drawn alert's
-  numbers under its own name, and a deleted alert is still in the list. A check Figma draws no page
-  for opens the drawn check closest to its result. A version Figma draws no page for opens the live
-  version's page, and the version rows on the target's Overview still go nowhere. Any target the
-  fixtures don't know opens as one created a moment ago, though its Schema still shows the fixture
-  schema. The filters and the rail's view carry from one type to the next, but start again between
-  the overview and a type, since the screen holds them and not the address.
+  Insights turns a saved filter's parts on but not its name in the bar. A new alert's page shows the
+  drawn alert's numbers under the new name, and neither it nor an edit shows in the lists. An alert
+  Figma draws no page for shows the drawn alert's numbers under its own name, and a deleted alert is
+  still in the list. A check Figma draws no page for opens the drawn check closest to its result. A
+  version Figma draws no page for opens the live version's page, and the version rows on the
+  target's Overview still go nowhere. Any target the fixtures don't know opens as one created a
+  moment ago, though its Schema still shows the fixture schema. The filters and the rail's view
+  carry from one type to the next, but start again between the overview and a type, since the screen
+  holds them and not the address.
 - The rows of a proposal's Checks tab and Open checks go nowhere yet. The fixtures can't keep what
   the editor saves, so Create draft lands on the draft they hold and an edit changes nothing. A
   proposal Figma draws no page for opens the drawn page of its stage.

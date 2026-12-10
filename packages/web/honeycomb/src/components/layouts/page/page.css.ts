@@ -155,11 +155,23 @@ export const pageStyles = {
       width: '18.8125rem',
       selectors: {
         '&[data-wide]': { width: '23.75rem' },
+        // Under the toolbar's row, which stays at the top of the scroller.
+        '&[data-half]': {
+          position: 'sticky',
+          top: vars.space[12],
+          flex: 1,
+          gap: vars.space[7],
+          width: 'auto',
+          minWidth: 0,
+        },
       },
       '@container': {
         '(max-width: 50rem)': {
           width: 'auto',
-          selectors: { '&[data-wide]': { width: 'auto' } },
+          selectors: {
+            '&[data-wide]': { width: 'auto' },
+            '&[data-half]': { position: 'static', flex: 'none' },
+          },
         },
       },
     }),

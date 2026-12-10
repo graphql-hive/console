@@ -349,7 +349,12 @@ export default defineConfig({
             },
             {
               label: 'MetricAlerts',
-              children: [{ label: 'History' }, { label: 'Rules' }, { label: 'Alert' }],
+              children: [
+                { label: 'History' },
+                { label: 'Rules' },
+                { label: 'Alert' },
+                { label: 'AlertForm' },
+              ],
             },
           ],
         },

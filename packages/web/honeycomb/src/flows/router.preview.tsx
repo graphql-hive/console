@@ -72,6 +72,7 @@ import { InsightsOperation } from '../screens/target/insights/operation.preview'
 import { InsightsOperations } from '../screens/target/insights/operations.preview';
 import { InsightsOverview } from '../screens/target/insights/overview.preview';
 import { SavedFilters } from '../screens/target/insights/saved-filters.preview';
+import { AlertForm } from '../screens/target/metric-alerts/alert-form.preview';
 import { Alert } from '../screens/target/metric-alerts/alert.preview';
 import { AlertHistory } from '../screens/target/metric-alerts/history.preview';
 import { AlertRules } from '../screens/target/metric-alerts/rules.preview';
@@ -806,6 +807,7 @@ function AlertHistoryLeaf({ at }: { at: At }): ReactElement {
     <AlertHistory
       state={failedOrLoading(at)}
       alertLink={id => link(alertPath(targetId, id))}
+      onNewAlert={() => void navigate({ to: alertPath(targetId, 'new') })}
       filters={{
         severity: String(search.severity ?? 'all'),
         type: String(search.type ?? 'all'),
@@ -829,8 +831,15 @@ function AlertHistoryLeaf({ at }: { at: At }): ReactElement {
 }
 
 function AlertRulesLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
   const { targetId = '' } = useParams({ strict: false });
-  return <AlertRules state={failedOrLoading(at)} alertLink={id => link(alertPath(targetId, id))} />;
+  return (
+    <AlertRules
+      state={failedOrLoading(at)}
+      alertLink={id => link(alertPath(targetId, id))}
+      onNewAlert={() => void navigate({ to: alertPath(targetId, 'new') })}
+    />
+  );
 }
 
 // What each rule's page opens as: its state in the Rules list.
@@ -839,6 +848,9 @@ const alertStateOf: Record<string, 'firing' | 'normal' | 'paused'> = {
   'checkout-p95': 'firing',
   'login-errors': 'paused',
 };
+
+// The alert the form last created. Its page is at `/alerts/created`.
+const created = { name: '' };
 
 function AlertLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
@@ -850,9 +862,16 @@ function AlertLeaf({ at }: { at: At }): ReactElement {
   const rules = alertsPages.Rules!(targetId);
   return (
     <Alert
-      state={state(at, alertStateOf[alertId] ?? 'normal', 'loading', 'couldn’t load')}
+      state={state(
+        at,
+        alertId === 'created' ? 'new' : (alertStateOf[alertId] ?? 'normal'),
+        'loading',
+        'couldn’t load',
+      )}
       kind={alertId.startsWith('traffic') ? 'percent change' : 'latency'}
       alert={alertId}
+      name={alertId === 'created' && created.name ? created.name : undefined}
+      editLink={link(`${alertPath(targetId, alertId)}/edit`)}
       range={range === undefined ? undefined : String(range)}
       onRangeChange={next =>
         void navigate({
@@ -875,6 +894,47 @@ function AlertLeaf({ at }: { at: At }): ReactElement {
   );
 }
 
+function NewAlertLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
+  // Create alert on a saved filter opens the form with it picked: `?filter=checkout`.
+  const filter = useRouterState({
+    select: state => (state.location.search as Search).filter,
+  });
+  const rules = alertsPages.Rules!(targetId);
+  return (
+    <AlertForm
+      mode="new"
+      state={state(at, 'default', 'loading', 'couldn’t load')}
+      filter={filter === undefined ? undefined : String(filter)}
+      backLink={link(rules)}
+      channelsLink={link(channelsPath)}
+      onCancel={() => void navigate({ to: rules })}
+      onSaved={name => {
+        created.name = name;
+        void navigate({ to: alertPath(targetId, 'created') });
+      }}
+    />
+  );
+}
+
+function EditAlertLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '', alertId = '' } = useParams({ strict: false });
+  const back = () => void navigate({ to: alertPath(targetId, alertId) });
+  return (
+    <AlertForm
+      mode="edit"
+      state={state(at, 'default', 'loading', 'couldn’t load')}
+      alert={alertId}
+      backLink={link(alertsPages.Rules!(targetId))}
+      channelsLink={link(channelsPath)}
+      onCancel={back}
+      onSaved={back}
+    />
+  );
+}
+
 function SavedFiltersLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
   const { targetId = '' } = useParams({ strict: false });
@@ -883,6 +943,7 @@ function SavedFiltersLeaf({ at }: { at: At }): ReactElement {
       state={failedOrLoading(at)}
       onOpenInsights={() => void navigate({ to: insightsPath(targetId) })}
       viewLink={id => linkWith(insightsPath(targetId), insightsSearchOf(savedFilterFilters(id)))}
+      alertLink={id => linkWith(alertPath(targetId, 'new'), { filter: id })}
     />
   );
 }
@@ -1160,7 +1221,9 @@ const targetTree = targetRoute.addChildren([
   leaf('/insights/clients/$clientName', InsightsClientLeaf, targetRoute),
   leaf('/alerts', AlertHistoryLeaf, targetRoute),
   leaf('/alerts/rules', AlertRulesLeaf, targetRoute),
+  leaf('/alerts/new', NewAlertLeaf, targetRoute),
   leaf('/alerts/$alertId', AlertLeaf, targetRoute),
+  leaf('/alerts/$alertId/edit', EditAlertLeaf, targetRoute),
   leaf('/contracts', ContractsLeaf, targetRoute),
   leaf('/notifications', SchemaNotificationsLeaf, targetRoute),
   leaf('/cdn', CdnLeaf, targetRoute),

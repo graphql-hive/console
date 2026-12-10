@@ -160,8 +160,11 @@ export type PageWideProps = Scrolling & {
    * a tray. It goes under the blocks in a narrow window.
    */
   aside?: ReactNode;
-  /** `wide` makes the aside 380px, for a rail that holds threads beside a diff. */
-  asideWidth?: 'default' | 'wide';
+  /**
+   * `wide` makes the aside 380px, for a rail that holds threads beside a diff. `half` splits the
+   * page evenly and keeps the aside in view while the blocks scroll, for a form beside its preview.
+   */
+  asideWidth?: 'default' | 'wide' | 'half';
   /**
    * For a page outside any organization, such as Manage instance: pass this, leave `toolbar` out
    * and render the page outside the `Shell`. A close button takes the toolbar's place, and Escape
@@ -185,7 +188,10 @@ export function PageWide({
       {aside ? (
         <div className={pageStyles.withAside}>
           <div className={pageStyles.beside}>{children}</div>
-          <div className={pageStyles.aside} {...(asideWidth === 'wide' ? { 'data-wide': '' } : {})}>
+          <div
+            className={pageStyles.aside}
+            {...(asideWidth === 'default' ? {} : { [`data-${asideWidth}`]: '' })}
+          >
             {aside}
           </div>
         </div>

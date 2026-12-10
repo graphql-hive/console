@@ -51,6 +51,8 @@ type Props = {
   kind: (typeof kinds)[number];
   /** Another alert, by its id. It shows the drawn alert's numbers under its own name. */
   alert?: string;
+  /** The name of an alert that was just created. */
+  name?: string;
   /** The range of the State bar and the chart. With `onRangeChange` the host holds it. */
   range?: string;
   onRangeChange?: (range: string) => void;
@@ -95,6 +97,7 @@ export function Alert({
   state,
   kind,
   alert,
+  name: givenName,
   range: givenRange,
   onRangeChange,
   deleting: startDeleting = false,
@@ -114,7 +117,7 @@ export function Alert({
         ? 'traffic-halved'
         : 'checkout-p95';
   const page = alertPages[id];
-  const name = alertRulesAtLimit.find(row => row.id === alert)?.name ?? page.name;
+  const name = givenName ?? alertRulesAtLimit.find(row => row.id === alert)?.name ?? page.name;
 
   const [ownRange, setOwnRange] = useState('7d');
   const range = onRangeChange ? (givenRange ?? '7d') : ownRange;

@@ -358,7 +358,19 @@ export {
   type AlertStateBarProps,
   type AlertStateSegment,
 } from './components/data/alert-state-bar/alert-state-bar';
+export {
+  AlertChannelsField,
+  type AlertChannelsFieldProps,
+} from './components/blocks/metric-alerts/alert-channels-field';
+export {
+  AlertCondition,
+  type AlertConditionProps,
+} from './components/blocks/metric-alerts/alert-condition';
 export { AlertManage, type AlertManageProps } from './components/blocks/metric-alerts/alert-manage';
+export {
+  AlertMessage,
+  type AlertMessageProps,
+} from './components/blocks/metric-alerts/alert-message';
 export {
   AlertLinks,
   AlertSendsTo,
