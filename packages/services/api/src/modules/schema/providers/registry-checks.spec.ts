@@ -49,15 +49,23 @@ function createRegistryChecks(usage: Record<string, number>, operations: Operati
   );
 }
 
-/** Active app deployments keyed by the schema coordinate their documents use. */
+/**
+ * Active app deployments keyed by the schema coordinate their documents use, or by
+ * `<coordinate> without <provided coordinate>` for documents that use the first but not the second.
+ */
 function activeAppDeployments(byCoordinate: Record<string, string[]>): GetAffectedAppDeployments {
-  return async coordinates =>
+  return async ({ schemaCoordinates, withoutCoordinates }) =>
     new Map(
-      coordinates
-        .filter(coordinate => coordinate in byCoordinate)
-        .map(coordinate => [
-          coordinate,
-          byCoordinate[coordinate].map(name => ({
+      [
+        ...schemaCoordinates.map(coordinate => [coordinate, coordinate] as const),
+        ...withoutCoordinates.map(
+          lookup => [lookup.without, `${lookup.coordinate} without ${lookup.without}`] as const,
+        ),
+      ]
+        .filter(([, documentsUsing]) => documentsUsing in byCoordinate)
+        .map(([key, documentsUsing]) => [
+          key,
+          byCoordinate[documentsUsing].map(name => ({
             id: 'b1b3a0e2-6a1c-4d0e-9d3f-2f6f0c1a9e11',
             name,
             version: '1.0.0',
@@ -403,6 +411,27 @@ describe('RegistryChecks.diff', () => {
               type: 'FIELD_ARGUMENT_TYPE_CHANGED',
               isSafeBasedOnUsage: false,
               usageStatistics: { topAffectedOperations: [{ hash: 'null-channel' }] },
+            },
+          ],
+        },
+      });
+
+      await expect(
+        diff(createRegistryChecks({}), {
+          existingSdl,
+          incomingSdl: sdl('String!', 'String'),
+          getAffectedAppDeployments: activeAppDeployments({
+            'CreateOrderInput without CreateOrderInput.note!': ['web-app'],
+          }),
+        }),
+      ).resolves.toMatchObject({
+        status: 'failed',
+        reason: {
+          breaking: [
+            {
+              type: 'INPUT_FIELD_TYPE_CHANGED',
+              isSafeBasedOnUsage: false,
+              affectedAppDeployments: [{ name: 'web-app' }],
             },
           ],
         },
