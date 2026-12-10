@@ -816,3 +816,25 @@ export {
   type VersionEntry,
   type VersionListProps,
 } from './components/blocks/version-list/version-list';
+export {
+  ProfileBlock,
+  type ProfileBlockProps,
+  type ProfileNameField,
+} from './components/blocks/profile/profile-block';
+export {
+  PreferencesBlock,
+  type Preference,
+  type PreferencesBlockProps,
+} from './components/blocks/profile/preferences-block';
+export {
+  PersonalTokensBlock,
+  type PersonalToken,
+  type PersonalTokenOrganization,
+  type PersonalTokensBlockLabels,
+  type PersonalTokensBlockProps,
+} from './components/blocks/profile/personal-tokens-block';
+export {
+  HiddenItemsBlock,
+  type HiddenItem,
+  type HiddenItemsBlockProps,
+} from './components/blocks/profile/hidden-items-block';
