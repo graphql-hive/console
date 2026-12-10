@@ -646,6 +646,9 @@ export class RegistryChecks {
           }
 
           if (isBreaking) {
+            const withoutCoordinate = useAdvancedNullabilityCheck
+              ? `${change.breakingChangeSchemaCoordinate}!`
+              : null;
             const read = {
               targetIds: settings.targetIds,
               excludedClients: settings.excludedClientNames,
@@ -657,19 +660,19 @@ export class RegistryChecks {
                 excludedClients: settings.excludedClientNames,
                 period: settings.period,
                 schemaCoordinate: checkCoordinate,
+                withoutCoordinate,
               }),
               this.operationsReader.getTopOperationsForSchemaCoordinate({
                 targetIds: settings.targetIds,
                 excludedClients: settings.excludedClientNames,
                 period: settings.period,
                 schemaCoordinate: checkCoordinate,
+                withoutCoordinate,
               }),
               this.countTargetUsage({
                 read,
                 coordinate: checkCoordinate,
-                providedCoordinate: useAdvancedNullabilityCheck
-                  ? `${change.breakingChangeSchemaCoordinate}!`
-                  : null,
+                providedCoordinate: withoutCoordinate,
               }),
             ]);
             const operations = topAffectedOperations ?? [];
