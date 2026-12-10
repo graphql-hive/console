@@ -364,6 +364,27 @@ describe('RegistryChecks.diff', () => {
           ],
         },
       });
+
+      await expect(
+        diff(createRegistryChecks({ CreateOrderInput: 10, 'Query.createOrder': 10 }), {
+          existingSdl,
+          incomingSdl: sdl('Int!', 'Int!'),
+        }),
+      ).resolves.toMatchObject({
+        status: 'failed',
+        reason: {
+          breaking: expect.arrayContaining([
+            expect.objectContaining({
+              type: 'INPUT_FIELD_TYPE_CHANGED',
+              isSafeBasedOnUsage: false,
+            }),
+            expect.objectContaining({
+              type: 'FIELD_ARGUMENT_TYPE_CHANGED',
+              isSafeBasedOnUsage: false,
+            }),
+          ]),
+        },
+      });
     });
   });
 });

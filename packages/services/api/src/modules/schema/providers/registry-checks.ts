@@ -1118,7 +1118,8 @@ function compareAlphaNumeric(a: string, b: string) {
 }
 
 function requiresAdvancedNullabilityCheck(change: SchemaChangeType) {
-  return isNullToRequiredInputFieldChange(change) || isNullToRequiredArgumentChange(change);
+  const types = argumentOrInputFieldTypes(change);
+  return types !== null && `${types.oldType}!` === types.newType;
 }
 
 function breaksOperationsThatOmitIt(change: SchemaChangeType) {
@@ -1126,19 +1127,37 @@ function breaksOperationsThatOmitIt(change: SchemaChangeType) {
 }
 
 function isNullToRequiredInputFieldChange(change: SchemaChangeType) {
-  if (ChangeType.InputFieldTypeChanged === (change.type as TypeOfChangeType)) {
-    const oldType = change.meta.oldInputFieldType?.toString();
-    const newType = change.meta.newInputFieldType?.toString();
-    return `${oldType}!` === newType;
-  }
-  return false;
+  return (
+    ChangeType.InputFieldTypeChanged === (change.type as TypeOfChangeType) &&
+    isNullToRequired(change)
+  );
 }
 
 function isNullToRequiredArgumentChange(change: SchemaChangeType) {
-  if (ChangeType.FieldArgumentTypeChanged === (change.type as TypeOfChangeType)) {
-    const oldType = change.meta.oldArgumentType?.toString();
-    const newType = change.meta.newArgumentType?.toString();
-    return `${oldType}!` === newType;
+  return (
+    ChangeType.FieldArgumentTypeChanged === (change.type as TypeOfChangeType) &&
+    isNullToRequired(change)
+  );
+}
+
+function isNullToRequired(change: SchemaChangeType) {
+  const types = argumentOrInputFieldTypes(change);
+  return types !== null && !types.oldType.endsWith('!') && types.newType.endsWith('!');
+}
+
+function argumentOrInputFieldTypes(change: SchemaChangeType) {
+  switch (change.type as TypeOfChangeType) {
+    case ChangeType.InputFieldTypeChanged:
+      return {
+        oldType: String(change.meta.oldInputFieldType),
+        newType: String(change.meta.newInputFieldType),
+      };
+    case ChangeType.FieldArgumentTypeChanged:
+      return {
+        oldType: String(change.meta.oldArgumentType),
+        newType: String(change.meta.newArgumentType),
+      };
+    default:
+      return null;
   }
-  return false;
 }
