@@ -43,7 +43,7 @@ const older = (count: number) =>
 const newest = ({ older: count, share }: InsightsClient) => share / (1 + count * 0.25);
 
 export function InsightsClients({ state, view, links, ...host }: Props): ReactElement {
-  const bar = useInsightsBar({ ...host, links });
+  const { bar } = useInsightsBar({ ...host, links });
   const style = useBlockStyle('open');
   const [retried, setRetried] = useState(false);
   const [grouping, setGrouping] = useState<string>(view);

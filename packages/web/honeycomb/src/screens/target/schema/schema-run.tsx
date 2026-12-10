@@ -11,7 +11,7 @@ export const runSheetKinds = ['field', 'variables', 'mutation', 'subscription'] 
 
 export type RunSheetKind = (typeof runSheetKinds)[number];
 
-type OpenSheet = { kind: RunSheetKind; title?: string };
+export type OpenSheet = { kind: RunSheetKind; title?: string };
 
 // Stands in for the endpoint: long enough to see the running state.
 const wait = 900;
@@ -24,7 +24,8 @@ const openInLab = {
 
 type SheetProps = { sheet: OpenSheet; onClose: () => void };
 
-function SchemaRunSheet({ sheet, onClose }: SheetProps): ReactElement {
+/** The run sheet on fixtures: nothing is sent, and the drawn result shows after a moment. */
+export function SchemaRunSheet({ sheet, onClose }: SheetProps): ReactElement {
   const drawn = runSheets[sheet.kind];
   const [operation, setOperation] = useState(drawn.operation);
   const [variables, setVariables] = useState(drawn.variables);

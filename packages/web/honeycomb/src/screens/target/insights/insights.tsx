@@ -17,6 +17,8 @@ export type InsightsState = (typeof insightsStates)[number];
 
 /** Where the Insights pages lead to each other. The host adds the range and filters to each. */
 export type InsightsLinks = {
+  /** The main page, from an operation's or a client's Back link. */
+  overview?: FixtureLink;
   operations?: FixtureLink;
   clients?: FixtureLink;
   savedFilters?: FixtureLink;
@@ -44,22 +46,33 @@ export const useBlockStyle = (first: BlockVariant) => {
   return { variant, onVariantChange: setVariant };
 };
 
-/** The bar of an Insights page, holding the filters itself unless the host does. */
+type BarOptions = InsightsHostProps &
+  Pick<InsightsBarProps, 'operationFilter' | 'clientFilter'> & {
+    /** The filters a preview opens with, when the host holds none. */
+    start?: Partial<InsightsFilters>;
+  };
+
+/** The bar of an Insights page and its filters, held here unless the host holds them. */
 export function useInsightsBar({
-  filters,
+  filters: given,
   onFiltersChange,
   links,
-  operationFilter,
-}: InsightsHostProps & Pick<InsightsBarProps, 'operationFilter'>): ReactElement {
-  const [own, setOwn] = useState(noInsightsFilters);
-  return (
-    <InsightsBar
-      filters={onFiltersChange ? (filters ?? noInsightsFilters) : own}
-      onFiltersChange={onFiltersChange ?? setOwn}
-      operationFilter={operationFilter}
-      manageLink={links?.savedFilters}
-    />
-  );
+  start,
+  ...bar
+}: BarOptions): { bar: ReactElement; filters: InsightsFilters } {
+  const [own, setOwn] = useState({ ...noInsightsFilters, ...start });
+  const filters = onFiltersChange ? (given ?? noInsightsFilters) : own;
+  return {
+    filters,
+    bar: (
+      <InsightsBar
+        {...bar}
+        filters={filters}
+        onFiltersChange={onFiltersChange ?? setOwn}
+        manageLink={links?.savedFilters}
+      />
+    ),
+  };
 }
 
 const docsLink = { href: '#', children: insightsHead.docs };

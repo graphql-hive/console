@@ -64,9 +64,11 @@ import { CheckRules } from '../screens/target/checks/rules.preview';
 import { Contracts } from '../screens/target/contracts/contracts.preview';
 import { Version as HistoryVersion } from '../screens/target/history/version.preview';
 import { Versions as HistoryVersions } from '../screens/target/history/versions.preview';
+import { InsightsClient } from '../screens/target/insights/client.preview';
 import { InsightsClients } from '../screens/target/insights/clients.preview';
 import type { InsightsHostProps } from '../screens/target/insights/insights';
 import type { InsightsFilters } from '../screens/target/insights/insights-bar';
+import { InsightsOperation } from '../screens/target/insights/operation.preview';
 import { InsightsOperations } from '../screens/target/insights/operations.preview';
 import { InsightsOverview } from '../screens/target/insights/overview.preview';
 import { SchemaNotificationsPage } from '../screens/target/notifications/notifications.preview';
@@ -739,23 +741,28 @@ function HistoryVersionLeaf({ at }: { at: At }): ReactElement {
 const insightsState = (at: At) => state(at, 'default', 'loading', 'couldn’t load');
 
 /** What an Insights page takes from the address: its filters, and links that keep the range. */
-function useInsights(page: keyof typeof insightsPages): InsightsHostProps {
+function useInsights(page: keyof typeof insightsPages, under = ''): InsightsHostProps {
   const navigate = useNavigate();
   const { targetId = '' } = useParams({ strict: false });
   const search = useRouterState({ select: state => state.location.search as Search });
   const carried = insightsCarried(search);
+  const operations = insightsPages.Operations!(targetId);
+  const clients = insightsPages.Clients!(targetId);
   return {
     filters: insightsFiltersOf(search),
     onFiltersChange: next =>
       void navigate({
-        to: insightsPages[page]!(targetId),
+        to: `${insightsPages[page]!(targetId)}${under}`,
         search: insightsSearchOf(next),
         replace: true,
         resetScroll: false,
       }),
     links: {
-      operations: linkWith(insightsPages.Operations!(targetId), carried),
-      clients: linkWith(insightsPages.Clients!(targetId), carried),
+      overview: linkWith(insightsPath(targetId), carried),
+      operations: linkWith(operations, carried),
+      clients: linkWith(clients, carried),
+      operation: key => linkWith(`${operations}/${key}`, carried),
+      client: name => linkWith(`${clients}/${encodeURIComponent(name)}`, carried),
     },
   };
 }
@@ -778,6 +785,38 @@ function InsightsOperationsLeaf({ at }: { at: At }): ReactElement {
 
 function InsightsClientsLeaf({ at }: { at: At }): ReactElement {
   return <InsightsClients {...useInsights('Clients')} state={insightsState(at)} view="clients" />;
+}
+
+function InsightsOperationLeaf({ at }: { at: At }): ReactElement {
+  const { operationId = '' } = useParams({ strict: false });
+  return (
+    <InsightsOperation
+      {...useInsights('Operations', `/${operationId}`)}
+      state={insightsState(at)}
+      kind="query"
+      operation={operationId}
+    />
+  );
+}
+
+function InsightsClientLeaf({ at }: { at: At }): ReactElement {
+  const { clientName = '' } = useParams({ strict: false });
+  const host = useInsights('Clients', `/${encodeURIComponent(clientName)}`);
+  // From a client's page the client goes along: its operations open narrowed to it.
+  const search = { ...insightsSearchOf(host.filters!), client: clientName };
+  const operations = host.links!.operations!.href.split('?')[0]!;
+  return (
+    <InsightsClient
+      {...host}
+      links={{
+        ...host.links,
+        operations: linkWith(operations, search),
+        operation: key => linkWith(`${operations}/${key}`, search),
+      }}
+      state={insightsState(at)}
+      client={clientName}
+    />
+  );
 }
 
 function ChecksLeaf({ at }: { at: At }): ReactElement {
@@ -1016,6 +1055,8 @@ const targetTree = targetRoute.addChildren([
   leaf('/insights', InsightsOverviewLeaf, targetRoute),
   leaf('/insights/operations', InsightsOperationsLeaf, targetRoute),
   leaf('/insights/clients', InsightsClientsLeaf, targetRoute),
+  leaf('/insights/operations/$operationId', InsightsOperationLeaf, targetRoute),
+  leaf('/insights/clients/$clientName', InsightsClientLeaf, targetRoute),
   leaf('/contracts', ContractsLeaf, targetRoute),
   leaf('/notifications', SchemaNotificationsLeaf, targetRoute),
   leaf('/cdn', CdnLeaf, targetRoute),

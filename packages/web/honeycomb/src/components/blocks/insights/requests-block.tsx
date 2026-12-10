@@ -33,7 +33,8 @@ export type RequestsBlockProps = DataBlockOptions & {
   unit: RequestsUnit;
   onUnitChange: (unit: RequestsUnit) => void;
   view: RequestsView;
-  onViewChange: (view: RequestsView) => void;
+  /** Without it the block has no chart switch, as Activity on a client's page. */
+  onViewChange?: (view: RequestsView) => void;
   /** The chart for the unit and the view that are picked. */
   chart: TimeSeriesProps;
   labels: RequestsBlockLabels;
@@ -85,13 +86,15 @@ export function RequestsBlock({
             onValueChange={value => onUnitChange(value as RequestsUnit)}
             options={UNITS.map(value => ({ value, label: labels.units[value] }))}
           />
-          <SegmentedControl
-            aria-label={labels.view}
-            size="sm"
-            value={view}
-            onValueChange={value => onViewChange(value as RequestsView)}
-            options={VIEWS.map(value => ({ value, label: labels.views[value] }))}
-          />
+          {onViewChange ? (
+            <SegmentedControl
+              aria-label={labels.view}
+              size="sm"
+              value={view}
+              onValueChange={value => onViewChange(value as RequestsView)}
+              options={VIEWS.map(value => ({ value, label: labels.views[value] }))}
+            />
+          ) : null}
         </div>
       }
     >

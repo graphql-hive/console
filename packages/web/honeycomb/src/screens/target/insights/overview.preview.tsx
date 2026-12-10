@@ -71,7 +71,7 @@ export function InsightsOverview({
   links,
   ...host
 }: Props): ReactElement {
-  const bar = useInsightsBar({ ...host, links });
+  const { bar } = useInsightsBar({ ...host, links });
   const [retried, setRetried] = useState(false);
   const [unit, setUnit] = useState<RequestsUnit>('requests');
   const [requestsView, setRequestsView] = useState(requests);

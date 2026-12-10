@@ -62,6 +62,8 @@ export type InsightsBarProps = {
   onFiltersChange?: (filters: InsightsFilters) => void;
   /** Off on an operation's page, which is already one operation. */
   operationFilter?: boolean;
+  /** Off on a client's page, which is already one client. */
+  clientFilter?: boolean;
   /** Where Manage saved filters goes. */
   manageLink?: { href?: string; render?: FilterMenuActionEntry['render'] };
 };
@@ -91,6 +93,7 @@ function Bar({
   filters: given,
   onFiltersChange,
   operationFilter = true,
+  clientFilter = true,
   manageLink,
 }: InsightsBarProps): ReactElement {
   const toasts = useToast();
@@ -173,7 +176,9 @@ function Bar({
     ...(operationFilter
       ? [{ id: 'operation', label: 'Operation', icon: 'code' as const, panel: operationPanel }]
       : []),
-    { id: 'client', label: 'Client', icon: 'devices', panel: clientPanel },
+    ...(clientFilter
+      ? [{ id: 'client', label: 'Client', icon: 'devices' as const, panel: clientPanel }]
+      : []),
     {
       id: 'field',
       label: 'Field',
@@ -260,7 +265,7 @@ function Bar({
           },
         ]
       : []),
-    ...(filters.clients.length > 0
+    ...(clientFilter && filters.clients.length > 0
       ? [
           {
             id: 'client',

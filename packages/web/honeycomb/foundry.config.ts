@@ -337,7 +337,13 @@ export default defineConfig({
             { label: 'CDN' },
             {
               label: 'Insights',
-              children: [{ label: 'Overview' }, { label: 'Operations' }, { label: 'Clients' }],
+              children: [
+                { label: 'Overview' },
+                { label: 'Operations' },
+                { label: 'Operation' },
+                { label: 'Clients' },
+                { label: 'Client' },
+              ],
             },
           ],
         },
