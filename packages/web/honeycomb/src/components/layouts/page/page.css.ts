@@ -153,8 +153,14 @@ export const pageStyles = {
       flex: 'none',
       gap: vars.space[6],
       width: '18.8125rem',
+      selectors: {
+        '&[data-wide]': { width: '23.75rem' },
+      },
       '@container': {
-        '(max-width: 50rem)': { width: 'auto' },
+        '(max-width: 50rem)': {
+          width: 'auto',
+          selectors: { '&[data-wide]': { width: 'auto' } },
+        },
       },
     }),
   ]),

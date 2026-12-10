@@ -24,6 +24,7 @@ import { versionSceneOf, type VersionTab } from '../fixtures/history';
 import { notHereText, toastLabels } from '../fixtures/labels';
 import { sidebars, withCurrent } from '../fixtures/navigation';
 import { projectTargets } from '../fixtures/project-overview';
+import { proposalSceneOf, type ProposalTab } from '../fixtures/proposals';
 import { targetOverview } from '../fixtures/target-overview';
 import type { Location } from '../fixtures/use-place';
 import { FixtureShell, type FixtureLink } from '../screens/fixture-shell';
@@ -56,6 +57,8 @@ import { Report } from '../screens/project/upgrade-report/upgrade-report.preview
 import { Version as HistoryVersion } from '../screens/target/history/version.preview';
 import { Versions as HistoryVersions } from '../screens/target/history/versions.preview';
 import { Overview as TargetOverview } from '../screens/target/overview/overview.preview';
+import { Proposal } from '../screens/target/proposals/proposal.preview';
+import { Proposals } from '../screens/target/proposals/proposals.preview';
 import { Overview as SchemaOverview } from '../screens/target/schema/overview.preview';
 import { Sdl as SchemaSdl } from '../screens/target/schema/sdl.preview';
 import { Type as SchemaType } from '../screens/target/schema/type.preview';
@@ -113,6 +116,8 @@ const typePath = (target: string, type: string) => `${schemaPath(target)}/${type
 const sdlPath = (target: string) => `${schemaPath(target)}/sdl`;
 const historyPath = (target: string) => `${projectPath}/targets/${target}/history`;
 const versionPath = (target: string, version: string) => `${historyPath(target)}/${version}`;
+const proposalsPath = (target: string) => `${projectPath}/targets/${target}/proposals`;
+const proposalPath = (target: string, id: string) => `${proposalsPath(target)}/${id}`;
 
 /** Stands in for a query: nothing to wait for, a wait, or a wait that ends in a failure. */
 async function arrive(load: Load): Promise<void> {
@@ -213,7 +218,7 @@ function ProjectLayout(): ReactElement {
   );
 }
 
-/** The target's layout route. Overview, Schema, a type's page and the SDL view are the target screens so far, so only they have an address. */
+/** The target's layout route. Only the target screens built so far have an address. */
 function TargetLayout(): ReactElement {
   const navigate = useNavigate();
   const { admin } = rootRoute.useRouteContext();
@@ -221,9 +226,11 @@ function TargetLayout(): ReactElement {
   const pathname = useRouterState({ select: state => state.location.pathname });
   const location: Location = pathname.startsWith(historyPath(targetId))
     ? { section: 'Schema', page: 'History' }
-    : pathname.startsWith(schemaPath(targetId))
-      ? { section: 'Schema', page: 'Schema' }
-      : { section: 'Overview' };
+    : pathname.startsWith(proposalsPath(targetId))
+      ? { section: 'Schema', page: 'Proposals' }
+      : pathname.startsWith(schemaPath(targetId))
+        ? { section: 'Schema', page: 'Schema' }
+        : { section: 'Overview' };
   const here = withCurrent(sidebars.target, location.section, location.page);
   const nowhere: Pick<SidebarEntry, 'onClick'> = { onClick: event => event.preventDefault() };
   const wireTarget = (entry: SidebarEntry): SidebarEntry =>
@@ -238,7 +245,9 @@ function TargetLayout(): ReactElement {
                 ? { ...page, ...link(schemaPath(targetId)) }
                 : page.label === 'History'
                   ? { ...page, ...link(historyPath(targetId)) }
-                  : { ...page, ...nowhere },
+                  : page.label === 'Proposals'
+                    ? { ...page, ...link(proposalsPath(targetId)) }
+                    : { ...page, ...nowhere },
             ),
           }
         : { ...entry, ...nowhere };
@@ -258,7 +267,9 @@ function TargetLayout(): ReactElement {
               to.section === 'Schema'
                 ? to.page === 'History'
                   ? historyPath(targetId)
-                  : schemaPath(targetId)
+                  : to.page === 'Proposals'
+                    ? proposalsPath(targetId)
+                    : schemaPath(targetId)
                 : targetPath(targetId),
           }),
       }}
@@ -619,6 +630,41 @@ function HistoryVersionLeaf({ at }: { at: At }): ReactElement {
   );
 }
 
+function ProposalsLeaf({ at }: { at: At }): ReactElement {
+  const { targetId = '' } = useParams({ strict: false });
+  return (
+    <Proposals
+      state={failedOrLoading(at)}
+      project="federation"
+      proposalLink={id => link(proposalPath(targetId, id))}
+    />
+  );
+}
+
+function ProposalLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '', proposalId = '' } = useParams({ strict: false });
+  // The tab and the subgraph it shows are part of the address: `?tab=schema&subgraph=users`.
+  const { tab, subgraph } = useRouterState({
+    select: state => state.location.search as { tab?: ProposalTab; subgraph?: string },
+  });
+  const path = proposalPath(targetId, proposalId);
+  const go = (search: Record<string, string>) =>
+    void navigate({ to: path, search, replace: true, resetScroll: false });
+  return (
+    <Proposal
+      key={proposalId}
+      state={state(at, proposalSceneOf(proposalId) ?? 'not found', 'loading', 'couldn’t load')}
+      project="federation"
+      tab={tab}
+      onTabChange={next => go(next === 'changes' ? {} : { tab: next })}
+      subgraph={subgraph}
+      onSubgraphChange={next => go({ tab: 'schema', subgraph: next })}
+      backLink={link(proposalsPath(targetId))}
+    />
+  );
+}
+
 const targetTree = targetRoute.addChildren([
   leaf('/overview', TargetOverviewLeaf, targetRoute),
   leaf('/schema', SchemaOverviewLeaf, targetRoute),
@@ -626,6 +672,8 @@ const targetTree = targetRoute.addChildren([
   leaf('/schema/$typeName', SchemaTypeLeaf, targetRoute),
   leaf('/history', HistoryVersionsLeaf, targetRoute),
   leaf('/history/$versionId', HistoryVersionLeaf, targetRoute),
+  leaf('/proposals', ProposalsLeaf, targetRoute),
+  leaf('/proposals/$proposalId', ProposalLeaf, targetRoute),
 ]);
 
 function ProjectPolicyLeaf({ at }: { at: At }): ReactElement {

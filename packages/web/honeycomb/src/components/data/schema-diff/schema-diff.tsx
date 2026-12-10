@@ -18,6 +18,11 @@ export type SchemaDiffProps = {
   summary?: (result: { added: number; removed: number }) => ReactNode;
   /** A quiet button at the end of the bar: Download. */
   download?: Pick<ButtonAction, 'label' | 'onClick' | 'disabled'>;
+  /**
+   * Makes the lines selectable. Called with the schema coordinate of the selected line, such as
+   * "User.pronouns", or nothing for a line that has none.
+   */
+  onSelect?: (coordinate: string | undefined) => void;
   /** The height of the lines under the bar, in px or any CSS length. */
   height?: number | string;
   labels: {
@@ -42,6 +47,7 @@ export function SchemaDiff({
   title,
   summary,
   download,
+  onSelect,
   height = 320,
   labels,
 }: SchemaDiffProps): ReactElement {
@@ -77,6 +83,7 @@ export function SchemaDiff({
           view={view}
           height={height}
           tooLarge={labels.tooLarge}
+          onSelect={onSelect ? row => onSelect(row.coordinate) : undefined}
           onResult={setResult}
         />
       </div>

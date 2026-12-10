@@ -70,6 +70,10 @@ type FixtureShellProps = {
   action?: PageToolbarProps['action'];
   /** A second page action before the main one, such as Edit layout. */
   secondaryAction?: PageToolbarProps['secondaryAction'];
+  /** In the main action's place, when the page has several steps and no main one. */
+  menuAction?: PageToolbarProps['menuAction'];
+  /** A form the page opens under the toolbar from its actions, such as a stage change. */
+  form?: PageToolbarProps['form'];
   /** The actions of a mode the page is in, such as Edit layout. */
   modeActions?: PageToolbarProps['modeActions'];
   /**
@@ -110,7 +114,10 @@ export type FixturePlace = {
   open: (location: Location) => void;
 };
 
-type PageActions = Pick<FixtureShellProps, 'action' | 'secondaryAction' | 'modeActions'>;
+type PageActions = Pick<
+  FixtureShellProps,
+  'action' | 'secondaryAction' | 'menuAction' | 'form' | 'modeActions'
+>;
 
 type Outlet = {
   toolbar: (actions: PageActions) => ReactElement | undefined;
@@ -144,6 +151,8 @@ function FixtureFrame({
   noOrganization = false,
   action,
   secondaryAction,
+  menuAction,
+  form,
   modeActions,
   place: routed,
   onProfileSettings,
@@ -422,10 +431,12 @@ function FixtureFrame({
       onCopyLink={noop}
       action={actions.action}
       secondaryAction={actions.secondaryAction}
+      menuAction={actions.menuAction}
+      form={actions.form}
       modeActions={actions.modeActions}
     />
   );
-  const toolbar = toolbarWith({ action, secondaryAction, modeActions });
+  const toolbar = toolbarWith({ action, secondaryAction, menuAction, form, modeActions });
 
   return (
     <div className={fixtureShellStyles.shell}>

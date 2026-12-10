@@ -38,6 +38,13 @@ can't be linked to. `startAt` sets the address it opens on.
 - On a version's page, switch to Subgraphs and pick a subgraph. The tab and the subgraph are in the
   address as `?tab=subgraphs&subgraph=users`, so the link opens on the same diff. Promote opens the
   command under the action; picking another target rewrites it.
+- In a target, open Schema › Proposals from the Sidebar. A proposal's row opens its page at
+  `/proposals/<id>`, and All proposals over the title comes back. An id the fixtures don't know,
+  such as `/proposals/9999`, shows Proposal not found.
+- On a proposal's page, switch to Schema and pick a subgraph. The tab and the subgraph are in the
+  address as `?tab=schema&subgraph=users`. Select a line of the diff: a new comment opens in the
+  rail. Approve, and the other steps beside it, open a form under the action; sending it moves the
+  proposal on with a toast.
 - On the project's Settings, delete the project: it lands on Projects with a toast.
 - Activity, Access Tokens and the Settings pages are on Page / Article; the rest are on Page / Wide.
   Collapse the Sidebar and move between them: the content moves over on both.
@@ -54,12 +61,14 @@ can't be linked to. `startAt` sets the address it opens on.
 
 - The fixtures hold one project, one channel and one ticket, so every row opens the same one. The
   Header still names the fixture shell's own project.
-- A target has its Overview, its Schema overview, its type pages, the SDL view and History and
-  nothing else yet, so the rest of its Sidebar goes nowhere. A version Figma draws no page for opens
-  the live version's page, and the version rows on the target's Overview still go nowhere. Any
-  target the fixtures don't know opens as one created a moment ago, though its Schema still shows
-  the fixture schema. The filters and the rail's view carry from one type to the next, but start
-  again between the overview and a type, since the screen holds them and not the address.
+- A target has its Overview, its Schema overview, its type pages, the SDL view, History and
+  Proposals and nothing else yet, so the rest of its Sidebar goes nowhere. A version Figma draws no
+  page for opens the live version's page, and the version rows on the target's Overview still go
+  nowhere. Any target the fixtures don't know opens as one created a moment ago, though its Schema
+  still shows the fixture schema. The filters and the rail's view carry from one type to the next,
+  but start again between the overview and a type, since the screen holds them and not the address.
+- Propose a change and a proposal's Edit go nowhere yet, and neither do the rows of a proposal's
+  Checks tab or Open checks. A proposal Figma draws no page for opens the drawn page of its stage.
 - Moving between the organization and a project mounts the shell again, since each scope has its own
   layout route here. The failing channel opens as failing and the others as healthy.
 - The Navigator still moves between projects and targets on fixture state, not routes.

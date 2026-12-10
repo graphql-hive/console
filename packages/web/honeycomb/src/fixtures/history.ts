@@ -705,7 +705,7 @@ const allSubgraphs = [
 ];
 
 /** The picker's two lists for a version: the subgraphs it changed, then the rest. */
-export function versionSubgraphLists(scene: VersionScene): {
+export function versionSubgraphLists(scene: Pick<VersionScene, 'subgraphs'>): {
   changed: SubgraphPickerEntry[];
   unchanged: SubgraphPickerEntry[];
 } {

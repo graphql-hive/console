@@ -66,8 +66,16 @@ export type PageToolbarProps = {
         /** Opens under the toolbar with right edges aligned. The action stays pressed while it shows. */
         form: PageToolbarForm;
       });
-  /** A second page action before the main one, such as Edit layout. Only shown with `action`. */
+  /**
+   * A second page action before the main one, such as Edit layout. Only shown with `action` or
+   * `menuAction`.
+   */
   secondaryAction?: PageToolbarAction;
+  /**
+   * A short form the host opens under the toolbar itself, from a split action's label or steps or
+   * from a `menuAction` row: the form that confirms a stage change. The host holds `open`.
+   */
+  form?: PageToolbarForm;
   /** In the main action's place, when the page has several steps and no main one. */
   menuAction?: {
     label: string;
@@ -92,6 +100,7 @@ export function PageToolbar({
   action,
   secondaryAction,
   menuAction,
+  form,
   modeActions,
 }: PageToolbarProps): ReactElement {
   const [copied, setCopied] = useState(false);
@@ -165,7 +174,7 @@ export function PageToolbar({
       ) : null}
       <span className={pageToolbarStyles.group} data-page="" {...off(inMode)}>
         <span className={pageToolbarStyles.actions}>
-          {action && secondaryAction ? (
+          {(action || menuAction) && secondaryAction ? (
             <Button
               variant="ghost"
               size="sm"
@@ -222,6 +231,18 @@ export function PageToolbar({
           ) : null}
         </span>
       </span>
+      {form ? (
+        <Popover
+          kind="dialog"
+          label={form.label}
+          align="end"
+          anchor={root}
+          open={form.open}
+          onOpenChange={form.onOpenChange}
+        >
+          {form.content}
+        </Popover>
+      ) : null}
       {mode ? (
         <span className={pageToolbarStyles.group} data-mode="" {...off(!inMode || !entered)}>
           <span className={pageToolbarStyles.actions}>

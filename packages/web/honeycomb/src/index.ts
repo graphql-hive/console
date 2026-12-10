@@ -126,6 +126,26 @@ export {
 } from './components/blocks/history/versions-block';
 export { PromoteForm, type PromoteFormProps } from './components/forms/promote-form/promote-form';
 export {
+  ProposalChecks,
+  type ProposalCheckRow,
+  type ProposalChecksProps,
+} from './components/blocks/proposals/proposal-checks';
+export {
+  ProposalComments,
+  type ProposalCommentsProps,
+  type ProposalThread,
+} from './components/blocks/proposals/proposal-comments';
+export {
+  ProposalsBlock,
+  type ProposalRow,
+  type ProposalsBlockLabels,
+  type ProposalsBlockProps,
+} from './components/blocks/proposals/proposals-block';
+export {
+  StageChangeForm,
+  type StageChangeFormProps,
+} from './components/forms/stage-change-form/stage-change-form';
+export {
   CreateTargetForm,
   type CreateTargetFormProps,
 } from './components/forms/create-target-form/create-target-form';
@@ -256,6 +276,11 @@ export {
   ReviewComment,
   type ReviewCommentProps,
 } from './components/patterns/review-comment/review-comment';
+export {
+  ReviewThread,
+  type ReviewThreadComment,
+  type ReviewThreadProps,
+} from './components/patterns/review-comment/review-thread';
 export { Banner, type BannerProps } from '@graphql-hive/honeycomb-primitives';
 export { Bars, type BarEntry, type BarsProps } from './components/data/bars/bars';
 export {
