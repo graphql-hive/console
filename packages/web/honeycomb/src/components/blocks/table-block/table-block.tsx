@@ -1,5 +1,9 @@
 import type { ReactElement, ReactNode } from 'react';
-import type { LinkProps } from '@graphql-hive/honeycomb-primitives';
+import {
+  SearchField,
+  type LinkProps,
+  type SearchFieldProps,
+} from '@graphql-hive/honeycomb-primitives';
 import { Table, type TableProps } from '../../data/table/table';
 import { BlockMessage } from '../block-message/block-message';
 import {
@@ -8,6 +12,7 @@ import {
   type DataBlockOptions,
   type DataBlockState,
 } from '../block/data-block';
+import { tableBlockStyles } from './table-block.css';
 
 export type TableBlockLabels = DataBlockLabels & {
   /** The block's name: "Operations". */
@@ -44,6 +49,11 @@ export type TableBlockProps<Row> = DataBlockOptions &
     loadingRows?: number;
     /** How many rows there are in all, in a chip after the name. */
     count?: ReactNode;
+    /** A field over the table that narrows the rows by name: "Find an operation". */
+    search?: Pick<
+      SearchFieldProps,
+      'value' | 'onValueChange' | 'label' | 'placeholder' | 'clearLabel'
+    >;
     /** What goes under the rows inside the table: "Showing 8 of 42" and Show more. */
     tableFooter?: TableProps<Row>['footer'];
     /** A link under the block to the whole list: "All 38 operations". */
@@ -61,6 +71,7 @@ export function TableBlock<Row>({
   state = 'populated',
   loadingRows,
   count,
+  search,
   tableFooter,
   link,
   labels,
@@ -98,6 +109,11 @@ export function TableBlock<Row>({
         ) : undefined
       }
     >
+      {search ? (
+        <div className={tableBlockStyles.search}>
+          <SearchField variant="inset" {...search} />
+        </div>
+      ) : null}
       <Table
         {...table}
         label={labels.table ?? labels.title}

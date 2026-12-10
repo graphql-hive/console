@@ -6,6 +6,7 @@ import {
 } from '../../../components/filters/date-range-menu/date-range-menu';
 import {
   FilterMenu,
+  type FilterMenuActionEntry,
   type FilterMenuEntry,
 } from '../../../components/filters/filter-menu/filter-menu';
 import { FilterPanel } from '../../../components/filters/filter-panel/filter-panel';
@@ -40,11 +41,30 @@ import {
   toastLabels,
 } from '../../../fixtures/labels';
 
-type Filters = { operations: string[]; clients: string[]; field: string; range: DateRangeText };
+export type InsightsFilters = {
+  operations: string[];
+  clients: string[];
+  field: string;
+  range: DateRangeText;
+};
+type Filters = InsightsFilters;
 type Saved = { id: string; name: string; shared: boolean; filters: Filters };
 
 const week: DateRangeText = { from: 'now-7d', to: 'now' };
 const none: Filters = { operations: [], clients: [], field: '', range: week };
+
+/** The Insights pages with nothing narrowed: every operation and client, over the last 7 days. */
+export const noInsightsFilters = none;
+
+export type InsightsBarProps = {
+  /** The filters. With `onFiltersChange` the host holds them, as a router does in the address. */
+  filters?: InsightsFilters;
+  onFiltersChange?: (filters: InsightsFilters) => void;
+  /** Off on an operation's page, which is already one operation. */
+  operationFilter?: boolean;
+  /** Where Manage saved filters goes. */
+  manageLink?: { href?: string; render?: FilterMenuActionEntry['render'] };
+};
 
 // What each saved filter in the fixtures narrows the page to.
 const savedAs: Record<string, Partial<Filters>> = {
@@ -67,9 +87,16 @@ const summary = (picked: readonly string[], many: string) =>
 
 const search = (placeholder: string) => ({ label: placeholder, placeholder, clearLabel });
 
-function Bar(): ReactElement {
+function Bar({
+  filters: given,
+  onFiltersChange,
+  operationFilter = true,
+  manageLink,
+}: InsightsBarProps): ReactElement {
   const toasts = useToast();
-  const [filters, setFilters] = useState(none);
+  const [own, setOwn] = useState(none);
+  const filters = onFiltersChange ? (given ?? none) : own;
+  const setFilters = onFiltersChange ?? setOwn;
   const [saved, setSaved] = useState(startingSaved);
   const [savedOn, setSavedOn] = useState<string>();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -143,7 +170,9 @@ function Bar(): ReactElement {
   );
 
   const menu: FilterMenuEntry[] = [
-    { id: 'operation', label: 'Operation', icon: 'code', panel: operationPanel },
+    ...(operationFilter
+      ? [{ id: 'operation', label: 'Operation', icon: 'code' as const, panel: operationPanel }]
+      : []),
     { id: 'client', label: 'Client', icon: 'devices', panel: clientPanel },
     {
       id: 'field',
@@ -173,7 +202,13 @@ function Bar(): ReactElement {
       kind: 'menu',
       panel: list(saveFilterLabels.shared, true),
     },
-    { type: 'action', id: 'manage', label: 'Manage saved filters', href: '#saved-filters' },
+    {
+      type: 'action',
+      id: 'manage',
+      label: 'Manage saved filters',
+      href: '#saved-filters',
+      ...manageLink,
+    },
   ];
 
   const chips: FilterChipProps[] = [
@@ -213,7 +248,7 @@ function Bar(): ReactElement {
         ),
       },
     },
-    ...(filters.operations.length > 0
+    ...(operationFilter && filters.operations.length > 0
       ? [
           {
             id: 'operation',
@@ -329,10 +364,10 @@ function Bar(): ReactElement {
 }
 
 /** The controls of the Insights page, working on fixture data. Not a component to ship. */
-export function InsightsBar(): ReactElement {
+export function InsightsBar(props: InsightsBarProps): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
-      <Bar />
+      <Bar {...props} />
     </ToastProvider>
   );
 }

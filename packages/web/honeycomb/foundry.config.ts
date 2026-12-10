@@ -335,7 +335,10 @@ export default defineConfig({
             { label: 'Contracts' },
             { label: 'SchemaNotifications' },
             { label: 'CDN' },
-            { label: 'Insights' },
+            {
+              label: 'Insights',
+              children: [{ label: 'Overview' }, { label: 'Operations' }, { label: 'Clients' }],
+            },
           ],
         },
         { label: 'User', children: [{ label: 'ProfileSettings' }, { label: 'ManageInstance' }] },

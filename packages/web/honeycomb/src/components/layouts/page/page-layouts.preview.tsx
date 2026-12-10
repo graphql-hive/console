@@ -2,11 +2,7 @@ import type { ReactElement } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { Card, PageSectionHead, SectionHead, Text } from '@graphql-hive/honeycomb-primitives';
 import { FixtureShell } from '../../../screens/fixture-shell';
-import {
-  insightsBar,
-  InsightsBlocks,
-  insightsPageHead,
-} from '../../../screens/target/insights/insights';
+import { InsightsOverview } from '../../../screens/target/insights/overview.preview';
 import { DropdownButton } from '../../navigation/dropdown-button/dropdown-button';
 import { ControlsRow } from '../controls-row/controls-row';
 import { EmptyState } from '../empty-state/empty-state';
@@ -14,7 +10,7 @@ import { Grid } from '../grid/grid';
 import { MarginNote } from '../margin-note/margin-note';
 import { PageHead } from '../page-head/page-head';
 import { Stack } from '../stack/stack';
-import { PageArticle, PageRail, PageWide } from './page';
+import { PageArticle, PageRail } from './page';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 import { layoutsPreviewStyles } from './page-layouts.preview.css';
 
@@ -37,15 +33,7 @@ const section = (label: string, block: ReactElement, link?: string): ReactElemen
 
 export const Wide = createPreview({
   layout: 'fullscreen',
-  render: () => (
-    <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Overview' }}>
-      {({ toolbar }) => (
-        <PageWide toolbar={toolbar} head={insightsPageHead} bar={insightsBar}>
-          <InsightsBlocks />
-        </PageWide>
-      )}
-    </FixtureShell>
-  ),
+  render: () => <InsightsOverview state="default" requests="line" latency="line" traces />,
 });
 
 export const Article = createPreview({

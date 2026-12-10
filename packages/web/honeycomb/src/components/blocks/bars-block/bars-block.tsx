@@ -1,6 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
+  Button,
   SegmentedControl,
+  type ButtonAction,
   type LinkProps,
   type SegmentedControlProps,
 } from '@graphql-hive/honeycomb-primitives';
@@ -31,6 +33,8 @@ export type BarsBlockProps = DataBlockOptions & {
   count?: ReactNode;
   /** A choice of how to group the shares, such as Clients and Versions. */
   grouping?: Pick<SegmentedControlProps, 'aria-label' | 'value' | 'onValueChange' | 'options'>;
+  /** A button under the bars that adds the next ones: "Show 9 more". */
+  more?: Pick<ButtonAction, 'label' | 'onClick' | 'disabled'>;
   /** A link under the bars to the whole list: "All 21 clients". */
   link?: LinkProps;
   labels: BarsBlockLabels;
@@ -45,6 +49,7 @@ export function BarsBlock({
   items,
   count,
   grouping,
+  more,
   link,
   labels,
   variant = 'open',
@@ -70,6 +75,13 @@ export function BarsBlock({
       control={grouping ? <SegmentedControl size="sm" {...grouping} /> : undefined}
     >
       <Bars items={items} />
+      {more ? (
+        <div>
+          <Button size="sm" variant="secondary" onClick={more.onClick} disabled={more.disabled}>
+            {more.label}
+          </Button>
+        </div>
+      ) : null}
     </DataBlock>
   );
 }

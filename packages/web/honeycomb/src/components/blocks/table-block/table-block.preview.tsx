@@ -143,3 +143,37 @@ export const RowDetail = createPreview({
     </div>
   ),
 });
+
+// Holds what is typed, as the app would.
+function Searchable(): ReactElement {
+  const [query, setQuery] = useState('');
+  const rows = insightsOperations
+    .filter(row => operationKey(row).toLowerCase().includes(query.trim().toLowerCase()))
+    .slice(0, 8);
+  return (
+    <TableBlock
+      density="comfortable"
+      search={{
+        value: query,
+        onValueChange: setQuery,
+        label: 'Find an operation',
+        placeholder: 'Find an operation',
+        clearLabel: 'Clear',
+      }}
+      columns={operationColumns()}
+      rows={rows}
+      rowKey={operationKey}
+      empty={{ message: 'No operation has that in its name or hash.' }}
+      labels={operationsBlockLabels}
+    />
+  );
+}
+
+/** A whole list on a page: a field over the table narrows the rows by name. */
+export const WithSearch = createPreview({
+  render: () => (
+    <div className={blockPreviewStyles.page}>
+      <Searchable />
+    </div>
+  ),
+});

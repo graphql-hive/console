@@ -64,6 +64,11 @@ import { CheckRules } from '../screens/target/checks/rules.preview';
 import { Contracts } from '../screens/target/contracts/contracts.preview';
 import { Version as HistoryVersion } from '../screens/target/history/version.preview';
 import { Versions as HistoryVersions } from '../screens/target/history/versions.preview';
+import { InsightsClients } from '../screens/target/insights/clients.preview';
+import type { InsightsHostProps } from '../screens/target/insights/insights';
+import type { InsightsFilters } from '../screens/target/insights/insights-bar';
+import { InsightsOperations } from '../screens/target/insights/operations.preview';
+import { InsightsOverview } from '../screens/target/insights/overview.preview';
 import { SchemaNotificationsPage } from '../screens/target/notifications/notifications.preview';
 import { Overview as TargetOverview } from '../screens/target/overview/overview.preview';
 import { EditProposal } from '../screens/target/proposals/edit.preview';
@@ -152,10 +157,51 @@ const checksPages: Record<string, (target: string) => string> = {
   Rules: checkRulesPath,
 };
 
+const insightsPath = (target: string) => `${projectPath}/targets/${target}/insights`;
+
+// The same for the Insights item.
+const insightsPages: Record<string, (target: string) => string> = {
+  Overview: insightsPath,
+  Operations: target => `${insightsPath(target)}/operations`,
+  Clients: target => `${insightsPath(target)}/clients`,
+};
+
 const targetPages: Record<string, Record<string, (target: string) => string>> = {
   Schema: schemaPages,
   Checks: checksPages,
+  Insights: insightsPages,
 };
+
+// The Insights range and filters are part of the address:
+// `?from=now-7d&to=now&client=hive-app&operation=AddToCart,CartSummary&field=User.fullName`.
+type Search = Record<string, unknown>;
+
+const listOf = (value: unknown): string[] =>
+  value === undefined || value === '' ? [] : String(value).split(',');
+
+const insightsFiltersOf = (search: Search): InsightsFilters => ({
+  operations: listOf(search.operation),
+  clients: listOf(search.client),
+  field: String(search.field ?? ''),
+  range: { from: String(search.from ?? 'now-7d'), to: String(search.to ?? 'now') },
+});
+
+const insightsSearchOf = ({ range, clients, operations, field }: InsightsFilters) => ({
+  from: range.from,
+  to: range.to,
+  ...(clients.length > 0 ? { client: clients.join(',') } : {}),
+  ...(operations.length > 0 ? { operation: operations.join(',') } : {}),
+  ...(field ? { field } : {}),
+});
+
+// What a link from one Insights page to another keeps: the range and the client filter.
+const insightsCarried = (search: Search) =>
+  insightsSearchOf({ ...insightsFiltersOf(search), operations: [], field: '' });
+
+const linkWith = (path: string, search: Record<string, string>): FixtureLink => ({
+  href: `${path}?${new URLSearchParams(search).toString()}`,
+  render: <Link to={path} search={search} />,
+});
 
 /** Stands in for a query: nothing to wait for, a wait, or a wait that ends in a failure. */
 async function arrive(load: Load): Promise<void> {
@@ -265,15 +311,23 @@ function TargetLayout(): ReactElement {
   const schemaPage = Object.keys(schemaPages).find(
     page => page !== 'Schema' && pathname.startsWith(schemaPages[page]!(targetId)),
   );
-  const location: Location = schemaPage
-    ? { section: 'Schema', page: schemaPage }
-    : pathname.startsWith(schemaPath(targetId))
-      ? { section: 'Schema', page: 'Schema' }
-      : pathname.startsWith(checkRulesPath(targetId))
-        ? { section: 'Checks', page: 'Rules' }
-        : pathname.startsWith(checksPath(targetId))
-          ? { section: 'Checks', page: 'Checks' }
-          : { section: 'Overview' };
+  const insightsPage = Object.keys(insightsPages).find(
+    page => page !== 'Overview' && pathname.startsWith(insightsPages[page]!(targetId)),
+  );
+  const search = useRouterState({ select: state => state.location.search as Search });
+  const location: Location = insightsPage
+    ? { section: 'Insights', page: insightsPage }
+    : pathname.startsWith(insightsPath(targetId))
+      ? { section: 'Insights', page: 'Overview' }
+      : schemaPage
+        ? { section: 'Schema', page: schemaPage }
+        : pathname.startsWith(schemaPath(targetId))
+          ? { section: 'Schema', page: 'Schema' }
+          : pathname.startsWith(checkRulesPath(targetId))
+            ? { section: 'Checks', page: 'Rules' }
+            : pathname.startsWith(checksPath(targetId))
+              ? { section: 'Checks', page: 'Checks' }
+              : { section: 'Overview' };
   const here = withCurrent(sidebars.target, location.section, location.page);
   const nowhere: Pick<SidebarEntry, 'onClick'> = { onClick: event => event.preventDefault() };
   const wireTarget = (entry: SidebarEntry): SidebarEntry => {
@@ -282,13 +336,18 @@ function TargetLayout(): ReactElement {
     }
     const pages = targetPages[entry.label];
     const first = pages?.[entry.pages?.[0]?.label ?? ''];
+    // Between the Insights pages the range and the client filter stay.
+    const go = (path: string) =>
+      entry.label === 'Insights' && location.section === 'Insights'
+        ? linkWith(path, insightsCarried(search))
+        : link(path);
     return pages && first
       ? {
           ...entry,
-          ...link(first(targetId)),
+          ...go(first(targetId)),
           pages: entry.pages?.map(page => {
             const path = pages[page.label];
-            return path ? { ...page, ...link(path(targetId)) } : { ...page, ...nowhere };
+            return path ? { ...page, ...go(path(targetId)) } : { ...page, ...nowhere };
           }),
         }
       : { ...entry, ...nowhere };
@@ -310,7 +369,9 @@ function TargetLayout(): ReactElement {
                 ? (schemaPages[to.page ?? ''] ?? schemaPath)(targetId)
                 : to.section === 'Checks'
                   ? (checksPages[to.page ?? ''] ?? checksPath)(targetId)
-                  : targetPath(targetId),
+                  : to.section === 'Insights'
+                    ? (insightsPages[to.page ?? ''] ?? insightsPath)(targetId)
+                    : targetPath(targetId),
           }),
       }}
     >
@@ -675,6 +736,50 @@ function HistoryVersionLeaf({ at }: { at: At }): ReactElement {
   );
 }
 
+const insightsState = (at: At) => state(at, 'default', 'loading', 'couldn’t load');
+
+/** What an Insights page takes from the address: its filters, and links that keep the range. */
+function useInsights(page: keyof typeof insightsPages): InsightsHostProps {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
+  const search = useRouterState({ select: state => state.location.search as Search });
+  const carried = insightsCarried(search);
+  return {
+    filters: insightsFiltersOf(search),
+    onFiltersChange: next =>
+      void navigate({
+        to: insightsPages[page]!(targetId),
+        search: insightsSearchOf(next),
+        replace: true,
+        resetScroll: false,
+      }),
+    links: {
+      operations: linkWith(insightsPages.Operations!(targetId), carried),
+      clients: linkWith(insightsPages.Clients!(targetId), carried),
+    },
+  };
+}
+
+function InsightsOverviewLeaf({ at }: { at: At }): ReactElement {
+  return (
+    <InsightsOverview
+      {...useInsights('Overview')}
+      state={insightsState(at)}
+      requests="line"
+      latency="line"
+      traces
+    />
+  );
+}
+
+function InsightsOperationsLeaf({ at }: { at: At }): ReactElement {
+  return <InsightsOperations {...useInsights('Operations')} state={insightsState(at)} />;
+}
+
+function InsightsClientsLeaf({ at }: { at: At }): ReactElement {
+  return <InsightsClients {...useInsights('Clients')} state={insightsState(at)} view="clients" />;
+}
+
 function ChecksLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
   const { targetId = '' } = useParams({ strict: false });
@@ -908,6 +1013,9 @@ const targetTree = targetRoute.addChildren([
   leaf('/checks', ChecksLeaf, targetRoute),
   leaf('/checks/rules', CheckRulesLeaf, targetRoute),
   leaf('/checks/$checkId', CheckLeaf, targetRoute),
+  leaf('/insights', InsightsOverviewLeaf, targetRoute),
+  leaf('/insights/operations', InsightsOperationsLeaf, targetRoute),
+  leaf('/insights/clients', InsightsClientsLeaf, targetRoute),
   leaf('/contracts', ContractsLeaf, targetRoute),
   leaf('/notifications', SchemaNotificationsLeaf, targetRoute),
   leaf('/cdn', CdnLeaf, targetRoute),

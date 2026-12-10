@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
+import { useRender } from '@base-ui/react/use-render';
 import { barStyles } from './bar.css';
 import { barsStyles } from './bars.css';
 
@@ -14,6 +15,10 @@ export type BarEntry = {
   share: number;
   /** Quiets a row that is not one thing, such as "16 others" or "unknown". */
   muted?: boolean;
+  /** Makes the label a link to what the bar counts, such as a client's page. */
+  href?: string;
+  /** The router's link for the label, such as TanStack's `<Link to="…" />`. */
+  render?: useRender.RenderProp;
 };
 
 export type BarsProps = {
@@ -39,6 +44,17 @@ function Bar({ share, short = false, muted = false }: BarProps): ReactElement {
   );
 }
 
+type BarLabelProps = Pick<BarEntry, 'label' | 'href' | 'render'>;
+
+function BarLabel({ label, href, render }: BarLabelProps): ReactElement {
+  const linked = href !== undefined || render !== undefined;
+  return useRender({
+    // oxlint-disable-next-line jsx-a11y/anchor-has-content -- the label is passed below
+    render: linked ? (render ?? <a href={href} />) : <span />,
+    props: { className: linked ? barsStyles.link : undefined, children: label },
+  });
+}
+
 type BarsItemProps = BarEntry & { layout: NonNullable<BarsProps['layout']> };
 
 function BarsItem({
@@ -49,7 +65,10 @@ function BarsItem({
   sub,
   share,
   muted,
+  href,
+  render,
 }: BarsItemProps): ReactElement {
+  const name = <BarLabel label={label} href={href} render={render} />;
   if (layout === 'inline') {
     return (
       <li className={barsStyles.inline}>
@@ -58,7 +77,7 @@ function BarsItem({
             muted ? `${barsStyles.inlineLabel} ${barsStyles.mutedLabel}` : barsStyles.inlineLabel
           }
         >
-          {label}
+          {name}
         </span>
         {detail === undefined ? null : <span className={barsStyles.detail}>{detail}</span>}
         <span className={barsStyles.leader} />
@@ -76,7 +95,7 @@ function BarsItem({
             muted ? `${barsStyles.stackedLabel} ${barsStyles.mutedLabel}` : barsStyles.stackedLabel
           }
         >
-          {label}
+          {name}
         </span>
         {detail === undefined ? null : <span className={barsStyles.detail}>{detail}</span>}
         <span className={barsStyles.spacer} />

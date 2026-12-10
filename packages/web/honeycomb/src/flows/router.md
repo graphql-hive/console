@@ -68,6 +68,10 @@ can't be linked to. `startAt` sets the address it opens on.
 - Schema › CDN is at `/cdn`, also from Connect a gateway on the target's Overview. The graph and the
   gateway are in the address as `?graph=public-api&gateway=apollo-router`. Open version goes to the
   live version's page.
+- Insights opens the target's traffic at `/insights`, with Operations and Clients beside it at
+  `/insights/operations` and `/insights/clients`. The range and the filters are in the address as
+  `?from=now-7d&to=now&client=hive-app`. Pick a range and a client, then move between the three
+  pages: both stay. All 21 clients under the Clients block opens the whole list.
 - On the project's Settings, delete the project: it lands on Projects with a toast.
 - Activity, Access Tokens and the Settings pages are on Page / Article; the rest are on Page / Wide.
   Collapse the Sidebar and move between them: the content moves over on both.
@@ -85,13 +89,14 @@ can't be linked to. `startAt` sets the address it opens on.
 - The fixtures hold one project, one channel and one ticket, so every row opens the same one. The
   Header still names the fixture shell's own project.
 - A target has its Overview, its Schema overview, its type pages, the SDL view, History, Proposals,
-  Contracts, Notifications, CDN and Checks and nothing else yet, so the rest of its Sidebar goes
-  nowhere. A check Figma draws no page for opens the drawn check closest to its result. A version
-  Figma draws no page for opens the live version's page, and the version rows on the target's
-  Overview still go nowhere. Any target the fixtures don't know opens as one created a moment ago,
-  though its Schema still shows the fixture schema. The filters and the rail's view carry from one
-  type to the next, but start again between the overview and a type, since the screen holds them and
-  not the address.
+  Contracts, Notifications, CDN, Checks and three Insights pages and nothing else yet, so the rest
+  of its Sidebar goes nowhere. An operation's row and a client's name go nowhere until their pages
+  are built, and the Insights filters change nothing in the numbers. A check Figma draws no page for
+  opens the drawn check closest to its result. A version Figma draws no page for opens the live
+  version's page, and the version rows on the target's Overview still go nowhere. Any target the
+  fixtures don't know opens as one created a moment ago, though its Schema still shows the fixture
+  schema. The filters and the rail's view carry from one type to the next, but start again between
+  the overview and a type, since the screen holds them and not the address.
 - The rows of a proposal's Checks tab and Open checks go nowhere yet. The fixtures can't keep what
   the editor saves, so Create draft lands on the draft they hold and an edit changes nothing. A
   proposal Figma draws no page for opens the drawn page of its stage.

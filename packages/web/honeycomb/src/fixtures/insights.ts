@@ -164,6 +164,59 @@ export const clientVersionShares = [
   { label: 'unknown', value: '5%', share: 0.05, muted: true },
 ];
 
+/** The heads of the Insights pages that list every operation and every client. */
+export const insightsListHeads = {
+  operations: {
+    title: '311 operations ran in the last 7 days, 6 of them new.',
+    lede: 'Every operation clients sent to the default graph in production, with how often it ran, how fast it was and how much it matters. Open one to see its text, its clients and its latency.',
+  },
+  clients: {
+    title: '21 clients sent requests in the last 7 days. Hive CLI sent 41% of them.',
+    lede: 'Every client that sent an operation to the default graph in production, by share of requests. A client is named by the name and version it sends with each request. Open one to see its operations and versions.',
+  },
+  nothing: 'No requests matched this filter in the last 7 days.',
+  couldntLoad: { title: 'Insights', lede: 'This target’s numbers couldn’t load.' },
+  search: 'Find an operation',
+  noOperation: (query: string) => `No operation has “${query}” in its name or hash.`,
+};
+
+export type InsightsClient = {
+  name: string;
+  /** The newest version that sent a request. */
+  version: string;
+  /** How many older versions still send requests. */
+  older: number;
+  /** Of the target's requests, from 0 to 1. */
+  share: number;
+};
+
+// The eight Figma draws, then invented ones up to the 21 the page counts.
+export const insightsClients: InsightsClient[] = (
+  [
+    ['Hive CLI', '0.44.2', 3, 0.41],
+    ['graphql-federation-migration', '1.8.0', 1, 0.26],
+    ['hive-public-api', '2.1.3', 0, 0.1],
+    ['hive-app', '3.0.0-beta.4', 5, 0.08],
+    ['admin-app', '2.14.0', 2, 0.032],
+    ['web', '8.3.1', 4, 0.026],
+    ['partner-gateway', '1.2.0', 0, 0.021],
+    ['docs-site', '4.0.2', 1, 0.017],
+    ['mobile-ios', '5.2.1', 6, 0.014],
+    ['mobile-android', '5.2.0', 6, 0.011],
+    ['checkout-service', '0.31.0', 0, 0.009],
+    ['billing-worker', '0.9.4', 1, 0.006],
+    ['search-indexer', '1.6.0', 0, 0.005],
+    ['notification-service', '0.18.2', 2, 0.004],
+    ['reporting-jobs', '2.0.1', 0, 0.004],
+    ['status-page', '1.1.0', 0, 0.003],
+    ['support-tools', '0.7.3', 1, 0.003],
+    ['storybook', '9.0.0', 0, 0.002],
+    ['load-tests', '0.3.0', 0, 0.002],
+    ['schema-linter', '1.0.4', 0, 0.001],
+    ['cron-cleanup', '0.2.1', 0, 0.001],
+  ] as const
+).map(([name, version, older, share]) => ({ name, version, older, share }));
+
 export type InsightsOperation = {
   hash: string;
   name: string;

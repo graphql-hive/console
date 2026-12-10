@@ -1,4 +1,5 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
+import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
@@ -36,6 +37,19 @@ export const barsStyles = {
   inlineLabel: style([
     resetStyles.box,
     layered({ ...typography.bodyStrong, ...truncate, color: vars.text.primary }),
+  ]),
+
+  link: style([
+    resetStyles.box,
+    layered({
+      color: 'inherit',
+      textDecoration: 'none',
+      borderRadius: vars.radius.sm,
+      selectors: {
+        '&:hover': { textDecoration: 'underline' },
+        '&:focus-visible': focusRing,
+      },
+    }),
   ]),
 
   detail: code(vars.text.tertiary),

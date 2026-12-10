@@ -81,3 +81,27 @@ export const WithCount = createPreview({
     </div>
   ),
 });
+
+// Holds how many bars show, as the app would.
+function AllClients(): ReactElement {
+  const [all, setAll] = useState(false);
+  const items = [...clientVersionShares, ...clientVersionShares]
+    .filter(entry => !entry.muted)
+    .map(entry => ({ ...entry, href: '#client' }));
+  return (
+    <BarsBlock
+      items={all ? items : items.slice(0, 4)}
+      more={all ? undefined : { label: 'Show 4 more', onClick: () => setAll(true) }}
+      labels={clientsBlockLabels}
+    />
+  );
+}
+
+/** A whole list on a page: each name is a link to what its bar counts, and Show more adds the rest. */
+export const WithLinksAndMore = createPreview({
+  render: () => (
+    <div className={blockPreviewStyles.page}>
+      <AllClients />
+    </div>
+  ),
+});
