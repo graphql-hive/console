@@ -1,7 +1,8 @@
-The shell as a layout route and every organization screen as a leaf route, on TanStack Router.
-Nothing here is a new component: the layout route renders `FixtureShell` around the Outlet, and each
-leaf is an existing screen. It shows what the `Shell` split is for, and it is where a new screen's
-route goes when the screen is built.
+The shell as a layout route and every organization screen as a leaf route, on TanStack Router, with
+Profile settings and Manage instance as routes outside the shell. Nothing here is a new component:
+the layout route renders `FixtureShell` around the Outlet, and each leaf is an existing screen. It
+shows what the `Shell` split is for, and it is where a new screen's route goes when the screen is
+built.
 
 Foundry has the address bar, so this router keeps its history in memory. The bar at the top shows
 where it is and has its own Back and Forward; the browser's buttons don't move it, and the address
@@ -19,11 +20,15 @@ can't be linked to. `startAt` sets the address it opens on.
   moves when the data lands.
 - Set `load` to `fails`. The page shows its couldn't-load state, inside the same shell. A ticket has
   none of its own and shows the page-level one.
-- Subscription has no screen yet and shows Not here at the Outlet.
+- Open the user menu and choose Profile settings. It has no Header or Sidebar, so its route sits
+  beside the shell's, not inside it. Close goes back to the page you came from.
+- Set `startAt` to `/manage-instance`. With `admin` off, the same address shows Not here, as it does
+  for anyone who isn't an instance admin.
 
 ## What it leaves out
 
 - The fixtures hold one channel and one ticket, so every row opens the same one. The failing channel
   opens as failing and the others as healthy.
 - The Navigator still moves between projects and targets on fixture state, not routes.
+- The user menu has no Manage Instance row yet, so that page is only reached by `startAt`.
 - Scroll restoration is off: turning it on would change scrolling for the whole foundry tab.

@@ -77,6 +77,8 @@ type FixtureShellProps = {
    * entries that are its links. Without it the shell keeps the place itself.
    */
   place?: FixturePlace;
+  /** Opens Profile settings from the user menu, for a preview that has the page. */
+  onProfileSettings?: () => void;
 } & (
   | {
       /**
@@ -142,6 +144,7 @@ function FixtureFrame({
   secondaryAction,
   modeActions,
   place: routed,
+  onProfileSettings,
   children,
   entry,
 }: FixtureShellProps): ReactElement {
@@ -374,7 +377,7 @@ function FixtureFrame({
           onSelect: () => switchOrganization(name),
         }))}
         onCreateOrganization={noop}
-        onProfileSettings={noop}
+        onProfileSettings={onProfileSettings ?? noop}
         theme={theme}
         onThemeChange={next => {
           setTheme(next);

@@ -8,6 +8,7 @@ import {
   createRoute,
   createRouter,
   Link,
+  notFound,
   Outlet,
   RouterProvider,
   useNavigate,
@@ -43,6 +44,8 @@ import { ManageSubscription } from '../screens/organization/subscription/manage.
 import { Subscription } from '../screens/organization/subscription/subscription.preview';
 import { Support } from '../screens/organization/support/support.preview';
 import { Ticket } from '../screens/organization/support/ticket.preview';
+import { ManageInstance } from '../screens/user/manage-instance/manage-instance.preview';
+import { ProfileSettings } from '../screens/user/profile-settings/profile-settings.preview';
 import { routerPreviewStyles as styles } from './router.preview.css';
 
 export const nav: NavPath = 'Flows/Router';
@@ -94,13 +97,10 @@ async function arrive(load: Load): Promise<void> {
   }
 }
 
-/** The layout route: the shell, mounted once, around the Outlet. */
-function Layout(): ReactElement {
+/** The root: this preview's own address bar over whatever route is showing. */
+function Frame(): ReactElement {
   const router = useRouter();
-  const navigate = useNavigate();
   const pathname = useRouterState({ select: state => state.location.pathname });
-  const location = placeAt(pathname);
-  const here = withCurrent(sidebars.organization, location.section, location.page);
 
   return (
     <div className={styles.frame}>
@@ -123,18 +123,34 @@ function Layout(): ReactElement {
         />
         <span className={styles.path}>{pathname}</span>
       </div>
-      <FixtureShell
-        scope="organization"
-        place={{
-          location,
-          items: here.items.map(wire),
-          footerItems: here.footerItems.map(wire),
-          open: to => void navigate({ to: pathTo(to) }),
-        }}
-      >
-        {() => <Outlet />}
-      </FixtureShell>
+      <Outlet />
     </div>
+  );
+}
+
+const profilePath = '/profile-settings';
+const instancePath = '/manage-instance';
+
+/** The layout route: the shell, mounted once, around the Outlet. */
+function Layout(): ReactElement {
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  const location = placeAt(pathname);
+  const here = withCurrent(sidebars.organization, location.section, location.page);
+
+  return (
+    <FixtureShell
+      scope="organization"
+      onProfileSettings={() => void navigate({ to: profilePath })}
+      place={{
+        location,
+        items: here.items.map(wire),
+        footerItems: here.footerItems.map(wire),
+        open: to => void navigate({ to: pathTo(to) }),
+      }}
+    >
+      {() => <Outlet />}
+    </FixtureShell>
   );
 }
 
@@ -174,10 +190,12 @@ function Failed(): ReactElement {
   );
 }
 
-const rootRoute = createRootRouteWithContext<{ load: Load }>()({
-  component: Layout,
+const rootRoute = createRootRouteWithContext<{ load: Load; admin: boolean }>()({
+  component: Frame,
   notFoundComponent: Missing,
 });
+
+const shellRoute = createRoute({ getParentRoute: () => rootRoute, id: 'shell', component: Layout });
 
 type At = 'ready' | 'loading' | 'failed';
 
@@ -189,7 +207,7 @@ const state = <S extends string>(at: At, ready: S, loading: S, failed: S): S =>
 // page layout is there from the first frame.
 const leaf = (path: string, Screen: (props: { at: At }) => ReactElement) =>
   createRoute({
-    getParentRoute: () => rootRoute,
+    getParentRoute: () => shellRoute,
     path,
     loader: ({ context }) => arrive(context.load),
     component: () => <Screen at="ready" />,
@@ -244,9 +262,51 @@ function ManageLeaf({ at }: { at: At }): ReactElement {
   );
 }
 
-const routeTree = rootRoute.addChildren([
+/** Where Close goes: back to the page the person came from, or home when they opened this one. */
+function useClose(): () => void {
+  const router = useRouter();
+  const navigate = useNavigate();
+  return () =>
+    router.history.canGoBack() ? router.history.back() : void navigate({ to: '/dashboard' });
+}
+
+function ProfileLeaf({ at }: { at: At }): ReactElement {
+  return (
+    <ProfileSettings
+      state={state(at, 'default', 'loading', 'couldn’t load')}
+      dialog="none"
+      saveFails={false}
+      onClose={useClose()}
+    />
+  );
+}
+
+function InstanceLeaf({ at }: { at: At }): ReactElement {
+  return (
+    <ManageInstance state={state(at, 'default', 'loading', 'couldn’t load')} onClose={useClose()} />
+  );
+}
+
+// These two have no Header and no Sidebar, so they sit beside the shell, not in it.
+const outside = (path: string, Screen: (props: { at: At }) => ReactElement, adminOnly = false) =>
   createRoute({
     getParentRoute: () => rootRoute,
+    path,
+    loader: async ({ context }) => {
+      // Someone who isn't an instance admin gets the ordinary Not here page.
+      if (adminOnly && !context.admin) {
+        throw notFound();
+      }
+      await arrive(context.load);
+    },
+    component: () => <Screen at="ready" />,
+    pendingComponent: () => <Screen at="loading" />,
+    errorComponent: () => <Screen at="failed" />,
+  });
+
+const shellTree = shellRoute.addChildren([
+  createRoute({
+    getParentRoute: () => shellRoute,
     path: '/dashboard',
     component: () => <OrgDashboard />,
   }),
@@ -315,35 +375,51 @@ const routeTree = rootRoute.addChildren([
   ),
 ]);
 
+const routeTree = rootRoute.addChildren([
+  shellTree,
+  outside(profilePath, ProfileLeaf),
+  outside(instancePath, InstanceLeaf, true),
+]);
+
 const routerAt = (path: string) =>
   createRouter({
     routeTree,
     // Foundry's own router has the address bar, so this one keeps its history in memory.
     history: createMemoryHistory({ initialEntries: [path] }),
-    context: { load: 'instant' },
+    context: { load: 'instant', admin: true },
     defaultPendingMs: 0,
     defaultPendingMinMs: 0,
     defaultGcTime: 0,
     scrollRestoration: false,
   });
 
-export function Routed({ load, startAt }: { load: Load; startAt: string }): ReactElement {
+export function Routed({
+  load,
+  admin = true,
+  startAt,
+}: {
+  load: Load;
+  admin?: boolean;
+  startAt: string;
+}): ReactElement {
   const router = useMemo(() => routerAt(startAt), [startAt]);
   return (
     <ToastProvider labels={toastLabels}>
-      <RouterProvider router={router} context={{ load }} />
+      <RouterProvider router={router} context={{ load, admin }} />
     </ToastProvider>
   );
 }
 
 /**
- * The shell as a layout route and every organization screen as a leaf route, on TanStack Router. `load` makes
- * every route wait or fail, and `startAt` is the address it opens on.
+ * The shell as a layout route and every organization screen as a leaf route, on TanStack Router,
+ * with Profile settings and Manage instance outside the shell. `load` makes every route wait or
+ * fail, `admin` is whether the person is an instance admin, and `startAt` is the address it opens on.
  */
 export const Routes = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     load: { type: 'radio', options: loads, default: 'instant' },
+    admin: { type: 'boolean', default: true },
     startAt: { type: 'text', default: '/dashboard' },
   }),
   render: values => <Routed key={values.startAt} {...values} />,
