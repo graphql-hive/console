@@ -16,6 +16,8 @@ export interface FlowNode {
   headerSuffix?: (props: { node: FlowNode }) => React.ReactNode;
   children?: FlowNode[];
   maxWidth?: number;
+  className?: string;
+  onClick?: () => void;
 }
 
 export interface FlowGraphInternal extends FlowNode {
@@ -95,11 +97,15 @@ export const Flow = (props: {
   className?: string;
   containerClassName?: string;
   isChild?: boolean;
+  /** A node to keep marked, e.g. the one whose details are open */
+  selected?: string | null;
 }) => {
   const [isCanvasActive, setIsCanvasActive] = useState(false);
   const [isPanning, setIsPanning] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const panStartRef = useRef<Point | null>(null);
+  // Fit new nodes on their own, again as their sizes settle, until the user pans or zooms
+  const autoFit = useRef(true);
   const [view, setView] = useState<{ x: number; y: number; scale: number }>({
     x: 0,
     y: 0,
@@ -108,21 +114,27 @@ export const Flow = (props: {
   const [nodeSizes, setNodeSizes] = useState<Record<string, { width: number; height: number }>>({});
   const [hovered, setHovered] = useState<string | null>(null);
 
-  // The hovered node and everything it needs: walk `next` backwards
-  const lit = useMemo(() => {
-    if (!hovered) return null;
-    const lit = new Set([hovered]);
-    const queue = [hovered];
-    while (queue.length) {
-      const id = queue.pop()!;
-      for (const n of props.nodes) {
-        if (n.next?.includes(id) && !lit.has(n.id)) {
-          lit.add(n.id);
-          queue.push(n.id);
+  // The hovered node with everything it needs (walk `next` backwards) and everything
+  // that needs it (walk `next` forwards)
+  const [lit, down] = useMemo(() => {
+    if (!hovered) return [null, null];
+    const walk = (step: (id: string) => string[]) => {
+      const seen = new Set([hovered]);
+      const queue = [hovered];
+      while (queue.length) {
+        for (const id of step(queue.pop()!)) {
+          if (seen.has(id)) continue;
+          seen.add(id);
+          queue.push(id);
         }
       }
-    }
-    return lit;
+      return seen;
+    };
+    const byId = new Map(props.nodes.map(n => [n.id, n]));
+    return [
+      walk(id => props.nodes.filter(n => n.next?.includes(id)).map(n => n.id)),
+      walk(id => byId.get(id)?.next ?? []),
+    ];
   }, [hovered, props.nodes]);
   const [nodes, edges, graphSize, layoutGraph] = useMemo(() => {
     if (Object.keys(nodeSizes).length === 0) {
@@ -218,6 +230,7 @@ export const Flow = (props: {
         return;
       }
 
+      autoFit.current = false;
       if (event.ctrlKey || event.metaKey) {
         const bounds = event.currentTarget.getBoundingClientRect();
         const pointerX = event.clientX - bounds.left;
@@ -282,6 +295,7 @@ export const Flow = (props: {
         return;
       }
 
+      autoFit.current = false;
       const deltaX = event.clientX - panStartRef.current.x;
       const deltaY = event.clientY - panStartRef.current.y;
       panStartRef.current = { x: event.clientX, y: event.clientY };
@@ -295,36 +309,47 @@ export const Flow = (props: {
     [isPanning, props.disableGestures],
   );
 
-  const fitInView = useCallback(() => {
-    const { width, height } = graphSize;
+  const fitInView = useCallback(
+    (maxScale = MAX_SCALE) => {
+      const { width, height } = graphSize;
+      const container = containerRef.current;
+
+      if (!container) {
+        return;
+      }
+
+      const { width: containerWidth, height: containerHeight } = container.getBoundingClientRect();
+
+      const scale = Math.min(
+        maxScale,
+        Math.max(MIN_SCALE, Math.min(containerWidth / width, containerHeight / height)),
+      );
+
+      setView(prev => ({
+        ...prev,
+        scale,
+        x: containerWidth / 2 - (width * scale) / 2,
+        y: containerHeight / 2 - (height * scale) / 2,
+      }));
+    },
+    [graphSize],
+  );
+
+  useEffect(() => {
+    autoFit.current = true;
+  }, [props.nodes]);
+  useEffect(() => {
+    if (props.isChild || !layoutGraph || !autoFit.current) return;
+    fitInView(1);
+  }, [layoutGraph, props.isChild, fitInView]);
+  // and when the canvas changes size, e.g. a side panel opens
+  useEffect(() => {
     const container = containerRef.current;
-
-    if (!container) {
-      return;
-    }
-
-    const { width: containerWidth, height: containerHeight } = container.getBoundingClientRect();
-
-    console.log({
-      container,
-      containerWidth,
-      containerHeight,
-      width,
-      height,
-    });
-
-    const scale = Math.min(
-      MAX_SCALE,
-      Math.max(MIN_SCALE, Math.min(containerWidth / width, containerHeight / height)),
-    );
-
-    setView(prev => ({
-      ...prev,
-      scale,
-      x: containerWidth / 2 - (width * scale) / 2,
-      y: containerHeight / 2 - (height * scale) / 2,
-    }));
-  }, [graphSize]);
+    if (props.isChild || !container) return;
+    const observer = new ResizeObserver(() => autoFit.current && fitInView(1));
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [props.isChild, fitInView]);
 
   useEffect(() => {
     if (props.disableGestures || !containerRef.current) {
@@ -422,6 +447,7 @@ export const Flow = (props: {
                   }));
                 }
               }}
+              onClick={node.onClick}
               onMouseEnter={() => setHovered(node.id)}
               onMouseLeave={() => setHovered(h => (h === node.id ? null : h))}
               className={cn(
@@ -431,9 +457,12 @@ export const Flow = (props: {
                   'grid-rows-[auto_1fr]': hasContent || hasChildren,
                   'grid-rows-[auto_auto_1fr]': hasContent && hasChildren,
                   'rounded-xl border-dashed bg-transparent shadow-none': hasChildren,
-                  'border-primary': lit?.has(node.id),
-                  'opacity-40': lit && !lit.has(node.id),
+                  'cursor-pointer': !!node.onClick,
+                  'border-primary': lit?.has(node.id) || props.selected === node.id,
+                  'border-primary/40': down?.has(node.id) && node.id !== hovered,
+                  'opacity-40': lit && !lit.has(node.id) && !down?.has(node.id),
                 },
+                node.className,
               )}
               style={{
                 left: node.x - node.width / 2,
@@ -510,14 +539,18 @@ export const Flow = (props: {
 
               // both ends lit means the edge is on a path to the hovered node
               const isLit = lit?.has(edge.from) && lit.has(edge.to);
+              const isDown = down?.has(edge.from) && down.has(edge.to);
 
               return (
                 <path
                   key={edge.from + edge.to}
                   className={cn(
-                    'animate-dash transition-color animate-[dash_500ms_linear_infinite] fill-none stroke-border stroke-2 [stroke-dasharray:12_8]',
-                    isLit && 'stroke-primary',
-                    lit && !isLit && 'opacity-40',
+                    'transition-color fill-none stroke-border stroke-2',
+                    // only the path to the hovered node moves
+                    isLit &&
+                      'animate-dash animate-[dash_500ms_linear_infinite] stroke-primary [stroke-dasharray:12_8]',
+                    isDown && 'stroke-primary/40',
+                    lit && !isLit && !isDown && 'opacity-40',
                   )}
                   d={roundedPath(
                     routeEdge(
@@ -573,7 +606,7 @@ export const Flow = (props: {
               </Tooltip>
             </div>
             <Separator orientation="vertical" className="h-6!" />
-            <Button variant="ghost" size="sm" onClick={fitInView}>
+            <Button variant="ghost" size="sm" onClick={() => fitInView()}>
               <MaximizeIcon className="size-4" />
               Fit in view
             </Button>
