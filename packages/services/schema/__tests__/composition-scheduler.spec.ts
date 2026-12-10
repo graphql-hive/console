@@ -2,6 +2,22 @@ import { fileURLToPath } from 'node:url';
 import type { Logger } from '../../api/src/modules/shared/providers/logger';
 import { CompositionScheduler } from '../src/composition-scheduler';
 
+/** Worker threads alive right now, and the most alive at once. */
+const threads = vi.hoisted(() => ({ alive: 0, maxAlive: 0 }));
+
+vi.mock('node:worker_threads', async importOriginal => {
+  const original = await importOriginal<typeof import('node:worker_threads')>();
+  class CountedWorker extends original.Worker {
+    constructor(...args: ConstructorParameters<typeof original.Worker>) {
+      super(...args);
+      threads.alive++;
+      threads.maxAlive = Math.max(threads.maxAlive, threads.alive);
+      this.once('exit', () => threads.alive--);
+    }
+  }
+  return { ...original, Worker: CountedWorker };
+});
+
 const stubWorkerPath = fileURLToPath(
   new URL('./fixtures/composition-worker-stub.mjs', import.meta.url),
 );
@@ -145,4 +161,23 @@ test('replaces a worker whose WebAssembly memory grew above half of its limit', 
   expect(await workerThreadId()).toBe(first);
   await run(`wasm:${129 * MB}`, undefined, 'federation');
   expect(await workerThreadId()).not.toBe(first);
+});
+
+test('a replaced worker exits before its replacement starts, under load', async ({ expect }) => {
+  createScheduler(2);
+  threads.maxAlive = threads.alive;
+  // Every task grows its worker above the recycle threshold, so each one replaces its worker,
+  // while the other tasks wait for a slot.
+  await expect(
+    Promise.all(Array.from({ length: 8 }, () => run(`wasm:${200 * MB}`, undefined, 'federation'))),
+  ).resolves.toHaveLength(8);
+  expect(threads.maxAlive).toBe(2);
+});
+
+test('a task waits for the replacement of a worker that crashed while idle', async ({ expect }) => {
+  createScheduler(1);
+  await expect(run('exit')).rejects.toThrow(/exited/);
+  // Queued right away, while the old thread may still be exiting.
+  await expect(run('ok')).resolves.toMatchObject({ result: { sdl: 'ok' } });
+  expect(threads.alive).toBe(1);
 });

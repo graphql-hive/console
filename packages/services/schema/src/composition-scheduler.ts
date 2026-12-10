@@ -69,13 +69,20 @@ type WorkerInterface = {
   name: string;
   /** Run a task on the worker. */
   run: (args: WorkerRunArgs) => Promise<CompositionTaskResult>;
+  /**
+   * Once the worker is being replaced: resolves when its thread has exited and its replacement is
+   * in its slot. `null` until then.
+   */
+  readonly replacement: Promise<void> | null;
   /** Terminate the worker thread. */
-  terminate: () => Promise<number>;
+  terminate: () => Promise<void>;
 };
 
 type QueueData = {
   args: WorkerRunArgs;
   addedToQueueTime: number;
+  /** Settled as soon as the task is done, while its queue slot may still wait for a replacement. */
+  result: PromiseWithResolvers<CompositionTaskResult>;
 };
 
 export class CompositionScheduler {
@@ -84,8 +91,9 @@ export class CompositionScheduler {
   private workerScriptPath: string;
   /** List of all workers */
   private workers: Array<WorkerInterface>;
+  private closed = false;
 
-  private queue: fastq.queueAsPromised<QueueData, CompositionTaskResult>;
+  private queue: fastq.queueAsPromised<QueueData, void>;
 
   constructor(
     logger: Logger,
@@ -100,33 +108,59 @@ export class CompositionScheduler {
 
     compositionWorkersGauge.set(config.count);
 
+    /**
+     * Resolves once a worker may have become idle: a slot whose worker is being replaced has none
+     * until the old thread has exited, which a task that was not running on it (e.g. after a crash
+     * of an idle worker) waits for.
+     */
+    function workerReplaced(): Promise<void> {
+      const replacements = workers.flatMap(worker => worker.replacement ?? []);
+      if (replacements.length === 0) {
+        throw new Error('No idle worker found.');
+      }
+      return Promise.race(replacements);
+    }
+
     this.queue = fastq.promise(
       async function queue(data) {
         compositionQueuedLevel.dec();
-        // Let's not process aborted requests
-        if (data.args.abortSignal.aborted) {
-          throw data.args.abortSignal.reason;
-        }
-        const startProcessingTime = now();
-        compositionQueueDurationMS.observe(startProcessingTime - data.addedToQueueTime);
-        const worker = workers.find(worker => worker.isIdle);
-        if (!worker) {
-          throw new Error('No idle worker found.');
-        }
-
-        compositionWorkersBusyLevel.inc();
+        let worker: WorkerInterface | undefined;
         try {
-          const result = await worker.run(data.args);
-          const finishedTime = now();
-          compositionWorkerDurationMS.observe(
-            { type: data.args.data.type },
-            finishedTime - startProcessingTime,
-          );
-          compositionTotalDurationMS.observe(finishedTime - data.addedToQueueTime);
-          return result;
-        } finally {
-          compositionWorkersBusyLevel.dec();
+          // Let's not process aborted requests
+          if (data.args.abortSignal.aborted) {
+            throw data.args.abortSignal.reason;
+          }
+          let idle = workers.find(worker => worker.isIdle);
+          while (!idle) {
+            await workerReplaced();
+            idle = workers.find(worker => worker.isIdle);
+          }
+          // From finding the worker to `run` taking it, nothing may yield: another task would
+          // find the same idle worker.
+          worker = idle;
+          const startProcessingTime = now();
+          compositionQueueDurationMS.observe(startProcessingTime - data.addedToQueueTime);
+
+          compositionWorkersBusyLevel.inc();
+          try {
+            const result = await worker.run(data.args);
+            const finishedTime = now();
+            compositionWorkerDurationMS.observe(
+              { type: data.args.data.type },
+              finishedTime - startProcessingTime,
+            );
+            compositionTotalDurationMS.observe(finishedTime - data.addedToQueueTime);
+            data.result.resolve(result);
+          } finally {
+            compositionWorkersBusyLevel.dec();
+          }
+        } catch (error) {
+          data.result.reject(error);
         }
+        // The caller already has its result. If the task's worker is being replaced, the slot
+        // stays taken until the old thread has exited and freed its memory, so the pod never runs
+        // more than COMPOSITION_WORKER_COUNT threads, which its memory limit is sized for.
+        await worker?.replacement;
       },
       // The size needs to be the same as the length of `this.workers`.
       // Otherwise a worker would process more than a single task at a time.
@@ -150,18 +184,30 @@ export class CompositionScheduler {
     } | null = null;
     let exited = false;
     let replaced = false;
+    let replacement: Promise<void> | null = null;
 
-    // Replace the slot first so the queue never sees a dead but idle worker.
+    // The replacement is only created once this thread has exited: its memory is freed by then,
+    // and the slot never holds two threads. Until then the slot has no idle worker, as this one is
+    // marked replaced. Terminating takes milliseconds, even mid-composition.
     const recreate = (reason: Error) => {
       if (replaced) {
         return;
       }
       replaced = true;
       this.logger.debug('Re-Creating worker %s (reason=%s)', index, reason.message);
-      this.workers[index] = this.createWorker(index);
       const pending = workerState;
       workerState = null;
-      void worker.terminate().catch(() => {});
+      replacement = worker
+        .terminate()
+        .catch(() => {})
+        .then(() => {
+          if (!this.closed) {
+            this.workers[index] = this.createWorker(index);
+          }
+        })
+        .catch(error => {
+          this.logger.error('Re-Creating worker %s failed (error=%s)', index, String(error));
+        });
       if (pending) {
         this.logger.debug('Cancel pending task %s', index);
         pending.task.reject(reason);
@@ -359,9 +405,12 @@ export class CompositionScheduler {
       },
       name,
       run,
-      terminate: () => {
+      get replacement() {
+        return replacement;
+      },
+      terminate: async () => {
         replaced = true;
-        return worker.terminate();
+        await worker.terminate();
       },
     };
   }
@@ -370,15 +419,22 @@ export class CompositionScheduler {
   process(args: WorkerRunArgs): Promise<CompositionTaskResult> {
     // Counted from here, as a task that gets a free worker right away leaves the queue at once.
     compositionQueuedLevel.inc();
-    return this.queue.push({
+    const result = Promise.withResolvers<CompositionTaskResult>();
+    // Settles `result` itself, and only resolves once its slot is free again.
+    void this.queue.push({
       args: { ...args, span: args.span ?? trace.getActiveSpan() },
       addedToQueueTime: now(),
+      result,
     });
+    return result.promise;
   }
 
   /** Terminate all workers. */
   async close(): Promise<void> {
+    this.closed = true;
     await Promise.all(this.workers.map(worker => worker.terminate()));
+    // A replacement in progress creates no worker once closed.
+    await Promise.all(this.workers.map(worker => worker.replacement));
   }
 }
 
