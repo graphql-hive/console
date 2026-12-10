@@ -16,20 +16,11 @@ export const task = implementTask(PurgeTargetTokensTask, async args => {
     return;
   }
 
-  const pipeline = args.context.redis.pipeline();
-  for (const token of tokens) {
-    pipeline.unlink(`${targetTokenCachePrefix}:${token}`);
-  }
-
-  const results = await pipeline.exec();
-  if (results === null) {
-    throw new Error('Target token L2 cache purge pipeline was not executed.');
-  }
-
-  const errors = results.flatMap(([error]) => (error ? [error] : []));
-  if (errors.length > 0) {
-    throw new AggregateError(errors, 'Failed to purge target tokens from the L2 cache.');
-  }
+  // One command per key: the cache keys are in different Redis Cluster slots, where ioredis
+  // rejects a pipeline across them.
+  await Promise.all(
+    tokens.map(token => args.context.redis.unlink(`${targetTokenCachePrefix}:${token}`)),
+  );
 
   args.logger.debug({ purgedCount: tokens.length }, 'purged target tokens from the L2 cache');
 });
