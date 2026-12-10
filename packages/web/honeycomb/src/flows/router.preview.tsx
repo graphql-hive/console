@@ -44,6 +44,12 @@ import { ManageSubscription } from '../screens/organization/subscription/manage.
 import { Subscription } from '../screens/organization/subscription/subscription.preview';
 import { Support } from '../screens/organization/support/support.preview';
 import { Ticket } from '../screens/organization/support/ticket.preview';
+import { Tokens as ProjectTokens } from '../screens/project/access-tokens/access-tokens.preview';
+import { Composition } from '../screens/project/composition/composition.preview';
+import { Overview as ProjectOverview } from '../screens/project/overview/overview.preview';
+import { Policy as ProjectPolicy } from '../screens/project/policy/policy.preview';
+import { Settings as ProjectSettings } from '../screens/project/settings/settings.preview';
+import { Report } from '../screens/project/upgrade-report/upgrade-report.preview';
 import { ManageInstance } from '../screens/user/manage-instance/manage-instance.preview';
 import { ProfileSettings } from '../screens/user/profile-settings/profile-settings.preview';
 import { routerPreviewStyles as styles } from './router.preview.css';
@@ -71,20 +77,27 @@ const wire = (entry: SidebarEntry): SidebarEntry => ({
   })),
 });
 
-const places: Location[] = [
-  ...sidebars.organization.items,
-  ...sidebars.organization.footerItems,
-].flatMap(entry =>
-  entry.pages
-    ? entry.pages.map(page => ({ section: entry.label, page: page.label }))
-    : [{ section: entry.label }],
-);
+const placesOf = (scope: 'organization' | 'project'): Location[] =>
+  [...sidebars[scope].items, ...sidebars[scope].footerItems].flatMap(entry =>
+    entry.pages
+      ? entry.pages.map(page => ({ section: entry.label, page: page.label }))
+      : [{ section: entry.label }],
+  );
 
 // A page under a Sidebar page, such as one channel, is at that page.
-const placeAt = (pathname: string): Location =>
+const placeAt = (pathname: string, places: Location[]): Location =>
   places
     .filter(place => pathname === pathTo(place) || pathname.startsWith(`${pathTo(place)}/`))
     .sort((a, b) => pathTo(b).length - pathTo(a).length)[0] ?? { section: '' };
+
+const organizationPlaces = placesOf('organization');
+const projectPlaces = placesOf('project');
+
+// The fixtures hold one project, so every project row opens it.
+const projectPath = '/projects/graphql-hive';
+const inProject = (place: Location) => `${projectPath}${pathTo(place)}`;
+const compositionPath = inProject({ section: 'Composition' });
+const reportPath = `${compositionPath}/upgrade-report`;
 
 /** Stands in for a query: nothing to wait for, a wait, or a wait that ends in a failure. */
 async function arrive(load: Load): Promise<void> {
@@ -136,7 +149,7 @@ function Layout(): ReactElement {
   const navigate = useNavigate();
   const { admin } = rootRoute.useRouteContext();
   const pathname = useRouterState({ select: state => state.location.pathname });
-  const location = placeAt(pathname);
+  const location = placeAt(pathname, organizationPlaces);
   const here = withCurrent(sidebars.organization, location.section, location.page);
 
   return (
@@ -149,6 +162,35 @@ function Layout(): ReactElement {
         items: here.items.map(wire),
         footerItems: here.footerItems.map(wire),
         open: to => void navigate({ to: pathTo(to) }),
+      }}
+    >
+      {() => <Outlet />}
+    </FixtureShell>
+  );
+}
+
+/** The project's layout route: the same shell at the project's scope, with the project's Sidebar. */
+function ProjectLayout(): ReactElement {
+  const navigate = useNavigate();
+  const { admin } = rootRoute.useRouteContext();
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  const location = placeAt(pathname.slice(projectPath.length), projectPlaces);
+  const here = withCurrent(sidebars.project, location.section);
+  const wireProject = (entry: SidebarEntry): SidebarEntry => ({
+    ...entry,
+    ...link(inProject({ section: entry.label })),
+  });
+
+  return (
+    <FixtureShell
+      scope="project"
+      onProfileSettings={() => void navigate({ to: profilePath })}
+      onManageInstance={admin ? () => void navigate({ to: instancePath }) : undefined}
+      place={{
+        location,
+        items: here.items.map(wireProject),
+        footerItems: here.footerItems.map(wireProject),
+        open: to => void navigate({ to: inProject(to) }),
       }}
     >
       {() => <Outlet />}
@@ -198,6 +240,11 @@ const rootRoute = createRootRouteWithContext<{ load: Load; admin: boolean }>()({
 });
 
 const shellRoute = createRoute({ getParentRoute: () => rootRoute, id: 'shell', component: Layout });
+const projectRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: projectPath,
+  component: ProjectLayout,
+});
 
 type At = 'ready' | 'loading' | 'failed';
 
@@ -207,9 +254,13 @@ const state = <S extends string>(at: At, ready: S, loading: S, failed: S): S =>
 
 // A leaf is a screen, and its pending and error components are that screen's own states, so the
 // page layout is there from the first frame.
-const leaf = (path: string, Screen: (props: { at: At }) => ReactElement) =>
+const leaf = (
+  path: string,
+  Screen: (props: { at: At }) => ReactElement,
+  parent: typeof shellRoute | typeof projectRoute = shellRoute,
+) =>
   createRoute({
-    getParentRoute: () => shellRoute,
+    getParentRoute: () => parent,
     path,
     loader: ({ context }) => arrive(context.load),
     component: () => <Screen at="ready" />,
@@ -289,6 +340,82 @@ function InstanceLeaf({ at }: { at: At }): ReactElement {
   );
 }
 
+function CompositionLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  return (
+    <Composition
+      state={state(at, 'production fails', 'loading', 'couldn’t load')}
+      check="compatible"
+      test="available"
+      reportLink={link(reportPath)}
+      onOpenReport={() => void navigate({ to: reportPath })}
+      onOpenOverview={() => void navigate({ to: inProject({ section: 'Overview' }) })}
+    />
+  );
+}
+
+function ProjectSettingsLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const toProjects = () => void navigate({ to: '/projects' });
+  return (
+    <ProjectSettings
+      state={failedOrLoading(at)}
+      dialog="none"
+      organizationSettingsLink={link('/settings/integrations')}
+      onOpenComposition={() => void navigate({ to: compositionPath })}
+      onOpenProjects={toProjects}
+      onDeleted={toProjects}
+    />
+  );
+}
+
+/** Open Composition on the Legacy v1 warning, for the project screens that show it. */
+function useOpenComposition(): () => void {
+  const navigate = useNavigate();
+  return () => void navigate({ to: compositionPath });
+}
+
+const projectLeaf = (path: string, Screen: (props: { at: At }) => ReactElement) =>
+  leaf(path, Screen, projectRoute);
+
+function ProjectOverviewLeaf({ at }: { at: At }): ReactElement {
+  return (
+    <ProjectOverview
+      state={failedOrLoading(at)}
+      view="list"
+      onOpenComposition={useOpenComposition()}
+    />
+  );
+}
+
+function ProjectPolicyLeaf({ at }: { at: At }): ReactElement {
+  return <ProjectPolicy state={failedOrLoading(at)} onOpenComposition={useOpenComposition()} />;
+}
+
+function ProjectTokensLeaf({ at }: { at: At }): ReactElement {
+  return (
+    <ProjectTokens
+      state={failedOrLoading(at)}
+      dialog="none"
+      step="details"
+      createFails={false}
+      onOpenComposition={useOpenComposition()}
+    />
+  );
+}
+
+const projectTree = projectRoute.addChildren([
+  projectLeaf('/overview', ProjectOverviewLeaf),
+  projectLeaf('/composition', CompositionLeaf),
+  // The report has no loading or couldn't-load state of its own: it opens on a report.
+  projectLeaf('/composition/upgrade-report', () => (
+    <Report state="fails" backLink={link(compositionPath)} />
+  )),
+  projectLeaf('/policy', ProjectPolicyLeaf),
+  projectLeaf('/access-tokens', ProjectTokensLeaf),
+  projectLeaf('/settings', ProjectSettingsLeaf),
+]);
+
 // These two have no Header and no Sidebar, so they sit beside the shell, not in it.
 const outside = (path: string, Screen: (props: { at: At }) => ReactElement, adminOnly = false) =>
   createRoute({
@@ -313,7 +440,13 @@ const shellTree = shellRoute.addChildren([
     component: () => <OrgDashboard />,
   }),
   leaf('/projects', ({ at }) => (
-    <Projects state={failedOrLoading(at)} view="list" form="closed" formState="empty" />
+    <Projects
+      state={failedOrLoading(at)}
+      view="list"
+      form="closed"
+      formState="empty"
+      rowLink={() => link(inProject({ section: 'Overview' }))}
+    />
   )),
   leaf('/membership/members', ({ at }) => (
     <Members state={failedOrLoading(at)} dialog="none" owner />
@@ -379,6 +512,7 @@ const shellTree = shellRoute.addChildren([
 
 const routeTree = rootRoute.addChildren([
   shellTree,
+  projectTree,
   outside(profilePath, ProfileLeaf),
   outside(instancePath, InstanceLeaf, true),
 ]);
@@ -414,7 +548,8 @@ export function Routed({
 
 /**
  * The shell as a layout route and every organization screen as a leaf route, on TanStack Router,
- * with Profile settings and Manage instance outside the shell. `load` makes every route wait or
+ * with a second layout route for a project's screens and Profile settings and Manage instance
+ * outside the shell. `load` makes every route wait or
  * fail, `admin` is whether the person is an instance admin, and `startAt` is the address it opens on.
  */
 export const Routes = createPreview({

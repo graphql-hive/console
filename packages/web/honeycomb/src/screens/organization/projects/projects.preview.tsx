@@ -12,7 +12,7 @@ import {
   projectsPage,
   projectTypes,
 } from '../../../fixtures/organization-projects';
-import { FixtureShell } from '../../fixture-shell';
+import { FixtureShell, type FixtureLink } from '../../fixture-shell';
 import {
   CreateProjectState,
   createProjectStates,
@@ -31,7 +31,13 @@ type Values = {
   formState: CreateProjectStateName;
 };
 
-export function Projects({ state, view: startView, form, formState }: Values): ReactElement {
+export function Projects({
+  state,
+  view: startView,
+  form,
+  formState,
+  rowLink,
+}: Values & { rowLink?: (id: string) => FixtureLink }): ReactElement {
   const [held, setHeld] = useState({ startView, form, view: startView, open: form === 'open' });
   if (held.startView !== startView || held.form !== form) {
     setHeld({ startView, form, view: startView, open: form === 'open' });
@@ -43,7 +49,7 @@ export function Projects({ state, view: startView, form, formState }: Values): R
   const projects = [
     ...created,
     ...(viewOnly ? organizationProjectsViewOnly : organizationProjects),
-  ];
+  ].map(project => ({ ...project, ...rowLink?.(project.id) }));
   const lede =
     state === 'none yet' || state === 'couldn’t load' || state === 'view only'
       ? projectsPage.lede[state]

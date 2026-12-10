@@ -103,6 +103,10 @@ export {
   type CreateOrganizationFormProps,
 } from './components/blocks/organization-entry/create-organization-form';
 export {
+  CreateTargetForm,
+  type CreateTargetFormProps,
+} from './components/forms/create-target-form/create-target-form';
+export {
   CreateProjectForm,
   type CreateProjectFormProps,
   type CreateProjectValues,
@@ -309,6 +313,11 @@ export {
   type ScimDecision,
 } from './components/blocks/single-sign-on/scim-block';
 export { Select, type SelectOption, type SelectProps } from './components/forms/select/select';
+export {
+  GitHubChecksBlock,
+  type GitHubChecksBlockLabels,
+  type GitHubChecksBlockProps,
+} from './components/blocks/settings/github-checks-block';
 export {
   SettingsActionBlock,
   type SettingsActionBlockProps,

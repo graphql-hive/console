@@ -108,7 +108,7 @@ const method = compositionMethod;
 const page = 8;
 const wait = 900;
 
-function Composition({
+export function Composition({
   state,
   check,
   test,

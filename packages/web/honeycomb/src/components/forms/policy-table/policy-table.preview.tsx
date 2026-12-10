@@ -21,7 +21,11 @@ function Held({ columns, viewOnly }: Pick<PolicyTableProps, 'columns' | 'viewOnl
       columns={columns}
       viewOnly={viewOnly}
       rules={
-        columns === 'checkbox' ? organizationPolicyRules(values, set) : projectPolicyRules(values)
+        columns === 'checkbox'
+          ? organizationPolicyRules(values, set)
+          : projectPolicyRules(values, set).inherited.filter(rule =>
+              ['require-deprecation-reason', 'no-unreachable-types'].includes(rule.id),
+            )
       }
       severities={policySeverities}
       onEnabledChange={(id, on) => set(`${id}.state`, on ? 'on' : 'off')}

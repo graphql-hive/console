@@ -1,8 +1,8 @@
 The shell as a layout route and every organization screen as a leaf route, on TanStack Router, with
-Profile settings and Manage instance as routes outside the shell. Nothing here is a new component:
-the layout route renders `FixtureShell` around the Outlet, and each leaf is an existing screen. It
-shows what the `Shell` split is for, and it is where a new screen's route goes when the screen is
-built.
+a second layout route for a project's screens, and Profile settings and Manage instance as routes
+outside the shell. Nothing here is a new component: the layout route renders `FixtureShell` around
+the Outlet, and each leaf is an existing screen. It shows what the `Shell` split is for, and it is
+where a new screen's route goes when the screen is built.
 
 Foundry has the address bar, so this router keeps its history in memory. The bar at the top shows
 where it is and has its own Back and Forward; the browser's buttons don't move it, and the address
@@ -14,6 +14,11 @@ can't be linked to. `startAt` sets the address it opens on.
   Open the Navigator or collapse the Sidebar first to see that they keep their state.
 - Open a channel from Notifications › Channels, or a ticket from Support, and come back with the
   link over the title. The row and the back link are the router's links.
+- Open a project from Projects. The Sidebar becomes the project's, and Overview, Composition,
+  Policy, Access Tokens and Settings each have an address under `/projects/graphql-hive`. From
+  Composition, the link on a failing target opens the Upgrade report, and the link over its title
+  comes back.
+- On the project's Settings, delete the project: it lands on Projects with a toast.
 - Activity, Access Tokens and the Settings pages are on Page / Article; the rest are on Page / Wide.
   Collapse the Sidebar and move between them: the content moves over on both.
 - Set `load` to `slow`. A page arrives as its own loading state, on its page layout, so nothing
@@ -27,7 +32,10 @@ can't be linked to. `startAt` sets the address it opens on.
 
 ## What it leaves out
 
-- The fixtures hold one channel and one ticket, so every row opens the same one. The failing channel
-  opens as failing and the others as healthy.
+- The fixtures hold one project, one channel and one ticket, so every row opens the same one. The
+  Header still names the fixture shell's own project.
+- A target row on the project's Overview goes nowhere until the target screens are built.
+- Moving between the organization and a project mounts the shell again, since each scope has its own
+  layout route here. The failing channel opens as failing and the others as healthy.
 - The Navigator still moves between projects and targets on fixture state, not routes.
 - Scroll restoration is off: turning it on would change scrolling for the whole foundry tab.

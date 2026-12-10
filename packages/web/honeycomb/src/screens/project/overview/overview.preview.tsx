@@ -5,9 +5,12 @@ import {
   ProjectTargets,
   type ProjectTarget,
 } from '../../../components/blocks/project-targets/project-targets';
+import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
+import { CreateTargetForm } from '../../../components/forms/create-target-form/create-target-form';
 import { MarginNote } from '../../../components/layouts/margin-note/margin-note';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageArticle } from '../../../components/layouts/page/page';
+import { toastLabels } from '../../../fixtures/labels';
 import {
   projectOverview,
   projectTargets,
@@ -36,7 +39,15 @@ const states = [
 ] as const;
 
 type State = (typeof states)[number];
-type Values = { state: State; view: 'list' | 'grid' };
+const formStates = ['empty', 'filled', 'slug error', 'failed', 'submitting'] as const;
+
+type FormState = (typeof formStates)[number];
+type Values = {
+  state: State;
+  view: 'list' | 'grid';
+  form?: 'closed' | 'open';
+  formState?: FormState;
+};
 type Kind = keyof typeof projectOverview.heads;
 
 const text = projectOverview;
@@ -66,9 +77,11 @@ const sortedBy = {
   name: { column: 'target', direction: 'asc' },
 } as const;
 
-export function ProjectOverview({
+export function Overview({
   state,
   view: startView,
+  form = 'closed',
+  formState = 'empty',
   rowLink,
   onOpenComposition,
 }: Values & {
@@ -80,9 +93,40 @@ export function ProjectOverview({
   const [sort, setSort] = useState<keyof typeof sortedBy>('published');
   const [shown, setShown] = useState(page);
   const [retried, setRetried] = useState(false);
+  const toasts = useToast();
+  const [open, setOpen] = useState(form === 'open');
+  const [slug, setSlug] = useState(
+    formState === 'empty' ? '' : formState === 'slug error' ? 'production' : 'staging',
+  );
+  const [sending, setSending] = useState(formState === 'submitting');
+  const [refused, setRefused] = useState(formState === 'slug error');
+  const [broken, setBroken] = useState(formState === 'failed');
+  const [created, setCreated] = useState<ProjectTarget[]>([]);
 
   const kind = kinds[state] ?? 'federation';
-  const all = state === 'many' ? projectTargetsMany : rows[kind];
+  const all = [...created, ...(state === 'many' ? projectTargetsMany : rows[kind])];
+
+  const create = () => {
+    const name = slug.trim();
+    if (all.some(target => target.name === name)) {
+      setRefused(true);
+      return;
+    }
+    setBroken(false);
+    setSending(true);
+    window.setTimeout(() => {
+      // The app opens the new target. Here it joins the list.
+      setCreated(now => [{ ...projectTargetsNew[0]!, id: name, name }, ...now]);
+      setSending(false);
+      setOpen(false);
+      setSlug('');
+      toasts.add({
+        tone: 'success',
+        title: text.createTarget.created,
+        description: text.createTarget.createdDescription(name),
+      });
+    }, 900);
+  };
   const failed = state === 'couldn’t load' && !retried;
   const loading = state === 'loading';
   const head = text.heads[kind];
@@ -111,8 +155,30 @@ export function ProjectOverview({
               disabledReason: text.noPermission,
               onClick: () => {},
             }
-          : // Create target opens under this action once that form is built.
-            { label: text.newTarget, onClick: () => {} }
+          : {
+              label: text.newTarget,
+              form: {
+                label: text.createTarget.labels.title,
+                open,
+                onOpenChange: setOpen,
+                content: (
+                  <CreateTargetForm
+                    value={slug}
+                    onValueChange={value => {
+                      setSlug(value);
+                      setRefused(false);
+                    }}
+                    slugError={refused ? text.createTarget.taken : undefined}
+                    error={broken ? text.createTarget.failed : undefined}
+                    busy={sending}
+                    valid={/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug.trim())}
+                    onSubmit={create}
+                    onCancel={() => setOpen(false)}
+                    labels={text.createTarget.labels}
+                  />
+                ),
+              },
+            }
       }
     >
       {({ toolbar }) => (
@@ -170,16 +236,27 @@ export function ProjectOverview({
   );
 }
 
+export function ProjectOverview(props: Parameters<typeof Overview>[0]): ReactElement {
+  return (
+    <ToastProvider labels={toastLabels}>
+      <Overview {...props} />
+    </ToastProvider>
+  );
+}
+
 /**
  * Figma's Screen / Project overview, on Page / Article: the project's targets as a table or as
  * cards, with notes beside them. `state` picks the kind of project; search, sort, the view toggle
  * and Load more work from there. `new project` is the overview a project lands on once created.
+ * Create target opens under New target; sending it adds the target to the list.
  */
 export const ProjectOverviewScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'default' },
     view: { type: 'radio', options: ['list', 'grid'], default: 'list' },
+    form: { type: 'radio', options: ['closed', 'open'], default: 'closed' },
+    formState: { type: 'radio', options: formStates, default: 'empty' },
   }),
-  render: values => <ProjectOverview key={`${values.state} ${values.view}`} {...values} />,
+  render: values => <ProjectOverview key={Object.values(values).join(' ')} {...values} />,
 });

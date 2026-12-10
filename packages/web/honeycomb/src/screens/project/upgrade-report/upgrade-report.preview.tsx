@@ -81,7 +81,7 @@ type Props = {
   backLink?: FixtureLink;
 };
 
-function Report({ state, backLink }: Props): ReactElement {
+export function Report({ state, backLink }: Props): ReactElement {
   const toasts = useToast();
   const [picked, setPicked] = useState<string>();
   const [phase, setPhase] = useState<'as drawn' | 'running' | 'ran'>('as drawn');

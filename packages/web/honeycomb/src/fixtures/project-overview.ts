@@ -178,6 +178,24 @@ const newProject = {
 export const projectOverview = {
   overline: 'Project',
   newTarget: 'New target',
+  createTarget: {
+    labels: {
+      title: 'Create a target',
+      description:
+        'A target is a stage of this project, such as staging or development. Each target stands alone, with its own version of the schema, checks and usage.',
+      slug: 'Target slug',
+      slugPlaceholder: 'my-target',
+      slugHelp: 'Lowercase letters, numbers and dashes.',
+      cancel: 'Cancel',
+      submit: 'Create target',
+      submitting: 'Creating…',
+    },
+    // The API's own message: target-store.ts.
+    taken: 'Target slug is already taken',
+    failed: 'Failed to create target. Try again in a moment.',
+    created: 'Target created',
+    createdDescription: (slug: string) => `Your target "${slug}" has been created`,
+  },
   noPermission: 'You need the target:create permission to create a target.',
   showing: (shown: number, total: number) => `Showing ${shown} of ${total}`,
   legacy: {

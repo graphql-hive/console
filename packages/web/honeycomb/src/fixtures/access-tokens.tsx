@@ -153,6 +153,17 @@ export const whichTokenRows: Record<'organization' | 'project', TokenKindRow[]> 
 const shownOnce = 'It is shown once, right after you create it.';
 
 /** The wording of the Access Tokens page and the Access token management flow. */
+/** The wording of Figma's Project access tokens page around the blocks. */
+export const projectAccessTokens = {
+  overline: 'Project',
+  title: 'Access Tokens',
+  lede: 'Tokens that can reach graphql-hive and nothing else.',
+  // The permission's title is the API's: organization-member-permissions.ts. The API needs it to
+  // list the tokens as well as to change them.
+  noAccess:
+    'You need the Manage project access token permission to see this project’s access tokens. An organization admin can add it to your role.',
+};
+
 export const accessTokens = {
   organization: 'acme',
   overline: 'Organization',

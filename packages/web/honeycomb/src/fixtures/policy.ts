@@ -13,7 +13,7 @@ export const policyTableLabels: PolicyTableLabels = {
   off: 'Off',
   options: 'Options',
   override: 'Override',
-  useInherited: 'Use the-guild’s',
+  useInherited: 'Use acme’s',
   enable: name => `Turn on ${name}`,
   severityOf: name => `Severity of ${name}`,
   remove: value => `Remove ${value}`,
@@ -262,20 +262,99 @@ export const policyPage = {
   retry: 'Retry',
 };
 
-/** Figma's Project policy: the organization's rules, one of them overridden here. */
-export function projectPolicyRules(values: PolicyValues): PolicyRule[] {
-  return [
-    {
-      ...common(values, 'require-deprecation-reason'),
-      description: 'Every @deprecated gives a reason.',
-      inherited: { tone: 'danger', label: 'Error' },
-      note: 'Overridden here. the-guild sets this to Error.',
-    },
-    {
-      ...common(values, 'no-unreachable-types'),
-      description: 'Every type can be reached from a root type.',
-      inherited: { tone: 'warning', label: 'Warning' },
-      note: 'Overridden here. the-guild sets this to Warning.',
-    },
-  ];
+const inheritedRules: [name: string, description: string, severity: 'error' | 'warning'][] = [
+  ['naming-convention', 'Names follow the conventions you set.', 'error'],
+  ['no-unreachable-types', 'Every type can be reached from a root field.', 'error'],
+  ['require-deprecation-reason', 'Every @deprecated gives a reason.', 'error'],
+  ['require-description', 'Types and fields have a description.', 'warning'],
+];
+
+const severityLabel = { error: 'Error', warning: 'Warning' } as const;
+const severityTone = { error: 'danger', warning: 'warning' } as const;
+
+const ownRules: [name: string, description: string][] = [
+  ['alphabetize', 'Fields, values and arguments are in alphabetical order.'],
+  ['description-style', 'Descriptions all use block or all use inline style.'],
+  ['input-name', 'Mutation inputs are called input and typed MutationNameInput.'],
+  ['no-case-insensitive-enum-values-duplicates', 'No enum values that differ only in case.'],
+  ['no-hashtag-description', 'Descriptions don’t use #.'],
+  ['no-typename-prefix', 'Field names don’t repeat the type’s name.'],
+  ['require-deprecation-date', 'Every @deprecated gives a removal date.'],
+  ['strict-id-in-types', 'Output types have one unique identifier.'],
+  ['no-root-type', 'Mutation or Subscription isn’t used.'],
+  ['no-scalar-result-type-on-mutation', 'Mutations don’t return scalars.'],
+  ['relay-arguments', 'Connection arguments follow the Relay spec.'],
+  ['relay-connection-types', 'Connection types follow the Relay spec.'],
+  ['relay-edge-types', 'Edge types follow the Relay spec.'],
+  ['relay-page-info', 'PageInfo follows the Relay spec.'],
+  ['require-field-of-type-query-in-mutation-result', 'Mutation results include a Query field.'],
+  ['require-nullable-fields-with-oneof', 'Fields are nullable with @oneOf.'],
+  ['require-nullable-result-in-root', 'Root fields are nullable.'],
+  ['require-type-pattern-with-oneof', '@oneOf types have ok and error.'],
+];
+
+/** What Figma's Project policy starts with: four rules from acme and eight of its own, all warnings. */
+export const projectPolicyDefaults: PolicyValues = {
+  ...policyDefaults,
+  ...Object.fromEntries(
+    inheritedRules.flatMap(([name, , severity]) => [
+      [`${name}.state`, 'inherited'],
+      [`${name}.severity`, severity],
+    ]),
+  ),
+  ...Object.fromEntries(
+    ownRules.flatMap(([name], index) => [
+      [`${name}.state`, index < 8 ? 'on' : 'off'],
+      [`${name}.severity`, 'warning'],
+    ]),
+  ),
+  'require-description.open': false,
+};
+
+/** The severity acme gives a rule, for going back to it. */
+export const inheritedSeverity = Object.fromEntries(
+  inheritedRules.map(([name, , severity]) => [name, severity]),
+);
+
+/** Figma's Project policy: acme's rules, which a project can override, and the project's own. */
+export function projectPolicyRules(
+  values: PolicyValues,
+  set: Set,
+): { inherited: PolicyRule[]; own: PolicyRule[] } {
+  const withOptions = new Map(organizationPolicyRules(values, set).map(rule => [rule.id, rule]));
+  return {
+    inherited: inheritedRules.map(([name, description, severity]) => ({
+      id: name,
+      name,
+      description,
+      state: values[`${name}.state`] as PolicyRule['state'],
+      severity: values[`${name}.severity`] as string,
+      inherited: { tone: severityTone[severity], label: severityLabel[severity] },
+      note: `Overridden here. acme sets this to ${severityLabel[severity]}.`,
+    })),
+    own: ownRules.map(([name, description]) => ({
+      id: name,
+      name,
+      description,
+      state: values[`${name}.state`] as PolicyRule['state'],
+      severity: values[`${name}.severity`] as string,
+      options: withOptions.get(name)?.options,
+      optionsOpen: !!values[`${name}.open`],
+    })),
+  };
 }
+
+/** The wording of Figma's Project policy page around the tables. */
+export const projectPolicyPage = {
+  overline: 'Project',
+  title: 'Policy',
+  lede: 'Rules for how schemas are written, checked in every target of graphql-hive.',
+  inherited: 'From acme',
+  own: 'Added by this project',
+  available: 'Available',
+  // The permission's title is the API's: organization-member-permissions.ts.
+  viewOnly:
+    'You can see this policy but not change it. Ask someone who can modify this project’s policy.',
+  locked:
+    'acme sets every rule. Projects can’t override or add rules. Ask someone who can modify the organization’s policy.',
+};
