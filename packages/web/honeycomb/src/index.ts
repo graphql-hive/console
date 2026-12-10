@@ -352,6 +352,12 @@ export {
   type ReviewThreadProps,
 } from './components/patterns/review-comment/review-thread';
 export { Banner, type BannerProps } from '@graphql-hive/honeycomb-primitives';
+export {
+  AlertStateBar,
+  type AlertState,
+  type AlertStateBarProps,
+  type AlertStateSegment,
+} from './components/data/alert-state-bar/alert-state-bar';
 export { Bars, type BarEntry, type BarsProps } from './components/data/bars/bars';
 export {
   BlockEditor,

@@ -12,6 +12,7 @@ const colors = {
   /** A limit, and a threshold an alert watches. */
   neutral: vars.text.secondary,
   warning: vars.status.warning,
+  info: vars.status.info,
   1: vars.chart[1],
   2: vars.chart[2],
   3: vars.chart[3],

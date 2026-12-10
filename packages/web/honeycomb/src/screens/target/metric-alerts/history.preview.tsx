@@ -1,0 +1,345 @@
+import { useState, type ReactElement } from 'react';
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { DataBlock } from '../../../components/blocks/block/data-block';
+import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
+import { TableBlock } from '../../../components/blocks/table-block/table-block';
+import type { TableColumn } from '../../../components/data/table/table';
+import { TimeSeries } from '../../../components/data/time-series/time-series';
+import type { DateRangeText } from '../../../components/filters/date-range-menu/date-range-menu';
+import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
+import { FilterPanel } from '../../../components/filters/filter-panel/filter-panel';
+import { FilterRow, type FilterChipProps } from '../../../components/filters/filter-row/filter-row';
+import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
+import { EmptyState } from '../../../components/layouts/empty-state/empty-state';
+import { PageHead } from '../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../components/layouts/page/page';
+import { dataBlockLabels, filterRowLabels, tableBlockLabels } from '../../../fixtures/labels';
+import {
+  alertChanges,
+  alertFiringsChart,
+  alertSeverities,
+  alertStateNames,
+  alertTypes,
+  metricAlertsText,
+  type AlertChange,
+} from '../../../fixtures/metric-alert-pages';
+import { useDateChip } from '../../date-chip';
+import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { alertStatus, newAlertAction } from './alerts';
+
+export const nav: NavPath = 'Screens/Target/MetricAlerts/History';
+
+const states = [
+  'default',
+  'nothing fired',
+  'nothing matches',
+  'no rules yet',
+  'view only',
+  'loading',
+  'couldn’t load',
+  'no access',
+] as const;
+
+export type AlertHistoryFilters = {
+  /** A severity's name, or `all`. */
+  severity: string;
+  /** A type's name, or `all`. */
+  type: string;
+  range: DateRangeText;
+};
+
+type Props = {
+  state: (typeof states)[number];
+  /** The filters. With `onFiltersChange` the host holds them, as a router does in the address. */
+  filters?: AlertHistoryFilters;
+  onFiltersChange?: (filters: AlertHistoryFilters) => void;
+  /** Where a change's row goes, by its alert's id. */
+  alertLink?: (id: string) => FixtureLink;
+  onNewAlert?: () => void;
+};
+
+const text = metricAlertsText;
+const words = text.history;
+const docsLink = { href: '#', children: text.docs };
+export const noAlertHistoryFilters: AlertHistoryFilters = {
+  severity: 'all',
+  type: 'all',
+  range: { from: 'now-7d', to: 'now' },
+};
+const step = 12;
+
+const quiet = (
+  key: 'type' | 'severity',
+  header: string,
+  width: number | string,
+): TableColumn<AlertChange> => ({
+  key,
+  header,
+  width,
+  font: 'interface',
+  tone: 'secondary',
+  value: row => row[key],
+});
+
+const columns: TableColumn<AlertChange>[] = [
+  {
+    key: 'when',
+    header: 'When',
+    width: 112,
+    font: 'code',
+    tone: 'secondary',
+    value: row => row.when,
+  },
+  { key: 'name', header: 'Alert', width: 210, font: 'interface', value: row => row.name },
+  {
+    key: 'state',
+    header: 'State',
+    kind: 'custom',
+    width: 110,
+    render: row => alertStatus(row.state),
+  },
+  {
+    key: 'was',
+    header: 'Was',
+    width: 90,
+    font: 'interface',
+    tone: 'secondary',
+    value: row => alertStateNames[row.was],
+  },
+  quiet('type', 'Type', 'minmax(6rem, 1fr)'),
+  quiet('severity', 'Severity', 80),
+  { key: 'value', header: 'Value', align: 'end', width: 90, font: 'code', value: row => row.value },
+  {
+    key: 'threshold',
+    header: 'Threshold',
+    align: 'end',
+    width: 120,
+    font: 'code',
+    tone: 'secondary',
+    value: row => row.threshold,
+  },
+];
+
+const options = (all: string, names: readonly string[]) => [
+  { value: 'all', label: all },
+  ...names.map(name => ({ value: name, label: name })),
+];
+
+export function AlertHistory({
+  state,
+  filters: given,
+  onFiltersChange,
+  alertLink,
+  onNewAlert,
+}: Props): ReactElement {
+  const [own, setOwn] = useState<AlertHistoryFilters>(
+    state === 'nothing matches'
+      ? // Figma's nothing-matches frame: no Info alert watches the error rate.
+        { ...noAlertHistoryFilters, severity: 'Info', type: 'Error rate' }
+      : noAlertHistoryFilters,
+  );
+  const filters = onFiltersChange ? (given ?? noAlertHistoryFilters) : own;
+  const change = onFiltersChange ?? setOwn;
+  const set = (next: Partial<AlertHistoryFilters>) => change({ ...filters, ...next });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [shown, setShown] = useState(step);
+  const [retried, setRetried] = useState(false);
+  const dateChip = useDateChip(filters.range, range => set({ range }));
+
+  const action = newAlertAction(state === 'view only' ? state : undefined, onNewAlert);
+  const shell = {
+    scope: 'target',
+    startOn: { section: 'Metric Alerts', page: 'History' },
+  } as const;
+
+  if (state === 'no access') {
+    return (
+      <FixtureShell {...shell}>
+        {({ toolbar }) => (
+          <PageWide toolbar={toolbar} head={<PageHead titleKind="name" title={text.name} />}>
+            <NoAccessBlock labels={{ title: text.name, message: text.noAccess }} />
+          </PageWide>
+        )}
+      </FixtureShell>
+    );
+  }
+  if (state === 'no rules yet') {
+    return (
+      <FixtureShell {...shell} action={action}>
+        {({ toolbar }) => (
+          <PageWide toolbar={toolbar}>
+            <EmptyState
+              size="page"
+              title={words.empty.title}
+              action={{ label: text.newAlert, onClick: onNewAlert ?? (() => undefined) }}
+              docsLink={{ label: text.docs, href: '#' }}
+            >
+              {words.empty.text}
+            </EmptyState>
+          </PageWide>
+        )}
+      </FixtureShell>
+    );
+  }
+
+  const loading = state === 'loading';
+  const failed = state === 'couldn’t load' && !retried;
+  const quietWeek = state === 'nothing fired';
+  const { severity, type } = filters;
+  const filtered = severity !== 'all' || type !== 'all';
+  const rows = quietWeek
+    ? []
+    : alertChanges.filter(
+        row =>
+          (severity === 'all' || row.severity === severity) &&
+          (type === 'all' || row.type === type),
+      );
+  const more = Math.min(step, rows.length - shown);
+  const at = loading ? 'loading' : failed ? 'error' : 'populated';
+
+  const panel = (key: 'severity' | 'type', names: readonly string[]) => (
+    <FilterPanel
+      kind="single"
+      label={words.filters[key]}
+      options={options(`Any ${key}`, names)}
+      empty={words.nothingMatches}
+      value={filters[key]}
+      onValueChange={value => {
+        set({ [key]: value });
+        setShown(step);
+        setMenuOpen(false);
+      }}
+    />
+  );
+  const chip = (key: 'severity' | 'type', names: readonly string[]): FilterChipProps[] =>
+    filters[key] === 'all'
+      ? []
+      : [
+          {
+            id: key,
+            name: words.filters[key],
+            value: filters[key],
+            onRemove: () => set({ [key]: 'all' }),
+            panel: { content: panel(key, names) },
+          },
+        ];
+
+  return (
+    <FixtureShell {...shell} action={action}>
+      {({ toolbar }) => (
+        <PageWide
+          toolbar={toolbar}
+          head={
+            failed ? (
+              <PageHead titleKind="name" title={text.name} lede={words.couldntLoad} />
+            ) : (
+              <PageHead
+                overline={text.name}
+                title={quietWeek ? words.heads['nothing fired'] : words.heads.default}
+                lede={words.lede}
+                docsLink={docsLink}
+                loading={loading}
+              />
+            )
+          }
+          bar={
+            <ControlsRow
+              leading={
+                <FilterRow
+                  labels={filterRowLabels}
+                  menu={{
+                    kind: 'menu',
+                    open: menuOpen,
+                    onOpenChange: setMenuOpen,
+                    content: (
+                      <FilterMenu
+                        label={filterRowLabels.row}
+                        items={[
+                          {
+                            id: 'severity',
+                            label: words.filters.severity,
+                            panel: panel('severity', alertSeverities),
+                          },
+                          {
+                            id: 'type',
+                            label: words.filters.type,
+                            panel: panel('type', alertTypes),
+                          },
+                        ]}
+                      />
+                    ),
+                  }}
+                  filters={[
+                    dateChip,
+                    ...chip('severity', alertSeverities),
+                    ...chip('type', alertTypes),
+                  ]}
+                />
+              }
+            />
+          }
+        >
+          <DataBlock
+            variant="open"
+            label={words.chart}
+            meta={words.chartMeta}
+            state={at}
+            labels={dataBlockLabels(words.chart)}
+            skeleton="chart"
+            onRetry={() => setRetried(true)}
+          >
+            <TimeSeries {...alertFiringsChart(quietWeek ? 'none' : 'firings')} />
+          </DataBlock>
+          <TableBlock
+            variant="panel"
+            state={at}
+            loadingRows={8}
+            density="comfortable"
+            columns={columns}
+            rows={rows.slice(0, shown)}
+            rowKey={row => row.id}
+            rowHref={row => alertLink?.(row.alert).href ?? '#'}
+            rowRender={row => alertLink?.(row.alert).render}
+            empty={
+              filtered
+                ? {
+                    message: words.nothingMatches,
+                    action: {
+                      label: words.clear,
+                      onClick: () => change({ ...noAlertHistoryFilters, range: filters.range }),
+                    },
+                  }
+                : { message: words.nothingFired }
+            }
+            tableFooter={
+              loading || rows.length === 0
+                ? undefined
+                : {
+                    text: words.showing(Math.min(shown, rows.length), rows.length),
+                    action:
+                      more > 0
+                        ? { label: words.loadMore, onClick: () => setShown(shown + more) }
+                        : undefined,
+                  }
+            }
+            labels={tableBlockLabels(words.block)}
+            onRetry={() => setRetried(true)}
+          />
+        </PageWide>
+      )}
+    </FixtureShell>
+  );
+}
+
+/**
+ * Figma's Screen / Alert history, on Page / Wide: every time an alert on a target changed state.
+ * The chart counts what fired in each six hours by severity, and the table lists the changes,
+ * newest first. Severity and Type narrow the table, and a row opens its alert.
+ */
+export const History = createPreview({
+  layout: 'fullscreen',
+  controls: defineControls({
+    state: { type: 'select', options: states, default: 'default' },
+  }),
+  render: values => <AlertHistory key={values.state} {...values} />,
+});

@@ -1,9 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { Text } from '@graphql-hive/honeycomb-primitives';
-import {
-  DateRangeMenu,
-  type DateRangeText,
-} from '../../../components/filters/date-range-menu/date-range-menu';
+import type { DateRangeText } from '../../../components/filters/date-range-menu/date-range-menu';
 import {
   FilterMenu,
   type FilterMenuActionEntry,
@@ -16,15 +13,6 @@ import { SavedFilterList } from '../../../components/filters/saved-filter-list/s
 import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import {
-  oldestDay,
-  rangeErrors,
-  rangeLabel,
-  rangesFor,
-  toDateText,
-  toDay,
-  today,
-} from '../../../fixtures/dates';
-import {
   clientOptions,
   mySavedFilters,
   operationOptions,
@@ -34,12 +22,11 @@ import {
 import { insightsHead } from '../../../fixtures/insights';
 import {
   clearLabel,
-  dateRangeCalendarLabels,
-  dateRangeMenuLabels,
   filterRowLabels,
   saveFilterLabels,
   toastLabels,
 } from '../../../fixtures/labels';
+import { useDateChip } from '../../date-chip';
 
 export type InsightsFilters = {
   operations: string[];
@@ -111,9 +98,7 @@ function Bar({
   const [saved, setSaved] = useState(startingSaved);
   const [savedOn, setSavedOn] = useState<string>();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [dateOpen, setDateOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
-  const [rangeQuery, setRangeQuery] = useState('');
   const [name, setName] = useState('');
   const [visibility, setVisibility] = useState('private');
 
@@ -224,43 +209,9 @@ function Bar({
     },
   ];
 
+  const dateChip = useDateChip(filters.range, range => set({ range }));
   const chips: FilterChipProps[] = [
-    {
-      id: 'date',
-      name: 'Date range',
-      icon: 'calendar-blank',
-      value: rangeLabel(filters.range),
-      panel: {
-        open: dateOpen,
-        onOpenChange: setDateOpen,
-        content: (
-          <DateRangeMenu
-            labels={dateRangeMenuLabels}
-            value={filters.range}
-            onValueChange={range => {
-              set({ range });
-              setDateOpen(false);
-            }}
-            options={rangesFor(rangeQuery)}
-            search={{
-              ...search('Filter ranges'),
-              value: rangeQuery,
-              onValueChange: setRangeQuery,
-            }}
-            empty="No range matches. Type a number to pick your own."
-            note="Your Pro plan keeps the last 90 days of usage data."
-            validate={rangeErrors}
-            calendar={{
-              labels: dateRangeCalendarLabels,
-              min: oldestDay,
-              max: today,
-              toDay,
-              toText: toDateText,
-            }}
-          />
-        ),
-      },
-    },
+    dateChip,
     ...(operationFilter && filters.operations.length > 0
       ? [
           {

@@ -79,6 +79,8 @@ can't be linked to. `startAt` sets the address it opens on.
 - Insights › Saved filters is at `/insights/saved-filters`, also from Manage saved filters in the
   Filter menu. A row opens its editor, and View in Insights in its menu opens the main page with
   what that filter narrows to in the address.
+- Metric Alerts opens the target's alert history at `/alerts`, with Rules at `/alerts/rules`. The
+  history's range, Severity and Type are in the address as `?from=now-7d&to=now&severity=Critical`.
 - On the project's Settings, delete the project: it lands on Projects with a toast.
 - Activity, Access Tokens and the Settings pages are on Page / Article; the rest are on Page / Wide.
   Collapse the Sidebar and move between them: the content moves over on both.
@@ -96,17 +98,17 @@ can't be linked to. `startAt` sets the address it opens on.
 - The fixtures hold one project, one channel and one ticket, so every row opens the same one. The
   Header still names the fixture shell's own project.
 - A target has its Overview, its Schema overview, its type pages, the SDL view, History, Proposals,
-  Contracts, Notifications, CDN, Checks and three Insights pages and nothing else yet, so the rest
-  of its Sidebar goes nowhere. The Insights filters change nothing in the numbers, but for one
-  client on an operation's page. An operation Figma draws no page for shows the drawn numbers of its
-  kind under its own name, and every client shows hive-app's numbers. View in Insights turns a saved
-  filter's parts on but not its name in the bar, and Create alert goes nowhere until alerts are
-  built. A check Figma draws no page for opens the drawn check closest to its result. A version
-  Figma draws no page for opens the live version's page, and the version rows on the target's
-  Overview still go nowhere. Any target the fixtures don't know opens as one created a moment ago,
-  though its Schema still shows the fixture schema. The filters and the rail's view carry from one
-  type to the next, but start again between the overview and a type, since the screen holds them and
-  not the address.
+  Contracts, Notifications, CDN, Checks, Insights and the two Metric Alerts lists and nothing else
+  yet, so the rest of its Sidebar goes nowhere. The Insights filters change nothing in the numbers,
+  but for one client on an operation's page. An operation Figma draws no page for shows the drawn
+  numbers of its kind under its own name, and every client shows hive-app's numbers. View in
+  Insights turns a saved filter's parts on but not its name in the bar. An alert's row, New alert
+  and Create alert go nowhere until an alert's page and the form are built. A check Figma draws no
+  page for opens the drawn check closest to its result. A version Figma draws no page for opens the
+  live version's page, and the version rows on the target's Overview still go nowhere. Any target
+  the fixtures don't know opens as one created a moment ago, though its Schema still shows the
+  fixture schema. The filters and the rail's view carry from one type to the next, but start again
+  between the overview and a type, since the screen holds them and not the address.
 - The rows of a proposal's Checks tab and Open checks go nowhere yet. The fixtures can't keep what
   the editor saves, so Create draft lands on the draft they hold and an edit changes nothing. A
   proposal Figma draws no page for opens the drawn page of its stage.

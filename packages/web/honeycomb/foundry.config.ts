@@ -141,6 +141,7 @@ export default defineConfig({
       label: 'Data',
       children: [
         { label: 'CodeLabel' },
+        { label: 'AlertStateBar' },
         { label: 'Stat' },
         { label: 'MetricCard' },
         { label: 'Sparkline' },
@@ -345,6 +346,7 @@ export default defineConfig({
                 { label: 'SavedFilters' },
               ],
             },
+            { label: 'MetricAlerts', children: [{ label: 'History' }, { label: 'Rules' }] },
           ],
         },
         { label: 'User', children: [{ label: 'ProfileSettings' }, { label: 'ManageInstance' }] },

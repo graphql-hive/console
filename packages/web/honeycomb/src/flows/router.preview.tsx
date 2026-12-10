@@ -72,6 +72,8 @@ import { InsightsOperation } from '../screens/target/insights/operation.preview'
 import { InsightsOperations } from '../screens/target/insights/operations.preview';
 import { InsightsOverview } from '../screens/target/insights/overview.preview';
 import { SavedFilters } from '../screens/target/insights/saved-filters.preview';
+import { AlertHistory } from '../screens/target/metric-alerts/history.preview';
+import { AlertRules } from '../screens/target/metric-alerts/rules.preview';
 import { SchemaNotificationsPage } from '../screens/target/notifications/notifications.preview';
 import { Overview as TargetOverview } from '../screens/target/overview/overview.preview';
 import { EditProposal } from '../screens/target/proposals/edit.preview';
@@ -170,11 +172,30 @@ const insightsPages: Record<string, (target: string) => string> = {
   'Saved filters': target => `${insightsPath(target)}/saved-filters`,
 };
 
+const alertsPath = (target: string) => `${projectPath}/targets/${target}/alerts`;
+
+// The same for the Metric Alerts item.
+const alertsPages: Record<string, (target: string) => string> = {
+  History: alertsPath,
+  Rules: target => `${alertsPath(target)}/rules`,
+};
+
 const targetPages: Record<string, Record<string, (target: string) => string>> = {
   Schema: schemaPages,
   Checks: checksPages,
   Insights: insightsPages,
+  'Metric Alerts': alertsPages,
 };
+
+// A page under a Sidebar page, such as one check, is at that page: the longest path that fits.
+const targetLocation = (pathname: string, target: string): Location =>
+  Object.entries(targetPages)
+    .flatMap(([section, pages]) =>
+      Object.entries(pages).map(([page, path]) => ({ section, page, path: path(target) })),
+    )
+    .filter(at => pathname === at.path || pathname.startsWith(`${at.path}/`))
+    .sort((a, b) => b.path.length - a.path.length)
+    .map(({ section, page }) => ({ section, page }))[0] ?? { section: 'Overview' };
 
 // The Insights range and filters are part of the address:
 // `?from=now-7d&to=now&client=hive-app&operation=AddToCart,CartSummary&field=User.fullName`.
@@ -312,26 +333,8 @@ function TargetLayout(): ReactElement {
   const { admin } = rootRoute.useRouteContext();
   const { targetId = '' } = useParams({ strict: false });
   const pathname = useRouterState({ select: state => state.location.pathname });
-  const schemaPage = Object.keys(schemaPages).find(
-    page => page !== 'Schema' && pathname.startsWith(schemaPages[page]!(targetId)),
-  );
-  const insightsPage = Object.keys(insightsPages).find(
-    page => page !== 'Overview' && pathname.startsWith(insightsPages[page]!(targetId)),
-  );
   const search = useRouterState({ select: state => state.location.search as Search });
-  const location: Location = insightsPage
-    ? { section: 'Insights', page: insightsPage }
-    : pathname.startsWith(insightsPath(targetId))
-      ? { section: 'Insights', page: 'Overview' }
-      : schemaPage
-        ? { section: 'Schema', page: schemaPage }
-        : pathname.startsWith(schemaPath(targetId))
-          ? { section: 'Schema', page: 'Schema' }
-          : pathname.startsWith(checkRulesPath(targetId))
-            ? { section: 'Checks', page: 'Rules' }
-            : pathname.startsWith(checksPath(targetId))
-              ? { section: 'Checks', page: 'Checks' }
-              : { section: 'Overview' };
+  const location = targetLocation(pathname, targetId);
   const here = withCurrent(sidebars.target, location.section, location.page);
   const nowhere: Pick<SidebarEntry, 'onClick'> = { onClick: event => event.preventDefault() };
   const wireTarget = (entry: SidebarEntry): SidebarEntry => {
@@ -368,14 +371,11 @@ function TargetLayout(): ReactElement {
         footerItems: here.footerItems.map(wireTarget),
         open: to =>
           void navigate({
-            to:
-              to.section === 'Schema'
-                ? (schemaPages[to.page ?? ''] ?? schemaPath)(targetId)
-                : to.section === 'Checks'
-                  ? (checksPages[to.page ?? ''] ?? checksPath)(targetId)
-                  : to.section === 'Insights'
-                    ? (insightsPages[to.page ?? ''] ?? insightsPath)(targetId)
-                    : targetPath(targetId),
+            to: (
+              targetPages[to.section]?.[to.page ?? ''] ??
+              Object.values(targetPages[to.section] ?? {})[0] ??
+              targetPath
+            )(targetId),
           }),
       }}
     >
@@ -790,6 +790,40 @@ function InsightsClientsLeaf({ at }: { at: At }): ReactElement {
   return <InsightsClients {...useInsights('Clients')} state={insightsState(at)} view="clients" />;
 }
 
+function AlertHistoryLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
+  // The range and the filters are part of the address: `?from=now-7d&to=now&severity=Critical`.
+  const search = useRouterState({ select: state => state.location.search as Search });
+  return (
+    <AlertHistory
+      state={failedOrLoading(at)}
+      filters={{
+        severity: String(search.severity ?? 'all'),
+        type: String(search.type ?? 'all'),
+        range: { from: String(search.from ?? 'now-7d'), to: String(search.to ?? 'now') },
+      }}
+      onFiltersChange={next =>
+        void navigate({
+          to: alertsPath(targetId),
+          search: {
+            from: next.range.from,
+            to: next.range.to,
+            ...(next.severity === 'all' ? {} : { severity: next.severity }),
+            ...(next.type === 'all' ? {} : { type: next.type }),
+          },
+          replace: true,
+          resetScroll: false,
+        })
+      }
+    />
+  );
+}
+
+function AlertRulesLeaf({ at }: { at: At }): ReactElement {
+  return <AlertRules state={failedOrLoading(at)} />;
+}
+
 function SavedFiltersLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
   const { targetId = '' } = useParams({ strict: false });
@@ -1073,6 +1107,8 @@ const targetTree = targetRoute.addChildren([
   leaf('/insights/saved-filters', SavedFiltersLeaf, targetRoute),
   leaf('/insights/operations/$operationId', InsightsOperationLeaf, targetRoute),
   leaf('/insights/clients/$clientName', InsightsClientLeaf, targetRoute),
+  leaf('/alerts', AlertHistoryLeaf, targetRoute),
+  leaf('/alerts/rules', AlertRulesLeaf, targetRoute),
   leaf('/contracts', ContractsLeaf, targetRoute),
   leaf('/notifications', SchemaNotificationsLeaf, targetRoute),
   leaf('/cdn', CdnLeaf, targetRoute),
