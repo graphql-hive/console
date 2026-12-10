@@ -173,6 +173,12 @@ export {
   type PriceTableProps,
 } from './components/blocks/subscription/price-table';
 export {
+  ProjectTargets,
+  type ProjectTarget,
+  type ProjectTargetsLabels,
+  type ProjectTargetsProps,
+} from './components/blocks/project-targets/project-targets';
+export {
   ProjectTypeInput,
   type ProjectTypeInputProps,
   type ProjectTypeOption,

@@ -14,7 +14,7 @@ can't be linked to. `startAt` sets the address it opens on.
 - Open a channel from Notifications › Channels, or a ticket from Support, and come back with the
   link over the title. The row and the back link are the router's links.
 - Activity, Access Tokens and the Settings pages are on Page / Article; the rest are on Page / Wide.
-  Collapse the Sidebar and move between them: the Article pages keep the Sidebar's room.
+  Collapse the Sidebar and move between them: the content moves over on both.
 - Set `load` to `slow`. A page arrives as its own loading state, on its page layout, so nothing
   moves when the data lands.
 - Set `load` to `fails`. The page shows its couldn't-load state, inside the same shell. A ticket has

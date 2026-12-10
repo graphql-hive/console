@@ -72,7 +72,7 @@ export function Projects({ state, view: startView, form, formState }: Values): R
                     state={formState}
                     onCancel={() => setOpen(false)}
                     onSubmit={values => {
-                      // Step 25 lands on the new project's overview. Here it joins the list.
+                      // The app lands on the new project's overview. Here it joins the list.
                       setCreated(now => [
                         {
                           id: values.slug,

@@ -220,6 +220,7 @@ export default defineConfig({
         { label: 'Support' },
         { label: 'Notifications' },
         { label: 'Subscription' },
+        { label: 'ProjectTargets' },
       ],
     },
     {
@@ -265,6 +266,7 @@ export default defineConfig({
             { label: 'ManageSubscription' },
           ],
         },
+        { label: 'Project', children: [{ label: 'Overview' }] },
         { label: 'Target', children: [{ label: 'Insights' }] },
         { label: 'NotHere' },
       ],
