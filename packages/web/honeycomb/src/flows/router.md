@@ -95,6 +95,8 @@ can't be linked to. `startAt` sets the address it opens on.
   `/apps/web-app/4.12.0`, under Apps in the Sidebar, with the operation filters as
   `?field=User.fullName&q=wishlist`. App rules goes to Rules, an open operation's Insights link
   opens that operation's page, and Back goes to the list.
+- A target's Settings is at `/settings`. New access token opens the project's Access tokens, and
+  deleting the target lands on the project's Overview with a toast.
 - New alert on either list opens the form at `/alerts/new`, and Create alert in a saved filter's
   menu opens it with that filter picked, as `?filter=checkout`. Create alert lands on the new
   alert's page with a toast. Edit on an alert opens the same form at `/alerts/checkout-p95/edit`,
@@ -116,10 +118,10 @@ can't be linked to. `startAt` sets the address it opens on.
 - The fixtures hold one project, one channel and one ticket, so every row opens the same one. The
   Header still names the fixture shell's own project.
 - A target has its Overview, its Schema overview, its type pages, the SDL view, History, Proposals,
-  Contracts, Notifications, CDN, Checks, Insights, Traces, Metric Alerts and Apps and nothing else
-  yet, so the rest of its Sidebar goes nowhere. The Insights filters change nothing in the numbers,
-  but for one client on an operation's page. An operation Figma draws no page for shows the drawn
-  numbers of its kind under its own name, and every client shows hive-app's numbers. View in
+  Contracts, Notifications, CDN, Checks, Insights, Traces, Metric Alerts, Apps and Settings. The Lab
+  has no screen yet, so its Sidebar item goes nowhere. The Insights filters change nothing in the
+  numbers, but for one client on an operation's page. An operation Figma draws no page for shows the
+  drawn numbers of its kind under its own name, and every client shows hive-app's numbers. View in
   Insights turns a saved filter's parts on but not its name in the bar. A new alert's page shows the
   drawn alert's numbers under the new name, and neither it nor an edit shows in the lists. An alert
   Figma draws no page for shows the drawn alert's numbers under its own name, and a deleted alert is

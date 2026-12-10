@@ -502,6 +502,11 @@ export {
   type SettingsActionBlockProps,
 } from './components/blocks/settings/settings-action-block';
 export {
+  RegistryTokensBlock,
+  type RegistryToken,
+  type RegistryTokensBlockProps,
+} from './components/blocks/settings/registry-tokens-block';
+export {
   SignInBlock,
   type SignInBlockProps,
   type SignInValues,

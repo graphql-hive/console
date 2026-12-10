@@ -90,6 +90,7 @@ import { Proposals } from '../screens/target/proposals/proposals.preview';
 import { Overview as SchemaOverview } from '../screens/target/schema/overview.preview';
 import { Sdl as SchemaSdl } from '../screens/target/schema/sdl.preview';
 import { Type as SchemaType } from '../screens/target/schema/type.preview';
+import { Settings as TargetSettings } from '../screens/target/settings/settings.preview';
 import { Trace } from '../screens/target/traces/trace.preview';
 import { Traces } from '../screens/target/traces/traces.preview';
 import { ManageInstance } from '../screens/user/manage-instance/manage-instance.preview';
@@ -201,6 +202,8 @@ const appsPages: Record<string, (target: string) => string> = {
   Rules: target => `${appsPath(target)}/rules`,
 };
 
+const targetSettingsPath = (target: string) => `${projectPath}/targets/${target}/settings`;
+
 const targetPages: Record<string, Record<string, (target: string) => string>> = {
   Apps: appsPages,
   Schema: schemaPages,
@@ -223,7 +226,11 @@ const targetLocation = (pathname: string, target: string): Location =>
         ? { section, page: 'Rules' }
         : { section, page },
     )[0] ??
-  (pathname.startsWith(tracesPath(target)) ? { section: 'Traces' } : { section: 'Overview' });
+  (pathname.startsWith(tracesPath(target))
+    ? { section: 'Traces' }
+    : pathname.startsWith(targetSettingsPath(target))
+      ? { section: 'Settings' }
+      : { section: 'Overview' });
 
 // The Insights range and filters are part of the address:
 // `?from=now-7d&to=now&client=hive-app&operation=AddToCart,CartSummary&field=User.fullName`.
@@ -418,6 +425,9 @@ function TargetLayout(): ReactElement {
     if (entry.label === 'Traces') {
       return { ...entry, ...link(tracesPath(targetId)) };
     }
+    if (entry.label === 'Settings') {
+      return { ...entry, ...link(targetSettingsPath(targetId)) };
+    }
     const pages = targetPages[entry.label];
     const first = pages?.[entry.pages?.[0]?.label ?? ''];
     // Between the Insights pages the range and the client filter stay.
@@ -451,7 +461,11 @@ function TargetLayout(): ReactElement {
             to: (
               targetPages[to.section]?.[to.page ?? ''] ??
               Object.values(targetPages[to.section] ?? {})[0] ??
-              (to.section === 'Traces' ? tracesPath : targetPath)
+              (to.section === 'Traces'
+                ? tracesPath
+                : to.section === 'Settings'
+                  ? targetSettingsPath
+                  : targetPath)
             )(targetId),
           }),
       }}
@@ -938,6 +952,18 @@ function AppRulesLeaf({ at }: { at: At }): ReactElement {
   return <AppRules state={state(at, 'default', 'loading', 'couldn’t load')} />;
 }
 
+function TargetSettingsLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  return (
+    <TargetSettings
+      state={failedOrLoading(at)}
+      dialog="none"
+      onNewToken={() => void navigate({ to: `${projectPath}/access-tokens` })}
+      onDeleted={() => void navigate({ to: inProject({ section: 'Overview' }) })}
+    />
+  );
+}
+
 function TracesLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
   const { targetId = '' } = useParams({ strict: false });
@@ -1421,6 +1447,7 @@ const targetTree = targetRoute.addChildren([
   leaf('/apps', AppsLeaf, targetRoute),
   leaf('/apps/rules', AppRulesLeaf, targetRoute),
   leaf('/apps/$appName/$version', AppDeploymentLeaf, targetRoute),
+  leaf('/settings', TargetSettingsLeaf, targetRoute),
   leaf('/traces', TracesLeaf, targetRoute),
   leaf('/traces/$traceId', TraceLeaf, targetRoute),
   leaf('/alerts', AlertHistoryLeaf, targetRoute),
