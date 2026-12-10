@@ -1291,6 +1291,9 @@ function CheckLeaf({ at }: { at: At }): ReactElement {
       schemaLink={coordinate => ({
         ...link(typePath(targetId, coordinate.split('.')[0]!)),
       })}
+      deploymentLink={(app, version, field) =>
+        linkWith(`${appsPath(targetId)}/${app}/${version}`, { field })
+      }
     />
   );
 }

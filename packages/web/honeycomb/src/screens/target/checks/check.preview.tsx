@@ -60,6 +60,8 @@ type Props = {
   rulesLink?: FixtureLink;
   /** Where Open in Schema goes, by the changed coordinate. */
   schemaLink?: (coordinate: string) => FixtureLink;
+  /** Where an affected app deployment goes, narrowed to the operations that use the coordinate. */
+  deploymentLink?: (app: string, version: string, coordinate: string) => FixtureLink;
 };
 
 const text = check;
@@ -112,6 +114,7 @@ export function Check({
   backLink,
   rulesLink,
   schemaLink,
+  deploymentLink,
 }: Props): ReactElement {
   const toasts = useToast();
   const monolith = project === 'monolith';
@@ -164,7 +167,21 @@ export function Check({
   const withLinks = (group: CheckChangeGroup) =>
     group.changes.map(change =>
       change.details?.operations
-        ? { ...change, details: { ...change.details, links: links(change.coordinate) } }
+        ? {
+            ...change,
+            details: {
+              ...change.details,
+              deployments: change.details.deployments?.map(entry => {
+                const [app = '', version = ''] = String(entry.label).split(' ');
+                return {
+                  href: '#',
+                  ...entry,
+                  ...deploymentLink?.(app, version, change.coordinate),
+                };
+              }),
+              links: links(change.coordinate),
+            },
+          }
         : change,
     );
 

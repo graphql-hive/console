@@ -282,6 +282,10 @@ const fullNameDetails: SchemaChangeDetails = {
     { label: 'admin-app', value: '81%', share: 0.81 },
     { label: 'web', value: '19%', share: 0.19 },
   ],
+  deployments: [
+    { label: 'web-app 4.12.0', value: '3 of 148', share: 3 / 148 },
+    { label: 'ios 2.8.0', value: '2 of 96', share: 2 / 96 },
+  ],
 };
 
 // Figma draws one open row. What the other two open to is made up from their counts.
@@ -853,6 +857,7 @@ export const checkTabs = (monolith: boolean, contractGraph: boolean) =>
 export const schemaChangesLabels: SchemaChangesLabels = {
   operations: 'Affected operations',
   clients: 'Affected clients',
+  deployments: 'Affected app deployments',
   columns: { operation: 'Operation', seenIn: 'Seen in', requests: 'Reqs', share: 'Share' },
 };
 

@@ -58,20 +58,23 @@ export const schemaChangesStyles = {
       gap: vars.space[2],
       flex: '1 1 420px',
       minWidth: 0,
-      padding: vars.space[3],
     }),
   ]),
 
-  clients: style([
+  side: style([
     resetStyles.box,
     layered({
       display: 'flex',
       flexDirection: 'column',
-      gap: vars.space[2],
+      gap: vars.space[5],
       flex: '0 1 280px',
       minWidth: 0,
-      padding: vars.space[3],
     }),
+  ]),
+
+  group: style([
+    resetStyles.box,
+    layered({ display: 'flex', flexDirection: 'column', gap: vars.space[2], minWidth: 0 }),
   ]),
 
   links: style([

@@ -31,6 +31,11 @@ export type SchemaChangeDetails = {
   operations?: readonly AffectedOperation[];
   /** The clients that send them, with each one's share. */
   clients?: readonly BarEntry[];
+  /**
+   * The app deployments with operations that select the coordinate: each one's name, how many of
+   * its operations do ("3 of 148"), and that share as the bar. A row links to the deployment.
+   */
+  deployments?: readonly BarEntry[];
   /** Where to look next: the usage in Insights, the coordinate in the schema. */
   links?: readonly LinkProps[];
 };
@@ -53,6 +58,8 @@ export type SchemaChangesLabels = {
   operations: string;
   /** The heading over a change's clients: "Affected clients". */
   clients: string;
+  /** The heading over a change's app deployments: "Affected app deployments". */
+  deployments: string;
   columns: { operation: string; seenIn: string; requests: string; share: string };
 };
 
@@ -106,11 +113,12 @@ const operationColumns = (
 type DetailsProps = { id: string; details: SchemaChangeDetails; labels?: SchemaChangesLabels };
 
 function SchemaChangeDetail({ id, details, labels }: DetailsProps): ReactElement {
-  const { why, operations = [], clients = [], links = [] } = details;
+  const { why, operations = [], clients = [], deployments = [], links = [] } = details;
+  const side = clients.length > 0 || deployments.length > 0;
   return (
     <div id={id} className={styles.detail}>
       {why ? <p className={styles.why}>{why}</p> : null}
-      {labels && (operations.length > 0 || clients.length > 0) ? (
+      {labels && (operations.length > 0 || side) ? (
         <div className={styles.usage}>
           {operations.length > 0 ? (
             <div className={styles.operations}>
@@ -123,10 +131,20 @@ function SchemaChangeDetail({ id, details, labels }: DetailsProps): ReactElement
               />
             </div>
           ) : null}
-          {clients.length > 0 ? (
-            <div className={styles.clients}>
-              <SectionHead label={labels.clients} />
-              <Bars layout="stacked" items={clients} />
+          {side ? (
+            <div className={styles.side}>
+              {clients.length > 0 ? (
+                <div className={styles.group}>
+                  <SectionHead label={labels.clients} />
+                  <Bars layout="stacked" items={clients} />
+                </div>
+              ) : null}
+              {deployments.length > 0 ? (
+                <div className={styles.group}>
+                  <SectionHead label={labels.deployments} />
+                  <Bars layout="stacked" items={deployments} />
+                </div>
+              ) : null}
             </div>
           ) : null}
         </div>

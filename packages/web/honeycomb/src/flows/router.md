@@ -94,7 +94,8 @@ can't be linked to. `startAt` sets the address it opens on.
   filters are in the address as `?app=web-app&status=active&unused=1`. A row opens its deployment at
   `/apps/web-app/4.12.0`, under Apps in the Sidebar, with the operation filters as
   `?field=User.fullName&q=wishlist`. App rules goes to Rules, an open operation's Insights link
-  opens that operation's page, and Back goes to the list.
+  opens that operation's page, and Back goes to the list. On a check, an open breaking change lists
+  the app deployments it breaks, and each opens its deployment with that field as the filter.
 - A target's Settings is at `/settings`. New access token opens the project's Access tokens, and
   deleting the target lands on the project's Overview with a toast.
 - New alert on either list opens the form at `/alerts/new`, and Create alert in a saved filter's
