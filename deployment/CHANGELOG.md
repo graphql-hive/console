@@ -1,5 +1,86 @@
 # hive
 
+## 15.10.1
+
+### Patch Changes
+
+- [#9071](https://github.com/graphql-hive/console/pull/9071)
+  [`33b5b7c`](https://github.com/graphql-hive/console/commit/33b5b7cecd39de192f2ca061dcd969cbececd296)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - The `schema` service now reports how busy its
+  composition workers are while compositions are still waiting or running, not only once they
+  finish, so a pod that queues compositions while others have idle workers can be seen.
+
+  New Prometheus metrics of the `schema` service:
+
+  - `composition_queued_seconds_total`: compositions waiting for a worker, added up over time. Its
+    `rate()` is the average number of waiting compositions.
+  - `composition_workers_busy_seconds_total`: workers running a composition, added up over time. Its
+    `rate()` is the average number of busy workers.
+  - `composition_workers`: the number of composition workers (`COMPOSITION_WORKER_COUNT`).
+
+- [#9071](https://github.com/graphql-hive/console/pull/9071)
+  [`33b5b7c`](https://github.com/graphql-hive/console/commit/33b5b7cecd39de192f2ca061dcd969cbececd296)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - The `schema` service now measures the peak memory
+  of every composition, relative to the limits of its composition worker, so compositions that are
+  close to failing with "Composition exceeded resource limits" can be noticed before they fail. Both
+  the JavaScript heap (`COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB`) and the WebAssembly memory
+  of native Federation composition (`COMPOSITION_WORKER_MAX_WASM_MEMORY_MB`) are measured.
+
+  New Prometheus metrics of the `schema` service, by composition type and by memory (`heap` or
+  `wasm`):
+
+  - `composition_worker_memory_peak_ratio`: histogram of the peak memory of each composition
+    relative to its limit.
+  - `composition_worker_memory_near_limit_total`: compositions whose memory peaked at 80% of its
+    limit or more.
+  - `composition_worker_out_of_memory_total`: compositions that exceeded a limit.
+
+  With Sentry configured, the `server` service reports a composition that exceeds a limit as an
+  error, and one that reaches 80% of it as a warning, with the organization, project and target, the
+  composition type, the size of the subgraphs, and a link to the subgraphs written to S3 for
+  debugging.
+
+  The `COMPOSITION_WORKER_TRACK_MEMORY_USAGE` environment variable of the `schema` service is
+  removed: the memory of every composition is now measured. Its measurement, the heap after a
+  composition minus the heap before it, missed the peak during the composition.
+
+- [#9054](https://github.com/graphql-hive/console/pull/9054)
+  [`6ee3e4c`](https://github.com/graphql-hive/console/commit/6ee3e4c28e25f78ef25ee16078e45f53e5ed74e0)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Fix schema checks and publishes of large graphs
+  failing with "Composition exceeded resource limits" (`ERR_WORKER_OUT_OF_MEMORY`) after the switch
+  to native Federation v2 composition through `@graphql-hive/federation-composition-napi`.
+
+  The memory a native composition holds outside of the JavaScript heap is now freed as soon as the
+  composition finishes instead of on the next garbage collection, which keeps the memory footprint
+  of the `schema` service lower when it composes often.
+
+  The `schema` service now parses SDL without location information, which it never reads, and only
+  parses the supergraph and public API schema of a native composition when they are used. Contracts
+  no longer parse either. This reduces the memory a composition needs by up to 40% for large graphs,
+  for all composition types (federation, stitching and single schema).
+
+- [#9071](https://github.com/graphql-hive/console/pull/9071)
+  [`33b5b7c`](https://github.com/graphql-hive/console/commit/33b5b7cecd39de192f2ca061dcd969cbececd296)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Native Federation composition in the `schema`
+  service now runs as WebAssembly (`@graphql-hive/federation-composition-wasm`) instead of a Node.js
+  addon, and its memory is limited in each composition worker thread.
+
+  The addon's memory was outside of the worker's JavaScript heap limit, and a worker thread stuck in
+  native code could not be stopped, so a composition that needed too much memory, or never finished,
+  could take down the whole service. WebAssembly memory has a limit of its own per worker thread,
+  and WebAssembly code can be interrupted: a timed-out composition now terminates its worker, and
+  one that needs too much memory fails on its own with "Composition exceeded resource limits" (error
+  code `ERR_WASM_MEMORY_LIMIT`), while the other workers keep composing.
+
+  - `COMPOSITION_WORKER_MAX_WASM_MEMORY_MB` (default `1024`) limits the WebAssembly memory of each
+    composition worker thread.
+  - WebAssembly memory never shrinks, so a worker whose WebAssembly memory grew above half of its
+    limit is replaced after its composition, returning the memory. A worker that exceeded the limit
+    is replaced as well.
+  - The memory of the `schema` service should allow every worker to reach both of its limits:
+    `COMPOSITION_WORKER_COUNT × (COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB + COMPOSITION_WORKER_MAX_WASM_MEMORY_MB + 64)`,
+    plus about 512 MB for the main thread.
+
 ## 15.10.0
 
 ### Minor Changes
