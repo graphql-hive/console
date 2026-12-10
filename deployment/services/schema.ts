@@ -69,6 +69,9 @@ export function deploySchema({
       startupProbe: '/_health',
       exposesMetrics: true,
       replicas: environment.podsConfig.schemaService.replicas,
+      // Each pod requests its whole memory limit (COMPOSITION_WORKER_COUNT workers at their RSS
+      // limit), so replace one pod at a time instead of needing room for all new pods at once.
+      maxSurge: 1,
       memory: {
         limit: environment.podsConfig.schemaService.memoryLimit,
       },

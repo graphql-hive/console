@@ -63,9 +63,13 @@ export function prepareEnvironment(input: {
         // COMPOSITION_WORKER_COUNT, COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB and
         // COMPOSITION_WORKER_MAX_RSS_MB. Measured on the production schemas: the largest graph
         // needs a 278 MB heap, and its worker process peaks at ~1.1 GB with 10 contracts.
+        // Production has at most 4 contracts per target today. The supergraph itself takes most of
+        // the memory: the 1st contract adds ~19%, each further one ~3% (native composition of a
+        // 12 MB synthetic graph). So the largest graph peaks at ~0.96 GB with 4 contracts, and
+        // 1280 MB leaves ~30% headroom (still ~10% with 10 contracts).
         const compositionWorkerCount = 4;
         const compositionWorkerMaxOldGenerationSizeMb = 512;
-        const compositionWorkerMaxRssMb = 1536;
+        const compositionWorkerMaxRssMb = 1280;
         // How far a worker can grow beyond its RSS limit before the watchdog reads it (every 100 ms).
         const compositionWorkerRssOvershootMb = 256;
         // The main process, which only receives requests and passes them to the workers.
