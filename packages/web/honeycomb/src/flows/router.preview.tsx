@@ -24,7 +24,7 @@ import { versionSceneOf, type VersionTab } from '../fixtures/history';
 import { notHereText, toastLabels } from '../fixtures/labels';
 import { sidebars, withCurrent } from '../fixtures/navigation';
 import { projectTargets } from '../fixtures/project-overview';
-import { proposalSceneOf, type ProposalTab } from '../fixtures/proposals';
+import { proposalSceneOf, proposalScenes, type ProposalTab } from '../fixtures/proposals';
 import { targetOverview } from '../fixtures/target-overview';
 import type { Location } from '../fixtures/use-place';
 import { FixtureShell, type FixtureLink } from '../screens/fixture-shell';
@@ -57,6 +57,7 @@ import { Report } from '../screens/project/upgrade-report/upgrade-report.preview
 import { Version as HistoryVersion } from '../screens/target/history/version.preview';
 import { Versions as HistoryVersions } from '../screens/target/history/versions.preview';
 import { Overview as TargetOverview } from '../screens/target/overview/overview.preview';
+import { EditProposal } from '../screens/target/proposals/edit.preview';
 import { Proposal } from '../screens/target/proposals/proposal.preview';
 import { Proposals } from '../screens/target/proposals/proposals.preview';
 import { Overview as SchemaOverview } from '../screens/target/schema/overview.preview';
@@ -631,12 +632,14 @@ function HistoryVersionLeaf({ at }: { at: At }): ReactElement {
 }
 
 function ProposalsLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
   const { targetId = '' } = useParams({ strict: false });
   return (
     <Proposals
       state={failedOrLoading(at)}
       project="federation"
       proposalLink={id => link(proposalPath(targetId, id))}
+      onPropose={() => void navigate({ to: `${proposalsPath(targetId)}/new` })}
     />
   );
 }
@@ -661,6 +664,48 @@ function ProposalLeaf({ at }: { at: At }): ReactElement {
       subgraph={subgraph}
       onSubgraphChange={next => go({ tab: 'schema', subgraph: next })}
       backLink={link(proposalsPath(targetId))}
+      onEdit={() => void navigate({ to: `${path}/edit` })}
+    />
+  );
+}
+
+function NewProposalLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
+  const list = proposalsPath(targetId);
+  return (
+    <EditProposal
+      mode="new"
+      state={state(at, 'nothing changed', 'loading', 'couldn’t load')}
+      project="federation"
+      backLink={link(list)}
+      onDiscard={() => void navigate({ to: list })}
+      // The fixtures can't keep a new proposal, so a save lands on the draft they hold.
+      onSaved={() => void navigate({ to: proposalPath(targetId, proposalScenes.draft.id) })}
+    />
+  );
+}
+
+function EditProposalLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '', proposalId = '' } = useParams({ strict: false });
+  const scene = proposalSceneOf(proposalId);
+  const path = proposalPath(targetId, proposalId);
+  if (!scene) {
+    return (
+      <Proposal state="not found" project="federation" backLink={link(proposalsPath(targetId))} />
+    );
+  }
+  return (
+    <EditProposal
+      key={proposalId}
+      mode="edit"
+      proposal={scene}
+      state={state(at, 'default', 'loading', 'couldn’t load')}
+      project="federation"
+      backLink={link(path)}
+      onDiscard={() => void navigate({ to: path })}
+      onSaved={() => void navigate({ to: path })}
     />
   );
 }
@@ -673,7 +718,9 @@ const targetTree = targetRoute.addChildren([
   leaf('/history', HistoryVersionsLeaf, targetRoute),
   leaf('/history/$versionId', HistoryVersionLeaf, targetRoute),
   leaf('/proposals', ProposalsLeaf, targetRoute),
+  leaf('/proposals/new', NewProposalLeaf, targetRoute),
   leaf('/proposals/$proposalId', ProposalLeaf, targetRoute),
+  leaf('/proposals/$proposalId/edit', EditProposalLeaf, targetRoute),
 ]);
 
 function ProjectPolicyLeaf({ at }: { at: At }): ReactElement {

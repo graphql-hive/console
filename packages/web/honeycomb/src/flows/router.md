@@ -45,6 +45,9 @@ can't be linked to. `startAt` sets the address it opens on.
   address as `?tab=schema&subgraph=users`. Select a line of the diff: a new comment opens in the
   rail. Approve, and the other steps beside it, open a form under the action; sending it moves the
   proposal on with a toast.
+- Propose a change opens the editor at `/proposals/new`. Give it a title and change a schema, and
+  Create draft lands on a draft with a toast. Edit on a proposal opens the same editor at
+  `/proposals/<id>/edit`; Save and check and Discard both go back to the proposal.
 - On the project's Settings, delete the project: it lands on Projects with a toast.
 - Activity, Access Tokens and the Settings pages are on Page / Article; the rest are on Page / Wide.
   Collapse the Sidebar and move between them: the content moves over on both.
@@ -67,8 +70,9 @@ can't be linked to. `startAt` sets the address it opens on.
   nowhere. Any target the fixtures don't know opens as one created a moment ago, though its Schema
   still shows the fixture schema. The filters and the rail's view carry from one type to the next,
   but start again between the overview and a type, since the screen holds them and not the address.
-- Propose a change and a proposal's Edit go nowhere yet, and neither do the rows of a proposal's
-  Checks tab or Open checks. A proposal Figma draws no page for opens the drawn page of its stage.
+- The rows of a proposal's Checks tab and Open checks go nowhere yet. The fixtures can't keep what
+  the editor saves, so Create draft lands on the draft they hold and an edit changes nothing. A
+  proposal Figma draws no page for opens the drawn page of its stage.
 - Moving between the organization and a project mounts the shell again, since each scope has its own
   layout route here. The failing channel opens as failing and the others as healthy.
 - The Navigator still moves between projects and targets on fixture state, not routes.

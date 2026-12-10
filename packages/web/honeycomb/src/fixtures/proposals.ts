@@ -775,3 +775,79 @@ export const proposal = {
     lede: 'The link may be for another target, or the proposal may have been removed.',
   },
 };
+
+/** The schema of the subgraph Figma's New subgraph frame adds: nine lines, all additions. */
+export const newSubgraphDraft = {
+  name: 'notifications',
+  url: 'https://notifications.acme.dev/graphql',
+  title: 'Notification preferences',
+  description: 'Lets people choose which emails they get. Adds a notifications subgraph.',
+  sdl: `type Query {
+  notificationPreferences: NotificationPreferences
+}
+
+type NotificationPreferences {
+  productNews: Boolean!
+  securityAlerts: Boolean!
+  weeklyDigest: Boolean!
+}`,
+};
+
+const editedVersion = (name: string) =>
+  ({ users: '8b0f2a7', reviews: '5b1f8aa' })[name] ??
+  `${(name.length * 7919).toString(16).padStart(4, '0')}b2d`.slice(0, 7);
+
+/** The New proposal and Edit proposal pages share one editor; only these words differ. */
+export const proposalEditor = {
+  back: { new: 'All proposals', edit: 'Back to proposal' },
+  overline: {
+    new: 'New proposal',
+    edit: (stage: ProposalStage) => `Proposal · ${stageStatus[stage].label}`,
+  },
+  title: { new: 'Propose a change', edit: (title: string) => `Edit ${title}` },
+  lede: {
+    new: (project: SchemaProject) =>
+      project === 'monolith'
+        ? 'Edit the schema. Hive checks it against this target when you save.'
+        : `Edit the schema of each ${unit(project)} you want to change. Hive checks every changed ${unit(project)} against this target when you save.`,
+    edit: (project: SchemaProject) =>
+      project === 'monolith'
+        ? 'Saving runs a new check. Comments stay on their coordinates.'
+        : `Saving runs a new check for each ${unit(project)} you changed. Comments stay on their coordinates.`,
+  },
+  discard: 'Discard',
+  submit: { new: 'Create draft', edit: 'Save and check' },
+  views: { label: 'View', edit: 'Edit', changes: 'Changes' },
+  prettify: 'Prettify',
+  editorTitle: {
+    subgraph: (name: string) => `${name}@${editedVersion(name)}`,
+    schema: 'schema@8f3a2c1',
+    added: (name: string, project: SchemaProject) => `${name} · new ${unit(project)}`,
+  },
+  editor: { editor: 'Schema', tooLarge: 'These changes are too large to show.' },
+  details: {
+    heading: 'Details',
+    title: 'Title',
+    titlePlaceholder: 'What is changing',
+    description: 'Description',
+    descriptionPlaceholder: 'Why, and what reviewers should know',
+  },
+  tags: { edited: 'Edited', added: 'New' },
+  notChanged: (count: number) => `${count} not changed`,
+  newSubgraph: (project: SchemaProject) => `New ${unit(project)}`,
+  fields: (project: SchemaProject) => ({
+    name: 'Name',
+    url: 'URL',
+    urlHelp: `Where the gateway reaches this ${unit(project)}.`,
+  }),
+  // Figma draws none of what follows: why the action is off, and how a save ends.
+  needsTitle: 'Give the proposal a title first.',
+  needsChange: { new: 'Change a schema first.', edit: 'Nothing to save yet.' },
+  nameTaken: (project: SchemaProject) => `A ${unit(project)} already has this name.`,
+  done: { new: 'Draft created', edit: 'Saved. New checks are running.' },
+  failedSave: 'The proposal couldn’t be saved. Try again.',
+  noAccess: {
+    title: 'Proposals',
+    message: 'Writing a proposal needs the Modify schema proposals permission.',
+  },
+};

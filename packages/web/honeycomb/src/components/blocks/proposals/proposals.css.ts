@@ -12,6 +12,8 @@ export const proposalsStyles = {
 
   list: column(vars.space[2.5]),
   threads: style([column(vars.space[2.5]), layered({ paddingBlockStart: vars.space[1] })]),
+  details: style([column(vars.space[3]), layered({ paddingBlockStart: vars.space[1] })]),
+  fields: column(vars.space[3]),
   note: style([resetStyles.box, layered({ ...typography.bodyDense, color: vars.text.secondary })]),
   quietNote: style([
     resetStyles.box,

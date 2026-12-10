@@ -1,7 +1,10 @@
+import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import {
+  newSubgraphDraft,
   proposal,
   proposalChecks,
+  proposalEditor,
   proposalRows,
   proposals,
   proposalsBlockLabels,
@@ -10,8 +13,11 @@ import {
   stageStatus,
 } from '../../../fixtures/proposals';
 import { schemaProjects } from '../../../fixtures/schema';
+import { SubgraphPicker } from '../history/subgraph-picker';
+import { NewSubgraphFields } from './new-subgraph-fields';
 import { ProposalChecks } from './proposal-checks';
 import { ProposalComments } from './proposal-comments';
+import { ProposalDetails } from './proposal-details';
 import { ProposalsBlock } from './proposals-block';
 import { blockPreviewStyles } from '../block/block.preview.css';
 
@@ -129,4 +135,93 @@ export const Comments = createPreview({
       </div>
     );
   },
+});
+
+const detailStates = ['empty', 'filled', 'no title', 'read only'] as const;
+
+function HeldDetails({ state }: { state: (typeof detailStates)[number] }): ReactElement {
+  const filled = state === 'filled' || state === 'read only';
+  const [title, setTitle] = useState(filled ? newSubgraphDraft.title : '');
+  const [description, setDescription] = useState(filled ? newSubgraphDraft.description : '');
+  return (
+    <div className={blockPreviewStyles.page}>
+      <div style={rail}>
+        <ProposalDetails
+          title={title}
+          onTitleChange={setTitle}
+          description={description}
+          onDescriptionChange={setDescription}
+          titleError={state === 'no title' && !title.trim() ? proposalEditor.needsTitle : undefined}
+          readOnly={state === 'read only'}
+          labels={proposalEditor.details}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Figma's Details tray, at the width of the rail beside a proposal's editor. */
+export const Details = createPreview({
+  controls: defineControls({
+    state: { type: 'radio', options: detailStates, default: 'empty' },
+  }),
+  render: ({ state }) => <HeldDetails key={state} state={state} />,
+});
+
+function HeldNewSubgraph({ taken }: { taken: boolean }): ReactElement {
+  const [name, setName] = useState(taken ? 'users' : newSubgraphDraft.name);
+  const [url, setUrl] = useState(newSubgraphDraft.url);
+  const [value, setValue] = useState('new');
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={blockPreviewStyles.page}>
+      <div style={rail}>
+        <SubgraphPicker
+          count={15}
+          subgraphs={[
+            { id: 'users', name: 'users', tag: proposalEditor.tags.edited },
+            {
+              id: 'new',
+              name: name || proposalEditor.newSubgraph('federation'),
+              tag: proposalEditor.tags.added,
+            },
+          ]}
+          unchanged={{
+            label: proposalEditor.notChanged(2),
+            subgraphs: [
+              { id: 'catalog', name: 'catalog' },
+              { id: 'orders', name: 'orders' },
+            ],
+            open,
+            onOpenChange: setOpen,
+          }}
+          value={value}
+          onValueChange={setValue}
+          search={{ value: query, onValueChange: setQuery }}
+          add={{ label: proposalEditor.newSubgraph('federation'), onClick: () => setValue('new') }}
+          labels={proposal.picker('federation')}
+        >
+          {value === 'new' ? (
+            <NewSubgraphFields
+              name={name}
+              onNameChange={setName}
+              url={url}
+              onUrlChange={setUrl}
+              nameError={name === 'users' ? proposalEditor.nameTaken('federation') : undefined}
+              labels={proposalEditor.fields('federation')}
+            />
+          ) : null}
+        </SubgraphPicker>
+      </div>
+    </div>
+  );
+}
+
+/** Figma's Subgraphs tray while a proposal adds a subgraph: the picker's New subgraph link, with the new subgraph's fields under it. The search is held still here. */
+export const NewSubgraph = createPreview({
+  controls: defineControls({
+    taken: { type: 'boolean', default: false },
+  }),
+  render: ({ taken }) => <HeldNewSubgraph key={String(taken)} taken={taken} />,
 });

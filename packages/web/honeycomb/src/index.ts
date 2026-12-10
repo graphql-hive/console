@@ -126,6 +126,19 @@ export {
 } from './components/blocks/history/versions-block';
 export { PromoteForm, type PromoteFormProps } from './components/forms/promote-form/promote-form';
 export {
+  NewSubgraphFields,
+  type NewSubgraphFieldsProps,
+} from './components/blocks/proposals/new-subgraph-fields';
+export {
+  ProposalDetails,
+  type ProposalDetailsProps,
+} from './components/blocks/proposals/proposal-details';
+export {
+  SchemaEditor,
+  type SchemaEditorProps,
+  type SchemaEditorView,
+} from './components/data/schema-diff/schema-editor';
+export {
   ProposalChecks,
   type ProposalCheckRow,
   type ProposalChecksProps,

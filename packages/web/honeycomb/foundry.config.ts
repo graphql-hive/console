@@ -314,7 +314,10 @@ export default defineConfig({
               children: [{ label: 'Overview' }, { label: 'Type' }, { label: 'SDL' }],
             },
             { label: 'History', children: [{ label: 'Versions' }, { label: 'Version' }] },
-            { label: 'Proposals', children: [{ label: 'Proposals' }, { label: 'Proposal' }] },
+            {
+              label: 'Proposals',
+              children: [{ label: 'Proposals' }, { label: 'Proposal' }, { label: 'Edit' }],
+            },
             { label: 'Insights' },
           ],
         },

@@ -1,0 +1,393 @@
+import { useState, type ReactElement } from 'react';
+import { parse, print } from 'graphql';
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Banner, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
+import { SubgraphPicker } from '../../../components/blocks/history/subgraph-picker';
+import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
+import { NewSubgraphFields } from '../../../components/blocks/proposals/new-subgraph-fields';
+import { ProposalDetails } from '../../../components/blocks/proposals/proposal-details';
+import {
+  SchemaEditor,
+  type SchemaEditorView,
+} from '../../../components/data/schema-diff/schema-editor';
+import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
+import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
+import { PageHead } from '../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../components/layouts/page/page';
+import { version, versionSubgraphLists } from '../../../fixtures/history';
+import { toastLabels } from '../../../fixtures/labels';
+import {
+  newSubgraphDraft,
+  proposal,
+  proposalEditor,
+  proposalScenes,
+  proposalSdl,
+  type ProposalSceneName,
+} from '../../../fixtures/proposals';
+import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
+import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+
+export const nav: NavPath = 'Screens/Target/Proposals/Edit';
+
+const modes = ['new', 'edit'] as const;
+const states = [
+  'default',
+  'new subgraph',
+  'nothing changed',
+  'saving',
+  'couldn’t save',
+  'no access',
+  'loading',
+  'couldn’t load',
+] as const;
+const views = ['edit', 'changes'] as const;
+
+type Props = {
+  /** A proposal being written, or one being edited. */
+  mode: (typeof modes)[number];
+  state: (typeof states)[number];
+  project: SchemaProject;
+  /** What the editor opens on. */
+  view?: SchemaEditorView;
+  /** The proposal `edit` opens. */
+  proposal?: ProposalSceneName;
+  /** Where the link above the head goes. */
+  backLink?: FixtureLink;
+  /** Discard: the app leaves the page. Without it the page starts over. */
+  onDiscard?: () => void;
+  /** After the save: the app opens the proposal. */
+  onSaved?: () => void;
+};
+
+type Added = { id: string; name: string; url: string };
+
+const text = proposalEditor;
+const editorHeight = 560;
+const everySubgraph = versionSubgraphLists({ subgraphs: [] }).unchanged.map(entry => entry.name);
+
+/** How many lines only one side has. The editor's bar shows it in both views. */
+function lineChanges(before: string, after: string): { added: number; removed: number } {
+  const left = new Map<string, number>();
+  for (const line of before === '' ? [] : before.split('\n')) {
+    left.set(line, (left.get(line) ?? 0) + 1);
+  }
+  let added = 0;
+  for (const line of after === '' ? [] : after.split('\n')) {
+    const waiting = left.get(line) ?? 0;
+    if (waiting > 0) {
+      left.set(line, waiting - 1);
+    } else {
+      added += 1;
+    }
+  }
+  return { added, removed: [...left.values()].reduce((sum, count) => sum + count, 0) };
+}
+
+function Editing({
+  mode,
+  state,
+  project,
+  view: givenView = 'edit',
+  proposal: sceneName = 'draft',
+  backLink,
+  onDiscard,
+  onSaved,
+}: Props & { onDiscard: () => void }): ReactElement {
+  const toasts = useToast();
+  const monolith = project === 'monolith';
+  const scene = proposalScenes[sceneName];
+  const [retried, setRetried] = useState(false);
+  const loading = state === 'loading';
+  const failed = state === 'couldn’t load' && !retried;
+  const adding = state === 'new subgraph' && mode === 'new' && !monolith;
+
+  const sdl = monolith ? proposalSdl.schema : proposalSdl.subgraph;
+  const names = monolith ? ['schema'] : everySubgraph;
+  const startsEdited = monolith
+    ? ['schema']
+    : mode === 'edit'
+      ? scene.subgraphs.map(entry => entry.name)
+      : ['users'];
+
+  const [title, setTitle] = useState(
+    mode === 'edit' ? scene.title : adding ? newSubgraphDraft.title : '',
+  );
+  const [description, setDescription] = useState(
+    mode === 'edit' ? scene.description : adding ? newSubgraphDraft.description : '',
+  );
+  const [drafts, setDrafts] = useState<Record<string, string>>(() => ({
+    ...(state === 'nothing changed' && mode === 'new'
+      ? {}
+      : Object.fromEntries(startsEdited.map(name => [name, sdl.after]))),
+    ...(adding ? { 'new-0': newSubgraphDraft.sdl } : {}),
+  }));
+  const [added, setAdded] = useState<Added[]>(
+    adding ? [{ id: 'new-0', name: newSubgraphDraft.name, url: newSubgraphDraft.url }] : [],
+  );
+  const [picked, setPicked] = useState(adding ? 'new-0' : (startsEdited[0] ?? names[0]!));
+  const [view, setView] = useState<SchemaEditorView>(givenView);
+  const [query, setQuery] = useState('');
+  const [unchangedOpen, setUnchangedOpen] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const [asked, setAsked] = useState(false);
+  const [busy, setBusy] = useState(state === 'saving');
+
+  const isEdited = (name: string) => (drafts[name] ?? sdl.before) !== sdl.before;
+  const matches = <T extends { name: string }>(entries: readonly T[]) =>
+    entries.filter(entry => entry.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const newName = text.newSubgraph(project);
+  const changed = [
+    ...names.filter(isEdited).map(name => ({ id: name, name, tag: text.tags.edited })),
+    ...added.map(entry => ({ id: entry.id, name: entry.name || newName, tag: text.tags.added })),
+  ];
+  const unchanged = names.filter(name => !isEdited(name)).map(name => ({ id: name, name }));
+  const pickedNew = added.find(entry => entry.id === picked);
+  const pickedChanged = changed.some(entry => entry.id === picked);
+
+  const before = pickedNew ? '' : sdl.before;
+  const value = drafts[picked] ?? before;
+  const write = (next: string) => {
+    setTouched(true);
+    setDrafts(now => ({ ...now, [picked]: next }));
+  };
+  const setField = (field: 'name' | 'url', next: string) => {
+    setTouched(true);
+    setAdded(now => now.map(entry => (entry.id === picked ? { ...entry, [field]: next } : entry)));
+  };
+  const nameTaken =
+    pickedNew !== undefined &&
+    pickedNew.name.trim() !== '' &&
+    (names.includes(pickedNew.name.trim()) ||
+      added.some(other => other.id !== pickedNew.id && other.name === pickedNew.name));
+
+  const off = !title.trim()
+    ? text.needsTitle
+    : (mode === 'new' ? changed.length === 0 : !touched)
+      ? text.needsChange[mode]
+      : undefined;
+  const save = () => {
+    setAsked(true);
+    if (off || nameTaken) {
+      return;
+    }
+    setBusy(true);
+    // Nothing is sent: the save ends after a moment.
+    window.setTimeout(() => {
+      setBusy(false);
+      if (state === 'couldn’t save') {
+        toasts.add({ tone: 'danger', title: text.failedSave });
+        return;
+      }
+      toasts.add({ tone: 'success', title: text.done[mode] });
+      onSaved?.();
+    }, 700);
+  };
+
+  const back = { children: text.back[mode], href: '#', ...backLink };
+  const shell = { scope: 'target', startOn: { section: 'Schema', page: 'Proposals' } } as const;
+  const head = (
+    <PageHead
+      titleKind="name"
+      back={back}
+      overline={mode === 'new' ? text.overline.new : text.overline.edit(scene.stage)}
+      title={mode === 'new' ? text.title.new : text.title.edit(scene.title)}
+      lede={text.lede[mode](project)}
+    />
+  );
+
+  if (state === 'no access' || failed) {
+    return (
+      <FixtureShell {...shell}>
+        {({ toolbar }) => (
+          <PageWide
+            toolbar={toolbar}
+            head={
+              <>
+                {head}
+                {failed ? (
+                  // Figma draws no failed load here: the proposal page's own is used.
+                  <Banner
+                    tone="danger"
+                    action={{ label: proposal.retry, onClick: () => setRetried(true) }}
+                  >
+                    {proposal.failed}
+                  </Banner>
+                ) : null}
+              </>
+            }
+          >
+            {failed ? null : <NoAccessBlock labels={text.noAccess} />}
+          </PageWide>
+        )}
+      </FixtureShell>
+    );
+  }
+
+  return (
+    <FixtureShell
+      {...shell}
+      action={{
+        label: text.submit[mode],
+        disabled: busy || loading || off !== undefined,
+        disabledReason: busy || loading ? undefined : off,
+        onClick: save,
+      }}
+      secondaryAction={{ label: text.discard, disabled: busy, onClick: onDiscard }}
+    >
+      {({ toolbar }) => (
+        <PageWide
+          toolbar={toolbar}
+          head={head}
+          bar={
+            <ControlsRow
+              trailing={
+                <SegmentedControl
+                  size="sm"
+                  aria-label={text.views.label}
+                  value={view}
+                  onValueChange={next => setView(next as SchemaEditorView)}
+                  options={[
+                    { value: 'edit', label: text.views.edit },
+                    { value: 'changes', label: text.views.changes },
+                  ]}
+                />
+              }
+            />
+          }
+          aside={
+            <>
+              <ProposalDetails
+                title={title}
+                onTitleChange={next => {
+                  setTouched(true);
+                  setTitle(next);
+                }}
+                description={description}
+                onDescriptionChange={next => {
+                  setTouched(true);
+                  setDescription(next);
+                }}
+                titleError={asked && !title.trim() ? text.needsTitle : undefined}
+                readOnly={busy || loading}
+                labels={text.details}
+              />
+              {monolith ? null : (
+                <SubgraphPicker
+                  count={loading ? undefined : names.length + added.length}
+                  subgraphs={loading ? [] : matches(changed)}
+                  unchanged={
+                    loading
+                      ? undefined
+                      : {
+                          label: text.notChanged(unchanged.length),
+                          subgraphs: matches(unchanged),
+                          open: unchangedOpen || query.trim() !== '' || !pickedChanged,
+                          onOpenChange: setUnchangedOpen,
+                        }
+                  }
+                  value={picked}
+                  onValueChange={setPicked}
+                  search={{ value: query, onValueChange: setQuery }}
+                  add={
+                    loading || busy
+                      ? undefined
+                      : {
+                          label: newName,
+                          onClick: () => {
+                            const id = `new-${added.length}`;
+                            setTouched(true);
+                            setAdded(now => [...now, { id, name: '', url: '' }]);
+                            setPicked(id);
+                            setView('edit');
+                          },
+                        }
+                  }
+                  labels={{
+                    ...proposal.picker(project),
+                    empty: loading ? null : proposal.picker(project).empty,
+                  }}
+                >
+                  {pickedNew ? (
+                    <NewSubgraphFields
+                      name={pickedNew.name}
+                      onNameChange={next => setField('name', next)}
+                      url={pickedNew.url}
+                      onUrlChange={next => setField('url', next)}
+                      nameError={nameTaken ? text.nameTaken(project) : undefined}
+                      readOnly={busy}
+                      labels={text.fields(project)}
+                    />
+                  ) : null}
+                </SubgraphPicker>
+              )}
+            </>
+          }
+          asideWidth="wide"
+        >
+          <SchemaEditor
+            key={picked}
+            before={before}
+            value={value}
+            onValueChange={write}
+            view={view}
+            title={
+              monolith
+                ? text.editorTitle.schema
+                : pickedNew
+                  ? text.editorTitle.added(pickedNew.name || newName, project)
+                  : text.editorTitle.subgraph(picked)
+            }
+            summary={version.diff.summary(lineChanges(before, value))}
+            action={{
+              label: text.prettify,
+              onClick: () => {
+                try {
+                  write(print(parse(value)));
+                } catch {
+                  // A schema that doesn't parse is left as it was written.
+                }
+              },
+            }}
+            readOnly={busy}
+            loading={loading}
+            height={editorHeight}
+            labels={text.editor}
+          />
+        </PageWide>
+      )}
+    </FixtureShell>
+  );
+}
+
+/** The page starts over on Discard unless the host leaves it. */
+export function EditProposal({ onDiscard, ...props }: Props): ReactElement {
+  const [round, setRound] = useState(0);
+  return (
+    <Editing key={round} {...props} onDiscard={onDiscard ?? (() => setRound(now => now + 1))} />
+  );
+}
+
+export function TargetEditProposal(props: Props): ReactElement {
+  return (
+    <ToastProvider labels={toastLabels}>
+      <EditProposal {...props} />
+    </ToastProvider>
+  );
+}
+
+/**
+ * Figma's Screen / New proposal and Screen / Edit proposal, on Page / Wide: one editor for both,
+ * with the proposal's details and its subgraph list beside it. Edit and Changes switch between
+ * Apiary's editor and the diff of what has been written so far. Nothing is sent: a save ends
+ * after a moment, and Discard starts the page over.
+ */
+export const EditProposalScreen = createPreview({
+  layout: 'fullscreen',
+  controls: defineControls({
+    mode: { type: 'radio', options: modes, default: 'new' },
+    state: { type: 'select', options: states, default: 'default' },
+    project: { type: 'radio', options: schemaProjects, default: 'federation' },
+    view: { type: 'radio', options: views, default: 'edit' },
+  }),
+  render: values => <TargetEditProposal key={Object.values(values).join('-')} {...values} />,
+});

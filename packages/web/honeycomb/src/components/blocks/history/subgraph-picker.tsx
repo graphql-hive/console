@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
   Icon,
+  Link,
   MenuDivider,
   rowAttributes,
   RowContent,
@@ -36,6 +37,10 @@ export type SubgraphPickerProps = Pick<
   /** The `id` of the subgraph being read. */
   value: string;
   onValueChange: (id: string) => void;
+  /** A link under the list, where subgraphs can be added: "New subgraph". */
+  add?: { label: string; onClick: () => void };
+  /** Under the list and its link, such as the fields of a subgraph being added. */
+  children?: ReactNode;
   /** The host does the searching and passes the subgraphs that match. */
   search: { value: string; onValueChange: (value: string) => void };
   labels: {
@@ -90,6 +95,8 @@ export function SubgraphPicker({
   value,
   onValueChange,
   search,
+  add,
+  children,
   labels,
   variant = 'tray',
   ...style
@@ -163,6 +170,14 @@ export function SubgraphPicker({
             </div>
           </>
         ) : null}
+        {add ? (
+          <div>
+            <Link kind="add" onClick={add.onClick}>
+              {add.label}
+            </Link>
+          </div>
+        ) : null}
+        {children}
       </div>
     </Block>
   );
