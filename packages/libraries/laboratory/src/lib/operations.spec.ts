@@ -318,6 +318,35 @@ describe('runActiveOperation', () => {
 
     expect(response!).toEqual({ errors: [expect.objectContaining({ message: 'boom' })] });
   });
+
+  it('resolves a query with @defer with its merged result', async () => {
+    // The HTTP executor yields the result merged so far after each part
+    const merged = { data: { me: { id: '1' } }, hasNext: true } as Record<string, unknown>;
+    executor.mockResolvedValue({
+      async *[Symbol.asyncIterator]() {
+        yield merged;
+        merged.data = { me: { id: '1', name: 'Uri' } };
+        merged.hasNext = false;
+        yield merged;
+      },
+    });
+
+    const { result } = renderHook(() =>
+      useOperations({
+        checkPermissions: () => true,
+        defaultOperations: [op('op1')],
+        tabsApi: tabsApiFor('op1'),
+      }),
+    );
+
+    let response: Awaited<ReturnType<typeof result.current.runActiveOperation>>;
+
+    await act(async () => {
+      response = await result.current.runActiveOperation('http://localhost:4000/graphql');
+    });
+
+    expect(response!).toEqual({ data: { me: { id: '1', name: 'Uri' } }, hasNext: false });
+  });
 });
 
 describe('replaceOperationId', () => {
