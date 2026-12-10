@@ -1,12 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { parse, print } from 'graphql';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, CopyIcon } from 'lucide-react';
 import * as monaco from 'monaco-editor';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { fetchWaves, neededBy, planSummary } from './fetch-plan-model';
-import { pretty } from './render-fetch-plan';
 import type { FetchPlan, FetchPlanCall, FetchPlanDefer, FetchPlanFetch } from './schema';
+
+/** `text` printed as GraphQL, or as it is when it doesn't parse */
+function pretty(text: string): string {
+  try {
+    return print(parse(text));
+  } catch {
+    return text;
+  }
+}
 
 /** One line of a selection, for a folded block */
 function oneLine(code: string, max = 90): string {
@@ -79,7 +88,7 @@ function Detail(props: { label: string; children: React.ReactNode }) {
 }
 
 /** What the cards share: which fetch is hovered, and jumping to a fetch */
-interface Links {
+export interface Links {
   hovered: number | null;
   related: Set<number>;
   flashed: number | null;
@@ -128,7 +137,7 @@ function Call(props: { call: FetchPlanCall; alias?: number; folded: boolean }) {
   );
 }
 
-function Fetch(props: {
+export function Fetch(props: {
   fetch: FetchPlanFetch;
   defers: FetchPlanDefer[];
   plan: FetchPlan;

@@ -1,5 +1,4 @@
 import { parseQueryPlan } from './parse';
-import { renderFetchPlan } from './render-fetch-plan';
 
 const PLAN = {
   kind: 'QueryPlan',
@@ -81,50 +80,5 @@ describe('parseQueryPlan', () => {
     expect(
       parseQueryPlan(JSON.stringify({ extensions: { queryPlan: { kind: 'Something' } } })),
     ).toBeNull();
-  });
-});
-
-describe('renderFetchPlan', () => {
-  it('writes each fetch and deferred part', () => {
-    const plan = parseQueryPlan(JSON.stringify({ extensions: { queryPlan: FETCH_PLAN } }));
-    expect(plan?.kind).toBe('FetchPlan');
-    if (plan?.kind !== 'FetchPlan') return;
-    expect(renderFetchPlan(plan)).toMatchInlineSnapshot(`
-      FetchPlan {
-        variables {
-          $first: Int = 2
-        }
-        Root(id: 0, service: "products") {
-          query ($first: Int = 2) {
-            topProducts(first: $first) {
-              upc
-              __typename
-            }
-          }
-        }
-        Entities(id: 1, service: "inventory", after: [0], defer: 0) {
-          merge: topProducts.@
-          {
-            ... on Product {
-              __typename
-              upc
-            }
-          }
-          =>
-          {
-            ... on Product {
-              inStock
-            }
-          }
-        }
-        Defer(id: 0, label: "stock") {
-          path: topProducts.@
-          fetches: [1]
-          {
-            inStock
-          }
-        }
-      }
-    `);
   });
 });
