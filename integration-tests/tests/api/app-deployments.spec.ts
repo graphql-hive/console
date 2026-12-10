@@ -3560,6 +3560,15 @@ test('breaking changes show only deployments affected by their specific coordina
             world: String
             foo: String
           }
+
+          type Mutation {
+            createOrder(input: CreateOrderInput): String
+          }
+
+          input CreateOrderInput {
+            quantity: Int
+            note: String
+          }
         `,
         author: 'test-author',
         commit: 'test-commit',
@@ -3591,6 +3600,10 @@ test('breaking changes show only deployments affected by their specific coordina
           {
             hash: 'app-a-hello-hash',
             body: 'query AppAHello { hello }',
+          },
+          {
+            hash: 'app-a-order-with-note-hash',
+            body: 'mutation AppAOrderWithNote { createOrder(input: { quantity: 1, note: "x" }) }',
           },
         ],
       },
@@ -3630,6 +3643,10 @@ test('breaking changes show only deployments affected by their specific coordina
           {
             hash: 'app-b-world-hash',
             body: 'query AppBWorld { world }',
+          },
+          {
+            hash: 'app-b-order-without-note-hash',
+            body: 'mutation AppBOrderWithoutNote { createOrder(input: { quantity: 1 }) }',
           },
         ],
       },
@@ -3677,6 +3694,15 @@ test('breaking changes show only deployments affected by their specific coordina
               type Query {
                 foo: String
               }
+
+              type Mutation {
+                createOrder(input: CreateOrderInput): String
+              }
+
+              input CreateOrderInput {
+                quantity: Int
+                note: String!
+              }
             `,
           },
         },
@@ -3713,9 +3739,13 @@ test('breaking changes show only deployments affected by their specific coordina
       const worldRemoval = breakingChanges?.find((edge: { node: { message: string } }) =>
         edge.node.message.includes('world'),
       );
+      const noteRequired = breakingChanges?.find((edge: { node: { message: string } }) =>
+        edge.node.message.includes('CreateOrderInput.note'),
+      );
       return !!(
         (helloRemoval?.node.affectedAppDeployments?.edges?.length ?? 0) &&
-        (worldRemoval?.node.affectedAppDeployments?.edges?.length ?? 0)
+        (worldRemoval?.node.affectedAppDeployments?.edges?.length ?? 0) &&
+        (noteRequired?.node.affectedAppDeployments?.edges?.length ?? 0)
       );
     },
     { maxWait: 15_000 },
@@ -3725,7 +3755,7 @@ test('breaking changes show only deployments affected by their specific coordina
     schemaCheckData!.rawBody.data?.target?.schemaCheck?.breakingSchemaChanges?.edges;
 
   expect(breakingChanges).toBeDefined();
-  expect(breakingChanges!.length).toBe(2);
+  expect(breakingChanges!.length).toBe(3);
 
   const helloRemoval = breakingChanges!.find((edge: { node: { message: string } }) =>
     edge.node.message.includes('hello'),
@@ -3757,6 +3787,18 @@ test('breaking changes show only deployments affected by their specific coordina
     worldRemoval?.node.affectedAppDeployments?.edges?.[0]?.node.affectedOperations.edges[0].node
       .hash,
   ).toBe('app-b-world-hash');
+
+  // Making the input field required shows only App B, through the document that leaves it out
+  const noteRequired = breakingChanges!.find((edge: { node: { message: string } }) =>
+    edge.node.message.includes('CreateOrderInput.note'),
+  );
+  expect(noteRequired?.node.affectedAppDeployments?.edges?.length).toBe(1);
+  expect(noteRequired?.node.affectedAppDeployments?.edges?.[0]?.node.name).toBe('app-b');
+  expect(
+    noteRequired?.node.affectedAppDeployments?.edges?.[0]?.node.affectedOperations.edges.map(
+      (edge: { node: { hash: string } }) => edge.node.hash,
+    ),
+  ).toEqual(['app-b-order-without-note-hash']);
 });
 
 test('retired app deployments are excluded from affected deployments', async () => {
