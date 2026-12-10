@@ -614,6 +614,9 @@ export class RegistryChecks {
               .split('.')
               .slice(0, 2)
               .join('.');
+          } else if (isNullToRequiredInputFieldChange(change)) {
+            // The usage-ingestor adds the input type for every operation that uses one of its fields (preprocessOperation).
+            checkCoordinate = change.breakingChangeSchemaCoordinate.split('.')[0];
           }
 
           const totalRequestCounts = await this.operationsReader.countCoordinate({
@@ -653,13 +656,13 @@ export class RegistryChecks {
                 targetIds: settings.targetIds,
                 excludedClients: settings.excludedClientNames,
                 period: settings.period,
-                schemaCoordinate: change.breakingChangeSchemaCoordinate,
+                schemaCoordinate: checkCoordinate,
               }),
               this.operationsReader.getTopOperationsForSchemaCoordinate({
                 targetIds: settings.targetIds,
                 excludedClients: settings.excludedClientNames,
                 period: settings.period,
-                schemaCoordinate: change.breakingChangeSchemaCoordinate,
+                schemaCoordinate: checkCoordinate,
               }),
               this.countTargetUsage({
                 read,
@@ -1108,12 +1111,16 @@ function compareAlphaNumeric(a: string, b: string) {
 }
 
 function requiresAdvancedNullabilityCheck(change: SchemaChangeType) {
+  return isNullToRequiredInputFieldChange(change) || isNullToRequiredArgumentChange(change);
+}
+
+function isNullToRequiredInputFieldChange(change: SchemaChangeType) {
   if (ChangeType.InputFieldTypeChanged === (change.type as TypeOfChangeType)) {
     const oldType = change.meta.oldInputFieldType?.toString();
     const newType = change.meta.newInputFieldType?.toString();
     return `${oldType}!` === newType;
   }
-  return isNullToRequiredArgumentChange(change);
+  return false;
 }
 
 function isNullToRequiredArgumentChange(change: SchemaChangeType) {

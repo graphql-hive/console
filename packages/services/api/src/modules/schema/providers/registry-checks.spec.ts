@@ -232,4 +232,32 @@ describe('RegistryChecks.diff', () => {
       });
     });
   });
+
+  describe('argument or input field made required', () => {
+    const sdl = (note: string, channel: string) => /* GraphQL */ `
+      type Query {
+        createOrder(input: CreateOrderInput, channel: ${channel}): String
+      }
+
+      input CreateOrderInput {
+        quantity: Int!
+        note: ${note}
+      }
+    `;
+    const existingSdl = sdl('String', 'String');
+
+    test('fails when the requests that omit it reach the threshold', async () => {
+      await expect(
+        diff(createRegistryChecks({ CreateOrderInput: 10 }), {
+          existingSdl,
+          incomingSdl: sdl('String!', 'String'),
+        }),
+      ).resolves.toMatchObject({
+        status: 'failed',
+        reason: {
+          breaking: [{ type: 'INPUT_FIELD_TYPE_CHANGED', isSafeBasedOnUsage: false }],
+        },
+      });
+    });
+  });
 });
