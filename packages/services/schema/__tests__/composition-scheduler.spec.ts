@@ -2,6 +2,23 @@ import { fileURLToPath } from 'node:url';
 import type { Logger } from '../../api/src/modules/shared/providers/logger';
 import { CompositionScheduler } from '../src/composition-scheduler';
 
+/** Worker processes alive right now, and the most alive at once. */
+const processes = vi.hoisted(() => ({ alive: 0, maxAlive: 0 }));
+
+vi.mock('node:child_process', async importOriginal => {
+  const original = await importOriginal<typeof import('node:child_process')>();
+  return {
+    ...original,
+    fork: (...args: Parameters<typeof original.fork>) => {
+      const child = original.fork(...args);
+      processes.alive++;
+      processes.maxAlive = Math.max(processes.maxAlive, processes.alive);
+      child.once('exit', () => processes.alive--);
+      return child;
+    },
+  };
+});
+
 const stubWorkerPath = fileURLToPath(
   new URL('./fixtures/composition-worker-stub.mjs', import.meta.url),
 );
@@ -133,3 +150,22 @@ function isAlive(pid: number) {
     return false;
   }
 }
+
+test('a replaced worker exits before its replacement starts, under load', async ({ expect }) => {
+  createScheduler(2);
+  processes.maxAlive = processes.alive;
+  // Every task leaves its worker above the recycle threshold, so each one replaces its worker,
+  // while the other tasks wait for a slot.
+  await expect(
+    Promise.all(Array.from({ length: 8 }, () => run(`rss:${200 * MB}`))),
+  ).resolves.toHaveLength(8);
+  expect(processes.maxAlive).toBe(2);
+});
+
+test('a task waits for the replacement of a worker that crashed while idle', async ({ expect }) => {
+  createScheduler(1);
+  await expect(run('exit')).rejects.toThrow(/exited/);
+  // Queued right away, while the old process may still be exiting.
+  await expect(run('ok')).resolves.toMatchObject({ result: { sdl: 'ok' } });
+  expect(processes.alive).toBe(1);
+});
