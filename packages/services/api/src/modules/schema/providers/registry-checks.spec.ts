@@ -260,6 +260,20 @@ describe('RegistryChecks.diff', () => {
     `;
     const existingSdl = sdl('String', 'String');
 
+    test('fails when its type changes with a default value and the requests that pass it reach the threshold', async () => {
+      await expect(
+        diff(createRegistryChecks({ 'CreateOrderInput.note': 5 }), {
+          existingSdl: sdl('String = "x"', 'String'),
+          incomingSdl: sdl('Int! = 1', 'String'),
+        }),
+      ).resolves.toMatchObject({
+        status: 'failed',
+        reason: {
+          breaking: [{ type: 'INPUT_FIELD_TYPE_CHANGED', isSafeBasedOnUsage: false }],
+        },
+      });
+    });
+
     test('fails when the requests that omit it, or pass null when it has a default value, reach the threshold', async () => {
       await expect(
         diff(
@@ -366,10 +380,18 @@ describe('RegistryChecks.diff', () => {
       });
 
       await expect(
-        diff(createRegistryChecks({ CreateOrderInput: 10, 'Query.createOrder': 10 }), {
-          existingSdl,
-          incomingSdl: sdl('Int!', 'Int!'),
-        }),
+        diff(
+          createRegistryChecks({
+            CreateOrderInput: 10,
+            'CreateOrderInput.note!': 10,
+            'Query.createOrder': 10,
+            'Query.createOrder.channel!': 10,
+          }),
+          {
+            existingSdl,
+            incomingSdl: sdl('Int!', 'Int!'),
+          },
+        ),
       ).resolves.toMatchObject({
         status: 'failed',
         reason: {
