@@ -14,12 +14,15 @@ import { readProcessRssBytes } from './lib/process-rss';
 import {
   COMPOSITION_MEMORY_NEAR_LIMIT_RATIO,
   compositionFederationDurationMS,
+  compositionQueuedLevel,
   compositionQueueDurationMS,
   compositionTotalDurationMS,
   compositionWorkerDurationMS,
   compositionWorkerMemoryNearLimitCounter,
   compositionWorkerMemoryPeakRatio,
   compositionWorkerOutOfMemoryCounter,
+  compositionWorkersBusyLevel,
+  compositionWorkersGauge,
 } from './metrics';
 
 /**
@@ -112,8 +115,11 @@ export class CompositionScheduler {
     }, config.rssPollIntervalMs ?? DEFAULT_RSS_POLL_INTERVAL_MS);
     this.memoryWatchdog.unref();
 
+    compositionWorkersGauge.set(config.count);
+
     this.queue = fastq.promise(
       async function queue(data) {
+        compositionQueuedLevel.dec();
         // Let's not process aborted requests
         if (data.args.abortSignal.aborted) {
           throw data.args.abortSignal.reason;
@@ -125,14 +131,19 @@ export class CompositionScheduler {
           throw new Error('No idle worker found.');
         }
 
-        const result = await worker.run(data.args);
-        const finishedTime = now();
-        compositionWorkerDurationMS.observe(
-          { type: data.args.data.type },
-          finishedTime - startProcessingTime,
-        );
-        compositionTotalDurationMS.observe(finishedTime - data.addedToQueueTime);
-        return result;
+        compositionWorkersBusyLevel.inc();
+        try {
+          const result = await worker.run(data.args);
+          const finishedTime = now();
+          compositionWorkerDurationMS.observe(
+            { type: data.args.data.type },
+            finishedTime - startProcessingTime,
+          );
+          compositionTotalDurationMS.observe(finishedTime - data.addedToQueueTime);
+          return result;
+        } finally {
+          compositionWorkersBusyLevel.dec();
+        }
       },
       // The size needs to be the same as the length of `this.workers`.
       // Otherwise a worker would process more than a single task at a time.
@@ -433,6 +444,8 @@ export class CompositionScheduler {
 
   /** Process a composition task in a worker (once the next worker is free). */
   process(args: WorkerRunArgs): Promise<CompositionTaskResult> {
+    // Counted from here, as a task that gets a free worker right away leaves the queue at once.
+    compositionQueuedLevel.inc();
     return this.queue.push({
       args: { ...args, span: args.span ?? trace.getActiveSpan() },
       addedToQueueTime: now(),

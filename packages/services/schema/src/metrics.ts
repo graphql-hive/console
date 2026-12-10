@@ -26,6 +26,58 @@ export const compositionQueueDurationMS = new metrics.Histogram({
   buckets: msBuckets,
 });
 
+/**
+ * A counter that adds up a level (such as the number of queued compositions) over time, in
+ * "level × seconds". Its `rate()` is the average level over the rate window, including what
+ * happens between two scrapes, and while a composition is still waiting or running.
+ * The time since the last change is added on every scrape, so a level that holds still is counted.
+ */
+function createLevelCounter(config: { name: string; help: string }) {
+  let level = 0;
+  let since = performance.now();
+
+  const flush = () => {
+    const now = performance.now();
+    if (level > 0) {
+      counter.inc((level * (now - since)) / 1000);
+    }
+    since = now;
+  };
+
+  const counter = new metrics.Counter({
+    ...config,
+    collect: flush,
+  });
+
+  return {
+    inc() {
+      flush();
+      level++;
+    },
+    dec() {
+      flush();
+      level = Math.max(0, level - 1);
+    },
+  };
+}
+
+/** `rate()` is the average number of compositions waiting for a worker of the pod. */
+export const compositionQueuedLevel = createLevelCounter({
+  name: 'composition_queued_seconds_total',
+  help: 'Compositions waiting for a worker, added up over time (rate() is the average number waiting)',
+});
+
+/** `rate()` is the average number of busy workers of the pod, out of `composition_workers`. */
+export const compositionWorkersBusyLevel = createLevelCounter({
+  name: 'composition_workers_busy_seconds_total',
+  help: 'Workers running a composition, added up over time (rate() is the average number busy)',
+});
+
+export const compositionWorkersGauge = new metrics.Gauge({
+  name: 'composition_workers',
+  help: 'Number of composition workers of the pod (COMPOSITION_WORKER_COUNT)',
+});
+
 export const compositionWorkerDurationMS = new metrics.Histogram({
   name: 'composition_worker_duration_ms',
   help: 'Time of running composition in worker',

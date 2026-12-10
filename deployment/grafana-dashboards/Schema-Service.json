@@ -1002,7 +1002,7 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 12,
+        "w": 24,
         "x": 0,
         "y": 23
       },
@@ -1123,10 +1123,23 @@
       }
     },
     {
+      "type": "row",
+      "id": 32,
+      "title": "Load across pods",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 31
+      },
+      "panels": []
+    },
+    {
       "type": "timeseries",
-      "id": 16,
-      "title": "Busy workers per pod",
-      "description": "Average number of workers busy at once per pod (worker seconds spent per second). Each pod runs COMPOSITION_WORKER_COUNT workers (default 4). Near that limit, compositions start queueing.",
+      "id": 33,
+      "title": "Queue wait per pod",
+      "description": "Mean time a composition waited for a worker, per pod (exact, from the histogram _sum/_count). Recorded when a composition leaves the queue. One pod clearly above the others at the same time means the requests are not spread evenly.",
       "datasource": {
         "type": "prometheus",
         "uid": "PROM_DATASOURCE_UID"
@@ -1134,8 +1147,8 @@
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 12,
-        "y": 23
+        "x": 0,
+        "y": 32
       },
       "targets": [
         {
@@ -1144,7 +1157,134 @@
             "uid": "PROM_DATASOURCE_UID"
           },
           "editorMode": "code",
-          "expr": "sum by (pod) (rate(composition_worker_duration_ms_sum{pod=~\"$pod\"}[$__rate_interval])) / 1000",
+          "expr": "sum by (pod) (rate(composition_queue_duration_ms_sum{pod=~\"$pod\"}[$__rate_interval])) / sum by (pod) (rate(composition_queue_duration_ms_count{pod=~\"$pod\"}[$__rate_interval]))",
+          "legendFormat": "{{pod}}",
+          "refId": "A",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": ["mean", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 34,
+      "title": "Compositions per pod",
+      "description": "Compositions that ran (cache misses) per second, per pod. Requests served from the cache are not counted.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PROM_DATASOURCE_UID"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PROM_DATASOURCE_UID"
+          },
+          "editorMode": "code",
+          "expr": "sum by (pod) (rate(composition_queue_duration_ms_count{pod=~\"$pod\"}[$__rate_interval]))",
+          "legendFormat": "{{pod}}",
+          "refId": "A",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisSoftMin": 0
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": ["mean", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 35,
+      "title": "Waiting compositions per pod",
+      "description": "Average number of compositions waiting for a worker, per pod, including those still waiting (composition_queued_seconds_total). Above 0, all workers of the pod were busy.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PROM_DATASOURCE_UID"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 40
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PROM_DATASOURCE_UID"
+          },
+          "editorMode": "code",
+          "expr": "sum by (pod) (rate(composition_queued_seconds_total{pod=~\"$pod\"}[$__rate_interval]))",
           "legendFormat": "{{pod}}",
           "refId": "A",
           "range": true
@@ -1187,6 +1327,214 @@
       }
     },
     {
+      "type": "timeseries",
+      "id": 16,
+      "title": "Busy workers per pod",
+      "description": "Average number of busy workers per pod, including compositions still running (composition_workers_busy_seconds_total). Each pod runs composition_workers (COMPOSITION_WORKER_COUNT) workers; at that limit, compositions start waiting.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PROM_DATASOURCE_UID"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 40
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PROM_DATASOURCE_UID"
+          },
+          "editorMode": "code",
+          "expr": "sum by (pod) (rate(composition_workers_busy_seconds_total{pod=~\"$pod\"}[$__rate_interval]))",
+          "legendFormat": "{{pod}}",
+          "refId": "A",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PROM_DATASOURCE_UID"
+          },
+          "editorMode": "code",
+          "expr": "max(composition_workers{pod=~\"$pod\"})",
+          "legendFormat": "workers per pod",
+          "refId": "B",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisSoftMin": 0
+          },
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "workers per pod"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": ["mean", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 36,
+      "title": "Uneven load: waiting on one pod, idle workers on another",
+      "description": "Compositions wait on one pod while another pod has idle workers: the requests are not spread by load. 'uneven' is the smaller of the two lines, so it is above 0 only while both happen (averaged over the rate interval). Ignores the pod filter, as it compares all pods.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PROM_DATASOURCE_UID"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 40
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PROM_DATASOURCE_UID"
+          },
+          "editorMode": "code",
+          "expr": "max(sum by (pod) (rate(composition_queued_seconds_total[$__rate_interval])))",
+          "legendFormat": "most waiting on one pod",
+          "refId": "A",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PROM_DATASOURCE_UID"
+          },
+          "editorMode": "code",
+          "expr": "max(sum by (pod) (composition_workers) - sum by (pod) (rate(composition_workers_busy_seconds_total[$__rate_interval])))",
+          "legendFormat": "most idle workers on one pod",
+          "refId": "B",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PROM_DATASOURCE_UID"
+          },
+          "editorMode": "code",
+          "expr": "min(label_replace(max(sum by (pod) (rate(composition_queued_seconds_total[$__rate_interval]))), \"series\", \"waiting\", \"\", \"\") or label_replace(max(sum by (pod) (composition_workers) - sum by (pod) (rate(composition_workers_busy_seconds_total[$__rate_interval]))), \"series\", \"idle\", \"\", \"\"))",
+          "legendFormat": "uneven",
+          "refId": "C",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisSoftMin": 0
+          },
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "uneven"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 20
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": ["mean", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
       "type": "row",
       "id": 17,
       "title": "Federation composition (composer only)",
@@ -1195,7 +1543,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 31
+        "y": 48
       },
       "panels": []
     },
@@ -1212,7 +1560,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 32
+        "y": 49
       },
       "targets": [
         {
@@ -1275,7 +1623,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 32
+        "y": 49
       },
       "targets": [
         {
@@ -1338,7 +1686,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 32
+        "y": 49
       },
       "targets": [
         {
@@ -1469,7 +1817,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 40
+        "y": 57
       },
       "targets": [
         {
@@ -1532,7 +1880,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 40
+        "y": 57
       },
       "targets": [
         {
@@ -1606,7 +1954,7 @@
         "h": 10,
         "w": 8,
         "x": 0,
-        "y": 48
+        "y": 65
       },
       "targets": [
         {
@@ -1684,7 +2032,7 @@
         "h": 10,
         "w": 8,
         "x": 8,
-        "y": 48
+        "y": 65
       },
       "targets": [
         {
@@ -1762,7 +2110,7 @@
         "h": 10,
         "w": 8,
         "x": 16,
-        "y": 48
+        "y": 65
       },
       "targets": [
         {
@@ -1836,7 +2184,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 58
+        "y": 75
       },
       "panels": []
     },
@@ -1853,7 +2201,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 59
+        "y": 76
       },
       "targets": [
         {
@@ -1934,7 +2282,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 67
+        "y": 84
       },
       "panels": []
     },
@@ -1951,7 +2299,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 68
+        "y": 85
       },
       "targets": [
         {
@@ -2015,7 +2363,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 68
+        "y": 85
       },
       "targets": [
         {
@@ -2078,7 +2426,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 68
+        "y": 85
       },
       "targets": [
         {
