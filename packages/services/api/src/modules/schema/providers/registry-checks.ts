@@ -590,7 +590,7 @@ export class RegistryChecks {
           }
 
           let checkCoordinate = change.breakingChangeSchemaCoordinate;
-          if (isNullToRequiredArgumentChange(change)) {
+          if (isNullToRequiredArgumentChange(change) && breaksOperationsThatOmitIt(change)) {
             /**
              * It's necessary to check the parent field in this case because an argument is included in the
              * usage report's list of coordinates _only if it's in the operation_. E.g. For a schema:
@@ -614,6 +614,13 @@ export class RegistryChecks {
               .split('.')
               .slice(0, 2)
               .join('.');
+          } else if (
+            isNullToRequiredInputFieldChange(change) &&
+            breaksOperationsThatOmitIt(change)
+          ) {
+            // The input type is recorded for every operation that uses one of its fields (preprocessOperation), and with
+            // processVariables also for a null or absent input-object variable, which then counts as omitting the field.
+            checkCoordinate = change.breakingChangeSchemaCoordinate.split('.')[0];
           }
 
           const totalRequestCounts = await this.operationsReader.countCoordinate({
@@ -643,6 +650,9 @@ export class RegistryChecks {
           }
 
           if (isBreaking) {
+            const withoutCoordinate = useAdvancedNullabilityCheck
+              ? `${change.breakingChangeSchemaCoordinate}!`
+              : null;
             const read = {
               targetIds: settings.targetIds,
               excludedClients: settings.excludedClientNames,
@@ -653,20 +663,20 @@ export class RegistryChecks {
                 targetIds: settings.targetIds,
                 excludedClients: settings.excludedClientNames,
                 period: settings.period,
-                schemaCoordinate: change.breakingChangeSchemaCoordinate,
+                schemaCoordinate: checkCoordinate,
+                withoutCoordinate,
               }),
               this.operationsReader.getTopOperationsForSchemaCoordinate({
                 targetIds: settings.targetIds,
                 excludedClients: settings.excludedClientNames,
                 period: settings.period,
-                schemaCoordinate: change.breakingChangeSchemaCoordinate,
+                schemaCoordinate: checkCoordinate,
+                withoutCoordinate,
               }),
               this.countTargetUsage({
                 read,
                 coordinate: checkCoordinate,
-                providedCoordinate: useAdvancedNullabilityCheck
-                  ? `${change.breakingChangeSchemaCoordinate}!`
-                  : null,
+                providedCoordinate: withoutCoordinate,
               }),
             ]);
             const operations = topAffectedOperations ?? [];
@@ -1108,12 +1118,20 @@ function compareAlphaNumeric(a: string, b: string) {
 }
 
 function requiresAdvancedNullabilityCheck(change: SchemaChangeType) {
+  return isNullToRequiredInputFieldChange(change) || isNullToRequiredArgumentChange(change);
+}
+
+function breaksOperationsThatOmitIt(change: SchemaChangeType) {
+  return change.meta.newDefaultValue === undefined;
+}
+
+function isNullToRequiredInputFieldChange(change: SchemaChangeType) {
   if (ChangeType.InputFieldTypeChanged === (change.type as TypeOfChangeType)) {
     const oldType = change.meta.oldInputFieldType?.toString();
     const newType = change.meta.newInputFieldType?.toString();
     return `${oldType}!` === newType;
   }
-  return isNullToRequiredArgumentChange(change);
+  return false;
 }
 
 function isNullToRequiredArgumentChange(change: SchemaChangeType) {

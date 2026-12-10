@@ -9,14 +9,28 @@ import { RegistryChecks, type GetAffectedAppDeployments } from './registry-check
 import { SchemaDiffScheduler, SchemaDiffWorkerConfig } from './schema-diff-scheduler';
 import { SchemaHelper } from './schema-helper';
 
-/** A registry whose usage data is the given request count per schema coordinate. */
-function createRegistryChecks(usage: Record<string, number>) {
+type Operation = { hash: string; name: string; client: string; coordinates: string[] };
+
+/**
+ * A registry whose usage data is the given request count per schema coordinate, and whose top
+ * operations and clients are the given operations that use the coordinate.
+ */
+function createRegistryChecks(usage: Record<string, number>, operations: Operation[] = []) {
+  type Lookup = { schemaCoordinate: string; withoutCoordinate?: string | null };
+  const using = ({ schemaCoordinate, withoutCoordinate }: Lookup) =>
+    operations.filter(
+      operation =>
+        operation.coordinates.includes(schemaCoordinate) &&
+        !(withoutCoordinate && operation.coordinates.includes(withoutCoordinate)),
+    );
   const operationsReader = {
     countCoordinate: async ({ schemaCoordinate }: { schemaCoordinate: string }) => ({
       [schemaCoordinate]: usage[schemaCoordinate] ?? 0,
     }),
-    getTopClientsForSchemaCoordinate: async () => [],
-    getTopOperationsForSchemaCoordinate: async () => [],
+    getTopClientsForSchemaCoordinate: async (lookup: Lookup) =>
+      using(lookup).map(operation => ({ name: operation.client, count: 1 })),
+    getTopOperationsForSchemaCoordinate: async (lookup: Lookup) =>
+      using(lookup).map(operation => ({ hash: operation.hash, name: operation.name, count: 1 })),
     countCoordinatePerTarget: async () => [],
     getOperationCountsPerTarget: async () => [],
   };
@@ -228,6 +242,126 @@ describe('RegistryChecks.diff', () => {
         result: {
           breaking: [{ type: 'FIELD_ARGUMENT_ADDED', isSafeBasedOnUsage: true }],
           safe: null,
+        },
+      });
+    });
+  });
+
+  describe('argument or input field made required', () => {
+    const sdl = (note: string, channel: string) => /* GraphQL */ `
+      type Query {
+        createOrder(input: CreateOrderInput, channel: ${channel}): String
+      }
+
+      input CreateOrderInput {
+        quantity: Int!
+        note: ${note}
+      }
+    `;
+    const existingSdl = sdl('String', 'String');
+
+    test('fails when the requests that omit it, or pass null when it has a default value, reach the threshold', async () => {
+      await expect(
+        diff(
+          createRegistryChecks({ CreateOrderInput: 15, 'CreateOrderInput.note!': 5 }, [
+            {
+              hash: 'with-note',
+              name: 'WithNote',
+              client: 'web',
+              coordinates: ['CreateOrderInput', 'CreateOrderInput.note!'],
+            },
+            {
+              hash: 'without-note',
+              name: 'WithoutNote',
+              client: 'ios',
+              coordinates: ['CreateOrderInput'],
+            },
+          ]),
+          { existingSdl, incomingSdl: sdl('String!', 'String') },
+        ),
+      ).resolves.toMatchObject({
+        status: 'failed',
+        reason: {
+          breaking: [
+            {
+              type: 'INPUT_FIELD_TYPE_CHANGED',
+              isSafeBasedOnUsage: false,
+              usageStatistics: {
+                topAffectedOperations: [{ hash: 'without-note' }],
+                topAffectedClients: [{ name: 'ios' }],
+              },
+            },
+          ],
+        },
+      });
+
+      await expect(
+        diff(
+          createRegistryChecks({
+            CreateOrderInput: 15,
+            'CreateOrderInput.note': 5,
+            'CreateOrderInput.note!': 5,
+          }),
+          {
+            existingSdl: sdl('String = "x"', 'String'),
+            incomingSdl: sdl('String! = "x"', 'String'),
+          },
+        ),
+      ).resolves.toMatchObject({
+        status: 'completed',
+        result: {
+          breaking: [{ type: 'INPUT_FIELD_TYPE_CHANGED', isSafeBasedOnUsage: true }],
+        },
+      });
+
+      await expect(
+        diff(
+          createRegistryChecks(
+            {
+              'Query.createOrder': 15,
+              'Query.createOrder.channel': 5,
+              'Query.createOrder.channel!': 3,
+            },
+            [
+              {
+                hash: 'without-channel',
+                name: 'WithoutChannel',
+                client: 'web',
+                coordinates: ['Query.createOrder'],
+              },
+              {
+                hash: 'null-channel',
+                name: 'NullChannel',
+                client: 'ios',
+                coordinates: ['Query.createOrder', 'Query.createOrder.channel'],
+              },
+              {
+                hash: 'with-channel',
+                name: 'WithChannel',
+                client: 'android',
+                coordinates: [
+                  'Query.createOrder',
+                  'Query.createOrder.channel',
+                  'Query.createOrder.channel!',
+                ],
+              },
+            ],
+          ),
+          {
+            existingSdl: sdl('String', 'String = "web"'),
+            incomingSdl: sdl('String', 'String! = "web"'),
+          },
+        ),
+      ).resolves.toMatchObject({
+        status: 'failed',
+        reason: {
+          breaking: [
+            {
+              type: 'FIELD_ARGUMENT_TYPE_CHANGED',
+              isSafeBasedOnUsage: false,
+              usageStatistics: { topAffectedOperations: [{ hash: 'null-channel' }] },
+            },
+          ],
         },
       });
     });
