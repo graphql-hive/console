@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@apollo/federation": "catalog:",
-    "@graphql-hive/federation-composition-wasm": "0.1.5-alpha-20261210100828-ed6d7870b1ff587f0b070980d5c74aca71d7414f",
+    "@graphql-hive/federation-composition-wasm": "0.1.5",
     "@graphql-tools/merge": "catalog:",
     "@graphql-tools/stitch": "11.0.0",
     "@graphql-tools/stitching-directives": "5.0.0",
