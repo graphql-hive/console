@@ -334,5 +334,116 @@ export function deployGrafanaAlerts(envName: string) {
     ],
   });
 
-  return { folder, ruleGroup, egressRuleGroup, cdnArtifactCleanupRuleGroup };
+  // A composition worker of the schema service that reaches its heap limit
+  // (COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB) or WebAssembly memory limit
+  // (COMPOSITION_WORKER_MAX_WASM_MEMORY_MB) fails the composition with "Composition exceeded
+  // resource limits". The near-limit rule fires while compositions still succeed, so we
+  // can act before the user does; the API reports both to Sentry with the affected target.
+  const schemaCompositionMemoryRuleGroup = new alerting.RuleGroup('schema-composition-memory', {
+    folderUid: folder.uid,
+    name: 'schema-composition-memory',
+    intervalSeconds: 60,
+    rules: [
+      increaseAboveZeroRule({
+        name: 'SchemaCompositionNearMemoryLimit',
+        expr: 'sum(increase(composition_worker_memory_near_limit_total[15m]))',
+        summary: 'A schema composition came close to the memory limit of its worker',
+        description:
+          'A composition worker peaked at 80% or more of its heap limit (COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB, memory="heap") or WebAssembly memory limit (COMPOSITION_WORKER_MAX_WASM_MEMORY_MB, memory="wasm") in the last 15 minutes. A slightly larger schema of the same target will fail to compose. Find the target in the Sentry issue "Composition is close to the memory limit of the schema service", and raise the limit or reduce the memory the composition needs.',
+        severity: 'warning',
+      }),
+      increaseAboveZeroRule({
+        name: 'SchemaCompositionOutOfMemory',
+        expr: 'sum(increase(composition_worker_out_of_memory_total[15m]))',
+        summary: 'A schema composition exceeded the memory limit of its worker',
+        description:
+          'A composition failed because its worker exceeded the heap limit (ERR_WORKER_OUT_OF_MEMORY, memory="heap") or the WebAssembly memory limit (ERR_WASM_MEMORY_LIMIT, memory="wasm") in the last 15 minutes, so a schema check or publish failed with "Composition exceeded resource limits". Find the target and the debug artifact of its subgraphs in the Sentry issue "Composition exceeded the memory limit of the schema service".',
+        severity: 'critical',
+      }),
+    ],
+  });
+
+  return {
+    folder,
+    ruleGroup,
+    egressRuleGroup,
+    cdnArtifactCleanupRuleGroup,
+    schemaCompositionMemoryRuleGroup,
+  };
+}
+
+/** A rule that fires when the Prometheus expression `expr` is above 0. */
+function increaseAboveZeroRule(args: {
+  name: string;
+  expr: string;
+  summary: string;
+  description: string;
+  severity: 'warning' | 'critical';
+}) {
+  return {
+    name: args.name,
+    for: '1m',
+    condition: 'C',
+    noDataState: 'OK',
+    execErrState: 'Alerting',
+    annotations: {
+      summary: args.summary,
+      description: args.description,
+      runbook_url:
+        'https://github.com/graphql-hive/console/blob/main/packages/services/schema/src/composition-scheduler.ts',
+    },
+    labels: { severity: args.severity, component: 'schema-composition' },
+    isPaused: false,
+    datas: [
+      {
+        refId: 'A',
+        queryType: '',
+        relativeTimeRange: { from: 600, to: 0 },
+        datasourceUid: 'grafanacloud-prom',
+        model: JSON.stringify({
+          refId: 'A',
+          expr: args.expr,
+          instant: false,
+          range: true,
+          intervalMs: 30_000,
+          maxDataPoints: 43_200,
+        }),
+      },
+      {
+        // Reduce the series to its last point, so the threshold receives "reduced" data.
+        refId: 'B',
+        queryType: '',
+        relativeTimeRange: { from: 0, to: 0 },
+        datasourceUid: '__expr__',
+        model: JSON.stringify({
+          refId: 'B',
+          type: 'reduce',
+          reducer: 'last',
+          expression: 'A',
+          datasource: { type: '__expr__', uid: '__expr__' },
+        }),
+      },
+      {
+        refId: 'C',
+        queryType: '',
+        relativeTimeRange: { from: 0, to: 0 },
+        datasourceUid: '__expr__',
+        model: JSON.stringify({
+          refId: 'C',
+          type: 'threshold',
+          expression: 'B',
+          conditions: [
+            {
+              type: 'query',
+              evaluator: { type: 'gt', params: [0] },
+              operator: { type: 'and' },
+              query: { params: ['B'] },
+              reducer: { type: 'last', params: [] },
+            },
+          ],
+          datasource: { type: '__expr__', uid: '__expr__' },
+        }),
+      },
+    ],
+  };
 }

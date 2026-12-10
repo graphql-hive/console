@@ -9,12 +9,41 @@ import type {
   CompositionResultEvent,
   ErrorResultEvent,
 } from './composition-worker';
+import { WASM_MEMORY_LIMIT_ERROR_CODE, WORKER_OUT_OF_MEMORY_ERROR_CODE } from './lib/memory-limit';
 import {
+  COMPOSITION_MEMORY_NEAR_LIMIT_RATIO,
   compositionFederationDurationMS,
+  compositionQueuedLevel,
   compositionQueueDurationMS,
   compositionTotalDurationMS,
   compositionWorkerDurationMS,
+  compositionWorkerMemoryNearLimitCounter,
+  compositionWorkerMemoryPeakRatio,
+  compositionWorkerOutOfMemoryCounter,
+  compositionWorkersBusyLevel,
+  compositionWorkersGauge,
 } from './metrics';
+
+/**
+ * A worker whose WebAssembly memory exceeds this share of its limit after a task is replaced.
+ * WebAssembly memory never shrinks, so without this every worker that once composed a large graph
+ * would keep its memory, and a pod would hold the limit of every worker even while idle.
+ */
+const WASM_MEMORY_RECYCLE_RATIO = 0.5;
+
+const MB = 1024 * 1024;
+
+export type CompositionWorkerConfig = {
+  /** The amount of parallel worker threads. */
+  count: number;
+  /** The JS heap limit of each worker thread. */
+  maxOldGenerationSizeMb: number;
+  /**
+   * The WebAssembly memory limit of native composition in each worker thread. Set by the worker
+   * itself (see `createCompositionWorker`); used here to measure the memory relative to it.
+   */
+  maxWasmMemoryMb: number;
+};
 
 type WorkerRunArgs = {
   data: CompositionEvent['data'];
@@ -26,69 +55,116 @@ type WorkerRunArgs = {
 
 type Task = Omit<PromiseWithResolvers<CompositionResultEvent>, 'promise'>;
 
+export type CompositionTaskResult = CompositionResultEvent['data'] & {
+  /**
+   * Peak memory of the worker while composing, relative to its limit: the larger of the JS heap's
+   * (`COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB`) and the WebAssembly memory's
+   * (`COMPOSITION_WORKER_MAX_WASM_MEMORY_MB`). `null` if the worker did not measure it.
+   */
+  memoryPeakRatio: number | null;
+};
+
 type WorkerInterface = {
   readonly isIdle: boolean;
   name: string;
   /** Run a task on the worker. */
-  run: (args: WorkerRunArgs) => Promise<CompositionResultEvent['data']>;
+  run: (args: WorkerRunArgs) => Promise<CompositionTaskResult>;
+  /**
+   * Once the worker is being replaced: resolves when its thread has exited and its replacement is
+   * in its slot. `null` until then.
+   */
+  readonly replacement: Promise<void> | null;
   /** Terminate the worker thread. */
-  terminate: () => Promise<number>;
+  terminate: () => Promise<void>;
 };
 
 type QueueData = {
   args: WorkerRunArgs;
   addedToQueueTime: number;
+  /** Settled as soon as the task is done, while its queue slot may still wait for a replacement. */
+  result: PromiseWithResolvers<CompositionTaskResult>;
 };
 
 export class CompositionScheduler {
   private logger: Logger;
-  /** The amount of parallel workers */
-  private workerCount: number;
-  private maxOldGenerationSizeMb: number;
+  private config: CompositionWorkerConfig;
   private workerScriptPath: string;
   /** List of all workers */
   private workers: Array<WorkerInterface>;
+  private closed = false;
 
-  private queue: fastq.queueAsPromised<QueueData, CompositionResultEvent['data']>;
+  private queue: fastq.queueAsPromised<QueueData, void>;
 
   constructor(
     logger: Logger,
-    workerCount: number,
-    maxOldGenerationSizeMb: number,
+    config: CompositionWorkerConfig,
     workerScriptPath = path.join(__dirname, 'composition-worker-main.js'),
   ) {
-    this.workerCount = workerCount;
-    this.maxOldGenerationSizeMb = maxOldGenerationSizeMb;
+    this.config = config;
     this.workerScriptPath = workerScriptPath;
     this.logger = logger.child({ source: 'CompositionScheduler' });
-    const workers = Array.from({ length: this.workerCount }, (_, i) => this.createWorker(i));
+    const workers = Array.from({ length: config.count }, (_, i) => this.createWorker(i));
     this.workers = workers;
+
+    compositionWorkersGauge.set(config.count);
+
+    /**
+     * Resolves once a worker may have become idle: a slot whose worker is being replaced has none
+     * until the old thread has exited, which a task that was not running on it (e.g. after a crash
+     * of an idle worker) waits for.
+     */
+    function workerReplaced(): Promise<void> {
+      const replacements = workers.flatMap(worker => worker.replacement ?? []);
+      if (replacements.length === 0) {
+        throw new Error('No idle worker found.');
+      }
+      return Promise.race(replacements);
+    }
 
     this.queue = fastq.promise(
       async function queue(data) {
-        // Let's not process aborted requests
-        if (data.args.abortSignal.aborted) {
-          throw data.args.abortSignal.reason;
-        }
-        const startProcessingTime = now();
-        compositionQueueDurationMS.observe(startProcessingTime - data.addedToQueueTime);
-        const worker = workers.find(worker => worker.isIdle);
-        if (!worker) {
-          throw new Error('No idle worker found.');
-        }
+        compositionQueuedLevel.dec();
+        let worker: WorkerInterface | undefined;
+        try {
+          // Let's not process aborted requests
+          if (data.args.abortSignal.aborted) {
+            throw data.args.abortSignal.reason;
+          }
+          let idle = workers.find(worker => worker.isIdle);
+          while (!idle) {
+            await workerReplaced();
+            idle = workers.find(worker => worker.isIdle);
+          }
+          // From finding the worker to `run` taking it, nothing may yield: another task would
+          // find the same idle worker.
+          worker = idle;
+          const startProcessingTime = now();
+          compositionQueueDurationMS.observe(startProcessingTime - data.addedToQueueTime);
 
-        const result = await worker.run(data.args);
-        const finishedTime = now();
-        compositionWorkerDurationMS.observe(
-          { type: data.args.data.type },
-          finishedTime - startProcessingTime,
-        );
-        compositionTotalDurationMS.observe(finishedTime - data.addedToQueueTime);
-        return result;
+          compositionWorkersBusyLevel.inc();
+          try {
+            const result = await worker.run(data.args);
+            const finishedTime = now();
+            compositionWorkerDurationMS.observe(
+              { type: data.args.data.type },
+              finishedTime - startProcessingTime,
+            );
+            compositionTotalDurationMS.observe(finishedTime - data.addedToQueueTime);
+            data.result.resolve(result);
+          } finally {
+            compositionWorkersBusyLevel.dec();
+          }
+        } catch (error) {
+          data.result.reject(error);
+        }
+        // The caller already has its result. If the task's worker is being replaced, the slot
+        // stays taken until the old thread has exited and freed its memory, so the pod never runs
+        // more than COMPOSITION_WORKER_COUNT threads, which its memory limit is sized for.
+        await worker?.replacement;
       },
       // The size needs to be the same as the length of `this.workers`.
       // Otherwise a worker would process more than a single task at a time.
-      this.workerCount,
+      config.count,
     );
   }
 
@@ -98,7 +174,7 @@ export class CompositionScheduler {
     const worker = new Worker(this.workerScriptPath, {
       name,
       resourceLimits: {
-        maxOldGenerationSizeMb: this.maxOldGenerationSizeMb,
+        maxOldGenerationSizeMb: this.config.maxOldGenerationSizeMb,
       },
     });
 
@@ -108,18 +184,30 @@ export class CompositionScheduler {
     } | null = null;
     let exited = false;
     let replaced = false;
+    let replacement: Promise<void> | null = null;
 
-    // Replace the slot first so the queue never sees a dead but idle worker.
+    // The replacement is only created once this thread has exited: its memory is freed by then,
+    // and the slot never holds two threads. Until then the slot has no idle worker, as this one is
+    // marked replaced. Terminating takes milliseconds, even mid-composition.
     const recreate = (reason: Error) => {
       if (replaced) {
         return;
       }
       replaced = true;
       this.logger.debug('Re-Creating worker %s (reason=%s)', index, reason.message);
-      this.workers[index] = this.createWorker(index);
       const pending = workerState;
       workerState = null;
-      void worker.terminate().catch(() => {});
+      replacement = worker
+        .terminate()
+        .catch(() => {})
+        .then(() => {
+          if (!this.closed) {
+            this.workers[index] = this.createWorker(index);
+          }
+        })
+        .catch(error => {
+          this.logger.error('Re-Creating worker %s failed (error=%s)', index, String(error));
+        });
       if (pending) {
         this.logger.debug('Cancel pending task %s', index);
         pending.task.reject(reason);
@@ -135,6 +223,12 @@ export class CompositionScheduler {
             ? new Error(err)
             : new Error(JSON.stringify(err));
       this.logger.error('Worker error (error=%s)', error.message);
+      if ('code' in error && error.code === WORKER_OUT_OF_MEMORY_ERROR_CODE && workerState) {
+        compositionWorkerOutOfMemoryCounter.inc({
+          type: workerState.args.data.type,
+          memory: 'heap',
+        });
+      }
       Sentry.captureException(error, {
         extra: {
           requestId: workerState?.args.requestId ?? '',
@@ -158,7 +252,24 @@ export class CompositionScheduler {
 
     worker.on('message', (data: CompositionResultEvent | ErrorResultEvent) => {
       if (data.event === 'error') {
-        workerState?.task.reject(data.err);
+        const error = data.code && data.err instanceof Error ? data.err : null;
+        if (error) {
+          Object.assign(error, { code: data.code });
+        }
+        if (data.code === WASM_MEMORY_LIMIT_ERROR_CODE) {
+          this.logger.error('Worker exceeded its WebAssembly memory limit');
+          if (workerState) {
+            compositionWorkerOutOfMemoryCounter.inc({
+              type: workerState.args.data.type,
+              memory: 'wasm',
+            });
+          }
+          // The failed allocation trapped the WebAssembly instance, which keeps its memory (up to
+          // the limit) until collected. A new thread returns it right away.
+          recreate(error ?? new Error('Composition exceeded the WebAssembly memory limit'));
+          return;
+        }
+        workerState?.task.reject(error ?? data.err);
       }
 
       if (data.event === 'compositionResult') {
@@ -166,7 +277,7 @@ export class CompositionScheduler {
       }
     });
 
-    const { logger: baseLogger, maxOldGenerationSizeMb } = this;
+    const { logger: baseLogger, config } = this;
 
     function run(args: WorkerRunArgs) {
       if (exited || replaced) {
@@ -231,11 +342,60 @@ export class CompositionScheduler {
               federationComposition.durationMs,
             );
           }
-          if (result.ctx?.heapUsed) {
-            const usedPercent = result.ctx.heapUsed / (maxOldGenerationSizeMb * 1024 * 1024);
-            args.span?.setAttribute('hive.composition.heap.percent', Math.round(usedPercent * 100));
+          const type = args.data.type;
+          const observeMemoryPeak = (
+            memory: 'heap' | 'wasm',
+            peakBytes: number,
+            limitMb: number,
+          ) => {
+            const ratio = peakBytes / (limitMb * MB);
+            compositionWorkerMemoryPeakRatio.observe({ type, memory }, ratio);
+            if (ratio >= COMPOSITION_MEMORY_NEAR_LIMIT_RATIO) {
+              compositionWorkerMemoryNearLimitCounter.inc({ type, memory });
+              logger.warn(
+                'Composition worker memory peaked close to its limit. (memory=%s, percent=%d, peakBytes=%d)',
+                memory,
+                Math.round(ratio * 100),
+                peakBytes,
+              );
+            }
+            args.span?.setAttribute(`hive.composition.${memory}.percent`, Math.round(ratio * 100));
+            return ratio;
+          };
+
+          let memoryPeakRatio: number | null = null;
+          const { heapPeakBytes, wasmMemoryBytes } = result.ctx ?? {};
+          if (heapPeakBytes) {
+            memoryPeakRatio = observeMemoryPeak(
+              'heap',
+              heapPeakBytes,
+              config.maxOldGenerationSizeMb,
+            );
           }
-          return result.data;
+          // Only the compositions that use native composition (and so WebAssembly memory).
+          if (
+            wasmMemoryBytes &&
+            type === 'federation' &&
+            result.ctx?.federationComposition?.path === 'native'
+          ) {
+            // The memory never shrinks, so this is the most the worker held. As workers above the
+            // recycle ratio are replaced, a peak above it is this composition's.
+            memoryPeakRatio = Math.max(
+              memoryPeakRatio ?? 0,
+              observeMemoryPeak('wasm', wasmMemoryBytes, config.maxWasmMemoryMb),
+            );
+          }
+          if (result.ctx?.wasmTrapped) {
+            // A Rust panic: the composition failed as an unexpected error, but the trapped
+            // instance may stay in memory. A new thread frees it.
+            recreate(new Error('WebAssembly instance trapped'));
+          } else if (
+            wasmMemoryBytes &&
+            wasmMemoryBytes > config.maxWasmMemoryMb * MB * WASM_MEMORY_RECYCLE_RATIO
+          ) {
+            recreate(new Error('WebAssembly memory above the recycle threshold'));
+          }
+          return { ...result.data, memoryPeakRatio } satisfies CompositionTaskResult;
         });
     }
 
@@ -245,24 +405,36 @@ export class CompositionScheduler {
       },
       name,
       run,
-      terminate: () => {
+      get replacement() {
+        return replacement;
+      },
+      terminate: async () => {
         replaced = true;
-        return worker.terminate();
+        await worker.terminate();
       },
     };
   }
 
   /** Process a composition task in a worker (once the next worker is free). */
-  process(args: WorkerRunArgs): Promise<CompositionResultEvent['data']> {
-    return this.queue.push({
+  process(args: WorkerRunArgs): Promise<CompositionTaskResult> {
+    // Counted from here, as a task that gets a free worker right away leaves the queue at once.
+    compositionQueuedLevel.inc();
+    const result = Promise.withResolvers<CompositionTaskResult>();
+    // Settles `result` itself, and only resolves once its slot is free again.
+    void this.queue.push({
       args: { ...args, span: args.span ?? trace.getActiveSpan() },
       addedToQueueTime: now(),
+      result,
     });
+    return result.promise;
   }
 
   /** Terminate all workers. */
   async close(): Promise<void> {
+    this.closed = true;
     await Promise.all(this.workers.map(worker => worker.terminate()));
+    // A replacement in progress creates no worker once closed.
+    await Promise.all(this.workers.map(worker => worker.replacement));
   }
 }
 

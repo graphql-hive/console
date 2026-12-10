@@ -84,10 +84,17 @@ describe('Memory Leak tests (sequential)', { concurrent: false }, () => {
         console.log(`schema size (variant ${variant}):`, largeSdl.length, 'bytes');
         const checkResult = await checkSchema(largeSdl).then(r => r.expectNoGraphQLErrors());
         expect(checkResult.schemaCheck.__typename).toBe('SchemaCheckError');
-        // Checking the same schema again makes the schema-service replay the cached failure as a
-        // plain error, which rejects the composition promise inside the schema check.
-        const errors = await checkSchema(largeSdl).then(r => r.expectGraphQLErrors());
-        expect(errors).toHaveLength(1);
+        // Checking the same schema again replays the failure cached by the schema-service, with
+        // its error code, so it fails the same way.
+        const cachedCheckResult = await checkSchema(largeSdl).then(r => r.expectNoGraphQLErrors());
+        expect(cachedCheckResult.schemaCheck.__typename).toBe('SchemaCheckError');
+        expect(
+          cachedCheckResult.schemaCheck.__typename === 'SchemaCheckError' &&
+            cachedCheckResult.schemaCheck.errors,
+        ).toEqual(
+          checkResult.schemaCheck.__typename === 'SchemaCheckError' &&
+            checkResult.schemaCheck.errors,
+        );
       }
 
       // Warm up the failing path too: its first execution allocates memory that is never released

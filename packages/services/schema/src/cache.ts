@@ -116,7 +116,8 @@ export function createCache(options: {
     );
   }
 
-  async function failAction(id: string, reason: string): Promise<void> {
+  async function failAction(id: string, error: unknown): Promise<void> {
+    const reason = String(error);
     logger.debug('Failing action (id=%s, reason=%s)', id, reason);
     await redis.psetex(
       id,
@@ -124,7 +125,8 @@ export function createCache(options: {
       JSON.stringify({
         status: 'failed',
         error: reason,
-      }),
+        code: errorCode(error),
+      } satisfies State<never>),
     );
   }
 
@@ -167,7 +169,11 @@ export function createCache(options: {
             cache: 'hit',
             type: 'failure',
           });
-          throw new Error(cached.error);
+          // With its code, so a cache hit fails like the composition did (e.g. the API answers
+          // ERR_WASM_MEMORY_LIMIT with "Composition exceeded resource limits").
+          throw typeof cached.code === 'string'
+            ? Object.assign(new Error(cached.error), { code: cached.code })
+            : new Error(cached.error);
         }
 
         logger.debug('Resolving action from cache (id=%s)', id);
@@ -205,7 +211,7 @@ export function createCache(options: {
         cache: 'miss',
         type: error instanceof TimeoutError ? 'timeout' : 'failure',
       });
-      await failAction(id, String(error));
+      await failAction(id, error);
       throw error;
     }
   }
@@ -238,4 +244,12 @@ type State<T> =
   | {
       status: 'failed';
       error: string;
+      /** The error's `code`. Missing in entries written before it was stored. */
+      code?: string;
     };
+
+function errorCode(error: unknown): string | undefined {
+  return error instanceof Error && 'code' in error && typeof error.code === 'string'
+    ? error.code
+    : undefined;
+}

@@ -49,8 +49,15 @@ export function deploySchema({
         SCHEMA_CACHE_POLL_INTERVAL_MS: '150',
         SCHEMA_CACHE_TTL_MS: '65000' /* 65s */,
         SCHEMA_CACHE_SUCCESS_TTL_MS: String(hourInMS * 2),
-        COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB: '716',
-        COMPOSITION_WORKER_TRACK_MEMORY_USAGE: '1',
+        COMPOSITION_WORKER_COUNT: String(
+          environment.podsConfig.schemaService.compositionWorkerCount,
+        ),
+        COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB: String(
+          environment.podsConfig.schemaService.compositionWorkerMaxOldGenerationSizeMb,
+        ),
+        COMPOSITION_WORKER_MAX_WASM_MEMORY_MB: String(
+          environment.podsConfig.schemaService.compositionWorkerMaxWasmMemoryMb,
+        ),
         OPENTELEMETRY_COLLECTOR_ENDPOINT:
           observability.enabled && observability.tracingEndpoint
             ? observability.tracingEndpoint
@@ -62,6 +69,9 @@ export function deploySchema({
       startupProbe: '/_health',
       exposesMetrics: true,
       replicas: environment.podsConfig.schemaService.replicas,
+      // Each pod requests its whole memory limit (COMPOSITION_WORKER_COUNT workers at their memory
+      // limits), so replace one pod at a time instead of needing room for all new pods at once.
+      maxSurge: 1,
       memory: {
         limit: environment.podsConfig.schemaService.memoryLimit,
       },

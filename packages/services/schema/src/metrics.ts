@@ -26,6 +26,58 @@ export const compositionQueueDurationMS = new metrics.Histogram({
   buckets: msBuckets,
 });
 
+/**
+ * A counter that adds up a level (such as the number of queued compositions) over time, in
+ * "level × seconds". Its `rate()` is the average level over the rate window, including what
+ * happens between two scrapes, and while a composition is still waiting or running.
+ * The time since the last change is added on every scrape, so a level that holds still is counted.
+ */
+function createLevelCounter(config: { name: string; help: string }) {
+  let level = 0;
+  let since = performance.now();
+
+  const flush = () => {
+    const now = performance.now();
+    if (level > 0) {
+      counter.inc((level * (now - since)) / 1000);
+    }
+    since = now;
+  };
+
+  const counter = new metrics.Counter({
+    ...config,
+    collect: flush,
+  });
+
+  return {
+    inc() {
+      flush();
+      level++;
+    },
+    dec() {
+      flush();
+      level = Math.max(0, level - 1);
+    },
+  };
+}
+
+/** `rate()` is the average number of compositions waiting for a worker of the pod. */
+export const compositionQueuedLevel = createLevelCounter({
+  name: 'composition_queued_seconds_total',
+  help: 'Compositions waiting for a worker, added up over time (rate() is the average number waiting)',
+});
+
+/** `rate()` is the average number of busy workers of the pod, out of `composition_workers`. */
+export const compositionWorkersBusyLevel = createLevelCounter({
+  name: 'composition_workers_busy_seconds_total',
+  help: 'Workers running a composition, added up over time (rate() is the average number busy)',
+});
+
+export const compositionWorkersGauge = new metrics.Gauge({
+  name: 'composition_workers',
+  help: 'Number of composition workers of the pod (COMPOSITION_WORKER_COUNT)',
+});
+
 export const compositionWorkerDurationMS = new metrics.Histogram({
   name: 'composition_worker_duration_ms',
   help: 'Time of running composition in worker',
@@ -46,6 +98,33 @@ export const compositionFederationDurationMS = new metrics.Histogram({
   help: 'Time spent composing a federated supergraph and its contracts (excludes SDL parsing, metadata extraction and worker overhead)',
   labelNames: ['path' /* native, v1 or external */, 'contracts' /* true or false */],
   buckets: compositionMsBuckets,
+});
+
+/**
+ * A composition whose worker memory peaks at or above this share of its limit is close to failing:
+ * the JS heap (`COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB`, with ERR_WORKER_OUT_OF_MEMORY) or
+ * the WebAssembly memory of native composition (`COMPOSITION_WORKER_MAX_WASM_MEMORY_MB`, with
+ * ERR_WASM_MEMORY_LIMIT).
+ */
+export const COMPOSITION_MEMORY_NEAR_LIMIT_RATIO = 0.8;
+
+export const compositionWorkerMemoryPeakRatio = new metrics.Histogram({
+  name: 'composition_worker_memory_peak_ratio',
+  help: "Peak memory of a composition worker while composing, relative to the worker's limit for that memory",
+  labelNames: ['type' /* single, federation or stitching */, 'memory' /* heap or wasm */],
+  buckets: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+});
+
+export const compositionWorkerMemoryNearLimitCounter = new metrics.Counter({
+  name: 'composition_worker_memory_near_limit_total',
+  help: `Number of compositions whose worker memory peaked at or above ${COMPOSITION_MEMORY_NEAR_LIMIT_RATIO * 100}% of the worker's limit for that memory`,
+  labelNames: ['type' /* single, federation or stitching */, 'memory' /* heap or wasm */],
+});
+
+export const compositionWorkerOutOfMemoryCounter = new metrics.Counter({
+  name: 'composition_worker_out_of_memory_total',
+  help: 'Number of compositions that failed because their worker exceeded its heap limit (heap, ERR_WORKER_OUT_OF_MEMORY) or its WebAssembly memory limit (wasm, ERR_WASM_MEMORY_LIMIT)',
+  labelNames: ['type' /* single, federation or stitching */, 'memory' /* heap or wasm */],
 });
 
 export const compositionCacheValueSizeBytes = new metrics.Histogram({

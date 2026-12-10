@@ -4,13 +4,13 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "build": "tsx ../../../scripts/runify.ts src/index.ts src/composition-worker-main.ts && tsx ./scripts/copy-napi-composition.mts",
+    "build": "tsx ../../../scripts/runify.ts src/index.ts src/composition-worker-main.ts && tsx ./scripts/copy-wasm-composition.mts",
     "dev": "tsup-node --config ../../../configs/tsup/dev.config.node.ts src/dev.ts src/composition-worker-main.ts ",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@apollo/federation": "catalog:",
-    "@graphql-hive/federation-composition-napi": "0.1.3",
+    "@graphql-hive/federation-composition-wasm": "0.1.5",
     "@graphql-tools/merge": "catalog:",
     "@graphql-tools/stitch": "11.0.0",
     "@graphql-tools/stitching-directives": "5.0.0",
@@ -34,7 +34,7 @@
   },
   "buildOptions": {
     "external": [
-      "@graphql-hive/federation-composition-napi"
+      "@graphql-hive/federation-composition-wasm"
     ]
   }
 }
