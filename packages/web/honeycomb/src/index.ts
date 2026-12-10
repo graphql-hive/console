@@ -75,6 +75,28 @@ export {
   type ChannelsBlockLabels,
   type ChannelsBlockProps,
 } from './components/blocks/notifications/channels-block';
+export {
+  CompositionErrors,
+  type CompositionError,
+  type CompositionErrorLocation,
+  type CompositionErrorsProps,
+} from './components/data/composition-errors/composition-errors';
+export {
+  CompositionMethod,
+  type CompositionMethodAction,
+  type CompositionMethodField,
+  type CompositionMethodProps,
+} from './components/blocks/composition/composition-method';
+export {
+  CompositionTargets,
+  type CompositionTarget,
+  type CompositionTargetsLabels,
+  type CompositionTargetsProps,
+} from './components/blocks/composition/composition-targets';
+export {
+  CompositionVersion,
+  type CompositionVersionProps,
+} from './components/blocks/composition/composition-version';
 export { ConfirmForm, type ConfirmFormProps } from './components/forms/confirm-form/confirm-form';
 export {
   CreateOrganizationForm,
@@ -136,6 +158,11 @@ export {
   type ManageSubscriptionFormProps,
   type PlanOption,
 } from './components/forms/manage-subscription-form/manage-subscription-form';
+export {
+  LocalComposition,
+  type LocalCompositionProps,
+  type LocalCompositionRow,
+} from './components/blocks/composition/local-composition';
 export {
   MembersBlock,
   type MemberEntry,

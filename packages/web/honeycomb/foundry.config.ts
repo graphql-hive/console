@@ -142,6 +142,7 @@ export default defineConfig({
         { label: 'ChartParts' },
         { label: 'TimeSeries' },
         { label: 'CoordinateUsagePanel' },
+        { label: 'CompositionErrors' },
       ],
     },
     {
@@ -221,6 +222,7 @@ export default defineConfig({
         { label: 'Notifications' },
         { label: 'Subscription' },
         { label: 'ProjectTargets' },
+        { label: 'Composition' },
       ],
     },
     {
@@ -266,7 +268,7 @@ export default defineConfig({
             { label: 'ManageSubscription' },
           ],
         },
-        { label: 'Project', children: [{ label: 'Overview' }] },
+        { label: 'Project', children: [{ label: 'Overview' }, { label: 'Composition' }] },
         { label: 'Target', children: [{ label: 'Insights' }] },
         { label: 'NotHere' },
       ],

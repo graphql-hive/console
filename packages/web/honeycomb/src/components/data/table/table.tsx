@@ -101,6 +101,8 @@ export type TableColumn<Row> = ColumnBase &
         /** Anything that has no kind of its own, such as an icon with text or a link. */
         kind: 'custom';
         render: (row: Row) => ReactNode;
+        /** The cell holds controls of its own, so it sits over a row that is a link or a button. */
+        interactive?: boolean;
       }
   );
 
@@ -135,6 +137,8 @@ export type TableProps<Row> = {
    * button and the whole row is the click target. Not with `rowHref`.
    */
   onRowToggle?: (row: Row) => void;
+  /** With `onRowToggle`: which rows open. Every row by default. */
+  rowToggles?: (row: Row) => boolean;
   /** Draws this many placeholder rows in place of `rows` while the first page loads. */
   loading?: number;
   /** Shown under the headings when there are no rows. */
@@ -222,7 +226,7 @@ function Cell<Row>({ column, row, rowId, density, selection, link }: CellProps<R
 
   if (column.kind === 'custom') {
     return (
-      <div role="cell" className={cell}>
+      <div role="cell" className={column.interactive ? `${cell} ${tableStyles.raised}` : cell}>
         {column.render(row)}
       </div>
     );
@@ -362,7 +366,7 @@ function Cell<Row>({ column, row, rowId, density, selection, link }: CellProps<R
 
 type RowProps<Row> = Pick<
   TableProps<Row>,
-  'columns' | 'rowKey' | 'rowHref' | 'rowRender' | 'rowDetail' | 'onRowToggle'
+  'columns' | 'rowKey' | 'rowHref' | 'rowRender' | 'rowDetail' | 'onRowToggle' | 'rowToggles'
 > & {
   row: Row;
   density: TableDensity;
@@ -383,6 +387,7 @@ function Row<Row>({
   rowHref,
   rowRender,
   onRowToggle,
+  rowToggles,
   rowDetail,
   density,
   index,
@@ -390,7 +395,8 @@ function Row<Row>({
 }: RowProps<Row>): ReactElement {
   const rowId = rowKey(row);
   const href = rowHref?.(row);
-  const linkAt = href === undefined && !onRowToggle ? -1 : columns.findIndex(holdsLink);
+  const toggles = !!onRowToggle && (rowToggles?.(row) ?? true);
+  const linkAt = href === undefined && !toggles ? -1 : columns.findIndex(holdsLink);
   const isSelected = selection?.selected.has(rowId) ?? false;
   const detail = rowDetail?.(row);
   const open = detail !== undefined && detail !== null && detail !== false;
@@ -400,7 +406,7 @@ function Row<Row>({
       role="row"
       aria-rowindex={index + 2}
       aria-selected={selection ? isSelected : undefined}
-      aria-expanded={rowDetail ? open : undefined}
+      aria-expanded={rowDetail && (toggles || !onRowToggle) ? open : undefined}
       className={tableStyles.row[density]}
       {...(isSelected || open ? { 'data-selected': '' } : {})}
     >
@@ -417,8 +423,8 @@ function Row<Row>({
               ? undefined
               : href !== undefined
                 ? { href, render: rowRender?.(row) }
-                : onRowToggle
-                  ? { onClick: () => onRowToggle(row), expanded: open }
+                : toggles
+                  ? { onClick: () => onRowToggle?.(row), expanded: open }
                   : undefined
           }
         />
@@ -442,7 +448,14 @@ function Row<Row>({
 
 type RowsProps<Row> = Pick<
   TableProps<Row>,
-  'columns' | 'rows' | 'rowKey' | 'rowHref' | 'rowRender' | 'rowDetail' | 'onRowToggle'
+  | 'columns'
+  | 'rows'
+  | 'rowKey'
+  | 'rowHref'
+  | 'rowRender'
+  | 'rowDetail'
+  | 'onRowToggle'
+  | 'rowToggles'
 > & {
   density: TableDensity;
   selection?: Selection;
@@ -458,6 +471,7 @@ function VirtualRows<Row>({
   rowHref,
   rowRender,
   onRowToggle,
+  rowToggles,
   rowDetail,
   density,
   selection,
@@ -493,6 +507,7 @@ function VirtualRows<Row>({
             rowHref={rowHref}
             rowRender={rowRender}
             onRowToggle={onRowToggle}
+            rowToggles={rowToggles}
             rowDetail={rowDetail}
             density={density}
             index={item.index}
@@ -518,6 +533,7 @@ export function Table<Row>({
   rowHref,
   rowRender,
   onRowToggle,
+  rowToggles,
   rowDetail,
   loading,
   empty,
@@ -660,6 +676,7 @@ export function Table<Row>({
         rowHref={rowHref}
         rowRender={rowRender}
         onRowToggle={onRowToggle}
+        rowToggles={rowToggles}
         rowDetail={rowDetail}
         density={density}
         selection={selection}
@@ -676,6 +693,7 @@ export function Table<Row>({
             rowHref={rowHref}
             rowRender={rowRender}
             onRowToggle={onRowToggle}
+            rowToggles={rowToggles}
             rowDetail={rowDetail}
             density={density}
             index={index}
