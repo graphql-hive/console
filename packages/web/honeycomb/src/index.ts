@@ -138,6 +138,27 @@ export {
   type ChecksBlockProps,
 } from './components/blocks/checks/checks-block';
 export { CheckApproval, type CheckApprovalProps } from './components/blocks/checks/check-approval';
+export {
+  BreakingChangeRule,
+  type BreakingChangeFormula,
+  type BreakingChangeRuleProps,
+  type BreakingChangeRuleValue,
+} from './components/blocks/check-rules/breaking-change-rule';
+export {
+  DangerousChangeRule,
+  type DangerousChangeRuleProps,
+} from './components/blocks/check-rules/dangerous-change-rule';
+export {
+  CompositionRule,
+  type CompositionRuleProps,
+  type CompositionRuleRow,
+} from './components/blocks/check-rules/composition-rule';
+export {
+  RulesElsewhere,
+  type RuleElsewhere,
+  type RulesElsewhereProps,
+} from './components/blocks/check-rules/rules-elsewhere';
+export type { RuleSave } from './components/blocks/check-rules/save-row';
 export { CheckedBefore, type CheckedBeforeProps } from './components/blocks/history/checked-before';
 export {
   FileChanges,

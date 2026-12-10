@@ -21,6 +21,7 @@ import { NotHere } from '../components/layouts/not-here/not-here';
 import { PageWide } from '../components/layouts/page/page';
 import type { SidebarEntry } from '../components/navigation/sidebar/sidebar';
 import { defaultGraph, type CdnGateway } from '../fixtures/cdn';
+import { checkRulesPage } from '../fixtures/check-rules';
 import { versionSceneOf, type VersionTab } from '../fixtures/history';
 import { notHereText, toastLabels } from '../fixtures/labels';
 import { sidebars, withCurrent } from '../fixtures/navigation';
@@ -59,6 +60,7 @@ import { Report } from '../screens/project/upgrade-report/upgrade-report.preview
 import { Cdn } from '../screens/target/cdn/cdn.preview';
 import { Check } from '../screens/target/checks/check.preview';
 import { Checks } from '../screens/target/checks/checks.preview';
+import { CheckRules } from '../screens/target/checks/rules.preview';
 import { Contracts } from '../screens/target/contracts/contracts.preview';
 import { Version as HistoryVersion } from '../screens/target/history/version.preview';
 import { Versions as HistoryVersions } from '../screens/target/history/versions.preview';
@@ -132,6 +134,7 @@ const schemaNotificationsPath = (target: string) =>
 const cdnPath = (target: string) => `${projectPath}/targets/${target}/cdn`;
 const checksPath = (target: string) => `${projectPath}/targets/${target}/checks`;
 const checkPath = (target: string, id: string) => `${checksPath(target)}/${id}`;
+const checkRulesPath = (target: string) => `${checksPath(target)}/rules`;
 
 // The pages under the target Sidebar's Schema item that have a screen so far.
 const schemaPages: Record<string, (target: string) => string> = {
@@ -143,9 +146,10 @@ const schemaPages: Record<string, (target: string) => string> = {
   CDN: cdnPath,
 };
 
-// The same for the Checks item. Rules has no screen yet.
+// The same for the Checks item.
 const checksPages: Record<string, (target: string) => string> = {
   Checks: checksPath,
+  Rules: checkRulesPath,
 };
 
 const targetPages: Record<string, Record<string, (target: string) => string>> = {
@@ -265,9 +269,11 @@ function TargetLayout(): ReactElement {
     ? { section: 'Schema', page: schemaPage }
     : pathname.startsWith(schemaPath(targetId))
       ? { section: 'Schema', page: 'Schema' }
-      : pathname.startsWith(checksPath(targetId))
-        ? { section: 'Checks', page: 'Checks' }
-        : { section: 'Overview' };
+      : pathname.startsWith(checkRulesPath(targetId))
+        ? { section: 'Checks', page: 'Rules' }
+        : pathname.startsWith(checksPath(targetId))
+          ? { section: 'Checks', page: 'Checks' }
+          : { section: 'Overview' };
   const here = withCurrent(sidebars.target, location.section, location.page);
   const nowhere: Pick<SidebarEntry, 'onClick'> = { onClick: event => event.preventDefault() };
   const wireTarget = (entry: SidebarEntry): SidebarEntry => {
@@ -303,7 +309,7 @@ function TargetLayout(): ReactElement {
               to.section === 'Schema'
                 ? (schemaPages[to.page ?? ''] ?? schemaPath)(targetId)
                 : to.section === 'Checks'
-                  ? checksPath(targetId)
+                  ? (checksPages[to.page ?? ''] ?? checksPath)(targetId)
                   : targetPath(targetId),
           }),
       }}
@@ -699,6 +705,25 @@ function ChecksLeaf({ at }: { at: At }): ReactElement {
         })
       }
       checkLink={id => link(checkPath(targetId, id))}
+      rulesLink={link(checkRulesPath(targetId))}
+    />
+  );
+}
+
+function CheckRulesLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
+  const pages: Record<string, string> = {
+    [checkRulesPage.composition.link]: compositionPath,
+    [checkRulesPage.elsewhere.policy.link]: inProject({ section: 'Policy' }),
+    [checkRulesPage.elsewhere.contracts.link]: contractsPath(targetId),
+  };
+  return (
+    <CheckRules
+      state={failedOrLoading(at)}
+      project="federation"
+      linkTo={label => (pages[label] ? link(pages[label]) : undefined)}
+      onOpenReport={() => void navigate({ to: reportPath })}
     />
   );
 }
@@ -732,6 +757,7 @@ function CheckLeaf({ at }: { at: At }): ReactElement {
       graph={search.graph}
       onGraphChange={graph => go({ graph })}
       backLink={link(checksPath(targetId))}
+      rulesLink={link(checkRulesPath(targetId))}
       schemaLink={coordinate => ({
         ...link(typePath(targetId, coordinate.split('.')[0]!)),
       })}
@@ -880,6 +906,7 @@ const targetTree = targetRoute.addChildren([
   leaf('/history', HistoryVersionsLeaf, targetRoute),
   leaf('/history/$versionId', HistoryVersionLeaf, targetRoute),
   leaf('/checks', ChecksLeaf, targetRoute),
+  leaf('/checks/rules', CheckRulesLeaf, targetRoute),
   leaf('/checks/$checkId', CheckLeaf, targetRoute),
   leaf('/contracts', ContractsLeaf, targetRoute),
   leaf('/notifications', SchemaNotificationsLeaf, targetRoute),
