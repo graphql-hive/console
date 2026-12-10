@@ -641,13 +641,10 @@ export class RegistryChecks {
               schemaCoordinate: `${change.breakingChangeSchemaCoordinate}!`,
             });
 
-            if (
-              advancedNullabilityTotalRequests[`${change.breakingChangeSchemaCoordinate}!`] >=
-              totalRequests
-            ) {
-              // All requests for this coordinate provide the value for the coordinate. So moving to non-null is allowed.
-              isBreaking = false;
-            }
+            const providedRequests =
+              advancedNullabilityTotalRequests[`${change.breakingChangeSchemaCoordinate}!`] ?? 0;
+            isBreaking =
+              totalRequests - providedRequests >= Math.max(settings.requestCountThreshold, 1);
           }
 
           if (isBreaking) {
