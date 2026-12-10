@@ -23,8 +23,6 @@ describe('isSchemaChangeUsageTracked', () => {
     [ChangeType.TypeRemoved, 'Currency', 'Currency'],
     // The name stays, so no field change carries its usage.
     [ChangeType.TypeKindChanged, 'Status', 'Status'],
-    // An input field that did not exist yet cannot have been sent.
-    [ChangeType.InputFieldAdded, 'ProductFilter.region', 'ProductFilter'],
     // Fragment type conditions are not collected.
     [ChangeType.UnionMemberRemoved, 'SearchResult', 'SearchResult'],
     [ChangeType.ObjectTypeInterfaceRemoved, 'Dog', 'Dog'],

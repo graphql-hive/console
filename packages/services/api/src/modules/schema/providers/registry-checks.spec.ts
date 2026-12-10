@@ -95,6 +95,17 @@ const withDefaultedArgument = /* GraphQL */ `
   }
 `;
 
+const withInputType = (field: string) => /* GraphQL */ `
+  type Query {
+    users(filter: UserFilter): [String]
+  }
+
+  input UserFilter {
+    name: String
+    ${field}
+  }
+`;
+
 const withRequiredArgument = /* GraphQL */ `
   type Query {
     users(limit: Int, region: String!): [String]
@@ -148,6 +159,17 @@ describe('RegistryChecks.diff', () => {
           safe: null,
         },
       });
+
+      await expect(
+        diff(createRegistryChecks({}), {
+          existingSdl: withInputType(''),
+          incomingSdl: withInputType('region: String = "eu"'),
+          failDangerousChangeTypes: ['INPUT_FIELD_ADDED'],
+        }),
+      ).resolves.toMatchObject({
+        status: 'completed',
+        result: { breaking: [{ type: 'INPUT_FIELD_ADDED', isSafeBasedOnUsage: true }] },
+      });
     });
 
     test('fails when operations request the field', async () => {
@@ -161,6 +183,17 @@ describe('RegistryChecks.diff', () => {
         reason: {
           breaking: [{ type: 'FIELD_ARGUMENT_ADDED', isSafeBasedOnUsage: false }],
         },
+      });
+
+      await expect(
+        diff(createRegistryChecks({ UserFilter: 10 }), {
+          existingSdl: withInputType(''),
+          incomingSdl: withInputType('region: String = "eu"'),
+          failDangerousChangeTypes: ['INPUT_FIELD_ADDED'],
+        }),
+      ).resolves.toMatchObject({
+        status: 'failed',
+        reason: { breaking: [{ type: 'INPUT_FIELD_ADDED', isSafeBasedOnUsage: false }] },
       });
     });
 
