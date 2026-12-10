@@ -61,6 +61,12 @@ export class ServiceDeployment {
        */
       exposesMetrics?: boolean;
       replicas?: number;
+      /**
+       * Pods created above `replicas` during a rollout (defaults to `replicas`, all at once).
+       * Lower it for pods with large memory requests, so a rollout does not need room for all new
+       * pods next to the old ones.
+       */
+      maxSurge?: number;
       pdb?: boolean | { minAvailable?: number };
       autoScaling?: {
         minReplicas?: number;
@@ -308,7 +314,7 @@ export class ServiceDeployment {
             strategy: {
               type: 'RollingUpdate',
               rollingUpdate: {
-                maxSurge: this.options.replicas ?? 1,
+                maxSurge: this.options.maxSurge ?? this.options.replicas ?? 1,
                 maxUnavailable: 0,
               },
             },

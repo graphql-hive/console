@@ -8,6 +8,7 @@ import {
   type ErrorResultEvent,
 } from '../src/composition-worker';
 import type { env } from '../src/environment';
+import { setNativeCompositionMemoryLimit } from '../src/lib/compose';
 
 type PostedEvent = CompositionResultEvent | ErrorResultEvent;
 
@@ -33,9 +34,9 @@ createCompositionWorker({
   port: port as unknown as MessagePort,
   env: {
     encryptionSecret: 'secret',
-    compositionWorker: { trackMemoryUsage: false },
     timings: { schemaExternalCompositionTimeout: 1_000 },
     transformExternalSupergraphToPublicSdl: false,
+    compositionWorker: { count: 1, maxOldGenerationSizeMb: 512, maxWasmMemoryMb: 1024 },
   } as typeof env,
 });
 
@@ -113,4 +114,53 @@ test('a federation composition reports its composition duration', async () => {
       },
     },
   });
+});
+
+/** A native federation composition of one subgraph with `types` types of 20 fields each. */
+function nativeFederation(types = 1): CompositionEvent['data'] {
+  const fields = Array.from({ length: 20 }, (_, i) => `field${i}: String`).join(' ');
+  const sdl = [
+    'extend schema @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key"])',
+    ...Array.from({ length: types }, (_, i) => `type T${i} { ${fields} }`),
+    `type Query { ${Array.from({ length: types }, (_, i) => `t${i}: T${i}`).join(' ')} }`,
+  ].join('\n');
+  return {
+    type: 'federation',
+    args: {
+      schemas: [{ raw: sdl, source: 'large', url: null }],
+      external: null,
+      native: true,
+      contracts: undefined,
+    },
+  };
+}
+
+test('a composition reports the memory of the worker', async () => {
+  const event = await compose(nativeFederation());
+  expect(event.ctx).toMatchObject({
+    heapPeakBytes: expect.any(Number),
+    wasmMemoryBytes: expect.any(Number),
+  });
+});
+
+test('a native composition beyond the WebAssembly memory limit fails with ERR_WASM_MEMORY_LIMIT', async () => {
+  const before = (await compose(nativeFederation())).ctx?.wasmMemoryBytes;
+  expect(before).toEqual(expect.any(Number));
+  try {
+    // No room to grow: any composition that needs more memory than the instance holds fails.
+    setNativeCompositionMemoryLimit(before!);
+    await expect(compose(nativeFederation(5_000))).resolves.toMatchObject({
+      event: 'error',
+      code: 'ERR_WASM_MEMORY_LIMIT',
+      ctx: { wasmTrapped: true },
+    });
+  } finally {
+    setNativeCompositionMemoryLimit(null);
+  }
+  const after = await compose(nativeFederation(5_000));
+  expect(after).toMatchObject({
+    event: 'compositionResult',
+    data: { result: { errors: [] } },
+  });
+  expect(after.ctx?.wasmTrapped).toBeUndefined();
 });

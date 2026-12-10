@@ -13,6 +13,7 @@ import {
 } from '@theguild/federation-composition';
 import type { ExternalComposition } from '../types';
 import { toValidationError } from './errors';
+import { isMemoryLimitError } from './memory-limit';
 import { parseSdl } from './parse-sdl';
 
 interface BrokerPayload {
@@ -107,17 +108,10 @@ export function composeFederationV1(
     };
   }
 
-  const sdl = printSchema(result.schema);
-
-  return {
-    type: 'success',
-    result: {
-      sdl,
-      sdlDocumentNode: parseSdl(sdl),
-      supergraph: result.supergraphSdl,
-      supergraphDocumentNode: parseSdl(result.supergraphSdl),
-    },
-  };
+  return successWithLazyDocumentNodes({
+    supergraph: result.supergraphSdl,
+    sdl: printSchema(result.schema),
+  });
 }
 
 export type SubgraphInput = {
@@ -126,26 +120,74 @@ export type SubgraphInput = {
   url: string | undefined;
 };
 
-type NapiComposition = typeof import('@graphql-hive/federation-composition-napi');
-type NapiCompositionResult = import('@graphql-hive/federation-composition-napi').CompositionResult;
+type NativeComposition = typeof import('@graphql-hive/federation-composition-wasm');
+type NativeCompositionResult =
+  import('@graphql-hive/federation-composition-wasm').CompositionResult;
 
-let napiComposition: Promise<NapiComposition> | undefined;
+let nativeComposition: Promise<NativeComposition> | undefined;
+/** The module once loaded, to read its memory without loading it. */
+let loadedNativeComposition: NativeComposition | undefined;
+let nativeCompositionMemoryLimitBytes: number | null = null;
 
-/**
- * Loaded on first use only: the addon throws on import where its platform binary is missing,
- * which must not take down the service for requests that do not use native composition.
- */
-function loadNapiComposition() {
-  napiComposition ??= import('@graphql-hive/federation-composition-napi').catch(error => {
-    napiComposition = undefined;
-    throw error;
-  });
-  return napiComposition;
+/** Loaded on first use only: threads that never compose natively skip instantiating the module. */
+function loadNativeComposition() {
+  nativeComposition ??= import('@graphql-hive/federation-composition-wasm').then(
+    module => {
+      module.setMemoryLimit(nativeCompositionMemoryLimitBytes);
+      loadedNativeComposition = module;
+      return module;
+    },
+    error => {
+      nativeComposition = undefined;
+      throw error;
+    },
+  );
+  return nativeComposition;
 }
 
 /**
- * Native Federation v2 composition through `@graphql-hive/federation-composition-napi`, the Rust port of
- * `@theguild/federation-composition`. Composes the supergraph and its contracts in one go.
+ * Limits the WebAssembly memory of native composition in this thread to `bytes`, or removes the
+ * limit (`null`). Each worker thread has its own WebAssembly instance, and so its own limit. A
+ * composition beyond it throws an error with `code: "ERR_WASM_MEMORY_LIMIT"`.
+ */
+export function setNativeCompositionMemoryLimit(bytes: number | null) {
+  nativeCompositionMemoryLimitBytes = bytes;
+  loadedNativeComposition?.setMemoryLimit(bytes);
+}
+
+/**
+ * The WebAssembly memory of native composition in this thread, in bytes, or `null` if this thread
+ * has not composed natively. WebAssembly memory never shrinks, so it is the most this thread's
+ * instance has held so far.
+ */
+export function nativeCompositionMemoryBytes(): number | null {
+  return loadedNativeComposition?.memoryUsage() ?? null;
+}
+
+let nativeCompositionTrapped = false;
+
+/**
+ * Whether a native composition trapped the WebAssembly instance (a Rust panic, or the memory
+ * limit) since the last call. The package then loads a fresh instance, but the trapped one is not
+ * reliably freed, and its memory is not in `nativeCompositionMemoryBytes`. The worker is replaced.
+ */
+export function takeNativeCompositionTrapped(): boolean {
+  const trapped = nativeCompositionTrapped;
+  nativeCompositionTrapped = false;
+  return trapped;
+}
+
+/** A trap, or the error the package throws for one (with the trap as its `cause`). */
+function isWebAssemblyTrap(error: unknown): boolean {
+  return (
+    error instanceof WebAssembly.RuntimeError ||
+    (error instanceof Error && error.cause instanceof WebAssembly.RuntimeError)
+  );
+}
+
+/**
+ * Native Federation v2 composition through `@graphql-hive/federation-composition-wasm`, the Rust
+ * port of `@theguild/federation-composition` compiled to WebAssembly. Composes the supergraph and its contracts in one go.
  * Contracts are derived from the composed supergraph state instead of being composed from scratch.
  */
 export async function composeFederationV2(
@@ -157,12 +199,12 @@ export async function composeFederationV2(
   contracts: Array<ComposerMethodResult>;
 }> {
   logger?.debug(
-    'Compose subgraphs using napi federation v2. (subgraphs=%o, contracts=%s)',
+    'Compose subgraphs using native federation v2. (subgraphs=%o, contracts=%s)',
     subgraphs.map(s => s.name),
     contracts.length,
   );
   try {
-    const { composeServicesWithContracts } = await loadNapiComposition();
+    const { composeServicesWithContracts } = await loadNativeComposition();
     const result = composeServicesWithContracts(
       subgraphs.map(subgraph => ({
         name: subgraph.name,
@@ -179,26 +221,34 @@ export async function composeFederationV2(
     );
     try {
       return {
-        supergraph: napiToComposerMethodResult(result.supergraph, logger),
-        contracts: result.contracts.map(contract => napiToComposerMethodResult(contract, logger)),
+        supergraph: toComposerMethodResult(result.supergraph, logger),
+        contracts: result.contracts.map(contract => toComposerMethodResult(contract, logger)),
       };
     } finally {
-      // The SDLs are read above. Free the native memory now: V8 does not account for it,
+      // The SDLs are read above. Free the WebAssembly memory now: V8 does not account for it,
       // so it would otherwise stay allocated until a GC happens to collect the results.
       result.dispose();
     }
   } catch (error) {
+    if (isWebAssemblyTrap(error)) {
+      nativeCompositionTrapped = true;
+    }
+    // Fails the task, so the scheduler replaces the worker and the user gets "Composition
+    // exceeded resource limits" instead of an unexpected error.
+    if (isMemoryLimitError(error)) {
+      throw error;
+    }
     const failure = unexpectedCompositionFailure(error, logger);
     return { supergraph: failure, contracts: contracts.map(() => failure) };
   }
 }
 
-function napiToComposerMethodResult(
-  result: NapiCompositionResult,
+function toComposerMethodResult(
+  result: NativeCompositionResult,
   logger: ServiceLogger | undefined,
 ): ComposerMethodResult {
   if (result.errors) {
-    logger?.debug('Napi composition failed with composition errors.');
+    logger?.debug('Native composition failed with composition errors.');
     return {
       type: 'failure',
       result: {
@@ -214,13 +264,27 @@ function napiToComposerMethodResult(
     };
   }
 
-  logger?.debug('Napi composition succeeded.');
+  logger?.debug('Native composition succeeded.');
 
   // `publicSdl` is computed when first read, and throws where upstream throws.
   // Callers catch that through `composeFederationV2`.
-  const sdl = result.publicSdl;
+  return successWithLazyDocumentNodes({ supergraph: result.supergraphSdl, sdl: result.publicSdl });
+}
 
-  const supergraph = result.supergraphSdl;
+/**
+ * A successful composition whose ASTs are parsed when first read. For large supergraphs each AST
+ * is up to hundreds of MB, and most are never read: the supergraph only needs
+ * `supergraphDocumentNode` (tags and link imports), and a contract only needs either when it removes
+ * unreachable types. Parsing all of them eagerly pushed compositions past the worker's heap limit
+ * (ERR_WORKER_OUT_OF_MEMORY).
+ *
+ * Only for SDL from our own composition: a syntax error would throw when an AST is read.
+ */
+function successWithLazyDocumentNodes(args: {
+  supergraph: string;
+  sdl: string;
+}): ComposerMethodResultSuccess {
+  const { supergraph, sdl } = args;
   let supergraphDocumentNode: DocumentNode | undefined;
   let sdlDocumentNode: DocumentNode | undefined;
 
@@ -229,10 +293,6 @@ function napiToComposerMethodResult(
     result: {
       supergraph,
       sdl,
-      // The ASTs are parsed when first read. For large supergraphs each is up to hundreds of MB,
-      // and most are never read: contracts use only the SDLs, the supergraph only
-      // `supergraphDocumentNode`. Parsing all of them eagerly pushed compositions past the
-      // worker's heap limit (ERR_WORKER_OUT_OF_MEMORY).
       get supergraphDocumentNode() {
         return (supergraphDocumentNode ??= parseSdl(supergraph));
       },
@@ -356,6 +416,7 @@ export async function composeExternalFederation(args: {
 
     const supergraph = parseResult.data.result.supergraph;
     let sdl = parseResult.data.result.sdl;
+    // Parsed eagerly, unlike our own compositions: parsing validates the SDL the service returned.
     try {
       const supergraphDocumentNode = parseSdl(supergraph);
 
