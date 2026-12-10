@@ -99,6 +99,21 @@ export {
 } from './components/blocks/composition/composition-version';
 export { ConfirmForm, type ConfirmFormProps } from './components/forms/confirm-form/confirm-form';
 export {
+  ContractForm,
+  type ContractFormProps,
+} from './components/forms/contract-form/contract-form';
+export { TagsField, type TagsFieldProps } from './components/forms/tags-field/tags-field';
+export {
+  ContractsBlock,
+  type ContractRow,
+  type ContractsBlockLabels,
+  type ContractsBlockProps,
+} from './components/blocks/contracts/contracts-block';
+export {
+  BaseSchemaEditor,
+  type BaseSchemaEditorProps,
+} from './components/blocks/schema/base-schema-editor';
+export {
   CreateOrganizationForm,
   type CreateOrganizationFormProps,
 } from './components/blocks/organization-entry/create-organization-form';

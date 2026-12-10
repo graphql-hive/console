@@ -54,6 +54,7 @@ import { Overview as ProjectOverview } from '../screens/project/overview/overvie
 import { Policy as ProjectPolicy } from '../screens/project/policy/policy.preview';
 import { Settings as ProjectSettings } from '../screens/project/settings/settings.preview';
 import { Report } from '../screens/project/upgrade-report/upgrade-report.preview';
+import { Contracts } from '../screens/target/contracts/contracts.preview';
 import { Version as HistoryVersion } from '../screens/target/history/version.preview';
 import { Versions as HistoryVersions } from '../screens/target/history/versions.preview';
 import { Overview as TargetOverview } from '../screens/target/overview/overview.preview';
@@ -119,6 +120,15 @@ const historyPath = (target: string) => `${projectPath}/targets/${target}/histor
 const versionPath = (target: string, version: string) => `${historyPath(target)}/${version}`;
 const proposalsPath = (target: string) => `${projectPath}/targets/${target}/proposals`;
 const proposalPath = (target: string, id: string) => `${proposalsPath(target)}/${id}`;
+const contractsPath = (target: string) => `${projectPath}/targets/${target}/contracts`;
+
+// The pages under the target Sidebar's Schema item that have a screen so far.
+const schemaPages: Record<string, (target: string) => string> = {
+  Schema: schemaPath,
+  Proposals: proposalsPath,
+  History: historyPath,
+  Contracts: contractsPath,
+};
 
 /** Stands in for a query: nothing to wait for, a wait, or a wait that ends in a failure. */
 async function arrive(load: Load): Promise<void> {
@@ -225,13 +235,14 @@ function TargetLayout(): ReactElement {
   const { admin } = rootRoute.useRouteContext();
   const { targetId = '' } = useParams({ strict: false });
   const pathname = useRouterState({ select: state => state.location.pathname });
-  const location: Location = pathname.startsWith(historyPath(targetId))
-    ? { section: 'Schema', page: 'History' }
-    : pathname.startsWith(proposalsPath(targetId))
-      ? { section: 'Schema', page: 'Proposals' }
-      : pathname.startsWith(schemaPath(targetId))
-        ? { section: 'Schema', page: 'Schema' }
-        : { section: 'Overview' };
+  const schemaPage = Object.keys(schemaPages).find(
+    page => page !== 'Schema' && pathname.startsWith(schemaPages[page]!(targetId)),
+  );
+  const location: Location = schemaPage
+    ? { section: 'Schema', page: schemaPage }
+    : pathname.startsWith(schemaPath(targetId))
+      ? { section: 'Schema', page: 'Schema' }
+      : { section: 'Overview' };
   const here = withCurrent(sidebars.target, location.section, location.page);
   const nowhere: Pick<SidebarEntry, 'onClick'> = { onClick: event => event.preventDefault() };
   const wireTarget = (entry: SidebarEntry): SidebarEntry =>
@@ -241,15 +252,10 @@ function TargetLayout(): ReactElement {
         ? {
             ...entry,
             ...link(schemaPath(targetId)),
-            pages: entry.pages?.map(page =>
-              page.label === 'Schema'
-                ? { ...page, ...link(schemaPath(targetId)) }
-                : page.label === 'History'
-                  ? { ...page, ...link(historyPath(targetId)) }
-                  : page.label === 'Proposals'
-                    ? { ...page, ...link(proposalsPath(targetId)) }
-                    : { ...page, ...nowhere },
-            ),
+            pages: entry.pages?.map(page => {
+              const path = schemaPages[page.label];
+              return path ? { ...page, ...link(path(targetId)) } : { ...page, ...nowhere };
+            }),
           }
         : { ...entry, ...nowhere };
 
@@ -266,11 +272,7 @@ function TargetLayout(): ReactElement {
           void navigate({
             to:
               to.section === 'Schema'
-                ? to.page === 'History'
-                  ? historyPath(targetId)
-                  : to.page === 'Proposals'
-                    ? proposalsPath(targetId)
-                    : schemaPath(targetId)
+                ? (schemaPages[to.page ?? ''] ?? schemaPath)(targetId)
                 : targetPath(targetId),
           }),
       }}
@@ -710,6 +712,10 @@ function EditProposalLeaf({ at }: { at: At }): ReactElement {
   );
 }
 
+function ContractsLeaf({ at }: { at: At }): ReactElement {
+  return <Contracts state={failedOrLoading(at)} />;
+}
+
 const targetTree = targetRoute.addChildren([
   leaf('/overview', TargetOverviewLeaf, targetRoute),
   leaf('/schema', SchemaOverviewLeaf, targetRoute),
@@ -717,6 +723,7 @@ const targetTree = targetRoute.addChildren([
   leaf('/schema/$typeName', SchemaTypeLeaf, targetRoute),
   leaf('/history', HistoryVersionsLeaf, targetRoute),
   leaf('/history/$versionId', HistoryVersionLeaf, targetRoute),
+  leaf('/contracts', ContractsLeaf, targetRoute),
   leaf('/proposals', ProposalsLeaf, targetRoute),
   leaf('/proposals/new', NewProposalLeaf, targetRoute),
   leaf('/proposals/$proposalId', ProposalLeaf, targetRoute),

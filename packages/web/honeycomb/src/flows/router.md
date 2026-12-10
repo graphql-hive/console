@@ -48,6 +48,8 @@ can't be linked to. `startAt` sets the address it opens on.
 - Propose a change opens the editor at `/proposals/new`. Give it a title and change a schema, and
   Create draft lands on a draft with a toast. Edit on a proposal opens the same editor at
   `/proposals/<id>/edit`; Save and check and Discard both go back to the proposal.
+- Schema › Contracts opens the target's contracts at `/contracts`. New contract and a row's Edit
+  open the sheet; a row's Delete confirms first. Connect a gateway goes nowhere until CDN is built.
 - On the project's Settings, delete the project: it lands on Projects with a toast.
 - Activity, Access Tokens and the Settings pages are on Page / Article; the rest are on Page / Wide.
   Collapse the Sidebar and move between them: the content moves over on both.
@@ -64,9 +66,9 @@ can't be linked to. `startAt` sets the address it opens on.
 
 - The fixtures hold one project, one channel and one ticket, so every row opens the same one. The
   Header still names the fixture shell's own project.
-- A target has its Overview, its Schema overview, its type pages, the SDL view, History and
-  Proposals and nothing else yet, so the rest of its Sidebar goes nowhere. A version Figma draws no
-  page for opens the live version's page, and the version rows on the target's Overview still go
+- A target has its Overview, its Schema overview, its type pages, the SDL view, History, Proposals
+  and Contracts and nothing else yet, so the rest of its Sidebar goes nowhere. A version Figma draws
+  no page for opens the live version's page, and the version rows on the target's Overview still go
   nowhere. Any target the fixtures don't know opens as one created a moment ago, though its Schema
   still shows the fixture schema. The filters and the rail's view carry from one type to the next,
   but start again between the overview and a type, since the screen holds them and not the address.
