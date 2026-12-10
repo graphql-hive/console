@@ -335,6 +335,7 @@ export const FieldArgumentTypeChangedModel = implement<FieldArgumentTypeChangedC
     oldArgumentType: z.string(),
     newArgumentType: z.string(),
     isSafeArgumentTypeChange: z.boolean(),
+    newDefaultValue: z.optional(z.string()),
   }),
 });
 
@@ -1067,6 +1068,7 @@ export const InputFieldTypeChangedModel = implement<InputFieldTypeChangedChange>
     oldInputFieldType: z.string(),
     newInputFieldType: z.string(),
     isInputFieldTypeChangeSafe: z.boolean(),
+    newDefaultValue: z.optional(z.string()),
   }),
 });
 

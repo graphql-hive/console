@@ -260,7 +260,7 @@ describe('RegistryChecks.diff', () => {
     `;
     const existingSdl = sdl('String', 'String');
 
-    test('fails when the requests that omit it reach the threshold', async () => {
+    test('fails when the requests that omit it, or pass null when it has a default value, reach the threshold', async () => {
       await expect(
         diff(
           createRegistryChecks({ CreateOrderInput: 15, 'CreateOrderInput.note!': 5 }, [
@@ -290,6 +290,76 @@ describe('RegistryChecks.diff', () => {
                 topAffectedOperations: [{ hash: 'without-note' }],
                 topAffectedClients: [{ name: 'ios' }],
               },
+            },
+          ],
+        },
+      });
+
+      await expect(
+        diff(
+          createRegistryChecks({
+            CreateOrderInput: 15,
+            'CreateOrderInput.note': 5,
+            'CreateOrderInput.note!': 5,
+          }),
+          {
+            existingSdl: sdl('String = "x"', 'String'),
+            incomingSdl: sdl('String! = "x"', 'String'),
+          },
+        ),
+      ).resolves.toMatchObject({
+        status: 'completed',
+        result: {
+          breaking: [{ type: 'INPUT_FIELD_TYPE_CHANGED', isSafeBasedOnUsage: true }],
+        },
+      });
+
+      await expect(
+        diff(
+          createRegistryChecks(
+            {
+              'Query.createOrder': 15,
+              'Query.createOrder.channel': 5,
+              'Query.createOrder.channel!': 3,
+            },
+            [
+              {
+                hash: 'without-channel',
+                name: 'WithoutChannel',
+                client: 'web',
+                coordinates: ['Query.createOrder'],
+              },
+              {
+                hash: 'null-channel',
+                name: 'NullChannel',
+                client: 'ios',
+                coordinates: ['Query.createOrder', 'Query.createOrder.channel'],
+              },
+              {
+                hash: 'with-channel',
+                name: 'WithChannel',
+                client: 'android',
+                coordinates: [
+                  'Query.createOrder',
+                  'Query.createOrder.channel',
+                  'Query.createOrder.channel!',
+                ],
+              },
+            ],
+          ),
+          {
+            existingSdl: sdl('String', 'String = "web"'),
+            incomingSdl: sdl('String', 'String! = "web"'),
+          },
+        ),
+      ).resolves.toMatchObject({
+        status: 'failed',
+        reason: {
+          breaking: [
+            {
+              type: 'FIELD_ARGUMENT_TYPE_CHANGED',
+              isSafeBasedOnUsage: false,
+              usageStatistics: { topAffectedOperations: [{ hash: 'null-channel' }] },
             },
           ],
         },

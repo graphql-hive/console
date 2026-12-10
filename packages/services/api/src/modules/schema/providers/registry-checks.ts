@@ -590,7 +590,7 @@ export class RegistryChecks {
           }
 
           let checkCoordinate = change.breakingChangeSchemaCoordinate;
-          if (isNullToRequiredArgumentChange(change)) {
+          if (isNullToRequiredArgumentChange(change) && breaksOperationsThatOmitIt(change)) {
             /**
              * It's necessary to check the parent field in this case because an argument is included in the
              * usage report's list of coordinates _only if it's in the operation_. E.g. For a schema:
@@ -614,7 +614,10 @@ export class RegistryChecks {
               .split('.')
               .slice(0, 2)
               .join('.');
-          } else if (isNullToRequiredInputFieldChange(change)) {
+          } else if (
+            isNullToRequiredInputFieldChange(change) &&
+            breaksOperationsThatOmitIt(change)
+          ) {
             // The usage-ingestor adds the input type for every operation that uses one of its fields (preprocessOperation).
             checkCoordinate = change.breakingChangeSchemaCoordinate.split('.')[0];
           }
@@ -1115,6 +1118,10 @@ function compareAlphaNumeric(a: string, b: string) {
 
 function requiresAdvancedNullabilityCheck(change: SchemaChangeType) {
   return isNullToRequiredInputFieldChange(change) || isNullToRequiredArgumentChange(change);
+}
+
+function breaksOperationsThatOmitIt(change: SchemaChangeType) {
+  return change.meta.newDefaultValue === undefined;
 }
 
 function isNullToRequiredInputFieldChange(change: SchemaChangeType) {

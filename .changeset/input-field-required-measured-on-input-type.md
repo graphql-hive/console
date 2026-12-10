@@ -2,11 +2,25 @@
 'hive': patch
 ---
 
-Conditional breaking changes measure an input field made required (for example `String` to
-`String!`) by the usage of its input type. Usage was looked up on the input field itself, so
-operations that pass the input type without setting the field were not counted and the change was
-marked safe based on usage.
+Fix how conditional breaking changes measure an argument or input field made required (for example
+`String` to `String!`).
 
-The affected operations and clients shown for an argument or input field made required now come
-from its field or input type, so they include the operations that omit the argument or input field
-and leave out the operations that set it, matching the per-target request counts.
+An input field without a default value is now measured by the usage of its input type. Usage was
+looked up on the input field itself, so operations that use the input type without setting the
+field were not counted, and the change could be marked safe based on usage while those operations
+would fail.
+
+An argument or input field with a default value is measured by its own usage, and only the
+operations that pass `null` for it are counted, because the default value applies when it is
+omitted. An argument with a default value was measured by the usage of its field, so operations that
+omit the argument were counted, and the change could be marked breaking while those operations keep
+working.
+
+The affected operations and clients listed for the change are now the ones that fail: those that
+pass `null` for the argument or input field, or omit it when it has no default value. They were the
+operations that set it, including those that pass a value and keep working.
+
+The `meta` of `FIELD_ARGUMENT_TYPE_CHANGED` and `INPUT_FIELD_TYPE_CHANGED` changes, for example in
+webhook payloads, now includes `newDefaultValue` when the argument or input field has a default
+value. The change id is derived from `meta`, so such a change approved before this release needs to
+be approved again in later schema checks.
