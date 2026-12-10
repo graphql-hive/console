@@ -74,7 +74,7 @@ export const WEBHOOK_PAYLOAD_EXAMPLES: WebhookPayloadExample[] = [
           type: 'FIELD_REMOVED',
           approvalMetadata: null,
           criticality: 'BREAKING',
-          message: "Field 'legacyId' was removed from object type 'User'",
+          message: "Object field 'User.legacyId' was removed",
           meta: {
             typeName: 'User',
             removedFieldName: 'legacyId',
@@ -94,7 +94,7 @@ export const WEBHOOK_PAYLOAD_EXAMPLES: WebhookPayloadExample[] = [
           type: 'ENUM_VALUE_ADDED',
           approvalMetadata: null,
           criticality: 'DANGEROUS',
-          message: "Enum value 'AUDITOR' was added to enum 'Role'",
+          message: "Enum value 'Role.AUDITOR' was added",
           meta: {
             enumName: 'Role',
             addedEnumValueName: 'AUDITOR',
@@ -114,7 +114,7 @@ export const WEBHOOK_PAYLOAD_EXAMPLES: WebhookPayloadExample[] = [
           type: 'FIELD_ADDED',
           approvalMetadata: null,
           criticality: 'NON_BREAKING',
-          message: "Field 'displayName' was added to object type 'User'",
+          message: "Object field 'User.displayName' was added",
           meta: {
             typeName: 'User',
             addedFieldName: 'displayName',

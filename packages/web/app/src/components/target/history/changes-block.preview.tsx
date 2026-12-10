@@ -254,7 +254,7 @@ const USAGE_LABEL_CHANGES = [
   },
   {
     path: ['Query', 'products', 'region'],
-    message: "Argument 'region: String!' added to field 'Query.products'",
+    message: "Argument 'Query.products(region:)' of type 'String!' was added",
     severityReason: null,
     isUsageTracked: false,
     kind: SchemaChangeKind.FieldArgumentAdded,
@@ -262,7 +262,7 @@ const USAGE_LABEL_CHANGES = [
   {
     // Usage is recorded for fields, so "safe based on usage" holds here.
     path: ['User', 'legacyId'],
-    message: "Field 'legacyId' was removed from object type 'User'",
+    message: "Object field 'User.legacyId' was removed",
     severityReason:
       'Removing a field is a breaking change. It is preferable to deprecate the field before removing it. This applies to removed union fields as well, since removal breaks client operations that contain fragments that reference the removed type through direct (... on RemovedType) or indirect means such as __typename in the consumers.',
     isUsageTracked: true,
@@ -321,7 +321,7 @@ const CHECK_SAFE_CHANGES = [
   }),
   plainChange({
     path: ['User', 'email'],
-    message: "Field 'email' was added to object type 'User'",
+    message: "Object field 'User.email' was added",
     kind: SchemaChangeKind.FieldAdded,
   }),
   plainChange({
@@ -334,12 +334,12 @@ const CHECK_SAFE_CHANGES = [
 const VERSION_CHANGES = [
   plainChange({
     path: ['User', 'email'],
-    message: "Field 'email' was added to object type 'User'",
+    message: "Object field 'User.email' was added",
     kind: SchemaChangeKind.FieldAdded,
   }),
   plainChange({
     path: ['User', 'legacyId'],
-    message: "Field 'legacyId' was removed from object type 'User'",
+    message: "Object field 'User.legacyId' was removed",
     kind: SchemaChangeKind.FieldRemoved,
     breaking: true,
   }),
@@ -351,7 +351,7 @@ const VERSION_CHANGES = [
   }),
   plainChange({
     path: ['@cacheControl'],
-    message: "Directive 'cacheControl' was removed",
+    message: "Directive '@cacheControl' was removed",
     kind: SchemaChangeKind.DirectiveRemoved,
     breaking: true,
   }),

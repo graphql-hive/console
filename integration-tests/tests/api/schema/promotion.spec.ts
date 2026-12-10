@@ -1589,7 +1589,7 @@ test.concurrent(
     // and compared against the latest contract version of the target, which still has "c".
     expect(
       promotedContractVersion.breakingSchemaChanges?.edges.map(edge => edge.node.message),
-    ).toEqual(["Field 'c' was removed from object type 'Query'"]);
+    ).toEqual(["Object field 'Query.c' was removed"]);
 
     await using db = await seed.createDbConnection();
     const schemaVersions = new SchemaVersionStore(db.pool);

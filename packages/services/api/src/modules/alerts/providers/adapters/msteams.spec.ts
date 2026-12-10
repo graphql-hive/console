@@ -52,7 +52,7 @@ describe('TeamsCommunicationAdapter', () => {
           type: 'FIELD_REMOVED',
           approvalMetadata: null,
           criticality: 'BREAKING',
-          message: "Field 'addFoo' was removed from object type 'Mutation'",
+          message: "Object field 'Mutation.addFoo' was removed",
           meta: {
             typeName: 'Mutation',
             removedFieldName: 'addFoo',
@@ -72,7 +72,7 @@ describe('TeamsCommunicationAdapter', () => {
           type: 'FIELD_REMOVED',
           approvalMetadata: null,
           criticality: 'BREAKING',
-          message: "Field 'foo3' was removed from object type 'Query'",
+          message: "Object field 'Query.foo3' was removed",
           meta: {
             typeName: 'Query',
             removedFieldName: 'foo3',
@@ -92,7 +92,7 @@ describe('TeamsCommunicationAdapter', () => {
           type: 'FIELD_ADDED',
           approvalMetadata: null,
           criticality: 'NON_BREAKING',
-          message: "Field 'addFooT' was added to object type 'Mutation'",
+          message: "Object field 'Mutation.addFooT' was added",
           meta: {
             typeName: 'Mutation',
             addedFieldName: 'addFooT',
@@ -110,7 +110,7 @@ describe('TeamsCommunicationAdapter', () => {
           type: 'FIELD_ADDED',
           approvalMetadata: null,
           criticality: 'NON_BREAKING',
-          message: "Field 'foo4' was added to object type 'Query'",
+          message: "Object field 'Query.foo4' was added",
           meta: {
             typeName: 'Query',
             addedFieldName: 'foo4',
@@ -187,11 +187,11 @@ describe('TeamsCommunicationAdapter', () => {
           🐝 Hi, I found *4 changes* in project [project-name](app-base-url/org-clean-id/project-clean-id), target [target-name](app-base-url/org-clean-id/project-clean-id/target-clean-id) ([view details](app-base-url/org-clean-id/project-clean-id/target-clean-id/history/schema-id)):
 
         ### Breaking changes
-         - Field \`addFoo\` was removed from object type \`Mutation\`
-         - Field \`foo3\` was removed from object type \`Query\`
+         - Object field \`Mutation.addFoo\` was removed
+         - Object field \`Query.foo3\` was removed
         ### Safe changes
-         - Field \`addFooT\` was added to object type \`Mutation\`
-         - Field \`foo4\` was added to object type \`Query\`
+         - Object field \`Mutation.addFooT\` was added
+         - Object field \`Query.foo4\` was added
         ,
           [view full report](app-base-url/org-clean-id/project-clean-id/target-clean-id/history/schema-id),
         ]

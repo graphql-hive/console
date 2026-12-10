@@ -767,7 +767,7 @@ test.concurrent(
           safeSchemaChanges: {
             nodes: [
               {
-                message: "Field 'foo' was added to object type 'Query'",
+                message: "Object field 'Query.foo' was added",
               },
             ],
           },
@@ -2195,7 +2195,7 @@ describe.concurrent('schema check with a baseline service schema', () => {
       changes: {
         nodes: [
           {
-            message: "Field 'baselineOnly' was removed from object type 'Query'",
+            message: "Object field 'Query.baselineOnly' was removed",
           },
         ],
         total: 1,
@@ -2287,7 +2287,7 @@ describe.concurrent('schema check with a baseline service schema', () => {
           nodes: [
             {
               criticality: 'Breaking',
-              message: "Field 'removedInHead' was removed from object type 'Product'",
+              message: "Object field 'Product.removedInHead' was removed",
             },
           ],
           total: 1,
@@ -2532,7 +2532,7 @@ describe.concurrent('schema check with a baseline service schema', () => {
           nodes: [
             {
               criticality: 'Breaking',
-              message: "Field 'baseOnly' was removed from object type 'Product'",
+              message: "Object field 'Product.baseOnly' was removed",
             },
           ],
           total: 1,

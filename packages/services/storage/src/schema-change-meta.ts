@@ -50,6 +50,11 @@ import {
   fieldAddedFromMeta,
   fieldArgumentAddedFromMeta,
   fieldArgumentDefaultChangedFromMeta,
+  fieldArgumentDeprecationAddedFromMeta,
+  fieldArgumentDeprecationReasonAddedFromMeta,
+  fieldArgumentDeprecationReasonChangedFromMeta,
+  fieldArgumentDeprecationReasonRemovedFromMeta,
+  fieldArgumentDeprecationRemovedFromMeta,
   fieldArgumentDescriptionChangedFromMeta,
   fieldArgumentRemovedFromMeta,
   fieldArgumentTypeChangedFromMeta,
@@ -65,6 +70,11 @@ import {
   fieldTypeChangedFromMeta,
   inputFieldAddedFromMeta,
   inputFieldDefaultValueChangedFromMeta,
+  inputFieldDeprecationAddedFromMeta,
+  inputFieldDeprecationReasonAddedFromMeta,
+  inputFieldDeprecationReasonChangedFromMeta,
+  inputFieldDeprecationReasonRemovedFromMeta,
+  inputFieldDeprecationRemovedFromMeta,
   inputFieldDescriptionAddedFromMeta,
   inputFieldDescriptionChangedFromMeta,
   inputFieldDescriptionRemovedFromMeta,
@@ -131,6 +141,16 @@ export function schemaChangeFromSerializableChange(
       return fieldArgumentDefaultChangedFromMeta(change);
     case ChangeType.FieldArgumentTypeChanged:
       return fieldArgumentTypeChangedFromMeta(change);
+    case ChangeType.FieldArgumentDeprecationAdded:
+      return fieldArgumentDeprecationAddedFromMeta(change);
+    case ChangeType.FieldArgumentDeprecationRemoved:
+      return fieldArgumentDeprecationRemovedFromMeta(change);
+    case ChangeType.FieldArgumentDeprecationReasonChanged:
+      return fieldArgumentDeprecationReasonChangedFromMeta(change);
+    case ChangeType.FieldArgumentDeprecationReasonAdded:
+      return fieldArgumentDeprecationReasonAddedFromMeta(change);
+    case ChangeType.FieldArgumentDeprecationReasonRemoved:
+      return fieldArgumentDeprecationReasonRemovedFromMeta(change);
     case ChangeType.DirectiveRemoved:
       return directiveRemovedFromMeta(change);
     case ChangeType.DirectiveAdded:
@@ -255,6 +275,16 @@ export function schemaChangeFromSerializableChange(
       return inputFieldDefaultValueChangedFromMeta(change);
     case ChangeType.InputFieldTypeChanged:
       return inputFieldTypeChangedFromMeta(change);
+    case ChangeType.InputFieldDeprecationAdded:
+      return inputFieldDeprecationAddedFromMeta(change);
+    case ChangeType.InputFieldDeprecationRemoved:
+      return inputFieldDeprecationRemovedFromMeta(change);
+    case ChangeType.InputFieldDeprecationReasonChanged:
+      return inputFieldDeprecationReasonChangedFromMeta(change);
+    case ChangeType.InputFieldDeprecationReasonAdded:
+      return inputFieldDeprecationReasonAddedFromMeta(change);
+    case ChangeType.InputFieldDeprecationReasonRemoved:
+      return inputFieldDeprecationReasonRemovedFromMeta(change);
     case ChangeType.ObjectTypeInterfaceAdded:
       return objectTypeInterfaceAddedFromMeta(change);
     case ChangeType.ObjectTypeInterfaceRemoved:

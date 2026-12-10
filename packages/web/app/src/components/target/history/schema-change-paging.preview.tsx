@@ -41,7 +41,7 @@ function safeChangeAt(kind: SafeKind, index: number) {
     kind === SchemaChangeKind.TypeDescriptionChanged
       ? `Description 'Stress type ${index + 1}, used to test large schemas.' on type '${type}' has changed to 'Stress type ${index + 1}, used to test large schemas (revised).'`
       : kind === SchemaChangeKind.FieldAdded
-        ? `Field 'value8' was added to object type '${type}'`
+        ? `Object field '${type}.value8' was added`
         : `Type 'NewThing${index + 1}' was added`;
   return makeFragmentData(
     {
@@ -65,7 +65,7 @@ function breakingChangeAt(index: number) {
     {
       __typename: 'SchemaChange' as const,
       path: [`StressType_${index + 1}`, 'value7'],
-      message: `Field 'value7' was removed from object type 'StressType_${index + 1}'`,
+      message: `Object field 'StressType_${index + 1}.value7' was removed`,
       severityLevel: SeverityLevelType.Breaking,
       severityReason:
         'Removing a field is a breaking change. It is preferable to deprecate the field before removing it. This applies to removed union fields as well, since removal breaks client operations that contain fragments that reference the removed type through direct (... on RemovedType) or indirect means such as __typename in the consumers.',
