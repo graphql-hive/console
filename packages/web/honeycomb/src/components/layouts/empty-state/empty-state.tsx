@@ -22,6 +22,8 @@ export type EmptyStateProps = {
   docsLink?: { label: string; href: string };
   /** Steps or a snippet under the actions, for something that is set up outside the console. */
   setUp?: ReactNode;
+  /** `wide` gives the set-up the room of a block, for one that holds more than a snippet. */
+  setUpWidth?: 'default' | 'wide';
 };
 
 /**
@@ -37,6 +39,7 @@ export function EmptyState({
   secondaryAction,
   docsLink,
   setUp,
+  setUpWidth = 'default',
 }: EmptyStateProps): ReactElement {
   const Title = size === 'page' ? 'h2' : 'h3';
   const buttonSize = size === 'page' ? 'md' : 'sm';
@@ -76,7 +79,15 @@ export function EmptyState({
           ) : null}
         </div>
       ) : null}
-      {setUp ? <div className={emptyStateStyles.setUpSize[size]}>{setUp}</div> : null}
+      {setUp ? (
+        <div
+          className={
+            setUpWidth === 'wide' ? emptyStateStyles.setUpWide : emptyStateStyles.setUpSize[size]
+          }
+        >
+          {setUp}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -38,6 +38,14 @@ can't be linked to. `startAt` sets the address it opens on.
 - On a version's page, switch to Subgraphs and pick a subgraph. The tab and the subgraph are in the
   address as `?tab=subgraphs&subgraph=users`, so the link opens on the same diff. Promote opens the
   command under the action; picking another target rewrites it.
+- In a target, open Checks from the Sidebar. All or Failed, the Subgraph filter and Only with
+  changes are in the address as `?result=failed&subgraph=reviews&changes=1`. A check's row opens its
+  page at `/checks/<id>`, and All checks over the title comes back. Open check on a version and the
+  rows of a proposal's Checks tab go to a check too.
+- On a check's page, pick a contract in the graph picker and switch tabs. Both are in the address as
+  `?graph=public-api&tab=subgraph`. On `/checks/e7b40d2`, Approve opens its form under the action;
+  approving turns the page into an approved check until the page is left. Open in Schema under an
+  open breaking change goes to that type's page.
 - In a target, open Schema › Proposals from the Sidebar. A proposal's row opens its page at
   `/proposals/<id>`, and All proposals over the title comes back. An id the fixtures don't know,
   such as `/proposals/9999`, shows Proposal not found.
@@ -74,12 +82,13 @@ can't be linked to. `startAt` sets the address it opens on.
 - The fixtures hold one project, one channel and one ticket, so every row opens the same one. The
   Header still names the fixture shell's own project.
 - A target has its Overview, its Schema overview, its type pages, the SDL view, History, Proposals,
-  Contracts, Notifications and CDN and nothing else yet, so the rest of its Sidebar goes nowhere. A
-  version Figma draws no page for opens the live version's page, and the version rows on the
-  target's Overview still go nowhere. Any target the fixtures don't know opens as one created a
-  moment ago, though its Schema still shows the fixture schema. The filters and the rail's view
-  carry from one type to the next, but start again between the overview and a type, since the screen
-  holds them and not the address.
+  Contracts, Notifications, CDN and Checks and nothing else yet, so the rest of its Sidebar goes
+  nowhere, Checks › Rules and every Check rules link included. A check Figma draws no page for opens
+  the drawn check closest to its result. A version Figma draws no page for opens the live version's
+  page, and the version rows on the target's Overview still go nowhere. Any target the fixtures
+  don't know opens as one created a moment ago, though its Schema still shows the fixture schema.
+  The filters and the rail's view carry from one type to the next, but start again between the
+  overview and a type, since the screen holds them and not the address.
 - The rows of a proposal's Checks tab and Open checks go nowhere yet. The fixtures can't keep what
   the editor saves, so Create draft lands on the draft they hold and an edit changes nothing. A
   proposal Figma draws no page for opens the drawn page of its stage.

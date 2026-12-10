@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { proposalEditor, proposalSdl } from '../../../fixtures/proposals';
+import { check, checkPolicyMessages, checkScenes, checkSdl } from '../../../fixtures/schema-checks';
 import { supergraphAfter, supergraphBefore, upgradeReport } from '../../../fixtures/upgrade-report';
 import { SchemaDiff, type SchemaDiffView } from './schema-diff';
 import { SchemaEditor, type SchemaEditorView } from './schema-editor';
@@ -35,6 +36,47 @@ export const Playground = createPreview({
     same: { type: 'boolean', default: false },
   }),
   render: values => <Diff {...values} />,
+});
+
+const policyMessages = checkPolicyMessages(checkScenes.failed, checkSdl.subgraph.after);
+
+/** Figma's `policy` view: one schema with the policy messages under the lines they are about. */
+export const Policy = createPreview({
+  render: () => (
+    <div style={{ width: 967 }}>
+      <SchemaDiff
+        after={checkSdl.subgraph.after}
+        view="full"
+        onViewChange={() => {}}
+        title="users@e7b40d2"
+        summary={check.diff.policy(policyMessages.length)}
+        messages={policyMessages}
+        download={{ label: check.diff.download, onClick: () => {} }}
+        height={420}
+        labels={check.diff.labels}
+      />
+    </div>
+  ),
+});
+
+/** Figma's `order-only` view: the same definitions in another order, so nothing is marked. */
+export const OrderOnly = createPreview({
+  render: () => (
+    <div style={{ width: 967 }}>
+      <SchemaDiff
+        before={checkSdl.subgraph.before}
+        after={checkSdl.subgraph.after}
+        view="diff"
+        onViewChange={() => {}}
+        title="users@8f3a2c1 → users@e7b40d2"
+        summary="same definitions, different order"
+        notice="Both schemas have the same definitions. Only their order or formatting differs."
+        download={{ label: check.diff.download, onClick: () => {} }}
+        height={320}
+        labels={check.diff.labels}
+      />
+    </div>
+  ),
 });
 
 const editorViews = ['edit', 'changes'] as const;

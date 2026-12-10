@@ -21,6 +21,8 @@ export type StageChangeFormProps = {
     description: ReactNode;
     /** "Comment (optional)". */
     comment: string;
+    /** In the empty comment field: "Why is this safe to ship?" */
+    placeholder?: string;
     /** "Cancel", or "Keep it" where Cancel is the step itself. */
     cancel: string;
     /** The step: "Approve". */
@@ -30,7 +32,8 @@ export type StageChangeFormProps = {
 
 /**
  * Figma's stage change popover, under a proposal's stage action: confirms one step and takes an
- * optional comment that is saved with it. Every step uses it with its own title and button.
+ * optional comment that is saved with it. Every step uses it with its own title and button, and
+ * so does approving a failed check.
  */
 export function StageChangeForm({
   comment,
@@ -65,6 +68,7 @@ export function StageChangeForm({
       <Field label={labels.comment}>
         <Textarea
           name="comment"
+          placeholder={labels.placeholder}
           value={comment}
           readOnly={busy}
           onChange={event => onCommentChange(event.currentTarget.value)}

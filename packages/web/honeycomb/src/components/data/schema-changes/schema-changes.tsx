@@ -1,6 +1,39 @@
-import type { ReactElement, ReactNode } from 'react';
-import { CodeLabel, Icon } from '@graphql-hive/honeycomb-primitives';
+import { useId, useState, type ReactElement, type ReactNode } from 'react';
+import {
+  CodeLabel,
+  Icon,
+  Link,
+  SectionHead,
+  type CodeLabelProps,
+  type LinkProps,
+} from '@graphql-hive/honeycomb-primitives';
+import { Bars, type BarEntry } from '../bars/bars';
+import { Table, type TableColumn } from '../table/table';
 import { schemaChangesStyles as styles } from './schema-changes.css';
+
+export type AffectedOperation = {
+  /** The short hash. */
+  hash: string;
+  name: string;
+  /** The targets it was seen in: "production, staging". */
+  seenIn: string;
+  /** The request count, already formatted: "7.9K". */
+  requests: string;
+  /** Its share of all requests, already formatted: "0.4%". */
+  share: string;
+};
+
+/** What a change breaks, shown under its row when the row is open. */
+export type SchemaChangeDetails = {
+  /** Why it matters, in a sentence or two. */
+  why?: ReactNode;
+  /** The operations that select the coordinate, busiest first. */
+  operations?: readonly AffectedOperation[];
+  /** The clients that send them, with each one's share. */
+  clients?: readonly BarEntry[];
+  /** Where to look next: the usage in Insights, the coordinate in the schema. */
+  links?: readonly LinkProps[];
+};
 
 export type SchemaChange = {
   /** The schema coordinate that changed: "Query.users(first:)". */
@@ -9,34 +42,158 @@ export type SchemaChange = {
   change: ReactNode;
   /** How much the coordinate is used, at the row's end: "44.8K requests", "no usage". */
   usage?: string;
+  /** `danger` for usage the change would break. */
+  usageTone?: CodeLabelProps['tone'];
+  /** Makes the row a button that opens these under it. */
+  details?: SchemaChangeDetails;
+};
+
+export type SchemaChangesLabels = {
+  /** The heading over a change's operations: "Affected operations". */
+  operations: string;
+  /** The heading over a change's clients: "Affected clients". */
+  clients: string;
+  columns: { operation: string; seenIn: string; requests: string; share: string };
 };
 
 export type SchemaChangesProps = {
   /** Names the list for assistive technology: "public-api changes". */
   label: string;
   changes: readonly SchemaChange[];
+  /** The coordinates of the rows that start open. */
+  defaultOpen?: readonly string[];
+  /** Needed when a change has `details`. */
+  labels?: SchemaChangesLabels;
 };
 
-function SchemaChangeItem({ change }: { change: SchemaChange }): ReactElement {
+const operationColumns = (
+  labels: SchemaChangesLabels['columns'],
+): TableColumn<AffectedOperation>[] => [
+  {
+    key: 'operation',
+    header: labels.operation,
+    kind: 'operation',
+    operation: row => ({ hash: row.hash, name: row.name }),
+  },
+  {
+    key: 'seenIn',
+    header: labels.seenIn,
+    width: 160,
+    font: 'code',
+    tone: 'secondary',
+    value: row => row.seenIn,
+  },
+  {
+    key: 'requests',
+    header: labels.requests,
+    width: 64,
+    align: 'end',
+    font: 'code',
+    tone: 'primary',
+    value: row => row.requests,
+  },
+  {
+    key: 'share',
+    header: labels.share,
+    width: 56,
+    align: 'end',
+    font: 'code',
+    tone: 'secondary',
+    value: row => row.share,
+  },
+];
+
+type DetailsProps = { id: string; details: SchemaChangeDetails; labels?: SchemaChangesLabels };
+
+function SchemaChangeDetail({ id, details, labels }: DetailsProps): ReactElement {
+  const { why, operations = [], clients = [], links = [] } = details;
   return (
-    <li className={styles.row}>
-      <Icon name="caret-right" />
+    <div id={id} className={styles.detail}>
+      {why ? <p className={styles.why}>{why}</p> : null}
+      {labels && (operations.length > 0 || clients.length > 0) ? (
+        <div className={styles.usage}>
+          {operations.length > 0 ? (
+            <div className={styles.operations}>
+              <SectionHead label={labels.operations} />
+              <Table
+                label={labels.operations}
+                columns={operationColumns(labels.columns)}
+                rows={operations}
+                rowKey={row => row.hash}
+              />
+            </div>
+          ) : null}
+          {clients.length > 0 ? (
+            <div className={styles.clients}>
+              <SectionHead label={labels.clients} />
+              <Bars layout="stacked" items={clients} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {links.length > 0 ? (
+        <div className={styles.links}>
+          {links.map((link, index) => (
+            <Link key={index} {...link} />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+type ItemProps = { change: SchemaChange; startOpen: boolean; labels?: SchemaChangesLabels };
+
+function SchemaChangeItem({ change, startOpen, labels }: ItemProps): ReactElement {
+  const [open, setOpen] = useState(startOpen);
+  const detailId = useId();
+  const cells = (
+    <>
+      <Icon name={change.details && open ? 'caret-down' : 'caret-right'} />
       <span className={styles.coordinate}>{change.coordinate}</span>
       <span className={styles.change}>{change.change}</span>
-      {change.usage ? <CodeLabel>{change.usage}</CodeLabel> : null}
+      {change.usage ? <CodeLabel tone={change.usageTone}>{change.usage}</CodeLabel> : null}
+    </>
+  );
+  if (!change.details) {
+    return <li className={`${styles.item} ${styles.row}`}>{cells}</li>;
+  }
+  return (
+    <li className={styles.item}>
+      <button
+        type="button"
+        className={`${styles.row} ${styles.toggle}`}
+        aria-expanded={open}
+        aria-controls={open ? detailId : undefined}
+        onClick={() => setOpen(!open)}
+      >
+        {cells}
+      </button>
+      {open ? <SchemaChangeDetail id={detailId} details={change.details} labels={labels} /> : null}
     </li>
   );
 }
 
 /**
- * Figma's SchemaChangeRow, collapsed: the coordinates a schema change touched, one a row. The open
- * row, with what the change breaks, comes with Checks.
+ * Figma's SchemaChangeRow: the coordinates a schema change touched, one a row. A change with
+ * `details` opens to what it breaks: the reason, the operations and clients that use it, and
+ * where to look next. Any number of rows can be open.
  */
-export function SchemaChanges({ label, changes }: SchemaChangesProps): ReactElement {
+export function SchemaChanges({
+  label,
+  changes,
+  defaultOpen = [],
+  labels,
+}: SchemaChangesProps): ReactElement {
   return (
     <ul className={styles.list} aria-label={label}>
       {changes.map(change => (
-        <SchemaChangeItem key={change.coordinate} change={change} />
+        <SchemaChangeItem
+          key={change.coordinate}
+          change={change}
+          startOpen={defaultOpen.includes(change.coordinate)}
+          labels={labels}
+        />
       ))}
     </ul>
   );

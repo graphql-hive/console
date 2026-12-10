@@ -59,6 +59,7 @@ export const emptyStateStyles = {
     layered({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: vars.space[2] }),
   ]),
 
+  setUpWide: style([setUp, layered({ width: '65rem', textAlign: 'start' })]),
   setUpSize: styleVariants({
     page: [setUp, layered({ width: '41rem' })],
     block: [setUp, layered({ width: '27rem' })],

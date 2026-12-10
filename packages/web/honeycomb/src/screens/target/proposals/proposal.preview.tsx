@@ -69,6 +69,8 @@ type Props = {
   form?: (typeof forms)[number];
   /** Where the link above the head goes. */
   backLink?: FixtureLink;
+  /** Where a row of the Checks tab goes, by the check's id. */
+  checkLink?: (id: string) => FixtureLink;
   /** Edit: the app opens the editor. */
   onEdit?: () => void;
 };
@@ -87,6 +89,7 @@ export function Proposal({
   comments = 'threads',
   form = 'closed',
   backLink,
+  checkLink,
   onEdit,
 }: Props): ReactElement {
   const toasts = useToast();
@@ -345,8 +348,11 @@ export function Proposal({
     ) : (
       <ProposalChecks
         state={loading ? 'loading' : 'default'}
-        // A check's page comes with Checks, so the rows go nowhere yet.
-        checks={proposalChecks(scene).map(check => ({ ...check, href: '#' }))}
+        checks={proposalChecks(scene).map(check => ({
+          ...check,
+          href: '#',
+          ...checkLink?.(check.id),
+        }))}
         note={text.checksNote(project)}
         labels={text.checksTab(project)}
       />

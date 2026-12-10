@@ -57,6 +57,8 @@ type Props = {
   promote?: (typeof promotes)[number];
   /** Where the link above the head goes. */
   backLink?: FixtureLink;
+  /** Where Open check goes. */
+  checkLink?: FixtureLink;
 };
 
 const text = version;
@@ -72,6 +74,7 @@ export function Version({
   onSubgraphChange,
   promote = 'closed',
   backLink,
+  checkLink,
 }: Props): ReactElement {
   const monolith = project === 'monolith';
   const scene: VersionScene | undefined = sceneNames.includes(state as VersionSceneName)
@@ -230,8 +233,10 @@ export function Version({
           />
         )}
         {loading || !shown.check ? null : (
-          // The check's page comes with Checks, so the link goes nowhere yet.
-          <CheckedBefore label={text.checked} link={{ children: shown.check.link, href: '#' }}>
+          <CheckedBefore
+            label={text.checked}
+            link={{ children: shown.check.link, href: '#', ...checkLink }}
+          >
             {shown.check.text}
           </CheckedBefore>
         )}

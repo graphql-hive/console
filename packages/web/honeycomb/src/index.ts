@@ -131,6 +131,13 @@ export {
   CreateOrganizationForm,
   type CreateOrganizationFormProps,
 } from './components/blocks/organization-entry/create-organization-form';
+export {
+  ChecksBlock,
+  type CheckRow,
+  type ChecksBlockLabels,
+  type ChecksBlockProps,
+} from './components/blocks/checks/checks-block';
+export { CheckApproval, type CheckApprovalProps } from './components/blocks/checks/check-approval';
 export { CheckedBefore, type CheckedBeforeProps } from './components/blocks/history/checked-before';
 export {
   FileChanges,
@@ -1037,7 +1044,10 @@ export {
 } from './components/data/schema-diff/schema-diff';
 export {
   SchemaChanges,
+  type AffectedOperation,
   type SchemaChange,
+  type SchemaChangeDetails,
+  type SchemaChangesLabels,
   type SchemaChangesProps,
 } from './components/data/schema-changes/schema-changes';
 export {

@@ -26,6 +26,7 @@ import { notHereText, toastLabels } from '../fixtures/labels';
 import { sidebars, withCurrent } from '../fixtures/navigation';
 import { projectTargets } from '../fixtures/project-overview';
 import { proposalSceneOf, proposalScenes, type ProposalTab } from '../fixtures/proposals';
+import { checkSceneOf, type CheckTab } from '../fixtures/schema-checks';
 import { targetOverview } from '../fixtures/target-overview';
 import type { Location } from '../fixtures/use-place';
 import { FixtureShell, type FixtureLink } from '../screens/fixture-shell';
@@ -56,6 +57,8 @@ import { Policy as ProjectPolicy } from '../screens/project/policy/policy.previe
 import { Settings as ProjectSettings } from '../screens/project/settings/settings.preview';
 import { Report } from '../screens/project/upgrade-report/upgrade-report.preview';
 import { Cdn } from '../screens/target/cdn/cdn.preview';
+import { Check } from '../screens/target/checks/check.preview';
+import { Checks } from '../screens/target/checks/checks.preview';
 import { Contracts } from '../screens/target/contracts/contracts.preview';
 import { Version as HistoryVersion } from '../screens/target/history/version.preview';
 import { Versions as HistoryVersions } from '../screens/target/history/versions.preview';
@@ -127,6 +130,8 @@ const contractsPath = (target: string) => `${projectPath}/targets/${target}/cont
 const schemaNotificationsPath = (target: string) =>
   `${projectPath}/targets/${target}/notifications`;
 const cdnPath = (target: string) => `${projectPath}/targets/${target}/cdn`;
+const checksPath = (target: string) => `${projectPath}/targets/${target}/checks`;
+const checkPath = (target: string, id: string) => `${checksPath(target)}/${id}`;
 
 // The pages under the target Sidebar's Schema item that have a screen so far.
 const schemaPages: Record<string, (target: string) => string> = {
@@ -136,6 +141,16 @@ const schemaPages: Record<string, (target: string) => string> = {
   Contracts: contractsPath,
   Notifications: schemaNotificationsPath,
   CDN: cdnPath,
+};
+
+// The same for the Checks item. Rules has no screen yet.
+const checksPages: Record<string, (target: string) => string> = {
+  Checks: checksPath,
+};
+
+const targetPages: Record<string, Record<string, (target: string) => string>> = {
+  Schema: schemaPages,
+  Checks: checksPages,
 };
 
 /** Stands in for a query: nothing to wait for, a wait, or a wait that ends in a failure. */
@@ -250,22 +265,28 @@ function TargetLayout(): ReactElement {
     ? { section: 'Schema', page: schemaPage }
     : pathname.startsWith(schemaPath(targetId))
       ? { section: 'Schema', page: 'Schema' }
-      : { section: 'Overview' };
+      : pathname.startsWith(checksPath(targetId))
+        ? { section: 'Checks', page: 'Checks' }
+        : { section: 'Overview' };
   const here = withCurrent(sidebars.target, location.section, location.page);
   const nowhere: Pick<SidebarEntry, 'onClick'> = { onClick: event => event.preventDefault() };
-  const wireTarget = (entry: SidebarEntry): SidebarEntry =>
-    entry.label === 'Overview'
-      ? { ...entry, ...link(targetPath(targetId)) }
-      : entry.label === 'Schema'
-        ? {
-            ...entry,
-            ...link(schemaPath(targetId)),
-            pages: entry.pages?.map(page => {
-              const path = schemaPages[page.label];
-              return path ? { ...page, ...link(path(targetId)) } : { ...page, ...nowhere };
-            }),
-          }
-        : { ...entry, ...nowhere };
+  const wireTarget = (entry: SidebarEntry): SidebarEntry => {
+    if (entry.label === 'Overview') {
+      return { ...entry, ...link(targetPath(targetId)) };
+    }
+    const pages = targetPages[entry.label];
+    const first = pages?.[entry.pages?.[0]?.label ?? ''];
+    return pages && first
+      ? {
+          ...entry,
+          ...link(first(targetId)),
+          pages: entry.pages?.map(page => {
+            const path = pages[page.label];
+            return path ? { ...page, ...link(path(targetId)) } : { ...page, ...nowhere };
+          }),
+        }
+      : { ...entry, ...nowhere };
+  };
 
   return (
     <FixtureShell
@@ -281,7 +302,9 @@ function TargetLayout(): ReactElement {
             to:
               to.section === 'Schema'
                 ? (schemaPages[to.page ?? ''] ?? schemaPath)(targetId)
-                : targetPath(targetId),
+                : to.section === 'Checks'
+                  ? checksPath(targetId)
+                  : targetPath(targetId),
           }),
       }}
     >
@@ -641,6 +664,77 @@ function HistoryVersionLeaf({ at }: { at: At }): ReactElement {
       subgraph={subgraph}
       onSubgraphChange={next => go({ tab: 'subgraphs', subgraph: next })}
       backLink={link(historyPath(targetId))}
+      checkLink={link(checkPath(targetId, '90fe12a'))}
+    />
+  );
+}
+
+function ChecksLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
+  // The filters are part of the address: `?result=failed&subgraph=reviews&changes=1`.
+  const search = useRouterState({
+    select: state =>
+      state.location.search as { result?: string; subgraph?: string; changes?: string | number },
+  });
+  return (
+    <Checks
+      state={failedOrLoading(at)}
+      project="federation"
+      filters={{
+        result: search.result === 'failed' ? 'failed' : 'all',
+        subgraph: search.subgraph ?? 'all',
+        onlyChanges: search.changes !== undefined,
+      }}
+      onFiltersChange={next =>
+        void navigate({
+          to: checksPath(targetId),
+          search: {
+            ...(next.result === 'failed' ? { result: 'failed' } : {}),
+            ...(next.subgraph === 'all' ? {} : { subgraph: next.subgraph }),
+            ...(next.onlyChanges ? { changes: 1 } : {}),
+          },
+          replace: true,
+          resetScroll: false,
+        })
+      }
+      checkLink={id => link(checkPath(targetId, id))}
+    />
+  );
+}
+
+function CheckLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '', checkId = '' } = useParams({ strict: false });
+  // The graph and the tab are part of the address: `?graph=public-api&tab=subgraph`.
+  const search = useRouterState({
+    select: state => state.location.search as { graph?: string; tab?: CheckTab },
+  });
+  const go = (next: { graph?: string; tab?: CheckTab }) => {
+    const { graph, tab } = { ...search, ...next };
+    void navigate({
+      to: checkPath(targetId, checkId),
+      search: {
+        ...(graph && graph !== 'default' ? { graph } : {}),
+        ...(tab && tab !== 'changes' ? { tab } : {}),
+      },
+      replace: true,
+      resetScroll: false,
+    });
+  };
+  return (
+    <Check
+      key={checkId}
+      state={state(at, checkSceneOf(checkId), 'loading', 'couldn’t load')}
+      project="federation"
+      tab={search.tab}
+      onTabChange={tab => go({ tab })}
+      graph={search.graph}
+      onGraphChange={graph => go({ graph })}
+      backLink={link(checksPath(targetId))}
+      schemaLink={coordinate => ({
+        ...link(typePath(targetId, coordinate.split('.')[0]!)),
+      })}
     />
   );
 }
@@ -678,6 +772,7 @@ function ProposalLeaf({ at }: { at: At }): ReactElement {
       subgraph={subgraph}
       onSubgraphChange={next => go({ tab: 'schema', subgraph: next })}
       backLink={link(proposalsPath(targetId))}
+      checkLink={id => link(checkPath(targetId, id))}
       onEdit={() => void navigate({ to: `${path}/edit` })}
     />
   );
@@ -784,6 +879,8 @@ const targetTree = targetRoute.addChildren([
   leaf('/schema/$typeName', SchemaTypeLeaf, targetRoute),
   leaf('/history', HistoryVersionsLeaf, targetRoute),
   leaf('/history/$versionId', HistoryVersionLeaf, targetRoute),
+  leaf('/checks', ChecksLeaf, targetRoute),
+  leaf('/checks/$checkId', CheckLeaf, targetRoute),
   leaf('/contracts', ContractsLeaf, targetRoute),
   leaf('/notifications', SchemaNotificationsLeaf, targetRoute),
   leaf('/cdn', CdnLeaf, targetRoute),

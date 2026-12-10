@@ -36,5 +36,15 @@ export const schemaDiffStyles = {
     layered({ ...typography.bodyDense, flex: 1, minWidth: 0, color: vars.text.tertiary }),
   ]),
 
+  notice: style([
+    resetStyles.box,
+    layered({
+      ...typography.bodyDense,
+      padding: `${vars.space[1.5]} ${vars.space[4]} ${vars.space[1.5]} ${vars.space[16]}`,
+      backgroundColor: vars.bg.inset,
+      color: vars.text.tertiary,
+    }),
+  ]),
+
   body: style([resetStyles.box, layered({ minWidth: 0 })]),
 };

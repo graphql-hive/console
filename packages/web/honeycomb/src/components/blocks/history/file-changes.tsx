@@ -1,5 +1,5 @@
-import type { ReactElement } from 'react';
-import { Status, type StatusProps } from '@graphql-hive/honeycomb-primitives';
+import type { ReactElement, ReactNode } from 'react';
+import { CodeLabel, Status, type StatusProps } from '@graphql-hive/honeycomb-primitives';
 import { Block, type BlockProps } from '../block/block';
 import { historyStyles as styles } from './history.css';
 
@@ -8,6 +8,8 @@ export type FileChange = {
   coordinate: string;
   /** How severe the change is: "Safe", "Breaking". */
   status: { tone?: StatusProps['tone']; label: string };
+  /** The requests a breaking change would fail, under the row: "44.8K requests". */
+  usage?: string;
 };
 
 export type FileChangesProps = Pick<BlockProps, 'variant' | 'onVariantChange' | 'styleLabels'> & {
@@ -15,6 +17,8 @@ export type FileChangesProps = Pick<BlockProps, 'variant' | 'onVariantChange' | 
   changes: readonly FileChange[];
   /** How many changes the file has, when that isn't the number of rows. */
   count?: number;
+  /** Under the list: where the request counts are from. */
+  note?: ReactNode;
   labels: {
     /** The block's name: "Changes in this file". */
     title: string;
@@ -23,9 +27,16 @@ export type FileChangesProps = Pick<BlockProps, 'variant' | 'onVariantChange' | 
 
 function FileChangeItem({ change }: { change: FileChange }): ReactElement {
   return (
-    <li className={styles.fileChange}>
-      <span className={styles.coordinate}>{change.coordinate}</span>
-      <Status tone={change.status.tone}>{change.status.label}</Status>
+    <li className={styles.fileChangeItem}>
+      <span className={styles.fileChange}>
+        <span className={styles.coordinate}>{change.coordinate}</span>
+        <Status tone={change.status.tone}>{change.status.label}</Status>
+      </span>
+      {change.usage ? (
+        <span>
+          <CodeLabel tone="danger">{change.usage}</CodeLabel>
+        </span>
+      ) : null}
     </li>
   );
 }
@@ -34,17 +45,21 @@ function FileChangeItem({ change }: { change: FileChange }): ReactElement {
 export function FileChanges({
   changes,
   count = changes.length,
+  note,
   labels,
   variant = 'tray',
   ...style
 }: FileChangesProps): ReactElement {
   return (
     <Block {...style} variant={variant} label={labels.title} count={count}>
-      <ul className={styles.fileChanges} aria-label={labels.title}>
-        {changes.map(change => (
-          <FileChangeItem key={change.coordinate} change={change} />
-        ))}
-      </ul>
+      <div className={styles.list}>
+        <ul className={styles.fileChanges} aria-label={labels.title}>
+          {changes.map(change => (
+            <FileChangeItem key={change.coordinate} change={change} />
+          ))}
+        </ul>
+        {note ? <p className={styles.note}>{note}</p> : null}
+      </div>
     </Block>
   );
 }

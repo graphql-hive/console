@@ -27,6 +27,7 @@ export const historyStyles = {
   check: text('voiceBodyDense', vars.text.secondary),
 
   fileChanges: style([column(vars.space[2.5]), layered({ listStyle: 'none' })]),
+  fileChangeItem: column(vars.space[1.5]),
   fileChange: style([
     resetStyles.box,
     layered({

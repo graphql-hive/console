@@ -255,6 +255,7 @@ export default defineConfig({
         { label: 'CoordinateHoverCard' },
         { label: 'SchemaSdl' },
         { label: 'History' },
+        { label: 'Checks' },
         { label: 'Proposals' },
       ],
     },
@@ -321,6 +322,7 @@ export default defineConfig({
               children: [{ label: 'Overview' }, { label: 'Type' }, { label: 'SDL' }],
             },
             { label: 'History', children: [{ label: 'Versions' }, { label: 'Version' }] },
+            { label: 'Checks', children: [{ label: 'Checks' }, { label: 'Check' }] },
             {
               label: 'Proposals',
               children: [{ label: 'Proposals' }, { label: 'Proposal' }, { label: 'Edit' }],
