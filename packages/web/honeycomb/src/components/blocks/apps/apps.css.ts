@@ -33,4 +33,14 @@ export const appsStyles = {
       gap: vars.space[4],
     }),
   ]),
+
+  operation: style([
+    resetStyles.box,
+    layered({ display: 'flex', flexDirection: 'column', gap: vars.space[3], minWidth: 0 }),
+  ]),
+
+  operationLinks: style([
+    resetStyles.box,
+    layered({ display: 'flex', flexWrap: 'wrap', gap: vars.space[4] }),
+  ]),
 };

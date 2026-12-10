@@ -61,6 +61,7 @@ import { Policy as ProjectPolicy } from '../screens/project/policy/policy.previe
 import { Settings as ProjectSettings } from '../screens/project/settings/settings.preview';
 import { Report } from '../screens/project/upgrade-report/upgrade-report.preview';
 import { Apps } from '../screens/target/apps/apps.preview';
+import { AppDeployment } from '../screens/target/apps/deployment.preview';
 import { AppRules } from '../screens/target/apps/rules.preview';
 import { Cdn } from '../screens/target/cdn/cdn.preview';
 import { Check } from '../screens/target/checks/check.preview';
@@ -898,7 +899,37 @@ function AppsLeaf({ at }: { at: At }): ReactElement {
           resetScroll: false,
         })
       }
+      deploymentLink={(app, version) => link(`${appsPath(targetId)}/${app}/${version}`)}
       onPublishSchema={() => void navigate({ to: schemaPath(targetId) })}
+    />
+  );
+}
+
+function AppDeploymentLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '', appName = '', version = '' } = useParams({ strict: false });
+  // The operation filters are part of the address: `?field=User.fullName&q=wishlist`.
+  const search = useRouterState({ select: state => state.location.search as Search });
+  return (
+    <AppDeployment
+      state={state(at, 'default', 'loading', 'couldn’t load')}
+      app={appName}
+      version={version}
+      filters={{ field: String(search.field ?? ''), operation: String(search.q ?? '') }}
+      onFiltersChange={next =>
+        void navigate({
+          to: `${appsPath(targetId)}/${appName}/${version}`,
+          search: {
+            ...(next.field === '' ? {} : { field: next.field }),
+            ...(next.operation === '' ? {} : { q: next.operation }),
+          },
+          replace: true,
+          resetScroll: false,
+        })
+      }
+      backLink={link(appsPath(targetId))}
+      rulesLink={link(appsPages.Rules!(targetId))}
+      insightsLink={operation => link(`${insightsPages.Operations!(targetId)}/${operation}`)}
     />
   );
 }
@@ -1389,6 +1420,7 @@ const targetTree = targetRoute.addChildren([
   leaf('/insights/clients/$clientName', InsightsClientLeaf, targetRoute),
   leaf('/apps', AppsLeaf, targetRoute),
   leaf('/apps/rules', AppRulesLeaf, targetRoute),
+  leaf('/apps/$appName/$version', AppDeploymentLeaf, targetRoute),
   leaf('/traces', TracesLeaf, targetRoute),
   leaf('/traces/$traceId', TraceLeaf, targetRoute),
   leaf('/alerts', AlertHistoryLeaf, targetRoute),

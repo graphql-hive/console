@@ -183,6 +183,10 @@ export {
 } from './components/blocks/history/versions-block';
 export { PromoteForm, type PromoteFormProps } from './components/forms/promote-form/promote-form';
 export {
+  AppCommandForm,
+  type AppCommandFormProps,
+} from './components/forms/app-command-form/app-command-form';
+export {
   NewSubgraphFields,
   type NewSubgraphFieldsProps,
 } from './components/blocks/proposals/new-subgraph-fields';
@@ -388,6 +392,10 @@ export {
   type AppRetireRuleProps,
   type AppRetireRuleValue,
 } from './components/blocks/apps/app-retire-rule';
+export {
+  AppOperationDetail,
+  type AppOperationDetailProps,
+} from './components/blocks/apps/app-operation-detail';
 export {
   SpanAttributes,
   type SpanAttribute,

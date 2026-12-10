@@ -91,7 +91,10 @@ can't be linked to. `startAt` sets the address it opens on.
   `?span=0.0.3.3`. All checkout traces and checkout traces with errors go back to the list with
   those filters on, and Open in Insights opens the operation's page.
 - Apps opens the target's app deployments at `/apps`, with Rules at `/apps/rules`. The list's
-  filters are in the address as `?app=web-app&status=active&unused=1`.
+  filters are in the address as `?app=web-app&status=active&unused=1`. A row opens its deployment at
+  `/apps/web-app/4.12.0`, under Apps in the Sidebar, with the operation filters as
+  `?field=User.fullName&q=wishlist`. App rules goes to Rules, an open operation's Insights link
+  opens that operation's page, and Back goes to the list.
 - New alert on either list opens the form at `/alerts/new`, and Create alert in a saved filter's
   menu opens it with that filter picked, as `?filter=checkout`. Create alert lands on the new
   alert's page with a toast. Edit on an alert opens the same form at `/alerts/checkout-p95/edit`,

@@ -1,5 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Facts, type FactEntry, type FactsProps } from '@graphql-hive/honeycomb-primitives';
+import {
+  Facts,
+  Link,
+  type FactEntry,
+  type FactsProps,
+  type LinkProps,
+} from '@graphql-hive/honeycomb-primitives';
 import { Block, type BlockProps } from '../block/block';
 import { factsBlockStyles as styles } from './facts-block.css';
 
@@ -13,6 +19,8 @@ export type FactsBlockProps = Pick<BlockProps, 'variant' | 'onVariantChange' | '
   density?: FactsProps['density'];
   /** A sentence under the facts, such as what a ticket's priority means. */
   note?: ReactNode;
+  /** A link under the facts, to where they are decided: "App rules". */
+  link?: LinkProps;
   labels: {
     /** The block's name: "About this channel". */
     title: string;
@@ -29,6 +37,7 @@ export function FactsBlock({
   count,
   density,
   note,
+  link,
   labels,
   variant = 'tray',
   ...style
@@ -45,6 +54,7 @@ export function FactsBlock({
       <div className={styles.content}>
         <Facts items={facts} density={density} />
         {note ? <p className={styles.note}>{note}</p> : null}
+        {link ? <Link kind="internal" {...link} /> : null}
       </div>
     </Block>
   );
