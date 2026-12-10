@@ -1,7 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
-import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { steadyTransition, transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { style } from '@vanilla-extract/css';
@@ -12,7 +12,7 @@ const code = (color: string) =>
   style([resetStyles.box, layered({ ...typography.codeSmall, flex: 'none', color })]);
 
 export const typeIndexStyles = {
-  root: style([resetStyles.box, layered({ ...column, gap: vars.space[2], minHeight: '100%' })]),
+  root: style([resetStyles.box, layered({ ...column, gap: vars.space[2] })]),
 
   summary: style([resetStyles.box, layered({ ...typography.overline, color: vars.text.tertiary })]),
 
@@ -108,7 +108,17 @@ export const typeIndexStyles = {
     }),
   ]),
 
-  caret: style([resetStyles.box, layered({ display: 'flex', color: vars.text.tertiary })]),
+  caret: style([
+    resetStyles.box,
+    layered({
+      ...transition('transform'),
+      display: 'flex',
+      color: vars.text.tertiary,
+      selectors: {
+        'button[aria-expanded="true"] > &': { transform: 'rotate(90deg)' },
+      },
+    }),
+  ]),
 
   groupLabel: style([
     resetStyles.box,
@@ -122,19 +132,20 @@ export const typeIndexStyles = {
     }),
   ]),
 
-  /** The collapsed groups, kept in view under the list as it scrolls. */
-  pinned: style([
+  fold: style([
     resetStyles.box,
     layered({
-      ...column,
-      position: 'sticky',
-      insetBlockEnd: 0,
-      marginBlockStart: 'auto',
-      paddingBlockStart: vars.space[2],
-      borderBlockStart: `1px solid ${vars.border.subtle}`,
-      background: vars.bg.canvas,
+      ...steadyTransition('grid-template-rows'),
+      display: 'grid',
+      gridTemplateRows: '1fr',
+      selectors: {
+        '&[data-folded]': { gridTemplateRows: '0fr' },
+      },
     }),
   ]),
+
+  // Clipped on the block axis only, so a row's focus ring keeps its sides.
+  foldInner: style([resetStyles.box, layered({ minWidth: 0, minHeight: 0, overflowY: 'clip' })]),
 
   skeletonRow: style([
     resetStyles.box,

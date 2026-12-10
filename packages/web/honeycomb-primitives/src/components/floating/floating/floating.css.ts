@@ -7,6 +7,16 @@ import { transition } from '../../../styles/motion';
 import { resetStyles } from '../../../styles/reset.css';
 
 export const floatingStyles = {
+  /** A tip with a title: the title over a sentence or two, 260px wide as Figma draws it. */
+  tipTitle: style([
+    resetStyles.box,
+    layered({ ...typography.label, display: 'block', marginBlockEnd: vars.space[0.5] }),
+  ]),
+  tipBody: style([
+    resetStyles.box,
+    layered({ ...typography.voiceBodyDense, display: 'block', width: '15rem' }),
+  ]),
+
   positioner: style([resetStyles.box, layered({ outline: 0 })]),
 
   /** The dim behind a dialog or the CommandMenu: bg/scrim with a 4px blur, as Figma's Scrim. */

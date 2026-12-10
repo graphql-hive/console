@@ -38,6 +38,14 @@ export const schemaTypes: SchemaType[] = [
     metadata: { owner: ['accounts'], pii: ['true'] },
   },
   {
+    name: 'Actor',
+    kind: 'interface',
+    requests: 398_000,
+    fields: 4,
+    subgraphs: users,
+    metadata: { owner: ['accounts'] },
+  },
+  {
     name: 'Target',
     kind: 'object',
     requests: 342_700,
@@ -45,7 +53,13 @@ export const schemaTypes: SchemaType[] = [
     subgraphs: users,
     metadata: { owner: ['accounts'] },
   },
-  { name: 'TargetReferenceInput', kind: 'input', requests: 342_700, fields: 3, subgraphs: users },
+  {
+    name: 'TargetReferenceInput',
+    kind: 'input',
+    requests: 342_700,
+    fields: 3,
+    subgraphs: ['projects'],
+  },
   {
     name: 'Organization',
     kind: 'object',
@@ -77,16 +91,8 @@ export const schemaTypes: SchemaType[] = [
     subgraphs: ['orders', 'payments'],
     metadata: { owner: ['orders'], domain: ['orders'] },
   },
-  { name: 'ProjectType', kind: 'enum', requests: 78_200, fields: 3, subgraphs: users },
-  { name: 'Money', kind: 'scalar', requests: 71_300, fields: 0, subgraphs: ['products', 'orders'] },
-  {
-    name: 'Node',
-    kind: 'interface',
-    requests: 61_200,
-    fields: 1,
-    subgraphs: ['users', 'products'],
-    metadata: { owner: ['accounts'] },
-  },
+  { name: 'ProjectType', kind: 'enum', requests: 78_200, fields: 3, subgraphs: ['projects'] },
+  { name: 'Money', kind: 'scalar', requests: 71_300, fields: 0, subgraphs: ['products'] },
   {
     name: 'Review',
     kind: 'object',
@@ -121,7 +127,7 @@ export const schemaTypes: SchemaType[] = [
     metadata: { owner: ['accounts'] },
   },
   { name: 'JSON', kind: 'scalar', requests: 22_500, fields: 0, subgraphs: users },
-  { name: 'CheckResult', kind: 'union', requests: 18_600, fields: 2, subgraphs: users },
+  { name: 'CheckResult', kind: 'union', requests: 18_600, fields: 3, subgraphs: ['checks'] },
   { name: 'SearchResult', kind: 'union', requests: 12_400, fields: 3, subgraphs: ['products'] },
   { name: 'UpdateMeInput', kind: 'input', requests: 9800, fields: 4, subgraphs: users },
 ];
@@ -145,9 +151,9 @@ export const schemaKindGroups: { id: SchemaKind; label: string; count: number }[
   { id: 'root', label: 'Root types', count: 2 },
   { id: 'object', label: 'Objects', count: 142 },
   { id: 'interface', label: 'Interfaces', count: 6 },
-  { id: 'input', label: 'Inputs', count: 71 },
-  { id: 'enum', label: 'Enums', count: 38 },
   { id: 'union', label: 'Unions', count: 9 },
+  { id: 'enum', label: 'Enums', count: 38 },
+  { id: 'input', label: 'Inputs', count: 71 },
   { id: 'scalar', label: 'Scalars', count: 16 },
 ];
 

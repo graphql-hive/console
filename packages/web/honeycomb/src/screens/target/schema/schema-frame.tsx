@@ -1,0 +1,478 @@
+import { useState, type MouseEvent, type ReactElement, type ReactNode } from 'react';
+import { SegmentedControl } from '@graphql-hive/honeycomb-primitives';
+import {
+  TypeIndex,
+  type TypeIndexEntry,
+  type TypeIndexView,
+} from '../../../components/blocks/schema/type-index';
+import {
+  DateRangeMenu,
+  type DateRangeText,
+} from '../../../components/filters/date-range-menu/date-range-menu';
+import {
+  FilterMenu,
+  type FilterMenuEntry,
+} from '../../../components/filters/filter-menu/filter-menu';
+import { FilterPanel } from '../../../components/filters/filter-panel/filter-panel';
+import { FilterRow, type FilterChipProps } from '../../../components/filters/filter-row/filter-row';
+import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
+import { PageRail } from '../../../components/layouts/page/page';
+import {
+  oldestDay,
+  rangeErrors,
+  rangeLabel,
+  rangesFor,
+  toDateText,
+  toDay,
+  today,
+} from '../../../fixtures/dates';
+import {
+  clearLabel,
+  dateRangeCalendarLabels,
+  dateRangeMenuLabels,
+  filterRowLabels,
+} from '../../../fixtures/labels';
+import { formatCount } from '../../../fixtures/operations';
+import {
+  schemaDeprecatedFields,
+  schemaKindGroups,
+  schemaKindWord,
+  schemaMetadata,
+  schemaOverview,
+  schemaSortOptions,
+  schemaStatusOptions,
+  schemaSubgraphOptions,
+  schemaTypeCount,
+  schemaTypes,
+  schemaUnusedFields,
+  typeIndexLabels,
+  type SchemaType,
+} from '../../../fixtures/schema';
+import type { FieldRow } from '../../../fixtures/tables';
+import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+
+export const schemaStatuses = ['all', 'unused', 'deprecated'] as const;
+
+export type SchemaStatus = (typeof schemaStatuses)[number];
+
+export type SchemaFilters = {
+  fields: string[];
+  subgraphs: string[];
+  metadata: Record<string, string[]>;
+  status: SchemaStatus;
+  range: DateRangeText;
+};
+
+/** What the filter row holds, for the page under it. */
+export type SchemaFrameState = {
+  filters: SchemaFilters;
+  set: (next: Partial<SchemaFilters>) => void;
+  /** Removes every filter that can be cleared. The date range stays. */
+  clear: () => void;
+  /** Any filter but the date range is on. */
+  filtered: boolean;
+  /** The types the filters keep. */
+  types: readonly SchemaType[];
+};
+
+export type SchemaFrameProps = {
+  /** The Status filter the page opens with. */
+  status: SchemaStatus;
+  /** The Field filter the page opens with. */
+  fields?: string[];
+  /** The rail as one list, or grouped by kind. */
+  view: TypeIndexView;
+  /** Nothing is published, or nothing composed: the rail is empty. */
+  noSchema?: boolean;
+  loading?: boolean;
+  /** Only the list of types failed. */
+  typesFailed?: boolean;
+  /** The target reports no traffic: the rail is alphabetical, with no numbers. */
+  noUsage?: boolean;
+  /** The type being read. Without it the frame keeps track of the row that was picked. */
+  current?: string;
+  /** Where a type's row goes. Without it a row calls `onTypePick`. */
+  typeLink?: (name: string) => FixtureLink | undefined;
+  /** A type was picked in the rail or in the Type filter. */
+  onTypePick?: (name: string) => void;
+  children: (frame: SchemaFrameState) => ReactNode;
+};
+
+const text = schemaOverview;
+const week: DateRangeText = { from: 'now-7d', to: 'now' };
+export const noSchemaFilters: SchemaFilters = {
+  fields: [],
+  subgraphs: [],
+  metadata: {},
+  status: 'all',
+  range: week,
+};
+const mostRequests = 1_850_000;
+
+export const fieldTypeOf = (field: FieldRow) => field.name.split('.')[0]!;
+export const flaggedFields = { unused: schemaUnusedFields, deprecated: schemaDeprecatedFields };
+const knownFields = [...schemaUnusedFields, ...schemaDeprecatedFields];
+
+const summary = (picked: readonly string[], many: string) =>
+  picked.length === 1 ? picked[0]! : `${picked.length} ${many}`;
+
+const search = (placeholder: string) => ({ label: placeholder, placeholder, clearLabel });
+
+/** How many of a type's fields the Status filter keeps. */
+export const matchingFields = (type: SchemaType, status: SchemaStatus) =>
+  status === 'all'
+    ? 0
+    : flaggedFields[status].filter(field => fieldTypeOf(field) === type.name).length;
+
+function narrow(filters: SchemaFilters): SchemaType[] {
+  const metadata = Object.entries(filters.metadata).filter(([, values]) => values.length > 0);
+  return schemaTypes.filter(
+    type =>
+      (filters.status === 'all' || matchingFields(type, filters.status) > 0) &&
+      (filters.fields.length === 0 ||
+        knownFields.some(
+          field =>
+            fieldTypeOf(field) === type.name &&
+            filters.fields.some(entry =>
+              field.name.split('.')[1]!.toLowerCase().includes(entry.toLowerCase()),
+            ),
+        )) &&
+      (filters.subgraphs.length === 0 ||
+        type.subgraphs.some(subgraph => filters.subgraphs.includes(subgraph))) &&
+      (metadata.length === 0 ||
+        metadata.some(([name, values]) =>
+          type.metadata?.[name]?.some(value => values.includes(value)),
+        )),
+  );
+}
+
+/**
+ * What every Schema page shares, on Page / Rail: the filter row and Reference or SDL in the bar,
+ * and the type index in the rail. The page under them reads the filters from `children`.
+ */
+export function SchemaFrame({
+  status,
+  fields: startFields = [],
+  view: startView,
+  noSchema = false,
+  loading = false,
+  typesFailed: typesFailedProp = false,
+  noUsage = false,
+  current,
+  typeLink,
+  onTypePick,
+  children,
+}: SchemaFrameProps): ReactElement {
+  const [filters, setFilters] = useState<SchemaFilters>({
+    ...noSchemaFilters,
+    status,
+    fields: startFields,
+  });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [dateOpen, setDateOpen] = useState(false);
+  const [rangeQuery, setRangeQuery] = useState('');
+  const [sort, setSort] = useState(noUsage ? 'alphabetical' : 'highest');
+  const [view, setView] = useState(startView);
+  const [collapsed, setCollapsed] = useState(['interface', 'input', 'enum', 'union', 'scalar']);
+  const [picked, setPicked] = useState('');
+  const [typesRetried, setTypesRetried] = useState(false);
+
+  const set = (next: Partial<SchemaFilters>) => setFilters({ ...filters, ...next });
+  const typesFailed = typesFailedProp && !typesRetried;
+  const metadataValues = Object.entries(filters.metadata).flatMap(([name, values]) =>
+    values.map(value => `${name}: ${value}`),
+  );
+  const filtered =
+    filters.status !== 'all' ||
+    filters.fields.length + filters.subgraphs.length + metadataValues.length > 0;
+
+  const types = noSchema ? [] : narrow(filters);
+  const byStatus = filters.status !== 'all';
+  const amount = (type: SchemaType) =>
+    byStatus ? matchingFields(type, filters.status) : type.requests;
+  const sorted = [...types].sort((a, b) =>
+    sort === 'alphabetical' ? a.name.localeCompare(b.name) : amount(b) - amount(a),
+  );
+
+  const pick = onTypePick ?? setPicked;
+  const reading = current ?? picked;
+  const open = (name: string) => (event: MouseEvent) => {
+    event.preventDefault();
+    pick(name);
+  };
+  const entry = (type: SchemaType): TypeIndexEntry => {
+    const kept = matchingFields(type, filters.status);
+    return {
+      name: type.name,
+      kind: schemaKindWord[type.kind],
+      ...(byStatus
+        ? { value: text.of(kept, type.fields), share: kept / type.fields }
+        : noUsage
+          ? {}
+          : {
+              value: formatCount(type.requests),
+              share: Math.max(0.03, type.requests / mostRequests),
+            }),
+      current: reading === type.name,
+      ...(typeLink?.(type.name) ?? { href: `#${type.name}`, onClick: open(type.name) }),
+    };
+  };
+  const items = sorted.map(entry);
+  const groups = schemaKindGroups
+    .map(group => {
+      const inGroup = sorted.filter(type => type.kind === group.id);
+      return {
+        id: group.id,
+        label: group.label,
+        count: filtered ? inGroup.length : group.count,
+        items: inGroup.map(entry),
+      };
+    })
+    .filter(group => !filtered || group.items.length > 0);
+
+  const typePanel = (
+    <FilterPanel
+      kind="single"
+      label={text.filters.type.list}
+      options={[...schemaTypes]
+        .sort((a, b) => b.requests - a.requests)
+        .map(type => ({ value: type.name, label: type.name }))}
+      search={search(text.filters.type.search)}
+      empty={text.filters.type.empty}
+      value={reading}
+      onValueChange={name => {
+        pick(name);
+        setMenuOpen(false);
+      }}
+    />
+  );
+  const fieldPanel = (
+    <FilterPanel
+      kind="list"
+      label={text.filters.field.label}
+      placeholder={text.filters.field.placeholder}
+      clearLabel={clearLabel}
+      labels={text.filters.fieldLabels}
+      value={filters.fields}
+      onValueChange={fields => set({ fields })}
+    />
+  );
+  const subgraphPanel = (
+    <FilterPanel
+      kind="items"
+      label={text.filters.subgraph.list}
+      options={schemaSubgraphOptions}
+      search={search(text.filters.subgraph.search)}
+      note={text.filters.subgraph.note}
+      empty={text.filters.subgraph.empty}
+      value={filters.subgraphs}
+      onValueChange={subgraphs => set({ subgraphs })}
+    />
+  );
+  const statusPanel = (
+    <FilterPanel
+      kind="single"
+      label={text.filters.status.list}
+      options={schemaStatusOptions}
+      empty={text.filters.status.empty}
+      value={filters.status}
+      onValueChange={value => set({ status: value as SchemaStatus })}
+    />
+  );
+  const datePanel = (
+    <DateRangeMenu
+      labels={dateRangeMenuLabels}
+      value={filters.range}
+      onValueChange={range => {
+        set({ range });
+        setDateOpen(false);
+        setMenuOpen(false);
+      }}
+      options={rangesFor(rangeQuery)}
+      search={{
+        ...search(text.filters.rangeSearch),
+        value: rangeQuery,
+        onValueChange: setRangeQuery,
+      }}
+      empty={text.filters.rangeEmpty}
+      note={text.filters.rangeNote}
+      validate={rangeErrors}
+      calendar={{
+        labels: dateRangeCalendarLabels,
+        min: oldestDay,
+        max: today,
+        toDay,
+        toText: toDateText,
+      }}
+    />
+  );
+
+  const menu: FilterMenuEntry[] = [
+    {
+      id: 'date',
+      label: text.filters.date,
+      icon: 'calendar-blank',
+      value: rangeLabel(filters.range),
+      panel: datePanel,
+    },
+    { type: 'divider' },
+    { id: 'type', label: text.filters.type.label, icon: 'brackets-curly', panel: typePanel },
+    { id: 'field', label: text.filters.field.label, icon: 'textbox', panel: fieldPanel },
+    { id: 'subgraph', label: text.filters.subgraph.label, icon: 'package', panel: subgraphPanel },
+    {
+      type: 'nested',
+      id: 'metadata',
+      label: text.filters.metadata.label,
+      icon: 'bookmark-simple',
+      items: Object.entries(schemaMetadata).map(([name, options]) => ({
+        id: name,
+        label: name,
+        panel: (
+          <FilterPanel
+            kind="items"
+            label={name}
+            options={options}
+            search={search(text.filters.metadata.search)}
+            note={text.filters.metadata.note}
+            empty={text.filters.metadata.empty}
+            value={filters.metadata[name] ?? []}
+            onValueChange={values => set({ metadata: { ...filters.metadata, [name]: values } })}
+          />
+        ),
+      })),
+    },
+    { id: 'status', label: text.filters.status.label, icon: 'check-circle', panel: statusPanel },
+  ];
+
+  const chips: FilterChipProps[] = [
+    {
+      id: 'date',
+      name: text.filters.date,
+      icon: 'calendar-blank',
+      value: rangeLabel(filters.range),
+      panel: { open: dateOpen, onOpenChange: setDateOpen, content: datePanel },
+    },
+    ...(filters.fields.length > 0
+      ? [
+          {
+            id: 'field',
+            name: text.filters.field.label,
+            value: summary(filters.fields, text.filters.field.many),
+            onRemove: () => set({ fields: [] }),
+            panel: { content: fieldPanel },
+          },
+        ]
+      : []),
+    ...(filters.subgraphs.length > 0
+      ? [
+          {
+            id: 'subgraph',
+            name: text.filters.subgraph.label,
+            value: summary(filters.subgraphs, text.filters.subgraph.many),
+            onRemove: () => set({ subgraphs: [] }),
+            panel: { content: subgraphPanel },
+          },
+        ]
+      : []),
+    ...(metadataValues.length > 0
+      ? [
+          {
+            id: 'metadata',
+            name: text.filters.metadata.label,
+            value: summary(metadataValues, text.filters.metadata.many),
+            onRemove: () => set({ metadata: {} }),
+          },
+        ]
+      : []),
+    ...(byStatus
+      ? [
+          {
+            id: 'status',
+            name: text.filters.status.label,
+            value: schemaStatusOptions.find(option => option.value === filters.status)!.label,
+            onRemove: () => set({ status: 'all' }),
+            panel: { content: statusPanel },
+          },
+        ]
+      : []),
+  ];
+
+  const frame: SchemaFrameState = {
+    filters,
+    set,
+    clear: () => setFilters({ ...noSchemaFilters, range: filters.range }),
+    filtered,
+    types,
+  };
+
+  return (
+    <FixtureShell scope="target" startOn={{ section: 'Schema', page: 'Schema' }}>
+      {({ toolbar }) => (
+        <PageRail
+          toolbar={toolbar}
+          bar={
+            <ControlsRow
+              leading={
+                <FilterRow
+                  labels={filterRowLabels}
+                  menu={{
+                    kind: 'menu',
+                    open: menuOpen,
+                    onOpenChange: setMenuOpen,
+                    content: <FilterMenu label={filterRowLabels.row} items={menu} />,
+                  }}
+                  filters={chips}
+                />
+              }
+              trailing={
+                // SDL is a page of its own. Until it has one, the control stays on Reference.
+                <SegmentedControl
+                  aria-label={text.views.label}
+                  value="reference"
+                  options={[
+                    { value: 'reference', label: text.views.reference },
+                    { value: 'sdl', label: text.views.sdl },
+                  ]}
+                />
+              }
+            />
+          }
+          rail={
+            <TypeIndex
+              labels={typeIndexLabels}
+              count={
+                loading || (byStatus && types.length > 0)
+                  ? undefined
+                  : text.count(filtered || noSchema ? types.length : schemaTypeCount)
+              }
+              summary={
+                byStatus && types.length > 0
+                  ? text.summary[filters.status as 'unused' | 'deprecated'](types.length)
+                  : undefined
+              }
+              sort={{ value: sort, onValueChange: setSort, options: schemaSortOptions }}
+              view={view}
+              onViewChange={setView}
+              items={items}
+              groups={groups}
+              collapsed={collapsed}
+              onCollapsedChange={setCollapsed}
+              loading={loading}
+              error={
+                typesFailed
+                  ? {
+                      title: text.failed.typesTitle,
+                      description: text.failed.text,
+                      action: { label: text.failed.retry, onClick: () => setTypesRetried(true) },
+                    }
+                  : undefined
+              }
+            />
+          }
+        >
+          {children(frame)}
+        </PageRail>
+      )}
+    </FixtureShell>
+  );
+}

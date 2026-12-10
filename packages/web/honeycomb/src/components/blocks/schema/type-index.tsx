@@ -66,7 +66,7 @@ export type TypeIndexProps = {
   items: readonly TypeIndexEntry[];
   /** The types by kind, for the `grouped` view. */
   groups?: readonly TypeIndexGroup[];
-  /** The ids of the closed groups. They leave the list and stay in view under it. */
+  /** The ids of the closed groups. A closed group keeps its place and shows only its head. */
   collapsed?: readonly string[];
   onCollapsedChange?: (collapsed: string[]) => void;
   /** Draws placeholder rows while the types load. */
@@ -129,7 +129,7 @@ function TypeIndexGroupHead({ label, count, open, onToggle }: GroupHeadProps): R
   return (
     <button type="button" className={styles.groupHead} aria-expanded={open} onClick={onToggle}>
       <span className={styles.caret}>
-        <Icon name={open ? 'caret-down' : 'caret-right'} size={12} />
+        <Icon name="caret-right" size={12} />
       </span>
       <span className={styles.groupLabel}>{label}</span>
       <Count>{count}</Count>
@@ -191,8 +191,6 @@ export function TypeIndex({
       collapsed.includes(id) ? collapsed.filter(other => other !== id) : [...collapsed, id],
     );
   const grouped = view === 'grouped';
-  const open = groups.filter(group => !collapsed.includes(group.id));
-  const closed = groups.filter(group => collapsed.includes(group.id));
   const sortLabel = sort?.options.find(option => option.value === sort.value)?.label;
 
   return (
@@ -239,30 +237,24 @@ export function TypeIndex({
         </div>
       ) : grouped ? (
         <>
-          {open.map(group => (
-            <section key={group.id} aria-label={group.label}>
-              <TypeIndexGroupHead
-                label={group.label}
-                count={group.count}
-                open
-                onToggle={() => toggle(group.id)}
-              />
-              <TypeIndexRows items={group.items} />
-            </section>
-          ))}
-          {closed.length > 0 ? (
-            <div className={styles.pinned}>
-              {closed.map(group => (
+          {groups.map(group => {
+            const open = !collapsed.includes(group.id);
+            return (
+              <section key={group.id} aria-label={group.label}>
                 <TypeIndexGroupHead
-                  key={group.id}
                   label={group.label}
                   count={group.count}
-                  open={false}
+                  open={open}
                   onToggle={() => toggle(group.id)}
                 />
-              ))}
-            </div>
-          ) : null}
+                <div className={styles.fold} {...(open ? {} : { 'data-folded': '', inert: '' })}>
+                  <div className={styles.foldInner}>
+                    <TypeIndexRows items={group.items} />
+                  </div>
+                </div>
+              </section>
+            );
+          })}
         </>
       ) : (
         <TypeIndexRows items={items} />

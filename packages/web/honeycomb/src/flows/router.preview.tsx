@@ -53,6 +53,7 @@ import { Settings as ProjectSettings } from '../screens/project/settings/setting
 import { Report } from '../screens/project/upgrade-report/upgrade-report.preview';
 import { Overview as TargetOverview } from '../screens/target/overview/overview.preview';
 import { Overview as SchemaOverview } from '../screens/target/schema/overview.preview';
+import { Type as SchemaType } from '../screens/target/schema/type.preview';
 import { ManageInstance } from '../screens/user/manage-instance/manage-instance.preview';
 import { ProfileSettings } from '../screens/user/profile-settings/profile-settings.preview';
 import { routerPreviewStyles as styles } from './router.preview.css';
@@ -103,6 +104,7 @@ const compositionPath = inProject({ section: 'Composition' });
 const reportPath = `${compositionPath}/upgrade-report`;
 const targetPath = (target: string) => `${projectPath}/targets/${target}/overview`;
 const schemaPath = (target: string) => `${projectPath}/targets/${target}/schema`;
+const typePath = (target: string, type: string) => `${schemaPath(target)}/${type}`;
 
 /** Stands in for a query: nothing to wait for, a wait, or a wait that ends in a failure. */
 async function arrive(load: Load): Promise<void> {
@@ -203,7 +205,7 @@ function ProjectLayout(): ReactElement {
   );
 }
 
-/** The target's layout route. Overview and Schema are the target screens so far, so only they have an address. */
+/** The target's layout route. Overview, Schema and a type's page are the target screens so far, so only they have an address. */
 function TargetLayout(): ReactElement {
   const navigate = useNavigate();
   const { admin } = rootRoute.useRouteContext();
@@ -463,11 +465,42 @@ function TargetOverviewLeaf({ at }: { at: At }): ReactElement {
 }
 
 function SchemaOverviewLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
   return (
     <SchemaOverview
       state={failedOrLoading(at)}
       status="all"
       view="list"
+      typeLink={name => link(typePath(targetId, name))}
+      onTypePick={name => void navigate({ to: typePath(targetId, name) })}
+      onOpenComposition={useOpenComposition()}
+    />
+  );
+}
+
+function SchemaTypeLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '', typeName = '' } = useParams({ strict: false });
+  // The selected field or argument is part of the address: `?selected=reviews.after`.
+  const selected = useRouterState({
+    select: state => (state.location.search as { selected?: string }).selected,
+  });
+  const path = typePath(targetId, typeName);
+  return (
+    <SchemaType
+      typeName={typeName}
+      selected={selected}
+      state={failedOrLoading(at)}
+      status="all"
+      view="list"
+      typeLink={name => link(typePath(targetId, name))}
+      onTypePick={name => void navigate({ to: typePath(targetId, name) })}
+      selectLink={id => ({
+        href: id ? `${path}?selected=${encodeURIComponent(id)}` : path,
+        render: <Link to={path} search={id ? { selected: id } : {}} resetScroll={false} />,
+      })}
+      onBrowse={() => void navigate({ to: schemaPath(targetId) })}
       onOpenComposition={useOpenComposition()}
     />
   );
@@ -476,6 +509,7 @@ function SchemaOverviewLeaf({ at }: { at: At }): ReactElement {
 const targetTree = targetRoute.addChildren([
   leaf('/overview', TargetOverviewLeaf, targetRoute),
   leaf('/schema', SchemaOverviewLeaf, targetRoute),
+  leaf('/schema/$typeName', SchemaTypeLeaf, targetRoute),
 ]);
 
 function ProjectPolicyLeaf({ at }: { at: At }): ReactElement {

@@ -1,7 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
-import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { steadyTransition, transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { style, styleVariants } from '@vanilla-extract/css';
@@ -101,7 +101,15 @@ const cellBase = style([
 ]);
 
 // A body row is at least one 20px line tall, whatever its cells hold.
-const bodyCell = style(layered({ minHeight: vars.space[5] }));
+const bodyCell = style(
+  layered({
+    minHeight: vars.space[5],
+    selectors: {
+      // A quiet row dims every cell but a custom one, which holds the label that says why.
+      '[data-quiet] > &:not([data-custom])': { opacity: 0.5 },
+    },
+  }),
+);
 
 const cell = styleVariants({
   start: [cellBase, layered({ justifyContent: 'flex-start', textAlign: 'start' })],
@@ -280,7 +288,22 @@ const virtualRow = style([
   layered({ position: 'absolute', insetBlockStart: 0, insetInline: 0 }),
 ]);
 
+// A row that folds away: the track closes, and the row is cut off as it goes.
+const fold = style([
+  resetStyles.box,
+  layered({
+    ...steadyTransition('grid-template-rows'),
+    display: 'grid',
+    gridTemplateRows: '1fr',
+    selectors: { '&[data-folded]': { gridTemplateRows: '0fr' } },
+  }),
+]);
+
+const foldInner = style([resetStyles.box, layered({ minHeight: 0, overflow: 'hidden' })]);
+
 export const tableStyles = {
+  fold,
+  foldInner,
   root,
   stickyHead,
   headerRow,

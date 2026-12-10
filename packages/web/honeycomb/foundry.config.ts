@@ -237,6 +237,11 @@ export default defineConfig({
         { label: 'Composition' },
         { label: 'UpgradeReport' },
         { label: 'TypeIndex' },
+        { label: 'TypeHead' },
+        { label: 'TypeFields' },
+        { label: 'CoordinateUsage' },
+        { label: 'TypeDefinition' },
+        { label: 'CoordinateHoverCard' },
       ],
     },
     {
@@ -297,7 +302,7 @@ export default defineConfig({
           label: 'Target',
           children: [
             { label: 'Overview' },
-            { label: 'Schema', children: [{ label: 'Overview' }] },
+            { label: 'Schema', children: [{ label: 'Overview' }, { label: 'Type' }] },
             { label: 'Insights' },
           ],
         },

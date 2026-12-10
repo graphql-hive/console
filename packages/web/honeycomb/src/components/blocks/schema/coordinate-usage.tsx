@@ -1,0 +1,272 @@
+import type { ReactElement, ReactNode } from 'react';
+import {
+  Button,
+  Link,
+  type ButtonAction,
+  type LinkProps,
+} from '@graphql-hive/honeycomb-primitives';
+import { Bars, type BarEntry } from '../../data/bars/bars';
+import { Table, type TableColumn } from '../../data/table/table';
+import { TimeSeries, type TimeSeriesSeriesProps } from '../../data/time-series/time-series';
+import { Block } from '../block/block';
+import { StatGroup, type StatGroupEntry } from '../stat-group/stat-group';
+import {
+  FederationTable,
+  type FederationRow,
+  type FederationTableLabels,
+} from './federation-table';
+import { tableStyles } from '../../data/table/table.css';
+import { coordinateUsageStyles as styles } from './type-page.css';
+
+export type CoordinateOperation = {
+  hash: string;
+  name: string;
+  /** Already formatted: "7.9K". */
+  requests: ReactNode;
+  /** Its share of the coordinate's requests: "81%". */
+  ofTotal: ReactNode;
+  /** It needs variables before it can run, so Run opens a form. */
+  needsVariables?: boolean;
+};
+
+export type CoordinateMetadata = { name: string; value: string; from: string };
+
+/** The line under a list that shows part of it: how much is showing, and a way to show more. */
+export type CoordinateMore = { text: ReactNode; action?: ButtonAction };
+
+export type CoordinateUsageLabels = {
+  /** The headings, which name the coordinate: "Who uses User.fullName". */
+  who: string;
+  numbers: string;
+  requests: string;
+  resolutions: string;
+  errorCodesOverTime: string;
+  operations: string;
+  clients: string;
+  federation: string;
+  metadata: string;
+  errorCodes: string;
+  /** The Operations headings. */
+  operation: string;
+  reqs: string;
+  ofTotal: string;
+  run: string;
+  /** Run for an operation that needs variables first: "Run…". */
+  runWithVariables: string;
+  /** The Metadata headings. */
+  name: string;
+  value: string;
+  from: string;
+  federationTable: FederationTableLabels;
+};
+
+export type CoordinateUsageProps = {
+  labels: CoordinateUsageLabels;
+  /** The inset surface behind the report on a field or an argument. A type's own usage has none. */
+  tray?: boolean;
+  /** Under the first heading: what the coordinate is used by, in a sentence. */
+  summary?: ReactNode;
+  /** Beside the summary, such as Try this field. */
+  action?: ButtonAction;
+  stats?: readonly StatGroupEntry[];
+  requestsChart?: TimeSeriesSeriesProps;
+  /** Left out when the gateway reports no resolutions. */
+  resolutionsChart?: TimeSeriesSeriesProps;
+  errorCodesChart?: TimeSeriesSeriesProps;
+  operations?: {
+    rows: readonly CoordinateOperation[];
+    onRun?: (operation: CoordinateOperation) => void;
+    /** Why nothing can run, with where to fix it. Run is then disabled. */
+    blocked?: { text: ReactNode; link?: LinkProps };
+    more?: CoordinateMore;
+  };
+  clients?: { items: readonly BarEntry[]; more?: CoordinateMore };
+  federation?: readonly FederationRow[];
+  metadata?: readonly CoordinateMetadata[];
+  errorCodes?: readonly BarEntry[];
+};
+
+/**
+ * Figma's CoordinateUsage: who uses a field, an argument, a member or a value, or the whole type
+ * when no row is selected. Each part shows when it is given, so a coordinate nothing asked for is
+ * the summary alone, and one without field-level metrics leaves out its resolutions and errors.
+ */
+export function CoordinateUsage({
+  labels,
+  tray = true,
+  summary,
+  action,
+  stats,
+  requestsChart,
+  resolutionsChart,
+  errorCodesChart,
+  operations,
+  clients,
+  federation,
+  metadata,
+  errorCodes,
+}: CoordinateUsageProps): ReactElement {
+  const blocked = operations?.blocked;
+  const operationColumns: TableColumn<CoordinateOperation>[] = [
+    {
+      key: 'name',
+      header: labels.operation,
+      kind: 'operation',
+      operation: row => ({ hash: row.hash, name: row.name }),
+    },
+    { key: 'requests', header: labels.reqs, align: 'end', width: 60, value: row => row.requests },
+    {
+      key: 'ofTotal',
+      header: labels.ofTotal,
+      align: 'end',
+      width: 60,
+      tone: 'tertiary',
+      value: row => row.ofTotal,
+    },
+    {
+      key: 'run',
+      header: '',
+      kind: 'action',
+      width: 64,
+      action: row => ({
+        label: row.needsVariables ? labels.runWithVariables : labels.run,
+        icon: blocked ? 'prohibit' : undefined,
+        disabled: blocked !== undefined,
+        onClick: () => operations?.onRun?.(row),
+      }),
+    },
+  ];
+  const metadataColumns: TableColumn<CoordinateMetadata>[] = [
+    { key: 'name', header: labels.name, width: 96, tone: 'secondary', value: row => row.name },
+    { key: 'value', header: labels.value, width: 158, value: row => row.value },
+    {
+      key: 'from',
+      header: labels.from,
+      kind: 'labels',
+      labels: row => [{ label: row.from, icon: 'package' }],
+    },
+  ];
+
+  const operationsBlock = operations ? (
+    <Block label={labels.operations}>
+      <div className={styles.operations}>
+        {blocked ? (
+          <div className={styles.note}>
+            {blocked.text}
+            {blocked.link ? <Link {...blocked.link} /> : null}
+          </div>
+        ) : null}
+        <Table
+          label={labels.operations}
+          columns={operationColumns}
+          rows={operations.rows}
+          rowKey={row => row.hash}
+          footer={operations.more}
+        />
+      </div>
+    </Block>
+  ) : null;
+  const clientsBlock = clients ? (
+    <Block label={labels.clients}>
+      <div className={styles.clients}>
+        <Bars items={clients.items} />
+        {clients.more ? (
+          <div className={tableStyles.footer.compact}>
+            <span className={tableStyles.footerText}>{clients.more.text}</span>
+            {clients.more.action ? (
+              <Button
+                size="sm"
+                variant={clients.more.action.variant ?? 'secondary'}
+                disabled={clients.more.action.disabled}
+                onClick={clients.more.action.onClick}
+              >
+                {clients.more.action.label}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </Block>
+  ) : null;
+  const metadataBlock = metadata ? (
+    <Block label={labels.metadata}>
+      <Table
+        label={labels.metadata}
+        columns={metadataColumns}
+        rows={metadata}
+        rowKey={row => `${row.name} ${row.from}`}
+      />
+    </Block>
+  ) : null;
+  const errorCodesBlock = errorCodes ? (
+    <Block label={labels.errorCodes}>
+      <Bars items={errorCodes} />
+    </Block>
+  ) : null;
+
+  return (
+    <div className={tray ? `${styles.root} ${styles.tray}` : styles.root}>
+      {summary || action ? (
+        <Block label={labels.who}>
+          <div className={styles.who}>
+            {summary ? <p className={styles.summary}>{summary}</p> : null}
+            {action ? (
+              <Button
+                size="sm"
+                variant={action.variant ?? 'secondary'}
+                icon={action.icon}
+                disabled={action.disabled}
+                onClick={action.onClick}
+              >
+                {action.label}
+              </Button>
+            ) : null}
+          </div>
+        </Block>
+      ) : null}
+      {stats ? (
+        <Block label={labels.numbers}>
+          <StatGroup items={stats} />
+        </Block>
+      ) : null}
+      {requestsChart ? (
+        <Block label={labels.requests}>
+          <TimeSeries {...requestsChart} />
+        </Block>
+      ) : null}
+      {resolutionsChart || errorCodesChart ? (
+        <div className={styles.halves}>
+          {resolutionsChart ? (
+            <Block label={labels.resolutions}>
+              <TimeSeries {...resolutionsChart} />
+            </Block>
+          ) : null}
+          {errorCodesChart ? (
+            <Block label={labels.errorCodesOverTime}>
+              <TimeSeries {...errorCodesChart} />
+            </Block>
+          ) : null}
+        </div>
+      ) : null}
+      {operationsBlock || clientsBlock ? (
+        <div className={styles.halves}>
+          {operationsBlock}
+          {clientsBlock}
+        </div>
+      ) : null}
+      {federation ? (
+        <Block label={labels.federation}>
+          <FederationTable labels={labels.federationTable} rows={federation} />
+        </Block>
+      ) : null}
+      {metadataBlock && errorCodesBlock ? (
+        <div className={styles.halves}>
+          {metadataBlock}
+          {errorCodesBlock}
+        </div>
+      ) : (
+        (metadataBlock ?? errorCodesBlock)
+      )}
+    </div>
+  );
+}

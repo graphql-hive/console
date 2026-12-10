@@ -100,7 +100,10 @@ export type TableColumn<Row> = ColumnBase &
     | {
         /** Anything that has no kind of its own, such as an icon with text or a link. */
         kind: 'custom';
-        render: (row: Row) => ReactNode;
+        /** `link` wraps the part that names the row in the row's link, on a cell with `holdsLink`. */
+        render: (row: Row, link: (content: ReactNode) => ReactNode) => ReactNode;
+        /** This cell holds the row's link or button, in place of the first text cell. */
+        holdsLink?: boolean;
         /** The cell holds controls of its own, so it sits over a row that is a link or a button. */
         interactive?: boolean;
       }
@@ -127,6 +130,18 @@ export type TableProps<Row> = {
   rowHref?: (row: Row) => string | undefined;
   /** The router's link for a row, such as TanStack's `<Link to="…" />`. Used with `rowHref`. */
   rowRender?: (row: Row) => useRender.RenderProp | undefined;
+  /** The row being read, such as the field a panel under the table reports on. It is filled. */
+  rowCurrent?: (row: Row) => boolean;
+  /**
+   * Dims a row that is set apart, such as a field hidden from the API. A `custom` cell keeps its
+   * own look, so it can hold the label that says why.
+   */
+  rowQuiet?: (row: Row) => boolean;
+  /**
+   * Keeps a row in the table but folded away, so that it opens and closes with motion when the
+   * answer changes, such as rows a switch over the table shows. A folded row can't be reached.
+   */
+  rowFolded?: (row: Row) => boolean;
   /**
    * What a row opens under itself, such as an editor for it. Return nothing for a closed row. The
    * row is filled while it is open.
@@ -226,8 +241,12 @@ function Cell<Row>({ column, row, rowId, density, selection, link }: CellProps<R
 
   if (column.kind === 'custom') {
     return (
-      <div role="cell" className={column.interactive ? `${cell} ${tableStyles.raised}` : cell}>
-        {column.render(row)}
+      <div
+        role="cell"
+        data-custom=""
+        className={column.interactive ? `${cell} ${tableStyles.raised}` : cell}
+      >
+        {column.render(row, linked)}
       </div>
     );
   }
@@ -366,7 +385,16 @@ function Cell<Row>({ column, row, rowId, density, selection, link }: CellProps<R
 
 type RowProps<Row> = Pick<
   TableProps<Row>,
-  'columns' | 'rowKey' | 'rowHref' | 'rowRender' | 'rowDetail' | 'onRowToggle' | 'rowToggles'
+  | 'columns'
+  | 'rowKey'
+  | 'rowHref'
+  | 'rowRender'
+  | 'rowCurrent'
+  | 'rowQuiet'
+  | 'rowFolded'
+  | 'rowDetail'
+  | 'onRowToggle'
+  | 'rowToggles'
 > & {
   row: Row;
   density: TableDensity;
@@ -375,6 +403,7 @@ type RowProps<Row> = Pick<
 };
 
 const holdsLink = (column: TableColumn<never>): boolean =>
+  (column.kind === 'custom' && column.holdsLink === true) ||
   column.kind === undefined ||
   column.kind === 'text' ||
   column.kind === 'operation' ||
@@ -386,6 +415,9 @@ function Row<Row>({
   rowKey,
   rowHref,
   rowRender,
+  rowCurrent,
+  rowQuiet,
+  rowFolded,
   onRowToggle,
   rowToggles,
   rowDetail,
@@ -396,8 +428,11 @@ function Row<Row>({
   const rowId = rowKey(row);
   const href = rowHref?.(row);
   const toggles = !!onRowToggle && (rowToggles?.(row) ?? true);
-  const linkAt = href === undefined && !toggles ? -1 : columns.findIndex(holdsLink);
+  const custom = columns.findIndex(column => column.kind === 'custom' && column.holdsLink);
+  const linkAt =
+    href === undefined && !toggles ? -1 : custom >= 0 ? custom : columns.findIndex(holdsLink);
   const isSelected = selection?.selected.has(rowId) ?? false;
+  const current = rowCurrent?.(row) ?? false;
   const detail = rowDetail?.(row);
   const open = detail !== undefined && detail !== null && detail !== false;
 
@@ -406,9 +441,11 @@ function Row<Row>({
       role="row"
       aria-rowindex={index + 2}
       aria-selected={selection ? isSelected : undefined}
+      aria-current={current || undefined}
       aria-expanded={rowDetail && (toggles || !onRowToggle) ? open : undefined}
       className={tableStyles.row[density]}
-      {...(isSelected || open ? { 'data-selected': '' } : {})}
+      {...(isSelected || open || current ? { 'data-selected': '' } : {})}
+      {...(rowQuiet?.(row) ? { 'data-quiet': '' } : {})}
     >
       {columns.map((column, at) => (
         <Cell
@@ -432,6 +469,21 @@ function Row<Row>({
     </div>
   );
 
+  if (rowFolded) {
+    const folded = rowFolded(row);
+    return (
+      <div
+        role="presentation"
+        className={tableStyles.fold}
+        {...(folded ? { 'data-folded': '', inert: '' } : {})}
+      >
+        <div role="presentation" className={tableStyles.foldInner}>
+          {cells}
+        </div>
+      </div>
+    );
+  }
+
   return open ? (
     <>
       {cells}
@@ -453,6 +505,9 @@ type RowsProps<Row> = Pick<
   | 'rowKey'
   | 'rowHref'
   | 'rowRender'
+  | 'rowCurrent'
+  | 'rowQuiet'
+  | 'rowFolded'
   | 'rowDetail'
   | 'onRowToggle'
   | 'rowToggles'
@@ -470,6 +525,9 @@ function VirtualRows<Row>({
   rowKey,
   rowHref,
   rowRender,
+  rowCurrent,
+  rowQuiet,
+  rowFolded,
   onRowToggle,
   rowToggles,
   rowDetail,
@@ -506,6 +564,9 @@ function VirtualRows<Row>({
             rowKey={rowKey}
             rowHref={rowHref}
             rowRender={rowRender}
+            rowCurrent={rowCurrent}
+            rowQuiet={rowQuiet}
+            rowFolded={rowFolded}
             onRowToggle={onRowToggle}
             rowToggles={rowToggles}
             rowDetail={rowDetail}
@@ -532,6 +593,9 @@ export function Table<Row>({
   onSelectedChange,
   rowHref,
   rowRender,
+  rowCurrent,
+  rowQuiet,
+  rowFolded,
   onRowToggle,
   rowToggles,
   rowDetail,
@@ -675,6 +739,9 @@ export function Table<Row>({
         rowKey={rowKey}
         rowHref={rowHref}
         rowRender={rowRender}
+        rowCurrent={rowCurrent}
+        rowQuiet={rowQuiet}
+        rowFolded={rowFolded}
         onRowToggle={onRowToggle}
         rowToggles={rowToggles}
         rowDetail={rowDetail}
@@ -692,6 +759,9 @@ export function Table<Row>({
             rowKey={rowKey}
             rowHref={rowHref}
             rowRender={rowRender}
+            rowCurrent={rowCurrent}
+            rowQuiet={rowQuiet}
+            rowFolded={rowFolded}
             onRowToggle={onRowToggle}
             rowToggles={rowToggles}
             rowDetail={rowDetail}

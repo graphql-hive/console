@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
+import { Tooltip } from '../../floating/tooltip/tooltip';
 import { Icon, type IconName } from '../../foundations/icon/icon';
 import { Count } from '../count/count';
 import { useActiveRect } from './use-active-rect';
@@ -25,7 +26,7 @@ export type SegmentedControlProps = {
 
 export type SegmentedControlOption = {
   value: string;
-  /** The segment's label. With `iconOnly` it only names the segment for assistive technology. */
+  /** The segment's label. With `iconOnly` it is the segment's tooltip and its name for assistive technology. */
   label: string;
   /** A 16px icon before the label, in the label's color. */
   icon?: IconName;
@@ -48,7 +49,7 @@ function SegmentedControlItem({
   disabled,
 }: SegmentedControlItemProps): ReactElement {
   const alone = !!(iconOnly && icon);
-  return (
+  const segment = (
     <Toggle
       value={value}
       disabled={disabled}
@@ -60,6 +61,7 @@ function SegmentedControlItem({
       {alone || count === undefined ? null : <Count tone="accent">{count}</Count>}
     </Toggle>
   );
+  return alone ? <Tooltip content={label}>{segment}</Tooltip> : segment;
 }
 
 /**

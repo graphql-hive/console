@@ -7,6 +7,8 @@ import { floatingStyles } from '../floating/floating.css';
 export type TooltipProps = {
   /** What the tip says. Keep it to a few words; it is not reachable by touch. */
   content: ReactNode;
+  /** A word or two over `content`, for a tip that explains a label in a sentence or two. */
+  title?: ReactNode;
   /** The keys that do what the control does. The tip then stays on one line. */
   keys?: readonly string[];
   side?: 'top' | 'right' | 'bottom' | 'left';
@@ -25,6 +27,7 @@ export type TooltipProps = {
 /** A short label that shows on hover and keyboard focus, with the control's shortcut when it has one. */
 export function Tooltip({
   content,
+  title,
   keys,
   side = 'top',
   delay,
@@ -45,7 +48,14 @@ export function Tooltip({
           <BaseTooltip.Popup
             className={floatingStyles.floating({ kind: keys ? 'shortcut' : 'tip' })}
           >
-            {content}
+            {title === undefined ? (
+              content
+            ) : (
+              <>
+                <span className={floatingStyles.tipTitle}>{title}</span>
+                <span className={floatingStyles.tipBody}>{content}</span>
+              </>
+            )}
             {keys ? <KeyCombo keys={keys} /> : null}
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>

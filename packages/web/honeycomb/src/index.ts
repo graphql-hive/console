@@ -378,6 +378,36 @@ export {
   type TypeIndexProps,
   type TypeIndexView,
 } from './components/blocks/schema/type-index';
+export { TypeHead, type TypeHeadProps } from './components/blocks/schema/type-head';
+export {
+  TypeFields,
+  type TypeFieldEntry,
+  type TypeFieldTip,
+  type TypeFieldsLabels,
+  type TypeFieldsProps,
+} from './components/blocks/schema/type-fields';
+export {
+  FederationTable,
+  type FederationRow,
+  type FederationTableLabels,
+  type FederationTableProps,
+} from './components/blocks/schema/federation-table';
+export {
+  CoordinateUsage,
+  type CoordinateMetadata,
+  type CoordinateMore,
+  type CoordinateOperation,
+  type CoordinateUsageLabels,
+  type CoordinateUsageProps,
+} from './components/blocks/schema/coordinate-usage';
+export {
+  TypeDefinition,
+  type TypeDefinitionProps,
+} from './components/blocks/schema/type-definition';
+export {
+  CoordinateHoverCard,
+  type CoordinateHoverCardProps,
+} from './components/blocks/schema/coordinate-hover-card';
 export {
   TransferOwnershipForm,
   type TransferOwnershipFormProps,
@@ -482,7 +512,7 @@ export {
 export { ControlsRow, type ControlsRowProps } from './components/layouts/controls-row/controls-row';
 export {
   CoordinateUsagePanel,
-  type CoordinateUsage,
+  type CoordinateUsage as CoordinateUsagePanelEntry,
   type CoordinateUsagePanelLabels,
   type CoordinateUsagePanelProps,
 } from './components/data/coordinate-usage-panel/coordinate-usage-panel';
