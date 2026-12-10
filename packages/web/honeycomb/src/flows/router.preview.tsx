@@ -86,6 +86,7 @@ import { Proposals } from '../screens/target/proposals/proposals.preview';
 import { Overview as SchemaOverview } from '../screens/target/schema/overview.preview';
 import { Sdl as SchemaSdl } from '../screens/target/schema/sdl.preview';
 import { Type as SchemaType } from '../screens/target/schema/type.preview';
+import { Trace } from '../screens/target/traces/trace.preview';
 import { Traces } from '../screens/target/traces/traces.preview';
 import { ManageInstance } from '../screens/user/manage-instance/manage-instance.preview';
 import { ProfileSettings } from '../screens/user/profile-settings/profile-settings.preview';
@@ -874,8 +875,36 @@ function TracesLeaf({ at }: { at: At }): ReactElement {
           resetScroll: false,
         })
       }
+      traceLink={id => link(`${tracesPath(targetId)}/${id.slice(0, 8)}`)}
       onCreateToken={() => void navigate({ to: `${projectPath}/access-tokens` })}
       supportLink={link(supportPath)}
+    />
+  );
+}
+
+function TraceLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '', traceId = '' } = useParams({ strict: false });
+  // The selected span is part of the address: `?span=0.0.3.3`.
+  const span = useRouterState({ select: state => (state.location.search as Search).span });
+  return (
+    <Trace
+      state={state(at, 'default', 'loading', 'couldn’t load')}
+      trace={traceId}
+      span={span === undefined ? undefined : String(span)}
+      onSpanChange={next =>
+        void navigate({
+          to: `${tracesPath(targetId)}/${traceId}`,
+          search: next ? { span: next } : {},
+          replace: true,
+          resetScroll: false,
+        })
+      }
+      backLink={link(tracesPath(targetId))}
+      insightsLink={operation => link(`${insightsPages.Operations!(targetId)}/${operation}`)}
+      tracesLink={(operation, errors) =>
+        linkWith(tracesPath(targetId), { operation, ...(errors ? { status: 'error' } : {}) })
+      }
     />
   );
 }
@@ -1311,6 +1340,7 @@ const targetTree = targetRoute.addChildren([
   leaf('/insights/operations/$operationId', InsightsOperationLeaf, targetRoute),
   leaf('/insights/clients/$clientName', InsightsClientLeaf, targetRoute),
   leaf('/traces', TracesLeaf, targetRoute),
+  leaf('/traces/$traceId', TraceLeaf, targetRoute),
   leaf('/alerts', AlertHistoryLeaf, targetRoute),
   leaf('/alerts/rules', AlertRulesLeaf, targetRoute),
   leaf('/alerts/new', NewAlertLeaf, targetRoute),

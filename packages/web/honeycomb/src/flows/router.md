@@ -87,7 +87,9 @@ can't be linked to. `startAt` sets the address it opens on.
 - Traces opens the target's traces at `/traces`, with the range and every filter in the address, as
   `?from=now-7d&to=now&status=error&min=500`. Traces over 5s on an alert opens it on checkout's
   traces over five seconds, and a cell of the Insights latency heatmap opens it on that cell's day
-  and latency range.
+  and latency range. A row opens its trace at `/traces/3f9c2a71`, with the selected span as
+  `?span=0.0.3.3`. All checkout traces and checkout traces with errors go back to the list with
+  those filters on, and Open in Insights opens the operation's page.
 - New alert on either list opens the form at `/alerts/new`, and Create alert in a saved filter's
   menu opens it with that filter picked, as `?filter=checkout`. Create alert lands on the new
   alert's page with a toast. Edit on an alert opens the same form at `/alerts/checkout-p95/edit`,

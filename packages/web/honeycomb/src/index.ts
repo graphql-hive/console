@@ -382,6 +382,18 @@ export {
   AlertStateBlock,
   type AlertStateBlockProps,
 } from './components/blocks/metric-alerts/alert-state-block';
+export {
+  SpanAttributes,
+  type SpanAttribute,
+  type SpanAttributesProps,
+} from './components/blocks/traces/span-attributes';
+export { TraceError, type TraceErrorProps } from './components/blocks/traces/trace-error';
+export {
+  TraceTimeline,
+  type TraceSpan,
+  type TraceSpanColor,
+  type TraceTimelineProps,
+} from './components/blocks/traces/trace-timeline';
 export { Bars, type BarEntry, type BarsProps } from './components/data/bars/bars';
 export {
   BlockEditor,
