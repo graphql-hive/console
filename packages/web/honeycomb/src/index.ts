@@ -887,3 +887,28 @@ export {
   type InstanceOrganizationsBlockLabels,
   type InstanceOrganizationsBlockProps,
 } from './components/blocks/instance/instance-organizations-block';
+export {
+  SchemaDiff,
+  type SchemaDiffProps,
+  type SchemaDiffView,
+} from './components/data/schema-diff/schema-diff';
+export {
+  SchemaChanges,
+  type SchemaChange,
+  type SchemaChangesProps,
+} from './components/data/schema-changes/schema-changes';
+export {
+  UpgradeReport,
+  type UpgradeReportProps,
+  type UpgradeReportResult,
+  type UpgradeReportSection,
+} from './components/blocks/upgrade-report/upgrade-report';
+export {
+  UpgradeReportControls,
+  type UpgradeReportControlsProps,
+  type UpgradeReportTarget,
+} from './components/blocks/upgrade-report/upgrade-report-controls';
+export {
+  CompositionNews,
+  type CompositionNewsProps,
+} from './components/blocks/upgrade-report/composition-news';

@@ -143,6 +143,8 @@ export default defineConfig({
         { label: 'TimeSeries' },
         { label: 'CoordinateUsagePanel' },
         { label: 'CompositionErrors' },
+        { label: 'SchemaDiff' },
+        { label: 'SchemaChanges' },
       ],
     },
     {
@@ -230,6 +232,7 @@ export default defineConfig({
         { label: 'Subscription' },
         { label: 'ProjectTargets' },
         { label: 'Composition' },
+        { label: 'UpgradeReport' },
       ],
     },
     {
@@ -275,7 +278,10 @@ export default defineConfig({
             { label: 'ManageSubscription' },
           ],
         },
-        { label: 'Project', children: [{ label: 'Overview' }, { label: 'Composition' }] },
+        {
+          label: 'Project',
+          children: [{ label: 'Overview' }, { label: 'Composition' }, { label: 'UpgradeReport' }],
+        },
         { label: 'Target', children: [{ label: 'Insights' }] },
         { label: 'User', children: [{ label: 'ProfileSettings' }, { label: 'ManageInstance' }] },
         { label: 'NotHere' },

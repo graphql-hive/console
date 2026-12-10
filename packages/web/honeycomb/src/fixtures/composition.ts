@@ -24,7 +24,7 @@ export type CompositionTargetSeed = {
   changes?: boolean;
 };
 
-const deprecation: CompositionError = {
+export const deprecationError: CompositionError = {
   message:
     'Interface field Product.sku is not deprecated, so implementation field Book.sku must not be deprecated.',
   code: 'INVALID_GRAPHQL',
@@ -64,7 +64,7 @@ const target = (
 
 const ready = (name: string) => target(name, v2, 'success', 'Ready', v2);
 const onNext = [ready('development'), ready('staging')];
-const fails = { errors: [deprecation] };
+const fails = { errors: [deprecationError] };
 
 const manyNames = [
   'billing-staging',
@@ -109,7 +109,7 @@ export const compositionTargets = {
   ],
   'many targets': [
     target('checkout-production', v1, 'danger', 'Fails, 2 errors', projectDefault, {
-      errors: [deprecation, shareable],
+      errors: [deprecationError, shareable],
     }),
     target('production', v1, 'danger', 'Fails, 1 error', projectDefault, fails),
     target('search-production', v1, 'danger', 'Fails, 1 error', projectDefault, fails),
@@ -450,7 +450,7 @@ export const compositionPage = {
       title: 'Use External composition?',
       body: 'From the next check and publish, your endpoint composes every target. What is served now doesn’t change. Versions set on targets and pins are cleared, and going back to Native uses its current default version.',
     },
-    // Proposed wording: Figma draws only Use External and says the others ask the same way.
+    // Figma draws only Use External and says the others ask the same way.
     native: {
       title: 'Use Native composition?',
       body: 'From the next check and publish, Hive composes every target with its Federation v2 library. What is served now doesn’t change. Targets start on the current default version.',
