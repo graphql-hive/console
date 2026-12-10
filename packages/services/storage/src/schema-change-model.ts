@@ -1541,6 +1541,11 @@ export const HiveSchemaChangeModel = z
           breakingChangeSchemaCoordinate = change.meta.inputName;
         }
 
+        if (change.type === 'UNION_MEMBER_REMOVED') {
+          // Operations spreading fragments on the member record the member type, never the union.
+          breakingChangeSchemaCoordinate = change.meta.removedUnionMemberTypeName;
+        }
+
         if (isFieldArgumentAddedChange(change)) {
           // Every operation selecting the field is affected; the argument is new, so its own usage is always zero.
           breakingChangeSchemaCoordinate = `${change.meta.typeName}.${change.meta.fieldName}`;

@@ -515,4 +515,34 @@ describe('RegistryChecks.diff', () => {
       });
     });
   });
+
+  describe('union member removed', () => {
+    const sdl = (members: string) => /* GraphQL */ `
+      type Query {
+        search: SearchResult
+      }
+
+      union SearchResult = ${members}
+
+      type Image {
+        url: String
+      }
+
+      type Video {
+        src: String
+      }
+    `;
+
+    test('fails when operations use the removed member through fragments', async () => {
+      await expect(
+        diff(createRegistryChecks({ Video: 10 }), {
+          existingSdl: sdl('Image | Video'),
+          incomingSdl: sdl('Image'),
+        }),
+      ).resolves.toMatchObject({
+        status: 'failed',
+        reason: { breaking: [{ type: 'UNION_MEMBER_REMOVED', isSafeBasedOnUsage: false }] },
+      });
+    });
+  });
 });
