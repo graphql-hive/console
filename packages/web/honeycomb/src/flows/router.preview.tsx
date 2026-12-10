@@ -20,6 +20,7 @@ import { ToastProvider } from '../components/floating/toast/toast';
 import { NotHere } from '../components/layouts/not-here/not-here';
 import { PageWide } from '../components/layouts/page/page';
 import type { SidebarEntry } from '../components/navigation/sidebar/sidebar';
+import { defaultGraph, type CdnGateway } from '../fixtures/cdn';
 import { versionSceneOf, type VersionTab } from '../fixtures/history';
 import { notHereText, toastLabels } from '../fixtures/labels';
 import { sidebars, withCurrent } from '../fixtures/navigation';
@@ -54,9 +55,11 @@ import { Overview as ProjectOverview } from '../screens/project/overview/overvie
 import { Policy as ProjectPolicy } from '../screens/project/policy/policy.preview';
 import { Settings as ProjectSettings } from '../screens/project/settings/settings.preview';
 import { Report } from '../screens/project/upgrade-report/upgrade-report.preview';
+import { Cdn } from '../screens/target/cdn/cdn.preview';
 import { Contracts } from '../screens/target/contracts/contracts.preview';
 import { Version as HistoryVersion } from '../screens/target/history/version.preview';
 import { Versions as HistoryVersions } from '../screens/target/history/versions.preview';
+import { SchemaNotificationsPage } from '../screens/target/notifications/notifications.preview';
 import { Overview as TargetOverview } from '../screens/target/overview/overview.preview';
 import { EditProposal } from '../screens/target/proposals/edit.preview';
 import { Proposal } from '../screens/target/proposals/proposal.preview';
@@ -121,6 +124,9 @@ const versionPath = (target: string, version: string) => `${historyPath(target)}
 const proposalsPath = (target: string) => `${projectPath}/targets/${target}/proposals`;
 const proposalPath = (target: string, id: string) => `${proposalsPath(target)}/${id}`;
 const contractsPath = (target: string) => `${projectPath}/targets/${target}/contracts`;
+const schemaNotificationsPath = (target: string) =>
+  `${projectPath}/targets/${target}/notifications`;
+const cdnPath = (target: string) => `${projectPath}/targets/${target}/cdn`;
 
 // The pages under the target Sidebar's Schema item that have a screen so far.
 const schemaPages: Record<string, (target: string) => string> = {
@@ -128,6 +134,8 @@ const schemaPages: Record<string, (target: string) => string> = {
   Proposals: proposalsPath,
   History: historyPath,
   Contracts: contractsPath,
+  Notifications: schemaNotificationsPath,
+  CDN: cdnPath,
 };
 
 /** Stands in for a query: nothing to wait for, a wait, or a wait that ends in a failure. */
@@ -490,7 +498,11 @@ function TargetOverviewLeaf({ at }: { at: At }): ReactElement {
       state={state(at, known ? 'default' : 'no schema', 'loading', 'couldn’t load')}
       target={targetId}
       linkTo={label =>
-        label === targetOverview.history.link ? link(historyPath(targetId)) : undefined
+        label === targetOverview.history.link
+          ? link(historyPath(targetId))
+          : label === 'Connect a gateway'
+            ? link(cdnPath(targetId))
+            : undefined
       }
       onOpenComposition={useOpenComposition()}
       onOpenProject={() => void navigate({ to: inProject({ section: 'Overview' }) })}
@@ -713,7 +725,56 @@ function EditProposalLeaf({ at }: { at: At }): ReactElement {
 }
 
 function ContractsLeaf({ at }: { at: At }): ReactElement {
-  return <Contracts state={failedOrLoading(at)} />;
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
+  return (
+    <Contracts
+      state={failedOrLoading(at)}
+      onConnect={graph => void navigate({ to: cdnPath(targetId), search: { graph } })}
+    />
+  );
+}
+
+function SchemaNotificationsLeaf({ at }: { at: At }): ReactElement {
+  return (
+    <SchemaNotificationsPage
+      state={failedOrLoading(at)}
+      channelLink={id => link(`${channelsPath}/${id}`)}
+      channelsLink={link(channelsPath)}
+    />
+  );
+}
+
+function CdnLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
+  // The graph and the gateway are part of the address: `?graph=public-api&gateway=apollo-router`.
+  const search = useRouterState({
+    select: state => state.location.search as { graph?: string; gateway?: CdnGateway },
+  });
+  const go = (next: { graph?: string; gateway?: CdnGateway }) => {
+    const { graph, gateway } = { ...search, ...next };
+    void navigate({
+      to: cdnPath(targetId),
+      search: {
+        ...(graph && graph !== defaultGraph ? { graph } : {}),
+        ...(gateway && gateway !== 'hive-gateway' ? { gateway } : {}),
+      },
+      replace: true,
+      resetScroll: false,
+    });
+  };
+  return (
+    <Cdn
+      state={failedOrLoading(at)}
+      project="federation"
+      graph={search.graph}
+      onGraphChange={graph => go({ graph })}
+      gateway={search.gateway}
+      onGatewayChange={gateway => go({ gateway })}
+      versionLink={link(versionPath(targetId, '8f3a2c1'))}
+    />
+  );
 }
 
 const targetTree = targetRoute.addChildren([
@@ -724,6 +785,8 @@ const targetTree = targetRoute.addChildren([
   leaf('/history', HistoryVersionsLeaf, targetRoute),
   leaf('/history/$versionId', HistoryVersionLeaf, targetRoute),
   leaf('/contracts', ContractsLeaf, targetRoute),
+  leaf('/notifications', SchemaNotificationsLeaf, targetRoute),
+  leaf('/cdn', CdnLeaf, targetRoute),
   leaf('/proposals', ProposalsLeaf, targetRoute),
   leaf('/proposals/new', NewProposalLeaf, targetRoute),
   leaf('/proposals/$proposalId', ProposalLeaf, targetRoute),

@@ -49,7 +49,14 @@ can't be linked to. `startAt` sets the address it opens on.
   Create draft lands on a draft with a toast. Edit on a proposal opens the same editor at
   `/proposals/<id>/edit`; Save and check and Discard both go back to the proposal.
 - Schema › Contracts opens the target's contracts at `/contracts`. New contract and a row's Edit
-  open the sheet; a row's Delete confirms first. Connect a gateway goes nowhere until CDN is built.
+  open the sheet; a row's Delete confirms first. Connect a gateway opens CDN on that contract's
+  graph.
+- Schema › Notifications lists the channels that hear about schema changes, at `/notifications`. A
+  row opens its channel under the organization's Notifications. Choose channels opens the form under
+  the action, and its Notification channels link goes to the organization's channels.
+- Schema › CDN is at `/cdn`, also from Connect a gateway on the target's Overview. The graph and the
+  gateway are in the address as `?graph=public-api&gateway=apollo-router`. Open version goes to the
+  live version's page.
 - On the project's Settings, delete the project: it lands on Projects with a toast.
 - Activity, Access Tokens and the Settings pages are on Page / Article; the rest are on Page / Wide.
   Collapse the Sidebar and move between them: the content moves over on both.
@@ -66,12 +73,13 @@ can't be linked to. `startAt` sets the address it opens on.
 
 - The fixtures hold one project, one channel and one ticket, so every row opens the same one. The
   Header still names the fixture shell's own project.
-- A target has its Overview, its Schema overview, its type pages, the SDL view, History, Proposals
-  and Contracts and nothing else yet, so the rest of its Sidebar goes nowhere. A version Figma draws
-  no page for opens the live version's page, and the version rows on the target's Overview still go
-  nowhere. Any target the fixtures don't know opens as one created a moment ago, though its Schema
-  still shows the fixture schema. The filters and the rail's view carry from one type to the next,
-  but start again between the overview and a type, since the screen holds them and not the address.
+- A target has its Overview, its Schema overview, its type pages, the SDL view, History, Proposals,
+  Contracts, Notifications and CDN and nothing else yet, so the rest of its Sidebar goes nowhere. A
+  version Figma draws no page for opens the live version's page, and the version rows on the
+  target's Overview still go nowhere. Any target the fixtures don't know opens as one created a
+  moment ago, though its Schema still shows the fixture schema. The filters and the rail's view
+  carry from one type to the next, but start again between the overview and a type, since the screen
+  holds them and not the address.
 - The rows of a proposal's Checks tab and Open checks go nowhere yet. The fixtures can't keep what
   the editor saves, so Create draft lands on the draft they hold and an edit changes nothing. A
   proposal Figma draws no page for opens the drawn page of its stage.
