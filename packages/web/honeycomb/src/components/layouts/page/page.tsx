@@ -94,6 +94,60 @@ function HeadAndContent({ layout, head, bar, children }: HeadRowProps): ReactEle
   );
 }
 
+/** For a page outside any organization. `label` names the close button for assistive technology. */
+export type PageClose = { label: string; onClick: () => void };
+
+type ClosedFrameProps = Pick<Scrolling, 'scrollId'> & {
+  layout: 'wide' | 'article';
+  close: PageClose;
+  children: ReactNode;
+};
+
+/** A page outside the `Shell`: a close button takes the toolbar's place, and Escape closes too. */
+function ClosedFrame({ layout, close, scrollId, children }: ClosedFrameProps): ReactElement {
+  const onClose = close.onClick;
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      // A menu or dialog that is open takes the Escape. They render outside the page.
+      const inPage = event.target === document.body || root.current?.contains(event.target as Node);
+      if (event.key === 'Escape' && inPage && !event.defaultPrevented) {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  return (
+    <div ref={root} className={pageStyles.page}>
+      <Scroller
+        className={pageStyles.scrollArea}
+        viewportClassName={pageStyles.scroller[layout === 'wide' ? 'bareWide' : 'bare']}
+        focusable={false}
+        scrollId={scrollId}
+      >
+        <main className={pageStyles.main}>
+          <div className={pageStyles.closeRow[layout]}>
+            <div className={pageStyles.toolbar}>
+              <Button
+                iconOnly
+                variant="ghost"
+                size="sm"
+                icon="x"
+                label={close.label}
+                onClick={close.onClick}
+              />
+            </div>
+          </div>
+          {children}
+        </main>
+      </Scroller>
+    </div>
+  );
+}
+
 export type PageWideProps = Scrolling & {
   /** The `PageHead`. */
   head?: ReactNode;
@@ -106,22 +160,42 @@ export type PageWideProps = Scrolling & {
    * a tray. It goes under the blocks in a narrow window.
    */
   aside?: ReactNode;
+  /**
+   * For a page outside any organization, such as Manage instance: pass this, leave `toolbar` out
+   * and render the page outside the `Shell`. A close button takes the toolbar's place, and Escape
+   * closes too.
+   */
+  close?: PageClose;
 };
 
 /** One column as wide as the window allows: overviews with tables, Insights, dashboards. */
-export function PageWide({ head, bar, aside, children, ...frame }: PageWideProps): ReactElement {
-  return (
+export function PageWide({
+  head,
+  bar,
+  aside,
+  close,
+  children,
+  ...frame
+}: PageWideProps): ReactElement {
+  const content = (
+    <HeadAndContent layout="wide" head={head} bar={bar}>
+      {aside ? (
+        <div className={pageStyles.withAside}>
+          <div className={pageStyles.beside}>{children}</div>
+          <div className={pageStyles.aside}>{aside}</div>
+        </div>
+      ) : (
+        children
+      )}
+    </HeadAndContent>
+  );
+  return close ? (
+    <ClosedFrame layout="wide" close={close} scrollId={frame.scrollId}>
+      {content}
+    </ClosedFrame>
+  ) : (
     <Frame layout="wide" {...frame}>
-      <HeadAndContent layout="wide" head={head} bar={bar}>
-        {aside ? (
-          <div className={pageStyles.withAside}>
-            <div className={pageStyles.beside}>{children}</div>
-            <div className={pageStyles.aside}>{aside}</div>
-          </div>
-        ) : (
-          children
-        )}
-      </HeadAndContent>
+      {content}
     </Frame>
   );
 }
@@ -134,9 +208,9 @@ export type PageArticleProps = Scrolling & {
   /**
    * For a page outside any organization, such as Profile settings: pass this, leave `toolbar` out
    * and render the page outside the `Shell`. The column is centered, a close button takes the
-   * toolbar's place, and Escape closes too. `label` names the close button for assistive technology.
+   * toolbar's place, and Escape closes too.
    */
-  close?: { label: string; onClick: () => void };
+  close?: PageClose;
   /** The page's blocks, 48px apart, in a 760px reading column. */
   children: ReactNode;
 };
@@ -151,24 +225,6 @@ export function PageArticle({
   toolbar,
   scrollId,
 }: PageArticleProps): ReactElement {
-  const onClose = close?.onClick;
-  const root = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!onClose) {
-      return;
-    }
-    const onKeyDown = (event: KeyboardEvent) => {
-      // A menu or dialog that is open takes the Escape. They render outside the page.
-      const inPage = event.target === document.body || root.current?.contains(event.target as Node);
-      if (event.key === 'Escape' && inPage && !event.defaultPrevented) {
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
-
   const column = (
     <div className={pageStyles.articleMain}>
       <HeadAndContent layout="article" head={head} bar={bar}>
@@ -179,30 +235,9 @@ export function PageArticle({
 
   if (close) {
     return (
-      <div ref={root} className={pageStyles.page}>
-        <Scroller
-          className={pageStyles.scrollArea}
-          viewportClassName={pageStyles.scroller.bare}
-          focusable={false}
-          scrollId={scrollId}
-        >
-          <main className={pageStyles.main}>
-            <div className={pageStyles.toolbarRow}>
-              <div className={pageStyles.toolbar}>
-                <Button
-                  iconOnly
-                  variant="ghost"
-                  size="sm"
-                  icon="x"
-                  label={close.label}
-                  onClick={close.onClick}
-                />
-              </div>
-            </div>
-            <div className={pageStyles.centeredColumns}>{column}</div>
-          </main>
-        </Scroller>
-      </div>
+      <ClosedFrame layout="article" close={close} scrollId={scrollId}>
+        <div className={pageStyles.centeredColumns}>{column}</div>
+      </ClosedFrame>
     );
   }
 

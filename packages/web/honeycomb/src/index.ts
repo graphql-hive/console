@@ -838,3 +838,19 @@ export {
   type HiddenItem,
   type HiddenItemsBlockProps,
 } from './components/blocks/profile/hidden-items-block';
+export {
+  InstanceTotalsBlock,
+  type InstanceTotalsBlockLabels,
+  type InstanceTotalsBlockProps,
+} from './components/blocks/instance/instance-totals-block';
+export {
+  InstanceOperationsBlock,
+  type InstanceOperationsBlockLabels,
+  type InstanceOperationsBlockProps,
+} from './components/blocks/instance/instance-operations-block';
+export {
+  InstanceOrganizationsBlock,
+  type InstanceOrganization,
+  type InstanceOrganizationsBlockLabels,
+  type InstanceOrganizationsBlockProps,
+} from './components/blocks/instance/instance-organizations-block';
