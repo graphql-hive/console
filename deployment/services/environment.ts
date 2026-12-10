@@ -59,10 +59,38 @@ export function prepareEnvironment(input: {
           idleTimeout: 905,
         },
       },
-      schemaService: {
-        memoryLimit: isProduction || isStaging ? '3584Mi' : '1Gi',
-        replicas: isProduction ? 6 : isStaging ? 3 : 1,
-      },
+      schemaService: (() => {
+        // COMPOSITION_WORKER_COUNT, COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB and
+        // COMPOSITION_WORKER_MAX_WASM_MEMORY_MB. Measured on the production schemas with the
+        // native (napi) build: the largest graph needs a 278 MB heap, and its native composition
+        // ~0.6 GB with 4 contracts (production has at most 4 per target today). WebAssembly memory
+        // grows in steps of a quarter of its size, so 1024 MB leaves ~30% headroom.
+        const compositionWorkerCount = 4;
+        const compositionWorkerMaxOldGenerationSizeMb = 512;
+        const compositionWorkerMaxWasmMemoryMb = 1024;
+        // What a worker thread takes besides its old generation and WebAssembly memory: young
+        // generation, code and the compiled WebAssembly module.
+        const compositionWorkerOverheadMb = 64;
+        // The main thread, which only receives requests and passes them to the workers.
+        const mainThreadMb = 512;
+        return {
+          compositionWorkerCount,
+          compositionWorkerMaxOldGenerationSizeMb,
+          compositionWorkerMaxWasmMemoryMb,
+          // Every worker can reach both of its limits at the same time.
+          memoryLimit:
+            isProduction || isStaging
+              ? `${
+                  compositionWorkerCount *
+                    (compositionWorkerMaxOldGenerationSizeMb +
+                      compositionWorkerMaxWasmMemoryMb +
+                      compositionWorkerOverheadMb) +
+                  mainThreadMb
+                }Mi`
+              : '1Gi',
+          replicas: isProduction ? 6 : isStaging ? 3 : 1,
+        };
+      })(),
       usageService: {
         replicas: isProduction ? 18 : isStaging ? 3 : 1,
         cpuMin: isProduction || isStaging ? '200m' : '100m',
