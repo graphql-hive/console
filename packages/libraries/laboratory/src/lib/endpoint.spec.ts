@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { buildSchema, introspectionFromSchema } from 'graphql';
+import { toast } from 'sonner';
 import { act, renderHook } from '@testing-library/react';
 import { useEndpoint } from './endpoint';
 import { defaultLaboratorySettings } from './settings';
@@ -258,6 +259,29 @@ describe('useEndpoint', () => {
 
       await advance(20_000);
       expect(load).toHaveBeenCalledTimes(1);
+    });
+
+    it('toasts a failed fetch once and stops polling without an unhandled rejection', async () => {
+      const unhandled = vi.fn();
+      process.on('unhandledRejection', unhandled);
+      vi.mocked(toast.error).mockClear();
+      load.mockRejectedValue(new Error('introspection has been disabled'));
+
+      try {
+        renderHook(() =>
+          useEndpoint({ defaultEndpoint: ENDPOINT, settingsApi: settingsApiWithPolling(true) }),
+        );
+
+        await advance(600);
+        await advance(20_000);
+
+        expect(toast.error).toHaveBeenCalledTimes(1);
+        expect(toast.error).toHaveBeenCalledWith('introspection has been disabled');
+        expect(load).toHaveBeenCalledTimes(1);
+        expect(unhandled).not.toHaveBeenCalled();
+      } finally {
+        process.off('unhandledRejection', unhandled);
+      }
     });
 
     it('still reports that introspection is possible so its settings stay reachable', async () => {
