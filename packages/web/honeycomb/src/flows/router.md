@@ -20,6 +20,8 @@ can't be linked to. `startAt` sets the address it opens on.
   comes back.
 - Open a target from the project's Overview, or create one with New target: it lands on the new
   target's Overview with the toast, and the target has no schema yet.
+- In a target, open Schema from the Sidebar. The filters, the sort and the rail's view work; a
+  type's row only marks itself, since the type page has no route yet.
 - On the project's Settings, delete the project: it lands on Projects with a toast.
 - Activity, Access Tokens and the Settings pages are on Page / Article; the rest are on Page / Wide.
   Collapse the Sidebar and move between them: the content moves over on both.
@@ -36,8 +38,9 @@ can't be linked to. `startAt` sets the address it opens on.
 
 - The fixtures hold one project, one channel and one ticket, so every row opens the same one. The
   Header still names the fixture shell's own project.
-- A target has its Overview and nothing else yet, so the rest of its Sidebar goes nowhere. Any
-  target the fixtures don't know opens as one created a moment ago.
+- A target has its Overview and its Schema overview and nothing else yet, so the rest of its Sidebar
+  goes nowhere. Any target the fixtures don't know opens as one created a moment ago, though its
+  Schema still shows the fixture schema.
 - Moving between the organization and a project mounts the shell again, since each scope has its own
   layout route here. The failing channel opens as failing and the others as healthy.
 - The Navigator still moves between projects and targets on fixture state, not routes.

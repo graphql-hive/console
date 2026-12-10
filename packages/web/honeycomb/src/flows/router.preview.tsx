@@ -52,6 +52,7 @@ import { Policy as ProjectPolicy } from '../screens/project/policy/policy.previe
 import { Settings as ProjectSettings } from '../screens/project/settings/settings.preview';
 import { Report } from '../screens/project/upgrade-report/upgrade-report.preview';
 import { Overview as TargetOverview } from '../screens/target/overview/overview.preview';
+import { Overview as SchemaOverview } from '../screens/target/schema/overview.preview';
 import { ManageInstance } from '../screens/user/manage-instance/manage-instance.preview';
 import { ProfileSettings } from '../screens/user/profile-settings/profile-settings.preview';
 import { routerPreviewStyles as styles } from './router.preview.css';
@@ -101,6 +102,7 @@ const inProject = (place: Location) => `${projectPath}${pathTo(place)}`;
 const compositionPath = inProject({ section: 'Composition' });
 const reportPath = `${compositionPath}/upgrade-report`;
 const targetPath = (target: string) => `${projectPath}/targets/${target}/overview`;
+const schemaPath = (target: string) => `${projectPath}/targets/${target}/schema`;
 
 /** Stands in for a query: nothing to wait for, a wait, or a wait that ends in a failure. */
 async function arrive(load: Load): Promise<void> {
@@ -201,16 +203,31 @@ function ProjectLayout(): ReactElement {
   );
 }
 
-/** The target's layout route. Overview is the one target screen so far, so only it has an address. */
+/** The target's layout route. Overview and Schema are the target screens so far, so only they have an address. */
 function TargetLayout(): ReactElement {
   const navigate = useNavigate();
   const { admin } = rootRoute.useRouteContext();
   const { targetId = '' } = useParams({ strict: false });
-  const here = withCurrent(sidebars.target, 'Overview');
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  const location: Location = pathname.startsWith(schemaPath(targetId))
+    ? { section: 'Schema', page: 'Schema' }
+    : { section: 'Overview' };
+  const here = withCurrent(sidebars.target, location.section, location.page);
+  const nowhere: Pick<SidebarEntry, 'onClick'> = { onClick: event => event.preventDefault() };
   const wireTarget = (entry: SidebarEntry): SidebarEntry =>
     entry.label === 'Overview'
       ? { ...entry, ...link(targetPath(targetId)) }
-      : { ...entry, onClick: event => event.preventDefault() };
+      : entry.label === 'Schema'
+        ? {
+            ...entry,
+            ...link(schemaPath(targetId)),
+            pages: entry.pages?.map(page =>
+              page.label === 'Schema'
+                ? { ...page, ...link(schemaPath(targetId)) }
+                : { ...page, ...nowhere },
+            ),
+          }
+        : { ...entry, ...nowhere };
 
   return (
     <FixtureShell
@@ -218,10 +235,13 @@ function TargetLayout(): ReactElement {
       onProfileSettings={() => void navigate({ to: profilePath })}
       onManageInstance={admin ? () => void navigate({ to: instancePath }) : undefined}
       place={{
-        location: { section: 'Overview' },
+        location,
         items: here.items.map(wireTarget),
         footerItems: here.footerItems.map(wireTarget),
-        open: () => void navigate({ to: targetPath(targetId) }),
+        open: to =>
+          void navigate({
+            to: to.section === 'Schema' ? schemaPath(targetId) : targetPath(targetId),
+          }),
       }}
     >
       {() => <Outlet />}
@@ -442,7 +462,21 @@ function TargetOverviewLeaf({ at }: { at: At }): ReactElement {
   );
 }
 
-const targetTree = targetRoute.addChildren([leaf('/overview', TargetOverviewLeaf, targetRoute)]);
+function SchemaOverviewLeaf({ at }: { at: At }): ReactElement {
+  return (
+    <SchemaOverview
+      state={failedOrLoading(at)}
+      status="all"
+      view="list"
+      onOpenComposition={useOpenComposition()}
+    />
+  );
+}
+
+const targetTree = targetRoute.addChildren([
+  leaf('/overview', TargetOverviewLeaf, targetRoute),
+  leaf('/schema', SchemaOverviewLeaf, targetRoute),
+]);
 
 function ProjectPolicyLeaf({ at }: { at: At }): ReactElement {
   return <ProjectPolicy state={failedOrLoading(at)} onOpenComposition={useOpenComposition()} />;

@@ -236,6 +236,7 @@ export default defineConfig({
         { label: 'ProjectTargets' },
         { label: 'Composition' },
         { label: 'UpgradeReport' },
+        { label: 'TypeIndex' },
       ],
     },
     {
@@ -292,7 +293,14 @@ export default defineConfig({
             { label: 'Settings' },
           ],
         },
-        { label: 'Target', children: [{ label: 'Overview' }, { label: 'Insights' }] },
+        {
+          label: 'Target',
+          children: [
+            { label: 'Overview' },
+            { label: 'Schema', children: [{ label: 'Overview' }] },
+            { label: 'Insights' },
+          ],
+        },
         { label: 'User', children: [{ label: 'ProfileSettings' }, { label: 'ManageInstance' }] },
         { label: 'NotHere' },
       ],

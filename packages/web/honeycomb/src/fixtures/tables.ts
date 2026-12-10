@@ -256,7 +256,7 @@ const fieldCells: TableColumn<FieldRow>[] = [
     header: 'Subgraph',
     kind: 'labels',
     width: 156,
-    labels: row => [{ label: row.subgraph }],
+    labels: row => [{ label: row.subgraph, icon: 'package' }],
   },
 ];
 

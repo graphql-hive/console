@@ -371,6 +371,14 @@ export {
   type TokensBlockProps,
 } from './components/blocks/tokens/tokens-block';
 export {
+  TypeIndex,
+  type TypeIndexEntry,
+  type TypeIndexGroup,
+  type TypeIndexLabels,
+  type TypeIndexProps,
+  type TypeIndexView,
+} from './components/blocks/schema/type-index';
+export {
   TransferOwnershipForm,
   type TransferOwnershipFormProps,
 } from './components/forms/transfer-ownership-form/transfer-ownership-form';
