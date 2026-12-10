@@ -53,6 +53,7 @@ import { Settings as ProjectSettings } from '../screens/project/settings/setting
 import { Report } from '../screens/project/upgrade-report/upgrade-report.preview';
 import { Overview as TargetOverview } from '../screens/target/overview/overview.preview';
 import { Overview as SchemaOverview } from '../screens/target/schema/overview.preview';
+import { Sdl as SchemaSdl } from '../screens/target/schema/sdl.preview';
 import { Type as SchemaType } from '../screens/target/schema/type.preview';
 import { ManageInstance } from '../screens/user/manage-instance/manage-instance.preview';
 import { ProfileSettings } from '../screens/user/profile-settings/profile-settings.preview';
@@ -105,6 +106,7 @@ const reportPath = `${compositionPath}/upgrade-report`;
 const targetPath = (target: string) => `${projectPath}/targets/${target}/overview`;
 const schemaPath = (target: string) => `${projectPath}/targets/${target}/schema`;
 const typePath = (target: string, type: string) => `${schemaPath(target)}/${type}`;
+const sdlPath = (target: string) => `${schemaPath(target)}/sdl`;
 
 /** Stands in for a query: nothing to wait for, a wait, or a wait that ends in a failure. */
 async function arrive(load: Load): Promise<void> {
@@ -205,7 +207,7 @@ function ProjectLayout(): ReactElement {
   );
 }
 
-/** The target's layout route. Overview, Schema and a type's page are the target screens so far, so only they have an address. */
+/** The target's layout route. Overview, Schema, a type's page and the SDL view are the target screens so far, so only they have an address. */
 function TargetLayout(): ReactElement {
   const navigate = useNavigate();
   const { admin } = rootRoute.useRouteContext();
@@ -475,6 +477,7 @@ function SchemaOverviewLeaf({ at }: { at: At }): ReactElement {
       typeLink={name => link(typePath(targetId, name))}
       onTypePick={name => void navigate({ to: typePath(targetId, name) })}
       onOpenComposition={useOpenComposition()}
+      onViewPick={view => (view === 'sdl' ? void navigate({ to: sdlPath(targetId) }) : undefined)}
     />
   );
 }
@@ -502,6 +505,61 @@ function SchemaTypeLeaf({ at }: { at: At }): ReactElement {
       })}
       onBrowse={() => void navigate({ to: schemaPath(targetId) })}
       onOpenComposition={useOpenComposition()}
+      sdlLink={coordinate => {
+        const search: Record<string, string> = coordinate.includes('.')
+          ? { selected: coordinate }
+          : { reveal: coordinate };
+        return {
+          href: `${sdlPath(targetId)}?${new URLSearchParams(search)}`,
+          render: <Link to={sdlPath(targetId)} search={search} />,
+        };
+      }}
+      onViewPick={view =>
+        view === 'sdl'
+          ? void navigate({ to: sdlPath(targetId), search: { reveal: typeName } })
+          : undefined
+      }
+    />
+  );
+}
+
+function SchemaSdlLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '' } = useParams({ strict: false });
+  // The selected field is part of the address, as a schema coordinate: `?selected=User.fullName`.
+  // `reveal` is the definition to scroll to on arriving from a type's page.
+  const { selected, reveal } = useRouterState({
+    select: state => state.location.search as { selected?: string; reveal?: string },
+  });
+  const path = sdlPath(targetId);
+  return (
+    <SchemaSdl
+      state={failedOrLoading(at)}
+      project="federation"
+      selected={selected}
+      reveal={reveal ?? selected}
+      onSelect={coordinate =>
+        void navigate({
+          to: path,
+          search: coordinate ? { selected: coordinate } : {},
+          replace: true,
+          resetScroll: false,
+        })
+      }
+      typeLink={name => link(typePath(targetId, name))}
+      onViewPick={view => {
+        if (view === 'sdl') {
+          return;
+        }
+        // Back to the type the selected field is on, with that field selected.
+        const [type, field] = (selected ?? reveal ?? '').split('.');
+        void navigate(
+          type
+            ? { to: typePath(targetId, type), search: field ? { selected: field } : {} }
+            : { to: schemaPath(targetId) },
+        );
+      }}
+      onOpenComposition={useOpenComposition()}
     />
   );
 }
@@ -509,6 +567,7 @@ function SchemaTypeLeaf({ at }: { at: At }): ReactElement {
 const targetTree = targetRoute.addChildren([
   leaf('/overview', TargetOverviewLeaf, targetRoute),
   leaf('/schema', SchemaOverviewLeaf, targetRoute),
+  leaf('/schema/sdl', SchemaSdlLeaf, targetRoute),
   leaf('/schema/$typeName', SchemaTypeLeaf, targetRoute),
 ]);
 

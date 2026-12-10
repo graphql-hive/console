@@ -17,8 +17,10 @@ import {
   schemaNumbers,
   schemaNumbersClean,
   schemaOverview,
+  schemaProjects,
   schemaUnusedFields,
   schemaUnusedPreview,
+  type SchemaProject,
 } from '../../../fixtures/schema';
 import { fieldColumns, type FieldRow } from '../../../fixtures/tables';
 import type { FixtureLink } from '../../fixture-shell';
@@ -57,6 +59,10 @@ type Props = Values & {
   /** A type was picked in the Type filter. */
   onTypePick?: (name: string) => void;
   onOpenComposition?: () => void;
+  /** Monolith has no Subgraph and Metadata filters. Stitching has Service and no Metadata. */
+  project?: SchemaProject;
+  /** Reference or SDL was picked in the bar. */
+  onViewPick?: (view: 'reference' | 'sdl') => void;
 };
 
 const text = schemaOverview;
@@ -199,6 +205,8 @@ export function Overview({
   typeLink,
   onTypePick,
   onOpenComposition,
+  project,
+  onViewPick,
 }: Props): ReactElement {
   return (
     <SchemaFrame
@@ -210,6 +218,8 @@ export function Overview({
       typesFailed={state === 'types couldn’t load'}
       typeLink={typeLink}
       onTypePick={onTypePick}
+      project={project}
+      onViewPick={onViewPick}
     >
       {frame => <Content state={state} frame={frame} onOpenComposition={onOpenComposition} />}
     </SchemaFrame>
@@ -229,8 +239,9 @@ export function SchemaOverview(props: Props): ReactElement {
  * bar, the type index in the rail, and a headline over the schema's numbers and its unused and
  * deprecated fields. `status` is the Status filter the page opens with; See all sets it too.
  * Field, Subgraph and Metadata narrow the rail and leave the content as it is, which Figma doesn't
- * draw. `nothing to flag` and `loading` aren't drawn either. Rows and the Type filter mark a type
- * as the one being read until the type page exists, and SDL does nothing yet.
+ * draw. `nothing to flag` and `loading` aren't drawn either. `project` is the kind of project the
+ * target is in, which Figma draws for the type page and the SDL view only: here it changes the
+ * Filter menu alone. Rows, the Type filter and SDL go to their pages in the Router flow.
  */
 export const SchemaOverviewScreen = createPreview({
   layout: 'fullscreen',
@@ -238,8 +249,12 @@ export const SchemaOverviewScreen = createPreview({
     state: { type: 'radio', options: states, default: 'default' },
     status: { type: 'radio', options: schemaStatuses, default: 'all' },
     view: { type: 'radio', options: ['list', 'grouped'], default: 'list' },
+    project: { type: 'radio', options: schemaProjects, default: 'federation' },
   }),
   render: values => (
-    <SchemaOverview key={`${values.state} ${values.status} ${values.view}`} {...values} />
+    <SchemaOverview
+      key={`${values.state} ${values.status} ${values.view} ${values.project}`}
+      {...values}
+    />
   ),
 });

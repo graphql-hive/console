@@ -1036,6 +1036,7 @@ export const typePageText = {
   definition: 'Definition',
   viewInSdl: 'View in SDL',
   tryField: 'Try this field',
+  service: 'Service',
   showing: (shown: number, total: number) => `Showing ${shown} of ${total}`,
   showMore: (count: number) => `Show ${count} more`,
   hidden: {

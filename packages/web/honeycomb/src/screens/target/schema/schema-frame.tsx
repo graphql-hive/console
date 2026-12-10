@@ -16,7 +16,7 @@ import {
 import { FilterPanel } from '../../../components/filters/filter-panel/filter-panel';
 import { FilterRow, type FilterChipProps } from '../../../components/filters/filter-row/filter-row';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
-import { PageRail } from '../../../components/layouts/page/page';
+import { PageRail, PageWide } from '../../../components/layouts/page/page';
 import {
   oldestDay,
   rangeErrors,
@@ -46,8 +46,10 @@ import {
   schemaTypes,
   schemaUnusedFields,
   typeIndexLabels,
+  type SchemaProject,
   type SchemaType,
 } from '../../../fixtures/schema';
+import type { TypeField } from '../../../fixtures/schema-types';
 import type { FieldRow } from '../../../fixtures/tables';
 import { FixtureShell, type FixtureLink } from '../../fixture-shell';
 
@@ -95,6 +97,22 @@ export type SchemaFrameProps = {
   typeLink?: (name: string) => FixtureLink | undefined;
   /** A type was picked in the rail or in the Type filter. */
   onTypePick?: (name: string) => void;
+  /** Monolith has no Subgraph and Metadata filters. Stitching has Service and no Metadata. */
+  project?: SchemaProject;
+  /** Reference or SDL was picked. Without it the control stays where it is. */
+  onViewPick?: (view: 'reference' | 'sdl') => void;
+  /**
+   * The SDL view, on Page / Wide: no rail, the page's head over the bar, and the Schema filter
+   * that picks whose SDL is read.
+   */
+  sdl?: {
+    head: (frame: SchemaFrameState) => ReactNode;
+    schema?: {
+      value: string;
+      onValueChange: (value: string) => void;
+      options: readonly { value: string; label: string }[];
+    };
+  };
   children: (frame: SchemaFrameState) => ReactNode;
 };
 
@@ -108,6 +126,27 @@ export const noSchemaFilters: SchemaFilters = {
   range: week,
 };
 const mostRequests = 1_850_000;
+
+/** Whether a field or an argument passes the filters on its own. */
+export function fieldPasses(
+  field: TypeField,
+  parent: TypeField | undefined,
+  filters: SchemaFilters,
+): boolean {
+  const own = parent ?? field;
+  const metadata = Object.entries(filters.metadata).flatMap(([name, values]) =>
+    values.map(value => `${name}: ${value}`),
+  );
+  return (
+    (filters.status === 'all' ||
+      (filters.status === 'unused' ? field.requests === 0 : field.deprecated === true)) &&
+    (filters.fields.length === 0 ||
+      filters.fields.some(entry => field.name.toLowerCase().includes(entry.toLowerCase()))) &&
+    (filters.subgraphs.length === 0 ||
+      (own.subgraphs ?? []).some(subgraph => filters.subgraphs.includes(subgraph))) &&
+    (metadata.length === 0 || (own.metadata ?? []).some(pair => metadata.includes(pair)))
+  );
+}
 
 export const fieldTypeOf = (field: FieldRow) => field.name.split('.')[0]!;
 export const flaggedFields = { unused: schemaUnusedFields, deprecated: schemaDeprecatedFields };
@@ -147,8 +186,9 @@ function narrow(filters: SchemaFilters): SchemaType[] {
 }
 
 /**
- * What every Schema page shares, on Page / Rail: the filter row and Reference or SDL in the bar,
- * and the type index in the rail. The page under them reads the filters from `children`.
+ * What every Schema page shares: the filter row and Reference or SDL in the bar, and on Page / Rail
+ * the type index in the rail. The page under them reads the filters from `children`. With `sdl`
+ * it is the SDL view's frame instead, on Page / Wide.
  */
 export function SchemaFrame({
   status,
@@ -161,6 +201,9 @@ export function SchemaFrame({
   current,
   typeLink,
   onTypePick,
+  project = 'federation',
+  onViewPick,
+  sdl,
   children,
 }: SchemaFrameProps): ReactElement {
   const [filters, setFilters] = useState<SchemaFilters>({
@@ -176,6 +219,8 @@ export function SchemaFrame({
   const [collapsed, setCollapsed] = useState(['interface', 'input', 'enum', 'union', 'scalar']);
   const [picked, setPicked] = useState('');
   const [typesRetried, setTypesRetried] = useState(false);
+  const [schemaOpen, setSchemaOpen] = useState(false);
+  const group = project === 'stitching' ? text.filters.service : text.filters.subgraph;
 
   const set = (next: Partial<SchemaFilters>) => setFilters({ ...filters, ...next });
   const typesFailed = typesFailedProp && !typesRetried;
@@ -260,11 +305,11 @@ export function SchemaFrame({
   const subgraphPanel = (
     <FilterPanel
       kind="items"
-      label={text.filters.subgraph.list}
+      label={group.list}
       options={schemaSubgraphOptions}
-      search={search(text.filters.subgraph.search)}
-      note={text.filters.subgraph.note}
-      empty={text.filters.subgraph.empty}
+      search={search(group.search)}
+      note={group.note}
+      empty={group.empty}
       value={filters.subgraphs}
       onValueChange={subgraphs => set({ subgraphs })}
     />
@@ -318,33 +363,72 @@ export function SchemaFrame({
     { type: 'divider' },
     { id: 'type', label: text.filters.type.label, icon: 'brackets-curly', panel: typePanel },
     { id: 'field', label: text.filters.field.label, icon: 'textbox', panel: fieldPanel },
-    { id: 'subgraph', label: text.filters.subgraph.label, icon: 'package', panel: subgraphPanel },
-    {
-      type: 'nested',
-      id: 'metadata',
-      label: text.filters.metadata.label,
-      icon: 'bookmark-simple',
-      items: Object.entries(schemaMetadata).map(([name, options]) => ({
-        id: name,
-        label: name,
-        panel: (
-          <FilterPanel
-            kind="items"
-            label={name}
-            options={options}
-            search={search(text.filters.metadata.search)}
-            note={text.filters.metadata.note}
-            empty={text.filters.metadata.empty}
-            value={filters.metadata[name] ?? []}
-            onValueChange={values => set({ metadata: { ...filters.metadata, [name]: values } })}
-          />
-        ),
-      })),
-    },
+    ...(project === 'monolith'
+      ? []
+      : [{ id: 'subgraph', label: group.label, icon: 'package' as const, panel: subgraphPanel }]),
+    ...(project === 'federation'
+      ? [
+          {
+            type: 'nested' as const,
+            id: 'metadata',
+            label: text.filters.metadata.label,
+            icon: 'bookmark-simple' as const,
+            items: Object.entries(schemaMetadata).map(([name, options]) => ({
+              id: name,
+              label: name,
+              panel: (
+                <FilterPanel
+                  kind="items"
+                  label={name}
+                  options={options}
+                  search={search(text.filters.metadata.search)}
+                  note={text.filters.metadata.note}
+                  empty={text.filters.metadata.empty}
+                  value={filters.metadata[name] ?? []}
+                  onValueChange={values =>
+                    set({ metadata: { ...filters.metadata, [name]: values } })
+                  }
+                />
+              ),
+            })),
+          },
+        ]
+      : []),
     { id: 'status', label: text.filters.status.label, icon: 'check-circle', panel: statusPanel },
   ];
 
+  const schemaChip: FilterChipProps[] = sdl?.schema
+    ? [
+        {
+          id: 'schema',
+          name: text.filters.schema.label,
+          value:
+            sdl.schema.options.find(option => option.value === sdl.schema!.value)?.label ??
+            sdl.schema.value,
+          panel: {
+            open: schemaOpen,
+            onOpenChange: setSchemaOpen,
+            content: (
+              <FilterPanel
+                kind="single"
+                label={text.filters.schema.label}
+                options={sdl.schema.options}
+                search={search(text.filters.schema.search)}
+                empty={text.filters.schema.empty}
+                value={sdl.schema.value}
+                onValueChange={value => {
+                  sdl.schema!.onValueChange(value);
+                  setSchemaOpen(false);
+                }}
+              />
+            ),
+          },
+        },
+      ]
+    : [];
+
   const chips: FilterChipProps[] = [
+    ...schemaChip,
     {
       id: 'date',
       name: text.filters.date,
@@ -367,8 +451,8 @@ export function SchemaFrame({
       ? [
           {
             id: 'subgraph',
-            name: text.filters.subgraph.label,
-            value: summary(filters.subgraphs, text.filters.subgraph.many),
+            name: group.label,
+            value: summary(filters.subgraphs, group.many),
             onRemove: () => set({ subgraphs: [] }),
             panel: { content: subgraphPanel },
           },
@@ -405,74 +489,82 @@ export function SchemaFrame({
     types,
   };
 
+  const bar = (
+    <ControlsRow
+      leading={
+        <FilterRow
+          labels={filterRowLabels}
+          menu={{
+            kind: 'menu',
+            open: menuOpen,
+            onOpenChange: setMenuOpen,
+            content: <FilterMenu label={filterRowLabels.row} items={menu} />,
+          }}
+          filters={chips}
+        />
+      }
+      trailing={
+        <SegmentedControl
+          aria-label={text.views.label}
+          value={sdl ? 'sdl' : 'reference'}
+          onValueChange={value => onViewPick?.(value as 'reference' | 'sdl')}
+          options={[
+            { value: 'reference', label: text.views.reference },
+            { value: 'sdl', label: text.views.sdl },
+          ]}
+        />
+      }
+    />
+  );
+
   return (
     <FixtureShell scope="target" startOn={{ section: 'Schema', page: 'Schema' }}>
-      {({ toolbar }) => (
-        <PageRail
-          toolbar={toolbar}
-          bar={
-            <ControlsRow
-              leading={
-                <FilterRow
-                  labels={filterRowLabels}
-                  menu={{
-                    kind: 'menu',
-                    open: menuOpen,
-                    onOpenChange: setMenuOpen,
-                    content: <FilterMenu label={filterRowLabels.row} items={menu} />,
-                  }}
-                  filters={chips}
-                />
-              }
-              trailing={
-                // SDL is a page of its own. Until it has one, the control stays on Reference.
-                <SegmentedControl
-                  aria-label={text.views.label}
-                  value="reference"
-                  options={[
-                    { value: 'reference', label: text.views.reference },
-                    { value: 'sdl', label: text.views.sdl },
-                  ]}
-                />
-              }
-            />
-          }
-          rail={
-            <TypeIndex
-              labels={typeIndexLabels}
-              count={
-                loading || (byStatus && types.length > 0)
-                  ? undefined
-                  : text.count(filtered || noSchema ? types.length : schemaTypeCount)
-              }
-              summary={
-                byStatus && types.length > 0
-                  ? text.summary[filters.status as 'unused' | 'deprecated'](types.length)
-                  : undefined
-              }
-              sort={{ value: sort, onValueChange: setSort, options: schemaSortOptions }}
-              view={view}
-              onViewChange={setView}
-              items={items}
-              groups={groups}
-              collapsed={collapsed}
-              onCollapsedChange={setCollapsed}
-              loading={loading}
-              error={
-                typesFailed
-                  ? {
-                      title: text.failed.typesTitle,
-                      description: text.failed.text,
-                      action: { label: text.failed.retry, onClick: () => setTypesRetried(true) },
-                    }
-                  : undefined
-              }
-            />
-          }
-        >
-          {children(frame)}
-        </PageRail>
-      )}
+      {({ toolbar }) =>
+        sdl ? (
+          <PageWide toolbar={toolbar} head={sdl.head(frame)} bar={bar}>
+            {children(frame)}
+          </PageWide>
+        ) : (
+          <PageRail
+            toolbar={toolbar}
+            bar={bar}
+            rail={
+              <TypeIndex
+                labels={typeIndexLabels}
+                count={
+                  loading || (byStatus && types.length > 0)
+                    ? undefined
+                    : text.count(filtered || noSchema ? types.length : schemaTypeCount)
+                }
+                summary={
+                  byStatus && types.length > 0
+                    ? text.summary[filters.status as 'unused' | 'deprecated'](types.length)
+                    : undefined
+                }
+                sort={{ value: sort, onValueChange: setSort, options: schemaSortOptions }}
+                view={view}
+                onViewChange={setView}
+                items={items}
+                groups={groups}
+                collapsed={collapsed}
+                onCollapsedChange={setCollapsed}
+                loading={loading}
+                error={
+                  typesFailed
+                    ? {
+                        title: text.failed.typesTitle,
+                        description: text.failed.text,
+                        action: { label: text.failed.retry, onClick: () => setTypesRetried(true) },
+                      }
+                    : undefined
+                }
+              />
+            }
+          >
+            {children(frame)}
+          </PageRail>
+        )
+      }
     </FixtureShell>
   );
 }

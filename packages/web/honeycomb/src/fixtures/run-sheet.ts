@@ -70,3 +70,33 @@ export const runSheetFailed = {
   label: 'Response · Failed',
   code: '{\n  "errors": [\n    { "message": "Failed to fetch. Check the endpoint and that it allows requests from this page." }\n  ]\n}',
 };
+
+export const runResults = ['data', 'errors', 'no response'] as const;
+
+export type RunResult = (typeof runResults)[number];
+
+const responses = {
+  data: '{\n  "data": {\n    "me": {\n      "id": "usr_01",\n      "displayName": "User",\n      "fullName": "User"\n    }\n  }\n}',
+  errors:
+    '{\n  "data": { "me": null },\n  "errors": [\n    {\n      "message": "Not signed in",\n      "path": ["me"]\n    }\n  ]\n}',
+};
+
+/** Figma's RunResultPopover for one operation: while it runs, then what came back. */
+export const runResult = (name: string, result: RunResult | 'running') => ({
+  label: `Result of ${name}`,
+  operation: {
+    label: 'Operation',
+    code: `query ${name} {\n  me {\n    id\n    displayName\n    fullName\n  }\n}`,
+  },
+  response:
+    result === 'running'
+      ? { label: `${name} · running`, code: 'Waiting for a response…', language: 'text' as const }
+      : result === 'no response'
+        ? { label: `${name} · no response`, code: 'Failed to fetch', language: 'text' as const }
+        : { label: `${name} · 200 · 142 ms`, code: responses[result] },
+  errors: result === 'errors' ? '1 GraphQL error' : undefined,
+  note:
+    result === 'no response'
+      ? `Your browser couldn’t reach ${endpoint}. It may be down, or it may not allow requests from Hive (CORS).`
+      : undefined,
+});

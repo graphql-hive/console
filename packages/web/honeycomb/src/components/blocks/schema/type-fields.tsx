@@ -83,6 +83,8 @@ export type TypeFieldsProps = {
   metrics?: boolean;
   /** The Metadata column. Members, values and input fields carry none. */
   metadata?: boolean;
+  /** The Subgraph column. A project with one schema has none. */
+  subgraphs?: boolean;
   /** The column the rows are sorted by. The host sorts, and keeps arguments under their field. */
   sort?: TableSort;
   onSortChange?: (sort: TableSort) => void;
@@ -223,6 +225,7 @@ export function TypeFields({
   fields,
   metrics = false,
   metadata = false,
+  subgraphs = true,
   sort,
   onSortChange,
   descriptions,
@@ -243,13 +246,18 @@ export function TypeFields({
         <Signature field={row} labels={labels} describe={describe} link={link} />
       ),
     },
-    {
-      key: 'subgraph',
-      header: labels.subgraph,
-      kind: 'labels',
-      width: 154,
-      labels: row => (row.subgraphs ?? []).map(label => ({ label, icon: 'package' as const })),
-    },
+    ...(subgraphs
+      ? [
+          {
+            key: 'subgraph',
+            header: labels.subgraph,
+            kind: 'labels' as const,
+            width: 154,
+            labels: (row: TypeFieldEntry) =>
+              (row.subgraphs ?? []).map(label => ({ label, icon: 'package' as const })),
+          },
+        ]
+      : []),
     {
       key: 'requests',
       header: labels.requests,

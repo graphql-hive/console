@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import { useRef, type ReactElement, type ReactNode } from 'react';
 import {
   Button,
   Link,
@@ -8,6 +8,10 @@ import {
 import { Bars, type BarEntry } from '../../data/bars/bars';
 import { Table, type TableColumn } from '../../data/table/table';
 import { TimeSeries, type TimeSeriesSeriesProps } from '../../data/time-series/time-series';
+import {
+  RunResultPopover,
+  type RunResultPopoverProps,
+} from '../../patterns/run-sheet/run-result-popover';
 import { Block } from '../block/block';
 import { StatGroup, type StatGroupEntry } from '../stat-group/stat-group';
 import {
@@ -76,6 +80,8 @@ export type CoordinateUsageProps = {
   operations?: {
     rows: readonly CoordinateOperation[];
     onRun?: (operation: CoordinateOperation) => void;
+    /** What the operation with this hash came back with, under its Run button. */
+    result?: { hash: string } & Omit<RunResultPopoverProps, 'anchor'>;
     /** Why nothing can run, with where to fix it. Run is then disabled. */
     blocked?: { text: ReactNode; link?: LinkProps };
     more?: CoordinateMore;
@@ -85,6 +91,31 @@ export type CoordinateUsageProps = {
   metadata?: readonly CoordinateMetadata[];
   errorCodes?: readonly BarEntry[];
 };
+
+type RunCellProps = {
+  label: string;
+  blocked: boolean;
+  onRun: () => void;
+  result?: Omit<RunResultPopoverProps, 'anchor'>;
+};
+
+function RunCell({ label, blocked, onRun, result }: RunCellProps): ReactElement {
+  const anchor = useRef<HTMLSpanElement>(null);
+  return (
+    <span ref={anchor} className={tableStyles.actions}>
+      <Button
+        size="sm"
+        variant="secondary"
+        icon={blocked ? 'prohibit' : undefined}
+        disabled={blocked}
+        onClick={onRun}
+      >
+        {label}
+      </Button>
+      {result ? <RunResultPopover anchor={anchor} {...result} /> : null}
+    </span>
+  );
+}
 
 /**
  * Figma's CoordinateUsage: who uses a field, an argument, a member or a value, or the whole type
@@ -126,14 +157,18 @@ export function CoordinateUsage({
     {
       key: 'run',
       header: '',
-      kind: 'action',
+      kind: 'custom',
+      interactive: true,
+      align: 'end',
       width: 64,
-      action: row => ({
-        label: row.needsVariables ? labels.runWithVariables : labels.run,
-        icon: blocked ? 'prohibit' : undefined,
-        disabled: blocked !== undefined,
-        onClick: () => operations?.onRun?.(row),
-      }),
+      render: row => (
+        <RunCell
+          label={row.needsVariables ? labels.runWithVariables : labels.run}
+          blocked={blocked !== undefined}
+          onRun={() => operations?.onRun?.(row)}
+          result={operations?.result?.hash === row.hash ? operations.result : undefined}
+        />
+      ),
     },
   ];
   const metadataColumns: TableColumn<CoordinateMetadata>[] = [

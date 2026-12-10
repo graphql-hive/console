@@ -4,6 +4,11 @@ import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group'
 import type { FilterOption } from '../components/filters/filter-panel/filter-panel';
 import type { FieldRow } from './tables';
 
+/** What kind of project the target is in. Only Federation has subgraphs and metadata. */
+export const schemaProjects = ['federation', 'monolith', 'stitching'] as const;
+
+export type SchemaProject = (typeof schemaProjects)[number];
+
 export type SchemaKind = 'root' | 'object' | 'interface' | 'input' | 'enum' | 'union' | 'scalar';
 
 export type SchemaType = {
@@ -344,6 +349,15 @@ export const schemaOverview = {
       note: 'Keeps the fields that any picked subgraph defines.',
       many: 'subgraphs',
     },
+    service: {
+      label: 'Service',
+      list: 'Services',
+      search: 'Find a service',
+      empty: 'No service matches.',
+      note: 'Keeps the fields that any picked service defines.',
+      many: 'services',
+    },
+    schema: { label: 'Schema', search: 'Find a schema', empty: 'No schema matches.' },
     metadata: {
       label: 'Metadata',
       search: 'Find a value',

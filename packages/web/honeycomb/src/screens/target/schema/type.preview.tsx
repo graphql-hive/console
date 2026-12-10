@@ -15,6 +15,8 @@ import { ToastProvider } from '../../../components/floating/toast/toast';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { toastLabels } from '../../../fixtures/labels';
 import { projectOverview } from '../../../fixtures/project-overview';
+import { runResults, type RunResult } from '../../../fixtures/run-sheet';
+import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
 import {
   coordinateUsageLabels,
   drawnSelection,
@@ -32,12 +34,13 @@ import {
 } from '../../../fixtures/schema-types';
 import type { FixtureLink } from '../../fixture-shell';
 import {
+  fieldPasses as passes,
   SchemaFrame,
   schemaStatuses,
-  type SchemaFilters,
   type SchemaFrameState,
   type SchemaStatus,
 } from './schema-frame';
+import { runSheetKinds, useSchemaRun, type RunSheetKind } from './schema-run';
 
 export const nav: NavPath = 'Screens/Target/Schema/Type';
 
@@ -77,27 +80,19 @@ type Props = {
   onBrowse?: () => void;
   onOpenComposition?: () => void;
   onOpenSettings?: () => void;
+  /** Monolith has no subgraphs or metadata. Stitching has services and no metadata. */
+  project?: SchemaProject;
+  /** What a run comes back with. Nothing is sent: it shows after a moment. */
+  run?: RunResult;
+  /** The run sheet the page opens with. */
+  sheet?: RunSheetKind;
+  /** Where View in SDL goes. */
+  sdlLink?: (coordinate: string) => FixtureLink;
+  /** Reference or SDL was picked in the bar. */
+  onViewPick?: (view: 'reference' | 'sdl') => void;
 };
 
 const text = typePageText;
-const nothing = () => undefined;
-
-/** Whether a field or an argument passes the filters on its own. */
-function passes(field: TypeField, parent: TypeField | undefined, filters: SchemaFilters): boolean {
-  const own = parent ?? field;
-  const metadata = Object.entries(filters.metadata).flatMap(([name, values]) =>
-    values.map(value => `${name}: ${value}`),
-  );
-  return (
-    (filters.status === 'all' ||
-      (filters.status === 'unused' ? field.requests === 0 : field.deprecated === true)) &&
-    (filters.fields.length === 0 ||
-      filters.fields.some(entry => field.name.toLowerCase().includes(entry.toLowerCase()))) &&
-    (filters.subgraphs.length === 0 ||
-      (own.subgraphs ?? []).some(subgraph => filters.subgraphs.includes(subgraph))) &&
-    (metadata.length === 0 || (own.metadata ?? []).some(pair => metadata.includes(pair)))
-  );
-}
 
 const sortValue = (field: TypeField, key: string): number | string =>
   key === 'name'
@@ -110,7 +105,7 @@ const sortValue = (field: TypeField, key: string): number | string =>
           ? field.clients
           : field.requests;
 
-type ContentProps = Omit<Props, 'status' | 'view' | 'typeLink' | 'onTypePick'> & {
+type ContentProps = Omit<Props, 'status' | 'view' | 'typeLink' | 'onTypePick' | 'onViewPick'> & {
   frame: SchemaFrameState;
   descriptions: boolean;
   onDescriptionsChange: (on: boolean) => void;
@@ -124,10 +119,15 @@ function Content({
   onBrowse,
   onOpenComposition,
   onOpenSettings,
+  project = 'federation',
+  run = 'data',
+  sheet,
+  sdlLink,
   frame,
   descriptions,
   onDescriptionsChange,
 }: ContentProps): ReactElement {
+  const runs = useSchemaRun(run, sheet);
   const [retried, setRetried] = useState(false);
   const [showHidden, setShowHidden] = useState(false);
   const [sort, setSort] = useState<TableSort>({ key: 'requests', direction: 'desc' });
@@ -164,7 +164,11 @@ function Content({
   const usage = state !== 'no usage data';
   const verdicts = usage && state !== 'rule off';
   const metrics = page.resolves && state !== 'no field-level metrics';
-  const labels = typeFieldsLabels(page.rows);
+  const federated = project === 'federation';
+  const labels = {
+    ...typeFieldsLabels(page.rows),
+    ...(project === 'stitching' ? { subgraph: text.service } : {}),
+  };
   const listed = page.fields.filter(field => !field.hidden);
   const hiddenFields = page.fields.filter(field => field.hidden);
 
@@ -254,8 +258,8 @@ function Content({
           </Banner>
         ) : null}
         <TypeHead
-          overline={page.overline}
-          subgraphs={page.subgraphs}
+          overline={project === 'monolith' ? page.overline.split(' · ')[0]! : page.overline}
+          subgraphs={project === 'monolith' ? [] : page.subgraphs}
           keyword={page.keyword}
           name={page.name}
           implements={page.implements}
@@ -284,7 +288,8 @@ function Content({
             labels={labels}
             fields={rows}
             metrics={metrics}
-            metadata={page.resolves}
+            metadata={page.resolves && federated}
+            subgraphs={project !== 'monolith'}
             sort={usage ? sort : undefined}
             onSortChange={usage ? setSort : undefined}
             descriptions={
@@ -302,7 +307,7 @@ function Content({
         )}
         {loading ? null : (
           <>
-            {page.federation ? (
+            {page.federation && federated ? (
               <Block label={text.federation(page.name)}>
                 <FederationTable
                   labels={federationTableLabels(text.federation(page.name))}
@@ -316,7 +321,11 @@ function Content({
                 summary={fieldReport.summary}
                 action={
                   fieldReport.tryable && fieldReport.stats
-                    ? { label: text.tryField, disabled: blocked !== undefined, onClick: nothing }
+                    ? {
+                        label: text.tryField,
+                        disabled: blocked !== undefined,
+                        onClick: () => runs.tryField(fieldReport.coordinate),
+                      }
                     : undefined
                 }
                 stats={fieldReport.stats}
@@ -325,12 +334,12 @@ function Content({
                 errorCodesChart={fieldReport.errorCodesChart}
                 operations={
                   fieldReport.operations
-                    ? { rows: fieldReport.operations, onRun: nothing, blocked }
+                    ? { rows: fieldReport.operations, ...runs.operations, blocked }
                     : undefined
                 }
                 clients={fieldReport.clients ? { items: fieldReport.clients } : undefined}
-                federation={fieldReport.federation}
-                metadata={fieldReport.metadata}
+                federation={federated ? fieldReport.federation : undefined}
+                metadata={federated ? fieldReport.metadata : undefined}
                 errorCodes={fieldReport.errorCodes}
               />
             ) : usage && !selected ? (
@@ -340,7 +349,7 @@ function Content({
                 requestsChart={whole.requestsChart}
                 operations={{
                   rows: whole.operations.slice(0, shownOperations),
-                  onRun: nothing,
+                  ...runs.operations,
                   blocked,
                   more:
                     whole.operations.length > 3
@@ -389,13 +398,18 @@ function Content({
               code={page.sdl}
               link={{
                 children: text.viewInSdl,
-                href: '#sdl',
-                onClick: event => event.preventDefault(),
+                ...(sdlLink?.(
+                  selected && !selected.includes('.') ? `${page.name}.${selected}` : page.name,
+                ) ?? {
+                  href: '#sdl',
+                  onClick: event => event.preventDefault(),
+                }),
               }}
             />
           </>
         )}
       </Stack>
+      {runs.sheet}
     </>
   );
 }
@@ -406,6 +420,7 @@ export function Type({
   view,
   typeLink,
   onTypePick,
+  onViewPick,
   ...content
 }: Props): ReactElement {
   // Show descriptions is remembered from type to type.
@@ -421,6 +436,8 @@ export function Type({
       current={typeName}
       typeLink={typeLink}
       onTypePick={onTypePick}
+      project={content.project}
+      onViewPick={onViewPick}
     >
       {frame => (
         <Content
@@ -461,10 +478,13 @@ type Values = {
   state: State;
   status: SchemaStatus;
   view: TypeIndexView;
+  project: SchemaProject;
+  run: RunResult;
+  sheet: 'none' | RunSheetKind;
 };
 
 /** The screen outside a router: it holds the type and the selected row itself. */
-export function SchemaType({ type, selected: start, ...values }: Values): ReactElement {
+export function SchemaType({ type, selected: start, sheet, ...values }: Values): ReactElement {
   const drawn = drawnSelection[type] ?? {};
   const [typeName, setTypeName] = useState(type);
   const [selected, setSelected] = useState(
@@ -478,6 +498,7 @@ export function SchemaType({ type, selected: start, ...values }: Values): ReactE
     <ToastProvider labels={toastLabels}>
       <Type
         {...values}
+        sheet={sheet === 'none' ? undefined : sheet}
         typeName={typeName}
         selected={selected}
         onTypePick={name => {
@@ -497,8 +518,10 @@ export function SchemaType({ type, selected: start, ...values }: Values): ReactE
  * Figma's Screen / Schema / Type page, on Page / Rail, for every kind of type. `type` is one of the
  * six Figma draws in full; the rest of the rail opens the same page on a short invented list.
  * `selected` is the row the usage report is about: none shows the whole type's usage. The filters
- * hide rows of the fields table, and the footer says how many. Run, Try this field and View in SDL
- * do nothing until the SDL view and the run sheet are built. Show more's loading isn't drawn.
+ * hide rows of the fields table, and the footer says how many. Nothing is sent when an operation
+ * runs: Run shows `run` under the button after a moment, Run… and Try this field open the sheet,
+ * and `sheet` opens one of the four to start with. `project` is the kind of project the target is
+ * in. View in SDL goes to the SDL view in the Router flow. Show more's loading isn't drawn.
  */
 export const SchemaTypeScreen = createPreview({
   layout: 'fullscreen',
@@ -508,10 +531,13 @@ export const SchemaTypeScreen = createPreview({
     state: { type: 'radio', options: states, default: 'default' },
     status: { type: 'radio', options: schemaStatuses, default: 'all' },
     view: { type: 'radio', options: ['list', 'grouped'], default: 'list' },
+    project: { type: 'radio', options: schemaProjects, default: 'federation' },
+    run: { type: 'radio', options: runResults, default: 'data' },
+    sheet: { type: 'radio', options: ['none', ...runSheetKinds], default: 'none' },
   }),
   render: values => (
     <SchemaType
-      key={`${values.type} ${values.selected} ${values.state} ${values.status} ${values.view}`}
+      key={`${values.type} ${values.selected} ${values.state} ${values.status} ${values.view} ${values.project} ${values.sheet}`}
       {...values}
     />
   ),

@@ -298,6 +298,11 @@ export {
 } from './components/blocks/membership/roles-block';
 export { RunSheet, type RunSheetProps } from './components/patterns/run-sheet/run-sheet';
 export {
+  RunResultPopover,
+  type RunResultPopoverProps,
+} from './components/patterns/run-sheet/run-result-popover';
+export { SchemaSdl, type SchemaSdlProps } from './components/blocks/schema/schema-sdl';
+export {
   RunSheetBlock,
   type RunSheetBlockProps,
 } from './components/patterns/run-sheet/run-sheet-block';

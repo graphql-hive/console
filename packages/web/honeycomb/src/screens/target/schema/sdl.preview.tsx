@@ -1,0 +1,296 @@
+import { useMemo, useState, type ReactElement } from 'react';
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Banner } from '@graphql-hive/honeycomb-primitives';
+import { CoordinateHoverCard } from '../../../components/blocks/schema/coordinate-hover-card';
+import { SchemaSdl } from '../../../components/blocks/schema/schema-sdl';
+import { ToastProvider } from '../../../components/floating/toast/toast';
+import { PageHead } from '../../../components/layouts/page-head/page-head';
+import { Stack } from '../../../components/layouts/stack/stack';
+import { coordinateUsagePanelLabels } from '../../../fixtures/coordinates';
+import { rangeLabel } from '../../../fixtures/dates';
+import { toastLabels } from '../../../fixtures/labels';
+import { runResults, type RunResult } from '../../../fixtures/run-sheet';
+import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
+import {
+  apiSchema,
+  sdlAnnotations,
+  sdlField,
+  sdlFields,
+  sdlHoverCard,
+  sdlPanel,
+  sdlSchema,
+  sdlSchemaOptions,
+  sdlTags,
+  sdlText,
+  supergraph,
+} from '../../../fixtures/schema-sdl';
+import { typePageText } from '../../../fixtures/schema-types';
+import type { FixtureLink } from '../../fixture-shell';
+import { fieldPasses, SchemaFrame, type SchemaFrameState } from './schema-frame';
+import { useSchemaRun } from './schema-run';
+
+export const nav: NavPath = 'Screens/Target/Schema/SDL';
+
+const states = [
+  'default',
+  'latest publish did not compose',
+  'no composed schema yet',
+  'loading',
+  'couldn’t load',
+] as const;
+
+type State = (typeof states)[number];
+
+type Props = {
+  state: State;
+  /** Monolith has one schema, so no Schema filter. Stitching has services and no supergraph. */
+  project: SchemaProject;
+  /** The Schema filter the page opens with: `api`, `supergraph`, or a subgraph's name. */
+  schema?: string;
+  /** The selected field, as a schema coordinate: `User.fullName`. */
+  selected?: string;
+  /** A field's line was selected, or the selection was cleared. */
+  onSelect: (coordinate: string | undefined) => void;
+  /** The definition to scroll to on arriving, such as `User` from that type's page. */
+  reveal?: string;
+  /** Where a type's page is. */
+  typeLink?: (name: string) => FixtureLink | undefined;
+  /** Reference or SDL was picked in the bar. */
+  onViewPick?: (view: 'reference' | 'sdl') => void;
+  onOpenComposition?: () => void;
+  /** What a run comes back with. Nothing is sent. */
+  run?: RunResult;
+};
+
+const text = sdlText;
+const stay = {
+  href: '#',
+  onClick: (event: { preventDefault: () => void }) => event.preventDefault(),
+};
+
+type ContentProps = Omit<Props, 'schema' | 'onViewPick'> & {
+  schema: string;
+  frame: SchemaFrameState;
+};
+
+function Content({
+  state,
+  project,
+  schema,
+  selected,
+  onSelect,
+  reveal,
+  typeLink,
+  onOpenComposition,
+  run = 'data',
+  frame,
+}: ContentProps): ReactElement {
+  const [retried, setRetried] = useState(false);
+  const runs = useSchemaRun(run);
+  const composed = state !== 'latest publish did not compose';
+  const shown = useMemo(() => sdlSchema(schema, project, composed), [schema, project, composed]);
+  const own = schema !== apiSchema && schema !== supergraph;
+  const annotations = useMemo(() => sdlAnnotations(shown.types), [shown]);
+  const tags = useMemo(() => (own ? sdlTags(shown.types) : undefined), [own, shown]);
+  const { filters, filtered } = frame;
+  // The SDL view always shows the whole schema, so a filter dims what it would have hidden.
+  const dimmed = useMemo(
+    () =>
+      filtered
+        ? new Set(
+            sdlFields(shown.types)
+              .filter(({ field }) => !fieldPasses(field, undefined, filters))
+              .map(({ page, field }) => `${page.name}.${field.name}`),
+          )
+        : undefined,
+    [filtered, filters, shown],
+  );
+
+  const panel = { labels: coordinateUsagePanelLabels, empty: text.empty };
+  const picked = sdlField(shown.types, selected);
+
+  if (state === 'couldn’t load' && !retried) {
+    return (
+      <SchemaSdl
+        sdl=""
+        panel={panel}
+        empty={{
+          icon: 'warning',
+          title: text.failed.title,
+          body: text.failed.body,
+          action: { label: text.failed.retry, onClick: () => setRetried(true) },
+        }}
+      />
+    );
+  }
+  // Nothing composed, but each subgraph's own SDL is still there to read.
+  if (state === 'no composed schema yet' && !own) {
+    return (
+      <SchemaSdl
+        sdl=""
+        panel={panel}
+        empty={{
+          icon: 'cube',
+          title: text.notComposed.emptyTitle,
+          body: text.notComposed.emptyBody(project),
+        }}
+      />
+    );
+  }
+
+  return (
+    <Stack gap={4}>
+      {composed ? null : (
+        <Banner
+          tone="warning"
+          link={{
+            label: typePageText.notices.notComposed.link,
+            onClick: () => onOpenComposition?.(),
+          }}
+        >
+          {typePageText.notices.notComposed.text}
+        </Banner>
+      )}
+      <SchemaSdl
+        sdl={state === 'loading' ? '' : shown.sdl}
+        loading={state === 'loading'}
+        annotations={annotations}
+        annotationLabel={text.requests}
+        tags={tags}
+        dimmed={dimmed}
+        selected={picked ? selected : undefined}
+        onSelect={coordinate =>
+          onSelect(sdlField(shown.types, coordinate) ? coordinate : undefined)
+        }
+        reveal={reveal ? { coordinate: reveal, nonce: 1 } : undefined}
+        typeHref={name => typeLink?.(name)?.href}
+        renderHover={coordinate => {
+          const found = sdlField(shown.types, coordinate);
+          return found ? (
+            <CoordinateHoverCard
+              {...sdlHoverCard(found.page, found.field, project)}
+              links={[
+                { ...(typeLink?.(found.page.name) ?? stay), children: text.openType },
+                {
+                  ...stay,
+                  onClick: event => {
+                    event.preventDefault();
+                    runs.tryField(coordinate);
+                  },
+                  children: text.tryIt,
+                },
+              ]}
+            />
+          ) : null;
+        }}
+        status={shown.status}
+        panel={{
+          ...panel,
+          coordinate: picked
+            ? {
+                ...sdlPanel(picked.page, picked.field, project),
+                link: { ...(typeLink?.(picked.page.name) ?? stay), children: text.openType },
+              }
+            : undefined,
+        }}
+      />
+      {runs.sheet}
+    </Stack>
+  );
+}
+
+export function Sdl({ schema: start, onViewPick, ...content }: Props): ReactElement {
+  const { project, state } = content;
+  const options = sdlSchemaOptions(project);
+  const [picked, setPicked] = useState(start ?? apiSchema);
+  const schema = options.some(option => option.value === picked) ? picked : apiSchema;
+  const own = schema !== apiSchema && schema !== supergraph;
+  return (
+    <SchemaFrame
+      status="all"
+      view="list"
+      project={project}
+      onViewPick={onViewPick}
+      sdl={{
+        head: frame => {
+          const range = rangeLabel(frame.filters.range);
+          const head =
+            state === 'no composed schema yet' && !own
+              ? { title: text.notComposed.title, lede: text.notComposed.lede(project) }
+              : text.head(schema, project, range);
+          return state === 'couldn’t load' ? null : (
+            <PageHead
+              titleKind="statement"
+              overline={`Schema · ${range}`}
+              title={head.title}
+              lede={head.lede}
+              loading={state === 'loading'}
+            />
+          );
+        },
+        schema:
+          options.length > 0
+            ? {
+                value: schema,
+                onValueChange: value => {
+                  setPicked(value);
+                  content.onSelect(undefined);
+                },
+                options,
+              }
+            : undefined,
+      }}
+    >
+      {frame => <Content key={schema} {...content} schema={schema} frame={frame} />}
+    </SchemaFrame>
+  );
+}
+
+type Values = {
+  state: State;
+  project: SchemaProject;
+  schema: 'API schema' | 'Supergraph' | 'users';
+  selected: 'none' | 'field';
+  run: RunResult;
+};
+
+const schemaValues = { 'API schema': apiSchema, Supergraph: supergraph, users: 'users' };
+
+/** The screen outside a router: it holds the selected field itself. */
+export function SchemaSdlView({ schema, selected: start, ...values }: Values): ReactElement {
+  const [selected, setSelected] = useState(start === 'field' ? 'User.fullName' : undefined);
+  return (
+    <ToastProvider labels={toastLabels}>
+      <Sdl {...values} schema={schemaValues[schema]} selected={selected} onSelect={setSelected} />
+    </ToastProvider>
+  );
+}
+
+/**
+ * Figma's Screen / Schema / SDL, on Page / Wide: the whole schema as text in Apiary's viewer, with
+ * requests beside every field and the selected field's usage in the tray. Select a line to fill the
+ * tray, and hover a field for its card. `schema` is the Schema filter the page opens with: a
+ * subgraph shows its own SDL, and the supergraph is invented. A filter from the Filter menu dims
+ * the lines it would hide. `project` is the kind of project: Monolith has no Schema filter, and
+ * Stitching has services and no supergraph. Loading isn't drawn: it is the viewer's own.
+ */
+export const SchemaSdlScreen = createPreview({
+  layout: 'fullscreen',
+  controls: defineControls({
+    state: { type: 'radio', options: states, default: 'default' },
+    project: { type: 'radio', options: schemaProjects, default: 'federation' },
+    schema: {
+      type: 'radio',
+      options: ['API schema', 'Supergraph', 'users'],
+      default: 'API schema',
+    },
+    selected: { type: 'radio', options: ['none', 'field'], default: 'field' },
+    run: { type: 'radio', options: runResults, default: 'data' },
+  }),
+  render: values => (
+    <SchemaSdlView
+      key={`${values.state} ${values.project} ${values.schema} ${values.selected}`}
+      {...values}
+    />
+  ),
+});

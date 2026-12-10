@@ -26,6 +26,12 @@ can't be linked to. `startAt` sets the address it opens on.
   `?selected=fullName` or `?selected=reviews.after`, so Back clears it and the link can be shared.
   Selecting the same row again clears it. A type the schema doesn't have, such as
   `/schema/LegacyUser`, shows Type not found, and Browse all types goes back to the overview.
+- On a type's page, press Run on an operation: the result shows under the button after a moment.
+  Run… and Try this field open the run sheet. Nothing is sent.
+- Switch Reference to SDL in the bar, or follow View in SDL under a type's definition. The SDL view
+  is at `/schema/sdl` and arrives scrolled to that type. Select a field's line: the selection is in
+  the address as `?selected=User.fullName`, and switching back to Reference opens that type with the
+  field selected.
 - On the project's Settings, delete the project: it lands on Projects with a toast.
 - Activity, Access Tokens and the Settings pages are on Page / Article; the rest are on Page / Wide.
   Collapse the Sidebar and move between them: the content moves over on both.
@@ -42,11 +48,11 @@ can't be linked to. `startAt` sets the address it opens on.
 
 - The fixtures hold one project, one channel and one ticket, so every row opens the same one. The
   Header still names the fixture shell's own project.
-- A target has its Overview, its Schema overview and its type pages and nothing else yet, so the
-  rest of its Sidebar goes nowhere. Any target the fixtures don't know opens as one created a moment
-  ago, though its Schema still shows the fixture schema. The filters and the rail's view carry from
-  one type to the next, but start again between the overview and a type, since the screen holds them
-  and not the address.
+- A target has its Overview, its Schema overview, its type pages and the SDL view and nothing else
+  yet, so the rest of its Sidebar goes nowhere. Any target the fixtures don't know opens as one
+  created a moment ago, though its Schema still shows the fixture schema. The filters and the rail's
+  view carry from one type to the next, but start again between the overview and a type, since the
+  screen holds them and not the address.
 - Moving between the organization and a project mounts the shell again, since each scope has its own
   layout route here. The failing channel opens as failing and the others as healthy.
 - The Navigator still moves between projects and targets on fixture state, not routes.

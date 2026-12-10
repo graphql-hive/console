@@ -70,6 +70,7 @@ export default defineConfig({
         { label: 'ReviewComment' },
         { label: 'RunSheetBlock' },
         { label: 'RunSheet' },
+        { label: 'RunResultPopover' },
       ],
     },
     {
@@ -242,6 +243,7 @@ export default defineConfig({
         { label: 'CoordinateUsage' },
         { label: 'TypeDefinition' },
         { label: 'CoordinateHoverCard' },
+        { label: 'SchemaSdl' },
       ],
     },
     {
@@ -302,7 +304,10 @@ export default defineConfig({
           label: 'Target',
           children: [
             { label: 'Overview' },
-            { label: 'Schema', children: [{ label: 'Overview' }, { label: 'Type' }] },
+            {
+              label: 'Schema',
+              children: [{ label: 'Overview' }, { label: 'Type' }, { label: 'SDL' }],
+            },
             { label: 'Insights' },
           ],
         },
