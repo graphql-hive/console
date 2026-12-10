@@ -618,7 +618,8 @@ export class RegistryChecks {
             isNullToRequiredInputFieldChange(change) &&
             breaksOperationsThatOmitIt(change)
           ) {
-            // The usage-ingestor adds the input type for every operation that uses one of its fields (preprocessOperation).
+            // The input type is recorded for every operation that uses one of its fields (preprocessOperation), and with
+            // processVariables also for a null or absent input-object variable, which then counts as omitting the field.
             checkCoordinate = change.breakingChangeSchemaCoordinate.split('.')[0];
           }
 
