@@ -14,6 +14,8 @@ export type AlertStateBarProps = {
   segments: readonly AlertStateSegment[];
   /** Says what the bar shows, for assistive technology: "Fired 4 times in the last 7 days". */
   label: string;
+  /** `sm` is 8px high, for a table cell. `md` is 16px, for a block of its own. */
+  size?: 'sm' | 'md';
 };
 
 function AlertStateBarSegment({ state, share }: AlertStateSegment): ReactElement {
@@ -21,9 +23,13 @@ function AlertStateBarSegment({ state, share }: AlertStateSegment): ReactElement
 }
 
 /** Figma's AlertStateBar: when an alert was normal, pending, firing and recovering over a period. */
-export function AlertStateBar({ segments, label }: AlertStateBarProps): ReactElement {
+export function AlertStateBar({ segments, label, size = 'sm' }: AlertStateBarProps): ReactElement {
   return (
-    <div className={alertStateBarStyles.root} role="img" aria-label={label}>
+    <div
+      className={`${alertStateBarStyles.root} ${alertStateBarStyles.size[size]}`}
+      role="img"
+      aria-label={label}
+    >
       {segments.map((segment, index) => (
         <AlertStateBarSegment key={index} {...segment} />
       ))}

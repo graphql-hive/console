@@ -358,6 +358,18 @@ export {
   type AlertStateBarProps,
   type AlertStateSegment,
 } from './components/data/alert-state-bar/alert-state-bar';
+export { AlertManage, type AlertManageProps } from './components/blocks/metric-alerts/alert-manage';
+export {
+  AlertLinks,
+  AlertSendsTo,
+  type AlertChannel,
+  type AlertLinksProps,
+  type AlertSendsToProps,
+} from './components/blocks/metric-alerts/alert-sends-to';
+export {
+  AlertStateBlock,
+  type AlertStateBlockProps,
+} from './components/blocks/metric-alerts/alert-state-block';
 export { Bars, type BarEntry, type BarsProps } from './components/data/bars/bars';
 export {
   BlockEditor,

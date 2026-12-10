@@ -1,0 +1,385 @@
+import { useState, type ReactElement } from 'react';
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { SegmentedControl, Text } from '@graphql-hive/honeycomb-primitives';
+import { DataBlock } from '../../../components/blocks/block/data-block';
+import { FactsBlock } from '../../../components/blocks/facts-block/facts-block';
+import { AlertManage } from '../../../components/blocks/metric-alerts/alert-manage';
+import { AlertLinks, AlertSendsTo } from '../../../components/blocks/metric-alerts/alert-sends-to';
+import { AlertStateBlock } from '../../../components/blocks/metric-alerts/alert-state-block';
+import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
+import { TableBlock } from '../../../components/blocks/table-block/table-block';
+import type { AlertState } from '../../../components/data/alert-state-bar/alert-state-bar';
+import type { TableColumn } from '../../../components/data/table/table';
+import { TimeSeries } from '../../../components/data/time-series/time-series';
+import { Dialog } from '../../../components/floating/dialog/dialog';
+import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
+import { PageHead } from '../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../components/layouts/page/page';
+import { dataBlockLabels, tableBlockLabels, toastLabels } from '../../../fixtures/labels';
+import {
+  alertMetricChart,
+  alertPages,
+  alertPageText,
+  alertRanges,
+  alertRulesAtLimit,
+  alertStateNames,
+  alertStateTones,
+  metricAlertsText,
+  type AlertIncident,
+  type AlertPageId,
+} from '../../../fixtures/metric-alert-pages';
+import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+
+export const nav: NavPath = 'Screens/Target/MetricAlerts/Alert';
+
+const states = [
+  'firing',
+  'normal',
+  'paused',
+  'new',
+  'view only',
+  'loading',
+  'not found',
+  'couldn’t load',
+  'no access',
+] as const;
+const kinds = ['latency', 'percent change'] as const;
+
+type Props = {
+  state: (typeof states)[number];
+  /** The alert Figma draws: p95 latency on a saved filter, or requests against the hour before. */
+  kind: (typeof kinds)[number];
+  /** Another alert, by its id. It shows the drawn alert's numbers under its own name. */
+  alert?: string;
+  /** The range of the State bar and the chart. With `onRangeChange` the host holds it. */
+  range?: string;
+  onRangeChange?: (range: string) => void;
+  /** Opens on the Delete confirmation. */
+  deleting?: boolean;
+  backLink?: FixtureLink;
+  editLink?: FixtureLink;
+  channelsLink?: FixtureLink;
+  /** Where the saved filter's numbers are in Insights. */
+  insightsLink?: (filter: string | undefined) => FixtureLink;
+  /** Where the traces over the threshold are. */
+  tracesLink?: FixtureLink;
+  onEdit?: () => void;
+  /** The alert was deleted. */
+  onDeleted?: () => void;
+};
+
+const text = alertPageText;
+const shell = { scope: 'target', startOn: { section: 'Metric Alerts', page: 'Rules' } } as const;
+// Stands in for the request.
+const wait = 700;
+
+const column = (key: keyof AlertIncident, width: number | string): TableColumn<AlertIncident> => ({
+  key,
+  header: text.incidents.columns[key as keyof typeof text.incidents.columns],
+  width,
+  font: key === 'happened' ? 'interface' : 'code',
+  tone: key === 'firedAt' ? 'primary' : 'secondary',
+  align: key === 'firedAt' || key === 'threshold' ? 'end' : 'start',
+  value: row => row[key],
+});
+
+const columns = [
+  column('started', 112),
+  column('lasted', 120),
+  column('happened', 'minmax(12rem, 1fr)'),
+  column('firedAt', 90),
+  column('threshold', 120),
+];
+
+export function Alert({
+  state,
+  kind,
+  alert,
+  range: givenRange,
+  onRangeChange,
+  deleting: startDeleting = false,
+  backLink,
+  editLink,
+  channelsLink,
+  insightsLink,
+  tracesLink,
+  onEdit,
+  onDeleted,
+}: Props): ReactElement {
+  const toasts = useToast();
+  const id: AlertPageId =
+    alert && alert in alertPages
+      ? (alert as AlertPageId)
+      : kind === 'percent change'
+        ? 'traffic-halved'
+        : 'checkout-p95';
+  const page = alertPages[id];
+  const name = alertRulesAtLimit.find(row => row.id === alert)?.name ?? page.name;
+
+  const [ownRange, setOwnRange] = useState('7d');
+  const range = onRangeChange ? (givenRange ?? '7d') : ownRange;
+  const [retried, setRetried] = useState(false);
+  // A percent-change alert is drawn normal. The latency alert is the one that fires.
+  const firing = state === 'firing' || state === 'view only' || state === 'couldn’t load';
+  const [checking, setChecking] = useState(state !== 'paused');
+  const [deleting, setDeleting] = useState(startDeleting);
+  const [busy, setBusy] = useState(false);
+
+  const back = { children: text.back, href: '#', ...backLink };
+
+  if (state === 'not found' || state === 'no access') {
+    return (
+      <FixtureShell {...shell}>
+        {({ toolbar }) => (
+          <PageWide
+            toolbar={toolbar}
+            head={
+              state === 'not found' ? (
+                <PageHead
+                  back={back}
+                  overline={text.overline()}
+                  title={text.notFound.title}
+                  lede={text.notFound.lede}
+                />
+              ) : (
+                <PageHead titleKind="name" back={back} title={metricAlertsText.name} />
+              )
+            }
+          >
+            {state === 'no access' ? (
+              <NoAccessBlock
+                labels={{ title: metricAlertsText.name, message: metricAlertsText.noAccess }}
+              />
+            ) : null}
+          </PageWide>
+        )}
+      </FixtureShell>
+    );
+  }
+
+  const loading = state === 'loading';
+  const failed = state === 'couldn’t load' && !retried;
+  const fresh = state === 'new';
+  const now: AlertState = !checking
+    ? 'paused'
+    : firing && id === 'checkout-p95'
+      ? 'firing'
+      : 'normal';
+  const at = loading ? 'loading' : failed ? 'error' : 'populated';
+  const retry = () => setRetried(true);
+
+  const title =
+    now === 'paused'
+      ? text.heads.paused(name)
+      : fresh
+        ? text.heads.new(name)
+        : now === 'firing'
+          ? text.heads.firing(name)
+          : text.heads.normal(name);
+  const lede = failed
+    ? text.couldntLoad
+    : now === 'paused'
+      ? `${text.paused} ${page.fires}`
+      : fresh
+        ? `${text.created} ${page.fires}`
+        : `${page.fires} ${now === 'firing' ? text.checked : page.lastFired}`;
+
+  const incidents = fresh
+    ? []
+    : [...(now === 'firing' && page.ongoing ? [page.ongoing] : []), ...page.earlier];
+  const segments = fresh
+    ? [{ state: 'normal' as const, share: 1 }]
+    : now === 'firing'
+      ? page.week
+      : [
+          ...page.weekNormal,
+          ...(now === 'paused' ? [{ state: 'paused' as const, share: 12 }] : []),
+        ];
+  const chart = alertMetricChart(id);
+
+  const setCheckingNow = (next: boolean) => {
+    setChecking(next);
+    toasts.add({
+      tone: 'success',
+      title: next ? text.manage.resumedToast(name) : text.manage.pausedToast(name),
+    });
+  };
+  const remove = () => {
+    setBusy(true);
+    window.setTimeout(() => {
+      setBusy(false);
+      setDeleting(false);
+      toasts.add({ tone: 'success', title: text.delete.done(name) });
+      onDeleted?.();
+    }, wait);
+  };
+
+  const viewOnly = state === 'view only';
+  const links = [
+    {
+      id: 'insights',
+      children: page.links.insights,
+      href: '#',
+      ...insightsLink?.(page.filter),
+    },
+    ...(page.links.traces
+      ? [{ id: 'traces', children: page.links.traces, href: '#', ...tracesLink }]
+      : []),
+  ];
+
+  return (
+    <FixtureShell
+      {...shell}
+      action={{
+        label: text.edit,
+        onClick: onEdit ?? (() => undefined),
+        ...editLink,
+        disabled: viewOnly,
+        disabledTitle: viewOnly ? text.viewOnly.title : undefined,
+        disabledReason: viewOnly ? text.viewOnly.reason : undefined,
+      }}
+    >
+      {({ toolbar }) => (
+        <PageWide
+          toolbar={toolbar}
+          head={
+            <PageHead
+              back={back}
+              overline={text.overline(loading ? undefined : page.severity)}
+              title={title}
+              lede={lede}
+              loading={loading}
+            />
+          }
+          bar={
+            <SegmentedControl
+              aria-label={text.range}
+              value={range}
+              onValueChange={onRangeChange ?? setOwnRange}
+              options={alertRanges}
+            />
+          }
+          aside={
+            <>
+              <FactsBlock
+                state={loading ? 'loading' : 'default'}
+                facts={[
+                  {
+                    label: text.factState,
+                    value: alertStateNames[now],
+                    kind: 'status',
+                    tone: alertStateTones[now],
+                  },
+                  ...page.facts,
+                  { label: text.factCreated, value: fresh ? text.you : page.by },
+                  { label: text.factChanged, value: fresh ? text.you : page.changed },
+                ]}
+                labels={{ title: text.about }}
+              />
+              {loading ? null : (
+                <>
+                  <AlertSendsTo
+                    channels={page.channels}
+                    link={{ children: text.channels, href: '#', ...channelsLink }}
+                    labels={text.sendsTo}
+                  />
+                  <AlertLinks links={links} labels={{ title: page.more }} />
+                  {viewOnly ? null : (
+                    <AlertManage
+                      checking={checking}
+                      onCheckingChange={setCheckingNow}
+                      description={checking ? text.manage.on : text.manage.off}
+                      onDelete={() => setDeleting(true)}
+                      labels={text.manage}
+                    />
+                  )}
+                </>
+              )}
+            </>
+          }
+        >
+          <AlertStateBlock
+            state={at}
+            segments={segments}
+            legend={
+              now === 'paused' ? ['normal', 'pending', 'firing', 'recovering', 'paused'] : undefined
+            }
+            labels={{
+              ...dataBlockLabels(text.state.title),
+              ...text.state,
+              states: alertStateNames,
+            }}
+            onRetry={retry}
+          />
+          <DataBlock
+            variant="panel"
+            label={loading ? 'Metric' : page.metric.title}
+            meta={loading ? undefined : page.metric.meta}
+            state={at}
+            labels={dataBlockLabels(page.metric.title)}
+            skeleton="chart"
+            onRetry={retry}
+          >
+            <TimeSeries {...chart} />
+          </DataBlock>
+          <TableBlock
+            variant="open"
+            state={at}
+            loadingRows={2}
+            columns={columns}
+            rows={incidents}
+            rowKey={row => row.id}
+            count={loading || incidents.length === 0 ? undefined : incidents.length}
+            empty={{ message: text.incidents.none }}
+            labels={tableBlockLabels(text.incidents.title)}
+            onRetry={retry}
+          />
+          <Dialog
+            open={deleting}
+            alert
+            onOpenChange={next => (next || busy ? undefined : setDeleting(false))}
+            title={text.delete.title(name)}
+            actions={[
+              {
+                label: text.delete.cancel,
+                variant: 'secondary',
+                disabled: busy,
+                onClick: () => setDeleting(false),
+              },
+              { label: text.delete.submit, variant: 'danger', disabled: busy, onClick: remove },
+            ]}
+          >
+            <Text variant="body-dense" tone="secondary">
+              {text.delete.text}
+            </Text>
+          </Dialog>
+        </PageWide>
+      )}
+    </FixtureShell>
+  );
+}
+
+type Values = Pick<Props, 'state' | 'kind'> & { deleting: boolean };
+
+export function TargetAlert(values: Values): ReactElement {
+  return (
+    <ToastProvider labels={toastLabels}>
+      <Alert {...values} />
+    </ToastProvider>
+  );
+}
+
+/**
+ * Figma's Screen / Alert, on Page / Wide with the 301 aside: one alert's state over the range, the
+ * number it watches with its threshold, and its incidents. The aside says what the alert is, where
+ * it sends and where to read more, and Manage pauses or deletes it.
+ */
+export const AlertScreen = createPreview({
+  layout: 'fullscreen',
+  controls: defineControls({
+    state: { type: 'select', options: states, default: 'firing' },
+    kind: { type: 'radio', options: kinds, default: 'latency' },
+    deleting: { type: 'boolean', default: false },
+  }),
+  render: values => <TargetAlert key={Object.values(values).join('-')} {...values} />,
+});

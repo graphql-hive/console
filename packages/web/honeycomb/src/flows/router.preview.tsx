@@ -72,6 +72,7 @@ import { InsightsOperation } from '../screens/target/insights/operation.preview'
 import { InsightsOperations } from '../screens/target/insights/operations.preview';
 import { InsightsOverview } from '../screens/target/insights/overview.preview';
 import { SavedFilters } from '../screens/target/insights/saved-filters.preview';
+import { Alert } from '../screens/target/metric-alerts/alert.preview';
 import { AlertHistory } from '../screens/target/metric-alerts/history.preview';
 import { AlertRules } from '../screens/target/metric-alerts/rules.preview';
 import { SchemaNotificationsPage } from '../screens/target/notifications/notifications.preview';
@@ -175,6 +176,7 @@ const insightsPages: Record<string, (target: string) => string> = {
 const alertsPath = (target: string) => `${projectPath}/targets/${target}/alerts`;
 
 // The same for the Metric Alerts item.
+const alertPath = (target: string, id: string) => `${alertsPath(target)}/${id}`;
 const alertsPages: Record<string, (target: string) => string> = {
   History: alertsPath,
   Rules: target => `${alertsPath(target)}/rules`,
@@ -195,7 +197,12 @@ const targetLocation = (pathname: string, target: string): Location =>
     )
     .filter(at => pathname === at.path || pathname.startsWith(`${at.path}/`))
     .sort((a, b) => b.path.length - a.path.length)
-    .map(({ section, page }) => ({ section, page }))[0] ?? { section: 'Overview' };
+    // An alert and its form are under Rules, though their addresses sit beside it.
+    .map(({ section, page, path }) =>
+      section === 'Metric Alerts' && pathname !== path
+        ? { section, page: 'Rules' }
+        : { section, page },
+    )[0] ?? { section: 'Overview' };
 
 // The Insights range and filters are part of the address:
 // `?from=now-7d&to=now&client=hive-app&operation=AddToCart,CartSummary&field=User.fullName`.
@@ -798,6 +805,7 @@ function AlertHistoryLeaf({ at }: { at: At }): ReactElement {
   return (
     <AlertHistory
       state={failedOrLoading(at)}
+      alertLink={id => link(alertPath(targetId, id))}
       filters={{
         severity: String(search.severity ?? 'all'),
         type: String(search.type ?? 'all'),
@@ -821,7 +829,50 @@ function AlertHistoryLeaf({ at }: { at: At }): ReactElement {
 }
 
 function AlertRulesLeaf({ at }: { at: At }): ReactElement {
-  return <AlertRules state={failedOrLoading(at)} />;
+  const { targetId = '' } = useParams({ strict: false });
+  return <AlertRules state={failedOrLoading(at)} alertLink={id => link(alertPath(targetId, id))} />;
+}
+
+// What each rule's page opens as: its state in the Rules list.
+const alertStateOf: Record<string, 'firing' | 'normal' | 'paused'> = {
+  'error-rate': 'firing',
+  'checkout-p95': 'firing',
+  'login-errors': 'paused',
+};
+
+function AlertLeaf({ at }: { at: At }): ReactElement {
+  const navigate = useNavigate();
+  const { targetId = '', alertId = '' } = useParams({ strict: false });
+  // The range is part of the address: `?range=24h`.
+  const range = useRouterState({
+    select: state => (state.location.search as Search).range,
+  });
+  const rules = alertsPages.Rules!(targetId);
+  return (
+    <Alert
+      state={state(at, alertStateOf[alertId] ?? 'normal', 'loading', 'couldn’t load')}
+      kind={alertId.startsWith('traffic') ? 'percent change' : 'latency'}
+      alert={alertId}
+      range={range === undefined ? undefined : String(range)}
+      onRangeChange={next =>
+        void navigate({
+          to: alertPath(targetId, alertId),
+          search: { range: next },
+          replace: true,
+          resetScroll: false,
+        })
+      }
+      backLink={link(rules)}
+      channelsLink={link(channelsPath)}
+      insightsLink={filter =>
+        linkWith(
+          insightsPath(targetId),
+          insightsSearchOf(filter ? savedFilterFilters(filter) : savedFilterFilters('')),
+        )
+      }
+      onDeleted={() => void navigate({ to: rules })}
+    />
+  );
 }
 
 function SavedFiltersLeaf({ at }: { at: At }): ReactElement {
@@ -1109,6 +1160,7 @@ const targetTree = targetRoute.addChildren([
   leaf('/insights/clients/$clientName', InsightsClientLeaf, targetRoute),
   leaf('/alerts', AlertHistoryLeaf, targetRoute),
   leaf('/alerts/rules', AlertRulesLeaf, targetRoute),
+  leaf('/alerts/$alertId', AlertLeaf, targetRoute),
   leaf('/contracts', ContractsLeaf, targetRoute),
   leaf('/notifications', SchemaNotificationsLeaf, targetRoute),
   leaf('/cdn', CdnLeaf, targetRoute),

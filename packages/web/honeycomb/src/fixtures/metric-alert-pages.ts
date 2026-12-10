@@ -5,6 +5,7 @@ import type {
 } from '../components/data/alert-state-bar/alert-state-bar';
 import type { TimeSeriesSeriesProps } from '../components/data/time-series/time-series';
 import { valueTicks } from './charts';
+import { latencyChart, requestsChart } from './insights-charts';
 
 type Tone = NonNullable<StatusProps['tone']>;
 
@@ -415,4 +416,198 @@ export const metricAlertsText = {
   },
   noAccess:
     'Seeing alerts needs the Modify alerts permission on this project. An admin can add it to your role.',
+};
+
+export type AlertIncident = {
+  id: string;
+  started: string;
+  lasted: string;
+  happened: string;
+  firedAt: string;
+  threshold: string;
+};
+
+export const alertRanges = [
+  { value: '1h', label: '1 hour' },
+  { value: '6h', label: '6 hours' },
+  { value: '24h', label: '24 hours' },
+  { value: '7d', label: '7 days' },
+  { value: '30d', label: '30 days' },
+];
+
+const facts = (
+  watches: string,
+  on: string,
+  window: string,
+  firesWhen: string,
+  staysOver: string,
+) => [
+  { label: 'Watches', value: watches },
+  { label: 'On', value: on },
+  { label: 'Window', value: window },
+  { label: 'Fires when', value: firesWhen },
+  { label: 'Stays over for', value: staysOver },
+  { label: 'Severity', value: 'Warning' },
+];
+
+const earlier: AlertIncident = {
+  id: 'earlier',
+  started: '13 Nov 19:48',
+  lasted: '2 hr 52 min',
+  happened: 'Pending for 5 min, firing for 2 hr 47 min, recovering for 5 min',
+  // Invented: the frame's value couldn't be read.
+  firedAt: '8.6s',
+  threshold: 'above 5s',
+};
+
+const checkoutChannels = [
+  { id: 'prod-alerts', name: '#prod-alerts', kind: 'Slack' },
+  { id: 'on-call', name: 'On-call', kind: 'Webhook, failing since 16 Nov' },
+];
+
+/** The alerts Figma draws a page for: a latency alert on a saved filter, and a percent change. */
+export const alertPages = {
+  'checkout-p95': {
+    name: 'Checkout p95 over 5s',
+    severity: 'Warning',
+    fires: 'It fires when p95 latency is above 5s over 15 minutes, for the saved filter Checkout.',
+    lastFired: 'It last fired 4 days ago.',
+    metric: { title: 'p95 latency', meta: 'for the saved filter Checkout' },
+    facts: facts('p95 latency', 'Checkout', '15 min', 'above 5s', '5 min'),
+    by: 'Laura, 3 Oct',
+    changed: 'Laura, 12 Nov',
+    // The widths of Figma's bar: one incident on 13 Nov, and one that is still open.
+    week: week('n359 p3 f15 r3 n489 p3 f19'),
+    weekNormal: week('n359 p3 f15 r3 n511'),
+    ongoing: {
+      id: 'ongoing',
+      started: '17 Nov 20:30',
+      lasted: '3 hr, ongoing',
+      happened: 'Pending for 5 min, then firing',
+      firedAt: '5.4s',
+      threshold: 'above 5s',
+    } satisfies AlertIncident,
+    earlier: [earlier],
+    channels: checkoutChannels,
+    more: 'More from Checkout',
+    links: { insights: 'Checkout in Insights', traces: 'Traces over 5s' },
+    filter: 'checkout',
+  },
+  'traffic-halved': {
+    name: 'Traffic halved',
+    severity: 'Warning',
+    fires: 'It fires when requests fall by 50% against the hour before, on every operation.',
+    lastFired: 'It last fired 4 days ago.',
+    metric: { title: 'Requests', meta: 'on every operation' },
+    facts: facts('Requests', 'Every operation', '1 hour', 'falls by 50%', '0 min'),
+    by: 'Laura, 3 Oct',
+    changed: 'Laura, 12 Nov',
+    week: week('n430 p2 f8 r2 n449'),
+    weekNormal: week('n430 p2 f8 r2 n449'),
+    ongoing: undefined,
+    earlier: [
+      {
+        id: 'earlier',
+        started: '13 Nov 14:02',
+        lasted: '1 hr 12 min',
+        happened: 'Pending for 1 min, firing for 1 hr 10 min, recovering for 1 min',
+        firedAt: '−62%',
+        threshold: 'fall of 50%',
+      },
+    ] satisfies AlertIncident[],
+    channels: checkoutChannels.slice(0, 1),
+    more: 'More',
+    links: { insights: 'Requests in Insights', traces: undefined },
+    filter: undefined,
+  },
+};
+
+export type AlertPageId = keyof typeof alertPages;
+
+export const alertPageText = {
+  back: 'Metric alerts',
+  overline: (severity?: string) => (severity ? `Metric alert · ${severity}` : 'Metric alert'),
+  edit: 'Edit',
+  heads: {
+    firing: (name: string) => `${name} has been firing for 3 hours.`,
+    normal: (name: string) => `${name} is normal.`,
+    paused: (name: string) => `${name} is paused.`,
+    new: (name: string) => `${name} hasn’t fired yet.`,
+  },
+  checked: 'Hive checks it every minute.',
+  paused: 'It isn’t checked and sends nothing until it’s turned back on.',
+  created: 'Created 4 minutes ago.',
+  couldntLoad: 'This alert’s numbers couldn’t load.',
+  notFound: {
+    title: 'This alert can’t be found.',
+    lede: 'It may have been deleted, or the link may be for another target.',
+  },
+  range: 'Range',
+  state: {
+    title: 'State',
+    bar: 'When this alert was normal, pending, firing and recovering over the range',
+  },
+  threshold: (value: string) => `Alert threshold · ${value}`,
+  incidents: {
+    title: 'Incidents',
+    none: 'No incidents yet.',
+    columns: {
+      started: 'Started',
+      lasted: 'Lasted',
+      happened: 'What happened',
+      firedAt: 'Fired at',
+      threshold: 'Threshold',
+    },
+  },
+  about: 'About this alert',
+  factState: 'State',
+  factCreated: 'Created',
+  factChanged: 'Changed',
+  you: 'You, 4 min ago',
+  sendsTo: { title: 'Sends to', none: 'Nothing. It only shows in Hive.' },
+  channels: 'Notification channels',
+  manage: {
+    title: 'Manage',
+    checking: 'Checking',
+    on: 'Turn off to pause. A paused alert isn’t checked and sends nothing.',
+    off: 'Off. Turn on to check it again.',
+    delete: 'Delete alert',
+    pausedToast: (name: string) => `Paused “${name}”`,
+    resumedToast: (name: string) => `Checking “${name}” again`,
+  },
+  delete: {
+    title: (name: string) => `Delete “${name}”?`,
+    text: 'It stops being checked and its incidents are removed from the history. This can’t be undone.',
+    submit: 'Delete alert',
+    cancel: 'Cancel',
+    done: (name: string) => `Deleted “${name}”`,
+  },
+  viewOnly: {
+    title: 'You can’t edit this alert',
+    reason: metricAlertsText.noPermission.reason,
+  },
+};
+
+/** The chart on an alert's page: what it watches over the week, with its threshold as a line. */
+export const alertMetricChart = (id: AlertPageId): TimeSeriesSeriesProps => {
+  if (id === 'traffic-halved') {
+    return requestsChart();
+  }
+  const chart = latencyChart({ view: 'line' }) as TimeSeriesSeriesProps;
+  return {
+    ...chart,
+    label: 'p95 and p99 latency for the saved filter Checkout, 11 to 17 Nov',
+    series: chart.series
+      .filter(entry => entry.label === 'p95' || entry.label === 'p99')
+      .map(entry => (entry.label === 'p99' ? { ...entry, color: 'muted' as const } : entry)),
+    threshold: { value: 5000, label: alertPageText.threshold('5s'), labelIn: 'legend' },
+    notes: [
+      {
+        at: 34,
+        value: 17_200,
+        title: '13 Nov 21:00 · p95 8.6s, p99 17.2s',
+        detail: '7ff8_CLI_SchemaCheckMutation',
+      },
+    ],
+  };
 };
