@@ -376,7 +376,7 @@ export class PersistedDocumentIngester {
           internalHash: normalizedOperation?.hash ?? operation.hash,
           body: operation.body,
           operationName,
-          schemaCoordinates: Array.from(schemaCoordinates),
+          schemaCoordinates: withTypeCoordinates(schemaCoordinates),
         });
 
         index++;
@@ -426,7 +426,7 @@ export class PersistedDocumentIngester {
         internalHash: document.insightsHash,
         body: document.body,
         operationName: document.operationName,
-        schemaCoordinates: Array.from(document.schemaCoordinates),
+        schemaCoordinates: withTypeCoordinates(document.schemaCoordinates),
       });
     }
 
@@ -667,4 +667,17 @@ function getOperationNames(query: DocumentNode): Array<string> {
   }
 
   return names;
+}
+
+// Adds each coordinate's type, as usage ingestion stores it (`preprocessOperation` in @graphql-hive/core); the insights hash already includes them.
+function withTypeCoordinates(coordinates: Iterable<string>) {
+  const result = new Set<string>();
+  for (const coordinate of coordinates) {
+    result.add(coordinate);
+    const at = coordinate.indexOf('.');
+    if (at > -1) {
+      result.add(coordinate.substring(0, at));
+    }
+  }
+  return Array.from(result);
 }
