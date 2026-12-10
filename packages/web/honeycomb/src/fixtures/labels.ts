@@ -78,6 +78,7 @@ export const userMenuLabels: UserMenuLabels = {
   documentation: 'Documentation',
   support: 'Support',
   statusPage: 'Status page',
+  manageInstance: 'Manage Instance',
   leaveOrganization: 'Leave organization',
   logOut: 'Log out',
 };

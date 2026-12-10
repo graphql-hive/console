@@ -22,13 +22,12 @@ can't be linked to. `startAt` sets the address it opens on.
   none of its own and shows the page-level one.
 - Open the user menu and choose Profile settings. It has no Header or Sidebar, so its route sits
   beside the shell's, not inside it. Close goes back to the page you came from.
-- Set `startAt` to `/manage-instance`. With `admin` off, the same address shows Not here, as it does
-  for anyone who isn't an instance admin.
+- With `admin` on, the user menu has Manage Instance, which opens the same way. With `admin` off the
+  row is gone, and setting `startAt` to `/manage-instance` shows Not here.
 
 ## What it leaves out
 
 - The fixtures hold one channel and one ticket, so every row opens the same one. The failing channel
   opens as failing and the others as healthy.
 - The Navigator still moves between projects and targets on fixture state, not routes.
-- The user menu has no Manage Instance row yet, so that page is only reached by `startAt`.
 - Scroll restoration is off: turning it on would change scrolling for the whole foundry tab.

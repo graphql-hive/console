@@ -10,7 +10,7 @@ import { userMenuPreviewStyles } from './user-menu.preview.css';
 
 export const nav: NavPath = 'Navigation/UserMenu';
 
-function Account({ full }: { full: boolean }) {
+function Account({ full, admin }: { full: boolean; admin: boolean }) {
   const [theme, setTheme] = useState<UserMenuTheme>('system');
   const [organization, setOrganization] = useState(organizations[0]);
   const [last, setLast] = useState('Nothing chosen yet.');
@@ -39,6 +39,7 @@ function Account({ full }: { full: boolean }) {
           onThemeChange={setTheme}
           links={links}
           onSupport={full ? say('Support') : undefined}
+          onManageInstance={admin ? say('Manage Instance') : undefined}
           onLeaveOrganization={full ? say('Leave organization') : undefined}
           onLogOut={say('Log out')}
         />
@@ -53,6 +54,7 @@ function Account({ full }: { full: boolean }) {
 export const Playground = createPreview({
   controls: defineControls({
     account: { type: 'radio', options: ['full', 'restricted'], default: 'full' },
+    admin: { type: 'boolean', default: false },
   }),
-  render: values => <Account full={values.account === 'full'} />,
+  render: values => <Account full={values.account === 'full'} admin={values.admin} />,
 });

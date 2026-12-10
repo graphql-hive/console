@@ -134,6 +134,7 @@ const instancePath = '/manage-instance';
 /** The layout route: the shell, mounted once, around the Outlet. */
 function Layout(): ReactElement {
   const navigate = useNavigate();
+  const { admin } = rootRoute.useRouteContext();
   const pathname = useRouterState({ select: state => state.location.pathname });
   const location = placeAt(pathname);
   const here = withCurrent(sidebars.organization, location.section, location.page);
@@ -142,6 +143,7 @@ function Layout(): ReactElement {
     <FixtureShell
       scope="organization"
       onProfileSettings={() => void navigate({ to: profilePath })}
+      onManageInstance={admin ? () => void navigate({ to: instancePath }) : undefined}
       place={{
         location,
         items: here.items.map(wire),

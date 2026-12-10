@@ -79,6 +79,8 @@ type FixtureShellProps = {
   place?: FixturePlace;
   /** Opens Profile settings from the user menu, for a preview that has the page. */
   onProfileSettings?: () => void;
+  /** Opens Manage instance from the user menu. Leave it out for someone who isn't an instance admin. */
+  onManageInstance?: () => void;
 } & (
   | {
       /**
@@ -145,6 +147,7 @@ function FixtureFrame({
   modeActions,
   place: routed,
   onProfileSettings,
+  onManageInstance,
   children,
   entry,
 }: FixtureShellProps): ReactElement {
@@ -378,6 +381,7 @@ function FixtureFrame({
         }))}
         onCreateOrganization={noop}
         onProfileSettings={onProfileSettings ?? noop}
+        onManageInstance={onManageInstance}
         theme={theme}
         onThemeChange={next => {
           setTheme(next);

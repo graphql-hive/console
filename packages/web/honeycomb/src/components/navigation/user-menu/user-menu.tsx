@@ -20,6 +20,7 @@ export type UserMenuLabels = {
   documentation: string;
   support: string;
   statusPage: string;
+  manageInstance: string;
   leaveOrganization: string;
   logOut: string;
 };
@@ -45,6 +46,8 @@ export type UserMenuProps = {
   links: { meeting: string; documentation: string; status: string };
   /** Leave it out when there is no support desk. */
   onSupport?: () => void;
+  /** Leave it out unless the person is an instance admin. */
+  onManageInstance?: () => void;
   /** Leave it out when the person cannot leave the organization. */
   onLeaveOrganization?: () => void;
   onLogOut: () => void;
@@ -66,6 +69,7 @@ export function UserMenu({
   onThemeChange,
   links,
   onSupport,
+  onManageInstance,
   onLeaveOrganization,
   onLogOut,
 }: UserMenuProps): ReactElement {
@@ -142,6 +146,11 @@ export function UserMenu({
           icon: 'warning',
           trailingIcon: 'arrow-up-right',
           href: links.status,
+        },
+        onManageInstance && {
+          label: labels.manageInstance,
+          icon: 'chart-line-up',
+          onSelect: onManageInstance,
         },
         { type: 'divider' },
         onLeaveOrganization && {
