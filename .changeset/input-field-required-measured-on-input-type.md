@@ -16,9 +16,11 @@ omitted. An argument with a default value was measured by the usage of its field
 omit the argument were counted, and the change could be marked breaking while those operations keep
 working.
 
-The affected operations and clients listed for the change are now the ones that fail: those that
-pass `null` for the argument or input field, or omit it when it has no default value. They were the
-operations that set it, including those that pass a value and keep working.
+The affected operations and clients listed for the change now leave out the operations that set
+the argument or input field: they are those that pass `null` for it, or omit it when it has no
+default value. They were the operations that set it, including those that pass a value and keep
+working. In the JavaScript client, unless `processVariables` is enabled, an input object passed in
+a variable counts as not setting its fields.
 
 The `meta` of `FIELD_ARGUMENT_TYPE_CHANGED` and `INPUT_FIELD_TYPE_CHANGED` changes, for example in
 webhook payloads, now includes `newDefaultValue` when the argument or input field has a default
