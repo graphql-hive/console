@@ -29,8 +29,8 @@ while pages change, and the Sidebar's items follow the route.
 - Render the page layout as the route's own root. The Shell reads the layout from that element.
 - `scrollId` names the page's scroller for TanStack Router's scroll restoration: it is written as
   `data-scroll-restoration-id` on the element that scrolls. `PageFull` doesn't scroll and has none.
-- `PageFocus`, `PageEntry` and `PageArticle` with `close` draw the whole window themselves. Their
-  routes sit outside the Shell.
+- `PageFocus`, `PageEntry`, and `PageArticle` or `PageWide` with `close` draw the whole window
+  themselves. Their routes sit outside the Shell.
 
 ## Which one
 
@@ -70,6 +70,8 @@ Profile settings and pages like it have no Header or Sidebar. Pass `close` (the 
 an `onClick`) to `PageArticle`, leave `toolbar` out and render it outside the `Shell`: the column is
 centered, a close button takes the toolbar's place, and <kbd>esc</kbd> closes too, unless a menu or
 a dialog is open. The host decides where closing goes, which is back to where the person came from.
+`PageWide` takes `close` the same way, for a page of tables and charts such as Manage instance; its
+column stays as wide as the window.
 
 ## A page that doesn't scroll
 

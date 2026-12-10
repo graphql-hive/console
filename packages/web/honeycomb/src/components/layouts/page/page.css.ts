@@ -31,6 +31,22 @@ const onPage = (layout: 'full'): string =>
 
 const headRowBase = style([resetStyles.box, layered({ ...stack, gap: vars.space[7] })]);
 
+/** Stays under the Header while the page scrolls beneath it. Only the toolbar takes clicks. */
+const toolbarRow = style([
+  resetStyles.box,
+  layered({
+    position: 'sticky',
+    // Sticky offsets start inside the scroller's padding, so 0 holds the row that padding under the Header.
+    insetBlockStart: 0,
+    zIndex: 1,
+    display: 'flex',
+    flex: 'none',
+    justifyContent: 'flex-end',
+    minHeight: '2rem',
+    pointerEvents: 'none',
+  }),
+]);
+
 export const pageStyles = {
   page: style([
     resetStyles.box,
@@ -81,6 +97,10 @@ export const pageStyles = {
       scrollerBase,
       layered({ paddingBlockStart: vars.space[6], paddingInline: vars.space[12] }),
     ],
+    bareWide: [
+      scrollerBase,
+      layered({ paddingBlockStart: vars.space[2], paddingInline: vars.space[10] }),
+    ],
   }),
 
   main: style([
@@ -93,23 +113,15 @@ export const pageStyles = {
     }),
   ]),
 
-  /** Stays under the Header while the page scrolls beneath it. Only the toolbar takes clicks. */
-  toolbarRow: style([
-    resetStyles.box,
-    layered({
-      position: 'sticky',
-      // Sticky offsets start inside the scroller's padding, so 0 holds the row that padding under the Header.
-      insetBlockStart: 0,
-      zIndex: 1,
-      display: 'flex',
-      flex: 'none',
-      justifyContent: 'flex-end',
-      minHeight: '2rem',
-      pointerEvents: 'none',
-    }),
-  ]),
+  toolbarRow,
 
   toolbar: style([resetStyles.box, layered({ display: 'flex', pointerEvents: 'auto' })]),
+
+  /** The close button's row on a page outside the Shell. A wide page's head starts 28px under the button. */
+  closeRow: styleVariants({
+    article: [toolbarRow],
+    wide: [toolbarRow, layered({ marginBlockEnd: vars.space[4] })],
+  }),
 
   headRow: styleVariants({
     wide: [headRowBase, layered({ paddingBlockEnd: vars.space[4] })],

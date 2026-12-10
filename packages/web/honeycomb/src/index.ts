@@ -849,3 +849,41 @@ export {
   type VersionEntry,
   type VersionListProps,
 } from './components/blocks/version-list/version-list';
+export {
+  ProfileBlock,
+  type ProfileBlockProps,
+  type ProfileNameField,
+} from './components/blocks/profile/profile-block';
+export {
+  PreferencesBlock,
+  type Preference,
+  type PreferencesBlockProps,
+} from './components/blocks/profile/preferences-block';
+export {
+  PersonalTokensBlock,
+  type PersonalToken,
+  type PersonalTokenOrganization,
+  type PersonalTokensBlockLabels,
+  type PersonalTokensBlockProps,
+} from './components/blocks/profile/personal-tokens-block';
+export {
+  HiddenItemsBlock,
+  type HiddenItem,
+  type HiddenItemsBlockProps,
+} from './components/blocks/profile/hidden-items-block';
+export {
+  InstanceTotalsBlock,
+  type InstanceTotalsBlockLabels,
+  type InstanceTotalsBlockProps,
+} from './components/blocks/instance/instance-totals-block';
+export {
+  InstanceOperationsBlock,
+  type InstanceOperationsBlockLabels,
+  type InstanceOperationsBlockProps,
+} from './components/blocks/instance/instance-operations-block';
+export {
+  InstanceOrganizationsBlock,
+  type InstanceOrganization,
+  type InstanceOrganizationsBlockLabels,
+  type InstanceOrganizationsBlockProps,
+} from './components/blocks/instance/instance-organizations-block';
