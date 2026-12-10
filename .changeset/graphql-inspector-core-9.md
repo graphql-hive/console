@@ -13,8 +13,9 @@ is shown: schema checks and versions, CLI output, alert notifications and webhoo
 anything that matches on message text.
 
 Deprecating an argument or input field, and adding, changing or removing its deprecation reason, is
-now reported as its own change, the same way field deprecations already are, instead of as a
-directive usage change. These changes are safe. The `SchemaChangeType` enum in the GraphQL API has
+now reported as its own change, the same way field deprecations already are. Schema checks and
+publishes report it instead of a directive usage change, and the changes computed for a schema
+proposal report it in addition to one. These changes are safe. The `SchemaChangeType` enum in the GraphQL API has
 ten new values for them: `FIELD_ARGUMENT_DEPRECATION_ADDED`, `FIELD_ARGUMENT_DEPRECATION_REMOVED`,
 `FIELD_ARGUMENT_DEPRECATION_REASON_ADDED`, `FIELD_ARGUMENT_DEPRECATION_REASON_CHANGED`,
 `FIELD_ARGUMENT_DEPRECATION_REASON_REMOVED`, and the matching `INPUT_FIELD_DEPRECATION_*` values.

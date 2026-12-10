@@ -197,7 +197,7 @@ export function breakingSchemaCheck(
                 node: {
                   __typename: 'SchemaChange' as const,
                   path: ['Query', 'products'],
-                  message: "Field 'products' was removed from object type 'Query'",
+                  message: "Object field 'Query.products' was removed",
                   severityLevel: 'BREAKING',
                   severityReason: null,
                   approval: null,
@@ -307,7 +307,7 @@ function removedFieldAt(index: number) {
   return {
     __typename: 'SchemaChange' as const,
     path: [`StressType_${index}`, 'value7'],
-    message: `Field 'value7' was removed from object type 'StressType_${index}'`,
+    message: `Object field 'StressType_${index}.value7' was removed`,
     severityLevel: 'BREAKING',
     severityReason: FIELD_REMOVED_REASON,
     approval: null,
