@@ -63,7 +63,18 @@ export const alertFormChannels: AlertChannel[] = [
   { id: 'prod-alerts', name: '#prod-alerts', kind: 'Slack' },
   { id: 'on-call', name: 'On-call', kind: 'Webhook, failing since 16 Nov' },
   { id: 'mobile-team', name: 'Mobile team', kind: 'Discord' },
+  { id: 'platform-team', name: 'Platform team', kind: 'Microsoft Teams' },
 ];
+
+export type AlertFormChannelKind = 'slack' | 'teams' | 'discord' | 'webhook';
+
+/** What each channel is, for the message the form previews. */
+export const alertFormChannelKinds: Record<string, AlertFormChannelKind> = {
+  'prod-alerts': 'slack',
+  'on-call': 'webhook',
+  'mobile-team': 'discord',
+  'platform-team': 'teams',
+};
 
 export type AlertFormValues = {
   metric: string;
@@ -176,11 +187,27 @@ export const alertFormText = {
     kind: 'Channel type',
     kinds: [
       { value: 'slack', label: 'Slack' },
+      { value: 'teams', label: 'Teams' },
+      { value: 'discord', label: 'Discord' },
       { value: 'webhook', label: 'Webhook' },
     ],
     link: 'View alert in Hive',
-    where: 'production in graphql-hive',
-    payload: 'POST',
+    labels: {
+      sender: 'GraphQL Hive',
+      app: 'APP',
+      time: '2:14 PM',
+      action: 'triggered',
+      separator: '—',
+      marker: '🔴',
+      type: 'Type',
+      severity: 'Severity',
+      target: 'Target',
+      in: 'in',
+    },
+    payload: 'Webhook payload',
+    copySchema: 'Copy JSON Schema',
+    copied: 'Copied',
+    illustrative: 'Preview is illustrative. Actual notifications will include live metric values.',
   },
 };
 
@@ -288,55 +315,136 @@ export const alertFormName = (values: AlertFormValues): string => {
     : name.charAt(0).toUpperCase() + name.slice(1);
 };
 
-// What the number reads when the message is sent, as Figma draws it: a little past the value.
+// What the number reads when the message is sent: a little past the value.
 const past = 1.08;
 const samples: Record<string, number> = { requests: 29_800, 'error-rate': 2.2 };
 
-/** The message a channel gets when the alert fires. */
+/**
+ * The message a chat channel gets when the alert fires, worded as `formatChangeText` and the
+ * senders word it (services/workflows/src/lib/metric-alert-notifier.ts).
+ */
 export const alertFormMessage = (
   values: AlertFormValues,
-): Pick<AlertMessageProps, 'severity' | 'title' | 'lines'> => {
+): Omit<AlertMessageProps, 'kind' | 'link'> => {
   const number = Number(values.value) || 0;
-  const metric = labelOf(alertFormMetrics, values.metric);
-  const type =
-    values.metric === 'requests'
-      ? 'Traffic'
-      : values.metric === 'error-rate'
-        ? 'Error rate'
-        : 'Latency';
-  const detail = changes(values)
-    ? `${metric}: ${amount(values, samples[values.metric] ?? 5400)}, ${
-        values.direction === 'rises' ? 'up' : 'down'
-      } ${trim(number + 8)}% on ${before(values.window)}`
-    : values.direction === 'above'
-      ? `${metric}: ${amount(values, number * past)}, above ${amount(values, number)}`
-      : `${metric}: ${amount(values, number * (2 - past))}, below ${amount(values, number)}`;
+  const latency = values.metric.startsWith('p');
+  const unit = latency ? 'ms' : values.metric === 'error-rate' ? '%' : ' requests';
+  const falls = values.direction === 'below' || values.direction === 'falls';
+  const name = values.name || 'Untitled alert';
+  const reading = (value: number) => `${value.toFixed(2)}${unit}`;
+  const label = latency
+    ? `${values.metric} latency`
+    : values.metric === 'error-rate'
+      ? 'Error rate'
+      : 'Traffic';
+  const direction = falls ? 'below' : 'above';
+  // A change is measured against the window before, and overshoots the value by 8 points.
+  const previous = samples[values.metric] ?? 5400;
+  const share = Math.min(number + 8, 95) / 100;
+  const current = changes(values)
+    ? previous * (values.direction === 'rises' ? 1 + share : 1 - share)
+    : number * (falls ? 2 - past : past);
   return {
     severity: values.severity,
-    title: `${values.name} is firing`,
-    lines: [
-      `${type}, ${labelOf(alertFormSeverities, values.severity)}`,
-      detail,
-      text.message.where,
-    ],
+    name,
+    type: latency ? 'LATENCY' : values.metric === 'error-rate' ? 'ERROR_RATE' : 'TRAFFIC',
+    level: values.severity.toUpperCase(),
+    change: {
+      before: `${label}: `,
+      value: reading(current),
+      after: changes(values)
+        ? ` (was ${reading(previous)}, ${(((current - previous) / previous) * 100).toFixed(1)}% change) — Threshold: ${direction} ${values.direction === 'falls' ? -number : number}%`
+        : ` — Threshold: ${direction} ${number}${unit}`,
+    },
+    targetSlug: 'production',
+    projectSlug: 'graphql-hive',
+    labels: { ...text.message.labels, summary: `Metric alert triggered: "${name}"` },
   };
 };
 
-/** The same message as a webhook gets it. The fields are invented. */
+/**
+ * The body a webhook channel gets, in the shape `buildWebhookPayload` sends
+ * (services/workflows/src/lib/metric-alert-notifier.ts). The values are zero, as in the app's
+ * preview: the real ones are only known when the alert fires.
+ */
 export const alertFormPayload = (values: AlertFormValues): string[] => {
-  const { title, lines } = alertFormMessage(values);
+  const latency = values.metric.startsWith('p');
+  const falls = values.direction === 'below' || values.direction === 'falls';
+  const number = Number(values.value) || 0;
   return JSON.stringify(
     {
-      alert: values.name,
+      type: 'metric_alert',
       state: 'firing',
-      severity: values.severity,
-      summary: title,
-      detail: lines[1],
-      target: 'graphql-hive/production',
+      alert: {
+        name: values.name || 'Untitled alert',
+        type: latency ? 'LATENCY' : values.metric === 'error-rate' ? 'ERROR_RATE' : 'TRAFFIC',
+        metric: latency ? values.metric.toUpperCase() : null,
+        severity: values.severity,
+      },
+      currentValue: 0,
+      previousValue: 0,
+      changePercent: null,
+      threshold: {
+        type: changes(values) ? 'PERCENTAGE_CHANGE' : 'FIXED_VALUE',
+        // A fall by a percentage is stored as a negative number.
+        value: values.direction === 'falls' ? -number : number,
+        direction: falls ? 'BELOW' : 'ABOVE',
+      },
+      target: { slug: 'production' },
+      project: { slug: 'graphql-hive' },
+      organization: { slug: 'acme' },
+      url: 'https://console.example.com/acme/graphql-hive/production/alerts',
     },
     null,
     2,
   ).split('\n');
+};
+
+/** What Copy JSON Schema copies: the app's schema for the webhook body. */
+export const alertWebhookSchema = {
+  $schema: 'http://json-schema.org/draft-07/schema#',
+  type: 'object',
+  required: [
+    'type',
+    'state',
+    'alert',
+    'currentValue',
+    'previousValue',
+    'threshold',
+    'target',
+    'project',
+    'organization',
+  ],
+  properties: {
+    type: { const: 'metric_alert' },
+    state: { enum: ['firing', 'resolved'] },
+    alert: {
+      type: 'object',
+      required: ['name', 'type', 'severity'],
+      properties: {
+        name: { type: 'string' },
+        type: { enum: ['LATENCY', 'ERROR_RATE', 'TRAFFIC'] },
+        metric: { enum: ['AVG', 'P75', 'P90', 'P95', 'P99', null] },
+        severity: { enum: ['info', 'warning', 'critical'] },
+      },
+    },
+    currentValue: { type: 'number' },
+    previousValue: { type: ['number', 'null'] },
+    changePercent: { type: ['number', 'null'] },
+    threshold: {
+      type: 'object',
+      required: ['type', 'value', 'direction'],
+      properties: {
+        type: { enum: ['FIXED_VALUE', 'PERCENTAGE_CHANGE'] },
+        value: { type: 'number' },
+        direction: { enum: ['ABOVE', 'BELOW'] },
+      },
+    },
+    target: { type: 'object', properties: { slug: { type: 'string' } } },
+    project: { type: 'object', properties: { slug: { type: 'string' } } },
+    organization: { type: 'object', properties: { slug: { type: 'string' } } },
+    url: { type: ['string', 'null'] },
+  },
 };
 
 /** The chart beside the form: the number the alert would watch, with its value as a line. */

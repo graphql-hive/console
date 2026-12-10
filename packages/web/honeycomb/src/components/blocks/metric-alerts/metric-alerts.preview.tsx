@@ -163,15 +163,18 @@ function Channels({ none }: { none: boolean }): ReactElement {
 /** The alert form's channels, and the message a chat channel gets when the alert fires. */
 export const FormParts = createPreview({
   controls: defineControls({
-    channels: { type: 'radio', options: ['three', 'none'], default: 'three' },
+    channels: { type: 'radio', options: ['four', 'none'], default: 'four' },
     alert: { type: 'radio', options: ['latency', 'percent change'], default: 'latency' },
+    message: { type: 'radio', options: ['slack', 'teams', 'discord'], default: 'slack' },
+    severity: { type: 'radio', options: ['info', 'warning', 'critical'], default: 'warning' },
   }),
   render: values => (
     <div className={blockPreviewStyles.page}>
       <div className={blockPreviewStyles.stack}>
         <Channels none={values.channels === 'none'} />
         <AlertMessage
-          {...alertFormMessage(alertFormStart[values.alert])}
+          kind={values.message}
+          {...alertFormMessage({ ...alertFormStart[values.alert], severity: values.severity })}
           link={{ href: '#', children: alertFormText.message.link }}
         />
       </div>

@@ -373,6 +373,8 @@ export {
 export { AlertManage, type AlertManageProps } from './components/blocks/metric-alerts/alert-manage';
 export {
   AlertMessage,
+  AlertMessageNote,
+  type AlertMessageLabels,
   type AlertMessageProps,
 } from './components/blocks/metric-alerts/alert-message';
 export {

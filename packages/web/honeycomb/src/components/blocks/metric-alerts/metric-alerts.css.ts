@@ -8,6 +8,12 @@ const severityBar = style([
   layered({ flex: 'none', width: vars.space[1], borderRadius: vars.radius['2xs'] }),
 ]);
 
+const severityFill = {
+  info: vars.status.info,
+  warning: vars.status.warningFill,
+  critical: vars.status.danger,
+};
+
 export const metricAlertsStyles = {
   state: style([
     resetStyles.box,
@@ -139,11 +145,7 @@ export const metricAlertsStyles = {
 
   message: style([resetStyles.box, layered({ display: 'flex', gap: vars.space[3] })]),
 
-  severity: styleVariants({
-    info: [severityBar, layered({ backgroundColor: vars.status.info })],
-    warning: [severityBar, layered({ backgroundColor: vars.status.warningFill })],
-    critical: [severityBar, layered({ backgroundColor: vars.status.danger })],
-  }),
+  severity: styleVariants(severityFill, fill => [severityBar, layered({ backgroundColor: fill })]),
 
   messageText: style([
     resetStyles.box,
@@ -153,10 +155,139 @@ export const metricAlertsStyles = {
       alignItems: 'flex-start',
       gap: vars.space[1],
       minWidth: 0,
-      color: vars.text.secondary,
+    }),
+  ]),
+
+  messageStrong: style([resetStyles.box, layered({ ...typography.bodyDenseStrong })]),
+
+  messageCode: style([resetStyles.box, layered({ ...typography.codeSmall })]),
+
+  messageValue: style([resetStyles.box, layered({ margin: 0, minWidth: 0 })]),
+
+  chat: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      alignItems: 'flex-start',
+      gap: vars.space[3],
+      color: vars.text.primary,
       ...typography.bodyDense,
     }),
   ]),
 
-  messageTitle: style([resetStyles.box, layered({ color: vars.text.primary })]),
+  chatBody: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flex: '1 1 0',
+      flexDirection: 'column',
+      gap: vars.space[1.5],
+      minWidth: 0,
+    }),
+  ]),
+
+  chatSender: style([
+    resetStyles.box,
+    layered({ display: 'flex', alignItems: 'center', gap: vars.space[2] }),
+  ]),
+
+  chatTime: style([resetStyles.box, layered({ color: vars.text.tertiary, ...typography.help })]),
+
+  teamsCard: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flexDirection: 'column',
+      overflow: 'hidden',
+      border: `1px solid ${vars.border.default}`,
+      borderRadius: vars.radius.md,
+      backgroundColor: vars.bg.surface,
+    }),
+  ]),
+
+  teamsBar: styleVariants(severityFill, fill => [
+    resetStyles.box,
+    layered({ flex: 'none', height: vars.space[1], backgroundColor: fill }),
+  ]),
+
+  teamsContent: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'flex-start',
+      gap: vars.space[3],
+      padding: vars.space[4],
+    }),
+  ]),
+
+  teamsFacts: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flexDirection: 'column',
+      alignSelf: 'stretch',
+      gap: vars.space[1],
+      margin: 0,
+    }),
+  ]),
+
+  teamsFact: style([resetStyles.box, layered({ display: 'flex', gap: vars.space[3] })]),
+
+  teamsFactLabel: style([
+    resetStyles.box,
+    layered({ flex: 'none', width: 72, ...typography.bodyDenseStrong }),
+  ]),
+
+  discordEmbed: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      overflow: 'hidden',
+      borderRadius: vars.radius.sm,
+      backgroundColor: vars.bg.inset,
+    }),
+  ]),
+
+  discordBar: styleVariants(severityFill, fill => [
+    resetStyles.box,
+    layered({ flex: 'none', width: vars.space[1], backgroundColor: fill }),
+  ]),
+
+  discordContent: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flex: '1 1 0',
+      flexDirection: 'column',
+      alignItems: 'flex-start',
+      gap: vars.space[2],
+      minWidth: 0,
+      padding: `${vars.space[3]} ${vars.space[4]}`,
+    }),
+  ]),
+
+  discordTitle: style([
+    resetStyles.box,
+    layered({ color: vars.text.link, ...typography.bodyDenseStrong }),
+  ]),
+
+  discordFields: style([
+    resetStyles.box,
+    layered({ display: 'flex', flexDirection: 'column', gap: vars.space[2], margin: 0 }),
+  ]),
+
+  discordInline: style([resetStyles.box, layered({ display: 'flex', gap: vars.space[8] })]),
+
+  discordField: style([
+    resetStyles.box,
+    layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
+  ]),
+
+  discordValue: style([resetStyles.box, layered({ margin: 0, color: vars.text.secondary })]),
+
+  messageNote: style([
+    resetStyles.box,
+    layered({ margin: 0, color: vars.text.secondary, ...typography.help }),
+  ]),
 };

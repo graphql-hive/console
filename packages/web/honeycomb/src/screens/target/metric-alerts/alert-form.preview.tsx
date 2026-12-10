@@ -11,7 +11,10 @@ import { Block } from '../../../components/blocks/block/block';
 import { DataBlock } from '../../../components/blocks/block/data-block';
 import { AlertChannelsField } from '../../../components/blocks/metric-alerts/alert-channels-field';
 import { AlertCondition } from '../../../components/blocks/metric-alerts/alert-condition';
-import { AlertMessage } from '../../../components/blocks/metric-alerts/alert-message';
+import {
+  AlertMessage,
+  AlertMessageNote,
+} from '../../../components/blocks/metric-alerts/alert-message';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
 import { TimeSeries } from '../../../components/data/time-series/time-series';
 import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
@@ -23,6 +26,7 @@ import { PageWide } from '../../../components/layouts/page/page';
 import { Row } from '../../../components/layouts/row/row';
 import { Stack } from '../../../components/layouts/stack/stack';
 import {
+  alertFormChannelKinds,
   alertFormChannels,
   alertFormChart,
   alertFormDirections,
@@ -40,6 +44,8 @@ import {
   alertFormValid,
   alertFormWindowHelp,
   alertFormWindows,
+  alertWebhookSchema,
+  type AlertFormChannelKind,
   type AlertFormValues,
 } from '../../../fixtures/alert-form';
 import { dataBlockLabels, toastLabels } from '../../../fixtures/labels';
@@ -126,7 +132,8 @@ export function AlertForm(props: Props): ReactElement {
   // The name follows the form until it is typed over. An alert being edited keeps its own.
   const [named, setNamed] = useState(mode === 'edit');
   const [range, setRange] = useState('7d');
-  const [channelKind, setChannelKind] = useState('slack');
+  const [pickedKind, setPickedKind] = useState('slack');
+  const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [retried, setRetried] = useState(false);
 
@@ -182,6 +189,13 @@ export function AlertForm(props: Props): ReactElement {
   const errors = alertFormErrors(values);
   const { title: chartTitle, chart } = alertFormChart(shown);
   const message = alertFormMessage(shown);
+  // Only the kinds of channel the alert is sent to, in one order.
+  const kinds = text.message.kinds.filter(kind =>
+    values.channels.some(id => alertFormChannelKinds[id] === kind.value),
+  );
+  const channelKind = (kinds.find(kind => kind.value === pickedKind) ?? kinds[0])?.value as
+    | AlertFormChannelKind
+    | undefined;
 
   const submit = () => {
     setBusy(true);
@@ -247,25 +261,47 @@ export function AlertForm(props: Props): ReactElement {
               >
                 <TimeSeries {...chart} />
               </DataBlock>
-              {noChannels || loading ? null : (
+              {channelKind === undefined || loading ? null : (
                 <Block
                   variant="tray"
                   label={text.message.title}
                   control={
-                    <SegmentedControl
-                      size="sm"
-                      aria-label={text.message.kind}
-                      value={channelKind}
-                      onValueChange={setChannelKind}
-                      options={text.message.kinds}
-                    />
+                    kinds.length > 1 ? (
+                      <SegmentedControl
+                        size="sm"
+                        aria-label={text.message.kind}
+                        value={channelKind}
+                        onValueChange={setPickedKind}
+                        options={kinds}
+                      />
+                    ) : undefined
                   }
                 >
-                  {channelKind === 'slack' ? (
-                    <AlertMessage {...message} link={{ href: '#', children: text.message.link }} />
-                  ) : (
-                    <CodeBlock fileName={text.message.payload} lines={alertFormPayload(shown)} />
-                  )}
+                  <Stack gap={3}>
+                    {channelKind === 'webhook' ? (
+                      <CodeBlock
+                        fileName={text.message.payload}
+                        lines={alertFormPayload(shown)}
+                        copy={{
+                          label: copied ? text.message.copied : text.message.copySchema,
+                          onClick: () => {
+                            void navigator.clipboard?.writeText(
+                              JSON.stringify(alertWebhookSchema, null, 2),
+                            );
+                            setCopied(true);
+                            setTimeout(() => setCopied(false), 1500);
+                          },
+                        }}
+                      />
+                    ) : (
+                      <AlertMessage
+                        kind={channelKind}
+                        {...message}
+                        link={{ href: '#', children: text.message.link }}
+                      />
+                    )}
+                    <AlertMessageNote>{text.message.illustrative}</AlertMessageNote>
+                  </Stack>
                 </Block>
               )}
             </>
