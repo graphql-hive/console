@@ -152,12 +152,15 @@ test('a native composition beyond the WebAssembly memory limit fails with ERR_WA
     await expect(compose(nativeFederation(5_000))).resolves.toMatchObject({
       event: 'error',
       code: 'ERR_WASM_MEMORY_LIMIT',
+      ctx: { wasmTrapped: true },
     });
   } finally {
     setNativeCompositionMemoryLimit(null);
   }
-  await expect(compose(nativeFederation(5_000))).resolves.toMatchObject({
+  const after = await compose(nativeFederation(5_000));
+  expect(after).toMatchObject({
     event: 'compositionResult',
     data: { result: { errors: [] } },
   });
+  expect(after.ctx?.wasmTrapped).toBeUndefined();
 });

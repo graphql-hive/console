@@ -13,7 +13,11 @@ import {
 import { composeSingle, type ComposeSingleArgs } from './composition/single';
 import { composeStitching, type ComposeStitchingArgs } from './composition/stitching';
 import type { env } from './environment';
-import { nativeCompositionMemoryBytes, setNativeCompositionMemoryLimit } from './lib/compose';
+import {
+  nativeCompositionMemoryBytes,
+  setNativeCompositionMemoryLimit,
+  takeNativeCompositionTrapped,
+} from './lib/compose';
 import { errorWithSource } from './lib/errors';
 import { measureHeapPeak } from './lib/heap-peak';
 
@@ -35,6 +39,8 @@ type WorkerMemoryContext = {
    * native composition.
    */
   wasmMemoryBytes?: number;
+  /** Whether the task trapped the WebAssembly instance; the scheduler then replaces the worker. */
+  wasmTrapped?: boolean;
 };
 
 export function createCompositionWorker(args: {
@@ -71,6 +77,7 @@ export function createCompositionWorker(args: {
         ...result.ctx,
         heapPeakBytes: stopMeasuringHeapPeak(),
         wasmMemoryBytes: nativeCompositionMemoryBytes() ?? undefined,
+        wasmTrapped: takeNativeCompositionTrapped() || undefined,
       };
       args.port.postMessage(result);
     };

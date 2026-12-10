@@ -33,6 +33,9 @@ parentPort.on('message', message => {
       wasmMemoryBytes: Number(command.slice('wasm:'.length)),
       federationComposition: { path: 'native', hasContracts: false, durationMs: 1 },
     });
+  } else if (command === 'wasm-trap') {
+    // As a native composition that panicked: an unexpected composition error, and a trapped instance.
+    reply(okResult, { wasmTrapped: true });
   } else if (command === 'wasm-oom') {
     // As a native composition beyond the WebAssembly memory limit fails.
     const err = Object.assign(new Error('Composition exceeded the WebAssembly memory limit'), {

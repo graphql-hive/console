@@ -164,6 +164,27 @@ export function nativeCompositionMemoryBytes(): number | null {
   return loadedNativeComposition?.memoryUsage() ?? null;
 }
 
+let nativeCompositionTrapped = false;
+
+/**
+ * Whether a native composition trapped the WebAssembly instance (a Rust panic, or the memory
+ * limit) since the last call. The package then loads a fresh instance, but the trapped one is not
+ * reliably freed, and its memory is not in `nativeCompositionMemoryBytes`. The worker is replaced.
+ */
+export function takeNativeCompositionTrapped(): boolean {
+  const trapped = nativeCompositionTrapped;
+  nativeCompositionTrapped = false;
+  return trapped;
+}
+
+/** A trap, or the error the package throws for one (with the trap as its `cause`). */
+function isWebAssemblyTrap(error: unknown): boolean {
+  return (
+    error instanceof WebAssembly.RuntimeError ||
+    (error instanceof Error && error.cause instanceof WebAssembly.RuntimeError)
+  );
+}
+
 /**
  * Native Federation v2 composition through `@graphql-hive/federation-composition-wasm`, the Rust
  * port of `@theguild/federation-composition` compiled to WebAssembly. Composes the supergraph and its contracts in one go.
@@ -209,6 +230,9 @@ export async function composeFederationV2(
       result.dispose();
     }
   } catch (error) {
+    if (isWebAssemblyTrap(error)) {
+      nativeCompositionTrapped = true;
+    }
     // Fails the task, so the scheduler replaces the worker and the user gets "Composition
     // exceeded resource limits" instead of an unexpected error.
     if (isMemoryLimitError(error)) {

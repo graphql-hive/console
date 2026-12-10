@@ -339,7 +339,11 @@ export class CompositionScheduler {
               observeMemoryPeak('wasm', wasmMemoryBytes, config.maxWasmMemoryMb),
             );
           }
-          if (
+          if (result.ctx?.wasmTrapped) {
+            // A Rust panic: the composition failed as an unexpected error, but the trapped
+            // instance may stay in memory. A new thread frees it.
+            recreate(new Error('WebAssembly instance trapped'));
+          } else if (
             wasmMemoryBytes &&
             wasmMemoryBytes > config.maxWasmMemoryMb * MB * WASM_MEMORY_RECYCLE_RATIO
           ) {

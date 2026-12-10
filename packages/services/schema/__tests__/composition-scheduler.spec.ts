@@ -119,6 +119,15 @@ test('a composition above the WebAssembly memory limit fails with ERR_WASM_MEMOR
   expect(await workerThreadId()).not.toBe(before);
 });
 
+test('replaces a worker whose WebAssembly instance trapped', async ({ expect }) => {
+  createScheduler();
+  const before = await workerThreadId();
+  await expect(run('wasm-trap', undefined, 'federation')).resolves.toMatchObject({
+    result: { sdl: 'ok' },
+  });
+  expect(await workerThreadId()).not.toBe(before);
+});
+
 test('reports the larger of the heap and WebAssembly memory peaks', async ({ expect }) => {
   createScheduler();
   // 51.2 MB of a 256 MB WebAssembly memory limit; the stub's heap peak is not reported.
