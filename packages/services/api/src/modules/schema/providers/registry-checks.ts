@@ -581,6 +581,7 @@ export class RegistryChecks {
     if (args.conditionalBreakingChangeConfig) {
       this.logger.debug('Conditional breaking change settings available.');
       const settings = args.conditionalBreakingChangeConfig;
+      const requestCountThreshold = Math.max(settings.requestCountThreshold, 1);
 
       this.logger.debug('Fetching affected operations and affected clients for breaking changes.');
 
@@ -631,7 +632,7 @@ export class RegistryChecks {
             schemaCoordinate: checkCoordinate,
           });
           const totalRequests = totalRequestCounts[checkCoordinate] ?? 0;
-          let isBreaking = totalRequests >= Math.max(settings.requestCountThreshold, 1);
+          let isBreaking = totalRequests >= requestCountThreshold;
           const useAdvancedNullabilityCheck = requiresAdvancedNullabilityCheck(change);
           if (isBreaking && useAdvancedNullabilityCheck) {
             const advancedNullabilityTotalRequests = await this.operationsReader.countCoordinate({
@@ -641,13 +642,9 @@ export class RegistryChecks {
               schemaCoordinate: `${change.breakingChangeSchemaCoordinate}!`,
             });
 
-            if (
-              advancedNullabilityTotalRequests[`${change.breakingChangeSchemaCoordinate}!`] >=
-              totalRequests
-            ) {
-              // All requests for this coordinate provide the value for the coordinate. So moving to non-null is allowed.
-              isBreaking = false;
-            }
+            const providedRequests =
+              advancedNullabilityTotalRequests[`${change.breakingChangeSchemaCoordinate}!`] ?? 0;
+            isBreaking = totalRequests - providedRequests >= requestCountThreshold;
           }
 
           if (isBreaking) {

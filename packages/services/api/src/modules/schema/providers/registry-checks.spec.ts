@@ -96,6 +96,7 @@ function diff(
     incomingSdl: string;
     failDangerousChangeTypes?: DangerousChangeType[];
     getAffectedAppDeployments?: GetAffectedAppDeployments;
+    requestCountThreshold?: number;
   },
 ) {
   return checks.diff({
@@ -106,7 +107,7 @@ function diff(
     approvedChanges: null,
     conditionalBreakingChangeConfig: {
       period: { from: new Date('2026-11-01T00:00:00Z'), to: new Date('2026-11-13T00:00:00Z') },
-      requestCountThreshold: 1,
+      requestCountThreshold: args.requestCountThreshold ?? 1,
       targetIds: ['target-id'],
       excludedClientNames: null,
       excludedAppDeploymentNames: null,
@@ -433,6 +434,21 @@ describe('RegistryChecks.diff', () => {
               isSafeBasedOnUsage: false,
             }),
           ]),
+        },
+      });
+    });
+
+    test('passes when the requests that omit it stay under the threshold', async () => {
+      await expect(
+        diff(createRegistryChecks({ CreateOrderInput: 1000, 'CreateOrderInput.note!': 950 }), {
+          existingSdl,
+          incomingSdl: sdl('String!', 'String'),
+          requestCountThreshold: 100,
+        }),
+      ).resolves.toMatchObject({
+        status: 'completed',
+        result: {
+          breaking: [{ type: 'INPUT_FIELD_TYPE_CHANGED', isSafeBasedOnUsage: true }],
         },
       });
     });
