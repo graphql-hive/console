@@ -51,6 +51,7 @@
   },
   "dependencies": {
     "@graphql-hive/core": "workspace:*",
+    "@graphql-hive/federation-composition-wasm": "0.1.5",
     "@graphql-inspector/core": "^9.1.0",
     "@graphql-tools/code-file-loader": "^9.1.3",
     "@graphql-tools/graphql-file-loader": "^9.1.3",
@@ -62,7 +63,6 @@
     "@oclif/core": "5.1.12",
     "@oclif/plugin-help": "7.0.10",
     "@oclif/plugin-update": "5.0.10",
-    "@theguild/federation-composition": "0.27.3",
     "cli-table3": "0.6.5",
     "colors": "1.4.0",
     "env-ci": "7.3.0",
