@@ -24,6 +24,7 @@ type PendingPut = {
 function createFakes() {
   const puts: Array<PendingPut> = [];
   const insertSignals: Array<AbortSignal | undefined> = [];
+  const insertedRows: Array<unknown> = [];
 
   const s3 = {
     writeConcurrently: vi.fn(
@@ -39,8 +40,9 @@ function createFakes() {
   };
 
   const clickhouse = {
-    insert: vi.fn(async (args: { signal?: AbortSignal }) => {
+    insert: vi.fn(async (args: { signal?: AbortSignal; data: Array<unknown> }) => {
       insertSignals.push(args.signal);
+      insertedRows.push(...args.data);
     }),
   };
 
@@ -58,7 +60,7 @@ function createFakes() {
     logger as unknown as ServiceLogger,
   );
 
-  return { ingester, puts, insertSignals };
+  return { ingester, puts, insertSignals, insertedRows };
 }
 
 const tick = () => new Promise<void>(resolve => setImmediate(resolve));
@@ -121,7 +123,7 @@ describe('PersistedDocumentIngester deadline', () => {
   it('bounds a preprocessed batch by the batch timeout', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
-      const { ingester, puts, insertSignals } = createFakes();
+      const { ingester, puts, insertSignals, insertedRows } = createFakes();
 
       const batch = ingester.processPreprocessedBatch(
         preprocessedInput,
@@ -129,6 +131,7 @@ describe('PersistedDocumentIngester deadline', () => {
       );
       await tick();
       expect(puts).toHaveLength(30);
+      expect(insertedRows[0]).toContainEqual(['Query.hello', 'Query']);
 
       vi.advanceTimersByTime(PERSISTED_DOCUMENT_BATCH_TIMEOUT_MS);
 
