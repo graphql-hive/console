@@ -1,5 +1,15 @@
 # @graphql-hive/laboratory
 
+## 0.4.4
+
+### Patch Changes
+
+- [#9075](https://github.com/graphql-hive/console/pull/9075)
+  [`239d317`](https://github.com/graphql-hive/console/commit/239d31746eb7fb4e118f75191a624a38408e529b)
+  Thanks [@jonathanawesome](https://github.com/jonathanawesome)! - A failed schema introspection no
+  longer raises an unhandled promise rejection in the host page. The error is still shown as a toast
+  and schema polling still stops.
+
 ## 0.4.3
 
 ### Patch Changes
