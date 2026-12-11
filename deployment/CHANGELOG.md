@@ -1,5 +1,84 @@
 # hive
 
+## 15.10.2
+
+### Patch Changes
+
+- [#9074](https://github.com/graphql-hive/console/pull/9074)
+  [`fec1e84`](https://github.com/graphql-hive/console/commit/fec1e8420f2cf58762fa429bcc1b08ff141bcace)
+  Thanks [@jdolle](https://github.com/jdolle)! - Fix the `flushTargetTokenLastUsed` and
+  `purgeTargetTokens` tasks of the `workflows` service failing with Redis Cluster
+  (`REDIS_CLUSTER_MODE_ENABLED=1`), which left the "Last used" date of target access tokens empty
+  and kept deleted target tokens in the Redis cache until their TTL ran out.
+
+- [#9073](https://github.com/graphql-hive/console/pull/9073)
+  [`20038ee`](https://github.com/graphql-hive/console/commit/20038ee7c4490e2b6b9eddcab7e150bc20451247)
+  Thanks [@jdolle](https://github.com/jdolle)! - Upgrade `@graphql-inspector/core` to version 9.
+
+  Schema change messages now name schema elements with schema coordinates. For example,
+  `Field 'a' was removed from object type 'Query'` is now `Object field 'Query.a' was removed`, and
+  `Type for argument 'id' on field 'Query.user' changed from 'ID' to 'ID!'` is now
+  `Argument 'Query.user(id:)' changed type from 'ID' to 'ID!'`. Messages are built from the stored
+  change, so the new wording also applies to changes recorded before the upgrade, everywhere a
+  message is shown: schema checks and versions, CLI output, alert notifications and webhook
+  payloads. Update anything that matches on message text.
+
+  Deprecating an argument or input field, and adding, changing or removing its deprecation reason,
+  is now reported as its own change, the same way field deprecations already are. Schema checks and
+  publishes report it instead of a directive usage change, and the changes computed for a schema
+  proposal report it in addition to one. These changes are safe. The `SchemaChangeType` enum in the
+  GraphQL API has ten new values for them: `FIELD_ARGUMENT_DEPRECATION_ADDED`,
+  `FIELD_ARGUMENT_DEPRECATION_REMOVED`, `FIELD_ARGUMENT_DEPRECATION_REASON_ADDED`,
+  `FIELD_ARGUMENT_DEPRECATION_REASON_CHANGED`, `FIELD_ARGUMENT_DEPRECATION_REASON_REMOVED`, and the
+  matching `INPUT_FIELD_DEPRECATION_*` values.
+
+- [#9061](https://github.com/graphql-hive/console/pull/9061)
+  [`fb2ca51`](https://github.com/graphql-hive/console/commit/fb2ca51ef4e3c31d5ff67ea89618ff81dd7bf5e1)
+  Thanks [@jdolle](https://github.com/jdolle)! - Fix how conditional breaking changes measure an
+  argument or input field made required (for example `String` to `String!`).
+
+  An input field without a default value is now measured by the usage of its input type. Usage was
+  looked up on the input field itself, so operations that use the input type without setting the
+  field were not counted, and the change could be marked safe based on usage while those operations
+  would fail.
+
+  An argument or input field with a default value is measured by its own usage, and only the
+  operations that pass `null` for it are counted, because the default value applies when it is
+  omitted. An argument with a default value was measured by the usage of its field, so operations
+  that omit the argument were counted, and the change could be marked breaking while those
+  operations keep working.
+
+  The affected operations and clients listed for the change now leave out the operations that set
+  the argument or input field: they are those that pass `null` for it, or omit it when it has no
+  default value. They were the operations that set it, including those that pass a value and keep
+  working. In the JavaScript client, unless `processVariables` is enabled, an input object passed in
+  a variable counts as not setting its fields.
+
+  The `meta` of `FIELD_ARGUMENT_TYPE_CHANGED` and `INPUT_FIELD_TYPE_CHANGED` changes, for example in
+  webhook payloads, now includes `newDefaultValue` when the argument or input field has a default
+  value. The change id is derived from `meta`, so such a change approved before this release needs
+  to be approved again in later schema checks.
+
+- [#9063](https://github.com/graphql-hive/console/pull/9063)
+  [`437897c`](https://github.com/graphql-hive/console/commit/437897cc8d8d787225c12261aef6007f3d0bcdb0)
+  Thanks [@jdolle](https://github.com/jdolle)! - When an argument or input field only becomes
+  non-null (for example `String` to `String!`), the change is safe based on usage unless the
+  requests that would fail reach the conditional breaking change threshold: those that omit the
+  argument or input field, or pass `null` for it when it has a default value. Previously the change
+  was safe based on usage only when every request set the argument or input field, regardless of the
+  threshold.
+
+- [#9062](https://github.com/graphql-hive/console/pull/9062)
+  [`07bed33`](https://github.com/graphql-hive/console/commit/07bed335a1987c808b84eaa0fec7a4c8c3573491)
+  Thanks [@jdolle](https://github.com/jdolle)! - Conditional breaking changes measure an argument or
+  input field whose type changes and becomes required at once (for example `String` to `Int!`) on
+  its input type, or on its field for an argument, when it has no default value. Operations that
+  omitted the argument or input field were not counted, so the change could be marked safe based on
+  usage. With a default value it is measured on the argument or input field itself, and every
+  operation that passes it counts, because a value of the old type is not valid for the new one. A
+  change that makes the value required while only loosening nullability inside it, for example
+  `[String!]` to `[String]!`, still counts only the operations that omit it.
+
 ## 15.10.1
 
 ### Patch Changes
