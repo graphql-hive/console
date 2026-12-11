@@ -580,6 +580,7 @@ export const runSheetLabels = {
   stop: 'Stop',
   openInLab: 'Open in Lab',
   empty: 'Run the operation to see its response.',
+  waiting: 'Waiting for a response…',
   variables: 'Variables',
   response: 'Response',
 };

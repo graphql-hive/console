@@ -1,4 +1,5 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { sdlText, sdlUsage } from '../../../fixtures/schema-sdl';
 import {
   coordinateUsageLabels,
   fieldUsage,
@@ -85,6 +86,46 @@ export const Playground = createPreview({
           federation={report.federation}
           metadata={report.metadata}
           errorCodes={report.errorCodes}
+        />
+      </div>
+    );
+  },
+});
+
+const columnStates = ['used', 'unused', 'none'] as const;
+
+/**
+ * The column layout, 380 wide: the SDL view's tray. `used` is User.fullName, `unused` is
+ * User.legacyId, and `none` is what it says before a field is selected.
+ */
+export const Column = createPreview({
+  controls: defineControls({
+    state: { type: 'radio', options: columnStates, default: 'used' },
+  }),
+  render: ({ state }) => {
+    if (state === 'none') {
+      return (
+        <div className={styles.column}>
+          <CoordinateUsage
+            layout="column"
+            labels={coordinateUsageLabels('')}
+            empty={sdlText.empty}
+          />
+        </div>
+      );
+    }
+    const field = user.fields.find(
+      other => other.name === (state === 'unused' ? 'legacyId' : 'fullName'),
+    )!;
+    const { rows, tryable, ...usage } = sdlUsage(user, field, 'federation');
+    return (
+      <div className={styles.column}>
+        <CoordinateUsage
+          {...usage}
+          layout="column"
+          action={tryable ? { label: typePageText.tryField, onClick: nothing } : undefined}
+          link={{ href: '#type', children: sdlText.openType }}
+          operations={rows ? { rows, onRun: nothing } : undefined}
         />
       </div>
     );

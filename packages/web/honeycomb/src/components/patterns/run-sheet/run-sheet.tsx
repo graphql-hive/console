@@ -19,7 +19,7 @@ export type RunSheetProps = Pick<SheetProps, 'open' | 'onOpenChange' | 'title' |
   /** The operation's text, named by its kind: "Query". */
   operation: EditableBlock;
   variables: EditableBlock;
-  /** The response or the events. Without `code`, the block says to run the operation. */
+  /** The response or the events. Without `code`, the block says to run the operation, or that it is waiting. */
   result: { label: string; code?: string };
   onRun: () => void;
   onStop?: () => void;
@@ -30,6 +30,8 @@ export type RunSheetProps = Pick<SheetProps, 'open' | 'onOpenChange' | 'title' |
     openInLab: string;
     /** In the result block before anything has run. */
     empty: string;
+    /** In the result block while `running` has nothing to show yet. */
+    waiting: string;
   };
 };
 
@@ -80,7 +82,7 @@ export function RunSheet({
         <RunSheetBlock {...variables} language="json" />
         <RunSheetBlock
           label={result.label}
-          code={result.code ?? labels.empty}
+          code={result.code ?? (state === 'running' ? labels.waiting : labels.empty)}
           language={result.code === undefined ? 'text' : 'json'}
         />
       </div>

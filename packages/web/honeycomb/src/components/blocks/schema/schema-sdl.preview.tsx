@@ -1,14 +1,14 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { coordinateUsagePanelLabels } from '../../../fixtures/coordinates';
 import {
   apiSchema,
   sdlAnnotations,
   sdlField,
-  sdlPanel,
   sdlSchema,
   sdlText,
+  sdlUsage,
 } from '../../../fixtures/schema-sdl';
+import { coordinateUsageLabels } from '../../../fixtures/schema-types';
 import { SchemaSdl } from './schema-sdl';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
@@ -24,16 +24,20 @@ const annotations = sdlAnnotations(shown.types);
 function Stage({ state }: StageProps): ReactElement {
   const [selected, setSelected] = useState<string | undefined>('User.fullName');
   const picked = sdlField(shown.types, selected);
-  const panel = {
-    labels: coordinateUsagePanelLabels,
-    empty: sdlText.empty,
-    coordinate: picked
-      ? {
-          ...sdlPanel(picked.page, picked.field, 'federation'),
-          link: { href: '#type', children: sdlText.openType },
-        }
-      : undefined,
-  };
+  const tray = picked ? sdlUsage(picked.page, picked.field, 'federation') : undefined;
+  const usage = tray
+    ? {
+        labels: tray.labels,
+        headline: tray.headline,
+        summary: tray.summary,
+        stats: tray.stats,
+        requestsChart: tray.requestsChart,
+        clients: tray.clients,
+        publishedBy: tray.publishedBy,
+        link: { href: '#type', children: sdlText.openType },
+        operations: tray.rows ? { rows: tray.rows } : undefined,
+      }
+    : { labels: coordinateUsageLabels(''), empty: sdlText.empty };
   return (
     <div className={foundationsStyles.page}>
       <SchemaSdl
@@ -44,7 +48,7 @@ function Stage({ state }: StageProps): ReactElement {
         selected={selected}
         onSelect={setSelected}
         status={shown.status}
-        panel={panel}
+        usage={usage}
         empty={
           state === 'no composed schema'
             ? {

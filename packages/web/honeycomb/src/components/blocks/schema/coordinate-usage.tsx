@@ -1,6 +1,7 @@
 import { useRef, type ReactElement, type ReactNode } from 'react';
 import {
   Button,
+  CodeLabel,
   Link,
   type ButtonAction,
   type LinkProps,
@@ -8,6 +9,7 @@ import {
 import { Bars, type BarEntry } from '../../data/bars/bars';
 import { Table, type TableColumn } from '../../data/table/table';
 import { TimeSeries, type TimeSeriesSeriesProps } from '../../data/time-series/time-series';
+import { MenuEmptyState } from '../../floating/menu/menu-panel';
 import {
   RunResultPopover,
   type RunResultPopoverProps,
@@ -35,6 +37,15 @@ export type CoordinateOperation = {
 
 export type CoordinateMetadata = { name: string; value: string; from: string };
 
+/** The subgraph that publishes a coordinate. */
+export type CoordinatePublisher = {
+  subgraph: string;
+  /** Beside the name, such as "subgraph · line 6 of its SDL". */
+  note?: ReactNode;
+  /** The coordinate's metadata pairs, such as "owner: accounts". */
+  metadata?: readonly string[];
+};
+
 /** The line under a list that shows part of it: how much is showing, and a way to show more. */
 export type CoordinateMore = { text: ReactNode; action?: ButtonAction };
 
@@ -50,6 +61,7 @@ export type CoordinateUsageLabels = {
   federation: string;
   metadata: string;
   errorCodes: string;
+  publishedBy: string;
   /** The Operations headings. */
   operation: string;
   reqs: string;
@@ -66,12 +78,20 @@ export type CoordinateUsageLabels = {
 
 export type CoordinateUsageProps = {
   labels: CoordinateUsageLabels;
+  /** `wide` sets the smaller parts side by side on a type's page; `column` stacks them, beside the SDL. */
+  layout?: 'wide' | 'column';
   /** The inset surface behind the report on a field or an argument. A type's own usage has none. */
   tray?: boolean;
+  /** Nothing is selected: the report is this message alone. */
+  empty?: { title: ReactNode; body: ReactNode };
+  /** Over the summary: the verdict in one sentence. */
+  headline?: ReactNode;
   /** Under the first heading: what the coordinate is used by, in a sentence. */
   summary?: ReactNode;
-  /** Beside the summary, such as Try this field. */
+  /** Under the summary, such as Try this field. */
   action?: ButtonAction;
+  /** Beside the action: where to go from here, such as Open the type. */
+  link?: LinkProps;
   stats?: readonly StatGroupEntry[];
   requestsChart?: TimeSeriesSeriesProps;
   /** Left out when the gateway reports no resolutions. */
@@ -90,6 +110,7 @@ export type CoordinateUsageProps = {
   federation?: readonly FederationRow[];
   metadata?: readonly CoordinateMetadata[];
   errorCodes?: readonly BarEntry[];
+  publishedBy?: CoordinatePublisher;
 };
 
 type RunCellProps = {
@@ -117,16 +138,29 @@ function RunCell({ label, blocked, onRun, result }: RunCellProps): ReactElement 
   );
 }
 
+function PairItem({ pair }: { pair: string }): ReactElement {
+  return (
+    <li className={styles.pair}>
+      <CodeLabel>{pair}</CodeLabel>
+    </li>
+  );
+}
+
 /**
  * Figma's CoordinateUsage: who uses a field, an argument, a member or a value, or the whole type
  * when no row is selected. Each part shows when it is given, so a coordinate nothing asked for is
  * the summary alone, and one without field-level metrics leaves out its resolutions and errors.
+ * `layout="column"` is the SDL view's tray, 380 wide, where `empty` says nothing is selected.
  */
 export function CoordinateUsage({
   labels,
+  layout = 'wide',
   tray = true,
+  empty,
+  headline,
   summary,
   action,
+  link,
   stats,
   requestsChart,
   resolutionsChart,
@@ -136,7 +170,21 @@ export function CoordinateUsage({
   federation,
   metadata,
   errorCodes,
+  publishedBy,
 }: CoordinateUsageProps): ReactElement {
+  const root = tray ? `${styles.root} ${styles.tray}` : styles.root;
+  if (empty) {
+    return (
+      <div className={root}>
+        <div className={styles.empty}>
+          <MenuEmptyState icon="cube" title={empty.title}>
+            {empty.body}
+          </MenuEmptyState>
+        </div>
+      </div>
+    );
+  }
+  const halves = layout === 'column' ? styles.stacked : styles.halves;
   const blocked = operations?.blocked;
   const operationColumns: TableColumn<CoordinateOperation>[] = [
     {
@@ -240,28 +288,34 @@ export function CoordinateUsage({
   ) : null;
 
   return (
-    <div className={tray ? `${styles.root} ${styles.tray}` : styles.root}>
-      {summary || action ? (
+    <div className={root}>
+      {headline || summary || action || link ? (
         <Block label={labels.who}>
           <div className={styles.who}>
+            {headline ? <h3 className={styles.headline}>{headline}</h3> : null}
             {summary ? <p className={styles.summary}>{summary}</p> : null}
-            {action ? (
-              <Button
-                size="sm"
-                variant={action.variant ?? 'secondary'}
-                icon={action.icon}
-                disabled={action.disabled}
-                onClick={action.onClick}
-              >
-                {action.label}
-              </Button>
+            {action || link ? (
+              <div className={styles.actions}>
+                {action ? (
+                  <Button
+                    size="sm"
+                    variant={action.variant ?? 'secondary'}
+                    icon={action.icon}
+                    disabled={action.disabled}
+                    onClick={action.onClick}
+                  >
+                    {action.label}
+                  </Button>
+                ) : null}
+                {link ? <Link {...link} /> : null}
+              </div>
             ) : null}
           </div>
         </Block>
       ) : null}
       {stats ? (
         <Block label={labels.numbers}>
-          <StatGroup items={stats} />
+          <StatGroup layout={layout === 'column' ? 'grid' : 'row'} items={stats} />
         </Block>
       ) : null}
       {requestsChart ? (
@@ -270,7 +324,7 @@ export function CoordinateUsage({
         </Block>
       ) : null}
       {resolutionsChart || errorCodesChart ? (
-        <div className={styles.halves}>
+        <div className={halves}>
           {resolutionsChart ? (
             <Block label={labels.resolutions}>
               <TimeSeries {...resolutionsChart} />
@@ -284,7 +338,7 @@ export function CoordinateUsage({
         </div>
       ) : null}
       {operationsBlock || clientsBlock ? (
-        <div className={styles.halves}>
+        <div className={halves}>
           {operationsBlock}
           {clientsBlock}
         </div>
@@ -295,13 +349,32 @@ export function CoordinateUsage({
         </Block>
       ) : null}
       {metadataBlock && errorCodesBlock ? (
-        <div className={styles.halves}>
+        <div className={halves}>
           {metadataBlock}
           {errorCodesBlock}
         </div>
       ) : (
         (metadataBlock ?? errorCodesBlock)
       )}
+      {publishedBy ? (
+        <Block label={labels.publishedBy}>
+          <div className={styles.publishedBy}>
+            <div className={styles.owner}>
+              <CodeLabel icon="package">{publishedBy.subgraph}</CodeLabel>
+              {publishedBy.note ? (
+                <span className={styles.ownerNote}>{publishedBy.note}</span>
+              ) : null}
+            </div>
+            {publishedBy.metadata && publishedBy.metadata.length > 0 ? (
+              <ul className={styles.pairs}>
+                {publishedBy.metadata.map(pair => (
+                  <PairItem key={pair} pair={pair} />
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </Block>
+      ) : null}
     </div>
   );
 }

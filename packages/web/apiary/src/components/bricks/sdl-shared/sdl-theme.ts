@@ -95,17 +95,17 @@ const viewer = EditorView.theme({
   '.cm-sdl-link': { color: 'inherit', textDecoration: 'none' },
   '.cm-sdl-link:hover': { textDecoration: 'underline' },
 
-  // Hover card: the popover's surface around the host's content.
+  // Hover card: CodeMirror's tooltip only places it. The surface is the primitives' panel, on the card.
   '.cm-tooltip.cm-tooltip-hover': {
     marginTop: vars.space[1],
-    borderRadius: vars.radius.lg,
-    overflow: 'hidden',
+    borderRadius: 0,
+    backgroundColor: 'transparent',
+    boxShadow: 'none',
   },
   '.cm-sdl-card': {
     width: '360px',
     maxWidth: 'calc(100vw - 32px)',
     boxSizing: 'border-box',
-    padding: vars.space[4],
     ...typography.bodyDense,
   },
   '.cm-sdl-card a': {

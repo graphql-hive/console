@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Extension } from '@codemirror/state';
 import { hoverTooltip, type HoverTooltipSource } from '@codemirror/view';
+import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { lineStateField, type SdlLocation } from './line-state';
 import type { Coordinate } from './sdl-index';
 import { rowAtLine, type SdlSide } from './sdl-rows';
@@ -31,7 +32,7 @@ export const hoverCardSource =
       above: false,
       create: () => {
         const dom = document.createElement('div');
-        dom.className = 'cm-sdl-card';
+        dom.className = `cm-sdl-card ${floatingStyles.floating({ kind: 'panel' })}`;
         setCard(() => ({ dom, side, coordinate }));
         return {
           dom,
@@ -44,8 +45,9 @@ export const hoverCardSource =
 /**
  * A card under a line's text after a short hover, for lines with a
  * coordinate the host has content for. It stays open while the pointer moves
- * along the line or into the card. The card is an empty element; the host's
- * content is portaled into it.
+ * along the line or into the card. The card is an empty element on the
+ * primitives' panel surface, which has no padding; the host's content is
+ * portaled into it and brings its own.
  */
 export const hoverCard = (render: RenderHover, setCard: SetCard): Extension => {
   const source = hoverCardSource(render, setCard);

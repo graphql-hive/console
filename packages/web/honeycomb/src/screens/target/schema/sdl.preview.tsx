@@ -6,7 +6,6 @@ import { SchemaSdl } from '../../../components/blocks/schema/schema-sdl';
 import { ToastProvider } from '../../../components/floating/toast/toast';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { Stack } from '../../../components/layouts/stack/stack';
-import { coordinateUsagePanelLabels } from '../../../fixtures/coordinates';
 import { rangeLabel } from '../../../fixtures/dates';
 import { toastLabels } from '../../../fixtures/labels';
 import { runResults, type RunResult } from '../../../fixtures/run-sheet';
@@ -17,14 +16,19 @@ import {
   sdlField,
   sdlFields,
   sdlHoverCard,
-  sdlPanel,
   sdlSchema,
   sdlSchemaOptions,
   sdlTags,
   sdlText,
+  sdlUsage,
   supergraph,
 } from '../../../fixtures/schema-sdl';
-import { typePageText } from '../../../fixtures/schema-types';
+import {
+  coordinateUsageLabels,
+  typePageText,
+  type TypeField,
+  type TypePage,
+} from '../../../fixtures/schema-types';
 import type { FixtureLink } from '../../fixture-shell';
 import { fieldPasses, SchemaFrame, type SchemaFrameState } from './schema-frame';
 import { useSchemaRun } from './schema-run';
@@ -60,6 +64,8 @@ type Props = {
   onOpenComposition?: () => void;
   /** What a run comes back with. Nothing is sent. */
   run?: RunResult;
+  /** The composed schema is a few thousand lines long, to try the page's scrolling. */
+  large?: boolean;
 };
 
 const text = sdlText;
@@ -83,12 +89,16 @@ function Content({
   typeLink,
   onOpenComposition,
   run = 'data',
+  large,
   frame,
 }: ContentProps): ReactElement {
   const [retried, setRetried] = useState(false);
   const runs = useSchemaRun(run);
   const composed = state !== 'latest publish did not compose';
-  const shown = useMemo(() => sdlSchema(schema, project, composed), [schema, project, composed]);
+  const shown = useMemo(
+    () => sdlSchema(schema, project, composed, large),
+    [schema, project, composed, large],
+  );
   const own = schema !== apiSchema && schema !== supergraph;
   const annotations = useMemo(() => sdlAnnotations(shown.types), [shown]);
   const tags = useMemo(() => (own ? sdlTags(shown.types) : undefined), [own, shown]);
@@ -106,14 +116,26 @@ function Content({
     [filtered, filters, shown],
   );
 
-  const panel = { labels: coordinateUsagePanelLabels, empty: text.empty };
+  const nothing = { labels: coordinateUsageLabels(''), empty: text.empty };
   const picked = sdlField(shown.types, selected);
+
+  const fieldTray = (page: TypePage, field: TypeField, coordinate: string) => {
+    const { rows, tryable, ...usage } = sdlUsage(page, field, project);
+    return {
+      ...usage,
+      action: tryable
+        ? { label: typePageText.tryField, onClick: () => runs.tryField(coordinate) }
+        : undefined,
+      link: { ...(typeLink?.(page.name) ?? stay), children: text.openType },
+      operations: rows ? { rows, ...runs.operations } : undefined,
+    };
+  };
 
   if (state === 'couldn’t load' && !retried) {
     return (
       <SchemaSdl
         sdl=""
-        panel={panel}
+        usage={nothing}
         empty={{
           icon: 'warning',
           title: text.failed.title,
@@ -128,7 +150,7 @@ function Content({
     return (
       <SchemaSdl
         sdl=""
-        panel={panel}
+        usage={nothing}
         empty={{
           icon: 'cube',
           title: text.notComposed.emptyTitle,
@@ -184,15 +206,7 @@ function Content({
           ) : null;
         }}
         status={shown.status}
-        panel={{
-          ...panel,
-          coordinate: picked
-            ? {
-                ...sdlPanel(picked.page, picked.field, project),
-                link: { ...(typeLink?.(picked.page.name) ?? stay), children: text.openType },
-              }
-            : undefined,
-        }}
+        usage={picked && selected ? fieldTray(picked.page, picked.field, selected) : nothing}
       />
       {runs.sheet}
     </Stack>
@@ -252,16 +266,23 @@ type Values = {
   schema: 'API schema' | 'Supergraph' | 'users';
   selected: 'none' | 'field';
   run: RunResult;
+  size: 'drawn' | 'large';
 };
 
 const schemaValues = { 'API schema': apiSchema, Supergraph: supergraph, users: 'users' };
 
 /** The screen outside a router: it holds the selected field itself. */
-export function SchemaSdlView({ schema, selected: start, ...values }: Values): ReactElement {
+export function SchemaSdlView({ schema, selected: start, size, ...values }: Values): ReactElement {
   const [selected, setSelected] = useState(start === 'field' ? 'User.fullName' : undefined);
   return (
     <ToastProvider labels={toastLabels}>
-      <Sdl {...values} schema={schemaValues[schema]} selected={selected} onSelect={setSelected} />
+      <Sdl
+        {...values}
+        schema={schemaValues[schema]}
+        selected={selected}
+        onSelect={setSelected}
+        large={size === 'large'}
+      />
     </ToastProvider>
   );
 }
@@ -269,10 +290,12 @@ export function SchemaSdlView({ schema, selected: start, ...values }: Values): R
 /**
  * Figma's Screen / Schema / SDL, on Page / Wide: the whole schema as text in Apiary's viewer, with
  * requests beside every field and the selected field's usage in the tray. Select a line to fill the
- * tray, and hover a field for its card. `schema` is the Schema filter the page opens with: a
+ * tray, and hover a field for its card. The viewer is as tall as the schema and scrolls with the
+ * page; the tray stays at the top and scrolls inside itself when it is taller than the window. `schema` is the Schema filter the page opens with: a
  * subgraph shows its own SDL, and the supergraph is invented. A filter from the Filter menu dims
  * the lines it would hide. `project` is the kind of project: Monolith has no Schema filter, and
- * Stitching has services and no supergraph. Loading isn't drawn: it is the viewer's own.
+ * Stitching has services and no supergraph. Loading isn't drawn: it is the viewer's own. `size`
+ * set to large makes the composed schema a few thousand lines, invented, to try the scrolling.
  */
 export const SchemaSdlScreen = createPreview({
   layout: 'fullscreen',
@@ -286,10 +309,11 @@ export const SchemaSdlScreen = createPreview({
     },
     selected: { type: 'radio', options: ['none', 'field'], default: 'field' },
     run: { type: 'radio', options: runResults, default: 'data' },
+    size: { type: 'radio', options: ['drawn', 'large'], default: 'drawn' },
   }),
   render: values => (
     <SchemaSdlView
-      key={`${values.state} ${values.project} ${values.schema} ${values.selected}`}
+      key={`${values.state} ${values.project} ${values.schema} ${values.selected} ${values.size}`}
       {...values}
     />
   ),

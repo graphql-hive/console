@@ -1,9 +1,16 @@
 import type { SdlAnnotation, SdlTag } from '@graphql-hive/apiary/components';
 import type { CoordinateHoverCardProps } from '../components/blocks/schema/coordinate-hover-card';
-import type { CoordinateUsage } from '../components/data/coordinate-usage-panel/coordinate-usage-panel';
+import type { CoordinateUsageProps } from '../components/blocks/schema/coordinate-usage';
 import { formatCount } from './operations';
 import { schemaSubgraphOptions, type SchemaProject } from './schema';
-import { drawnTypes, fieldUsage, typePages, type TypeField, type TypePage } from './schema-types';
+import {
+  coordinateUsageLabels,
+  drawnTypes,
+  fieldUsage,
+  typePages,
+  type TypeField,
+  type TypePage,
+} from './schema-types';
 
 const pages = drawnTypes.map(name => typePages[name]!);
 const join = (list: readonly TypePage[]) => list.map(page => page.sdl).join('\n\n');
@@ -38,12 +45,37 @@ export const sdlSchemaOptions = (project: SchemaProject) =>
 
 export type SdlSchema = { sdl: string; status: string; types: readonly TypePage[] };
 
-/** The SDL the Schema filter picks. A service's own SDL has no federation directives. */
-export function sdlSchema(schema: string, project: SchemaProject, composed = true): SdlSchema {
+// Invented: the drawn types again under other names, to make a schema long enough to scroll.
+const areas = ['Billing', 'Catalog', 'Checkout', 'Inventory', 'Shipping', 'Search', 'Support'];
+const largePages = [
+  ...pages,
+  ...Array.from({ length: 28 }, (_, round) =>
+    pages.map(page => {
+      const name = `${areas[round % areas.length]}${page.name}${round < areas.length ? '' : Math.floor(round / areas.length) + 1}`;
+      return {
+        ...page,
+        name,
+        sdl: page.sdl.replace(new RegExp(`\\b${page.name}\\b`, 'g'), name),
+      };
+    }),
+  ).flat(),
+];
+
+/**
+ * The SDL the Schema filter picks. A service's own SDL has no federation directives. `large` makes
+ * the composed schema a few thousand lines long.
+ */
+export function sdlSchema(
+  schema: string,
+  project: SchemaProject,
+  composed = true,
+  large = false,
+): SdlSchema {
   if (schema === apiSchema || schema === supergraph) {
+    const types = large ? largePages : pages;
     return {
-      types: pages,
-      sdl: schema === supergraph ? `${supergraphHead}\n\n${join(pages)}` : join(pages),
+      types,
+      sdl: schema === supergraph ? `${supergraphHead}\n\n${join(types)}` : join(types),
       status: composed
         ? '4,212 lines · 284 types · version 8f3a2c1, published today 14:02'
         : '4,212 lines · 284 types · version c40de71, the last to compose, published yesterday 16:40',
@@ -117,36 +149,33 @@ export const sdlFields = (types: readonly TypePage[]) =>
 
 const clientsWord = (count: number) => (count === 1 ? '1 client' : `${count} clients`);
 
-/** The usage panel beside the SDL for one field. */
-export function sdlPanel(
+/** The usage tray beside the SDL for one field. `tryable` says whether Try this field belongs on it. */
+export function sdlUsage(
   page: TypePage,
   field: TypeField,
   project: SchemaProject,
-): Omit<CoordinateUsage, 'link'> {
+): Pick<
+  CoordinateUsageProps,
+  'labels' | 'headline' | 'summary' | 'stats' | 'requestsChart' | 'clients' | 'publishedBy'
+> & { rows?: NonNullable<CoordinateUsageProps['operations']>['rows']; tryable: boolean } {
   const usage = fieldUsage(page, field.name);
   const used = field.requests > 0;
   const subgraph = field.subgraphs?.[0] ?? page.subgraphs[0];
+  const reason = field.reason ? `Deprecation reason: ${field.reason}. ` : '';
   return {
-    name: coordinateOf(page, field),
-    title: !used
+    labels: coordinateUsageLabels(coordinateOf(page, field)),
+    headline: !used
       ? 'Not queried in the last 7 days.'
       : field.deprecated
         ? `Deprecated, but ${clientsWord(field.clients)} still ${field.clients === 1 ? 'calls' : 'call'} it.`
         : `In ${formatCount(field.requests)} requests from ${clientsWord(field.clients)}.`,
-    body: field.reason
-      ? `Deprecation reason: ${field.reason}.`
-      : used
-        ? undefined
-        : 'This field is not used by any client.',
-    requests: used ? formatCount(field.requests) : '0',
-    clients: String(field.clients),
-    operations: String(usage?.operations?.length ?? 0),
-    clientItems: usage?.clients,
-    operationItems: usage?.operations?.map(({ hash, name, requests }) => ({
-      hash,
-      name,
-      requests,
-    })),
+    summary: used ? usage?.summary : `${reason}This field is not used by any client.`,
+    // The grid holds four.
+    stats: usage?.stats?.slice(0, 4),
+    requestsChart: usage?.requestsChart,
+    rows: usage?.operations,
+    clients: usage?.clients ? { items: usage.clients } : undefined,
+    tryable: used && (usage?.tryable ?? false),
     publishedBy:
       project === 'monolith' || !subgraph
         ? undefined

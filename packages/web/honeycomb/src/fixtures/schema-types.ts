@@ -647,6 +647,7 @@ export const coordinateUsageLabels = (coordinate: string): CoordinateUsageLabels
   federation: 'Federation',
   metadata: 'Metadata',
   errorCodes: 'Error codes',
+  publishedBy: 'Published by',
   operation: 'Operation',
   reqs: 'Reqs',
   ofTotal: 'Of total',

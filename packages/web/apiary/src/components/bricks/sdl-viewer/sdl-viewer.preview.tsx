@@ -46,7 +46,7 @@ const HoverContent = ({
   const annotation = data.annotations.get(coordinate);
   const tag = data.tags.get(coordinate);
   return (
-    <div style={{ display: 'grid', gap: 10 }}>
+    <div style={{ display: 'grid', gap: 10, padding: vars.space[4] }}>
       <span style={eyebrow}>
         {coordinate.includes('.') ? 'Field' : 'Type'} · defined in users
         {tag ? ` · ${tag.label}` : ''}
@@ -159,7 +159,7 @@ export const Messages = createPreview({
         messages={messages}
         annotations={values.annotated ? subgraphAnnotations : undefined}
         annotationLabel={values.annotated ? 'Requests' : undefined}
-        renderHover={coordinate => coordinate}
+        renderHover={coordinate => <div style={{ padding: vars.space[4] }}>{coordinate}</div>}
         frame="bordered"
       />
     </Frame>

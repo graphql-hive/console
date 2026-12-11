@@ -38,6 +38,7 @@
     "@codemirror/state": "6.7.1",
     "@codemirror/view": "6.43.6",
     "@graphql-hive/design-tokens": "workspace:*",
+    "@graphql-hive/honeycomb-primitives": "workspace:*",
     "@graphql-tools/executor": "1.5.7",
     "@graphql-tools/executor-http": "3.3.0",
     "@graphql-tools/utils": "catalog:",

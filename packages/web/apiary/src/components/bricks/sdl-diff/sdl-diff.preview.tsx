@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
+import { vars } from '@graphql-hive/design-tokens';
 import { makeSupergraph, subgraphSdl } from '../sdl-viewer/__fixtures__/sdl';
 import { editFields, reorderDefinitions } from './__fixtures__/edits';
 import { SdlDiff, type SdlDiffProps, type SdlDiffResult } from './sdl-diff';
@@ -75,9 +76,9 @@ const Interactive = ({ before, after }: { before: string; after: string }) => {
         }
         typeHref={typeHref}
         renderHover={(coordinate, side) => (
-          <span>
+          <div style={{ padding: vars.space[4] }}>
             <code>{coordinate}</code>, from the {side} schema.
-          </span>
+          </div>
         )}
       />
     </div>
