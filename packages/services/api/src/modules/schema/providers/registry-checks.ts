@@ -1,4 +1,5 @@
 import { URL } from 'node:url';
+import { Kind, parseType, type TypeNode } from 'graphql';
 import { Injectable, Scope } from 'graphql-modules';
 import hashObject from 'object-hash';
 import promClient from 'prom-client';
@@ -1118,7 +1119,30 @@ function compareAlphaNumeric(a: string, b: string) {
 }
 
 function requiresAdvancedNullabilityCheck(change: SchemaChangeType) {
-  return isNullToRequiredInputFieldChange(change) || isNullToRequiredArgumentChange(change);
+  const types = argumentOrInputFieldTypes(change);
+  if (!types?.oldType || !types.newType) {
+    return false;
+  }
+  const oldType = parseType(types.oldType);
+  const newType = parseType(types.newType);
+  return (
+    newType.kind === Kind.NON_NULL_TYPE &&
+    oldType.kind !== Kind.NON_NULL_TYPE &&
+    acceptsEveryValueOf(oldType, newType.type)
+  );
+}
+
+function acceptsEveryValueOf(from: TypeNode, to: TypeNode): boolean {
+  if (to.kind === Kind.NON_NULL_TYPE) {
+    return from.kind === Kind.NON_NULL_TYPE && acceptsEveryValueOf(from.type, to.type);
+  }
+  if (from.kind === Kind.NON_NULL_TYPE) {
+    return acceptsEveryValueOf(from.type, to);
+  }
+  if (from.kind === Kind.LIST_TYPE) {
+    return to.kind === Kind.LIST_TYPE && acceptsEveryValueOf(from.type, to.type);
+  }
+  return to.kind === Kind.NAMED_TYPE && from.name.value === to.name.value;
 }
 
 function breaksOperationsThatOmitIt(change: SchemaChangeType) {
@@ -1126,19 +1150,37 @@ function breaksOperationsThatOmitIt(change: SchemaChangeType) {
 }
 
 function isNullToRequiredInputFieldChange(change: SchemaChangeType) {
-  if (ChangeType.InputFieldTypeChanged === (change.type as TypeOfChangeType)) {
-    const oldType = change.meta.oldInputFieldType?.toString();
-    const newType = change.meta.newInputFieldType?.toString();
-    return `${oldType}!` === newType;
-  }
-  return false;
+  return (
+    ChangeType.InputFieldTypeChanged === (change.type as TypeOfChangeType) &&
+    isNullToRequired(change)
+  );
 }
 
 function isNullToRequiredArgumentChange(change: SchemaChangeType) {
-  if (ChangeType.FieldArgumentTypeChanged === (change.type as TypeOfChangeType)) {
-    const oldType = change.meta.oldArgumentType?.toString();
-    const newType = change.meta.newArgumentType?.toString();
-    return `${oldType}!` === newType;
+  return (
+    ChangeType.FieldArgumentTypeChanged === (change.type as TypeOfChangeType) &&
+    isNullToRequired(change)
+  );
+}
+
+function isNullToRequired(change: SchemaChangeType) {
+  const types = argumentOrInputFieldTypes(change);
+  return types !== null && !types.oldType.endsWith('!') && types.newType.endsWith('!');
+}
+
+function argumentOrInputFieldTypes(change: SchemaChangeType) {
+  switch (change.type as TypeOfChangeType) {
+    case ChangeType.InputFieldTypeChanged:
+      return {
+        oldType: String(change.meta.oldInputFieldType),
+        newType: String(change.meta.newInputFieldType),
+      };
+    case ChangeType.FieldArgumentTypeChanged:
+      return {
+        oldType: String(change.meta.oldArgumentType),
+        newType: String(change.meta.newArgumentType),
+      };
+    default:
+      return null;
   }
-  return false;
 }

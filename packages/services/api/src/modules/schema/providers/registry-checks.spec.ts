@@ -260,6 +260,48 @@ describe('RegistryChecks.diff', () => {
     `;
     const existingSdl = sdl('String', 'String');
 
+    test('fails when its type changes with a default value and the requests that pass it reach the threshold', async () => {
+      await expect(
+        diff(createRegistryChecks({ 'CreateOrderInput.note': 5 }), {
+          existingSdl: sdl('String = "x"', 'String'),
+          incomingSdl: sdl('Int! = 1', 'String'),
+        }),
+      ).resolves.toMatchObject({
+        status: 'failed',
+        reason: {
+          breaking: [{ type: 'INPUT_FIELD_TYPE_CHANGED', isSafeBasedOnUsage: false }],
+        },
+      });
+    });
+
+    test('counts only the requests that omit it when a provided value stays valid for the new type', async () => {
+      const everyRequestProvidesIt = { CreateOrderInput: 10, 'CreateOrderInput.note!': 10 };
+
+      await expect(
+        diff(createRegistryChecks(everyRequestProvidesIt), {
+          existingSdl: sdl('[String!]', 'String'),
+          incomingSdl: sdl('[String]!', 'String'),
+        }),
+      ).resolves.toMatchObject({
+        status: 'completed',
+        result: {
+          breaking: [{ type: 'INPUT_FIELD_TYPE_CHANGED', isSafeBasedOnUsage: true }],
+        },
+      });
+
+      await expect(
+        diff(createRegistryChecks(everyRequestProvidesIt), {
+          existingSdl: sdl('[String]', 'String'),
+          incomingSdl: sdl('[String!]!', 'String'),
+        }),
+      ).resolves.toMatchObject({
+        status: 'failed',
+        reason: {
+          breaking: [{ type: 'INPUT_FIELD_TYPE_CHANGED', isSafeBasedOnUsage: false }],
+        },
+      });
+    });
+
     test('fails when the requests that omit it, or pass null when it has a default value, reach the threshold', async () => {
       await expect(
         diff(
@@ -362,6 +404,35 @@ describe('RegistryChecks.diff', () => {
               usageStatistics: { topAffectedOperations: [{ hash: 'null-channel' }] },
             },
           ],
+        },
+      });
+
+      await expect(
+        diff(
+          createRegistryChecks({
+            CreateOrderInput: 10,
+            'CreateOrderInput.note!': 10,
+            'Query.createOrder': 10,
+            'Query.createOrder.channel!': 10,
+          }),
+          {
+            existingSdl,
+            incomingSdl: sdl('Int!', 'Int!'),
+          },
+        ),
+      ).resolves.toMatchObject({
+        status: 'failed',
+        reason: {
+          breaking: expect.arrayContaining([
+            expect.objectContaining({
+              type: 'INPUT_FIELD_TYPE_CHANGED',
+              isSafeBasedOnUsage: false,
+            }),
+            expect.objectContaining({
+              type: 'FIELD_ARGUMENT_TYPE_CHANGED',
+              isSafeBasedOnUsage: false,
+            }),
+          ]),
         },
       });
     });
