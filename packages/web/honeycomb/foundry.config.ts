@@ -187,7 +187,6 @@ export default defineConfig({
         { label: 'AttentionList' },
         { label: 'ChecksList' },
         { label: 'VersionList' },
-        { label: 'MetricAlert' },
         { label: 'StatGroup' },
         { label: 'PlanUsage' },
         { label: 'TokenList' },
