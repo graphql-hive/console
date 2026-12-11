@@ -1536,10 +1536,8 @@ export const HiveSchemaChangeModel = z
       if (change.criticality.level !== CriticalityLevel.NonBreaking) {
         breakingChangeSchemaCoordinate = change.path ?? null;
 
-        if (
-          isInputFieldAddedChange(change) &&
-          change.meta.isAddedInputFieldTypeNullable === false
-        ) {
+        if (isInputFieldAddedChange(change)) {
+          // Every operation passing the input type is affected; the input field is new, so its own usage is always zero.
           breakingChangeSchemaCoordinate = change.meta.inputName;
         }
 

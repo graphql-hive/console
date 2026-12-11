@@ -23,8 +23,6 @@ describe('isSchemaChangeUsageTracked', () => {
     [ChangeType.TypeRemoved, 'Currency', 'Currency'],
     // The name stays, so no field change carries its usage.
     [ChangeType.TypeKindChanged, 'Status', 'Status'],
-    // An input field that did not exist yet cannot have been sent.
-    [ChangeType.InputFieldAdded, 'ProductFilter.region', 'ProductFilter'],
     // Fragment type conditions are not collected.
     [ChangeType.UnionMemberRemoved, 'SearchResult', 'SearchResult'],
     [ChangeType.ObjectTypeInterfaceRemoved, 'Dog', 'Dog'],
@@ -35,13 +33,15 @@ describe('isSchemaChangeUsageTracked', () => {
     expect(isSchemaChangeUsageTracked(change(type, path, coordinate))).toBe(false);
   });
 
-  it('tracks FieldArgumentAdded through its field, which the collector records', () => {
-    expect(
-      isSchemaChangeUsageTracked(
-        change(ChangeType.FieldArgumentAdded, 'Query.products.region', 'Query.products'),
-      ),
-    ).toBe(true);
-  });
+  it.each([
+    [ChangeType.FieldArgumentAdded, 'Query.products.region', 'Query.products'],
+    [ChangeType.InputFieldAdded, 'ProductFilter.region', 'ProductFilter'],
+  ])(
+    'tracks %s through its parent coordinate, which the collector records',
+    (type, path, coordinate) => {
+      expect(isSchemaChangeUsageTracked(change(type, path, coordinate))).toBe(true);
+    },
+  );
 
   it('does not track a change without a coordinate, like a new query root type', () => {
     expect(isSchemaChangeUsageTracked(change(ChangeType.SchemaQueryTypeChanged, null))).toBe(false);
