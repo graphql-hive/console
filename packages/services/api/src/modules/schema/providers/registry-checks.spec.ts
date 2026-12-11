@@ -274,6 +274,34 @@ describe('RegistryChecks.diff', () => {
       });
     });
 
+    test('counts only the requests that omit it when a provided value stays valid for the new type', async () => {
+      const everyRequestProvidesIt = { CreateOrderInput: 10, 'CreateOrderInput.note!': 10 };
+
+      await expect(
+        diff(createRegistryChecks(everyRequestProvidesIt), {
+          existingSdl: sdl('[String!]', 'String'),
+          incomingSdl: sdl('[String]!', 'String'),
+        }),
+      ).resolves.toMatchObject({
+        status: 'completed',
+        result: {
+          breaking: [{ type: 'INPUT_FIELD_TYPE_CHANGED', isSafeBasedOnUsage: true }],
+        },
+      });
+
+      await expect(
+        diff(createRegistryChecks(everyRequestProvidesIt), {
+          existingSdl: sdl('[String]', 'String'),
+          incomingSdl: sdl('[String!]!', 'String'),
+        }),
+      ).resolves.toMatchObject({
+        status: 'failed',
+        reason: {
+          breaking: [{ type: 'INPUT_FIELD_TYPE_CHANGED', isSafeBasedOnUsage: false }],
+        },
+      });
+    });
+
     test('fails when the requests that omit it, or pass null when it has a default value, reach the threshold', async () => {
       await expect(
         diff(

@@ -1,4 +1,5 @@
 import { URL } from 'node:url';
+import { Kind, parseType, type TypeNode } from 'graphql';
 import { Injectable, Scope } from 'graphql-modules';
 import hashObject from 'object-hash';
 import promClient from 'prom-client';
@@ -1119,7 +1120,29 @@ function compareAlphaNumeric(a: string, b: string) {
 
 function requiresAdvancedNullabilityCheck(change: SchemaChangeType) {
   const types = argumentOrInputFieldTypes(change);
-  return types !== null && `${types.oldType}!` === types.newType;
+  if (!types?.oldType || !types.newType) {
+    return false;
+  }
+  const oldType = parseType(types.oldType);
+  const newType = parseType(types.newType);
+  return (
+    newType.kind === Kind.NON_NULL_TYPE &&
+    oldType.kind !== Kind.NON_NULL_TYPE &&
+    acceptsEveryValueOf(oldType, newType.type)
+  );
+}
+
+function acceptsEveryValueOf(from: TypeNode, to: TypeNode): boolean {
+  if (to.kind === Kind.NON_NULL_TYPE) {
+    return from.kind === Kind.NON_NULL_TYPE && acceptsEveryValueOf(from.type, to.type);
+  }
+  if (from.kind === Kind.NON_NULL_TYPE) {
+    return acceptsEveryValueOf(from.type, to);
+  }
+  if (from.kind === Kind.LIST_TYPE) {
+    return to.kind === Kind.LIST_TYPE && acceptsEveryValueOf(from.type, to.type);
+  }
+  return to.kind === Kind.NAMED_TYPE && from.name.value === to.name.value;
 }
 
 function breaksOperationsThatOmitIt(change: SchemaChangeType) {
