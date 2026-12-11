@@ -3811,7 +3811,7 @@ test.concurrent(
                 }
 
                 input CreateOrderInput {
-                  quantity: Int
+                  quantity: Int!
                   note: String!
                 }
               `,
@@ -3866,7 +3866,7 @@ test.concurrent(
       schemaCheckData!.rawBody.data?.target?.schemaCheck?.breakingSchemaChanges?.edges;
 
     expect(breakingChanges).toBeDefined();
-    expect(breakingChanges!.length).toBe(3);
+    expect(breakingChanges!.length).toBe(4);
 
     const helloRemoval = breakingChanges!.find((edge: { node: { message: string } }) =>
       edge.node.message.includes('hello'),
@@ -3910,6 +3910,12 @@ test.concurrent(
         (edge: { node: { hash: string } }) => edge.node.hash,
       ),
     ).toEqual(['app-b-order-without-note-hash']);
+
+    // Making quantity required in the same check affects nothing: both documents provide it
+    const quantityRequired = breakingChanges!.find((edge: { node: { message: string } }) =>
+      edge.node.message.includes('CreateOrderInput.quantity'),
+    );
+    expect(quantityRequired?.node.affectedAppDeployments?.edges).toEqual([]);
   },
 );
 
