@@ -120,6 +120,7 @@ jobs:
             packages/libraries/yoga/dist
             packages/libraries/apollo/dist
             packages/libraries/gateway-plugin-console-sdk/dist
+            packages/libraries/pubsub/dist
             packages/libraries/external-composition/dist
             packages/services/cdn-worker/dist
             packages/services/broker-worker/dist
