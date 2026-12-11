@@ -16,12 +16,14 @@ import {
   schemaDeprecatedFields,
   schemaNumbers,
   schemaNumbersClean,
+  schemaNumbersNoUsage,
   schemaOverview,
   schemaProjects,
   schemaUnusedFields,
   schemaUnusedPreview,
   type SchemaProject,
 } from '../../../fixtures/schema';
+import { typePageText } from '../../../fixtures/schema-types';
 import { fieldColumns, type FieldRow } from '../../../fixtures/tables';
 import type { FixtureLink } from '../../fixture-shell';
 import {
@@ -36,6 +38,7 @@ export const nav: NavPath = 'Screens/Target/Schema/Overview';
 const states = [
   'default',
   'nothing to flag',
+  'no usage data',
   'no types match',
   'no schema published',
   'no composed schema',
@@ -76,14 +79,15 @@ function Content({ state, frame, onOpenComposition }: ContentProps): ReactElemen
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
   const clean = state === 'nothing to flag';
+  const noUsage = state === 'no usage data';
   const types = frame.types;
-  const head = text.heads[clean ? 'clean' : filters.status];
+  const head = text.heads[noUsage ? 'noUsage' : clean ? 'clean' : filters.status];
   const noMatch = !noSchema && !loading && types.length === 0;
   const fieldsTable = (label: string, kind: 'unused' | 'deprecated', rows: readonly FieldRow[]) => (
     <Table
       label={label}
       density="compact"
-      columns={fieldColumns(kind)}
+      columns={fieldColumns(noUsage ? 'unused' : kind)}
       rows={rows}
       rowKey={row => row.name}
     />
@@ -121,7 +125,7 @@ function Content({ state, frame, onOpenComposition }: ContentProps): ReactElemen
         <>
           <Stack gap={4}>
             <PageHead
-              overline={text.overline}
+              overline={noUsage ? text.overlineNoUsage : text.overline}
               title={head.title}
               lede={head.lede}
               loading={loading}
@@ -140,9 +144,31 @@ function Content({ state, frame, onOpenComposition }: ContentProps): ReactElemen
           </Stack>
           <Stack gap={6}>
             <Block variant="tray" label={text.numbers} loading={loading} skeleton="stat">
-              <StatGroup items={clean ? schemaNumbersClean : schemaNumbers} />
+              <StatGroup
+                items={noUsage ? schemaNumbersNoUsage : clean ? schemaNumbersClean : schemaNumbers}
+              />
             </Block>
-            {filters.status === 'unused' ? (
+            {noUsage ? (
+              <Banner link={typePageText.notices.waiting.link}>
+                {typePageText.notices.waiting.text}
+              </Banner>
+            ) : null}
+            {noUsage && filters.status !== 'deprecated' ? (
+              <Block
+                variant="panel"
+                label={text.deprecated.all}
+                link={{
+                  children: text.deprecated.seeAll(schemaDeprecatedFields.length),
+                  href: '#deprecated',
+                  onClick: event => {
+                    event.preventDefault();
+                    set({ status: 'deprecated' });
+                  },
+                }}
+              >
+                {fieldsTable(text.deprecated.all, 'deprecated', schemaDeprecatedFields.slice(0, 4))}
+              </Block>
+            ) : filters.status === 'unused' ? (
               <Block label={text.unused.title}>
                 {fieldsTable(text.unused.title, 'unused', schemaUnusedFields)}
               </Block>
@@ -215,6 +241,7 @@ export function Overview({
       fields={state === 'no types match' ? ['legacyTotals'] : []}
       noSchema={state === 'no schema published' || state === 'no composed schema'}
       loading={state === 'loading'}
+      noUsage={state === 'no usage data'}
       typesFailed={state === 'types couldn’t load'}
       typeLink={typeLink}
       onTypePick={onTypePick}
@@ -239,7 +266,8 @@ export function SchemaOverview(props: Props): ReactElement {
  * bar, the type index in the rail, and a headline over the schema's numbers and its unused and
  * deprecated fields. `status` is the Status filter the page opens with; See all sets it too.
  * Field, Subgraph and Metadata narrow the rail and leave the content as it is, which Figma doesn't
- * draw. `nothing to flag` and `loading` aren't drawn either. `project` is the kind of project the
+ * draw. `nothing to flag` and `loading` aren't drawn either. `no usage data` is a target nothing has
+ * reported to: no usage numbers anywhere, and the Unused status isn't drawn for it. `project` is the kind of project the
  * target is in, which Figma draws for the type page and the SDL view only: here it changes the
  * Filter menu alone. Rows, the Type filter and SDL go to their pages in the Router flow.
  */

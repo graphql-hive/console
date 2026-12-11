@@ -255,6 +255,14 @@ export const schemaNumbersClean: StatGroupEntry[] = [
   { label: 'Deprecated fields', value: '0', change: 'none in the schema' },
 ];
 
+/** A target that reports no traffic yet: the counts the schema alone can give. */
+export const schemaNumbersNoUsage: StatGroupEntry[] = [
+  schemaNumbers[0]!,
+  { label: 'Fields', value: '1,840', change: 'in the API schema' },
+  { label: 'Unused fields', value: '–', change: 'no usage reported yet' },
+  { label: 'Deprecated fields', value: '7', change: 'across 5 types' },
+];
+
 const option = (value: string): FilterOption => ({ value, label: value });
 
 export const schemaSubgraphOptions = [
@@ -298,6 +306,7 @@ const docs = 'https://the-guild.dev/graphql/hive/docs';
 /** The wording of Figma's Screens / Target / Schema, chapter 1 and the overview's empty and error states. */
 export const schemaOverview = {
   overline: 'Schema · Last 7 days',
+  overlineNoUsage: 'Schema',
   heads: {
     all: {
       title:
@@ -317,6 +326,11 @@ export const schemaOverview = {
       title:
         '1,840 fields across 14 subgraphs. Every one was queried in the last 7 days, and none is deprecated.',
       lede: 'The API schema clients query on the default graph, with usage from your gateway. Pick a type to see who calls each of its fields.',
+    },
+    noUsage: {
+      title:
+        '1,840 fields across 14 subgraphs. Usage will show here once this target reports traffic.',
+      lede: 'The API schema clients query on the default graph. Pick a type to read its fields.',
     },
   } satisfies Record<string, Head>,
   views: { label: 'View', reference: 'Reference', sdl: 'SDL' },
