@@ -33,13 +33,15 @@ describe('isSchemaChangeUsageTracked', () => {
     expect(isSchemaChangeUsageTracked(change(type, path, coordinate))).toBe(false);
   });
 
-  it('tracks FieldArgumentAdded through its field, which the collector records', () => {
-    expect(
-      isSchemaChangeUsageTracked(
-        change(ChangeType.FieldArgumentAdded, 'Query.products.region', 'Query.products'),
-      ),
-    ).toBe(true);
-  });
+  it.each([
+    [ChangeType.FieldArgumentAdded, 'Query.products.region', 'Query.products'],
+    [ChangeType.InputFieldAdded, 'ProductFilter.region', 'ProductFilter'],
+  ])(
+    'tracks %s through its parent coordinate, which the collector records',
+    (type, path, coordinate) => {
+      expect(isSchemaChangeUsageTracked(change(type, path, coordinate))).toBe(true);
+    },
+  );
 
   it('does not track a change without a coordinate, like a new query root type', () => {
     expect(isSchemaChangeUsageTracked(change(ChangeType.SchemaQueryTypeChanged, null))).toBe(false);
