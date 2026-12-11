@@ -17,7 +17,7 @@ import {
   alertFormStart,
   alertFormText,
   alertFormWindowHelp,
-  alertFormWindows,
+  alertFormWindowsFor,
 } from '../../../fixtures/alert-form';
 import { dataBlockLabels, sheetLabels } from '../../../fixtures/labels';
 import { Sheet } from '../../floating/sheet/sheet';
@@ -63,7 +63,7 @@ function Shown(props: Values): ReactElement {
         metrics={alertFormMetrics}
         filters={alertFormFilters}
         directions={alertFormDirections}
-        windows={alertFormWindows}
+        windows={alertFormWindowsFor(values)}
         severities={alertFormSeverities}
         errors={alertFormErrors(values)}
         windowHelp={alertFormWindowHelp(values)}

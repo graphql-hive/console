@@ -21,7 +21,7 @@ import {
   alertFormText,
   alertFormValid,
   alertFormWindowHelp,
-  alertFormWindows,
+  alertFormWindowsFor,
   alertWebhookSchema,
 } from '../../../fixtures/alert-form';
 import { dataBlockLabels, sheetLabels } from '../../../fixtures/labels';
@@ -125,7 +125,7 @@ function AlertSheetForm(props: AlertSheetProps): ReactElement {
       metrics={alertFormMetrics}
       filters={alertFormFilters}
       directions={alertFormDirections}
-      windows={alertFormWindows}
+      windows={alertFormWindowsFor(values)}
       severities={alertFormSeverities}
       errors={alertFormErrors(values)}
       windowHelp={alertFormWindowHelp(values)}

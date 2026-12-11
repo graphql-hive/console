@@ -15,8 +15,8 @@ would get, then Name and review.
 - Press New alert on Rules, or Edit on Alert, for the three-step sheet (`sheet` and `editing` open
   on it). Change the metric, the filter and the value: the chart's threshold, the suggested name and
   the message on the next step follow. Type a name and it stops following.
-- Pick Rises by and type 120, then pick 7 days under Over, for the two errors. Next is off until
-  both are gone.
+- Pick Falls by and type 120 for the value error (a rise can be over 100%). Under Over, the windows
+  that need more history than is kept are off, with the reason. Next is off while there is an error.
 - Set `state` to `save fails` and press Create alert, and set `mode` to `edit`.
 - Set `state` to see the empty pages, loading and a failed load with Retry.
 

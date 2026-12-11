@@ -169,6 +169,8 @@ export const alertFormText = {
     over100: 'Can’t be over 100%.',
     notANumber: 'Enter a number.',
     history: (days: number) => `Needs ${days} days of history.`,
+    kept: (days: number, kept: number) =>
+      `Needs ${days} days of history. This organization keeps ${kept}.`,
   },
   hears: {
     title: 'Who hears about it',
@@ -240,12 +242,25 @@ export const alertFormErrors = (values: AlertFormValues): { value?: string; wind
         ? undefined
         : Number.isNaN(number) || number < 0
           ? text.fires.notANumber
-          : (kind === 'change' || kind === 'error-rate') && number > 100
+          : // A rise can be any size; a fall, and a share of requests, can't pass 100%.
+            (values.direction === 'falls' || kind === 'error-rate') && number > 100
             ? text.fires.over100
             : undefined,
     window: kind === 'change' && days > historyDays ? text.fires.history(days) : undefined,
   };
 };
+
+/**
+ * The windows the form offers. For a rise or a fall, a window that needs more history than is kept
+ * is off, with the reason.
+ */
+export const alertFormWindowsFor = (values: AlertFormValues) =>
+  alertFormWindows.map(option => {
+    const days = (Number(option.value) * 2) / 1440;
+    return changes(values) && days > historyDays
+      ? { ...option, disabled: true, description: text.fires.kept(days, historyDays) }
+      : option;
+  });
 
 /** Whether the form can be sent as it is. */
 export const alertFormValid = (values: AlertFormValues): boolean => {
