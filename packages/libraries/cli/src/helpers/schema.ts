@@ -1,5 +1,5 @@
 import { statSync } from 'node:fs';
-import { concatAST, GraphQLError, parse, print, stripIgnoredCharacters } from 'graphql';
+import { concatAST, GraphQLError, parse, print } from 'graphql';
 import { LegacyLogger } from '@graphql-hive/core/typings/client/types';
 import { CodeFileLoader } from '@graphql-tools/code-file-loader';
 import { GraphQLFileLoader } from '@graphql-tools/graphql-file-loader';
@@ -21,6 +21,7 @@ import {
   SchemaFileNotFoundError,
 } from './errors';
 import { graphqlRequest } from './graphql-request';
+import { minifySchema } from './minify-schema';
 import { Texture } from './texture/texture';
 
 const severityLevelMap: Record<SeverityLevelType, string> = {
@@ -281,10 +282,6 @@ function isExistingFile(pointer: string): boolean {
   } catch {
     return false;
   }
-}
-
-export function minifySchema(schema: string): string {
-  return stripIgnoredCharacters(schema);
 }
 
 class FederationSubgraphUrlLoader implements Loader {

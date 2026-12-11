@@ -10,7 +10,8 @@ import {
   MissingRegistryTokenError,
   UnexpectedError,
 } from '../../helpers/errors';
-import { loadSchemaSdl, minifySchema } from '../../helpers/schema';
+import { minifySchema } from '../../helpers/minify-schema';
+import { loadSchemaSdl } from '../../helpers/schema';
 import * as TargetInput from '../../helpers/target-input';
 
 const schemaPushMutation = graphql(/* GraphQL */ `
