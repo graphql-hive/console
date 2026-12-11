@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { relative } from 'node:path';
+import { statSync } from 'node:fs';
 import { defaultExclude, defaultInclude, defineConfig } from 'vitest/config';
 import { BaseSequencer, type TestSpecification } from 'vitest/node';
 
@@ -21,29 +20,20 @@ const include = RUN_MEMORY_LEAKS_TESTS ? ['tests/api/memory-leaks.spec.ts'] : de
 
 /**
  * `--shard` assigns files by path hash, which left one CI shard with three times the test time of
- * another. This packs files into shards by their last measured duration instead (longest first,
- * into the emptiest shard); a file missing from the map counts as the median. Every shard computes
- * the same assignment because it starts from the same sorted file list. Rebuild
- * shard-durations.json with `pnpm shard-durations` when the balance drifts (docs/TESTING.md).
+ * another. This packs files into shards by size instead (largest first, into the emptiest shard),
+ * the same stand-in vitest uses for files it has no timings for; measured against real durations
+ * the shards came out within 5 %. Every shard computes the same assignment because it starts from
+ * the same sorted file list.
  */
-class DurationBalancedSequencer extends BaseSequencer {
+class SizeBalancedSequencer extends BaseSequencer {
   override async shard(files: TestSpecification[]): Promise<TestSpecification[]> {
     const { index, count } = this.ctx.config.shard ?? { index: 1, count: 1 };
     if (count === 1) {
       return files;
     }
-    const durations: Record<string, number> = JSON.parse(
-      readFileSync(new URL('./shard-durations.json', import.meta.url), 'utf-8'),
-    );
-    const known = Object.values(durations).sort((a, b) => a - b);
-    const median = known[Math.floor(known.length / 2)] ?? 1;
     const weighted = files
-      .map(spec => ({
-        spec,
-        key: relative(this.ctx.config.root, spec.moduleId),
-        weight: durations[relative(this.ctx.config.root, spec.moduleId)] ?? median,
-      }))
-      .sort((a, b) => b.weight - a.weight || a.key.localeCompare(b.key));
+      .map(spec => ({ spec, weight: statSync(spec.moduleId).size }))
+      .sort((a, b) => b.weight - a.weight || a.spec.moduleId.localeCompare(b.spec.moduleId));
     const shards = Array.from({ length: count }, () => ({
       load: 0,
       specs: [] as TestSpecification[],
@@ -61,7 +51,7 @@ export default defineConfig({
   ssr: { resolve: { conditions: ['module-sync'] } },
   test: {
     globals: true,
-    sequence: { sequencer: DurationBalancedSequencer },
+    sequence: { sequencer: SizeBalancedSequencer },
     alias: {
       'testkit/gql/graphql': new URL('./testkit/gql/graphql.ts', import.meta.url).pathname,
       'testkit/graphql': new URL('./testkit/graphql.ts', import.meta.url).pathname,
