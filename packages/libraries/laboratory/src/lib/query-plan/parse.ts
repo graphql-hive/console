@@ -1,12 +1,13 @@
-import { QueryPlanSchema, type QueryPlan } from './schema';
+import { AnyQueryPlanSchema, type AnyQueryPlan } from './schema';
 
 /**
- * Reads extensions.queryPlan out of a stored response body.
+ * Reads extensions.queryPlan out of a stored response body: a `QueryPlan` tree, or Hive
+ * Router's `FetchPlan`.
  *
  * Returns null for anything unusable, including a body that is not JSON: history
  * entries hold whatever the server sent, so parsing can throw during render.
  */
-export function parseQueryPlan(response: string | null | undefined): QueryPlan | null {
+export function parseQueryPlan(response: string | null | undefined): AnyQueryPlan | null {
   if (!response) {
     return null;
   }
@@ -23,7 +24,7 @@ export function parseQueryPlan(response: string | null | undefined): QueryPlan |
     return null;
   }
 
-  const result = QueryPlanSchema.safeParse(queryPlan);
+  const result = AnyQueryPlanSchema.safeParse(queryPlan);
 
   return result.success ? result.data : null;
 }

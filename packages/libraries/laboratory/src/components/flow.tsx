@@ -16,6 +16,8 @@ export interface FlowNode {
   headerSuffix?: (props: { node: FlowNode }) => React.ReactNode;
   children?: FlowNode[];
   maxWidth?: number;
+  className?: string;
+  onClick?: () => void;
 }
 
 export interface FlowGraphInternal extends FlowNode {
@@ -30,47 +32,54 @@ export type Point = {
   y: number;
 };
 
-export function orthogonalPoints(from: Point, to: Point, t = 0.5): [Point, Point, Point, Point] {
-  const midX = from.x + (to.x - from.x) * t;
-
-  return [from, { x: midX, y: from.y }, { x: midX, y: to.y }, to];
+/**
+ * An edge as horizontal runs and vertical turns. It leaves the source's right side, crosses
+ * each column it skips at the free slot dagre kept for it (`via`), and turns only in the
+ * gaps between columns, so it never cuts through a node.
+ */
+export function routeEdge(
+  from: FlowGraphInternal,
+  to: FlowGraphInternal,
+  via: Point[],
+  halfWidth: (x: number) => number,
+): Point[] {
+  const points: Point[] = [{ x: from.x + from.width / 2, y: from.y }];
+  let x = from.x;
+  let y = from.y;
+  for (const next of [...via, { x: to.x, y: to.y }]) {
+    const gap = (x + halfWidth(x) + next.x - halfWidth(next.x)) / 2;
+    points.push({ x: gap, y }, { x: gap, y: next.y });
+    x = next.x;
+    y = next.y;
+  }
+  points.push({ x: to.x - to.width / 2, y: to.y });
+  return points;
 }
 
-export function roundedOrthogonalPath(
-  [p0, p1, p2, p3]: [Point, Point, Point, Point],
-  radius = 12,
-): string {
-  const r1 = Math.min(radius, Math.abs(p1.x - p0.x), Math.abs(p2.y - p1.y));
-  const r2 = Math.min(radius, Math.abs(p2.y - p1.y), Math.abs(p3.x - p2.x));
+/** A polyline with rounded corners */
+export function roundedPath(points: Point[], radius = 12): string {
+  // drop corners that don't turn (same point, or a straight line through them)
+  const pts = points.filter((p, i) => {
+    const prev = points[i - 1];
+    const next = points[i + 1];
+    if (!prev || !next) return true;
+    if (p.x === prev.x && p.y === prev.y) return false;
+    return !((prev.x === p.x && p.x === next.x) || (prev.y === p.y && p.y === next.y));
+  });
 
-  const p1a = {
-    x: p1.x - Math.sign(p1.x - p0.x) * r1,
-    y: p1.y,
-  };
-
-  const p1b = {
-    x: p1.x,
-    y: p1.y + Math.sign(p2.y - p1.y) * r1,
-  };
-
-  const p2a = {
-    x: p2.x,
-    y: p2.y - Math.sign(p2.y - p1.y) * r2,
-  };
-
-  const p2b = {
-    x: p2.x + Math.sign(p3.x - p2.x) * r2,
-    y: p2.y,
-  };
-
-  return [
-    `M ${p0.x} ${p0.y}`,
-    `L ${p1a.x} ${p1a.y}`,
-    `Q ${p1.x} ${p1.y} ${p1b.x} ${p1b.y}`,
-    `L ${p2a.x} ${p2a.y}`,
-    `Q ${p2.x} ${p2.y} ${p2b.x} ${p2b.y}`,
-    `L ${p3.x} ${p3.y}`,
-  ].join(' ');
+  const parts = [`M ${pts[0].x} ${pts[0].y}`];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [prev, p, next] = [pts[i - 1], pts[i], pts[i + 1]];
+    const lenIn = Math.hypot(p.x - prev.x, p.y - prev.y);
+    const lenOut = Math.hypot(next.x - p.x, next.y - p.y);
+    const r = Math.min(radius, lenIn / 2, lenOut / 2);
+    const a = { x: p.x - ((p.x - prev.x) / lenIn) * r, y: p.y - ((p.y - prev.y) / lenIn) * r };
+    const b = { x: p.x + ((next.x - p.x) / lenOut) * r, y: p.y + ((next.y - p.y) / lenOut) * r };
+    parts.push(`L ${a.x} ${a.y}`, `Q ${p.x} ${p.y} ${b.x} ${b.y}`);
+  }
+  const last = pts[pts.length - 1];
+  parts.push(`L ${last.x} ${last.y}`);
+  return parts.join(' ');
 }
 
 const MIN_SCALE = 0.2;
@@ -88,17 +97,45 @@ export const Flow = (props: {
   className?: string;
   containerClassName?: string;
   isChild?: boolean;
+  /** A node to keep marked, e.g. the one whose details are open */
+  selected?: string | null;
 }) => {
   const [isCanvasActive, setIsCanvasActive] = useState(false);
   const [isPanning, setIsPanning] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const panStartRef = useRef<Point | null>(null);
+  // Fit new nodes on their own, again as their sizes settle, until the user pans or zooms
+  const autoFit = useRef(true);
   const [view, setView] = useState<{ x: number; y: number; scale: number }>({
     x: 0,
     y: 0,
     scale: 1,
   });
   const [nodeSizes, setNodeSizes] = useState<Record<string, { width: number; height: number }>>({});
+  const [hovered, setHovered] = useState<string | null>(null);
+
+  // The hovered node with everything it needs (walk `next` backwards) and everything
+  // that needs it (walk `next` forwards)
+  const [lit, down] = useMemo(() => {
+    if (!hovered) return [null, null];
+    const walk = (step: (id: string) => string[]) => {
+      const seen = new Set([hovered]);
+      const queue = [hovered];
+      while (queue.length) {
+        for (const id of step(queue.pop()!)) {
+          if (seen.has(id)) continue;
+          seen.add(id);
+          queue.push(id);
+        }
+      }
+      return seen;
+    };
+    const byId = new Map(props.nodes.map(n => [n.id, n]));
+    return [
+      walk(id => props.nodes.filter(n => n.next?.includes(id)).map(n => n.id)),
+      walk(id => byId.get(id)?.next ?? []),
+    ];
+  }, [hovered, props.nodes]);
   const [nodes, edges, graphSize, layoutGraph] = useMemo(() => {
     if (Object.keys(nodeSizes).length === 0) {
       return [
@@ -158,12 +195,23 @@ export const Flow = (props: {
         return {
           from: edge.v,
           to: edge.w,
+          points: (result.edge(edge)?.points ?? []) as Point[],
         };
       }),
       { width: graph.width, height: graph.height },
       result,
     ];
   }, [nodeSizes, props.nodes, props.margin, props.gapX]);
+
+  // Each column of nodes, by its center x: half the width of its widest node
+  const columns = useMemo(() => {
+    const columns = new Map<number, number>();
+    for (const node of nodes) {
+      const x = Math.round(node.x);
+      columns.set(x, Math.max(columns.get(x) ?? 0, node.width / 2));
+    }
+    return columns;
+  }, [nodes]);
 
   const onGraphLayoutRef = useRef(props.onGraphLayout);
   onGraphLayoutRef.current = props.onGraphLayout;
@@ -182,6 +230,7 @@ export const Flow = (props: {
         return;
       }
 
+      autoFit.current = false;
       if (event.ctrlKey || event.metaKey) {
         const bounds = event.currentTarget.getBoundingClientRect();
         const pointerX = event.clientX - bounds.left;
@@ -246,6 +295,7 @@ export const Flow = (props: {
         return;
       }
 
+      autoFit.current = false;
       const deltaX = event.clientX - panStartRef.current.x;
       const deltaY = event.clientY - panStartRef.current.y;
       panStartRef.current = { x: event.clientX, y: event.clientY };
@@ -259,36 +309,47 @@ export const Flow = (props: {
     [isPanning, props.disableGestures],
   );
 
-  const fitInView = useCallback(() => {
-    const { width, height } = graphSize;
+  const fitInView = useCallback(
+    (maxScale = MAX_SCALE) => {
+      const { width, height } = graphSize;
+      const container = containerRef.current;
+
+      if (!container) {
+        return;
+      }
+
+      const { width: containerWidth, height: containerHeight } = container.getBoundingClientRect();
+
+      const scale = Math.min(
+        maxScale,
+        Math.max(MIN_SCALE, Math.min(containerWidth / width, containerHeight / height)),
+      );
+
+      setView(prev => ({
+        ...prev,
+        scale,
+        x: containerWidth / 2 - (width * scale) / 2,
+        y: containerHeight / 2 - (height * scale) / 2,
+      }));
+    },
+    [graphSize],
+  );
+
+  useEffect(() => {
+    autoFit.current = true;
+  }, [props.nodes]);
+  useEffect(() => {
+    if (props.isChild || !layoutGraph || !autoFit.current) return;
+    fitInView(1);
+  }, [layoutGraph, props.isChild, fitInView]);
+  // and when the canvas changes size, e.g. a side panel opens
+  useEffect(() => {
     const container = containerRef.current;
-
-    if (!container) {
-      return;
-    }
-
-    const { width: containerWidth, height: containerHeight } = container.getBoundingClientRect();
-
-    console.log({
-      container,
-      containerWidth,
-      containerHeight,
-      width,
-      height,
-    });
-
-    const scale = Math.min(
-      MAX_SCALE,
-      Math.max(MIN_SCALE, Math.min(containerWidth / width, containerHeight / height)),
-    );
-
-    setView(prev => ({
-      ...prev,
-      scale,
-      x: containerWidth / 2 - (width * scale) / 2,
-      y: containerHeight / 2 - (height * scale) / 2,
-    }));
-  }, [graphSize]);
+    if (props.isChild || !container) return;
+    const observer = new ResizeObserver(() => autoFit.current && fitInView(1));
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [props.isChild, fitInView]);
 
   useEffect(() => {
     if (props.disableGestures || !containerRef.current) {
@@ -386,14 +447,22 @@ export const Flow = (props: {
                   }));
                 }
               }}
+              onClick={node.onClick}
+              onMouseEnter={() => setHovered(node.id)}
+              onMouseLeave={() => setHovered(h => (h === node.id ? null : h))}
               className={cn(
-                'transition-color absolute flex grid min-w-72 grid-cols-1 grid-rows-1 justify-start gap-2 rounded-lg border bg-card p-2 text-sm shadow-sm',
+                'absolute flex grid min-w-72 grid-cols-1 grid-rows-1 justify-start gap-2 rounded-lg border bg-card p-2 text-sm shadow-sm transition-[opacity,border-color]',
                 {
                   'w-72': !hasChildren,
                   'grid-rows-[auto_1fr]': hasContent || hasChildren,
                   'grid-rows-[auto_auto_1fr]': hasContent && hasChildren,
                   'rounded-xl border-dashed bg-transparent shadow-none': hasChildren,
+                  'cursor-pointer': !!node.onClick,
+                  'border-primary': lit?.has(node.id) || props.selected === node.id,
+                  'border-primary/40': down?.has(node.id) && node.id !== hovered,
+                  'opacity-40': lit && !lit.has(node.id) && !down?.has(node.id),
                 },
+                node.className,
               )}
               style={{
                 left: node.x - node.width / 2,
@@ -456,34 +525,48 @@ export const Flow = (props: {
           className="pointer-events-none absolute top-0 left-0 -z-10"
           style={{ width: graphSize.width, height: graphSize.height }}
         >
-          {edges.filter(Boolean).map(edge => {
-            const fromNode = nodes.find(node => node.id === edge.from);
-            const toNode = nodes.find(node => node.id === edge.to);
+          {edges
+            .filter(Boolean)
+            // lit edges last, so they draw on top
+            .sort((a, b) => Number(!!lit?.has(a.to)) - Number(!!lit?.has(b.to)))
+            .map(edge => {
+              const fromNode = nodes.find(node => node.id === edge.from);
+              const toNode = nodes.find(node => node.id === edge.to);
 
-            if (!fromNode || !toNode) {
-              return null;
-            }
+              if (!fromNode || !toNode) {
+                return null;
+              }
 
-            return (
-              <path
-                key={edge.from + edge.to}
-                className="animate-dash transition-color animate-[dash_500ms_linear_infinite] fill-none stroke-border stroke-2 [stroke-dasharray:12_8]"
-                d={roundedOrthogonalPath(
-                  orthogonalPoints(
-                    {
-                      x: fromNode.x + fromNode.width / 2,
-                      y: fromNode.y,
-                    },
-                    {
-                      x: toNode.x - toNode.width / 2,
-                      y: toNode.y,
-                    },
-                  ),
-                  4,
-                )}
-              />
-            );
-          })}
+              // both ends lit means the edge is on a path to the hovered node
+              const isLit = lit?.has(edge.from) && lit.has(edge.to);
+              const isDown = down?.has(edge.from) && down.has(edge.to);
+
+              return (
+                <path
+                  key={edge.from + edge.to}
+                  className={cn(
+                    'transition-color fill-none stroke-border stroke-2',
+                    // only the path to the hovered node moves
+                    isLit &&
+                      'animate-dash animate-[dash_500ms_linear_infinite] stroke-primary [stroke-dasharray:12_8]',
+                    isDown && 'stroke-primary/40',
+                    lit && !isLit && !isDown && 'opacity-40',
+                  )}
+                  d={roundedPath(
+                    routeEdge(
+                      fromNode,
+                      toNode,
+                      // dagre's bends that sit in a column of nodes are the slots it kept free
+                      edge.points.filter(
+                        p => columns.has(Math.round(p.x)) && p.x > fromNode.x && p.x < toNode.x,
+                      ),
+                      x => columns.get(Math.round(x)) ?? 0,
+                    ),
+                    4,
+                  )}
+                />
+              );
+            })}
         </svg>
       </div>
       {!props.isChild && (
@@ -523,7 +606,7 @@ export const Flow = (props: {
               </Tooltip>
             </div>
             <Separator orientation="vertical" className="h-6!" />
-            <Button variant="ghost" size="sm" onClick={fitInView}>
+            <Button variant="ghost" size="sm" onClick={() => fitInView()}>
               <MaximizeIcon className="size-4" />
               Fit in view
             </Button>
