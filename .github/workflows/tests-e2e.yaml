@@ -90,9 +90,9 @@ jobs:
           wait "$playwright_install"
 
       # Split by spec file, not by test count: each serial file (app, usage and the two OIDC files)
-      # must stay on one runner, and the two OIDC files must not share a runner because concurrent
-      # OIDC logins in one Playwright process hang at browser teardown. The patterns match the spec
-      # file name in the test title; anything not matched by the first two shards runs on the third.
+      # must stay on one runner, and the three long chains (usage, oidc-login, oidc-access) each get
+      # a runner of their own. The patterns match the spec file name in the test title; anything not
+      # matched by the first two shards runs on the third.
       - name: playwright
         timeout-minutes: 20
         env:

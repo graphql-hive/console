@@ -145,20 +145,9 @@ jobs:
       - name: run integration tests
         timeout-minutes: 30
         if: ${{ matrix.memoryLeakTest == '0' }}
-        run: |
-          pnpm test:integration --shard=${{ matrix.shardIndex }}/4 \
-            --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/vitest-results.json"
+        run: pnpm test:integration --shard=${{ matrix.shardIndex }}/4
         env:
           VITEST_MAX_WORKERS: ${{ steps.cpu-cores.outputs.count }}
-
-      # Input for `pnpm --filter integration-tests shard-durations`; see docs/TESTING.md.
-      - name: upload test durations
-        if: ${{ always() && matrix.memoryLeakTest == '0' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: integration-test-durations-${{ matrix.shardIndex }}
-          path: ${{ runner.temp }}/vitest-results.json
-          if-no-files-found: ignore
 
       - name: run mem leaks integration tests
         timeout-minutes: 30
