@@ -1541,6 +1541,11 @@ export const HiveSchemaChangeModel = z
           breakingChangeSchemaCoordinate = change.meta.inputName;
         }
 
+        if (change.type === 'ENUM_VALUE_ADDED') {
+          // Every operation reading or passing the enum is affected; the value is new, so its own usage is always zero.
+          breakingChangeSchemaCoordinate = change.meta.enumName;
+        }
+
         if (change.type === 'UNION_MEMBER_REMOVED') {
           // Operations spreading fragments on the member record the member type, never the union.
           breakingChangeSchemaCoordinate = change.meta.removedUnionMemberTypeName;
