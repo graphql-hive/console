@@ -47,6 +47,15 @@ export const resizerStyles = {
         '&:hover::after': {
           backgroundColor: vars.border.emphasis,
         },
+
+        // The global focus outline would box the whole strip; the pill carries it.
+        '&:focus-visible': {
+          outline: 'none',
+        },
+
+        '&:focus-visible::after': {
+          backgroundColor: vars.focus.ring,
+        },
       },
     },
 
@@ -78,7 +87,13 @@ export const resizerStyles = {
         },
       },
       isDragging: {
-        true: {},
+        true: {
+          selectors: {
+            '&::after': {
+              backgroundColor: vars.border.emphasis,
+            },
+          },
+        },
         false: {},
       },
     },
