@@ -31,7 +31,7 @@
     "graphql"
   ],
   "scripts": {
-    "build": "tsc --build",
+    "build": "tsc --build && oclif manifest",
     "build:watch": "tsc --build --watch",
     "checksums:backfill:test": "bash scripts/backfill-checksums.test.sh",
     "oclif:pack": "npm pack && pnpm oclif pack tarballs --no-xz",

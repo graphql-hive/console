@@ -23,8 +23,8 @@ import {
   schemaPublish,
 } from '../../testkit/cli';
 import { cliOutputSnapshotSerializer } from '../../testkit/cli-snapshot-serializer';
+import { createPolicy } from '../../testkit/schema-policy';
 import { initSeed } from '../../testkit/seed';
-import { createPolicy } from '../api/policy/policy-check.spec';
 
 expect.addSnapshotSerializer(cliOutputSnapshotSerializer);
 
@@ -1140,8 +1140,10 @@ test.concurrent.skip(
         'Test',
         '--commit',
         'init',
-        '--service foo',
-        '--url http://localhost.localhost/graphql',
+        '--service',
+        'foo',
+        '--url',
+        'http://localhost.localhost/graphql',
         'fixtures/huge-schema.graphql',
       ]),
     ).rejects.toMatchInlineSnapshot(`

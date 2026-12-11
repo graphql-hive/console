@@ -10,8 +10,8 @@ import { createStorage } from '@hive/storage';
 import { checkSchema } from '../../../testkit/flow';
 import { graphql } from '../../../testkit/gql';
 import { execute } from '../../../testkit/graphql';
+import { createPolicy } from '../../../testkit/schema-policy';
 import { initSeed } from '../../../testkit/seed';
-import { createPolicy } from '../policy/policy-check.spec';
 
 test.concurrent('can check a schema with target:registry:read access', async ({ expect }) => {
   const { createOrg } = await initSeed().createOwner();

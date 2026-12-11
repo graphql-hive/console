@@ -49,5 +49,90 @@
         "ValueType": "string"
       }
     ]
+  },
+  {
+    "SubjectId": "4",
+    "Username": "test-user-4",
+    "Password": "password",
+    "Claims": [
+      {
+        "Type": "name",
+        "Value": "Ann Sailor",
+        "ValueType": "string"
+      },
+      {
+        "Type": "email",
+        "Value": "ann.sailor@gmail.com",
+        "ValueType": "string"
+      }
+    ]
+  },
+  {
+    "SubjectId": "5",
+    "Username": "test-user-5",
+    "Password": "password",
+    "Claims": [
+      {
+        "Type": "name",
+        "Value": "Kim Sailor",
+        "ValueType": "string"
+      },
+      {
+        "Type": "email",
+        "Value": "kim.sailor@gmail.com",
+        "ValueType": "string"
+      }
+    ]
+  },
+  {
+    "SubjectId": "6",
+    "Username": "test-user-6",
+    "Password": "password",
+    "Claims": [
+      {
+        "Type": "name",
+        "Value": "Hive Sis",
+        "ValueType": "string"
+      },
+      {
+        "Type": "email",
+        "Value": "hive.sis@gmail.com",
+        "ValueType": "string"
+      }
+    ]
+  },
+  {
+    "SubjectId": "7",
+    "Username": "test-user-7",
+    "Password": "password",
+    "Claims": [
+      {
+        "Type": "name",
+        "Value": "Pat Sailor",
+        "ValueType": "string"
+      },
+      {
+        "Type": "email",
+        "Value": "pat.sailor@gmail.com",
+        "ValueType": "string"
+      }
+    ]
+  },
+  {
+    "SubjectId": "8",
+    "Username": "test-user-8",
+    "Password": "password",
+    "Claims": [
+      {
+        "Type": "name",
+        "Value": "Lee Sailor",
+        "ValueType": "string"
+      },
+      {
+        "Type": "email",
+        "Value": "lee.sailor@gmail.com",
+        "ValueType": "string"
+      }
+    ]
   }
 ]
