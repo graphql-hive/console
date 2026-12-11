@@ -394,7 +394,7 @@
       "line-height": {
         "$type": "dimension",
         "$value": {
-          "value": 1.25,
+          "value": 1.125,
           "unit": "rem"
         },
         "$description": "Line height of the code text style, in px.",
@@ -407,7 +407,7 @@
       "size": {
         "$type": "dimension",
         "$value": {
-          "value": 0.8125,
+          "value": 0.75,
           "unit": "rem"
         },
         "$description": "Font size of the code text style, in px.",
@@ -1462,13 +1462,13 @@
         "fontFamily": "{font.mono}",
         "fontSize": "{type.code.size}",
         "fontWeight": "{type.code.weight}",
-        "lineHeight": 1.5385,
+        "lineHeight": 1.5,
         "letterSpacing": {
           "value": 0,
           "unit": "px"
         }
       },
-      "$description": "Code blocks. JetBrains Mono 13/20.",
+      "$description": "Code blocks. JetBrains Mono 12/18.",
       "$extensions": {
         "com.figma": {
           "id": "S:2756be1dfb20758e9b95da2c83b5ca2acd2ce855,"

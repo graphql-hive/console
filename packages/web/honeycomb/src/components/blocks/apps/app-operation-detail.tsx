@@ -14,7 +14,7 @@ export type AppOperationDetailProps = {
 export function AppOperationDetail({ document, links }: AppOperationDetailProps): ReactElement {
   return (
     <div className={styles.operation}>
-      <CodeExcerpt code={document} />
+      <CodeExcerpt code={document} lineNumbers />
       {links.length > 0 ? (
         <div className={styles.operationLinks}>
           {links.map(({ id, ...link }) => (

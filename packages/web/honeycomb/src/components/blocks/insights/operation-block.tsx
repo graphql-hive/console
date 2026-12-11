@@ -18,6 +18,8 @@ export type OperationBlockProps = DataBlockOptions & {
   body: string;
   /** What kind it is and how long, after the name: "query · 12 lines". */
   meta?: string;
+  /** Numbers the lines, as a trace's operation does. */
+  lineNumbers?: boolean;
   labels: OperationBlockLabels;
 };
 
@@ -26,6 +28,7 @@ export function OperationBlock({
   state = 'populated',
   body,
   meta,
+  lineNumbers,
   labels,
   variant = 'tray',
   ...frame
@@ -39,7 +42,7 @@ export function OperationBlock({
       state={state}
       labels={labels}
     >
-      <CodeExcerpt code={body} />
+      <CodeExcerpt code={body} lineNumbers={lineNumbers} />
     </DataBlock>
   );
 }

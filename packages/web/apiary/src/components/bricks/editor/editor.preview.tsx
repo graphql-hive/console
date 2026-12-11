@@ -95,6 +95,22 @@ export const Plain = createPreview({
   ),
 });
 
+export const PlainNumbered = createPreview({
+  label: 'Plain with line numbers',
+  render: () => (
+    <div key="plain-numbered" style={{ width: '100%' }}>
+      <Editor
+        language="graphql"
+        defaultValue={graphqlDoc}
+        readOnly
+        plain
+        lineNumbers
+        height="auto"
+      />
+    </div>
+  ),
+});
+
 // --- Stress-testing the main-thread graphql-language-service paths ---
 // cm6-graphql runs completion/lint on the main thread (no worker, unlike
 // monaco-graphql), so these previews let you feel autocomplete, lint, hover,

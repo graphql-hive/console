@@ -10,16 +10,30 @@ export type CodeExcerptProps = {
   code: string;
   /** What it is written in, for its colors. `text` has none. */
   language?: 'graphql' | 'json' | 'text';
+  /** Numbers the lines, for a whole document. */
+  lineNumbers?: boolean;
 };
 
 /**
  * Figma's CodeExcerpt: a few lines of GraphQL or JSON to read, in Apiary's
- * read-only editor. No line numbers and no editing.
+ * read-only editor. No editing. Figma draws the numbered kind by hand, from the SDL viewer's lines.
  */
-export function CodeExcerpt({ code, language = 'graphql' }: CodeExcerptProps): ReactElement {
+export function CodeExcerpt({
+  code,
+  language = 'graphql',
+  lineNumbers = false,
+}: CodeExcerptProps): ReactElement {
+  const kind = lineNumbers ? 'numbered' : 'plain';
   return (
-    <div className={codeExcerptStyles.root}>
-      <Editor language={editorLanguage[language]} value={code} readOnly plain height="auto" />
+    <div className={codeExcerptStyles.root[kind]}>
+      <Editor
+        language={editorLanguage[language]}
+        value={code}
+        readOnly
+        plain
+        lineNumbers={lineNumbers}
+        height="auto"
+      />
     </div>
   );
 }

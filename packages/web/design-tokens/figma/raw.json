@@ -3817,7 +3817,7 @@
       "collectionId": "VariableCollectionId:77:5152",
       "description": "Line height of the code text style, in px.",
       "values": {
-        "77:1": 20
+        "77:1": 18
       }
     },
     {
@@ -3827,7 +3827,7 @@
       "collectionId": "VariableCollectionId:77:5152",
       "description": "Font size of the code text style, in px.",
       "values": {
-        "77:1": 13
+        "77:1": 12
       }
     },
     {
@@ -4775,7 +4775,7 @@
     {
       "id": "S:2756be1dfb20758e9b95da2c83b5ca2acd2ce855,",
       "name": "code",
-      "description": "Code blocks. JetBrains Mono 13/20.",
+      "description": "Code blocks. JetBrains Mono 12/18.",
       "fontName": {
         "family": "JetBrains Mono",
         "style": "Regular",
@@ -4783,10 +4783,10 @@
           "wght": 400
         }
       },
-      "fontSize": 13,
+      "fontSize": 12,
       "lineHeight": {
         "unit": "PIXELS",
-        "value": 20
+        "value": 18
       },
       "letterSpacing": {
         "unit": "PERCENT",

@@ -244,6 +244,7 @@ export function Trace({
                 state={loading ? 'loading' : 'populated'}
                 body={page.operation.body}
                 meta={loading ? undefined : page.operation.hash}
+                lineNumbers
                 labels={{ ...dataBlockLabels(text.operation), title: text.operation }}
               />
             </Stack>

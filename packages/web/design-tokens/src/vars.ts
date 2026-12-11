@@ -634,7 +634,7 @@ export const typography = {
     fontWeight: 'var(--hc-type-body-strong-weight)',
     lineHeight: 'var(--hc-type-body-strong-line-height)',
   },
-  /** Code blocks. JetBrains Mono 13/20. */
+  /** Code blocks. JetBrains Mono 12/18. */
   code: {
     fontFamily: 'var(--hc-font-mono)',
     fontSize: 'var(--hc-type-code-size)',

@@ -3,7 +3,7 @@ import type { GraphQLSchema } from 'graphql';
 import type { Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { scope } from '../../../theme/scope';
-import { plain as plainSetup } from './codemirror/theme';
+import { plainNumbered, plain as plainSetup } from './codemirror/theme';
 import type { EditorLanguage } from './codemirror/types';
 import { useCodemirror } from './hooks/use-codemirror';
 import { editorStyles } from './editor.css';
@@ -38,6 +38,8 @@ export type EditorProps = {
    * long lines wrap. For a few lines to read inside a host's own frame.
    */
   plain?: boolean;
+  /** With `plain`, keeps the line numbers beside the text. */
+  lineNumbers?: boolean;
   /** Names the editor for assistive technology. */
   label?: string;
 };
@@ -57,15 +59,16 @@ export const Editor = ({
   frame,
   height,
   plain = false,
+  lineNumbers = false,
   label,
 }: EditorProps) => {
   const allExtensions = useMemo(
     () => [
-      plain ? plainSetup : [],
+      plain ? (lineNumbers ? plainNumbered : plainSetup) : [],
       label === undefined ? [] : EditorView.contentAttributes.of({ 'aria-label': label }),
       extensions ?? [],
     ],
-    [plain, label, extensions],
+    [plain, lineNumbers, label, extensions],
   );
   const containerRef = useCodemirror({
     value,

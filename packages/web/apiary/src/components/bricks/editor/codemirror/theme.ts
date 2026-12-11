@@ -90,3 +90,22 @@ const plainTheme = EditorView.theme({
 
 /** Just the text: no gutters, no active line, no padding of its own, and long lines wrap. */
 export const plain = [plainTheme, EditorView.lineWrapping];
+
+const numberedTheme = EditorView.theme({
+  '.cm-foldGutter': { display: 'none' },
+  '.cm-gutters': { backgroundColor: 'transparent' },
+  // Doubled up to win over the editor theme's active line.
+  '&.cm-editor .cm-activeLine': { backgroundColor: 'transparent' },
+  '&.cm-editor .cm-activeLineGutter': {
+    color: vars.text.tertiary,
+    backgroundColor: 'transparent',
+  },
+  '.cm-content': { padding: 0 },
+  '.cm-line': { padding: `0 ${vars.space[3.5]} 0 ${vars.space[3]}` },
+  '.cm-lineNumbers .cm-gutterElement': { minWidth: '2.5rem', padding: 0 },
+  // The SDL viewer's row.
+  '.cm-line, .cm-gutterElement': { lineHeight: '26px' },
+});
+
+/** The plain text with its line numbers kept, on the SDL viewer's rows. */
+export const plainNumbered = [numberedTheme, EditorView.lineWrapping];

@@ -34,7 +34,6 @@ is and whether the app rules would let it be retired. Rules, on `PageArticle`, i
 - The headline counts the drawn deployments and doesn't follow the filters.
 - On Deployment, Figma draws ten operations and only checkout's whole document. The other documents,
   the fields each one reads and every operation past the tenth are invented.
-- An open row's document has no line numbers. Figma draws them.
 - Figma draws the Filter button and one chip of each kind, but no menu or panels. Field and
   Operation are typed texts.
 - Figma draws five deployments. Any other one gets its headline, facts and answer from its row in

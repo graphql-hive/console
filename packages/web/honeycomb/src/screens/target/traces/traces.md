@@ -29,6 +29,5 @@ attributes.
 - On Trace, couldn't load is a danger Banner with Retry. Figma draws the attributes of one span and
   none of the spans a closed call hides: the other spans' attributes and IDs, and the spans behind
   the counts, are invented.
-- The Operation block is the Insights one, a `CodeExcerpt` with no line numbers. Figma numbers the
-  lines.
+- The Operation block is the Insights one with `lineNumbers` on.
 - More from checkout is the alert page's links block.

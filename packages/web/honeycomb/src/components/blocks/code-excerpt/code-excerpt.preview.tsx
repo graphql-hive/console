@@ -13,11 +13,16 @@ export const Playground = createPreview({
       default: 'type',
     },
     width: { type: 'radio', options: ['s', 'm'], default: 'm' },
+    lineNumbers: { type: 'boolean', default: false },
   }),
   render: values => (
     <div className={blockPreviewStyles.page}>
       <div className={blockPreviewStyles.width[values.width]}>
-        <CodeExcerpt key={values.code} {...codeExcerpts[values.code]} />
+        <CodeExcerpt
+          key={`${values.code} ${values.lineNumbers}`}
+          {...codeExcerpts[values.code]}
+          lineNumbers={values.lineNumbers}
+        />
       </div>
     </div>
   ),
