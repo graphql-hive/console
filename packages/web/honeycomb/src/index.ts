@@ -857,11 +857,7 @@ export {
   type MenuTabEntry,
   type MenuTabsProps,
 } from './components/navigation/menu-tabs/menu-tabs';
-export {
-  MetricAlert,
-  type MetricAlertProps,
-  type MetricAlertSegment,
-} from './components/blocks/metric-alert/metric-alert';
+export { MetricAlert, type MetricAlertProps } from './components/blocks/metric-alert/metric-alert';
 export {
   MetricCard,
   type MetricCardProps,

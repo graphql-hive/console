@@ -1,15 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
-import { style, styleVariants } from '@vanilla-extract/css';
-
-const tones = {
-  success: vars.status.success,
-  warning: vars.status.warning,
-  danger: vars.status.danger,
-  info: vars.status.info,
-  neutral: vars.border.strong,
-};
+import { style } from '@vanilla-extract/css';
 
 export const metricAlertStyles = {
   root: style([
@@ -23,21 +15,7 @@ export const metricAlertStyles = {
     }),
   ]),
 
-  timeline: style([
-    resetStyles.box,
-    layered({ display: 'flex', alignSelf: 'stretch', gap: vars.space[0.5], height: '0.5rem' }),
-  ]),
-
-  // A stretch too short to see at its share still shows as a sliver.
-  segment: styleVariants(tones, background => [
-    resetStyles.box,
-    layered({
-      flexBasis: 0,
-      minWidth: vars.space[0.5],
-      borderRadius: vars.radius['2xs'],
-      background,
-    }),
-  ]),
+  timeline: style([resetStyles.box, layered({ alignSelf: 'stretch' })]),
 
   axis: style([
     resetStyles.box,
