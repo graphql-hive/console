@@ -850,6 +850,7 @@ describe('CDN Worker', () => {
 
   describe('use S3', () => {
     const mockAgent = new MockAgent();
+    mockAgent.disableNetConnect();
     let r2MockPool: MockPool;
     let s3MockPool: MockPool;
     const r2Endpoint = 'http://localhost:3002';
