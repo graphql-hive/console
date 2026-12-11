@@ -1594,8 +1594,32 @@ export class AppDeployments {
   async getAffectedAppDeploymentsBySchemaCoordinates(args: {
     targetId: string;
     schemaCoordinates: Array<string>;
+    withoutCoordinates: Array<AppDeploymentCoordinateWithout>;
     excludedAppDeploymentNames: Array<string> | null;
   }) {
+    const [affectedAppDeploymentsBySchemaCoordinate, affectedAppDeploymentsWithout] =
+      await Promise.all([
+        this.getAffectedAppDeploymentsByCoordinate(args),
+        this.getAffectedAppDeploymentsWithout(args),
+      ]);
+    for (const [without, affectedAppDeployments] of affectedAppDeploymentsWithout) {
+      affectedAppDeploymentsBySchemaCoordinate.set(without, affectedAppDeployments);
+    }
+    return affectedAppDeploymentsBySchemaCoordinate;
+  }
+
+  private async getAffectedAppDeploymentsByCoordinate(args: {
+    targetId: string;
+    schemaCoordinates: Array<string>;
+    excludedAppDeploymentNames: Array<string> | null;
+  }) {
+    const affectedAppDeploymentsBySchemaCoordinate: AffectAppDeploymentsBySchemaCoordinate =
+      new Map();
+
+    if (args.schemaCoordinates.length === 0) {
+      return affectedAppDeploymentsBySchemaCoordinate;
+    }
+
     const affectedAppDeploymentsQuery = cSql`
       SELECT
         "coordinate"
@@ -1606,23 +1630,7 @@ export class AppDeployments {
       PREWHERE
         "target_id" = ${args.targetId}
         AND "coordinate" IN (${cSql.longArray(args.schemaCoordinates, 'String')})
-        AND "app_deployment_id" IN (
-          SELECT
-            "app_deployment_id"
-          FROM
-            "app_deployments"
-          PREWHERE
-            target_id = ${args.targetId}
-            ${
-              args.excludedAppDeploymentNames?.length
-                ? cSql`AND "app_name" NOT IN (${cSql.array(args.excludedAppDeploymentNames, 'String')})`
-                : cSql``
-            }
-            GROUP BY
-              "app_deployment_id"
-            HAVING
-              min("is_active") = True
-          )
+        AND "app_deployment_id" IN (${activeAppDeploymentIds(args)})
       GROUP BY
         "coordinate"
         , "app_deployment_id"
@@ -1633,9 +1641,6 @@ export class AppDeployments {
       queryId: 'find_affected_app_deployments_query',
       timeout: 30_000,
     });
-
-    const affectedAppDeploymentsBySchemaCoordinate: AffectAppDeploymentsBySchemaCoordinate =
-      new Map();
 
     if (affectedAppDeploymentsResult.rows === 0) {
       return affectedAppDeploymentsBySchemaCoordinate;
@@ -1663,23 +1668,8 @@ export class AppDeployments {
     ]);
 
     data.forEach(row => {
-      const meta = metadata.get(row.appDeploymentId);
+      const meta = this.activeAppDeploymentMetadata(metadata, row.appDeploymentId);
       if (!meta) {
-        this.logger.debug(
-          'could not resolve pg app deployment for clickhouse record (appDeploymentId=%s)',
-          row.appDeploymentId,
-        );
-        return;
-      }
-      if (meta.activatedAt === null) {
-        this.logger.debug(
-          'the pg record is not activated (appDeploymentId=%s)',
-          row.appDeploymentId,
-        );
-        return;
-      }
-      if (meta.retiredAt !== null) {
-        this.logger.debug('the pg record is retired (appDeploymentId=%s)', row.appDeploymentId);
         return;
       }
 
@@ -1698,6 +1688,131 @@ export class AppDeployments {
     });
 
     return affectedAppDeploymentsBySchemaCoordinate;
+  }
+
+  private async getAffectedAppDeploymentsWithout(args: {
+    targetId: string;
+    withoutCoordinates: Array<AppDeploymentCoordinateWithout>;
+    excludedAppDeploymentNames: Array<string> | null;
+  }) {
+    const affectedAppDeploymentsByWithoutCoordinate: AffectAppDeploymentsBySchemaCoordinate =
+      new Map();
+
+    if (args.withoutCoordinates.length === 0) {
+      return affectedAppDeploymentsByWithoutCoordinate;
+    }
+
+    const withoutCoordinates = args.withoutCoordinates.map(lookup => lookup.without);
+    const coordinates = args.withoutCoordinates.map(lookup => lookup.coordinate);
+
+    // Each row joins the lookups whose coordinate or without coordinate it records, so one
+    // query attributes every document to its lookups and the HAVING runs per lookup.
+    const result = await this.clickhouse.query({
+      query: cSql`
+        SELECT
+          "withoutCoordinate"
+          , "app_deployment_id" AS "appDeploymentId"
+          , "document_hash" AS "hash"
+          , any("operation_name") AS "name"
+        FROM
+          "app_deployment_document_coordinates"
+        ARRAY JOIN
+          arrayFilter(
+            (lookupWithout, lookupCoordinate) -> "coordinate" = lookupCoordinate OR "coordinate" = lookupWithout
+            , ${cSql.longArray(withoutCoordinates, 'String')}
+            , ${cSql.longArray(coordinates, 'String')}
+          ) AS "withoutCoordinate"
+        PREWHERE
+          "target_id" = ${args.targetId}
+          AND "coordinate" IN (${cSql.longArray(Array.from(new Set([...coordinates, ...withoutCoordinates])), 'String')})
+          AND "app_deployment_id" IN (${activeAppDeploymentIds(args)})
+        GROUP BY
+          "withoutCoordinate"
+          , "app_deployment_id"
+          , "document_hash"
+        HAVING
+          countIf("coordinate" = "withoutCoordinate") = 0
+        LIMIT 5 BY "withoutCoordinate", "appDeploymentId"
+      `,
+      queryId: 'find_affected_app_deployments_without_query',
+      timeout: 30_000,
+    });
+
+    const documents = z
+      .array(
+        z.object({
+          withoutCoordinate: z.string(),
+          appDeploymentId: z.string(),
+          hash: z.string(),
+          name: z.string().transform(value => (value === '' ? null : value)),
+        }),
+      )
+      .parse(result.data);
+
+    if (documents.length === 0) {
+      return affectedAppDeploymentsByWithoutCoordinate;
+    }
+
+    const metadata = await this.getAffectedAppDeploymentsMetadata(
+      Array.from(new Set(documents.map(document => document.appDeploymentId))),
+    );
+
+    const operationsByLookup = new Map<
+      string,
+      Map<string, Array<{ hash: string; name: string | null }>>
+    >();
+    for (const document of documents) {
+      let operationsByAppDeployment = operationsByLookup.get(document.withoutCoordinate);
+      if (!operationsByAppDeployment) {
+        operationsByAppDeployment = new Map();
+        operationsByLookup.set(document.withoutCoordinate, operationsByAppDeployment);
+      }
+      let affectedOperations = operationsByAppDeployment.get(document.appDeploymentId);
+      if (!affectedOperations) {
+        affectedOperations = [];
+        operationsByAppDeployment.set(document.appDeploymentId, affectedOperations);
+      }
+      affectedOperations.push({ hash: document.hash, name: document.name });
+    }
+
+    for (const [withoutCoordinate, operationsByAppDeployment] of operationsByLookup) {
+      const affectedAppDeployments: AffectedAppDeployments = [];
+      for (const [appDeploymentId, affectedOperations] of operationsByAppDeployment) {
+        const meta = this.activeAppDeploymentMetadata(metadata, appDeploymentId);
+        if (!meta) {
+          continue;
+        }
+        affectedAppDeployments.push({ ...meta, activatedAt: meta.activatedAt, affectedOperations });
+      }
+      if (affectedAppDeployments.length) {
+        affectedAppDeploymentsByWithoutCoordinate.set(withoutCoordinate, affectedAppDeployments);
+      }
+    }
+
+    return affectedAppDeploymentsByWithoutCoordinate;
+  }
+
+  private activeAppDeploymentMetadata(
+    metadata: Awaited<ReturnType<AppDeployments['getAffectedAppDeploymentsMetadata']>>,
+    appDeploymentId: string,
+  ) {
+    const meta = metadata.get(appDeploymentId);
+    if (!meta) {
+      this.logger.debug(
+        'could not resolve pg app deployment for clickhouse record (appDeploymentId=%s)',
+        appDeploymentId,
+      );
+      return null;
+    }
+    if (meta.activatedAt === null) {
+      this.logger.debug('the pg record is not activated (appDeploymentId=%s)', appDeploymentId);
+      return null;
+    }
+    if (meta.retiredAt !== null) {
+      this.logger.debug('the pg record is retired (appDeploymentId=%s)', appDeploymentId);
+      return null;
+    }
+    return { ...meta, activatedAt: meta.activatedAt };
   }
 
   async getActiveAppDeployments(args: {
@@ -2088,3 +2203,29 @@ export type AppDeploymentRecord = z.infer<typeof AppDeploymentModel>;
 export type GraphQLDocumentRecord = z.infer<typeof GraphQLDocumentModel>;
 
 export type AffectAppDeploymentsBySchemaCoordinate = Map<string, AffectedAppDeployments>;
+
+/** Documents that contain `coordinate` but not `without`, e.g. the `!` coordinate recorded when a document sets an argument or input field. */
+export type AppDeploymentCoordinateWithout = { coordinate: string; without: string };
+
+function activeAppDeploymentIds(args: {
+  targetId: string;
+  excludedAppDeploymentNames: Array<string> | null;
+}) {
+  return cSql`
+    SELECT
+      "app_deployment_id"
+    FROM
+      "app_deployments"
+    PREWHERE
+      target_id = ${args.targetId}
+      ${
+        args.excludedAppDeploymentNames?.length
+          ? cSql`AND "app_name" NOT IN (${cSql.array(args.excludedAppDeploymentNames, 'String')})`
+          : cSql``
+      }
+      GROUP BY
+        "app_deployment_id"
+      HAVING
+        min("is_active") = True
+  `;
+}
