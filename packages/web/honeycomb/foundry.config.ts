@@ -120,6 +120,7 @@ export default defineConfig({
         { label: 'CreateProjectForm' },
         { label: 'CreateTargetForm' },
         { label: 'PromoteForm' },
+        { label: 'AlertForm' },
         { label: 'AppCommandForm' },
         { label: 'StageChangeForm' },
         { label: 'Select' },
@@ -353,12 +354,7 @@ export default defineConfig({
             },
             {
               label: 'MetricAlerts',
-              children: [
-                { label: 'History' },
-                { label: 'Rules' },
-                { label: 'Alert' },
-                { label: 'AlertForm' },
-              ],
+              children: [{ label: 'History' }, { label: 'Rules' }, { label: 'Alert' }],
             },
             { label: 'Traces', children: [{ label: 'Traces' }, { label: 'Trace' }] },
             {

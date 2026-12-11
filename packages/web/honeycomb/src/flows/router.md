@@ -98,10 +98,10 @@ can't be linked to. `startAt` sets the address it opens on.
   the app deployments it breaks, and each opens its deployment with that field as the filter.
 - A target's Settings is at `/settings`. New access token opens the project's Access tokens, and
   deleting the target lands on the project's Overview with a toast.
-- New alert on either list opens the form at `/alerts/new`, and Create alert in a saved filter's
-  menu opens it with that filter picked, as `?filter=checkout`. Create alert lands on the new
-  alert's page with a toast. Edit on an alert opens the same form at `/alerts/checkout-p95/edit`,
-  and Save or Cancel goes back to the alert.
+- New alert opens the three-step sheet over Alert rules at `/alerts/new`, and Create alert in a
+  saved filter's menu opens it with that filter picked, as `?filter=checkout`. Create alert lands on
+  the new alert's page with a toast. Edit on an alert opens the same sheet over the alert at
+  `/alerts/checkout-p95/edit`. Closing either sheet goes back to the page under it.
 - On the project's Settings, delete the project: it lands on Projects with a toast.
 - Activity, Access Tokens and the Settings pages are on Page / Article; the rest are on Page / Wide.
   Collapse the Sidebar and move between them: the content moves over on both.

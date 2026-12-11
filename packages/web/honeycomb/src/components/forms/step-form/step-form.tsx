@@ -23,6 +23,8 @@ export type StepFormProps = {
   error?: ReactNode;
   /** The form is being saved: the buttons wait. */
   busy?: boolean;
+  /** The shown step can't be left yet: Next, or the last step's button, waits. */
+  nextDisabled?: boolean;
   labels: StepFormLabels;
   onCancel: () => void;
   onBack: () => void;
@@ -43,6 +45,7 @@ export function StepForm({
   current,
   error,
   busy = false,
+  nextDisabled = false,
   labels,
   onCancel,
   onBack,
@@ -75,7 +78,7 @@ export function StepForm({
         current === 0
           ? { label: labels.cancel, variant: 'secondary', onClick: onCancel }
           : { label: labels.back, variant: 'secondary', onClick: onBack, disabled: busy },
-        { label: last ? labels.submit : labels.next, submit: true, disabled: busy },
+        { label: last ? labels.submit : labels.next, submit: true, disabled: busy || nextDisabled },
       ]}
     >
       <Steps label={labels.progress} steps={steps.map(label => ({ label }))} current={current} />

@@ -1149,3 +1149,10 @@ export {
   CompositionNews,
   type CompositionNewsProps,
 } from './components/blocks/upgrade-report/composition-news';
+export {
+  AlertForm,
+  type AlertFormLabels,
+  type AlertFormMessage,
+  type AlertFormProps,
+  type AlertFormValues,
+} from './components/forms/alert-form/alert-form';

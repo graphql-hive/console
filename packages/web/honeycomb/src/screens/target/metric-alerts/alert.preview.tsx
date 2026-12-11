@@ -29,6 +29,7 @@ import {
   type AlertPageId,
 } from '../../../fixtures/metric-alert-pages';
 import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { AlertSheet, alertSheetStates } from './alert-sheet';
 
 export const nav: NavPath = 'Screens/Target/MetricAlerts/Alert';
 
@@ -66,6 +67,10 @@ type Props = {
   /** Where the traces over the threshold are. */
   tracesLink?: FixtureLink;
   onEdit?: () => void;
+  /** Opens on the Edit sheet. With `onEditClose` the host holds it. */
+  editing?: boolean;
+  editState?: (typeof alertSheetStates)[number];
+  onEditClose?: () => void;
   /** The alert was deleted. */
   onDeleted?: () => void;
 };
@@ -101,6 +106,9 @@ export function Alert({
   range: givenRange,
   onRangeChange,
   deleting: startDeleting = false,
+  editing = false,
+  editState,
+  onEditClose,
   backLink,
   editLink,
   channelsLink,
@@ -126,6 +134,8 @@ export function Alert({
   const firing = state === 'firing' || state === 'view only' || state === 'couldn’t load';
   const [checking, setChecking] = useState(state !== 'paused');
   const [deleting, setDeleting] = useState(startDeleting);
+  const [editingOwn, setEditingOwn] = useState(editing);
+  const editOpen = onEditClose ? editing : editingOwn;
   const [busy, setBusy] = useState(false);
 
   const back = { children: text.back, href: '#', ...backLink };
@@ -235,8 +245,15 @@ export function Alert({
       {...shell}
       action={{
         label: text.edit,
-        onClick: onEdit ?? (() => undefined),
+        onClick: onEdit ?? (() => setEditingOwn(true)),
         ...editLink,
+        disabled: viewOnly,
+        disabledTitle: viewOnly ? text.viewOnly.title : undefined,
+        disabledReason: viewOnly ? text.viewOnly.reason : undefined,
+      }}
+      secondaryAction={{
+        label: text.manage.delete,
+        onClick: () => setDeleting(true),
         disabled: viewOnly,
         disabledTitle: viewOnly ? text.viewOnly.title : undefined,
         disabledReason: viewOnly ? text.viewOnly.reason : undefined,
@@ -292,7 +309,6 @@ export function Alert({
                       checking={checking}
                       onCheckingChange={setCheckingNow}
                       description={checking ? text.manage.on : text.manage.off}
-                      onDelete={() => setDeleting(true)}
                       labels={text.manage}
                     />
                   )}
@@ -337,6 +353,16 @@ export function Alert({
             labels={tableBlockLabels(text.incidents.title)}
             onRetry={retry}
           />
+          <AlertSheet
+            mode="edit"
+            open={editOpen}
+            onOpenChange={next =>
+              next ? undefined : onEditClose ? onEditClose() : setEditingOwn(false)
+            }
+            state={editState}
+            alert={alert ?? (kind === 'latency' ? 'checkout-p95' : 'traffic-halved')}
+            channelsLink={channelsLink}
+          />
           <Dialog
             open={deleting}
             alert
@@ -375,7 +401,8 @@ export function TargetAlert(values: Values): ReactElement {
 /**
  * Figma's Screen / Alert, on Page / Wide with the 301 aside: one alert's state over the range, the
  * number it watches with its threshold, and its incidents. The aside says what the alert is, where
- * it sends and where to read more, and Manage pauses or deletes it.
+ * it sends and where to read more, and Manage pauses it. Edit opens the three-step sheet and
+ * Delete confirms, both from the toolbar.
  */
 export const AlertScreen = createPreview({
   layout: 'fullscreen',
@@ -383,6 +410,8 @@ export const AlertScreen = createPreview({
     state: { type: 'select', options: states, default: 'firing' },
     kind: { type: 'radio', options: kinds, default: 'latency' },
     deleting: { type: 'boolean', default: false },
+    editing: { type: 'boolean', default: false },
+    editState: { type: 'radio', options: alertSheetStates, default: 'default' },
   }),
   render: values => <TargetAlert key={Object.values(values).join('-')} {...values} />,
 });

@@ -78,7 +78,6 @@ import { InsightsOperation } from '../screens/target/insights/operation.preview'
 import { InsightsOperations } from '../screens/target/insights/operations.preview';
 import { InsightsOverview } from '../screens/target/insights/overview.preview';
 import { SavedFilters } from '../screens/target/insights/saved-filters.preview';
-import { AlertForm } from '../screens/target/metric-alerts/alert-form.preview';
 import { Alert } from '../screens/target/metric-alerts/alert.preview';
 import { AlertHistory } from '../screens/target/metric-alerts/history.preview';
 import { AlertRules } from '../screens/target/metric-alerts/rules.preview';
@@ -1054,14 +1053,27 @@ function AlertHistoryLeaf({ at }: { at: At }): ReactElement {
   );
 }
 
-function AlertRulesLeaf({ at }: { at: At }): ReactElement {
+function AlertRulesLeaf({ at, sheet = false }: { at: At; sheet?: boolean }): ReactElement {
   const navigate = useNavigate();
   const { targetId = '' } = useParams({ strict: false });
+  // Create alert on a saved filter opens the sheet with it picked: `?filter=checkout`.
+  const filter = useRouterState({
+    select: state => (state.location.search as Search).filter,
+  });
+  const rules = alertsPages.Rules!(targetId);
   return (
     <AlertRules
       state={failedOrLoading(at)}
       alertLink={id => link(alertPath(targetId, id))}
+      sheet={sheet}
+      onSheetClose={() => void navigate({ to: rules })}
+      filter={filter === undefined ? undefined : String(filter)}
+      channelsLink={link(channelsPath)}
       onNewAlert={() => void navigate({ to: alertPath(targetId, 'new') })}
+      onCreated={name => {
+        created.name = name;
+        void navigate({ to: alertPath(targetId, 'created') });
+      }}
     />
   );
 }
@@ -1076,7 +1088,7 @@ const alertStateOf: Record<string, 'firing' | 'normal' | 'paused'> = {
 // The alert the form last created. Its page is at `/alerts/created`.
 const created = { name: '' };
 
-function AlertLeaf({ at }: { at: At }): ReactElement {
+function AlertLeaf({ at, editing = false }: { at: At; editing?: boolean }): ReactElement {
   const navigate = useNavigate();
   const { targetId = '', alertId = '' } = useParams({ strict: false });
   // The range is part of the address: `?range=24h`.
@@ -1096,6 +1108,8 @@ function AlertLeaf({ at }: { at: At }): ReactElement {
       alert={alertId}
       name={alertId === 'created' && created.name ? created.name : undefined}
       editLink={link(`${alertPath(targetId, alertId)}/edit`)}
+      editing={editing}
+      onEditClose={() => void navigate({ to: alertPath(targetId, alertId) })}
       range={range === undefined ? undefined : String(range)}
       onRangeChange={next =>
         void navigate({
@@ -1119,45 +1133,13 @@ function AlertLeaf({ at }: { at: At }): ReactElement {
   );
 }
 
+// The sheets have their own addresses, over the page they open from.
 function NewAlertLeaf({ at }: { at: At }): ReactElement {
-  const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
-  // Create alert on a saved filter opens the form with it picked: `?filter=checkout`.
-  const filter = useRouterState({
-    select: state => (state.location.search as Search).filter,
-  });
-  const rules = alertsPages.Rules!(targetId);
-  return (
-    <AlertForm
-      mode="new"
-      state={state(at, 'default', 'loading', 'couldn’t load')}
-      filter={filter === undefined ? undefined : String(filter)}
-      backLink={link(rules)}
-      channelsLink={link(channelsPath)}
-      onCancel={() => void navigate({ to: rules })}
-      onSaved={name => {
-        created.name = name;
-        void navigate({ to: alertPath(targetId, 'created') });
-      }}
-    />
-  );
+  return <AlertRulesLeaf at={at} sheet />;
 }
 
 function EditAlertLeaf({ at }: { at: At }): ReactElement {
-  const navigate = useNavigate();
-  const { targetId = '', alertId = '' } = useParams({ strict: false });
-  const back = () => void navigate({ to: alertPath(targetId, alertId) });
-  return (
-    <AlertForm
-      mode="edit"
-      state={state(at, 'default', 'loading', 'couldn’t load')}
-      alert={alertId}
-      backLink={link(alertsPages.Rules!(targetId))}
-      channelsLink={link(channelsPath)}
-      onCancel={back}
-      onSaved={back}
-    />
-  );
+  return <AlertLeaf at={at} editing />;
 }
 
 function SavedFiltersLeaf({ at }: { at: At }): ReactElement {

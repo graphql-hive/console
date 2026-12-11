@@ -571,7 +571,7 @@ export const alertPageText = {
     checking: 'Checking',
     on: 'Turn off to pause. A paused alert isn’t checked and sends nothing.',
     off: 'Off. Turn on to check it again.',
-    delete: 'Delete alert',
+    delete: 'Delete',
     pausedToast: (name: string) => `Paused “${name}”`,
     resumedToast: (name: string) => `Checking “${name}” again`,
   },

@@ -1,6 +1,8 @@
 import type { AlertMessageProps } from '../components/blocks/metric-alerts/alert-message';
 import type { AlertChannel } from '../components/blocks/metric-alerts/alert-sends-to';
 import type { TimeSeriesSeriesProps } from '../components/data/time-series/time-series';
+import type { AlertFormValues } from '../components/forms/alert-form/alert-form';
+import type { ReviewRowEntry } from '../components/forms/review-rows/review-rows';
 import { latencyChart, requestsChart } from './insights-charts';
 import { alertLimit, alertPageText, type AlertPageId } from './metric-alert-pages';
 
@@ -66,6 +68,8 @@ export const alertFormChannels: AlertChannel[] = [
   { id: 'platform-team', name: 'Platform team', kind: 'Microsoft Teams' },
 ];
 
+export type { AlertFormValues };
+
 export type AlertFormChannelKind = 'slack' | 'teams' | 'discord' | 'webhook';
 
 /** What each channel is, for the message the form previews. */
@@ -74,18 +78,6 @@ export const alertFormChannelKinds: Record<string, AlertFormChannelKind> = {
   'on-call': 'webhook',
   'mobile-team': 'discord',
   'platform-team': 'teams',
-};
-
-export type AlertFormValues = {
-  metric: string;
-  on: string;
-  direction: string;
-  value: string;
-  window: string;
-  hold: string;
-  channels: string[];
-  name: string;
-  severity: AlertMessageProps['severity'];
 };
 
 const checkout: AlertFormValues = {
@@ -144,6 +136,11 @@ export const alertFormText = {
     failed: (name: string) => `“${name}” couldn’t be saved. Try again.`,
   },
   cancel: 'Cancel',
+  steps: ['Condition', 'Channels', 'Name and review'],
+  progress: 'Progress',
+  backStep: 'Back',
+  next: 'Next',
+  review: { watches: 'Watches', fires: 'Fires when it', sends: 'Sends to', nobody: 'Nobody yet' },
   limit: {
     title: `All ${alertLimit} alerts are used.`,
     lede: `A target can have ${alertLimit} alerts. Delete one to add another.`,
@@ -183,7 +180,7 @@ export const alertFormText = {
   naming: { title: 'Name and severity', name: 'Name', severity: 'Severity' },
   range: 'Range',
   message: {
-    title: 'What they’ll get',
+    title: 'Message preview',
     kind: 'Channel type',
     kinds: [
       { value: 'slack', label: 'Slack' },
@@ -496,4 +493,37 @@ export const alertFormChart = (
             },
     },
   };
+};
+
+/** The last step's summary of the first two. */
+export const alertFormReview = (values: AlertFormValues): ReviewRowEntry[] => {
+  const unit = changes(values)
+    ? '%'
+    : values.metric.startsWith('p')
+      ? ' ms'
+      : values.metric === 'error-rate'
+        ? '%'
+        : ' requests';
+  const names = alertFormChannels
+    .filter(channel => values.channels.includes(channel.id))
+    .map(channel => channel.name);
+  return [
+    {
+      label: text.review.watches,
+      value: `${labelOf(alertFormMetrics, values.metric)} on ${
+        values.on === 'all' ? 'all operations' : labelOf(alertFormFilters, values.on)
+      }`,
+    },
+    {
+      label: text.review.fires,
+      value: `${labelOf(alertFormDirections, values.direction)} ${values.value}${unit} over ${labelOf(
+        alertFormWindows,
+        values.window,
+      )}, for at least ${values.hold}`,
+    },
+    {
+      label: text.review.sends,
+      value: names.length > 0 ? names.join(', ') : text.review.nobody,
+    },
+  ];
 };

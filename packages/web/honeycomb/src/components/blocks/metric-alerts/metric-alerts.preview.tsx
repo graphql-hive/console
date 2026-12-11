@@ -53,7 +53,6 @@ function Manage(): ReactElement {
       checking={checking}
       onCheckingChange={setChecking}
       description={checking ? text.manage.on : text.manage.off}
-      onDelete={() => {}}
       labels={text.manage}
     />
   );
