@@ -16,7 +16,7 @@ export type CodeExcerptProps = {
 
 /**
  * Figma's CodeExcerpt: a few lines of GraphQL or JSON to read, in Apiary's
- * read-only editor. No editing. Figma draws the numbered kind by hand, from the SDL viewer's lines.
+ * read-only editor. No editing.
  */
 export function CodeExcerpt({
   code,
