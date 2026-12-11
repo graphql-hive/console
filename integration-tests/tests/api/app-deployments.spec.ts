@@ -3700,7 +3700,7 @@ test('breaking changes show only deployments affected by their specific coordina
               }
 
               input CreateOrderInput {
-                quantity: Int
+                quantity: Int!
                 note: String!
               }
             `,
@@ -3755,7 +3755,7 @@ test('breaking changes show only deployments affected by their specific coordina
     schemaCheckData!.rawBody.data?.target?.schemaCheck?.breakingSchemaChanges?.edges;
 
   expect(breakingChanges).toBeDefined();
-  expect(breakingChanges!.length).toBe(3);
+  expect(breakingChanges!.length).toBe(4);
 
   const helloRemoval = breakingChanges!.find((edge: { node: { message: string } }) =>
     edge.node.message.includes('hello'),
@@ -3799,6 +3799,12 @@ test('breaking changes show only deployments affected by their specific coordina
       (edge: { node: { hash: string } }) => edge.node.hash,
     ),
   ).toEqual(['app-b-order-without-note-hash']);
+
+  // Making quantity required in the same check affects nothing: both documents provide it
+  const quantityRequired = breakingChanges!.find((edge: { node: { message: string } }) =>
+    edge.node.message.includes('CreateOrderInput.quantity'),
+  );
+  expect(quantityRequired?.node.affectedAppDeployments?.edges).toEqual([]);
 });
 
 test('retired app deployments are excluded from affected deployments', async () => {
