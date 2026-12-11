@@ -153,7 +153,6 @@ export default defineConfig({
         { label: 'Legend' },
         { label: 'ChartParts' },
         { label: 'TimeSeries' },
-        { label: 'CoordinateUsagePanel' },
         { label: 'CompositionErrors' },
         { label: 'SchemaDiff' },
         { label: 'SchemaChanges' },

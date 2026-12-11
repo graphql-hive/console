@@ -697,12 +697,6 @@ export {
 } from './components/navigation/context-button/context-button';
 export { ControlsRow, type ControlsRowProps } from './components/layouts/controls-row/controls-row';
 export {
-  CoordinateUsagePanel,
-  type CoordinateUsage as CoordinateUsagePanelEntry,
-  type CoordinateUsagePanelLabels,
-  type CoordinateUsagePanelProps,
-} from './components/data/coordinate-usage-panel/coordinate-usage-panel';
-export {
   CountSummary,
   type CountSummaryProps,
 } from './components/blocks/count-summary/count-summary';
