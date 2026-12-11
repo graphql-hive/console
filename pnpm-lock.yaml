@@ -371,7 +371,7 @@ importers:
         version: 5.0.0(graphql@17.1.0)
       '@graphql-inspector/cli':
         specifier: 8.0.1
-        version: 8.0.1(@types/node@26.6.6)(graphql@17.1.0)(pino@10.3.0)
+        version: 8.0.1(@types/node@26.6.6)(graphql@17.1.0)
       '@graphql-inspector/core':
         specifier: 'catalog:'
         version: 9.1.0(graphql@17.1.0)
@@ -754,6 +754,9 @@ importers:
       '@graphql-hive/core':
         specifier: 'workspace:'
         version: link:../core/dist
+      '@graphql-hive/federation-composition-wasm':
+        specifier: 0.1.5
+        version: 0.1.5
       '@graphql-inspector/core':
         specifier: ^9.1.0
         version: 9.1.0(graphql@17.1.0)
@@ -787,9 +790,6 @@ importers:
       '@oclif/plugin-update':
         specifier: 5.0.10
         version: 5.0.10
-      '@theguild/federation-composition':
-        specifier: 0.27.3
-        version: 0.27.3(graphql@17.1.0)
       cli-table3:
         specifier: 0.6.5
         version: 0.6.5
@@ -16779,7 +16779,7 @@ snapshots:
       - '@graphql-inspector/loaders'
       - yargs
 
-  '@graphql-inspector/cli@8.0.1(@types/node@26.6.6)(graphql@17.1.0)(pino@10.3.0)':
+  '@graphql-inspector/cli@8.0.1(@types/node@26.6.6)(graphql@17.1.0)':
     dependencies:
       '@babel/core': 7.29.7
       '@graphql-inspector/audit-command': 7.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(@graphql-inspector/loaders@6.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(graphql@17.1.0))(graphql@17.1.0)(yargs@17.7.3)
@@ -16795,7 +16795,7 @@ snapshots:
       '@graphql-inspector/introspect-command': 7.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(@graphql-inspector/loaders@6.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(graphql@17.1.0))(graphql@17.1.0)(yargs@17.7.3)
       '@graphql-inspector/json-loader': 7.0.0(graphql@17.1.0)
       '@graphql-inspector/loaders': 6.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(graphql@17.1.0)
-      '@graphql-inspector/serve-command': 7.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(@graphql-inspector/loaders@6.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(graphql@17.1.0))(graphql@17.1.0)(pino@10.3.0)(yargs@17.7.3)
+      '@graphql-inspector/serve-command': 7.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(@graphql-inspector/loaders@6.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(graphql@17.1.0))(graphql@17.1.0)(yargs@17.7.3)
       '@graphql-inspector/similar-command': 7.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(@graphql-inspector/loaders@6.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(graphql@17.1.0))(graphql@17.1.0)(yargs@17.7.3)
       '@graphql-inspector/url-loader': 7.0.0(@types/node@26.6.6)(graphql@17.1.0)
       '@graphql-inspector/validate-command': 7.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(@graphql-inspector/loaders@6.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(graphql@17.1.0))(graphql@17.1.0)(yargs@17.7.3)
@@ -16943,7 +16943,7 @@ snapshots:
       graphql: 17.1.0
       tslib: 2.6.2
 
-  '@graphql-inspector/serve-command@7.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(@graphql-inspector/loaders@6.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(graphql@17.1.0))(graphql@17.1.0)(pino@10.3.0)(yargs@17.7.3)':
+  '@graphql-inspector/serve-command@7.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(@graphql-inspector/loaders@6.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(graphql@17.1.0))(graphql@17.1.0)(yargs@17.7.3)':
     dependencies:
       '@graphql-inspector/commands': 8.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(@graphql-inspector/loaders@6.0.0(@graphql-inspector/config@6.0.0(graphql@17.1.0))(graphql@17.1.0))(graphql@17.1.0)(yargs@17.7.3)
       '@graphql-inspector/logger': 7.0.0
