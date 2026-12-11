@@ -8,6 +8,9 @@ export const sentryIgnoreErrors: Array<string | RegExp> = [
   // Suppress specific monaco editor internal errors
   "Failed to execute 'setStart' on 'Range'",
   "Failed to execute 'setEnd' on 'Range'",
+  // Firefox's wording of the same two errors
+  'Range.setStart: Argument 1 is not an object',
+  'Range.setEnd: Argument 1 is not an object',
   /TextModel got disposed/,
   // Monaco's Safari clipboard workaround cancels its pending DeferredPromise on every
   // click/keydown without a rejection handler, surfacing as an unhandled "Canceled" rejection.
