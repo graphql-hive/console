@@ -340,7 +340,7 @@ export const tracesChart = (share?: number): TimeSeriesSeriesProps => ({
       : [
           {
             label: 'Filtered out',
-            color: 'other' as const,
+            color: 'track' as const,
             values: ok.map((height, bar) => counts([height + failed[bar]!], 1 - share)[0]!),
           },
         ]),

@@ -8,6 +8,7 @@ const fills = {
   danger: vars.status.danger,
   muted: vars.text.tertiary,
   other: vars.border.strong,
+  track: vars.bg.track,
   neutral: vars.text.secondary,
   warning: vars.status.warning,
   info: vars.status.info,

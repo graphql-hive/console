@@ -9,6 +9,8 @@ const colors = {
   muted: vars.text.tertiary,
   /** Everything past the sixth series, grouped. */
   other: vars.border.strong,
+  /** What a filter leaves out, behind what it keeps. */
+  track: vars.bg.track,
   /** A limit, and a threshold an alert watches. */
   neutral: vars.text.secondary,
   warning: vars.status.warning,
