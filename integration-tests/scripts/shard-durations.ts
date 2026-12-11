@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
@@ -30,7 +30,11 @@ let updated = 0;
 for (const report of reports) {
   const { testResults }: VitestJsonReport = JSON.parse(readFileSync(report, 'utf-8'));
   for (const file of testResults) {
-    const key = relative(root, file.name).split('\\').join('/');
+    // CI reports carry the runner's absolute paths, so cut the key at the package directory.
+    const key = file.name
+      .split('\\')
+      .join('/')
+      .replace(/^.*\/integration-tests\//, '');
     durations[key] = Math.round((file.endTime - file.startTime) / 100) / 10;
     updated++;
   }

@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shardIndex: [1, 2]
+        shardIndex: [1, 2, 3]
 
     env:
       DOCKER_REGISTRY: ${{ inputs.registry }}/${{ inputs.imageName }}/
@@ -89,13 +89,23 @@ jobs:
             up -d --wait
           wait "$playwright_install"
 
-      # Playwright splits the shards by test count and keeps each serial spec file on one shard
-      # (app.spec.ts, oidc.spec.ts and usage.spec.ts), so the OIDC chain bounds the shard time.
+      # Split by spec file, not by test count: each serial file (app, usage and the two OIDC files)
+      # must stay on one runner, and the two OIDC files must not share a runner because concurrent
+      # OIDC logins in one Playwright process hang at browser teardown. The patterns match the spec
+      # file name in the test title; anything not matched by the first two shards runs on the third.
       - name: playwright
         timeout-minutes: 20
-        run: pnpm test:e2e --shard=${{ matrix.shardIndex }}/2
         env:
           CI: true
+          SHARD_INDEX: ${{ matrix.shardIndex }}
+          SHARD_1_SPECS: 'usage\.spec\.ts|laboratory-collections\.spec\.ts|laboratory-tabs\.spec\.ts|checks\.spec\.ts'
+          SHARD_2_SPECS: 'oidc-login\.spec\.ts|app\.spec\.ts|navigation\.spec\.ts'
+        run: |
+          case "$SHARD_INDEX" in
+            1) pnpm test:e2e --grep "$SHARD_1_SPECS" ;;
+            2) pnpm test:e2e --grep "$SHARD_2_SPECS" ;;
+            *) pnpm test:e2e --grep-invert "$SHARD_1_SPECS|$SHARD_2_SPECS" ;;
+          esac
 
       - name: troubleshoot containers
         if: ${{ failure() }}

@@ -1,76 +1,17 @@
-import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures';
 import { getUserData } from '../helpers/data';
+import { expectOrganizationHome } from '../helpers/organization';
 
 test.describe.configure({ mode: 'serial' });
 
-async function expectOrganizationHome(page: Page, slug: string) {
-  await page.waitForURL(new RegExp(`/${slug}(?:$|[/?#])`));
-  await expect(page.getByText(slug).first()).toBeVisible();
-}
-
 test.describe('oidc', () => {
-  test('oidc login for organization via link', async ({ page, seed, auth, oidc }) => {
-    const { accessToken, refreshToken, slug } = await seed.seedOrg();
-    await auth.useSession({ refreshToken, accessToken });
-    await page.goto(`/${slug}`, { waitUntil: 'domcontentloaded' });
-
-    const { loginUrl } = await oidc.createIntegration();
-    await page.goto('/logout', { waitUntil: 'commit' });
-    await auth.clearSession();
-    await page.goto(loginUrl, { waitUntil: 'domcontentloaded' });
-
-    await oidc.loginWithMockUser({ username: 'test-user', email: 'sam.tailor@gmail.com' });
-    await expectOrganizationHome(page, slug);
-  });
-
-  test('oidc login with organization slug input', async ({ page, seed, auth, oidc }) => {
-    const { accessToken, refreshToken, slug } = await seed.seedOrg();
-    await auth.useSession({ refreshToken, accessToken });
-    await page.goto(`/${slug}`, { waitUntil: 'domcontentloaded' });
-
-    await oidc.createIntegration();
-    await oidc.startSlugLogin(slug);
-
-    await oidc.loginWithMockUser({ username: 'test-user', email: 'sam.tailor@gmail.com' });
-    await expectOrganizationHome(page, slug);
-  });
-
-  test('first time oidc login of non-admin user', async ({ page, seed, auth, oidc }) => {
-    const { accessToken, refreshToken, slug } = await seed.seedOrg();
-    await auth.useSession({ refreshToken, accessToken });
-    await page.goto(`/${slug}`, { waitUntil: 'domcontentloaded' });
-
-    await oidc.createIntegration();
-    await oidc.startSlugLogin(slug);
-
-    await oidc.loginWithMockUser({ username: 'test-user-2', email: 'tom.sailor@gmail.com' });
-    await expectOrganizationHome(page, slug);
-  });
-
-  test('default member role for first time oidc login', async ({ page, seed, auth, oidc }) => {
-    const { accessToken, refreshToken, slug } = await seed.seedOrg();
-    await auth.useSession({ refreshToken, accessToken });
-    await page.goto(`/${slug}`, { waitUntil: 'domcontentloaded' });
-
-    await oidc.createIntegration();
-    await page.locator('[data-testid="role-selector-trigger"]').click();
-    await page.locator('[data-testid="role-selector-item"]').getByText('Admin').click();
-
-    await oidc.startSlugLogin(slug);
-    await oidc.loginWithMockUser({ username: 'test-user-2', email: 'tom.sailor@gmail.com' });
-
-    await expectOrganizationHome(page, slug);
-    await expect(page.getByRole('link', { name: 'Members' })).toBeVisible();
-  });
-
   test('oidc account linking with existing emailpassword user', async ({
     page,
     seed,
     auth,
     oidc,
   }) => {
-    const email = 'hive.bro@buzzcheck.dev';
+    const email = 'hive.sis@gmail.com';
     await seed.purgeUserByEmail(email);
 
     const { accessToken, refreshToken, slug } = await seed.seedOrg();
@@ -104,7 +45,7 @@ test.describe('oidc', () => {
 
     const oidcLoginStartedAt = Date.now();
     await oidc.startSlugLogin(slug);
-    await oidc.loginWithMockUser({ username: 'test-user-3', email, since: oidcLoginStartedAt });
+    await oidc.loginWithMockUser({ username: 'test-user-6', email, since: oidcLoginStartedAt });
     await expectOrganizationHome(page, slug);
 
     await page.goto('/logout', { waitUntil: 'commit' });
@@ -136,7 +77,7 @@ test.describe('oidc', () => {
       ).toBeVisible();
 
       await oidc.startSlugLogin(slug);
-      await oidc.loginWithMockUser({ username: 'test-user-2', verifyEmail: false });
+      await oidc.loginWithMockUser({ username: 'test-user-7', verifyEmail: false });
 
       await expect(page.locator(`a[href="/${slug}"]`)).not.toBeVisible();
       await expect(page.getByText('Sign in not allowed.')).toBeVisible();
@@ -152,20 +93,20 @@ test.describe('oidc', () => {
         waitUntil: 'domcontentloaded',
       });
       await page.locator('button[data-testid="send-invite-trigger"]').click();
-      await page.locator('input[name="email"]').fill('tom.sailor@gmail.com');
+      await page.locator('input[name="email"]').fill('lee.sailor@gmail.com');
       await page.locator('button[data-testid="role-selector-trigger"]').click();
       await page.locator('[data-testid="role-selector-item"]').getByText('Admin').click();
       await page.locator('button[type="submit"]').click();
-      await expect(page.locator('.container table')).toContainText('tom.sailor@gmail.com');
+      await expect(page.locator('.container table')).toContainText('lee.sailor@gmail.com');
 
       await oidc.startSlugLogin(slug);
-      await oidc.loginWithMockUser({ username: 'test-user-2', email: 'tom.sailor@gmail.com' });
+      await oidc.loginWithMockUser({ username: 'test-user-8', email: 'lee.sailor@gmail.com' });
 
       await expectOrganizationHome(page, slug);
       await expect(page.getByText('not invited')).not.toBeVisible();
 
       await page.goto(`/${slug}/view/members`, { waitUntil: 'domcontentloaded' });
-      await expect(page.locator('tr').filter({ hasText: 'tom.sailor@gmail.com' })).toContainText(
+      await expect(page.locator('tr').filter({ hasText: 'lee.sailor@gmail.com' })).toContainText(
         'Admin',
       );
     });

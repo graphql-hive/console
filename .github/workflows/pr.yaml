@@ -31,7 +31,6 @@ jobs:
   build:
     name: build
     uses: ./.github/workflows/build-and-dockerize.yaml
-    needs: changeset-version
     with:
       dockerize: true
       # Fork and Dependabot PRs get a read-only GITHUB_TOKEN and must not be able to write to the
@@ -44,8 +43,24 @@ jobs:
       targets: 'build'
       uploadJavaScriptArtifacts: true
       uploadIntegrationTestArtifacts: true
-      latestVersion: ${{ needs.changeset-version.outputs.version }}
+      publishDockerManifest: false
     secrets: inherit
+
+  # Merges the per-platform images into the multi-arch tags. It runs beside the tests, which pull
+  # the linux/amd64 image by its platform tag, so neither the version lookup nor the manifest
+  # publication delays them.
+  publish-docker-manifest:
+    name: build
+    needs: [build, changeset-version]
+    if:
+      ${{ !github.event.pull_request.head.repo.fork && github.event.pull_request.user.login !=
+      'dependabot[bot]' }}
+    uses: ./.github/workflows/publish-docker-manifest.yaml
+    with:
+      imageTag: ${{ github.event.pull_request.head.sha }}
+      targets: 'build'
+      publishLatest: false
+      latestVersion: ${{ needs.changeset-version.outputs.version }}
 
   # Run db migrations tests
   db-migration-tests:
@@ -66,7 +81,11 @@ jobs:
       stripeTestPublicKey: ${{ secrets.TEST_STRIPE_PUBLIC_KEY }}
       stripeTestSecretKey: ${{ secrets.TEST_STRIPE_SECRET_KEY }}
     with:
-      imageTag: ${{ github.event.pull_request.head.sha }}
+      # Pushed images carry a platform suffix until the manifest job merges them; images loaded from
+      # the artifact carry the plain tag.
+      imageTag:
+        ${{ github.event.pull_request.head.sha }}${{ (!github.event.pull_request.head.repo.fork &&
+        github.event.pull_request.user.login != 'dependabot[bot]') && '-amd64' || '' }}
       loadImagesFromArtifact:
         ${{ github.event.pull_request.head.repo.fork || github.event.pull_request.user.login ==
         'dependabot[bot]' }}
@@ -77,7 +96,11 @@ jobs:
     needs: build
     uses: ./.github/workflows/tests-e2e.yaml
     with:
-      imageTag: ${{ github.event.pull_request.head.sha }}
+      # Pushed images carry a platform suffix until the manifest job merges them; images loaded from
+      # the artifact carry the plain tag.
+      imageTag:
+        ${{ github.event.pull_request.head.sha }}${{ (!github.event.pull_request.head.repo.fork &&
+        github.event.pull_request.user.login != 'dependabot[bot]') && '-amd64' || '' }}
       loadImagesFromArtifact:
         ${{ github.event.pull_request.head.repo.fork || github.event.pull_request.user.login ==
         'dependabot[bot]' }}

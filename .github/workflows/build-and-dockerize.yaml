@@ -35,8 +35,8 @@ on:
       latestVersion:
         description:
           The version of the project being built. Does not include "alpha" or other suffixes. E.g.
-          1.0.1
-        required: true
+          1.0.1. Only the manifest and CDN release jobs need it.
+        default: ''
         type: string
       publishSourceMaps:
         default: false
@@ -50,6 +50,12 @@ on:
           bundles mounted into the test containers) as the "integration-test-dist" workflow
           artifact, so the shards do not rebuild the monorepo.
         default: false
+        type: boolean
+      publishDockerManifest:
+        description:
+          Publish the multi-arch manifests once both platform images are pushed. pr.yaml turns this
+          off and publishes them in a job of its own, beside the tests.
+        default: true
         type: boolean
 
 jobs:
@@ -321,22 +327,6 @@ jobs:
           # already gzipped
           compression-level: 0
 
-      - name: docker details pr comment
-        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
-        if:
-          ${{ inputs.dockerize && inputs.pushImages && github.event_name == 'pull_request' &&
-          inputs.publishPrComment }}
-        with:
-          header: ${{ github.workflow }}
-          message: |
-            🐋 This PR was built and pushed to the following [Docker images](https://github.com/orgs/graphql-hive/packages?ecosystem=container&repo_name=console):
-
-            **Targets**: `${{ inputs.targets }}`
-
-            **Platforms**: `${{ matrix.platform }}`
-
-            **Image Tags**: `${{ inputs.latestVersion }}-${{ inputs.publishLatest == false && 'alpha-' || '' }}${{ steps.git_hash.outputs.sha_short }}`, `${{ steps.git_hash.outputs.sha_short }}`, `${{ inputs.imageTag }}`
-
       # The bundles are platform-independent and their debug ids are content-derived, so one
       # leg's upload covers both images; running it per leg only doubled the API calls.
       - name: upload sourcemaps to Sentry
@@ -372,129 +362,21 @@ jobs:
             hive-cdn-aws-lambda.zip \
             --clobber
 
+  # Callers that test against the per-platform images publish the manifests in a job of their own,
+  # beside the tests (see pr.yaml); everyone else gets them here.
   publish_docker_manifest:
     needs: build-and-dockerize
-    runs-on: ubuntu-22.04
-    if: ${{ inputs.dockerize && inputs.pushImages }}
-    name: publish multiarch manifest
+    if: ${{ inputs.dockerize && inputs.pushImages && inputs.publishDockerManifest }}
     permissions:
       contents: read
       packages: write
-    steps:
-      - name: checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
-        with:
-          persist-credentials: false
-          fetch-depth: 2
-
-      - name: configure Docker Node.js image tag
-        id: node-version-tag
-        run: echo "value=:$(< .node-version)-trixie-slim" >> "$GITHUB_OUTPUT"
-
-      - name: configure docker buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      - name: login to docker registry
-        if: ${{ inputs.dockerize }}
-        uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772 # v3
-        with:
-          registry: ${{ inputs.registry }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: 'publish docker multiarch manifest (tag: ${{ inputs.imageTag }})'
-        env:
-          TARGETS: ${{ inputs.targets }}
-          REGISTRY: ${{ inputs.registry }}
-          IMAGE_NAME: ${{ inputs.imageName }}
-          IMAGE_TAG: ${{ inputs.imageTag }}
-          NODE_VERSION_TAG: ${{ steps.node-version-tag.outputs.value }}
-        run: |
-          targets=$(docker buildx bake -f docker/docker.hcl --print "$TARGETS" | jq -r '.group."'"$TARGETS"'".targets[]')
-
-          for target in $targets
-          do
-              echo "publishing multi-arch manifest for $target"
-              image_name="$REGISTRY/$IMAGE_NAME/$target:$IMAGE_TAG"
-              echo "image name: $image_name"
-
-              docker manifest create $image_name --amend "$image_name-arm64" --amend "$image_name-amd64"
-              docker manifest push $image_name
-          done
-
-      - name: docker image short sha
-        id: git_hash
-        run: |
-          # if in a PR, use the PR SHA; otherwise, use the commit SHA
-          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-              FULL_PR_SHA=${{ github.event.pull_request.head.sha }}
-              echo "sha_short=${FULL_PR_SHA:0:7}" >> $GITHUB_OUTPUT
-          else
-              echo "sha_short=${GITHUB_SHA:0:7}" >> $GITHUB_OUTPUT
-          fi
-
-      - name: 'publish docker multiarch manifest (tag: ${{ steps.git_hash.outputs.sha_short }})'
-        env:
-          TARGETS: ${{ inputs.targets }}
-          REGISTRY: ${{ inputs.registry }}
-          IMAGE_NAME: ${{ inputs.imageName }}
-          IMAGE_TAG: ${{ steps.git_hash.outputs.sha_short }}
-          NODE_VERSION_TAG: ${{ steps.node-version-tag.outputs.value }}
-        run: |
-          targets=$(docker buildx bake -f docker/docker.hcl --print "$TARGETS" | jq -r '.group."'"$TARGETS"'".targets[]')
-
-          for target in $targets
-          do
-              echo "publishing multi-arch manifest for $target"
-              image_name="$REGISTRY/$IMAGE_NAME/$target:$IMAGE_TAG"
-              echo "image name: $image_name"
-
-              docker manifest create $image_name --amend "$image_name-arm64" --amend "$image_name-amd64"
-              docker manifest push $image_name
-          done
-
-      - name:
-          publish docker multiarch manifest (tag ${{ inputs.latestVersion }}-${{
-          inputs.publishLatest == false && 'alpha-' || '' }}${{ steps.git_hash.outputs.sha_short }})
-        env:
-          TARGETS: ${{ inputs.targets }}
-          REGISTRY: ${{ inputs.registry }}
-          IMAGE_NAME: ${{ inputs.imageName }}
-          IMAGE_TAG: ${{ inputs.imageTag }}
-          SHA_SHORT: ${{ steps.git_hash.outputs.sha_short }}
-          RELEASE_STAGE: ${{ inputs.publishLatest == false && 'alpha-' || '' }}
-          LATEST_VERSION: ${{ inputs.latestVersion }}
-          NODE_VERSION_TAG: ${{ steps.node-version-tag.outputs.value }}
-        run: |
-          targets=$(docker buildx bake -f docker/docker.hcl --print "$TARGETS" | jq -r '.group."'"$TARGETS"'".targets[]')
-
-          for target in $targets
-          do
-              echo "publishing multi-arch manifest for $target"
-              image_name="$REGISTRY/$IMAGE_NAME/$target:${LATEST_VERSION}-${RELEASE_STAGE}${SHA_SHORT}"
-              base_image="$REGISTRY/$IMAGE_NAME/$target:${IMAGE_TAG}"
-              echo "image name: $image_name"
-
-              docker manifest create $image_name --amend "${base_image}-arm64" --amend "${base_image}-amd64"
-              docker manifest push $image_name
-          done
-
-      - name: 'publish docker multiarch manifest (tag: latest)'
-        if: ${{ inputs.publishLatest }}
-        env:
-          TARGETS: ${{ inputs.targets }}
-          REGISTRY: ${{ inputs.registry }}
-          IMAGE_NAME: ${{ inputs.imageName }}
-          NODE_VERSION_TAG: ${{ steps.node-version-tag.outputs.value }}
-        run: |
-          targets=$(docker buildx bake -f docker/docker.hcl --print "$TARGETS" | jq -r '.group."'"$TARGETS"'".targets[]')
-
-          for target in $targets
-          do
-              echo "publishing multi-arch manifest for $target"
-              image_name="$REGISTRY/$IMAGE_NAME/$target:latest"
-              echo "image name: $image_name"
-
-              docker manifest create $image_name --amend "$image_name-arm64" --amend "$image_name-amd64"
-              docker manifest push $image_name
-          done
+      pull-requests: write
+    uses: ./.github/workflows/publish-docker-manifest.yaml
+    with:
+      registry: ${{ inputs.registry }}
+      imageName: ${{ inputs.imageName }}
+      imageTag: ${{ inputs.imageTag }}
+      targets: ${{ inputs.targets }}
+      latestVersion: ${{ inputs.latestVersion }}
+      publishLatest: ${{ inputs.publishLatest }}
+      publishPrComment: ${{ inputs.publishPrComment }}
