@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { waitForExpectations } from 'testkit/flow';
 import { ProjectType } from 'testkit/gql/graphql';
 import { createCLI } from '../../testkit/cli';
+import { createHTTPGraphQLServer } from '../../testkit/graphql-server';
 import { initSeed } from '../../testkit/seed';
-import { createHTTPGraphQLServer } from './introspect.spec';
 
 function tmpFile(extension: string) {
   const dir = tmpdir();

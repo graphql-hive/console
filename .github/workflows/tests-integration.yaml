@@ -39,6 +39,8 @@ jobs:
             memoryLeakTest: '0'
           - shardIndex: 3
             memoryLeakTest: '0'
+          - shardIndex: 4
+            memoryLeakTest: '0'
           - shardIndex: 'memory leaks'
             memoryLeakTest: '1'
     env:
@@ -75,16 +77,7 @@ jobs:
 
       - name: configure Docker Node.js image tag
         id: node-version-tag
-        if: ${{ inputs.dockerize }}
         run: echo "value=:$(< .node-version)-trixie-slim" >> "$GITHUB_OUTPUT"
-
-      - name: setup environment
-        uses: ./.github/actions/setup
-        with:
-          actor: test-integration
-
-      - name: prepare packages
-        run: pnpm --filter integration-tests prepare:env
 
       - name: patch compose file volumes
         uses: mikefarah/yq@4839dbbf80445070a31c7a9c1055da527db2d5ee # v4.44.6
@@ -97,6 +90,31 @@ jobs:
           cmd:
             yq -i '.services.server.extra_hosts[] |= sub("host-gateway"; "172.17.0.1")'
             ./integration-tests/docker-compose.integration.yaml
+
+      # Pulls overlap with the dependency install below; "run containers" pulls whatever is left.
+      # Images loaded from the artifact are not in the registry, hence the ignored failures.
+      - name: pull container images in the background
+        env:
+          NODE_VERSION_TAG: ${{ steps.node-version-tag.outputs.value }}
+        run: |
+          nohup docker compose \
+            -f docker/docker-compose.community.yml \
+            -f ./integration-tests/docker-compose.integration.yaml \
+            --env-file ./integration-tests/.env \
+            pull --quiet --ignore-pull-failures > "$RUNNER_TEMP/compose-pull.log" 2>&1 &
+
+      - name: setup environment
+        uses: ./.github/actions/setup
+        with:
+          actor: test-integration
+
+      # The build job already built everything the shards need; see uploadIntegrationTestArtifacts
+      # in build-and-dockerize.yaml. The rest of the workspace resolves from source.
+      - name: download build output
+        uses: actions/download-artifact@87c55149d96e628cc2ef7e6fc2aab372015aec85 # v4.1.3
+        with:
+          name: integration-test-dist
+          path: packages
 
       - name: get cpu count for vitest
         id: cpu-cores
@@ -128,9 +146,19 @@ jobs:
         timeout-minutes: 30
         if: ${{ matrix.memoryLeakTest == '0' }}
         run: |
-          pnpm test:integration --shard=${{ matrix.shardIndex }}/3
+          pnpm test:integration --shard=${{ matrix.shardIndex }}/4 \
+            --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/vitest-results.json"
         env:
           VITEST_MAX_WORKERS: ${{ steps.cpu-cores.outputs.count }}
+
+      # Input for `pnpm --filter integration-tests shard-durations`; see docs/TESTING.md.
+      - name: upload test durations
+        if: ${{ always() && matrix.memoryLeakTest == '0' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integration-test-durations-${{ matrix.shardIndex }}
+          path: ${{ runner.temp }}/vitest-results.json
+          if-no-files-found: ignore
 
       - name: run mem leaks integration tests
         timeout-minutes: 30
@@ -140,6 +168,10 @@ jobs:
         env:
           VITEST_MAX_WORKERS: 1
           RUN_MEMORY_LEAKS_TESTS: '1'
+
+      - name: image pull log
+        if: ${{ failure() }}
+        run: cat "$RUNNER_TEMP/compose-pull.log"
 
       - name: log dump
         if: ${{ failure() }}

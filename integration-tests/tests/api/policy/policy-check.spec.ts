@@ -2,18 +2,7 @@ import stripAnsi from 'strip-ansi';
 import { ProjectType, RuleInstanceSeverityLevel, SchemaPolicyInput } from 'testkit/gql/graphql';
 import { prepareProject } from 'testkit/registry-models';
 import { createCLI } from '../../../testkit/cli';
-
-export const createPolicy = (level: RuleInstanceSeverityLevel): SchemaPolicyInput => ({
-  rules: [
-    {
-      ruleId: 'require-description',
-      severity: level,
-      configuration: {
-        types: true,
-      },
-    },
-  ],
-});
+import { createPolicy } from '../../../testkit/schema-policy';
 
 describe('Schema policy checks', () => {
   describe('model: composite', () => {

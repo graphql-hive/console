@@ -43,15 +43,33 @@ export function getAppBaseUrl() {
   return 'localhost:8080';
 }
 
-export async function getServiceHost(
+const serviceHosts = new Map<string, Promise<string>>();
+
+// Containers do not move while a worker runs, so one Docker API lookup per service is enough.
+export function getServiceHost(
   serviceName: KnownServices,
   servicePort: number,
   localhost = true,
 ): Promise<string> {
   if (process.env.RUN_AGAINST_LOCAL_SERVICES === '1') {
-    return `localhost:${LOCAL_SERVICES[serviceName]}`;
+    return Promise.resolve(`localhost:${LOCAL_SERVICES[serviceName]}`);
   }
 
+  const key = `${serviceName}:${servicePort}:${localhost}`;
+  let host = serviceHosts.get(key);
+  if (!host) {
+    host = lookupServiceHost(serviceName, servicePort, localhost);
+    host.catch(() => serviceHosts.delete(key));
+    serviceHosts.set(key, host);
+  }
+  return host;
+}
+
+async function lookupServiceHost(
+  serviceName: KnownServices,
+  servicePort: number,
+  localhost: boolean,
+): Promise<string> {
   const actualHost = localhost ? 'localhost' : serviceName;
   const docker = getDockerConnection();
   const containers = await docker.listContainers({

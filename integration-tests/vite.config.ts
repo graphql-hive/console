@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { relative } from 'node:path';
 import { defaultExclude, defaultInclude, defineConfig } from 'vitest/config';
+import { BaseSequencer, type TestSpecification } from 'vitest/node';
 
 const setupFiles = ['../scripts/serializer.ts', './expect.ts'];
 
@@ -16,10 +19,49 @@ const exclude = RUN_MEMORY_LEAKS_TESTS
 
 const include = RUN_MEMORY_LEAKS_TESTS ? ['tests/api/memory-leaks.spec.ts'] : defaultInclude;
 
+/**
+ * `--shard` assigns files by path hash, which left one CI shard with three times the test time of
+ * another. This packs files into shards by their last measured duration instead (longest first,
+ * into the emptiest shard); a file missing from the map counts as the median. Every shard computes
+ * the same assignment because it starts from the same sorted file list. Rebuild
+ * shard-durations.json with `pnpm shard-durations` when the balance drifts (docs/TESTING.md).
+ */
+class DurationBalancedSequencer extends BaseSequencer {
+  override async shard(files: TestSpecification[]): Promise<TestSpecification[]> {
+    const { index, count } = this.ctx.config.shard ?? { index: 1, count: 1 };
+    if (count === 1) {
+      return files;
+    }
+    const durations: Record<string, number> = JSON.parse(
+      readFileSync(new URL('./shard-durations.json', import.meta.url), 'utf-8'),
+    );
+    const known = Object.values(durations).sort((a, b) => a - b);
+    const median = known[Math.floor(known.length / 2)] ?? 1;
+    const weighted = files
+      .map(spec => ({
+        spec,
+        key: relative(this.ctx.config.root, spec.moduleId),
+        weight: durations[relative(this.ctx.config.root, spec.moduleId)] ?? median,
+      }))
+      .sort((a, b) => b.weight - a.weight || a.key.localeCompare(b.key));
+    const shards = Array.from({ length: count }, () => ({
+      load: 0,
+      specs: [] as TestSpecification[],
+    }));
+    for (const { spec, weight } of weighted) {
+      const emptiest = shards.reduce((min, shard) => (shard.load < min.load ? shard : min));
+      emptiest.load += weight;
+      emptiest.specs.push(spec);
+    }
+    return shards[index - 1].specs;
+  }
+}
+
 export default defineConfig({
   ssr: { resolve: { conditions: ['module-sync'] } },
   test: {
     globals: true,
+    sequence: { sequencer: DurationBalancedSequencer },
     alias: {
       'testkit/gql/graphql': new URL('./testkit/gql/graphql.ts', import.meta.url).pathname,
       'testkit/graphql': new URL('./testkit/graphql.ts', import.meta.url).pathname,

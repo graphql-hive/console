@@ -44,6 +44,13 @@ on:
       publishPrComment:
         default: true
         type: boolean
+      uploadIntegrationTestArtifacts:
+        description:
+          Upload the build output the integration-test shards need (CLI, SDK libraries and the
+          bundles mounted into the test containers) as the "integration-test-dist" workflow
+          artifact, so the shards do not rebuild the monorepo.
+        default: false
+        type: boolean
 
 jobs:
   build-and-dockerize:
@@ -97,6 +104,25 @@ jobs:
       - name: inject sentry debug ids into service bundles
         if: ${{ inputs.publishSourceMaps }}
         run: pnpm sourcemaps:inject
+
+      # The bundles are platform-independent, so one leg uploads them.
+      - name: upload integration test artifacts
+        if: ${{ inputs.uploadIntegrationTestArtifacts && matrix.platform == 'linux/amd64' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integration-test-dist
+          retention-days: 7
+          overwrite: true
+          path: |
+            packages/libraries/cli/dist
+            packages/libraries/cli/oclif.manifest.json
+            packages/libraries/core/dist
+            packages/libraries/yoga/dist
+            packages/libraries/apollo/dist
+            packages/libraries/gateway-plugin-console-sdk/dist
+            packages/libraries/external-composition/dist
+            packages/services/cdn-worker/dist
+            packages/services/broker-worker/dist
 
       - uses: vimtor/action-zip@5f1c4aa587ea41db1110df6a99981dbe19cee310 # v1
         name: archive javascript artifacts

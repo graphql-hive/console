@@ -63,6 +63,29 @@ To run integration tests locally, from the pre-build Docker image, follow:
 
 6. Run the tests: `pnpm --filter integration-tests test:integration`
 
+#### Rebalancing CI shards
+
+CI splits the integration specs across four shards by the per-file durations in
+`integration-tests/shard-durations.json` (see `DurationBalancedSequencer` in
+`integration-tests/vite.config.ts`). A spec missing from the file counts as the median, so new specs
+need no entry, but the balance drifts as specs grow. To rebuild the file from a recent CI run:
+
+1. Download the reports every shard uploads (any `pr` workflow run id works):
+
+   ```bash
+   gh run download RUN_ID --pattern 'integration-test-durations-*' --dir /tmp/durations
+   ```
+
+2. Rebuild the file and commit it:
+
+   ```bash
+   pnpm --filter integration-tests shard-durations /tmp/durations/*/vitest-results.json
+   ```
+
+The script also accepts a local report, for example from
+`pnpm --filter integration-tests test:integration --reporter=json --outputFile=/tmp/vitest-results.json`,
+but CI timings reflect the runner the shards actually use. Entries for deleted specs are dropped.
+
 ## E2E Tests
 
 We use [Playwright](https://playwright.dev). Root console app E2E tests live in `e2e/specs` and run

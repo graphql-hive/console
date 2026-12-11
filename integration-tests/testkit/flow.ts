@@ -96,7 +96,7 @@ export function pollFor(
     jitter?: number;
   },
 ): Promise<void> {
-  const pollFrequency = opts?.pollFrequency ?? 500;
+  const pollFrequency = opts?.pollFrequency ?? 300;
   const maxWait = opts?.maxWait ?? 15_000;
   const jitter = opts?.jitter ?? 100;
   const startTime = Date.now();
@@ -104,31 +104,26 @@ export function pollFor(
   let lastError: unknown;
 
   return new Promise((resolve, reject) => {
-    function scheduleAttempt() {
-      setTimeout(
-        async () => {
-          attempts++;
-          try {
-            if (await check()) {
-              resolve();
-              return;
-            }
-          } catch (error) {
-            lastError = error;
-          }
+    async function attempt() {
+      attempts++;
+      try {
+        if (await check()) {
+          resolve();
+          return;
+        }
+      } catch (error) {
+        lastError = error;
+      }
 
-          if (Date.now() - startTime > maxWait) {
-            reject(new PollTimeoutError(maxWait, attempts, lastError));
-            return;
-          }
+      if (Date.now() - startTime > maxWait) {
+        reject(new PollTimeoutError(maxWait, attempts, lastError));
+        return;
+      }
 
-          scheduleAttempt();
-        },
-        Math.round(pollFrequency + Math.random() * jitter),
-      );
+      setTimeout(attempt, Math.round(pollFrequency + Math.random() * jitter));
     }
 
-    scheduleAttempt();
+    void attempt();
   });
 }
 

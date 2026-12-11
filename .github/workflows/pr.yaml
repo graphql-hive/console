@@ -43,6 +43,7 @@ jobs:
       publishLatest: false
       targets: 'build'
       uploadJavaScriptArtifacts: true
+      uploadIntegrationTestArtifacts: true
       latestVersion: ${{ needs.changeset-version.outputs.version }}
     secrets: inherit
 

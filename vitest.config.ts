@@ -19,10 +19,40 @@ const singleGraphQLInstance: Plugin = {
   },
 };
 
+// Specs under these packages render React components in jsdom or happy-dom (each file names its
+// environment). They form the `dom` project so a service change can skip them with
+// `--project node`, and they run on worker threads, which start faster than forked processes for
+// this many short files. Isolation stays on: these specs share no module state safely.
+const domPackages = ['packages/web/app', 'packages/libraries/laboratory'];
+const exclude = [
+  ...defaultExclude,
+  'e2e',
+  'integration-tests',
+  'packages/migrations/test',
+  'docker/.hive-dev',
+];
+
 export default defineConfig({
   plugins: [singleGraphQLInstance],
   resolve: { tsconfigPaths: true },
   test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'node',
+          exclude: [...exclude, ...domPackages.map(dir => `${dir}/**`)],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'dom',
+          include: domPackages.map(dir => `${dir}/**/*.spec.{ts,tsx}`),
+          pool: 'threads',
+        },
+      },
+    ],
     alias: {
       '@graphql-hive/core': new URL('./packages/libraries/core/src/index.ts', import.meta.url)
         .pathname,
@@ -34,13 +64,7 @@ export default defineConfig({
       ).pathname,
     },
     globals: true,
-    exclude: [
-      ...defaultExclude,
-      'e2e',
-      'integration-tests',
-      'packages/migrations/test',
-      'docker/.hive-dev',
-    ],
+    exclude,
     setupFiles: [new URL('./scripts/serializer.ts', import.meta.url).pathname],
   },
 });
