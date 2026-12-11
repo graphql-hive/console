@@ -376,7 +376,8 @@ export class PersistedDocumentIngester {
           internalHash: normalizedOperation?.hash ?? operation.hash,
           body: operation.body,
           operationName,
-          schemaCoordinates: withTypeCoordinates(schemaCoordinates),
+          schemaCoordinates:
+            normalizedOperation?.coordinates ?? withTypeCoordinates(schemaCoordinates),
         });
 
         index++;
