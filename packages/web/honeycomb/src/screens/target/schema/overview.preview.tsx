@@ -267,7 +267,7 @@ export function SchemaOverview(props: Props): ReactElement {
  * deprecated fields. `status` is the Status filter the page opens with; See all sets it too.
  * Field, Subgraph and Metadata narrow the rail and leave the content as it is, which Figma doesn't
  * draw. `nothing to flag` and `loading` aren't drawn either. `no usage data` is a target nothing has
- * reported to: no usage numbers anywhere, and the Unused status isn't drawn for it. `project` is the kind of project the
+ * reported to: no usage numbers anywhere, and Status: Unused is off with the reason under the list. `project` is the kind of project the
  * target is in, which Figma draws for the type page and the SDL view only: here it changes the
  * Filter menu alone. Rows, the Type filter and SDL go to their pages in the Router flow.
  */

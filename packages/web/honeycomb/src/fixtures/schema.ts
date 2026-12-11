@@ -379,7 +379,12 @@ export const schemaOverview = {
       note: 'A field matches when it has any of the picked values.',
       many: 'values',
     },
-    status: { label: 'Status', list: 'Status', empty: 'No status matches.' },
+    status: {
+      label: 'Status',
+      list: 'Status',
+      empty: 'No status matches.',
+      noUsage: 'Unused needs usage data, and this target hasn’t reported any yet.',
+    },
     rangeSearch: 'Filter ranges',
     rangeEmpty: 'No range matches. Type a number to pick your own.',
     rangeNote: 'Your Pro plan keeps the last 90 days of usage data.',

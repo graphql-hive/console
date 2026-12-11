@@ -89,7 +89,10 @@ export type SchemaFrameProps = {
   loading?: boolean;
   /** Only the list of types failed. */
   typesFailed?: boolean;
-  /** The target reports no traffic: the rail is alphabetical, with no numbers. */
+  /**
+   * The target reports no traffic: the rail is alphabetical, with no numbers, and Status can't be
+   * Unused.
+   */
   noUsage?: boolean;
   /** The type being read. Without it the frame keeps track of the row that was picked. */
   current?: string;
@@ -208,7 +211,7 @@ export function SchemaFrame({
 }: SchemaFrameProps): ReactElement {
   const [filters, setFilters] = useState<SchemaFilters>({
     ...noSchemaFilters,
-    status,
+    status: noUsage && status === 'unused' ? 'all' : status,
     fields: startFields,
   });
   const [menuOpen, setMenuOpen] = useState(false);
@@ -318,7 +321,12 @@ export function SchemaFrame({
     <FilterPanel
       kind="single"
       label={text.filters.status.list}
-      options={schemaStatusOptions}
+      options={
+        noUsage
+          ? schemaStatusOptions.map(option => ({ ...option, disabled: option.value === 'unused' }))
+          : schemaStatusOptions
+      }
+      note={noUsage ? text.filters.status.noUsage : undefined}
       empty={text.filters.status.empty}
       value={filters.status}
       onValueChange={value => set({ status: value as SchemaStatus })}
