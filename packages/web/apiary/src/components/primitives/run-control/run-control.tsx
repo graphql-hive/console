@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
+import { Button } from '@graphql-hive/honeycomb-primitives';
 import { scope } from '../../../theme/scope';
-import { Button } from '../button/button';
 import { runControlStyles } from './run-control.css';
 
 /**
@@ -20,7 +20,7 @@ export type RunControlProps = React.HTMLAttributes<HTMLDivElement> & {
 
 /**
  * Run and stop for one operation, driven entirely by props so the same control
- * serves the document pane, the docs recipe and a standalone run button. The
+ * serves the document pane and a standalone run button. The
  * ref goes to the container so an overlay can anchor to this control.
  */
 export const RunControl = forwardRef<HTMLDivElement, RunControlProps>(function RunControl(
@@ -40,9 +40,13 @@ export const RunControl = forwardRef<HTMLDivElement, RunControlProps>(function R
       )}
 
       {running ? (
-        <Button action={onCancel} label="Stop operation" text="Stop" withLeftIcon="X" />
+        <Button size="sm" icon="stop" aria-label="Stop operation" onClick={onCancel}>
+          Stop
+        </Button>
       ) : (
-        <Button action={onRun} label="Execute operation" text={text} withLeftIcon="Play" />
+        <Button variant="primary" size="sm" aria-label="Execute operation" onClick={onRun}>
+          {text}
+        </Button>
       )}
     </div>
   );

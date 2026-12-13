@@ -72,6 +72,10 @@ export const schemaTreeStyles = {
     'schema-tree-header-action-container',
   ),
 
+  tabs: style({ flex: 'none', paddingInline: vars.space[2] }),
+
+  panel: style({ flex: 1, minHeight: 0, overflow: 'auto' }),
+
   treeContainer: style(
     {
       flex: 1,
@@ -247,22 +251,5 @@ export const schemaTreeStyles = {
       color: vars.text.tertiary,
     },
     'schema-tree-list-item-arguments-label',
-  ),
-
-  // Hidden by default; revealed on row hover or keyboard focus-within.
-  listItemActionsContainer: style(
-    {
-      transition: `all .35s ${vars.motion.ease.authentic}`,
-      opacity: 0,
-      visibility: 'hidden',
-      selectors: {
-        [`${listItemDetail}:hover &`]: { opacity: 1, visibility: 'visible' },
-        [`${listItemDetail}:focus-within &`]: {
-          opacity: 1,
-          visibility: 'visible',
-        },
-      },
-    },
-    'schema-tree-list-item-name-actions-container',
   ),
 };

@@ -1,11 +1,8 @@
+import { Button, Input, Popover, Tooltip } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import type { SchemaStatus } from '../../../store';
-import { Button } from '../../primitives/button/button';
-import { IconButton } from '../../primitives/icon-button/icon-button';
-import { Input } from '../../primitives/input/input';
-import { Popover } from '../../primitives/popover/popover';
-import { Tooltip } from '../../primitives/tooltip/tooltip';
+import { scope } from '../../../theme/scope';
 import { HeadersEditor } from './components/headers-editor';
 import { connectionBarStyles as styles } from './connection-bar.css';
 
@@ -42,29 +39,39 @@ export const ConnectionBar = () => {
       <div className={styles.endpoint}>
         <Input
           name="graphql-endpoint"
+          aria-label="GraphQL endpoint"
+          autoComplete="off"
           placeholder="https://example.com/graphql"
-          leftIcon="GraphQL"
           value={endpoint}
-          handleChange={e => setEndpoint(e.target.value)}
+          onChange={e => setEndpoint(e.target.value)}
         />
       </div>
 
       <div className={styles.actions}>
         <Popover
-          content={<HeadersEditor />}
-          trigger={<IconButton ghost label="Edit headers" name="Settings2" />}
-        />
+          label="Headers"
+          align="end"
+          trigger={<Button iconOnly variant="ghost" size="sm" icon="gear" label="Edit headers" />}
+        >
+          {/* The popover is portaled out of the bar, so it carries the scope itself. */}
+          <div {...scope}>
+            <HeadersEditor />
+          </div>
+        </Popover>
 
         <Button
-          text="Connect"
-          label="Connect to endpoint"
-          withLeftIcon="Play"
-          action={() => void connect()}
-          state={schemaStatus === 'connecting' ? 'disabled' : undefined}
-        />
+          size="sm"
+          aria-label="Connect to endpoint"
+          disabled={schemaStatus === 'connecting'}
+          onClick={() => void connect()}
+        >
+          Connect
+        </Button>
 
         {schemaStatus === 'error' && schemaError ? (
-          <Tooltip content={schemaError} side="bottom" trigger={status} />
+          <Tooltip content={schemaError} side="bottom">
+            {status}
+          </Tooltip>
         ) : (
           status
         )}

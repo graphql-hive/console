@@ -178,7 +178,7 @@ describe('SdlViewer', () => {
       const { container } = render(
         <SdlViewer
           sdl={sdl}
-          tags={new Map([['User.id', { label: 'not in API', icon: 'EyeOff' }]])}
+          tags={new Map([['User.id', { label: 'not in API', icon: 'eye-slash' }]])}
         />,
       );
 

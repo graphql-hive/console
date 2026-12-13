@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { typography, vars } from '../../../theme';
-import { Button } from '../../primitives/button/button';
+import { Button } from '@graphql-hive/honeycomb-primitives';
 import type { SdlMessage } from '../sdl-shared/message-rows';
 import { makeLineData, makeSupergraph, subgraphSdl } from './__fixtures__/sdl';
 import { SdlViewer } from './sdl-viewer';
@@ -81,15 +81,16 @@ const Annotated = ({ sdl, dim, revealTo }: { sdl: string; dim: boolean; revealTo
     >
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <Button
-          text={`Reveal ${revealTo}`}
-          label={`Reveal ${revealTo}`}
-          action={() =>
+          size="sm"
+          onClick={() =>
             setReveal(last => ({
               coordinate: revealTo,
               nonce: (last?.nonce ?? 0) + 1,
             }))
           }
-        />
+        >
+          Reveal {revealTo}
+        </Button>
         <code>selected: {selected ?? 'none'}</code>
       </div>
       <Frame>

@@ -6,6 +6,7 @@ export const settingsContentStyles = {
     flexDirection: 'column',
     gap: vars.space[2],
   }),
+  divider: style({ display: 'block', height: '1px', backgroundColor: vars.border.default }),
   title: style({
     ...typography.label,
     color: vars.text.secondary,

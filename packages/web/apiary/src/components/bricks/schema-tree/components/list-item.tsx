@@ -1,11 +1,6 @@
 import { forwardRef } from 'react';
+import { Button } from '@graphql-hive/honeycomb-primitives';
 import type { ToggleFieldTarget } from '../../../../store';
-import {
-  IconButtonGroup,
-  type IconButtonGroupProps,
-} from '../../../primitives/icon-button-group/icon-button-group';
-import { IconButton } from '../../../primitives/icon-button/icon-button';
-import { Icon } from '../../../primitives/icon/icon';
 import { toggleTargetFor } from '../utils/toggle-target';
 import type { FlatRow } from '../utils/tree-utils';
 import { typeLabelFor } from '../utils/type-label';
@@ -59,35 +54,6 @@ export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(function ListI
 
   const canToggle = !!onToggle && (node.type === 'field' || node.type === 'argument');
 
-  type IconItem = IconButtonGroupProps['icons'][number];
-
-  const baseAction: IconItem = {
-    action: () => alert('Implement Quick Docs'),
-    label: 'View Documentation',
-    name: 'BookOpenText',
-    size: 'mini',
-    // The row is the tab stop, so Tab does not walk every control in the tree.
-    // Quick Docs is mouse-only until it has a key binding of its own.
-    tabIndex: -1,
-    tooltipOptions: { side: 'bottom' },
-  };
-
-  // Toggling now happens by clicking the field name (see below). Keep the
-  // dedicated toggle button around, commented out, until we decide whether both
-  // affordances should coexist.
-  // const toggleAction: IconItem = {
-  //   action: handleToggle,
-  //   label:
-  //     node.type === 'argument'
-  //       ? 'Toggle argument in document'
-  //       : 'Toggle field in document',
-  //   name: 'InsertCode',
-  //   size: 'mini',
-  //   tooltipOptions: { side: 'bottom' },
-  // }
-
-  const actions: IconButtonGroupProps['icons'] = [baseAction];
-
   return (
     <div
       className={schemaTreeStyles.listItem}
@@ -123,19 +89,17 @@ export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(function ListI
         })}
       >
         {hasChildren ? (
-          <IconButton
-            action={() => onToggleExpand(node.id)}
+          <Button
+            iconOnly
+            variant="ghost"
+            size="xs"
+            icon={isExpanded ? 'caret-down' : 'caret-right'}
             label={`${isExpanded ? 'Collapse' : 'Expand'} ${node.name}`}
-            ghost
-            name="Chevron"
-            rotate={isExpanded ? '90' : undefined}
-            size="mini"
             tabIndex={-1}
+            onClick={() => onToggleExpand(node.id)}
           />
         ) : (
-          <div className={schemaTreeStyles.listItemLeafIndicatorContainer}>
-            <Icon name="SeparatorSquare" size="small" />
-          </div>
+          <div className={schemaTreeStyles.listItemLeafIndicatorContainer} />
         )}
 
         <div className={schemaTreeStyles.listItemDetail}>
@@ -167,11 +131,6 @@ export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(function ListI
           {/* Outside the name button on purpose: it is a label, not part of
               what clicking the field toggles into the document. */}
           {typeLabel && <span className={schemaTreeStyles.listItemTypeLabel}>{typeLabel}</span>}
-          {!isArgumentsNode && (
-            <div className={schemaTreeStyles.listItemActionsContainer}>
-              <IconButtonGroup icons={actions} />
-            </div>
-          )}
         </div>
       </div>
     </div>

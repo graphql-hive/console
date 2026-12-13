@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { scope } from '../../../theme/scope';
-import { Button } from '../../primitives/button/button';
+import { Button } from '@graphql-hive/honeycomb-primitives';
 import { Editor } from '../editor/editor';
 import { FindBar } from '../sdl-shared/find-bar';
 import type { SdlAnnotation, SdlTag } from '../sdl-shared/line-state';
@@ -98,13 +98,9 @@ const CopyButton = ({ text, disabled }: { text: string; disabled: boolean }) => 
   };
 
   return (
-    <Button
-      text={copied ? 'Copied' : 'Copy SDL'}
-      label="Copy SDL"
-      ghost
-      state={disabled ? 'disabled' : undefined}
-      action={() => void copy()}
-    />
+    <Button variant="ghost" size="sm" disabled={disabled} onClick={() => void copy()}>
+      {copied ? 'Copied' : 'Copy SDL'}
+    </Button>
   );
 };
 

@@ -37,15 +37,8 @@ export type { VariablesEditorProps } from './bricks/variables-editor/variables-e
 export { DocumentPane } from './panes/document-pane/document-pane';
 export { ResponsePane } from './panes/response-pane/response-pane';
 
-// Primitives a consumer can build their own controls from.
-// The rest of primitives stays deep-path: those serve this IDE's chrome, and
-// exporting them would commit to APIs shaped for it.
-export { Button } from './primitives/button/button';
-export type { ButtonProps } from './primitives/button/button';
-export { Icon } from './primitives/icon/icon';
-export type { IconNames } from './primitives/icon/icon';
-export { Popover } from './primitives/popover/popover';
-export type { PopoverProps } from './primitives/popover/popover';
+// Primitives a consumer can build their own controls from. Buttons, inputs and the rest come from
+// honeycomb-primitives.
 export { Resizer } from './primitives/resizer/resizer';
 export { RunControl } from './primitives/run-control/run-control';
 export type { RunControlProps, RunStatus } from './primitives/run-control/run-control';

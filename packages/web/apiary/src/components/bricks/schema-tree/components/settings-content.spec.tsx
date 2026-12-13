@@ -39,6 +39,6 @@ describe('SettingsContent', () => {
   it('advertises the keyboard shortcut beside the setting', () => {
     renderWithProvider(<SettingsContent />);
 
-    expect(screen.getByText('Control Shift L')).toBeDefined();
+    expect(screen.getByLabelText('Control Shift L')).toBeDefined();
   });
 });

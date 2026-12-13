@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { setSearchQuery } from '@codemirror/search';
 import { EditorView } from '@codemirror/view';
-import { IconButton } from '../../primitives/icon-button/icon-button';
-import { Icon } from '../../primitives/icon/icon';
+import { Button, Icon } from '@graphql-hive/honeycomb-primitives';
 import { findMatches, queryFor, type FindStore } from './find';
 import { findBarStyles as styles } from './find-bar.css';
 
@@ -172,12 +171,10 @@ export const FindBar = ({
     }
   };
 
-  const navigation = total === 0 ? 'disabled' : undefined;
-
   return (
     <div className={styles.bar}>
       <div className={styles.field}>
-        <Icon name="Search" size="small" />
+        <Icon name="magnifying-glass" size={12} />
         <input
           className={styles.input}
           // CodeMirror's Cmd/Ctrl-F focuses the panel element with this attribute.
@@ -196,34 +193,36 @@ export const FindBar = ({
             <span className={styles.count} aria-live="polite">
               {count}
             </span>
-            <IconButton
-              ghost
-              size="mini"
-              name="X"
+            <Button
+              iconOnly
+              variant="ghost"
+              size="xs"
+              icon="x"
               label="Clear search"
-              action={() => setQuery('')}
+              onClick={() => setQuery('')}
             />
           </>
         )}
       </div>
       {query && (
         <>
-          <IconButton
-            ghost
-            size="mini"
-            name="Chevron"
-            rotate="180"
+          <Button
+            iconOnly
+            variant="ghost"
+            size="xs"
+            icon="caret-left"
             label="Previous match"
-            state={navigation}
-            action={() => step(-1)}
+            disabled={total === 0}
+            onClick={() => step(-1)}
           />
-          <IconButton
-            ghost
-            size="mini"
-            name="Chevron"
+          <Button
+            iconOnly
+            variant="ghost"
+            size="xs"
+            icon="caret-right"
             label="Next match"
-            state={navigation}
-            action={() => step(1)}
+            disabled={total === 0}
+            onClick={() => step(1)}
           />
         </>
       )}
@@ -239,17 +238,17 @@ export const FindBar = ({
         >
           <span className={styles.divider} />
           {withColumn && onToggleColumn && (
-            <IconButton
-              ghost
-              size="mini"
-              name="Chevron"
-              rotate={collapsed ? '180' : undefined}
+            <Button
+              iconOnly
+              variant="ghost"
+              size="xs"
+              icon={collapsed ? 'caret-left' : 'caret-right'}
               label={
                 collapsed
                   ? `Show ${label ?? 'annotation'} column`
                   : `Hide ${label ?? 'annotation'} column`
               }
-              action={onToggleColumn}
+              onClick={onToggleColumn}
             />
           )}
           {!collapsed && <span className={styles.label}>{label}</span>}

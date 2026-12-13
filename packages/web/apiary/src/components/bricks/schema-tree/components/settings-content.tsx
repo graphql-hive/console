@@ -4,8 +4,7 @@ import { Radio } from '@base-ui/react/radio';
 import { RadioGroup } from '@base-ui/react/radio-group';
 import { useAppStore } from '../../../../state';
 import type { ObjectFieldInsertionMode } from '../../../../store';
-import { Kbd } from '../../../primitives/kbd/kbd';
-import { Separator } from '../../../primitives/separator/separator';
+import { ShortcutKeys } from '../../../../keyboard/shortcut-keys';
 import { settingsContentStyles } from './settings-content.css';
 
 const OPTIONS: { value: ObjectFieldInsertionMode; label: string }[] = [
@@ -44,7 +43,7 @@ export const SettingsContent = ({ showInsertion = true }: SettingsContentProps) 
               sits with the heading instead of on either radio. */}
           <div className={settingsContentStyles.titleRow}>
             <span className={settingsContentStyles.title}>Object field insertion</span>
-            <Kbd shortcut="schema-tree.toggle-insertion-mode" />
+            <ShortcutKeys shortcut="schema-tree.toggle-insertion-mode" />
           </div>
           <RadioGroup
             className={settingsContentStyles.group}
@@ -61,7 +60,7 @@ export const SettingsContent = ({ showInsertion = true }: SettingsContentProps) 
             ))}
           </RadioGroup>
 
-          <Separator orientation="horizontal" />
+          <span className={settingsContentStyles.divider} />
         </>
       )}
 
@@ -77,7 +76,7 @@ export const SettingsContent = ({ showInsertion = true }: SettingsContentProps) 
             <Checkbox.Indicator className={settingsContentStyles.checkIndicator} />
           </Checkbox.Root>
           <span className={settingsContentStyles.optionText}>Show return types</span>
-          <Kbd shortcut="schema-tree.toggle-field-types" />
+          <ShortcutKeys shortcut="schema-tree.toggle-field-types" />
         </label>
       </div>
     </div>

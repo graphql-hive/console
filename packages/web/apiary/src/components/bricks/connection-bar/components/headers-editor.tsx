@@ -1,9 +1,7 @@
 import { useRef, useState } from 'react';
 import JSON5 from 'json5';
+import { Button, Input } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../../state';
-import { Button } from '../../../primitives/button/button';
-import { IconButton } from '../../../primitives/icon-button/icon-button';
-import { Input } from '../../../primitives/input/input';
 import { Editor } from '../../editor/editor';
 import { headersEditorStyles as styles } from './headers-editor.css';
 
@@ -126,12 +124,13 @@ export const HeadersEditor = () => {
     <div className={styles.container}>
       <div className={styles.header}>
         <div className={styles.title}>Headers</div>
-        <IconButton
-          ghost
+        <Button
+          iconOnly
+          variant="ghost"
+          size="xs"
           label={mode === 'kv' ? 'Edit as raw JSON' : 'Edit as key/value pairs'}
-          name={mode === 'kv' ? 'Code' : 'List'}
-          size="mini"
-          action={toggleMode}
+          icon={mode === 'kv' ? 'code' : 'list'}
+          onClick={toggleMode}
         />
       </div>
 
@@ -142,30 +141,37 @@ export const HeadersEditor = () => {
               <div className={styles.field}>
                 <Input
                   name={`header-key-${row.id}`}
+                  aria-label="Header name"
+                  autoComplete="off"
                   placeholder="Header"
                   value={row.key}
-                  handleChange={e => updateRow(row.id, { key: e.target.value })}
+                  onChange={e => updateRow(row.id, { key: e.target.value })}
                 />
               </div>
               <div className={styles.field}>
                 <Input
                   name={`header-value-${row.id}`}
+                  aria-label="Header value"
+                  autoComplete="off"
                   placeholder="Value"
                   value={row.value}
-                  handleChange={e => updateRow(row.id, { value: e.target.value })}
+                  onChange={e => updateRow(row.id, { value: e.target.value })}
                 />
               </div>
-              <IconButton
-                ghost
+              <Button
+                iconOnly
+                variant="ghost"
+                size="xs"
+                icon="x"
                 label="Remove header"
-                name="X"
-                size="mini"
-                action={() => removeRow(row.id)}
+                onClick={() => removeRow(row.id)}
               />
             </div>
           ))}
           <div className={styles.addButton}>
-            <Button text="Add header" label="Add header" withLeftIcon="Plus" action={addRow} />
+            <Button size="sm" icon="plus" onClick={addRow}>
+              Add header
+            </Button>
           </div>
         </div>
       ) : (

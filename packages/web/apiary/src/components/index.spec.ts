@@ -10,14 +10,11 @@ describe('public exports', () => {
     const components = await import('./index');
 
     expect(Object.keys(components).sort()).toEqual([
-      'Button',
       'ConnectionBar',
       'DocumentPane',
       'Editor',
       'EditorGroup',
-      'Icon',
       'JsonEditor',
-      'Popover',
       'Resizer',
       'ResponsePane',
       'RunControl',

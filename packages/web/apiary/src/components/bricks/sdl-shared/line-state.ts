@@ -14,7 +14,7 @@ import {
   ViewPlugin,
   type DecorationSet,
 } from '@codemirror/view';
-import type { IconNames } from '../../primitives/icon/icon';
+import type { IconName } from '@graphql-hive/honeycomb-primitives';
 import type { Coordinate } from './sdl-index';
 import { sdlRows, type SdlSide } from './sdl-rows';
 
@@ -26,7 +26,7 @@ export type SdlAnnotation = {
   error?: string;
 };
 /** A short label shown before the annotation, with an optional icon. */
-export type SdlTag = { label: string; icon?: IconNames };
+export type SdlTag = { label: string; icon?: IconName };
 
 /** What the host says about each coordinate. */
 export type LineData = {

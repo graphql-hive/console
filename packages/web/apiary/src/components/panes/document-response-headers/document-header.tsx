@@ -1,7 +1,6 @@
+import { Button, Tooltip } from '@graphql-hive/honeycomb-primitives';
 import type { ExecutionStatus } from '../../../store';
-import { IconButtonGroup } from '../../primitives/icon-button-group/icon-button-group';
 import { RunControl } from '../../primitives/run-control/run-control';
-import { Separator } from '../../primitives/separator/separator';
 import { sharedStyles } from './shared.css';
 
 export type DocumentHeaderProps = {
@@ -29,51 +28,19 @@ export const DocumentHeader = ({
         <div className={sharedStyles.title}>Document</div>
       </div>
       <div className={sharedStyles.right}>
-        <IconButtonGroup
-          icons={[
-            {
-              action: onCopy,
-              label: 'Copy document',
-              name: 'Copy',
-              size: 'mini',
-              tooltipOptions: { side: 'bottom' },
-            },
-            {
-              action: onPrettify,
-              label: 'Prettify document',
-              name: 'Prettier',
-              size: 'mini',
-              tooltipOptions: { side: 'bottom' },
-            },
-            {
-              label: 'Split',
-              name: 'Tabs',
-              size: 'mini',
-              state: 'disabled',
-            },
-            {
-              label: 'Favorite highlighted operation',
-              name: 'Star',
-              size: 'mini',
-            },
-          ]}
-        />
-        <div className={sharedStyles.separatorContainer}>
-          <Separator orientation="vertical" />
-        </div>
-        <IconButtonGroup
-          icons={[
-            {
-              label: 'Enable Apollo-compatible batch mode',
-              name: 'Combine',
-              size: 'mini',
-              tooltipOptions: { side: 'bottom' },
-            },
-          ]}
-        />
-        <div className={sharedStyles.separatorContainer}>
-          <Separator orientation="vertical" />
-        </div>
+        <Tooltip content="Copy document" side="bottom">
+          <Button
+            iconOnly
+            variant="ghost"
+            size="xs"
+            icon="copy"
+            label="Copy document"
+            onClick={onCopy}
+          />
+        </Tooltip>
+        <Button variant="ghost" size="sm" aria-label="Prettify document" onClick={onPrettify}>
+          Prettify
+        </Button>
         <RunControl
           status={status}
           onRun={() => onExecute?.()}

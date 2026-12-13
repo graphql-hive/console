@@ -40,8 +40,4 @@ export const sharedStyles = {
     },
     'document-response-headers-right',
   ),
-
-  separatorContainer: style({
-    height: 'calc(100% - 4px)',
-  }),
 };

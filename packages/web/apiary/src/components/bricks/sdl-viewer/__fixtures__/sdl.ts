@@ -94,7 +94,7 @@ export const makeLineData = (sdl: string): Required<LineData> => {
     const ratio = ((i * 37) % 100) / 100;
     // Not in the API, so it has no usage to show.
     if (i % 13 === 5) {
-      tags.set(coordinate, { label: 'not in API', icon: 'EyeOff' });
+      tags.set(coordinate, { label: 'not in API', icon: 'eye-slash' });
       i++;
       continue;
     }

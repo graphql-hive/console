@@ -1,11 +1,9 @@
 import { useMemo, useState } from 'react';
+import { Button, Popover, SearchField, Tabs, type TabEntry } from '@graphql-hive/honeycomb-primitives';
 import { useShortcut } from '../../../keyboard';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
-import { IconButton } from '../../primitives/icon-button/icon-button';
-import { Input } from '../../primitives/input/input';
-import { Popover } from '../../primitives/popover/popover';
-import { Tabs } from '../../primitives/tabs/tabs';
+import { scope } from '../../../theme/scope';
 import { SettingsContent } from './components/settings-content';
 import { TreeContainer } from './components/tree-container';
 import { useSchemaTree } from './hooks/use-schema-tree';
@@ -59,8 +57,6 @@ export const SchemaTree = ({ readOnly = false }: SchemaTreeProps) => {
   useShortcut('schema-tree.toggle-field-types', toggleShowFieldTypes);
   useShortcut('schema-tree.toggle-insertion-mode', toggleInsertionMode, !readOnly);
 
-  // Rows for the visible tab only. Base UI keeps every tab panel mounted, so
-  // each one that renders the tree mounts its own virtualizer.
   const rows = useMemo(
     () => flattenTree(visibleRoots[activeTab], expanded, getChildren),
     [visibleRoots, activeTab, expanded, getChildren],
@@ -74,7 +70,6 @@ export const SchemaTree = ({ readOnly = false }: SchemaTreeProps) => {
     );
   }
 
-  // The tree for whichever tab is showing. Inactive panels render nothing.
   const tree = (
     <TreeContainer
       rows={rows}
@@ -85,77 +80,72 @@ export const SchemaTree = ({ readOnly = false }: SchemaTreeProps) => {
     />
   );
 
-  // Create tab items with content
-  const tabItems = [];
-
+  const tabs: TabEntry[] = [];
   if (roots.query) {
-    tabItems.push({
-      name: 'query',
-      content: activeTab === 'query' ? tree : null,
-      trigger: {
-        text: 'Query',
-        pill: fieldCounts.query > 0 ? { text: fieldCounts.query.toString() } : undefined,
-      },
-    });
+    tabs.push({ value: 'query', label: 'Query', count: fieldCounts.query || undefined });
   }
-
   if (roots.mutation) {
-    tabItems.push({
-      name: 'mutation',
-      content: activeTab === 'mutation' ? tree : null,
-      trigger: {
-        text: 'Mutation',
-        pill: fieldCounts.mutation > 0 ? { text: fieldCounts.mutation.toString() } : undefined,
-      },
-    });
+    tabs.push({ value: 'mutation', label: 'Mutation', count: fieldCounts.mutation || undefined });
   }
-
   if (roots.subscription) {
-    tabItems.push({
-      name: 'subscription',
-      content: activeTab === 'subscription' ? tree : null,
-      trigger: {
-        text: 'Subscription',
-        pill:
-          fieldCounts.subscription > 0 ? { text: fieldCounts.subscription.toString() } : undefined,
-      },
+    tabs.push({
+      value: 'subscription',
+      label: 'Subscription',
+      count: fieldCounts.subscription || undefined,
     });
   }
-
-  // Add favorites tab
-  tabItems.push({
-    name: 'favorites',
-    content:
-      activeTab === 'favorites' ? (
-        <div className={schemaTreeStyles.emptyState}>
-          No favorites yet. Click on fields to add them to your favorites.
-        </div>
-      ) : null,
-    trigger: {
-      text: 'Favorites',
-    },
-  });
+  tabs.push({ value: 'favorites', label: 'Favorites' });
 
   return (
     <div {...instanceAttr} className={schemaTreeStyles.container}>
       <div className={schemaTreeStyles.header}>
-        <Input
-          handleChange={e => setSearchTerm(e.target.value)}
-          leftIcon="Search"
-          name="Search schema..."
+        <SearchField
+          variant="plain"
+          label="Search schema"
+          clearLabel="Clear search"
           placeholder="Search schema..."
           value={searchTerm}
-          withClearValue
+          onValueChange={setSearchTerm}
         />
         <div className={schemaTreeStyles.headerActionContainer}>
           <Popover
-            content={<SettingsContent showInsertion={!readOnly} />}
-            trigger={<IconButton ghost label="Schema tree settings" name="Settings2" />}
-          />
+            label="Schema tree settings"
+            align="end"
+            trigger={
+              <Button
+                iconOnly
+                variant="ghost"
+                size="sm"
+                icon="gear"
+                label="Schema tree settings"
+              />
+            }
+          >
+            {/* The popover is portaled out of the tree, so it carries the scope itself. */}
+            <div {...scope}>
+              <SettingsContent showInsertion={!readOnly} />
+            </div>
+          </Popover>
         </div>
       </div>
 
-      <Tabs items={tabItems} label="Schema types" value={activeTab} onValueChange={setManualTab} />
+      <div className={schemaTreeStyles.tabs}>
+        <Tabs
+          tabs={tabs}
+          aria-label="Schema types"
+          value={activeTab}
+          onValueChange={value => setManualTab(value as string)}
+        />
+      </div>
+      <div className={schemaTreeStyles.panel}>
+        {activeTab === 'favorites' ? (
+          <div className={schemaTreeStyles.emptyState}>
+            No favorites yet. Click on fields to add them to your favorites.
+          </div>
+        ) : (
+          tree
+        )}
+      </div>
     </div>
   );
 };

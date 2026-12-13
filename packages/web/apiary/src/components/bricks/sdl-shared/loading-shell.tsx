@@ -1,5 +1,5 @@
 import { vars } from '../../../theme';
-import { Icon } from '../../primitives/icon/icon';
+import { Icon } from '@graphql-hive/honeycomb-primitives';
 import { findBarStyles } from './find-bar.css';
 import { skeletonStyles as styles } from './loading-shell.css';
 
@@ -34,7 +34,7 @@ export const LoadingShell = ({ label, withColumn }: { label?: string; withColumn
   <>
     <div className={findBarStyles.bar} style={{ borderBottom: `1px solid ${vars.border.subtle}` }}>
       <div className={findBarStyles.field}>
-        <Icon name="Search" size="small" />
+        <Icon name="magnifying-glass" size={12} />
         <input
           className={findBarStyles.input}
           placeholder="Search this schema"

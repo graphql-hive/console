@@ -1,7 +1,8 @@
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { gutter, GutterMarker, type ViewUpdate } from '@codemirror/view';
-import { Icon, type IconNames } from '../../primitives/icon/icon';
+import { Icon, type IconName } from '@graphql-hive/honeycomb-primitives';
+import { tagStyles } from '@graphql-hive/honeycomb-primitives/components/primitives/tag/tag.css';
 import {
   lineStateField,
   setLineData,
@@ -10,17 +11,18 @@ import {
   type SdlTag,
 } from './line-state';
 import { rowAtLine } from './sdl-rows';
-import { pillClass } from '../../primitives/pill/pill.css';
+
+const tagClass = tagStyles.tag({ tone: 'neutral', mono: false, removable: false });
 
 // Icons are React components, so each icon in the column is a small root,
 // unmounted with the marker that owns it.
 const iconRoots = new WeakMap<Node, Root>();
 
-const iconElement = (name: IconNames, owner: Node) => {
+const iconElement = (name: IconName, owner: Node) => {
   const host = document.createElement('span');
   host.className = 'cm-sdl-tag-icon';
   const root = createRoot(host);
-  root.render(createElement(Icon, { name }));
+  root.render(createElement(Icon, { name, size: 12 }));
   iconRoots.set(owner, root);
   return host;
 };
@@ -50,7 +52,7 @@ class AnnotationMarker extends GutterMarker {
     row.className = 'cm-sdl-annotation';
     if (this.tag) {
       const tag = row.appendChild(document.createElement('span'));
-      tag.className = `${pillClass} cm-sdl-tag`;
+      tag.className = `${tagClass} cm-sdl-tag`;
       if (this.tag.icon) tag.append(iconElement(this.tag.icon, row));
       tag.append(this.tag.label);
     }

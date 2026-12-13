@@ -1,4 +1,4 @@
-import { IconButtonGroup } from '../../primitives/icon-button-group/icon-button-group';
+import { Button, Tooltip } from '@graphql-hive/honeycomb-primitives';
 import { sharedStyles } from './shared.css';
 
 export type ResponseHeaderProps = {
@@ -12,17 +12,16 @@ export const ResponseHeader = ({ onCopy }: ResponseHeaderProps) => {
         <div className={sharedStyles.title}>Response</div>
       </div>
       <div className={sharedStyles.right}>
-        <IconButtonGroup
-          icons={[
-            {
-              action: onCopy,
-              label: 'Copy response',
-              name: 'Copy',
-              size: 'mini',
-              tooltipOptions: { side: 'bottom' },
-            },
-          ]}
-        />
+        <Tooltip content="Copy response" side="bottom">
+          <Button
+            iconOnly
+            variant="ghost"
+            size="xs"
+            icon="copy"
+            label="Copy response"
+            onClick={onCopy}
+          />
+        </Tooltip>
       </div>
     </div>
   );
