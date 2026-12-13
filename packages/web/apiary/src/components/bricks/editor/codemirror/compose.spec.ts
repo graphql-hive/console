@@ -1,7 +1,7 @@
 import { buildSchema } from 'graphql';
 import { describe, expect, it, vi } from 'vitest';
-import { EditorView } from '@codemirror/view';
 import { composeExtension } from './compose';
+import { createEditorView } from './setup';
 
 const schema = buildSchema(`
   type Product { upc: ID!, name: String, brand: String }
@@ -17,14 +17,21 @@ const query = `query {
 describe('composeExtension', () => {
   it('draws a box per field and asks to toggle the one that is clicked, in its operation', () => {
     const onToggle = vi.fn();
-    const view = new EditorView({
+    // The editor's own setup, so the line numbers are the ones the editor already has.
+    const view = createEditorView({
       doc: query,
       parent: document.body,
+      language: 'graphql',
+      schema,
+      readOnly: false,
+      dark: false,
       extensions: composeExtension({ schema, unusedFields: true, emptyRoot: 'query', onToggle }),
     });
 
     expect(view.dom.querySelectorAll('[role="checkbox"][aria-checked="true"]')).toHaveLength(2);
     expect(view.dom.querySelector('.cm-apiary-compose-type')?.textContent).toBe('Product');
+    // The two unused fields of Product take lines 4 and 5, so the brace under them is line 6.
+    expect(view.dom.querySelector('.cm-apiary-compose-numbers')?.textContent).toBe('45');
 
     view.dom
       .querySelector('[aria-label="brand"]')

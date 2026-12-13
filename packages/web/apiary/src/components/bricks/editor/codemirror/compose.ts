@@ -1,6 +1,14 @@
 import type { GraphQLSchema } from 'graphql';
 import { Facet, StateField, type EditorState, type Extension } from '@codemirror/state';
-import { Decoration, EditorView, WidgetType, type DecorationSet } from '@codemirror/view';
+import {
+  Decoration,
+  EditorView,
+  GutterMarker,
+  lineNumbers,
+  lineNumberWidgetMarker,
+  WidgetType,
+  type DecorationSet,
+} from '@codemirror/view';
 import { checkboxStyles } from '@graphql-hive/honeycomb-primitives/components/primitives/checkbox/checkbox.css';
 import { typography, vars } from '../../../../theme';
 import {
@@ -206,7 +214,59 @@ const composeField = StateField.define<DecorationSet>({
   provide: field => EditorView.decorations.from(field),
 });
 
+// How many rows of unused fields are drawn above the line that starts at `lineFrom`, and above
+// every line before it. Each row takes a line number, so the numbers count what is on screen.
+const unusedRowsThrough = (state: EditorState, lineFrom: number) => {
+  let rows = 0;
+  state.field(composeField).between(0, lineFrom, (from, _to, decoration) => {
+    const widget: unknown = decoration.spec.widget;
+    if (widget instanceof UnusedWidget && from <= lineFrom) rows += widget.rows.length;
+  });
+  return rows;
+};
+
+class UnusedNumbers extends GutterMarker {
+  readonly first: number;
+  readonly count: number;
+
+  constructor(first: number, count: number) {
+    super();
+    this.first = first;
+    this.count = count;
+  }
+
+  override eq(other: UnusedNumbers) {
+    return other.first === this.first && other.count === this.count;
+  }
+
+  override toDOM() {
+    const numbers = document.createElement('div');
+    numbers.className = 'cm-apiary-compose-numbers';
+    for (let index = 0; index < this.count; index += 1) {
+      numbers.appendChild(document.createElement('div')).textContent = String(this.first + index);
+    }
+    return numbers;
+  }
+}
+
+const composeNumbers: Extension = [
+  lineNumbers({
+    formatNumber: (lineNo, state) => {
+      if (state.field(composeField, false) === undefined) return String(lineNo);
+      const line = state.doc.line(Math.min(lineNo, state.doc.lines));
+      return String(lineNo + unusedRowsThrough(state, line.from));
+    },
+  }),
+  lineNumberWidgetMarker.of((view, widget, block) => {
+    if (!(widget instanceof UnusedWidget)) return null;
+    const line = view.state.doc.lineAt(block.from);
+    const before = line.number + unusedRowsThrough(view.state, line.from) - widget.rows.length;
+    return new UnusedNumbers(before, widget.rows.length);
+  }),
+];
+
 const composeTheme = EditorView.baseTheme({
+  '.cm-apiary-compose-numbers > div': { lineHeight: '1.625rem' },
   // Figma's editor row, with room for a 16px box.
   '.cm-line, .cm-gutterElement': { lineHeight: '1.625rem' },
   '.cm-apiary-compose-check': {
@@ -248,5 +308,6 @@ const composeTheme = EditorView.baseTheme({
 export const composeExtension = (config: ComposeConfig): Extension => [
   composeConfig.of(config),
   composeField,
+  composeNumbers,
   composeTheme,
 ];

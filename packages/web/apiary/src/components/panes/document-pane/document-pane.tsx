@@ -23,6 +23,7 @@ import { composeExtension } from '../../bricks/editor/codemirror/compose';
 import type { ComposeTarget, RootOperation } from '../../bricks/editor/codemirror/compose-marks';
 import { Editor } from '../../bricks/editor/editor';
 import { useOperationExtensions } from '../../bricks/editor/hooks/use-operation-extensions';
+import { FieldSearch } from '../../bricks/field-search/field-search';
 import { isNested, operationVariables } from '../../bricks/variables-form/variable-fields';
 import { VariablesForm } from '../../bricks/variables-form/variables-form';
 import { copyText } from '../copy-text';
@@ -229,6 +230,11 @@ export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
             }}
           />
         </div>
+        {composing ? (
+          <div className={documentPaneStyles.fixed}>
+            <FieldSearch />
+          </div>
+        ) : null}
         {composing ? (
           <label className={documentPaneStyles.unusedFields}>
             <Toggle checked={unusedFields} onCheckedChange={setUnusedFields} />

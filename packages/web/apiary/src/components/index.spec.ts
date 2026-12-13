@@ -15,6 +15,7 @@ describe('public exports', () => {
       'DocumentPane',
       'Editor',
       'EditorGroup',
+      'FieldSearch',
       'JsonEditor',
       'LabPanel',
       'OperationsList',
