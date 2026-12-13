@@ -36,9 +36,9 @@ describe('computeToggle', () => {
     expect(toggle('', q('query', 'isTest')).query).toBe('query NewQuery {\n  isTest\n}');
   });
 
-  it('inserts a nested path, creating intermediate parents', () => {
+  it('inserts a nested path, creating intermediate parents with their required arguments', () => {
     const { query } = toggle('{\n  isTest\n}', q('query', 'user', 'posts', 'title'), 5);
-    expect(query).toBe('{\n  isTest\n  user {\n    posts {\n      title\n    }\n  }\n}');
+    expect(query).toBe('{\n  isTest\n  user(id: "") {\n    posts {\n      title\n    }\n  }\n}');
   });
 
   it('removes a leaf that is already present (toggle off)', () => {

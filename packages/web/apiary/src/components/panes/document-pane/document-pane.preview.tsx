@@ -57,6 +57,30 @@ export const Compose = createPreview({
   ),
 });
 
+const withArguments = `query ExampleQuery {
+  hasArgs(string: "a")
+  test {
+    id
+  }
+}
+`;
+
+// A picked field lists the arguments it does not pass, each a row to tick.
+export const ComposeArguments = createPreview({
+  label: 'Compose view, arguments',
+  render: () => (
+    <div style={{ width: 506, height: 520 }}>
+      <ApiaryProvider
+        endpoint={LOCAL_ENDPOINT}
+        schema={graphiqlTestSchema}
+        defaultQuery={withArguments}
+      >
+        <DocumentPane compose />
+      </ApiaryProvider>
+    </div>
+  ),
+});
+
 // The counts a host passes in: fields the operation leaves out show how often they are requested.
 export const ComposeWithUsage = createPreview({
   label: 'Compose view, with usage',

@@ -22,6 +22,7 @@ import {
   isListType,
   isNonNullType,
   isObjectType,
+  isRequiredArgument,
   isUnionType,
   Kind,
   OperationTypeNode,
@@ -158,7 +159,21 @@ export function computeToggle({
   } else if (fieldAtPath(activeSelections, steps, 0)) {
     newSelections = removeField(activeSelections, steps, 0);
   } else {
+    // Every field this adds, parents included, takes its required arguments with it, so the
+    // operation stays valid.
     newSelections = insertField(activeSelections, steps, 0, leafSelection);
+    for (const [index, step] of steps.entries()) {
+      const upTo = steps.slice(0, index + 1);
+      if (step.kind !== 'field' || fieldAtPath(activeSelections, upTo, 0)) continue;
+      const required = step.field.args
+        .filter(isRequiredArgument)
+        .map(arg => makeArgument(arg.name, placeholderValue(arg.type)));
+      if (required.length === 0) continue;
+      newSelections = updateFieldAtPath(newSelections, upTo, 0, field => ({
+        ...field,
+        arguments: required,
+      }));
+    }
   }
 
   const newDef = withSelections(activeDef, newSelections);

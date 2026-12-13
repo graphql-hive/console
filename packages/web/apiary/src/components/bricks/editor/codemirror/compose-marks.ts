@@ -2,6 +2,7 @@ import {
   getNamedType,
   isInterfaceType,
   isObjectType,
+  isRequiredArgument,
   Kind,
   parse,
   type GraphQLField,
@@ -14,8 +15,8 @@ import {
 
 export type RootOperation = 'query' | 'mutation' | 'subscription';
 
-/** A field of the operation, addressed the way the store's `toggleField` takes it. */
-export type ComposeTarget = { rootOperation: RootOperation; path: string[] };
+/** A field of the operation, or one of its arguments, addressed the way the store's `toggleField` takes it. */
+export type ComposeTarget = { rootOperation: RootOperation; path: string[]; argument?: string };
 
 /** A picked field that starts its line: a ticked box goes before it. */
 export type PickedMark = { pos: number; name: string; target: ComposeTarget };
@@ -23,13 +24,14 @@ export type PickedMark = { pos: number; name: string; target: ComposeTarget };
 /** The type of a picked field that opens a selection over several lines, for the end of its line. */
 export type TypeMark = { pos: number; label: string };
 
-/** A field of a type that the operation does not pick. */
+/** A field of a type that the operation does not pick, or an argument a picked field does not pass. */
 export type UnusedField = {
+  kind: 'field' | 'argument';
   name: string;
-  /** The arguments as the schema declares them, such as `(upc: ID!)`, or nothing. */
+  /** A field's required arguments, such as `(upc: ID!)`, with `…` for any optional ones. */
   signature: string;
   typeLabel: string;
-  /** The schema coordinate, such as `Product.brand`. */
+  /** The schema coordinate, such as `Product.brand` or `Product.reviews(first:)`. */
   coordinate: string;
   target: ComposeTarget;
 };
@@ -45,7 +47,13 @@ export type UnusedMark = {
   rows: UnusedField[];
 };
 
-export type ComposeMarks = { picked: PickedMark[]; types: TypeMark[]; unused: UnusedMark[] };
+export type ComposeMarks = {
+  picked: PickedMark[];
+  types: TypeMark[];
+  unused: UnusedMark[];
+  /** The arguments each picked field does not pass, drawn under the line the field opens on. */
+  arguments: UnusedMark[];
+};
 
 type Composite = GraphQLObjectType | GraphQLInterfaceType;
 
@@ -57,10 +65,14 @@ const rootTypeOf = (schema: GraphQLSchema, operation: RootOperation) => {
   return schema.getQueryType();
 };
 
-const signatureOf = (field: GraphQLField<unknown, unknown>) =>
-  field.args.length === 0
-    ? ''
-    : `(${field.args.map(arg => `${arg.name}: ${String(arg.type)}`).join(', ')})`;
+// Optional arguments are left to the rows under the field once it is picked, so a row stays short.
+const signatureOf = (field: GraphQLField<unknown, unknown>) => {
+  if (field.args.length === 0) return '';
+  const required = field.args.filter(isRequiredArgument);
+  const shown = required.map(arg => `${arg.name}: ${String(arg.type)}`);
+  if (required.length < field.args.length) shown.push('…');
+  return `(${shown.join(', ')})`;
+};
 
 const unusedField = (
   parent: Composite,
@@ -68,6 +80,7 @@ const unusedField = (
   rootOperation: RootOperation,
   path: string[],
 ): UnusedField => ({
+  kind: 'field',
   name: field.name,
   signature: signatureOf(field),
   typeLabel: String(field.type),
@@ -92,7 +105,7 @@ export const composeMarks = ({
   unusedFields?: boolean;
   emptyRoot?: RootOperation;
 }): ComposeMarks | undefined => {
-  const marks: ComposeMarks = { picked: [], types: [], unused: [] };
+  const marks: ComposeMarks = { picked: [], types: [], unused: [], arguments: [] };
 
   if (query.trim() === '') {
     const root = rootTypeOf(schema, emptyRoot);
@@ -150,6 +163,30 @@ export const composeMarks = ({
           name,
           target: { rootOperation, path: fieldPath },
         });
+
+        const passed = new Set(selection.arguments?.map(argument => argument.name.value));
+        const rows = field.args
+          .filter(arg => !passed.has(arg.name))
+          .map(
+            (arg): UnusedField => ({
+              kind: 'argument',
+              name: arg.name,
+              signature: '',
+              typeLabel: String(arg.type),
+              coordinate: `${parent.name}.${name}(${arg.name}:)`,
+              target: { rootOperation, path: fieldPath, argument: arg.name },
+            }),
+          );
+        const opened = selection.selectionSet?.loc?.start ?? selection.loc.end;
+        const under = lineEnd(opened) + 1;
+        if (unusedFields && rows.length > 0 && under <= query.length) {
+          marks.arguments.push({
+            pos: under,
+            at: selection.loc.start,
+            indent: selection.loc.start - lineStart(selection.loc.start) + INDENT,
+            rows,
+          });
+        }
       }
 
       const inner = selection.selectionSet;

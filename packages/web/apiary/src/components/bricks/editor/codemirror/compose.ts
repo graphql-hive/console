@@ -77,7 +77,9 @@ const toggle = (view: EditorView, at: number, target: ComposeTarget) => {
 };
 
 const sameTarget = (a: ComposeTarget, b: ComposeTarget) =>
-  a.rootOperation === b.rootOperation && a.path.join('.') === b.path.join('.');
+  a.rootOperation === b.rootOperation &&
+  a.argument === b.argument &&
+  a.path.join('.') === b.path.join('.');
 
 class PickedWidget extends WidgetType {
   readonly pos: number;
@@ -143,7 +145,9 @@ class UnusedWidget extends WidgetType {
     this.at = at;
     this.indent = indent;
     this.rows = rows;
-    this.usage = rows.map(row => usageLabel(usage, row.coordinate));
+    this.usage = rows.map(row =>
+      row.kind === 'argument' ? 'argument' : usageLabel(usage, row.coordinate),
+    );
   }
 
   override eq(other: UnusedWidget) {
@@ -171,10 +175,14 @@ class UnusedWidget extends WidgetType {
       row.className = 'cm-apiary-compose-unused';
       row.setAttribute('role', 'checkbox');
       row.setAttribute('aria-checked', 'false');
-      row.setAttribute('aria-label', field.name);
+      row.setAttribute(
+        'aria-label',
+        field.kind === 'argument' ? `${field.name} argument` : field.name,
+      );
       row.append(checkbox(false));
       const name = row.appendChild(document.createElement('span'));
-      name.textContent = `${field.name}${field.signature}`;
+      name.textContent =
+        field.kind === 'argument' ? `${field.name}:` : `${field.name}${field.signature}`;
       const type = row.appendChild(document.createElement('span'));
       type.className = 'cm-apiary-compose-unused-type';
       type.textContent = field.typeLabel;
@@ -219,6 +227,14 @@ const build = (state: EditorState): DecorationSet | undefined => {
       ),
       ...marks.types.map(mark =>
         Decoration.widget({ widget: new TypeWidget(mark.label), side: 1 }).range(mark.pos),
+      ),
+      // Before the unused fields that share its line: the arguments belong to the field above.
+      ...marks.arguments.map(mark =>
+        Decoration.widget({
+          widget: new UnusedWidget(mark.at, mark.indent, mark.rows, config.fieldUsage),
+          block: true,
+          side: -2,
+        }).range(mark.pos),
       ),
       ...marks.unused.map(mark =>
         Decoration.widget({
@@ -290,8 +306,15 @@ const composeNumbers: Extension = [
   lineNumberWidgetMarker.of((view, widget, block) => {
     if (!(widget instanceof UnusedWidget)) return null;
     const line = view.state.doc.lineAt(block.from);
-    const before = line.number + unusedRowsThrough(view.state, line.from) - widget.rows.length;
-    return new UnusedNumbers(before, widget.rows.length);
+    // Two lists can share a line: a field's arguments, then the fields its parent leaves out.
+    let above = 0;
+    let found = false;
+    view.state.field(composeField).between(0, line.from, (_from, _to, decoration) => {
+      const other: unknown = decoration.spec.widget;
+      if (other === widget) found = true;
+      if (!found && other instanceof UnusedWidget) above += other.rows.length;
+    });
+    return new UnusedNumbers(line.number + above, widget.rows.length);
   }),
 ];
 
