@@ -30,12 +30,6 @@ describe('public exports', () => {
     ]);
   });
 
-  it('exports the recipes', async () => {
-    const recipes = await import('../recipes/index');
-
-    expect(Object.keys(recipes).sort()).toEqual(['DocsEditor', 'RunButton']);
-  });
-
   it('exports the state entrypoint', async () => {
     const state = await import('../state/index');
 
@@ -55,6 +49,5 @@ describe('public exports', () => {
   it('resolves the published subpaths', async () => {
     await expect(import('../state')).resolves.toBeDefined();
     await expect(import('.')).resolves.toBeDefined();
-    await expect(import('../recipes')).resolves.toBeDefined();
   });
 });

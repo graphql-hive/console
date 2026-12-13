@@ -7,10 +7,6 @@ export default defineConfig({
   port: 5176,
   nav: [
     {
-      label: 'Recipes',
-      children: [{ label: 'Docs Editor' }, { label: 'Run Button' }],
-    },
-    {
       label: 'Bricks',
       children: [
         { label: 'Connection Bar' },

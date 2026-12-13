@@ -37,7 +37,7 @@ export type { VariablesEditorProps } from './bricks/variables-editor/variables-e
 export { DocumentPane } from './panes/document-pane/document-pane';
 export { ResponsePane } from './panes/response-pane/response-pane';
 
-// The primitives the recipes are built from, so a consumer can build their own.
+// Primitives a consumer can build their own controls from.
 // The rest of primitives stays deep-path: those serve this IDE's chrome, and
 // exporting them would commit to APIs shaped for it.
 export { Button } from './primitives/button/button';

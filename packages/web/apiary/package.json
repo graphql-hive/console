@@ -11,8 +11,7 @@
   "private": true,
   "exports": {
     "./state": "./src/state/index.ts",
-    "./components": "./src/components/index.ts",
-    "./recipes": "./src/recipes/index.ts"
+    "./components": "./src/components/index.ts"
   },
   "scripts": {
     "foundry": "foundry dev",
