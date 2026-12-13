@@ -13,8 +13,9 @@ A cell is plain text or a JSON value.
 
 - Plain text is a string. It wraps when it does not fit.
 - A JSON value is `{ kind, value }`, with `kind` one of `string`, `number` or `keyword`. It is drawn
-  in that syntax color and cut with an ellipsis. `keyword` covers `true`, `false` and `null`. Pass
-  the value as it reads in JSON, so a string keeps its quotes.
+  in that syntax color and cut with an ellipsis. A value that is cut shows all of it in a tip on
+  hover. `keyword` covers `true`, `false` and `null`. Pass the value as it reads in JSON, so a
+  string keeps its quotes.
 
 ## Usage
 

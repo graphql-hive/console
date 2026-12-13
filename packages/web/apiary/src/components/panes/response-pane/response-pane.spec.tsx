@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
+import type { AppState } from '../../../store';
 
 vi.mock('../../bricks/editor/editor', () => ({
   Editor: ({
@@ -22,24 +23,30 @@ const { createTestStore, renderWithProvider } = await import(
 );
 const { ResponsePane } = await import('./response-pane');
 
-// response is an output, not config, so it is set on the store rather than
+// The last run is an output, not config, so it is set on the store rather than
 // seeded through initialState.
-const storeShowing = (response: string) => {
+const storeShowing = (state: Partial<AppState>) => {
   const store = createTestStore();
-  store.setState({ response });
+  store.setState(state);
   return store;
 };
 
+const response = JSON.stringify({ data: { product: { upc: 'top-1' } } });
+
 describe('ResponsePane', () => {
-  it('renders the response in a read-only json5 editor', () => {
-    renderWithProvider(<ResponsePane />, {
-      store: storeShowing('{"data":{"ok":true}}'),
-    });
+  it('shows the response as a table, then as read-only JSON', () => {
+    renderWithProvider(<ResponsePane />, { store: storeShowing({ response, durationMs: 142 }) });
+
+    expect(screen.getByRole('table', { name: 'product' })).toBeTruthy();
+    expect(screen.getByText('"top-1"')).toBeTruthy();
+    expect(screen.getByText('142 ms')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'JSON' }));
 
     const editor = screen.getByTestId('editor');
     expect(editor.getAttribute('data-language')).toBe('json5');
     expect(editor.getAttribute('data-readonly')).toBe('true');
-    expect(editor.textContent).toBe('{"data":{"ok":true}}');
+    expect(editor.textContent).toBe(response);
   });
 
   it('copies the response to the clipboard', () => {
@@ -48,10 +55,20 @@ describe('ResponsePane', () => {
       value: { writeText },
       configurable: true,
     });
-    renderWithProvider(<ResponsePane />, { store: storeShowing('copy me') });
+    renderWithProvider(<ResponsePane />, { store: storeShowing({ response }) });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Copy response' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy as JSON' }));
 
-    expect(writeText).toHaveBeenCalledWith('copy me');
+    expect(writeText).toHaveBeenCalledWith(response);
+  });
+
+  it('says why there is no response', () => {
+    const { store } = renderWithProvider(<ResponsePane />);
+    expect(screen.getByText('Nothing has run yet.')).toBeTruthy();
+
+    act(() => store.setState({ status: 'error', errorKind: 'not-sent', error: 'Bad variables' }));
+
+    expect(screen.getByText('Not sent.')).toBeTruthy();
+    expect(screen.getByText('Bad variables')).toBeTruthy();
   });
 });

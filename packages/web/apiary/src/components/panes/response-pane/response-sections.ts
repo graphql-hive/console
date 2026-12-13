@@ -1,0 +1,162 @@
+import type {
+  DenseTableCell,
+  DenseTableColumn,
+  DenseTableRow,
+} from '@graphql-hive/honeycomb-primitives';
+
+export type ResponseSection = {
+  /** The path of the object or list in the response, such as `product.reviews`. */
+  title: string;
+  detail: string;
+  columns: DenseTableColumn[];
+  rows: DenseTableRow[];
+};
+
+/** A longer list is cut here, and its detail says how many rows are shown. */
+export const ROW_LIMIT = 200;
+
+const FIELD_WIDTH = 172;
+
+type Json = Record<string, unknown>;
+
+type Flat = {
+  leaves: [path: string, value: unknown][];
+  lists: [path: string, items: unknown[]][];
+};
+
+const isRecord = (value: unknown): value is Json =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isObjectList = (value: unknown): value is unknown[] =>
+  Array.isArray(value) && value.some(isRecord);
+
+const cell = (value: unknown): DenseTableCell => {
+  if (typeof value === 'string') return { kind: 'string', value: JSON.stringify(value) };
+  if (typeof value === 'number') return { kind: 'number', value: String(value) };
+  if (typeof value === 'boolean' || value === null)
+    return { kind: 'keyword', value: String(value) };
+  return JSON.stringify(value) ?? '';
+};
+
+const countOf = (count: number, one: string, many: string) =>
+  `${count} ${count === 1 ? one : many}`;
+
+// Nested objects become dotted paths. Lists of objects are left for a table of their own.
+const flatten = (record: Json, prefix = '', flat: Flat = { leaves: [], lists: [] }): Flat => {
+  for (const [key, value] of Object.entries(record)) {
+    const path = prefix + key;
+    if (isRecord(value) && Object.keys(value).length > 0) flatten(value, `${path}.`, flat);
+    else if (isObjectList(value)) flat.lists.push([path, value]);
+    else flat.leaves.push([path, value]);
+  }
+  return flat;
+};
+
+const fieldRows = (leaves: Flat['leaves']): DenseTableRow[] =>
+  leaves.map(([path, value]) => ({ key: path, cells: { field: path, value: cell(value) } }));
+
+const fieldColumns: DenseTableColumn[] = [
+  { key: 'field', header: 'Field', width: FIELD_WIDTH },
+  { key: 'value', header: 'Value' },
+];
+
+const listSection = (title: string, items: unknown[]): ResponseSection => {
+  const shown = items.slice(0, ROW_LIMIT);
+  const columns = new Map<string, DenseTableColumn>();
+
+  const rows = shown.map((item, index): DenseTableRow => {
+    const cells: Record<string, DenseTableCell> = {};
+    const add = (path: string, value: DenseTableCell) => {
+      if (!columns.has(path)) columns.set(path, { key: path, header: path });
+      cells[path] = value;
+    };
+
+    if (isRecord(item)) {
+      const { leaves, lists } = flatten(item);
+      for (const [path, value] of leaves) add(path, cell(value));
+      for (const [path, nested] of lists) add(path, countOf(nested.length, 'item', 'items'));
+    } else {
+      add('value', cell(item));
+    }
+
+    return { key: String(index), cells };
+  });
+
+  return {
+    title,
+    detail: `${shown.length} of ${countOf(items.length, 'item', 'items')}`,
+    columns: [...columns.values()],
+    rows,
+  };
+};
+
+const objectSections = (title: string, record: Json): ResponseSection[] => {
+  const { leaves, lists } = flatten(record);
+  const own: ResponseSection[] =
+    leaves.length > 0
+      ? [{ title, detail: '1 object', columns: fieldColumns, rows: fieldRows(leaves) }]
+      : [];
+
+  return [...own, ...lists.map(([path, items]) => listSection(`${title}.${path}`, items))];
+};
+
+const errorSection = (errors: readonly unknown[]): ResponseSection => {
+  const shown = errors.slice(0, ROW_LIMIT);
+
+  return {
+    title: 'errors',
+    detail: `${shown.length} of ${errors.length}`,
+    columns: [
+      { key: 'message', header: 'Message' },
+      { key: 'path', header: 'Path', width: 96 },
+      { key: 'code', header: 'Code', width: 96 },
+    ],
+    rows: shown.map((error, index) => {
+      const { message, path, extensions } = isRecord(error) ? error : { message: error };
+      const code = isRecord(extensions) ? extensions.code : undefined;
+
+      return {
+        key: String(index),
+        cells: {
+          message: typeof message === 'string' ? message : (JSON.stringify(message) ?? ''),
+          path: Array.isArray(path) ? path.join('.') : '',
+          code: typeof code === 'string' ? code : '',
+        },
+      };
+    }),
+  };
+};
+
+/**
+ * A response as tables: its errors, then one table per object or list of objects in its data. Fields
+ * that sit straight on `data` share a table named `data`.
+ */
+export const responseSections = (result: unknown): ResponseSection[] => {
+  if (!isRecord(result)) return [];
+
+  const errors = Array.isArray(result.errors) ? result.errors : [];
+  const sections: ResponseSection[] = errors.length > 0 ? [errorSection(errors)] : [];
+
+  if (!isRecord(result.data)) return sections;
+
+  const root: Flat['leaves'] = [];
+  const nested: ResponseSection[] = [];
+
+  for (const [key, value] of Object.entries(result.data)) {
+    if (isRecord(value) && Object.keys(value).length > 0)
+      nested.push(...objectSections(key, value));
+    else if (isObjectList(value)) nested.push(listSection(key, value));
+    else root.push([key, value]);
+  }
+
+  if (root.length > 0) {
+    sections.push({
+      title: 'data',
+      detail: errors.length > 0 ? 'what did come back' : '1 object',
+      columns: fieldColumns,
+      rows: fieldRows(root),
+    });
+  }
+
+  return [...sections, ...nested];
+};

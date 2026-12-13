@@ -2,7 +2,7 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { focusRing } from '../../../styles/focus';
 import { layered } from '../../../styles/layered';
-import { transition } from '../../../styles/motion';
+import { steadyTransition, transition } from '../../../styles/motion';
 import { resetStyles } from '../../../styles/reset.css';
 
 const documentItem = style([
@@ -35,7 +35,6 @@ const iconTab = style([
     display: 'inline-flex',
     flex: 'none',
     alignItems: 'center',
-    gap: vars.space[1.5],
     color: vars.text.tertiary,
     whiteSpace: 'nowrap',
     cursor: 'pointer',
@@ -214,25 +213,24 @@ export const tabsStyles = {
 
   iconTab,
 
-  // Kept for assistive technology on the tabs that show only their icon.
+  // A grid column from 0fr to 1fr, so the label's width can animate. It stays in the page at no
+  // width, so a tab that shows only its icon keeps its name for assistive technology.
   iconLabel: style([
     resetStyles.box,
     layered({
-      position: 'absolute',
-      width: '1px',
-      height: '1px',
-      overflow: 'hidden',
-      clipPath: 'inset(50%)',
-      whiteSpace: 'nowrap',
+      ...steadyTransition('grid-template-columns', 'opacity'),
+      display: 'grid',
+      gridTemplateColumns: '0fr',
+      opacity: 0,
       selectors: {
-        [`${iconTab}[data-active] &`]: {
-          position: 'static',
-          width: 'auto',
-          height: 'auto',
-          overflow: 'visible',
-          clipPath: 'none',
-        },
+        [`${iconTab}[data-active] &`]: { gridTemplateColumns: '1fr', opacity: 1 },
       },
     }),
+  ]),
+
+  // The gap to the icon is inside the clipped box, so it closes with the label.
+  iconLabelText: style([
+    resetStyles.box,
+    layered({ minWidth: 0, overflow: 'hidden', paddingInlineStart: vars.space[1.5] }),
   ]),
 };

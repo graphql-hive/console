@@ -15,11 +15,11 @@ const { EditorGroup } = await import('./editor-group');
 describe('EditorGroup', () => {
   it('renders the document and response panes', () => {
     const store = createTestStore({ query: '{ isTest }' });
-    store.setState({ response: '{"ok":true}' });
+    store.setState({ response: '{"data":{"ok":true}}' });
     renderWithProvider(<EditorGroup />, { store });
 
     expect(screen.getByTestId('editor-graphql').textContent).toBe('{ isTest }');
-    expect(screen.getByTestId('editor-json5').textContent).toBe('{"ok":true}');
+    expect(screen.getByRole('table', { name: 'data' })).toBeTruthy();
   });
 
   // It used to bridge schema, endpoint and defaultQuery props into the store on

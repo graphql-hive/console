@@ -24,14 +24,11 @@ export default defineConfig({
     },
     {
       label: 'Panes',
-      children: [{ label: 'Document Header' }, { label: 'Response Header' }],
+      children: [{ label: 'Document Header' }, { label: 'Response Pane' }],
     },
     {
       label: 'Primitives',
-      children: [
-        { label: 'Resizer' },
-        { label: 'Run Control' },
-      ],
+      children: [{ label: 'Resizer' }, { label: 'Run Control' }],
     },
   ],
   viteConfig: {

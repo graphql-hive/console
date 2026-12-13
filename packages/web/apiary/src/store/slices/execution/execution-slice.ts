@@ -14,6 +14,8 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     status: 'idle',
     response: '',
     error: undefined,
+    errorKind: undefined,
+    durationMs: undefined,
 
     setEndpoint: endpoint => set({ endpoint }),
     setHeaders: headers => set({ headers }),
@@ -31,13 +33,21 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
       controller = new AbortController();
       const { signal } = controller;
 
-      set({ status: 'fetching', error: undefined, response: '' });
+      const started = performance.now();
+
+      set({
+        status: 'fetching',
+        error: undefined,
+        errorKind: undefined,
+        durationMs: undefined,
+        response: '',
+      });
 
       const { query, variables, operationName, getTransport } = get();
 
       const parsed = parseVariables(variables);
       if (!parsed.ok) {
-        set({ status: 'error', error: parsed.message });
+        set({ status: 'error', error: parsed.message, errorKind: 'not-sent' });
         return;
       }
 
@@ -50,8 +60,9 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
             set({
               status: 'streaming',
               response: JSON.stringify(result, null, 2),
+              durationMs: Math.round(performance.now() - started),
             }),
-          onError: error => set({ status: 'error', error }),
+          onError: error => set({ status: 'error', error, errorKind: 'no-response' }),
         },
       );
 

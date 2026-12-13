@@ -53,6 +53,7 @@ export const floatingStyles = {
         tip: layered({
           ...typography.help,
           maxWidth: 'min(20rem, var(--available-width))',
+          overflowWrap: 'anywhere',
           paddingBlock: vars.space[2],
           paddingInline: vars.space[2.5],
           borderRadius: vars.radius.md,

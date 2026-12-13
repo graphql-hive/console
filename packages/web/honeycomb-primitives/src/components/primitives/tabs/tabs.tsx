@@ -125,7 +125,9 @@ function IconTabsItem({ value, label, disabled, icon }: TabEntry): ReactElement 
       )}
     >
       {icon ? <Icon name={icon} /> : null}
-      <span className={tabsStyles.iconLabel}>{label}</span>
+      <span className={tabsStyles.iconLabel}>
+        <span className={tabsStyles.iconLabelText}>{label}</span>
+      </span>
     </BaseTabs.Tab>
   );
 }
