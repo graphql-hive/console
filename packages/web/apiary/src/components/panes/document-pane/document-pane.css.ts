@@ -7,6 +7,13 @@ const panelBase = {
   padding: `${vars.space[1]} ${vars.space[1]} ${vars.space[1.5]}`,
 } as const;
 
+const bar = {
+  height: '0.5rem',
+  maxWidth: '100%',
+  borderRadius: vars.radius.xs,
+  background: vars.bg.track,
+} as const;
+
 export const documentPaneStyles = {
   container: style(
     {
@@ -78,6 +85,50 @@ export const documentPaneStyles = {
   ),
 
   editor: style({ flex: 1, minHeight: 0 }, 'document-pane-editor'),
+
+  message: style(
+    {
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'flex-start',
+      gap: vars.space[1.5],
+      padding: `${vars.space[5]} ${vars.space[3.5]} ${vars.space[3.5]}`,
+    },
+    'document-pane-message',
+  ),
+
+  messageTitle: style(
+    { ...typography.bodyStrong, color: vars.text.primary },
+    'document-pane-message-title',
+  ),
+
+  messageBody: style(
+    { ...typography.bodyDense, maxWidth: '30rem', color: vars.text.secondary },
+    'document-pane-message-body',
+  ),
+
+  // Three groups of three lines, each a step further in, on the editor's rows.
+  skeleton: style(
+    {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '1.125rem',
+      padding: `${vars.space[3.5]} ${vars.space[3.5]} ${vars.space[3.5]} 3rem`,
+    },
+    'document-pane-skeleton',
+  ),
+
+  skeletonBar: {
+    1: style({ ...bar, width: '7.5rem' }),
+    2: style({ ...bar, width: '10.8125rem', marginInlineStart: '1.125rem' }),
+    3: style({ ...bar, width: '14.125rem', marginInlineStart: '2.25rem' }),
+    4: style({ ...bar, width: '17.4375rem' }),
+    5: style({ ...bar, width: '10.75rem', marginInlineStart: '1.125rem' }),
+    6: style({ ...bar, width: '14.0625rem', marginInlineStart: '2.25rem' }),
+    7: style({ ...bar, width: '17.375rem' }),
+    8: style({ ...bar, width: '10.6875rem', marginInlineStart: '1.125rem' }),
+    9: style({ ...bar, width: '14rem', marginInlineStart: '2.25rem' }),
+  },
 
   panel: style({ ...panelBase, width: 'min(28.75rem, 90vw)' }, 'document-pane-panel'),
 

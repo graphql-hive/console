@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { graphiqlTestSchema } from '../../../shared';
 import { ApiaryProvider } from '../../../state';
-import { LOCAL_ENDPOINT } from '../../../store';
+import { createApiaryStore, LOCAL_ENDPOINT } from '../../../store';
 import { DocumentPane } from './document-pane';
 
 export const nav: NavPath = 'Panes/Document Pane';
@@ -55,4 +55,36 @@ export const Compose = createPreview({
       <DocumentPane compose />
     </Framed>
   ),
+});
+
+export const ComposeNoSchema = createPreview({
+  label: 'Compose view, no schema',
+  render: () => (
+    <div style={{ width: 506, height: 520 }}>
+      <ApiaryProvider endpoint="https://example.com/graphql" defaultQuery={query}>
+        <DocumentPane compose />
+      </ApiaryProvider>
+    </div>
+  ),
+});
+
+const Loading = () => {
+  // eslint-disable-next-line react/hook-use-state
+  const [store] = useState(() => {
+    const created = createApiaryStore({ persist: false });
+    created.setState({ schemaStatus: 'connecting' });
+    return created;
+  });
+  return (
+    <div style={{ width: 506, height: 520 }}>
+      <ApiaryProvider store={store}>
+        <DocumentPane compose />
+      </ApiaryProvider>
+    </div>
+  );
+};
+
+export const ComposeLoading = createPreview({
+  label: 'Compose view, loading',
+  render: () => <Loading />,
 });

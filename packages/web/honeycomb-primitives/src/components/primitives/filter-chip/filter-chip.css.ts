@@ -46,7 +46,8 @@ const pressable = {
     ...focusRing.selectors,
     '&:hover': { background: vars.fill.neutral },
     '&:not(:first-child)': { borderStartStartRadius: 0, borderEndStartRadius: 0 },
-    '&:not(:last-child)': { borderStartEndRadius: 0, borderEndEndRadius: 0 },
+    // Not :last-child: an open popover puts focus guards around its trigger.
+    '&:has(~ button)': { borderStartEndRadius: 0, borderEndEndRadius: 0 },
   },
 } as const;
 
@@ -93,6 +94,17 @@ export const filterChipStyles = {
       width: '1px',
       height: vars.space[3.5],
       background: vars.border.default,
+      ...transition('opacity'),
+      selectors: {
+        // A hovered segment's fill ends where the separator is, so the line would read as its edge.
+        '&:has(+ button:hover)': { opacity: 0 },
+        'button:hover + &': { opacity: 0 },
+        // The same while it is open, when a focus guard may sit between the two.
+        [`&:has(+ :is(${filterChipOpen}))`]: { opacity: 0 },
+        [`&:has(+ * + :is(${filterChipOpen}))`]: { opacity: 0 },
+        [`:is(${filterChipOpen}) + &`]: { opacity: 0 },
+        [`:is(${filterChipOpen}) + * + &`]: { opacity: 0 },
+      },
     }),
   ]),
 

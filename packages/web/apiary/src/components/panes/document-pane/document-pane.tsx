@@ -32,6 +32,8 @@ import { documentPaneStyles } from './document-pane.css';
 
 const NARROW_PX = 480;
 
+const SKELETON_BARS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+
 // A popover is drawn outside the pane, so what it holds needs the scope again.
 // Each editor brings its own heading, with its switch of views in it. The run key works from
 // inside, so a value can be changed and tried without closing the popover.
@@ -79,6 +81,7 @@ export type DocumentPaneProps = {
  */
 export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
   const schema = useAppStore.use.schema();
+  const schemaStatus = useAppStore.use.schemaStatus();
   const documentId = useAppStore.use.activeDocumentId();
   const query = useAppStore.use.query();
   const variables = useAppStore.use.variables();
@@ -182,6 +185,7 @@ export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
   const variableCount = parsed.ok ? Object.keys(parsed.value ?? {}).length : 0;
   const running = status === 'fetching' || status === 'streaming';
 
+  const local = endpoint === LOCAL_ENDPOINT;
   const copyCurl = () =>
     copyText(
       curlCommand({
@@ -201,6 +205,7 @@ export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
             surface="inset"
             chip={{
               name: 'Variables',
+              icon: 'brackets-curly',
               value: variableCount,
               panel: {
                 kind: 'menu',
@@ -218,6 +223,7 @@ export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
             surface="inset"
             chip={{
               name: 'Headers',
+              icon: 'list-dashes',
               value: Object.keys(headers).length,
               panel: {
                 kind: 'menu',
@@ -249,7 +255,8 @@ export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
               {
                 label: 'Copy as cURL',
                 // The in-process endpoint is not an address curl could reach.
-                disabled: endpoint === LOCAL_ENDPOINT,
+                subtitle: local ? 'Needs an endpoint address' : undefined,
+                disabled: local,
                 onSelect: copyCurl,
               },
             ]}
@@ -283,17 +290,39 @@ export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
           />
         </div>
       ) : null}
-      <div className={documentPaneStyles.editor}>
-        {/* A new editor per document, so undo never reaches into another document's text. */}
-        <Editor
-          key={documentId}
-          language="graphql"
-          schema={schema}
-          value={query}
-          onChange={setQuery}
-          extensions={extensions}
-        />
-      </div>
+      {compose && !composing ? (
+        schemaStatus === 'connecting' ? (
+          <div
+            role="status"
+            aria-label="Loading the schema"
+            className={documentPaneStyles.skeleton}
+          >
+            {SKELETON_BARS.map(bar => (
+              <div key={bar} className={documentPaneStyles.skeletonBar[bar]} />
+            ))}
+          </div>
+        ) : (
+          <div className={documentPaneStyles.message}>
+            <div className={documentPaneStyles.messageTitle}>No schema yet.</div>
+            <div className={documentPaneStyles.messageBody}>
+              Compose lists the fields of the schema to tick. Once a schema is loaded, its fields
+              show up here.
+            </div>
+          </div>
+        )
+      ) : (
+        <div className={documentPaneStyles.editor}>
+          {/* A new editor per document, so undo never reaches into another document's text. */}
+          <Editor
+            key={documentId}
+            language="graphql"
+            schema={schema}
+            value={query}
+            onChange={setQuery}
+            extensions={extensions}
+          />
+        </div>
+      )}
     </div>
   );
 };
