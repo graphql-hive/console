@@ -38,3 +38,33 @@ link as `render`. Set `value` from the route, and render the page under the tabs
 
 - `underline` sits on a divider across the page. It has one size.
 - `track` is the segmented look. `size="sm"` is for filters and rows of page controls.
+- `document` is one tab per open document (an operation in Lab), on a strip joined to the surface
+  under it. Use `underline` for views of one thing.
+- `icon` shows every tab as an icon and only the active tab adds its label, so five or six views fit
+  in a narrow pane. Every entry needs an `icon`; an inactive tab shows its label as a tooltip.
+
+## Document tabs
+
+Each entry can take `close` (an x on the active tab and on hover) and `unsaved` (a dot after the
+label). `add` puts a plus after the tabs. `all` takes every document as menu rows and shows a button
+for them only when the tabs do not fit; the strip then scrolls and fades at its end.
+
+```tsx
+<Tabs
+  variant="document"
+  aria-label="Open operations"
+  value={active}
+  onValueChange={setActive}
+  add={{ label: 'New operation', onClick: addOperation }}
+  all={{ label: 'All operations', items: operationRows }}
+  tabs={[
+    {
+      value: 'productPage',
+      label: 'productPage',
+      close: { label: 'Close productPage', onClick: closeProductPage },
+      content: <Operation />
+    },
+    { value: 'checkout', label: 'checkout', unsaved: { label: 'Unsaved changes' } }
+  ]}
+/>
+```

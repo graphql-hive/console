@@ -1,6 +1,16 @@
-import { cloneElement, type ReactElement, type ReactNode } from 'react';
+import {
+  cloneElement,
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
+import { Menu, type MenuItems } from '../../floating/menu/menu';
+import { Tooltip } from '../../floating/tooltip/tooltip';
 import { Icon, type IconName } from '../../foundations/icon/icon';
+import { Button } from '../button/button';
 import { Count } from '../count/count';
 import { segmentStyles } from '../segmented-control/segment.css';
 import { tabsStyles } from './tabs.css';
@@ -9,7 +19,7 @@ export type TabEntry = {
   value: string;
   label: ReactNode;
   disabled?: boolean;
-  /** A 16px icon before the label, in the label's color. */
+  /** A 16px icon before the label, in the label's color. An `icon` tab needs one. */
   icon?: IconName;
   /** A number shown after the label. */
   count?: ReactNode;
@@ -19,6 +29,10 @@ export type TabEntry = {
   href?: string;
   /** The element to render for a link tab, an `a` by default. Pass a router's link here. */
   render?: ReactElement<Record<string, unknown>>;
+  /** `document` only: a dot after the label for changes that are not saved, named by `label`. */
+  unsaved?: { label: string };
+  /** `document` only: an x that closes the tab, shown on the active tab and on hover. */
+  close?: { label: string; onClick: () => void };
 };
 
 // The tab's label becomes the link's content.
@@ -29,12 +43,20 @@ const anchor = (href: string | undefined) =>
 export type TabsProps = Omit<BaseTabs.Root.Props, 'className' | 'style' | 'render' | 'children'> & {
   /** The tabs, in order. Each carries its label and what it shows. */
   tabs: readonly TabEntry[];
-  /** `underline` sits on a divider across the page; `track` is the segmented look. */
-  variant?: 'underline' | 'track';
+  /**
+   * `underline` sits on a divider across the page; `track` is the segmented look; `document` is one
+   * tab per open document, joined to the surface under it; `icon` shows every tab as an icon and
+   * only the active tab's label, for many views in a narrow pane.
+   */
+  variant?: 'underline' | 'track' | 'document' | 'icon';
   /** Only the track has sizes: `sm` is for filters and rows of page controls. */
   size?: 'md' | 'sm';
   /** Names the set of tabs for assistive technology when no visible heading does. */
   'aria-label'?: string;
+  /** `document` only: a plus after the tabs that opens a new document. */
+  add?: { label: string; onClick: () => void };
+  /** `document` only: every document as menu rows, behind a button shown when the tabs do not fit. */
+  all?: { label: string; items: MenuItems };
 };
 
 type TabsItemProps = TabEntry & { track: boolean; size: NonNullable<TabsProps['size']> };
@@ -65,6 +87,131 @@ function TabsItem({
   );
 }
 
+function DocumentTabsItem({ value, label, disabled, unsaved, close }: TabEntry): ReactElement {
+  return (
+    <div className={tabsStyles.documentItem}>
+      <BaseTabs.Tab value={value} disabled={disabled} className={tabsStyles.documentTab}>
+        {label}
+        {unsaved ? (
+          <span role="img" aria-label={unsaved.label} className={tabsStyles.unsaved} />
+        ) : null}
+      </BaseTabs.Tab>
+      {close ? (
+        <span className={tabsStyles.documentClose}>
+          <Button
+            iconOnly
+            variant="ghost"
+            size="xs"
+            icon="x"
+            label={close.label}
+            onClick={close.onClick}
+          />
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function IconTabsItem({ value, label, disabled, icon }: TabEntry): ReactElement {
+  return (
+    <BaseTabs.Tab
+      value={value}
+      disabled={disabled}
+      className={tabsStyles.iconTab}
+      render={(props, state) => (
+        <Tooltip content={label} disabled={state.active}>
+          <button {...props} />
+        </Tooltip>
+      )}
+    >
+      {icon ? <Icon name={icon} /> : null}
+      <span className={tabsStyles.iconLabel}>{label}</span>
+    </BaseTabs.Tab>
+  );
+}
+
+type DocumentTabsProps = Omit<TabsProps, 'variant' | 'size'>;
+
+function DocumentTabs({
+  tabs,
+  'aria-label': label,
+  add,
+  all,
+  ...rest
+}: DocumentTabsProps): ReactElement {
+  const list = useRef<HTMLDivElement | null>(null);
+  const [overflowing, setOverflowing] = useState(false);
+
+  useEffect(() => {
+    const element = list.current;
+    if (!element) {
+      return;
+    }
+    const measure = () => setOverflowing(element.scrollWidth > element.clientWidth + 1);
+    measure();
+    const resizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    resizes?.observe(element);
+    return () => resizes?.disconnect();
+  }, [tabs]);
+
+  useEffect(() => {
+    const active = list.current?.querySelector('[data-active]');
+    active?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [rest.value, tabs.length]);
+
+  return (
+    <BaseTabs.Root {...rest} className={tabsStyles.documentRoot}>
+      <div className={tabsStyles.documentStrip}>
+        <div className={tabsStyles.documentScroll}>
+          <BaseTabs.List ref={list} aria-label={label} className={tabsStyles.documentList}>
+            {tabs.map(tab => (
+              <DocumentTabsItem key={tab.value} {...tab} />
+            ))}
+          </BaseTabs.List>
+          {overflowing ? <span className={tabsStyles.documentFade} /> : null}
+        </div>
+        {add ? (
+          <Button
+            iconOnly
+            variant="ghost"
+            size="xs"
+            icon="plus"
+            label={add.label}
+            onClick={add.onClick}
+          />
+        ) : null}
+        {all && overflowing ? (
+          <Menu
+            align="end"
+            items={all.items}
+            trigger={
+              <Button iconOnly variant="ghost" size="xs" icon="caret-down" label={all.label} />
+            }
+          />
+        ) : null}
+      </div>
+      {tabs.map(tab => (
+        <TabsPanel key={tab.value} {...tab} />
+      ))}
+    </BaseTabs.Root>
+  );
+}
+
+function IconTabs({ tabs, 'aria-label': label, ...rest }: DocumentTabsProps): ReactElement {
+  return (
+    <BaseTabs.Root {...rest} className={tabsStyles.root}>
+      <BaseTabs.List aria-label={label} className={tabsStyles.iconList}>
+        {tabs.map(tab => (
+          <IconTabsItem key={tab.value} {...tab} />
+        ))}
+      </BaseTabs.List>
+      {tabs.map(tab => (
+        <TabsPanel key={tab.value} {...tab} />
+      ))}
+    </BaseTabs.Root>
+  );
+}
+
 function TabsPanel({ value, content }: TabEntry): ReactElement | null {
   return content === undefined ? null : (
     <BaseTabs.Panel value={value} className={tabsStyles.panel}>
@@ -79,8 +226,16 @@ export function Tabs({
   variant = 'underline',
   size = 'md',
   'aria-label': label,
+  add,
+  all,
   ...rest
 }: TabsProps): ReactElement {
+  if (variant === 'document') {
+    return <DocumentTabs tabs={tabs} aria-label={label} add={add} all={all} {...rest} />;
+  }
+  if (variant === 'icon') {
+    return <IconTabs tabs={tabs} aria-label={label} {...rest} />;
+  }
   const track = variant === 'track';
 
   return (

@@ -5,6 +5,50 @@ import { layered } from '../../../styles/layered';
 import { transition } from '../../../styles/motion';
 import { resetStyles } from '../../../styles/reset.css';
 
+const documentItem = style([
+  resetStyles.box,
+  layered({
+    display: 'flex',
+    flex: 'none',
+    alignItems: 'center',
+    gap: vars.space[1.5],
+    paddingInline: vars.space[3],
+    borderStartStartRadius: vars.radius.md,
+    borderStartEndRadius: vars.radius.md,
+    selectors: {
+      // An edge on three sides: the fourth is open to the surface under the strip.
+      '&:has([data-active])': {
+        background: vars.bg.surface,
+        boxShadow: `inset 0 1px 0 ${vars.border.subtle}, inset 1px 0 0 ${vars.border.subtle}, inset -1px 0 0 ${vars.border.subtle}`,
+      },
+    },
+  }),
+]);
+
+const iconTab = style([
+  resetStyles.box,
+  layered({
+    ...typography.bodyDenseStrong,
+    ...focusRing,
+    ...transition('color'),
+    position: 'relative',
+    display: 'inline-flex',
+    flex: 'none',
+    alignItems: 'center',
+    gap: vars.space[1.5],
+    color: vars.text.tertiary,
+    whiteSpace: 'nowrap',
+    cursor: 'pointer',
+    userSelect: 'none',
+    selectors: {
+      ...focusRing.selectors,
+      '&:hover:not([data-active], [data-disabled])': { color: vars.text.primary },
+      '&[data-active]': { color: vars.text.primary },
+      '&[data-disabled]': { color: vars.text.disabled, cursor: 'not-allowed' },
+    },
+  }),
+]);
+
 export const tabsStyles = {
   /** The tabs and, under them, what the picked tab shows. */
   root: style([
@@ -67,4 +111,128 @@ export const tabsStyles = {
   ]),
 
   panel: style([resetStyles.box, layered({ outline: 'none' })]),
+
+  /** No gap: the active document tab joins what it shows. */
+  documentRoot: style([resetStyles.box, layered({ display: 'flex', flexDirection: 'column' })]),
+
+  documentStrip: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      alignItems: 'center',
+      gap: vars.space[0.5],
+      height: '2.5625rem',
+      paddingBlockStart: vars.space[1.5],
+      paddingInline: `${vars.space[1.5]} ${vars.space[2]}`,
+      background: vars.bg.inset,
+      boxShadow: `inset 0 -1px 0 ${vars.border.subtle}`,
+    }),
+  ]),
+
+  documentScroll: style([
+    resetStyles.box,
+    layered({ position: 'relative', display: 'flex', alignSelf: 'stretch' }),
+  ]),
+
+  documentList: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      gap: vars.space[0.5],
+      overflowX: 'auto',
+      scrollbarWidth: 'none',
+      selectors: { '&::-webkit-scrollbar': { display: 'none' } },
+    }),
+  ]),
+
+  documentFade: style([
+    resetStyles.box,
+    layered({
+      position: 'absolute',
+      insetBlock: 0,
+      insetInlineEnd: 0,
+      width: '2rem',
+      background: `linear-gradient(to right, transparent, ${vars.bg.inset})`,
+      pointerEvents: 'none',
+    }),
+  ]),
+
+  documentItem,
+
+  documentTab: style([
+    resetStyles.box,
+    layered({
+      ...typography.codeSmall,
+      ...focusRing,
+      ...transition('color'),
+      display: 'inline-flex',
+      alignItems: 'center',
+      alignSelf: 'stretch',
+      gap: vars.space[1.5],
+      color: vars.text.secondary,
+      whiteSpace: 'nowrap',
+      cursor: 'pointer',
+      userSelect: 'none',
+      selectors: {
+        ...focusRing.selectors,
+        [`${documentItem}:hover &:not([data-disabled])`]: { color: vars.text.primary },
+        '&[data-active]': { color: vars.text.primary },
+        '&[data-disabled]': { color: vars.text.disabled, cursor: 'not-allowed' },
+      },
+    }),
+  ]),
+
+  unsaved: style([
+    resetStyles.box,
+    layered({
+      flex: 'none',
+      width: '0.375rem',
+      height: '0.375rem',
+      borderRadius: '50%',
+      background: vars.accent.line,
+    }),
+  ]),
+
+  // Pulled into the item's end padding, which is 6px beside an x and 12px without one.
+  documentClose: style([
+    resetStyles.box,
+    layered({
+      display: 'none',
+      marginInlineEnd: `calc(-1 * ${vars.space[1.5]})`,
+      selectors: {
+        [`${documentItem}:hover &`]: { display: 'inline-flex' },
+        [`${documentItem}:focus-within &`]: { display: 'inline-flex' },
+        [`${documentItem}:has([data-active]) &`]: { display: 'inline-flex' },
+      },
+    }),
+  ]),
+
+  iconList: style([
+    resetStyles.box,
+    layered({ display: 'flex', alignItems: 'center', gap: vars.space[3.5] }),
+  ]),
+
+  iconTab,
+
+  // Kept for assistive technology on the tabs that show only their icon.
+  iconLabel: style([
+    resetStyles.box,
+    layered({
+      position: 'absolute',
+      width: '1px',
+      height: '1px',
+      overflow: 'hidden',
+      clipPath: 'inset(50%)',
+      whiteSpace: 'nowrap',
+      selectors: {
+        [`${iconTab}[data-active] &`]: {
+          position: 'static',
+          width: 'auto',
+          height: 'auto',
+          overflow: 'visible',
+          clipPath: 'none',
+        },
+      },
+    }),
+  ]),
 };

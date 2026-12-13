@@ -7,17 +7,6 @@ const emphasizedName = {
   fontVariationSettings: `"wght" 600`,
 };
 
-// Hoisted so the actions container can reveal on its hover/focus-within.
-const listItemDetail = style(
-  {
-    display: 'flex',
-    alignItems: 'center',
-    gap: vars.space[1.5],
-    flex: 1,
-  },
-  'schema-tree-list-item-detail',
-);
-
 export const schemaTreeStyles = {
   container: style(
     {
@@ -180,14 +169,20 @@ export const schemaTreeStyles = {
     {
       height: '1.5rem',
       width: '1.5rem',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
+      flexShrink: 0,
     },
     'schema-tree-list-item-leaf-indicator-container',
   ),
 
-  listItemDetail,
+  listItemDetail: style(
+    {
+      display: 'flex',
+      alignItems: 'center',
+      gap: vars.space[1.5],
+      flex: 1,
+    },
+    'schema-tree-list-item-detail',
+  ),
 
   listItemName: recipe(
     {

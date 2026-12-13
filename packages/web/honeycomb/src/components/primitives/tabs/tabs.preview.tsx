@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { Tabs, Text } from '@graphql-hive/honeycomb-primitives';
 import { foundationsStyles } from '../../../foundations/foundations.css';
@@ -51,5 +52,70 @@ export const Routes = createPreview(() => (
         ]}
       />
     </div>
+  </div>
+));
+
+const operations = ['productPage', 'orderUpdated', 'checkout'];
+
+export const Document = createPreview(() => {
+  const [open, setOpen] = useState(operations);
+  const [active, setActive] = useState('productPage');
+  const [added, setAdded] = useState(1);
+
+  const close = (name: string) => {
+    const rest = open.filter(other => other !== name);
+    setOpen(rest);
+    if (name === active) {
+      setActive(rest[0] ?? '');
+    }
+  };
+
+  return (
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.wide}>
+        <Tabs
+          variant="document"
+          aria-label="Open operations"
+          value={active}
+          onValueChange={value => setActive(value as string)}
+          add={{
+            label: 'New operation',
+            onClick: () => {
+              const name = `untitled${added}`;
+              setAdded(added + 1);
+              setOpen([...open, name]);
+              setActive(name);
+            },
+          }}
+          all={{
+            label: 'All operations',
+            items: open.map(name => ({ label: name, onSelect: () => setActive(name) })),
+          }}
+          tabs={open.map(name => ({
+            value: name,
+            label: name,
+            unsaved: name === 'checkout' ? { label: 'Unsaved changes' } : undefined,
+            close: { label: `Close ${name}`, onClick: () => close(name) },
+            content: view(name),
+          }))}
+        />
+      </div>
+    </div>
+  );
+});
+
+export const Icons = createPreview(() => (
+  <div className={foundationsStyles.page}>
+    <Tabs
+      variant="icon"
+      aria-label="Response views"
+      defaultValue="table"
+      tabs={[
+        { value: 'table', label: 'Table', icon: 'table', content: view('Table') },
+        { value: 'json', label: 'JSON', icon: 'brackets-curly', content: view('JSON') },
+        { value: 'events', label: 'Events', icon: 'list-dashes', content: view('Events') },
+        { value: 'plan', label: 'Query plan', icon: 'tree-structure', content: view('Query plan') },
+      ]}
+    />
   </div>
 ));
