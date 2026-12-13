@@ -15,6 +15,11 @@ export type AccordionEntry = {
   disabled?: boolean;
   /** Icon buttons at the end of the head, beside the part that opens the group: add a row, remove the group. */
   actions?: readonly AccordionAction[];
+  /**
+   * Gives the head the alternate row background, edge to edge however deep the group is nested.
+   * For a dense tree whose rows alternate; the caller says which heads fall on an alternate row.
+   */
+  striped?: boolean;
 };
 
 export type AccordionAction = { icon: IconName; label: string; onClick: () => void };
@@ -29,7 +34,8 @@ export type AccordionProps = {
   multiple?: boolean;
   /**
    * `dense` is for a tree inside a small surface, such as a form in a popover: short heads, a small
-   * caret, no rules between groups, and content indented by one level so groups can nest.
+   * caret, no rules between groups, and content indented by one level so groups can nest. Content
+   * rows bring their own inline padding to match the heads.
    */
   density?: 'default' | 'dense';
 };
@@ -46,12 +52,16 @@ function AccordionItem({
   content,
   disabled,
   actions,
+  striped = false,
 }: AccordionItemProps): ReactElement {
   return (
     <BaseAccordion.Item value={value} disabled={disabled} className={accordionStyles.item[density]}>
-      <BaseAccordion.Header className={accordionStyles.header}>
+      <BaseAccordion.Header
+        className={accordionStyles.header[density]}
+        {...(striped ? { 'data-striped': '' } : {})}
+      >
         <BaseAccordion.Trigger className={accordionStyles.trigger[density]}>
-          <span className={accordionStyles.caret}>
+          <span className={accordionStyles.caret[density]}>
             <Icon name="caret-right" size={density === 'dense' ? 12 : 16} />
           </span>
           <span className={accordionStyles.title}>{title}</span>
@@ -70,7 +80,7 @@ function AccordionItem({
           />
         ))}
       </BaseAccordion.Header>
-      <BaseAccordion.Panel className={accordionStyles.panel}>
+      <BaseAccordion.Panel className={accordionStyles.panel[density]}>
         <div className={accordionStyles.content[density]}>{content}</div>
       </BaseAccordion.Panel>
     </BaseAccordion.Item>
@@ -87,7 +97,7 @@ export function Accordion({
 }: AccordionProps): ReactElement {
   return (
     <BaseAccordion.Root<string>
-      className={accordionStyles.root}
+      className={accordionStyles.root[density]}
       value={[...value]}
       onValueChange={next => onValueChange(next)}
       multiple={multiple}

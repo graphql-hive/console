@@ -8,6 +8,7 @@ import {
 } from 'react';
 import {
   Button,
+  MenuFooter,
   MenuSectionHead,
   RowContent,
   SearchField,
@@ -16,7 +17,7 @@ import {
   type SegmentedControlOption,
 } from '@graphql-hive/honeycomb-primitives';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
-import { MenuEmptyState, MenuFooter } from '../../../floating/menu/menu-panel';
+import { MenuEmptyState } from '../../../floating/menu/menu-panel';
 import { Scroller } from '../../../layouts/scroll-area/scroll-area';
 import {
   EditorChoice,

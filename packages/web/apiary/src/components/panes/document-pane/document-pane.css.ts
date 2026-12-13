@@ -1,4 +1,11 @@
-import { style, vars } from '../../../theme';
+import { style, typography, vars } from '../../../theme';
+
+const panelBase = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: vars.space[1.5],
+  padding: `${vars.space[1]} ${vars.space[1]} ${vars.space[1.5]}`,
+} as const;
 
 export const documentPaneStyles = {
   container: style(
@@ -40,16 +47,39 @@ export const documentPaneStyles = {
     'document-pane-actions',
   ),
 
-  editor: style({ flex: 1, minHeight: 0 }, 'document-pane-editor'),
+  otherFields: style(
+    {
+      ...typography.bodyDense,
+      display: 'flex',
+      flex: 'none',
+      alignItems: 'center',
+      gap: vars.space[2],
+      color: vars.text.secondary,
+      cursor: 'pointer',
+    },
+    'document-pane-other-fields',
+  ),
 
-  panel: style(
+  operationType: style(
     {
       display: 'flex',
-      flexDirection: 'column',
-      gap: vars.space[1.5],
-      width: 'min(28.75rem, 90vw)',
-      padding: `${vars.space[1]} ${vars.space[1]} ${vars.space[1.5]}`,
+      flex: 'none',
+      alignItems: 'center',
+      gap: vars.space[3],
+      padding: `${vars.space[2]} ${vars.space[3.5]}`,
+      borderBottom: `1px solid ${vars.border.subtle}`,
     },
-    'document-pane-panel',
+    'document-pane-operation-type',
   ),
+
+  operationTypeLabel: style(
+    { ...typography.bodyDense, color: vars.text.secondary },
+    'document-pane-operation-type-label',
+  ),
+
+  editor: style({ flex: 1, minHeight: 0 }, 'document-pane-editor'),
+
+  panel: style({ ...panelBase, width: 'min(28.75rem, 90vw)' }, 'document-pane-panel'),
+
+  widePanel: style({ ...panelBase, width: 'min(38.75rem, 90vw)' }, 'document-pane-wide-panel'),
 };

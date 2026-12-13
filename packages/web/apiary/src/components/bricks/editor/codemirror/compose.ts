@@ -1,0 +1,252 @@
+import type { GraphQLSchema } from 'graphql';
+import { Facet, StateField, type EditorState, type Extension } from '@codemirror/state';
+import { Decoration, EditorView, WidgetType, type DecorationSet } from '@codemirror/view';
+import { checkboxStyles } from '@graphql-hive/honeycomb-primitives/components/primitives/checkbox/checkbox.css';
+import { typography, vars } from '../../../../theme';
+import {
+  composeMarks,
+  type ComposeTarget,
+  type OtherField,
+  type RootOperation,
+} from './compose-marks';
+
+export type ComposeConfig = {
+  schema: GraphQLSchema;
+  /** Whether the fields a selection leaves out are listed under it. */
+  otherFields: boolean;
+  /** The root type an empty document offers fields from. */
+  emptyRoot: RootOperation;
+  /** Called with the field to add or take out. The caret is already in its operation. */
+  onToggle: (target: ComposeTarget) => void;
+};
+
+const composeConfig = Facet.define<ComposeConfig, ComposeConfig | undefined>({
+  combine: values => values[0],
+});
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+// The honeycomb Checkbox, drawn by hand: a widget is plain DOM, not React.
+const checkbox = (checked: boolean) => {
+  const box = document.createElement('span');
+  box.className = `${checkboxStyles.checkbox} cm-apiary-compose-check`;
+  const tick = box.appendChild(document.createElementNS(SVG, 'svg'));
+  tick.setAttribute('class', checkboxStyles.tick);
+  tick.setAttribute('viewBox', '0 0 16 16');
+  const path = tick.appendChild(document.createElementNS(SVG, 'path'));
+  path.setAttribute('class', checkboxStyles.tickPath);
+  path.setAttribute('d', 'M4 8L7 11L12 5');
+  path.setAttribute('pathLength', '1');
+  if (checked) {
+    box.setAttribute('data-checked', '');
+    tick.setAttribute('data-checked', '');
+  }
+  return box;
+};
+
+// Puts the caret in the field's operation first: the store toggles in the operation the caret is in.
+const toggle = (view: EditorView, at: number, target: ComposeTarget) => {
+  view.dispatch({ selection: { anchor: Math.min(at, view.state.doc.length) } });
+  view.state.facet(composeConfig)?.onToggle(target);
+};
+
+const sameTarget = (a: ComposeTarget, b: ComposeTarget) =>
+  a.rootOperation === b.rootOperation && a.path.join('.') === b.path.join('.');
+
+class PickedWidget extends WidgetType {
+  readonly pos: number;
+  readonly name: string;
+  readonly target: ComposeTarget;
+
+  constructor(pos: number, name: string, target: ComposeTarget) {
+    super();
+    this.pos = pos;
+    this.name = name;
+    this.target = target;
+  }
+
+  override eq(other: PickedWidget) {
+    return other.pos === this.pos && sameTarget(other.target, this.target);
+  }
+
+  override toDOM(view: EditorView) {
+    const box = checkbox(true);
+    box.setAttribute('role', 'checkbox');
+    box.setAttribute('aria-checked', 'true');
+    box.setAttribute('aria-label', this.name);
+    box.addEventListener('mousedown', event => {
+      event.preventDefault();
+      toggle(view, this.pos, this.target);
+    });
+    return box;
+  }
+
+  override ignoreEvent() {
+    return true;
+  }
+}
+
+class TypeWidget extends WidgetType {
+  readonly label: string;
+
+  constructor(label: string) {
+    super();
+    this.label = label;
+  }
+
+  override eq(other: TypeWidget) {
+    return other.label === this.label;
+  }
+
+  override toDOM() {
+    const label = document.createElement('span');
+    label.className = 'cm-apiary-compose-type';
+    label.textContent = this.label;
+    return label;
+  }
+}
+
+class OthersWidget extends WidgetType {
+  readonly at: number;
+  readonly indent: number;
+  readonly rows: readonly OtherField[];
+
+  constructor(at: number, indent: number, rows: readonly OtherField[]) {
+    super();
+    this.at = at;
+    this.indent = indent;
+    this.rows = rows;
+  }
+
+  override eq(other: OthersWidget) {
+    return (
+      other.at === this.at &&
+      other.indent === this.indent &&
+      other.rows.length === this.rows.length &&
+      other.rows.every((row, index) => {
+        const mine = this.rows[index];
+        return mine !== undefined && sameTarget(row.target, mine.target);
+      })
+    );
+  }
+
+  override toDOM(view: EditorView) {
+    const list = document.createElement('div');
+    list.className = 'cm-apiary-compose-others';
+    list.style.setProperty('--apiary-compose-indent', `${this.indent}ch`);
+    for (const field of this.rows) {
+      const row = list.appendChild(document.createElement('div'));
+      row.className = 'cm-apiary-compose-other';
+      row.setAttribute('role', 'checkbox');
+      row.setAttribute('aria-checked', 'false');
+      row.setAttribute('aria-label', field.name);
+      row.append(checkbox(false));
+      const name = row.appendChild(document.createElement('span'));
+      name.textContent = `${field.name}${field.signature}`;
+      const type = row.appendChild(document.createElement('span'));
+      type.className = 'cm-apiary-compose-other-type';
+      type.textContent = field.typeLabel;
+      row.addEventListener('mousedown', event => {
+        event.preventDefault();
+        toggle(view, this.at, field.target);
+      });
+    }
+    return list;
+  }
+
+  override ignoreEvent() {
+    return true;
+  }
+}
+
+const build = (state: EditorState): DecorationSet | undefined => {
+  const config = state.facet(composeConfig);
+  if (!config) return Decoration.none;
+
+  const marks = composeMarks({
+    query: state.doc.toString(),
+    schema: config.schema,
+    otherFields: config.otherFields,
+    emptyRoot: config.emptyRoot,
+  });
+  if (!marks) return undefined;
+
+  return Decoration.set(
+    [
+      ...marks.picked.map(mark =>
+        Decoration.widget({
+          widget: new PickedWidget(mark.pos, mark.name, mark.target),
+          side: -1,
+        }).range(mark.pos),
+      ),
+      ...marks.types.map(mark =>
+        Decoration.widget({ widget: new TypeWidget(mark.label), side: 1 }).range(mark.pos),
+      ),
+      ...marks.others.map(mark =>
+        Decoration.widget({
+          widget: new OthersWidget(mark.at, mark.indent, mark.rows),
+          block: true,
+          side: -1,
+        }).range(mark.pos),
+      ),
+    ],
+    true,
+  );
+};
+
+// A state field, not a view plugin: the rows of other fields are block widgets.
+const composeField = StateField.define<DecorationSet>({
+  create: state => build(state) ?? Decoration.none,
+  update: (value, tr) => {
+    const configured = tr.startState.facet(composeConfig) !== tr.state.facet(composeConfig);
+    if (!tr.docChanged && !configured) return value;
+    // While the text does not parse the marks stay where they were, so the lines do not jump.
+    return build(tr.state) ?? value.map(tr.changes);
+  },
+  provide: field => EditorView.decorations.from(field),
+});
+
+const composeTheme = EditorView.baseTheme({
+  // Figma's editor row, with room for a 16px box.
+  '.cm-line, .cm-gutterElement': { lineHeight: '1.625rem' },
+  '.cm-apiary-compose-check': {
+    marginInlineEnd: vars.space[2],
+    verticalAlign: 'middle',
+    // The box sits on the text's middle, not its baseline.
+    position: 'relative',
+    insetBlockStart: '-0.0625rem',
+  },
+  '.cm-apiary-compose-type': {
+    float: 'right',
+    paddingInline: vars.space[3],
+    fontSize: typography.codeSmall.fontSize,
+    color: vars.text.tertiary,
+    userSelect: 'none',
+  },
+  '.cm-apiary-compose-other': {
+    display: 'flex',
+    alignItems: 'center',
+    // The 6px is CodeMirror's own padding at the start of a line.
+    paddingInlineStart: 'calc(6px + var(--apiary-compose-indent))',
+    lineHeight: '1.625rem',
+    color: vars.text.secondary,
+    whiteSpace: 'pre',
+    cursor: 'pointer',
+  },
+  '.cm-apiary-compose-other:hover': { color: vars.text.primary },
+  '.cm-apiary-compose-other-type': {
+    marginInlineStart: '1ch',
+    color: vars.text.tertiary,
+  },
+});
+
+/**
+ * The Compose view of an operation: a ticked box before each picked field, and under each
+ * selection the fields it leaves out, each with an empty box. A tick calls `onToggle`; the text
+ * stays an editor, so the operation can still be typed.
+ */
+export const composeExtension = (config: ComposeConfig): Extension => [
+  composeConfig.of(config),
+  composeField,
+  composeTheme,
+];

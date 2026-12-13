@@ -51,6 +51,12 @@ export const Browse = createPreview(() => (
   </Framed>
 ));
 
+export const Compose = createPreview(() => (
+  <Framed>
+    <Workspace view="compose" />
+  </Framed>
+));
+
 export const ViewOnly = createPreview({
   label: 'View only',
   render: () => (

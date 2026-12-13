@@ -47,3 +47,12 @@ export const WithAnEndpoint = createPreview({
     </Framed>
   ),
 });
+
+export const Compose = createPreview({
+  label: 'Compose view',
+  render: () => (
+    <Framed endpoint={LOCAL_ENDPOINT}>
+      <DocumentPane compose />
+    </Framed>
+  ),
+});

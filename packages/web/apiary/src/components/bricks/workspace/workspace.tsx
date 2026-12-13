@@ -5,28 +5,51 @@ import { DocumentGroup } from '../document-group/document-group';
 import { LabPanel, type LabPanelProps } from '../lab-panel/lab-panel';
 import { workspaceStyles } from './workspace.css';
 
-export type WorkspaceProps = LabPanelProps;
+export type WorkspaceProps = {
+  /**
+   * `browse` and `classic` put the schema in a panel beside the document. `compose` has no panel:
+   * the fields are ticked inside the document.
+   */
+  view?: LabPanelProps['view'] | 'compose';
+  /** Browse and Classic: fields cannot be added to the document. */
+  readOnly?: boolean;
+};
 
 /**
  * The whole editor: the schema and operations panel, the open documents and the response, side by
  * side with a handle between each. Use EditorGroup for the last two without the panel.
  */
-export const Workspace = ({ view, readOnly }: WorkspaceProps) => (
-  <div {...scope} className={workspaceStyles.container}>
-    <Resizer
-      orientation="horizontal"
-      defaultSizePercent={31}
-      minSizePercent={15}
-      maxSizePercent={50}
-      firstPane={<LabPanel view={view} readOnly={readOnly} />}
-      secondPane={
+export const Workspace = ({ view, readOnly }: WorkspaceProps) => {
+  if (view === 'compose') {
+    return (
+      <div {...scope} className={workspaceStyles.container}>
         <Resizer
           orientation="horizontal"
-          defaultSizePercent={56}
-          firstPane={<DocumentGroup />}
+          defaultSizePercent={64}
+          firstPane={<DocumentGroup compose />}
           secondPane={<ResponsePane />}
         />
-      }
-    />
-  </div>
-);
+      </div>
+    );
+  }
+
+  return (
+    <div {...scope} className={workspaceStyles.container}>
+      <Resizer
+        orientation="horizontal"
+        defaultSizePercent={31}
+        minSizePercent={15}
+        maxSizePercent={50}
+        firstPane={<LabPanel view={view} readOnly={readOnly} />}
+        secondPane={
+          <Resizer
+            orientation="horizontal"
+            defaultSizePercent={56}
+            firstPane={<DocumentGroup />}
+            secondPane={<ResponsePane />}
+          />
+        }
+      />
+    </div>
+  );
+};

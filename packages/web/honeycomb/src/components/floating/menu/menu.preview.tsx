@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Button, Menu, MenuSectionHead } from '@graphql-hive/honeycomb-primitives';
-import { MenuEmptyState, MenuFooter, MenuPanelHead, MenuSkeletonRow } from './menu-panel';
+import { Button, Menu, MenuFooter, MenuSectionHead } from '@graphql-hive/honeycomb-primitives';
+import { MenuEmptyState, MenuPanelHead, MenuSkeletonRow } from './menu-panel';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 import { menuPreviewStyles } from './menu.preview.css';
 
@@ -218,3 +218,21 @@ export const PanelParts = createPreview(() => (
     </div>
   </div>
 ));
+
+export const DenseFooter = createPreview({
+  label: 'A dense footer, inside padding',
+  render: () => (
+    <div className={foundationsStyles.page}>
+      <div className={menuPreviewStyles.panel}>
+        <div className={menuPreviewStyles.body}>
+          <MenuSectionHead>Variables</MenuSectionHead>
+          <MenuFooter
+            density="dense"
+            hints={[{ keys: ['esc'], label: 'close' }]}
+            endHint={{ keys: ['⌘', '↵'], label: 'run, stays open' }}
+          />
+        </div>
+      </div>
+    </div>
+  ),
+});

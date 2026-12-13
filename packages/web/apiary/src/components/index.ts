@@ -28,6 +28,7 @@ export type { EditorDiagnostic } from './bricks/sdl-shared/diagnostics';
 // Bricks. Each reads its configuration from the surrounding ApiaryProvider.
 export { ConnectionBar } from './bricks/connection-bar/connection-bar';
 export { DocumentGroup } from './bricks/document-group/document-group';
+export type { DocumentGroupProps } from './bricks/document-group/document-group';
 export { EditorGroup } from './bricks/editor-group/editor-group';
 export { LabPanel } from './bricks/lab-panel/lab-panel';
 export type { LabPanelProps } from './bricks/lab-panel/lab-panel';
@@ -44,6 +45,7 @@ export type { WorkspaceProps } from './bricks/workspace/workspace';
 
 // Panes, for assembling a layout the bricks above do not cover.
 export { DocumentPane } from './panes/document-pane/document-pane';
+export type { DocumentPaneProps } from './panes/document-pane/document-pane';
 export { ResponsePane } from './panes/response-pane/response-pane';
 
 // Primitives a consumer can build their own controls from. Buttons, inputs and the rest come from

@@ -23,30 +23,6 @@ export const menuPanelStyles = {
   panelTitle: style([resetStyles.box, layered(typography.heading)]),
   spacer: style([resetStyles.box, layered({ flex: 1 })]),
 
-  footer: style([
-    resetStyles.box,
-    layered({
-      display: 'flex',
-      alignItems: 'center',
-      gap: vars.space[4],
-      paddingBlock: vars.space[2.5],
-      paddingInline: vars.space[4],
-      borderTop: `1px solid ${vars.border.subtle}`,
-    }),
-  ]),
-
-  hint: style([
-    resetStyles.box,
-    layered({
-      ...typography.help,
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: vars.space[1],
-      color: vars.text.tertiary,
-      whiteSpace: 'nowrap',
-    }),
-  ]),
-
   empty: style([
     resetStyles.box,
     layered({

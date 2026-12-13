@@ -17,6 +17,7 @@ import {
   textValue,
   valueText,
   type ValuePath,
+  type VariableField,
   type VariableShape,
 } from './variable-fields';
 import { variablesFormStyles as styles } from './variables-form.css';
@@ -26,11 +27,78 @@ type Mode = 'form' | 'json';
 const plural = (count: number, one: string, many: string) =>
   count === 1 ? `1 ${one}` : `${count} ${many}`;
 
+type Toggled = Record<string, boolean>;
+
+const isSetValue = (value: unknown) => value !== undefined && value !== null;
+
+/** How a list or object is drawn: as a row that offers to set it, or as a group, open or shut. */
+const groupState = (
+  shape: Exclude<VariableShape, { kind: 'scalar' }>,
+  value: unknown,
+  key: string,
+  parentSet: boolean,
+  toggled: Toggled,
+) => {
+  const isSet = isSetValue(value);
+  const mustHave = shape.required && parentSet;
+  return {
+    isSet,
+    // An object nothing asks for stays one row until it is wanted, so a type that holds itself ends.
+    unset: shape.kind === 'object' && !isSet && !mustHave,
+    open: toggled[key] ?? (isSet || mustHave),
+  };
+};
+
+/**
+ * Which rows take the alternate background: every second row that shows, top to bottom. The rows
+ * of a shut group are counted on their own, so they keep a stripe while the group closes.
+ */
+const rowStripes = (variables: readonly VariableField[], values: unknown, toggled: Toggled) => {
+  const stripes = new Map<string, boolean>();
+  const walk = (
+    shape: VariableShape,
+    path: ValuePath,
+    parentSet: boolean,
+    counter: { rows: number },
+  ) => {
+    const key = path.join('.');
+    stripes.set(key, counter.rows % 2 === 1);
+    counter.rows += 1;
+    if (shape.kind === 'scalar') return;
+
+    const value = getAt(values, path);
+    const state = groupState(shape, value, key, parentSet, toggled);
+    if (state.unset) return;
+    const inner = state.open ? counter : { rows: counter.rows };
+    if (shape.kind === 'object') {
+      for (const field of shape.fields())
+        walk(field.shape, [...path, field.name], state.isSet, inner);
+    } else if (Array.isArray(value)) {
+      const item = shape.item();
+      value.forEach((_, index) => walk(item, [...path, index], true, inner));
+    }
+  };
+  const counter = { rows: 0 };
+  for (const variable of variables) walk(variable.shape, [variable.name], true, counter);
+  return stripes;
+};
+
+/** A shut object in a line: its text values as they are, the others after their names. */
+const summaryOf = (fields: readonly VariableField[], record: Record<string, unknown>) =>
+  fields
+    .flatMap(field => {
+      const value = record[field.name];
+      if (field.shape.kind !== 'scalar' || !isSetValue(value)) return [];
+      return [typeof value === 'string' ? value : `${field.name} ${valueText(value)}`];
+    })
+    .join(', ');
+
 type FormContext = {
   values: unknown;
+  stripes: ReadonlyMap<string, boolean>;
   set: (path: ValuePath, value: unknown) => void;
   removeItem: (path: ValuePath, index: number) => void;
-  toggled: Record<string, boolean>;
+  toggled: Toggled;
   toggle: (key: string, open: boolean) => void;
 };
 
@@ -95,11 +163,12 @@ const VariableNode = ({
   onRemove,
 }: NodeProps) => {
   const value = getAt(context.values, path);
-  const isSet = value !== undefined && value !== null;
   const key = path.join('.');
+  const striped = context.stripes.get(key) ?? false;
+  const block = striped ? `${styles.block} ${styles.striped}` : styles.block;
 
   if (shape.kind === 'scalar') {
-    const missing = shape.required && parentSet && !isSet;
+    const missing = shape.required && parentSet && !isSetValue(value);
     const placeholder = defaultLabel ? `${shape.typeLabel} = ${defaultLabel}` : shape.typeLabel;
     const input = (
       <ScalarInput
@@ -115,50 +184,83 @@ const VariableNode = ({
     // An item of a list has no name of its own, so the input takes the row.
     if (onRemove) {
       return (
-        <div className={styles.row}>
-          <div className={styles.itemInput}>{input}</div>
-          <Button
-            iconOnly
-            variant="ghost"
-            size="xs"
-            icon="x"
-            label={`Remove ${name}`}
-            onClick={onRemove}
-          />
+        <div className={block}>
+          <div className={styles.row}>
+            <div className={styles.itemInput}>{input}</div>
+            <Button
+              iconOnly
+              variant="ghost"
+              size="xs"
+              icon="x"
+              label={`Remove ${name}`}
+              onClick={onRemove}
+            />
+          </div>
         </div>
       );
     }
 
     return (
-      <>
+      <div className={block}>
         <div className={styles.row}>
           <div className={`${styles.name} ${styles.nameFill}`}>{label}</div>
-          <div className={styles.input}>{input}</div>
+          <div className={styles.value}>{input}</div>
         </div>
         {missing ? (
           <div className={styles.error} role="alert">
-            <div className={styles.errorText}>Needs a value.</div>
+            <div className={styles.value}>Needs a value.</div>
           </div>
         ) : null}
-      </>
+      </div>
     );
   }
 
-  // Open when it holds something or has to; a type that holds itself stays shut until asked.
-  const open = context.toggled[key] ?? (isSet || (shape.required && parentSet));
+  const { isSet, unset, open } = groupState(shape, value, key, parentSet, context.toggled);
+
+  if (unset) {
+    return (
+      <div className={block}>
+        <div className={styles.row}>
+          <div className={`${styles.name} ${styles.nameFill}`}>{label}</div>
+          <div className={styles.type}>{shape.typeLabel}</div>
+          <div className={`${styles.value} ${styles.unset}`}>
+            <span className={styles.unsetText}>Not set</span>
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label={`Set ${name}`}
+              onClick={() => {
+                context.set(path, {});
+                context.toggle(key, true);
+              }}
+            >
+              Set
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Read one level down whether open or not, so the rows are still there while the group closes.
   const fields = shape.kind === 'object' ? shape.fields() : [];
   const items = shape.kind === 'list' && Array.isArray(value) ? (value as unknown[]) : [];
   const record = shape.kind === 'object' && isSet ? (value as Record<string, unknown>) : {};
 
-  let meta: string;
+  let meta = '';
   if (shape.kind === 'list') meta = plural(items.length, 'item', 'items');
   else {
     const set = fields.filter(field => record[field.name] !== undefined).length;
-    meta =
-      set > 0 && set < fields.length
-        ? `${set} of ${fields.length} set`
-        : plural(fields.length, 'field', 'fields');
+    const summary = open ? '' : summaryOf(fields, record);
+    if (summary) meta = summary;
+    // An open item of a list says nothing here: its rows are right under it.
+    else if (open && onRemove) meta = '';
+    else {
+      meta =
+        set > 0 && set < fields.length
+          ? `${set} of ${fields.length} set`
+          : plural(fields.length, 'field', 'fields');
+    }
   }
 
   const actions: AccordionAction[] = [];
@@ -182,13 +284,14 @@ const VariableNode = ({
       items={[
         {
           value: key,
+          striped,
           title: (
             <span className={styles.groupTitle} aria-label={name}>
-              <span className={styles.name}>{label}</span>
+              <span className={`${styles.name} ${styles.nameFill}`}>{label}</span>
               <span className={styles.type}>{shape.typeLabel}</span>
             </span>
           ),
-          meta: <span className={styles.meta}>{meta}</span>,
+          meta: <span className={styles.meta[actions.length as 0 | 1 | 2]}>{meta}</span>,
           actions,
           content:
             shape.kind === 'object'
@@ -245,7 +348,7 @@ export const VariablesForm = () => {
   const [chosen, setMode] = useState<Mode>('form');
   // JSON the form cannot read can only be fixed as JSON.
   const mode = readable ? chosen : 'json';
-  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const [toggled, setToggled] = useState<Toggled>({});
   const instanceAttr = useInstanceAttr();
 
   const declared = useMemo(
@@ -261,6 +364,7 @@ export const VariablesForm = () => {
 
   const context: FormContext = {
     values,
+    stripes: declared.ok ? rowStripes(declared.variables, values, toggled) : new Map(),
     set: (path, value) => write(setAt(values, path, value)),
     removeItem: (path, index) => {
       const list = getAt(values, path);

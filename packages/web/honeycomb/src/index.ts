@@ -845,13 +845,15 @@ export {
   type MenuSwitchEntry,
 } from '@graphql-hive/honeycomb-primitives';
 export {
-  MenuEmptyState,
   MenuFooter,
+  type MenuFooterProps,
+  type MenuHintEntry,
+} from '@graphql-hive/honeycomb-primitives';
+export {
+  MenuEmptyState,
   MenuPanelHead,
   MenuSkeletonRow,
   type MenuEmptyStateProps,
-  type MenuFooterProps,
-  type MenuHintEntry,
   type MenuPanelHeadProps,
   type MenuSkeletonRowProps,
 } from './components/floating/menu/menu-panel';

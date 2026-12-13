@@ -11,6 +11,7 @@ import { space } from '@graphql-hive/design-tokens';
 import {
   ActionLink,
   isPlainClick,
+  MenuFooter,
   MenuSectionHead,
   rowAttributes,
   RowContent,
@@ -23,12 +24,7 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
-import {
-  MenuEmptyState,
-  MenuFooter,
-  MenuPanelHead,
-  MenuSkeletonRow,
-} from '../../floating/menu/menu-panel';
+import { MenuEmptyState, MenuPanelHead, MenuSkeletonRow } from '../../floating/menu/menu-panel';
 import { Scroller } from '../../layouts/scroll-area/scroll-area';
 import { activityPanelStyles } from './activity-panel.css';
 

@@ -21,6 +21,7 @@ import {
   KeyCombo,
   Link,
   MenuDivider,
+  MenuFooter,
   MenuSectionHead,
   rowAttributes,
   RowContent,
@@ -33,7 +34,7 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { useShortcut } from '../../../hooks/use-shortcut';
-import { MenuEmptyState, MenuFooter } from '../../floating/menu/menu-panel';
+import { MenuEmptyState } from '../../floating/menu/menu-panel';
 import { Scroller } from '../../layouts/scroll-area/scroll-area';
 import { Avatar } from '../../patterns/avatar/avatar';
 import { countPins, PinsView, type NavigatorPins } from './pins';

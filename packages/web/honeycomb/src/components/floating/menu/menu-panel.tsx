@@ -1,14 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
-  ActionLink,
   Button,
   Icon,
-  KeyCombo,
   Menu,
   Tag,
   type ButtonAction,
   type IconName,
-  type LinkAction,
   type MenuItems,
 } from '@graphql-hive/honeycomb-primitives';
 import { menuPanelStyles } from './menu-panel.css';
@@ -41,36 +38,6 @@ export function MenuPanelHead({ tag, action, children }: MenuPanelHeadProps): Re
 const headAction = ({ icon, label, onClick }: NonNullable<MenuPanelHeadProps['action']>) => (
   <Button iconOnly variant="ghost" size="sm" icon={icon} label={label} onClick={onClick} />
 );
-
-/** One key hint in a footer: one or two keys, and what they do in a word or two. */
-export type MenuHintEntry = { keys: readonly string[]; label: ReactNode };
-
-export type MenuFooterProps = {
-  /** Key hints, read from the start. */
-  hints?: readonly (MenuHintEntry | false | undefined)[];
-  /** One more hint pushed to the end of the row. */
-  endHint?: MenuHintEntry;
-  /** A link pushed to the end of the row. */
-  link?: LinkAction;
-};
-
-/** The footer of a popover: key hints, and one more hint or a link at the end. */
-export function MenuFooter({ hints = [], endHint, link }: MenuFooterProps): ReactElement {
-  const hint = ({ keys, label }: MenuHintEntry) => (
-    <span key={keys.join(' ')} className={menuPanelStyles.hint}>
-      <KeyCombo keys={keys} />
-      {label}
-    </span>
-  );
-  return (
-    <div className={menuPanelStyles.footer}>
-      {hints.map(entry => (entry ? hint(entry) : null))}
-      <span className={menuPanelStyles.spacer} />
-      {endHint ? hint(endHint) : null}
-      {link ? <ActionLink kind="internal" action={link} /> : null}
-    </div>
-  );
-}
 
 export type MenuEmptyStateProps = {
   icon: IconName;

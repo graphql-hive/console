@@ -7,6 +7,7 @@ import {
   type AccordionEntry,
 } from '@graphql-hive/honeycomb-primitives';
 import { foundationsStyles } from '../../../foundations/foundations.css';
+import { accordionPreviewStyles } from './accordion.preview.css';
 
 export const nav: NavPath = 'Primitives/Accordion';
 
@@ -104,7 +105,9 @@ function Tree() {
           meta: '2 fields',
           content: (
             <>
-              <Text>cartId</Text>
+              <div className={accordionPreviewStyles.row}>
+                <Text>cartId</Text>
+              </div>
               <Accordion
                 density="dense"
                 value={open}
@@ -129,9 +132,10 @@ function Tree() {
                         density="dense"
                         value={open}
                         onValueChange={setOpen}
-                        items={items.map(item => ({
+                        items={items.map((item, index) => ({
                           value: item,
                           title: item,
+                          striped: index % 2 === 0,
                           actions: [
                             {
                               icon: 'x',
@@ -139,7 +143,11 @@ function Tree() {
                               onClick: () => setItems(items.filter(other => other !== item)),
                             },
                           ],
-                          content: <Text>upc</Text>,
+                          content: (
+                            <div className={accordionPreviewStyles.row}>
+                              <Text>upc</Text>
+                            </div>
+                          ),
                         }))}
                       />
                     ),

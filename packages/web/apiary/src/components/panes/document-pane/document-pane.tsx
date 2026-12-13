@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Prec } from '@codemirror/state';
 import { keymap } from '@codemirror/view';
-import { Button, FilterChip, Menu } from '@graphql-hive/honeycomb-primitives';
+import {
+  Button,
+  FilterChip,
+  Menu,
+  MenuFooter,
+  SegmentedControl,
+  Toggle,
+  type SegmentedControlOption,
+} from '@graphql-hive/honeycomb-primitives';
 import { formatToken } from '../../../keyboard/format';
 import { isApplePlatform } from '../../../keyboard/platform';
 import { SHORTCUTS } from '../../../keyboard/shortcuts';
@@ -11,8 +19,11 @@ import { useInstanceAttr } from '../../../state/instance-id';
 import { LOCAL_ENDPOINT, parseVariables } from '../../../store';
 import { scope } from '../../../theme/scope';
 import { HeadersEditor } from '../../bricks/connection-bar/components/headers-editor';
+import { composeExtension } from '../../bricks/editor/codemirror/compose';
+import type { ComposeTarget, RootOperation } from '../../bricks/editor/codemirror/compose-marks';
 import { Editor } from '../../bricks/editor/editor';
 import { useOperationExtensions } from '../../bricks/editor/hooks/use-operation-extensions';
+import { isNested, operationVariables } from '../../bricks/variables-form/variable-fields';
 import { VariablesForm } from '../../bricks/variables-form/variables-form';
 import { copyText } from '../copy-text';
 import { curlCommand } from './curl-command';
@@ -23,11 +34,21 @@ const NARROW_PX = 480;
 // A popover is drawn outside the pane, so what it holds needs the scope again.
 // Each editor brings its own heading, with its switch of views in it. The run key works from
 // inside, so a value can be changed and tried without closing the popover.
-const Panel = ({ onRun, children }: { onRun: () => void; children: ReactNode }) => (
+const Panel = ({
+  onRun,
+  runKeys,
+  wide = false,
+  children,
+}: {
+  onRun: () => void;
+  runKeys: readonly string[];
+  wide?: boolean;
+  children: ReactNode;
+}) => (
   // eslint-disable-next-line jsx-a11y/no-static-element-interactions
   <div
     {...scope}
-    className={documentPaneStyles.panel}
+    className={wide ? documentPaneStyles.widePanel : documentPaneStyles.panel}
     onKeyDown={event => {
       if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return;
       event.preventDefault();
@@ -35,14 +56,27 @@ const Panel = ({ onRun, children }: { onRun: () => void; children: ReactNode }) 
     }}
   >
     {children}
+    <MenuFooter
+      density="dense"
+      hints={[{ keys: ['esc'], label: 'close' }]}
+      endHint={{ keys: runKeys, label: 'run, stays open' }}
+    />
   </div>
 );
+
+export type DocumentPaneProps = {
+  /**
+   * The Compose view: every picked field gets a ticked box, and the fields a selection leaves out
+   * are listed under it with empty boxes, so an operation can be built by ticking. Needs a schema.
+   */
+  compose?: boolean;
+};
 
 /**
  * The operation document: a row of controls (Variables, Headers, More and Run) over the editor.
  * Variables and headers open from their chips, which show how many are set.
  */
-export const DocumentPane = () => {
+export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
   const schema = useAppStore.use.schema();
   const documentId = useAppStore.use.activeDocumentId();
   const query = useAppStore.use.query();
@@ -54,6 +88,7 @@ export const DocumentPane = () => {
   const setQuery = useAppStore.use.setQuery();
   const setOperationName = useAppStore.use.setOperationName();
   const setCursor = useAppStore.use.setCursor();
+  const toggleField = useAppStore.use.toggleField();
   const execute = useAppStore.use.execute();
   const cancel = useAppStore.use.cancel();
   const status = useAppStore.use.status();
@@ -87,7 +122,40 @@ export const DocumentPane = () => {
       ]),
     ),
   );
-  const extensions = useMemo(() => [operation, runKey], [operation, runKey]);
+
+  const [otherFields, setOtherFields] = useState(true);
+  const [emptyRoot, setEmptyRoot] = useState<RootOperation>('query');
+  const latestToggle = useRef(toggleField);
+  useEffect(() => {
+    latestToggle.current = toggleField;
+  });
+  const composing = compose && schema !== null && schema !== undefined;
+  const composed = useMemo(
+    () =>
+      composing
+        ? composeExtension({
+            schema,
+            otherFields,
+            emptyRoot,
+            onToggle: (target: ComposeTarget) => latestToggle.current(target),
+          })
+        : [],
+    [composing, schema, otherFields, emptyRoot],
+  );
+  const extensions = useMemo(() => [operation, runKey, composed], [operation, runKey, composed]);
+
+  // A variable with lists or objects inside it indents, so its form gets a wider panel.
+  const nestedVariables = useMemo(() => {
+    const declared = operationVariables({ query, operationName, schema: schema ?? undefined });
+    return declared.ok && declared.variables.some(variable => isNested(variable.shape));
+  }, [query, operationName, schema]);
+
+  const rootOptions: SegmentedControlOption[] = [];
+  if (schema?.getQueryType()) rootOptions.push({ value: 'query', label: 'Query' });
+  if (schema?.getMutationType()) rootOptions.push({ value: 'mutation', label: 'Mutation' });
+  if (schema?.getSubscriptionType()) {
+    rootOptions.push({ value: 'subscription', label: 'Subscription' });
+  }
   useShortcut('document.run', run);
 
   // eslint-disable-next-line react/hook-use-state
@@ -136,7 +204,7 @@ export const DocumentPane = () => {
               panel: {
                 kind: 'menu',
                 content: (
-                  <Panel onRun={run}>
+                  <Panel onRun={run} runKeys={runKeys} wide={nestedVariables}>
                     <VariablesForm />
                   </Panel>
                 ),
@@ -153,7 +221,7 @@ export const DocumentPane = () => {
               panel: {
                 kind: 'menu',
                 content: (
-                  <Panel onRun={run}>
+                  <Panel onRun={run} runKeys={runKeys}>
                     <HeadersEditor />
                   </Panel>
                 ),
@@ -161,6 +229,12 @@ export const DocumentPane = () => {
             }}
           />
         </div>
+        {composing ? (
+          <label className={documentPaneStyles.otherFields}>
+            <Toggle checked={otherFields} onCheckedChange={setOtherFields} />
+            Other fields
+          </label>
+        ) : null}
         <div className={documentPaneStyles.actions}>
           <Menu
             align="end"
@@ -191,6 +265,18 @@ export const DocumentPane = () => {
           )}
         </div>
       </div>
+      {composing && query.trim() === '' && rootOptions.length > 1 ? (
+        <div className={documentPaneStyles.operationType}>
+          <span className={documentPaneStyles.operationTypeLabel}>Operation type</span>
+          <SegmentedControl
+            size="sm"
+            aria-label="Operation type"
+            options={rootOptions}
+            value={emptyRoot}
+            onValueChange={value => setEmptyRoot(value as RootOperation)}
+          />
+        </div>
+      ) : null}
       <div className={documentPaneStyles.editor}>
         {/* A new editor per document, so undo never reaches into another document's text. */}
         <Editor

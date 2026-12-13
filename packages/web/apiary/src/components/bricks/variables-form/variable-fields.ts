@@ -138,6 +138,13 @@ export const operationVariables = ({
   };
 };
 
+/** Whether a variable holds a list or object inside another, so its form needs room to indent. */
+export const isNested = (shape: VariableShape): boolean => {
+  if (shape.kind === 'list') return shape.item().kind !== 'scalar';
+  if (shape.kind === 'object') return shape.fields().some(field => field.shape.kind !== 'scalar');
+  return false;
+};
+
 /** What the input shows for a value. */
 export const valueText = (value: unknown): string => {
   if (value === undefined || value === null) return '';

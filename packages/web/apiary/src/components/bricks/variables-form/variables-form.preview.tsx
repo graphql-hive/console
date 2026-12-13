@@ -10,7 +10,8 @@ const schema = buildSchema(`
   scalar Upload
   input GiftInput { wrap: Boolean, message: String }
   input OrderItemInput { upc: ID!, quantity: Int = 1, gift: GiftInput }
-  input OrderInput { cartId: ID!, items: [OrderItemInput!]!, note: String }
+  input AddressInput { street: String!, city: String! }
+  input OrderInput { cartId: ID!, items: [OrderItemInput!]!, shipping: AddressInput }
   input ReviewInput { upc: ID!, rating: Int!, body: String, photos: [Upload!] }
   type Product { upc: ID!, name: String }
   type Query {
