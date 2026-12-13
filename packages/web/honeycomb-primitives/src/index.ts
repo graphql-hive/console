@@ -1,4 +1,5 @@
 export * from './components/data/code-label/code-label';
+export * from './components/data/dense-table/dense-table';
 export * from './components/floating/menu/menu';
 export * from './components/floating/popover/popover';
 export * from './components/floating/tooltip/tooltip';

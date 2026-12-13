@@ -729,6 +729,13 @@ export {
   type CheckGraphMenuProps,
 } from './components/navigation/check-graph-menu/check-graph-menu';
 export {
+  DenseTable,
+  type DenseTableCell,
+  type DenseTableColumn,
+  type DenseTableProps,
+  type DenseTableRow,
+} from '@graphql-hive/honeycomb-primitives';
+export {
   DropdownButton,
   type DropdownButtonProps,
 } from './components/navigation/dropdown-button/dropdown-button';

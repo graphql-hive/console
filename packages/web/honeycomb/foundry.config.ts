@@ -148,6 +148,7 @@ export default defineConfig({
         { label: 'MetricCard' },
         { label: 'Sparkline' },
         { label: 'Table' },
+        { label: 'DenseTable' },
         { label: 'Bars' },
         { label: 'OperationList' },
         { label: 'Legend' },

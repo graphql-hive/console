@@ -1,0 +1,35 @@
+A small read-only table of code, with rows 31px high. The Lab's response views use it for a
+response's fields, its headers, a subscription's events and the preflight log.
+
+## DenseTable or Table
+
+- **DenseTable** when the table is short, read-only and all code: a name beside its value, or a time
+  beside a message. It has no sorting, selection, row links, loading or empty state.
+- **Table** for everything else, including any table a row of which can be opened.
+
+## Cells
+
+A cell is plain text or a JSON value.
+
+- Plain text is a string. It wraps when it does not fit.
+- A JSON value is `{ kind, value }`, with `kind` one of `string`, `number` or `keyword`. It is drawn
+  in that syntax color and cut with an ellipsis. `keyword` covers `true`, `false` and `null`. Pass
+  the value as it reads in JSON, so a string keeps its quotes.
+
+## Usage
+
+```tsx
+<DenseTable
+  label="product"
+  columns={[
+    { key: 'field', header: 'Field', width: 172 },
+    { key: 'value', header: 'Value' }
+  ]}
+  rows={[
+    { key: 'upc', cells: { field: 'upc', value: { kind: 'string', value: '"top-1"' } } },
+    { key: 'price', cells: { field: 'price', value: { kind: 'number', value: '899' } } }
+  ]}
+/>
+```
+
+Give the widest column no `width`, so it takes what is left.
