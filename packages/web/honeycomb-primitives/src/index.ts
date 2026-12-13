@@ -14,6 +14,7 @@ export * from './components/primitives/checkbox/checkbox';
 export * from './components/primitives/code-block/code-block';
 export * from './components/primitives/count/count';
 export * from './components/primitives/facts/facts';
+export * from './components/primitives/filter-chip/filter-chip';
 export * from './components/primitives/input/input';
 export * from './components/primitives/kbd/kbd';
 export * from './components/primitives/link/link';

@@ -16,7 +16,7 @@ const { createTestStore, renderWithProvider } = await import(
 );
 const { HeadersEditor } = await import('./headers-editor');
 
-const toRaw = () => fireEvent.click(screen.getByRole('button', { name: 'Edit as raw JSON' }));
+const toRaw = () => fireEvent.click(screen.getByRole('button', { name: 'JSON' }));
 
 describe('HeadersEditor', () => {
   it('shows existing headers as rows', () => {

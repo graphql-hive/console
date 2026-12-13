@@ -776,6 +776,7 @@ export {
   type FilterPanelSingleProps,
   type FilterPanelTextProps,
 } from './components/filters/filter-panel/filter-panel';
+export { FilterChip } from '@graphql-hive/honeycomb-primitives';
 export {
   FilterRow,
   type FilterChipProps,

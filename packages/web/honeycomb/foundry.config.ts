@@ -44,6 +44,7 @@ export default defineConfig({
         { label: 'Tag' },
         { label: 'Status' },
         { label: 'Facts' },
+        { label: 'FilterChip' },
         { label: 'Count' },
         { label: 'Kbd' },
         { label: 'CodeBlock' },

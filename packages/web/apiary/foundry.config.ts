@@ -24,7 +24,7 @@ export default defineConfig({
     },
     {
       label: 'Panes',
-      children: [{ label: 'Document Header' }, { label: 'Response Pane' }],
+      children: [{ label: 'Document Pane' }, { label: 'Response Pane' }],
     },
     {
       label: 'Primitives',

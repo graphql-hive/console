@@ -31,6 +31,12 @@ export type ShortcutDefinition = {
  * prettify and merge can adopt them later.
  */
 export const SHORTCUTS = {
+  // CodeMirror binds Mod-Enter to a new line, so the document editor binds this ahead of it.
+  'document.run': {
+    combo: ['Mod', 'Enter'],
+    label: 'Run the operation',
+    group: 'Document',
+  },
   'schema-tree.toggle-field-types': {
     combo: ['Mod', 'Shift', 'L'],
     label: 'Toggle return types',

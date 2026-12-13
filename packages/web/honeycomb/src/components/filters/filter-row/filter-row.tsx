@@ -2,13 +2,17 @@ import { useEffect, useRef, type ReactElement, type ReactNode, type RefObject } 
 import {
   Button,
   Count,
+  FilterChip,
   Icon,
   Popover,
-  Tooltip,
   type ButtonAction,
-  type IconName,
+  type FilterChipProps,
+  type FilterPopover,
 } from '@graphql-hive/honeycomb-primitives';
+import { filterChipStyles } from '@graphql-hive/honeycomb-primitives/components/primitives/filter-chip/filter-chip.css';
 import { filterRowStyles } from './filter-row.css';
+
+export type { FilterChipProps, FilterPopover };
 
 export type FilterRowLabels = {
   /** Names the row for assistive technology: "Filters". */
@@ -17,32 +21,6 @@ export type FilterRowLabels = {
   filter: string;
   /** Names a chip's clear button: `name => "Remove the Client filter"`. */
   remove: (name: string) => string;
-};
-
-/** What a chip or the Filter button opens, and its open state when the host keeps it. */
-export type FilterPopover = {
-  content: ReactNode;
-  /** `menu` has an edge and padding, for a FilterMenu; `panel` has neither, for a FilterPanel. */
-  kind?: 'menu' | 'panel';
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-};
-
-export type FilterChipProps = {
-  /** Must be unique in the row. */
-  id: string;
-  /** What is filtered: "Client". Shown before the value, or in a tooltip when the chip has an `icon`. */
-  name: string;
-  /** Stands in for the name. Figma gives one to Operation, Client, Field, Subgraph, Schema and the date range. */
-  icon?: IconName;
-  /** "is" or "is not", for a filter that can exclude. */
-  operator?: ReactNode;
-  /** What it is narrowed to: one value, or a count such as "3 operations". */
-  value: ReactNode;
-  /** Clears the filter. Leave it out for one that is always there, such as the date range. */
-  onRemove?: () => void;
-  /** Makes the value a button that opens this, for a filter with several values, a range or a date. */
-  panel?: FilterPopover;
 };
 
 export type FilterRowProps = {
@@ -66,7 +44,7 @@ export type FilterRowAction = Omit<ButtonAction, 'onClick'> & {
 };
 
 function Separator(): ReactElement {
-  return <span className={filterRowStyles.separator} aria-hidden />;
+  return <span className={filterChipStyles.separator} aria-hidden />;
 }
 
 type OpensProps = {
@@ -100,62 +78,10 @@ function Clear({ label, onClick }: ClearProps): ReactElement {
   return (
     <>
       <Separator />
-      <button type="button" className={filterRowStyles.clear} aria-label={label} onClick={onClick}>
+      <button type="button" className={filterChipStyles.clear} aria-label={label} onClick={onClick}>
         <Icon name="x" size={14} />
       </button>
     </>
-  );
-}
-
-type ChipProps = {
-  chip: Omit<FilterChipProps, 'id'>;
-  /** Needed for a chip that can be removed. */
-  labels?: Pick<FilterRowLabels, 'remove'>;
-};
-
-/** One chip of the row. Also used alone, as the range of a PlanUsage block. */
-export function FilterChip({ chip, labels }: ChipProps): ReactElement {
-  const { name, icon, operator, value, onRemove, panel } = chip;
-  const text = <span className={filterRowStyles.text}>{value}</span>;
-  const root = useRef<HTMLDivElement>(null);
-
-  return (
-    <div ref={root} className={filterRowStyles.chip} role="group" aria-label={name}>
-      {icon ? (
-        <Tooltip content={name}>
-          <span className={filterRowStyles.key}>
-            <Icon name={icon} size={14} />
-          </span>
-        </Tooltip>
-      ) : (
-        <span className={filterRowStyles.key}>{name}</span>
-      )}
-      <Separator />
-      {operator ? (
-        <>
-          <span className={filterRowStyles.key}>{operator}</span>
-          <Separator />
-        </>
-      ) : null}
-      {panel ? (
-        <Opens
-          label={name}
-          panel={panel}
-          anchor={root}
-          trigger={
-            <button type="button" className={filterRowStyles.valueButton}>
-              {text}
-              <span className={filterRowStyles.caret}>
-                <Icon name="caret-down" size={12} />
-              </span>
-            </button>
-          }
-        />
-      ) : (
-        <span className={filterRowStyles.value}>{text}</span>
-      )}
-      {onRemove && labels ? <Clear label={labels.remove(name)} onClick={onRemove} /> : null}
-    </div>
   );
 }
 
@@ -221,14 +147,14 @@ export function FilterRow({
       }}
     >
       {saved ? (
-        <div ref={savedChip} className={filterRowStyles.chip}>
+        <div ref={savedChip} className={filterChipStyles.chip}>
           <Opens
             label={labels.filter}
             panel={menu}
             anchor={savedChip}
             trigger={
-              <button type="button" className={filterRowStyles.valueButton}>
-                <span className={filterRowStyles.text}>{saved.name}</span>
+              <button type="button" className={filterChipStyles.valueButton}>
+                <span className={filterChipStyles.text}>{saved.name}</span>
               </button>
             }
           />

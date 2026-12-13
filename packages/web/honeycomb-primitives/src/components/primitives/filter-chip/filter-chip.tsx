@@ -1,0 +1,120 @@
+import { useRef, type ReactElement, type ReactNode } from 'react';
+import { Popover } from '../../floating/popover/popover';
+import { Tooltip } from '../../floating/tooltip/tooltip';
+import { Icon, type IconName } from '../../foundations/icon/icon';
+import { filterChipStyles } from './filter-chip.css';
+
+/** What a chip or the Filter button opens, and its open state when the host keeps it. */
+export type FilterPopover = {
+  content: ReactNode;
+  /** `menu` has an edge and padding, for a FilterMenu; `panel` has neither, for a FilterPanel. */
+  kind?: 'menu' | 'panel';
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
+
+export type FilterChipProps = {
+  /** Must be unique in the row. */
+  id: string;
+  /** What is filtered: "Client". Shown before the value, or in a tooltip when the chip has an `icon`. */
+  name: string;
+  /** Stands in for the name. Figma gives one to Operation, Client, Field, Subgraph, Schema and the date range. */
+  icon?: IconName;
+  /** "is" or "is not", for a filter that can exclude. */
+  operator?: ReactNode;
+  /** What it is narrowed to: one value, or a count such as "3 operations". */
+  value: ReactNode;
+  /** Clears the filter. Leave it out for one that is always there, such as the date range. */
+  onRemove?: () => void;
+  /** Makes the value a button that opens this, for a filter with several values, a range or a date. */
+  panel?: FilterPopover;
+};
+
+type ChipProps = {
+  chip: Omit<FilterChipProps, 'id'>;
+  /** Needed for a chip that can be removed: `name => "Remove the Client filter"`. */
+  labels?: { remove: (name: string) => string };
+  /**
+   * `raised` is a chip in a FilterRow. `inset` is for a chip among other controls, such as the
+   * Variables and Headers chips over an operation.
+   */
+  surface?: 'raised' | 'inset';
+};
+
+function Separator(): ReactElement {
+  return <span className={filterChipStyles.separator} aria-hidden />;
+}
+
+/**
+ * A name and its value in one chip. With a `panel` the value is a button that opens it. It is a
+ * FilterRow's chip, and is also used alone.
+ */
+export function FilterChip({ chip, labels, surface = 'raised' }: ChipProps): ReactElement {
+  const { name, icon, operator, value, onRemove, panel } = chip;
+  const text = <span className={filterChipStyles.text}>{value}</span>;
+  const root = useRef<HTMLDivElement>(null);
+
+  return (
+    <div
+      ref={root}
+      className={
+        surface === 'inset'
+          ? `${filterChipStyles.chip} ${filterChipStyles.inset}`
+          : filterChipStyles.chip
+      }
+      role="group"
+      aria-label={name}
+    >
+      {icon ? (
+        <Tooltip content={name}>
+          <span className={filterChipStyles.key}>
+            <Icon name={icon} size={14} />
+          </span>
+        </Tooltip>
+      ) : (
+        <span className={filterChipStyles.key}>{name}</span>
+      )}
+      <Separator />
+      {operator ? (
+        <>
+          <span className={filterChipStyles.key}>{operator}</span>
+          <Separator />
+        </>
+      ) : null}
+      {panel ? (
+        <Popover
+          kind={panel.kind ?? 'panel'}
+          label={name}
+          anchor={root}
+          open={panel.open}
+          onOpenChange={panel.onOpenChange}
+          trigger={
+            <button type="button" className={filterChipStyles.valueButton}>
+              {text}
+              <span className={filterChipStyles.caret}>
+                <Icon name="caret-down" size={12} />
+              </span>
+            </button>
+          }
+        >
+          {panel.content}
+        </Popover>
+      ) : (
+        <span className={filterChipStyles.value}>{text}</span>
+      )}
+      {onRemove && labels ? (
+        <>
+          <Separator />
+          <button
+            type="button"
+            className={filterChipStyles.clear}
+            aria-label={labels.remove(name)}
+            onClick={onRemove}
+          >
+            <Icon name="x" size={14} />
+          </button>
+        </>
+      ) : null}
+    </div>
+  );
+}

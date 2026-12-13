@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import JSON5 from 'json5';
-import { Button, Input } from '@graphql-hive/honeycomb-primitives';
+import { Button, Input, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../../state';
 import { Editor } from '../../editor/editor';
 import { headersEditorStyles as styles } from './headers-editor.css';
@@ -124,13 +124,17 @@ export const HeadersEditor = () => {
     <div className={styles.container}>
       <div className={styles.header}>
         <div className={styles.title}>Headers</div>
-        <Button
-          iconOnly
-          variant="ghost"
-          size="xs"
-          label={mode === 'kv' ? 'Edit as raw JSON' : 'Edit as key/value pairs'}
-          icon={mode === 'kv' ? 'code' : 'list'}
-          onClick={toggleMode}
+        <SegmentedControl
+          size="sm"
+          aria-label="Edit headers as"
+          value={mode}
+          onValueChange={next => {
+            if (next !== mode) toggleMode();
+          }}
+          options={[
+            { value: 'kv', label: 'Key and value rows', icon: 'list', iconOnly: true },
+            { value: 'raw', label: 'JSON', icon: 'code', iconOnly: true },
+          ]}
         />
       </div>
 

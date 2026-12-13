@@ -46,14 +46,14 @@ describe('DocumentPane', () => {
     expect(store.getState().query).toBe('typed');
   });
 
-  it('runs the operation when Execute is clicked', () => {
+  it('runs the operation from the Run button', () => {
     const execute = vi.fn();
     const store = createTestStore();
     // Actions are outside ApiaryInitialState by design, so this one is swapped in.
     store.setState({ execute });
     renderWithProvider(<DocumentPane />, { store });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Execute operation' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Run/ }));
 
     expect(execute).toHaveBeenCalled();
   });
@@ -64,16 +64,19 @@ describe('DocumentPane', () => {
     store.setState({ status: 'streaming', cancel });
     renderWithProvider(<DocumentPane />, { store });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Stop operation' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
 
     expect(cancel).toHaveBeenCalled();
   });
 
-  it('surfaces an execution error', () => {
-    const store = createTestStore();
-    store.setState({ status: 'error', error: 'Failed to fetch' });
+  it('shows how many variables and headers are set', () => {
+    const store = createTestStore({
+      variables: '{ "upc": "top-1", "first": 2 }',
+      headers: { authorization: 'Bearer abc' },
+    });
     renderWithProvider(<DocumentPane />, { store });
 
-    expect(screen.getByRole('alert').textContent).toBe('Failed to fetch');
+    expect(screen.getByRole('group', { name: 'Variables' }).textContent).toContain('2');
+    expect(screen.getByRole('group', { name: 'Headers' }).textContent).toContain('1');
   });
 });

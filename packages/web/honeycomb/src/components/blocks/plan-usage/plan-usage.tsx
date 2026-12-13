@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Stat, type StatProps } from '../../data/stat/stat';
-import { FilterChip, type FilterPopover } from '../../filters/filter-row/filter-row';
+import { FilterChip, type FilterPopover } from '@graphql-hive/honeycomb-primitives';
 import { planUsageStyles } from './plan-usage.css';
 
 export type PlanUsageRange = {
