@@ -15,7 +15,6 @@
     "./recipes": "./src/recipes/index.ts"
   },
   "scripts": {
-    "bench": "vitest bench --run --config vitest.bench.config.ts",
     "foundry": "foundry dev",
     "typecheck": "tsc --noEmit",
     "yoga": "tsx dev/yoga.ts"

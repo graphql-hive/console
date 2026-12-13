@@ -7,24 +7,6 @@ export default defineConfig({
   port: 5176,
   nav: [
     {
-      label: 'Layouts',
-      children: [
-        { label: 'Full IDE' },
-        { label: 'Explorer + Editor' },
-        { label: 'Embedded Playground' },
-        { label: 'Docs Page' },
-        { label: 'Split Instance' },
-        { label: 'Side by Side' },
-        { label: 'Tutorial Steps' },
-        { label: 'IDE in a Drawer' },
-        { label: 'Schema Reference' },
-        { label: 'Custom Brick' },
-        { label: 'Custom Result View' },
-        { label: 'Narrow' },
-        { label: 'Host Theming' },
-      ],
-    },
-    {
       label: 'Recipes',
       children: [{ label: 'Docs Editor' }, { label: 'Run Button' }],
     },
@@ -51,7 +33,6 @@ export default defineConfig({
     {
       label: 'Primitives',
       children: [
-        { label: 'App Navigation Item' },
         { label: 'Button' },
         { label: 'Icon' },
         { label: 'Icon Button' },
@@ -66,10 +47,6 @@ export default defineConfig({
         { label: 'Tabs' },
         { label: 'Tooltip' },
       ],
-    },
-    {
-      label: 'Chrome',
-      children: [{ label: 'App Navigation' }, { label: 'Editor Group Tabs' }],
     },
   ],
   viteConfig: {

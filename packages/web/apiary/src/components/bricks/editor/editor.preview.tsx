@@ -1,6 +1,5 @@
 import { createPreview, type NavPath } from 'react-foundry';
 import { graphiqlTestSchema, performanceTestSchema } from '../../../shared';
-import { BenchmarkPanel } from './benchmark/benchmark-panel';
 import { makeLargeDocument } from './codemirror/__fixtures__/large-doc';
 import { Editor } from './editor';
 
@@ -114,8 +113,7 @@ export const PlainNumbered = createPreview({
 // --- Stress-testing the main-thread graphql-language-service paths ---
 // cm6-graphql runs completion/lint on the main thread (no worker, unlike
 // monaco-graphql), so these previews let you feel autocomplete, lint, hover,
-// and schema-attach latency against a ~11,800-type schema. The automated
-// counterpart lives in ./codemirror/stress.bench.ts.
+// and schema-attach latency against a ~11,800-type schema.
 
 // Near-empty query: put the caret inside the braces and Ctrl-Space to feel the
 // completion list build against whichever schema is selected. Valid for both.
@@ -175,9 +173,4 @@ export const GraphqlLargeDocument = createPreview({
       <Editor language="graphql" schema={performanceTestSchema} defaultValue={stressLargeDoc} />
     </EditorFrame>
   ),
-});
-
-export const Benchmark = createPreview({
-  label: 'Benchmark (main-thread cost)',
-  render: () => <BenchmarkPanel />,
 });
