@@ -20,7 +20,7 @@ describe('composeExtension', () => {
     const view = new EditorView({
       doc: query,
       parent: document.body,
-      extensions: composeExtension({ schema, otherFields: true, emptyRoot: 'query', onToggle }),
+      extensions: composeExtension({ schema, unusedFields: true, emptyRoot: 'query', onToggle }),
     });
 
     expect(view.dom.querySelectorAll('[role="checkbox"][aria-checked="true"]')).toHaveLength(2);

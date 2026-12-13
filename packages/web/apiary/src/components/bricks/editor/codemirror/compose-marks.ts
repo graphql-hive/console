@@ -24,7 +24,7 @@ export type PickedMark = { pos: number; name: string; target: ComposeTarget };
 export type TypeMark = { pos: number; label: string };
 
 /** A field of a type that the operation does not pick. */
-export type OtherField = {
+export type UnusedField = {
   name: string;
   /** The arguments as the schema declares them, such as `(upc: ID!)`, or nothing. */
   signature: string;
@@ -33,17 +33,17 @@ export type OtherField = {
 };
 
 /** The fields a selection leaves out, drawn above the line that closes it. */
-export type OthersMark = {
+export type UnusedMark = {
   /** The start of the line the rows go above. */
   pos: number;
   /** An offset inside the operation the rows belong to, so a tick lands in the right one. */
   at: number;
   /** How far the rows are indented, in characters. */
   indent: number;
-  rows: OtherField[];
+  rows: UnusedField[];
 };
 
-export type ComposeMarks = { picked: PickedMark[]; types: TypeMark[]; others: OthersMark[] };
+export type ComposeMarks = { picked: PickedMark[]; types: TypeMark[]; unused: UnusedMark[] };
 
 type Composite = GraphQLObjectType | GraphQLInterfaceType;
 
@@ -60,11 +60,11 @@ const signatureOf = (field: GraphQLField<unknown, unknown>) =>
     ? ''
     : `(${field.args.map(arg => `${arg.name}: ${String(arg.type)}`).join(', ')})`;
 
-const otherField = (
+const unusedField = (
   field: GraphQLField<unknown, unknown>,
   rootOperation: RootOperation,
   path: string[],
-): OtherField => ({
+): UnusedField => ({
   name: field.name,
   signature: signatureOf(field),
   typeLabel: String(field.type),
@@ -80,24 +80,24 @@ const otherField = (
 export const composeMarks = ({
   query,
   schema,
-  otherFields = true,
+  unusedFields = true,
   emptyRoot = 'query',
 }: {
   query: string;
   schema: GraphQLSchema;
-  otherFields?: boolean;
+  unusedFields?: boolean;
   emptyRoot?: RootOperation;
 }): ComposeMarks | undefined => {
-  const marks: ComposeMarks = { picked: [], types: [], others: [] };
+  const marks: ComposeMarks = { picked: [], types: [], unused: [] };
 
   if (query.trim() === '') {
     const root = rootTypeOf(schema, emptyRoot);
-    if (root && otherFields) {
-      marks.others.push({
+    if (root && unusedFields) {
+      marks.unused.push({
         pos: 0,
         at: 0,
         indent: INDENT,
-        rows: Object.values(root.getFields()).map(field => otherField(field, emptyRoot, [])),
+        rows: Object.values(root.getFields()).map(field => unusedField(field, emptyRoot, [])),
       });
     }
     return marks;
@@ -159,16 +159,16 @@ export const composeMarks = ({
       }
     }
 
-    if (!otherFields || !overLines || !startsLine(close)) return;
+    if (!unusedFields || !overLines || !startsLine(close)) return;
     const rows = Object.values(fields)
       .filter(field => !present.has(field.name))
-      .map(field => otherField(field, rootOperation, path));
+      .map(field => unusedField(field, rootOperation, path));
     if (rows.length === 0) return;
 
     const first = set.selections.find(
       selection => selection.loc && startsLine(selection.loc.start),
     );
-    marks.others.push({
+    marks.unused.push({
       pos: lineStart(close),
       at: close,
       indent: first?.loc

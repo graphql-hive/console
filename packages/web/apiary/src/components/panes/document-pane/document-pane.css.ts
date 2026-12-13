@@ -47,7 +47,7 @@ export const documentPaneStyles = {
     'document-pane-actions',
   ),
 
-  otherFields: style(
+  unusedFields: style(
     {
       ...typography.bodyDense,
       display: 'flex',
@@ -57,7 +57,7 @@ export const documentPaneStyles = {
       color: vars.text.secondary,
       cursor: 'pointer',
     },
-    'document-pane-other-fields',
+    'document-pane-unused-fields',
   ),
 
   operationType: style(

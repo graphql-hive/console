@@ -123,7 +123,7 @@ export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
     ),
   );
 
-  const [otherFields, setOtherFields] = useState(true);
+  const [unusedFields, setUnusedFields] = useState(true);
   const [emptyRoot, setEmptyRoot] = useState<RootOperation>('query');
   const latestToggle = useRef(toggleField);
   useEffect(() => {
@@ -135,12 +135,12 @@ export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
       composing
         ? composeExtension({
             schema,
-            otherFields,
+            unusedFields,
             emptyRoot,
             onToggle: (target: ComposeTarget) => latestToggle.current(target),
           })
         : [],
-    [composing, schema, otherFields, emptyRoot],
+    [composing, schema, unusedFields, emptyRoot],
   );
   const extensions = useMemo(() => [operation, runKey, composed], [operation, runKey, composed]);
 
@@ -230,9 +230,9 @@ export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
           />
         </div>
         {composing ? (
-          <label className={documentPaneStyles.otherFields}>
-            <Toggle checked={otherFields} onCheckedChange={setOtherFields} />
-            Other fields
+          <label className={documentPaneStyles.unusedFields}>
+            <Toggle checked={unusedFields} onCheckedChange={setUnusedFields} />
+            Unused fields
           </label>
         ) : null}
         <div className={documentPaneStyles.actions}>

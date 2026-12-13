@@ -6,14 +6,14 @@ import { typography, vars } from '../../../../theme';
 import {
   composeMarks,
   type ComposeTarget,
-  type OtherField,
   type RootOperation,
+  type UnusedField,
 } from './compose-marks';
 
 export type ComposeConfig = {
   schema: GraphQLSchema;
   /** Whether the fields a selection leaves out are listed under it. */
-  otherFields: boolean;
+  unusedFields: boolean;
   /** The root type an empty document offers fields from. */
   emptyRoot: RootOperation;
   /** Called with the field to add or take out. The caret is already in its operation. */
@@ -106,19 +106,19 @@ class TypeWidget extends WidgetType {
   }
 }
 
-class OthersWidget extends WidgetType {
+class UnusedWidget extends WidgetType {
   readonly at: number;
   readonly indent: number;
-  readonly rows: readonly OtherField[];
+  readonly rows: readonly UnusedField[];
 
-  constructor(at: number, indent: number, rows: readonly OtherField[]) {
+  constructor(at: number, indent: number, rows: readonly UnusedField[]) {
     super();
     this.at = at;
     this.indent = indent;
     this.rows = rows;
   }
 
-  override eq(other: OthersWidget) {
+  override eq(other: UnusedWidget) {
     return (
       other.at === this.at &&
       other.indent === this.indent &&
@@ -132,11 +132,11 @@ class OthersWidget extends WidgetType {
 
   override toDOM(view: EditorView) {
     const list = document.createElement('div');
-    list.className = 'cm-apiary-compose-others';
+    list.className = 'cm-apiary-compose-unused-list';
     list.style.setProperty('--apiary-compose-indent', `${this.indent}ch`);
     for (const field of this.rows) {
       const row = list.appendChild(document.createElement('div'));
-      row.className = 'cm-apiary-compose-other';
+      row.className = 'cm-apiary-compose-unused';
       row.setAttribute('role', 'checkbox');
       row.setAttribute('aria-checked', 'false');
       row.setAttribute('aria-label', field.name);
@@ -144,7 +144,7 @@ class OthersWidget extends WidgetType {
       const name = row.appendChild(document.createElement('span'));
       name.textContent = `${field.name}${field.signature}`;
       const type = row.appendChild(document.createElement('span'));
-      type.className = 'cm-apiary-compose-other-type';
+      type.className = 'cm-apiary-compose-unused-type';
       type.textContent = field.typeLabel;
       row.addEventListener('mousedown', event => {
         event.preventDefault();
@@ -166,7 +166,7 @@ const build = (state: EditorState): DecorationSet | undefined => {
   const marks = composeMarks({
     query: state.doc.toString(),
     schema: config.schema,
-    otherFields: config.otherFields,
+    unusedFields: config.unusedFields,
     emptyRoot: config.emptyRoot,
   });
   if (!marks) return undefined;
@@ -182,9 +182,9 @@ const build = (state: EditorState): DecorationSet | undefined => {
       ...marks.types.map(mark =>
         Decoration.widget({ widget: new TypeWidget(mark.label), side: 1 }).range(mark.pos),
       ),
-      ...marks.others.map(mark =>
+      ...marks.unused.map(mark =>
         Decoration.widget({
-          widget: new OthersWidget(mark.at, mark.indent, mark.rows),
+          widget: new UnusedWidget(mark.at, mark.indent, mark.rows),
           block: true,
           side: -1,
         }).range(mark.pos),
@@ -194,7 +194,7 @@ const build = (state: EditorState): DecorationSet | undefined => {
   );
 };
 
-// A state field, not a view plugin: the rows of other fields are block widgets.
+// A state field, not a view plugin: the rows of unused fields are block widgets.
 const composeField = StateField.define<DecorationSet>({
   create: state => build(state) ?? Decoration.none,
   update: (value, tr) => {
@@ -223,7 +223,7 @@ const composeTheme = EditorView.baseTheme({
     color: vars.text.tertiary,
     userSelect: 'none',
   },
-  '.cm-apiary-compose-other': {
+  '.cm-apiary-compose-unused': {
     display: 'flex',
     alignItems: 'center',
     // The 6px is CodeMirror's own padding at the start of a line.
@@ -233,8 +233,8 @@ const composeTheme = EditorView.baseTheme({
     whiteSpace: 'pre',
     cursor: 'pointer',
   },
-  '.cm-apiary-compose-other:hover': { color: vars.text.primary },
-  '.cm-apiary-compose-other-type': {
+  '.cm-apiary-compose-unused:hover': { color: vars.text.primary },
+  '.cm-apiary-compose-unused-type': {
     marginInlineStart: '1ch',
     color: vars.text.tertiary,
   },

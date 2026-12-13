@@ -26,7 +26,7 @@ describe('composeMarks', () => {
     ]);
     expect(marks?.types.map(mark => mark.label)).toEqual(['Product']);
     expect(
-      marks?.others.map(mark => ({
+      marks?.unused.map(mark => ({
         line: query.slice(0, mark.pos).split('\n').length,
         indent: mark.indent,
         rows: mark.rows.map(row => `${row.name}${row.signature} ${row.typeLabel}`),
@@ -38,11 +38,11 @@ describe('composeMarks', () => {
   });
 
   it('offers the root fields for an empty document and nothing while the text does not parse', () => {
-    expect(composeMarks({ query: '', schema })?.others[0]?.rows.map(row => row.name)).toEqual([
+    expect(composeMarks({ query: '', schema })?.unused[0]?.rows.map(row => row.name)).toEqual([
       'product',
       'products',
     ]);
     expect(composeMarks({ query: 'query {', schema })).toBeUndefined();
-    expect(composeMarks({ query, schema, otherFields: false })?.others).toEqual([]);
+    expect(composeMarks({ query, schema, unusedFields: false })?.unused).toEqual([]);
   });
 });
