@@ -39,6 +39,7 @@ export { SchemaTree } from './bricks/schema-tree/schema-tree';
 export type { SchemaTreeProps } from './bricks/schema-tree/schema-tree';
 export { VariablesEditor } from './bricks/variables-editor/variables-editor';
 export type { VariablesEditorProps } from './bricks/variables-editor/variables-editor';
+export type { FieldUsage } from './bricks/editor/codemirror/compose';
 export { FieldSearch } from './bricks/field-search/field-search';
 export { VariablesForm } from './bricks/variables-form/variables-form';
 export { Workspace } from './bricks/workspace/workspace';

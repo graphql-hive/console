@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Prec } from '@codemirror/state';
 import { keymap } from '@codemirror/view';
 import {
+  ActionLink,
   Button,
   FilterChip,
   Menu,
   MenuFooter,
   SegmentedControl,
   Toggle,
+  type LinkAction,
   type SegmentedControlOption,
 } from '@graphql-hive/honeycomb-primitives';
 import { formatToken } from '../../../keyboard/format';
@@ -19,7 +21,7 @@ import { useInstanceAttr } from '../../../state/instance-id';
 import { LOCAL_ENDPOINT, parseVariables } from '../../../store';
 import { scope } from '../../../theme/scope';
 import { HeadersEditor } from '../../bricks/connection-bar/components/headers-editor';
-import { composeExtension } from '../../bricks/editor/codemirror/compose';
+import { composeExtension, type FieldUsage } from '../../bricks/editor/codemirror/compose';
 import type { ComposeTarget, RootOperation } from '../../bricks/editor/codemirror/compose-marks';
 import { Editor } from '../../bricks/editor/editor';
 import { useOperationExtensions } from '../../bricks/editor/hooks/use-operation-extensions';
@@ -73,13 +75,17 @@ export type DocumentPaneProps = {
    * are listed under it with empty boxes, so an operation can be built by ticking. Needs a schema.
    */
   compose?: boolean;
+  /** Compose: how often each unused field is requested, shown at the end of its row. */
+  fieldUsage?: FieldUsage;
+  /** Compose: what to say when there is no schema, in the host's words. */
+  noSchema?: { title: string; body: string; link?: LinkAction };
 };
 
 /**
  * The operation document: a row of controls (Variables, Headers, More and Run) over the editor.
  * Variables and headers open from their chips, which show how many are set.
  */
-export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
+export const DocumentPane = ({ compose = false, fieldUsage, noSchema }: DocumentPaneProps) => {
   const schema = useAppStore.use.schema();
   const schemaStatus = useAppStore.use.schemaStatus();
   const documentId = useAppStore.use.activeDocumentId();
@@ -141,10 +147,11 @@ export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
             schema,
             unusedFields,
             emptyRoot,
+            fieldUsage,
             onToggle: (target: ComposeTarget) => latestToggle.current(target),
           })
         : [],
-    [composing, schema, unusedFields, emptyRoot],
+    [composing, schema, unusedFields, emptyRoot, fieldUsage],
   );
   const extensions = useMemo(() => [operation, runKey, composed], [operation, runKey, composed]);
 
@@ -244,7 +251,7 @@ export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
         {composing ? (
           <label className={documentPaneStyles.unusedFields}>
             <Toggle checked={unusedFields} onCheckedChange={setUnusedFields} />
-            Unused fields
+            Unused
           </label>
         ) : null}
         <div className={documentPaneStyles.actions}>
@@ -303,11 +310,14 @@ export const DocumentPane = ({ compose = false }: DocumentPaneProps) => {
           </div>
         ) : (
           <div className={documentPaneStyles.message}>
-            <div className={documentPaneStyles.messageTitle}>No schema yet.</div>
-            <div className={documentPaneStyles.messageBody}>
-              Compose lists the fields of the schema to tick. Once a schema is loaded, its fields
-              show up here.
+            <div className={documentPaneStyles.messageTitle}>
+              {noSchema?.title ?? 'No schema yet.'}
             </div>
+            <div className={documentPaneStyles.messageBody}>
+              {noSchema?.body ??
+                'Compose lists the fields of the schema to tick. Once a schema is loaded, its fields show up here.'}
+            </div>
+            {noSchema?.link ? <ActionLink kind="external" action={noSchema.link} /> : null}
           </div>
         )
       ) : (

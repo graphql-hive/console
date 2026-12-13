@@ -29,6 +29,8 @@ export type UnusedField = {
   /** The arguments as the schema declares them, such as `(upc: ID!)`, or nothing. */
   signature: string;
   typeLabel: string;
+  /** The schema coordinate, such as `Product.brand`. */
+  coordinate: string;
   target: ComposeTarget;
 };
 
@@ -61,6 +63,7 @@ const signatureOf = (field: GraphQLField<unknown, unknown>) =>
     : `(${field.args.map(arg => `${arg.name}: ${String(arg.type)}`).join(', ')})`;
 
 const unusedField = (
+  parent: Composite,
   field: GraphQLField<unknown, unknown>,
   rootOperation: RootOperation,
   path: string[],
@@ -68,6 +71,7 @@ const unusedField = (
   name: field.name,
   signature: signatureOf(field),
   typeLabel: String(field.type),
+  coordinate: `${parent.name}.${field.name}`,
   target: { rootOperation, path: [...path, field.name] },
 });
 
@@ -97,7 +101,7 @@ export const composeMarks = ({
         pos: 0,
         at: 0,
         indent: INDENT,
-        rows: Object.values(root.getFields()).map(field => unusedField(field, emptyRoot, [])),
+        rows: Object.values(root.getFields()).map(field => unusedField(root, field, emptyRoot, [])),
       });
     }
     return marks;
@@ -162,7 +166,7 @@ export const composeMarks = ({
     if (!unusedFields || !overLines || !startsLine(close)) return;
     const rows = Object.values(fields)
       .filter(field => !present.has(field.name))
-      .map(field => unusedField(field, rootOperation, path));
+      .map(field => unusedField(parent, field, rootOperation, path));
     if (rows.length === 0) return;
 
     const first = set.selections.find(

@@ -18,12 +18,30 @@ import {
   type UnusedField,
 } from './compose-marks';
 
+/** How often each field is requested, for the unused rows of the Compose view. */
+export type FieldUsage = {
+  /** Requests by schema coordinate, such as `Product.brand`. A field left out shows nothing. */
+  counts: Readonly<Record<string, number>>;
+  /** The time the counts cover, as it reads after "no requests in": `30d`. */
+  period: string;
+};
+
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+
+export const usageLabel = (usage: FieldUsage | undefined, coordinate: string) => {
+  const count = usage?.counts[coordinate];
+  if (usage === undefined || count === undefined) return undefined;
+  if (count === 0) return `no requests in ${usage.period}`;
+  return `${compact.format(count).toLowerCase()} ${count === 1 ? 'request' : 'requests'}`;
+};
+
 export type ComposeConfig = {
   schema: GraphQLSchema;
   /** Whether the fields a selection leaves out are listed under it. */
   unusedFields: boolean;
   /** The root type an empty document offers fields from. */
   emptyRoot: RootOperation;
+  fieldUsage?: FieldUsage;
   /** Called with the field to add or take out. The caret is already in its operation. */
   onToggle: (target: ComposeTarget) => void;
 };
@@ -118,12 +136,14 @@ class UnusedWidget extends WidgetType {
   readonly at: number;
   readonly indent: number;
   readonly rows: readonly UnusedField[];
+  readonly usage: readonly (string | undefined)[];
 
-  constructor(at: number, indent: number, rows: readonly UnusedField[]) {
+  constructor(at: number, indent: number, rows: readonly UnusedField[], usage?: FieldUsage) {
     super();
     this.at = at;
     this.indent = indent;
     this.rows = rows;
+    this.usage = rows.map(row => usageLabel(usage, row.coordinate));
   }
 
   override eq(other: UnusedWidget) {
@@ -133,7 +153,11 @@ class UnusedWidget extends WidgetType {
       other.rows.length === this.rows.length &&
       other.rows.every((row, index) => {
         const mine = this.rows[index];
-        return mine !== undefined && sameTarget(row.target, mine.target);
+        return (
+          mine !== undefined &&
+          sameTarget(row.target, mine.target) &&
+          other.usage[index] === this.usage[index]
+        );
       })
     );
   }
@@ -142,7 +166,7 @@ class UnusedWidget extends WidgetType {
     const list = document.createElement('div');
     list.className = 'cm-apiary-compose-unused-list';
     list.style.setProperty('--apiary-compose-indent', `${this.indent}ch`);
-    for (const field of this.rows) {
+    for (const [index, field] of this.rows.entries()) {
       const row = list.appendChild(document.createElement('div'));
       row.className = 'cm-apiary-compose-unused';
       row.setAttribute('role', 'checkbox');
@@ -154,6 +178,12 @@ class UnusedWidget extends WidgetType {
       const type = row.appendChild(document.createElement('span'));
       type.className = 'cm-apiary-compose-unused-type';
       type.textContent = field.typeLabel;
+      const usage = this.usage[index];
+      if (usage !== undefined) {
+        const requests = row.appendChild(document.createElement('span'));
+        requests.className = 'cm-apiary-compose-usage';
+        requests.textContent = usage;
+      }
       row.addEventListener('mousedown', event => {
         event.preventDefault();
         toggle(view, this.at, field.target);
@@ -192,7 +222,7 @@ const build = (state: EditorState): DecorationSet | undefined => {
       ),
       ...marks.unused.map(mark =>
         Decoration.widget({
-          widget: new UnusedWidget(mark.at, mark.indent, mark.rows),
+          widget: new UnusedWidget(mark.at, mark.indent, mark.rows, config.fieldUsage),
           block: true,
           side: -1,
         }).range(mark.pos),
@@ -276,8 +306,11 @@ const composeTheme = EditorView.baseTheme({
     position: 'relative',
     insetBlockStart: '-0.0625rem',
   },
+  // Both end labels stick to the pane's edge: a long row makes the lines wider than the pane.
   '.cm-apiary-compose-type': {
     float: 'right',
+    position: 'sticky',
+    insetInlineEnd: 0,
     paddingInline: vars.space[3],
     fontSize: typography.codeSmall.fontSize,
     color: vars.text.tertiary,
@@ -296,6 +329,15 @@ const composeTheme = EditorView.baseTheme({
   '.cm-apiary-compose-unused:hover': { color: vars.text.primary },
   '.cm-apiary-compose-unused-type': {
     marginInlineStart: '1ch',
+    color: vars.text.tertiary,
+  },
+  '.cm-apiary-compose-usage': {
+    position: 'sticky',
+    insetInlineEnd: 0,
+    marginInlineStart: 'auto',
+    background: vars.bg.surface,
+    paddingInline: `${vars.space[4]} ${vars.space[3]}`,
+    fontSize: typography.codeSmall.fontSize,
     color: vars.text.tertiary,
   },
 });

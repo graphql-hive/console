@@ -57,12 +57,52 @@ export const Compose = createPreview({
   ),
 });
 
+// The counts a host passes in: fields the operation leaves out show how often they are requested.
+export const ComposeWithUsage = createPreview({
+  label: 'Compose view, with usage',
+  render: () => (
+    <Framed endpoint={LOCAL_ENDPOINT}>
+      <DocumentPane
+        compose
+        fieldUsage={{
+          period: '30d',
+          counts: {
+            'Test.person': 4100,
+            'Test.image': 18_600,
+            'Test.union': 1,
+            'Test.deprecatedField': 0,
+            'Test.longDescriptionType': 2200,
+          },
+        }}
+      />
+    </Framed>
+  ),
+});
+
 export const ComposeNoSchema = createPreview({
   label: 'Compose view, no schema',
   render: () => (
     <div style={{ width: 506, height: 520 }}>
       <ApiaryProvider endpoint="https://example.com/graphql" defaultQuery={query}>
         <DocumentPane compose />
+      </ApiaryProvider>
+    </div>
+  ),
+});
+
+export const ComposeNoSchemaHostMessage = createPreview({
+  label: "Compose view, no schema, the host's message",
+  render: () => (
+    <div style={{ width: 506, height: 520 }}>
+      <ApiaryProvider endpoint="https://example.com/graphql" defaultQuery={query}>
+        <DocumentPane
+          compose
+          noSchema={{
+            title: 'This target has no schema yet.',
+            body: 'Lab lists fields from the latest published schema. Publish one and its fields show up here to pick from.',
+            link: { label: 'How to publish a schema', href: 'https://example.com/docs' },
+          }}
+        />
       </ApiaryProvider>
     </div>
   ),

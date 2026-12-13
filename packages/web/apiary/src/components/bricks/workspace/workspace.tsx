@@ -1,7 +1,7 @@
 import { scope } from '../../../theme/scope';
 import { ResponsePane } from '../../panes/response-pane/response-pane';
 import { Resizer } from '../../primitives/resizer/resizer';
-import { DocumentGroup } from '../document-group/document-group';
+import { DocumentGroup, type DocumentGroupProps } from '../document-group/document-group';
 import { LabPanel, type LabPanelProps } from '../lab-panel/lab-panel';
 import { workspaceStyles } from './workspace.css';
 
@@ -13,20 +13,20 @@ export type WorkspaceProps = {
   view?: LabPanelProps['view'] | 'compose';
   /** Browse and Classic: fields cannot be added to the document. */
   readOnly?: boolean;
-};
+} & Pick<DocumentGroupProps, 'fieldUsage' | 'noSchema'>;
 
 /**
  * The whole editor: the schema and operations panel, the open documents and the response, side by
  * side with a handle between each. Use EditorGroup for the last two without the panel.
  */
-export const Workspace = ({ view, readOnly }: WorkspaceProps) => {
+export const Workspace = ({ view, readOnly, fieldUsage, noSchema }: WorkspaceProps) => {
   if (view === 'compose') {
     return (
       <div {...scope} className={workspaceStyles.container}>
         <Resizer
           orientation="horizontal"
           defaultSizePercent={64}
-          firstPane={<DocumentGroup compose />}
+          firstPane={<DocumentGroup compose fieldUsage={fieldUsage} noSchema={noSchema} />}
           secondPane={<ResponsePane />}
         />
       </div>

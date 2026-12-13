@@ -10,9 +10,9 @@ import { documentGroupStyles } from './document-group.css';
  * double click, else the name of the document's first operation, else "Untitled"; the operation the
  * caret is in never names it. Closing the last one leaves a short message with a way to start again.
  */
-export type DocumentGroupProps = Pick<DocumentPaneProps, 'compose'>;
+export type DocumentGroupProps = Pick<DocumentPaneProps, 'compose' | 'fieldUsage' | 'noSchema'>;
 
-export const DocumentGroup = ({ compose }: DocumentGroupProps) => {
+export const DocumentGroup = (pane: DocumentGroupProps) => {
   const documents = useAppStore.use.documents();
   const activeId = useAppStore.use.activeDocumentId();
   const activeQuery = useAppStore.use.query();
@@ -69,7 +69,7 @@ export const DocumentGroup = ({ compose }: DocumentGroupProps) => {
             </Button>
           </div>
         ) : (
-          <DocumentPane compose={compose} />
+          <DocumentPane {...pane} />
         )}
       </div>
     </div>
