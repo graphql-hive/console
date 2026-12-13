@@ -2,9 +2,9 @@ import { useId } from 'react';
 import { Checkbox } from '@base-ui/react/checkbox';
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup } from '@base-ui/react/radio-group';
+import { ShortcutKeys } from '../../../../keyboard/shortcut-keys';
 import { useAppStore } from '../../../../state';
 import type { ObjectFieldInsertionMode } from '../../../../store';
-import { ShortcutKeys } from '../../../../keyboard/shortcut-keys';
 import { settingsContentStyles } from './settings-content.css';
 
 const OPTIONS: { value: ObjectFieldInsertionMode; label: string }[] = [

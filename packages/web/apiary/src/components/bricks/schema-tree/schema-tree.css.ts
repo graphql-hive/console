@@ -1,205 +1,111 @@
 import { recipe, style, typography, vars } from '../../../theme';
 
-// The emphasized look shared by the hover state and the active (in-document)
-// state, so a selected field reads the same as a hovered one.
-const emphasizedName = {
-  color: vars.text.primary,
-  fontVariationSettings: `"wght" 600`,
-};
-
 export const schemaTreeStyles = {
   container: style(
-    {
-      display: 'flex',
-      flexDirection: 'column',
-      backgroundColor: vars.bg.surface,
-      border: `1px solid ${vars.border.subtle}`,
-      borderRadius: vars.radius.md,
-      overflow: 'hidden',
-      height: '100%',
-    },
+    { display: 'flex', flexDirection: 'column', height: '100%', minWidth: 0 },
     'schema-tree-container',
   ),
 
   header: style(
     {
-      position: 'relative',
       display: 'flex',
-      flexDirection: 'row',
-      height: '2.5rem',
-      width: '100%',
-      flex: 0,
-
-      selectors: {
-        '&::before': {
-          content: '',
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          height: 1,
-          width: '100%',
-          backgroundColor: vars.border.subtle,
-          zIndex: 2,
-        },
-      },
+      // Too narrow for the switch and the buttons on one line, the buttons go under it.
+      flexWrap: 'wrap',
+      justifyContent: 'flex-end',
+      alignItems: 'center',
+      gap: vars.space[1.5],
+      flex: 'none',
+      minHeight: '2.5625rem',
+      padding: `${vars.space[1]} ${vars.space[2.5]} ${vars.space[1]} ${vars.space[2]}`,
+      borderBottom: `1px solid ${vars.border.subtle}`,
     },
     'schema-tree-header',
   ),
 
-  headerActionContainer: style(
-    {
-      display: 'flex',
-      flexDirection: 'row',
-      justifyContent: 'center',
-      alignItems: 'center',
-      width: '2.5rem',
-      height: '2.5rem',
-      flexShrink: 0,
-      borderBottom: `1px solid ${vars.border.subtle}`,
-      borderLeft: `1px solid ${vars.border.subtle}`,
-    },
-    'schema-tree-header-action-container',
-  ),
+  headerSearch: style({ flex: '1 1 0', minWidth: 0 }, 'schema-tree-header-search'),
 
-  tabs: style({ flex: 'none', paddingInline: vars.space[2] }),
+  headerSwitch: style({ flex: 'none', marginInlineEnd: 'auto' }, 'schema-tree-header-switch'),
+
+  headerActions: style(
+    { display: 'flex', flex: 'none', alignItems: 'center', gap: vars.space[1.5] },
+    'schema-tree-header-actions',
+  ),
 
   panel: style({ flex: 1, minHeight: 0, overflow: 'auto' }),
 
   treeContainer: style(
-    {
-      flex: 1,
-      height: '100%',
-      overflow: 'auto',
-      padding: vars.space[2],
-    },
+    { flex: 1, height: '100%', overflow: 'auto', padding: `${vars.space[1.5]} 0` },
     'schema-tree-tree-container',
   ),
 
   emptyState: style({
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: vars.space[8],
+    padding: `${vars.space[5]} ${vars.space[3.5]}`,
     ...typography.bodyDense,
     color: vars.text.secondary,
-    textAlign: 'center',
   }),
 
-  treeList: style(
-    {
-      margin: 0,
-      padding: 0,
-      listStyle: 'none',
-    },
-    'schema-tree-tree-list',
-  ),
+  treeList: style({ margin: 0, padding: 0, listStyle: 'none' }, 'schema-tree-tree-list'),
 
   listItem: style(
     {
-      position: 'relative',
+      display: 'flex',
+      alignItems: 'center',
+      gap: vars.space[1.5],
+      minHeight: '1.625rem',
+      paddingInlineEnd: vars.space[3.5],
       // The row is the tree's focus target, so keyboard focus has to be visible
       // on it and not only on the controls inside it.
       outline: 'none',
-      borderRadius: vars.radius.sm,
 
       selectors: {
+        '&:hover': { background: vars.bg.hover },
         '&:focus-visible': {
           outline: `2px solid ${vars.focus.ring}`,
-          outlineOffset: -1,
+          outlineOffset: -2,
         },
       },
     },
     'schema-tree-list-item',
   ),
 
-  // One rail per ancestor column, drawn per row now that the tree is a flat
-  // list: full height while that group continues, a stub on the row it ends at.
-  // Nested markup used to get this from a single ::before spanning the subtree.
-  listItemGuide: recipe(
-    {
-      base: {
-        content: '',
-        position: 'absolute',
-        top: 0,
-        width: 1,
-        backgroundColor: vars.border.default,
-      },
-
-      variants: {
-        continues: {
-          true: { bottom: 0 },
-          // Meets the horizontal tick drawn by listItemInner.
-          false: { height: 12 },
-        },
-      },
-    },
-    'schema-tree-list-item-guide',
-  ),
-
-  listItemInner: recipe(
-    {
-      base: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: vars.space[1],
-        position: 'relative',
-      },
-
-      variants: {
-        withIndentLine: {
-          false: {},
-          true: {
-            '::before': {
-              content: '',
-              position: 'absolute',
-              top: 12,
-              left: -8,
-              height: 1,
-              width: 12,
-              backgroundColor: vars.border.default,
-            },
-          },
-        },
-      },
-    },
-    'schema-tree-list-item-inner',
-  ),
-
-  listItemLeafIndicatorContainer: style(
-    {
-      height: '1.5rem',
-      width: '1.5rem',
-      flexShrink: 0,
-    },
-    'schema-tree-list-item-leaf-indicator-container',
-  ),
-
-  listItemDetail: style(
+  // A button on a row that opens, an empty box of the same size on one that does not.
+  listItemCaret: style(
     {
       display: 'flex',
       alignItems: 'center',
-      gap: vars.space[1.5],
-      flex: 1,
+      justifyContent: 'center',
+      flex: 'none',
+      width: '1rem',
+      height: '1rem',
+      margin: 0,
+      padding: 0,
+      border: 'none',
+      background: 'none',
+      color: vars.text.tertiary,
+      selectors: {
+        'button&': { cursor: 'pointer' },
+        'button&:hover': { color: vars.text.primary },
+      },
     },
-    'schema-tree-list-item-detail',
+    'schema-tree-list-item-caret',
   ),
 
   listItemName: recipe(
     {
       base: {
+        ...typography.code,
+        minWidth: 0,
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
         color: vars.text.secondary,
-        cursor: 'pointer',
-        fontVariationSettings: `"wght" 400`,
-        transition: `all 0.1s ${vars.motion.ease.authentic}`,
-
-        ':hover': emphasizedName,
       },
 
       variants: {
-        // A field currently present in the document reads like the hover state.
+        // A field in the active operation.
         active: {
           false: {},
-          true: emphasizedName,
+          true: { color: vars.text.primary },
         },
       },
     },
@@ -207,10 +113,7 @@ export const schemaTreeStyles = {
   ),
 
   // Button reset so a toggleable field name stays a native <button> (keyboard +
-  // a11y) while looking exactly like the listItemName span. Compose with the
-  // listItemName recipe class. Inherit font via longhands, not the `font`
-  // shorthand, which would reset font-variation-settings to normal and wipe out
-  // the "wght" 600 emphasis the active/hover state relies on.
+  // a11y) while looking exactly like the listItemName span.
   listItemNameButton: style(
     {
       appearance: 'none',
@@ -218,20 +121,16 @@ export const schemaTreeStyles = {
       border: 'none',
       margin: 0,
       padding: 0,
-      fontFamily: 'inherit',
-      fontSize: 'inherit',
-      lineHeight: 'inherit',
       textAlign: 'left',
+      cursor: 'pointer',
     },
     'schema-tree-list-item-name-button',
   ),
 
-  // Mono, smaller, and dimmer than the field name: three ways of staying
-  // subordinate to it, since the name is what a user scans for.
   listItemTypeLabel: style(
     {
-      fontFamily: vars.font.mono,
-      fontSize: vars.type.codeSmall.size,
+      ...typography.code,
+      flex: 'none',
       color: vars.text.tertiary,
       whiteSpace: 'nowrap',
       // Sits outside the name button, so it is never part of the click target.

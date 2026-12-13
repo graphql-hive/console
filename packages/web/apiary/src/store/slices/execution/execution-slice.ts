@@ -16,6 +16,7 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     error: undefined,
     errorKind: undefined,
     durationMs: undefined,
+    exchange: undefined,
 
     setEndpoint: endpoint => set({ endpoint }),
     setHeaders: headers => set({ headers }),
@@ -40,6 +41,7 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
         error: undefined,
         errorKind: undefined,
         durationMs: undefined,
+        exchange: undefined,
         response: '',
       });
 
@@ -63,6 +65,9 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
               durationMs: Math.round(performance.now() - started),
             }),
           onError: error => set({ status: 'error', error, errorKind: 'no-response' }),
+          onExchange: exchange => {
+            if (!signal.aborted) set({ exchange });
+          },
         },
       );
 

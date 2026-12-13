@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
-import { typography, vars } from '../../../theme';
 import { Button } from '@graphql-hive/honeycomb-primitives';
+import { typography, vars } from '../../../theme';
 import type { SdlMessage } from '../sdl-shared/message-rows';
 import { makeLineData, makeSupergraph, subgraphSdl } from './__fixtures__/sdl';
 import { SdlViewer } from './sdl-viewer';

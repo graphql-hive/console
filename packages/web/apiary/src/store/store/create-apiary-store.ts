@@ -6,6 +6,7 @@ import { createSchemaSlice } from '../slices/schema/schema-slice';
 import { createSettingsSlice } from '../slices/settings/settings-slice';
 import { createTransport } from '../transport/transport';
 import type { Transport, TransportFactory } from '../transport/types';
+import { readStoredDocuments, writeDocumentsOnChange } from './persist-documents';
 import {
   createMemoryStorage,
   settingsPersistOptions,
@@ -47,6 +48,12 @@ export type CreateApiaryStoreOptions = PersistSettingsOptions & {
    */
   initialState?: ApiaryInitialState;
   /**
+   * Give a key to keep the open documents between visits; without one they are not stored. Its own
+   * key, so clearing preferences leaves the documents alone and a host can keep a set per target.
+   * Stored documents win over a seeded query and variables.
+   */
+  documentsStorageKey?: string;
+  /**
    * Replaces endpoint-based selection. The static form ignores endpoint,
    * headers and fetch; prefer the factory form, which receives them.
    */
@@ -72,11 +79,17 @@ export const createApiaryStore = ({
   persist: shouldPersist = true,
   storage,
   storageKey,
+  documentsStorageKey,
   initialState,
   transport,
   fetch,
-}: CreateApiaryStoreOptions = {}) =>
-  createStore<AppState>()(
+}: CreateApiaryStoreOptions = {}) => {
+  const documentStorage =
+    shouldPersist && documentsStorageKey
+      ? (storage ?? (typeof localStorage === 'undefined' ? undefined : localStorage))
+      : undefined;
+
+  const store = createStore<AppState>()(
     persist(
       (set, get, api) => {
         const seed = definedOnly(initialState ?? {});
@@ -101,6 +114,9 @@ export const createApiaryStore = ({
           // A seeded schema is loaded by definition, so the connection bar
           // should not read "not connected" beside a working editor.
           ...(seed.schema ? { schemaStatus: 'connected' as const } : {}),
+          ...(documentStorage && documentsStorageKey
+            ? readStoredDocuments(documentStorage, documentsStorageKey)
+            : {}),
         };
       },
       settingsPersistOptions({
@@ -112,3 +128,10 @@ export const createApiaryStore = ({
       }),
     ),
   );
+
+  if (documentStorage && documentsStorageKey) {
+    writeDocumentsOnChange(store, documentStorage, documentsStorageKey);
+  }
+
+  return store;
+};

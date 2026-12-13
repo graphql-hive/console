@@ -60,17 +60,106 @@ const groups: AccordionEntry[] = [
   },
 ];
 
-function Groups({ multiple }: { multiple?: boolean }) {
+function Groups({ multiple, density }: { multiple?: boolean; density?: 'default' | 'dense' }) {
   const [open, setOpen] = useState<string[]>(['schema']);
-  return <Accordion items={groups} value={open} onValueChange={setOpen} multiple={multiple} />;
+  return (
+    <Accordion
+      items={groups}
+      value={open}
+      onValueChange={setOpen}
+      multiple={multiple}
+      density={density}
+    />
+  );
 }
 
 export const Playground = createPreview({
-  controls: defineControls({ multiple: { type: 'boolean', default: true } }),
-  render: ({ multiple }) => (
+  controls: defineControls({
+    multiple: { type: 'boolean', default: true },
+    density: { type: 'select', options: ['default', 'dense'], default: 'default' },
+  }),
+  render: ({ multiple, density }) => (
     <div className={foundationsStyles.page}>
       <div className={foundationsStyles.reading}>
-        <Groups multiple={multiple} />
+        <Groups multiple={multiple} density={density} />
+      </div>
+    </div>
+  ),
+});
+
+function Tree() {
+  const [open, setOpen] = useState<string[]>(['order', 'items']);
+  const [items, setItems] = useState(['Item 1', 'Item 2']);
+  const [added, setAdded] = useState(3);
+
+  return (
+    <Accordion
+      density="dense"
+      value={open}
+      onValueChange={setOpen}
+      items={[
+        {
+          value: 'order',
+          title: '$order',
+          meta: '2 fields',
+          content: (
+            <>
+              <Text>cartId</Text>
+              <Accordion
+                density="dense"
+                value={open}
+                onValueChange={setOpen}
+                items={[
+                  {
+                    value: 'items',
+                    title: 'items',
+                    meta: items.length === 1 ? '1 item' : `${items.length} items`,
+                    actions: [
+                      {
+                        icon: 'plus',
+                        label: 'Add an item',
+                        onClick: () => {
+                          setItems([...items, `Item ${added}`]);
+                          setAdded(added + 1);
+                        },
+                      },
+                    ],
+                    content: (
+                      <Accordion
+                        density="dense"
+                        value={open}
+                        onValueChange={setOpen}
+                        items={items.map(item => ({
+                          value: item,
+                          title: item,
+                          actions: [
+                            {
+                              icon: 'x',
+                              label: `Remove ${item}`,
+                              onClick: () => setItems(items.filter(other => other !== item)),
+                            },
+                          ],
+                          content: <Text>upc</Text>,
+                        }))}
+                      />
+                    ),
+                  },
+                ]}
+              />
+            </>
+          ),
+        },
+      ]}
+    />
+  );
+}
+
+export const DenseTree = createPreview({
+  label: 'Dense, nested, with actions',
+  render: () => (
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.narrow}>
+        <Tree />
       </div>
     </div>
   ),

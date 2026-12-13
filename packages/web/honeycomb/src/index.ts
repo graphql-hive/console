@@ -7,6 +7,7 @@ export {
 } from './components/forms/access-list/access-list';
 export {
   Accordion,
+  type AccordionAction,
   type AccordionEntry,
   type AccordionProps,
 } from '@graphql-hive/honeycomb-primitives';

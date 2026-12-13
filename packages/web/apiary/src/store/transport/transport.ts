@@ -5,7 +5,7 @@ import {
   mergeIncrementalResult,
   type ExecutionResult as ToolsExecutionResult,
 } from '@graphql-tools/utils';
-import type { CreateTransportOptions, ExecutionResult, Transport } from './types';
+import type { CreateTransportOptions, ExecutionResult, HttpExchange, Transport } from './types';
 
 /**
  * Sentinel endpoint that runs operations in-process against the loaded schema
@@ -27,16 +27,30 @@ const createHTTPTransport = ({
   headers = {},
   fetch,
 }: Omit<CreateTransportOptions, 'schema'>): Transport => {
+  let onExchange: ((exchange: HttpExchange) => void) | undefined;
+
+  // Resolved per call, so a fetch swapped in later (a test double) is the one used.
+  const base =
+    fetch ?? ((...args: Parameters<typeof globalThis.fetch>) => globalThis.fetch(...args));
+
+  // The executor hides the Response, so the status and headers are read on the way through.
+  const reporting: typeof globalThis.fetch = async (input, init) => {
+    const response = await base(input, init);
+    onExchange?.({
+      status: response.status,
+      requestHeaders: Object.fromEntries(new Headers(init?.headers).entries()),
+      responseHeaders: Object.fromEntries(response.headers.entries()),
+    });
+    return response;
+  };
+
   // headers as a function reapplies them per attempt; retry left unset so there
   // is no auto-retry (avoids the header-drop bug; never re-fires mutations).
-  // Two call sites because buildHTTPExecutor has no overload taking an optional
-  // fetch: it is either required or omitted entirely.
-  const executor = fetch
-    ? buildHTTPExecutor({ endpoint, headers: () => headers, fetch })
-    : buildHTTPExecutor({ endpoint, headers: () => headers });
+  const executor = buildHTTPExecutor({ endpoint, headers: () => headers, fetch: reporting });
 
   return {
     async *execute(request, options) {
+      onExchange = options?.onExchange;
       const outcome = await executor({
         document: parse(request.query),
         variables: request.variables,

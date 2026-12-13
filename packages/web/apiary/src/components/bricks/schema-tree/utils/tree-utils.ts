@@ -28,7 +28,7 @@ export type TreeNode = {
   graphqlArgument?: GraphQLArgument;
 };
 
-export type TabType = 'query' | 'mutation' | 'subscription' | 'favorites';
+export type TabType = 'query' | 'mutation' | 'subscription';
 
 /**
  * How deep a user can drill. Not a limit on what exists (cycles make that

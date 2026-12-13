@@ -4,22 +4,35 @@ import {
   DenseTable,
   Status,
   Tabs,
+  type DenseTableColumn,
+  type DenseTableRow,
   type StatusProps,
   type TabEntry,
 } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
+import type { HttpExchange } from '../../../store';
 import { Editor } from '../../bricks/editor/editor';
 import { copyText } from '../copy-text';
 import { responseSections, type ResponseSection } from './response-sections';
 import { responsePaneStyles } from './response-pane.css';
 
-type View = 'table' | 'json';
+type View = 'table' | 'json' | 'headers';
 
 const views: TabEntry[] = [
   { value: 'table', label: 'Table', icon: 'table' },
   { value: 'json', label: 'JSON', icon: 'brackets-curly' },
 ];
+
+const headersView: TabEntry = { value: 'headers', label: 'Headers', icon: 'list-dashes' };
+
+const headerColumns: DenseTableColumn[] = [
+  { key: 'name', header: 'Name', width: 140 },
+  { key: 'value', header: 'Value' },
+];
+
+const headerRows = (headers: Record<string, string>): DenseTableRow[] =>
+  Object.entries(headers).map(([name, value]) => ({ key: name, cells: { name, value } }));
 
 const skeletonBars = [1, 2, 3, 4, 5, 6] as const;
 
@@ -72,6 +85,44 @@ const ResponseSectionItem = ({ title, detail, columns, rows }: ResponseSection) 
   </section>
 );
 
+const HeadersSection = ({ title, headers }: { title: string; headers: Record<string, string> }) => {
+  const count = Object.keys(headers).length;
+  return (
+    <section>
+      <div className={responsePaneStyles.sectionHead}>
+        <div className={responsePaneStyles.sectionTitle}>{title}</div>
+        <div className={responsePaneStyles.sectionDetail}>
+          {count === 1 ? '1 header' : `${count} headers`}
+        </div>
+      </div>
+      <DenseTable label={title} columns={headerColumns} rows={headerRows(headers)} />
+    </section>
+  );
+};
+
+const ResponseHeaders = ({ exchange }: { exchange: HttpExchange }) => (
+  <>
+    <HeadersSection title="Response headers" headers={exchange.responseHeaders} />
+    <HeadersSection title="Request headers" headers={exchange.requestHeaders} />
+    <div className={responsePaneStyles.actions}>
+      <ActionLink
+        kind="inline"
+        action={{
+          label: 'Copy as JSON',
+          onClick: () =>
+            copyText(
+              JSON.stringify(
+                { response: exchange.responseHeaders, request: exchange.requestHeaders },
+                null,
+                2,
+              ),
+            ),
+        }}
+      />
+    </div>
+  </>
+);
+
 /**
  * The response to the last run. The head holds the views as icon tabs, then the state and timing
  * of the run; under it is the response as tables or as JSON, or a short message when there is none.
@@ -82,8 +133,12 @@ export const ResponsePane = () => {
   const error = useAppStore.use.error();
   const errorKind = useAppStore.use.errorKind();
   const durationMs = useAppStore.use.durationMs();
+  const exchange = useAppStore.use.exchange();
 
-  const [view, setView] = useState<View>('table');
+  const [chosenView, setView] = useState<View>('table');
+  // A run with no HTTP exchange has no headers to show, so the tab goes and the view falls back.
+  const view = chosenView === 'headers' && !exchange ? 'table' : chosenView;
+  const tabs = useMemo(() => (exchange ? [...views, headersView] : views), [exchange]);
   const instanceAttr = useInstanceAttr();
 
   const result = useMemo(() => parse(response), [response]);
@@ -95,8 +150,15 @@ export const ResponsePane = () => {
   if (running) state = { tone: 'info', label: 'Running' };
   else if (status === 'error') {
     state = { tone: 'danger', label: errorKind === 'not-sent' ? 'Not sent' : 'No response' };
-  } else if (errors > 0) {
-    state = { tone: 'warning', label: errors === 1 ? '1 error' : `${errors} errors` };
+  } else {
+    const errorLabel = errors === 1 ? '1 error' : `${errors} errors`;
+    const failed = exchange !== undefined && (exchange.status < 200 || exchange.status > 299);
+    if (exchange) {
+      state = {
+        tone: failed ? 'danger' : errors > 0 ? 'warning' : 'success',
+        label: errors > 0 ? `${exchange.status}, ${errorLabel}` : String(exchange.status),
+      };
+    } else if (errors > 0) state = { tone: 'warning', label: errorLabel };
   }
 
   let body;
@@ -111,6 +173,8 @@ export const ResponsePane = () => {
           detail={error}
         />
       );
+  } else if (view === 'headers' && exchange) {
+    body = <ResponseHeaders exchange={exchange} />;
   } else if (response === '') {
     body = running ? (
       <ResponseSkeleton />
@@ -146,7 +210,7 @@ export const ResponsePane = () => {
         <Tabs
           variant="icon"
           aria-label="Response views"
-          tabs={views}
+          tabs={tabs}
           value={view}
           onValueChange={value => setView(value as View)}
         />

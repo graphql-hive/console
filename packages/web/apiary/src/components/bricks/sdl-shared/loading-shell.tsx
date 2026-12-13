@@ -1,5 +1,5 @@
-import { vars } from '../../../theme';
 import { Icon } from '@graphql-hive/honeycomb-primitives';
+import { vars } from '../../../theme';
 import { findBarStyles } from './find-bar.css';
 import { skeletonStyles as styles } from './loading-shell.css';
 

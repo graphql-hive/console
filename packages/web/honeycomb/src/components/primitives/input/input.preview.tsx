@@ -9,6 +9,8 @@ export const nav: NavPath = 'Primitives/Input';
 export const Playground = createPreview({
   controls: defineControls({
     placeholder: { type: 'text', default: 'production' },
+    size: { type: 'select', options: ['md', 'sm'], default: 'md' },
+    code: { type: 'boolean', default: false },
     invalid: { type: 'boolean', default: false },
     readOnly: { type: 'boolean', default: false },
     disabled: { type: 'boolean', default: false },
@@ -20,6 +22,8 @@ export const Playground = createPreview({
         <Input
           aria-label="Target name"
           placeholder={values.placeholder}
+          size={values.size}
+          code={values.code}
           invalid={values.invalid}
           readOnly={values.readOnly}
           disabled={values.disabled}
@@ -52,6 +56,19 @@ export const States = createPreview(() => (
         <Field label="Target name" help="Only the owner can rename a target.">
           <Input disabled defaultValue="products" />
         </Field>
+      </Stack>
+    </div>
+  </div>
+));
+
+export const Sizes = createPreview(() => (
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.narrow}>
+      <Stack gap={3}>
+        <Input aria-label="Target name" defaultValue="products" />
+        <Input aria-label="Target name, small" size="sm" defaultValue="products" />
+        <Input aria-label="Variable, small, code" size="sm" code defaultValue="top-1" />
+        <Input aria-label="Variable, small, code, empty" size="sm" code placeholder="Int = 3" />
       </Stack>
     </div>
   </div>

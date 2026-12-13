@@ -43,7 +43,7 @@ export const TreeContainer = ({
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => 24,
+    estimateSize: () => 26,
     overscan: 10,
     // Keyed by path, not index: expanding a node shifts every index below it,
     // and without this the measured heights would follow the old positions.

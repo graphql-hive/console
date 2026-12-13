@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { scope } from '../../../theme/scope';
 import { Button } from '@graphql-hive/honeycomb-primitives';
+import { scope } from '../../../theme/scope';
 import { Editor } from '../editor/editor';
 import { FindBar } from '../sdl-shared/find-bar';
 import type { SdlAnnotation, SdlTag } from '../sdl-shared/line-state';

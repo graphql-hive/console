@@ -245,6 +245,7 @@ describe('SchemaTree', () => {
   it('filters root fields by search term', () => {
     renderTree(deepTestSchema);
 
+    fireEvent.click(screen.getByRole('button', { name: 'Search schema' }));
     fireEvent.change(screen.getByPlaceholderText('Search schema...'), {
       target: { value: 'hub' },
     });

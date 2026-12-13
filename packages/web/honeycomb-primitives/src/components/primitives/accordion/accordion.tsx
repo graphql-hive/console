@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
-import { Icon } from '../../foundations/icon/icon';
+import { Icon, type IconName } from '../../foundations/icon/icon';
+import { Button } from '../button/button';
 import { accordionStyles } from './accordion.css';
 
 export type AccordionEntry = {
@@ -12,7 +13,11 @@ export type AccordionEntry = {
   /** What the group shows when open: SettingRows or any other rows. */
   content: ReactNode;
   disabled?: boolean;
+  /** Icon buttons at the end of the head, beside the part that opens the group: add a row, remove the group. */
+  actions?: readonly AccordionAction[];
 };
+
+export type AccordionAction = { icon: IconName; label: string; onClick: () => void };
 
 export type AccordionProps = {
   /** The groups, top to bottom. */
@@ -22,22 +27,51 @@ export type AccordionProps = {
   onValueChange: (value: string[]) => void;
   /** Whether several groups can be open at once. On by default. */
   multiple?: boolean;
+  /**
+   * `dense` is for a tree inside a small surface, such as a form in a popover: short heads, a small
+   * caret, no rules between groups, and content indented by one level so groups can nest.
+   */
+  density?: 'default' | 'dense';
 };
 
-function AccordionItem({ value, title, meta, content, disabled }: AccordionEntry): ReactElement {
+type Density = NonNullable<AccordionProps['density']>;
+
+type AccordionItemProps = AccordionEntry & { density: Density };
+
+function AccordionItem({
+  density,
+  value,
+  title,
+  meta,
+  content,
+  disabled,
+  actions,
+}: AccordionItemProps): ReactElement {
   return (
-    <BaseAccordion.Item value={value} disabled={disabled} className={accordionStyles.item}>
+    <BaseAccordion.Item value={value} disabled={disabled} className={accordionStyles.item[density]}>
       <BaseAccordion.Header className={accordionStyles.header}>
-        <BaseAccordion.Trigger className={accordionStyles.trigger}>
+        <BaseAccordion.Trigger className={accordionStyles.trigger[density]}>
           <span className={accordionStyles.caret}>
-            <Icon name="caret-right" />
+            <Icon name="caret-right" size={density === 'dense' ? 12 : 16} />
           </span>
           <span className={accordionStyles.title}>{title}</span>
           {meta === undefined ? null : <span className={accordionStyles.meta}>{meta}</span>}
         </BaseAccordion.Trigger>
+        {actions?.map(action => (
+          <Button
+            key={action.label}
+            iconOnly
+            variant="ghost"
+            size="xs"
+            icon={action.icon}
+            label={action.label}
+            disabled={disabled}
+            onClick={action.onClick}
+          />
+        ))}
       </BaseAccordion.Header>
       <BaseAccordion.Panel className={accordionStyles.panel}>
-        <div className={accordionStyles.content}>{content}</div>
+        <div className={accordionStyles.content[density]}>{content}</div>
       </BaseAccordion.Panel>
     </BaseAccordion.Item>
   );
@@ -49,6 +83,7 @@ export function Accordion({
   value,
   onValueChange,
   multiple = true,
+  density = 'default',
 }: AccordionProps): ReactElement {
   return (
     <BaseAccordion.Root<string>
@@ -58,7 +93,7 @@ export function Accordion({
       multiple={multiple}
     >
       {items.map(item => (
-        <AccordionItem key={item.value} {...item} />
+        <AccordionItem key={item.value} density={density} {...item} />
       ))}
     </BaseAccordion.Root>
   );

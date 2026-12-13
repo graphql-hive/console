@@ -11,18 +11,24 @@ describe('public exports', () => {
 
     expect(Object.keys(components).sort()).toEqual([
       'ConnectionBar',
+      'DocumentGroup',
       'DocumentPane',
       'Editor',
       'EditorGroup',
       'JsonEditor',
+      'LabPanel',
+      'OperationsList',
       'Resizer',
       'ResponsePane',
       'RunControl',
+      'SchemaBrowser',
       'SchemaTree',
       'SdlDiff',
       'SdlEditor',
       'SdlViewer',
       'VariablesEditor',
+      'VariablesForm',
+      'Workspace',
       'useOperationExtensions',
     ]);
   });

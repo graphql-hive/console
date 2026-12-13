@@ -14,9 +14,7 @@ export const SETTINGS_STORAGE_KEY = 'apiary-settings';
  *
  * An allowlist rather than a denylist, for two reasons. `schema` holds a
  * GraphQLSchema instance that would come back from JSON as a useless object,
- * and document-scoped state (query, endpoint, headers) belongs to the tab model
- * this library does not have yet, so persisting it flat now would build a
- * migration we would have to unwind later.
+ * and the open documents are kept under their own key (see persist-documents).
  */
 type PersistedSettings = Pick<AppState, 'objectFieldInsertionMode' | 'showFieldTypes'>;
 

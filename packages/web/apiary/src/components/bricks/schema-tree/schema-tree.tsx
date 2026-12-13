@@ -1,5 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Button, Popover, SearchField, Tabs, type TabEntry } from '@graphql-hive/honeycomb-primitives';
+import {
+  Button,
+  Popover,
+  SearchField,
+  SegmentedControl,
+  type SegmentedControlOption,
+} from '@graphql-hive/honeycomb-primitives';
 import { useShortcut } from '../../../keyboard';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
@@ -12,7 +18,7 @@ import { activeOperationType, computePresentPaths } from './utils/present-paths'
 import { flattenTree, type TabType } from './utils/tree-utils';
 import { schemaTreeStyles } from './schema-tree.css';
 
-const TAB_TYPES = ['query', 'mutation', 'subscription', 'favorites'] as const;
+const TAB_TYPES = ['query', 'mutation', 'subscription'] as const;
 
 /** The tab selection can come from a manual click, so narrow it back. */
 const asTabType = (value: string | null | undefined): TabType =>
@@ -25,6 +31,7 @@ export type SchemaTreeProps = {
 
 export const SchemaTree = ({ readOnly = false }: SchemaTreeProps) => {
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [searching, setSearching] = useState(false);
   const toggleField = useAppStore.use.toggleField();
   const showFieldTypes = useAppStore.use.showFieldTypes();
   const toggleShowFieldTypes = useAppStore.use.toggleShowFieldTypes();
@@ -80,45 +87,72 @@ export const SchemaTree = ({ readOnly = false }: SchemaTreeProps) => {
     />
   );
 
-  const tabs: TabEntry[] = [];
-  if (roots.query) {
-    tabs.push({ value: 'query', label: 'Query', count: fieldCounts.query || undefined });
-  }
-  if (roots.mutation) {
-    tabs.push({ value: 'mutation', label: 'Mutation', count: fieldCounts.mutation || undefined });
-  }
-  if (roots.subscription) {
-    tabs.push({
-      value: 'subscription',
-      label: 'Subscription',
-      count: fieldCounts.subscription || undefined,
-    });
-  }
-  tabs.push({ value: 'favorites', label: 'Favorites' });
+  const tabs: SegmentedControlOption[] = [];
+  if (roots.query) tabs.push({ value: 'query', label: 'Query' });
+  if (roots.mutation) tabs.push({ value: 'mutation', label: 'Mutation' });
+  if (roots.subscription) tabs.push({ value: 'subscription', label: 'Subscription' });
+
+  const closeSearch = () => {
+    setSearchTerm('');
+    setSearching(false);
+  };
 
   return (
     <div {...instanceAttr} className={schemaTreeStyles.container}>
       <div className={schemaTreeStyles.header}>
-        <SearchField
-          variant="plain"
-          label="Search schema"
-          clearLabel="Clear search"
-          placeholder="Search schema..."
-          value={searchTerm}
-          onValueChange={setSearchTerm}
-        />
-        <div className={schemaTreeStyles.headerActionContainer}>
+        {searching ? (
+          <>
+            <div className={schemaTreeStyles.headerSearch}>
+              <SearchField
+                variant="plain"
+                label="Search schema"
+                clearLabel="Clear search"
+                placeholder="Search schema..."
+                autoFocus
+                value={searchTerm}
+                onValueChange={setSearchTerm}
+                onKeyDown={event => {
+                  if (event.key === 'Escape') closeSearch();
+                }}
+              />
+            </div>
+          </>
+        ) : (
+          <div className={schemaTreeStyles.headerSwitch}>
+            <SegmentedControl
+              size="sm"
+              aria-label="Root type"
+              options={tabs}
+              value={activeTab}
+              onValueChange={setManualTab}
+            />
+          </div>
+        )}
+        <div className={schemaTreeStyles.headerActions}>
+          {searching ? (
+            <Button
+              iconOnly
+              variant="ghost"
+              size="xs"
+              icon="x"
+              label="Close search"
+              onClick={closeSearch}
+            />
+          ) : (
+            <Button
+              iconOnly
+              variant="ghost"
+              size="xs"
+              icon="magnifying-glass"
+              label="Search schema"
+              onClick={() => setSearching(true)}
+            />
+          )}
           <Popover
             label="Schema tree settings"
             align="end"
             trigger={
-              <Button
-                iconOnly
-                variant="ghost"
-                size="sm"
-                icon="gear"
-                label="Schema tree settings"
-              />
+              <Button iconOnly variant="ghost" size="xs" icon="gear" label="Schema tree settings" />
             }
           >
             {/* The popover is portaled out of the tree, so it carries the scope itself. */}
@@ -129,23 +163,7 @@ export const SchemaTree = ({ readOnly = false }: SchemaTreeProps) => {
         </div>
       </div>
 
-      <div className={schemaTreeStyles.tabs}>
-        <Tabs
-          tabs={tabs}
-          aria-label="Schema types"
-          value={activeTab}
-          onValueChange={value => setManualTab(value as string)}
-        />
-      </div>
-      <div className={schemaTreeStyles.panel}>
-        {activeTab === 'favorites' ? (
-          <div className={schemaTreeStyles.emptyState}>
-            No favorites yet. Click on fields to add them to your favorites.
-          </div>
-        ) : (
-          tree
-        )}
-      </div>
+      <div className={schemaTreeStyles.panel}>{tree}</div>
     </div>
   );
 };

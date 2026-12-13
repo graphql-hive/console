@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Prec } from '@codemirror/state';
 import { keymap } from '@codemirror/view';
-import { Button, FilterChip, Menu, MenuSectionHead } from '@graphql-hive/honeycomb-primitives';
+import { Button, FilterChip, Menu } from '@graphql-hive/honeycomb-primitives';
 import { formatToken } from '../../../keyboard/format';
 import { isApplePlatform } from '../../../keyboard/platform';
 import { SHORTCUTS } from '../../../keyboard/shortcuts';
@@ -13,16 +13,27 @@ import { scope } from '../../../theme/scope';
 import { HeadersEditor } from '../../bricks/connection-bar/components/headers-editor';
 import { Editor } from '../../bricks/editor/editor';
 import { useOperationExtensions } from '../../bricks/editor/hooks/use-operation-extensions';
-import { VariablesEditor } from '../../bricks/variables-editor/variables-editor';
+import { VariablesForm } from '../../bricks/variables-form/variables-form';
 import { copyText } from '../copy-text';
 import { curlCommand } from './curl-command';
 import { documentPaneStyles } from './document-pane.css';
 
+const NARROW_PX = 480;
+
 // A popover is drawn outside the pane, so what it holds needs the scope again.
-// The headers editor brings its own heading, with the switch between rows and JSON in it.
-const Panel = ({ title, children }: { title?: string; children: ReactNode }) => (
-  <div {...scope} className={documentPaneStyles.panel}>
-    {title ? <MenuSectionHead rule>{title}</MenuSectionHead> : null}
+// Each editor brings its own heading, with its switch of views in it. The run key works from
+// inside, so a value can be changed and tried without closing the popover.
+const Panel = ({ onRun, children }: { onRun: () => void; children: ReactNode }) => (
+  // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+  <div
+    {...scope}
+    className={documentPaneStyles.panel}
+    onKeyDown={event => {
+      if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return;
+      event.preventDefault();
+      onRun();
+    }}
+  >
     {children}
   </div>
 );
@@ -33,6 +44,7 @@ const Panel = ({ title, children }: { title?: string; children: ReactNode }) => 
  */
 export const DocumentPane = () => {
   const schema = useAppStore.use.schema();
+  const documentId = useAppStore.use.activeDocumentId();
   const query = useAppStore.use.query();
   const variables = useAppStore.use.variables();
   const headers = useAppStore.use.headers();
@@ -84,6 +96,19 @@ export const DocumentPane = () => {
     return SHORTCUTS['document.run'].combo.map(token => formatToken(token, mac));
   });
 
+  // In a narrow pane the run button drops the operation's name and its keys, so the row still fits.
+  const container = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const element = container.current;
+    if (!element || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setNarrow(entry.contentRect.width < NARROW_PX);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   const parsed = parseVariables(variables);
   const variableCount = parsed.ok ? Object.keys(parsed.value ?? {}).length : 0;
   const running = status === 'fetching' || status === 'streaming';
@@ -100,63 +125,76 @@ export const DocumentPane = () => {
     );
 
   return (
-    <div {...instanceAttr} className={documentPaneStyles.container}>
+    <div {...instanceAttr} ref={container} className={documentPaneStyles.container}>
       <div className={documentPaneStyles.controls}>
-        <FilterChip
-          surface="inset"
-          chip={{
-            name: 'Variables',
-            value: variableCount,
-            panel: {
-              kind: 'menu',
-              content: (
-                <Panel title="Variables">
-                  <VariablesEditor />
-                </Panel>
-              ),
-            },
-          }}
-        />
-        <FilterChip
-          surface="inset"
-          chip={{
-            name: 'Headers',
-            value: Object.keys(headers).length,
-            panel: {
-              kind: 'menu',
-              content: (
-                <Panel>
-                  <HeadersEditor />
-                </Panel>
-              ),
-            },
-          }}
-        />
-        <div className={documentPaneStyles.spacer} />
-        <Menu
-          align="end"
-          trigger={<Button iconOnly variant="ghost" size="sm" icon="dots-three" label="More" />}
-          items={[
-            {
-              label: 'Copy as cURL',
-              // The in-process endpoint is not an address curl could reach.
-              disabled: endpoint === LOCAL_ENDPOINT,
-              onSelect: copyCurl,
-            },
-          ]}
-        />
-        {running ? (
-          <Button variant="secondary" size="sm" onClick={cancel}>
-            Stop
-          </Button>
-        ) : (
-          <Button variant="primary" size="sm" shortcut={runKeys} onClick={run}>
-            {operationName ? `Run ${operationName}` : 'Run'}
-          </Button>
-        )}
+        <div className={documentPaneStyles.fixed}>
+          <FilterChip
+            surface="inset"
+            chip={{
+              name: 'Variables',
+              value: variableCount,
+              panel: {
+                kind: 'menu',
+                content: (
+                  <Panel onRun={run}>
+                    <VariablesForm />
+                  </Panel>
+                ),
+              },
+            }}
+          />
+        </div>
+        <div className={documentPaneStyles.fixed}>
+          <FilterChip
+            surface="inset"
+            chip={{
+              name: 'Headers',
+              value: Object.keys(headers).length,
+              panel: {
+                kind: 'menu',
+                content: (
+                  <Panel onRun={run}>
+                    <HeadersEditor />
+                  </Panel>
+                ),
+              },
+            }}
+          />
+        </div>
+        <div className={documentPaneStyles.actions}>
+          <Menu
+            align="end"
+            trigger={<Button iconOnly variant="ghost" size="sm" icon="dots-three" label="More" />}
+            items={[
+              {
+                label: 'Copy as cURL',
+                // The in-process endpoint is not an address curl could reach.
+                disabled: endpoint === LOCAL_ENDPOINT,
+                onSelect: copyCurl,
+              },
+            ]}
+          />
+          {running ? (
+            <Button variant="secondary" size="sm" onClick={cancel}>
+              Stop
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              size="sm"
+              shortcut={narrow ? undefined : runKeys}
+              aria-label={operationName ? `Run ${operationName}` : undefined}
+              onClick={run}
+            >
+              {operationName && !narrow ? `Run ${operationName}` : 'Run'}
+            </Button>
+          )}
+        </div>
       </div>
       <div className={documentPaneStyles.editor}>
+        {/* A new editor per document, so undo never reaches into another document's text. */}
         <Editor
+          key={documentId}
           language="graphql"
           schema={schema}
           value={query}

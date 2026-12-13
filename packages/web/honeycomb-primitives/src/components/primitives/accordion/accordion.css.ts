@@ -5,16 +5,15 @@ import { layered } from '../../../styles/layered';
 import { steadyTransition, transition } from '../../../styles/motion';
 import { resetStyles } from '../../../styles/reset.css';
 
-const trigger = style([
+const triggerBase = style([
   resetStyles.box,
   layered({
     ...typography.bodyDense,
     ...focusRing,
     display: 'flex',
+    flex: 1,
     alignItems: 'center',
-    gap: vars.space[2],
-    width: '100%',
-    paddingBlock: vars.space[2.5],
+    minWidth: 0,
     color: vars.text.primary,
     textAlign: 'start',
     cursor: 'pointer',
@@ -28,17 +27,28 @@ const trigger = style([
 export const accordionStyles = {
   root: style([resetStyles.box, layered({ display: 'flex', flexDirection: 'column' })]),
 
-  item: style([
+  item: {
+    default: style([
+      resetStyles.box,
+      layered({
+        // The rule sits under the content, as Figma's stroke does.
+        paddingBlockEnd: '1px',
+        boxShadow: `inset 0 -1px 0 ${vars.border.subtle}`,
+      }),
+    ]),
+    dense: style([resetStyles.box]),
+  },
+
+  // The actions sit beside the trigger, not in it: a button cannot hold a button.
+  header: style([
     resetStyles.box,
-    layered({
-      // The rule sits under the content, as Figma's stroke does.
-      paddingBlockEnd: '1px',
-      boxShadow: `inset 0 -1px 0 ${vars.border.subtle}`,
-    }),
+    layered({ display: 'flex', alignItems: 'center', gap: vars.space[1] }),
   ]),
 
-  header: style([resetStyles.box]),
-  trigger,
+  trigger: {
+    default: style([triggerBase, layered({ gap: vars.space[2], paddingBlock: vars.space[2.5] })]),
+    dense: style([triggerBase, layered({ gap: vars.space[2], minHeight: '1.875rem' })]),
+  },
 
   caret: style([
     resetStyles.box,
@@ -47,7 +57,7 @@ export const accordionStyles = {
       display: 'inline-flex',
       flex: 'none',
       selectors: {
-        [`${trigger}[data-panel-open] &`]: { transform: 'rotate(90deg)' },
+        [`${triggerBase}[data-panel-open] &`]: { transform: 'rotate(90deg)' },
       },
     }),
   ]),
@@ -67,8 +77,12 @@ export const accordionStyles = {
     }),
   ]),
 
-  content: style([
-    resetStyles.box,
-    layered({ paddingBlockEnd: vars.space[2], paddingInlineStart: vars.space[6] }),
-  ]),
+  content: {
+    default: style([
+      resetStyles.box,
+      layered({ paddingBlockEnd: vars.space[2], paddingInlineStart: vars.space[6] }),
+    ]),
+    // One level of a tree: the caret's width and its gap, so a row lines up with its parent's title.
+    dense: style([resetStyles.box, layered({ paddingInlineStart: '1.25rem' })]),
+  },
 };

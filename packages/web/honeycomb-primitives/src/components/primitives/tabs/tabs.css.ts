@@ -17,6 +17,7 @@ const documentItem = style([
     borderStartEndRadius: vars.radius.md,
     selectors: {
       // An edge on three sides: the fourth is open to the surface under the strip.
+      '&:has(input)': { paddingInline: vars.space[1] },
       '&:has([data-active])': {
         background: vars.bg.surface,
         boxShadow: `inset 0 1px 0 ${vars.border.subtle}, inset 1px 0 0 ${vars.border.subtle}, inset -1px 0 0 ${vars.border.subtle}`,
@@ -179,6 +180,14 @@ export const tabsStyles = {
         '&[data-disabled]': { color: vars.text.disabled, cursor: 'not-allowed' },
       },
     }),
+  ]),
+
+  // The tab stays in the list while its name is edited, so the list keeps its selection.
+  documentTabEditing: style(layered({ display: 'none' })),
+
+  documentRename: style([
+    resetStyles.box,
+    layered({ display: 'flex', alignItems: 'center', width: '9.375rem' }),
   ]),
 
   unsaved: style([

@@ -47,6 +47,43 @@ export const AfterARun = createPreview({
   render: () => <Seeded state={{ response: json({ data: { product } }), durationMs: 142 }} />,
 });
 
+const exchange = {
+  status: 200,
+  requestHeaders: {
+    accept: 'application/graphql-response+json, application/json',
+    'content-type': 'application/json',
+    'x-request-source': 'lab',
+  },
+  responseHeaders: {
+    'cache-control': 'no-store',
+    'content-length': '412',
+    'content-type': 'application/graphql-response+json; charset=utf-8',
+    'x-trace-id': '8f2c1d7a4b6e4c0f9a31',
+  },
+};
+
+export const OverHttp = createPreview({
+  label: 'Over HTTP',
+  render: () => (
+    <Seeded state={{ response: json({ data: { product } }), durationMs: 142, exchange }} />
+  ),
+});
+
+export const OverHttpWithErrors = createPreview({
+  label: 'Over HTTP with errors',
+  render: () => (
+    <Seeded
+      state={{
+        response: json({
+          errors: [{ message: 'Not authorized', extensions: { code: 'UNAUTHORIZED' } }],
+        }),
+        durationMs: 58,
+        exchange: { ...exchange, status: 401 },
+      }}
+    />
+  ),
+});
+
 export const Errors = createPreview(() => (
   <Seeded
     state={{

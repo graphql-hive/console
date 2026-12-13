@@ -1,10 +1,11 @@
-import type { ExecutionResult, GraphQLRequest, Transport } from '../transport/types';
+import type { ExecutionResult, GraphQLRequest, HttpExchange, Transport } from '../transport/types';
 
 export type RunOutcome = 'completed' | 'aborted' | 'error';
 
 export type RunEvents = {
   onResult: (result: ExecutionResult) => void;
   onError: (message: string) => void;
+  onExchange?: (exchange: HttpExchange) => void;
 };
 
 /**
@@ -16,10 +17,10 @@ export const runRequest = async (
   transport: Transport,
   request: GraphQLRequest,
   signal: AbortSignal,
-  { onResult, onError }: RunEvents,
+  { onResult, onError, onExchange }: RunEvents,
 ): Promise<RunOutcome> => {
   try {
-    for await (const result of transport.execute(request, { signal })) {
+    for await (const result of transport.execute(request, { signal, onExchange })) {
       if (signal.aborted) return 'aborted';
       onResult(result);
     }

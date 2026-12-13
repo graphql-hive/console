@@ -62,6 +62,23 @@ describe('ResponsePane', () => {
     expect(writeText).toHaveBeenCalledWith(response);
   });
 
+  it('shows the status code and a Headers view for a run over HTTP', () => {
+    const exchange = {
+      status: 200,
+      requestHeaders: { accept: 'application/json' },
+      responseHeaders: { 'x-trace-id': 'abc' },
+    };
+    renderWithProvider(<ResponsePane />, { store: storeShowing({ response, exchange }) });
+
+    expect(screen.getByText('200')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Headers' }));
+
+    expect(screen.getByRole('table', { name: 'Response headers' })).toBeTruthy();
+    expect(screen.getByText('x-trace-id')).toBeTruthy();
+    expect(screen.getByRole('table', { name: 'Request headers' })).toBeTruthy();
+  });
+
   it('says why there is no response', () => {
     const { store } = renderWithProvider(<ResponsePane />);
     expect(screen.getByText('Nothing has run yet.')).toBeTruthy();

@@ -46,8 +46,29 @@ export const inputStyles = {
           paddingBlock: vars.space[2],
         }),
       },
+      size: { md: {}, sm: {} },
     },
+    compoundVariants: [
+      {
+        variants: { lines: 'one', size: 'sm' },
+        style: layered({
+          height: '1.5rem',
+          paddingInline: vars.space[2],
+          borderRadius: vars.radius.sm,
+        }),
+      },
+    ],
+    defaultVariants: { size: 'md' },
   }),
+
+  /** The small field's text. */
+  small: style(layered({ selectors: { 'input&': typography.bodyDense } })),
+
+  /** The code font for the value; the placeholder follows it. */
+  code: {
+    md: style(layered({ selectors: { 'input&': typography.code } })),
+    sm: style(layered({ selectors: { 'input&': typography.codeSmall } })),
+  },
 
   control: style([
     resetStyles.box,

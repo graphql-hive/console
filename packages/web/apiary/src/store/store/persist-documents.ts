@@ -1,0 +1,132 @@
+import type { StateStorage } from 'zustand/middleware';
+import type { StoreApi } from 'zustand/vanilla';
+import type { OpenDocument } from '../slices/document/types';
+import type { AppState } from './types';
+
+const VERSION = 1;
+
+/**
+ * What survives a reload of a document: what the user wrote. The response is left out because it
+ * can be large and carries the headers that were sent, which may hold a token.
+ */
+type StoredDocument = Pick<OpenDocument, 'id' | 'title' | 'query' | 'variables' | 'operationName'>;
+
+type StoredDocuments = {
+  version: number;
+  activeDocumentId?: string;
+  documents: StoredDocument[];
+};
+
+type HydratedDocuments = Pick<
+  AppState,
+  'documents' | 'activeDocumentId' | 'query' | 'variables' | 'operationName'
+>;
+
+const isStoredDocument = (value: unknown): value is StoredDocument => {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.id === 'string' &&
+    typeof candidate.query === 'string' &&
+    typeof candidate.variables === 'string' &&
+    (candidate.title === undefined || typeof candidate.title === 'string') &&
+    (candidate.operationName === undefined || typeof candidate.operationName === 'string')
+  );
+};
+
+// Stored values are untrusted input, so anything that does not fit is dropped and the defaults win.
+const parseStored = (raw: string): StoredDocuments | undefined => {
+  try {
+    const parsed = JSON.parse(raw) as Partial<StoredDocuments> | null;
+    if (!parsed || parsed.version !== VERSION || !Array.isArray(parsed.documents)) return undefined;
+    if (!parsed.documents.every(isStoredDocument)) return undefined;
+    const ids = new Set(parsed.documents.map(document => document.id));
+    if (ids.size !== parsed.documents.length) return undefined;
+    return {
+      version: VERSION,
+      documents: parsed.documents,
+      activeDocumentId:
+        typeof parsed.activeDocumentId === 'string' && ids.has(parsed.activeDocumentId)
+          ? parsed.activeDocumentId
+          : parsed.documents[0]?.id,
+    };
+  } catch {
+    return undefined;
+  }
+};
+
+/** The documents open at the last visit, as the state the store starts from. */
+export const readStoredDocuments = (
+  storage: StateStorage,
+  key: string,
+): HydratedDocuments | undefined => {
+  const raw = storage.getItem(key);
+  if (typeof raw !== 'string') return undefined;
+
+  const stored = parseStored(raw);
+  if (!stored) return undefined;
+
+  const documents = stored.documents.map(document => ({
+    id: document.id,
+    title: document.title,
+    query: document.query,
+    variables: document.variables,
+    operationName: document.operationName,
+    cursor: 0,
+    response: '',
+  }));
+  const active = documents.find(document => document.id === stored.activeDocumentId);
+
+  return {
+    documents,
+    activeDocumentId: active?.id,
+    query: active?.query ?? '',
+    variables: active?.variables ?? '',
+    operationName: active?.operationName,
+  };
+};
+
+const stored = (state: AppState): StoredDocuments => ({
+  version: VERSION,
+  activeDocumentId: state.activeDocumentId,
+  // The document on screen is edited in the top-level fields, so its entry is read from there.
+  documents: state.documents.map(document => {
+    const source = document.id === state.activeDocumentId ? state : document;
+    return {
+      id: document.id,
+      title: document.title,
+      query: source.query,
+      variables: source.variables,
+      operationName: source.operationName,
+    };
+  }),
+});
+
+/** Writes the open documents whenever what the user wrote, or which documents are open, changes. */
+export const writeDocumentsOnChange = (
+  store: StoreApi<AppState>,
+  storage: StateStorage,
+  key: string,
+) => {
+  let lastWritten: string | undefined;
+
+  store.subscribe((state, previous) => {
+    if (
+      state.documents === previous.documents &&
+      state.activeDocumentId === previous.activeDocumentId &&
+      state.query === previous.query &&
+      state.variables === previous.variables &&
+      state.operationName === previous.operationName
+    ) {
+      return;
+    }
+    const value = JSON.stringify(stored(state));
+    if (value === lastWritten) return;
+    lastWritten = value;
+    try {
+      void storage.setItem(key, value);
+    } catch {
+      // Storage that is full or blocked costs the reload, not the session.
+    }
+  });
+};

@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { Button } from '@graphql-hive/honeycomb-primitives';
+import { Checkbox, Icon } from '@graphql-hive/honeycomb-primitives';
 import type { ToggleFieldTarget } from '../../../../store';
 import { toggleTargetFor } from '../utils/toggle-target';
 import type { FlatRow } from '../utils/tree-utils';
@@ -22,10 +22,8 @@ type ListItemProps = {
   'data-index'?: number;
 };
 
-/** Matches the indent the nested lists used before the tree was flattened. */
-const INDENT_PX = 20;
-/** Where a column's rail sits, lining up with the tick on the rows below it. */
-const GUIDE_OFFSET_PX = 12;
+/** One level of nesting: the width of a caret. */
+const INDENT_REM = 1;
 
 export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(function ListItem(
   {
@@ -41,7 +39,7 @@ export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(function ListI
   },
   ref,
 ) {
-  const { node, depth, hasChildren, isExpanded, guides } = row;
+  const { node, depth, hasChildren, isExpanded } = row;
 
   // Special handling for ARGUMENTS node
   const isArgumentsNode = node.type === 'arguments';
@@ -53,6 +51,7 @@ export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(function ListI
   };
 
   const canToggle = !!onToggle && (node.type === 'field' || node.type === 'argument');
+  const active = activePaths.has(node.id);
 
   return (
     <div
@@ -66,73 +65,51 @@ export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(function ListI
       tabIndex={isTabStop ? 0 : -1}
       onFocus={() => onFocus(node.id)}
       onKeyDown={onKeyDown}
-      style={{ paddingInlineStart: depth * INDENT_PX }}
+      style={{ paddingInlineStart: `${0.75 + depth * INDENT_REM}rem` }}
     >
-      {guides.map((continues, column) => {
-        // A finished column draws nothing except on the row it ends at, where
-        // the stub forms the elbow with that row's horizontal tick.
-        const isOwnColumn = column === guides.length - 1;
-        if (!continues && !isOwnColumn) return null;
+      {hasChildren ? (
+        <button
+          type="button"
+          className={schemaTreeStyles.listItemCaret}
+          aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${node.name}`}
+          tabIndex={-1}
+          onClick={() => onToggleExpand(node.id)}
+        >
+          <Icon name={isExpanded ? 'caret-down' : 'caret-right'} />
+        </button>
+      ) : (
+        <div className={schemaTreeStyles.listItemCaret} />
+      )}
 
-        return (
-          <span
-            aria-hidden="true"
-            className={schemaTreeStyles.listItemGuide({ continues })}
-            key={column}
-            style={{ left: GUIDE_OFFSET_PX + column * INDENT_PX }}
-          />
-        );
-      })}
-      <div
-        className={schemaTreeStyles.listItemInner({
-          withIndentLine: depth !== 0,
-        })}
-      >
-        {hasChildren ? (
-          <Button
-            iconOnly
-            variant="ghost"
-            size="xs"
-            icon={isExpanded ? 'caret-down' : 'caret-right'}
-            label={`${isExpanded ? 'Collapse' : 'Expand'} ${node.name}`}
-            tabIndex={-1}
-            onClick={() => onToggleExpand(node.id)}
-          />
-        ) : (
-          <div className={schemaTreeStyles.listItemLeafIndicatorContainer} />
-        )}
+      {canToggle ? (
+        <Checkbox
+          aria-label={`Add ${node.name}`}
+          checked={active}
+          onCheckedChange={handleToggle}
+          tabIndex={-1}
+        />
+      ) : null}
 
-        <div className={schemaTreeStyles.listItemDetail}>
-          {isArgumentsNode ? (
-            <span className={schemaTreeStyles.listItemArgumentsLabel}>{node.name}</span>
-          ) : canToggle ? (
-            // A native button so clicking the name toggles the field/argument
-            // into the document. Keyboard users activate the row itself, so it
-            // stays out of the tab order.
-            <button
-              type="button"
-              className={`${schemaTreeStyles.listItemNameButton} ${schemaTreeStyles.listItemName({
-                active: activePaths.has(node.id),
-              })}`}
-              onClick={handleToggle}
-              tabIndex={-1}
-            >
-              {node.name}
-            </button>
-          ) : (
-            <span
-              className={schemaTreeStyles.listItemName({
-                active: activePaths.has(node.id),
-              })}
-            >
-              {node.name}
-            </span>
-          )}
-          {/* Outside the name button on purpose: it is a label, not part of
-              what clicking the field toggles into the document. */}
-          {typeLabel && <span className={schemaTreeStyles.listItemTypeLabel}>{typeLabel}</span>}
-        </div>
-      </div>
+      {isArgumentsNode ? (
+        <span className={schemaTreeStyles.listItemArgumentsLabel}>{node.name}</span>
+      ) : canToggle ? (
+        // A native button so clicking the name toggles the field/argument
+        // into the document. Keyboard users activate the row itself, so it
+        // stays out of the tab order.
+        <button
+          type="button"
+          className={`${schemaTreeStyles.listItemNameButton} ${schemaTreeStyles.listItemName({ active })}`}
+          onClick={handleToggle}
+          tabIndex={-1}
+        >
+          {node.name}
+        </button>
+      ) : (
+        <span className={schemaTreeStyles.listItemName({ active })}>{node.name}</span>
+      )}
+      {/* Outside the name button on purpose: it is a label, not part of
+          what clicking the field toggles into the document. */}
+      {typeLabel && <span className={schemaTreeStyles.listItemTypeLabel}>{typeLabel}</span>}
     </div>
   );
 });

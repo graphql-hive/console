@@ -21,6 +21,8 @@ type ProviderConfig = {
   storage?: StateStorage;
   /** Override when two IDEs share an origin, or their settings collide. */
   storageKey?: string;
+  /** Give a key to keep the open documents between visits. Without one they are not stored. */
+  documentsStorageKey?: string;
 };
 
 export type ApiaryProviderProps = {
@@ -59,6 +61,7 @@ export const ApiaryProvider = ({
   persist,
   storage,
   storageKey,
+  documentsStorageKey,
 }: ApiaryProviderProps) => {
   // Built unconditionally so the hook order never depends on a prop, then
   // discarded when the caller brought their own. Reading `store` off state
@@ -69,6 +72,7 @@ export const ApiaryProvider = ({
       persist,
       storage,
       storageKey,
+      documentsStorageKey,
       transport,
       fetch,
       initialState: {

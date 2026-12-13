@@ -68,27 +68,25 @@ describe('createTransport', () => {
     expect(options?.retry).toBeUndefined();
   });
 
-  it('forwards an injected fetch to the executor', () => {
-    buildHTTPExecutorMock.mockReturnValue(() => Promise.resolve({}));
-    const customFetch = vi.fn<typeof globalThis.fetch>();
-
-    createTransport({
-      endpoint: 'http://localhost/graphql',
-      fetch: customFetch,
+  it('reports the status and the headers each way through the fetch it gives the executor', async () => {
+    const customFetch = vi.fn<typeof globalThis.fetch>(() =>
+      Promise.resolve(new Response('{}', { status: 401, headers: { 'x-trace-id': 'abc' } })),
+    );
+    buildHTTPExecutorMock.mockImplementation(options => async () => {
+      await options.fetch?.('http://localhost/graphql', { headers: { authorization: 'token' } });
+      return { data: null };
     });
+    const onExchange = vi.fn();
+    const transport = createTransport({ endpoint: 'http://localhost/graphql', fetch: customFetch });
 
-    expect(buildHTTPExecutorMock.mock.calls[0]?.[0]?.fetch).toBe(customFetch);
-  });
+    await collect(transport.execute({ query: '{ ok }' }, { onExchange }));
 
-  // Present-but-undefined would opt into the executor's fetch overload and
-  // override its default, so the key has to be absent.
-  it('omits fetch entirely when none is given', () => {
-    buildHTTPExecutorMock.mockReturnValue(() => Promise.resolve({}));
-
-    createTransport({ endpoint: 'http://localhost/graphql' });
-
-    const options = buildHTTPExecutorMock.mock.calls[0]?.[0] ?? {};
-    expect('fetch' in options).toBe(false);
+    expect(customFetch).toHaveBeenCalledTimes(1);
+    expect(onExchange).toHaveBeenCalledWith({
+      status: 401,
+      requestHeaders: { authorization: 'token' },
+      responseHeaders: expect.objectContaining({ 'x-trace-id': 'abc' }),
+    });
   });
 });
 

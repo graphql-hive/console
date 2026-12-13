@@ -27,11 +27,20 @@ export type { EditorDiagnostic } from './bricks/sdl-shared/diagnostics';
 
 // Bricks. Each reads its configuration from the surrounding ApiaryProvider.
 export { ConnectionBar } from './bricks/connection-bar/connection-bar';
+export { DocumentGroup } from './bricks/document-group/document-group';
 export { EditorGroup } from './bricks/editor-group/editor-group';
+export { LabPanel } from './bricks/lab-panel/lab-panel';
+export type { LabPanelProps } from './bricks/lab-panel/lab-panel';
+export { OperationsList } from './bricks/operations-list/operations-list';
+export { SchemaBrowser } from './bricks/schema-browser/schema-browser';
+export type { SchemaBrowserProps } from './bricks/schema-browser/schema-browser';
 export { SchemaTree } from './bricks/schema-tree/schema-tree';
 export type { SchemaTreeProps } from './bricks/schema-tree/schema-tree';
 export { VariablesEditor } from './bricks/variables-editor/variables-editor';
 export type { VariablesEditorProps } from './bricks/variables-editor/variables-editor';
+export { VariablesForm } from './bricks/variables-form/variables-form';
+export { Workspace } from './bricks/workspace/workspace';
+export type { WorkspaceProps } from './bricks/workspace/workspace';
 
 // Panes, for assembling a layout the bricks above do not cover.
 export { DocumentPane } from './panes/document-pane/document-pane';

@@ -14,6 +14,13 @@ export type ExecutionResult = {
   incremental?: readonly unknown[];
 };
 
+/** What went over the wire for a run: the status and the headers each way. */
+export type HttpExchange = {
+  status: number;
+  requestHeaders: Record<string, string>;
+  responseHeaders: Record<string, string>;
+};
+
 export type Transport = {
   /**
    * Yielded results may be a single accumulator mutated in place, so a caller
@@ -21,7 +28,11 @@ export type Transport = {
    */
   execute: (
     request: GraphQLRequest,
-    options?: { signal?: AbortSignal },
+    options?: {
+      signal?: AbortSignal;
+      /** Called once the endpoint answers. A transport with no HTTP exchange never calls it. */
+      onExchange?: (exchange: HttpExchange) => void;
+    },
   ) => AsyncIterable<ExecutionResult>;
 };
 

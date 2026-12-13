@@ -3,7 +3,12 @@ export type { ApiaryInitialState, CreateApiaryStoreOptions } from './store/creat
 export { SETTINGS_STORAGE_KEY } from './store/persist-settings';
 export type { AppState } from './store/types';
 
-export type { DocumentSlice, ToggleFieldTarget, PendingSelection } from './slices/document/types';
+export type {
+  DocumentSlice,
+  OpenDocument,
+  ToggleFieldTarget,
+  PendingSelection,
+} from './slices/document/types';
 export type { ExecutionSlice, ExecutionStatus } from './slices/execution/types';
 export type { SchemaSlice, SchemaStatus } from './slices/schema/types';
 export type { SettingsSlice, ObjectFieldInsertionMode } from './slices/settings/types';
@@ -18,6 +23,7 @@ export type {
   CreateTransportOptions,
   GraphQLRequest,
   ExecutionResult,
+  HttpExchange,
   Transport,
   TransportFactory,
 } from './transport/types';

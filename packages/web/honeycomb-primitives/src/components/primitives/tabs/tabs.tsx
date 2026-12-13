@@ -12,6 +12,7 @@ import { Tooltip } from '../../floating/tooltip/tooltip';
 import { Icon, type IconName } from '../../foundations/icon/icon';
 import { Button } from '../button/button';
 import { Count } from '../count/count';
+import { Input } from '../input/input';
 import { segmentStyles } from '../segmented-control/segment.css';
 import { tabsStyles } from './tabs.css';
 
@@ -33,6 +34,12 @@ export type TabEntry = {
   unsaved?: { label: string };
   /** `document` only: an x that closes the tab, shown on the active tab and on hover. */
   close?: { label: string; onClick: () => void };
+  /**
+   * `document` only: lets the tab be renamed in place, by a double click or F2. `label` names the
+   * field and `value` is the text it starts with. `onRename` gets the trimmed text, which is empty
+   * when the name was cleared.
+   */
+  rename?: { label: string; value: string; onRename: (name: string) => void };
 };
 
 // The tab's label becomes the link's content.
@@ -87,16 +94,110 @@ function TabsItem({
   );
 }
 
-function DocumentTabsItem({ value, label, disabled, unsaved, close }: TabEntry): ReactElement {
+type DocumentRenameFieldProps = {
+  label: string;
+  value: string;
+  /** Called once, with the text to keep or with nothing when the edit was given up. */
+  onDone: (name: string | undefined) => void;
+};
+
+function DocumentRenameField({ label, value, onDone }: DocumentRenameFieldProps): ReactElement {
+  const [text, setText] = useState(value);
+  const done = useRef(false);
+
+  // Enter is followed by a blur as the field goes away, which must not finish a second time.
+  const finish = (name: string | undefined) => {
+    if (done.current) {
+      return;
+    }
+    done.current = true;
+    onDone(name);
+  };
+
+  return (
+    <span className={tabsStyles.documentRename}>
+      <Input
+        size="sm"
+        aria-label={label}
+        autoComplete="off"
+        spellCheck={false}
+        autoFocus
+        value={text}
+        onChange={event => setText(event.target.value)}
+        onFocus={event => event.target.select()}
+        onBlur={() => finish(text.trim())}
+        onKeyDown={event => {
+          // The tab list moves between tabs on arrow keys, which here move the caret.
+          event.stopPropagation();
+          if (event.key === 'Enter') {
+            finish(text.trim());
+          } else if (event.key === 'Escape') {
+            finish(undefined);
+          }
+        }}
+      />
+    </span>
+  );
+}
+
+function DocumentTabsItem({
+  value,
+  label,
+  disabled,
+  unsaved,
+  close,
+  rename,
+}: TabEntry): ReactElement {
+  const [editing, setEditing] = useState(false);
+  const tab = useRef<HTMLElement | null>(null);
+  const refocus = useRef(false);
+
+  useEffect(() => {
+    if (!editing && refocus.current) {
+      refocus.current = false;
+      tab.current?.focus();
+    }
+  }, [editing]);
+
+  const canRename = rename !== undefined && !disabled;
+
   return (
     <div className={tabsStyles.documentItem}>
-      <BaseTabs.Tab value={value} disabled={disabled} className={tabsStyles.documentTab}>
+      {editing && rename ? (
+        <DocumentRenameField
+          label={rename.label}
+          value={rename.value}
+          onDone={name => {
+            refocus.current = true;
+            setEditing(false);
+            if (name !== undefined && name !== rename.value) {
+              rename.onRename(name);
+            }
+          }}
+        />
+      ) : null}
+      <BaseTabs.Tab
+        ref={tab}
+        value={value}
+        disabled={disabled}
+        className={editing ? tabsStyles.documentTabEditing : tabsStyles.documentTab}
+        onDoubleClick={canRename ? () => setEditing(true) : undefined}
+        onKeyDown={
+          canRename
+            ? event => {
+                if (event.key === 'F2') {
+                  setEditing(true);
+                }
+              }
+            : undefined
+        }
+      >
         {label}
         {unsaved ? (
           <span role="img" aria-label={unsaved.label} className={tabsStyles.unsaved} />
         ) : null}
       </BaseTabs.Tab>
-      {close ? (
+      {close && !editing ? (
         <span className={tabsStyles.documentClose}>
           <Button
             iconOnly

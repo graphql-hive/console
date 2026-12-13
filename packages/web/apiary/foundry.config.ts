@@ -10,6 +10,7 @@ export default defineConfig({
       label: 'Bricks',
       children: [
         { label: 'Connection Bar' },
+        { label: 'Document Group' },
         { label: 'Editor' },
         { label: 'Editor Group' },
         { label: 'Headers Editor' },
@@ -20,6 +21,8 @@ export default defineConfig({
         { label: 'SDL Editor' },
         { label: 'SDL Viewer' },
         { label: 'Variables Editor' },
+        { label: 'Variables Form' },
+        { label: 'Workspace' },
       ],
     },
     {

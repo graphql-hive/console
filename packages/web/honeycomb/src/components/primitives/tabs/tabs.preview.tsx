@@ -61,6 +61,8 @@ export const Document = createPreview(() => {
   const [open, setOpen] = useState(operations);
   const [active, setActive] = useState('productPage');
   const [added, setAdded] = useState(1);
+  const [titles, setTitles] = useState<Record<string, string>>({});
+  const title = (name: string) => titles[name] ?? name;
 
   const close = (name: string) => {
     const rest = open.filter(other => other !== name);
@@ -89,13 +91,18 @@ export const Document = createPreview(() => {
           }}
           all={{
             label: 'All operations',
-            items: open.map(name => ({ label: name, onSelect: () => setActive(name) })),
+            items: open.map(name => ({ label: title(name), onSelect: () => setActive(name) })),
           }}
           tabs={open.map(name => ({
             value: name,
-            label: name,
+            label: title(name),
             unsaved: name === 'checkout' ? { label: 'Unsaved changes' } : undefined,
-            close: { label: `Close ${name}`, onClick: () => close(name) },
+            close: { label: `Close ${title(name)}`, onClick: () => close(name) },
+            rename: {
+              label: 'Operation name',
+              value: title(name),
+              onRename: next => setTitles({ ...titles, [name]: next || name }),
+            },
             content: view(name),
           }))}
         />

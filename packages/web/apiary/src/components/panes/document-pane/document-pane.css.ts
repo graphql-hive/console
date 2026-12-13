@@ -15,6 +15,7 @@ export const documentPaneStyles = {
   controls: style(
     {
       display: 'flex',
+      flexWrap: 'wrap',
       alignItems: 'center',
       gap: vars.space[1.5],
       flex: 'none',
@@ -25,7 +26,19 @@ export const documentPaneStyles = {
     'document-pane-controls',
   ),
 
-  spacer: style({ flex: '1 1 0', minWidth: vars.space[1.5] }, 'document-pane-spacer'),
+  // Controls keep their own width. When the row is too narrow for them all, it wraps.
+  fixed: style({ display: 'flex', flex: 'none' }, 'document-pane-fixed'),
+
+  actions: style(
+    {
+      display: 'flex',
+      flex: 'none',
+      alignItems: 'center',
+      gap: vars.space[1.5],
+      marginInlineStart: 'auto',
+    },
+    'document-pane-actions',
+  ),
 
   editor: style({ flex: 1, minHeight: 0 }, 'document-pane-editor'),
 

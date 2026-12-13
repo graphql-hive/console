@@ -27,7 +27,6 @@ export function useSchemaTree(schema: GraphQLSchema | undefined, searchTerm: str
       query: roots.query ? getChildren(roots.query) : [],
       mutation: roots.mutation ? getChildren(roots.mutation) : [],
       subscription: roots.subscription ? getChildren(roots.subscription) : [],
-      favorites: [] as TreeNode[], // TODO: implement favorites
     }),
     [roots, getChildren],
   );
@@ -44,7 +43,6 @@ export function useSchemaTree(schema: GraphQLSchema | undefined, searchTerm: str
       query: matching(rootChildren.query),
       mutation: matching(rootChildren.mutation),
       subscription: matching(rootChildren.subscription),
-      favorites: matching(rootChildren.favorites),
     };
   }, [rootChildren, searchTerm]);
 
