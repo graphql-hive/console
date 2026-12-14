@@ -201,13 +201,14 @@ function usageLabelChange(
     UsageLabelChange,
     'path' | 'message' | 'severityReason' | 'isUsageTracked' | 'kind'
   > &
-    Partial<Pick<UsageLabelChange, 'approval' | 'affectedAppDeployments'>>,
+    Partial<Pick<UsageLabelChange, 'usageCoordinate' | 'approval' | 'affectedAppDeployments'>>,
 ) {
   return makeFragmentData(
     {
       __typename: 'SchemaChange' as const,
       severityLevel: SeverityLevelType.Breaking,
       isSafeBasedOnUsage: true,
+      usageCoordinate: change.path?.join('.') ?? null,
       approval: null,
       usageStatistics: null,
       affectedAppDeployments: null,
@@ -236,14 +237,6 @@ const USAGE_LABEL_CHANGES = [
     kind: SchemaChangeKind.TypeRemoved,
   },
   {
-    path: ['SearchResult'],
-    message: "Member 'Movie' was removed from Union type 'SearchResult'",
-    severityReason:
-      'Removing a union member from a union can cause existing queries that use this union member in a fragment spread to error.',
-    isUsageTracked: false,
-    kind: SchemaChangeKind.UnionMemberRemoved,
-  },
-  {
     path: ['Status'],
     message: "'Status' kind changed from 'EnumTypeDefinition' to 'ScalarTypeDefinition'",
     severityReason:
@@ -253,10 +246,12 @@ const USAGE_LABEL_CHANGES = [
     approval: APPROVAL,
   },
   {
+    // Measured on the field, which is recorded for every operation selecting it.
     path: ['Query', 'products', 'region'],
+    usageCoordinate: 'Query.products',
     message: "Argument 'Query.products(region:)' of type 'String!' was added",
     severityReason: null,
-    isUsageTracked: false,
+    isUsageTracked: true,
     kind: SchemaChangeKind.FieldArgumentAdded,
   },
   {
@@ -273,6 +268,16 @@ const USAGE_LABEL_CHANGES = [
       totalCount: 101,
       edges: [],
     },
+  },
+  {
+    // Measured on the removed member type, which usage records.
+    path: ['SearchResult'],
+    usageCoordinate: 'Movie',
+    message: "Member 'Movie' was removed from Union type 'SearchResult'",
+    severityReason:
+      'Removing a union member from a union can cause existing queries that use this union member in a fragment spread to error.',
+    isUsageTracked: true,
+    kind: SchemaChangeKind.UnionMemberRemoved,
   },
 ].map(usageLabelChange);
 

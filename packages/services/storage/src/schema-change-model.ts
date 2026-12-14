@@ -1416,6 +1416,12 @@ function isFieldArgumentAddedChange(
   return change.type === 'FIELD_ARGUMENT_ADDED';
 }
 
+function isUnionMemberRemovedChange(
+  change: Change,
+): change is z.TypeOf<typeof UnionMemberRemovedModel> {
+  return change.type === 'UNION_MEMBER_REMOVED';
+}
+
 const AffectedAppDeploymentModel = z.object({
   id: z.string(),
   name: z.string(),
@@ -1541,7 +1547,7 @@ export const HiveSchemaChangeModel = z
           breakingChangeSchemaCoordinate = change.meta.inputName;
         }
 
-        if (change.type === 'UNION_MEMBER_REMOVED') {
+        if (isUnionMemberRemovedChange(change)) {
           // Operations spreading fragments on the member record the member type, never the union.
           breakingChangeSchemaCoordinate = change.meta.removedUnionMemberTypeName;
         }

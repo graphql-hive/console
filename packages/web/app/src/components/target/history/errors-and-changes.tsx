@@ -78,6 +78,7 @@ export const ChangesBlock_SchemaChangeApprovalFragment = graphql(`
 export const ChangesBlock_SchemaChangeWithUsageFragment = graphql(`
   fragment ChangesBlock_SchemaChangeWithUsageFragment on SchemaChange {
     path
+    usageCoordinate
     message(withSafeBasedOnUsageNote: false)
     severityLevel
     severityReason
@@ -331,6 +332,7 @@ function ChangeItem(
         <AffectedAppDeploymentsPanel
           schemaCheckId={props.schemaCheckId}
           coordinate={change.path?.join('.')}
+          usageCoordinate={change.usageCoordinate}
           connection={change.affectedAppDeployments}
         />
       ) : null}
@@ -388,6 +390,7 @@ function ChangeItem(
           <AffectedAppDeploymentsPanel
             schemaCheckId={props.schemaCheckId}
             coordinate={change.path?.join('.')}
+            usageCoordinate={change.usageCoordinate}
             connection={change.affectedAppDeployments}
           />
         </div>
@@ -399,6 +402,7 @@ function ChangeItem(
     <AffectedAppDeploymentsPanel
       schemaCheckId={props.schemaCheckId}
       coordinate={change.path?.join('.')}
+      usageCoordinate={change.usageCoordinate}
       connection={change.affectedAppDeployments}
     />
   ) : change.severityReason ? (
@@ -634,7 +638,9 @@ function UsageStatisticsPanels(props: {
 
 function AffectedAppDeploymentsPanel(props: {
   schemaCheckId: string;
+  /** The change's path, which identifies it on the affected-deployments page. */
   coordinate: string | undefined;
+  usageCoordinate: string | null | undefined;
   connection: AffectedDeploymentConnection;
 }) {
   const { organizationSlug, projectSlug, targetSlug } = useSlugs('target');
@@ -647,7 +653,7 @@ function AffectedAppDeploymentsPanel(props: {
       appName: deployment.name,
       appVersion: deployment.version,
     },
-    search: { coordinates: props.coordinate },
+    search: { coordinates: props.usageCoordinate ?? props.coordinate },
   });
 
   const columns: ColumnDef<AffectedDeployment, unknown>[] = [

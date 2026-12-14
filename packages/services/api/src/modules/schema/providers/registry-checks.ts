@@ -1125,7 +1125,7 @@ function appDeploymentLookup(change: SchemaChangeType) {
   };
 }
 
-function usageCoordinate(change: SchemaChangeType, coordinate: string) {
+export function usageCoordinate(change: SchemaChangeType, coordinate: string) {
   if (isNullToRequiredArgumentChange(change) && breaksOperationsThatOmitIt(change)) {
     /**
      * It's necessary to check the parent field in this case because an argument is included in the

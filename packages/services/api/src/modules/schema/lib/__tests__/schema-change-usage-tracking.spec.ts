@@ -14,13 +14,12 @@ describe('isSchemaChangeUsageTracked', () => {
     [ChangeType.InputFieldRemoved, 'ProductFilter.name'],
     [ChangeType.InputFieldTypeChanged, 'ProductFilter.name'],
     [ChangeType.EnumValueRemoved, 'Status.PENDING'],
-    [ChangeType.UnionMemberRemoved, 'SearchResult'],
   ])('tracks %s, whose coordinate the collector records', (type, path) => {
     expect(isSchemaChangeUsageTracked(change(type, path))).toBe(true);
   });
 
   it.each([
-    // Usage lands on the fields that use a type, never on the type itself.
+    // Recorded (ingestion adds a type for every coordinate under it), but not measured on the type.
     [ChangeType.TypeRemoved, 'Currency', 'Currency'],
     // The name stays, so no field change carries its usage.
     [ChangeType.TypeKindChanged, 'Status', 'Status'],
@@ -36,12 +35,10 @@ describe('isSchemaChangeUsageTracked', () => {
   it.each([
     [ChangeType.FieldArgumentAdded, 'Query.products.region', 'Query.products'],
     [ChangeType.InputFieldAdded, 'ProductFilter.region', 'ProductFilter'],
-  ])(
-    'tracks %s through its parent coordinate, which the collector records',
-    (type, path, coordinate) => {
-      expect(isSchemaChangeUsageTracked(change(type, path, coordinate))).toBe(true);
-    },
-  );
+    [ChangeType.UnionMemberRemoved, 'SearchResult', 'Video'],
+  ])('tracks %s through another coordinate usage is recorded for', (type, path, coordinate) => {
+    expect(isSchemaChangeUsageTracked(change(type, path, coordinate))).toBe(true);
+  });
 
   it('does not track a change without a coordinate, like a new query root type', () => {
     expect(isSchemaChangeUsageTracked(change(ChangeType.SchemaQueryTypeChanged, null))).toBe(false);

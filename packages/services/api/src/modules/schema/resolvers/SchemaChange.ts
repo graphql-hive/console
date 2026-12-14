@@ -2,6 +2,7 @@ import { CriticalityLevel as CriticalityLevelEnum } from '@graphql-inspector/cor
 import type { Change } from '@hive/storage';
 import { isSchemaChangeUsageTracked } from '../lib/schema-change-usage-tracking';
 import { BreakingSchemaChangeUsageHelper } from '../providers/breaking-schema-changes-helper';
+import { usageCoordinate } from '../providers/registry-checks';
 import type {
   CriticalityLevel,
   SchemaChangeResolvers,
@@ -33,6 +34,7 @@ export const SchemaChange: Pick<
   | 'path'
   | 'severityLevel'
   | 'severityReason'
+  | 'usageCoordinate'
   | 'usageStatistics'
 > = {
   message: (change, args) => {
@@ -52,6 +54,10 @@ export const SchemaChange: Pick<
   severityLevel: change => severityMap[change.criticality],
   severityReason: change => change.reason,
   isUsageTracked: change => isSchemaChangeUsageTracked(change),
+  usageCoordinate: change =>
+    change.breakingChangeSchemaCoordinate
+      ? usageCoordinate(change, change.breakingChangeSchemaCoordinate)
+      : null,
   affectedAppDeployments: (change, args) => {
     if (change.affectedAppDeployments === null) {
       return null;

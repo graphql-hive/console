@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { makeFragmentData } from '@/gql';
 import { SchemaChangeKind, SeverityLevelType } from '@/gql/graphql';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { RouterAt } from '../../../../foundry.router';
+import { PATH } from './changes-block.fixtures';
 import {
   ChangesBlock,
   ChangesBlock_SchemaChangeWithUsageFragment,
@@ -52,26 +54,28 @@ describe('CompositionErrorsList', () => {
 });
 
 describe('ChangesBlock', () => {
-  it('puts the deployment count beside the other badges, not in the message', () => {
+  it('puts the deployment count beside the other badges, not in the message', async () => {
     const change = makeFragmentData(
       {
         __typename: 'SchemaChange' as const,
-        path: ['User', 'legacyId'],
-        message: "Object field 'User.legacyId' was removed",
+        path: ['Query', 'products', 'region'],
+        usageCoordinate: 'Query.products',
+        message: "Argument 'Query.products(region:)' of type 'String!' was added",
         severityLevel: SeverityLevelType.Breaking,
-        severityReason: 'Removing a field is a breaking change.',
+        severityReason:
+          'Adding a non-null argument without a default value to an existing field will cause existing queries that do not provide it to error.',
         isSafeBasedOnUsage: false,
         isUsageTracked: true,
-        kind: SchemaChangeKind.FieldRemoved,
+        kind: SchemaChangeKind.FieldArgumentAdded,
         approval: null,
         usageStatistics: {
           __typename: 'SchemaChangeUsageStatistics' as const,
-          schemaCoordinate: 'User.legacyId',
+          schemaCoordinate: 'Query.products',
           topAffectedOperations: [
             {
               __typename: 'SchemaChangeUsageStatisticsAffectedOperation' as const,
               hash: 'a0ec',
-              name: 'GetUser',
+              name: 'Products',
               countFormatted: '12',
               percentageFormatted: '100%',
               affectedTargets: null,
@@ -90,17 +94,56 @@ describe('ChangesBlock', () => {
         affectedAppDeployments: {
           __typename: 'SchemaChangeAffectedAppDeploymentsConnection' as const,
           totalCount: 101,
-          edges: [],
+          edges: [
+            {
+              __typename: 'SchemaChangeAffectedAppDeploymentEdge' as const,
+              cursor: 'deployment-1',
+              node: {
+                __typename: 'SchemaChangeAffectedAppDeployment' as const,
+                id: 'deployment-1',
+                name: 'webapp',
+                version: '1.0.0',
+                activatedAt: '2026-09-20T10:00:00.000Z',
+                lastUsed: '2026-09-27T09:00:00.000Z',
+                affectedOperations: {
+                  __typename: 'SchemaChangeAffectedAppDeploymentOperationsConnection' as const,
+                  edges: [
+                    {
+                      __typename: 'SchemaChangeAffectedAppDeploymentOperationEdge' as const,
+                      cursor: 'a0ec',
+                      node: {
+                        __typename: 'SchemaChangeAffectedAppDeploymentOperation' as const,
+                        hash: 'a0ec',
+                        name: 'Products',
+                      },
+                    },
+                  ],
+                },
+                totalAffectedOperations: 1,
+              },
+            },
+          ],
         },
       },
       ChangesBlock_SchemaChangeWithUsageFragment,
     );
-    render(<ChangesBlock changesWithUsage={[change]} />);
-    const deployments = screen.getByText('101 deployments');
+    render(
+      <RouterAt path={PATH}>
+        <ChangesBlock schemaCheckId="check-1" changesWithUsage={[change]} />
+      </RouterAt>,
+    );
+    const deployments = await screen.findByText('101 deployments');
     const clients = screen.getByText('1 client');
     expect(deployments.parentElement).toBe(clients.parentElement);
-    expect(screen.getByText(/was removed/).textContent).toBe(
-      'Object field User.legacyId was removed',
+    expect(screen.getByText(/was added/).textContent).toBe(
+      'Argument Query.products(region:) of type String! was added',
+    );
+
+    // A deployment links to its operations by the coordinate it was matched on, not the path.
+    fireEvent.click(screen.getByRole('button', { name: /was added/ }));
+    const link = await screen.findByRole('link', { name: 'webapp' });
+    expect(new URL(link.getAttribute('href')!, 'http://x').searchParams.get('coordinates')).toBe(
+      'Query.products',
     );
   });
 });

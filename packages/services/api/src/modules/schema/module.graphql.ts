@@ -591,6 +591,13 @@ export default gql`
     """
     isUsageTracked: Boolean!
     """
+    The schema coordinate whose usage decides whether the change is safe based on usage, and which
+    affected app deployments are matched on. It can differ from 'path': an added argument is
+    measured on its field, an added input field on its input type and a removed union member on the
+    member type. Null for safe changes.
+    """
+    usageCoordinate: String
+    """
     The type of this change, such as FIELD_REMOVED (the same value as 'SchemaChangeGroup.kind').
     """
     kind: SchemaChangeKind!

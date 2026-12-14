@@ -40,6 +40,7 @@ export const AffectedDeploymentsQuery = graphql(`
             edges {
               node {
                 path
+                usageCoordinate
                 message(withSafeBasedOnUsageNote: false)
                 affectedAppDeployments(first: $first, after: $after) {
                   edges {
@@ -69,6 +70,7 @@ export const AffectedDeploymentsQuery = graphql(`
             edges {
               node {
                 path
+                usageCoordinate
                 message(withSafeBasedOnUsageNote: false)
                 affectedAppDeployments(first: $first, after: $after) {
                   edges {
@@ -123,6 +125,7 @@ const EMPTY_PAGE = {
   hasNextPage: false,
   endCursor: null as string | null | undefined,
   totalCount: 0,
+  usageCoordinate: null as string | null,
 };
 
 function TargetChecksAffectedDeploymentsContent(props: {
@@ -178,6 +181,7 @@ function TargetChecksAffectedDeploymentsContent(props: {
           hasNextPage: change.affectedAppDeployments.pageInfo.hasNextPage,
           endCursor: change.affectedAppDeployments.pageInfo.endCursor,
           totalCount: change.affectedAppDeployments.totalCount,
+          usageCoordinate: change.usageCoordinate ?? null,
         };
       }
     }
@@ -192,7 +196,9 @@ function TargetChecksAffectedDeploymentsContent(props: {
   if (!loading) {
     settledPage.current = page;
   }
-  const { deployments, hasNextPage, endCursor, totalCount } = loading ? settledPage.current : page;
+  const { deployments, hasNextPage, endCursor, totalCount, usageCoordinate } = loading
+    ? settledPage.current
+    : page;
 
   if (data.error) {
     return (
@@ -209,7 +215,8 @@ function TargetChecksAffectedDeploymentsContent(props: {
       appName: deployment.name,
       appVersion: deployment.version,
     },
-    search: { coordinates: props.coordinate },
+    // The deployments were matched on the usage coordinate, which can differ from the path.
+    search: { coordinates: usageCoordinate ?? props.coordinate },
   });
 
   const columns: ColumnDef<AffectedDeployment, unknown>[] = [
