@@ -24,7 +24,7 @@ catalog:
   '@date-fns/utc': 2.1.1
   '@envelop/types': 6.0.2
   '@faker-js/faker': 10.6.0
-  '@fastify/cors': 11.3.0
+  '@fastify/cors': 11.4.3
   '@graphql-hive/plugin-opentelemetry': 2.0.3
   '@graphql-inspector/core': 9.1.0
   '@graphql-inspector/patch': 2.1.0
@@ -65,7 +65,7 @@ catalog:
   dotenv: 16.4.7
   esbuild: 0.28.1
   fast-json-stable-stringify: 2.1.0
-  fastify: 5.12.6
+  fastify: 5.12.9
   got: 16.1.0
   graphql-yoga: 6.2.0
   immer: 11.1.21

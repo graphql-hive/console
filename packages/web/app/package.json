@@ -14,7 +14,7 @@
     "@base-ui/react": "1.8.0",
     "@date-fns/utc": "catalog:",
     "@fastify/cors": "catalog:",
-    "@fastify/static": "10.1.12",
+    "@fastify/static": "11.0.0",
     "@fastify/vite": "10.0.0",
     "@fontsource-variable/instrument-sans": "5.3.0",
     "@graphql-hive/laboratory": "workspace:*",
