@@ -8,7 +8,7 @@ export const nav: NavPath = 'Bricks/Variables Editor';
 // previews share, and so the starting value can be seeded.
 const Framed = ({ variables, children }: React.PropsWithChildren<{ variables: string }>) => (
   <div style={{ width: 420 }}>
-    <ApiaryProvider defaultVariables={variables}>{children}</ApiaryProvider>
+    <ApiaryProvider defaults={{ variables }}>{children}</ApiaryProvider>
   </div>
 );
 

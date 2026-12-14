@@ -1,7 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { graphiqlTestSchema } from '../../../shared';
-import { ApiaryProvider } from '../../../state';
+import {
+  ApiaryProvider,
+  type ApiaryConnection,
+  type ApiaryData,
+  type ApiaryDefaults,
+} from '../../../state';
 import { createApiaryStore, LOCAL_ENDPOINT } from '../../../store';
 import { cartPlan } from '../../panes/response-pane/query-plan/__fixtures__/plans';
 import { Lab } from './lab';
@@ -16,43 +21,40 @@ const query = `query ExampleQuery {
 }
 `;
 
-const Framed = ({ endpoint, children }: { endpoint: string; children: ReactNode }) => (
+type FramedProps = {
+  children: ReactNode;
+  connection?: ApiaryConnection;
+  defaults?: ApiaryDefaults;
+  data?: ApiaryData;
+};
+
+const Framed = ({ children, connection, defaults, data }: FramedProps) => (
   <div style={{ width: 1280, height: 720 }}>
-    <ApiaryProvider endpoint={endpoint} schema={graphiqlTestSchema} defaultQuery={query}>
+    <ApiaryProvider
+      connection={{ endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema, ...connection }}
+      defaults={{ query, ...defaults }}
+      data={data}
+      setup={{ persist: false }}
+    >
       {children}
     </ApiaryProvider>
   </div>
 );
 
 // Preflight is on from the start, so Run goes through the script.
-const WithScript = ({ script }: { script: string }) => {
-  const [store] = useState(() => {
-    const created = createApiaryStore({
-      persist: false,
-      initialState: {
-        endpoint: LOCAL_ENDPOINT,
-        schema: graphiqlTestSchema,
-        query,
-        preflightScript: script,
-      },
-    });
-    created.setState({ preflightEnabled: true });
-    return created;
-  });
-
-  return (
-    <div style={{ width: 1280, height: 720 }}>
-      <ApiaryProvider store={store}>
-        <Lab mode={{}} preflight={{ sharedWith: 'production' }} />
-      </ApiaryProvider>
-    </div>
-  );
-};
+const WithScript = ({ script }: { script: string }) => (
+  <Framed
+    defaults={{ preflightScript: script, preflightEnabled: true }}
+    data={{ preflight: { sharedWith: 'production' } }}
+  >
+    <Lab mode />
+  </Framed>
+);
 
 // The bar switches views, opens Env variables as a tab, and switches between Live and Mock.
 export const Default = createPreview(() => (
-  <Framed endpoint={LOCAL_ENDPOINT}>
-    <Lab mode={{}} />
+  <Framed>
+    <Lab mode />
   </Framed>
 ));
 
@@ -95,51 +97,58 @@ const collections = [
   { id: 'checkout', name: 'Checkout flow', operations: [] },
 ];
 
-// The Operations panel lists the collections and what ran; the response has a query plan, and the
-// last button on its diagram is full screen.
-const Federated = () => {
-  const [store] = useState(() => {
-    const created = createApiaryStore({
-      persist: false,
-      initialState: { endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema, query },
-    });
-    created.setState({
-      response: JSON.stringify({ data: { isTest: true }, extensions: { queryPlan: cartPlan } }),
-      durationMs: 142,
-      exchange: {
-        status: 200,
-        requestHeaders: { 'content-type': 'application/json' },
-        responseHeaders: { 'content-type': 'application/graphql-response+json; charset=utf-8' },
-      },
-    });
-    return created;
-  });
-
-  return (
-    <div style={{ width: 1280, height: 720 }}>
-      <ApiaryProvider store={store}>
-        <Lab
-          mode={{}}
-          operations={{ collections }}
-          queryPlan={{ help: { label: 'How to send query plans', href: '#' } }}
-        />
-      </ApiaryProvider>
-    </div>
-  );
-};
-
+// The Operations panel lists the collections; the response has a query plan, and the last button
+// on its diagram is full screen. Browse shows what the host says about each field.
 export const WithCollectionsAndQueryPlan = createPreview({
   label: 'With collections and a query plan',
-  render: () => <Federated />,
+  render: () => (
+    <Framed
+      defaults={{
+        run: {
+          response: JSON.stringify({ data: { isTest: true }, extensions: { queryPlan: cartPlan } }),
+          durationMs: 142,
+          exchange: {
+            status: 200,
+            requestHeaders: { 'content-type': 'application/json' },
+            responseHeaders: { 'content-type': 'application/graphql-response+json; charset=utf-8' },
+          },
+        },
+      }}
+      data={{
+        collections,
+        queryPlan: { help: { label: 'How to send query plans', href: '#' } },
+        annotations: new Map([
+          ['Query.isTest', { value: '48.2k requests' }],
+          ['Query.test', { value: 'no requests in 30d' }],
+        ]),
+        tags: new Map([['Query.isTest', { label: 'Payments' }]]),
+      }}
+    >
+      <Lab mode />
+    </Framed>
+  ),
 });
 
 // Two tabs from a collection, one of them edited since: it carries a dot, its x asks before it
-// closes, and Save is on. The other closes at once.
+// closes, and Save is on. The other closes at once. Opened from a collection, so the store is made
+// by hand: a seeded document has no collection to belong to.
 const Saved = ({ viewOnly = false }: { viewOnly?: boolean }) => {
   const [store] = useState(() => {
     const created = createApiaryStore({
       persist: false,
       initialState: { endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema },
+      data: {
+        collections,
+        save: viewOnly
+          ? undefined
+          : { collections: collections.map(({ id, name }) => ({ id, name })), onSave: () => {} },
+        permissions: viewOnly
+          ? {
+              collectionsReadOnly: true,
+              note: 'You can run this operation. Your role cannot save changes to it.',
+            }
+          : undefined,
+      },
     });
     const [storefront] = collections;
     for (const operation of storefront?.operations ?? []) {
@@ -157,23 +166,7 @@ const Saved = ({ viewOnly = false }: { viewOnly?: boolean }) => {
   return (
     <div style={{ width: 1280, height: 720 }}>
       <ApiaryProvider store={store}>
-        <Lab
-          mode={{}}
-          operations={{ collections, collectionsReadOnly: viewOnly }}
-          save={
-            viewOnly
-              ? undefined
-              : {
-                  collections: collections.map(({ id, name }) => ({ id, name })),
-                  onSave: () => {},
-                }
-          }
-          note={
-            viewOnly
-              ? 'You can run this operation. Your role cannot save changes to it.'
-              : undefined
-          }
-        />
+        <Lab mode />
       </ApiaryProvider>
     </div>
   );
@@ -193,8 +186,12 @@ export const ViewOnly = createPreview({
 export const NoEndpoint = createPreview({
   label: 'No endpoint, mock only',
   render: () => (
-    <Framed endpoint="">
-      <Lab defaultView="compose" mode={{ liveDisabled: true }} />
+    <Framed
+      connection={{ endpoint: '' }}
+      defaults={{ view: 'compose' }}
+      data={{ permissions: { liveDisabled: true } }}
+    >
+      <Lab mode />
     </Framed>
   ),
 });

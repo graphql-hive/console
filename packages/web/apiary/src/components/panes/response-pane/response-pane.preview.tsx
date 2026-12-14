@@ -1,9 +1,9 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { ApiaryProvider } from '../../../state';
-import { createApiaryStore, type AppState } from '../../../store';
+import { createApiaryStore, type ApiaryData, type AppState } from '../../../store';
 import { cartPlan, otherKindsPlan } from './query-plan/__fixtures__/plans';
-import { ResponsePane, type ResponsePaneProps } from './response-pane';
+import { ResponsePane } from './response-pane';
 
 export const nav: NavPath = 'Panes/Response Pane';
 
@@ -49,11 +49,11 @@ const Seeded = ({
   width = 400,
 }: {
   state: Partial<AppState>;
-  queryPlan?: ResponsePaneProps['queryPlan'];
+  queryPlan?: ApiaryData['queryPlan'];
   width?: number;
 }): ReactElement => {
   const [store] = useState(() => {
-    const created = createApiaryStore({ persist: false });
+    const created = createApiaryStore({ persist: false, data: { queryPlan } });
     created.setState(
       state.durationMs !== undefined && !('exchange' in state) ? { exchange, ...state } : state,
     );
@@ -63,7 +63,7 @@ const Seeded = ({
   return (
     <div style={{ width, height: 560 }}>
       <ApiaryProvider store={store}>
-        <ResponsePane queryPlan={queryPlan} />
+        <ResponsePane />
       </ApiaryProvider>
     </div>
   );

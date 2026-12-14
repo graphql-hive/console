@@ -25,7 +25,8 @@ describe('SchemaBrowser', () => {
     expect(store.getState().query).toContain('root');
     unmount();
 
-    renderWithProvider(<SchemaBrowser readOnly />, { store });
+    store.getState().setData({ permissions: { readOnly: true } });
+    renderWithProvider(<SchemaBrowser />, { store });
     fireEvent.click(screen.getByRole('button', { name: 'Query' }));
     expect(screen.queryByRole('checkbox')).toBeNull();
   });

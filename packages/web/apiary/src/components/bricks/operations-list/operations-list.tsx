@@ -21,13 +21,6 @@ export type OperationCollection = {
 };
 
 export type OperationsListProps = {
-  /**
-   * The host's collections, each a group under the open document's operations. Leave it out for a
-   * host that has none; pass an empty list for one that has none yet.
-   */
-  collections?: readonly OperationCollection[];
-  /** Says at the foot that collections cannot be changed, for a role that can only open them. */
-  collectionsReadOnly?: boolean;
   /** For a host that shows the list in something that should close once an operation is picked. */
   onPick?: () => void;
   /** The list is a floating panel's content, so the search is the panel's bar, edge to edge. */
@@ -94,14 +87,12 @@ const OperationsListSection = ({
 /**
  * The operations to hand, under a search that filters every group: the ones written in the open
  * document, then the host's collections, then the last runs. One in the document gets the caret,
- * which makes it the one Run runs; any other opens in a tab of its own.
+ * which makes it the one Run runs; any other opens in a tab of its own. The collections are the
+ * host's `data.collections`.
  */
-export const OperationsList = ({
-  collections,
-  collectionsReadOnly,
-  onPick,
-  floating = false,
-}: OperationsListProps) => {
+export const OperationsList = ({ onPick, floating = false }: OperationsListProps) => {
+  const { collections, permissions } = useAppStore.use.data();
+  const collectionsReadOnly = permissions?.collectionsReadOnly === true;
   const query = useAppStore.use.query();
   const revealAt = useAppStore.use.revealAt();
   const openDocument = useAppStore.use.openDocument();

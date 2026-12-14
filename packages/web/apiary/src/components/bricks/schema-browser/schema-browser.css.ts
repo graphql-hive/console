@@ -102,6 +102,16 @@ export const schemaBrowserStyles = {
     'schema-browser-row-head',
   ),
 
+  rowNote: style(
+    {
+      ...typography.help,
+      color: vars.text.tertiary,
+      marginInlineStart: 'auto',
+      whiteSpace: 'nowrap',
+    },
+    'schema-browser-row-note',
+  ),
+
   rowName: style(
     { ...typography.code, color: vars.text.primary, overflowWrap: 'anywhere' },
     'schema-browser-row-name',

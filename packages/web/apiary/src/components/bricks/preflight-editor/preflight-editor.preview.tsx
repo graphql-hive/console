@@ -1,7 +1,7 @@
 import { createPreview, type NavPath } from 'react-foundry';
 import { ApiaryProvider } from '../../../state';
-import { createApiaryStore } from '../../../store';
-import { PreflightEditor, type PreflightEditorProps } from './preflight-editor';
+import { createApiaryStore, type ApiaryData } from '../../../store';
+import { PreflightEditor } from './preflight-editor';
 
 export const nav: NavPath = 'Bricks/Preflight Editor';
 
@@ -21,12 +21,18 @@ lab.environment.set("token", token);
 console.info("Signed in as", email);
 `;
 
-const Framed = ({ script, ...editor }: PreflightEditorProps & { script: string }) => (
+type FramedProps = NonNullable<ApiaryData['preflight']> & { script: string };
+
+const Framed = ({ script, ...preflight }: FramedProps) => (
   <div style={{ width: 506, height: 480 }}>
     <ApiaryProvider
-      store={createApiaryStore({ persist: false, initialState: { preflightScript: script } })}
+      store={createApiaryStore({
+        persist: false,
+        initialState: { preflightScript: script },
+        data: { preflight },
+      })}
     >
-      <PreflightEditor {...editor} />
+      <PreflightEditor />
     </ApiaryProvider>
   </div>
 );

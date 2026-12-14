@@ -10,15 +10,6 @@ import { diagnostics } from '../sdl-shared/diagnostics';
 import { checkScript } from './check-script';
 import { preflightEditorStyles as styles } from './preflight-editor.css';
 
-export type PreflightEditorProps = {
-  /** Who else can read the script and runs it, such as the name of the target. */
-  sharedWith?: string;
-  /** Makes the script read-only, and says why in a line over it. */
-  readOnly?: string;
-  /** Called with the script on every edit, for the host to save. */
-  onChange?: (script: string) => void;
-};
-
 const PLACEHOLDER = `// Runs before each operation in Lab
 // lab.environment.set("token", "...") writes an env variable
 // lab.request.headers.set("authorization", "...") sets a header
@@ -27,8 +18,10 @@ const PLACEHOLDER = `// Runs before each operation in Lab
 /**
  * The preflight script: JavaScript that runs in the browser before every operation while its switch
  * is on, checked as it is typed. Test runs it once without sending an operation; what it logs shows in the response pane.
+ * Who it is shared with, why it is read-only and where edits go are the host's `data.preflight`.
  */
-export const PreflightEditor = ({ sharedWith, readOnly, onChange }: PreflightEditorProps) => {
+export const PreflightEditor = () => {
+  const { sharedWith, readOnly, onChange } = useAppStore.use.data().preflight ?? {};
   const enabled = useAppStore.use.preflightEnabled();
   const setEnabled = useAppStore.use.setPreflightEnabled();
   const script = useAppStore.use.preflightScript();

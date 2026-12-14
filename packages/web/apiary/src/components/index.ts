@@ -37,12 +37,9 @@ export type {
   SavedOperation,
 } from './bricks/operations-list/operations-list';
 export { SchemaBrowser } from './bricks/schema-browser/schema-browser';
-export type { SchemaBrowserProps } from './bricks/schema-browser/schema-browser';
 export { SchemaTree } from './bricks/schema-tree/schema-tree';
-export type { SchemaTreeProps } from './bricks/schema-tree/schema-tree';
 export { VariablesEditor } from './bricks/variables-editor/variables-editor';
 export type { VariablesEditorProps } from './bricks/variables-editor/variables-editor';
-export type { FieldUsage } from './bricks/editor/codemirror/compose';
 export { EnvVariablesEditor } from './bricks/env-variables-editor/env-variables-editor';
 export { FieldSearch } from './bricks/field-search/field-search';
 export { Lab } from './bricks/lab/lab';
@@ -50,7 +47,6 @@ export type { LabProps } from './bricks/lab/lab';
 export { LabBar } from './bricks/lab-bar/lab-bar';
 export type { LabBarProps, LabView } from './bricks/lab-bar/lab-bar';
 export { PreflightEditor } from './bricks/preflight-editor/preflight-editor';
-export type { PreflightEditorProps } from './bricks/preflight-editor/preflight-editor';
 export { PreflightPrompt } from './bricks/preflight-prompt/preflight-prompt';
 export { VariablesForm } from './bricks/variables-form/variables-form';
 export { Workspace } from './bricks/workspace/workspace';
@@ -61,7 +57,6 @@ export { DocumentPane } from './panes/document-pane/document-pane';
 export type { DocumentPaneProps } from './panes/document-pane/document-pane';
 export type { DocumentSave } from './panes/document-pane/save-control';
 export { ResponsePane } from './panes/response-pane/response-pane';
-export type { ResponsePaneProps } from './panes/response-pane/response-pane';
 
 // Primitives a consumer can build their own controls from. Buttons, inputs and the rest come from
 // honeycomb-primitives.

@@ -30,14 +30,19 @@ describe('ApiaryProvider autoConnect', () => {
   });
 
   it('stays off by default', () => {
-    render(<ApiaryProvider endpoint="https://one.example.com">{null}</ApiaryProvider>);
+    render(
+      <ApiaryProvider connection={{ endpoint: 'https://one.example.com' }}>{null}</ApiaryProvider>,
+    );
 
     expect(connect).not.toHaveBeenCalled();
   });
 
   it('introspects on mount', () => {
     render(
-      <ApiaryProvider endpoint="https://one.example.com" autoConnect>
+      <ApiaryProvider
+        connection={{ endpoint: 'https://one.example.com' }}
+        setup={{ autoConnect: true }}
+      >
         {null}
       </ApiaryProvider>,
     );
@@ -47,13 +52,19 @@ describe('ApiaryProvider autoConnect', () => {
 
   it('introspects again when the endpoint changes', () => {
     const view = render(
-      <ApiaryProvider endpoint="https://one.example.com" autoConnect>
+      <ApiaryProvider
+        connection={{ endpoint: 'https://one.example.com' }}
+        setup={{ autoConnect: true }}
+      >
         {null}
       </ApiaryProvider>,
     );
 
     view.rerender(
-      <ApiaryProvider endpoint="https://two.example.com" autoConnect>
+      <ApiaryProvider
+        connection={{ endpoint: 'https://two.example.com' }}
+        setup={{ autoConnect: true }}
+      >
         {null}
       </ApiaryProvider>,
     );
@@ -63,7 +74,10 @@ describe('ApiaryProvider autoConnect', () => {
 
   it('skips introspection when a schema is given', () => {
     render(
-      <ApiaryProvider endpoint="https://one.example.com" schema={schema} autoConnect>
+      <ApiaryProvider
+        connection={{ endpoint: 'https://one.example.com', schema }}
+        setup={{ autoConnect: true }}
+      >
         {null}
       </ApiaryProvider>,
     );

@@ -1,0 +1,125 @@
+# Developing `@graphql-hive/apiary`
+
+Apiary is a set of GraphQL building blocks: editors, schema views, a response pane, and the store
+that runs operations. The same pieces make a one-button runner, a schema viewer, or the whole Lab.
+
+```
+design-tokens  ->  honeycomb-primitives  ->  apiary  ->  honeycomb
+```
+
+Apiary imports honeycomb-primitives for its controls and never imports honeycomb. Honeycomb places
+Apiary pieces on its pages.
+
+## Commands
+
+```sh
+# from the repo root
+pnpm --filter @graphql-hive/apiary foundry
+pnpm --filter @graphql-hive/apiary typecheck
+pnpm exec vitest run packages/web/apiary
+```
+
+`pnpm --filter @graphql-hive/apiary yoga` starts a local GraphQL server for trying Live runs.
+
+## The two kinds of pieces
+
+- **Prop-driven pieces** work with no provider: `Editor`, `SdlViewer`, `SdlDiff`, `SdlEditor`,
+  `JsonEditor`. Everything they show comes in as props.
+- **Store-driven pieces** read the store an `ApiaryProvider` makes: the bricks and panes, such as
+  `DocumentGroup`, `ResponsePane`, `SchemaTree`, `OperationsList`. Assemblies build on them:
+  `Workspace`, then `Lab`.
+
+A runner is an assembly too. Honeycomb's Run sheet and Try this field are made from Apiary pieces in
+a provider of their own, with the store doing the running.
+
+## All logic lives in the store
+
+Running and cancelling, transports, subscriptions, the preflight script, introspection, open
+documents, recent runs and what is kept between visits all live in the store
+(`src/store/store/create-apiary-store.ts`, one slice per concern under `src/store/slices`).
+Components read it with `useAppStore.use.<key>()` and call its actions. A component keeps only state
+about its own look, such as a menu being open or a hover.
+
+## The provider
+
+Everything a host gives Apiary goes through `ApiaryProvider`, in groups that say how each value
+behaves:
+
+```tsx
+<ApiaryProvider
+  connection={{ endpoint, headers, schema }}
+  defaults={{ query, variables, documents, run, view, preflightScript, preflightEnabled, environment }}
+  data={{ annotations, tags, collections, save, preflight, queryPlan, permissions }}
+  setup={{ autoConnect, transport, fetch, persist, storage, storageKey, documentsStorageKey }}
+  notify={toast}
+>
+```
+
+| Group        | What it is                                        | When it is read                    |
+| ------------ | ------------------------------------------------- | ---------------------------------- |
+| `connection` | Where operations go                               | At the start, then on every change |
+| `defaults`   | Where Apiary starts                               | Once. Later changes are ignored    |
+| `data`       | What the host knows about the API being worked on | At the start, then on every change |
+| `setup`      | How the store is wired                            | Once                               |
+
+- **`defaults` never overwrite a person's edits.** A value the person has stored, such as Preflight
+  being off, wins over a default.
+- **`data` is read-only to Apiary.** Any brick may show it. The provider only writes it to the store
+  when an entry changes, so a host can pass a fresh object each render.
+- **`store`** takes a store made with `createApiaryStore` instead of the groups, for a host or a
+  preview that needs one by hand. `createApiaryStore` takes `initialState` (connection and defaults
+  together) and `data`.
+
+### Provider or prop
+
+- **In `data`:** anything about the API being worked on that more than one brick might show:
+  annotations, collections, the save handler, the preflight script's sharing, query plans,
+  permissions.
+- **A component prop:** anything about one placement: which view this workspace shows, that a
+  document pane is in Compose, the host's own controls at the end of the bar.
+
+A brick does not pass host data down to the bricks inside it. Each reads what it shows from the
+store.
+
+### Field annotations
+
+`data.annotations` and `data.tags` are what the host says about each field, by schema coordinate
+(`Product.brand`): request counts, an owner, a cost. Apiary does not know what they mean. It shows
+the tag and the value at the end of a field's row in Browse and Compose, and `SdlViewer` takes the
+same shape as props. One value and one tag per field; the host writes the text.
+
+## Copy
+
+Apiary has default English for everything it says, and every string can be overridden. A host gives
+the strings it wants to change, and the rest stay as they are.
+
+## Components
+
+- Styles are vanilla-extract `style({...}, 'debug-name')` from `src/theme`, with token values
+  (`vars.*`, `typography.*`). No raw colors, sizes or spacing where a token exists.
+- A store-driven component's root spreads `useInstanceAttr()`, so keyboard shortcuts reach the right
+  instance when a page has more than one.
+- Content in a portal (a popover, a menu panel, a dialog) is wrapped in `<div {...scope}>` so it
+  keeps Apiary's styles.
+- No `className` or `style` props, no compound components. Lists draw each entry with a named
+  component in the same file.
+- Controls come from honeycomb-primitives. A hand-drawn control is only for code editor widgets,
+  which are plain DOM.
+
+## Folders
+
+```
+src/
+  components/
+    bricks/<name>/     store-driven pieces, and the prop-driven editors and SDL views
+    panes/<name>/      the document and response panes
+    primitives/        Apiary's own small parts
+  state/               ApiaryProvider, useAppStore, useOperation
+  store/               the store: slices, transports, execution, persistence
+  keyboard/            shortcuts
+  theme/               style helpers and the scope reset
+```
+
+Each piece has `<name>.tsx`, `<name>.css.ts` and `<name>.preview.tsx` with
+`export const nav: NavPath`, added to `foundry.config.ts`. `src/foundry-nav.gen.d.ts` is regenerated
+from the config when foundry starts.

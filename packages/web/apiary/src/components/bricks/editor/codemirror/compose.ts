@@ -10,6 +10,8 @@ import {
   type DecorationSet,
 } from '@codemirror/view';
 import { checkboxStyles } from '@graphql-hive/honeycomb-primitives/components/primitives/checkbox/checkbox.css';
+import { fieldNote } from '../../../../store/slices/data/field-note';
+import type { ApiaryData } from '../../../../store/slices/data/types';
 import { typography, vars } from '../../../../theme';
 import {
   composeMarks,
@@ -18,30 +20,14 @@ import {
   type UnusedField,
 } from './compose-marks';
 
-/** How often each field is requested, for the unused rows of the Compose view. */
-export type FieldUsage = {
-  /** Requests by schema coordinate, such as `Product.brand`. A field left out shows nothing. */
-  counts: Readonly<Record<string, number>>;
-  /** The time the counts cover, as it reads after "no requests in": `30d`. */
-  period: string;
-};
-
-const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
-
-export const usageLabel = (usage: FieldUsage | undefined, coordinate: string) => {
-  const count = usage?.counts[coordinate];
-  if (usage === undefined || count === undefined) return undefined;
-  if (count === 0) return `no requests in ${usage.period}`;
-  return `${compact.format(count).toLowerCase()} ${count === 1 ? 'request' : 'requests'}`;
-};
-
 export type ComposeConfig = {
   schema: GraphQLSchema;
   /** Whether the fields a selection leaves out are listed under it. */
   unusedFields: boolean;
   /** The root type an empty document offers fields from. */
   emptyRoot: RootOperation;
-  fieldUsage?: FieldUsage;
+  /** What the host says about each field, shown at the end of an unused field's row. */
+  fields?: Pick<ApiaryData, 'annotations' | 'tags'>;
   /** Called with the field to add or take out. The caret is already in its operation. */
   onToggle: (target: ComposeTarget) => void;
 };
@@ -138,15 +124,20 @@ class UnusedWidget extends WidgetType {
   readonly at: number;
   readonly indent: number;
   readonly rows: readonly UnusedField[];
-  readonly usage: readonly (string | undefined)[];
+  readonly notes: readonly (string | undefined)[];
 
-  constructor(at: number, indent: number, rows: readonly UnusedField[], usage?: FieldUsage) {
+  constructor(
+    at: number,
+    indent: number,
+    rows: readonly UnusedField[],
+    fields: ComposeConfig['fields'] = {},
+  ) {
     super();
     this.at = at;
     this.indent = indent;
     this.rows = rows;
-    this.usage = rows.map(row =>
-      row.kind === 'argument' ? 'argument' : usageLabel(usage, row.coordinate),
+    this.notes = rows.map(row =>
+      row.kind === 'argument' ? 'argument' : fieldNote(fields, row.coordinate),
     );
   }
 
@@ -160,7 +151,7 @@ class UnusedWidget extends WidgetType {
         return (
           mine !== undefined &&
           sameTarget(row.target, mine.target) &&
-          other.usage[index] === this.usage[index]
+          other.notes[index] === this.notes[index]
         );
       })
     );
@@ -186,11 +177,11 @@ class UnusedWidget extends WidgetType {
       const type = row.appendChild(document.createElement('span'));
       type.className = 'cm-apiary-compose-unused-type';
       type.textContent = field.typeLabel;
-      const usage = this.usage[index];
-      if (usage !== undefined) {
-        const requests = row.appendChild(document.createElement('span'));
-        requests.className = 'cm-apiary-compose-usage';
-        requests.textContent = usage;
+      const note = this.notes[index];
+      if (note !== undefined) {
+        const end = row.appendChild(document.createElement('span'));
+        end.className = 'cm-apiary-compose-note';
+        end.textContent = note;
       }
       row.addEventListener('mousedown', event => {
         event.preventDefault();
@@ -231,14 +222,14 @@ const build = (state: EditorState): DecorationSet | undefined => {
       // Before the unused fields that share its line: the arguments belong to the field above.
       ...marks.arguments.map(mark =>
         Decoration.widget({
-          widget: new UnusedWidget(mark.at, mark.indent, mark.rows, config.fieldUsage),
+          widget: new UnusedWidget(mark.at, mark.indent, mark.rows, config.fields),
           block: true,
           side: -2,
         }).range(mark.pos),
       ),
       ...marks.unused.map(mark =>
         Decoration.widget({
-          widget: new UnusedWidget(mark.at, mark.indent, mark.rows, config.fieldUsage),
+          widget: new UnusedWidget(mark.at, mark.indent, mark.rows, config.fields),
           block: true,
           side: -1,
         }).range(mark.pos),
@@ -354,7 +345,7 @@ const composeTheme = EditorView.baseTheme({
     marginInlineStart: '1ch',
     color: vars.text.tertiary,
   },
-  '.cm-apiary-compose-usage': {
+  '.cm-apiary-compose-note': {
     position: 'sticky',
     insetInlineEnd: 0,
     marginInlineStart: 'auto',

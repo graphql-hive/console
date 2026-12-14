@@ -1,5 +1,6 @@
 import type { StateCreator } from 'zustand/vanilla';
 import type { PreflightRunner } from '../execution/preflight';
+import type { DataSlice } from '../slices/data/types';
 import type { DocumentSlice } from '../slices/document/types';
 import type { ExecutionSlice } from '../slices/execution/types';
 import type { SchemaSlice } from '../slices/schema/types';
@@ -18,7 +19,8 @@ export type TransportAccess = {
   runPreflightScript: PreflightRunner;
 };
 
-export type AppState = DocumentSlice &
+export type AppState = DataSlice &
+  DocumentSlice &
   ExecutionSlice &
   SchemaSlice &
   SettingsSlice &

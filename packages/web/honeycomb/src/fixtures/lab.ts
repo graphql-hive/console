@@ -124,3 +124,17 @@ lab.environment.set("email", email);
 console.info("Signed in as", email);
 `,
 };
+
+/** What the host says about each field: how often it was requested in the last 30 days. */
+export const labFieldNotes = new Map([
+  ['Product.upc', { value: '48.2k requests' }],
+  ['Product.name', { value: '47.9k requests' }],
+  ['Product.price', { value: '44.0k requests' }],
+  ['Product.inStock', { value: '12.4k requests' }],
+  ['Product.brand', { value: '4.1k requests' }],
+  ['Product.reviews', { value: '9.8k requests' }],
+  ['Product.reviewCount', { value: 'no requests in 30d' }],
+  ['Query.product', { value: '52.1k requests' }],
+  ['Query.products', { value: '18.3k requests' }],
+  ['Query.search', { value: '7.6k requests' }],
+]);

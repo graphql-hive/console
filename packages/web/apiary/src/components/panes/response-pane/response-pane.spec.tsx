@@ -145,8 +145,9 @@ describe('ResponsePane', () => {
     };
     const store = storeShowing({
       response: JSON.stringify({ data: {}, extensions: { queryPlan } }),
+      data: { queryPlan: {} },
     });
-    renderWithProvider(<ResponsePane queryPlan={{}} />, { store });
+    renderWithProvider(<ResponsePane />, { store });
 
     fireEvent.click(screen.getByRole('tab', { name: 'Query plan' }));
 

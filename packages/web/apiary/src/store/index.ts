@@ -1,5 +1,11 @@
 export { createApiaryStore } from './store/create-apiary-store';
-export type { ApiaryInitialState, CreateApiaryStoreOptions } from './store/create-apiary-store';
+export type {
+  ApiaryInitialState,
+  CreateApiaryStoreOptions,
+  SeededDocument,
+  SeededRun,
+} from './store/create-apiary-store';
+export type { ApiaryData, DataSlice } from './slices/data/types';
 export { SETTINGS_STORAGE_KEY } from './store/persist-settings';
 export type { AppState } from './store/types';
 
@@ -15,6 +21,7 @@ export type { ExecutionSlice, ExecutionStatus } from './slices/execution/types';
 export type { SchemaSlice, SchemaStatus } from './slices/schema/types';
 export type {
   SettingsSlice,
+  LabView,
   ObjectFieldInsertionMode,
   RequestSettings,
 } from './slices/settings/types';

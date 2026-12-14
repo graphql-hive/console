@@ -40,9 +40,8 @@ const Framed = ({
 }) => (
   <div style={{ width: 460 }}>
     <ApiaryProvider
-      schema={schema}
-      defaultQuery={query}
-      defaultVariables={variables === undefined ? undefined : json(variables)}
+      connection={{ schema }}
+      defaults={{ query, variables: variables === undefined ? undefined : json(variables) }}
     >
       {children}
     </ApiaryProvider>

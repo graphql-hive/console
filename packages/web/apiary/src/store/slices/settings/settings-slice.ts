@@ -18,4 +18,7 @@ export const createSettingsSlice: AppSliceCreator<SettingsSlice> = set => ({
   useGetForQueries: false,
   subscriptionProtocol: 'sse',
   setRequestSettings: settings => set(settings),
+
+  view: 'browse',
+  setView: view => set({ view }),
 });

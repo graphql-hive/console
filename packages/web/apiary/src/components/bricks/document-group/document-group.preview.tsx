@@ -18,7 +18,10 @@ const query = `query ExampleQuery {
 // empty state.
 export const Example = createPreview(() => (
   <div style={{ width: 508, height: 520 }}>
-    <ApiaryProvider endpoint={LOCAL_ENDPOINT} schema={graphiqlTestSchema} defaultQuery={query}>
+    <ApiaryProvider
+      connection={{ endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema }}
+      defaults={{ query }}
+    >
       <DocumentGroup />
     </ApiaryProvider>
   </div>

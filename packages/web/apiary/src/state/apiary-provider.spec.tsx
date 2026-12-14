@@ -51,11 +51,12 @@ const renderProvider = (props: ProviderProps) => {
 describe('ApiaryProvider', () => {
   it('seeds the store from config props', () => {
     const { store } = renderProvider({
-      endpoint: 'https://api.example.com/graphql',
-      headers: { authorization: 'Bearer t' },
-      schema: schemaA,
-      defaultQuery: '{ seeded }',
-      defaultVariables: '{ id: 1 }',
+      connection: {
+        endpoint: 'https://api.example.com/graphql',
+        headers: { authorization: 'Bearer t' },
+        schema: schemaA,
+      },
+      defaults: { query: '{ seeded }', variables: '{ id: 1 }' },
       children: null,
     });
 
@@ -77,11 +78,13 @@ describe('ApiaryProvider', () => {
 
   it('follows a changed endpoint prop', () => {
     const { store, mount } = renderProvider({
-      endpoint: 'https://one.example.com/graphql',
+      connection: { endpoint: 'https://one.example.com/graphql' },
       children: null,
     });
 
-    act(() => mount({ endpoint: 'https://two.example.com/graphql', children: null }));
+    act(() =>
+      mount({ connection: { endpoint: 'https://two.example.com/graphql' }, children: null }),
+    );
 
     expect(store().getState().endpoint).toBe('https://two.example.com/graphql');
   });
@@ -92,37 +95,37 @@ describe('ApiaryProvider', () => {
   // difference and re-asserts the prop over the user's own headers.
   it('does not re-assert an unchanged headers prop over a user edit', () => {
     const { store, mount } = renderProvider({
-      headers: { a: '1' },
+      connection: { headers: { a: '1' } },
       children: null,
     });
 
     act(() => store().getState().setHeaders({ a: '1', edited: 'yes' }));
-    act(() => mount({ headers: { a: '1' }, children: null }));
+    act(() => mount({ connection: { headers: { a: '1' } }, children: null }));
 
     expect(store().getState().headers).toEqual({ a: '1', edited: 'yes' });
   });
 
   it('writes nothing when re-rendered with an equal headers object', () => {
     const { store, mount } = renderProvider({
-      headers: { a: '1' },
+      connection: { headers: { a: '1' } },
       children: null,
     });
 
     const writes: unknown[] = [];
     store().subscribe(state => writes.push(state.headers));
 
-    act(() => mount({ headers: { a: '1' }, children: null }));
+    act(() => mount({ connection: { headers: { a: '1' } }, children: null }));
 
     expect(writes).toHaveLength(0);
   });
 
   it('follows a genuinely changed headers object', () => {
     const { store, mount } = renderProvider({
-      headers: { a: '1' },
+      connection: { headers: { a: '1' } },
       children: null,
     });
 
-    act(() => mount({ headers: { a: '2' }, children: null }));
+    act(() => mount({ connection: { headers: { a: '2' } }, children: null }));
 
     expect(store().getState().headers).toEqual({ a: '2' });
   });
@@ -131,31 +134,68 @@ describe('ApiaryProvider', () => {
   // against the old implementation, so the typed edit has to happen in between.
   it('never clobbers a typed document when defaultQuery changes', () => {
     const { store, mount } = renderProvider({
-      defaultQuery: '{ first }',
+      defaults: { query: '{ first }' },
       children: null,
     });
 
     act(() => store().getState().setQuery('{ typed }'));
-    act(() => mount({ defaultQuery: '{ second }', children: null }));
+    act(() => mount({ defaults: { query: '{ second }' }, children: null }));
 
     expect(store().getState().query).toBe('{ typed }');
   });
 
   it('leaves a loaded schema alone when the prop goes undefined', () => {
-    const { store, mount } = renderProvider({ schema: schemaA, children: null });
+    const { store, mount } = renderProvider({ connection: { schema: schemaA }, children: null });
 
-    act(() => mount({ schema: undefined, children: null }));
+    act(() => mount({ connection: { schema: undefined }, children: null }));
 
     expect(store().getState().schema).toBe(schemaA);
   });
 
   it('marks a changed schema prop as connected', () => {
-    const { store, mount } = renderProvider({ schema: schemaA, children: null });
+    const { store, mount } = renderProvider({ connection: { schema: schemaA }, children: null });
 
-    act(() => mount({ schema: schemaB, children: null }));
+    act(() => mount({ connection: { schema: schemaB }, children: null }));
 
     expect(store().getState().schema).toBe(schemaB);
     expect(store().getState().schemaStatus).toBe('connected');
+  });
+
+  it('starts on the documents, run and view a host gives', () => {
+    const { store } = renderProvider({
+      defaults: {
+        documents: [{ query: '{ a }' }, { title: 'Second', query: '{ b }' }],
+        run: { response: '{"data":{"a":1}}', durationMs: 12 },
+        view: 'compose',
+        preflightEnabled: true,
+      },
+      // A stored choice would win over the seeded one.
+      setup: { persist: false },
+      children: null,
+    });
+
+    const state = store().getState();
+    expect(state.documents.map(document => document.title ?? document.query)).toEqual([
+      '{ a }',
+      'Second',
+    ]);
+    expect(state.query).toBe('{ a }');
+    expect(state.response).toBe('{"data":{"a":1}}');
+    expect(state.view).toBe('compose');
+    expect(state.preflightEnabled).toBe(true);
+  });
+
+  it('follows changed data and ignores a fresh object with the same entries', () => {
+    const collections = [{ id: 'c', name: 'C', operations: [] }];
+    const { store, mount } = renderProvider({ data: { collections }, children: null });
+
+    const writes: unknown[] = [];
+    store().subscribe(state => writes.push(state.data));
+    act(() => mount({ data: { collections }, children: null }));
+    expect(writes).toHaveLength(0);
+
+    act(() => mount({ data: { collections, permissions: { readOnly: true } }, children: null }));
+    expect(store().getState().data.permissions?.readOnly).toBe(true);
   });
 
   it('uses a provided store instead of creating one', () => {
@@ -178,15 +218,11 @@ describe('ApiaryProvider', () => {
     };
 
     const { store } = renderProvider({
-      persist: true,
-      storage,
-      storageKey: 'apiary-a',
+      setup: { persist: true, storage, storageKey: 'apiary-a' },
       children: null,
     });
     renderProvider({
-      persist: true,
-      storage,
-      storageKey: 'apiary-b',
+      setup: { persist: true, storage, storageKey: 'apiary-b' },
       children: null,
     });
 

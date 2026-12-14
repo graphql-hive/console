@@ -1,6 +1,6 @@
 import { buildSchema } from 'graphql';
 import { describe, expect, it, vi } from 'vitest';
-import { composeExtension, usageLabel } from './compose';
+import { composeExtension } from './compose';
 import { createEditorView } from './setup';
 
 const schema = buildSchema(`
@@ -13,20 +13,6 @@ const query = `query {
     upc
   }
 }`;
-
-describe('usageLabel', () => {
-  it('words a count, a zero and a field the host has no count for', () => {
-    const usage = {
-      period: '30d',
-      counts: { 'Product.brand': 4100, 'Product.name': 0, 'Query.a': 1 },
-    };
-
-    expect(usageLabel(usage, 'Product.brand')).toBe('4.1k requests');
-    expect(usageLabel(usage, 'Product.name')).toBe('no requests in 30d');
-    expect(usageLabel(usage, 'Query.a')).toBe('1 request');
-    expect(usageLabel(usage, 'Product.upc')).toBeUndefined();
-  });
-});
 
 describe('composeExtension', () => {
   it('draws a box per field and asks to toggle the one that is clicked, in its operation', () => {
@@ -43,7 +29,10 @@ describe('composeExtension', () => {
         schema,
         unusedFields: true,
         emptyRoot: 'query',
-        fieldUsage: { period: '30d', counts: { 'Product.brand': 4100 } },
+        fields: {
+          annotations: new Map([['Product.brand', { value: '4.1k requests' }]]),
+          tags: new Map([['Product.brand', { label: 'Payments' }]]),
+        },
         onToggle,
       }),
     });
@@ -53,7 +42,7 @@ describe('composeExtension', () => {
     // The two unused fields of Product take lines 4 and 5, so the brace under them is line 6.
     expect(view.dom.querySelector('.cm-apiary-compose-numbers')?.textContent).toBe('45');
     expect(view.dom.querySelector('[aria-label="brand"]')?.textContent).toBe(
-      'brandString4.1k requests',
+      'brandStringPayments · 4.1k requests',
     );
 
     view.dom

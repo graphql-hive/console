@@ -284,19 +284,13 @@ const ResponseHeaders = ({ exchange }: { exchange: HttpExchange }) => {
   );
 };
 
-export type ResponsePaneProps = {
-  /**
-   * Adds the Query plan tab, for a target whose gateway can send its plan with the response.
-   * `help` is where to read how to turn that on.
-   */
-  queryPlan?: { help?: LinkAction };
-};
-
 /**
  * The response to the last run. The head holds the views as icon tabs, then the state and timing
  * of the run; under it is the response as tables or as JSON, or a short message when there is none.
+ * The Query plan tab is there when the host's `data.queryPlan` says the gateway can send one.
  */
-export const ResponsePane = ({ queryPlan }: ResponsePaneProps = {}) => {
+export const ResponsePane = () => {
+  const { queryPlan } = useAppStore.use.data();
   const response = useAppStore.use.response();
   const status = useAppStore.use.status();
   const error = useAppStore.use.error();

@@ -1,12 +1,15 @@
 import { persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 import { runPreflightInWorker, type PreflightRunner } from '../execution/preflight';
+import { createDataSlice } from '../slices/data/data-slice';
+import type { ApiaryData } from '../slices/data/types';
 import { createDocumentSlice } from '../slices/document/document-slice';
+import type { OpenDocument } from '../slices/document/types';
 import { createExecutionSlice } from '../slices/execution/execution-slice';
 import { createSchemaSlice } from '../slices/schema/schema-slice';
 import { createSettingsSlice } from '../slices/settings/settings-slice';
 import { createTransport } from '../transport/transport';
-import type { Transport, TransportFactory } from '../transport/types';
+import type { HttpExchange, Transport, TransportFactory } from '../transport/types';
 import { readStoredDocuments, writeDocumentsOnChange } from './persist-documents';
 import {
   createMemoryStorage,
@@ -15,13 +18,18 @@ import {
 } from './persist-settings';
 import type { AppState } from './types';
 
+/** An operation open as a tab when Apiary starts. */
+export type SeededDocument = { title?: string; query: string; variables?: string };
+
+/** A run that has already finished when Apiary starts, shown in the response pane. */
+export type SeededRun = { response: string; durationMs?: number; exchange?: HttpExchange };
+
 /**
  * State a host can seed at creation.
  *
- * Excludes anything the app owns rather than the host. `status`, `response` and
- * `error` are outputs. `cursor` and `operationName` look like config but the
- * editor overwrites both on mount, since createEditorView fires its selection
- * and active-operation callbacks while constructing the view.
+ * Excludes anything the app owns rather than the host. `status` and `error` are outputs.
+ * `cursor` and `operationName` look like config but the editor overwrites both on mount, since
+ * createEditorView fires its selection and active-operation callbacks while constructing the view.
  */
 export type ApiaryInitialState = Partial<
   Pick<
@@ -34,8 +42,16 @@ export type ApiaryInitialState = Partial<
     | 'objectFieldInsertionMode'
     | 'showFieldTypes'
     | 'preflightScript'
+    | 'preflightEnabled'
+    | 'environment'
+    | 'view'
   >
->;
+> & {
+  /** The tabs open at the start, the first one on screen. Takes the place of `query` and `variables`. */
+  documents?: readonly SeededDocument[];
+  /** The response of the document on screen. */
+  run?: SeededRun;
+};
 
 export type CreateApiaryStoreOptions = PersistSettingsOptions & {
   /**
@@ -49,6 +65,8 @@ export type CreateApiaryStoreOptions = PersistSettingsOptions & {
    * Persisted settings still win, since hydration merges over this.
    */
   initialState?: ApiaryInitialState;
+  /** What the host knows about the API, for any brick to show. */
+  data?: ApiaryData;
   /**
    * Give a key to keep the open documents between visits; without one they are not stored. Its own
    * key, so clearing preferences leaves the documents alone and a host can keep a set per target.
@@ -69,6 +87,23 @@ export type CreateApiaryStoreOptions = PersistSettingsOptions & {
 // clobber the slice defaults. Entries are widened to unknown because the
 // optional-property types claim a value can never be undefined, which is true
 // of the type and not of the object.
+const seededDocuments = (documents: readonly SeededDocument[]) => {
+  const open: OpenDocument[] = documents.map((document, index) => ({
+    id: `document-${index + 1}`,
+    title: document.title,
+    query: document.query,
+    variables: document.variables ?? '',
+    cursor: 0,
+    response: '',
+  }));
+  return {
+    documents: open,
+    activeDocumentId: open[0]?.id,
+    query: open[0]?.query ?? '',
+    variables: open[0]?.variables ?? '',
+  };
+};
+
 const definedOnly = (seed: ApiaryInitialState): ApiaryInitialState =>
   Object.fromEntries(
     Object.entries(seed as Record<string, unknown>).filter(([, value]) => value !== undefined),
@@ -84,6 +119,7 @@ export const createApiaryStore = ({
   storageKey,
   documentsStorageKey,
   initialState,
+  data,
   transport,
   fetch,
   preflightRunner,
@@ -96,9 +132,10 @@ export const createApiaryStore = ({
   const store = createStore<AppState>()(
     persist(
       (set, get, api) => {
-        const seed = definedOnly(initialState ?? {});
+        const { documents, run, ...seed } = definedOnly(initialState ?? {});
 
         return {
+          ...createDataSlice(set, get, api),
           ...createDocumentSlice(set, get, api),
           ...createExecutionSlice(set, get, api),
           ...createSchemaSlice(set, get, api),
@@ -128,6 +165,11 @@ export const createApiaryStore = ({
           runPreflightScript: preflightRunner ?? runPreflightInWorker,
 
           ...seed,
+          ...(documents?.length ? seededDocuments(documents) : {}),
+          ...(run
+            ? { response: run.response, durationMs: run.durationMs, exchange: run.exchange }
+            : {}),
+          ...(data ? { data } : {}),
           // A seeded schema is loaded by definition, so the connection bar
           // should not read "not connected" beside a working editor.
           ...(seed.schema ? { schemaStatus: 'connected' as const } : {}),

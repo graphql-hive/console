@@ -24,12 +24,9 @@ const TAB_TYPES = ['query', 'mutation', 'subscription'] as const;
 const asTabType = (value: string | null | undefined): TabType =>
   TAB_TYPES.includes(value as TabType) ? (value as TabType) : 'query';
 
-export type SchemaTreeProps = {
-  /** Browse only: fields cannot be inserted into the document. */
-  readOnly?: boolean;
-};
-
-export const SchemaTree = ({ readOnly = false }: SchemaTreeProps) => {
+/** The schema as a tree of fields. Ticking one adds it unless `data.permissions.readOnly` is set. */
+export const SchemaTree = () => {
+  const readOnly = useAppStore.use.data().permissions?.readOnly === true;
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [searching, setSearching] = useState(false);
   const toggleField = useAppStore.use.toggleField();

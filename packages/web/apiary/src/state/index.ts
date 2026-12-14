@@ -1,5 +1,10 @@
 export { ApiaryProvider } from './apiary-provider';
-export type { ApiaryProviderProps } from './apiary-provider';
+export type {
+  ApiaryConnection,
+  ApiaryDefaults,
+  ApiaryProviderProps,
+  ApiarySetup,
+} from './apiary-provider';
 export type { Notify } from './notify-context';
 export { ApiaryStoreContext, useApiaryStore } from './apiary-store-context';
 export { useAppStore } from './use-app-store';
@@ -12,7 +17,11 @@ export type { UseOperationOptions, UseOperationResult } from './use-operation';
 // has to depend on the state package directly.
 export { LOCAL_ENDPOINT } from '../store';
 export type {
+  ApiaryData,
   ApiaryInitialState,
+  LabView,
+  SeededDocument,
+  SeededRun,
   AppState,
   CreateTransportOptions,
   ExecutionResult,

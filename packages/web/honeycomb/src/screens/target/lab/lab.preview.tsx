@@ -1,10 +1,17 @@
-import { useMemo, useState, type ReactElement } from 'react';
+import { useMemo, type ReactElement } from 'react';
 import { buildSchema } from 'graphql';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { LabBar, Workspace, type LabView } from '@graphql-hive/apiary/components';
 import { ApiaryProvider, LOCAL_ENDPOINT } from '@graphql-hive/apiary/state';
 import { PageFull } from '../../../components/layouts/page/page';
-import { labCollections, labQuery, labSdl, labText, labVariables } from '../../../fixtures/lab';
+import {
+  labCollections,
+  labFieldNotes,
+  labQuery,
+  labSdl,
+  labText,
+  labVariables,
+} from '../../../fixtures/lab';
 import { FixtureShell } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Lab';
@@ -28,65 +35,64 @@ type Props = {
   queryPlan?: boolean;
 };
 
-/** The page inside the provider: the bar in the layout's bar, the workspace filling the rest. */
-function LabPage({ view: start, role, endpoint, preflight, queryPlan }: Props): ReactElement {
-  const [view, setView] = useState<LabView>(start);
-  const viewOnly = role === 'view only';
-  const script = preflight ? { sharedWith: labText.preflightSharedWith } : undefined;
-
-  return (
-    <FixtureShell scope="target" startOn={{ section: 'Lab' }}>
-      {({ toolbar }) => (
-        <PageFull
-          toolbar={toolbar}
-          bar={
-            <LabBar
-              view={view}
-              onViewChange={setView}
-              mode={{ liveDisabled: endpoint !== 'endpoint' }}
-              preflight={preflight}
-            />
-          }
-        >
-          <Workspace
-            view={view}
-            readOnly={viewOnly}
-            queryPlan={
-              queryPlan ? { help: { label: 'How to send query plans', href: '#' } } : undefined
-            }
-            preflight={script}
-            operations={{ collections: labCollections, collectionsReadOnly: viewOnly }}
-            note={viewOnly ? labText.viewOnly : undefined}
-            save={
-              viewOnly
-                ? undefined
-                : {
-                    collections: labCollections.map(({ id, name }) => ({ id, name })),
-                    note: labText.saveNote,
-                    onSave: () => undefined,
-                  }
-            }
-          />
-        </PageFull>
-      )}
-    </FixtureShell>
-  );
-}
-
-/** The screen with its own Apiary store, which a route would create once per target. */
-export function Lab(props: Props): ReactElement {
+/**
+ * The screen with its own Apiary store, which a route would create once per target. The bar and
+ * the workspace read the view, collections, save and permissions from the provider.
+ */
+export function Lab({
+  view,
+  role,
+  endpoint,
+  schema: published,
+  preflight,
+  queryPlan,
+}: Props): ReactElement {
   const schema = useMemo(() => buildSchema(labSdl), []);
+  const viewOnly = role === 'view only';
+
   return (
     <ApiaryProvider
-      persist={false}
       // Nothing is sent from a preview: runs are answered in the browser from the schema.
-      endpoint={props.endpoint === 'endpoint' ? LOCAL_ENDPOINT : ''}
-      schema={props.schema === 'loaded' ? schema : undefined}
-      defaultQuery={labQuery}
-      defaultVariables={labVariables}
-      defaultPreflightScript={props.preflight ? labText.preflightScript : undefined}
+      connection={{
+        endpoint: endpoint === 'endpoint' ? LOCAL_ENDPOINT : '',
+        schema: published === 'loaded' ? schema : undefined,
+      }}
+      defaults={{
+        query: labQuery,
+        variables: labVariables,
+        view,
+        preflightScript: preflight ? labText.preflightScript : undefined,
+      }}
+      data={{
+        annotations: labFieldNotes,
+        collections: labCollections,
+        save: viewOnly
+          ? undefined
+          : {
+              collections: labCollections.map(({ id, name }) => ({ id, name })),
+              note: labText.saveNote,
+              onSave: () => undefined,
+            },
+        preflight: preflight ? { sharedWith: labText.preflightSharedWith } : undefined,
+        queryPlan: queryPlan
+          ? { help: { label: 'How to send query plans', href: '#' } }
+          : undefined,
+        permissions: {
+          readOnly: viewOnly,
+          collectionsReadOnly: viewOnly,
+          liveDisabled: endpoint !== 'endpoint',
+          note: viewOnly ? labText.viewOnly : undefined,
+        },
+      }}
+      setup={{ persist: false }}
     >
-      <LabPage {...props} />
+      <FixtureShell scope="target" startOn={{ section: 'Lab' }}>
+        {({ toolbar }) => (
+          <PageFull toolbar={toolbar} bar={<LabBar mode />}>
+            <Workspace />
+          </PageFull>
+        )}
+      </FixtureShell>
     </ApiaryProvider>
   );
 }

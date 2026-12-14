@@ -18,10 +18,8 @@ const query = `query ExampleQuery($first: Int = 3) {
 const Framed = ({ endpoint, children }: { endpoint: string; children: ReactNode }) => (
   <div style={{ width: 506, height: 520 }}>
     <ApiaryProvider
-      endpoint={endpoint}
-      schema={graphiqlTestSchema}
-      defaultQuery={query}
-      defaultVariables={'{\n  "first": 2\n}'}
+      connection={{ endpoint, schema: graphiqlTestSchema }}
+      defaults={{ query, variables: '{\n  "first": 2\n}' }}
     >
       {children}
     </ApiaryProvider>
@@ -59,11 +57,12 @@ export const RequiredVariable = createPreview({
   render: () => (
     <div style={{ width: 506, height: 520 }}>
       <ApiaryProvider
-        endpoint={LOCAL_ENDPOINT}
-        schema={graphiqlTestSchema}
-        defaultQuery={needsVariable}
-        defaultVariables={'{\n  "first": 2\n}'}
-        headers={{ authorization: 'Bearer token', 'x-client': 'lab' }}
+        connection={{
+          endpoint: LOCAL_ENDPOINT,
+          schema: graphiqlTestSchema,
+          headers: { authorization: 'Bearer token', 'x-client': 'lab' },
+        }}
+        defaults={{ query: needsVariable, variables: '{\n  "first": 2\n}' }}
       >
         <DocumentPane />
       </ApiaryProvider>
@@ -91,17 +90,21 @@ const later = <T,>(answer: () => T) =>
 
 const Saving = ({ width, fails = false }: { width: number; fails?: boolean }) => (
   <div style={{ width, height: 520 }}>
-    <ApiaryProvider endpoint={LOCAL_ENDPOINT} schema={graphiqlTestSchema} defaultQuery={query}>
-      <DocumentPane
-        save={{
+    <ApiaryProvider
+      connection={{ endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema }}
+      defaults={{ query }}
+      data={{
+        save: {
           collections,
           note: 'Everyone who can open this target sees the collection.',
           onSave: () =>
             later(() => {
               if (fails) throw new Error('The host could not save.');
             }),
-        }}
-      />
+        },
+      }}
+    >
+      <DocumentPane />
     </ApiaryProvider>
   </div>
 );
@@ -127,8 +130,14 @@ export const ViewOnly = createPreview({
   label: 'View only',
   render: () => (
     <div style={{ width: 506, height: 520 }}>
-      <ApiaryProvider endpoint={LOCAL_ENDPOINT} schema={graphiqlTestSchema} defaultQuery={query}>
-        <DocumentPane note="You can run this operation. Your role cannot save changes to it." />
+      <ApiaryProvider
+        connection={{ endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema }}
+        defaults={{ query }}
+        data={{
+          permissions: { note: 'You can run this operation. Your role cannot save changes to it.' },
+        }}
+      >
+        <DocumentPane />
       </ApiaryProvider>
     </div>
   ),

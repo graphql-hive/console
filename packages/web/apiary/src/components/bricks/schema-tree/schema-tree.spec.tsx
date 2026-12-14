@@ -256,11 +256,11 @@ describe('SchemaTree', () => {
 
   describe('readOnly', () => {
     const renderReadOnly = () =>
-      renderWithProvider(<SchemaTree readOnly />, {
-        store: createTestStore({
-          schema: deepTestSchema,
-          showFieldTypes: false,
-        }),
+      renderWithProvider(<SchemaTree />, {
+        store: createTestStore(
+          { schema: deepTestSchema, showFieldTypes: false },
+          { data: { permissions: { readOnly: true } } },
+        ),
       });
 
     it('shows field names as text, not insert buttons', () => {

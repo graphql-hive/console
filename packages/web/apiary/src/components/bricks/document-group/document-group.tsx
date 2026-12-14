@@ -8,8 +8,8 @@ import { DocumentPane, type DocumentPaneProps } from '../../panes/document-pane/
 import { useSaveDocument } from '../../panes/document-pane/save-control';
 import { EnvVariablesEditor } from '../env-variables-editor/env-variables-editor';
 import { firstOperationName } from '../operations-list/document-operations';
-import { OperationsList, type OperationsListProps } from '../operations-list/operations-list';
-import { PreflightEditor, type PreflightEditorProps } from '../preflight-editor/preflight-editor';
+import { OperationsList } from '../operations-list/operations-list';
+import { PreflightEditor } from '../preflight-editor/preflight-editor';
 import { documentGroupStyles } from './document-group.css';
 
 /**
@@ -20,23 +20,16 @@ import { documentGroupStyles } from './document-group.css';
 const ENVIRONMENT_TAB = 'apiary:env-variables';
 const PREFLIGHT_TAB = 'apiary:preflight-script';
 
-export type DocumentGroupProps = Pick<
-  DocumentPaneProps,
-  'compose' | 'fieldUsage' | 'noSchema' | 'save' | 'note'
-> & {
-  /** How the preflight script is shown when it is open as a tab. */
-  preflight?: PreflightEditorProps;
-  /** Compose: the collections the operation picker lists. */
-  operations?: Pick<OperationsListProps, 'collections' | 'collectionsReadOnly'>;
-};
+export type DocumentGroupProps = Pick<DocumentPaneProps, 'compose' | 'noSchema'>;
 
-export const DocumentGroup = ({ preflight, operations, ...pane }: DocumentGroupProps) => {
+export const DocumentGroup = (pane: DocumentGroupProps) => {
+  const { save } = useAppStore.use.data();
   const documents = useAppStore.use.documents();
   const activeId = useAppStore.use.activeDocumentId();
   const activeQuery = useAppStore.use.query();
   const activeVariables = useAppStore.use.variables();
   const activeSavedCopy = useAppStore.use.savedCopy();
-  const saveDocument = useSaveDocument(pane.save);
+  const saveDocument = useSaveDocument(save);
   const openDocument = useAppStore.use.openDocument();
   const selectDocument = useAppStore.use.selectDocument();
   const closeDocument = useAppStore.use.closeDocument();
@@ -76,7 +69,7 @@ export const DocumentGroup = ({ preflight, operations, ...pane }: DocumentGroupP
       title: document.title ?? firstOperationName(live.query) ?? 'Untitled',
       savedIn: live.savedCopy?.collectionId,
       // Where nothing can be saved there is nothing to lose track of.
-      unsaved: pane.save !== undefined && isUnsaved(live),
+      unsaved: save !== undefined && isUnsaved(live),
     };
   });
 
@@ -160,7 +153,7 @@ export const DocumentGroup = ({ preflight, operations, ...pane }: DocumentGroupP
                 onOpenChange: setPicking,
                 content: (
                   <div {...scope} className={documentGroupStyles.picker}>
-                    <OperationsList {...operations} floating onPick={() => setPicking(false)} />
+                    <OperationsList floating onPick={() => setPicking(false)} />
                   </div>
                 ),
               }
@@ -180,7 +173,7 @@ export const DocumentGroup = ({ preflight, operations, ...pane }: DocumentGroupP
         {shown === ENVIRONMENT_TAB ? (
           <EnvVariablesEditor />
         ) : shown === PREFLIGHT_TAB ? (
-          <PreflightEditor {...preflight} />
+          <PreflightEditor />
         ) : activeId === undefined ? (
           <div className={documentGroupStyles.empty}>
             <div className={documentGroupStyles.emptyTitle}>No operation open</div>

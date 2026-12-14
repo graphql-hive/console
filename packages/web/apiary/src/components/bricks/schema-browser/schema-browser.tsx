@@ -2,6 +2,7 @@ import { Fragment, useMemo, useState } from 'react';
 import { Checkbox, Icon, SectionHead } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
+import { fieldNote } from '../../../store/slices/data/field-note';
 import { computePresentPaths } from '../schema-tree/utils/present-paths';
 import {
   browseRoots,
@@ -13,11 +14,6 @@ import {
   type BrowseRoot,
 } from './browse-schema';
 import { schemaBrowserStyles as styles } from './schema-browser.css';
-
-export type SchemaBrowserProps = {
-  /** Browse only: fields cannot be added to the document. */
-  readOnly?: boolean;
-};
 
 type Crumb = { label: string; path: BrowsePath | undefined };
 
@@ -42,9 +38,11 @@ type BrowseEntryItemProps = {
   /** Left out when the entry cannot be added: an enum value, a union member, or a read-only browser. */
   check?: { checked: boolean; onToggle: () => void };
   onOpen?: () => void;
+  /** What the host says about the field, at the end of its first line. */
+  note?: string;
 };
 
-const BrowseEntryItem = ({ entry, check, onOpen }: BrowseEntryItemProps) => (
+const BrowseEntryItem = ({ entry, check, onOpen, note }: BrowseEntryItemProps) => (
   <div className={styles.row}>
     {check ? (
       <div className={styles.rowCheck}>
@@ -70,6 +68,7 @@ const BrowseEntryItem = ({ entry, check, onOpen }: BrowseEntryItemProps) => (
         ) : (
           <span className={styles.rowName}>{entry.signature}</span>
         )}
+        {note ? <span className={styles.rowNote}>{note}</span> : null}
       </div>
       {entry.description ? <div className={styles.rowDescription}>{entry.description}</div> : null}
     </div>
@@ -78,9 +77,12 @@ const BrowseEntryItem = ({ entry, check, onOpen }: BrowseEntryItemProps) => (
 
 /**
  * The schema one type at a time: where you are as a path, what the type is, and its fields with
- * their descriptions. A field's type opens that type; its checkbox adds it to the operation.
+ * their descriptions. A field's type opens that type; its checkbox adds it to the operation unless
+ * the host's `data.permissions.readOnly` says fields cannot be added.
  */
-export const SchemaBrowser = ({ readOnly = false }: SchemaBrowserProps) => {
+export const SchemaBrowser = () => {
+  const { permissions, annotations, tags } = useAppStore.use.data();
+  const readOnly = permissions?.readOnly === true;
   const schema = useAppStore.use.schema();
   const query = useAppStore.use.query();
   const cursor = useAppStore.use.cursor();
@@ -190,6 +192,11 @@ export const SchemaBrowser = ({ readOnly = false }: SchemaBrowserProps) => {
                       : undefined
                   }
                   onOpen={entry.field ? () => setPath({ ...at, fields }) : undefined}
+                  note={
+                    entry.field
+                      ? fieldNote({ annotations, tags }, `${view.name}.${entry.name}`)
+                      : undefined
+                  }
                 />
               );
             })}

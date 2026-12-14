@@ -8,6 +8,13 @@ import type { SubscriptionProtocol } from '../../transport/types';
  */
 export type ObjectFieldInsertionMode = 'typename' | 'bare';
 
+/**
+ * How Lab shows the schema beside the documents: `browse` goes one type at a time with
+ * descriptions, `classic` is the field tree, and `compose` has no panel because the fields are
+ * ticked inside the document.
+ */
+export type LabView = 'browse' | 'compose' | 'classic';
+
 /** The request options a person keeps for themselves, saved together from Lab settings. */
 export type RequestSettings = {
   /** Whether cookies are sent with each request. */
@@ -46,4 +53,8 @@ export type SettingsSlice = {
   toggleShowFieldTypes: () => void;
 
   setRequestSettings: (settings: RequestSettings) => void;
+
+  /** The view Lab is in. Not kept between visits: a host opens Lab where it chooses. */
+  view: LabView;
+  setView: (view: LabView) => void;
 } & RequestSettings;

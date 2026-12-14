@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { graphiqlTestSchema } from '../../../shared';
-import { ApiaryProvider } from '../../../state';
+import { ApiaryProvider, type ApiaryData } from '../../../state';
 import { LOCAL_ENDPOINT } from '../../../store';
 import { Workspace } from './workspace';
 
@@ -23,16 +23,18 @@ query SecondQuery {
 const Framed = ({
   children,
   documentsStorageKey,
+  data,
 }: {
   children: ReactNode;
   documentsStorageKey?: string;
+  data?: ApiaryData;
 }) => (
   <div style={{ height: 640, width: '100%' }}>
     <ApiaryProvider
-      endpoint={LOCAL_ENDPOINT}
-      schema={graphiqlTestSchema}
-      defaultQuery={query}
-      documentsStorageKey={documentsStorageKey}
+      connection={{ endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema }}
+      defaults={{ query }}
+      data={data}
+      setup={{ documentsStorageKey }}
     >
       {children}
     </ApiaryProvider>
@@ -60,8 +62,8 @@ export const Compose = createPreview(() => (
 export const ViewOnly = createPreview({
   label: 'View only',
   render: () => (
-    <Framed>
-      <Workspace view="browse" readOnly />
+    <Framed data={{ permissions: { readOnly: true } }}>
+      <Workspace view="browse" />
     </Framed>
   ),
 });

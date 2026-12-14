@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { graphiqlTestSchema } from '../../../shared';
-import { ApiaryProvider } from '../../../state';
+import { ApiaryProvider, type ApiaryData } from '../../../state';
 import { createApiaryStore, LOCAL_ENDPOINT } from '../../../store';
 import { DocumentPane } from './document-pane';
 
@@ -15,13 +15,20 @@ const query = `query ExampleQuery($first: Int = 3) {
 }
 `;
 
-const Framed = ({ endpoint, children }: { endpoint: string; children: ReactNode }) => (
+const Framed = ({
+  endpoint,
+  data,
+  children,
+}: {
+  endpoint: string;
+  data?: ApiaryData;
+  children: ReactNode;
+}) => (
   <div style={{ width: 506, height: 520 }}>
     <ApiaryProvider
-      endpoint={endpoint}
-      schema={graphiqlTestSchema}
-      defaultQuery={query}
-      defaultVariables={'{\n  "first": 2\n}'}
+      connection={{ endpoint, schema: graphiqlTestSchema }}
+      defaults={{ query, variables: '{\n  "first": 2\n}' }}
+      data={data}
     >
       {children}
     </ApiaryProvider>
@@ -51,9 +58,8 @@ export const Arguments = createPreview({
   render: () => (
     <div style={{ width: 506, height: 520 }}>
       <ApiaryProvider
-        endpoint={LOCAL_ENDPOINT}
-        schema={graphiqlTestSchema}
-        defaultQuery={withArguments}
+        connection={{ endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema }}
+        defaults={{ query: withArguments }}
       >
         <DocumentPane compose />
       </ApiaryProvider>
@@ -61,24 +67,24 @@ export const Arguments = createPreview({
   ),
 });
 
-// The counts a host passes in: fields the operation leaves out show how often they are requested.
-export const WithUsage = createPreview({
-  label: 'With usage',
+// What a host says about each field, here how often it is requested, ends the unused field's row.
+export const WithFieldNotes = createPreview({
+  label: 'With field notes',
   render: () => (
-    <Framed endpoint={LOCAL_ENDPOINT}>
-      <DocumentPane
-        compose
-        fieldUsage={{
-          period: '30d',
-          counts: {
-            'Test.person': 4100,
-            'Test.image': 18_600,
-            'Test.union': 1,
-            'Test.deprecatedField': 0,
-            'Test.longDescriptionType': 2200,
-          },
-        }}
-      />
+    <Framed
+      endpoint={LOCAL_ENDPOINT}
+      data={{
+        annotations: new Map([
+          ['Test.person', { value: '4.1k requests' }],
+          ['Test.image', { value: '18.6k requests' }],
+          ['Test.union', { value: '1 request' }],
+          ['Test.deprecatedField', { value: 'no requests in 30d' }],
+          ['Test.longDescriptionType', { value: '2.2k requests' }],
+        ]),
+        tags: new Map([['Test.person', { label: 'Accounts' }]]),
+      }}
+    >
+      <DocumentPane compose />
     </Framed>
   ),
 });
@@ -87,7 +93,7 @@ export const NoSchema = createPreview({
   label: 'No schema',
   render: () => (
     <div style={{ width: 506, height: 520 }}>
-      <ApiaryProvider endpoint="https://example.com/graphql" defaultQuery={query}>
+      <ApiaryProvider connection={{ endpoint: 'https://example.com/graphql' }} defaults={{ query }}>
         <DocumentPane compose />
       </ApiaryProvider>
     </div>
@@ -98,7 +104,7 @@ export const NoSchemaHostMessage = createPreview({
   label: "No schema, the host's message",
   render: () => (
     <div style={{ width: 506, height: 520 }}>
-      <ApiaryProvider endpoint="https://example.com/graphql" defaultQuery={query}>
+      <ApiaryProvider connection={{ endpoint: 'https://example.com/graphql' }} defaults={{ query }}>
         <DocumentPane
           compose
           noSchema={{

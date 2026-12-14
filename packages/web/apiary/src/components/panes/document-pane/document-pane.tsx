@@ -20,7 +20,7 @@ import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { isUnsaved, LOCAL_ENDPOINT, parseVariables } from '../../../store';
 import { scope } from '../../../theme/scope';
-import { composeExtension, type FieldUsage } from '../../bricks/editor/codemirror/compose';
+import { composeExtension } from '../../bricks/editor/codemirror/compose';
 import type { ComposeTarget, RootOperation } from '../../bricks/editor/codemirror/compose-marks';
 import { Editor } from '../../bricks/editor/editor';
 import { useOperationExtensions } from '../../bricks/editor/hooks/use-operation-extensions';
@@ -31,7 +31,7 @@ import { isNested, operationVariables } from '../../bricks/variables-form/variab
 import { VariablesForm } from '../../bricks/variables-form/variables-form';
 import { useCopy } from '../copy-text';
 import { curlCommand } from './curl-command';
-import { SaveControl, SaveForm, useSaveDocument, type DocumentSave } from './save-control';
+import { SaveControl, SaveForm, useSaveDocument } from './save-control';
 import { documentPaneStyles } from './document-pane.css';
 
 const NARROW_PX = 480;
@@ -95,28 +95,19 @@ export type DocumentPaneProps = {
    * are listed under it with empty boxes, so an operation can be built by ticking. Needs a schema.
    */
   compose?: boolean;
-  /** Compose: how often each unused field is requested, shown at the end of its row. */
-  fieldUsage?: FieldUsage;
   /** Compose: what to say when there is no schema, in the host's words. */
   noSchema?: { title: string; body: string; link?: LinkAction };
-  /** Adds Save before Run. Leave it out where documents cannot be saved. */
-  save?: DocumentSave;
-  /** A line under the controls, such as why a role that can run the document cannot save it. */
-  note?: string;
 };
 
 /**
  * The operation document: a row of controls (Variables, Headers, More and Run) over the editor.
  * A new document is saved from More, under Save to collection; a saved one gets Save before Run.
- * Variables and headers open from their chips, which show how many are set.
+ * Variables and headers open from their chips, which show how many are set. Save, the note under
+ * the controls and what Compose says about each field come from the host's `data`.
  */
-export const DocumentPane = ({
-  compose = false,
-  fieldUsage,
-  noSchema,
-  save,
-  note,
-}: DocumentPaneProps) => {
+export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) => {
+  const { save, permissions, annotations, tags } = useAppStore.use.data();
+  const note = permissions?.note;
   const schema = useAppStore.use.schema();
   const schemaStatus = useAppStore.use.schemaStatus();
   const documentId = useAppStore.use.activeDocumentId();
@@ -208,11 +199,11 @@ export const DocumentPane = ({
             schema,
             unusedFields,
             emptyRoot,
-            fieldUsage,
+            fields: { annotations, tags },
             onToggle: (target: ComposeTarget) => latestToggle.current(target),
           })
         : [],
-    [composing, schema, unusedFields, emptyRoot, fieldUsage],
+    [composing, schema, unusedFields, emptyRoot, annotations, tags],
   );
   const extensions = useMemo(() => [operation, runKey, composed], [operation, runKey, composed]);
 

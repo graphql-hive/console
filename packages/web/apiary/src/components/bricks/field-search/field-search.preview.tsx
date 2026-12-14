@@ -18,7 +18,7 @@ const query = `query ExampleQuery {
 export const InAnOperation = createPreview({
   label: 'In an operation',
   render: () => (
-    <ApiaryProvider schema={graphiqlTestSchema} defaultQuery={query}>
+    <ApiaryProvider connection={{ schema: graphiqlTestSchema }} defaults={{ query }}>
       <FieldSearch />
     </ApiaryProvider>
   ),
