@@ -23,11 +23,6 @@ export const operationsListStyles = {
     'operations-list-groups',
   ),
 
-  end: style(
-    { ...typography.help, flex: 'none', marginInlineStart: 'auto', color: vars.text.tertiary },
-    'operations-list-end',
-  ),
-
   foot: style(
     {
       ...typography.help,
@@ -61,46 +56,6 @@ export const operationsListStyles = {
       marginInline: `calc(${vars.space[2]} - ${vars.space[2.5]})`,
     },
     'operations-list-section',
-  ),
-
-  row: style(
-    {
-      appearance: 'none',
-      display: 'flex',
-      alignItems: 'center',
-      gap: vars.space[2],
-      width: '100%',
-      minHeight: '1.75rem',
-      margin: 0,
-      padding: `${vars.space[1.5]} ${vars.space[2]}`,
-      border: 'none',
-      borderRadius: vars.radius.sm,
-      background: 'none',
-      textAlign: 'left',
-      cursor: 'pointer',
-      selectors: {
-        '&:hover': { background: vars.fill.neutral },
-        '&:focus-visible': { outline: `2px solid ${vars.focus.ring}`, outlineOffset: -2 },
-      },
-    },
-    'operations-list-row',
-  ),
-
-  name: style(
-    {
-      ...typography.codeSmall,
-      minWidth: 0,
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      color: vars.text.primary,
-    },
-    'operations-list-name',
-  ),
-
-  kind: style(
-    { ...typography.help, flex: 'none', color: vars.text.tertiary },
-    'operations-list-kind',
   ),
 
   message: style(

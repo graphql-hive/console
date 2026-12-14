@@ -1,7 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Card, RowContent, rowElement, type LinkAction } from '@graphql-hive/honeycomb-primitives';
-import type { ActivityEntry, ActivityGroup } from '../../navigation/activity-panel/activity-panel';
-import { AttentionList, type AttentionEntry } from '../attention-list/attention-list';
+import { Card, rowElement, type LinkAction } from '@graphql-hive/honeycomb-primitives';
+import {
+  ActivityEntryContent,
+  type ActivityEntry,
+  type ActivityGroup,
+} from '../../navigation/activity-panel/activity-panel';
+import { ActionList, type ActionEntry } from '../action-list/action-list';
 import { BlockMessage } from '../block-message/block-message';
 import { Block } from '../block/block';
 import { BlockSkeleton } from '../block/block-skeleton';
@@ -26,7 +30,7 @@ export type ActivityFeedProps = {
    * What needs the person, most urgent first. Leave it out to drop the block, as a filter for one
    * kind of entry does; pass none for the block's own message.
    */
-  attention?: readonly AttentionEntry[];
+  attention?: readonly ActionEntry[];
   /** The log, newest first, one group per day. A day with no entries is left out. */
   groups: readonly ActivityGroup[];
   /** In place of the days when the kind the page is filtered to is turned off. */
@@ -36,25 +40,14 @@ export type ActivityFeedProps = {
   labels: ActivityFeedLabels;
 };
 
-function ActivityFeedItem({
-  id: _,
-  icon,
-  title,
-  subtitle,
-  time,
-  status,
-  unseen,
-  ...link
-}: ActivityEntry): ReactElement {
+function ActivityFeedItem(entry: ActivityEntry): ReactElement {
   return (
     <li className={styles.item}>
       {rowElement(
-        link,
+        entry,
         undefined,
-        { className: styles.row, ...(unseen ? { 'data-unseen': '' } : {}) },
-        <RowContent icon={icon} subtitle={subtitle} status={status} type={time}>
-          {title}
-        </RowContent>,
+        { className: styles.row, ...(entry.unseen ? { 'data-unseen': '' } : {}) },
+        <ActivityEntryContent entry={entry} />,
       )}
     </li>
   );
@@ -91,7 +84,7 @@ export function ActivityFeed({
       {attention || loading ? (
         <Block variant="tray" label={labels.needsAttention} loading={loading}>
           {attention && attention.length > 0 ? (
-            <AttentionList items={attention} />
+            <ActionList items={attention} />
           ) : (
             <BlockMessage>{labels.nothingNeedsAttention}</BlockMessage>
           )}

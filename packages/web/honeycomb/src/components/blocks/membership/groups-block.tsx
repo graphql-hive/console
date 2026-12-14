@@ -178,17 +178,15 @@ export function GroupsBlock({
     <div className={styles.root}>
       {state === 'empty' || state === 'error' ? null : (
         <ControlsRow
-          leading={
-            <div className={styles.search}>
-              <SearchField
-                variant="raised"
-                placeholder={labels.searchPlaceholder}
-                label={labels.search}
-                clearLabel={labels.clearSearch}
-                value={search}
-                onValueChange={onSearchChange}
-              />
-            </div>
+          search={
+            <SearchField
+              variant="raised"
+              placeholder={labels.searchPlaceholder}
+              label={labels.search}
+              clearLabel={labels.clearSearch}
+              value={search}
+              onValueChange={onSearchChange}
+            />
           }
         />
       )}

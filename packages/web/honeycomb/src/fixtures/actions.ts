@@ -37,7 +37,13 @@ export const exportRows: Record<string, ActionEntry[]> = {
     invoice,
   ],
   'export-failed': [
-    { ...auditLog, tone: 'danger', subtitle: 'Couldn’t create the export.', type: 'Try again' },
+    {
+      ...auditLog,
+      tone: 'danger',
+      titleTone: 'danger',
+      subtitle: 'Couldn’t create the export.',
+      type: 'Try again',
+    },
     invoice,
   ],
   'invoice-due': [
@@ -113,6 +119,7 @@ export const settingRows: Record<string, ActionEntry[]> = {
       title: 'Emails',
       subtitle: '1 failed delivery',
       tone: 'danger',
+      titleTone: 'danger',
       caret: true,
       href: `${settings}/emails`,
     },

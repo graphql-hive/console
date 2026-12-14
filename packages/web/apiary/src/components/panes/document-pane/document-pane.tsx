@@ -26,6 +26,7 @@ import { useOperationExtensions } from '../../bricks/editor/hooks/use-operation-
 import { FieldSearch } from '../../bricks/field-search/field-search';
 import { HeadersEditor } from '../../bricks/headers-editor/headers-editor';
 import { firstOperationName } from '../../bricks/operations-list/document-operations';
+import { PaneHead, PaneMessage, PaneNote } from '../../bricks/pane/pane';
 import { SkeletonBars, type SkeletonBar } from '../../bricks/skeleton-bars/skeleton-bars';
 import { isNested, operationVariables } from '../../bricks/variables-form/variable-fields';
 import { VariablesForm } from '../../bricks/variables-form/variables-form';
@@ -276,7 +277,7 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
 
   return (
     <div {...instanceAttr} ref={container} className={documentPaneStyles.container}>
-      <div className={documentPaneStyles.controls}>
+      <PaneHead className={documentPaneStyles.controls}>
         <div className={documentPaneStyles.fixed}>
           <FilterChip
             surface="inset"
@@ -402,10 +403,10 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
             </Button>
           )}
         </div>
-      </div>
-      {note ? <div className={documentPaneStyles.note}>{note}</div> : null}
+      </PaneHead>
+      {note ? <PaneNote>{note}</PaneNote> : null}
       {composing && query.trim() === '' && rootOptions.length > 1 ? (
-        <div className={documentPaneStyles.operationType}>
+        <PaneHead className={documentPaneStyles.operationType}>
           <SegmentedControl
             size="sm"
             aria-label={labels.operationType}
@@ -413,7 +414,7 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
             value={emptyRoot}
             onValueChange={value => setEmptyRoot(value as OperationKind)}
           />
-        </div>
+        </PaneHead>
       ) : null}
       {compose && !composing ? (
         schemaStatus === 'connecting' ? (
@@ -424,15 +425,13 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
             className={documentPaneStyles.skeleton}
           />
         ) : (
-          <div className={documentPaneStyles.message}>
-            <div className={documentPaneStyles.messageTitle}>
-              {noSchema?.title ?? labels.noSchemaTitle}
-            </div>
-            <div className={documentPaneStyles.messageBody}>
-              {noSchema?.body ?? labels.noSchemaBody}
-            </div>
-            {noSchema?.link ? <ActionLink kind="external" action={noSchema.link} /> : null}
-          </div>
+          <PaneMessage
+            title={noSchema?.title ?? labels.noSchemaTitle}
+            body={noSchema?.body ?? labels.noSchemaBody}
+            action={
+              noSchema?.link ? <ActionLink kind="external" action={noSchema.link} /> : undefined
+            }
+          />
         )
       ) : (
         <div className={documentPaneStyles.editor}>

@@ -1,28 +1,27 @@
-import type { TicketEntry } from '../components/blocks/ticket-list/ticket-list';
-import type { TokenEntry } from '../components/blocks/token-list/token-list';
+import type { LinkEntry } from '../components/blocks/link-list/link-list';
 
 /** The access tokens of `acme` that expire in the next 30 days. */
-export const expiringTokens: TokenEntry[] = [
-  { name: 'ci-publish', expires: 'in 6 days', href: '#/acme/settings/access-tokens/ci-publish' },
+export const expiringTokens: LinkEntry[] = [
+  { title: 'ci-publish', end: 'in 6 days', href: '#/acme/settings/access-tokens/ci-publish' },
   {
-    name: 'schema-check-bot',
-    expires: '30 Nov',
+    title: 'schema-check-bot',
+    end: '30 Nov',
     href: '#/acme/settings/access-tokens/schema-check-bot',
   },
 ];
 
 /** Tokens that stretch a row: a long name, and one that is not a link. */
-export const expiringTokensEdge: TokenEntry[] = [
+export const expiringTokensEdge: LinkEntry[] = [
   {
-    name: 'storefront-api-production-usage-reporting-and-schema-publish-token',
-    expires: 'in 6 days',
+    title: 'storefront-api-production-usage-reporting-and-schema-publish-token',
+    end: 'in 6 days',
     href: '#/acme/settings/access-tokens/long',
   },
-  { name: 'schema-check-bot', expires: '30 Nov' },
+  { title: 'schema-check-bot', end: '30 Nov' },
 ];
 
 /** The open support tickets of `acme`. */
-export const openTickets: TicketEntry[] = [
+export const openTickets: LinkEntry[] = [
   {
     title: 'Composition times out on large publish',
     meta: 'Waiting on you · updated 2 h ago',
@@ -31,7 +30,7 @@ export const openTickets: TicketEntry[] = [
 ];
 
 /** Tickets that stretch a row: several, a long subject, a missing line, one that is not a link. */
-export const openTicketsEdge: TicketEntry[] = [
+export const openTicketsEdge: LinkEntry[] = [
   {
     title: 'Composition times out when publishing the checkout subgraph with more than 4,000 types',
     meta: 'Waiting on Hive support since the reply on Friday · updated 2 h ago',

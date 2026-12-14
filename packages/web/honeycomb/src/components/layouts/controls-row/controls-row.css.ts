@@ -21,5 +21,6 @@ export const controlsRowStyles = {
   ]),
 
   leading: side,
+  search: style([resetStyles.box, layered({ width: '20rem', maxWidth: '100%' })]),
   trailing: style([side, layered({ marginInlineStart: 'auto' })]),
 };

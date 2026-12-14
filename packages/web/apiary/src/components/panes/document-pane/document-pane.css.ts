@@ -14,27 +14,12 @@ export const documentPaneStyles = {
 
   controls: style(
     {
-      display: 'flex',
       flexWrap: 'wrap',
-      alignItems: 'center',
       gap: vars.space[1.5],
-      flex: 'none',
       minHeight: '2.8125rem',
       padding: `${vars.space[2]} ${vars.space[2.5]}`,
-      borderBottom: `1px solid ${vars.border.subtle}`,
     },
     'document-pane-controls',
-  ),
-
-  note: style(
-    {
-      ...typography.bodyDense,
-      flex: 'none',
-      padding: `${vars.space[2.5]} ${vars.space[3.5]}`,
-      borderBottom: `1px solid ${vars.border.subtle}`,
-      color: vars.text.secondary,
-    },
-    'document-pane-note',
   ),
 
   // Controls keep their own width. When the row is too narrow for them all, it wraps.
@@ -66,12 +51,8 @@ export const documentPaneStyles = {
 
   operationType: style(
     {
-      display: 'flex',
-      flex: 'none',
-      alignItems: 'center',
       gap: vars.space[3],
       padding: `${vars.space[2]} ${vars.space[3.5]}`,
-      borderBottom: `1px solid ${vars.border.subtle}`,
     },
     'document-pane-operation-type',
   ),
@@ -124,27 +105,6 @@ export const documentPaneStyles = {
   saveActions: style(
     { display: 'flex', justifyContent: 'flex-end', gap: vars.space[1.5] },
     'document-pane-save-actions',
-  ),
-
-  message: style(
-    {
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'flex-start',
-      gap: vars.space[1.5],
-      padding: `${vars.space[5]} ${vars.space[3.5]} ${vars.space[3.5]}`,
-    },
-    'document-pane-message',
-  ),
-
-  messageTitle: style(
-    { ...typography.bodyStrong, color: vars.text.primary },
-    'document-pane-message-title',
-  ),
-
-  messageBody: style(
-    { ...typography.bodyDense, maxWidth: '30rem', color: vars.text.secondary },
-    'document-pane-message-body',
   ),
 
   skeleton: style(

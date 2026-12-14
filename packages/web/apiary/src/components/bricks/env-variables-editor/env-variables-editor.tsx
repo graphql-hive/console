@@ -4,6 +4,7 @@ import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { Editor } from '../editor/editor';
+import { PaneNote } from '../pane/pane';
 import type { EnvVariablesEditorLabels } from './env-variables-editor.labels';
 import { envVariablesEditorStyles as styles } from './env-variables-editor.css';
 
@@ -24,13 +25,13 @@ export const EnvVariablesEditor = ({ labels: own }: EnvVariablesEditorProps = {}
 
   return (
     <div {...instanceAttr} className={styles.container}>
-      <div className={styles.note}>
+      <PaneNote>
         {labels.noteStart}
         <span className={styles.code}>name=value</span>
         {labels.noteMiddle}
         <span className={styles.code}>{'{{name}}'}</span>
         {labels.noteEnd}
-      </div>
+      </PaneNote>
       <div className={styles.editor}>
         <Editor value={environment} onChange={setEnvironment} extensions={extensions} />
       </div>

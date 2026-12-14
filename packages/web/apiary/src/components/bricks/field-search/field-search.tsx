@@ -9,6 +9,7 @@ import {
   type ElsewhereMatch,
   type PickedMatch,
 } from '../editor/codemirror/compose-search';
+import { PickerRow } from '../picker-row/picker-row';
 import type { FieldSearchLabels } from './field-search.labels';
 import { fieldSearchStyles as styles } from './field-search.css';
 
@@ -68,25 +69,25 @@ export const FieldSearch = ({ labels: own }: FieldSearchProps = {}) => {
   };
 
   const rowAt = (row: Row, index: number) => (
-    <button
+    <PickerRow
       key={`${row.kind} ${row.match.coordinate} ${index}`}
-      type="button"
-      className={index === current ? `${styles.row} ${styles.rowActive}` : styles.row}
-      onMouseEnter={() => setActive(index)}
-      onClick={() => choose(row)}
-    >
-      <span className={styles.name}>{row.match.name}</span>
-      <span className={styles.where}>
-        {row.match.coordinate}&nbsp;&nbsp;{row.match.typeLabel}
-      </span>
-      <span className={styles.action}>
-        {row.kind === 'picked'
+      name={row.match.name}
+      detail={
+        <>
+          {row.match.coordinate}&nbsp;&nbsp;{row.match.typeLabel}
+        </>
+      }
+      end={
+        row.kind === 'picked'
           ? labels.picked(row.match.line)
           : row.kind === 'addable'
             ? labels.add
-            : labels.goTo}
-      </span>
-    </button>
+            : labels.goTo
+      }
+      active={index === current}
+      onMouseEnter={() => setActive(index)}
+      onClick={() => choose(row)}
+    />
   );
 
   let body;

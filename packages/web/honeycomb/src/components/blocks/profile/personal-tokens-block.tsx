@@ -1,15 +1,12 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
   Banner,
-  Button,
-  Icon,
-  Menu,
-  RowContent,
+  SettingRow,
   type ButtonAction,
   type MenuItems,
 } from '@graphql-hive/honeycomb-primitives';
+import { ActionList, type ActionEntry } from '../action-list/action-list';
 import { Block, type BlockProps } from '../block/block';
-import { ActionRow } from './action-row';
 import { profileStyles } from './profile.css';
 
 export type PersonalToken = {
@@ -62,46 +59,22 @@ export type PersonalTokensBlockProps = Pick<
   labels: PersonalTokensBlockLabels;
 };
 
-type TokenItemProps = PersonalToken & { stopped: boolean };
-
-function PersonalTokensBlockTokenItem({
-  title,
-  subtitle,
-  expires,
-  expired = false,
-  menu,
-  stopped,
-}: TokenItemProps): ReactElement {
+const tokenEntry = (
+  { title, subtitle, expires, expired = false, menu }: PersonalToken,
+  stopped: boolean,
+): ActionEntry => {
   const tone = expired && !stopped ? 'danger' : 'default';
-  return (
-    <li className={profileStyles.tokenRow} {...(stopped ? { 'data-disabled': '' } : {})}>
-      <RowContent
-        start={
-          <span className={profileStyles.lead[tone]}>
-            <Icon name="key" />
-          </span>
-        }
-        subtitle={<span className={profileStyles.tokenQuiet}>{subtitle}</span>}
-        type={<span className={profileStyles.tokenQuiet}>{expires}</span>}
-        end={
-          menu && !stopped ? (
-            <span className={profileStyles.tokenMenu}>
-              <Menu
-                align="end"
-                trigger={
-                  <Button iconOnly variant="ghost" size="xs" icon="dots-three" label={menu.label} />
-                }
-                items={menu.items}
-              />
-            </span>
-          ) : undefined
-        }
-      >
-        <span className={profileStyles.tokenTitle[tone]}>{title}</span>
-      </RowContent>
-    </li>
-  );
-}
+  return {
+    icon: 'key',
+    title,
+    subtitle,
+    type: expires,
+    tone,
+    titleTone: tone,
+    menu,
+    disabled: stopped,
+  };
+};
 
 type OrganizationItemProps = PersonalTokenOrganization & { loading: boolean; loadingLabel: string };
 
@@ -116,17 +89,15 @@ function PersonalTokensBlockItem({
 }: OrganizationItemProps): ReactElement {
   return (
     <li>
-      <ActionRow
+      <SettingRow
         title={name}
         description={loading ? loadingLabel : summary}
         action={action ? { ...action, disabled: loading || action.disabled } : undefined}
       />
       {tokens.length > 0 && !loading ? (
-        <ul className={profileStyles.tokens}>
-          {tokens.map(token => (
-            <PersonalTokensBlockTokenItem key={token.id} {...token} stopped={stopped} />
-          ))}
-        </ul>
+        <div className={profileStyles.tokens}>
+          <ActionList items={tokens.map(token => tokenEntry(token, stopped))} />
+        </div>
       ) : null}
     </li>
   );

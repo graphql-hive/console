@@ -1,5 +1,5 @@
+import type { ActionEntry } from '../components/blocks/action-list/action-list';
 import type { ActivityFeedLabels } from '../components/blocks/activity-feed/activity-feed';
-import type { AttentionEntry } from '../components/blocks/attention-list/attention-list';
 import type {
   ActivityEntry,
   ActivityGroup,
@@ -82,7 +82,7 @@ const log: ActivityGroup[] = [
 
 /** The page's content for a filter. One kind keeps only what needs attention of that kind. */
 export function activityPageFor(filter: ActivityPageFilter): {
-  attention: AttentionEntry[];
+  attention: ActionEntry[];
   groups: ActivityGroup[];
 } {
   if (filter === 'all' || filter === 'needs attention') {

@@ -7,7 +7,6 @@ import {
   Tabs,
   type DenseTableColumn,
   type DenseTableRow,
-  type LinkAction,
   type StatusProps,
   type TabEntry,
 } from '@graphql-hive/honeycomb-primitives';
@@ -15,6 +14,7 @@ import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import type { HttpExchange, PreflightLog, PreflightRun, SubscriptionEvent } from '../../../store';
+import { Pane, PaneHead, PaneMessage } from '../../bricks/pane/pane';
 import { SkeletonBars, type SkeletonBar } from '../../bricks/skeleton-bars/skeleton-bars';
 import { useCopy } from '../copy-text';
 import { byteSize } from './json-folds';
@@ -184,26 +184,6 @@ const errorCount = (result: unknown): number => {
   const errors = (result as { errors?: unknown } | undefined)?.errors;
   return Array.isArray(errors) ? errors.length : 0;
 };
-
-const ResponseMessage = ({
-  title,
-  body,
-  detail,
-  action,
-}: {
-  title: string;
-  body: string;
-  detail?: string;
-  /** A way on from the message, as a link under it. */
-  action?: LinkAction;
-}) => (
-  <div className={responsePaneStyles.message}>
-    <div className={responsePaneStyles.messageTitle}>{title}</div>
-    <div className={responsePaneStyles.messageBody}>{body}</div>
-    {detail ? <div className={responsePaneStyles.messageDetail}>{detail}</div> : null}
-    {action ? <ActionLink kind="inline" action={action} /> : null}
-  </div>
-);
 
 const ResponseSectionItem = ({
   title,
@@ -439,10 +419,15 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
       <>
         <ResponsePreflight run={preflight} logs={preflightLogs} labels={labels} />
         {preflightFailed ? (
-          <ResponseMessage
+          <PaneMessage
             title={labels.preflightStoppedTitle}
             body={labels.preflightStoppedBody(operationName)}
-            action={{ label: labels.openPreflight, onClick: () => setPreflightOpen(true) }}
+            action={
+              <ActionLink
+                kind="inline"
+                action={{ label: labels.openPreflight, onClick: () => setPreflightOpen(true) }}
+              />
+            }
           />
         ) : null}
       </>
@@ -450,25 +435,30 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
   } else if (status === 'error') {
     body =
       errorKind === 'not-sent' ? (
-        <ResponseMessage title={labels.notSentTitle} body={error ?? ''} />
+        <PaneMessage title={labels.notSentTitle} body={error ?? ''} />
       ) : (
-        <ResponseMessage title={labels.noAnswerTitle} body={labels.noAnswerBody} detail={error} />
+        <PaneMessage title={labels.noAnswerTitle} body={labels.noAnswerBody} detail={error} />
       );
   } else if (view === 'events') {
     body = (
       <>
         {subscription === 'disconnected' ? (
           <div className={responsePaneStyles.disconnected}>
-            <ResponseMessage
+            <PaneMessage
               title={labels.closedTitle}
               body={labels.closedBody}
               detail={error}
-              action={{ label: labels.reconnect, onClick: () => void execute() }}
+              action={
+                <ActionLink
+                  kind="inline"
+                  action={{ label: labels.reconnect, onClick: () => void execute() }}
+                />
+              }
             />
           </div>
         ) : null}
         {events.length === 0 && subscription === 'listening' ? (
-          <ResponseMessage title={labels.waitingTitle} body={labels.waitingBody} />
+          <PaneMessage title={labels.waitingTitle} body={labels.waitingBody} />
         ) : (
           <ResponseEvents events={events} onClear={clearEvents} labels={labels} />
         )}
@@ -485,16 +475,16 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
         className={responsePaneStyles.skeleton}
       />
     ) : (
-      <ResponseMessage title={labels.emptyTitle} body={labels.emptyBody} />
+      <PaneMessage title={labels.emptyTitle} body={labels.emptyBody} />
     );
   } else if (view === 'plan') {
     body = plan ? (
       <QueryPlan plan={plan} />
     ) : (
-      <ResponseMessage
+      <PaneMessage
         title={labels.noPlanTitle}
         body={labels.noPlanBody}
-        action={queryPlan?.help}
+        action={queryPlan?.help ? <ActionLink kind="inline" action={queryPlan.help} /> : undefined}
       />
     );
   } else if (view === 'json') {
@@ -540,8 +530,8 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
   const showsEditor = (status !== 'error' && response !== '' && view === 'json') || showsPlan;
 
   return (
-    <div {...instanceAttr} className={responsePaneStyles.container}>
-      <div className={responsePaneStyles.head}>
+    <Pane {...instanceAttr}>
+      <PaneHead className={responsePaneStyles.head}>
         <Tabs
           variant="icon"
           aria-label={labels.viewsLabel}
@@ -568,7 +558,7 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
             )}
           </div>
         ) : null}
-      </div>
+      </PaneHead>
       {showsEditor ? (
         <div className={responsePaneStyles.editor}>{body}</div>
       ) : (
@@ -577,6 +567,6 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
         </div>
       )}
       {find}
-    </div>
+    </Pane>
   );
 };

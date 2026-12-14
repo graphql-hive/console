@@ -4,6 +4,7 @@ import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import type { RecentRun } from '../../../store';
+import { PickerRow } from '../picker-row/picker-row';
 import { documentOperations, firstOperationName } from './document-operations';
 import type { OperationsListLabels } from './operations-list.labels';
 import { operationsListStyles as styles } from './operations-list.css';
@@ -39,24 +40,6 @@ const outcome = (run: RecentRun, labels: OperationsListLabels) => {
   const took = run.durationMs === undefined ? undefined : labels.duration(run.durationMs);
   return [run.status, took].filter(part => part !== undefined).join(', ');
 };
-
-const OperationsListItem = ({
-  name,
-  detail,
-  end,
-  onOpen,
-}: {
-  name: string;
-  detail: string;
-  end?: string;
-  onOpen: () => void;
-}) => (
-  <button type="button" className={styles.row} onClick={onOpen}>
-    <span className={styles.name}>{name}</span>
-    <span className={styles.kind}>{detail}</span>
-    {end ? <span className={styles.end}>{end}</span> : null}
-  </button>
-);
 
 const OperationsListSection = ({
   title,
@@ -144,11 +127,11 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
               <div className={styles.message}>{labels.inDocumentEmpty}</div>
             ) : (
               inDocument.map(operation => (
-                <OperationsListItem
+                <PickerRow
                   key={operation.offset}
                   name={operation.name ?? labels.untitled}
                   detail={operation.kind}
-                  onOpen={() => {
+                  onClick={() => {
                     revealAt(operation.offset);
                     onPick?.();
                   }}
@@ -172,11 +155,11 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
               <div className={styles.message}>{labels.collectionEmpty}</div>
             ) : (
               collection.operations.map(operation => (
-                <OperationsListItem
+                <PickerRow
                   key={operation.id}
                   name={operation.name}
                   detail={kindOf(operation.query)}
-                  onOpen={() =>
+                  onClick={() =>
                     open({
                       query: operation.query,
                       variables: operation.variables,
@@ -195,12 +178,12 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
               <div className={styles.message}>{labels.recentRunsEmpty}</div>
             ) : (
               runs.map((run, index) => (
-                <OperationsListItem
+                <PickerRow
                   key={`${run.at}-${runs.length - index}`}
                   name={run.shown}
                   detail={outcome(run, labels)}
                   end={ago(run.at, now, labels)}
-                  onOpen={() => open({ query: run.query, variables: run.variables })}
+                  onClick={() => open({ query: run.query, variables: run.variables })}
                 />
               ))
             )}

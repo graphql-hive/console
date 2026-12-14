@@ -16,47 +16,6 @@ export const fieldSearchStyles = {
     'field-search-results',
   ),
 
-  row: style(
-    {
-      display: 'flex',
-      alignItems: 'center',
-      gap: vars.space[2],
-      minHeight: '1.75rem',
-      padding: `${vars.space[1.5]} ${vars.space[2]}`,
-      border: 'none',
-      borderRadius: vars.radius.sm,
-      background: 'transparent',
-      textAlign: 'start',
-      cursor: 'pointer',
-    },
-    'field-search-row',
-  ),
-
-  rowActive: style({ background: vars.bg.selected }, 'field-search-row-active'),
-
-  name: style(
-    { ...typography.codeSmall, flex: 'none', color: vars.text.primary },
-    'field-search-name',
-  ),
-
-  where: style(
-    {
-      ...typography.help,
-      flex: '1 1 0',
-      minWidth: 0,
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      color: vars.text.tertiary,
-    },
-    'field-search-where',
-  ),
-
-  action: style(
-    { ...typography.help, flex: 'none', color: vars.text.tertiary },
-    'field-search-action',
-  ),
-
   foot: style(
     {
       ...typography.help,

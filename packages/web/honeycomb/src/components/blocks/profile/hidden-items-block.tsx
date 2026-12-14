@@ -1,9 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
-import type { ButtonAction } from '@graphql-hive/honeycomb-primitives';
+import { SettingRow, type ButtonAction } from '@graphql-hive/honeycomb-primitives';
 import { listStyles } from '@graphql-hive/honeycomb-primitives/styles/list.css';
 import { Block, type BlockProps } from '../block/block';
 import { BlockSkeleton } from '../block/block-skeleton';
-import { ActionRow } from './action-row';
 import { profileStyles } from './profile.css';
 
 export type HiddenItem = {
@@ -36,7 +35,7 @@ export type HiddenItemsBlockProps = Pick<
 function HiddenItemsBlockItem({ title, description, action }: HiddenItem): ReactElement {
   return (
     <li>
-      <ActionRow title={title} description={description} action={action} />
+      <SettingRow title={title} description={description} action={action} />
     </li>
   );
 }

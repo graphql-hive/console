@@ -3,6 +3,7 @@ import { SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { OperationsList } from '../operations-list/operations-list';
+import { Pane, PaneHead } from '../pane/pane';
 import { SchemaBrowser } from '../schema-browser/schema-browser';
 import { SchemaTree } from '../schema-tree/schema-tree';
 import type { LabPanelLabels } from './lab-panel.labels';
@@ -27,8 +28,8 @@ export const LabPanel = ({ view = 'classic', labels: own }: LabPanelProps) => {
   const instanceAttr = useInstanceAttr();
 
   return (
-    <div {...instanceAttr} className={labPanelStyles.container}>
-      <div className={labPanelStyles.head}>
+    <Pane {...instanceAttr} surface="raised">
+      <PaneHead className={labPanelStyles.head}>
         <SegmentedControl
           size="sm"
           aria-label={labels.panel}
@@ -39,7 +40,7 @@ export const LabPanel = ({ view = 'classic', labels: own }: LabPanelProps) => {
             { value: 'operations', label: labels.operations },
           ]}
         />
-      </div>
+      </PaneHead>
       <div className={labPanelStyles.body}>
         {panel === 'operations' ? (
           <OperationsList />
@@ -49,6 +50,6 @@ export const LabPanel = ({ view = 'classic', labels: own }: LabPanelProps) => {
           <SchemaTree />
         )}
       </div>
-    </div>
+    </Pane>
   );
 };

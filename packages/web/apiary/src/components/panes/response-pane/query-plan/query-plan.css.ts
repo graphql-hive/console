@@ -18,12 +18,8 @@ export const queryPlanStyles = {
 
   bar: style(
     {
-      display: 'flex',
-      flex: 'none',
-      alignItems: 'center',
       gap: vars.space[2.5],
       padding: `${vars.space[1.5]} ${vars.space[3.5]} ${vars.space[1.5]} ${vars.space[2]}`,
-      borderBlockEnd: `1px solid ${vars.border.subtle}`,
     },
     'query-plan-bar',
   ),

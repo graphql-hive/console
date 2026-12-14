@@ -4,6 +4,7 @@ import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { fieldNote } from '../../../store/slices/data/field-note';
+import { PaneHead, PaneMessage } from '../pane/pane';
 import { computePresentPaths } from '../schema-tree/utils/present-paths';
 import {
   browseRoots,
@@ -112,7 +113,7 @@ export const SchemaBrowser = ({ labels: own }: SchemaBrowserProps = {}) => {
   if (!schema) {
     return (
       <div {...instanceAttr} className={styles.container}>
-        <div className={styles.message}>{labels.noSchema}</div>
+        <PaneMessage body={labels.noSchema} />
       </div>
     );
   }
@@ -150,23 +151,25 @@ export const SchemaBrowser = ({ labels: own }: SchemaBrowserProps = {}) => {
 
   return (
     <div {...instanceAttr} className={styles.container}>
-      <nav aria-label={labels.path} className={styles.breadcrumb}>
-        {crumbs.map((crumb, index) => (
-          <Fragment key={index}>
-            {viaCrumb && index === crumbs.length - 1 ? (
-              <span className={styles.crumbVia}>{crumb.label}</span>
-            ) : (
-              <button type="button" className={styles.crumb} onClick={() => setPath(crumb.path)}>
-                {crumb.label}
-              </button>
-            )}
-            <Icon name="caret-right" />
-          </Fragment>
-        ))}
-        <span className={styles.crumbCurrent} aria-current="location">
-          {current}
-        </span>
-      </nav>
+      <PaneHead className={styles.breadcrumb}>
+        <nav aria-label={labels.path} className={styles.path}>
+          {crumbs.map((crumb, index) => (
+            <Fragment key={index}>
+              {viaCrumb && index === crumbs.length - 1 ? (
+                <span className={styles.crumbVia}>{crumb.label}</span>
+              ) : (
+                <button type="button" className={styles.crumb} onClick={() => setPath(crumb.path)}>
+                  {crumb.label}
+                </button>
+              )}
+              <Icon name="caret-right" />
+            </Fragment>
+          ))}
+          <span className={styles.crumbCurrent} aria-current="location">
+            {current}
+          </span>
+        </nav>
+      </PaneHead>
 
       <div className={styles.body}>
         <div className={styles.about}>

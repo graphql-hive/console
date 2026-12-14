@@ -18,18 +18,21 @@ export const schemaBrowserStyles = {
   ),
 
   breadcrumb: style(
+    { minHeight: '2.4375rem', padding: `${vars.space[2.5]} ${vars.space[3.5]}` },
+    'schema-browser-breadcrumb',
+  ),
+
+  path: style(
     {
       display: 'flex',
       flexWrap: 'wrap',
       alignItems: 'center',
       gap: vars.space[1.5],
-      flex: 'none',
-      minHeight: '2.4375rem',
-      padding: `${vars.space[2.5]} ${vars.space[3.5]}`,
-      borderBottom: `1px solid ${vars.border.subtle}`,
+      flex: 1,
+      minWidth: 0,
       color: vars.text.tertiary,
     },
-    'schema-browser-breadcrumb',
+    'schema-browser-path',
   ),
 
   crumb: style({ ...typography.codeSmall, ...linkButton }, 'schema-browser-crumb'),
@@ -172,14 +175,5 @@ export const schemaBrowserStyles = {
   rowDescription: style(
     { ...typography.bodyDense, color: vars.text.secondary },
     'schema-browser-row-description',
-  ),
-
-  message: style(
-    {
-      ...typography.bodyDense,
-      padding: `${vars.space[5]} ${vars.space[3.5]}`,
-      color: vars.text.secondary,
-    },
-    'schema-browser-message',
   ),
 };

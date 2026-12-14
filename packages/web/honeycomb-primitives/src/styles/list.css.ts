@@ -19,6 +19,31 @@ export const listStyles = {
     layered({ display: 'flex', flexDirection: 'column', minWidth: 0, listStyle: 'none' }),
   ]),
 
+  /** A list block's row: what it is, then anything at its end, on one line. */
+  row: style([
+    resetStyles.box,
+    layered({
+      position: 'relative',
+      display: 'flex',
+      alignItems: 'center',
+      gap: vars.space[3],
+      paddingBlock: vars.space[2.5],
+    }),
+  ]),
+
+  /** A row's title over its quieter line, taking the room the row's end leaves. */
+  rowText: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flex: 1,
+      flexDirection: 'column',
+      alignItems: 'flex-start',
+      gap: vars.space[0.5],
+      minWidth: 0,
+    }),
+  ]),
+
   /** Rows set apart by space alone, with no hairline. Goes on the list beside `list`. */
   spaced: style(layered({ gap: vars.space[3.5] })),
 

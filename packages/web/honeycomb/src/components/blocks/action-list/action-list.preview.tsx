@@ -1,5 +1,10 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { actionRowsEdge, exportRows, settingRows } from '../../../fixtures/actions';
+import {
+  attentionRows,
+  attentionRowsLong,
+  attentionRowsOverflow,
+} from '../../../fixtures/attention';
 import { BlockStage, BlockStates } from '../../../fixtures/block-states';
 import { ActionList } from './action-list';
 import { blockPreviewStyles } from '../block/block.preview.css';
@@ -67,6 +72,72 @@ export const EdgeContent = createPreview(() => (
       </BlockStage>
       <BlockStage label="Organization settings" size="m">
         <ActionList items={actionRowsEdge} />
+      </BlockStage>
+    </div>
+  </div>
+));
+
+const attentionLabel = 'Needs attention';
+const hidden = 'Some items are hidden by your permissions.';
+
+export const NeedsAttention = createPreview({
+  controls: defineControls({
+    rows: { type: 'radio', options: ['three', 'overflow'], default: 'three' },
+    variant: { type: 'radio', options: ['open', 'panel', 'tray'], default: 'panel' },
+    footnote: { type: 'boolean', default: false },
+  }),
+  render: values => {
+    const items = values.rows === 'three' ? attentionRows : attentionRowsOverflow;
+    return (
+      <div className={blockPreviewStyles.page}>
+        <BlockStage label={attentionLabel} count={items.length} size="m" variant={values.variant}>
+          <ActionList items={items} footnote={values.footnote ? hidden : undefined} />
+        </BlockStage>
+      </div>
+    );
+  },
+});
+
+export const NeedsAttentionRows = createPreview(() => (
+  <div className={blockPreviewStyles.page}>
+    <div className={blockPreviewStyles.stack}>
+      <BlockStage label={attentionLabel} count={3} size="m">
+        <ActionList items={attentionRows} />
+      </BlockStage>
+      <BlockStage label={attentionLabel} count={5} size="m">
+        <ActionList items={attentionRowsOverflow} />
+      </BlockStage>
+      <BlockStage label={attentionLabel} count={2} size="m">
+        <ActionList items={attentionRows.slice(0, 2)} footnote={hidden} />
+      </BlockStage>
+    </div>
+  </div>
+));
+
+export const NeedsAttentionStates = createPreview(() => (
+  <BlockStates
+    label={attentionLabel}
+    size="m"
+    states={[
+      {
+        kind: 'empty',
+        icon: true,
+        text: 'Nothing needs you. Failing checks, firing alerts and expiring tokens show up here.',
+      },
+      'loading',
+      'error',
+    ]}
+  />
+));
+
+export const NeedsAttentionEdgeContent = createPreview(() => (
+  <div className={blockPreviewStyles.page}>
+    <div className={blockPreviewStyles.stack}>
+      <BlockStage label={attentionLabel} count={3} size="m">
+        <ActionList items={attentionRowsLong} />
+      </BlockStage>
+      <BlockStage label={attentionLabel} count={3}>
+        <ActionList items={attentionRowsLong} footnote={hidden} />
       </BlockStage>
     </div>
   </div>

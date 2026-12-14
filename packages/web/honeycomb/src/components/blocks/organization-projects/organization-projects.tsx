@@ -1,20 +1,11 @@
-import {
-  forwardRef,
-  type ComponentPropsWithoutRef,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
-import { useRender } from '@base-ui/react/use-render';
-import { Button, Card, SearchField, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
+import type { ReactElement, ReactNode } from 'react';
+import type { useRender } from '@base-ui/react/use-render';
 import { Sparkline } from '../../data/sparkline/sparkline';
-import { Table, type TableColumn } from '../../data/table/table';
-import { ControlsRow } from '../../layouts/controls-row/controls-row';
+import type { TableColumn } from '../../data/table/table';
 import { EmptyState } from '../../layouts/empty-state/empty-state';
-import { Grid } from '../../layouts/grid/grid';
-import { DropdownButton } from '../../navigation/dropdown-button/dropdown-button';
-import { BlockMessage } from '../block-message/block-message';
-import { BlockSkeleton } from '../block/block-skeleton';
-import { DataBlock, type DataBlockLabels } from '../block/data-block';
+import type { DataBlockLabels } from '../block/data-block';
+import { EntityList } from '../entity-list/entity-list';
+import { entityListStyles } from '../entity-list/entity-list.css';
 import { organizationProjectsStyles as styles } from './organization-projects.css';
 
 export type OrganizationProject = {
@@ -131,62 +122,17 @@ const tableColumns = (labels: OrganizationProjectsLabels): TableColumn<Organizat
   },
 ];
 
-type CardLinkProps = ComponentPropsWithoutRef<'a'> & { project: OrganizationProject };
-
-const CardLink = forwardRef<HTMLElement, CardLinkProps>(function CardLink(
-  { project, className, ...props },
-  ref,
-) {
-  return useRender({
-    defaultTagName: 'a',
-    render: project.render,
-    ref,
-    props: { ...props, href: project.href, className: `${className ?? ''} ${styles.card}` },
-  });
-});
-
-function ProjectCard({
-  project,
-  labels,
-}: {
-  project: OrganizationProject;
-  labels: OrganizationProjectsLabels;
-}): ReactElement {
-  return (
-    <Card render={<CardLink project={project} />}>
-      <span className={styles.cardContent}>
-        <span className={styles.cardName}>{project.name}</span>
-        <span className={styles.cardLine}>{labels.cardType(project)}</span>
-        <span className={styles.cardLine}>{labels.cardVersions(project)}</span>
-        <span className={styles.cardLine}>{labels.cardRequests(project)}</span>
-        <Sparkline data={project.trend} fill="area" width="fill" />
-      </span>
-    </Card>
-  );
-}
-
-const loadingCards = [0, 1, 2, 3] as const;
-
 /**
  * Figma's Projects list: every project of an organization that the member can open, as a table or
  * as cards, with its own search, sort and view toggle. The host searches, sorts and pages.
  */
 export function OrganizationProjects({
-  view,
-  onViewChange,
   state = 'populated',
   projects,
-  search,
-  onSearchChange,
-  sort,
-  onSortChange,
-  sortOptions,
-  count,
-  onLoadMore,
   loadingMore = false,
   onCreate,
-  onRetry,
   labels,
+  ...rest
 }: OrganizationProjectsProps): ReactElement {
   if (state === 'empty') {
     return (
@@ -199,105 +145,26 @@ export function OrganizationProjects({
     );
   }
 
-  const sortLabel = sortOptions.find(option => option.value === sort)?.label ?? '';
-  const loadMore = onLoadMore
-    ? { label: labels.loadMore, onClick: onLoadMore, disabled: loadingMore }
-    : undefined;
-  const noMatch = state === 'populated' && projects.length === 0;
-  const cards = view === 'grid' && !noMatch && state !== 'error';
-
   return (
-    <div className={styles.root}>
-      <ControlsRow
-        leading={
-          <div className={styles.search}>
-            <SearchField
-              variant="raised"
-              placeholder={labels.searchPlaceholder}
-              label={labels.search}
-              clearLabel={labels.clearSearch}
-              value={search}
-              onValueChange={onSearchChange}
-            />
-          </div>
-        }
-        trailing={
-          <>
-            <DropdownButton
-              align="end"
-              items={[
-                { type: 'radio', value: sort, onValueChange: onSortChange, options: sortOptions },
-              ]}
-            >
-              {labels.sort(sortLabel)}
-            </DropdownButton>
-            <SegmentedControl
-              aria-label={labels.view}
-              value={view}
-              onValueChange={value => onViewChange(value === 'grid' ? 'grid' : 'list')}
-              options={[
-                { value: 'list', label: labels.list, icon: 'list', iconOnly: true },
-                { value: 'grid', label: labels.grid, icon: 'squares-four', iconOnly: true },
-              ]}
-            />
-          </>
-        }
-      />
-      {cards ? (
+    <EntityList
+      {...rest}
+      state={state}
+      items={projects}
+      columns={tableColumns(labels)}
+      density="comfortable"
+      gridColumns={4}
+      loadingCardClassName={styles.cardLoading}
+      headInGrid
+      loadingMore={loadingMore}
+      labels={labels}
+      card={project => (
         <>
-          <Grid columns={4} gap={8}>
-            {state === 'loading'
-              ? loadingCards.map(card => (
-                  <Card key={card}>
-                    <div className={styles.cardLoading}>
-                      <BlockSkeleton kind="list" />
-                    </div>
-                  </Card>
-                ))
-              : projects.map(project => (
-                  <ProjectCard key={project.id} project={project} labels={labels} />
-                ))}
-          </Grid>
-          {state === 'populated' && (count || loadMore) ? (
-            <div className={styles.footer}>
-              <span className={styles.footerText}>{count}</span>
-              {loadMore ? (
-                <Button size="sm" disabled={loadMore.disabled} onClick={loadMore.onClick}>
-                  {loadMore.label}
-                </Button>
-              ) : null}
-            </div>
-          ) : null}
+          <span className={entityListStyles.cardLine}>{labels.cardType(project)}</span>
+          <span className={entityListStyles.cardLine}>{labels.cardVersions(project)}</span>
+          <span className={entityListStyles.cardLine}>{labels.cardRequests(project)}</span>
+          <Sparkline data={project.trend} fill="area" width="fill" />
         </>
-      ) : (
-        <DataBlock
-          variant="panel"
-          label={labels.title}
-          meta={state === 'populated' ? labels.period : undefined}
-          state={state}
-          onRetry={onRetry}
-          labels={labels.block}
-          message={
-            noMatch && view === 'grid' ? (
-              <div className={styles.noMatch}>
-                <BlockMessage>{labels.noMatch(search)}</BlockMessage>
-              </div>
-            ) : undefined
-          }
-        >
-          <Table
-            label={labels.title}
-            density="comfortable"
-            columns={tableColumns(labels)}
-            rows={projects}
-            rowKey={project => project.id}
-            rowHref={project => project.href}
-            rowRender={project => project.render}
-            empty={{ message: labels.noMatch(search) }}
-            footer={count || loadMore ? { text: count, action: loadMore } : undefined}
-          />
-        </DataBlock>
       )}
-    </div>
+    />
   );
 }

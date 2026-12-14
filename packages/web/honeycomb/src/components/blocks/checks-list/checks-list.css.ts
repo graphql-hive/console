@@ -6,29 +6,9 @@ import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { style } from '@vanilla-extract/css';
 
 export const checksListStyles = {
-  row: style([
-    resetStyles.box,
-    listStyles.rule.above,
-    layered({
-      position: 'relative',
-      display: 'flex',
-      alignItems: 'center',
-      gap: vars.space[3],
-      paddingBlock: vars.space[2.5],
-    }),
-  ]),
+  row: style([listStyles.row, listStyles.rule.above]),
 
-  text: style([
-    resetStyles.box,
-    layered({
-      display: 'flex',
-      flex: 1,
-      flexDirection: 'column',
-      alignItems: 'flex-start',
-      gap: vars.space[0.5],
-      minWidth: 0,
-    }),
-  ]),
+  text: listStyles.rowText,
 
   meta: style([
     resetStyles.box,

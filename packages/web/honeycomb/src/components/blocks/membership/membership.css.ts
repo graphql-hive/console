@@ -15,8 +15,6 @@ export const membershipStyles = {
   // The controls and the block they filter.
   root: style([resetStyles.box, layered({ ...column, gap: vars.space[4] })]),
 
-  search: style([resetStyles.box, layered({ width: '20rem', maxWidth: '100%' })]),
-
   // The notice and the table under a block's head.
   content: style([resetStyles.box, layered({ ...column, gap: vars.space[4] })]),
 

@@ -10,6 +10,7 @@ import {
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { scope } from '../../../theme/scope';
+import { PaneHead, PaneMessage } from '../pane/pane';
 import { SettingsContent } from './components/settings-content';
 import { TreeContainer } from './components/tree-container';
 import { useSchemaTree } from './hooks/use-schema-tree';
@@ -84,7 +85,7 @@ export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
   if (!activeSchema) {
     return (
       <div {...instanceAttr} className={schemaTreeStyles.container}>
-        <div className={schemaTreeStyles.emptyState}>{labels.noSchema}</div>
+        <PaneMessage body={labels.noSchema} />
       </div>
     );
   }
@@ -109,7 +110,7 @@ export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
 
   return (
     <div {...instanceAttr} className={schemaTreeStyles.container}>
-      <div className={schemaTreeStyles.header}>
+      <PaneHead className={schemaTreeStyles.header}>
         {searching ? (
           <>
             <div className={schemaTreeStyles.headerSearch}>
@@ -172,7 +173,7 @@ export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
             </div>
           </Popover>
         </div>
-      </div>
+      </PaneHead>
 
       <div className={schemaTreeStyles.panel}>{tree}</div>
     </div>

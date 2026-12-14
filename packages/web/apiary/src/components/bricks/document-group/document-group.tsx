@@ -10,6 +10,7 @@ import { useSaveDocument } from '../../panes/document-pane/save-control';
 import { EnvVariablesEditor } from '../env-variables-editor/env-variables-editor';
 import { firstOperationName } from '../operations-list/document-operations';
 import { OperationsList } from '../operations-list/operations-list';
+import { Pane, PaneMessage } from '../pane/pane';
 import { PreflightEditor } from '../preflight-editor/preflight-editor';
 import type { DocumentGroupLabels } from './document-group.labels';
 import { documentGroupStyles } from './document-group.css';
@@ -96,7 +97,7 @@ export const DocumentGroup = ({ labels: own, ...pane }: DocumentGroupProps) => {
   });
 
   return (
-    <div {...instanceAttr} className={documentGroupStyles.container}>
+    <Pane {...instanceAttr}>
       <Tabs
         variant="document"
         aria-label={labels.tabs}
@@ -197,17 +198,19 @@ export const DocumentGroup = ({ labels: own, ...pane }: DocumentGroupProps) => {
         ) : shown === PREFLIGHT_TAB ? (
           <PreflightEditor />
         ) : activeId === undefined ? (
-          <div className={documentGroupStyles.empty}>
-            <div className={documentGroupStyles.emptyTitle}>{labels.emptyTitle}</div>
-            <div className={documentGroupStyles.emptyBody}>{labels.emptyBody}</div>
-            <Button variant="soft" size="sm" onClick={openDocument}>
-              {labels.newOperation}
-            </Button>
-          </div>
+          <PaneMessage
+            title={labels.emptyTitle}
+            body={labels.emptyBody}
+            action={
+              <Button variant="soft" size="sm" onClick={openDocument}>
+                {labels.newOperation}
+              </Button>
+            }
+          />
         ) : (
           <DocumentPane {...pane} />
         )}
       </div>
-    </div>
+    </Pane>
   );
 };

@@ -46,6 +46,15 @@ export type ActivityEntry = RowLink & {
 
 export type ActivityGroup = { label: string; entries: readonly ActivityEntry[] };
 
+/** What one entry says, the same in the Activity panel and on the Activity page. */
+export function ActivityEntryContent({ entry }: { entry: ActivityEntry }): ReactElement {
+  return (
+    <RowContent icon={entry.icon} subtitle={entry.subtitle} status={entry.status} type={entry.time}>
+      {entry.title}
+    </RowContent>
+  );
+}
+
 export type ActivityPanelLabels = {
   /** The panel's title, such as "Activity". */
   title: string;
@@ -194,14 +203,7 @@ export function ActivityPanel({
           }
         },
       },
-      <RowContent
-        icon={entry.icon}
-        subtitle={entry.subtitle}
-        status={entry.status}
-        type={entry.time}
-      >
-        {entry.title}
-      </RowContent>,
+      <ActivityEntryContent entry={entry} />,
     );
 
   const firstId = now[0]?.id ?? shown[0]?.entries[0]?.id;

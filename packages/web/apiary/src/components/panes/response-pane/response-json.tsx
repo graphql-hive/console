@@ -7,6 +7,7 @@ import { ActionLink } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { vars } from '../../../theme';
 import { Editor } from '../../bricks/editor/editor';
+import { PaneHead } from '../../bricks/pane/pane';
 import { findExtensions, FindStore } from '../../bricks/sdl-shared/find';
 import { FindBar } from '../../bricks/sdl-shared/find-bar';
 import { byteSize, foldLine, listFolds, longestList } from './json-folds';
@@ -127,7 +128,7 @@ export const ResponseJson = ({ response, result, name, labels: own }: ResponseJs
 
   return (
     <div className={styles.json}>
-      <div className={styles.jsonHead}>
+      <PaneHead className={styles.jsonHead}>
         <span className={styles.jsonSize}>{labels.jsonSize(items, size)}</span>
         <div className={styles.spacer} />
         {hasFolds && view ? (
@@ -165,7 +166,7 @@ export const ResponseJson = ({ response, result, name, labels: own }: ResponseJs
             onClick: () => download(response, `${name ?? 'response'}.json`),
           }}
         />
-      </div>
+      </PaneHead>
       <div className={styles.jsonEditor}>
         <Editor language="json5" value={response} readOnly extensions={extensions} />
       </div>

@@ -99,11 +99,6 @@ export {
   type AppRetireRuleValue,
 } from './components/blocks/apps/app-retire-rule';
 export {
-  AttentionList,
-  type AttentionEntry,
-  type AttentionListProps,
-} from './components/blocks/attention-list/attention-list';
-export {
   AuditLogBlock,
   type AuditLogBlockLabels,
   type AuditLogBlockProps,
@@ -520,6 +515,11 @@ export {
   type LinkKind,
   type LinkProps,
 } from '@graphql-hive/honeycomb-primitives';
+export {
+  LinkList,
+  type LinkEntry,
+  type LinkListProps,
+} from './components/blocks/link-list/link-list';
 export {
   LocalComposition,
   type LocalCompositionProps,
@@ -1022,11 +1022,6 @@ export {
 } from '@graphql-hive/honeycomb-primitives';
 export { Textarea, type TextareaProps } from '@graphql-hive/honeycomb-primitives';
 export {
-  TicketList,
-  type TicketEntry,
-  type TicketListProps,
-} from './components/blocks/ticket-list/ticket-list';
-export {
   TicketsBlock,
   type TicketRow,
   type TicketsBlockLabels,
@@ -1069,11 +1064,6 @@ export {
   type TokenFormStep,
   type TokenFormViewProps,
 } from './components/forms/token-form/token-form';
-export {
-  TokenList,
-  type TokenEntry,
-  type TokenListProps,
-} from './components/blocks/token-list/token-list';
 export {
   TokensBlock,
   type TokenRow,

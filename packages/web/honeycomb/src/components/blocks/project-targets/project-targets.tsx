@@ -1,26 +1,11 @@
-import {
-  forwardRef,
-  type ComponentPropsWithoutRef,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
-import { useRender } from '@base-ui/react/use-render';
-import {
-  Button,
-  Card,
-  SearchField,
-  SegmentedControl,
-  Status,
-  type StatusProps,
-} from '@graphql-hive/honeycomb-primitives';
+import type { ReactElement, ReactNode } from 'react';
+import type { useRender } from '@base-ui/react/use-render';
+import { Status, type StatusProps } from '@graphql-hive/honeycomb-primitives';
 import { Sparkline } from '../../data/sparkline/sparkline';
-import { Table, type TableColumn, type TableSort } from '../../data/table/table';
-import { ControlsRow } from '../../layouts/controls-row/controls-row';
-import { Grid } from '../../layouts/grid/grid';
-import { DropdownButton } from '../../navigation/dropdown-button/dropdown-button';
-import { BlockMessage } from '../block-message/block-message';
-import { BlockSkeleton } from '../block/block-skeleton';
-import { DataBlock, type DataBlockLabels } from '../block/data-block';
+import type { TableColumn, TableSort } from '../../data/table/table';
+import type { DataBlockLabels } from '../block/data-block';
+import { EntityList } from '../entity-list/entity-list';
+import { entityListStyles } from '../entity-list/entity-list.css';
 import { projectTargetsStyles as styles } from './project-targets.css';
 
 export type ProjectTarget = {
@@ -164,183 +149,50 @@ const tableColumns = (
   },
 ];
 
-// `entry`, because an anchor has a `target` of its own.
-type CardLinkProps = ComponentPropsWithoutRef<'a'> & { entry: ProjectTarget };
-
-const CardLink = forwardRef<HTMLElement, CardLinkProps>(function CardLink(
-  { entry, className, ...props },
-  ref,
-) {
-  return useRender({
-    defaultTagName: 'a',
-    render: entry.render,
-    ref,
-    props: { ...props, href: entry.href, className: `${className ?? ''} ${styles.card}` },
-  });
-});
-
-function TargetCard({
-  target,
-  showUnits,
-  labels,
-}: {
-  target: ProjectTarget;
-  showUnits: boolean;
-  labels: ProjectTargetsLabels;
-}): ReactElement {
-  return (
-    <Card render={<CardLink entry={target} />}>
-      <span className={styles.cardContent}>
-        <span className={styles.cardName}>{target.name}</span>
-        <span className={styles.cardVersion}>
-          <span className={styles.cardHash}>{target.version ?? labels.noVersion}</span>
-          <span className={styles.cardLine}>{target.published ?? labels.noSchema}</span>
-        </span>
-        {showUnits && target.units !== undefined ? (
-          <span className={styles.cardLine}>{labels.cardUnits(target.units)}</span>
-        ) : null}
-        <span className={styles.cardLine}>{labels.cardRequests(target)}</span>
-        <Sparkline data={target.trend} fill="area" width="fill" />
-        <span className={styles.cardStatus}>
-          <Status tone={target.check.tone}>{target.check.label}</Status>
-        </span>
-      </span>
-    </Card>
-  );
-}
-
-const loadingCards = [0, 1, 2] as const;
-
 /**
  * Figma's Targets list: every target of a project that the member can open, as a table or as
  * cards, with its own search, sort and view toggle. The host searches, sorts and pages.
  */
 export function ProjectTargets({
-  view,
-  onViewChange,
   state = 'populated',
   targets,
   showUnits = true,
-  search,
-  onSearchChange,
-  sort,
-  onSortChange,
-  sortOptions,
   sortedBy,
-  count,
-  onLoadMore,
   loadingMore = false,
-  onRetry,
   labels,
+  ...rest
 }: ProjectTargetsProps): ReactElement {
-  const sortLabel = sortOptions.find(option => option.value === sort)?.label ?? '';
-  const loadMore = onLoadMore
-    ? { label: labels.loadMore, onClick: onLoadMore, disabled: loadingMore }
-    : undefined;
-  const noMatch = state === 'populated' && targets.length === 0;
-  const grid = view === 'grid';
-  const cards = grid && !noMatch && state !== 'error';
-
   return (
-    <div className={styles.root}>
-      <ControlsRow
-        leading={
-          <div className={styles.search}>
-            <SearchField
-              variant="raised"
-              placeholder={labels.searchPlaceholder}
-              label={labels.search}
-              clearLabel={labels.clearSearch}
-              value={search}
-              onValueChange={onSearchChange}
-            />
-          </div>
-        }
-        trailing={
-          <>
-            <DropdownButton
-              align="end"
-              items={[
-                { type: 'radio', value: sort, onValueChange: onSortChange, options: sortOptions },
-              ]}
-            >
-              {labels.sort(sortLabel)}
-            </DropdownButton>
-            <SegmentedControl
-              aria-label={labels.view}
-              value={view}
-              onValueChange={value => onViewChange(value === 'grid' ? 'grid' : 'list')}
-              options={[
-                { value: 'list', label: labels.list, icon: 'list', iconOnly: true },
-                { value: 'grid', label: labels.grid, icon: 'squares-four', iconOnly: true },
-              ]}
-            />
-          </>
-        }
-      />
-      {cards ? (
+    <EntityList
+      {...rest}
+      state={state}
+      items={targets}
+      columns={tableColumns(labels, showUnits)}
+      density="compact"
+      sortedBy={sortedBy ? { key: sortedBy.column, direction: sortedBy.direction } : undefined}
+      gridColumns={3}
+      cardClassName={styles.cardContent}
+      loadingCardClassName={styles.cardLoading}
+      // The head belongs to the table: the grid view never shows it.
+      headInGrid={false}
+      loadingMore={loadingMore}
+      labels={labels}
+      card={target => (
         <>
-          <Grid columns={3} gap={8}>
-            {state === 'loading'
-              ? loadingCards.map(card => (
-                  <Card key={card}>
-                    <div className={styles.cardLoading}>
-                      <BlockSkeleton kind="list" />
-                    </div>
-                  </Card>
-                ))
-              : targets.map(target => (
-                  <TargetCard
-                    key={target.id}
-                    target={target}
-                    showUnits={showUnits}
-                    labels={labels}
-                  />
-                ))}
-          </Grid>
-          {state === 'populated' && (count || loadMore) ? (
-            <div className={styles.footer}>
-              <span className={styles.footerText}>{count}</span>
-              {loadMore ? (
-                <Button size="sm" disabled={loadMore.disabled} onClick={loadMore.onClick}>
-                  {loadMore.label}
-                </Button>
-              ) : null}
-            </div>
+          <span className={styles.cardVersion}>
+            <span className={styles.cardHash}>{target.version ?? labels.noVersion}</span>
+            <span className={entityListStyles.cardLine}>{target.published ?? labels.noSchema}</span>
+          </span>
+          {showUnits && target.units !== undefined ? (
+            <span className={entityListStyles.cardLine}>{labels.cardUnits(target.units)}</span>
           ) : null}
+          <span className={entityListStyles.cardLine}>{labels.cardRequests(target)}</span>
+          <Sparkline data={target.trend} fill="area" width="fill" />
+          <span className={styles.cardStatus}>
+            <Status tone={target.check.tone}>{target.check.label}</Status>
+          </span>
         </>
-      ) : (
-        <DataBlock
-          variant="panel"
-          label={labels.title}
-          // The head belongs to the table: the grid view never shows it.
-          showHead={!grid}
-          meta={state === 'populated' ? labels.period : undefined}
-          state={state}
-          onRetry={onRetry}
-          labels={labels.block}
-          message={
-            noMatch && grid ? (
-              <div className={styles.noMatch}>
-                <BlockMessage>{labels.noMatch(search)}</BlockMessage>
-              </div>
-            ) : undefined
-          }
-        >
-          <Table
-            label={labels.title}
-            density="compact"
-            columns={tableColumns(labels, showUnits)}
-            rows={targets}
-            rowKey={target => target.id}
-            rowHref={target => target.href}
-            rowRender={target => target.render}
-            sort={sortedBy ? { key: sortedBy.column, direction: sortedBy.direction } : undefined}
-            empty={{ message: labels.noMatch(search) }}
-            footer={count || loadMore ? { text: count, action: loadMore } : undefined}
-          />
-        </DataBlock>
       )}
-    </div>
+    />
   );
 }

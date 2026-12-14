@@ -8,16 +8,12 @@ export const schemaTreeStyles = {
 
   header: style(
     {
-      display: 'flex',
       // Too narrow for the switch and the buttons on one line, the buttons go under it.
       flexWrap: 'wrap',
       justifyContent: 'flex-end',
-      alignItems: 'center',
       gap: vars.space[1.5],
-      flex: 'none',
       minHeight: '2.5625rem',
       padding: `${vars.space[1]} ${vars.space[2.5]} ${vars.space[1]} ${vars.space[2]}`,
-      borderBottom: `1px solid ${vars.border.subtle}`,
     },
     'schema-tree-header',
   ),
@@ -37,12 +33,6 @@ export const schemaTreeStyles = {
     { flex: 1, height: '100%', overflow: 'auto', padding: `${vars.space[1.5]} 0` },
     'schema-tree-tree-container',
   ),
-
-  emptyState: style({
-    padding: `${vars.space[5]} ${vars.space[3.5]}`,
-    ...typography.bodyDense,
-    color: vars.text.secondary,
-  }),
 
   treeList: style({ margin: 0, padding: 0, listStyle: 'none' }, 'schema-tree-tree-list'),
 

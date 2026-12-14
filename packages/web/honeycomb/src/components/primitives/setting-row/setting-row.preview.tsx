@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { SettingRow, type SettingRowProps } from '@graphql-hive/honeycomb-primitives';
+import { SettingRow } from '@graphql-hive/honeycomb-primitives';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/SettingRow';
@@ -11,7 +12,12 @@ const controls = defineControls({
   disabled: { type: 'boolean', default: false },
 });
 
-function Setting(props: Omit<SettingRowProps, 'checked' | 'onCheckedChange'> & { on?: boolean }) {
+function Setting(props: {
+  title: ReactNode;
+  description?: ReactNode;
+  disabled?: boolean;
+  on?: boolean;
+}) {
   const { on = false, ...rest } = props;
   const [checked, setChecked] = useState(on);
   return <SettingRow {...rest} checked={checked} onCheckedChange={setChecked} />;
@@ -44,6 +50,28 @@ export const List = createPreview(() => (
         description="Only an owner can change this."
       />
       <Setting disabled title="Keep an audit log" description="Included in your plan." />
+    </div>
+  </div>
+));
+
+export const WithAction = createPreview(() => (
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.reading}>
+      <SettingRow
+        title="Getting started"
+        description="acme · hidden 21 Nov 2026"
+        action={{ label: 'Show again', onClick: () => {} }}
+      />
+      <SettingRow
+        title="Personal access tokens"
+        description="Tokens that act as you in the CLI and the API."
+        action={{ label: 'Create token', onClick: () => {} }}
+      />
+      <SettingRow
+        title="Personal access tokens"
+        description="Loading…"
+        action={{ label: 'Create token', onClick: () => {}, disabled: true }}
+      />
     </div>
   </div>
 ));

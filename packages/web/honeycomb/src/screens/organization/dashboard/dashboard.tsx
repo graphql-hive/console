@@ -6,7 +6,6 @@ import {
   type MenuItems,
 } from '@graphql-hive/honeycomb-primitives';
 import { ActionList } from '../../../components/blocks/action-list/action-list';
-import { AttentionList } from '../../../components/blocks/attention-list/attention-list';
 import { Block, type BlockProps } from '../../../components/blocks/block/block';
 import { ChecksList } from '../../../components/blocks/checks-list/checks-list';
 import {
@@ -102,7 +101,7 @@ function draw(block: DashboardPlacement): Drawn {
         count: attentionRows.length,
         meta: 'All targets · now',
         footer: { href: '#/acme/attention', children: 'Open all' },
-        content: <AttentionList items={attentionRows} />,
+        content: <ActionList items={attentionRows} />,
       };
     case 'week':
     case 'stat-group':

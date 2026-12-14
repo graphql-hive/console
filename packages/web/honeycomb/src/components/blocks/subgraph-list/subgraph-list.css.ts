@@ -1,20 +1,12 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { listStyles } from '@graphql-hive/honeycomb-primitives/styles/list.css';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { style } from '@vanilla-extract/css';
 
 export const subgraphListStyles = {
-  row: style([
-    resetStyles.box,
-    layered({
-      position: 'relative',
-      display: 'flex',
-      alignItems: 'center',
-      gap: vars.space[3],
-      paddingBlock: vars.space[2.5],
-    }),
-  ]),
+  row: listStyles.row,
 
   // Dots from the name to the time, so the eye can follow a short name across a wide block.
   leader: style([

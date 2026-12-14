@@ -11,6 +11,7 @@ import { Button, SearchField, SegmentedControl } from '@graphql-hive/honeycomb-p
 import { useLabels } from '../../../../labels/use-labels';
 import { useAppStore } from '../../../../state';
 import { Editor } from '../../../bricks/editor/editor';
+import { PaneHead } from '../../../bricks/pane/pane';
 import { QueryPlanFetchDetail } from './fetch-detail';
 import { fetchMatches, planFetches, planItem, type PlanNode } from './plan';
 import { QueryPlanItem, type Drawing } from './plan-diagram';
@@ -176,7 +177,7 @@ export const QueryPlan = ({ plan, labels: own }: QueryPlanProps) => {
 
   return (
     <div className={styles.container}>
-      <div className={styles.bar}>
+      <PaneHead className={styles.bar}>
         <SegmentedControl
           size="sm"
           aria-label={labels.viewLabel}
@@ -218,7 +219,7 @@ export const QueryPlan = ({ plan, labels: own }: QueryPlanProps) => {
           </div>
         ) : null}
         <div className={styles.count}>{labels.fetchCount(fetches.length)}</div>
-      </div>
+      </PaneHead>
       {mode === 'json' ? (
         <div className={styles.json}>
           <Editor language="json5" value={json} readOnly />

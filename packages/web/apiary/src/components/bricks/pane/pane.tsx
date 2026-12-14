@@ -1,0 +1,49 @@
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
+import { paneStyles as styles } from './pane.css';
+
+export type PaneProps = Omit<ComponentProps<'div'>, 'className'> & {
+  /** `raised` for a pane that sits over the others, such as the Lab panel. */
+  surface?: 'surface' | 'raised';
+};
+
+/** The bordered box every Apiary pane is drawn in. */
+export const Pane = ({ surface = 'surface', ...rest }: PaneProps): ReactElement => (
+  <div {...rest} className={styles[surface]} />
+);
+
+export type PaneHeadProps = {
+  /** The bar's height, padding and gap. */
+  className: string;
+  children: ReactNode;
+};
+
+/** The bar across the top of a pane, ruled off from what is under it. */
+export const PaneHead = ({ className, children }: PaneHeadProps): ReactElement => (
+  <div className={`${styles.head} ${className}`}>{children}</div>
+);
+
+export type PaneNoteProps = { children: ReactNode };
+
+/** A sentence under a pane's head, about everything below it. */
+export const PaneNote = ({ children }: PaneNoteProps): ReactElement => (
+  <div className={styles.note}>{children}</div>
+);
+
+export type PaneMessageProps = {
+  title?: string;
+  body: ReactNode;
+  /** A line of code under the body, such as the error a server sent. */
+  detail?: string;
+  /** A way on, such as an ActionLink or a Button. */
+  action?: ReactNode;
+};
+
+/** What a pane shows in place of its content: nothing run yet, no schema, nothing open. */
+export const PaneMessage = ({ title, body, detail, action }: PaneMessageProps): ReactElement => (
+  <div className={styles.message}>
+    {title ? <div className={styles.messageTitle}>{title}</div> : null}
+    <div className={styles.messageBody}>{body}</div>
+    {detail ? <div className={styles.messageDetail}>{detail}</div> : null}
+    {action}
+  </div>
+);

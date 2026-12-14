@@ -160,21 +160,17 @@ export function MembersBlock({
     <div className={styles.root}>
       {state === 'error' ? null : (
         <ControlsRow
-          leading={
-            <>
-              <div className={styles.search}>
-                <SearchField
-                  variant="raised"
-                  placeholder={labels.searchPlaceholder}
-                  label={labels.search}
-                  clearLabel={labels.clearSearch}
-                  value={search}
-                  onValueChange={onSearchChange}
-                />
-              </div>
-              {filters ? <FilterRow {...filters} /> : null}
-            </>
+          search={
+            <SearchField
+              variant="raised"
+              placeholder={labels.searchPlaceholder}
+              label={labels.search}
+              clearLabel={labels.clearSearch}
+              value={search}
+              onValueChange={onSearchChange}
+            />
           }
+          leading={filters ? <FilterRow {...filters} /> : undefined}
         />
       )}
       <DataBlock
