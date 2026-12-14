@@ -71,6 +71,24 @@ const Panel = ({
   </div>
 );
 
+const PREVIEW_ROWS = 6;
+
+// What a closed chip holds, as rows for its tooltip. Nothing when it holds nothing.
+const preview = (rows: string[][]) =>
+  rows.length === 0 ? undefined : (
+    <span className={documentPaneStyles.preview}>
+      {rows.slice(0, PREVIEW_ROWS).map(([name, value]) => (
+        <span key={name} className={documentPaneStyles.previewRow}>
+          <span>{name}</span>
+          {value === undefined ? null : (
+            <span className={documentPaneStyles.previewValue}>{value}</span>
+          )}
+        </span>
+      ))}
+      {rows.length > PREVIEW_ROWS ? <span>and {rows.length - PREVIEW_ROWS} more</span> : null}
+    </span>
+  );
+
 export type DocumentPaneProps = {
   /**
    * The Compose view: every picked field gets a ticked box, and the fields a selection leaves out
@@ -122,7 +140,33 @@ export const DocumentPane = ({
     pendingSelection,
   });
 
-  const run = () => void execute();
+  const declared = useMemo(
+    () => operationVariables({ query, operationName, schema: schema ?? undefined }),
+    [query, operationName, schema],
+  );
+  const parsed = parseVariables(variables);
+  const [variablesOpen, setVariablesOpen] = useState(false);
+  const [focusVariable, setFocusVariable] = useState<{ name: string; nonce: number }>();
+
+  // A required variable with no value would only come back as an error, so Run opens Variables on
+  // its input in place of sending the operation.
+  const run = () => {
+    const values: Record<string, unknown> = parsed.ok ? (parsed.value ?? {}) : {};
+    const missing =
+      declared.ok && parsed.ok
+        ? declared.variables.find(
+            variable =>
+              variable.shape.required &&
+              (values[variable.name] === undefined || values[variable.name] === null),
+          )
+        : undefined;
+    if (missing) {
+      setFocusVariable(previous => ({ name: missing.name, nonce: (previous?.nonce ?? 0) + 1 }));
+      setVariablesOpen(true);
+      return;
+    }
+    void execute();
+  };
   const latestRun = useRef(run);
   useEffect(() => {
     latestRun.current = run;
@@ -168,10 +212,8 @@ export const DocumentPane = ({
   const extensions = useMemo(() => [operation, runKey, composed], [operation, runKey, composed]);
 
   // A variable with lists or objects inside it indents, so its form gets a wider panel.
-  const nestedVariables = useMemo(() => {
-    const declared = operationVariables({ query, operationName, schema: schema ?? undefined });
-    return declared.ok && declared.variables.some(variable => isNested(variable.shape));
-  }, [query, operationName, schema]);
+  const nestedVariables =
+    declared.ok && declared.variables.some(variable => isNested(variable.shape));
 
   const rootOptions: SegmentedControlOption[] = [];
   if (schema?.getQueryType()) rootOptions.push({ value: 'query', label: 'Query' });
@@ -200,7 +242,6 @@ export const DocumentPane = ({
     return () => observer.disconnect();
   }, []);
 
-  const parsed = parseVariables(variables);
   const variableCount = parsed.ok ? Object.keys(parsed.value ?? {}).length : 0;
   const running = status === 'fetching' || status === 'streaming';
 
@@ -232,11 +273,19 @@ export const DocumentPane = ({
               name: 'Variables',
               icon: 'brackets-curly',
               value: variableCount,
+              preview: preview(
+                Object.entries(parsed.ok ? (parsed.value ?? {}) : {}).map(([name, value]) => [
+                  '$' + name,
+                  JSON.stringify(value),
+                ]),
+              ),
               panel: {
                 kind: 'menu',
+                open: variablesOpen,
+                onOpenChange: setVariablesOpen,
                 content: (
                   <Panel onRun={run} runKeys={runKeys} wide={nestedVariables}>
-                    <VariablesForm />
+                    <VariablesForm focus={focusVariable} />
                   </Panel>
                 ),
               },
@@ -250,6 +299,8 @@ export const DocumentPane = ({
               name: 'Headers',
               icon: 'list-dashes',
               value: Object.keys(headers).length,
+              // Names only: a header's value is often a secret.
+              preview: preview(Object.keys(headers).map(name => [name])),
               panel: {
                 kind: 'menu',
                 content: (

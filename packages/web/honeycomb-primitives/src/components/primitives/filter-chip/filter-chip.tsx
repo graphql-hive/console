@@ -1,4 +1,4 @@
-import { useRef, type ReactElement, type ReactNode } from 'react';
+import { useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Popover } from '../../floating/popover/popover';
 import { Tooltip } from '../../floating/tooltip/tooltip';
 import { Icon, type IconName } from '../../foundations/icon/icon';
@@ -28,6 +28,8 @@ export type FilterChipProps = {
   onRemove?: () => void;
   /** Makes the value a button that opens this, for a filter with several values, a range or a date. */
   panel?: FilterPopover;
+  /** Shown in a tooltip over the chip while its panel is closed: a glance at what the panel holds. */
+  preview?: ReactNode;
 };
 
 type ChipProps = {
@@ -50,11 +52,13 @@ function Separator(): ReactElement {
  * FilterRow's chip, and is also used alone.
  */
 export function FilterChip({ chip, labels, surface = 'raised' }: ChipProps): ReactElement {
-  const { name, icon, operator, value, onRemove, panel } = chip;
+  const { name, icon, operator, value, onRemove, panel, preview } = chip;
+  const [opened, setOpened] = useState(false);
+  const open = panel?.open ?? opened;
   const text = <span className={filterChipStyles.text}>{value}</span>;
   const root = useRef<HTMLDivElement>(null);
 
-  return (
+  const body = (
     <div
       ref={root}
       className={
@@ -66,7 +70,7 @@ export function FilterChip({ chip, labels, surface = 'raised' }: ChipProps): Rea
       aria-label={name}
     >
       {icon ? (
-        <Tooltip content={name}>
+        <Tooltip content={name} disabled={preview !== undefined}>
           <span className={filterChipStyles.key}>
             <Icon name={icon} size={14} />
           </span>
@@ -87,7 +91,10 @@ export function FilterChip({ chip, labels, surface = 'raised' }: ChipProps): Rea
           label={name}
           anchor={root}
           open={panel.open}
-          onOpenChange={panel.onOpenChange}
+          onOpenChange={next => {
+            setOpened(next);
+            panel.onOpenChange?.(next);
+          }}
           trigger={
             <button type="button" className={filterChipStyles.valueButton}>
               {text}
@@ -116,5 +123,13 @@ export function FilterChip({ chip, labels, surface = 'raised' }: ChipProps): Rea
         </>
       ) : null}
     </div>
+  );
+
+  return preview === undefined ? (
+    body
+  ) : (
+    <Tooltip title={name} content={preview} side="bottom" disabled={open}>
+      {body}
+    </Tooltip>
   );
 }

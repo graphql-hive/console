@@ -313,6 +313,7 @@ export function Sidebar({
             <div className={sidebarStyles.toggle}>
               <Tooltip content={toggleLabel} keys={collapseKeys} side="right">
                 <Button
+                  tooltip={false}
                   iconOnly
                   variant="ghost"
                   size="sm"

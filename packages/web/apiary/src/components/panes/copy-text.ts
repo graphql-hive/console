@@ -15,6 +15,9 @@ export const useCopy = () => {
       failed();
       return;
     }
-    void clipboard.writeText(text).then(() => notify({ tone: 'success', title: copied }), failed);
+    void Promise.resolve(clipboard.writeText(text)).then(
+      () => notify({ tone: 'success', title: copied }),
+      failed,
+    );
   };
 };

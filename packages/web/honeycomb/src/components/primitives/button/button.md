@@ -14,7 +14,9 @@ per view. `danger` is for an action that destroys something.
 Pass `iconOnly` with an `icon` and a `label`. The label is required because an icon alone says
 nothing to assistive technology. `dot` marks unseen activity; say so in the label too, such as
 "Activity, 3 new". The dot's ring is the button's own fill, so it follows hover and pressed. There
-is no dot at `xs`.
+is no dot at `xs`. The label is also shown as a tooltip on hover and keyboard focus, and not while
+the button's own menu or popover is open. Pass `tooltip={false}` where something around the button
+already shows a tooltip for it.
 
 ```tsx
 <Button iconOnly variant="ghost" icon="gear" label="Settings" />

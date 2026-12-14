@@ -57,6 +57,29 @@ export const Compose = createPreview({
   ),
 });
 
+const needsVariable = `query ProductPage($id: ID!, $first: Int = 3) {
+  hasArgs(id: $id, int: $first)
+}
+`;
+
+// Run with no value for $id opens Variables on its input. Hover a closed chip to see what it holds.
+export const RequiredVariable = createPreview({
+  label: 'A required variable with no value',
+  render: () => (
+    <div style={{ width: 506, height: 520 }}>
+      <ApiaryProvider
+        endpoint={LOCAL_ENDPOINT}
+        schema={graphiqlTestSchema}
+        defaultQuery={needsVariable}
+        defaultVariables={'{\n  "first": 2\n}'}
+        headers={{ authorization: 'Bearer token', 'x-client': 'lab' }}
+      >
+        <DocumentPane />
+      </ApiaryProvider>
+    </div>
+  ),
+});
+
 const collections = [
   { id: 'storefront', name: 'Storefront' },
   { id: 'checkout', name: 'Checkout' },

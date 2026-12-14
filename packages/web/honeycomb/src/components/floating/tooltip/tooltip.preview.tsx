@@ -29,10 +29,16 @@ export const WithShortcut = createPreview(() => (
   <div className={foundationsStyles.page}>
     <Row gap={2}>
       <Tooltip content="Search" keys={['⌘', 'K']}>
-        <Button iconOnly icon="magnifying-glass" label="Search" />
+        <Button tooltip={false} iconOnly icon="magnifying-glass" label="Search" />
       </Tooltip>
       <Tooltip content="Checks" keys={['C']} side="right">
-        <Button iconOnly icon="check-square-offset" label="Checks" variant="ghost" />
+        <Button
+          tooltip={false}
+          iconOnly
+          icon="check-square-offset"
+          label="Checks"
+          variant="ghost"
+        />
       </Tooltip>
     </Row>
   </div>
@@ -42,7 +48,7 @@ export const OnIconAndDisabledButtons = createPreview(() => (
   <div className={foundationsStyles.page}>
     <Row gap={2}>
       <Tooltip content="Settings">
-        <Button iconOnly icon="gear" label="Settings" variant="ghost" />
+        <Button tooltip={false} iconOnly icon="gear" label="Settings" variant="ghost" />
       </Tooltip>
       <Tooltip content="Only the owner can publish">
         <Button variant="primary" disabled focusableWhenDisabled>

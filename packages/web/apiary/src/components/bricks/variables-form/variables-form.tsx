@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Accordion,
   Button,
@@ -332,7 +332,12 @@ const VariableNode = ({
  * and input objects opened into their parts, or the same values as JSON. Both write the variables
  * in the store, so switching loses nothing.
  */
-export const VariablesForm = () => {
+export type VariablesFormProps = {
+  /** Puts the keyboard in this variable's input. A new `nonce` asks again for the same name. */
+  focus?: { name: string; nonce: number };
+};
+
+export const VariablesForm = ({ focus }: VariablesFormProps) => {
   const query = useAppStore.use.query();
   const operationName = useAppStore.use.operationName();
   const schema = useAppStore.use.schema();
@@ -350,6 +355,16 @@ export const VariablesForm = () => {
   const mode = readable ? chosen : 'json';
   const [toggled, setToggled] = useState<Toggled>({});
   const instanceAttr = useInstanceAttr();
+
+  const container = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!focus) return;
+    // After the popover has placed its own focus.
+    const timer = setTimeout(() => {
+      container.current?.querySelector<HTMLElement>(`input[aria-label="${focus.name}"]`)?.focus();
+    });
+    return () => clearTimeout(timer);
+  }, [focus]);
 
   const declared = useMemo(
     () => operationVariables({ query, operationName, schema: schema ?? undefined }),
@@ -406,7 +421,7 @@ export const VariablesForm = () => {
   }
 
   return (
-    <div {...instanceAttr} className={styles.container}>
+    <div {...instanceAttr} ref={container} className={styles.container}>
       <div className={styles.head}>
         <div className={styles.title}>Variables</div>
         <div className={styles.rule} />

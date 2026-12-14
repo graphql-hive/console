@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { Button as BaseButton } from '@base-ui/react/button';
 import { Menu, type MenuItems } from '../../floating/menu/menu';
+import { Tooltip } from '../../floating/tooltip/tooltip';
 import { Icon, type IconName } from '../../foundations/icon/icon';
 import { KeyCombo } from '../kbd/kbd';
 import { buttonStyles } from './button.css';
@@ -46,8 +47,10 @@ type LabelButtonProps = Shared & {
 type IconOnlyButtonProps = Shared & {
   iconOnly: true;
   icon: IconName;
-  /** What the button does, for assistive technology. An icon alone says nothing. */
+  /** What the button does: its tooltip and its name for assistive technology. An icon alone says nothing. */
   label: string;
+  /** Pass `false` where something around the button already shows a tooltip for it. */
+  tooltip?: boolean;
 } & (
     | {
         size?: 'md' | 'sm';
@@ -100,23 +103,36 @@ const Root = forwardRef<HTMLElement, RootProps>(function Root({ href, target, re
  */
 export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(props, ref) {
   if (props.iconOnly) {
-    const { variant = 'secondary', size = 'md', iconOnly: _, icon, label, dot, ...rest } = props;
+    const {
+      variant = 'secondary',
+      size = 'md',
+      iconOnly: _,
+      icon,
+      label,
+      tooltip = true,
+      dot,
+      ...rest
+    } = props;
+    // No tip while the button's own menu or popover is open under it.
+    const expanded = rest['aria-expanded'] === true || rest['aria-expanded'] === 'true';
     return (
-      <Root
-        ref={ref}
-        {...rest}
-        className={buttonStyles.button({ variant, size, iconOnly: true })}
-        aria-label={label}
-      >
-        {dot ? (
-          <span className={buttonStyles.iconWrap}>
+      <Tooltip content={label} disabled={!tooltip || expanded}>
+        <Root
+          ref={ref}
+          {...rest}
+          className={buttonStyles.button({ variant, size, iconOnly: true })}
+          aria-label={label}
+        >
+          {dot ? (
+            <span className={buttonStyles.iconWrap}>
+              <Icon name={icon} />
+              <span className={buttonStyles.dot} />
+            </span>
+          ) : (
             <Icon name={icon} />
-            <span className={buttonStyles.dot} />
-          </span>
-        ) : (
-          <Icon name={icon} />
-        )}
-      </Root>
+          )}
+        </Root>
+      </Tooltip>
     );
   }
 

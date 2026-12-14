@@ -42,3 +42,25 @@ export const Surfaces = createPreview(() => (
     </div>
   </div>
 ));
+
+// With an icon the name moves to a tooltip. `preview` adds what the panel holds to that tooltip.
+export const IconAndPreview = createPreview(() => (
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.row}>
+      <FilterChip
+        surface="inset"
+        chip={{ name: 'Variables', icon: 'brackets-curly', value: 2, panel }}
+      />
+      <FilterChip
+        surface="inset"
+        chip={{
+          name: 'Variables',
+          icon: 'brackets-curly',
+          value: 2,
+          preview: '$upc "top-1", $reviews 3',
+          panel,
+        }}
+      />
+    </div>
+  </div>
+));

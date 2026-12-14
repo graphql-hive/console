@@ -86,6 +86,26 @@ export const documentPaneStyles = {
 
   editor: style({ flex: 1, minHeight: 0 }, 'document-pane-editor'),
 
+  preview: style(
+    { ...typography.codeSmall, display: 'flex', flexDirection: 'column', gap: vars.space[0.5] },
+    'document-pane-preview',
+  ),
+
+  previewRow: style(
+    { display: 'flex', justifyContent: 'space-between', gap: vars.space[4] },
+    'document-pane-preview-row',
+  ),
+
+  previewValue: style(
+    {
+      maxWidth: '14rem',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+    },
+    'document-pane-preview-value',
+  ),
+
   saveForm: style(
     { display: 'flex', flexDirection: 'column', gap: vars.space[3], width: '18rem' },
     'document-pane-save-form',

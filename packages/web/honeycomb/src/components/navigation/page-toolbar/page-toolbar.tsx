@@ -157,6 +157,7 @@ export function PageToolbar({
       {onCopyLink ? (
         <Tooltip content={copied ? labels.linkCopied : labels.copyLink} closeOnClick={false}>
           <Button
+            tooltip={false}
             iconOnly
             variant="ghost"
             size="sm"
