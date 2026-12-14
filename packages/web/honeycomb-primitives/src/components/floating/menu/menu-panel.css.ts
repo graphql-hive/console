@@ -1,7 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
-import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
-import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style, styleVariants } from '@vanilla-extract/css';
+import { layered } from '../../../styles/layered';
+import { resetStyles } from '../../../styles/reset.css';
 import { skeletonStyles } from '../../../styles/skeleton.css';
 
 const line = (height: string) =>
@@ -99,4 +99,12 @@ export const menuPanelStyles = {
     skeletonStyles.bar,
     layered({ width, height: '0.5rem' }),
   ]),
+
+  // In a narrow column the bars take a share of the row instead.
+  fillBar: styleVariants({ long: '100%', medium: '86%', short: '72%' }, width => [
+    skeletonStyles.bar,
+    layered({ width, height: '0.625rem' }),
+  ]),
+
+  fillText: style([resetStyles.box, layered({ flex: 1, minWidth: 0 })]),
 };

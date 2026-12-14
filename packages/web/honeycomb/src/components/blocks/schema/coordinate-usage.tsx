@@ -3,13 +3,13 @@ import {
   Button,
   CodeLabel,
   Link,
+  MenuEmptyState,
   type ButtonAction,
   type LinkProps,
 } from '@graphql-hive/honeycomb-primitives';
 import { Bars, type BarEntry } from '../../data/bars/bars';
 import { Table, type TableColumn } from '../../data/table/table';
 import { TimeSeries, type TimeSeriesSeriesProps } from '../../data/time-series/time-series';
-import { MenuEmptyState } from '../../floating/menu/menu-panel';
 import {
   RunResultPopover,
   type RunResultPopoverProps,

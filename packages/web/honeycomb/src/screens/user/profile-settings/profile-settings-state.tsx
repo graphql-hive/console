@@ -1,56 +1,15 @@
 import { useState, type ReactElement } from 'react';
-import { Dialog } from '@graphql-hive/honeycomb-primitives';
 import { Sheet } from '../../../components/floating/sheet/sheet';
-import { TokenCreatedForm } from '../../../components/forms/token-form/token-created-form';
 import { TokenForm } from '../../../components/forms/token-form/token-form';
 import { accessTokens } from '../../../fixtures/access-tokens';
 import { sheetLabels } from '../../../fixtures/labels';
-import { permissionGroupsFor } from '../../../fixtures/permission-groups';
 import { profileSettings, type PersonalTokenFixture } from '../../../fixtures/profile-settings';
-import { tokenPermissionGroups } from '../../../fixtures/token-permissions';
+import { usageOnlyGroups } from '../../../fixtures/use-token-form';
 
 // The personal side of Figma's Access token management flow, on fixture data. Not components to ship.
 
 const text = accessTokens;
 const personal = profileSettings.tokens;
-
-type CreatedProps = { open: boolean; name: string; onCopy: () => void; onDone: () => void };
-
-function CreatedFields({ name, onCopy, onDone }: CreatedProps): ReactElement {
-  const [ticked, setTicked] = useState(false);
-  return (
-    <TokenCreatedForm
-      token={{ label: name, value: personal.created }}
-      copied={ticked}
-      onCopiedChange={setTicked}
-      labels={text.created}
-      onCopy={onCopy}
-      onDone={onDone}
-    />
-  );
-}
-
-/** Figma's Token created, personal: shown once, and closed only by Done. */
-export function PersonalTokenCreatedDialog(props: CreatedProps): ReactElement {
-  return (
-    <Dialog
-      open={props.open}
-      dismissible={false}
-      onOpenChange={() => {}}
-      title={text.created.title}
-      content={props.open ? <CreatedFields {...props} /> : null}
-    >
-      {text.created.description}
-    </Dialog>
-  );
-}
-
-const usageOnly = permissionGroupsFor(tokenPermissionGroups, ['usage:report'], text.form)
-  .filter(group => group.on > 0)
-  .map(group => ({
-    ...group,
-    permissions: group.permissions.filter(entry => entry.allowed),
-  }));
 
 type DetailsProps = {
   token?: PersonalTokenFixture;
@@ -66,7 +25,7 @@ export function PersonalTokenDetailsSheet({
   onClose,
   onRevoke,
 }: DetailsProps): ReactElement {
-  const [groups, setGroups] = useState<readonly string[]>(usageOnly.map(group => group.id));
+  const [groups, setGroups] = useState<readonly string[]>(usageOnlyGroups.map(group => group.id));
   return (
     <Sheet
       fill
@@ -85,7 +44,7 @@ export function PersonalTokenDetailsSheet({
           access={{ label: text.form.access, value: personal.access }}
           permissions={{
             label: text.form.permissions,
-            groups: usageOnly,
+            groups: usageOnlyGroups,
             open: groups,
             onOpenChange: setGroups,
             help: text.details.help,

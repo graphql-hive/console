@@ -5,10 +5,7 @@ import {
   type TypeIndexEntry,
   type TypeIndexView,
 } from '../../../components/blocks/schema/type-index';
-import {
-  DateRangeMenu,
-  type DateRangeText,
-} from '../../../components/filters/date-range-menu/date-range-menu';
+import type { DateRangeText } from '../../../components/filters/date-range-menu/date-range-menu';
 import {
   FilterMenu,
   type FilterMenuEntry,
@@ -17,21 +14,8 @@ import { FilterPanel } from '../../../components/filters/filter-panel/filter-pan
 import { FilterRow, type FilterChipProps } from '../../../components/filters/filter-row/filter-row';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import { PageRail, PageWide } from '../../../components/layouts/page/page';
-import {
-  oldestDay,
-  rangeErrors,
-  rangeLabel,
-  rangesFor,
-  toDateText,
-  toDay,
-  today,
-} from '../../../fixtures/dates';
-import {
-  clearLabel,
-  dateRangeCalendarLabels,
-  dateRangeMenuLabels,
-  filterRowLabels,
-} from '../../../fixtures/labels';
+import { rangeLabel } from '../../../fixtures/dates';
+import { clearLabel, filterRowLabels } from '../../../fixtures/labels';
 import { formatCount } from '../../../fixtures/operations';
 import {
   schemaDeprecatedFields,
@@ -51,6 +35,7 @@ import {
 } from '../../../fixtures/schema';
 import type { TypeField } from '../../../fixtures/schema-types';
 import type { FieldRow } from '../../../fixtures/tables';
+import { FixtureDateMenu } from '../../date-chip';
 import { FixtureShell, type FixtureLink } from '../../fixture-shell';
 
 export const schemaStatuses = ['all', 'unused', 'deprecated'] as const;
@@ -216,7 +201,6 @@ export function SchemaFrame({
   });
   const [menuOpen, setMenuOpen] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
-  const [rangeQuery, setRangeQuery] = useState('');
   const [sort, setSort] = useState(noUsage ? 'alphabetical' : 'highest');
   const [view, setView] = useState(startView);
   const [collapsed, setCollapsed] = useState(['interface', 'input', 'enum', 'union', 'scalar']);
@@ -333,29 +317,12 @@ export function SchemaFrame({
     />
   );
   const datePanel = (
-    <DateRangeMenu
-      labels={dateRangeMenuLabels}
+    <FixtureDateMenu
       value={filters.range}
       onValueChange={range => {
         set({ range });
         setDateOpen(false);
         setMenuOpen(false);
-      }}
-      options={rangesFor(rangeQuery)}
-      search={{
-        ...search(text.filters.rangeSearch),
-        value: rangeQuery,
-        onValueChange: setRangeQuery,
-      }}
-      empty={text.filters.rangeEmpty}
-      note={text.filters.rangeNote}
-      validate={rangeErrors}
-      calendar={{
-        labels: dateRangeCalendarLabels,
-        min: oldestDay,
-        max: today,
-        toDay,
-        toText: toDateText,
       }}
     />
   );

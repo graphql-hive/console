@@ -11,6 +11,4 @@ export const newTicketFormStyles = {
     resetStyles.box,
     layered({ display: 'flex', flexDirection: 'column', gap: vars.space[3] }),
   ]),
-
-  priority: style([resetStyles.box, layered({ display: 'flex' })]),
 };

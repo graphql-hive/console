@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Field, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
+import { ChoiceField } from '@graphql-hive/honeycomb-primitives';
 
 export type ProjectTypeOption = {
   value: string;
@@ -27,16 +27,13 @@ export function ProjectTypeInput({
   disabled,
 }: ProjectTypeInputProps): ReactElement {
   return (
-    <Field label={label} help={options.find(option => option.value === value)?.description}>
-      <div>
-        <SegmentedControl
-          aria-label={label}
-          value={value}
-          onValueChange={onValueChange}
-          disabled={disabled}
-          options={options.map(option => ({ value: option.value, label: option.label }))}
-        />
-      </div>
-    </Field>
+    <ChoiceField
+      label={label}
+      help={options.find(option => option.value === value)?.description}
+      value={value}
+      onValueChange={onValueChange}
+      disabled={disabled}
+      options={options.map(option => ({ value: option.value, label: option.label }))}
+    />
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactElement } from 'react';
 import {
   DateRangeMenu,
   type DateRangeText,
@@ -17,13 +17,48 @@ import { clearLabel, dateRangeCalendarLabels, dateRangeMenuLabels } from '../fix
 
 const filterRanges = 'Filter ranges';
 
+/** The date menu on fixtures, for a FilterRow chip or a FilterMenu entry. */
+export function FixtureDateMenu({
+  value,
+  onValueChange,
+}: {
+  value: DateRangeText;
+  onValueChange: (value: DateRangeText) => void;
+}): ReactElement {
+  const [query, setQuery] = useState('');
+  return (
+    <DateRangeMenu
+      labels={dateRangeMenuLabels}
+      value={value}
+      onValueChange={onValueChange}
+      options={rangesFor(query)}
+      search={{
+        label: filterRanges,
+        placeholder: filterRanges,
+        clearLabel,
+        value: query,
+        onValueChange: setQuery,
+      }}
+      empty="No range matches. Type a number to pick your own."
+      note="Your Pro plan keeps the last 90 days of usage data."
+      validate={rangeErrors}
+      calendar={{
+        labels: dateRangeCalendarLabels,
+        min: oldestDay,
+        max: today,
+        toDay,
+        toText: toDateText,
+      }}
+    />
+  );
+}
+
 /** The date chip of a page's FilterRow on fixtures: the range in use, and the menu that changes it. */
 export function useDateChip(
   range: DateRangeText,
   onRangeChange: (range: DateRangeText) => void,
 ): FilterChipProps {
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
   return {
     id: 'date',
     name: 'Date range',
@@ -33,30 +68,11 @@ export function useDateChip(
       open,
       onOpenChange: setOpen,
       content: (
-        <DateRangeMenu
-          labels={dateRangeMenuLabels}
+        <FixtureDateMenu
           value={range}
           onValueChange={next => {
             onRangeChange(next);
             setOpen(false);
-          }}
-          options={rangesFor(query)}
-          search={{
-            label: filterRanges,
-            placeholder: filterRanges,
-            clearLabel,
-            value: query,
-            onValueChange: setQuery,
-          }}
-          empty="No range matches. Type a number to pick your own."
-          note="Your Pro plan keeps the last 90 days of usage data."
-          validate={rangeErrors}
-          calendar={{
-            labels: dateRangeCalendarLabels,
-            min: oldestDay,
-            max: today,
-            toDay,
-            toText: toDateText,
           }}
         />
       ),

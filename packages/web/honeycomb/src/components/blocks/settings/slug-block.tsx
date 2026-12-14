@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Button, Field, Input } from '@graphql-hive/honeycomb-primitives';
+import { Button } from '@graphql-hive/honeycomb-primitives';
+import { SlugField } from '../../forms/slug-field/slug-field';
 import { type BlockProps } from '../block/block';
 import { SettingsBlock } from './settings-block';
 import { settingsBlockStyles } from './settings-block.css';
@@ -54,16 +55,14 @@ export function SlugBlock({
       >
         <div className={slugBlockStyles.field}>
           {/* Figma draws no rejected slug: the Field's error line is a stand-in. */}
-          <Field label={labels.field} error={viewOnly || loading ? undefined : error}>
-            <Input
-              value={loading ? '' : value}
-              onChange={event => onValueChange(event.currentTarget.value)}
-              readOnly={viewOnly}
-              disabled={loading}
-              spellCheck={false}
-              autoComplete="off"
-            />
-          </Field>
+          <SlugField
+            label={labels.field}
+            error={viewOnly || loading ? undefined : error}
+            value={loading ? '' : value}
+            onValueChange={onValueChange}
+            readOnly={viewOnly}
+            disabled={loading}
+          />
         </div>
         {viewOnly ? null : (
           <span className={slugBlockStyles.save}>

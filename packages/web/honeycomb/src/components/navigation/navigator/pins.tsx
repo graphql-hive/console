@@ -18,6 +18,7 @@ import {
   isPlainClick,
   ItemEnd,
   Menu,
+  MenuEmptyState,
   MenuFooter,
   rowAttributes,
   RowContent,
@@ -32,7 +33,6 @@ import {
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { ConfirmDialog } from '../../floating/confirm-dialog/confirm-dialog';
-import { MenuEmptyState } from '../../floating/menu/menu-panel';
 import { navigatorStyles } from './navigator.css';
 import { pinsStyles } from './pins.css';
 

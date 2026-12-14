@@ -1,5 +1,6 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
 import {
+  ChoiceField,
   CodeBlock,
   Field,
   Input,
@@ -25,7 +26,6 @@ import {
 import type { AlertChannel } from '../../blocks/metric-alerts/alert-sends-to';
 import { TimeSeries, type TimeSeriesProps } from '../../data/time-series/time-series';
 import { Grid } from '../../layouts/grid/grid';
-import { Row } from '../../layouts/row/row';
 import { Stack } from '../../layouts/stack/stack';
 import { ReviewRows, type ReviewRowEntry } from '../review-rows/review-rows';
 import { StepForm, type StepFormLabels } from '../step-form/step-form';
@@ -283,19 +283,15 @@ export function AlertForm({
                   disabled={off}
                 />
               </Field>
-              <Field label={labels.naming.severity}>
-                <Row gap={2}>
-                  <SegmentedControl
-                    aria-label={labels.naming.severity}
-                    value={values.severity}
-                    onValueChange={severity =>
-                      onValuesChange({ severity: severity as AlertFormValues['severity'] })
-                    }
-                    options={severities}
-                    disabled={off}
-                  />
-                </Row>
-              </Field>
+              <ChoiceField
+                label={labels.naming.severity}
+                value={values.severity}
+                onValueChange={severity =>
+                  onValuesChange({ severity: severity as AlertFormValues['severity'] })
+                }
+                options={severities}
+                disabled={off}
+              />
             </Stack>
           </Block>
           <ReviewRows items={review} />

@@ -13,8 +13,25 @@ const rows = [
 const items = ['item1', 'item2', 'item3', 'item4'] as const;
 const gridlines = [0, 1, 2, 3, 4] as const;
 
-/** Quiet shapes in place of a block's content while it loads. */
-export function BlockSkeleton({ kind }: { kind: BlockSkeletonKind }): ReactElement {
+function Stat(): ReactElement {
+  return (
+    <div className={styles.stat} aria-hidden>
+      <span className={styles.bar.label} />
+      <span className={styles.bar.value} />
+      <span className={styles.bar.note} />
+      <span className={styles.bar.track} />
+    </div>
+  );
+}
+
+/** Quiet shapes in place of a block's content while it loads. `count` is how many stats a row holds. */
+export function BlockSkeleton({
+  kind,
+  count = 1,
+}: {
+  kind: BlockSkeletonKind;
+  count?: number;
+}): ReactElement {
   if (kind === 'chart') {
     return (
       <div className={styles.chart} aria-hidden>
@@ -33,13 +50,16 @@ export function BlockSkeleton({ kind }: { kind: BlockSkeletonKind }): ReactEleme
     );
   }
   if (kind === 'stat') {
-    return (
-      <div className={styles.stat} aria-hidden>
-        <span className={styles.bar.label} />
-        <span className={styles.bar.value} />
-        <span className={styles.bar.note} />
-        <span className={styles.bar.track} />
+    return count > 1 ? (
+      <div className={styles.stats} aria-hidden>
+        {Array.from({ length: count }, (_, index) => (
+          <div key={index} className={styles.statCell}>
+            <Stat />
+          </div>
+        ))}
       </div>
+    ) : (
+      <Stat />
     );
   }
   if (kind === 'list') {

@@ -1,9 +1,9 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
 import {
-  Button,
+  ChoiceField,
   Field,
+  FormActions,
   Input,
-  SegmentedControl,
   type SegmentedControlOption,
 } from '@graphql-hive/honeycomb-primitives';
 import { saveFilterPanelStyles } from './save-filter-panel.css';
@@ -89,31 +89,18 @@ export function SaveFilterPanel(props: SaveFilterPanelProps): ReactElement {
                 onValueChange={props.name.onValueChange}
               />
             </Field>
-            {props.visibility ? (
-              <div className={saveFilterPanelStyles.visibility}>
-                <span className={saveFilterPanelStyles.label}>{props.visibility.label}</span>
-                <SegmentedControl
-                  size="sm"
-                  aria-label={props.visibility.label}
-                  value={props.visibility.value}
-                  onValueChange={props.visibility.onValueChange}
-                  options={props.visibility.options}
-                />
-              </div>
-            ) : null}
+            {props.visibility ? <ChoiceField size="sm" {...props.visibility} /> : null}
           </>
         ) : (
           <p className={saveFilterPanelStyles.description}>{props.description}</p>
         )}
       </div>
-      <div className={saveFilterPanelStyles.actions}>
-        <Button variant="secondary" onClick={onCancel}>
-          {labels.cancel}
-        </Button>
-        <Button type="submit" variant="primary" disabled={disabled}>
-          {labels.submit}
-        </Button>
-      </div>
+      <FormActions
+        actions={[
+          { label: labels.cancel, variant: 'secondary', onClick: onCancel },
+          { label: labels.submit, submit: true, disabled },
+        ]}
+      />
     </form>
   );
 }

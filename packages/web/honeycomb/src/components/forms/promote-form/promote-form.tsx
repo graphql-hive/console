@@ -1,14 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
-import {
-  Banner,
-  CodeBlock,
-  Field,
-  Select,
-  type CodeBlockProps,
-  type SelectOption,
-} from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../form/form';
-import { promoteFormStyles as styles } from './promote-form.css';
+import { Banner, Field, Select, type SelectOption } from '@graphql-hive/honeycomb-primitives';
+import { CommandForm, type CommandFormProps } from '../command-form/command-form';
 
 export type PromoteFormProps = {
   /** The targets a version can go to. One it can't go to is `disabled`, with why as its description. */
@@ -22,25 +14,16 @@ export type PromoteFormProps = {
   notice?: ReactNode;
   /** The command that promotes the version to the picked target, one entry a line. */
   command: readonly string[];
-  /** The command's copy button. The host copies. */
-  copy: NonNullable<CodeBlockProps['copy']>;
+  copy: CommandFormProps['copy'];
   /** Under the command: what happens to contracts, and the access token it needs. */
   note?: ReactNode;
-  labels: {
-    /** "Promote 8f3a2c1". */
-    title: string;
-    description: ReactNode;
+  labels: CommandFormProps['labels'] & {
     /** The field's name: "Promote to". */
     target: string;
-    /** Over the command: "Command". */
-    command: string;
   };
 };
 
-/**
- * Figma's Promote form, under a version's Promote action. It promotes nothing itself: it writes
- * the CLI command for the picked target, to run in a terminal or in CI, so it has no buttons.
- */
+/** Figma's Promote form, under a version's Promote action: the command for the picked target. */
 export function PromoteForm({
   targets,
   target,
@@ -53,7 +36,7 @@ export function PromoteForm({
   labels,
 }: PromoteFormProps): ReactElement {
   return (
-    <Form title={labels.title} description={labels.description} onSubmit={() => {}}>
+    <CommandForm command={command} copy={copy} note={note} labels={labels}>
       <Field label={labels.target} help={targetHelp}>
         <Select
           aria-label={labels.target}
@@ -63,8 +46,6 @@ export function PromoteForm({
         />
       </Field>
       {notice ? <Banner tone="warning">{notice}</Banner> : null}
-      <CodeBlock fileName={labels.command} lines={command} copy={copy} />
-      {note ? <p className={styles.note}>{note}</p> : null}
-    </Form>
+    </CommandForm>
   );
 }

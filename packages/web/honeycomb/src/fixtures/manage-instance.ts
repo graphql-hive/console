@@ -1,6 +1,6 @@
+import type { StatsBlockLabels } from '../components/blocks/insights/stats-block';
 import type { InstanceOperationsBlockLabels } from '../components/blocks/instance/instance-operations-block';
 import type { InstanceOrganizationsBlockLabels } from '../components/blocks/instance/instance-organizations-block';
-import type { InstanceTotalsBlockLabels } from '../components/blocks/instance/instance-totals-block';
 import type { TimeSeriesSeriesProps } from '../components/data/time-series/time-series';
 import type { DateRangeText } from '../components/filters/date-range-menu/date-range-menu';
 import {
@@ -32,7 +32,7 @@ export const manageInstance = {
   },
 };
 
-export const instanceTotalsLabels: InstanceTotalsBlockLabels = {
+export const instanceTotalsLabels: StatsBlockLabels = {
   ...dataBlockLabels('Totals'),
   title: 'Totals',
 };

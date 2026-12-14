@@ -1,23 +1,15 @@
-import { useId, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
-import { Popover as BasePopover } from '@base-ui/react/popover';
-import { space } from '@graphql-hive/design-tokens';
+import { useId, useRef, type ReactElement, type ReactNode } from 'react';
 import {
-  Button,
-  Field,
-  Input,
-  SegmentedControl,
+  ChoiceField,
+  FormActions,
   type SegmentedControlOption,
 } from '@graphql-hive/honeycomb-primitives';
-import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
 import {
-  DateRangeCalendar,
-  type DateRangeCalendarProps,
-  type DateRangeDays,
-} from '../../filters/date-range-calendar/date-range-calendar';
+  DateRangeFields,
+  type DateRangeFieldsCalendar,
+} from '../../filters/date-range-fields/date-range-fields';
 import { auditLogExportStyles as styles } from './audit-log-export.css';
-
-type End = 'from' | 'to';
 
 /** One end of a range, typed in by hand or picked on the calendar. */
 export type AuditLogExportDate = {
@@ -26,23 +18,12 @@ export type AuditLogExportDate = {
   /** The date as the person typed it. The host reads it. */
   value: string;
   onValueChange: (value: string) => void;
-  placeholder?: string;
   /** What is wrong with it, such as a date after the other end. */
   error?: ReactNode;
 };
 
 /** Adds a calendar button to each date field. */
-export type AuditLogExportCalendar = Pick<
-  DateRangeCalendarProps,
-  'labels' | 'min' | 'max' | 'locale'
-> & {
-  /** Names a field's calendar button: `field => "Pick From on a calendar"`. */
-  pickLabel: (field: string) => string;
-  /** Reads what is typed in a field as a day, or nothing when it isn't one yet. */
-  toDay: (text: string) => Date | undefined;
-  /** Writes a picked day into a field. */
-  toText: (day: Date, end: End) => string;
-};
+export type AuditLogExportCalendar = DateRangeFieldsCalendar;
 
 export type AuditLogExportProps = {
   /** "Export audit log". */
@@ -74,35 +55,6 @@ export type AuditLogExportProps = {
   onSubmit: () => void;
 };
 
-type DateFieldProps = AuditLogExportDate & {
-  field: RefObject<HTMLElement>;
-  pick?: { label: string; pressed: boolean; onClick: () => void };
-};
-
-function DateField({
-  label,
-  value,
-  onValueChange,
-  placeholder,
-  error,
-  field,
-  pick,
-}: DateFieldProps) {
-  return (
-    <div className={styles.date}>
-      <Field label={label} error={error}>
-        <Input
-          ref={field}
-          value={value}
-          onValueChange={onValueChange}
-          placeholder={placeholder}
-          trailingAction={pick ? { icon: 'calendar-blank', ...pick } : undefined}
-        />
-      </Field>
-    </div>
-  );
-}
-
 /**
  * Picks the time an export covers and starts it. It goes in a Popover of `kind="panel"`, opened
  * from the row or the button that offers the export.
@@ -119,30 +71,7 @@ export function AuditLogExport({
   onSubmit,
 }: AuditLogExportProps): ReactElement {
   const titleId = useId();
-  const [picking, setPicking] = useState<{ end: End; days: DateRangeDays }>();
   const root = useRef<HTMLFormElement>(null);
-  const fields = { from: useRef<HTMLElement>(null), to: useRef<HTMLElement>(null) };
-  const calendar = dates?.calendar;
-
-  const pick = (end: End) =>
-    dates && calendar
-      ? {
-          label: calendar.pickLabel(dates[end].label),
-          pressed: picking?.end === end,
-          onClick: () =>
-            setPicking(
-              picking?.end === end
-                ? undefined
-                : {
-                    end,
-                    days: {
-                      from: calendar.toDay(dates.from.value),
-                      to: calendar.toDay(dates.to.value),
-                    },
-                  },
-            ),
-        }
-      : undefined;
 
   return (
     <form
@@ -164,70 +93,38 @@ export function AuditLogExport({
       </div>
       <div className={menuStyles.divider} />
       <div className={styles.body}>
-        <div className={styles.range}>
-          <span className={styles.label}>{range.label}</span>
-          <SegmentedControl
-            size="sm"
-            aria-label={range.label}
-            value={range.value}
-            onValueChange={range.onValueChange}
-            options={range.options}
-          />
-        </div>
+        <ChoiceField size="sm" {...range} />
         {dates ? (
           <div className={styles.dates}>
-            <DateField {...dates.from} field={fields.from} pick={pick('from')} />
-            <DateField {...dates.to} field={fields.to} pick={pick('to')} />
+            <DateRangeFields
+              labels={{ from: dates.from.label, to: dates.to.label }}
+              value={{ from: dates.from.value, to: dates.to.value }}
+              onValueChange={next => {
+                if (next.from !== dates.from.value) {
+                  dates.from.onValueChange(next.from);
+                }
+                if (next.to !== dates.to.value) {
+                  dates.to.onValueChange(next.to);
+                }
+              }}
+              errors={{ from: dates.from.error, to: dates.to.error }}
+              calendar={dates.calendar}
+              anchor={root}
+            />
           </div>
         ) : null}
         {hint ? <p className={styles.hint}>{hint}</p> : null}
       </div>
       <div className={menuStyles.divider} />
       <div className={styles.actions}>
-        <Button size="sm" variant="secondary" onClick={onCancel}>
-          {labels.cancel}
-        </Button>
-        <Button size="sm" type="submit" variant="primary" disabled={disabled}>
-          {labels.submit}
-        </Button>
+        <FormActions
+          size="sm"
+          actions={[
+            { label: labels.cancel, variant: 'secondary', onClick: onCancel },
+            { label: labels.submit, submit: true, disabled },
+          ]}
+        />
       </div>
-      {dates && calendar ? (
-        <BasePopover.Root
-          open={picking !== undefined}
-          onOpenChange={open => (open ? undefined : setPicking(undefined))}
-        >
-          <BasePopover.Portal>
-            <BasePopover.Positioner
-              anchor={root}
-              side="left"
-              align="start"
-              sideOffset={space[1.5]}
-              className={floatingStyles.positioner}
-            >
-              <BasePopover.Popup
-                aria-label={calendar.labels.calendar}
-                className={floatingStyles.floating({ kind: 'panel' })}
-                finalFocus={picking ? fields[picking.end] : undefined}
-              >
-                <DateRangeCalendar
-                  labels={calendar.labels}
-                  min={calendar.min}
-                  max={calendar.max}
-                  locale={calendar.locale}
-                  value={picking?.days ?? {}}
-                  onValueChange={days => {
-                    setPicking(picking ? { ...picking, days } : undefined);
-                    if (days.from && days.to) {
-                      dates.from.onValueChange(calendar.toText(days.from, 'from'));
-                      dates.to.onValueChange(calendar.toText(days.to, 'to'));
-                    }
-                  }}
-                />
-              </BasePopover.Popup>
-            </BasePopover.Positioner>
-          </BasePopover.Portal>
-        </BasePopover.Root>
-      ) : null}
     </form>
   );
 }

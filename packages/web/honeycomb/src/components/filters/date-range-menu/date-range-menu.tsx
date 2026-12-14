@@ -1,18 +1,11 @@
 import { useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { Popover as BasePopover } from '@base-ui/react/popover';
-import { space } from '@graphql-hive/design-tokens';
-import { Button, Field, Input } from '@graphql-hive/honeycomb-primitives';
-import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
-import {
-  DateRangeCalendar,
-  type DateRangeCalendarProps,
-  type DateRangeDays,
-} from '../date-range-calendar/date-range-calendar';
+import { Button } from '@graphql-hive/honeycomb-primitives';
+import { type DateRangeCalendarProps } from '../date-range-calendar/date-range-calendar';
+import { DateRangeFields, type DateRangeText } from '../date-range-fields/date-range-fields';
 import { FilterPanel, type FilterPanelSearch } from '../filter-panel/filter-panel';
 import { dateRangeMenuStyles as styles } from './date-range-menu.css';
 
-/** A range as text: dates, or date math such as "now-7d" and "now". */
-export type DateRangeText = { from: string; to: string };
+export type { DateRangeText };
 
 export type DateRangeOption = DateRangeText & {
   label: string;
@@ -87,41 +80,11 @@ export function DateRangeMenu({
     setApplied(value);
     setDraft(value);
   }
-  const [picking, setPicking] = useState<{ end: End; days: DateRangeDays }>();
   const root = useRef<HTMLDivElement>(null);
-  const fields = { from: useRef<HTMLElement>(null), to: useRef<HTMLElement>(null) };
 
   const errors = same(draft, value) ? undefined : validate?.(draft);
   const wrong = !!errors && Object.values(errors).some(Boolean);
   const current = options.findIndex(option => same(option, value));
-
-  const field = (end: End) => (
-    <Field label={labels[end]} error={errors?.[end]}>
-      <Input
-        ref={fields[end]}
-        value={draft[end]}
-        onChange={event => setDraft({ ...draft, [end]: event.target.value })}
-        trailingAction={
-          calendar
-            ? {
-                icon: 'calendar-blank',
-                label: labels.pickOnCalendar(labels[end]),
-                pressed: picking?.end === end,
-                onClick: () =>
-                  setPicking(
-                    picking?.end === end
-                      ? undefined
-                      : {
-                          end,
-                          days: { from: calendar.toDay(draft.from), to: calendar.toDay(draft.to) },
-                        },
-                  ),
-              }
-            : undefined
-        }
-      />
-    </Field>
-  );
 
   return (
     <div ref={root} className={styles.panel}>
@@ -135,8 +98,14 @@ export function DateRangeMenu({
         }}
       >
         <span className={styles.title}>{labels.title}</span>
-        {field('from')}
-        {field('to')}
+        <DateRangeFields
+          labels={{ from: labels.from, to: labels.to }}
+          value={draft}
+          onValueChange={setDraft}
+          errors={errors}
+          calendar={calendar ? { ...calendar, pickLabel: labels.pickOnCalendar } : undefined}
+          anchor={root}
+        />
         <Button type="submit" variant="primary" size="sm" disabled={wrong || same(draft, value)}>
           {labels.apply}
         </Button>
@@ -162,45 +131,6 @@ export function DateRangeMenu({
           }}
         />
       </div>
-      {calendar ? (
-        <BasePopover.Root
-          open={picking !== undefined}
-          onOpenChange={open => (open ? undefined : setPicking(undefined))}
-        >
-          <BasePopover.Portal>
-            <BasePopover.Positioner
-              anchor={root}
-              side="left"
-              align="start"
-              sideOffset={space[1.5]}
-              className={floatingStyles.positioner}
-            >
-              <BasePopover.Popup
-                aria-label={calendar.labels.calendar}
-                className={floatingStyles.floating({ kind: 'panel' })}
-                finalFocus={picking ? fields[picking.end] : undefined}
-              >
-                <DateRangeCalendar
-                  labels={calendar.labels}
-                  min={calendar.min}
-                  max={calendar.max}
-                  locale={calendar.locale}
-                  value={picking?.days ?? {}}
-                  onValueChange={days => {
-                    setPicking(picking ? { ...picking, days } : undefined);
-                    if (days.from && days.to) {
-                      setDraft({
-                        from: calendar.toText(days.from, 'from'),
-                        to: calendar.toText(days.to, 'to'),
-                      });
-                    }
-                  }}
-                />
-              </BasePopover.Popup>
-            </BasePopover.Positioner>
-          </BasePopover.Portal>
-        </BasePopover.Root>
-      ) : null}
     </div>
   );
 }

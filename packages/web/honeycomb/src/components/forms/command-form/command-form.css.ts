@@ -3,6 +3,6 @@ import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
 
-export const appCommandFormStyles = {
+export const commandFormStyles = {
   note: style([resetStyles.box, layered({ ...typography.bodyDense, color: vars.text.tertiary })]),
 };

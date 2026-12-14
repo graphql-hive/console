@@ -1,8 +1,8 @@
 import type { MouseEvent, ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { Count, Icon, Menu, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
+import { skeletonStyles } from '@graphql-hive/honeycomb-primitives/styles/skeleton.css';
 import { BlockMessage } from '../block-message/block-message';
-import { skeletonStyles } from '../../../styles/skeleton.css';
 import { barStyles } from '../../data/bars/bar.css';
 import { typeIndexStyles as styles } from './type-index.css';
 

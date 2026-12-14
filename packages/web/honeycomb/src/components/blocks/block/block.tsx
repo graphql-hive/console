@@ -28,6 +28,8 @@ export type BlockContentProps = Pick<
   loading?: boolean;
   /** The shapes to show while loading: `rows` by default. */
   skeleton?: BlockSkeletonKind;
+  /** For a `stat` skeleton, how many stats the row will hold. */
+  skeletonCount?: number;
   /** A link under the content, such as All activity. */
   footer?: LinkProps;
   /** `false` leaves the head out, for a row of stats that says what it is. `label` still names the block. */
@@ -44,6 +46,7 @@ export function BlockContent({
   description,
   loading = false,
   skeleton = 'rows',
+  skeletonCount,
   footer,
   showHead = true,
   children,
@@ -65,7 +68,7 @@ export function BlockContent({
       ) : null}
       {subLine ? <div className={blockStyles.subLine}>{subLine}</div> : null}
       {description ? <p className={blockStyles.description}>{description}</p> : null}
-      {loading ? <BlockSkeleton kind={skeleton} /> : children}
+      {loading ? <BlockSkeleton kind={skeleton} count={skeletonCount} /> : children}
       {footer && !loading ? (
         <div className={blockStyles.footer}>
           <Link {...footer} />

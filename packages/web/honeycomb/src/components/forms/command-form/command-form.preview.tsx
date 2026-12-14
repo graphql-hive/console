@@ -1,10 +1,10 @@
 import type { ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { appDeploymentPage, appDeploymentText } from '../../../fixtures/app-deployment';
-import { AppCommandForm } from './app-command-form';
+import { CommandForm } from './command-form';
 import { createProjectPreviewStyles } from '../create-project-form/create-project-form.preview.css';
 
-export const nav: NavPath = 'Forms/AppCommandForm';
+export const nav: NavPath = 'Forms/CommandForm';
 
 const kinds = ['retire', 'retire, unused', 'retire, never used', 'publish'] as const;
 const text = appDeploymentText;
@@ -22,7 +22,7 @@ function Shown({ kind }: { kind: (typeof kinds)[number] }): ReactElement {
   const verb = kind === 'publish' ? 'publish' : 'retire';
   return (
     <div className={createProjectPreviewStyles.form}>
-      <AppCommandForm
+      <CommandForm
         command={text[verb].lines(page.row)}
         copy={{ label: text.copy, onClick: () => {} }}
         note={
@@ -41,7 +41,7 @@ function Shown({ kind }: { kind: (typeof kinds)[number] }): ReactElement {
 }
 
 /**
- * Figma's Retire and Publish forms, at the width they have under the action. The note says
+ * Figma's Retire and Publish forms, the commands with no fields, at the width they have under the action. The note says
  * whether the app rules would refuse a retire.
  */
 export const Playground = createPreview({

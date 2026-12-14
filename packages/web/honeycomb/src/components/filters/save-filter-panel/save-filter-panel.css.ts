@@ -32,22 +32,4 @@ export const saveFilterPanelStyles = {
     resetStyles.box,
     layered({ ...typography.bodyDense, color: vars.text.secondary }),
   ]),
-
-  visibility: style([
-    resetStyles.box,
-    layered({ ...column, alignItems: 'start', gap: vars.space[1.5] }),
-  ]),
-
-  label: style([resetStyles.box, layered({ ...typography.label, color: vars.text.secondary })]),
-
-  actions: style([
-    resetStyles.box,
-    layered({
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'end',
-      gap: vars.space[2],
-      paddingBlockStart: vars.space[2],
-    }),
-  ]),
 };

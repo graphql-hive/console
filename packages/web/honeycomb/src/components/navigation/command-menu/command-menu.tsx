@@ -13,8 +13,10 @@ import {
   isPlainClick,
   ItemEnd,
   Kbd,
+  MenuEmptyState,
   MenuFooter,
   MenuSectionHead,
+  MenuSkeletonRow,
   rowAttributes,
   RowContent,
   rowElement,
@@ -25,7 +27,6 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
-import { MenuEmptyState, MenuSkeletonRow } from '../../floating/menu/menu-panel';
 import { MenuTabs } from '../menu-tabs/menu-tabs';
 import { commandMenuStyles } from './command-menu.css';
 

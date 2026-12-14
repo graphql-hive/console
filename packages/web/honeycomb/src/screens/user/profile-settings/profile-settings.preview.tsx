@@ -26,8 +26,11 @@ import {
   profileSettings,
   type PersonalTokenFixture,
 } from '../../../fixtures/profile-settings';
-import { TokenSheet } from '../../organization/access-tokens/access-tokens-state';
-import { PersonalTokenCreatedDialog, PersonalTokenDetailsSheet } from './profile-settings-state';
+import {
+  TokenCreatedDialog,
+  TokenSheet,
+} from '../../organization/access-tokens/access-tokens-state';
+import { PersonalTokenDetailsSheet } from './profile-settings-state';
 
 export const nav: NavPath = 'Screens/User/ProfileSettings';
 
@@ -261,9 +264,10 @@ export function ProfileSettings({
           setCreated(name);
         }}
       />
-      <PersonalTokenCreatedDialog
+      <TokenCreatedDialog
         open={created !== undefined}
         name={created ?? ''}
+        token={profileSettings.tokens.created}
         onCopy={() => toasts.add({ title: accessTokens.created.copied })}
         onDone={() => setCreated(undefined)}
       />

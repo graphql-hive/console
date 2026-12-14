@@ -136,38 +136,4 @@ export const resourcePickerColumnStyles = {
       color: vars.status.danger,
     }),
   ]),
-
-  skeletonRow: style([
-    resetStyles.box,
-    layered({
-      display: 'flex',
-      alignItems: 'center',
-      gap: vars.space[3],
-      height: vars.space[8],
-      paddingInline: vars.space[2.5],
-    }),
-  ]),
-
-  skeletonLead: style([
-    resetStyles.box,
-    layered({
-      flex: 'none',
-      width: '1rem',
-      height: '1rem',
-      borderRadius: vars.radius.full,
-      background: vars.bg.track,
-    }),
-  ]),
-
-  skeletonBar: styleVariants({ long: '100%', medium: '86%', short: '72%' }, width => [
-    resetStyles.box,
-    layered({
-      width,
-      height: '0.625rem',
-      borderRadius: vars.radius.xs,
-      background: vars.bg.track,
-    }),
-  ]),
-
-  skeletonText: style([resetStyles.box, layered({ flex: 1, minWidth: 0 })]),
 };

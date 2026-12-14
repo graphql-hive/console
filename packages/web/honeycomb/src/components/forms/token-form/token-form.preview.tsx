@@ -1,9 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { accessTokens } from '../../../fixtures/access-tokens';
-import { permissionGroupsFor } from '../../../fixtures/permission-groups';
-import { tokenPermissionGroups } from '../../../fixtures/token-permissions';
-import { useTokenForm, type TokenKind } from '../../../fixtures/use-token-form';
+import { usageOnlyGroups, useTokenForm, type TokenKind } from '../../../fixtures/use-token-form';
 import { TokenCreatedForm } from './token-created-form';
 import { TokenForm, type TokenFormStep } from './token-form';
 import { foundationsStyles } from '../../../foundations/foundations.css';
@@ -54,10 +52,6 @@ export const FourSteps = createPreview({
   ),
 });
 
-const usageOnly = permissionGroupsFor(tokenPermissionGroups, ['usage:report'], text.form)
-  .filter(group => group.on > 0)
-  .map(group => ({ ...group, permissions: group.permissions.filter(entry => entry.allowed) }));
-
 function HeldView({ canRevoke }: { canRevoke: boolean }): ReactElement {
   const [open, setOpen] = useState<readonly string[]>(['usage-reporting']);
   return (
@@ -69,7 +63,7 @@ function HeldView({ canRevoke }: { canRevoke: boolean }): ReactElement {
       access={{ label: text.form.access, value: text.details.access }}
       permissions={{
         label: text.form.permissions,
-        groups: usageOnly,
+        groups: usageOnlyGroups,
         open,
         onOpenChange: setOpen,
         help: text.details.help,

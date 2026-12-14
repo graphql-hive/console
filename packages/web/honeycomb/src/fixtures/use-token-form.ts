@@ -13,6 +13,15 @@ import {
 } from './token-permissions';
 import { useAccessFinder } from './use-access-finder';
 
+/** A token that can only report usage, as the details sheets show it: the granted permissions alone. */
+export const usageOnlyGroups = permissionGroupsFor(
+  tokenPermissionGroups,
+  ['usage:report'],
+  accessTokens.form,
+)
+  .filter(group => group.on > 0)
+  .map(group => ({ ...group, permissions: group.permissions.filter(entry => entry.allowed) }));
+
 const text = accessTokens.form;
 const order: readonly TokenFormStep[] = ['details', 'access', 'permissions', 'review'];
 

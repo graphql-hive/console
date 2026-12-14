@@ -7,7 +7,7 @@ import { Table, type TableColumn } from '../../../components/data/table/table';
 import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
 import { FilterPanel } from '../../../components/filters/filter-panel/filter-panel';
 import { FilterRow, type FilterChipProps } from '../../../components/filters/filter-row/filter-row';
-import { AppCommandForm } from '../../../components/forms/app-command-form/app-command-form';
+import { CommandForm } from '../../../components/forms/command-form/command-form';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
@@ -194,7 +194,7 @@ export function AppDeployment({
             open: formOpen,
             onOpenChange: setFormOpen,
             content: (
-              <AppCommandForm
+              <CommandForm
                 command={lines}
                 copy={{
                   label: copied ? text.copied : text.copy,

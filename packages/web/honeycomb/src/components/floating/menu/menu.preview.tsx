@@ -4,11 +4,13 @@ import {
   Button,
   Input,
   Menu,
+  MenuEmptyState,
   MenuFooter,
+  MenuPanelHead,
   MenuSectionHead,
+  MenuSkeletonRow,
   Select,
 } from '@graphql-hive/honeycomb-primitives';
-import { MenuEmptyState, MenuPanelHead, MenuSkeletonRow } from './menu-panel';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 import { menuPreviewStyles } from './menu.preview.css';
 

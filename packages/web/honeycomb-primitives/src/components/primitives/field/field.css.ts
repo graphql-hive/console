@@ -37,6 +37,9 @@ export const fieldStyles = {
     }),
   ]),
 
+  // Lets a segmented control keep its own width in the stretched column.
+  choice: style([resetStyles.box, layered({ display: 'flex' })]),
+
   labelLink: style([resetStyles.box, layered({ display: 'flex', marginInlineStart: 'auto' })]),
 
   help: style([resetStyles.box, layered({ ...typography.help, color: vars.text.tertiary })]),

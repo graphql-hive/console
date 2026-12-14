@@ -20,7 +20,6 @@ export const checkRulesStyles = {
   dangerous: column(vars.space[4]),
 
   fields: row(vars.space[4], 'flex-start'),
-  group: column(vars.space[1.5]),
   groupWide: column(vars.space[2]),
   groupLabel: text('label', vars.text.secondary),
   error: text('help', vars.status.danger),

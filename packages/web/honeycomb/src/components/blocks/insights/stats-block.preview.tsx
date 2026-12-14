@@ -23,12 +23,14 @@ export const Playground = createPreview({
       default: 'populated',
     },
     noData: { type: 'boolean', default: false },
+    meta: { type: 'boolean', default: false },
   }),
   render: values => (
     <div className={blockPreviewStyles.page}>
       <Held
         state={values.state}
         items={values.noData ? statsNoData : trafficStats}
+        meta={values.meta ? 'last 7 days' : undefined}
         labels={statsBlockLabels('Traffic')}
       />
     </div>

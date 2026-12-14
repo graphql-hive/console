@@ -29,6 +29,16 @@ export type FormProps = {
   onSubmit: () => void;
 };
 
+/** The button that sends a create form: it reads `busyLabel` and can't be pressed while `busy`. */
+export function busySubmit(
+  label: string,
+  busyLabel: string,
+  busy: boolean,
+  ready = true,
+): FormAction {
+  return { submit: true, label: busy ? busyLabel : label, disabled: busy || !ready };
+}
+
 /**
  * The stack every form shares: a title, a description, the request's error, the fields and the
  * buttons. It holds no values and checks nothing; the host passes each Field its value and error.

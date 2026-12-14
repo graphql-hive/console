@@ -1,8 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
+  ChoiceField,
   Field,
   Input,
-  SegmentedControl,
   Select,
   type SelectOption,
 } from '@graphql-hive/honeycomb-primitives';
@@ -66,17 +66,13 @@ export function AlertCondition({
 }: AlertConditionProps): ReactElement {
   return (
     <div className={styles.condition}>
-      <Field label={labels.direction}>
-        <span className={styles.hug}>
-          <SegmentedControl
-            aria-label={labels.direction}
-            value={direction}
-            onValueChange={onDirectionChange}
-            options={directions}
-            disabled={disabled}
-          />
-        </span>
-      </Field>
+      <ChoiceField
+        label={labels.direction}
+        value={direction}
+        onValueChange={onDirectionChange}
+        options={directions}
+        disabled={disabled}
+      />
       <div className={styles.conditionRow}>
         <Field label={labels.value} error={valueError}>
           <Input

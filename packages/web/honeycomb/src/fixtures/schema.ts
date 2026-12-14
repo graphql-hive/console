@@ -385,9 +385,6 @@ export const schemaOverview = {
       empty: 'No status matches.',
       noUsage: 'Unused needs usage data, and this target hasn’t reported any yet.',
     },
-    rangeSearch: 'Filter ranges',
-    rangeEmpty: 'No range matches. Type a number to pick your own.',
-    rangeNote: 'Your Pro plan keeps the last 90 days of usage data.',
   },
   noMatch: {
     title: 'No types match',

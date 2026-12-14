@@ -39,31 +39,23 @@ export const auditLogExportStyles = {
     }),
   ]),
 
-  range: style([
-    resetStyles.box,
-    layered({ ...column, alignItems: 'start', gap: vars.space[1.5] }),
-  ]),
-
-  label: style([resetStyles.box, layered({ ...typography.label, color: vars.text.primary })]),
-
   dates: style([
     resetStyles.box,
-    layered({ display: 'flex', alignItems: 'start', gap: vars.space[3] }),
+    layered({
+      display: 'grid',
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      alignItems: 'start',
+      gap: vars.space[3],
+    }),
   ]),
-
-  date: style([resetStyles.box, layered({ flex: 1, minWidth: 0 })]),
 
   hint: style([resetStyles.box, layered({ ...typography.bodyDense, color: vars.text.tertiary })]),
 
+  // FormActions brings 8px over the buttons, so this tops it up to Figma's 10px.
   actions: style([
     resetStyles.box,
     layered({
-      display: 'flex',
-      flexWrap: 'wrap',
-      alignItems: 'center',
-      justifyContent: 'end',
-      gap: vars.space[2],
-      paddingBlock: `${vars.space[2.5]} ${vars.space[3]}`,
+      paddingBlock: `${vars.space[0.5]} ${vars.space[3]}`,
       paddingInline: `${vars.space[4]} ${vars.space[3]}`,
     }),
   ]),

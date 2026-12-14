@@ -9,7 +9,7 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { DataBlock } from '../../../components/blocks/block/data-block';
 import { FactsBlock } from '../../../components/blocks/facts-block/facts-block';
-import { AlertManage } from '../../../components/blocks/metric-alerts/alert-manage';
+import { ManageBlock } from '../../../components/blocks/manage-block/manage-block';
 import { AlertLinks, AlertSendsTo } from '../../../components/blocks/metric-alerts/alert-sends-to';
 import { AlertStateBlock } from '../../../components/blocks/metric-alerts/alert-state-block';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
@@ -309,11 +309,14 @@ export function Alert({
                   />
                   <AlertLinks links={links} labels={{ title: page.more }} />
                   {viewOnly ? null : (
-                    <AlertManage
-                      checking={checking}
-                      onCheckingChange={setCheckingNow}
-                      description={checking ? text.manage.on : text.manage.off}
-                      labels={text.manage}
+                    <ManageBlock
+                      label={text.manage.title}
+                      toggle={{
+                        label: text.manage.checking,
+                        description: checking ? text.manage.on : text.manage.off,
+                        checked: checking,
+                        onCheckedChange: setCheckingNow,
+                      }}
                     />
                   )}
                 </>

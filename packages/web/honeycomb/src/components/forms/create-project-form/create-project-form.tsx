@@ -1,7 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Field, Input } from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../form/form';
+import { busySubmit, Form } from '../form/form';
 import { ProjectTypeInput, type ProjectTypeOption } from '../project-type-input/project-type-input';
+import { SlugField } from '../slug-field/slug-field';
 
 export type CreateProjectValues = { slug: string; type: string; target: string };
 
@@ -54,25 +55,19 @@ export function CreateProjectForm({
       error={error}
       actions={[
         { label: labels.cancel, variant: 'secondary', onClick: onCancel },
-        {
-          submit: true,
-          label: busy ? labels.submitting : labels.submit,
-          disabled: busy || !valid,
-        },
+        busySubmit(labels.submit, labels.submitting, busy, valid),
       ]}
       onSubmit={onSubmit}
     >
-      <Field label={labels.slug} help={labels.slugHelp} error={errors?.slug}>
-        <Input
-          name="slug"
-          placeholder={labels.slugPlaceholder}
-          spellCheck={false}
-          autoComplete="off"
-          value={values.slug}
-          readOnly={busy}
-          onChange={event => onValuesChange({ ...values, slug: event.currentTarget.value })}
-        />
-      </Field>
+      <SlugField
+        label={labels.slug}
+        placeholder={labels.slugPlaceholder}
+        help={labels.slugHelp}
+        error={errors?.slug}
+        value={values.slug}
+        onValueChange={slug => onValuesChange({ ...values, slug })}
+        readOnly={busy}
+      />
       <ProjectTypeInput
         label={labels.type}
         value={values.type}

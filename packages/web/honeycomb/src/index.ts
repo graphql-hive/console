@@ -67,7 +67,6 @@ export {
   type AlertLinksProps,
   type AlertSendsToProps,
 } from './components/blocks/metric-alerts/alert-sends-to';
-export { AlertManage, type AlertManageProps } from './components/blocks/metric-alerts/alert-manage';
 export {
   AlertMessage,
   AlertMessageNote,
@@ -84,10 +83,6 @@ export {
   AlertStateBlock,
   type AlertStateBlockProps,
 } from './components/blocks/metric-alerts/alert-state-block';
-export {
-  AppCommandForm,
-  type AppCommandFormProps,
-} from './components/forms/app-command-form/app-command-form';
 export {
   AppOperationDetail,
   type AppOperationDetailProps,
@@ -209,6 +204,7 @@ export {
   type CheckEntry,
   type ChecksListProps,
 } from './components/blocks/checks-list/checks-list';
+export { ChoiceField, type ChoiceFieldProps } from '@graphql-hive/honeycomb-primitives';
 export { CodeBlock, type CodeBlockProps } from '@graphql-hive/honeycomb-primitives';
 export { CodeExcerpt, type CodeExcerptProps } from './components/blocks/code-excerpt/code-excerpt';
 export {
@@ -216,6 +212,7 @@ export {
   type CodeLabelProps,
   type CodeLabelTone,
 } from '@graphql-hive/honeycomb-primitives';
+export { CommandForm, type CommandFormProps } from './components/forms/command-form/command-form';
 export {
   CommandMenu,
   type CommandMenuGroup,
@@ -332,6 +329,11 @@ export {
   type DateRangeDays,
 } from './components/filters/date-range-calendar/date-range-calendar';
 export {
+  DateRangeFields,
+  type DateRangeFieldsCalendar,
+  type DateRangeFieldsProps,
+} from './components/filters/date-range-fields/date-range-fields';
+export {
   DateRangeMenu,
   type DateRangeMenuCalendar,
   type DateRangeMenuLabels,
@@ -421,7 +423,7 @@ export {
   type FilterRowLabels,
   type FilterRowProps,
 } from './components/filters/filter-row/filter-row';
-export { Form, type FormProps } from './components/forms/form/form';
+export { busySubmit, Form, type FormProps } from './components/forms/form/form';
 export {
   FormActions,
   type FormAction,
@@ -470,11 +472,6 @@ export {
   type InstanceOrganizationsBlockLabels,
   type InstanceOrganizationsBlockProps,
 } from './components/blocks/instance/instance-organizations-block';
-export {
-  InstanceTotalsBlock,
-  type InstanceTotalsBlockLabels,
-  type InstanceTotalsBlockProps,
-} from './components/blocks/instance/instance-totals-block';
 export {
   InvitationsBlock,
   type InvitationRow,
@@ -533,6 +530,7 @@ export {
   type LocalCompositionRow,
 } from './components/blocks/composition/local-composition';
 export { Logo, type LogoProps } from './components/foundations/logo/logo';
+export { ManageBlock, type ManageBlockProps } from './components/blocks/manage-block/manage-block';
 export {
   ManageSubscriptionForm,
   type ManageSubscriptionFormProps,
@@ -577,7 +575,7 @@ export {
   type MenuEmptyStateProps,
   type MenuPanelHeadProps,
   type MenuSkeletonRowProps,
-} from './components/floating/menu/menu-panel';
+} from '@graphql-hive/honeycomb-primitives';
 export {
   MenuFooter,
   type MenuFooterProps,
@@ -963,6 +961,7 @@ export {
   type SlugBlockLabels,
   type SlugBlockProps,
 } from './components/blocks/settings/slug-block';
+export { SlugField, type SlugFieldProps } from './components/forms/slug-field/slug-field';
 export type { Space } from './styles/space';
 export {
   SpanAttributes,

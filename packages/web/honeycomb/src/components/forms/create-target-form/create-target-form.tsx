@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Field, Input } from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../form/form';
+import { busySubmit, Form } from '../form/form';
+import { SlugField } from '../slug-field/slug-field';
 
 export type CreateTargetFormProps = {
   /** The slug as typed. */
@@ -47,25 +47,19 @@ export function CreateTargetForm({
       error={error}
       actions={[
         { label: labels.cancel, variant: 'secondary', onClick: onCancel },
-        {
-          submit: true,
-          label: busy ? labels.submitting : labels.submit,
-          disabled: busy || !valid,
-        },
+        busySubmit(labels.submit, labels.submitting, busy, valid),
       ]}
       onSubmit={onSubmit}
     >
-      <Field label={labels.slug} help={labels.slugHelp} error={slugError}>
-        <Input
-          name="slug"
-          placeholder={labels.slugPlaceholder}
-          spellCheck={false}
-          autoComplete="off"
-          value={value}
-          readOnly={busy}
-          onChange={event => onValueChange(event.currentTarget.value)}
-        />
-      </Field>
+      <SlugField
+        label={labels.slug}
+        placeholder={labels.slugPlaceholder}
+        help={labels.slugHelp}
+        error={slugError}
+        value={value}
+        onValueChange={onValueChange}
+        readOnly={busy}
+      />
     </Form>
   );
 }

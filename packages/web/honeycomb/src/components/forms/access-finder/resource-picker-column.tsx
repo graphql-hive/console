@@ -10,6 +10,7 @@ import {
   Button,
   CheckboxMark,
   Icon,
+  MenuSkeletonRow,
   rowAttributes,
   RowContent,
 } from '@graphql-hive/honeycomb-primitives';
@@ -127,17 +128,6 @@ function SectionBar({
       <Icon name="caret-right" />
       <span className={styles.sectionLabel}>{label}</span>
     </button>
-  );
-}
-
-function SkeletonRow({ length }: { length: (typeof SKELETON)[number] }): ReactElement {
-  return (
-    <div className={styles.skeletonRow}>
-      <span className={styles.skeletonLead} />
-      <span className={styles.skeletonText}>
-        <span className={styles.skeletonBar[length]} />
-      </span>
-    </div>
   );
 }
 
@@ -275,7 +265,7 @@ export function ResourcePickerColumn({
         {state === 'loading' ? (
           <div className={styles.body} aria-busy>
             {SKELETON.map((length, index) => (
-              <SkeletonRow key={index} length={length} />
+              <MenuSkeletonRow fill key={index} length={length} />
             ))}
           </div>
         ) : null}

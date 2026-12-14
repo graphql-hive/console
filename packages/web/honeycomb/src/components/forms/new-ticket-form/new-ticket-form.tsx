@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Field, Input, SegmentedControl, Textarea } from '@graphql-hive/honeycomb-primitives';
+import { ChoiceField, Field, Input, Textarea } from '@graphql-hive/honeycomb-primitives';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { Form } from '../form/form';
 import { newTicketFormStyles as styles } from './new-ticket-form.css';
@@ -71,16 +71,13 @@ export function NewTicketForm({
     >
       <Scroller className={styles.scroll} focusable={false}>
         <div className={styles.fields}>
-          <Field label={priority.label} help={priority.help}>
-            <span className={styles.priority}>
-              <SegmentedControl
-                aria-label={priority.label}
-                value={priority.value}
-                onValueChange={priority.onValueChange}
-                options={priority.options}
-              />
-            </span>
-          </Field>
+          <ChoiceField
+            label={priority.label}
+            help={priority.help}
+            value={priority.value}
+            onValueChange={priority.onValueChange}
+            options={priority.options}
+          />
           <Field label={subject.label} error={subject.error}>
             <Input
               value={subject.value}

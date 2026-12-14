@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Field, Input, SegmentedControl, SettingRow } from '@graphql-hive/honeycomb-primitives';
+import { ChoiceField, Field, Input, SettingRow } from '@graphql-hive/honeycomb-primitives';
 import { Block, type BlockProps } from '../block/block';
 import { SaveRow, type RuleSave } from '../check-rules/save-row';
 import { appsStyles as styles } from './apps.css';
@@ -81,19 +81,16 @@ export function AppRetireRule({
         />
         {value.enabled ? (
           <>
-            <div className={styles.logic}>
-              <span className={styles.logicLabel}>{labels.logic}</span>
-              <SegmentedControl
-                aria-label={labels.logic}
-                value={value.logic}
-                onValueChange={logic => set({ logic: logic as AppRetireLogic })}
-                disabled={readOnly}
-                options={[
-                  { value: 'all', label: labels.logics.all },
-                  { value: 'any', label: labels.logics.any },
-                ]}
-              />
-            </div>
+            <ChoiceField
+              label={labels.logic}
+              value={value.logic}
+              onValueChange={logic => set({ logic: logic as AppRetireLogic })}
+              disabled={readOnly}
+              options={[
+                { value: 'all', label: labels.logics.all },
+                { value: 'any', label: labels.logics.any },
+              ]}
+            />
             <div className={styles.pair}>
               {number('daysInactive')}
               {number('daysSinceCreation')}

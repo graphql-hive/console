@@ -14,9 +14,9 @@ import {
 } from '../../../fixtures/alert-form';
 import { dataBlockLabels } from '../../../fixtures/labels';
 import { alertPages, alertPageText, alertStateNames } from '../../../fixtures/metric-alert-pages';
+import { ManageBlock } from '../manage-block/manage-block';
 import { AlertChannelsField } from './alert-channels-field';
 import { AlertCondition } from './alert-condition';
-import { AlertManage } from './alert-manage';
 import { AlertMessage } from './alert-message';
 import { AlertLinks, AlertSendsTo } from './alert-sends-to';
 import { AlertStateBlock } from './alert-state-block';
@@ -49,11 +49,14 @@ export const State = createPreview({
 function Manage(): ReactElement {
   const [checking, setChecking] = useState(true);
   return (
-    <AlertManage
-      checking={checking}
-      onCheckingChange={setChecking}
-      description={checking ? text.manage.on : text.manage.off}
-      labels={text.manage}
+    <ManageBlock
+      label={text.manage.title}
+      toggle={{
+        label: text.manage.checking,
+        description: checking ? text.manage.on : text.manage.off,
+        checked: checking,
+        onCheckedChange: setChecking,
+      }}
     />
   );
 }

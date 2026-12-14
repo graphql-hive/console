@@ -1,8 +1,8 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
+import { skeletonStyles } from '@graphql-hive/honeycomb-primitives/styles/skeleton.css';
 import { style, styleVariants } from '@vanilla-extract/css';
-import { skeletonStyles } from '../../../styles/skeleton.css';
 
 const text = style([
   resetStyles.box,

@@ -89,7 +89,6 @@ export const metricAlertsStyles = {
   ]),
 
   // The control hugs its segments under the label.
-  hug: style([resetStyles.box, layered({ display: 'flex' })]),
 
   conditionRow: style([
     resetStyles.box,

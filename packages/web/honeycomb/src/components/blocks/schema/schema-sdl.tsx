@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { SdlViewer, type SdlViewerProps } from '@graphql-hive/apiary/components';
 import type { ButtonAction } from '@graphql-hive/honeycomb-primitives';
-import { MenuEmptyState } from '../../floating/menu/menu-panel';
+import { MenuEmptyState } from '@graphql-hive/honeycomb-primitives';
 import { CoordinateUsage, type CoordinateUsageProps } from './coordinate-usage';
 import { schemaSdlStyles as styles } from './schema-sdl.css';
 

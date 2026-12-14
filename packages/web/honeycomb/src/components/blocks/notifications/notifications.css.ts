@@ -27,18 +27,6 @@ export const notificationsStyles = {
 
   factsColumn: style([resetStyles.box, layered({ flex: '1 1 16rem', minWidth: 0 })]),
 
-  manage: style([
-    resetStyles.box,
-    layered({
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'flex-start',
-      gap: vars.space[2.5],
-    }),
-  ]),
-
-  sending: style([resetStyles.box, layered({ alignSelf: 'stretch' })]),
-
   slack: style([
     resetStyles.box,
     layered({ display: 'flex', alignItems: 'center', gap: vars.space[3] }),

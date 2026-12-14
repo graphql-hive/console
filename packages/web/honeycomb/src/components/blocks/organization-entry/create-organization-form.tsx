@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Card, Field, Input } from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../../forms/form/form';
+import { Card } from '@graphql-hive/honeycomb-primitives';
+import { busySubmit, Form } from '../../forms/form/form';
+import { SlugField } from '../../forms/slug-field/slug-field';
 import { organizationEntryStyles as styles } from './organization-entry.css';
 
 export type CreateOrganizationFormProps = {
@@ -55,25 +56,19 @@ export function CreateOrganizationForm({
               error={error}
               actions={[
                 ...(cancel ? [{ ...cancel, variant: 'secondary' as const }] : []),
-                {
-                  submit: true,
-                  label: busy ? labels.submitting : labels.submit,
-                  disabled: busy || value === '',
-                },
+                busySubmit(labels.submit, labels.submitting, busy, value !== ''),
               ]}
               onSubmit={onSubmit}
             >
-              <Field label={labels.slug} help={labels.slugHelp} error={slugError}>
-                <Input
-                  name="slug"
-                  placeholder={labels.slugPlaceholder}
-                  spellCheck={false}
-                  autoComplete="off"
-                  value={value}
-                  readOnly={busy}
-                  onChange={event => onValueChange(event.currentTarget.value)}
-                />
-              </Field>
+              <SlugField
+                label={labels.slug}
+                placeholder={labels.slugPlaceholder}
+                help={labels.slugHelp}
+                error={slugError}
+                value={value}
+                onValueChange={onValueChange}
+                readOnly={busy}
+              />
             </Form>
           </div>
         </Card>

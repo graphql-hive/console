@@ -1,15 +1,17 @@
 import type { ReactElement, ReactNode } from 'react';
 import { CodeBlock, type CodeBlockProps } from '@graphql-hive/honeycomb-primitives';
 import { Form } from '../form/form';
-import { appCommandFormStyles as styles } from './app-command-form.css';
+import { commandFormStyles as styles } from './command-form.css';
 
-export type AppCommandFormProps = {
-  /** The command that publishes or retires the deployment, one entry a line. */
+export type CommandFormProps = {
+  /** The command to run, one entry a line. */
   command: readonly string[];
   /** The command's copy button. The host copies. */
   copy: NonNullable<CodeBlockProps['copy']>;
-  /** Under the command: whether the app rules allow it, and the access token it needs. */
+  /** Under the command: what running it does, and the access token it needs. */
   note?: ReactNode;
+  /** Fields over the command that change it, such as the target to promote to. */
+  children?: ReactNode;
   labels: {
     /** "Retire web-app 4.12.0". */
     title: string;
@@ -20,13 +22,19 @@ export type AppCommandFormProps = {
 };
 
 /**
- * Figma's Publish and Retire forms, under an app deployment's action. Neither changes the
- * deployment itself: each writes the CLI command to run in a terminal or in CI, so it has no
- * buttons.
+ * A form that changes nothing itself: it writes the CLI command to run in a terminal or in CI, so
+ * it has no buttons. Figma's Publish, Retire and Promote forms, under the action that opens them.
  */
-export function AppCommandForm({ command, copy, note, labels }: AppCommandFormProps): ReactElement {
+export function CommandForm({
+  command,
+  copy,
+  note,
+  children,
+  labels,
+}: CommandFormProps): ReactElement {
   return (
     <Form title={labels.title} description={labels.description} onSubmit={() => {}}>
+      {children}
       <CodeBlock fileName={labels.command} lines={command} copy={copy} />
       {note ? <p className={styles.note}>{note}</p> : null}
     </Form>

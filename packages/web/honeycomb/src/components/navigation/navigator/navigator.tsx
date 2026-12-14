@@ -11,7 +11,6 @@ import {
   type ReactElement,
   type RefObject,
 } from 'react';
-import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
 import {
   Count,
@@ -21,8 +20,10 @@ import {
   KeyCombo,
   Link,
   MenuDivider,
+  MenuEmptyState,
   MenuFooter,
   MenuSectionHead,
+  Popover,
   rowAttributes,
   RowContent,
   rowElement,
@@ -32,10 +33,8 @@ import {
   type RowLink,
   type RowProps,
 } from '@graphql-hive/honeycomb-primitives';
-import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { useShortcut } from '../../../hooks/use-shortcut';
-import { MenuEmptyState } from '../../floating/menu/menu-panel';
 import { Avatar } from '../../patterns/avatar/avatar';
 import { countPins, PinsView, type NavigatorPins } from './pins';
 import { navigatorStyles } from './navigator.css';
@@ -185,30 +184,22 @@ export function Navigator({
   };
 
   return (
-    <BasePopover.Root open={open ?? inner} onOpenChange={next => setOpen(next)}>
-      <BasePopover.Trigger render={trigger} />
-      <BasePopover.Portal>
-        <BasePopover.Positioner
-          side="bottom"
-          align="start"
-          sideOffset={sideOffset}
-          className={floatingStyles.positioner}
-        >
-          <BasePopover.Popup
-            aria-label={content.labels.navigator}
-            initialFocus={initialFocus}
-            className={floatingStyles.floating({ kind: 'panel' })}
-          >
-            <Panel
-              {...content}
-              defaultView={defaultView}
-              initialFocus={initialFocus}
-              close={() => setOpen(false)}
-            />
-          </BasePopover.Popup>
-        </BasePopover.Positioner>
-      </BasePopover.Portal>
-    </BasePopover.Root>
+    <Popover
+      kind="panel"
+      trigger={trigger}
+      label={content.labels.navigator}
+      open={open ?? inner}
+      onOpenChange={setOpen}
+      sideOffset={sideOffset}
+      initialFocus={initialFocus}
+    >
+      <Panel
+        {...content}
+        defaultView={defaultView}
+        initialFocus={initialFocus}
+        close={() => setOpen(false)}
+      />
+    </Popover>
   );
 }
 

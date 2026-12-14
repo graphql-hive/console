@@ -83,6 +83,8 @@ export const blockSkeletonStyles = {
   ]),
 
   stat: style([resetStyles.box, layered({ ...column, gap: vars.space[2.5] })]),
+  stats: style([resetStyles.box, layered({ display: 'flex', gap: vars.space[6], minWidth: 0 })]),
+  statCell: style([resetStyles.box, layered({ flex: 1, minWidth: 0 })]),
 
   list: style([resetStyles.box, layered({ ...column, gap: vars.space[3.5] })]),
   item: style([resetStyles.box, layered({ ...column, gap: vars.space[1.5] })]),

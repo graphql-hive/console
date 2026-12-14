@@ -5,9 +5,7 @@ import { TokenCreatedForm } from '../../../components/forms/token-form/token-cre
 import { TokenForm, type TokenFormStep } from '../../../components/forms/token-form/token-form';
 import { accessTokens } from '../../../fixtures/access-tokens';
 import { sheetLabels } from '../../../fixtures/labels';
-import { permissionGroupsFor } from '../../../fixtures/permission-groups';
-import { tokenPermissionGroups } from '../../../fixtures/token-permissions';
-import { useTokenForm, type TokenKind } from '../../../fixtures/use-token-form';
+import { usageOnlyGroups, useTokenForm, type TokenKind } from '../../../fixtures/use-token-form';
 
 // Figma's Access token management flow on fixture data, for the screens. Not components to ship.
 
@@ -63,17 +61,25 @@ type TokenCreatedProps = {
   open: boolean;
   /** The token's name. */
   name: string;
+  /** The token itself. An organization token by default. */
+  token?: string;
   /** Starts with the box ticked, as Figma's "Token created, copied". */
   copied?: boolean;
   onCopy: () => void;
   onDone: () => void;
 };
 
-function TokenCreatedFields({ name, copied, onCopy, onDone }: TokenCreatedProps): ReactElement {
+function TokenCreatedFields({
+  name,
+  token,
+  copied,
+  onCopy,
+  onDone,
+}: TokenCreatedProps): ReactElement {
   const [ticked, setTicked] = useState(copied ?? false);
   return (
     <TokenCreatedForm
-      token={{ label: name, value: text.created.token }}
+      token={{ label: name, value: token ?? text.created.token }}
       copied={ticked}
       onCopiedChange={setTicked}
       labels={text.created}
@@ -83,7 +89,7 @@ function TokenCreatedFields({ name, copied, onCopy, onDone }: TokenCreatedProps)
   );
 }
 
-/** Figma's Token created: shown once, and closed only by Done. */
+/** Figma's Token created, organization and personal: shown once, and closed only by Done. */
 export function TokenCreatedDialog(props: TokenCreatedProps): ReactElement {
   return (
     <Dialog
@@ -105,13 +111,6 @@ type TokenDetailsProps = {
   onRevoke?: () => void;
 };
 
-const usageOnly = permissionGroupsFor(tokenPermissionGroups, ['usage:report'], text.form)
-  .filter(group => group.on > 0)
-  .map(group => ({
-    ...group,
-    permissions: group.permissions.filter(entry => entry.allowed),
-  }));
-
 /** Figma's Token details: a token as it was made, read only, in the sheet New token uses. */
 export function TokenDetailsSheet({
   open,
@@ -119,7 +118,7 @@ export function TokenDetailsSheet({
   token,
   onRevoke,
 }: TokenDetailsProps): ReactElement {
-  const [groups, setGroups] = useState<readonly string[]>(usageOnly.map(group => group.id));
+  const [groups, setGroups] = useState<readonly string[]>(usageOnlyGroups.map(group => group.id));
   return (
     <Sheet
       fill
@@ -138,7 +137,7 @@ export function TokenDetailsSheet({
           access={{ label: text.form.access, value: text.details.access }}
           permissions={{
             label: text.form.permissions,
-            groups: usageOnly,
+            groups: usageOnlyGroups,
             open: groups,
             onOpenChange: setGroups,
             help: text.details.help,

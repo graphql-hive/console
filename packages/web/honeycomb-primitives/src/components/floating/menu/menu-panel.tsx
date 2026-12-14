@@ -1,13 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
-import {
-  Button,
-  Icon,
-  Menu,
-  Tag,
-  type ButtonAction,
-  type IconName,
-  type MenuItems,
-} from '@graphql-hive/honeycomb-primitives';
+import { Icon, type IconName } from '../../foundations/icon/icon';
+import { Button, type ButtonAction } from '../../primitives/button/button';
+import { Tag } from '../../primitives/tag/tag';
+import { Menu, type MenuItems } from './menu';
 import { menuPanelStyles } from './menu-panel.css';
 
 export type MenuPanelHeadProps = {
@@ -79,6 +74,8 @@ export type MenuSkeletonRowProps = {
   lines?: 'one' | 'two';
   length?: 'short' | 'medium' | 'long';
   lead?: boolean;
+  /** The bars take a share of the row, for a column narrower than a menu. One line only. */
+  fill?: boolean;
 };
 
 /** A placeholder for a menu row while it loads. */
@@ -86,7 +83,20 @@ export function MenuSkeletonRow({
   lines = 'one',
   length = 'medium',
   lead = true,
+  fill = false,
 }: MenuSkeletonRowProps): ReactElement {
+  if (fill) {
+    return (
+      <div className={menuPanelStyles.skeleton} aria-hidden>
+        {lead ? <span className={menuPanelStyles.skeletonLead} /> : null}
+        <span className={menuPanelStyles.fillText}>
+          <span className={menuPanelStyles.skeletonTitle}>
+            <span className={menuPanelStyles.fillBar[length]} />
+          </span>
+        </span>
+      </div>
+    );
+  }
   return (
     <div className={menuPanelStyles.skeleton} aria-hidden>
       {lead ? <span className={menuPanelStyles.skeletonLead} /> : null}

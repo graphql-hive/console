@@ -1,8 +1,6 @@
 import { useRef, useState, type ReactElement } from 'react';
-import { Popover as BasePopover } from '@base-ui/react/popover';
-import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
+import { MenuPanelHead, Popover } from '@graphql-hive/honeycomb-primitives';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
-import { MenuPanelHead } from '../../floating/menu/menu-panel';
 import { FeedbackForm, type FeedbackFormProps } from './feedback-form';
 import { feedbackPanelStyles } from './feedback-panel.css';
 
@@ -36,37 +34,29 @@ export function FeedbackPanel({
   const popup = useRef<HTMLDivElement>(null);
 
   return (
-    <BasePopover.Root
+    <Popover
+      kind="panel"
+      trigger={trigger}
+      label={title}
+      align="end"
       open={open ?? inner}
       onOpenChange={next => {
         setInner(next);
         onOpenChange?.(next);
       }}
+      sideOffset={sideOffset}
+      alignOffset={alignOffset}
+      keepMounted
+      popupRef={popup}
+      initialFocus={() => message.current ?? popup.current}
+      className={feedbackPanelStyles.panel}
     >
-      <BasePopover.Trigger render={trigger} />
-      <BasePopover.Portal keepMounted>
-        <BasePopover.Positioner
-          side="bottom"
-          align="end"
-          sideOffset={sideOffset}
-          alignOffset={alignOffset}
-          className={floatingStyles.positioner}
-        >
-          <BasePopover.Popup
-            ref={popup}
-            aria-label={title}
-            initialFocus={() => message.current ?? popup.current}
-            className={`${floatingStyles.floating({ kind: 'panel' })} ${feedbackPanelStyles.panel}`}
-          >
-            <MenuPanelHead>{title}</MenuPanelHead>
-            <Scroller focusable={false}>
-              <div className={feedbackPanelStyles.body}>
-                <FeedbackForm {...form} messageRef={message} />
-              </div>
-            </Scroller>
-          </BasePopover.Popup>
-        </BasePopover.Positioner>
-      </BasePopover.Portal>
-    </BasePopover.Root>
+      <MenuPanelHead>{title}</MenuPanelHead>
+      <Scroller focusable={false}>
+        <div className={feedbackPanelStyles.body}>
+          <FeedbackForm {...form} messageRef={message} />
+        </div>
+      </Scroller>
+    </Popover>
   );
 }

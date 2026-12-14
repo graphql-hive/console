@@ -1,10 +1,9 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Button, SettingRow } from '@graphql-hive/honeycomb-primitives';
+import { Button } from '@graphql-hive/honeycomb-primitives';
 import { ChannelTest, type ChannelTestProps } from '../../forms/channel-form/channel-test';
-import { Block, type BlockProps } from '../block/block';
-import { notificationsStyles as styles } from './notifications.css';
+import { ManageBlock, type ManageBlockProps } from '../manage-block/manage-block';
 
-export type ChannelManageProps = Pick<BlockProps, 'variant' | 'onVariantChange' | 'styleLabels'> & {
+export type ChannelManageProps = Omit<ManageBlockProps, 'label' | 'toggle' | 'children'> & {
   /** Whether Hive sends to the channel. Off is paused, by someone or by Hive after 48 hours. */
   sending: boolean;
   onSendingChange: (sending: boolean) => void;
@@ -25,10 +24,7 @@ export type ChannelManageProps = Pick<BlockProps, 'variant' | 'onVariantChange' 
   };
 };
 
-/**
- * Figma's ChannelManage, in its Manage tray: pause a channel, send it a test and delete it. Leave
- * the block out for someone who can't change the channel.
- */
+/** Figma's ChannelManage: a ManageBlock that pauses a channel, sends it a test and deletes it. */
 export function ChannelManage({
   sending,
   onSendingChange,
@@ -36,25 +32,23 @@ export function ChannelManage({
   test,
   onDelete,
   labels,
-  variant = 'tray',
   ...style
 }: ChannelManageProps): ReactElement {
   return (
-    <Block {...style} variant={variant} label={labels.title}>
-      <div className={styles.manage}>
-        <div className={styles.sending}>
-          <SettingRow
-            title={labels.sending}
-            description={description}
-            checked={sending}
-            onCheckedChange={onSendingChange}
-          />
-        </div>
-        <ChannelTest {...test} labels={{ test: labels.test, sending: labels.testing }} />
-        <Button size="sm" variant="danger" onClick={onDelete}>
-          {labels.delete}
-        </Button>
-      </div>
-    </Block>
+    <ManageBlock
+      {...style}
+      label={labels.title}
+      toggle={{
+        label: labels.sending,
+        description,
+        checked: sending,
+        onCheckedChange: onSendingChange,
+      }}
+    >
+      <ChannelTest {...test} labels={{ test: labels.test, sending: labels.testing }} />
+      <Button size="sm" variant="danger" onClick={onDelete}>
+        {labels.delete}
+      </Button>
+    </ManageBlock>
   );
 }

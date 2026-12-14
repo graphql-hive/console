@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode, RefObject } from 'react';
+import type { KeyboardEvent, ReactElement, ReactNode, Ref, RefObject } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
 import { floatingStyles } from '../floating/floating.css';
@@ -25,6 +25,21 @@ export type PopoverProps = {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Space between the popover and its anchor, in px, over the kind's own. */
+  sideOffset?: number;
+  /** Shifts the popover along its anchor, in px. */
+  alignOffset?: number;
+  /** Where focus goes on open, or `false` to leave it where it is. The first control by default. */
+  initialFocus?: BasePopover.Popup.Props['initialFocus'];
+  /** Where focus goes on close, or `false` to leave it. The trigger by default. */
+  finalFocus?: BasePopover.Popup.Props['finalFocus'];
+  /** A class over the kind's surface, such as a fixed width. */
+  className?: string;
+  /** Keeps the content in the page while closed, so what is typed in it stays. */
+  keepMounted?: boolean;
+  popupRef?: Ref<HTMLDivElement>;
+  onKeyDown?: (event: KeyboardEvent<HTMLDivElement>) => void;
+  onKeyDownCapture?: (event: KeyboardEvent<HTMLDivElement>) => void;
   children: ReactNode;
 };
 
@@ -39,8 +54,21 @@ export function Popover({
   open,
   defaultOpen,
   onOpenChange,
+  sideOffset,
+  alignOffset,
+  initialFocus,
+  finalFocus,
+  className,
+  keepMounted,
+  popupRef,
+  onKeyDown,
+  onKeyDownCapture,
   children,
 }: PopoverProps): ReactElement {
+  const surface =
+    kind === 'dialog'
+      ? `${floatingStyles.floating({ kind })} ${popoverStyles.dialog}`
+      : floatingStyles.floating({ kind });
   return (
     <BasePopover.Root
       open={open}
@@ -48,21 +76,23 @@ export function Popover({
       onOpenChange={onOpenChange ? next => onOpenChange(next) : undefined}
     >
       {trigger ? <BasePopover.Trigger render={trigger} /> : null}
-      <BasePopover.Portal>
+      <BasePopover.Portal keepMounted={keepMounted}>
         <BasePopover.Positioner
           side={side}
           align={align}
           anchor={anchor}
-          sideOffset={kind === 'dialog' ? space[2] : space[1.5]}
+          sideOffset={sideOffset ?? (kind === 'dialog' ? space[2] : space[1.5])}
+          alignOffset={alignOffset}
           className={floatingStyles.positioner}
         >
           <BasePopover.Popup
+            ref={popupRef}
             aria-label={label}
-            className={
-              kind === 'dialog'
-                ? `${floatingStyles.floating({ kind })} ${popoverStyles.dialog}`
-                : floatingStyles.floating({ kind })
-            }
+            initialFocus={initialFocus}
+            finalFocus={finalFocus}
+            onKeyDown={onKeyDown}
+            onKeyDownCapture={onKeyDownCapture}
+            className={className ? `${surface} ${className}` : surface}
           >
             {children}
           </BasePopover.Popup>

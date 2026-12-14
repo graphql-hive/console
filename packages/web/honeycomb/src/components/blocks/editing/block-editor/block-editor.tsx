@@ -2,12 +2,12 @@ import { useId, useState, type ReactElement, type ReactNode } from 'react';
 import {
   ActionLink,
   Button,
+  ChoiceField,
   Field,
   Icon,
   Input,
   Popover,
   RowContent,
-  SegmentedControl,
   Toggle,
   type IconName,
   type LinkAction,
@@ -121,31 +121,6 @@ function EditorField({
         readOnly={readOnly}
       />
     </Field>
-  );
-}
-
-type EditorChoiceProps = BlockEditorChoice & { children?: ReactNode };
-
-/** A label over a segmented control. Shared with the BlockPicker; not exported from the package. */
-export function EditorChoice({
-  label,
-  value,
-  onValueChange,
-  options,
-  children,
-}: EditorChoiceProps): ReactElement {
-  return (
-    <div className={styles.choice}>
-      <span className={styles.label}>{label}</span>
-      <SegmentedControl
-        size="sm"
-        aria-label={label}
-        value={value}
-        onValueChange={onValueChange}
-        options={options}
-      />
-      {children}
-    </div>
   );
 }
 
@@ -281,7 +256,7 @@ export function BlockEditor({
           <EditorField key={field.id} {...field} />
         ))}
         {target ? <EditorTarget {...target} /> : null}
-        {range ? <EditorChoice {...range} /> : null}
+        {range ? <ChoiceField size="sm" {...range} /> : null}
         {filter ? (
           <div className={styles.choice}>
             <div className={styles.switch}>

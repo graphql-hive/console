@@ -13,9 +13,9 @@ import {
   type MenuItems,
   type StatusProps,
 } from '@graphql-hive/honeycomb-primitives';
+import { skeletonStyles } from '@graphql-hive/honeycomb-primitives/styles/skeleton.css';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { BlockMessage, type BlockMessageProps } from '../../blocks/block-message/block-message';
-import { skeletonStyles } from '../../../styles/skeleton.css';
 import { barStyles } from '../bars/bar.css';
 import { tableStyles } from './table.css';
 

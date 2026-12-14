@@ -8,6 +8,8 @@ import {
 } from 'react';
 import {
   Button,
+  ChoiceField,
+  MenuEmptyState,
   MenuFooter,
   MenuSectionHead,
   RowContent,
@@ -18,9 +20,7 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
-import { MenuEmptyState } from '../../../floating/menu/menu-panel';
 import {
-  EditorChoice,
   EditorTarget,
   type BlockEditorChoice,
   type BlockEditorTarget,
@@ -292,8 +292,8 @@ export function BlockPicker({
                   <EditorTarget {...target} variant="raised" />
                 </div>
               ) : null}
-              {range ? <EditorChoice {...range} /> : null}
-              {size ? <EditorChoice {...size} /> : null}
+              {range ? <ChoiceField size="sm" {...range} /> : null}
+              {size ? <ChoiceField size="sm" {...size} /> : null}
             </div>
           ) : nothingToSet ? (
             <p className={styles.note}>{nothingToSet}</p>

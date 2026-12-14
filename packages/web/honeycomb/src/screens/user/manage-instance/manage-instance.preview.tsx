@@ -2,9 +2,9 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { DataBlock } from '../../../components/blocks/block/data-block';
+import { StatsBlock } from '../../../components/blocks/insights/stats-block';
 import { InstanceOperationsBlock } from '../../../components/blocks/instance/instance-operations-block';
 import { InstanceOrganizationsBlock } from '../../../components/blocks/instance/instance-organizations-block';
-import { InstanceTotalsBlock } from '../../../components/blocks/instance/instance-totals-block';
 import type { TableSort } from '../../../components/data/table/table';
 import {
   DateRangeMenu,
@@ -221,9 +221,9 @@ export function ManageInstance({ state, onClose }: InstanceProps): ReactElement 
         />
       ) : (
         <>
-          <InstanceTotalsBlock
+          <StatsBlock
             state={loading ? 'loading' : 'populated'}
-            period={period}
+            meta={period}
             items={instanceTotals.map(stat => ({
               label: stat.label,
               value: formatCount(stat.id === 'organizations' ? matching.length : total(stat.id)),

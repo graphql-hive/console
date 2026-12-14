@@ -1,10 +1,10 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
+  ChoiceField,
   Field,
   Input,
   LabeledCheckbox,
   MultiSelect,
-  SegmentedControl,
   SettingRow,
 } from '@graphql-hive/honeycomb-primitives';
 import { Block, type BlockProps } from '../block/block';
@@ -133,19 +133,16 @@ export function BreakingChangeRule({
         {enabled ? (
           <>
             <div className={styles.fields}>
-              <div className={styles.group}>
-                <span className={styles.groupLabel}>{labels.formula}</span>
-                <SegmentedControl
-                  aria-label={labels.formula}
-                  value={value.formula}
-                  onValueChange={formula => set({ formula: formula as BreakingChangeFormula })}
-                  disabled={readOnly}
-                  options={[
-                    { value: 'percentage', label: labels.formulas.percentage },
-                    { value: 'requestCount', label: labels.formulas.requestCount },
-                  ]}
-                />
-              </div>
+              <ChoiceField
+                label={labels.formula}
+                value={value.formula}
+                onValueChange={formula => set({ formula: formula as BreakingChangeFormula })}
+                disabled={readOnly}
+                options={[
+                  { value: 'percentage', label: labels.formulas.percentage },
+                  { value: 'requestCount', label: labels.formulas.requestCount },
+                ]}
+              />
               <div className={styles.narrow}>
                 <Field label={labels.threshold[value.formula]} error={errors.threshold}>
                   <Input
