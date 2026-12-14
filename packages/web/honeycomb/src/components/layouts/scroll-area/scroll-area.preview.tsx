@@ -1,6 +1,6 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { ScrollArea } from '@graphql-hive/honeycomb-primitives';
 import { operations } from '../../../fixtures/operations';
-import { ScrollArea } from './scroll-area';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 import { scrollAreaPreviewStyles } from './scroll-area.preview.css';
 

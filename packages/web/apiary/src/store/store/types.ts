@@ -1,4 +1,5 @@
 import type { StateCreator } from 'zustand/vanilla';
+import type { PreflightRunner } from '../execution/preflight';
 import type { DocumentSlice } from '../slices/document/types';
 import type { ExecutionSlice } from '../slices/execution/types';
 import type { SchemaSlice } from '../slices/schema/types';
@@ -11,7 +12,10 @@ export type TransportAccess = {
    * header edits apply without recreating the store. Overrides let a single
    * operation target a different connection than the rest of the store.
    */
-  getTransport: (overrides?: Partial<CreateTransportOptions>) => Transport;
+  getTransport: (
+    overrides?: Partial<CreateTransportOptions>,
+  ) => Transport /** Runs a preflight script. A Worker in the browser; a test hands in its own. */;
+  runPreflightScript: PreflightRunner;
 };
 
 export type AppState = DocumentSlice &

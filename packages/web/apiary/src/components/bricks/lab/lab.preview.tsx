@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { graphiqlTestSchema } from '../../../shared';
 import { ApiaryProvider } from '../../../state';
-import { LOCAL_ENDPOINT } from '../../../store';
+import { createApiaryStore, LOCAL_ENDPOINT } from '../../../store';
 import { Lab } from './lab';
 
 export const nav: NavPath = 'Bricks/Lab';
@@ -23,12 +23,64 @@ const Framed = ({ endpoint, children }: { endpoint: string; children: ReactNode 
   </div>
 );
 
+// Preflight is on from the start, so Run goes through the script.
+const WithScript = ({ script }: { script: string }) => {
+  const [store] = useState(() => {
+    const created = createApiaryStore({
+      persist: false,
+      initialState: {
+        endpoint: LOCAL_ENDPOINT,
+        schema: graphiqlTestSchema,
+        query,
+        preflightScript: script,
+      },
+    });
+    created.setState({ preflightEnabled: true });
+    return created;
+  });
+
+  return (
+    <div style={{ width: 1280, height: 720 }}>
+      <ApiaryProvider store={store}>
+        <Lab mode={{}} preflight={{ sharedWith: 'production' }} />
+      </ApiaryProvider>
+    </div>
+  );
+};
+
 // The bar switches views, opens Env variables as a tab, and switches between Live and Mock.
 export const Default = createPreview(() => (
   <Framed endpoint={LOCAL_ENDPOINT}>
     <Lab mode={{}} />
   </Framed>
 ));
+
+// Run: the script asks for a value, writes it to Env variables and logs. Click Preflight for the
+// script and its Test button; the gear holds the request settings.
+export const WithPreflight = createPreview({
+  label: 'With a preflight script',
+  render: () => (
+    <WithScript
+      script={`const email = await lab.prompt("Email", "", { placeholder: "user@example.com" });
+lab.environment.set("email", email);
+console.info("Signed in as", email);
+`}
+    />
+  ),
+});
+
+// The script throws, so the run is not sent and the Preflight tab says why.
+export const PreflightFails = createPreview({
+  label: 'Preflight script fails',
+  render: () => (
+    <WithScript
+      script={`console.log("Reading the token");
+const token = lab.environment.get("token");
+token.trim();
+`}
+    />
+  ),
+});
 
 // A host with no endpoint: Live is disabled and every run is answered with made-up data.
 export const NoEndpoint = createPreview({

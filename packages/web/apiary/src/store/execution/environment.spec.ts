@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { parseEnvironment, withEnvironment, withEnvironmentDeep } from './environment';
+import {
+  mergeEnvironment,
+  parseEnvironment,
+  withEnvironment,
+  withEnvironmentDeep,
+} from './environment';
 
 describe('environment', () => {
   it('reads name=value lines and fills {{name}} where the name is known', () => {
@@ -13,5 +18,15 @@ describe('environment', () => {
       a: ['eu', 1],
       b: { c: 'abc=def' },
     });
+  });
+
+  it('writes changed values back in place, drops removed names and adds new ones', () => {
+    expect(
+      mergeEnvironment('# staging\ntoken=old\nregion=eu\ngone=1', {
+        token: 'new',
+        region: 'eu',
+        id: '7',
+      }),
+    ).toBe('# staging\ntoken=new\nregion=eu\nid=7');
   });
 });

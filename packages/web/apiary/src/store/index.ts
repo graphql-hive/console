@@ -11,7 +11,11 @@ export type {
 } from './slices/document/types';
 export type { ExecutionSlice, ExecutionStatus } from './slices/execution/types';
 export type { SchemaSlice, SchemaStatus } from './slices/schema/types';
-export type { SettingsSlice, ObjectFieldInsertionMode } from './slices/settings/types';
+export type {
+  SettingsSlice,
+  ObjectFieldInsertionMode,
+  RequestSettings,
+} from './slices/settings/types';
 
 export { createTransport, LOCAL_ENDPOINT } from './transport/transport';
 
@@ -24,7 +28,15 @@ export type {
   GraphQLRequest,
   ExecutionResult,
   HttpExchange,
+  SubscriptionProtocol,
   Transport,
   TransportFactory,
 } from './transport/types';
 export type { SubscriptionEvent, SubscriptionState } from './slices/execution/types';
+export type { PreflightRun } from './slices/execution/types';
+export type {
+  PreflightLog,
+  PreflightOutcome,
+  PreflightPrompt,
+  PreflightRunner,
+} from './execution/preflight';

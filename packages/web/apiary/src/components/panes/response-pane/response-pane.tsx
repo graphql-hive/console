@@ -11,13 +11,13 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
-import type { HttpExchange, SubscriptionEvent } from '../../../store';
+import type { HttpExchange, PreflightLog, PreflightRun, SubscriptionEvent } from '../../../store';
 import { Editor } from '../../bricks/editor/editor';
 import { useCopy } from '../copy-text';
-import { responseSections, type ResponseSection } from './response-sections';
+import { eventsTable, responseSections, type ResponseSection } from './response-sections';
 import { responsePaneStyles } from './response-pane.css';
 
-type View = 'table' | 'json' | 'headers' | 'events';
+type View = 'table' | 'json' | 'headers' | 'events' | 'preflight';
 
 const views: TabEntry[] = [
   { value: 'table', label: 'Table', icon: 'table' },
@@ -26,6 +26,7 @@ const views: TabEntry[] = [
 
 const headersView: TabEntry = { value: 'headers', label: 'Headers', icon: 'list-dashes' };
 const eventsView: TabEntry = { value: 'events', label: 'Events', icon: 'broadcast' };
+const preflightView: TabEntry = { value: 'preflight', label: 'Preflight', icon: 'lightning' };
 
 const clock = new Intl.DateTimeFormat('en', {
   hour: '2-digit',
@@ -34,25 +35,56 @@ const clock = new Intl.DateTimeFormat('en', {
   hour12: false,
 });
 
-// One event per row, newest first: when it arrived and what it carried, on one line.
-const ResponseEvents = ({ events }: { events: readonly SubscriptionEvent[] }) => (
-  <div className={responsePaneStyles.events}>
-    {events.map((event, index) => (
-      <div key={`${event.at}-${events.length - index}`} className={responsePaneStyles.event}>
-        <span className={responsePaneStyles.eventTime}>{clock.format(event.at)}</span>
-        <span className={responsePaneStyles.eventBody}>{oneLine(event.result)}</span>
-      </div>
-    ))}
-  </div>
-);
+const time = (at: number) => clock.format(at);
 
-const oneLine = (json: string) => {
-  try {
-    return JSON.stringify(JSON.parse(json));
-  } catch {
-    return json;
-  }
+// One event per row, newest first: when it arrived, then a column per field it carried.
+const ResponseEvents = ({ events }: { events: readonly SubscriptionEvent[] }) => {
+  const { columns, rows } = useMemo(() => eventsTable(events, time), [events]);
+  return <DenseTable label="Events" columns={columns} rows={rows} />;
 };
+
+const logColumns: DenseTableColumn[] = [
+  { key: 'time', header: 'Time', width: 86 },
+  { key: 'message', header: 'Message' },
+];
+
+const runDetail = (run: PreflightRun | undefined) => {
+  if (!run) return 'has not run yet';
+  if (run.state === 'running') return 'running';
+  const took = run.durationMs === undefined ? '' : ` ${duration(run.durationMs)}`;
+  if (run.state === 'passed') return `finished in${took}`;
+  return run.state === 'failed' ? `failed after${took}` : `stopped after${took}`;
+};
+
+// What the preflight script logged before this run, oldest first.
+const ResponsePreflight = ({
+  run,
+  logs,
+}: {
+  run: PreflightRun | undefined;
+  logs: readonly PreflightLog[];
+}) => (
+  <section>
+    <div className={responsePaneStyles.sectionHead}>
+      <div className={responsePaneStyles.sectionTitle}>Preflight</div>
+      <div className={responsePaneStyles.sectionDetail}>{runDetail(run)}</div>
+    </div>
+    <DenseTable
+      label="Preflight log"
+      columns={logColumns}
+      rows={logs.map((log, index) => {
+        const message = log.line === undefined ? log.message : `${log.message} (line ${log.line})`;
+        return {
+          key: String(index),
+          cells: {
+            time: time(log.at),
+            message: log.level === 'error' ? { kind: 'error', value: message } : message,
+          },
+        };
+      })}
+    />
+  </section>
+);
 
 const headerColumns: DenseTableColumn[] = [
   { key: 'name', header: 'Name', width: 140 },
@@ -169,19 +201,41 @@ export const ResponsePane = () => {
   const subscription = useAppStore.use.subscription();
   const events = useAppStore.use.events();
   const execute = useAppStore.use.execute();
+  const operationName = useAppStore.use.operationName();
+  const preflightEnabled = useAppStore.use.preflightEnabled();
+  const preflight = useAppStore.use.preflight();
+  const preflightLogs = useAppStore.use.preflightLogs();
+  const setPreflightOpen = useAppStore.use.setPreflightOpen();
 
   const [chosenView, setView] = useState<View>('table');
   // A run with no HTTP exchange has no headers to show, so the tab goes and the view falls back.
   // A subscription shows its events first. Without one the Events tab goes, and the view falls back.
   const [pickedWhileSubscribed, setPickedWhileSubscribed] = useState(false);
   useEffect(() => setPickedWhileSubscribed(false), [subscription === undefined]);
+  // The Preflight tab is there while Preflight is on, and after a Test. A Test and a failed script
+  // bring it to the front.
+  const hasPreflight = preflightEnabled || preflight !== undefined;
+  const preflightFailed = status === 'error' && preflight?.state === 'failed' && !preflight.test;
+  const bringPreflight =
+    preflight !== undefined && (preflight.test || preflight.state === 'failed');
+  useEffect(() => {
+    if (!bringPreflight) return;
+    setView('preflight');
+    setPickedWhileSubscribed(true);
+  }, [bringPreflight, preflight?.test]);
   let view = chosenView;
   if (subscription && !pickedWhileSubscribed) view = 'events';
+  if (view === 'preflight' && !hasPreflight) view = 'table';
   if (view === 'events' && !subscription) view = 'table';
   if (view === 'headers' && !exchange) view = 'table';
   const tabs = useMemo(
-    () => [...(subscription ? [eventsView] : []), ...views, ...(exchange ? [headersView] : [])],
-    [exchange, subscription],
+    () => [
+      ...(subscription ? [eventsView] : []),
+      ...views,
+      ...(exchange ? [headersView] : []),
+      ...(hasPreflight ? [preflightView] : []),
+    ],
+    [exchange, subscription, hasPreflight],
   );
   const instanceAttr = useInstanceAttr();
   const copy = useCopy();
@@ -192,7 +246,12 @@ export const ResponsePane = () => {
   const running = status === 'fetching' || status === 'streaming';
 
   let state: { tone: StatusProps['tone']; label: string } | undefined;
-  if (subscription === 'listening') state = { tone: 'info', label: 'Listening' };
+  if (preflight?.test) {
+    if (preflight.state === 'running') state = { tone: 'info', label: 'Testing' };
+    else if (preflight.state === 'passed') state = { tone: 'success', label: 'Test passed' };
+    else if (preflight.state === 'failed') state = { tone: 'danger', label: 'Test failed' };
+    else state = { tone: 'neutral', label: 'Stopped' };
+  } else if (subscription === 'listening') state = { tone: 'info', label: 'Listening' };
   else if (subscription === 'stopped') state = { tone: 'neutral', label: 'Stopped' };
   else if (subscription === 'disconnected') state = { tone: 'danger', label: 'Disconnected' };
   else if (running) state = { tone: 'info', label: 'Running' };
@@ -210,7 +269,25 @@ export const ResponsePane = () => {
   }
 
   let body;
-  if (status === 'error') {
+  if (view === 'preflight') {
+    body = (
+      <>
+        <ResponsePreflight run={preflight} logs={preflightLogs} />
+        {preflightFailed ? (
+          <div className={responsePaneStyles.disconnected}>
+            <ResponseMessage
+              title="The operation was not sent."
+              body={`The preflight script stopped with an error, so Lab did not send ${operationName ?? 'the operation'}. Fix the script, or turn Preflight off to run without it.`}
+            />
+            <ActionLink
+              kind="inline"
+              action={{ label: 'Open the preflight script', onClick: () => setPreflightOpen(true) }}
+            />
+          </div>
+        ) : null}
+      </>
+    );
+  } else if (status === 'error') {
     body =
       errorKind === 'not-sent' ? (
         <ResponseMessage title="Not sent." body={error ?? ''} />
@@ -296,7 +373,7 @@ export const ResponsePane = () => {
         />
         <div className={responsePaneStyles.spacer} />
         {state ? <Status tone={state.tone}>{state.label}</Status> : null}
-        {durationMs !== undefined && status !== 'error' ? (
+        {durationMs !== undefined && status !== 'error' && !preflight?.test ? (
           <div className={responsePaneStyles.meta}>{duration(durationMs)}</div>
         ) : null}
       </div>

@@ -16,7 +16,9 @@ import {
   mergeIncrementalResult,
   type ExecutionResult as ToolsExecutionResult,
 } from '@graphql-tools/utils';
+import { operationKind } from '../execution/operation-kind';
 import type { CreateTransportOptions, ExecutionResult, HttpExchange, Transport } from './types';
+import { createWebSocketTransport } from './ws-transport';
 
 /**
  * Sentinel endpoint that runs operations in-process against the loaded schema
@@ -37,6 +39,10 @@ const createHTTPTransport = ({
   endpoint,
   headers = {},
   fetch,
+  credentials,
+  timeoutMs,
+  useGetForQueries,
+  subscriptionProtocol = 'sse',
 }: Omit<CreateTransportOptions, 'schema'>): Transport => {
   let onExchange: ((exchange: HttpExchange) => void) | undefined;
 
@@ -57,10 +63,30 @@ const createHTTPTransport = ({
 
   // headers as a function reapplies them per attempt; retry left unset so there
   // is no auto-retry (avoids the header-drop bug; never re-fires mutations).
-  const executor = buildHTTPExecutor({ endpoint, headers: () => headers, fetch: reporting });
+  const executor = buildHTTPExecutor({
+    endpoint,
+    headers: () => headers,
+    fetch: reporting,
+    credentials,
+    useGETForQueries: useGetForQueries,
+    // A subscription stays open for as long as it is listened to.
+    timeout: ({ operationType }) => (operationType === 'subscription' ? undefined : timeoutMs),
+  });
 
   return {
     async *execute(request, options) {
+      if (
+        subscriptionProtocol !== 'sse' &&
+        operationKind(request.query, request.operationName) === 'subscription'
+      ) {
+        yield* createWebSocketTransport({
+          endpoint,
+          headers,
+          legacy: subscriptionProtocol === 'legacy-ws',
+        }).execute(request, options);
+        return;
+      }
+
       onExchange = options?.onExchange;
       const outcome = await executor({
         document: parse(request.query),
@@ -176,9 +202,9 @@ export const createTransport = ({
   endpoint,
   schema,
   headers,
-  fetch,
   mock,
+  ...http
 }: CreateTransportOptions): Transport =>
   mock || endpoint === LOCAL_ENDPOINT
     ? createLocalTransport({ schema, mock })
-    : createHTTPTransport({ endpoint, headers, fetch });
+    : createHTTPTransport({ endpoint, headers, ...http });

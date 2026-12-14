@@ -18,6 +18,7 @@ export default defineConfig({
         { label: 'Headers Editor' },
         { label: 'JSON Editor' },
         { label: 'Lab' },
+        { label: 'Preflight Editor' },
         { label: 'Schema Tree' },
         { label: 'Schema Tree Settings' },
         { label: 'SDL Diff' },

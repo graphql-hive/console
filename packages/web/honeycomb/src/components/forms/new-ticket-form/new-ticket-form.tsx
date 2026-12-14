@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Input, SegmentedControl, Textarea } from '@graphql-hive/honeycomb-primitives';
-import { Scroller } from '../../layouts/scroll-area/scroll-area';
+import { Input, Scroller, SegmentedControl, Textarea } from '@graphql-hive/honeycomb-primitives';
 import { Field } from '../field/field';
 import { Form } from '../form/form';
 import { newTicketFormStyles as styles } from './new-ticket-form.css';

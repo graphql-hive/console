@@ -50,6 +50,13 @@ export const Log = createPreview(() => (
           { key: '1', cells: { time: '14:02:30', message: 'Preflight started' } },
           { key: '2', cells: { time: '14:02:31', message: 'Signed in as user@example.com' } },
           { key: '3', cells: { time: '14:02:31', message: 'Set the Authorization header' } },
+          {
+            key: '4',
+            cells: {
+              time: '14:02:31',
+              message: { kind: 'error', value: 'TypeError: token is undefined (line 12)' },
+            },
+          },
         ]}
       />
     </div>

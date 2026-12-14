@@ -16,6 +16,8 @@ type ProviderConfig = {
   /** Seeded once. Later changes are ignored so edits are never clobbered. */
   defaultQuery?: string;
   defaultVariables?: string;
+  /** The preflight script the host has stored. Seeded once, like the query. */
+  defaultPreflightScript?: string;
   /** Replaces endpoint-based transport selection. */
   transport?: Transport | TransportFactory;
   fetch?: typeof globalThis.fetch;
@@ -64,6 +66,7 @@ export const ApiaryProvider = ({
   autoConnect,
   defaultQuery,
   defaultVariables,
+  defaultPreflightScript,
   transport,
   fetch,
   persist,
@@ -89,6 +92,7 @@ export const ApiaryProvider = ({
         schema,
         query: defaultQuery,
         variables: defaultVariables,
+        preflightScript: defaultPreflightScript,
       },
     }),
   );

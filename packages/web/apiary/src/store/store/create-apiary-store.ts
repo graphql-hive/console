@@ -1,5 +1,6 @@
 import { persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
+import { runPreflightInWorker, type PreflightRunner } from '../execution/preflight';
 import { createDocumentSlice } from '../slices/document/document-slice';
 import { createExecutionSlice } from '../slices/execution/execution-slice';
 import { createSchemaSlice } from '../slices/schema/schema-slice';
@@ -32,6 +33,7 @@ export type ApiaryInitialState = Partial<
     | 'schema'
     | 'objectFieldInsertionMode'
     | 'showFieldTypes'
+    | 'preflightScript'
   >
 >;
 
@@ -59,7 +61,8 @@ export type CreateApiaryStoreOptions = PersistSettingsOptions & {
    */
   transport?: Transport | TransportFactory;
   /** Swapped into the default HTTP transport. */
-  fetch?: typeof globalThis.fetch;
+  fetch?: typeof globalThis.fetch /** Replaces the Worker a preflight script runs in, for tests. */;
+  preflightRunner?: PreflightRunner;
 };
 
 // JSX hands over `endpoint={undefined}` routinely, and spreading that would
@@ -83,6 +86,7 @@ export const createApiaryStore = ({
   initialState,
   transport,
   fetch,
+  preflightRunner,
 }: CreateApiaryStoreOptions = {}) => {
   const documentStorage =
     shouldPersist && documentsStorageKey
@@ -101,14 +105,27 @@ export const createApiaryStore = ({
           ...createSettingsSlice(set, get, api),
 
           getTransport: overrides => {
-            const { endpoint, headers, schema, mock } = get();
-            const options = { endpoint, headers, schema, fetch, mock, ...overrides };
+            const state = get();
+            const options = {
+              endpoint: state.endpoint,
+              headers: state.headers,
+              schema: state.schema,
+              fetch,
+              mock: state.mock,
+              credentials: state.credentials,
+              timeoutMs: state.timeoutSeconds > 0 ? state.timeoutSeconds * 1000 : undefined,
+              useGetForQueries: state.useGetForQueries,
+              subscriptionProtocol: state.subscriptionProtocol,
+              ...overrides,
+            };
 
             // Transport is an object with an execute method, so a function is
             // unambiguously the factory form.
             if (typeof transport === 'function') return transport(options);
             return transport ?? createTransport(options);
           },
+
+          runPreflightScript: preflightRunner ?? runPreflightInWorker,
 
           ...seed,
           // A seeded schema is loaded by definition, so the connection bar

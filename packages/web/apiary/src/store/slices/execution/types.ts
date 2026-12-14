@@ -1,3 +1,4 @@
+import type { PreflightLog, PreflightPrompt } from '../../execution/preflight';
 import type { HttpExchange } from '../../transport/types';
 
 export type ExecutionStatus = 'idle' | 'fetching' | 'streaming' | 'error';
@@ -9,6 +10,13 @@ export type SubscriptionEvent = { at: number; result: string };
 
 /** Where a subscription stands. `disconnected` is the endpoint ending it; `stopped` is the user. */
 export type SubscriptionState = 'listening' | 'stopped' | 'disconnected';
+
+/** The last run of the preflight script. `test` is a run on its own, with no operation after it. */
+export type PreflightRun = {
+  state: 'running' | 'passed' | 'failed' | 'stopped';
+  test: boolean;
+  durationMs?: number;
+};
 
 export type ExecutionSlice = {
   endpoint: string;
@@ -35,6 +43,24 @@ export type ExecutionSlice = {
   /** Answer from the schema with made-up data and send nothing to the endpoint. */
   mock: boolean;
   setMock: (mock: boolean) => void;
+  /** The script run before every operation. Shared by the host; Apiary only holds it. */
+  preflightScript: string;
+  setPreflightScript: (script: string) => void;
+  /** Whether the script runs before an operation. A person's own choice. */
+  preflightEnabled: boolean;
+  setPreflightEnabled: (enabled: boolean) => void;
+  /** Whether the script is open as a tab beside the documents. */
+  preflightOpen: boolean;
+  setPreflightOpen: (open: boolean) => void;
+  preflight?: PreflightRun;
+  /** What the last run of the script logged, oldest first. */
+  preflightLogs: PreflightLog[];
+  /** A `lab.prompt` waiting for an answer. The run waits with it. */
+  preflightPrompt?: PreflightPrompt;
+  /** Answers the waiting prompt. `null` stops the run. */
+  answerPreflightPrompt: (value: string | null) => void;
+  /** Runs the script once, without sending an operation. */
+  testPreflight: () => Promise<void>;
   setEndpoint: (endpoint: string) => void;
   setHeaders: (headers: Record<string, string>) => void;
   execute: () => Promise<void>;

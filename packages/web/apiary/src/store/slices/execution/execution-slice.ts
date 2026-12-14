@@ -1,31 +1,64 @@
-import { Kind, parse } from 'graphql';
 import {
+  mergeEnvironment,
   parseEnvironment,
   withEnvironment,
   withEnvironmentDeep,
 } from '../../execution/environment';
+import { operationKind } from '../../execution/operation-kind';
 import { parseVariables } from '../../execution/parse-variables';
+import type { PreflightLog } from '../../execution/preflight';
 import { runRequest } from '../../execution/run-request';
 import type { AppSliceCreator } from '../../store/types';
 import type { ExecutionSlice } from './types';
 
 const DEFAULT_ENDPOINT = 'http://localhost:4000/graphql';
 
-const isSubscription = (query: string, operationName: string | undefined) => {
-  try {
-    const operations = parse(query).definitions.filter(
-      definition => definition.kind === Kind.OPERATION_DEFINITION,
-    );
-    const operation =
-      operations.find(candidate => candidate.name?.value === operationName) ?? operations[0];
-    return operation?.operation === 'subscription';
-  } catch {
-    return false;
-  }
-};
-
 export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) => {
   let controller: AbortController | null = null;
+  let answerPrompt: ((value: string | null) => void) | undefined;
+
+  // Runs the script and writes what it changed back to Env variables. Undefined when it was stopped.
+  const runPreflight = async (signal: AbortSignal, test: boolean) => {
+    const { preflightScript, environment, runPreflightScript } = get();
+    const started = performance.now();
+    const log = (entry: Omit<PreflightLog, 'at'>) =>
+      set(state => ({ preflightLogs: [...state.preflightLogs, { at: Date.now(), ...entry }] }));
+
+    set({
+      preflight: { state: 'running', test },
+      preflightLogs: [{ at: Date.now(), level: 'system', message: 'Preflight started' }],
+    });
+
+    const outcome = await runPreflightScript(preflightScript, {
+      environment: parseEnvironment(environment),
+      signal,
+      onLog: log,
+      prompt: request =>
+        new Promise(resolve => {
+          answerPrompt = resolve;
+          set({ preflightPrompt: request });
+        }),
+    });
+
+    const durationMs = Math.round(performance.now() - started);
+    if (signal.aborted) {
+      set({ preflight: { state: 'stopped', test, durationMs }, preflightPrompt: undefined });
+      return undefined;
+    }
+
+    if (!outcome.ok) {
+      log({ level: 'system', message: `Preflight failed after ${durationMs} ms` });
+      set({ preflight: { state: 'failed', test, durationMs } });
+      return outcome;
+    }
+
+    log({ level: 'system', message: `Preflight finished in ${durationMs} ms` });
+    set(state => ({
+      preflight: { state: 'passed', test, durationMs },
+      environment: mergeEnvironment(state.environment, outcome.environment),
+    }));
+    return outcome;
+  };
 
   return {
     endpoint: DEFAULT_ENDPOINT,
@@ -41,19 +74,44 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     environment: '',
     environmentOpen: false,
     mock: false,
+    preflightScript: '',
+    preflightEnabled: false,
+    preflightOpen: false,
+    preflight: undefined,
+    preflightLogs: [],
+    preflightPrompt: undefined,
 
     setEnvironment: environment => set({ environment }),
     setEnvironmentOpen: environmentOpen => set({ environmentOpen }),
     setMock: mock => set({ mock }),
+    setPreflightScript: preflightScript => set({ preflightScript }),
+    setPreflightEnabled: preflightEnabled => set({ preflightEnabled }),
+    setPreflightOpen: preflightOpen => set({ preflightOpen }),
+
+    answerPreflightPrompt: value => {
+      const answer = answerPrompt;
+      answerPrompt = undefined;
+      set({ preflightPrompt: undefined });
+      if (value === null) get().cancel();
+      else answer?.(value);
+    },
+
+    testPreflight: async () => {
+      controller?.abort();
+      controller = new AbortController();
+      await runPreflight(controller.signal, true);
+    },
     setEndpoint: endpoint => set({ endpoint }),
     setHeaders: headers => set({ headers }),
 
     cancel: () => {
       controller?.abort();
       controller = null;
+      answerPrompt = undefined;
       set(state => ({
         status: 'idle',
         subscription: state.subscription === 'listening' ? 'stopped' : state.subscription,
+        preflightPrompt: undefined,
       }));
     },
 
@@ -64,12 +122,11 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
       controller = new AbortController();
       const { signal } = controller;
 
-      const started = performance.now();
+      let started = performance.now();
 
-      const { query, variables, operationName, getTransport, endpoint, headers, environment } =
-        get();
-      const values = parseEnvironment(environment);
-      const subscribing = isSubscription(query, operationName);
+      const { query, variables, operationName, getTransport, endpoint, headers } = get();
+      const subscribing = operationKind(query, operationName) === 'subscription';
+      const scripted = get().preflightEnabled && get().preflightScript.trim() !== '';
 
       set({
         status: 'fetching',
@@ -80,6 +137,8 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
         response: '',
         subscription: subscribing ? 'listening' : undefined,
         events: [],
+        // A run without the script leaves nothing of the last one behind.
+        ...(scripted ? {} : { preflight: undefined, preflightLogs: [] }),
       });
 
       const parsed = parseVariables(variables);
@@ -93,10 +152,30 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
         return;
       }
 
+      // The script runs first: it can write env variables and headers the request then uses.
+      let scriptHeaders: Record<string, string> = {};
+      if (scripted) {
+        const preflight = await runPreflight(signal, false);
+        if (!preflight) return;
+        if (!preflight.ok) {
+          set({
+            status: 'error',
+            error: preflight.error,
+            errorKind: 'not-sent',
+            subscription: undefined,
+          });
+          return;
+        }
+        scriptHeaders = preflight.headers;
+        started = performance.now();
+      }
+
+      const values = parseEnvironment(get().environment);
+
       const outcome = await runRequest(
         getTransport({
           endpoint: withEnvironment(endpoint, values),
-          headers: withEnvironmentDeep(headers, values),
+          headers: { ...withEnvironmentDeep(headers, values), ...scriptHeaders },
         }),
         { query, variables: withEnvironmentDeep(parsed.value, values), operationName },
         signal,

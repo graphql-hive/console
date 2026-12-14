@@ -160,3 +160,53 @@ export const responseSections = (result: unknown): ResponseSection[] => {
 
   return [...sections, ...nested];
 };
+
+const EVENT_COLUMN_LIMIT = 6;
+
+const eventLeaves = (result: string): Flat['leaves'] => {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(result);
+  } catch {
+    return [['event', result]];
+  }
+  if (!isRecord(parsed)) return [['event', parsed]];
+
+  const data = isRecord(parsed.data) ? parsed.data : {};
+  const roots = Object.values(data);
+  // One root field holding an object is the usual shape, and its name would only repeat.
+  const root = roots.length === 1 && isRecord(roots[0]) ? roots[0] : data;
+  const flat = flatten(root);
+  const leaves: Flat['leaves'] = [...flat.leaves, ...flat.lists];
+  if (Array.isArray(parsed.errors) && parsed.errors.length > 0) {
+    const messages = parsed.errors.map(error =>
+      isRecord(error) && typeof error.message === 'string' ? error.message : JSON.stringify(error),
+    );
+    leaves.push(['errors', messages.join('; ')]);
+  }
+  return leaves;
+};
+
+/** Subscription events as one table: when each arrived, then a column per field it carried. */
+export const eventsTable = (
+  events: readonly { at: number; result: string }[],
+  time: (at: number) => string,
+): Pick<ResponseSection, 'columns' | 'rows'> => {
+  const paths: string[] = [];
+  const rows = events.map((event, index) => {
+    const cells: Record<string, DenseTableCell> = { received: time(event.at) };
+    for (const [path, value] of eventLeaves(event.result)) {
+      if (!paths.includes(path)) paths.push(path);
+      cells[path] = path === 'errors' ? { kind: 'error', value: String(value) } : cell(value);
+    }
+    return { key: `${event.at}-${events.length - index}`, cells };
+  });
+
+  return {
+    columns: [
+      { key: 'received', header: 'Received', width: 86 },
+      ...paths.slice(0, EVENT_COLUMN_LIMIT).map(path => ({ key: path, header: path })),
+    ],
+    rows,
+  };
+};

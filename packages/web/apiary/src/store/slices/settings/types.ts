@@ -1,3 +1,5 @@
+import type { SubscriptionProtocol } from '../../transport/types';
+
 /**
  * How a newly inserted object-typed field gets its subselection. `typename`
  * inserts `{ __typename }` (valid immediately); `bare` inserts the field with no
@@ -5,6 +7,17 @@
  * but still parseable so further edits keep working).
  */
 export type ObjectFieldInsertionMode = 'typename' | 'bare';
+
+/** The request options a person keeps for themselves, saved together from Lab settings. */
+export type RequestSettings = {
+  /** Whether cookies are sent with each request. */
+  credentials: 'same-origin' | 'include' | 'omit';
+  /** Seconds a query or mutation may take. 0 is no limit. */
+  timeoutSeconds: number;
+  /** Send queries as GET. Mutations always use POST. */
+  useGetForQueries: boolean;
+  subscriptionProtocol: SubscriptionProtocol;
+};
 
 /**
  * User preferences. Every one is a flat top-level key on purpose: the generated
@@ -31,4 +44,6 @@ export type SettingsSlice = {
    * in hand, and reading one through a closure would go stale.
    */
   toggleShowFieldTypes: () => void;
-};
+
+  setRequestSettings: (settings: RequestSettings) => void;
+} & RequestSettings;

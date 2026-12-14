@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import {
   Banner,
+  Dialog,
   ToastProvider,
   useToast,
   type MenuItems,
@@ -15,7 +16,6 @@ import { CompositionVersion } from '../../../components/blocks/composition/compo
 import { LocalComposition } from '../../../components/blocks/composition/local-composition';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
 import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
-import { Dialog } from '../../../components/floating/dialog/dialog';
 import { MarginNote } from '../../../components/layouts/margin-note/margin-note';
 import { NotHere } from '../../../components/layouts/not-here/not-here';
 import { PageHead } from '../../../components/layouts/page-head/page-head';

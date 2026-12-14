@@ -3,11 +3,11 @@ import {
   Input,
   Link,
   MultiSelect,
+  Scroller,
   Select,
   type MultiSelectProps,
   type SelectOption,
 } from '@graphql-hive/honeycomb-primitives';
-import { Scroller } from '../../layouts/scroll-area/scroll-area';
 import { Field } from '../field/field';
 import { Form } from '../form/form';
 import { ChannelTest, type ChannelTestProps } from './channel-test';

@@ -12,12 +12,12 @@ import { space } from '@graphql-hive/design-tokens';
 import {
   Button,
   MenuSectionHead,
+  Scroller,
   Tooltip,
   type IconName,
 } from '@graphql-hive/honeycomb-primitives';
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { isPlainShortcut, useShortcut } from '../../../hooks/use-shortcut';
-import { Scroller } from '../../layouts/scroll-area/scroll-area';
 import { SidebarItem, SidebarPageItem } from './sidebar-item';
 import { sidebarStyles } from './sidebar.css';
 

@@ -18,13 +18,25 @@ export const SETTINGS_STORAGE_KEY = 'apiary-settings';
  */
 type PersistedSettings = Pick<
   AppState,
-  'objectFieldInsertionMode' | 'showFieldTypes' | 'environment'
+  | 'objectFieldInsertionMode'
+  | 'showFieldTypes'
+  | 'environment'
+  | 'preflightEnabled'
+  | 'credentials'
+  | 'timeoutSeconds'
+  | 'useGetForQueries'
+  | 'subscriptionProtocol'
 >;
 
 const partialize = (state: AppState): PersistedSettings => ({
   objectFieldInsertionMode: state.objectFieldInsertionMode,
   showFieldTypes: state.showFieldTypes,
   environment: state.environment,
+  preflightEnabled: state.preflightEnabled,
+  credentials: state.credentials,
+  timeoutSeconds: state.timeoutSeconds,
+  useGetForQueries: state.useGetForQueries,
+  subscriptionProtocol: state.subscriptionProtocol,
 });
 
 /**
@@ -52,6 +64,38 @@ const validSettings = (persisted: unknown): Partial<PersistedSettings> => {
 
   if (typeof candidate.environment === 'string') {
     valid.environment = candidate.environment;
+  }
+
+  if (typeof candidate.preflightEnabled === 'boolean') {
+    valid.preflightEnabled = candidate.preflightEnabled;
+  }
+
+  if (
+    candidate.credentials === 'same-origin' ||
+    candidate.credentials === 'include' ||
+    candidate.credentials === 'omit'
+  ) {
+    valid.credentials = candidate.credentials;
+  }
+
+  if (
+    typeof candidate.timeoutSeconds === 'number' &&
+    Number.isFinite(candidate.timeoutSeconds) &&
+    candidate.timeoutSeconds >= 0
+  ) {
+    valid.timeoutSeconds = candidate.timeoutSeconds;
+  }
+
+  if (typeof candidate.useGetForQueries === 'boolean') {
+    valid.useGetForQueries = candidate.useGetForQueries;
+  }
+
+  if (
+    candidate.subscriptionProtocol === 'sse' ||
+    candidate.subscriptionProtocol === 'ws' ||
+    candidate.subscriptionProtocol === 'legacy-ws'
+  ) {
+    valid.subscriptionProtocol = candidate.subscriptionProtocol;
   }
 
   return valid;

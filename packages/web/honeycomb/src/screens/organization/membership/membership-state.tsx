@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
+import { Dialog } from '@graphql-hive/honeycomb-primitives';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
-import { Dialog } from '../../../components/floating/dialog/dialog';
 import { Sheet } from '../../../components/floating/sheet/sheet';
 import { InviteForm, MemberRoleForm } from '../../../components/forms/role-access/member-role-form';
 import { RoleForm, type RoleFormStep } from '../../../components/forms/role-form/role-form';

@@ -721,7 +721,7 @@ export {
   type DateRangeOption,
   type DateRangeText,
 } from './components/filters/date-range-menu/date-range-menu';
-export { Dialog, type DialogProps } from './components/floating/dialog/dialog';
+export { Dialog, type DialogProps } from '@graphql-hive/honeycomb-primitives';
 export {
   CheckGraphMenu,
   type CheckGraph,
@@ -969,7 +969,7 @@ export {
   type SavedFilterEntry,
   type SavedFilterListProps,
 } from './components/filters/saved-filter-list/saved-filter-list';
-export { ScrollArea, type ScrollAreaProps } from './components/layouts/scroll-area/scroll-area';
+export { ScrollArea, type ScrollAreaProps } from '@graphql-hive/honeycomb-primitives';
 export { SearchField, type SearchFieldProps } from '@graphql-hive/honeycomb-primitives';
 export {
   SearchTrigger,

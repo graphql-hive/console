@@ -1,10 +1,9 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
+import { Banner, Dialog, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { GitHubChecksBlock } from '../../../components/blocks/settings/github-checks-block';
 import { SettingsActionBlock } from '../../../components/blocks/settings/settings-action-block';
 import { SlugBlock } from '../../../components/blocks/settings/slug-block';
-import { Dialog } from '../../../components/floating/dialog/dialog';
 import { ConfirmForm } from '../../../components/forms/confirm-form/confirm-form';
 import { NotHere } from '../../../components/layouts/not-here/not-here';
 import { PageHead } from '../../../components/layouts/page-head/page-head';

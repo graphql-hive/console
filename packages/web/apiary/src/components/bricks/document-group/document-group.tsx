@@ -7,6 +7,7 @@ import { DocumentPane, type DocumentPaneProps } from '../../panes/document-pane/
 import { EnvVariablesEditor } from '../env-variables-editor/env-variables-editor';
 import { firstOperationName } from '../operations-list/document-operations';
 import { OperationsList } from '../operations-list/operations-list';
+import { PreflightEditor, type PreflightEditorProps } from '../preflight-editor/preflight-editor';
 import { documentGroupStyles } from './document-group.css';
 
 /**
@@ -15,13 +16,17 @@ import { documentGroupStyles } from './document-group.css';
  * caret is in never names it. Closing the last one leaves a short message with a way to start again.
  */
 const ENVIRONMENT_TAB = 'apiary:env-variables';
+const PREFLIGHT_TAB = 'apiary:preflight-script';
 
 export type DocumentGroupProps = Pick<
   DocumentPaneProps,
   'compose' | 'fieldUsage' | 'noSchema' | 'save'
->;
+> & {
+  /** How the preflight script is shown when it is open as a tab. */
+  preflight?: PreflightEditorProps;
+};
 
-export const DocumentGroup = (pane: DocumentGroupProps) => {
+export const DocumentGroup = ({ preflight, ...pane }: DocumentGroupProps) => {
   const documents = useAppStore.use.documents();
   const activeId = useAppStore.use.activeDocumentId();
   const activeQuery = useAppStore.use.query();
@@ -33,12 +38,25 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
   const instanceAttr = useInstanceAttr();
   const [picking, setPicking] = useState(false);
 
-  // Env variables open as one more tab. Opening them shows them; picking a document goes back.
+  // Env variables and the preflight script open as tabs after the documents. Opening one shows it;
+  // picking a document goes back.
   const environmentOpen = useAppStore.use.environmentOpen();
   const setEnvironmentOpen = useAppStore.use.setEnvironmentOpen();
-  const [onEnvironment, setOnEnvironment] = useState(environmentOpen);
-  useEffect(() => setOnEnvironment(environmentOpen), [environmentOpen]);
-  const showEnvironment = environmentOpen && onEnvironment;
+  const preflightOpen = useAppStore.use.preflightOpen();
+  const setPreflightOpen = useAppStore.use.setPreflightOpen();
+  const [extra, setExtra] = useState<string | undefined>(
+    preflightOpen ? PREFLIGHT_TAB : environmentOpen ? ENVIRONMENT_TAB : undefined,
+  );
+  useEffect(() => {
+    if (environmentOpen) setExtra(ENVIRONMENT_TAB);
+  }, [environmentOpen]);
+  useEffect(() => {
+    if (preflightOpen) setExtra(PREFLIGHT_TAB);
+  }, [preflightOpen]);
+  const shown =
+    (extra === ENVIRONMENT_TAB && environmentOpen) || (extra === PREFLIGHT_TAB && preflightOpen)
+      ? extra
+      : undefined;
 
   // The entry of the document on screen is only refreshed when another takes its place.
   const titled = documents.map(document => ({
@@ -57,10 +75,12 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
       <Tabs
         variant="document"
         aria-label="Open operations"
-        value={showEnvironment ? ENVIRONMENT_TAB : (activeId ?? null)}
+        value={shown ?? activeId ?? null}
         onValueChange={value => {
-          setOnEnvironment(value === ENVIRONMENT_TAB);
-          if (value !== ENVIRONMENT_TAB) selectDocument(String(value));
+          const tab = String(value);
+          const isExtra = tab === ENVIRONMENT_TAB || tab === PREFLIGHT_TAB;
+          setExtra(isExtra ? tab : undefined);
+          if (!isExtra) selectDocument(tab);
         }}
         tabs={[
           ...titled.map(({ id, title }) => ({
@@ -81,6 +101,18 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
                   close: {
                     label: 'Close Env variables',
                     onClick: () => setEnvironmentOpen(false),
+                  },
+                },
+              ]
+            : []),
+          ...(preflightOpen
+            ? [
+                {
+                  value: PREFLIGHT_TAB,
+                  label: 'Preflight script',
+                  close: {
+                    label: 'Close Preflight script',
+                    onClick: () => setPreflightOpen(false),
                   },
                 },
               ]
@@ -114,8 +146,10 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
         }}
       />
       <div className={documentGroupStyles.pane}>
-        {showEnvironment ? (
+        {shown === ENVIRONMENT_TAB ? (
           <EnvVariablesEditor />
+        ) : shown === PREFLIGHT_TAB ? (
+          <PreflightEditor {...preflight} />
         ) : activeId === undefined ? (
           <div className={documentGroupStyles.empty}>
             <div className={documentGroupStyles.emptyTitle}>No operation open</div>

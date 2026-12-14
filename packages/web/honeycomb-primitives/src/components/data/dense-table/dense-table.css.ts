@@ -54,6 +54,8 @@ export const denseTableStyles = {
 
   text: style([cell, layered({ color: vars.text.secondary, overflowWrap: 'anywhere' })]),
 
+  error: style([cell, layered({ color: vars.status.danger, overflowWrap: 'anywhere' })]),
+
   value: styleVariants({
     string: [value, layered({ color: vars.syntax.string })],
     number: [value, layered({ color: vars.syntax.number })],

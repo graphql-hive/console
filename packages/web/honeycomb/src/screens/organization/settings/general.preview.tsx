@@ -1,10 +1,9 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
+import { Dialog, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { IdBlock } from '../../../components/blocks/settings/id-block';
 import { SettingsActionBlock } from '../../../components/blocks/settings/settings-action-block';
 import { SlugBlock } from '../../../components/blocks/settings/slug-block';
-import { Dialog } from '../../../components/floating/dialog/dialog';
 import { ConfirmForm } from '../../../components/forms/confirm-form/confirm-form';
 import { TransferOwnershipForm } from '../../../components/forms/transfer-ownership-form/transfer-ownership-form';
 import { PageArticle } from '../../../components/layouts/page/page';

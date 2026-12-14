@@ -11,6 +11,7 @@ import {
   MenuFooter,
   MenuSectionHead,
   RowContent,
+  Scroller,
   SearchField,
   SegmentedControl,
   type IconName,
@@ -18,7 +19,6 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
 import { MenuEmptyState } from '../../../floating/menu/menu-panel';
-import { Scroller } from '../../../layouts/scroll-area/scroll-area';
 import {
   EditorChoice,
   EditorTarget,

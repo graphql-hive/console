@@ -18,13 +18,13 @@ import {
   rowAttributes,
   RowContent,
   rowElement,
+  Scroller,
   type IconName,
   type MenuItemAction,
   type RowLink,
 } from '@graphql-hive/honeycomb-primitives';
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { MenuEmptyState, MenuSkeletonRow } from '../../floating/menu/menu-panel';
-import { Scroller } from '../../layouts/scroll-area/scroll-area';
 import { MenuTabs } from '../menu-tabs/menu-tabs';
 import { commandMenuStyles } from './command-menu.css';
 

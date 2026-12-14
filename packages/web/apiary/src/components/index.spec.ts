@@ -22,6 +22,8 @@ describe('public exports', () => {
       'LabBar',
       'LabPanel',
       'OperationsList',
+      'PreflightEditor',
+      'PreflightPrompt',
       'Resizer',
       'ResponsePane',
       'RunControl',

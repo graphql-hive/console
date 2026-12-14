@@ -1,5 +1,6 @@
 export * from './components/data/code-label/code-label';
 export * from './components/data/dense-table/dense-table';
+export * from './components/floating/dialog/dialog';
 export * from './components/floating/menu/menu';
 export * from './components/floating/menu/menu-footer';
 export * from './components/floating/popover/popover';
@@ -7,6 +8,7 @@ export * from './components/floating/toast/toast';
 export * from './components/floating/tooltip/tooltip';
 export * from './components/foundations/icon/glyphs';
 export * from './components/foundations/icon/icon';
+export * from './components/layouts/scroll-area/scroll-area';
 export * from './components/primitives/accordion/accordion';
 export * from './components/primitives/banner/banner';
 export * from './components/primitives/button/button';

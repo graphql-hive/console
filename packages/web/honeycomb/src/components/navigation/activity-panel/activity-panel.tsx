@@ -16,6 +16,7 @@ import {
   rowAttributes,
   RowContent,
   rowElement,
+  Scroller,
   SegmentedControl,
   type IconName,
   type LinkProps,
@@ -25,7 +26,6 @@ import {
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
 import { MenuEmptyState, MenuPanelHead, MenuSkeletonRow } from '../../floating/menu/menu-panel';
-import { Scroller } from '../../layouts/scroll-area/scroll-area';
 import { activityPanelStyles } from './activity-panel.css';
 
 export type ActivityFilter = 'all' | 'needs attention' | 'schema' | 'org';

@@ -1,8 +1,7 @@
 import { useRef, type ReactElement, type ReactNode } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import { Button, Kbd, type ButtonAction } from '@graphql-hive/honeycomb-primitives';
+import { Button, Kbd, Scroller, type ButtonAction } from '@graphql-hive/honeycomb-primitives';
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
-import { Scroller } from '../../layouts/scroll-area/scroll-area';
 import { sheetStyles as styles } from './sheet.css';
 
 export type SheetProps = {

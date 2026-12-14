@@ -26,6 +26,7 @@ import {
   rowAttributes,
   RowContent,
   rowElement,
+  Scroller,
   SearchField,
   type LinkProps,
   type MenuItemAction,
@@ -35,7 +36,6 @@ import {
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { useShortcut } from '../../../hooks/use-shortcut';
 import { MenuEmptyState } from '../../floating/menu/menu-panel';
-import { Scroller } from '../../layouts/scroll-area/scroll-area';
 import { Avatar } from '../../patterns/avatar/avatar';
 import { countPins, PinsView, type NavigatorPins } from './pins';
 import { navigatorStyles } from './navigator.css';

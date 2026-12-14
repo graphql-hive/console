@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Banner } from '@graphql-hive/honeycomb-primitives';
-import { Dialog } from '../../../components/floating/dialog/dialog';
+import { Banner, Dialog } from '@graphql-hive/honeycomb-primitives';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { organizationSettings } from '../../../fixtures/organization-settings';
 

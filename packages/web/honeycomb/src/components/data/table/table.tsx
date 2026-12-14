@@ -6,6 +6,7 @@ import {
   CodeLabel,
   Icon,
   Menu,
+  ScrollArea,
   Status,
   type ButtonAction,
   type CodeLabelProps,
@@ -14,7 +15,6 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { BlockMessage, type BlockMessageProps } from '../../blocks/block-message/block-message';
-import { ScrollArea } from '../../layouts/scroll-area/scroll-area';
 import { skeletonStyles } from '../../../styles/skeleton.css';
 import { barStyles } from '../bars/bar.css';
 import { tableStyles } from './table.css';

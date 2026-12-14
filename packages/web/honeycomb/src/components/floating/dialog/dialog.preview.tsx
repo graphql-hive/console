@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Button, Input } from '@graphql-hive/honeycomb-primitives';
+import { Button, Dialog, Input } from '@graphql-hive/honeycomb-primitives';
 import { Field } from '../../forms/field/field';
 import { Form } from '../../forms/form/form';
-import { Dialog } from './dialog';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Floating/Dialog';

@@ -1,8 +1,12 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { ToastProvider, useToast, type MenuItems } from '@graphql-hive/honeycomb-primitives';
+import {
+  Dialog,
+  ToastProvider,
+  useToast,
+  type MenuItems,
+} from '@graphql-hive/honeycomb-primitives';
 import { ContractsBlock } from '../../../components/blocks/contracts/contracts-block';
-import { Dialog } from '../../../components/floating/dialog/dialog';
 import { Sheet } from '../../../components/floating/sheet/sheet';
 import { ContractForm } from '../../../components/forms/contract-form/contract-form';
 import { PageHead } from '../../../components/layouts/page-head/page-head';

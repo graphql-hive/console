@@ -13,8 +13,11 @@ export type DenseTableColumn = {
 /**
  * Plain text wraps. A JSON value is drawn in the syntax color of its `kind` and is cut with an
  * ellipsis when it does not fit, with all of it in a tip; `keyword` covers true, false and null.
+ * `error` is plain text in the danger color, for a line of a log that failed; it wraps.
  */
-export type DenseTableCell = string | { kind: 'string' | 'number' | 'keyword'; value: string };
+export type DenseTableCell =
+  | string
+  | { kind: 'string' | 'number' | 'keyword' | 'error'; value: string };
 
 export type DenseTableRow = {
   /** Must be unique in the table. */
@@ -48,6 +51,13 @@ function DenseTableCellItem({
     return (
       <div role="cell" className={denseTableStyles.text}>
         {cell}
+      </div>
+    );
+  }
+  if (cell.kind === 'error') {
+    return (
+      <div role="cell" className={denseTableStyles.error}>
+        {cell.value}
       </div>
     );
   }

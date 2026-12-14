@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
-import { Scroller } from '../../layouts/scroll-area/scroll-area';
+import { Scroller } from '@graphql-hive/honeycomb-primitives';
 import { Form } from '../form/form';
 import { Steps } from '../steps/steps';
 import { stepFormStyles as styles } from './step-form.css';

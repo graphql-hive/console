@@ -15,12 +15,12 @@ import {
   ItemEnd,
   rowAttributes,
   RowContent,
+  Scroller,
   SearchField,
   Tooltip,
 } from '@graphql-hive/honeycomb-primitives';
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
-import { Scroller } from '../../layouts/scroll-area/scroll-area';
 import { pinButtonStyles } from './pin-button.css';
 
 export type PinButtonGroup = {

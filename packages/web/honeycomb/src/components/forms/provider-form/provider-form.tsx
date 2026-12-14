@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Input } from '@graphql-hive/honeycomb-primitives';
-import { Scroller } from '../../layouts/scroll-area/scroll-area';
+import { Input, Scroller } from '@graphql-hive/honeycomb-primitives';
 import { Field } from '../field/field';
 import { Form } from '../form/form';
 import { providerFormStyles as styles } from './provider-form.css';

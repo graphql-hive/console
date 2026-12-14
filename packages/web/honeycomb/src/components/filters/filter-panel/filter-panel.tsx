@@ -13,12 +13,12 @@ import {
   Input,
   rowAttributes,
   RowContent,
+  Scroller,
   SearchField,
   Slider,
 } from '@graphql-hive/honeycomb-primitives';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
 import { Field } from '../../forms/field/field';
-import { Scroller } from '../../layouts/scroll-area/scroll-area';
 import { filterPanelStyles } from './filter-panel.css';
 
 export type FilterOption = {

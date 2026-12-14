@@ -1,6 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Input, Select, Textarea, type SelectOption } from '@graphql-hive/honeycomb-primitives';
-import { Scroller } from '../../layouts/scroll-area/scroll-area';
+import {
+  Input,
+  Scroller,
+  Select,
+  Textarea,
+  type SelectOption,
+} from '@graphql-hive/honeycomb-primitives';
 import { AccessList, type AccessListProps } from '../access-list/access-list';
 import { Field } from '../field/field';
 import { Form } from '../form/form';

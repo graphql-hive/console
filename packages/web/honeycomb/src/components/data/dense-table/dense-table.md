@@ -16,6 +16,8 @@ A cell is plain text or a JSON value.
   in that syntax color and cut with an ellipsis. A value that is cut shows all of it in a tip on
   hover. `keyword` covers `true`, `false` and `null`. Pass the value as it reads in JSON, so a
   string keeps its quotes.
+- `{ kind: 'error', value }` is plain text in the danger color, for a line of a log that failed. It
+  wraps like plain text.
 
 ## Usage
 

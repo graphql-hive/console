@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import {
+  Dialog,
   SegmentedControl,
   Text,
   ToastProvider,
@@ -16,7 +17,6 @@ import { TableBlock } from '../../../components/blocks/table-block/table-block';
 import type { AlertState } from '../../../components/data/alert-state-bar/alert-state-bar';
 import type { TableColumn } from '../../../components/data/table/table';
 import { TimeSeries } from '../../../components/data/time-series/time-series';
-import { Dialog } from '../../../components/floating/dialog/dialog';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { dataBlockLabels, tableBlockLabels, toastLabels } from '../../../fixtures/labels';

@@ -13,6 +13,7 @@ import {
 import {
   Button,
   Count,
+  Dialog,
   Icon,
   isPlainClick,
   ItemEnd,
@@ -21,15 +22,14 @@ import {
   rowAttributes,
   RowContent,
   rowElement,
+  Scroller,
   SegmentedControl,
   Tooltip,
   type IconName,
   type RowLink,
 } from '@graphql-hive/honeycomb-primitives';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
-import { Dialog } from '../../floating/dialog/dialog';
 import { MenuEmptyState } from '../../floating/menu/menu-panel';
-import { Scroller } from '../../layouts/scroll-area/scroll-area';
 import { navigatorStyles } from './navigator.css';
 import { pinsStyles } from './pins.css';
 

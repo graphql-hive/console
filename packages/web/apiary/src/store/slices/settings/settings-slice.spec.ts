@@ -97,9 +97,14 @@ describe('settings persistence', () => {
     store.getState().setShowFieldTypes(true);
 
     expect(Object.keys(read().state ?? {}).sort()).toEqual([
+      'credentials',
       'environment',
       'objectFieldInsertionMode',
+      'preflightEnabled',
       'showFieldTypes',
+      'subscriptionProtocol',
+      'timeoutSeconds',
+      'useGetForQueries',
     ]);
   });
 

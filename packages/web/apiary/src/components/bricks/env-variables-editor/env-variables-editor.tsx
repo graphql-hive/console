@@ -1,7 +1,10 @@
+import { placeholder } from '@codemirror/view';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { Editor } from '../editor/editor';
 import { envVariablesEditorStyles as styles } from './env-variables-editor.css';
+
+const extensions = placeholder('token=abc123\nregion=eu-west-1');
 
 /**
  * Env variables: one `name=value` per line, kept in this browser. A value is used by writing
@@ -20,7 +23,7 @@ export const EnvVariablesEditor = () => {
         endpoint.
       </div>
       <div className={styles.editor}>
-        <Editor value={environment} onChange={setEnvironment} />
+        <Editor value={environment} onChange={setEnvironment} extensions={extensions} />
       </div>
     </div>
   );
