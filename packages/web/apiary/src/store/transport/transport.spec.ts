@@ -1,4 +1,4 @@
-import { GraphQLInt, GraphQLObjectType, GraphQLSchema, GraphQLString } from 'graphql';
+import { buildSchema, GraphQLInt, GraphQLObjectType, GraphQLSchema, GraphQLString } from 'graphql';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 type BuildHTTPExecutorOptions = {
@@ -142,6 +142,35 @@ describe('createTransport (local executor)', () => {
 
     expect(results).toEqual([{ data: { hello: 'world' } }]);
     // The local path must never build the HTTP executor.
+    expect(buildHTTPExecutorMock).not.toHaveBeenCalled();
+  });
+
+  it('answers with made-up data in mock mode, and sends nothing', async () => {
+    const schema = buildSchema(`
+      enum Size { SMALL, LARGE }
+      interface Node { id: ID! }
+      type Product implements Node { id: ID!, name: String, price: Int!, size: Size }
+      type Query { node: Node, products: [Product!]! }
+    `);
+    const transport = createTransport({ endpoint: 'http://localhost/graphql', schema, mock: true });
+
+    const results = await collect(
+      transport.execute({
+        query: '{ node { id ... on Product { name } } products { price size } }',
+      }),
+    );
+
+    expect(results).toEqual([
+      {
+        data: {
+          node: { id: 'id-1', name: 'name' },
+          products: [
+            { price: 42, size: 'SMALL' },
+            { price: 42, size: 'SMALL' },
+          ],
+        },
+      },
+    ]);
     expect(buildHTTPExecutorMock).not.toHaveBeenCalled();
   });
 

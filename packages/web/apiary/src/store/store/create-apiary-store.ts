@@ -101,8 +101,8 @@ export const createApiaryStore = ({
           ...createSettingsSlice(set, get, api),
 
           getTransport: overrides => {
-            const { endpoint, headers, schema } = get();
-            const options = { endpoint, headers, schema, fetch, ...overrides };
+            const { endpoint, headers, schema, mock } = get();
+            const options = { endpoint, headers, schema, fetch, mock, ...overrides };
 
             // Transport is an object with an execute method, so a function is
             // unambiguously the factory form.

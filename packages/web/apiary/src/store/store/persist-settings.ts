@@ -16,11 +16,15 @@ export const SETTINGS_STORAGE_KEY = 'apiary-settings';
  * GraphQLSchema instance that would come back from JSON as a useless object,
  * and the open documents are kept under their own key (see persist-documents).
  */
-type PersistedSettings = Pick<AppState, 'objectFieldInsertionMode' | 'showFieldTypes'>;
+type PersistedSettings = Pick<
+  AppState,
+  'objectFieldInsertionMode' | 'showFieldTypes' | 'environment'
+>;
 
 const partialize = (state: AppState): PersistedSettings => ({
   objectFieldInsertionMode: state.objectFieldInsertionMode,
   showFieldTypes: state.showFieldTypes,
+  environment: state.environment,
 });
 
 /**
@@ -44,6 +48,10 @@ const validSettings = (persisted: unknown): Partial<PersistedSettings> => {
 
   if (typeof candidate.showFieldTypes === 'boolean') {
     valid.showFieldTypes = candidate.showFieldTypes;
+  }
+
+  if (typeof candidate.environment === 'string') {
+    valid.environment = candidate.environment;
   }
 
   return valid;

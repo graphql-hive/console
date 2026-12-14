@@ -3,6 +3,43 @@ import { style, typography, vars } from '../../../theme';
 const bar = { height: '0.625rem', borderRadius: '0.25rem', background: vars.fill.neutral };
 
 export const responsePaneStyles = {
+  events: style({ display: 'flex', flexDirection: 'column' }, 'response-pane-events'),
+
+  event: style(
+    {
+      ...typography.codeSmall,
+      display: 'flex',
+      gap: vars.space[3],
+      padding: `${vars.space[1.5]} ${vars.space[3.5]}`,
+      borderBlockEnd: `1px solid ${vars.border.subtle}`,
+    },
+    'response-pane-event',
+  ),
+
+  eventTime: style({ flex: 'none', color: vars.text.tertiary }, 'response-pane-event-time'),
+
+  eventBody: style(
+    {
+      minWidth: 0,
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      color: vars.text.primary,
+    },
+    'response-pane-event-body',
+  ),
+
+  disconnected: style(
+    {
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'flex-start',
+      paddingBlockEnd: vars.space[3],
+      borderBlockEnd: `1px solid ${vars.border.subtle}`,
+    },
+    'response-pane-disconnected',
+  ),
+
   container: style(
     {
       display: 'flex',

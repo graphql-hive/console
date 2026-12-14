@@ -13,9 +13,11 @@ export default defineConfig({
         { label: 'Document Group' },
         { label: 'Editor' },
         { label: 'Editor Group' },
+        { label: 'Env Variables Editor' },
         { label: 'Field Search' },
         { label: 'Headers Editor' },
         { label: 'JSON Editor' },
+        { label: 'Lab' },
         { label: 'Schema Tree' },
         { label: 'Schema Tree Settings' },
         { label: 'SDL Diff' },
@@ -28,7 +30,10 @@ export default defineConfig({
     },
     {
       label: 'Panes',
-      children: [{ label: 'Document Pane' }, { label: 'Response Pane' }],
+      children: [
+        { label: 'Document Pane', children: [{ label: 'Compose View' }] },
+        { label: 'Response Pane' },
+      ],
     },
     {
       label: 'Primitives',

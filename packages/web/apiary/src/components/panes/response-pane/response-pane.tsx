@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActionLink,
   DenseTable,
@@ -11,13 +11,13 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
-import type { HttpExchange } from '../../../store';
+import type { HttpExchange, SubscriptionEvent } from '../../../store';
 import { Editor } from '../../bricks/editor/editor';
 import { useCopy } from '../copy-text';
 import { responseSections, type ResponseSection } from './response-sections';
 import { responsePaneStyles } from './response-pane.css';
 
-type View = 'table' | 'json' | 'headers';
+type View = 'table' | 'json' | 'headers' | 'events';
 
 const views: TabEntry[] = [
   { value: 'table', label: 'Table', icon: 'table' },
@@ -25,6 +25,34 @@ const views: TabEntry[] = [
 ];
 
 const headersView: TabEntry = { value: 'headers', label: 'Headers', icon: 'list-dashes' };
+const eventsView: TabEntry = { value: 'events', label: 'Events', icon: 'broadcast' };
+
+const clock = new Intl.DateTimeFormat('en', {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
+// One event per row, newest first: when it arrived and what it carried, on one line.
+const ResponseEvents = ({ events }: { events: readonly SubscriptionEvent[] }) => (
+  <div className={responsePaneStyles.events}>
+    {events.map((event, index) => (
+      <div key={`${event.at}-${events.length - index}`} className={responsePaneStyles.event}>
+        <span className={responsePaneStyles.eventTime}>{clock.format(event.at)}</span>
+        <span className={responsePaneStyles.eventBody}>{oneLine(event.result)}</span>
+      </div>
+    ))}
+  </div>
+);
+
+const oneLine = (json: string) => {
+  try {
+    return JSON.stringify(JSON.parse(json));
+  } catch {
+    return json;
+  }
+};
 
 const headerColumns: DenseTableColumn[] = [
   { key: 'name', header: 'Name', width: 140 },
@@ -138,11 +166,23 @@ export const ResponsePane = () => {
   const errorKind = useAppStore.use.errorKind();
   const durationMs = useAppStore.use.durationMs();
   const exchange = useAppStore.use.exchange();
+  const subscription = useAppStore.use.subscription();
+  const events = useAppStore.use.events();
+  const execute = useAppStore.use.execute();
 
   const [chosenView, setView] = useState<View>('table');
   // A run with no HTTP exchange has no headers to show, so the tab goes and the view falls back.
-  const view = chosenView === 'headers' && !exchange ? 'table' : chosenView;
-  const tabs = useMemo(() => (exchange ? [...views, headersView] : views), [exchange]);
+  // A subscription shows its events first. Without one the Events tab goes, and the view falls back.
+  const [pickedWhileSubscribed, setPickedWhileSubscribed] = useState(false);
+  useEffect(() => setPickedWhileSubscribed(false), [subscription === undefined]);
+  let view = chosenView;
+  if (subscription && !pickedWhileSubscribed) view = 'events';
+  if (view === 'events' && !subscription) view = 'table';
+  if (view === 'headers' && !exchange) view = 'table';
+  const tabs = useMemo(
+    () => [...(subscription ? [eventsView] : []), ...views, ...(exchange ? [headersView] : [])],
+    [exchange, subscription],
+  );
   const instanceAttr = useInstanceAttr();
   const copy = useCopy();
 
@@ -152,7 +192,10 @@ export const ResponsePane = () => {
   const running = status === 'fetching' || status === 'streaming';
 
   let state: { tone: StatusProps['tone']; label: string } | undefined;
-  if (running) state = { tone: 'info', label: 'Running' };
+  if (subscription === 'listening') state = { tone: 'info', label: 'Listening' };
+  else if (subscription === 'stopped') state = { tone: 'neutral', label: 'Stopped' };
+  else if (subscription === 'disconnected') state = { tone: 'danger', label: 'Disconnected' };
+  else if (running) state = { tone: 'info', label: 'Running' };
   else if (status === 'error') {
     state = { tone: 'danger', label: errorKind === 'not-sent' ? 'Not sent' : 'No response' };
   } else {
@@ -178,6 +221,32 @@ export const ResponsePane = () => {
           detail={error}
         />
       );
+  } else if (view === 'events') {
+    body = (
+      <>
+        {subscription === 'disconnected' ? (
+          <div className={responsePaneStyles.disconnected}>
+            <ResponseMessage
+              title="The endpoint closed the connection."
+              body="The events received so far are kept below."
+              detail={error}
+            />
+            <ActionLink
+              kind="inline"
+              action={{ label: 'Reconnect', onClick: () => void execute() }}
+            />
+          </div>
+        ) : null}
+        {events.length === 0 && subscription === 'listening' ? (
+          <ResponseMessage
+            title="Waiting for the first event."
+            body="The subscription is open. Events show here as they arrive, newest first."
+          />
+        ) : (
+          <ResponseEvents events={events} />
+        )}
+      </>
+    );
   } else if (view === 'headers' && exchange) {
     body = <ResponseHeaders exchange={exchange} />;
   } else if (response === '') {
@@ -220,7 +289,10 @@ export const ResponsePane = () => {
           aria-label="Response views"
           tabs={tabs}
           value={view}
-          onValueChange={value => setView(value as View)}
+          onValueChange={value => {
+            setView(value as View);
+            setPickedWhileSubscribed(true);
+          }}
         />
         <div className={responsePaneStyles.spacer} />
         {state ? <Status tone={state.tone}>{state.label}</Status> : null}

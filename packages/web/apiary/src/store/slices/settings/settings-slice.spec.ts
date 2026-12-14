@@ -97,6 +97,7 @@ describe('settings persistence', () => {
     store.getState().setShowFieldTypes(true);
 
     expect(Object.keys(read().state ?? {}).sort()).toEqual([
+      'environment',
       'objectFieldInsertionMode',
       'showFieldTypes',
     ]);

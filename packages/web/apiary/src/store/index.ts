@@ -27,3 +27,4 @@ export type {
   Transport,
   TransportFactory,
 } from './transport/types';
+export type { SubscriptionEvent, SubscriptionState } from './slices/execution/types';

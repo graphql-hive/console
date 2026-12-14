@@ -42,6 +42,8 @@ export type CreateTransportOptions = {
   headers?: Record<string, string>;
   /** Swapped into the HTTP executor, for auth wrappers and test doubles. */
   fetch?: typeof globalThis.fetch;
+  /** Run in-process against the schema and make up data where it has none. */
+  mock?: boolean;
 };
 
 export type TransportFactory = (options: CreateTransportOptions) => Transport;

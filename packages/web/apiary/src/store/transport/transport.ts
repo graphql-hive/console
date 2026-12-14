@@ -1,4 +1,15 @@
-import { parse, type GraphQLSchema } from 'graphql';
+import {
+  defaultFieldResolver,
+  isEnumType,
+  isListType,
+  isNonNullType,
+  isScalarType,
+  parse,
+  type GraphQLFieldResolver,
+  type GraphQLOutputType,
+  type GraphQLSchema,
+  type GraphQLTypeResolver,
+} from 'graphql';
 import { normalizedExecutor } from '@graphql-tools/executor';
 import { buildHTTPExecutor } from '@graphql-tools/executor-http';
 import {
@@ -73,7 +84,39 @@ const createHTTPTransport = ({
  * @defer/@stream incremental delivery all normalize to the same async iterable
  * the HTTP transport yields, minus the network hop.
  */
-const createLocalTransport = ({ schema }: { schema?: GraphQLSchema }): Transport => ({
+// A made-up value of the field's type, for a schema with nothing behind it.
+const mockValue = (type: GraphQLOutputType, name: string): unknown => {
+  if (isNonNullType(type)) return mockValue(type.ofType, name);
+  if (isListType(type)) return [mockValue(type.ofType, name), mockValue(type.ofType, name)];
+  if (isEnumType(type)) return type.getValues()[0]?.value;
+  if (!isScalarType(type)) return {};
+  if (type.name === 'Int') return 42;
+  if (type.name === 'Float') return 4.2;
+  if (type.name === 'Boolean') return true;
+  if (type.name === 'ID') return `${name}-1`;
+  return name;
+};
+
+const mockFieldResolver: GraphQLFieldResolver<unknown, unknown> = (source, args, context, info) => {
+  const own: unknown = defaultFieldResolver(source, args, context, info);
+  return own === undefined ? mockValue(info.returnType, info.fieldName) : own;
+};
+
+const mockTypeResolver: GraphQLTypeResolver<unknown, unknown> = (
+  _value,
+  _context,
+  info,
+  abstract,
+) => info.schema.getPossibleTypes(abstract)[0]?.name;
+
+const createLocalTransport = ({
+  schema,
+  mock = false,
+}: {
+  schema?: GraphQLSchema;
+  /** Answers with made-up data where the schema has nothing to resolve a field with. */
+  mock?: boolean;
+}): Transport => ({
   async *execute(request, options) {
     // Fail loudly rather than degrade to an HTTP fetch of the 'local' sentinel.
     if (!schema) {
@@ -87,6 +130,7 @@ const createLocalTransport = ({ schema }: { schema?: GraphQLSchema }): Transport
       variableValues: request.variables,
       operationName: request.operationName,
       signal: options?.signal,
+      ...(mock ? { fieldResolver: mockFieldResolver, typeResolver: mockTypeResolver } : {}),
     });
 
     if (!isAsyncIterable<ExecutionResult>(outcome)) {
@@ -133,7 +177,8 @@ export const createTransport = ({
   schema,
   headers,
   fetch,
+  mock,
 }: CreateTransportOptions): Transport =>
-  endpoint === LOCAL_ENDPOINT
-    ? createLocalTransport({ schema })
+  mock || endpoint === LOCAL_ENDPOINT
+    ? createLocalTransport({ schema, mock })
     : createHTTPTransport({ endpoint, headers, fetch });

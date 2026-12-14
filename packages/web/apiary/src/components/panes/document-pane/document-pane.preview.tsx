@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { graphiqlTestSchema } from '../../../shared';
 import { ApiaryProvider } from '../../../state';
-import { createApiaryStore, LOCAL_ENDPOINT } from '../../../store';
+import { LOCAL_ENDPOINT } from '../../../store';
 import { DocumentPane } from './document-pane';
 
 export const nav: NavPath = 'Panes/Document Pane';
@@ -44,15 +44,6 @@ export const WithAnEndpoint = createPreview({
   render: () => (
     <Framed endpoint="https://example.com/graphql">
       <DocumentPane />
-    </Framed>
-  ),
-});
-
-export const Compose = createPreview({
-  label: 'Compose view',
-  render: () => (
-    <Framed endpoint={LOCAL_ENDPOINT}>
-      <DocumentPane compose />
     </Framed>
   ),
 });
@@ -113,100 +104,4 @@ export const WithSave = createPreview({
 export const WithSaveNarrow = createPreview({
   label: 'With Save, narrow',
   render: () => <Saving width={420} />,
-});
-
-const withArguments = `query ExampleQuery {
-  hasArgs(string: "a")
-  test {
-    id
-  }
-}
-`;
-
-// A picked field lists the arguments it does not pass, each a row to tick.
-export const ComposeArguments = createPreview({
-  label: 'Compose view, arguments',
-  render: () => (
-    <div style={{ width: 506, height: 520 }}>
-      <ApiaryProvider
-        endpoint={LOCAL_ENDPOINT}
-        schema={graphiqlTestSchema}
-        defaultQuery={withArguments}
-      >
-        <DocumentPane compose />
-      </ApiaryProvider>
-    </div>
-  ),
-});
-
-// The counts a host passes in: fields the operation leaves out show how often they are requested.
-export const ComposeWithUsage = createPreview({
-  label: 'Compose view, with usage',
-  render: () => (
-    <Framed endpoint={LOCAL_ENDPOINT}>
-      <DocumentPane
-        compose
-        fieldUsage={{
-          period: '30d',
-          counts: {
-            'Test.person': 4100,
-            'Test.image': 18_600,
-            'Test.union': 1,
-            'Test.deprecatedField': 0,
-            'Test.longDescriptionType': 2200,
-          },
-        }}
-      />
-    </Framed>
-  ),
-});
-
-export const ComposeNoSchema = createPreview({
-  label: 'Compose view, no schema',
-  render: () => (
-    <div style={{ width: 506, height: 520 }}>
-      <ApiaryProvider endpoint="https://example.com/graphql" defaultQuery={query}>
-        <DocumentPane compose />
-      </ApiaryProvider>
-    </div>
-  ),
-});
-
-export const ComposeNoSchemaHostMessage = createPreview({
-  label: "Compose view, no schema, the host's message",
-  render: () => (
-    <div style={{ width: 506, height: 520 }}>
-      <ApiaryProvider endpoint="https://example.com/graphql" defaultQuery={query}>
-        <DocumentPane
-          compose
-          noSchema={{
-            title: 'This target has no schema yet.',
-            body: 'Lab lists fields from the latest published schema. Publish one and its fields show up here to pick from.',
-            link: { label: 'How to publish a schema', href: 'https://example.com/docs' },
-          }}
-        />
-      </ApiaryProvider>
-    </div>
-  ),
-});
-
-const Loading = () => {
-  // eslint-disable-next-line react/hook-use-state
-  const [store] = useState(() => {
-    const created = createApiaryStore({ persist: false });
-    created.setState({ schemaStatus: 'connecting' });
-    return created;
-  });
-  return (
-    <div style={{ width: 506, height: 520 }}>
-      <ApiaryProvider store={store}>
-        <DocumentPane compose />
-      </ApiaryProvider>
-    </div>
-  );
-};
-
-export const ComposeLoading = createPreview({
-  label: 'Compose view, loading',
-  render: () => <Loading />,
 });
