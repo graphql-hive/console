@@ -163,6 +163,18 @@ export const responseSections = (result: unknown): ResponseSection[] => {
 
 const EVENT_COLUMN_LIMIT = 6;
 
+// The root field of a subscription event, when it has just the one.
+const eventRoot = (result: string): string | undefined => {
+  try {
+    const parsed: unknown = JSON.parse(result);
+    const data = isRecord(parsed) && isRecord(parsed.data) ? parsed.data : {};
+    const names = Object.keys(data);
+    return names.length === 1 ? names[0] : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 const eventLeaves = (result: string): Flat['leaves'] => {
   let parsed: unknown;
   try {
@@ -191,7 +203,7 @@ const eventLeaves = (result: string): Flat['leaves'] => {
 export const eventsTable = (
   events: readonly { at: number; result: string }[],
   time: (at: number) => string,
-): Pick<ResponseSection, 'columns' | 'rows'> => {
+): Pick<ResponseSection, 'title' | 'columns' | 'rows'> => {
   const paths: string[] = [];
   const rows = events.map((event, index) => {
     const cells: Record<string, DenseTableCell> = { received: time(event.at) };
@@ -203,6 +215,7 @@ export const eventsTable = (
   });
 
   return {
+    title: (events[0] && eventRoot(events[0].result)) ?? 'Events',
     columns: [
       { key: 'received', header: 'Received', width: 86 },
       ...paths.slice(0, EVENT_COLUMN_LIMIT).map(path => ({ key: path, header: path })),

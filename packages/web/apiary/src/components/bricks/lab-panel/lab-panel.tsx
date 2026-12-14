@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import { useInstanceAttr } from '../../../state/instance-id';
-import { OperationsList } from '../operations-list/operations-list';
+import { OperationsList, type OperationsListProps } from '../operations-list/operations-list';
 import { SchemaBrowser } from '../schema-browser/schema-browser';
 import { SchemaTree } from '../schema-tree/schema-tree';
 import { labPanelStyles } from './lab-panel.css';
@@ -14,12 +14,14 @@ export type LabPanelProps = {
   view?: 'classic' | 'browse';
   /** Browse only: fields cannot be added to the document. */
   readOnly?: boolean;
+  /** The collections the Operations panel lists under the open document's operations. */
+  operations?: Pick<OperationsListProps, 'collections' | 'collectionsReadOnly'>;
 };
 
 type Panel = 'schema' | 'operations';
 
 /** The left panel: a switch between the schema and the operations, over the picked one. */
-export const LabPanel = ({ view = 'classic', readOnly = false }: LabPanelProps) => {
+export const LabPanel = ({ view = 'classic', readOnly = false, operations }: LabPanelProps) => {
   const [panel, setPanel] = useState<Panel>('schema');
   const instanceAttr = useInstanceAttr();
 
@@ -39,7 +41,7 @@ export const LabPanel = ({ view = 'classic', readOnly = false }: LabPanelProps) 
       </div>
       <div className={labPanelStyles.body}>
         {panel === 'operations' ? (
-          <OperationsList />
+          <OperationsList {...operations} />
         ) : view === 'browse' ? (
           <SchemaBrowser readOnly={readOnly} />
         ) : (

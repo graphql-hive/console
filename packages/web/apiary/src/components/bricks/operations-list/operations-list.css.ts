@@ -5,13 +5,37 @@ export const operationsListStyles = {
     {
       display: 'flex',
       flexDirection: 'column',
-      gap: '1px',
       height: '100%',
       minWidth: 0,
       padding: `${vars.space[2]} ${vars.space[1.5]}`,
-      overflow: 'auto',
     },
     'operations-list',
+  ),
+
+  groups: style(
+    { display: 'flex', flexDirection: 'column', gap: '1px', minHeight: 0, overflow: 'auto' },
+    'operations-list-groups',
+  ),
+
+  end: style(
+    { ...typography.help, flex: 'none', marginInlineStart: 'auto', color: vars.text.tertiary },
+    'operations-list-end',
+  ),
+
+  foot: style(
+    {
+      ...typography.help,
+      display: 'flex',
+      flex: 'none',
+      flexWrap: 'wrap',
+      alignItems: 'baseline',
+      gap: `${vars.space[1]} ${vars.space[3]}`,
+      marginBlockStart: vars.space[1],
+      padding: `${vars.space[2]} ${vars.space[2]} 0`,
+      borderBlockStart: `1px solid ${vars.border.subtle}`,
+      color: vars.text.tertiary,
+    },
+    'operations-list-foot',
   ),
 
   search: style(

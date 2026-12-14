@@ -9,7 +9,9 @@ import { parseVariables } from '../../execution/parse-variables';
 import type { PreflightLog } from '../../execution/preflight';
 import { runRequest } from '../../execution/run-request';
 import type { AppSliceCreator } from '../../store/types';
-import type { ExecutionSlice } from './types';
+import type { ExecutionSlice, RecentRun } from './types';
+
+const RECENT_RUNS = 20;
 
 const DEFAULT_ENDPOINT = 'http://localhost:4000/graphql';
 
@@ -71,6 +73,9 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     exchange: undefined,
     subscription: undefined,
     events: [],
+    subscriptionStartedAt: undefined,
+    recentRuns: [],
+    queryPlanFullScreen: false,
     environment: '',
     environmentOpen: false,
     mock: false,
@@ -81,6 +86,8 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     preflightLogs: [],
     preflightPrompt: undefined,
 
+    clearEvents: () => set({ events: [] }),
+    setQueryPlanFullScreen: queryPlanFullScreen => set({ queryPlanFullScreen }),
     setEnvironment: environment => set({ environment }),
     setEnvironmentOpen: environmentOpen => set({ environmentOpen }),
     setMock: mock => set({ mock }),
@@ -136,6 +143,7 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
         exchange: undefined,
         response: '',
         subscription: subscribing ? 'listening' : undefined,
+        subscriptionStartedAt: subscribing ? Date.now() : undefined,
         events: [],
         // A run without the script leaves nothing of the last one behind.
         ...(scripted ? {} : { preflight: undefined, preflightLogs: [] }),
@@ -204,11 +212,28 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
         },
       );
 
+      // Written with the last state of the run, so a finished run is one change to the store.
+      const recorded = (state: ExecutionSlice): Pick<ExecutionSlice, 'recentRuns'> => {
+        const run: RecentRun = {
+          at: Date.now(),
+          name: operationName,
+          query,
+          variables,
+          status: state.exchange?.status,
+          durationMs: state.durationMs,
+          failed: outcome === 'error',
+        };
+        return { recentRuns: [run, ...state.recentRuns].slice(0, RECENT_RUNS) };
+      };
+
       if (outcome === 'completed') {
         set(state => ({
           status: 'idle',
           subscription: state.subscription === 'listening' ? 'disconnected' : state.subscription,
+          ...recorded(state),
         }));
+      } else if (outcome !== 'aborted' || subscribing) {
+        set(recorded);
       }
     },
   };

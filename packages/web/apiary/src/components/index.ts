@@ -33,6 +33,11 @@ export { EditorGroup } from './bricks/editor-group/editor-group';
 export { LabPanel } from './bricks/lab-panel/lab-panel';
 export type { LabPanelProps } from './bricks/lab-panel/lab-panel';
 export { OperationsList } from './bricks/operations-list/operations-list';
+export type {
+  OperationCollection,
+  OperationsListProps,
+  SavedOperation,
+} from './bricks/operations-list/operations-list';
 export { SchemaBrowser } from './bricks/schema-browser/schema-browser';
 export type { SchemaBrowserProps } from './bricks/schema-browser/schema-browser';
 export { SchemaTree } from './bricks/schema-tree/schema-tree';
@@ -58,6 +63,7 @@ export { DocumentPane } from './panes/document-pane/document-pane';
 export type { DocumentPaneProps } from './panes/document-pane/document-pane';
 export type { DocumentSave } from './panes/document-pane/save-control';
 export { ResponsePane } from './panes/response-pane/response-pane';
+export type { ResponsePaneProps } from './panes/response-pane/response-pane';
 
 // Primitives a consumer can build their own controls from. Buttons, inputs and the rest come from
 // honeycomb-primitives.

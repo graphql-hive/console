@@ -63,6 +63,10 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
       const document = blank(nextId());
       show([...saved(), document], document);
     },
+    openOperation: ({ query, variables = '', title }) => {
+      const document = { ...blank(nextId()), query, variables, title };
+      show([...saved(), document], document);
+    },
     selectDocument: id => {
       if (id === get().activeDocumentId) return;
       const documents = saved();

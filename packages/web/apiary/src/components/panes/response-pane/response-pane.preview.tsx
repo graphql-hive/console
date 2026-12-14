@@ -2,7 +2,8 @@ import { useState, type ReactElement } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { ApiaryProvider } from '../../../state';
 import { createApiaryStore, type AppState } from '../../../store';
-import { ResponsePane } from './response-pane';
+import { cartPlan, otherKindsPlan } from './query-plan/__fixtures__/plans';
+import { ResponsePane, type ResponsePaneProps } from './response-pane';
 
 export const nav: NavPath = 'Panes/Response Pane';
 
@@ -26,7 +27,15 @@ const search = Array.from({ length: 248 }, (_, index) => ({
 const json = (result: unknown) => JSON.stringify(result, null, 2);
 
 // The pane reads the last run from the store, so each preview seeds a store in that state.
-const Seeded = ({ state }: { state: Partial<AppState> }): ReactElement => {
+const Seeded = ({
+  state,
+  queryPlan,
+  width = 400,
+}: {
+  state: Partial<AppState>;
+  queryPlan?: ResponsePaneProps['queryPlan'];
+  width?: number;
+}): ReactElement => {
   const [store] = useState(() => {
     const created = createApiaryStore({ persist: false });
     created.setState(state);
@@ -34,9 +43,9 @@ const Seeded = ({ state }: { state: Partial<AppState> }): ReactElement => {
   });
 
   return (
-    <div style={{ width: 400, height: 560 }}>
+    <div style={{ width, height: 560 }}>
       <ApiaryProvider store={store}>
-        <ResponsePane />
+        <ResponsePane queryPlan={queryPlan} />
       </ApiaryProvider>
     </div>
   );
@@ -131,5 +140,139 @@ export const NoResponse = createPreview({
   label: 'No response',
   render: () => (
     <Seeded state={{ status: 'error', errorKind: 'no-response', error: 'Failed to fetch' }} />
+  ),
+});
+
+const event = (status: string, updatedAt: string) => ({
+  at: Date.parse(updatedAt),
+  result: json({ data: { orderUpdated: { status, updatedAt } } }),
+});
+
+const events = [
+  event('SHIPPED', '2026-12-10T14:02:41Z'),
+  event('PACKED', '2026-12-10T14:02:08Z'),
+  event('PAID', '2026-12-10T14:01:22Z'),
+];
+
+// The chip counts how long the subscription has been open.
+export const Listening = createPreview(() => (
+  <Seeded
+    state={{
+      status: 'streaming',
+      subscription: 'listening',
+      subscriptionStartedAt: Date.now() - 42_000,
+      events,
+      response: events[0]!.result,
+    }}
+  />
+));
+
+export const WaitingForTheFirstEvent = createPreview({
+  label: 'Waiting for the first event',
+  render: () => (
+    <Seeded
+      state={{ status: 'fetching', subscription: 'listening', subscriptionStartedAt: Date.now() }}
+    />
+  ),
+});
+
+// The events stay until the next run or Clear.
+export const Stopped = createPreview(() => (
+  <Seeded state={{ subscription: 'stopped', events, response: events[0]!.result }} />
+));
+
+export const Disconnected = createPreview(() => (
+  <Seeded
+    state={{
+      subscription: 'disconnected',
+      events,
+      response: events[0]!.result,
+      error: 'The endpoint closed the connection (1006).',
+    }}
+  />
+));
+
+const help = { label: 'How to send query plans', href: '#' };
+
+// Click the Query plan tab. Pick a fetch for what it does; the last button is full screen, which
+// only a Workspace or Lab can give it.
+export const QueryPlan = createPreview({
+  label: 'Query plan',
+  render: () => (
+    <Seeded
+      queryPlan={{ help }}
+      state={{
+        response: json({ data: { product }, extensions: { queryPlan: cartPlan } }),
+        durationMs: 142,
+      }}
+    />
+  ),
+});
+
+export const QueryPlanWide = createPreview({
+  label: 'Query plan, wide',
+  render: () => (
+    <Seeded
+      width={1100}
+      queryPlan={{ help }}
+      state={{
+        response: json({ data: { product }, extensions: { queryPlan: cartPlan } }),
+        durationMs: 142,
+      }}
+    />
+  ),
+});
+
+export const QueryPlanOtherKinds = createPreview({
+  label: 'Query plan, other node kinds',
+  render: () => (
+    <Seeded
+      width={1100}
+      queryPlan={{ help }}
+      state={{
+        response: json({ data: { product }, extensions: { queryPlan: otherKindsPlan } }),
+        durationMs: 142,
+      }}
+    />
+  ),
+});
+
+export const QueryPlanNoneSent = createPreview({
+  label: 'Query plan, none sent',
+  render: () => (
+    <Seeded
+      queryPlan={{ help }}
+      state={{ response: json({ data: { product } }), durationMs: 142 }}
+    />
+  ),
+});
+
+export const PreflightFailed = createPreview({
+  label: 'Preflight failed',
+  render: () => (
+    <Seeded
+      state={{
+        status: 'error',
+        errorKind: 'not-sent',
+        error: 'TypeError: token is undefined',
+        operationName: 'productPage',
+        preflightEnabled: true,
+        preflight: { state: 'failed', test: false, durationMs: 212 },
+        preflightLogs: [
+          { at: Date.parse('2026-12-10T14:02:30Z'), level: 'system', message: 'Preflight started' },
+          {
+            at: Date.parse('2026-12-10T14:02:30Z'),
+            level: 'error',
+            message: 'TypeError: token is undefined',
+            line: 12,
+          },
+          {
+            at: Date.parse('2026-12-10T14:02:30Z'),
+            level: 'system',
+            message: 'Preflight failed after 212 ms',
+          },
+        ],
+      }}
+    />
   ),
 });

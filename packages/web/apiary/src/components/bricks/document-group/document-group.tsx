@@ -6,7 +6,7 @@ import { scope } from '../../../theme/scope';
 import { DocumentPane, type DocumentPaneProps } from '../../panes/document-pane/document-pane';
 import { EnvVariablesEditor } from '../env-variables-editor/env-variables-editor';
 import { firstOperationName } from '../operations-list/document-operations';
-import { OperationsList } from '../operations-list/operations-list';
+import { OperationsList, type OperationsListProps } from '../operations-list/operations-list';
 import { PreflightEditor, type PreflightEditorProps } from '../preflight-editor/preflight-editor';
 import { documentGroupStyles } from './document-group.css';
 
@@ -24,9 +24,11 @@ export type DocumentGroupProps = Pick<
 > & {
   /** How the preflight script is shown when it is open as a tab. */
   preflight?: PreflightEditorProps;
+  /** Compose: the collections the operation picker lists. */
+  operations?: Pick<OperationsListProps, 'collections' | 'collectionsReadOnly'>;
 };
 
-export const DocumentGroup = ({ preflight, ...pane }: DocumentGroupProps) => {
+export const DocumentGroup = ({ preflight, operations, ...pane }: DocumentGroupProps) => {
   const documents = useAppStore.use.documents();
   const activeId = useAppStore.use.activeDocumentId();
   const activeQuery = useAppStore.use.query();
@@ -129,7 +131,7 @@ export const DocumentGroup = ({ preflight, ...pane }: DocumentGroupProps) => {
                 onOpenChange: setPicking,
                 content: (
                   <div {...scope} className={documentGroupStyles.picker}>
-                    <OperationsList onPick={() => setPicking(false)} />
+                    <OperationsList {...operations} onPick={() => setPicking(false)} />
                   </div>
                 ),
               }

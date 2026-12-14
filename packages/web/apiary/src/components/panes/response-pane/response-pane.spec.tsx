@@ -88,4 +88,74 @@ describe('ResponsePane', () => {
     expect(screen.getByText('Not sent.')).toBeTruthy();
     expect(screen.getByText('Bad variables')).toBeTruthy();
   });
+
+  it('lists subscription events as a table and clears them', () => {
+    const event = (status: string, at: number) => ({
+      at,
+      result: JSON.stringify({ data: { orderUpdated: { status } } }),
+    });
+    const { store } = renderWithProvider(<ResponsePane />, {
+      store: storeShowing({
+        subscription: 'stopped',
+        events: [event('SHIPPED', 2), event('PAID', 1)],
+      }),
+    });
+
+    expect(screen.getByRole('tab', { name: 'Events' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByText('Stopped')).toBeTruthy();
+    expect(screen.getByText('2 events')).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'status' })).toBeTruthy();
+    expect(screen.getByText('"SHIPPED"')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+
+    expect(store.getState().events).toEqual([]);
+    expect(screen.queryByText('"SHIPPED"')).toBeNull();
+  });
+
+  it('brings the Preflight tab forward when the script failed, with a way back to it', () => {
+    const { store } = renderWithProvider(<ResponsePane />, {
+      store: storeShowing({
+        status: 'error',
+        errorKind: 'not-sent',
+        error: 'TypeError: token is undefined',
+        preflightEnabled: true,
+        preflight: { state: 'failed', test: false, durationMs: 212 },
+        preflightLogs: [
+          { at: 1, level: 'error', message: 'TypeError: token is undefined', line: 12 },
+        ],
+      }),
+    });
+
+    expect(screen.getByRole('tab', { name: 'Preflight' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(screen.getByText('Not sent')).toBeTruthy();
+    expect(screen.getByText('TypeError: token is undefined (line 12)')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open the preflight script' }));
+
+    expect(store.getState().preflightOpen).toBe(true);
+  });
+
+  it('draws the query plan a response carries, and says so when it carries none', () => {
+    const queryPlan = {
+      kind: 'QueryPlan',
+      node: { kind: 'Fetch', serviceName: 'carts', operation: '{ cart { id } }' },
+    };
+    const store = storeShowing({
+      response: JSON.stringify({ data: {}, extensions: { queryPlan } }),
+    });
+    renderWithProvider(<ResponsePane queryPlan={{}} />, { store });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Query plan' }));
+
+    expect(screen.getByText('1 fetch')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /carts/ }));
+    expect(screen.getByRole('region', { name: 'carts fetch' })).toBeTruthy();
+
+    act(() => store.setState({ response: JSON.stringify({ data: {} }) }));
+
+    expect(screen.getByText('This response has no query plan.')).toBeTruthy();
+  });
 });

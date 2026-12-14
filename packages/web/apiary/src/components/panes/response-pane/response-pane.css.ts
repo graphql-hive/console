@@ -3,14 +3,9 @@ import { style, typography, vars } from '../../../theme';
 const bar = { height: '0.625rem', borderRadius: '0.25rem', background: vars.fill.neutral };
 
 export const responsePaneStyles = {
+  // The message over the events a lost subscription leaves behind.
   disconnected: style(
-    {
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'flex-start',
-      paddingBlockEnd: vars.space[3],
-      borderBlockEnd: `1px solid ${vars.border.subtle}`,
-    },
+    { borderBlockEnd: `1px solid ${vars.border.subtle}` },
     'response-pane-disconnected',
   ),
 

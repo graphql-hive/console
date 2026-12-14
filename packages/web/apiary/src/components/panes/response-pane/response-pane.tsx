@@ -6,6 +6,7 @@ import {
   Tabs,
   type DenseTableColumn,
   type DenseTableRow,
+  type LinkAction,
   type StatusProps,
   type TabEntry,
 } from '@graphql-hive/honeycomb-primitives';
@@ -14,10 +15,12 @@ import { useInstanceAttr } from '../../../state/instance-id';
 import type { HttpExchange, PreflightLog, PreflightRun, SubscriptionEvent } from '../../../store';
 import { Editor } from '../../bricks/editor/editor';
 import { useCopy } from '../copy-text';
+import { planOf } from './query-plan/plan';
+import { QueryPlan } from './query-plan/query-plan';
 import { eventsTable, responseSections, type ResponseSection } from './response-sections';
 import { responsePaneStyles } from './response-pane.css';
 
-type View = 'table' | 'json' | 'headers' | 'events' | 'preflight';
+type View = 'table' | 'json' | 'headers' | 'events' | 'plan' | 'preflight';
 
 const views: TabEntry[] = [
   { value: 'table', label: 'Table', icon: 'table' },
@@ -26,6 +29,7 @@ const views: TabEntry[] = [
 
 const headersView: TabEntry = { value: 'headers', label: 'Headers', icon: 'list-dashes' };
 const eventsView: TabEntry = { value: 'events', label: 'Events', icon: 'broadcast' };
+const planView: TabEntry = { value: 'plan', label: 'Query plan', icon: 'tree-structure' };
 const preflightView: TabEntry = { value: 'preflight', label: 'Preflight', icon: 'lightning' };
 
 const clock = new Intl.DateTimeFormat('en', {
@@ -38,9 +42,68 @@ const clock = new Intl.DateTimeFormat('en', {
 const time = (at: number) => clock.format(at);
 
 // One event per row, newest first: when it arrived, then a column per field it carried.
-const ResponseEvents = ({ events }: { events: readonly SubscriptionEvent[] }) => {
-  const { columns, rows } = useMemo(() => eventsTable(events, time), [events]);
-  return <DenseTable label="Events" columns={columns} rows={rows} />;
+const ResponseEvents = ({
+  events,
+  onClear,
+}: {
+  events: readonly SubscriptionEvent[];
+  onClear: () => void;
+}) => {
+  const copy = useCopy();
+  const { title, columns, rows } = useMemo(() => eventsTable(events, time), [events]);
+  return (
+    <section>
+      <div className={responsePaneStyles.sectionHead}>
+        <div className={responsePaneStyles.sectionTitle}>{title}</div>
+        <div className={responsePaneStyles.sectionDetail}>one row per event, newest first</div>
+      </div>
+      <DenseTable label="Events" columns={columns} rows={rows} />
+      <div className={responsePaneStyles.actions}>
+        <ActionLink
+          kind="inline"
+          action={{
+            label: 'Copy events as JSON',
+            onClick: () =>
+              copy(
+                JSON.stringify(
+                  events.map(event => ({
+                    received: new Date(event.at).toISOString(),
+                    result: JSON.parse(event.result) as unknown,
+                  })),
+                  null,
+                  2,
+                ),
+                'Copied the events as JSON',
+              ),
+          }}
+        />
+        <ActionLink kind="inline" action={{ label: 'Clear', onClick: onClear }} />
+      </div>
+    </section>
+  );
+};
+
+const elapsed = (ms: number) => {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(seconds / 60);
+  const rest = String(seconds % 60).padStart(2, '0');
+  return minutes < 60
+    ? `${minutes}:${rest}`
+    : `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}:${rest}`;
+};
+
+// How long a subscription has been open, so a quiet stream does not read as a broken one.
+const ListeningStatus = ({ since }: { since: number | undefined }) => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <Status tone="info">
+      {since === undefined ? 'Listening' : `Listening, ${elapsed(now - since)}`}
+    </Status>
+  );
 };
 
 const logColumns: DenseTableColumn[] = [
@@ -115,15 +178,19 @@ const ResponseMessage = ({
   title,
   body,
   detail,
+  action,
 }: {
   title: string;
   body: string;
   detail?: string;
+  /** A way on from the message, as a link under it. */
+  action?: LinkAction;
 }) => (
   <div className={responsePaneStyles.message}>
     <div className={responsePaneStyles.messageTitle}>{title}</div>
     <div className={responsePaneStyles.messageBody}>{body}</div>
     {detail ? <div className={responsePaneStyles.messageDetail}>{detail}</div> : null}
+    {action ? <ActionLink kind="inline" action={action} /> : null}
   </div>
 );
 
@@ -187,11 +254,19 @@ const ResponseHeaders = ({ exchange }: { exchange: HttpExchange }) => {
   );
 };
 
+export type ResponsePaneProps = {
+  /**
+   * Adds the Query plan tab, for a target whose gateway can send its plan with the response.
+   * `help` is where to read how to turn that on.
+   */
+  queryPlan?: { help?: LinkAction };
+};
+
 /**
  * The response to the last run. The head holds the views as icon tabs, then the state and timing
  * of the run; under it is the response as tables or as JSON, or a short message when there is none.
  */
-export const ResponsePane = () => {
+export const ResponsePane = ({ queryPlan }: ResponsePaneProps = {}) => {
   const response = useAppStore.use.response();
   const status = useAppStore.use.status();
   const error = useAppStore.use.error();
@@ -200,6 +275,10 @@ export const ResponsePane = () => {
   const exchange = useAppStore.use.exchange();
   const subscription = useAppStore.use.subscription();
   const events = useAppStore.use.events();
+  const clearEvents = useAppStore.use.clearEvents();
+  const subscriptionStartedAt = useAppStore.use.subscriptionStartedAt();
+  const planFullScreen = useAppStore.use.queryPlanFullScreen();
+  const setPlanFullScreen = useAppStore.use.setQueryPlanFullScreen();
   const execute = useAppStore.use.execute();
   const operationName = useAppStore.use.operationName();
   const preflightEnabled = useAppStore.use.preflightEnabled();
@@ -226,6 +305,7 @@ export const ResponsePane = () => {
   let view = chosenView;
   if (subscription && !pickedWhileSubscribed) view = 'events';
   if (view === 'preflight' && !hasPreflight) view = 'table';
+  if (view === 'plan' && !queryPlan) view = 'table';
   if (view === 'events' && !subscription) view = 'table';
   if (view === 'headers' && !exchange) view = 'table';
   const tabs = useMemo(
@@ -233,9 +313,10 @@ export const ResponsePane = () => {
       ...(subscription ? [eventsView] : []),
       ...views,
       ...(exchange ? [headersView] : []),
+      ...(queryPlan ? [planView] : []),
       ...(hasPreflight ? [preflightView] : []),
     ],
-    [exchange, subscription, hasPreflight],
+    [exchange, subscription, hasPreflight, queryPlan !== undefined],
   );
   const instanceAttr = useInstanceAttr();
   const copy = useCopy();
@@ -243,6 +324,12 @@ export const ResponsePane = () => {
   const result = useMemo(() => parse(response), [response]);
   const sections = useMemo(() => responseSections(result), [result]);
   const errors = errorCount(result);
+  const plan = useMemo(() => planOf(result), [result]);
+  const showsPlan = view === 'plan' && status !== 'error' && plan !== undefined;
+  // Full screen belongs to the diagram, so it ends when the diagram is not what is shown.
+  useEffect(() => {
+    if (planFullScreen && !showsPlan) setPlanFullScreen(false);
+  }, [planFullScreen, showsPlan, setPlanFullScreen]);
   const running = status === 'fetching' || status === 'streaming';
 
   let state: { tone: StatusProps['tone']; label: string } | undefined;
@@ -274,16 +361,11 @@ export const ResponsePane = () => {
       <>
         <ResponsePreflight run={preflight} logs={preflightLogs} />
         {preflightFailed ? (
-          <div className={responsePaneStyles.disconnected}>
-            <ResponseMessage
-              title="The operation was not sent."
-              body={`The preflight script stopped with an error, so Lab did not send ${operationName ?? 'the operation'}. Fix the script, or turn Preflight off to run without it.`}
-            />
-            <ActionLink
-              kind="inline"
-              action={{ label: 'Open the preflight script', onClick: () => setPreflightOpen(true) }}
-            />
-          </div>
+          <ResponseMessage
+            title="The operation was not sent."
+            body={`The preflight script stopped with an error, so Lab did not send ${operationName ?? 'the operation'}. Fix the script, or turn Preflight off to run without it.`}
+            action={{ label: 'Open the preflight script', onClick: () => setPreflightOpen(true) }}
+          />
         ) : null}
       </>
     );
@@ -307,9 +389,6 @@ export const ResponsePane = () => {
               title="The endpoint closed the connection."
               body="The events received so far are kept below."
               detail={error}
-            />
-            <ActionLink
-              kind="inline"
               action={{ label: 'Reconnect', onClick: () => void execute() }}
             />
           </div>
@@ -320,7 +399,7 @@ export const ResponsePane = () => {
             body="The subscription is open. Events show here as they arrive, newest first."
           />
         ) : (
-          <ResponseEvents events={events} />
+          <ResponseEvents events={events} onClear={clearEvents} />
         )}
       </>
     );
@@ -333,6 +412,16 @@ export const ResponsePane = () => {
       <ResponseMessage
         title="Nothing has run yet."
         body="Run the operation to see its response here."
+      />
+    );
+  } else if (view === 'plan') {
+    body = plan ? (
+      <QueryPlan plan={plan} />
+    ) : (
+      <ResponseMessage
+        title="This response has no query plan."
+        body="A query plan shows how the gateway split the operation across subgraphs. Hive Gateway and Hive Router can send one with each response."
+        action={queryPlan?.help}
       />
     );
   } else if (view === 'json') {
@@ -356,7 +445,7 @@ export const ResponsePane = () => {
     );
   }
 
-  const showsEditor = status !== 'error' && response !== '' && view === 'json';
+  const showsEditor = (status !== 'error' && response !== '' && view === 'json') || showsPlan;
 
   return (
     <div {...instanceAttr} className={responsePaneStyles.container}>
@@ -372,8 +461,16 @@ export const ResponsePane = () => {
           }}
         />
         <div className={responsePaneStyles.spacer} />
-        {state ? <Status tone={state.tone}>{state.label}</Status> : null}
-        {durationMs !== undefined && status !== 'error' && !preflight?.test ? (
+        {state?.label === 'Listening' ? (
+          <ListeningStatus since={subscriptionStartedAt} />
+        ) : state ? (
+          <Status tone={state.tone}>{state.label}</Status>
+        ) : null}
+        {subscription && !preflight?.test ? (
+          <div className={responsePaneStyles.meta}>
+            {events.length === 1 ? '1 event' : `${events.length} events`}
+          </div>
+        ) : durationMs !== undefined && status !== 'error' && !preflight?.test ? (
           <div className={responsePaneStyles.meta}>{duration(durationMs)}</div>
         ) : null}
       </div>

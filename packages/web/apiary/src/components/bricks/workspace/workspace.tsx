@@ -1,5 +1,6 @@
+import { useAppStore } from '../../../state';
 import { scope } from '../../../theme/scope';
-import { ResponsePane } from '../../panes/response-pane/response-pane';
+import { ResponsePane, type ResponsePaneProps } from '../../panes/response-pane/response-pane';
 import { Resizer } from '../../primitives/resizer/resizer';
 import { DocumentGroup, type DocumentGroupProps } from '../document-group/document-group';
 import { LabPanel, type LabPanelProps } from '../lab-panel/lab-panel';
@@ -14,7 +15,8 @@ export type WorkspaceProps = {
   view?: LabPanelProps['view'] | 'compose';
   /** Browse and Classic: fields cannot be added to the document. */
   readOnly?: boolean;
-} & Pick<DocumentGroupProps, 'fieldUsage' | 'noSchema' | 'save' | 'preflight'>;
+} & Pick<DocumentGroupProps, 'fieldUsage' | 'noSchema' | 'save' | 'preflight' | 'operations'> &
+  ResponsePaneProps;
 
 /**
  * The whole editor: the schema and operations panel, the open documents and the response, side by
@@ -27,7 +29,21 @@ export const Workspace = ({
   noSchema,
   save,
   preflight,
+  operations,
+  queryPlan,
 }: WorkspaceProps) => {
+  const planFullScreen = useAppStore.use.queryPlanFullScreen();
+  const response = <ResponsePane queryPlan={queryPlan} />;
+
+  // The query plan in full screen takes the place of everything else.
+  if (planFullScreen) {
+    return (
+      <div {...scope} className={workspaceStyles.container}>
+        {response}
+      </div>
+    );
+  }
+
   if (view === 'compose') {
     return (
       <div {...scope} className={workspaceStyles.container}>
@@ -42,9 +58,10 @@ export const Workspace = ({
               noSchema={noSchema}
               save={save}
               preflight={preflight}
+              operations={operations}
             />
           }
-          secondPane={<ResponsePane />}
+          secondPane={response}
         />
       </div>
     );
@@ -58,13 +75,13 @@ export const Workspace = ({
         defaultSizePercent={31}
         minSizePercent={15}
         maxSizePercent={50}
-        firstPane={<LabPanel view={view} readOnly={readOnly} />}
+        firstPane={<LabPanel view={view} readOnly={readOnly} operations={operations} />}
         secondPane={
           <Resizer
             orientation="horizontal"
             defaultSizePercent={56}
             firstPane={<DocumentGroup save={save} preflight={preflight} />}
-            secondPane={<ResponsePane />}
+            secondPane={response}
           />
         }
       />

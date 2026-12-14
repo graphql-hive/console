@@ -46,6 +46,8 @@ export type DocumentSlice = {
   activeDocumentId?: string;
   /** Opens an empty document and shows it. */
   openDocument: () => void;
+  /** Opens an operation from somewhere else, such as a collection, in a document of its own. */
+  openOperation: (operation: { query: string; variables?: string; title?: string }) => void;
   /** Shows another open document. A run in flight is stopped. */
   selectDocument: (id: string) => void;
   /** Closes a document. Closing the one on screen shows the one after it, else the one before. */

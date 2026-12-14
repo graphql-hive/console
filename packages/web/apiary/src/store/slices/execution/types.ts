@@ -18,6 +18,20 @@ export type PreflightRun = {
   durationMs?: number;
 };
 
+/** A finished run, kept so it can be opened again. Newest first in `recentRuns`. */
+export type RecentRun = {
+  at: number;
+  /** The operation's name, when it has one. */
+  name?: string;
+  query: string;
+  variables: string;
+  /** The HTTP status, when the run went over HTTP. */
+  status?: number;
+  durationMs?: number;
+  /** The endpoint did not answer. */
+  failed: boolean;
+};
+
 export type ExecutionSlice = {
   endpoint: string;
   headers: Record<string, string>;
@@ -32,8 +46,16 @@ export type ExecutionSlice = {
   exchange?: HttpExchange;
   /** Set while the last run was a subscription, and kept after it ends. */
   subscription?: SubscriptionState;
-  /** What the subscription sent, newest first. Kept until the next run. */
+  /** What the subscription sent, newest first. Kept until the next run or `clearEvents`. */
   events: SubscriptionEvent[];
+  clearEvents: () => void;
+  /** When the subscription opened, for how long it has been listening. */
+  subscriptionStartedAt?: number;
+  /** The last runs that reached the endpoint, newest first. Kept for this visit. */
+  recentRuns: RecentRun[];
+  /** Whether the query plan takes the whole workspace. */
+  queryPlanFullScreen: boolean;
+  setQueryPlanFullScreen: (fullScreen: boolean) => void;
   /** Env variables as typed, one `name=value` per line. Used as `{{name}}` in the endpoint, headers and variables. */
   environment: string;
   setEnvironment: (environment: string) => void;

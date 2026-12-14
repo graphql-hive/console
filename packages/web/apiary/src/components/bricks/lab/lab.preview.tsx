@@ -3,6 +3,7 @@ import { createPreview, type NavPath } from 'react-foundry';
 import { graphiqlTestSchema } from '../../../shared';
 import { ApiaryProvider } from '../../../state';
 import { createApiaryStore, LOCAL_ENDPOINT } from '../../../store';
+import { cartPlan } from '../../panes/response-pane/query-plan/__fixtures__/plans';
 import { Lab } from './lab';
 
 export const nav: NavPath = 'Bricks/Lab';
@@ -80,6 +81,51 @@ token.trim();
 `}
     />
   ),
+});
+
+const collections = [
+  {
+    id: 'storefront',
+    name: 'Storefront',
+    operations: [
+      { id: 'a', name: 'isTest', query: 'query isTest {\n  isTest\n}\n' },
+      { id: 'b', name: 'testId', query: 'query testId {\n  test {\n    id\n  }\n}\n' },
+    ],
+  },
+  { id: 'checkout', name: 'Checkout flow', operations: [] },
+];
+
+// The Operations panel lists the collections and what ran; the response has a query plan, and the
+// last button on its diagram is full screen.
+const Federated = () => {
+  const [store] = useState(() => {
+    const created = createApiaryStore({
+      persist: false,
+      initialState: { endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema, query },
+    });
+    created.setState({
+      response: JSON.stringify({ data: { isTest: true }, extensions: { queryPlan: cartPlan } }),
+      durationMs: 142,
+    });
+    return created;
+  });
+
+  return (
+    <div style={{ width: 1280, height: 720 }}>
+      <ApiaryProvider store={store}>
+        <Lab
+          mode={{}}
+          operations={{ collections }}
+          queryPlan={{ help: { label: 'How to send query plans', href: '#' } }}
+        />
+      </ApiaryProvider>
+    </div>
+  );
+};
+
+export const WithCollectionsAndQueryPlan = createPreview({
+  label: 'With collections and a query plan',
+  render: () => <Federated />,
 });
 
 // A host with no endpoint: Live is disabled and every run is answered with made-up data.

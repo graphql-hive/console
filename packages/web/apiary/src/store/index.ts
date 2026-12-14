@@ -33,7 +33,7 @@ export type {
   TransportFactory,
 } from './transport/types';
 export type { SubscriptionEvent, SubscriptionState } from './slices/execution/types';
-export type { PreflightRun } from './slices/execution/types';
+export type { PreflightRun, RecentRun } from './slices/execution/types';
 export type {
   PreflightLog,
   PreflightOutcome,
