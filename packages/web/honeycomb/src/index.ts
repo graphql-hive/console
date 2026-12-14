@@ -255,6 +255,11 @@ export {
   CompositionVersion,
   type CompositionVersionProps,
 } from './components/blocks/composition/composition-version';
+export {
+  ConfirmDialog,
+  type ConfirmDialogLabels,
+  type ConfirmDialogProps,
+} from './components/floating/confirm-dialog/confirm-dialog';
 export { ConfirmForm, type ConfirmFormProps } from './components/forms/confirm-form/confirm-form';
 export {
   ContextButton,

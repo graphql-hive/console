@@ -5,6 +5,7 @@ import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-acc
 import { TokensBlock, type TokenRow } from '../../../components/blocks/tokens/tokens-block';
 import { WhichTokenBlock } from '../../../components/blocks/tokens/which-token-block';
 import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
+import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import type { TokenFormStep } from '../../../components/forms/token-form/token-form';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageArticle } from '../../../components/layouts/page/page';
@@ -18,12 +19,7 @@ import {
 } from '../../../fixtures/access-tokens';
 import { filterRowLabels, toastLabels } from '../../../fixtures/labels';
 import { FixtureShell } from '../../fixture-shell';
-import {
-  RevokeDialog,
-  TokenCreatedDialog,
-  TokenDetailsSheet,
-  TokenSheet,
-} from './access-tokens-state';
+import { TokenCreatedDialog, TokenDetailsSheet, TokenSheet } from './access-tokens-state';
 
 export const nav: NavPath = 'Screens/Organization/AccessTokens';
 
@@ -214,16 +210,20 @@ export function AccessTokens({ state, dialog, step, createFails }: Values): Reac
                   }
             }
           />
-          <RevokeDialog
-            name={named(revoking)?.title}
-            onClose={() => setRevoking(undefined)}
+          <ConfirmDialog
+            open={named(revoking)?.title !== undefined}
+            title={text.revoke.title(named(revoking)?.title ?? '')}
+            labels={{ cancel: text.revoke.cancel, confirm: text.revoke.submit }}
+            onCancel={() => setRevoking(undefined)}
             onConfirm={() => {
               const token = named(revoking);
               setGone(now => (revoking ? [...now, revoking] : now));
               setRevoking(undefined);
               toasts.add({ tone: 'success', title: text.revoke.done(token?.title ?? '') });
             }}
-          />
+          >
+            {text.revoke.body}
+          </ConfirmDialog>
         </PageArticle>
       )}
     </FixtureShell>

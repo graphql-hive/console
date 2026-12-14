@@ -2,13 +2,14 @@ import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { SettingsActionBlock } from '../../../components/blocks/settings/settings-action-block';
+import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { toastLabels } from '../../../fixtures/labels';
 import { organizationSettings } from '../../../fixtures/organization-settings';
 import { settingsActionBlocks } from '../../../fixtures/settings';
 import { FixtureShell } from '../../fixture-shell';
-import { ConfirmDialog, SettingsFailed, SettingsHead } from './settings-state';
+import { SettingsFailed, SettingsHead } from './settings-state';
 
 export const nav: NavPath = 'Screens/Organization/Settings/Integrations';
 
@@ -80,15 +81,19 @@ export function Integrations({ state, dialog }: Values): ReactElement {
           <ConfirmDialog
             open={leaving !== undefined}
             title={text.disconnect.title(leaving ?? '')}
-            body={leaving ? text.disconnect.body[leaving] : ''}
-            submit={text.disconnect.submit(leaving ?? '')}
-            onClose={() => setLeaving(undefined)}
+            labels={{
+              cancel: organizationSettings.cancel,
+              confirm: text.disconnect.submit(leaving ?? ''),
+            }}
+            onCancel={() => setLeaving(undefined)}
             onConfirm={() => {
               setConnected(now => now.filter(service => service !== leaving));
               setLeaving(undefined);
               toasts.add({ tone: 'success', title: text.disconnect.done(leaving ?? '') });
             }}
-          />
+          >
+            {leaving ? text.disconnect.body[leaving] : ''}
+          </ConfirmDialog>
         </PageArticle>
       )}
     </FixtureShell>

@@ -7,6 +7,7 @@ import {
   type MemberEntry,
 } from '../../../components/blocks/membership/members-block';
 import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
+import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import { TransferOwnershipForm } from '../../../components/forms/transfer-ownership-form/transfer-ownership-form';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
@@ -19,7 +20,7 @@ import {
   membershipStats,
 } from '../../../fixtures/membership';
 import { FixtureShell } from '../../fixture-shell';
-import { ConfirmDialog, InviteSheet, RoleDialog } from './membership-state';
+import { InviteSheet, RoleDialog } from './membership-state';
 import { membershipPreviewStyles as styles } from './membership.preview.css';
 
 export const nav: NavPath = 'Screens/Organization/Membership/Members';
@@ -254,15 +255,17 @@ export function Members({ state, dialog, owner }: Values): ReactElement {
           ) : null}
           {member && open?.dialog === 'remove' ? (
             <ConfirmDialog
+              open
               title={text.remove.title(member.name)}
-              body={text.remove.body(member.email)}
-              submit={text.remove.submit}
-              onClose={close}
+              labels={{ cancel: membership.roleFields.cancel, confirm: text.remove.submit }}
+              onCancel={close}
               onConfirm={() => {
                 setRemoved(now => [...now, member.id]);
                 done(text.remove.done(member.name));
               }}
-            />
+            >
+              {text.remove.body(member.email)}
+            </ConfirmDialog>
           ) : null}
           {member && open?.dialog === 'let SCIM manage' ? (
             <Dialog

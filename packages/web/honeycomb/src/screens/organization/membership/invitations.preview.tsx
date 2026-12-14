@@ -5,6 +5,7 @@ import {
   InvitationsBlock,
   type InvitationRow,
 } from '../../../components/blocks/membership/invitations-block';
+import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';
@@ -14,7 +15,7 @@ import {
   membershipInvitations,
 } from '../../../fixtures/membership';
 import { FixtureShell } from '../../fixture-shell';
-import { ConfirmDialog, InviteSheet, MembershipNoAccess } from './membership-state';
+import { InviteSheet, MembershipNoAccess } from './membership-state';
 
 export const nav: NavPath = 'Screens/Organization/Membership/Invitations';
 
@@ -114,16 +115,18 @@ export function Invitations({ state, dialog }: Values): ReactElement {
           />
           {target ? (
             <ConfirmDialog
+              open
               title={text.delete.title(target.email)}
-              body={text.delete.body}
-              submit={text.delete.submit}
-              onClose={() => setDeleting(undefined)}
+              labels={{ cancel: membership.roleFields.cancel, confirm: text.delete.submit }}
+              onCancel={() => setDeleting(undefined)}
               onConfirm={() => {
                 setWaiting(now => now.filter(other => other.id !== target.id));
                 setDeleting(undefined);
                 toasts.add({ tone: 'success', title: text.delete.done(target.email) });
               }}
-            />
+            >
+              {text.delete.body}
+            </ConfirmDialog>
           ) : null}
         </PageWide>
       )}

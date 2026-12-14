@@ -164,6 +164,8 @@ export const isNested = (shape: VariableShape): boolean => {
   return false;
 };
 
+export const isSetValue = (value: unknown) => value !== undefined && value !== null;
+
 /** What the input shows for a value. */
 export const valueText = (value: unknown): string => {
   if (value === undefined || value === null) return '';

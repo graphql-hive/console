@@ -2,6 +2,7 @@ import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Dialog, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { RolesBlock, type RoleEntry } from '../../../components/blocks/membership/roles-block';
+import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import { RoleForm, type RoleFormStep } from '../../../components/forms/role-form/role-form';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
@@ -13,7 +14,7 @@ import {
   schemaReviewerPermissions,
 } from '../../../fixtures/membership';
 import { FixtureShell } from '../../fixture-shell';
-import { ConfirmDialog, MembershipNoAccess, RoleSheet } from './membership-state';
+import { MembershipNoAccess, RoleSheet } from './membership-state';
 
 export const nav: NavPath = 'Screens/Organization/Membership/Roles';
 
@@ -180,16 +181,18 @@ export function Roles({ state, dialog, step, saveFails }: Values): ReactElement 
           />
           {role && open?.dialog === 'delete' ? (
             <ConfirmDialog
+              open
               title={text.delete.title(role.name)}
-              body={text.delete.body}
-              submit={text.delete.submit}
-              onClose={close}
+              labels={{ cancel: membership.roleFields.cancel, confirm: text.delete.submit }}
+              onCancel={close}
               onConfirm={() => {
                 setDeleted(now => [...now, role.id]);
                 close();
                 toasts.add({ tone: 'success', title: text.delete.done(role.name) });
               }}
-            />
+            >
+              {text.delete.body}
+            </ConfirmDialog>
           ) : null}
         </PageWide>
       )}

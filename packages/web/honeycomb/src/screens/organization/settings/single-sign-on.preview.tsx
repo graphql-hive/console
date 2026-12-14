@@ -6,6 +6,7 @@ import { SettingsActionBlock } from '../../../components/blocks/settings/setting
 import { JoiningBlock } from '../../../components/blocks/single-sign-on/joining-block';
 import { ScimBlock } from '../../../components/blocks/single-sign-on/scim-block';
 import { VerifiedDomainsBlock } from '../../../components/blocks/single-sign-on/verified-domains-block';
+import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import { Sheet } from '../../../components/floating/sheet/sheet';
 import { ProviderForm } from '../../../components/forms/provider-form/provider-form';
 import { PageArticle } from '../../../components/layouts/page/page';
@@ -26,7 +27,7 @@ import {
 } from '../../../fixtures/organization-settings';
 import { settingsActionBlocks } from '../../../fixtures/settings';
 import { FixtureShell } from '../../fixture-shell';
-import { ConfirmDialog, SettingsFailed, SettingsHead } from './settings-state';
+import { SettingsFailed, SettingsHead } from './settings-state';
 
 export const nav: NavPath = 'Screens/Organization/Settings/SingleSignOn';
 
@@ -225,15 +226,16 @@ export function SingleSignOn({ state, dialog: startDialog, saveFails }: Values):
           <ConfirmDialog
             open={dialog === 'disconnect'}
             title={text.disconnect.title}
-            body={text.disconnect.body}
-            submit={text.disconnect.submit}
-            onClose={close}
+            labels={{ cancel: organizationSettings.cancel, confirm: text.disconnect.submit }}
+            onCancel={close}
             onConfirm={() => {
               setConnected(false);
               close();
               toasts.add({ tone: 'success', title: text.disconnect.done });
             }}
-          />
+          >
+            {text.disconnect.body}
+          </ConfirmDialog>
         </PageArticle>
       )}
     </FixtureShell>

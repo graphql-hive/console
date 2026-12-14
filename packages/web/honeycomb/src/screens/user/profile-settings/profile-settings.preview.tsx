@@ -11,6 +11,7 @@ import {
   type Preference,
 } from '../../../components/blocks/profile/preferences-block';
 import { ProfileBlock } from '../../../components/blocks/profile/profile-block';
+import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
@@ -25,7 +26,7 @@ import {
   profileSettings,
   type PersonalTokenFixture,
 } from '../../../fixtures/profile-settings';
-import { RevokeDialog, TokenSheet } from '../../organization/access-tokens/access-tokens-state';
+import { TokenSheet } from '../../organization/access-tokens/access-tokens-state';
 import { PersonalTokenCreatedDialog, PersonalTokenDetailsSheet } from './profile-settings-state';
 
 export const nav: NavPath = 'Screens/User/ProfileSettings';
@@ -279,9 +280,11 @@ export function ProfileSettings({
               }
         }
       />
-      <RevokeDialog
-        name={revoking?.title}
-        onClose={() => setRevoking(undefined)}
+      <ConfirmDialog
+        open={revoking?.title !== undefined}
+        title={accessTokens.revoke.title(revoking?.title ?? '')}
+        labels={{ cancel: accessTokens.revoke.cancel, confirm: accessTokens.revoke.submit }}
+        onCancel={() => setRevoking(undefined)}
         onConfirm={() => {
           if (revoking) {
             setGone(now => [...now, revoking.id]);
@@ -289,7 +292,9 @@ export function ProfileSettings({
           }
           setRevoking(undefined);
         }}
-      />
+      >
+        {accessTokens.revoke.body}
+      </ConfirmDialog>
     </PageArticle>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Prec } from '@codemirror/state';
 import { keymap } from '@codemirror/view';
 import {
@@ -6,7 +6,6 @@ import {
   Button,
   FilterChip,
   Menu,
-  MenuFooter,
   SegmentedControl,
   Toggle,
   type LinkAction,
@@ -20,7 +19,6 @@ import { operationOptions, type OperationKind } from '../../../shared/operation-
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { isUnsaved, LOCAL_ENDPOINT, parseVariables } from '../../../store';
-import { scope } from '../../../theme/scope';
 import { composeExtension } from '../../bricks/editor/codemirror/compose';
 import type { ComposeTarget } from '../../bricks/editor/codemirror/compose-marks';
 import { Editor } from '../../bricks/editor/editor';
@@ -34,6 +32,7 @@ import { VariablesForm } from '../../bricks/variables-form/variables-form';
 import { useCopy } from '../copy-text';
 import { curlCommand } from './curl-command';
 import type { DocumentPaneLabels } from './document-pane.labels';
+import { Panel } from './panel';
 import { SaveControl, SaveForm, useSaveDocument } from './save-control';
 import { documentPaneStyles } from './document-pane.css';
 
@@ -51,40 +50,6 @@ const SKELETON_BARS: readonly SkeletonBar[] = [
   { width: '10.6875rem', indent: '1.125rem' },
   { width: '14rem', indent: '2.25rem' },
 ];
-
-// A popover is drawn outside the pane, so what it holds needs the scope again.
-// Each editor brings its own heading, with its switch of views in it. The run key works from
-// inside, so a value can be changed and tried without closing the popover.
-const Panel = ({
-  onRun,
-  runKeys,
-  wide = false,
-  labels,
-  children,
-}: {
-  onRun: () => void;
-  runKeys: readonly string[];
-  wide?: boolean;
-  labels: DocumentPaneLabels;
-  children: ReactNode;
-}) => (
-  <div
-    {...scope}
-    className={wide ? documentPaneStyles.widePanel : documentPaneStyles.panel}
-    onKeyDown={event => {
-      if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return;
-      event.preventDefault();
-      onRun();
-    }}
-  >
-    {children}
-    <MenuFooter
-      density="dense"
-      hints={[{ keys: ['esc'], label: labels.hintClose }]}
-      endHint={{ keys: runKeys, label: labels.hintRun }}
-    />
-  </div>
-);
 
 const PREVIEW_ROWS = 6;
 

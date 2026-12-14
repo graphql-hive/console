@@ -146,38 +146,6 @@ export function RoleSheet(props: RoleSheetProps): ReactElement {
   );
 }
 
-type ConfirmProps = {
-  title: string;
-  body: string;
-  submit: string;
-  onClose: () => void;
-  onConfirm: () => void;
-};
-
-/** The four confirmations: Remove member, Delete role, Remove a role, Delete invitation. */
-export function ConfirmDialog({
-  title,
-  body,
-  submit,
-  onClose,
-  onConfirm,
-}: ConfirmProps): ReactElement {
-  return (
-    <Dialog
-      open
-      alert
-      onOpenChange={open => (open ? undefined : onClose())}
-      title={title}
-      actions={[
-        { label: text.cancel, variant: 'secondary', onClick: onClose },
-        { label: submit, variant: 'danger', onClick: onConfirm },
-      ]}
-    >
-      {body}
-    </Dialog>
-  );
-}
-
 // Figma hides Roles, Groups and Invitations from someone without Manage members and draws no such
 // state: a stand-in, since a page is never hidden for a missing permission.
 export function MembershipNoAccess({ page }: { page: string }): ReactElement {

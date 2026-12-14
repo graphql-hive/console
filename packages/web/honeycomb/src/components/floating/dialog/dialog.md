@@ -27,3 +27,9 @@ over the fields.
 
 Turn it on for a confirmation that has to be answered: a click on the scrim no longer closes it.
 <kbd>esc</kbd> and Cancel still do.
+
+## ConfirmDialog
+
+For the usual yes-or-no before something is taken away, use `ConfirmDialog`: it is this Dialog with
+`alert` on, Cancel, and one `danger` button, so each confirmation passes only its words and two
+handlers.

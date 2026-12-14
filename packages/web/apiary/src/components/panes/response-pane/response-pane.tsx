@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ActionLink,
-  DenseTable,
   ScrollArea,
   SearchField,
   Status,
@@ -24,6 +23,7 @@ import { QueryPlan } from './query-plan/query-plan';
 import { ResponseJson } from './response-json';
 import type { ResponsePaneLabels } from './response-pane.labels';
 import { eventsTable, findRows, responseSections, type ResponseSection } from './response-sections';
+import { LONG_TABLE, TableSection } from './table-section';
 import { responsePaneStyles } from './response-pane.css';
 
 type View = 'table' | 'json' | 'headers' | 'events' | 'plan' | 'preflight';
@@ -53,17 +53,13 @@ const ResponseEvents = ({
     [events, labels],
   );
   return (
-    <section>
-      <div className={responsePaneStyles.sectionHead}>
-        <div className={responsePaneStyles.sectionTitle}>{title}</div>
-        <div className={responsePaneStyles.sectionDetail}>{labels.eventsDetail}</div>
-      </div>
-      <DenseTable
-        label={labels.eventsLabel}
-        columns={columns}
-        rows={rows}
-        windowed={rows.length > LONG_TABLE}
-      />
+    <TableSection
+      title={title}
+      detail={labels.eventsDetail}
+      label={labels.eventsLabel}
+      columns={columns}
+      rows={rows}
+    >
       <div className={responsePaneStyles.actions}>
         <ActionLink
           kind="inline"
@@ -85,7 +81,7 @@ const ResponseEvents = ({
         />
         <ActionLink kind="inline" action={{ label: labels.clearEvents, onClick: onClear }} />
       </div>
-    </section>
+    </TableSection>
   );
 };
 
@@ -141,28 +137,22 @@ const ResponsePreflight = ({
   logs: readonly PreflightLog[];
   labels: ResponsePaneLabels;
 }) => (
-  <section>
-    <div className={responsePaneStyles.sectionHead}>
-      <div className={responsePaneStyles.sectionTitle}>{labels.preflightTitle}</div>
-      <div className={responsePaneStyles.sectionDetail}>{runDetail(run, labels)}</div>
-    </div>
-    <DenseTable
-      label={labels.preflightLog}
-      columns={logColumns(labels)}
-      windowed={logs.length > LONG_TABLE}
-      rows={logs.map((log, index) => {
-        const message =
-          log.line === undefined ? log.message : labels.logLine(log.message, log.line);
-        return {
-          key: String(index),
-          cells: {
-            time: time(log.at),
-            message: log.level === 'error' ? { kind: 'error', value: message } : message,
-          },
-        };
-      })}
-    />
-  </section>
+  <TableSection
+    title={labels.preflightTitle}
+    detail={runDetail(run, labels)}
+    label={labels.preflightLog}
+    columns={logColumns(labels)}
+    rows={logs.map((log, index) => {
+      const message = log.line === undefined ? log.message : labels.logLine(log.message, log.line);
+      return {
+        key: String(index),
+        cells: {
+          time: time(log.at),
+          message: log.level === 'error' ? { kind: 'error', value: message } : message,
+        },
+      };
+    })}
+  />
 );
 
 const headerColumns = (labels: ResponsePaneLabels): DenseTableColumn[] => [
@@ -215,9 +205,6 @@ const ResponseMessage = ({
   </div>
 );
 
-// A table this long draws only the rows on screen, and gives the view its Find bar.
-const LONG_TABLE = 20;
-
 const ResponseSectionItem = ({
   title,
   detail,
@@ -229,21 +216,18 @@ const ResponseSectionItem = ({
   const found = useMemo(() => findRows(rows, term), [rows, term]);
 
   return (
-    <section>
-      <div className={responsePaneStyles.sectionHead}>
-        <div className={responsePaneStyles.sectionTitle}>{title}</div>
-        <div className={responsePaneStyles.sectionDetail}>{detail}</div>
-      </div>
-      <DenseTable
-        label={title}
-        columns={columns}
-        rows={found}
-        windowed={rows.length > LONG_TABLE}
-      />
+    <TableSection
+      title={title}
+      detail={detail}
+      label={title}
+      columns={columns}
+      rows={found}
+      total={rows.length}
+    >
       {rows.length > 0 && found.length === 0 ? (
         <div className={responsePaneStyles.sectionEmpty}>{labels.noMatchingRow}</div>
       ) : null}
-    </section>
+    </TableSection>
   );
 };
 
@@ -256,15 +240,15 @@ const HeadersSection = ({
   headers: Record<string, string>;
   labels: ResponsePaneLabels;
 }) => {
-  const count = Object.keys(headers).length;
+  const rows = headerRows(headers);
   return (
-    <section>
-      <div className={responsePaneStyles.sectionHead}>
-        <div className={responsePaneStyles.sectionTitle}>{title}</div>
-        <div className={responsePaneStyles.sectionDetail}>{labels.headerCount(count)}</div>
-      </div>
-      <DenseTable label={title} columns={headerColumns(labels)} rows={headerRows(headers)} />
-    </section>
+    <TableSection
+      title={title}
+      detail={labels.headerCount(rows.length)}
+      label={title}
+      columns={headerColumns(labels)}
+      rows={rows}
+    />
   );
 };
 

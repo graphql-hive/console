@@ -70,16 +70,6 @@ export const responsePaneStyles = {
 
   jsonEditor: style({ flex: '1 1 0', minHeight: 0 }, 'response-pane-json-editor'),
 
-  sectionHead: style(
-    {
-      display: 'flex',
-      alignItems: 'center',
-      gap: vars.space[2],
-      padding: `${vars.space[3.5]} ${vars.space[3.5]} ${vars.space[1.5]}`,
-    },
-    'response-pane-section-head',
-  ),
-
   // Under the view, so it stays put while the tables scroll.
   find: style(
     {
@@ -98,16 +88,6 @@ export const responsePaneStyles = {
       color: vars.text.tertiary,
     },
     'response-pane-section-empty',
-  ),
-
-  sectionTitle: style(
-    { ...typography.code, color: vars.text.primary, overflowWrap: 'anywhere' },
-    'response-pane-section-title',
-  ),
-
-  sectionDetail: style(
-    { ...typography.help, flex: 'none', color: vars.text.tertiary },
-    'response-pane-section-detail',
   ),
 
   actions: style(

@@ -5,6 +5,7 @@ import { FactsBlock } from '../../../components/blocks/facts-block/facts-block';
 import { StatsBlock } from '../../../components/blocks/insights/stats-block';
 import { ChannelManage } from '../../../components/blocks/notifications/channel-manage';
 import { DeliveriesBlock } from '../../../components/blocks/notifications/deliveries-block';
+import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import { MenuEmptyState } from '../../../components/floating/menu/menu-panel';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
@@ -22,7 +23,6 @@ import {
   type ChannelHealth,
 } from '../../../fixtures/notifications';
 import { FixtureShell, type FixtureLink } from '../../fixture-shell';
-import { ConfirmDialog } from '../settings/settings-state';
 import { ChannelSheet, ChartBlock } from './notifications-state';
 
 export const nav: NavPath = 'Screens/Organization/Notifications/Channel';
@@ -215,14 +215,15 @@ export function Channel({
           <ConfirmDialog
             open={deleting}
             title={text.delete.title}
-            body={text.delete.body}
-            submit={text.delete.submit}
-            onClose={() => setDeleting(false)}
+            labels={{ cancel: channelsText.form.cancel, confirm: text.delete.submit }}
+            onCancel={() => setDeleting(false)}
             onConfirm={() => {
               setDeleting(false);
               toasts.add({ tone: 'success', title: text.delete.done });
             }}
-          />
+          >
+            {text.delete.body}
+          </ConfirmDialog>
         </PageWide>
       )}
     </FixtureShell>

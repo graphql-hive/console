@@ -3,6 +3,7 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { ChannelsBlock } from '../../../components/blocks/notifications/channels-block';
 import { SlackConnection } from '../../../components/blocks/notifications/slack-connection';
+import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';
@@ -14,7 +15,6 @@ import {
 } from '../../../fixtures/notifications';
 import { channelFormPresets, type ChannelFormPreset } from '../../../fixtures/use-channel-form';
 import { FixtureShell, type FixtureLink } from '../../fixture-shell';
-import { ConfirmDialog } from '../settings/settings-state';
 import { ChannelSheet } from './notifications-state';
 
 export const nav: NavPath = 'Screens/Organization/Notifications/Channels';
@@ -154,15 +154,16 @@ export function Channels({
           <ConfirmDialog
             open={disconnecting}
             title={text.slack.disconnect.title}
-            body={text.slack.disconnect.body}
-            submit={text.slack.disconnect.submit}
-            onClose={() => setDisconnecting(false)}
+            labels={{ cancel: text.form.cancel, confirm: text.slack.disconnect.submit }}
+            onCancel={() => setDisconnecting(false)}
             onConfirm={() => {
               setDisconnecting(false);
               setConnected(false);
               toasts.add({ tone: 'success', title: text.slack.disconnect.done });
             }}
-          />
+          >
+            {text.slack.disconnect.body}
+          </ConfirmDialog>
         </PageWide>
       )}
     </FixtureShell>

@@ -1,5 +1,5 @@
-import type { ReactElement, ReactNode } from 'react';
-import { Banner, Dialog } from '@graphql-hive/honeycomb-primitives';
+import type { ReactElement } from 'react';
+import { Banner } from '@graphql-hive/honeycomb-primitives';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { organizationSettings } from '../../../fixtures/organization-settings';
 
@@ -28,41 +28,5 @@ export function SettingsFailed({ onRetry }: { onRetry: () => void }): ReactEleme
     <Banner tone="danger" action={{ label: text.retry, onClick: onRetry }}>
       {text.failed}
     </Banner>
-  );
-}
-
-type ConfirmDialogProps = {
-  open: boolean;
-  title: string;
-  body: ReactNode;
-  cancel?: string;
-  submit: string;
-  onClose: () => void;
-  onConfirm: () => void;
-};
-
-/** A yes-or-no before something that takes access away, built like Figma's Leave organization. */
-export function ConfirmDialog({
-  open,
-  title,
-  body,
-  cancel = text.cancel,
-  submit,
-  onClose,
-  onConfirm,
-}: ConfirmDialogProps): ReactElement {
-  return (
-    <Dialog
-      open={open}
-      alert
-      onOpenChange={next => (next ? undefined : onClose())}
-      title={title}
-      actions={[
-        { label: cancel, variant: 'secondary', onClick: onClose },
-        { label: submit, variant: 'danger', onClick: onConfirm },
-      ]}
-    >
-      {body}
-    </Dialog>
   );
 }

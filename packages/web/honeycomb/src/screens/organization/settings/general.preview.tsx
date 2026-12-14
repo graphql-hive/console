@@ -4,6 +4,7 @@ import { Dialog, ToastProvider, useToast } from '@graphql-hive/honeycomb-primiti
 import { IdBlock } from '../../../components/blocks/settings/id-block';
 import { SettingsActionBlock } from '../../../components/blocks/settings/settings-action-block';
 import { SlugBlock } from '../../../components/blocks/settings/slug-block';
+import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import { ConfirmForm } from '../../../components/forms/confirm-form/confirm-form';
 import { TransferOwnershipForm } from '../../../components/forms/transfer-ownership-form/transfer-ownership-form';
 import { PageArticle } from '../../../components/layouts/page/page';
@@ -13,7 +14,7 @@ import { membership, membershipMembers } from '../../../fixtures/membership';
 import { organizationSettings } from '../../../fixtures/organization-settings';
 import { settingsActionBlocks } from '../../../fixtures/settings';
 import { FixtureShell } from '../../fixture-shell';
-import { ConfirmDialog, SettingsFailed, SettingsHead } from './settings-state';
+import { SettingsFailed, SettingsHead } from './settings-state';
 
 export const nav: NavPath = 'Screens/Organization/Settings/General';
 
@@ -183,15 +184,15 @@ export function General({ state, dialog: startDialog }: Values): ReactElement {
           <ConfirmDialog
             open={dialog === 'cancel transfer'}
             title={page.cancelTransfer.title}
-            body={page.cancelTransfer.body}
-            cancel={page.cancelTransfer.cancel}
-            submit={page.cancelTransfer.submit}
-            onClose={close}
+            labels={{ cancel: page.cancelTransfer.cancel, confirm: page.cancelTransfer.submit }}
+            onCancel={close}
             onConfirm={() => {
               setPending(false);
               done(page.cancelTransfer.done);
             }}
-          />
+          >
+            {page.cancelTransfer.body}
+          </ConfirmDialog>
           <Dialog
             open={dialog === 'delete organization'}
             alert
@@ -208,11 +209,12 @@ export function General({ state, dialog: startDialog }: Values): ReactElement {
           <ConfirmDialog
             open={dialog === 'leave organization'}
             title={page.leave.title}
-            body={page.leave.body}
-            submit={page.leave.submit}
-            onClose={close}
+            labels={{ cancel: text.cancel, confirm: page.leave.submit }}
+            onCancel={close}
             onConfirm={() => done(page.leave.done)}
-          />
+          >
+            {page.leave.body}
+          </ConfirmDialog>
         </PageArticle>
       )}
     </FixtureShell>

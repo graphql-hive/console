@@ -4,6 +4,7 @@ import { Banner, ToastProvider, useToast } from '@graphql-hive/honeycomb-primiti
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
 import { TokensBlock, type TokenRow } from '../../../components/blocks/tokens/tokens-block';
 import { WhichTokenBlock } from '../../../components/blocks/tokens/which-token-block';
+import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import type { TokenFormStep } from '../../../components/forms/token-form/token-form';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageArticle } from '../../../components/layouts/page/page';
@@ -21,7 +22,6 @@ import { toastLabels } from '../../../fixtures/labels';
 import { projectOverview } from '../../../fixtures/project-overview';
 import { FixtureShell } from '../../fixture-shell';
 import {
-  RevokeDialog,
   TokenCreatedDialog,
   TokenDetailsSheet,
   TokenSheet,
@@ -165,16 +165,20 @@ export function Tokens({
               setDetails(undefined);
             }}
           />
-          <RevokeDialog
-            name={named(revoking)?.title}
-            onClose={() => setRevoking(undefined)}
+          <ConfirmDialog
+            open={named(revoking)?.title !== undefined}
+            title={accessTokens.revoke.title(named(revoking)?.title ?? '')}
+            labels={{ cancel: accessTokens.revoke.cancel, confirm: accessTokens.revoke.submit }}
+            onCancel={() => setRevoking(undefined)}
             onConfirm={() => {
               const token = named(revoking);
               setGone(now => (revoking ? [...now, revoking] : now));
               setRevoking(undefined);
               toasts.add({ tone: 'success', title: accessTokens.revoke.done(token?.title ?? '') });
             }}
-          />
+          >
+            {accessTokens.revoke.body}
+          </ConfirmDialog>
         </PageArticle>
       )}
     </FixtureShell>

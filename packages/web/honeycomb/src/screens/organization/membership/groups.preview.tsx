@@ -6,12 +6,13 @@ import {
   type GroupEntry,
   type GroupRole,
 } from '../../../components/blocks/membership/groups-block';
+import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';
 import { groupsBlockLabels, membership, membershipGroups } from '../../../fixtures/membership';
 import { FixtureShell } from '../../fixture-shell';
-import { ConfirmDialog, MembershipNoAccess, RoleDialog } from './membership-state';
+import { MembershipNoAccess, RoleDialog } from './membership-state';
 
 export const nav: NavPath = 'Screens/Organization/Membership/Groups';
 
@@ -140,10 +141,10 @@ export function Groups({ state, dialog }: Values): ReactElement {
           ) : null}
           {open?.dialog === 'remove' ? (
             <ConfirmDialog
+              open
               title={text.removeRole.title(open.role.role, open.group.name)}
-              body={text.removeRole.body(open.group.name, open.role.scope)}
-              submit={text.removeRole.submit}
-              onClose={close}
+              labels={{ cancel: membership.roleFields.cancel, confirm: text.removeRole.submit }}
+              onCancel={close}
               onConfirm={() => {
                 setRoles(open.group.id, roles => roles.filter(role => role.id !== open.role.id));
                 close();
@@ -152,7 +153,9 @@ export function Groups({ state, dialog }: Values): ReactElement {
                   title: text.removeRole.done(open.role.role, open.group.name),
                 });
               }}
-            />
+            >
+              {text.removeRole.body(open.group.name, open.role.scope)}
+            </ConfirmDialog>
           ) : null}
         </PageWide>
       )}

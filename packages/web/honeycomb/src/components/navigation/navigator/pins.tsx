@@ -13,7 +13,6 @@ import {
 import {
   Button,
   Count,
-  Dialog,
   Icon,
   isPlainClick,
   ItemEnd,
@@ -29,6 +28,7 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
+import { ConfirmDialog } from '../../floating/confirm-dialog/confirm-dialog';
 import { MenuEmptyState } from '../../floating/menu/menu-panel';
 import { navigatorStyles } from './navigator.css';
 import { pinsStyles } from './pins.css';
@@ -973,35 +973,20 @@ export function PinsView({
         ]}
         endHint={searchKeys ? { keys: searchKeys, label: hints.searchEverything } : undefined}
       />
-      <Dialog
-        alert
+      <ConfirmDialog
         open={deleting !== undefined}
-        onOpenChange={next => {
-          if (!next) {
-            setDeleting(undefined);
-          }
-        }}
         title={labels.deleteDialog.title(deleting?.name ?? '')}
-        actions={[
-          {
-            label: labels.deleteDialog.cancel,
-            variant: 'secondary',
-            onClick: () => setDeleting(undefined),
-          },
-          {
-            label: labels.deleteDialog.confirm,
-            variant: 'danger',
-            onClick: () => {
-              if (deleting) {
-                pins.onDeleteGroup(deleting);
-              }
-              setDeleting(undefined);
-            },
-          },
-        ]}
+        labels={labels.deleteDialog}
+        onCancel={() => setDeleting(undefined)}
+        onConfirm={() => {
+          if (deleting) {
+            pins.onDeleteGroup(deleting);
+          }
+          setDeleting(undefined);
+        }}
       >
         {labels.deleteDialog.body(deleting?.pins.length ?? 0)}
-      </Dialog>
+      </ConfirmDialog>
     </div>
   );
 }

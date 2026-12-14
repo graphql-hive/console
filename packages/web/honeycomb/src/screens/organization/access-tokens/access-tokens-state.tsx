@@ -151,23 +151,3 @@ export function TokenDetailsSheet({
     </Sheet>
   );
 }
-
-type RevokeProps = { name?: string; onClose: () => void; onConfirm: () => void };
-
-/** Figma's Revoke confirmation. */
-export function RevokeDialog({ name, onClose, onConfirm }: RevokeProps): ReactElement {
-  return (
-    <Dialog
-      open={name !== undefined}
-      alert
-      onOpenChange={open => (open ? undefined : onClose())}
-      title={text.revoke.title(name ?? '')}
-      actions={[
-        { label: text.revoke.cancel, variant: 'secondary', onClick: onClose },
-        { label: text.revoke.submit, variant: 'danger', onClick: onConfirm },
-      ]}
-    >
-      {text.revoke.body}
-    </Dialog>
-  );
-}
