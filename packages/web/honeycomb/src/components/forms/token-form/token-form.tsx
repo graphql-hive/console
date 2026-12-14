@@ -1,8 +1,13 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Input, Select, Textarea, type SelectOption } from '@graphql-hive/honeycomb-primitives';
+import {
+  Field,
+  Input,
+  Select,
+  Textarea,
+  type SelectOption,
+} from '@graphql-hive/honeycomb-primitives';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { AccessList, type AccessListProps } from '../access-list/access-list';
-import { Field } from '../field/field';
 import { Form } from '../form/form';
 import { ReviewRows, type ReviewRowEntry } from '../review-rows/review-rows';
 import { AccessField, type AccessFieldProps } from '../role-access/role-access-fields';

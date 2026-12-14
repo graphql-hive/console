@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { Checkbox, Icon } from '@graphql-hive/honeycomb-primitives';
+import { Checkbox, DisclosureCaret } from '@graphql-hive/honeycomb-primitives';
 import type { ToggleFieldTarget } from '../../../../store';
 import type { SchemaTreeLabels } from '../schema-tree.labels';
 import { toggleTargetFor } from '../utils/toggle-target';
@@ -78,7 +78,7 @@ export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(function ListI
           tabIndex={-1}
           onClick={() => onToggleExpand(node.id)}
         >
-          <Icon name={isExpanded ? 'caret-down' : 'caret-right'} />
+          <DisclosureCaret open={isExpanded} />
         </button>
       ) : (
         <div className={schemaTreeStyles.listItemCaret} />

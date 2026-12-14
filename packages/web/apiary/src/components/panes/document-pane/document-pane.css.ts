@@ -90,21 +90,9 @@ export const documentPaneStyles = {
     'document-pane-save-form',
   ),
 
-  saveField: style(
-    { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: vars.space[1.5] },
-    'document-pane-save-field',
-  ),
-
-  saveLabel: style({ ...typography.label, color: vars.text.secondary }, 'document-pane-save-label'),
-
   saveNote: style(
     { ...typography.bodyDense, color: vars.text.secondary },
     'document-pane-save-note',
-  ),
-
-  saveActions: style(
-    { display: 'flex', justifyContent: 'flex-end', gap: vars.space[1.5] },
-    'document-pane-save-actions',
   ),
 
   skeleton: style(

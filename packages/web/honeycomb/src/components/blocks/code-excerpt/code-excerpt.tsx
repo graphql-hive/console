@@ -1,9 +1,6 @@
 import type { ReactElement } from 'react';
-import { Editor } from '@graphql-hive/apiary/components';
+import { CodeView } from '@graphql-hive/apiary/components';
 import { codeExcerptStyles } from './code-excerpt.css';
-
-/** Apiary's name for each language. */
-export const editorLanguage = { graphql: 'graphql', json: 'json5', text: undefined } as const;
 
 export type CodeExcerptProps = {
   /** The text to show. */
@@ -26,14 +23,7 @@ export function CodeExcerpt({
   const kind = lineNumbers ? 'numbered' : 'plain';
   return (
     <div className={codeExcerptStyles.root[kind]}>
-      <Editor
-        language={editorLanguage[language]}
-        value={code}
-        readOnly
-        plain
-        lineNumbers={lineNumbers}
-        height="auto"
-      />
+      <CodeView code={code} language={language} lineNumbers={lineNumbers} />
     </div>
   );
 }

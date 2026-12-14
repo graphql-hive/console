@@ -1,12 +1,18 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
-import { Banner, Input, RadioGroup, Tag } from '@graphql-hive/honeycomb-primitives';
+import {
+  Banner,
+  Field,
+  Input,
+  RadioGroup,
+  Tag,
+  type FormAction,
+} from '@graphql-hive/honeycomb-primitives';
+import { fieldStyles } from '@graphql-hive/honeycomb-primitives/components/primitives/field/field.css';
 import { BlockSkeleton } from '../../blocks/block/block-skeleton';
 import { PriceTable, type PriceTableProps } from '../../blocks/subscription/price-table';
-import { Field } from '../field/field';
-import { Form, type FormAction } from '../form/form';
+import { Form } from '../form/form';
 import { CardField, type CardFieldProps } from './card-field';
 import { VolumeSlider, type VolumeSliderProps } from './volume-slider';
-import { fieldStyles } from '../field/field.css';
 import { manageSubscriptionStyles as styles } from './manage-subscription-form.css';
 
 export type PlanOption = {

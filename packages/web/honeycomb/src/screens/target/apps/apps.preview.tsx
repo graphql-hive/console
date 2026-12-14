@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { CodeBlock } from '@graphql-hive/honeycomb-primitives';
+import { CodeBlock, useCopied } from '@graphql-hive/honeycomb-primitives';
 import { TableBlock } from '../../../components/blocks/table-block/table-block';
 import type { TableColumn } from '../../../components/data/table/table';
 import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
@@ -111,7 +111,7 @@ export function Apps({
   const [menuOpen, setMenuOpen] = useState(false);
   const [shown, setShown] = useState(step);
   const [retried, setRetried] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, markCopied] = useCopied(1500);
   const set = (next: Partial<AppsFilters>) => {
     change({ ...filters, ...next });
     setShown(step);
@@ -138,8 +138,7 @@ export function Apps({
                     label: copied ? text.empty.copied : text.empty.copy,
                     onClick: () => {
                       void navigator.clipboard?.writeText(command);
-                      setCopied(true);
-                      setTimeout(() => setCopied(false), 1500);
+                      markCopied(true);
                     },
                   }}
                 />

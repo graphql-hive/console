@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Button, Input } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../../forms/field/field';
+import { Button, Field, Input } from '@graphql-hive/honeycomb-primitives';
 import { Block, type BlockProps } from '../block/block';
 import { slugBlockStyles } from './slug-block.css';
 

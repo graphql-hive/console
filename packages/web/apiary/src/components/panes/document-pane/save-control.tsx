@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Button, Input, Select } from '@graphql-hive/honeycomb-primitives';
+import { Button, Field, FormActions, Input, Select } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useApiaryStore } from '../../../state';
 import { useNotify } from '../../../state/notify-context';
@@ -113,12 +113,10 @@ export const SaveForm = ({ save, name, onSave, onCancel, labels }: SaveFormProps
   return (
     <div {...scope}>
       <form className={styles.saveForm} onSubmit={submit}>
-        <label className={styles.saveField}>
-          <span className={styles.saveLabel}>{labels.saveName}</span>
+        <Field label={labels.saveName}>
           <Input value={value} onChange={event => setTyped(event.currentTarget.value)} />
-        </label>
-        <div className={styles.saveField}>
-          <span className={styles.saveLabel}>{labels.saveCollection}</span>
+        </Field>
+        <Field label={labels.saveCollection} help={save.note}>
           {collection ? (
             <Select
               aria-label={labels.saveCollection}
@@ -129,16 +127,14 @@ export const SaveForm = ({ save, name, onSave, onCancel, labels }: SaveFormProps
           ) : (
             <span className={styles.saveNote}>{labels.saveNoCollections}</span>
           )}
-          {save.note ? <span className={styles.saveNote}>{save.note}</span> : null}
-        </div>
-        <div className={styles.saveActions}>
-          <Button variant="ghost" size="sm" type="button" onClick={onCancel}>
-            {labels.saveCancel}
-          </Button>
-          <Button variant="primary" size="sm" type="submit" disabled={!ready}>
-            {labels.save}
-          </Button>
-        </div>
+        </Field>
+        <FormActions
+          size="sm"
+          actions={[
+            { label: labels.saveCancel, variant: 'ghost', onClick: onCancel },
+            { label: labels.save, submit: true, disabled: !ready },
+          ]}
+        />
       </form>
     </div>
   );

@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Input } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../field/field';
+import { Field, Input } from '@graphql-hive/honeycomb-primitives';
 import { Form } from '../form/form';
 import { RoleAccessFields, type RoleAccessProps } from './role-access-fields';
 

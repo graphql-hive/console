@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
+import { Banner, ToastProvider, useCopied, useToast } from '@graphql-hive/honeycomb-primitives';
 import { BlockSkeleton } from '../../../../components/blocks/block/block-skeleton';
 import { CdnConnect } from '../../../../components/blocks/cdn/cdn-connect';
 import { CdnFiles } from '../../../../components/blocks/cdn/cdn-files';
@@ -87,15 +87,14 @@ export function Cdn({
   const gateway = (onGatewayChange ? givenGateway : ownGateway) ?? 'hive-gateway';
   const setGateway = onGatewayChange ?? setOwnGateway;
   const [exampleOpen, setExampleOpen] = useState(example === 'open');
-  const [copied, setCopied] = useState<string>();
+  const [copied, markCopied] = useCopied<string>(1500);
 
   const url = cdnUrl(graph);
   const copy = (name: string, value: string) => ({
     label: copied === name ? text.copied : text.copy,
     onClick: () => {
       void navigator.clipboard?.writeText(value);
-      setCopied(name);
-      window.setTimeout(() => setCopied(now => (now === name ? undefined : now)), 1500);
+      markCopied(name);
     },
   });
   const copyUrl = (value: string) => () => {

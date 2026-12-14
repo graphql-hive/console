@@ -2,6 +2,7 @@ import { useId, useState, type ReactElement, type ReactNode } from 'react';
 import {
   ActionLink,
   Button,
+  Field,
   Icon,
   Input,
   Popover,
@@ -13,6 +14,7 @@ import {
   type SegmentedControlOption,
 } from '@graphql-hive/honeycomb-primitives';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
+import { fieldStyles } from '@graphql-hive/honeycomb-primitives/components/primitives/field/field.css';
 import {
   FilterPanel,
   type FilterPanelSingleProps,
@@ -21,9 +23,7 @@ import {
   SavedFilterList,
   type SavedFilterListProps,
 } from '../../../filters/saved-filter-list/saved-filter-list';
-import { Field } from '../../../forms/field/field';
 import { DropdownButton } from '../../../navigation/dropdown-button/dropdown-button';
-import { fieldStyles } from '../../../forms/field/field.css';
 import { blockEditorStyles as styles } from './block-editor.css';
 
 /** One text field of the block, such as its title. */

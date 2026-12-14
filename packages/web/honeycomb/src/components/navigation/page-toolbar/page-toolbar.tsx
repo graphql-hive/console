@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement, type ReactNode, type Ref } from 'react';
 import {
   Button,
+  CopyButton,
   Popover,
   Tooltip,
   type ButtonSplit,
@@ -103,7 +104,6 @@ export function PageToolbar({
   form,
   modeActions,
 }: PageToolbarProps): ReactElement {
-  const [copied, setCopied] = useState(false);
   const inMode = modeActions !== undefined;
   // The last mode's actions stay while they fade out.
   const [kept, setKept] = useState(modeActions);
@@ -140,14 +140,6 @@ export function PageToolbar({
     }
   }, [inMode, entered]);
 
-  useEffect(() => {
-    if (!copied) {
-      return;
-    }
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
   const tools = pin !== undefined || onCopyLink !== undefined;
   const mode = modeActions ?? kept;
 
@@ -155,20 +147,13 @@ export function PageToolbar({
     <div ref={root} role="group" aria-label={labels.toolbar} className={pageToolbarStyles.toolbar}>
       {pin ? <PinButton {...pin} /> : null}
       {onCopyLink ? (
-        <Tooltip content={copied ? labels.linkCopied : labels.copyLink} closeOnClick={false}>
-          <Button
-            tooltip={false}
-            iconOnly
-            variant="ghost"
-            size="sm"
-            icon={copied ? 'check' : 'link'}
-            label={labels.copyLink}
-            onClick={() => {
-              onCopyLink();
-              setCopied(true);
-            }}
-          />
-        </Tooltip>
+        <CopyButton
+          iconOnly
+          icon="link"
+          label={labels.copyLink}
+          copiedLabel={labels.linkCopied}
+          onCopy={onCopyLink}
+        />
       ) : null}
       {tools && (action || menuAction || mode) ? (
         <span className={pageToolbarStyles.separator} />

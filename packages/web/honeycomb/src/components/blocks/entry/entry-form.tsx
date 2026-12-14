@@ -1,12 +1,13 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
   Button,
+  Field,
   Input,
   Tooltip,
+  type FieldProps,
   type IconName,
   type LinkAction,
 } from '@graphql-hive/honeycomb-primitives';
-import { Field, type FieldProps } from '../../forms/field/field';
 import { Form } from '../../forms/form/form';
 import { EntryCard, EntryFooterRow, type EntryFooter } from './entry-card';
 import { entryStyles } from './entry.css';

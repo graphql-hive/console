@@ -1,6 +1,7 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
 import {
   CodeBlock,
+  Field,
   Input,
   SegmentedControl,
   Select,
@@ -26,7 +27,6 @@ import { TimeSeries, type TimeSeriesProps } from '../../data/time-series/time-se
 import { Grid } from '../../layouts/grid/grid';
 import { Row } from '../../layouts/row/row';
 import { Stack } from '../../layouts/stack/stack';
-import { Field } from '../field/field';
 import { ReviewRows, type ReviewRowEntry } from '../review-rows/review-rows';
 import { StepForm, type StepFormLabels } from '../step-form/step-form';
 

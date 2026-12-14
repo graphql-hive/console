@@ -1,7 +1,6 @@
 import { useId, useState, type ReactElement } from 'react';
 import { JsonEditor, type JsonSchema } from '@graphql-hive/apiary/components';
-import { Checkbox, Input, SegmentedControl, Tag } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../field/field';
+import { Checkbox, Field, Input, SegmentedControl, Tag } from '@graphql-hive/honeycomb-primitives';
 import { policyTableStyles as styles } from './policy-table.css';
 
 /** One option of a rule. Each kind is one control, named by the option. */

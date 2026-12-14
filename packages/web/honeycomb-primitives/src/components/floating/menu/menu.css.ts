@@ -5,6 +5,7 @@ import { layered } from '../../../styles/layered';
 import { transition } from '../../../styles/motion';
 import { truncate } from '../../../styles/truncate';
 import { resetStyles } from '../../../styles/reset.css';
+import { sectionHeadStyles } from '../../primitives/section-head/section-head.css';
 
 const column = layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] });
 
@@ -234,15 +235,9 @@ export const menuStyles = {
     layered({ display: 'flex', alignItems: 'center', gap: vars.space[1.5], minHeight: '1.125rem' }),
   ]),
 
-  headLabel: style([
-    resetStyles.box,
-    layered({ ...typography.overline, color: vars.text.tertiary }),
-  ]),
+  headLabel: sectionHeadStyles.label,
 
-  headRule: style([
-    resetStyles.box,
-    layered({ flex: 1, height: '1px', background: vars.border.default }),
-  ]),
+  headRule: sectionHeadStyles.rule,
 
   headMeta: style([
     resetStyles.box,

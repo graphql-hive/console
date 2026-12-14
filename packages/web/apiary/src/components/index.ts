@@ -1,6 +1,9 @@
 // The editing surface, fully prop-driven and usable on its own.
 export { Editor } from './bricks/editor/editor';
 export type { EditorProps } from './bricks/editor/editor';
+// Code to read in place, on Editor.
+export { CodeView } from './bricks/code-view/code-view';
+export type { CodeViewProps } from './bricks/code-view/code-view';
 // What DocumentPane adds to Editor, for hosts building their own operation editor.
 export { useOperationExtensions } from './bricks/editor/hooks/use-operation-extensions';
 export type { UseOperationExtensionsParams } from './bricks/editor/hooks/use-operation-extensions';

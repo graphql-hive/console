@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Input, Textarea } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../field/field';
+import { Field, Input, Textarea } from '@graphql-hive/honeycomb-primitives';
 import { Form } from '../form/form';
 import { ReviewRows, type ReviewRowEntry } from '../review-rows/review-rows';
 import { StepForm, type StepFormLabels } from '../step-form/step-form';

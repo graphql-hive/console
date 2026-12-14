@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
+  Field,
   Input,
   Link,
   SettingRow,
@@ -8,7 +9,6 @@ import {
   type StatusProps,
 } from '@graphql-hive/honeycomb-primitives';
 import { Table, type TableColumn } from '../../data/table/table';
-import { Field } from '../../forms/field/field';
 import { Block, type BlockProps } from '../block/block';
 import { singleSignOnStyles as styles } from './single-sign-on.css';
 

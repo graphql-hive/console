@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Input, Textarea } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../../forms/field/field';
+import { Field, Input, Textarea } from '@graphql-hive/honeycomb-primitives';
 import { Block, type BlockProps } from '../block/block';
 import { proposalsStyles as styles } from './proposals.css';
 

@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Accordion, SettingRow } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../field/field';
+import { Accordion, Field, SettingRow } from '@graphql-hive/honeycomb-primitives';
 import { roleFormStyles as styles } from './role-form.css';
 
 export type RolePermission = {

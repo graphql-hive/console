@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Button, Input, Select, SettingRow } from '@graphql-hive/honeycomb-primitives';
+import { Field, FormActions, Input, Select, SettingRow } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../state';
 import type { RequestSettings } from '../../../store';
 import type { LabBarLabels } from './lab-bar.labels';
@@ -53,8 +53,7 @@ export const LabSettingsForm = ({
         <div className={styles.settingsTitle}>{labels.settings}</div>
         <div className={styles.settingsNote}>{labels.settingsNote}</div>
       </div>
-      <div className={styles.settingsField}>
-        <span className={styles.settingsLabel}>{labels.credentials}</span>
+      <Field label={labels.credentials} help={labels.credentialsNote}>
         <Select
           aria-label={labels.credentials}
           value={draft.credentials}
@@ -67,26 +66,22 @@ export const LabSettingsForm = ({
             setDraft({ ...draft, credentials: value as RequestSettings['credentials'] })
           }
         />
-        <span className={styles.settingsNote}>{labels.credentialsNote}</span>
-      </div>
-      <label className={styles.settingsField}>
-        <span className={styles.settingsLabel}>{labels.timeout}</span>
+      </Field>
+      <Field label={labels.timeout} help={labels.timeoutNote}>
         <Input
           inputMode="numeric"
           value={timeoutText}
           invalid={!timeoutValid}
           onChange={event => setTimeoutText(event.currentTarget.value)}
         />
-        <span className={styles.settingsNote}>{labels.timeoutNote}</span>
-      </label>
+      </Field>
       <SettingRow
         title={labels.useGet}
         description={labels.useGetNote}
         checked={draft.useGetForQueries}
         onCheckedChange={checked => setDraft({ ...draft, useGetForQueries: checked })}
       />
-      <div className={styles.settingsField}>
-        <span className={styles.settingsLabel}>{labels.subscriptions}</span>
+      <Field label={labels.subscriptions} help={labels.subscriptionsNote}>
         <Select
           aria-label={labels.subscriptions}
           value={draft.subscriptionProtocol}
@@ -102,16 +97,14 @@ export const LabSettingsForm = ({
             })
           }
         />
-        <span className={styles.settingsNote}>{labels.subscriptionsNote}</span>
-      </div>
-      <div className={styles.settingsActions}>
-        <Button variant="secondary" size="sm" type="button" onClick={onClose}>
-          {labels.cancel}
-        </Button>
-        <Button variant="primary" size="sm" type="submit" disabled={!timeoutValid}>
-          {labels.save}
-        </Button>
-      </div>
+      </Field>
+      <FormActions
+        size="sm"
+        actions={[
+          { label: labels.cancel, variant: 'secondary', onClick: onClose },
+          { label: labels.save, submit: true, disabled: !timeoutValid },
+        ]}
+      />
     </form>
   );
 };

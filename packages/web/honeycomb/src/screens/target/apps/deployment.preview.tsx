@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner } from '@graphql-hive/honeycomb-primitives';
+import { Banner, useCopied } from '@graphql-hive/honeycomb-primitives';
 import { AppOperationDetail } from '../../../components/blocks/apps/app-operation-detail';
 import { FactsBlock } from '../../../components/blocks/facts-block/facts-block';
 import { Table, type TableColumn } from '../../../components/data/table/table';
@@ -120,7 +120,7 @@ export function AppDeployment({
   const change = onFiltersChange ?? setOwn;
   const [menuOpen, setMenuOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(form === 'open');
-  const [copied, setCopied] = useState(false);
+  const [copied, markCopied] = useCopied(1500);
   const [shown, setShown] = useState(step);
   const [open, setOpen] = useState(state === 'operation open' ? '6b1f3c09ad77' : undefined);
   const [retried, setRetried] = useState(false);
@@ -200,8 +200,7 @@ export function AppDeployment({
                   label: copied ? text.copied : text.copy,
                   onClick: () => {
                     void navigator.clipboard?.writeText(lines.join('\n'));
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 1500);
+                    markCopied(true);
                   },
                 }}
                 note={

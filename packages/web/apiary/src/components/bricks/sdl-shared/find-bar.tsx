@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { setSearchQuery } from '@codemirror/search';
 import { EditorView } from '@codemirror/view';
-import { Button, Icon } from '@graphql-hive/honeycomb-primitives';
+import { Button, SearchField } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { findMatches, queryFor, type FindStore } from './find';
 import type { SdlLabels } from './sdl.labels';
@@ -187,37 +187,20 @@ export const FindBar = ({
   return (
     <div className={styles.bar}>
       <div className={styles.field}>
-        <Icon name="magnifying-glass" size={12} />
-        <input
-          className={styles.input}
+        <SearchField
+          variant="inset"
           // CodeMirror's Cmd/Ctrl-F focuses the panel element with this attribute.
           main-field="true"
-          type="text"
-          autoComplete="off"
-          spellCheck={false}
           placeholder={name}
-          aria-label={name}
+          label={name}
+          clearLabel={labels.clearSearch}
           // eslint-disable-next-line jsx-a11y/no-autofocus
           autoFocus={autoFocus}
           value={query}
-          onChange={event => setQuery(event.target.value)}
+          onValueChange={setQuery}
+          count={query ? count : undefined}
           onKeyDown={onKeyDown}
         />
-        {query && (
-          <>
-            <span className={styles.count} aria-live="polite">
-              {count}
-            </span>
-            <Button
-              iconOnly
-              variant="ghost"
-              size="xs"
-              icon="x"
-              label={labels.clearSearch}
-              onClick={() => setQuery('')}
-            />
-          </>
-        )}
       </div>
       {query && (
         <>

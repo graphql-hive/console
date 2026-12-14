@@ -14,6 +14,7 @@ import { Icon, type IconName } from '../../foundations/icon/icon';
 import { Button } from '../button/button';
 import { Count } from '../count/count';
 import { Input } from '../input/input';
+import { useInlineRename } from '../input/use-inline-rename';
 import { segmentStyles } from '../segmented-control/segment.css';
 import { tabsStyles } from './tabs.css';
 
@@ -133,16 +134,7 @@ type DocumentRenameFieldProps = {
 
 function DocumentRenameField({ label, value, onDone }: DocumentRenameFieldProps): ReactElement {
   const [text, setText] = useState(value);
-  const done = useRef(false);
-
-  // Enter is followed by a blur as the field goes away, which must not finish a second time.
-  const finish = (name: string | undefined) => {
-    if (done.current) {
-      return;
-    }
-    done.current = true;
-    onDone(name);
-  };
+  const keys = useInlineRename(onDone);
 
   return (
     <span className={tabsStyles.documentRename}>
@@ -156,16 +148,7 @@ function DocumentRenameField({ label, value, onDone }: DocumentRenameFieldProps)
         value={text}
         onChange={event => setText(event.target.value)}
         onFocus={event => event.target.select()}
-        onBlur={() => finish(text.trim())}
-        onKeyDown={event => {
-          // The tab list moves between tabs on arrow keys, which here move the caret.
-          event.stopPropagation();
-          if (event.key === 'Enter') {
-            finish(text.trim());
-          } else if (event.key === 'Escape') {
-            finish(undefined);
-          }
-        }}
+        {...keys}
       />
     </span>
   );

@@ -10,6 +10,7 @@ describe('public exports', () => {
     const components = await import('./index');
 
     expect(Object.keys(components).sort()).toEqual([
+      'CodeView',
       'DocumentGroup',
       'DocumentPane',
       'Editor',

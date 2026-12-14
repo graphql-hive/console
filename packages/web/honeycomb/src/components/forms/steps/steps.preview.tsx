@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { FormActions } from '@graphql-hive/honeycomb-primitives';
 import { Stack } from '../../layouts/stack/stack';
-import { FormActions } from '../form/form';
 import { Steps } from './steps';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 

@@ -13,6 +13,7 @@ import {
 import {
   Button,
   Count,
+  DisclosureCaret,
   Icon,
   isPlainClick,
   ItemEnd,
@@ -23,6 +24,8 @@ import {
   rowElement,
   SegmentedControl,
   Tooltip,
+  useCopied,
+  useInlineRename,
   type IconName,
   type RowLink,
 } from '@graphql-hive/honeycomb-primitives';
@@ -223,27 +226,14 @@ type NameFieldProps = {
 };
 
 function NameField({ input, name, label, onCommit, onCancel }: NameFieldProps): ReactElement {
-  const done = useRef(false);
   const [text, setText] = useState(name);
+  const keys = useInlineRename(next => (next ? onCommit(next) : onCancel()));
 
   // In the same commit that removes the header's button, so focus never falls out of the panel.
   useLayoutEffect(() => {
     input.current?.focus();
     input.current?.select();
   }, [input]);
-
-  const finish = (commit: boolean) => {
-    if (done.current) {
-      return;
-    }
-    done.current = true;
-    const next = input.current?.value.trim() ?? '';
-    if (commit && next) {
-      onCommit(next);
-    } else {
-      onCancel();
-    }
-  };
 
   return (
     <span className={pinsStyles.nameSizer}>
@@ -257,15 +247,7 @@ function NameField({ input, name, label, onCommit, onCancel }: NameFieldProps): 
         defaultValue={name}
         size={1}
         onChange={event => setText(event.target.value)}
-        onBlur={() => finish(true)}
-        onKeyDown={event => {
-          event.stopPropagation();
-          if (event.key === 'Enter') {
-            finish(true);
-          } else if (event.key === 'Escape') {
-            finish(false);
-          }
-        }}
+        {...keys}
       />
     </span>
   );
@@ -304,7 +286,7 @@ export function PinsView({
   const [menu, setMenu] = useState<string>();
   const [deleting, setDeleting] = useState<NavigatorPinGroup>();
   const [highlight, setHighlight] = useState<string>();
-  const [copied, setCopied] = useState<string>();
+  const [copied, markCopied] = useCopied<string>();
   const [drag, setDrag] = useState<Drag>();
   const [drop, setDrop] = useState<Drop>();
   const dropped = useRef<{ x: number; y: number; pin?: string }>();
@@ -552,14 +534,6 @@ export function PinsView({
     first?.focus();
   }, []);
 
-  useEffect(() => {
-    if (!copied) {
-      return;
-    }
-    const timer = setTimeout(() => setCopied(undefined), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
   const unpin = (pin: NavigatorPin) => {
     const rows = rowsIn();
     const at = rows.findIndex(row => row.dataset.pin === pin.id);
@@ -687,7 +661,7 @@ export function PinsView({
                         label: labels.copyLink(pin.title),
                         onClick: () => {
                           onCopyLink(pin);
-                          setCopied(pin.id);
+                          markCopied(pin.id);
                         },
                       },
                       {
@@ -731,7 +705,7 @@ export function PinsView({
     const movableGroup = pins.onMoveGroup !== undefined && naming !== group.id;
     const caret = (
       <span className={pinsStyles.caret}>
-        <Icon name={open ? 'caret-down' : 'caret-right'} size={12} />
+        <DisclosureCaret open={open} size={12} />
       </span>
     );
     return (

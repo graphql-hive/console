@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 import {
   Banner,
   Button,
+  Field,
   Input,
   Link,
   SegmentedControl,
@@ -11,7 +12,6 @@ import {
   type LinkProps,
   type StatusProps,
 } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../../forms/field/field';
 import { Block, type BlockProps } from '../block/block';
 import { compositionStyles as styles } from './composition.css';
 

@@ -1,7 +1,6 @@
 import { useId, useState, type ReactElement, type ReactNode } from 'react';
-import { Input, rowAttributes, RowContent, Tag } from '@graphql-hive/honeycomb-primitives';
+import { Field, Input, rowAttributes, RowContent, Tag } from '@graphql-hive/honeycomb-primitives';
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
-import { Field } from '../field/field';
 import { tagsFieldStyles as styles } from './tags-field.css';
 
 export type TagsFieldProps = {

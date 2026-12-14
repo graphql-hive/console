@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Button, Dialog, Input } from '@graphql-hive/honeycomb-primitives';
+import { Dialog, Field, FormActions, Input } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { scope } from '../../../theme/scope';
@@ -48,8 +48,7 @@ export const PreflightPrompt = ({ labels: own }: PreflightPromptProps = {}) => {
       content={
         <div {...scope}>
           <form className={styles.form} onSubmit={submit}>
-            <label className={styles.field}>
-              <span className={styles.label}>{title}</span>
+            <Field label={title}>
               <Input
                 // eslint-disable-next-line jsx-a11y/no-autofocus
                 autoFocus
@@ -57,15 +56,13 @@ export const PreflightPrompt = ({ labels: own }: PreflightPromptProps = {}) => {
                 placeholder={shown?.placeholder}
                 onChange={event => setValue(event.currentTarget.value)}
               />
-            </label>
-            <div className={styles.actions}>
-              <Button variant="secondary" type="button" onClick={() => answer(null)}>
-                {labels.cancel}
-              </Button>
-              <Button variant="primary" type="submit">
-                {labels.continue}
-              </Button>
-            </div>
+            </Field>
+            <FormActions
+              actions={[
+                { label: labels.cancel, variant: 'secondary', onClick: () => answer(null) },
+                { label: labels.continue, submit: true },
+              ]}
+            />
           </form>
         </div>
       }

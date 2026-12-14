@@ -1,7 +1,7 @@
 import { useId, type ReactElement } from 'react';
 import type { GraphQLSchema } from 'graphql';
-import { Icon } from '@graphql-hive/honeycomb-primitives';
-import { Editor } from '../editor/editor';
+import { DisclosureCaret } from '@graphql-hive/honeycomb-primitives';
+import { CodeView } from '../code-view/code-view';
 import { runnerStyles as styles } from './runner.css';
 
 export type RunBlockProps = {
@@ -23,13 +23,11 @@ export type RunBlockProps = {
   onCodeChange?: (code: string) => void;
 };
 
-const language = { graphql: 'graphql', json: 'json5', text: undefined } as const;
-
 /** One labeled piece of code in a Runner or a RunResult. */
 export const RunBlock = ({
   label,
   code,
-  language: written = 'graphql',
+  language = 'graphql',
   schema,
   toggle = 'none',
   onToggleChange,
@@ -38,15 +36,12 @@ export const RunBlock = ({
   const codeId = useId();
   const shown = (
     <div className={onCodeChange ? `${styles.code} ${styles.editable}` : styles.code}>
-      <Editor
-        language={language[written]}
-        value={code}
-        onChange={onCodeChange}
-        readOnly={!onCodeChange}
-        schema={schema ?? undefined}
+      <CodeView
+        code={code}
+        language={language}
+        onCodeChange={onCodeChange}
+        schema={schema}
         label={label}
-        plain
-        height="auto"
       />
     </div>
   );
@@ -71,7 +66,7 @@ export const RunBlock = ({
         onClick={() => onToggleChange?.(open ? 'closed' : 'open')}
       >
         <span className={styles.caret}>
-          <Icon name={open ? 'caret-down' : 'caret-right'} size={12} />
+          <DisclosureCaret open={open} size={12} />
         </span>
         <span className={styles.label}>{label}</span>
       </button>

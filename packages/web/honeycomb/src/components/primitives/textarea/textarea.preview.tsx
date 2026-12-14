@@ -1,6 +1,5 @@
 import { createPreview, type NavPath } from 'react-foundry';
-import { Textarea } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../../forms/field/field';
+import { Field, Textarea } from '@graphql-hive/honeycomb-primitives';
 import { Stack } from '../../layouts/stack/stack';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 

@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Input, SegmentedControl, SettingRow } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../../forms/field/field';
+import { Field, Input, SegmentedControl, SettingRow } from '@graphql-hive/honeycomb-primitives';
 import { Block, type BlockProps } from '../block/block';
 import { SaveRow, type RuleSave } from '../check-rules/save-row';
 import { appsStyles as styles } from './apps.css';

@@ -32,24 +32,9 @@ export const labBarStyles = {
     'lab-bar-settings-title',
   ),
 
-  settingsField: style(
-    { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: vars.space[1.5] },
-    'lab-bar-settings-field',
-  ),
-
-  settingsLabel: style(
-    { ...typography.label, color: vars.text.secondary },
-    'lab-bar-settings-label',
-  ),
-
   settingsNote: style(
     { ...typography.bodyDense, color: vars.text.secondary },
     'lab-bar-settings-note',
-  ),
-
-  settingsActions: style(
-    { display: 'flex', justifyContent: 'flex-end', gap: vars.space[2] },
-    'lab-bar-settings-actions',
   ),
 
   end: style(

@@ -1,3 +1,4 @@
+import { SectionHead } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
@@ -37,7 +38,7 @@ export const VariablesEditor = ({
 
   return (
     <div {...instanceAttr} className={variablesEditorStyles.container}>
-      {label && <div className={variablesEditorStyles.label}>{label}</div>}
+      {label && <SectionHead label={label} rule={false} />}
 
       <Editor
         language="json5"

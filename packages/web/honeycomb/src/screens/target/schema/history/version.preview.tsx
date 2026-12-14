@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
+import { Banner, SegmentedControl, useCopied } from '@graphql-hive/honeycomb-primitives';
 import { BlockMessage } from '../../../../components/blocks/block-message/block-message';
 import { Block } from '../../../../components/blocks/block/block';
 import { FactsBlock } from '../../../../components/blocks/facts-block/facts-block';
@@ -119,7 +119,7 @@ export function Version({
     entries.filter(entry => entry.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   const [formOpen, setFormOpen] = useState(promote !== 'closed');
-  const [copied, setCopied] = useState(false);
+  const [copied, markCopied] = useCopied(1500);
   const targets = promoteTargets.map(target => ({
     ...target,
     composition:
@@ -332,8 +332,7 @@ export function Version({
                         label: copied ? form.copied : form.copy,
                         onClick: () => {
                           void navigator.clipboard?.writeText(lines.join('\n'));
-                          setCopied(true);
-                          setTimeout(() => setCopied(false), 1500);
+                          markCopied(true);
                         },
                       }}
                       note={`${differs || monolith ? '' : form.contracts(to.value)}${form.token(to.value)}`}

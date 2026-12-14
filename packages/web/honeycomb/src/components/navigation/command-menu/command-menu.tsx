@@ -18,6 +18,7 @@ import {
   rowAttributes,
   RowContent,
   rowElement,
+  useCopied,
   type IconName,
   type MenuItemAction,
   type RowLink,
@@ -118,7 +119,7 @@ export function CommandMenu({
   const [active, setActive] = useState(0);
   // The action of the active row the arrow keys are on, or -1 for the row itself.
   const [action, setAction] = useState(-1);
-  const [copied, setCopied] = useState<string>();
+  const [copied, markCopied, clearCopied] = useCopied<string>();
 
   const items = groups.flatMap(group => group.items);
   const at = Math.min(active, items.length - 1);
@@ -135,17 +136,9 @@ export function CommandMenu({
     if (!open) {
       setActive(0);
       setAction(-1);
-      setCopied(undefined);
+      clearCopied();
     }
-  }, [open]);
-
-  useEffect(() => {
-    if (!copied) {
-      return;
-    }
-    const timer = setTimeout(() => setCopied(undefined), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
+  }, [open, clearCopied]);
 
   const optionId = (item: CommandMenuItem) => `${id}-${item.id}`;
 
@@ -163,7 +156,7 @@ export function CommandMenu({
         label: labels.copyLink,
         onClick: () => {
           onCopyLink(item);
-          setCopied(item.id);
+          markCopied(item.id);
           setAction(-1);
         },
       });

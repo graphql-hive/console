@@ -1,7 +1,7 @@
 import { useId, useState, type ReactElement, type ReactNode } from 'react';
 import {
   CodeLabel,
-  Icon,
+  DisclosureCaret,
   Link,
   SectionHead,
   type CodeLabelProps,
@@ -167,7 +167,7 @@ function SchemaChangeItem({ change, startOpen, labels }: ItemProps): ReactElemen
   const detailId = useId();
   const cells = (
     <>
-      <Icon name={change.details && open ? 'caret-down' : 'caret-right'} />
+      <DisclosureCaret open={!!change.details && open} />
       <span className={styles.coordinate}>{change.coordinate}</span>
       <span className={styles.change}>{change.change}</span>
       {change.usage ? <CodeLabel tone={change.usageTone}>{change.usage}</CodeLabel> : null}

@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Checkbox, Input } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../field/field';
+import { Checkbox, Field, Input } from '@graphql-hive/honeycomb-primitives';
 import { Form } from '../form/form';
 import { tokenFormStyles as styles } from './token-form.css';
 

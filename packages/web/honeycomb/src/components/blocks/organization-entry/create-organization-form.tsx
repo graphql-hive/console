@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Card, Input } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../../forms/field/field';
+import { Card, Field, Input } from '@graphql-hive/honeycomb-primitives';
 import { Form } from '../../forms/form/form';
 import { organizationEntryStyles as styles } from './organization-entry.css';
 

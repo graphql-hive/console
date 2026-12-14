@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { useCopied } from '@graphql-hive/honeycomb-primitives';
 import { NotHere } from '../../components/layouts/not-here/not-here';
 import { PageWide } from '../../components/layouts/page/page';
 import { notHereErrorId, notHereText } from '../../fixtures/labels';
@@ -23,14 +24,7 @@ const shell: Record<Kind, Scope> = {
 };
 
 function Body({ kind }: { kind: Kind }): ReactElement {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) {
-      return;
-    }
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
+  const [copied, markCopied] = useCopied();
   const text = notHereText[kind];
   return (
     <NotHere
@@ -42,7 +36,7 @@ function Body({ kind }: { kind: Kind }): ReactElement {
               label: notHereErrorId.label,
               value: notHereErrorId.value,
               copyLabel: copied ? notHereErrorId.copied : notHereErrorId.copy,
-              onCopy: () => setCopied(true),
+              onCopy: () => markCopied(true),
             }
           : undefined
       }

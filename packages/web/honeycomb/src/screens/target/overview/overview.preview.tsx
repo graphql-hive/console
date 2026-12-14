@@ -1,6 +1,12 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner, CodeBlock, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
+import {
+  Banner,
+  CodeBlock,
+  ToastProvider,
+  useCopied,
+  useToast,
+} from '@graphql-hive/honeycomb-primitives';
 import { BlockMessage } from '../../../components/blocks/block-message/block-message';
 import { Block } from '../../../components/blocks/block/block';
 import { CountSummary } from '../../../components/blocks/count-summary/count-summary';
@@ -102,7 +108,7 @@ export function Overview({
 }: Props): ReactElement {
   const toasts = useToast();
   const [retried, setRetried] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, markCopied] = useCopied(1500);
   const noSchema = state === 'no schema';
   const noUsage = noSchema || state === 'no usage';
   const loading = state === 'loading';
@@ -204,8 +210,7 @@ export function Overview({
                 label: copied ? text.publish.copied : text.publish.copy,
                 onClick: () => {
                   void navigator.clipboard?.writeText(command);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1500);
+                  markCopied(true);
                 },
               }}
             />

@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Banner, Button, Textarea } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../../forms/field/field';
+import { Banner, Button, Field, Textarea } from '@graphql-hive/honeycomb-primitives';
 import { Block, type BlockProps } from '../block/block';
 import { SupportMessage, type SupportMessageProps } from './support-message';
 import { supportStyles as styles } from './support.css';

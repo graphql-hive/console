@@ -1,11 +1,11 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
 import {
   Button,
+  Field,
   Input,
   SegmentedControl,
   type SegmentedControlOption,
 } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../../forms/field/field';
 import { saveFilterPanelStyles } from './save-filter-panel.css';
 
 type Shared = {

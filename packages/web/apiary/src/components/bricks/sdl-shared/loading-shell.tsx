@@ -1,4 +1,4 @@
-import { Icon } from '@graphql-hive/honeycomb-primitives';
+import { SearchField } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { vars } from '../../../theme';
 import type { SdlLabels } from './sdl.labels';
@@ -48,11 +48,13 @@ export const LoadingShell = ({ label, withColumn, labels: own }: LoadingShellPro
         style={{ borderBottom: `1px solid ${vars.border.subtle}` }}
       >
         <div className={findBarStyles.field}>
-          <Icon name="magnifying-glass" size={12} />
-          <input
-            className={findBarStyles.input}
+          <SearchField
+            variant="inset"
             placeholder={labels.search}
-            aria-label={labels.search}
+            label={labels.search}
+            clearLabel={labels.clearSearch}
+            value=""
+            onValueChange={() => undefined}
             disabled
           />
         </div>

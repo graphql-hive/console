@@ -1,5 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Button, Icon, Link, SearchField, Tag } from '@graphql-hive/honeycomb-primitives';
+import {
+  Button,
+  DisclosureCaret,
+  Link,
+  SearchField,
+  Tag,
+} from '@graphql-hive/honeycomb-primitives';
 import { Table, type TableColumn } from '../../data/table/table';
 import { ControlsRow } from '../../layouts/controls-row/controls-row';
 import { EmptyState } from '../../layouts/empty-state/empty-state';
@@ -146,7 +152,7 @@ export function GroupsBlock({
       width: 16,
       render: group => (
         <span className={styles.caret}>
-          <Icon name={open.includes(group.id) ? 'caret-down' : 'caret-right'} />
+          <DisclosureCaret open={open.includes(group.id)} />
         </span>
       ),
     },

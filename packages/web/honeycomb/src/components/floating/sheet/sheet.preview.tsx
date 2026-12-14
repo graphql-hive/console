@@ -1,9 +1,8 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Button, Facts, Input } from '@graphql-hive/honeycomb-primitives';
+import { Button, Facts, Field, Input } from '@graphql-hive/honeycomb-primitives';
 import { sheetLabels } from '../../../fixtures/labels';
 import { operationDetails, operationDetailsEdge } from '../../../fixtures/operation-details';
-import { Field } from '../../forms/field/field';
 import { Stack } from '../../layouts/stack/stack';
 import { Sheet } from './sheet';
 import { foundationsStyles } from '../../../foundations/foundations.css';

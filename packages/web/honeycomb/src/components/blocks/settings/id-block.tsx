@@ -1,6 +1,5 @@
-import { useEffect, useState, type ReactElement } from 'react';
-import { Input } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../../forms/field/field';
+import type { ReactElement } from 'react';
+import { Field, Input, useCopied } from '@graphql-hive/honeycomb-primitives';
 import { Block, type BlockProps } from '../block/block';
 import { idBlockStyles } from './id-block.css';
 
@@ -31,12 +30,7 @@ export function IdBlock({
   ...style
 }: IdBlockProps): ReactElement {
   const loading = state === 'loading';
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
+  const [copied, markCopied] = useCopied();
 
   return (
     <Block {...style} label={labels.title}>
@@ -53,7 +47,7 @@ export function IdBlock({
                     label: copied ? labels.copied : labels.copy,
                     onClick: () => {
                       onCopy();
-                      setCopied(true);
+                      markCopied(true);
                     },
                   }
             }

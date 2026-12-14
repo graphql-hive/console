@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { SegmentedControl } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../field/field';
+import { Field, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 
 export type ProjectTypeOption = {
   value: string;

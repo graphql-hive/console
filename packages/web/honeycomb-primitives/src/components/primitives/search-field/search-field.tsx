@@ -66,7 +66,11 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
         value={value}
         onChange={event => onValueChange(event.target.value)}
       />
-      {count ? <span className={searchFieldStyles.count}>{count}</span> : null}
+      {count ? (
+        <span className={searchFieldStyles.count} aria-live="polite">
+          {count}
+        </span>
+      ) : null}
       {shortcut && !value ? <KeyCombo keys={shortcut} size="sm" /> : null}
       {clear ?? (variant === 'bar' ? <Icon name="magnifying-glass" /> : null)}
     </label>

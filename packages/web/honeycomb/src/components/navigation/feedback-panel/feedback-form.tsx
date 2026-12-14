@@ -9,13 +9,13 @@ import {
 import {
   Button,
   Checkbox,
+  Field,
   Link,
   SegmentedControl,
   Textarea,
   type LinkProps,
 } from '@graphql-hive/honeycomb-primitives';
 import { BlockMessage } from '../../blocks/block-message/block-message';
-import { Field } from '../../forms/field/field';
 import { feedbackPanelStyles } from './feedback-panel.css';
 
 export type FeedbackKind = 'idea' | 'problem' | 'praise';

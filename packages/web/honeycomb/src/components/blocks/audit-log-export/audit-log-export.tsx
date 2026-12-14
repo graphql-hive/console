@@ -3,6 +3,7 @@ import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
 import {
   Button,
+  Field,
   Input,
   SegmentedControl,
   type SegmentedControlOption,
@@ -14,7 +15,6 @@ import {
   type DateRangeCalendarProps,
   type DateRangeDays,
 } from '../../filters/date-range-calendar/date-range-calendar';
-import { Field } from '../../forms/field/field';
 import { auditLogExportStyles as styles } from './audit-log-export.css';
 
 type End = 'from' | 'to';

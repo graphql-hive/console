@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
-import { Button, CodeLabel, Icon } from '@graphql-hive/honeycomb-primitives';
+import { Button, CodeLabel, DisclosureCaret } from '@graphql-hive/honeycomb-primitives';
 import { seriesColorStyles, type SeriesColor } from '../../data/chart/series-color.css';
 import { tracesStyles as styles } from './traces.css';
 
@@ -94,7 +94,7 @@ function TraceSpanItem({
             aria-label={(span.children === 'open' ? labels.close : labels.open)(span.name)}
             onClick={() => onToggle?.(span.id)}
           >
-            <Icon name={span.children === 'open' ? 'caret-down' : 'caret-right'} size={12} />
+            <DisclosureCaret open={span.children === 'open'} size={12} />
           </button>
         ) : (
           <span className={styles.leaf} />

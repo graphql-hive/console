@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Input, Select, type SelectOption } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../field/field';
+import { Field, Input, Select, type SelectOption } from '@graphql-hive/honeycomb-primitives';
 import { Form } from '../form/form';
 
 export type TransferOwnershipFormProps = {

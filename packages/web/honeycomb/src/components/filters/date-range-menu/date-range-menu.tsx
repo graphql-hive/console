@@ -1,9 +1,8 @@
 import { useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { space } from '@graphql-hive/design-tokens';
-import { Button, Input } from '@graphql-hive/honeycomb-primitives';
+import { Button, Field, Input } from '@graphql-hive/honeycomb-primitives';
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
-import { Field } from '../../forms/field/field';
 import {
   DateRangeCalendar,
   type DateRangeCalendarProps,

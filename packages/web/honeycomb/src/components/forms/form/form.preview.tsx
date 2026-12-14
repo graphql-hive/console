@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Card, Input, Text, Textarea } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../field/field';
+import { Card, Field, Input, Text, Textarea } from '@graphql-hive/honeycomb-primitives';
 import { Form } from './form';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 

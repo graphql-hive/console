@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Input } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../../forms/field/field';
+import { Field, Input } from '@graphql-hive/honeycomb-primitives';
 import { proposalsStyles as styles } from './proposals.css';
 
 export type NewSubgraphFieldsProps = {

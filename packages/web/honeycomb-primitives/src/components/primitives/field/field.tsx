@@ -1,6 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
-import { ActionLink, Icon, Tooltip, type LinkAction } from '@graphql-hive/honeycomb-primitives';
+import { Tooltip } from '../../floating/tooltip/tooltip';
+import { Icon } from '../../foundations/icon/icon';
+import { ActionLink, type LinkAction } from '../link/link';
 import { fieldStyles } from './field.css';
 
 export type FieldProps = {

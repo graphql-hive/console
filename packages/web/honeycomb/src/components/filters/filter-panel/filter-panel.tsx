@@ -9,6 +9,7 @@ import {
 import {
   Button,
   CheckboxMark,
+  Field,
   Icon,
   Input,
   rowAttributes,
@@ -18,7 +19,6 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
-import { Field } from '../../forms/field/field';
 import { filterPanelStyles } from './filter-panel.css';
 
 export type FilterOption = {

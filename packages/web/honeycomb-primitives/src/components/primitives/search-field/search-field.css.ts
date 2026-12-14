@@ -22,6 +22,7 @@ export const searchFieldStyles = {
         borderRadius: vars.radius.md,
         color: vars.text.tertiary,
         cursor: 'text',
+        selectors: { '&:has(input:disabled)': { cursor: 'default' } },
       }),
     ],
     variants: {

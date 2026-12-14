@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { CodeBlock } from '@graphql-hive/honeycomb-primitives';
+import { CodeBlock, useCopied } from '@graphql-hive/honeycomb-primitives';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Primitives/CodeBlock';
@@ -30,7 +29,7 @@ export const Playground = createPreview({
     copy: { type: 'boolean', default: true },
   }),
   render: function Render(values) {
-    const [copied, setCopied] = useState(false);
+    const [copied, markCopied] = useCopied(1500);
     return (
       <div className={foundationsStyles.page}>
         <div style={{ width: 760, maxWidth: '100%' }}>
@@ -42,8 +41,7 @@ export const Playground = createPreview({
                 ? {
                     label: copied ? 'Copied' : 'Copy',
                     onClick: () => {
-                      setCopied(true);
-                      setTimeout(() => setCopied(false), 1500);
+                      markCopied(true);
                     },
                   }
                 : undefined

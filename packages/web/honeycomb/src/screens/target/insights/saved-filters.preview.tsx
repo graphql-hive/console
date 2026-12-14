@@ -3,6 +3,7 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import {
   Banner,
   Dialog,
+  Field,
   Input,
   Text,
   ToastProvider,
@@ -10,7 +11,6 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { StatsBlock } from '../../../components/blocks/insights/stats-block';
 import { TableBlock } from '../../../components/blocks/table-block/table-block';
-import { Field } from '../../../components/forms/field/field';
 import { EmptyState } from '../../../components/layouts/empty-state/empty-state';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';

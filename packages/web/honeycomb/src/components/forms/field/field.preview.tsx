@@ -1,8 +1,7 @@
 import { createPreview, type NavPath } from 'react-foundry';
-import { Input, Text, Toggle } from '@graphql-hive/honeycomb-primitives';
+import { Field, Input, Text, Toggle } from '@graphql-hive/honeycomb-primitives';
 import { Row } from '../../layouts/row/row';
 import { Stack } from '../../layouts/stack/stack';
-import { Field } from './field';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Forms/Field';

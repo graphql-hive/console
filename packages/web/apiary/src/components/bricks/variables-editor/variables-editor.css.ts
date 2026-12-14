@@ -1,4 +1,4 @@
-import { style, typography, vars } from '../../../theme';
+import { style, vars } from '../../../theme';
 
 export const variablesEditorStyles = {
   container: style({
@@ -6,11 +6,6 @@ export const variablesEditorStyles = {
     flexDirection: 'column',
     gap: vars.space[1],
     minHeight: 0,
-  }),
-
-  label: style({
-    ...typography.overline,
-    color: vars.text.tertiary,
   }),
 
   error: style({

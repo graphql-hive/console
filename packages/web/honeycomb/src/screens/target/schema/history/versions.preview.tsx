@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner, CodeBlock } from '@graphql-hive/honeycomb-primitives';
+import { Banner, CodeBlock, useCopied } from '@graphql-hive/honeycomb-primitives';
 import { Block } from '../../../../components/blocks/block/block';
 import { VersionsBlock } from '../../../../components/blocks/history/versions-block';
 import { StatGroup } from '../../../../components/blocks/stat-group/stat-group';
@@ -59,7 +59,7 @@ export function Versions({ state, project, versionLink, onVersionOpen }: Props):
   const [chipOpen, setChipOpen] = useState(false);
   const [older, setOlder] = useState(false);
   const [retried, setRetried] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, markCopied] = useCopied(1500);
 
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
@@ -143,8 +143,7 @@ export function Versions({ state, project, versionLink, onVersionOpen }: Props):
                     label: copied ? text.empty.copied : text.empty.copy,
                     onClick: () => {
                       void navigator.clipboard?.writeText(command);
-                      setCopied(true);
-                      setTimeout(() => setCopied(false), 1500);
+                      markCopied(true);
                     },
                   }}
                 />

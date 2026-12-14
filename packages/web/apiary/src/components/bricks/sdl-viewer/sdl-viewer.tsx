@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Button } from '@graphql-hive/honeycomb-primitives';
+import { CopyButton } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { scope } from '../../../theme/scope';
 import { Editor } from '../editor/editor';
@@ -79,41 +79,6 @@ export type SdlViewerProps = {
   height?: number | string;
   /** Strings for this placement, over the provider's. */
   labels?: Partial<SdlLabels>;
-};
-
-const COPIED_FOR = 1500;
-
-const CopyButton = ({
-  text,
-  disabled,
-  labels,
-}: {
-  text: string;
-  disabled: boolean;
-  labels: SdlLabels;
-}) => {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), COPIED_FOR);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-    } catch {
-      // No clipboard outside secure contexts, or permission was refused.
-    }
-  };
-
-  return (
-    <Button variant="ghost" size="sm" disabled={disabled} onClick={() => void copy()}>
-      {copied ? labels.copied : labels.copySdl}
-    </Button>
-  );
 };
 
 /**
@@ -203,7 +168,12 @@ export const SdlViewer = ({
           <span className={styles.status} aria-live="polite">
             {loading ? labels.loading : status}
           </span>
-          <CopyButton text={text} disabled={loading || isEmpty} labels={labels} />
+          <CopyButton
+            label={labels.copySdl}
+            copiedLabel={labels.copied}
+            disabled={loading || isEmpty}
+            onCopy={() => navigator.clipboard.writeText(text)}
+          />
         </div>
       )}
       {findPanel &&

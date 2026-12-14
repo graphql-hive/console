@@ -1,12 +1,12 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
   Button,
+  Field,
   Input,
   Status,
   type ButtonAction,
   type StatusProps,
 } from '@graphql-hive/honeycomb-primitives';
-import { Field } from '../../forms/field/field';
 import { Block, type BlockProps } from '../block/block';
 import { settingsActionBlockStyles } from './settings-action-block.css';
 

@@ -378,7 +378,7 @@ export {
   FeedbackPanel,
   type FeedbackPanelProps,
 } from './components/navigation/feedback-panel/feedback-panel';
-export { Field, type FieldProps } from './components/forms/field/field';
+export { Field, type FieldProps } from '@graphql-hive/honeycomb-primitives';
 export {
   FileChanges,
   type FileChange,
@@ -414,14 +414,13 @@ export {
   type FilterRowLabels,
   type FilterRowProps,
 } from './components/filters/filter-row/filter-row';
+export { Form, type FormProps } from './components/forms/form/form';
 export {
-  Form,
   FormActions,
   type FormAction,
   type FormActionsLayout,
   type FormActionsProps,
-  type FormProps,
-} from './components/forms/form/form';
+} from '@graphql-hive/honeycomb-primitives';
 export {
   GettingStarted,
   type GettingStartedProps,
