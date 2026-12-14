@@ -26,7 +26,6 @@ describe('public exports', () => {
       'PreflightPrompt',
       'Resizer',
       'ResponsePane',
-      'RunControl',
       'SchemaBrowser',
       'SchemaTree',
       'SdlDiff',

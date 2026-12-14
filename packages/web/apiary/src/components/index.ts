@@ -68,5 +68,3 @@ export type { ResponsePaneProps } from './panes/response-pane/response-pane';
 // Primitives a consumer can build their own controls from. Buttons, inputs and the rest come from
 // honeycomb-primitives.
 export { Resizer } from './primitives/resizer/resizer';
-export { RunControl } from './primitives/run-control/run-control';
-export type { RunControlProps, RunStatus } from './primitives/run-control/run-control';
