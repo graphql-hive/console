@@ -1,6 +1,11 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner, type MenuItems } from '@graphql-hive/honeycomb-primitives';
+import {
+  Banner,
+  ToastProvider,
+  useToast,
+  type MenuItems,
+} from '@graphql-hive/honeycomb-primitives';
 import { CompositionMethod } from '../../../components/blocks/composition/composition-method';
 import {
   CompositionTargets,
@@ -11,7 +16,6 @@ import { LocalComposition } from '../../../components/blocks/composition/local-c
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
 import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
 import { Dialog } from '../../../components/floating/dialog/dialog';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { MarginNote } from '../../../components/layouts/margin-note/margin-note';
 import { NotHere } from '../../../components/layouts/not-here/not-here';
 import { PageHead } from '../../../components/layouts/page-head/page-head';

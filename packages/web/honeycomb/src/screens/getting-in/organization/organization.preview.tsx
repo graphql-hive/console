@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import type { ToastOptions } from '../../../components/floating/toast/toast';
+import type { ToastOptions } from '@graphql-hive/honeycomb-primitives';
 import { PageFocus } from '../../../components/layouts/page/page';
 import { entryToasts, focusAccount } from '../../../fixtures/getting-in';
 import { pageFocusLabels } from '../../../fixtures/labels';

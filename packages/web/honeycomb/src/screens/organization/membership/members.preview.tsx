@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { DataBlock } from '../../../components/blocks/block/data-block';
 import {
   MembersBlock,
@@ -7,7 +8,6 @@ import {
 } from '../../../components/blocks/membership/members-block';
 import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
 import { Dialog } from '../../../components/floating/dialog/dialog';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { TransferOwnershipForm } from '../../../components/forms/transfer-ownership-form/transfer-ownership-form';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';

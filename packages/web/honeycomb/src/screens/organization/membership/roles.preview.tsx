@@ -1,8 +1,8 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { RolesBlock, type RoleEntry } from '../../../components/blocks/membership/roles-block';
 import { Dialog } from '../../../components/floating/dialog/dialog';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { RoleForm, type RoleFormStep } from '../../../components/forms/role-form/role-form';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';

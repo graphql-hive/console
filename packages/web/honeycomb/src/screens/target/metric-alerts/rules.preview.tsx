@@ -1,10 +1,10 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { ToastProvider } from '@graphql-hive/honeycomb-primitives';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
 import { TableBlock } from '../../../components/blocks/table-block/table-block';
 import { AlertStateBar } from '../../../components/data/alert-state-bar/alert-state-bar';
 import type { TableColumn } from '../../../components/data/table/table';
-import { ToastProvider } from '../../../components/floating/toast/toast';
 import { EmptyState } from '../../../components/layouts/empty-state/empty-state';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';

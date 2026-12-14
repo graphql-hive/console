@@ -1,9 +1,13 @@
 import { createPreview, type NavPath } from 'react-foundry';
-import { Button } from '@graphql-hive/honeycomb-primitives';
+import {
+  Button,
+  ToastProvider,
+  useToast,
+  type ToastOptions,
+} from '@graphql-hive/honeycomb-primitives';
 import { toastLabels } from '../../../fixtures/labels';
 import { Row } from '../../layouts/row/row';
 import { Stack } from '../../layouts/stack/stack';
-import { ToastProvider, useToast, type ToastOptions } from './toast';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Floating/Toast';

@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { StatsBlock } from '../../../components/blocks/insights/stats-block';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
 import { InvoicesBlock } from '../../../components/blocks/subscription/invoices-block';
@@ -10,7 +11,6 @@ import {
   type UsageBlockView,
 } from '../../../components/blocks/subscription/usage-block';
 import { Dialog } from '../../../components/floating/dialog/dialog';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { PaymentMethodForm } from '../../../components/forms/manage-subscription-form/payment-method-form';
 import { MarginNote } from '../../../components/layouts/margin-note/margin-note';
 import { PageHead } from '../../../components/layouts/page-head/page-head';

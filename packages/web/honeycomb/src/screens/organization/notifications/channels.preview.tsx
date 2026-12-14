@@ -1,8 +1,8 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { ChannelsBlock } from '../../../components/blocks/notifications/channels-block';
 import { SlackConnection } from '../../../components/blocks/notifications/slack-connection';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';

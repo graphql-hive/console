@@ -29,7 +29,7 @@ import { FieldSearch } from '../../bricks/field-search/field-search';
 import { firstOperationName } from '../../bricks/operations-list/document-operations';
 import { isNested, operationVariables } from '../../bricks/variables-form/variable-fields';
 import { VariablesForm } from '../../bricks/variables-form/variables-form';
-import { copyText } from '../copy-text';
+import { useCopy } from '../copy-text';
 import { curlCommand } from './curl-command';
 import { SaveControl, type DocumentSave } from './save-control';
 import { documentPaneStyles } from './document-pane.css';
@@ -209,8 +209,9 @@ export const DocumentPane = ({
   // In a narrow pane a saved document's Save moves into More, so Run keeps its room.
   const savedIn = save?.savedIn;
   const saveInMore = save !== undefined && savedIn !== undefined && narrow;
+  const copy = useCopy();
   const copyCurl = () =>
-    copyText(
+    copy(
       curlCommand({
         endpoint,
         headers,
@@ -218,6 +219,7 @@ export const DocumentPane = ({
         variables: parsed.ok ? parsed.value : undefined,
         operationName,
       }),
+      'Copied as cURL',
     );
 
   return (

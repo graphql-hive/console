@@ -50,7 +50,9 @@ label). `add` puts a plus after the tabs. `all` takes every document as menu row
 for them only when the tabs do not fit; the strip then scrolls and fades at its end. `rename` lets a
 tab be renamed in place: a double click or F2 swaps the label for a small field, Enter or leaving
 the field keeps the name, and Escape gives it up. `onRename` gets an empty string when the name was
-cleared, so the owner can fall back to its own default.
+cleared, so the owner can fall back to its own default. `picker` puts a button before the tabs that
+names the open document, with an optional quiet `detail` such as its collection, and opens `content`
+in a popover: a way to find another document. Use it where nothing else on the screen lists them.
 
 ```tsx
 <Tabs

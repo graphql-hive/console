@@ -1,9 +1,8 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner } from '@graphql-hive/honeycomb-primitives';
+import { Banner, ToastProvider } from '@graphql-hive/honeycomb-primitives';
 import { CoordinateHoverCard } from '../../../components/blocks/schema/coordinate-hover-card';
 import { SchemaSdl } from '../../../components/blocks/schema/schema-sdl';
-import { ToastProvider } from '../../../components/floating/toast/toast';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { rangeLabel } from '../../../fixtures/dates';

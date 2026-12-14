@@ -1,11 +1,11 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { FactsBlock } from '../../../components/blocks/facts-block/facts-block';
 import { StatsBlock } from '../../../components/blocks/insights/stats-block';
 import { ChannelManage } from '../../../components/blocks/notifications/channel-manage';
 import { DeliveriesBlock } from '../../../components/blocks/notifications/deliveries-block';
 import { MenuEmptyState } from '../../../components/floating/menu/menu-panel';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';

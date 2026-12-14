@@ -1,6 +1,11 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { SegmentedControl, Text } from '@graphql-hive/honeycomb-primitives';
+import {
+  SegmentedControl,
+  Text,
+  ToastProvider,
+  useToast,
+} from '@graphql-hive/honeycomb-primitives';
 import { DataBlock } from '../../../components/blocks/block/data-block';
 import { FactsBlock } from '../../../components/blocks/facts-block/facts-block';
 import { AlertManage } from '../../../components/blocks/metric-alerts/alert-manage';
@@ -12,7 +17,6 @@ import type { AlertState } from '../../../components/data/alert-state-bar/alert-
 import type { TableColumn } from '../../../components/data/table/table';
 import { TimeSeries } from '../../../components/data/time-series/time-series';
 import { Dialog } from '../../../components/floating/dialog/dialog';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { dataBlockLabels, tableBlockLabels, toastLabels } from '../../../fixtures/labels';

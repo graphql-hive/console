@@ -1,11 +1,10 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner } from '@graphql-hive/honeycomb-primitives';
+import { Banner, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import {
   ProjectTargets,
   type ProjectTarget,
 } from '../../../components/blocks/project-targets/project-targets';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { CreateTargetForm } from '../../../components/forms/create-target-form/create-target-form';
 import { MarginNote } from '../../../components/layouts/margin-note/margin-note';
 import { PageHead } from '../../../components/layouts/page-head/page-head';

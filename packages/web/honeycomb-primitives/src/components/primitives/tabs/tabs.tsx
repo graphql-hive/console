@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { Menu, type MenuItems } from '../../floating/menu/menu';
+import { Popover } from '../../floating/popover/popover';
 import { Tooltip } from '../../floating/tooltip/tooltip';
 import { Icon, type IconName } from '../../foundations/icon/icon';
 import { Button } from '../button/button';
@@ -64,6 +65,24 @@ export type TabsProps = Omit<BaseTabs.Root.Props, 'className' | 'style' | 'rende
   add?: { label: string; onClick: () => void };
   /** `document` only: every document as menu rows, behind a button shown when the tabs do not fit. */
   all?: { label: string; items: MenuItems };
+  /**
+   * `document` only: a button before the tabs that names the open document and opens a way to find
+   * another, such as a list of saved operations.
+   */
+  picker?: TabsPicker;
+};
+
+export type TabsPicker = {
+  /** Names the button and what it opens for assistive technology: "Find an operation". */
+  label: string;
+  /** The open document's name. */
+  title: ReactNode;
+  /** A quiet note after the name, such as the collection it is saved in. */
+  detail?: ReactNode;
+  /** What the button opens. */
+  content: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 type TabsItemProps = TabEntry & { track: boolean; size: NonNullable<TabsProps['size']> };
@@ -240,6 +259,7 @@ function DocumentTabs({
   'aria-label': label,
   add,
   all,
+  picker,
   ...rest
 }: DocumentTabsProps): ReactElement {
   const list = useRef<HTMLDivElement | null>(null);
@@ -265,6 +285,25 @@ function DocumentTabs({
   return (
     <BaseTabs.Root {...rest} className={tabsStyles.documentRoot}>
       <div className={tabsStyles.documentStrip}>
+        {picker ? (
+          <Popover
+            kind="panel"
+            label={picker.label}
+            open={picker.open}
+            onOpenChange={picker.onOpenChange}
+            trigger={
+              <button type="button" className={tabsStyles.documentPicker} aria-label={picker.label}>
+                <span className={tabsStyles.documentPickerTitle}>{picker.title}</span>
+                {picker.detail ? (
+                  <span className={tabsStyles.documentPickerDetail}>{picker.detail}</span>
+                ) : null}
+                <Icon name="caret-up-down" size={16} />
+              </button>
+            }
+          >
+            {picker.content}
+          </Popover>
+        ) : null}
         <div className={tabsStyles.documentScroll}>
           <BaseTabs.List ref={list} aria-label={label} className={tabsStyles.documentList}>
             {tabs.map(tab => (

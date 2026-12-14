@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner } from '@graphql-hive/honeycomb-primitives';
+import { Banner, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { HiddenItemsBlock } from '../../../components/blocks/profile/hidden-items-block';
 import {
   PersonalTokensBlock,
@@ -11,7 +11,6 @@ import {
   type Preference,
 } from '../../../components/blocks/profile/preferences-block';
 import { ProfileBlock } from '../../../components/blocks/profile/profile-block';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';

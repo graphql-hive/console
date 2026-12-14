@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { DataBlock } from '../../../components/blocks/block/data-block';
 import { InstanceOperationsBlock } from '../../../components/blocks/instance/instance-operations-block';
 import { InstanceOrganizationsBlock } from '../../../components/blocks/instance/instance-organizations-block';
@@ -11,7 +12,6 @@ import {
 } from '../../../components/filters/date-range-menu/date-range-menu';
 import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
 import { FilterRow } from '../../../components/filters/filter-row/filter-row';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import { NotHere } from '../../../components/layouts/not-here/not-here';
 import { PageHead } from '../../../components/layouts/page-head/page-head';

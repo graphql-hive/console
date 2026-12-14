@@ -1,13 +1,12 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner, CodeBlock } from '@graphql-hive/honeycomb-primitives';
+import { Banner, CodeBlock, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { BlockMessage } from '../../../components/blocks/block-message/block-message';
 import { Block } from '../../../components/blocks/block/block';
 import { CountSummary } from '../../../components/blocks/count-summary/count-summary';
 import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
 import { VersionList } from '../../../components/blocks/version-list/version-list';
 import { Bars } from '../../../components/data/bars/bars';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { MarginNote } from '../../../components/layouts/margin-note/margin-note';
 import { NotHere } from '../../../components/layouts/not-here/not-here';
 import { PageHead } from '../../../components/layouts/page-head/page-head';

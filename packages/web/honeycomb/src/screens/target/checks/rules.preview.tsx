@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner, SettingRow } from '@graphql-hive/honeycomb-primitives';
+import { Banner, SettingRow, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { Block } from '../../../components/blocks/block/block';
 import {
   BreakingChangeRule,
@@ -10,7 +10,6 @@ import { CompositionRule } from '../../../components/blocks/check-rules/composit
 import { DangerousChangeRule } from '../../../components/blocks/check-rules/dangerous-change-rule';
 import { RulesElsewhere } from '../../../components/blocks/check-rules/rules-elsewhere';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { MarginNote } from '../../../components/layouts/margin-note/margin-note';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageArticle } from '../../../components/layouts/page/page';

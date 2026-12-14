@@ -1,11 +1,11 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import {
   GroupsBlock,
   type GroupEntry,
   type GroupRole,
 } from '../../../components/blocks/membership/groups-block';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';

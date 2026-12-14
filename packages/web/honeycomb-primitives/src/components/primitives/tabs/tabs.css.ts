@@ -3,6 +3,7 @@ import { style } from '@vanilla-extract/css';
 import { focusRing } from '../../../styles/focus';
 import { layered } from '../../../styles/layered';
 import { steadyTransition, transition } from '../../../styles/motion';
+import { truncate } from '../../../styles/truncate';
 import { resetStyles } from '../../../styles/reset.css';
 
 const documentItem = style([
@@ -127,6 +128,43 @@ export const tabsStyles = {
       background: vars.bg.inset,
       boxShadow: `inset 0 -1px 0 ${vars.border.subtle}`,
     }),
+  ]),
+
+  // A raised button on the strip, as wide as its name up to 12.5rem.
+  documentPicker: style([
+    resetStyles.box,
+    layered({
+      ...focusRing,
+      ...transition('background-color'),
+      display: 'inline-flex',
+      flex: 'none',
+      alignItems: 'center',
+      gap: vars.space[1.5],
+      maxWidth: '12.5rem',
+      height: '1.75rem',
+      marginBlockEnd: vars.space[1.5],
+      marginInlineEnd: vars.space[1],
+      paddingInline: `${vars.space[2]} ${vars.space[1]}`,
+      borderRadius: vars.radius.md,
+      background: vars.bg.surface,
+      boxShadow: vars.shadow.lift,
+      color: vars.text.tertiary,
+      cursor: 'pointer',
+      selectors: {
+        ...focusRing.selectors,
+        '&:hover': { background: vars.bg.hover },
+      },
+    }),
+  ]),
+
+  documentPickerTitle: style([
+    resetStyles.box,
+    layered({ ...typography.codeSmall, ...truncate, color: vars.text.primary }),
+  ]),
+
+  documentPickerDetail: style([
+    resetStyles.box,
+    layered({ ...typography.label, ...truncate, flex: 'none', color: vars.text.secondary }),
   ]),
 
   documentScroll: style([

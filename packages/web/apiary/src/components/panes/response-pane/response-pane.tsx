@@ -13,7 +13,7 @@ import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import type { HttpExchange } from '../../../store';
 import { Editor } from '../../bricks/editor/editor';
-import { copyText } from '../copy-text';
+import { useCopy } from '../copy-text';
 import { responseSections, type ResponseSection } from './response-sections';
 import { responsePaneStyles } from './response-pane.css';
 
@@ -100,28 +100,32 @@ const HeadersSection = ({ title, headers }: { title: string; headers: Record<str
   );
 };
 
-const ResponseHeaders = ({ exchange }: { exchange: HttpExchange }) => (
-  <>
-    <HeadersSection title="Response headers" headers={exchange.responseHeaders} />
-    <HeadersSection title="Request headers" headers={exchange.requestHeaders} />
-    <div className={responsePaneStyles.actions}>
-      <ActionLink
-        kind="inline"
-        action={{
-          label: 'Copy as JSON',
-          onClick: () =>
-            copyText(
-              JSON.stringify(
-                { response: exchange.responseHeaders, request: exchange.requestHeaders },
-                null,
-                2,
+const ResponseHeaders = ({ exchange }: { exchange: HttpExchange }) => {
+  const copy = useCopy();
+  return (
+    <>
+      <HeadersSection title="Response headers" headers={exchange.responseHeaders} />
+      <HeadersSection title="Request headers" headers={exchange.requestHeaders} />
+      <div className={responsePaneStyles.actions}>
+        <ActionLink
+          kind="inline"
+          action={{
+            label: 'Copy as JSON',
+            onClick: () =>
+              copy(
+                JSON.stringify(
+                  { response: exchange.responseHeaders, request: exchange.requestHeaders },
+                  null,
+                  2,
+                ),
+                'Copied the headers as JSON',
               ),
-            ),
-        }}
-      />
-    </div>
-  </>
-);
+          }}
+        />
+      </div>
+    </>
+  );
+};
 
 /**
  * The response to the last run. The head holds the views as icon tabs, then the state and timing
@@ -140,6 +144,7 @@ export const ResponsePane = () => {
   const view = chosenView === 'headers' && !exchange ? 'table' : chosenView;
   const tabs = useMemo(() => (exchange ? [...views, headersView] : views), [exchange]);
   const instanceAttr = useInstanceAttr();
+  const copy = useCopy();
 
   const result = useMemo(() => parse(response), [response]);
   const sections = useMemo(() => responseSections(result), [result]);
@@ -195,7 +200,10 @@ export const ResponsePane = () => {
         <div className={responsePaneStyles.actions}>
           <ActionLink
             kind="inline"
-            action={{ label: 'Copy as JSON', onClick: () => copyText(response) }}
+            action={{
+              label: 'Copy as JSON',
+              onClick: () => copy(response, 'Copied the response as JSON'),
+            }}
           />
         </div>
       </>

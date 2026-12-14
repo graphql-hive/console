@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner } from '@graphql-hive/honeycomb-primitives';
+import { Banner, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { FactsBlock } from '../../../components/blocks/facts-block/facts-block';
 import { CompositionNews } from '../../../components/blocks/upgrade-report/composition-news';
 import {
@@ -9,7 +9,6 @@ import {
 } from '../../../components/blocks/upgrade-report/upgrade-report';
 import { UpgradeReportControls } from '../../../components/blocks/upgrade-report/upgrade-report-controls';
 import type { SchemaDiffView } from '../../../components/data/schema-diff/schema-diff';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';

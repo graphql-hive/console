@@ -1,5 +1,6 @@
 export { ApiaryProvider } from './apiary-provider';
 export type { ApiaryProviderProps } from './apiary-provider';
+export type { Notify } from './notify-context';
 export { ApiaryStoreContext, useApiaryStore } from './apiary-store-context';
 export { useAppStore } from './use-app-store';
 // Spread onto a custom brick's root so shortcuts route to its instance.

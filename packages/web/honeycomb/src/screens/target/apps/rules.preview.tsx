@@ -1,11 +1,10 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner } from '@graphql-hive/honeycomb-primitives';
+import { Banner, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import {
   AppRetireRule,
   type AppRetireRuleValue,
 } from '../../../components/blocks/apps/app-retire-rule';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { MarginNote } from '../../../components/layouts/margin-note/margin-note';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageArticle } from '../../../components/layouts/page/page';

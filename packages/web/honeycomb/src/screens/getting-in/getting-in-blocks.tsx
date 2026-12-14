@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { ToastProvider, useToast, type ToastOptions } from '@graphql-hive/honeycomb-primitives';
 import { EntryNoticeBlock } from '../../components/blocks/entry/entry-notice-block';
 import { ResetPasswordBlock } from '../../components/blocks/entry/reset-password-block';
 import { SignInBlock } from '../../components/blocks/entry/sign-in-block';
@@ -8,7 +9,6 @@ import { CreateOrganizationForm } from '../../components/blocks/organization-ent
 import { JoinOrganization } from '../../components/blocks/organization-entry/join-organization';
 import type { OrganizationRequestProps } from '../../components/blocks/organization-entry/organization-request';
 import { OwnershipTransfer } from '../../components/blocks/organization-entry/ownership-transfer';
-import { ToastProvider, useToast, type ToastOptions } from '../../components/floating/toast/toast';
 import {
   createOrganization,
   entryAccount,

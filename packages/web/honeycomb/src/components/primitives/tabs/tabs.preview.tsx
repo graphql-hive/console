@@ -111,6 +111,67 @@ export const Document = createPreview(() => {
   );
 });
 
+// A button before the tabs names the open document and opens a way to find another.
+export const DocumentWithPicker = createPreview(() => {
+  const [open, setOpen] = useState(operations);
+  const [active, setActive] = useState('productPage');
+  const [added, setAdded] = useState(1);
+  const [titles, setTitles] = useState<Record<string, string>>({});
+  const title = (name: string) => titles[name] ?? name;
+
+  const close = (name: string) => {
+    const rest = open.filter(other => other !== name);
+    setOpen(rest);
+    if (name === active) {
+      setActive(rest[0] ?? '');
+    }
+  };
+
+  return (
+    <div className={foundationsStyles.page}>
+      <div className={foundationsStyles.wide}>
+        <Tabs
+          variant="document"
+          picker={{
+            label: 'Find an operation',
+            title: title(active),
+            detail: 'in Storefront',
+            content: view('saved operations'),
+          }}
+          aria-label="Open operations"
+          value={active}
+          onValueChange={value => setActive(value as string)}
+          add={{
+            label: 'New operation',
+            onClick: () => {
+              const name = `untitled${added}`;
+              setAdded(added + 1);
+              setOpen([...open, name]);
+              setActive(name);
+            },
+          }}
+          all={{
+            label: 'All operations',
+            items: open.map(name => ({ label: title(name), onSelect: () => setActive(name) })),
+          }}
+          tabs={open.map(name => ({
+            value: name,
+            label: title(name),
+            unsaved: name === 'checkout' ? { label: 'Unsaved changes' } : undefined,
+            close: { label: `Close ${title(name)}`, onClick: () => close(name) },
+            rename: {
+              label: 'Operation name',
+              value: title(name),
+              onRename: next => setTitles({ ...titles, [name]: next || name }),
+            },
+            content: view(name),
+          }))}
+        />
+      </div>
+    </div>
+  );
+});
+
 export const Icons = createPreview(() => (
   <div className={foundationsStyles.page}>
     <Tabs

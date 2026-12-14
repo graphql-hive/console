@@ -4,6 +4,8 @@ import type { StateStorage } from 'zustand/middleware';
 import type { StoreApi } from 'zustand/vanilla';
 import { createApiaryStore, type AppState, type Transport, type TransportFactory } from '../store';
 import { ApiaryStoreContext } from './apiary-store-context';
+import { NotifyContext, type Notify } from './notify-context';
+import { OwnToasts } from './own-toasts';
 
 type ProviderConfig = {
   endpoint?: string;
@@ -27,6 +29,11 @@ type ProviderConfig = {
 
 export type ApiaryProviderProps = {
   children: ReactNode;
+  /**
+   * Shows the result of an action, such as a copy. Pass the host's own toast so the page has one
+   * stack of toasts. Without it Apiary shows its own.
+   */
+  notify?: Notify;
 } & (
   | ({ store: StoreApi<AppState> } & { [K in keyof ProviderConfig]?: never })
   | ({ store?: never } & ProviderConfig)
@@ -50,6 +57,7 @@ const shallowEqual = (
 export const ApiaryProvider = ({
   children,
   store: providedStore,
+  notify,
   endpoint,
   headers,
   schema,
@@ -119,5 +127,12 @@ export const ApiaryProvider = ({
     void store.getState().connect();
   }, [autoConnect, schema, store, endpoint]);
 
-  return <ApiaryStoreContext.Provider value={store}>{children}</ApiaryStoreContext.Provider>;
+  const content = (
+    <ApiaryStoreContext.Provider value={store}>{children}</ApiaryStoreContext.Provider>
+  );
+  return notify ? (
+    <NotifyContext.Provider value={notify}>{content}</NotifyContext.Provider>
+  ) : (
+    <OwnToasts>{content}</OwnToasts>
+  );
 };

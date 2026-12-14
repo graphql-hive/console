@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import type { IconName } from '@graphql-hive/honeycomb-primitives';
-import type { ToastOptions } from '../components/floating/toast/toast';
+import { type IconName, type ToastOptions } from '@graphql-hive/honeycomb-primitives';
 
 // The wording on these pages is today's, kept as Figma draws it.
 

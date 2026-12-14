@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { SettingsActionBlock } from '../../../components/blocks/settings/settings-action-block';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { toastLabels } from '../../../fixtures/labels';

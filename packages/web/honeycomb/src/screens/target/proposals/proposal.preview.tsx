@@ -1,6 +1,12 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner, SegmentedControl, type MenuItems } from '@graphql-hive/honeycomb-primitives';
+import {
+  Banner,
+  SegmentedControl,
+  ToastProvider,
+  useToast,
+  type MenuItems,
+} from '@graphql-hive/honeycomb-primitives';
 import { BlockMessage } from '../../../components/blocks/block-message/block-message';
 import { Block } from '../../../components/blocks/block/block';
 import { FactsBlock } from '../../../components/blocks/facts-block/facts-block';
@@ -17,7 +23,6 @@ import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
 import { CompositionErrors } from '../../../components/data/composition-errors/composition-errors';
 import { SchemaChanges } from '../../../components/data/schema-changes/schema-changes';
 import { SchemaDiff, type SchemaDiffView } from '../../../components/data/schema-diff/schema-diff';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { StageChangeForm } from '../../../components/forms/stage-change-form/stage-change-form';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import { PageHead } from '../../../components/layouts/page-head/page-head';

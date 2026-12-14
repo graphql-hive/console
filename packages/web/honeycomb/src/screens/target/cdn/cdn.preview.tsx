@@ -1,11 +1,10 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner } from '@graphql-hive/honeycomb-primitives';
+import { Banner, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { BlockSkeleton } from '../../../components/blocks/block/block-skeleton';
 import { CdnConnect } from '../../../components/blocks/cdn/cdn-connect';
 import { CdnFiles } from '../../../components/blocks/cdn/cdn-files';
 import { CdnNote } from '../../../components/blocks/cdn/cdn-note';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';

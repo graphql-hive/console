@@ -1,11 +1,10 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Button, Popover } from '@graphql-hive/honeycomb-primitives';
+import { Button, Popover, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { AuditLogExport } from '../../../components/blocks/audit-log-export/audit-log-export';
 import { AuditLogBlock } from '../../../components/blocks/audit-log/audit-log-block';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
 import { FilterRow } from '../../../components/filters/filter-row/filter-row';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';

@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner } from '@graphql-hive/honeycomb-primitives';
+import { Banner, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { BarsBlock } from '../../../components/blocks/bars-block/bars-block';
 import { LatencyBlock, type LatencyView } from '../../../components/blocks/insights/latency-block';
 import { OperationBlock } from '../../../components/blocks/insights/operation-block';
@@ -10,7 +10,6 @@ import {
   type RequestsView,
 } from '../../../components/blocks/insights/requests-block';
 import { StatsBlock } from '../../../components/blocks/insights/stats-block';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { EmptyState } from '../../../components/layouts/empty-state/empty-state';
 import { Grid } from '../../../components/layouts/grid/grid';
 import { PageHead } from '../../../components/layouts/page-head/page-head';

@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import type { ToastOptions } from '../../../components/floating/toast/toast';
+import type { ToastOptions } from '@graphql-hive/honeycomb-primitives';
 import { PageEntry } from '../../../components/layouts/page/page';
 import { entryToasts, providerSignIn, verifyEmail } from '../../../fixtures/getting-in';
 import { entryBrand } from '../../../fixtures/labels';

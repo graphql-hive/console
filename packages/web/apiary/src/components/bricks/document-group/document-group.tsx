@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { Button, Tabs } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
+import { scope } from '../../../theme/scope';
 import { DocumentPane, type DocumentPaneProps } from '../../panes/document-pane/document-pane';
 import { firstOperationName } from '../operations-list/document-operations';
+import { OperationsList } from '../operations-list/operations-list';
 import { documentGroupStyles } from './document-group.css';
 
 /**
@@ -25,6 +28,7 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
   const renameDocument = useAppStore.use.renameDocument();
 
   const instanceAttr = useInstanceAttr();
+  const [picking, setPicking] = useState(false);
 
   // The entry of the document on screen is only refreshed when another takes its place.
   const titled = documents.map(document => ({
@@ -34,6 +38,9 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
       firstOperationName(document.id === activeId ? activeQuery : document.query) ??
       'Untitled',
   }));
+
+  const active = titled.find(document => document.id === activeId);
+  const collection = pane.save?.collections.find(entry => entry.id === pane.save?.savedIn)?.name;
 
   return (
     <div {...instanceAttr} className={documentGroupStyles.container}>
@@ -52,6 +59,23 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
             onRename: name => renameDocument(id, name),
           },
         }))}
+        // Compose has no panel beside the document, so the way to another operation sits here.
+        picker={
+          pane.compose && active
+            ? {
+                label: 'Find an operation',
+                title: active.title,
+                detail: collection ? `in ${collection}` : undefined,
+                open: picking,
+                onOpenChange: setPicking,
+                content: (
+                  <div {...scope} className={documentGroupStyles.picker}>
+                    <OperationsList onPick={() => setPicking(false)} />
+                  </div>
+                ),
+              }
+            : undefined
+        }
         add={{ label: 'New operation', onClick: openDocument }}
         all={{
           label: 'All operations',

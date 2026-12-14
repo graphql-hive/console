@@ -20,9 +20,10 @@ const OperationsListItem = ({
 
 /**
  * The operations to hand: a search, then the operations written in the open document. Picking one
- * puts the caret in it, which makes it the one Run runs.
+ * puts the caret in it, which makes it the one Run runs. `onPick` is for a host that shows the list
+ * in something that should then close.
  */
-export const OperationsList = () => {
+export const OperationsList = ({ onPick }: { onPick?: () => void }) => {
   const query = useAppStore.use.query();
   const revealAt = useAppStore.use.revealAt();
   const instanceAttr = useInstanceAttr();
@@ -58,7 +59,10 @@ export const OperationsList = () => {
           <OperationsListItem
             key={operation.offset}
             operation={operation}
-            onOpen={() => revealAt(operation.offset)}
+            onOpen={() => {
+              revealAt(operation.offset);
+              onPick?.();
+            }}
           />
         ))
       )}

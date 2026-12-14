@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react';
-import { Text } from '@graphql-hive/honeycomb-primitives';
+import { Text, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import type { DateRangeText } from '../../../components/filters/date-range-menu/date-range-menu';
 import {
   FilterMenu,
@@ -10,7 +10,6 @@ import { FilterPanel } from '../../../components/filters/filter-panel/filter-pan
 import { FilterRow, type FilterChipProps } from '../../../components/filters/filter-row/filter-row';
 import { SaveFilterPanel } from '../../../components/filters/save-filter-panel/save-filter-panel';
 import { SavedFilterList } from '../../../components/filters/saved-filter-list/saved-filter-list';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import {
   clientOptions,

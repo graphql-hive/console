@@ -1,7 +1,12 @@
 import { useState, type ReactElement } from 'react';
 import { parse, print } from 'graphql';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
+import {
+  Banner,
+  SegmentedControl,
+  ToastProvider,
+  useToast,
+} from '@graphql-hive/honeycomb-primitives';
 import { SubgraphPicker } from '../../../components/blocks/history/subgraph-picker';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
 import { NewSubgraphFields } from '../../../components/blocks/proposals/new-subgraph-fields';
@@ -10,7 +15,6 @@ import {
   SchemaEditor,
   type SchemaEditorView,
 } from '../../../components/data/schema-diff/schema-editor';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';

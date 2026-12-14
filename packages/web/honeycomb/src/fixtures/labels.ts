@@ -1,3 +1,4 @@
+import type { ToastLabels } from '@graphql-hive/honeycomb-primitives';
 import type { BarsBlockLabels } from '../components/blocks/bars-block/bars-block';
 import type { DataBlockLabels } from '../components/blocks/block/data-block';
 import type { LatencyBlockLabels } from '../components/blocks/insights/latency-block';
@@ -10,7 +11,6 @@ import type { DateRangeCalendarLabels } from '../components/filters/date-range-c
 import type { DateRangeMenuLabels } from '../components/filters/date-range-menu/date-range-menu';
 import type { FilterRowLabels } from '../components/filters/filter-row/filter-row';
 import type { ShortcutsListLabels } from '../components/floating/shortcuts-list/shortcuts-list';
-import type { ToastLabels } from '../components/floating/toast/toast';
 import type { ActivityPanelLabels } from '../components/navigation/activity-panel/activity-panel';
 import type { CommandMenuLabels } from '../components/navigation/command-menu/command-menu';
 import type { FeedbackFormLabels } from '../components/navigation/feedback-panel/feedback-form';

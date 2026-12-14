@@ -1,12 +1,12 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
 import { SettingsActionBlock } from '../../../components/blocks/settings/settings-action-block';
 import { JoiningBlock } from '../../../components/blocks/single-sign-on/joining-block';
 import { ScimBlock } from '../../../components/blocks/single-sign-on/scim-block';
 import { VerifiedDomainsBlock } from '../../../components/blocks/single-sign-on/verified-domains-block';
 import { Sheet } from '../../../components/floating/sheet/sheet';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { ProviderForm } from '../../../components/forms/provider-form/provider-form';
 import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';

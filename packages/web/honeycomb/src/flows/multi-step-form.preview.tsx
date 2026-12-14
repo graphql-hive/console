@@ -1,7 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
-import { Button } from '@graphql-hive/honeycomb-primitives';
-import { ToastProvider, useToast } from '../components/floating/toast/toast';
+import { Button, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { toastLabels } from '../fixtures/labels';
 import { membership } from '../fixtures/membership';
 import { RoleSheet } from '../screens/organization/membership/membership-state';

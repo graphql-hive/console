@@ -1,10 +1,9 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner, Input, Text } from '@graphql-hive/honeycomb-primitives';
+import { Banner, Input, Text, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { StatsBlock } from '../../../components/blocks/insights/stats-block';
 import { TableBlock } from '../../../components/blocks/table-block/table-block';
 import { Dialog } from '../../../components/floating/dialog/dialog';
-import { ToastProvider, useToast } from '../../../components/floating/toast/toast';
 import { Field } from '../../../components/forms/field/field';
 import { EmptyState } from '../../../components/layouts/empty-state/empty-state';
 import { PageHead } from '../../../components/layouts/page-head/page-head';

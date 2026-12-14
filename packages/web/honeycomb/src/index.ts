@@ -1067,7 +1067,7 @@ export {
   type ToastOptions,
   type ToastProviderProps,
   type ToastTone,
-} from './components/floating/toast/toast';
+} from '@graphql-hive/honeycomb-primitives';
 export { Toggle, type ToggleProps } from '@graphql-hive/honeycomb-primitives';
 export {
   TokenList,

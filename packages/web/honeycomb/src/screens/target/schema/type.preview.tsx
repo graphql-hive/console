@@ -1,6 +1,6 @@
 import { useState, type ComponentPropsWithoutRef, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner } from '@graphql-hive/honeycomb-primitives';
+import { Banner, ToastProvider } from '@graphql-hive/honeycomb-primitives';
 import { Block } from '../../../components/blocks/block/block';
 import { CoordinateUsage } from '../../../components/blocks/schema/coordinate-usage';
 import { FederationTable } from '../../../components/blocks/schema/federation-table';
@@ -11,7 +11,6 @@ import type { TypeIndexView } from '../../../components/blocks/schema/type-index
 import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
 import type { TableSort } from '../../../components/data/table/table';
 import { MenuEmptyState } from '../../../components/floating/menu/menu-panel';
-import { ToastProvider } from '../../../components/floating/toast/toast';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { toastLabels } from '../../../fixtures/labels';
 import { projectOverview } from '../../../fixtures/project-overview';

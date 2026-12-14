@@ -1,6 +1,6 @@
 import { useMemo, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Button } from '@graphql-hive/honeycomb-primitives';
+import { Button, ToastProvider } from '@graphql-hive/honeycomb-primitives';
 // oxlint-disable-next-line no-restricted-imports -- the one preview that runs a router; components never import it
 import {
   createMemoryHistory,
@@ -16,7 +16,6 @@ import {
   useRouter,
   useRouterState,
 } from '@tanstack/react-router';
-import { ToastProvider } from '../components/floating/toast/toast';
 import { NotHere } from '../components/layouts/not-here/not-here';
 import { PageWide } from '../components/layouts/page/page';
 import type { SidebarEntry } from '../components/navigation/sidebar/sidebar';
