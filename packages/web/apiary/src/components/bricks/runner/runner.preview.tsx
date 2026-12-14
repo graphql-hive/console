@@ -29,7 +29,7 @@ const exchange = {
 const answering =
   (outcome: 'data' | 'errors' | 'no response' | 'events'): TransportFactory =>
   () => ({
-    execute: async function* (_request, options): AsyncGenerator<ExecutionResult> {
+    async *execute(_request, options): AsyncGenerator<ExecutionResult> {
       await wait(700, options?.signal);
       if (outcome === 'no response') throw new TypeError('Failed to fetch');
       options?.onExchange?.(exchange);

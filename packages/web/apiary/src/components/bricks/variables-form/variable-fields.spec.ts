@@ -31,7 +31,8 @@ describe('operationVariables', () => {
 
   it('opens an input object into its fields and a list into its items', () => {
     const [order] = read('query ($order: OrderInput!) { __typename }');
-    const fields = (order?.shape as Extract<VariableShape, { kind: 'object' }>).fields();
+    const fields =
+      (order?.shape as Extract<VariableShape, { kind: 'object' }> | undefined)?.fields() ?? [];
     const items = fields[1]?.shape as Extract<VariableShape, { kind: 'list' }>;
 
     expect(fields.map(field => field.name)).toEqual(['cartId', 'items']);

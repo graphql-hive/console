@@ -71,7 +71,7 @@ export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
   }
   const activeTab = asTabType(manualTab ?? activeOpType);
 
-  const { roots, visibleRoots, fieldCounts, getChildren } = useSchemaTree(activeSchema, searchTerm);
+  const { roots, visibleRoots, getChildren } = useSchemaTree(activeSchema, searchTerm);
   const { expanded, toggleExpanded } = useTreeExpansion(activeSchema);
 
   // Registered once for the whole brick, scoped to this instance.
@@ -124,6 +124,7 @@ export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
                 label={labels.search}
                 clearLabel={labels.clearSearch}
                 placeholder={labels.searchPlaceholder}
+                // eslint-disable-next-line jsx-a11y/no-autofocus
                 autoFocus
                 value={searchTerm}
                 onValueChange={setSearchTerm}

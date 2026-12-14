@@ -84,7 +84,7 @@ export const createWebSocketTransport = ({
     options?.signal?.addEventListener('abort', abort);
 
     try {
-      while (true) {
+      for (;;) {
         const next = queue.shift();
         if (next) {
           yield next;

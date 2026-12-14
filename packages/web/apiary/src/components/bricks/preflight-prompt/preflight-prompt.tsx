@@ -51,6 +51,7 @@ export const PreflightPrompt = ({ labels: own }: PreflightPromptProps = {}) => {
             <label className={styles.field}>
               <span className={styles.label}>{title}</span>
               <Input
+                // eslint-disable-next-line jsx-a11y/no-autofocus
                 autoFocus
                 value={value}
                 placeholder={shown?.placeholder}

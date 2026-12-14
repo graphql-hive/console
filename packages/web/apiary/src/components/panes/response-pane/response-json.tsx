@@ -175,6 +175,7 @@ export const ResponseJson = ({ response, result, name, labels: own }: ResponseJs
               view={panel.view}
               store={store}
               placeholder={labels.findInResponse}
+              // eslint-disable-next-line jsx-a11y/no-autofocus
               autoFocus
               withColumn={false}
             />,

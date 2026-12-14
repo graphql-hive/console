@@ -974,7 +974,7 @@ function TargetSettingsLeaf({ at }: { at: At }): ReactElement {
 
 // Lab keeps its own documents and runs, so the route has no loading state of its own.
 function LabLeaf(): ReactElement {
-  return <Lab view="browse" role="editor" endpoint="endpoint" schema="loaded" preflight />;
+  return <Lab view="browse" access="editor" endpoint="endpoint" schema="loaded" preflight />;
 }
 
 function TracesLeaf({ at }: { at: At }): ReactElement {

@@ -133,6 +133,7 @@ export const WithCollectionsAndQueryPlan = createPreview({
 // closes, and Save is on. The other closes at once. Opened from a collection, so the store is made
 // by hand: a seeded document has no collection to belong to.
 const Saved = ({ viewOnly = false }: { viewOnly?: boolean }) => {
+  // eslint-disable-next-line react/hook-use-state
   const [store] = useState(() => {
     const created = createApiaryStore({
       persist: false,

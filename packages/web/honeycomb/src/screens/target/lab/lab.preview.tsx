@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { buildSchema } from 'graphql';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { LabBar, Workspace, type LabView } from '@graphql-hive/apiary/components';
@@ -17,15 +17,17 @@ import { FixtureShell } from '../../fixture-shell';
 export const nav: NavPath = 'Screens/Target/Lab';
 
 const views = ['browse', 'compose', 'classic'] as const;
-const roles = ['editor', 'view only'] as const;
+const accesses = ['editor', 'view only'] as const;
 const endpoints = ['endpoint', 'none, mock only'] as const;
 const schemas = ['loaded', 'none'] as const;
+
+const labSchema = buildSchema(labSdl);
 
 type Props = {
   /** The view the bar opens on. */
   view: LabView;
   /** View only can run saved operations and cannot save or change collections. */
-  role: (typeof roles)[number];
+  access: (typeof accesses)[number];
   /** Without an endpoint Live is off and every run is answered with made-up data. */
   endpoint: (typeof endpoints)[number];
   schema: (typeof schemas)[number];
@@ -41,21 +43,20 @@ type Props = {
  */
 export function Lab({
   view,
-  role,
+  access,
   endpoint,
   schema: published,
   preflight,
   queryPlan,
 }: Props): ReactElement {
-  const schema = useMemo(() => buildSchema(labSdl), []);
-  const viewOnly = role === 'view only';
+  const viewOnly = access === 'view only';
 
   return (
     <ApiaryProvider
       // Nothing is sent from a preview: runs are answered in the browser from the schema.
       connection={{
         endpoint: endpoint === 'endpoint' ? LOCAL_ENDPOINT : '',
-        schema: published === 'loaded' ? schema : undefined,
+        schema: published === 'loaded' ? labSchema : undefined,
       }}
       defaults={{
         query: labQuery,
@@ -101,7 +102,7 @@ export function Lab({
  * Figma's Screens / Target / Lab, on Page / Full: Apiary's LabBar in the layout's bar and its
  * Workspace filling the rest, so the PageToolbar sits at the end of the bar's row as on every
  * other page. Run works: with an endpoint the operation runs in the browser against the schema,
- * and without one Lab answers with made-up data. `view` is the view the bar opens on. `role` set
+ * and without one Lab answers with made-up data. `view` is the view the bar opens on. `access` set
  * to view only takes Save away and says why. `schema` set to none is a target that has published
  * nothing yet.
  */
@@ -109,7 +110,7 @@ export const LabScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     view: { type: 'radio', options: views, default: 'browse' },
-    role: { type: 'radio', options: roles, default: 'editor' },
+    access: { type: 'radio', options: accesses, default: 'editor' },
     endpoint: { type: 'radio', options: endpoints, default: 'endpoint' },
     schema: { type: 'radio', options: schemas, default: 'loaded' },
     preflight: { type: 'boolean', default: true },
@@ -120,7 +121,7 @@ export const LabScreen = createPreview({
 
 const base: Props = {
   view: 'browse',
-  role: 'editor',
+  access: 'editor',
   endpoint: 'endpoint',
   schema: 'loaded',
   preflight: true,
@@ -141,7 +142,7 @@ export const Classic = createPreview({
 /** A role that can run operations and cannot save them: no Save, and a line that says why. */
 export const ViewOnly = createPreview({
   layout: 'fullscreen',
-  render: () => <Lab {...base} role="view only" />,
+  render: () => <Lab {...base} access="view only" />,
 });
 
 /** A target that has published nothing: Compose has no fields to list and says so. */

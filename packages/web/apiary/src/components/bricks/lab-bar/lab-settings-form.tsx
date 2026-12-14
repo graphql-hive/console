@@ -36,9 +36,9 @@ export const LabSettingsForm = ({
     useGetForQueries,
     subscriptionProtocol,
   });
-  const [timeout, setTimeoutText] = useState(String(timeoutSeconds));
-  const seconds = Number(timeout);
-  const timeoutValid = timeout.trim() !== '' && Number.isFinite(seconds) && seconds >= 0;
+  const [timeoutText, setTimeoutText] = useState(String(timeoutSeconds));
+  const seconds = Number(timeoutText);
+  const timeoutValid = timeoutText.trim() !== '' && Number.isFinite(seconds) && seconds >= 0;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -73,7 +73,7 @@ export const LabSettingsForm = ({
         <span className={styles.settingsLabel}>{labels.timeout}</span>
         <Input
           inputMode="numeric"
-          value={timeout}
+          value={timeoutText}
           invalid={!timeoutValid}
           onChange={event => setTimeoutText(event.currentTarget.value)}
         />

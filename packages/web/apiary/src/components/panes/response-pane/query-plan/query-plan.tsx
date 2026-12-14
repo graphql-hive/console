@@ -100,7 +100,6 @@ const QueryPlanItem = ({ item, drawing }: { item: PlanItem; drawing: Drawing }) 
               edgeFetches(child, 'first').includes(drawing.selected));
           return (
             // A plan never reorders, so the place of an item is its identity.
-            // eslint-disable-next-line react/no-array-index-key
             <div key={index} className={styles.sequence}>
               {previous ? (
                 <div className={styles.arrow} data-on-path={onPath ? '' : undefined} />
@@ -122,7 +121,6 @@ const QueryPlanItem = ({ item, drawing }: { item: PlanItem; drawing: Drawing }) 
         </div>
         <div className={styles.parallelItems}>
           {item.items.map((child, index) => (
-            // eslint-disable-next-line react/no-array-index-key
             <QueryPlanItem key={index} item={child} drawing={drawing} />
           ))}
         </div>
@@ -137,7 +135,6 @@ const QueryPlanItem = ({ item, drawing }: { item: PlanItem; drawing: Drawing }) 
         {item.detail ? <span className={styles.overlineDetail}>{item.detail}</span> : null}
       </div>
       {item.sections.map((section, index) => (
-        // eslint-disable-next-line react/no-array-index-key
         <div key={index} className={styles.section}>
           {section.label ? (
             <div className={styles.frameHead}>

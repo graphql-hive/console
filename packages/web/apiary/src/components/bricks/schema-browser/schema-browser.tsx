@@ -139,9 +139,9 @@ export const SchemaBrowser = ({ labels: own }: SchemaBrowserProps = {}) => {
   if (at) {
     const root = roots.find(candidate => candidate.rootOperation === at.rootOperation);
     crumbs.push({ label: root?.name ?? at.rootOperation, path: { ...at, fields: [] } });
-    at.fields.forEach((field, index) => {
+    for (const [index, field] of at.fields.entries()) {
       crumbs.push({ label: field, path: { ...at, fields: at.fields.slice(0, index + 1) } });
-    });
+    }
   }
   // The last crumb names the type on screen, which for a field is not the field's own name.
   const viaCrumb = at !== undefined && at.fields.length > 0;

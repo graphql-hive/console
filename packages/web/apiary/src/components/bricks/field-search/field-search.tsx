@@ -138,6 +138,7 @@ export const FieldSearch = ({ labels: own }: FieldSearchProps = {}) => {
           label={labels.find}
           clearLabel={labels.clear}
           placeholder={labels.find}
+          // eslint-disable-next-line jsx-a11y/no-autofocus
           autoFocus
           value={term}
           onValueChange={next => {

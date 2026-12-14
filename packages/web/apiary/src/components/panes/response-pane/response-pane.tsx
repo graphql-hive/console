@@ -364,7 +364,7 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
     'setPreflightOpen',
   );
 
-  const [chosenView, setView] = useState<View>('table');
+  const [chosenView, setChosenView] = useState<View>('table');
   // A run with no HTTP exchange has no headers to show, so the tab goes and the view falls back.
   // A subscription shows its events first. Without one the Events tab goes, and the view falls back.
   const [pickedWhileSubscribed, setPickedWhileSubscribed] = useState(false);
@@ -377,7 +377,7 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
     preflight !== undefined && (preflight.test || preflight.state === 'failed');
   useEffect(() => {
     if (!bringPreflight) return;
-    setView('preflight');
+    setChosenView('preflight');
     setPickedWhileSubscribed(true);
   }, [bringPreflight, preflight?.test]);
   let view = chosenView;
@@ -561,7 +561,7 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
           tabs={tabs}
           value={view}
           onValueChange={value => {
-            setView(value as View);
+            setChosenView(value as View);
             setPickedWhileSubscribed(true);
           }}
         />

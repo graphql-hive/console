@@ -56,7 +56,6 @@ const Panel = ({
   labels: DocumentPaneLabels;
   children: ReactNode;
 }) => (
-  // eslint-disable-next-line jsx-a11y/no-static-element-interactions
   <div
     {...scope}
     className={wide ? documentPaneStyles.widePanel : documentPaneStyles.panel}
@@ -249,6 +248,7 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
   useShortcut('document.run', run);
 
   const keyLabels = useLabels('shortcuts');
+  // eslint-disable-next-line react/hook-use-state
   const [mac] = useState(isApplePlatform);
   const runKeys = SHORTCUTS['document.run'].combo.map(token => formatToken(token, mac, keyLabels));
 

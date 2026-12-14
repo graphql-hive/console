@@ -65,7 +65,7 @@ const me = { id: 'usr_01', displayName: 'User', fullName: 'User' };
 export const runTransport =
   (result: RunResult): TransportFactory =>
   () => ({
-    execute: async function* (request, options): AsyncGenerator<ExecutionResult> {
+    async *execute(request, options): AsyncGenerator<ExecutionResult> {
       await wait(result === 'slow' ? 60_000 : 900, options?.signal);
       if (result === 'no response') throw new TypeError('Failed to fetch');
       options?.onExchange?.(exchange);

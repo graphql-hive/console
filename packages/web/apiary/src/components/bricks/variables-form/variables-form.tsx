@@ -76,7 +76,7 @@ const rowStripes = (variables: readonly VariableField[], values: unknown, toggle
         walk(field.shape, [...path, field.name], state.isSet, inner);
     } else if (Array.isArray(value)) {
       const item = shape.item();
-      value.forEach((_, index) => walk(item, [...path, index], true, inner));
+      for (const index of value.keys()) walk(item, [...path, index], true, inner);
     }
   };
   const counter = { rows: 0 };
@@ -411,7 +411,6 @@ const VariableNode = ({
               : items.map((_, index) => (
                   <VariableNode
                     // Items have no identity but their place.
-                    // eslint-disable-next-line react/no-array-index-key
                     key={index}
                     context={context}
                     label={context.labels.item(index + 1)}
@@ -456,9 +455,9 @@ export const VariablesForm = ({ focus, labels: own }: VariablesFormProps) => {
     (parsed.value === undefined ||
       (typeof parsed.value === 'object' && !Array.isArray(parsed.value)));
 
-  const [chosen, setMode] = useState<Mode>('form');
+  const [chosenMode, setChosenMode] = useState<Mode>('form');
   // JSON the form cannot read can only be fixed as JSON.
-  const mode = readable ? chosen : 'json';
+  const mode = readable ? chosenMode : 'json';
   const [toggled, setToggled] = useState<Toggled>({});
   const instanceAttr = useInstanceAttr();
 
@@ -541,7 +540,7 @@ export const VariablesForm = ({ focus, labels: own }: VariablesFormProps) => {
           size="sm"
           aria-label={labels.editAs}
           value={mode}
-          onValueChange={next => setMode(next as Mode)}
+          onValueChange={next => setChosenMode(next as Mode)}
           options={[
             { value: 'form', label: labels.form, disabled: !readable },
             { value: 'json', label: labels.json },

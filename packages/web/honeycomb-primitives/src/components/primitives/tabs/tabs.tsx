@@ -151,6 +151,7 @@ function DocumentRenameField({ label, value, onDone }: DocumentRenameFieldProps)
         aria-label={label}
         autoComplete="off"
         spellCheck={false}
+        // eslint-disable-next-line jsx-a11y/no-autofocus
         autoFocus
         value={text}
         onChange={event => setText(event.target.value)}

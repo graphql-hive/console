@@ -742,7 +742,6 @@ function MenuPanelRow({ label, content, disabled, ...row }: Omit<MenuPanelEntry,
         onOpenChange={change}
       >
         {/* Keys typed in the panel would otherwise reach the menu's typeahead. */}
-        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
         <div onKeyDown={event => event.stopPropagation()}>{content}</div>
       </Popover>
     </>

@@ -52,6 +52,7 @@ const Seeded = ({
   queryPlan?: ApiaryData['queryPlan'];
   width?: number;
 }): ReactElement => {
+  // eslint-disable-next-line react/hook-use-state
   const [store] = useState(() => {
     const created = createApiaryStore({ persist: false, data: { queryPlan } });
     created.setState(
