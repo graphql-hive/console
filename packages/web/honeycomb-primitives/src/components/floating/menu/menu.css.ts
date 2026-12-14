@@ -244,6 +244,11 @@ export const menuStyles = {
     layered({ flex: 1, height: '1px', background: vars.border.default }),
   ]),
 
+  headMeta: style([
+    resetStyles.box,
+    layered({ ...typography.help, flex: 'none', color: vars.text.tertiary }),
+  ]),
+
   headAction: style([
     resetStyles.box,
     layered({

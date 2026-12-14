@@ -7,28 +7,31 @@ import {
   useToast,
   type MenuItems,
 } from '@graphql-hive/honeycomb-primitives';
-import { BlockMessage } from '../../../components/blocks/block-message/block-message';
-import { Block } from '../../../components/blocks/block/block';
-import { FactsBlock } from '../../../components/blocks/facts-block/facts-block';
-import { CheckedBefore } from '../../../components/blocks/history/checked-before';
-import { FileChanges } from '../../../components/blocks/history/file-changes';
-import { SubgraphPicker } from '../../../components/blocks/history/subgraph-picker';
-import { VersionSubgraphs } from '../../../components/blocks/history/version-subgraphs';
-import { ProposalChecks } from '../../../components/blocks/proposals/proposal-checks';
+import { BlockMessage } from '../../../../components/blocks/block-message/block-message';
+import { Block } from '../../../../components/blocks/block/block';
+import { FactsBlock } from '../../../../components/blocks/facts-block/facts-block';
+import { CheckedBefore } from '../../../../components/blocks/history/checked-before';
+import { FileChanges } from '../../../../components/blocks/history/file-changes';
+import { SubgraphPicker } from '../../../../components/blocks/history/subgraph-picker';
+import { VersionSubgraphs } from '../../../../components/blocks/history/version-subgraphs';
+import { ProposalChecks } from '../../../../components/blocks/proposals/proposal-checks';
 import {
   ProposalComments,
   type ProposalThread,
-} from '../../../components/blocks/proposals/proposal-comments';
-import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
-import { CompositionErrors } from '../../../components/data/composition-errors/composition-errors';
-import { SchemaChanges } from '../../../components/data/schema-changes/schema-changes';
-import { SchemaDiff, type SchemaDiffView } from '../../../components/data/schema-diff/schema-diff';
-import { StageChangeForm } from '../../../components/forms/stage-change-form/stage-change-form';
-import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
-import { PageHead } from '../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../components/layouts/page/page';
-import { version, versionSubgraphLists } from '../../../fixtures/history';
-import { toastLabels } from '../../../fixtures/labels';
+} from '../../../../components/blocks/proposals/proposal-comments';
+import { StatGroup } from '../../../../components/blocks/stat-group/stat-group';
+import { CompositionErrors } from '../../../../components/data/composition-errors/composition-errors';
+import { SchemaChanges } from '../../../../components/data/schema-changes/schema-changes';
+import {
+  SchemaDiff,
+  type SchemaDiffView,
+} from '../../../../components/data/schema-diff/schema-diff';
+import { StageChangeForm } from '../../../../components/forms/stage-change-form/stage-change-form';
+import { ControlsRow } from '../../../../components/layouts/controls-row/controls-row';
+import { PageHead } from '../../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../../components/layouts/page/page';
+import { version, versionSubgraphLists } from '../../../../fixtures/history';
+import { toastLabels } from '../../../../fixtures/labels';
 import {
   proposal,
   proposalChecks,
@@ -47,11 +50,11 @@ import {
   type ProposalTab,
   type ProposalThreadData,
   type StageStep,
-} from '../../../fixtures/proposals';
-import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+} from '../../../../fixtures/proposals';
+import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
+import { FixtureShell, type FixtureLink } from '../../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/Proposals/Proposal';
+export const nav: NavPath = 'Screens/Target/Schema/Proposals/Proposal';
 
 const sceneNames = Object.keys(proposalScenes) as ProposalSceneName[];
 const states = [...sceneNames, 'view only', 'loading', 'couldn’t load', 'not found'] as const;

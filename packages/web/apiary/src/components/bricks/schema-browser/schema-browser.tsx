@@ -115,16 +115,22 @@ export const SchemaBrowser = ({ readOnly = false }: SchemaBrowserProps) => {
     });
   }
   // The last crumb names the type on screen, which for a field is not the field's own name.
-  const current = at && at.fields.length > 0 ? view?.name : crumbs.pop()?.label;
+  const viaCrumb = at !== undefined && at.fields.length > 0;
+  // The field that led here and the type it returns are this page, so neither is a link.
+  const current = viaCrumb ? view?.name : crumbs.pop()?.label;
 
   return (
     <div {...instanceAttr} className={styles.container}>
       <nav aria-label="Schema path" className={styles.breadcrumb}>
         {crumbs.map((crumb, index) => (
           <Fragment key={index}>
-            <button type="button" className={styles.crumb} onClick={() => setPath(crumb.path)}>
-              {crumb.label}
-            </button>
+            {viaCrumb && index === crumbs.length - 1 ? (
+              <span className={styles.crumbVia}>{crumb.label}</span>
+            ) : (
+              <button type="button" className={styles.crumb} onClick={() => setPath(crumb.path)}>
+                {crumb.label}
+              </button>
+            )}
             <Icon name="caret-right" />
           </Fragment>
         ))}

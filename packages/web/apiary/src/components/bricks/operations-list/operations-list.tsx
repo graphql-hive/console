@@ -1,5 +1,5 @@
-import { useMemo, useState, type ClipboardEvent, type ReactNode } from 'react';
-import { ActionLink, SearchField } from '@graphql-hive/honeycomb-primitives';
+import { useMemo, useState, type ReactNode } from 'react';
+import { ActionLink, MenuSectionHead, SearchField } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import type { RecentRun } from '../../../store';
@@ -69,9 +69,22 @@ const OperationsListItem = ({
   </button>
 );
 
-const OperationsListSection = ({ title, children }: { title: string; children: ReactNode }) => (
+const OperationsListSection = ({
+  title,
+  kind,
+  children,
+}: {
+  title: string;
+  /** What the section is, said at the end of its rule: "collection" or "history". */
+  kind?: string;
+  children: ReactNode;
+}) => (
   <>
-    <div className={styles.section}>{title}</div>
+    <div className={styles.section}>
+      <MenuSectionHead rule meta={kind}>
+        {title}
+      </MenuSectionHead>
+    </div>
     {children}
   </>
 );
@@ -118,17 +131,8 @@ export const OperationsList = ({
     onPick?.();
   };
 
-  // An operation pasted on the panel, not into a field, opens in a tab of its own.
-  const paste = (event: ClipboardEvent) => {
-    if (event.target instanceof HTMLInputElement) return;
-    const text = event.clipboardData.getData('text/plain');
-    if (documentOperations(text).length === 0) return;
-    event.preventDefault();
-    open({ query: text });
-  };
-
   return (
-    <div {...instanceAttr} className={styles.container} onPaste={paste}>
+    <div {...instanceAttr} className={styles.container}>
       <div className={styles.search}>
         <SearchField
           variant="plain"
@@ -168,7 +172,7 @@ export const OperationsList = ({
           </OperationsListSection>
         ) : null}
         {groups.map(collection => (
-          <OperationsListSection key={collection.id} title={collection.name}>
+          <OperationsListSection key={collection.id} title={collection.name} kind="collection">
             {collection.operations.length === 0 ? (
               <div className={styles.message}>Nothing saved here yet.</div>
             ) : (
@@ -191,7 +195,7 @@ export const OperationsList = ({
           </OperationsListSection>
         ))}
         {wanted === '' || runs.length > 0 ? (
-          <OperationsListSection title="Recent runs">
+          <OperationsListSection title="Recent runs" kind="history">
             {runs.length === 0 ? (
               <div className={styles.message}>Nothing has run here yet.</div>
             ) : (
@@ -213,7 +217,7 @@ export const OperationsList = ({
         <span>
           {collectionsReadOnly
             ? 'Collections are read only for your role.'
-            : 'Paste an operation to open it in a new tab.'}
+            : 'Opens an empty operation in a new tab.'}
         </span>
       </div>
     </div>

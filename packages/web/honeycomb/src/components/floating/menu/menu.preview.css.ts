@@ -11,6 +11,14 @@ export const menuPreviewStyles = {
     overflow: 'hidden',
   }),
 
+  form: style({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: vars.space[2],
+    width: '16rem',
+    padding: vars.space[1.5],
+  }),
+
   body: style({
     display: 'flex',
     flexDirection: 'column',

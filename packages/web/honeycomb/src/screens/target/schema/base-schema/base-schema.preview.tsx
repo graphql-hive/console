@@ -2,15 +2,15 @@ import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import type { EditorDiagnostic } from '@graphql-hive/apiary/components';
 import { Banner, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
-import { BaseSchemaEditor } from '../../../components/blocks/schema/base-schema-editor';
-import { MarginNote } from '../../../components/layouts/margin-note/margin-note';
-import { PageHead } from '../../../components/layouts/page-head/page-head';
-import { PageArticle } from '../../../components/layouts/page/page';
-import { baseSchema, baseSchemaSdl } from '../../../fixtures/base-schema';
-import { toastLabels } from '../../../fixtures/labels';
-import { FixtureShell } from '../../fixture-shell';
+import { BaseSchemaEditor } from '../../../../components/blocks/schema/base-schema-editor';
+import { MarginNote } from '../../../../components/layouts/margin-note/margin-note';
+import { PageHead } from '../../../../components/layouts/page-head/page-head';
+import { PageArticle } from '../../../../components/layouts/page/page';
+import { baseSchema, baseSchemaSdl } from '../../../../fixtures/base-schema';
+import { toastLabels } from '../../../../fixtures/labels';
+import { FixtureShell } from '../../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/BaseSchema';
+export const nav: NavPath = 'Screens/Target/Schema/BaseSchema';
 
 const states = [
   'default',

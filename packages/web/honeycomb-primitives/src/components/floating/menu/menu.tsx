@@ -1,4 +1,12 @@
-import { createContext, useContext, useState, type ReactElement, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { space } from '@graphql-hive/design-tokens';
 import { Icon, type IconName } from '../../foundations/icon/icon';
@@ -9,6 +17,7 @@ import { Link, type LinkKind } from '../../primitives/link/link';
 import type { StatusProps } from '../../primitives/status/status';
 import { Tag } from '../../primitives/tag/tag';
 import { ToggleMark } from '../../primitives/toggle/toggle-mark';
+import { Popover } from '../popover/popover';
 import { Tooltip } from '../tooltip/tooltip';
 import { statusStyles } from '../../primitives/status/status.css';
 import { floatingStyles } from '../floating/floating.css';
@@ -16,6 +25,12 @@ import { menuStyles } from './menu.css';
 
 // Whether the menu is being driven by the keyboard. Submenus read it for their own popup.
 const KeyboardContext = createContext(false);
+
+// A panel row keeps the menu open while its panel has the focus, and closes it with the panel.
+const PanelContext = createContext<{ hold: (held: boolean) => void; close: () => void }>({
+  hold: () => undefined,
+  close: () => undefined,
+});
 
 export type MenuProps = {
   /** The element that opens the menu. It must take a ref and spread its props. */
@@ -53,16 +68,41 @@ export function Menu({
 }: MenuProps): ReactElement {
   // Hover and keyboard focus look different, and CSS can't tell them apart on a focused row.
   const [keyboard, setKeyboard] = useState(false);
+  const [own, setOwn] = useState(defaultOpen ?? false);
+  const shown = open ?? own;
+  const held = useRef(false);
+  useEffect(() => {
+    if (!shown) held.current = false;
+  }, [shown]);
+  const change = (next: boolean) => {
+    setOwn(next);
+    onOpenChange?.(next);
+  };
+  // eslint-disable-next-line react/hook-use-state
+  const [panel] = useState(() => ({
+    hold: (next: boolean) => {
+      held.current = next;
+    },
+    close: () => latestChange.current(false),
+  }));
+  const latestChange = useRef(change);
+  useEffect(() => {
+    latestChange.current = change;
+  });
 
   return (
     <BaseMenu.Root
-      open={open}
-      defaultOpen={defaultOpen}
+      open={shown}
       onOpenChange={(next, details) => {
+        // Focus going into a row's panel is not a reason to close; the panel closes the menu.
+        if (!next && held.current && details.reason !== 'escape-key') {
+          details.cancel();
+          return;
+        }
         if (next) {
           setKeyboard('key' in details.event || (details.event as MouseEvent).detail === 0);
         }
-        onOpenChange?.(next);
+        change(next);
       }}
     >
       <BaseMenu.Trigger render={trigger} />
@@ -88,7 +128,9 @@ export function Menu({
             {...(size === 'sm' ? { 'data-size': 'sm' } : {})}
           >
             <KeyboardContext.Provider value={keyboard}>
-              <MenuEntries items={items} />
+              <PanelContext.Provider value={panel}>
+                <MenuEntries items={items} />
+              </PanelContext.Provider>
             </KeyboardContext.Provider>
           </BaseMenu.Popup>
         </BaseMenu.Positioner>
@@ -522,6 +564,8 @@ type HeadProps = {
   count?: ReactNode;
   /** Draws a rule from the label to the end of the row. */
   rule?: boolean;
+  /** A quiet word at the end of the row, after the rule, such as what kind of section it is. */
+  meta?: ReactNode;
   /** An icon-only action at the end of the row. */
   action?: MenuHeadActionProps;
 };
@@ -529,6 +573,7 @@ type HeadProps = {
 function HeadContent({
   count,
   rule,
+  meta,
   children,
 }: Omit<HeadProps, 'action'> & { children: ReactNode }): ReactElement {
   return (
@@ -538,6 +583,7 @@ function HeadContent({
         {count === undefined ? null : <Count>{count}</Count>}
       </span>
       {rule ? <span className={menuStyles.headRule} /> : null}
+      {meta === undefined ? null : <span className={menuStyles.headMeta}>{meta}</span>}
     </>
   );
 }
@@ -548,13 +594,14 @@ export type MenuSectionHeadProps = HeadProps & { children: ReactNode };
 export function MenuSectionHead({
   count,
   rule = false,
+  meta,
   action,
   children,
 }: MenuSectionHeadProps): ReactElement {
   return (
     <div className={menuStyles.sectionHead}>
       <div className={menuStyles.head}>
-        <HeadContent count={count} rule={rule}>
+        <HeadContent count={count} rule={rule} meta={meta}>
           {children}
         </HeadContent>
       </div>
@@ -576,6 +623,7 @@ function MenuGroup({
   label,
   count,
   rule = false,
+  meta,
   action,
   tone = 'plain',
   children,
@@ -585,7 +633,7 @@ function MenuGroup({
       {label ? (
         <div className={menuStyles.sectionHead}>
           <BaseMenu.GroupLabel className={menuStyles.head}>
-            <HeadContent count={count} rule={rule}>
+            <HeadContent count={count} rule={rule} meta={meta}>
               {label}
             </HeadContent>
           </BaseMenu.GroupLabel>
@@ -645,6 +693,62 @@ export type MenuSubmenuEntry = Pick<RowProps, 'icon' | 'subtitle' | 'disabled'> 
   items: MenuItems;
 };
 
+/**
+ * A row that opens a panel beside it, for a short form such as a name and where to save it. The
+ * menu stays open while the panel is; closing the panel closes both.
+ */
+export type MenuPanelEntry = Pick<RowProps, 'icon' | 'subtitle' | 'disabled'> & {
+  type: 'panel';
+  label: string;
+  content: ReactNode;
+};
+
+function MenuPanelRow({ label, content, disabled, ...row }: Omit<MenuPanelEntry, 'type'>) {
+  const anchor = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const menu = useContext(PanelContext);
+  const change = (next: boolean) => {
+    menu.hold(next);
+    setOpen(next);
+    if (!next) menu.close();
+  };
+  return (
+    <>
+      <BaseMenu.Item
+        ref={anchor}
+        {...rowAttributes({})}
+        closeOnClick={false}
+        disabled={disabled}
+        onClick={() => change(true)}
+        {...(open ? { 'data-popup-open': '' } : {})}
+      >
+        <RowContent
+          {...row}
+          end={
+            <span className={menuStyles.trailing}>
+              <Icon name="caret-right" />
+            </span>
+          }
+        >
+          {label}
+        </RowContent>
+      </BaseMenu.Item>
+      <Popover
+        label={label}
+        side="right"
+        align="start"
+        anchor={anchor}
+        open={open}
+        onOpenChange={change}
+      >
+        {/* Keys typed in the panel would otherwise reach the menu's typeahead. */}
+        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
+        <div onKeyDown={event => event.stopPropagation()}>{content}</div>
+      </Popover>
+    </>
+  );
+}
+
 /** A section: an optional heading and its rows. */
 export type MenuGroupEntry = Omit<MenuGroupProps, 'children'> & {
   type: 'group';
@@ -669,6 +773,7 @@ export type MenuEntry =
   | MenuSwitchEntry
   | MenuRadioEntry
   | MenuSubmenuEntry
+  | MenuPanelEntry
   | MenuGroupEntry
   | MenuDividerEntry
   | MenuInfoEntry
@@ -712,6 +817,10 @@ function Entry({ entry }: { entry: MenuEntry }): ReactElement {
           <MenuEntries items={items} />
         </MenuGroup>
       );
+    }
+    case 'panel': {
+      const { type: _, ...rest } = entry;
+      return <MenuPanelRow {...rest} />;
     }
     case 'divider':
       return <MenuDivider />;

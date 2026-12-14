@@ -6,21 +6,21 @@ import {
   useToast,
   type MenuItems,
 } from '@graphql-hive/honeycomb-primitives';
-import { ContractsBlock } from '../../../components/blocks/contracts/contracts-block';
-import { Sheet } from '../../../components/floating/sheet/sheet';
-import { ContractForm } from '../../../components/forms/contract-form/contract-form';
-import { PageHead } from '../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../components/layouts/page/page';
+import { ContractsBlock } from '../../../../components/blocks/contracts/contracts-block';
+import { Sheet } from '../../../../components/floating/sheet/sheet';
+import { ContractForm } from '../../../../components/forms/contract-form/contract-form';
+import { PageHead } from '../../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../../components/layouts/page/page';
 import {
   contractRows,
   contracts,
   schemaTags,
   type ContractData,
-} from '../../../fixtures/contracts';
-import { sheetLabels, toastLabels } from '../../../fixtures/labels';
-import { FixtureShell } from '../../fixture-shell';
+} from '../../../../fixtures/contracts';
+import { sheetLabels, toastLabels } from '../../../../fixtures/labels';
+import { FixtureShell } from '../../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/Contracts';
+export const nav: NavPath = 'Screens/Target/Schema/Contracts';
 
 const states = ['default', 'none yet', 'view only', 'loading', 'couldn’t load'] as const;
 const sheets = ['closed', 'new', 'new, errors', 'edit', 'couldn’t save'] as const;

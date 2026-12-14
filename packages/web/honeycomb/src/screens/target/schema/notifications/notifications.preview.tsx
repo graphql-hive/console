@@ -1,19 +1,19 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
-import { SchemaNotifications } from '../../../components/blocks/notifications/schema-notifications';
-import { SchemaNotificationsForm } from '../../../components/forms/schema-notifications-form/schema-notifications-form';
-import { PageHead } from '../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../components/layouts/page/page';
-import { toastLabels } from '../../../fixtures/labels';
+import { SchemaNotifications } from '../../../../components/blocks/notifications/schema-notifications';
+import { SchemaNotificationsForm } from '../../../../components/forms/schema-notifications-form/schema-notifications-form';
+import { PageHead } from '../../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../../components/layouts/page/page';
+import { toastLabels } from '../../../../fixtures/labels';
 import {
   chosenChannels,
   schemaNotifications,
   usableChannels,
-} from '../../../fixtures/schema-notifications';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+} from '../../../../fixtures/schema-notifications';
+import { FixtureShell, type FixtureLink } from '../../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/SchemaNotifications';
+export const nav: NavPath = 'Screens/Target/Schema/Notifications';
 
 const states = [
   'default',

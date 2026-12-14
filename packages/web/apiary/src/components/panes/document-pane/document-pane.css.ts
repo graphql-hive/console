@@ -90,11 +90,6 @@ export const documentPaneStyles = {
     'document-pane-operation-type',
   ),
 
-  operationTypeLabel: style(
-    { ...typography.bodyDense, color: vars.text.secondary },
-    'document-pane-operation-type-label',
-  ),
-
   editor: style({ flex: 1, minHeight: 0 }, 'document-pane-editor'),
 
   preview: style(
@@ -118,7 +113,13 @@ export const documentPaneStyles = {
   ),
 
   saveForm: style(
-    { display: 'flex', flexDirection: 'column', gap: vars.space[3], width: '18rem' },
+    {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: vars.space[3],
+      width: '18rem',
+      padding: `${vars.space[2]} ${vars.space[1.5]}`,
+    },
     'document-pane-save-form',
   ),
 

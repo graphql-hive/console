@@ -1,15 +1,15 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Banner, CodeBlock } from '@graphql-hive/honeycomb-primitives';
-import { Block } from '../../../components/blocks/block/block';
-import { VersionsBlock } from '../../../components/blocks/history/versions-block';
-import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
-import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
-import { FilterPanel } from '../../../components/filters/filter-panel/filter-panel';
-import type { FilterChipProps } from '../../../components/filters/filter-row/filter-row';
-import { EmptyState } from '../../../components/layouts/empty-state/empty-state';
-import { PageHead } from '../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../components/layouts/page/page';
+import { Block } from '../../../../components/blocks/block/block';
+import { VersionsBlock } from '../../../../components/blocks/history/versions-block';
+import { StatGroup } from '../../../../components/blocks/stat-group/stat-group';
+import { FilterMenu } from '../../../../components/filters/filter-menu/filter-menu';
+import { FilterPanel } from '../../../../components/filters/filter-panel/filter-panel';
+import type { FilterChipProps } from '../../../../components/filters/filter-row/filter-row';
+import { EmptyState } from '../../../../components/layouts/empty-state/empty-state';
+import { PageHead } from '../../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../../components/layouts/page/page';
 import {
   history,
   historyFailedRow,
@@ -19,12 +19,12 @@ import {
   historyRows,
   historySubgraphOptions,
   versionsBlockLabels,
-} from '../../../fixtures/history';
-import { clearLabel, filterRowLabels } from '../../../fixtures/labels';
-import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+} from '../../../../fixtures/history';
+import { clearLabel, filterRowLabels } from '../../../../fixtures/labels';
+import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
+import { FixtureShell, type FixtureLink } from '../../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/History/Versions';
+export const nav: NavPath = 'Screens/Target/Schema/History/Versions';
 
 const states = [
   'default',

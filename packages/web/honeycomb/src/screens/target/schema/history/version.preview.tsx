@@ -1,22 +1,25 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Banner, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
-import { BlockMessage } from '../../../components/blocks/block-message/block-message';
-import { Block } from '../../../components/blocks/block/block';
-import { FactsBlock } from '../../../components/blocks/facts-block/facts-block';
-import { CheckedBefore } from '../../../components/blocks/history/checked-before';
-import { FileChanges } from '../../../components/blocks/history/file-changes';
-import { SubgraphPicker } from '../../../components/blocks/history/subgraph-picker';
-import { VersionSubgraphs } from '../../../components/blocks/history/version-subgraphs';
-import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
-import { CompositionErrors } from '../../../components/data/composition-errors/composition-errors';
-import { SchemaChanges } from '../../../components/data/schema-changes/schema-changes';
-import { SchemaDiff, type SchemaDiffView } from '../../../components/data/schema-diff/schema-diff';
-import { PromoteForm } from '../../../components/forms/promote-form/promote-form';
-import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
-import { PageHead } from '../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../components/layouts/page/page';
-import { CheckGraphMenu } from '../../../components/navigation/check-graph-menu/check-graph-menu';
+import { BlockMessage } from '../../../../components/blocks/block-message/block-message';
+import { Block } from '../../../../components/blocks/block/block';
+import { FactsBlock } from '../../../../components/blocks/facts-block/facts-block';
+import { CheckedBefore } from '../../../../components/blocks/history/checked-before';
+import { FileChanges } from '../../../../components/blocks/history/file-changes';
+import { SubgraphPicker } from '../../../../components/blocks/history/subgraph-picker';
+import { VersionSubgraphs } from '../../../../components/blocks/history/version-subgraphs';
+import { StatGroup } from '../../../../components/blocks/stat-group/stat-group';
+import { CompositionErrors } from '../../../../components/data/composition-errors/composition-errors';
+import { SchemaChanges } from '../../../../components/data/schema-changes/schema-changes';
+import {
+  SchemaDiff,
+  type SchemaDiffView,
+} from '../../../../components/data/schema-diff/schema-diff';
+import { PromoteForm } from '../../../../components/forms/promote-form/promote-form';
+import { ControlsRow } from '../../../../components/layouts/controls-row/controls-row';
+import { PageHead } from '../../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../../components/layouts/page/page';
+import { CheckGraphMenu } from '../../../../components/navigation/check-graph-menu/check-graph-menu';
 import {
   promoteTargets,
   subgraphVersion,
@@ -29,12 +32,12 @@ import {
   type VersionScene,
   type VersionSceneName,
   type VersionTab,
-} from '../../../fixtures/history';
-import { checkGraphMenuLabels } from '../../../fixtures/labels';
-import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+} from '../../../../fixtures/history';
+import { checkGraphMenuLabels } from '../../../../fixtures/labels';
+import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
+import { FixtureShell, type FixtureLink } from '../../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/History/Version';
+export const nav: NavPath = 'Screens/Target/Schema/History/Version';
 
 const sceneNames = Object.keys(versionScenes) as VersionSceneName[];
 const states = [...sceneNames, 'loading', 'couldn’t load', 'not found'] as const;

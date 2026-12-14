@@ -31,7 +31,7 @@ import { isNested, operationVariables } from '../../bricks/variables-form/variab
 import { VariablesForm } from '../../bricks/variables-form/variables-form';
 import { useCopy } from '../copy-text';
 import { curlCommand } from './curl-command';
-import { SaveControl, useSaveDocument, type DocumentSave } from './save-control';
+import { SaveControl, SaveForm, useSaveDocument, type DocumentSave } from './save-control';
 import { documentPaneStyles } from './document-pane.css';
 
 const NARROW_PX = 480;
@@ -107,6 +107,7 @@ export type DocumentPaneProps = {
 
 /**
  * The operation document: a row of controls (Variables, Headers, More and Run) over the editor.
+ * A new document is saved from More, under Save to collection; a saved one gets Save before Run.
  * Variables and headers open from their chips, which show how many are set.
  */
 export const DocumentPane = ({
@@ -255,6 +256,7 @@ export const DocumentPane = ({
   const savedIn = savedCopy?.collectionId;
   const changed = isUnsaved({ query, variables, savedCopy });
   const saveInMore = save !== undefined && savedIn !== undefined && narrow;
+  const [moreOpen, setMoreOpen] = useState(false);
   const saveDocument = useSaveDocument(save);
   const [saving, setSaving] = useState(false);
   const saveTo = (to: { name: string; collectionId: string }) => {
@@ -338,6 +340,8 @@ export const DocumentPane = ({
         <div className={documentPaneStyles.actions}>
           <Menu
             align="end"
+            open={moreOpen}
+            onOpenChange={setMoreOpen}
             trigger={<Button iconOnly variant="ghost" size="sm" icon="dots-three" label="More" />}
             items={[
               saveInMore && {
@@ -345,6 +349,23 @@ export const DocumentPane = ({
                 disabled: !changed,
                 onSelect: () => saveTo({ name: documentName, collectionId: savedIn }),
               },
+              save !== undefined &&
+                savedIn === undefined && {
+                  type: 'panel',
+                  label: 'Save to collection',
+                  disabled: saving,
+                  content: (
+                    <SaveForm
+                      save={save}
+                      name={documentName}
+                      onSave={to => {
+                        setMoreOpen(false);
+                        saveTo(to);
+                      }}
+                      onCancel={() => setMoreOpen(false)}
+                    />
+                  ),
+                },
               {
                 label: 'Copy as cURL',
                 // The in-process endpoint is not an address curl could reach.
@@ -354,14 +375,10 @@ export const DocumentPane = ({
               },
             ]}
           />
-          {save && !saveInMore ? (
+          {save && savedIn !== undefined && !saveInMore ? (
             <SaveControl
-              save={save}
-              name={documentName}
-              savedIn={savedIn}
-              changed={changed}
-              saving={saving}
-              onSave={saveTo}
+              disabled={!changed || saving}
+              onSave={() => saveTo({ name: documentName, collectionId: savedIn })}
             />
           ) : null}
           {running ? (
@@ -384,7 +401,6 @@ export const DocumentPane = ({
       {note ? <div className={documentPaneStyles.note}>{note}</div> : null}
       {composing && query.trim() === '' && rootOptions.length > 1 ? (
         <div className={documentPaneStyles.operationType}>
-          <span className={documentPaneStyles.operationTypeLabel}>Operation type</span>
           <SegmentedControl
             size="sm"
             aria-label="Operation type"

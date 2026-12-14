@@ -147,9 +147,7 @@ export const DocumentWithPicker = createPreview(() => {
         <Tabs
           variant="document"
           picker={{
-            label: 'Find an operation',
-            title: title(active),
-            detail: 'in Storefront',
+            label: 'Operations',
             content: view('saved operations'),
           }}
           aria-label="Open operations"

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Button, Input, Popover, Select } from '@graphql-hive/honeycomb-primitives';
+import { Button, Input, Select } from '@graphql-hive/honeycomb-primitives';
 import { useApiaryStore } from '../../../state';
 import { useNotify } from '../../../state/notify-context';
 import { scope } from '../../../theme/scope';
@@ -66,105 +66,72 @@ export const useSaveDocument = (save: DocumentSave | undefined) => {
 };
 
 type SaveControlProps = {
-  save: DocumentSave;
-  /** The document's name, which a new save starts from. */
-  name: string;
-  /** The id of the collection the document is saved in. Without it, Save asks for one. */
-  savedIn?: string;
-  /** Whether the document differs from what is saved. Save is disabled while it does not. */
-  changed: boolean;
-  /** A save is with the host. Save is disabled until it answers. */
-  saving?: boolean;
-  onSave: (to: SaveTo) => void;
+  /** Nothing has changed since the last save, or a save is with the host. */
+  disabled: boolean;
+  onSave: () => void;
 };
 
-/** Save for a saved document; "Save to collection", which asks for a name and a collection, for a new one. */
-export const SaveControl = ({
-  save,
-  name,
-  savedIn,
-  changed,
-  saving = false,
-  onSave,
-}: SaveControlProps) => {
-  const [open, setOpen] = useState(false);
+/** Save for a document that is already in a collection. A new one is saved from More, with SaveForm. */
+export const SaveControl = ({ disabled, onSave }: SaveControlProps) => (
+  <Button variant="secondary" size="sm" disabled={disabled} onClick={onSave}>
+    Save
+  </Button>
+);
+
+type SaveFormProps = {
+  save: DocumentSave;
+  /** The document's name, which the form starts from. */
+  name: string;
+  onSave: (to: SaveTo) => void;
+  onCancel: () => void;
+};
+
+/** Asks for a name and a collection for a document that is not saved yet. Opens from More. */
+export const SaveForm = ({ save, name, onSave, onCancel }: SaveFormProps) => {
   const [typed, setTyped] = useState<string>();
   const [picked, setPicked] = useState<string>();
-
-  if (savedIn !== undefined) {
-    return (
-      <Button
-        variant="secondary"
-        size="sm"
-        disabled={!changed || saving}
-        onClick={() => onSave({ name, collectionId: savedIn })}
-      >
-        Save
-      </Button>
-    );
-  }
 
   const value = typed ?? name;
   const collection =
     save.collections.find(entry => entry.id === picked) ?? save.collections[0] ?? undefined;
   const ready = value.trim() !== '' && collection !== undefined;
 
-  const change = (next: boolean) => {
-    setOpen(next);
-    if (!next) {
-      setTyped(undefined);
-      setPicked(undefined);
-    }
-  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!ready) return;
     onSave({ name: value.trim(), collectionId: collection.id });
-    change(false);
   };
 
   return (
-    <Popover
-      label="Save to collection"
-      align="end"
-      open={open}
-      onOpenChange={change}
-      trigger={
-        <Button variant="secondary" size="sm">
-          Save to collection
-        </Button>
-      }
-    >
-      <div {...scope}>
-        <form className={styles.saveForm} onSubmit={submit}>
-          <label className={styles.saveField}>
-            <span className={styles.saveLabel}>Name</span>
-            <Input value={value} onChange={event => setTyped(event.currentTarget.value)} />
-          </label>
-          <div className={styles.saveField}>
-            <span className={styles.saveLabel}>Collection</span>
-            {collection ? (
-              <Select
-                aria-label="Collection"
-                value={collection.id}
-                onValueChange={setPicked}
-                options={save.collections.map(entry => ({ value: entry.id, label: entry.name }))}
-              />
-            ) : (
-              <span className={styles.saveNote}>There are no collections yet.</span>
-            )}
-            {save.note ? <span className={styles.saveNote}>{save.note}</span> : null}
-          </div>
-          <div className={styles.saveActions}>
-            <Button variant="ghost" size="sm" type="button" onClick={() => change(false)}>
-              Cancel
-            </Button>
-            <Button variant="primary" size="sm" type="submit" disabled={!ready}>
-              Save
-            </Button>
-          </div>
-        </form>
-      </div>
-    </Popover>
+    <div {...scope}>
+      <form className={styles.saveForm} onSubmit={submit}>
+        <label className={styles.saveField}>
+          <span className={styles.saveLabel}>Name</span>
+          <Input value={value} onChange={event => setTyped(event.currentTarget.value)} />
+        </label>
+        <div className={styles.saveField}>
+          <span className={styles.saveLabel}>Collection</span>
+          {collection ? (
+            <Select
+              aria-label="Collection"
+              value={collection.id}
+              onValueChange={setPicked}
+              options={save.collections.map(entry => ({ value: entry.id, label: entry.name }))}
+            />
+          ) : (
+            <span className={styles.saveNote}>There are no collections yet.</span>
+          )}
+          {save.note ? <span className={styles.saveNote}>{save.note}</span> : null}
+        </div>
+        <div className={styles.saveActions}>
+          <Button variant="ghost" size="sm" type="button" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button variant="primary" size="sm" type="submit" disabled={!ready}>
+            Save
+          </Button>
+        </div>
+      </form>
+    </div>
   );
 };

@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Button, Menu, MenuFooter, MenuSectionHead } from '@graphql-hive/honeycomb-primitives';
+import {
+  Button,
+  Input,
+  Menu,
+  MenuFooter,
+  MenuSectionHead,
+  Select,
+} from '@graphql-hive/honeycomb-primitives';
 import { MenuEmptyState, MenuPanelHead, MenuSkeletonRow } from './menu-panel';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 import { menuPreviewStyles } from './menu.preview.css';
@@ -113,6 +120,7 @@ export const Groups = createPreview(() => (
           label: 'Pinned',
           count: 2,
           rule: true,
+          meta: 'personal',
           action: { icon: 'plus', label: 'New pin group' },
           items: [
             { label: 'production', icon: 'target' },
@@ -177,6 +185,54 @@ function SortMenu() {
     />
   );
 }
+
+function PanelMenu() {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('productPage');
+  const [collection, setCollection] = useState('storefront');
+  return (
+    <Menu
+      open={open}
+      onOpenChange={setOpen}
+      trigger={<Button iconOnly variant="ghost" size="sm" icon="dots-three" label="More" />}
+      items={[
+        {
+          type: 'panel',
+          label: 'Save to collection',
+          content: (
+            <div className={menuPreviewStyles.form}>
+              <Input
+                aria-label="Name"
+                value={name}
+                onChange={event => setName(event.currentTarget.value)}
+              />
+              <Select
+                aria-label="Collection"
+                value={collection}
+                onValueChange={setCollection}
+                options={[
+                  { value: 'storefront', label: 'Storefront' },
+                  { value: 'checkout', label: 'Checkout' },
+                ]}
+              />
+              <Button variant="primary" size="sm" onClick={() => setOpen(false)}>
+                Save
+              </Button>
+            </div>
+          ),
+        },
+        { label: 'Copy as cURL' },
+      ]}
+    />
+  );
+}
+
+// A row that opens a short form beside it. The menu stays open while the form has the focus.
+export const Panel = createPreview(() => (
+  <div className={foundationsStyles.page}>
+    <PanelMenu />
+  </div>
+));
 
 export const Submenus = createPreview(() => (
   <div className={foundationsStyles.page}>

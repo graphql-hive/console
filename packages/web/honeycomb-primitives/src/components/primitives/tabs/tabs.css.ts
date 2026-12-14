@@ -130,7 +130,7 @@ export const tabsStyles = {
     }),
   ]),
 
-  // A raised button on the strip, as wide as its name up to 12.5rem.
+  // A raised button on the strip, as wide as its label up to 12.5rem.
   documentPicker: style([
     resetStyles.box,
     layered({
@@ -159,12 +159,7 @@ export const tabsStyles = {
 
   documentPickerTitle: style([
     resetStyles.box,
-    layered({ ...typography.codeSmall, ...truncate, color: vars.text.primary }),
-  ]),
-
-  documentPickerDetail: style([
-    resetStyles.box,
-    layered({ ...typography.label, ...truncate, flex: 'none', color: vars.text.secondary }),
+    layered({ ...typography.label, ...truncate, color: vars.text.primary }),
   ]),
 
   documentScroll: style([

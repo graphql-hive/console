@@ -1,15 +1,15 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Banner, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
-import { BlockSkeleton } from '../../../components/blocks/block/block-skeleton';
-import { CdnConnect } from '../../../components/blocks/cdn/cdn-connect';
-import { CdnFiles } from '../../../components/blocks/cdn/cdn-files';
-import { CdnNote } from '../../../components/blocks/cdn/cdn-note';
-import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
-import { PageHead } from '../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../components/layouts/page/page';
-import { Stack } from '../../../components/layouts/stack/stack';
-import { DropdownButton } from '../../../components/navigation/dropdown-button/dropdown-button';
+import { BlockSkeleton } from '../../../../components/blocks/block/block-skeleton';
+import { CdnConnect } from '../../../../components/blocks/cdn/cdn-connect';
+import { CdnFiles } from '../../../../components/blocks/cdn/cdn-files';
+import { CdnNote } from '../../../../components/blocks/cdn/cdn-note';
+import { ControlsRow } from '../../../../components/layouts/controls-row/controls-row';
+import { PageHead } from '../../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../../components/layouts/page/page';
+import { Stack } from '../../../../components/layouts/stack/stack';
+import { DropdownButton } from '../../../../components/navigation/dropdown-button/dropdown-button';
 import {
   cdn,
   cdnArtifacts,
@@ -22,12 +22,12 @@ import {
   defaultGraph,
   manifestExample,
   type CdnGateway,
-} from '../../../fixtures/cdn';
-import { toastLabels } from '../../../fixtures/labels';
-import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+} from '../../../../fixtures/cdn';
+import { toastLabels } from '../../../../fixtures/labels';
+import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
+import { FixtureShell, type FixtureLink } from '../../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/CDN';
+export const nav: NavPath = 'Screens/Target/Schema/CDN';
 
 const states = [
   'default',

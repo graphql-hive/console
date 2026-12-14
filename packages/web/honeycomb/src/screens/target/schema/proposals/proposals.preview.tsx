@@ -1,16 +1,16 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Banner } from '@graphql-hive/honeycomb-primitives';
-import { Block } from '../../../components/blocks/block/block';
-import { ProposalsBlock } from '../../../components/blocks/proposals/proposals-block';
-import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
-import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
-import { FilterPanel } from '../../../components/filters/filter-panel/filter-panel';
-import type { FilterChipProps } from '../../../components/filters/filter-row/filter-row';
-import { EmptyState } from '../../../components/layouts/empty-state/empty-state';
-import { PageHead } from '../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../components/layouts/page/page';
-import { filterRowLabels } from '../../../fixtures/labels';
+import { Block } from '../../../../components/blocks/block/block';
+import { ProposalsBlock } from '../../../../components/blocks/proposals/proposals-block';
+import { StatGroup } from '../../../../components/blocks/stat-group/stat-group';
+import { FilterMenu } from '../../../../components/filters/filter-menu/filter-menu';
+import { FilterPanel } from '../../../../components/filters/filter-panel/filter-panel';
+import type { FilterChipProps } from '../../../../components/filters/filter-row/filter-row';
+import { EmptyState } from '../../../../components/layouts/empty-state/empty-state';
+import { PageHead } from '../../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../../components/layouts/page/page';
+import { filterRowLabels } from '../../../../fixtures/labels';
 import {
   activeStages,
   proposalAuthorOptions,
@@ -22,11 +22,11 @@ import {
   proposalStages,
   proposalStageStats,
   stageStatus,
-} from '../../../fixtures/proposals';
-import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+} from '../../../../fixtures/proposals';
+import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
+import { FixtureShell, type FixtureLink } from '../../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/Proposals/Proposals';
+export const nav: NavPath = 'Screens/Target/Schema/Proposals/Proposals';
 
 const states = [
   'default',

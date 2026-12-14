@@ -54,7 +54,7 @@ export const Workspace = ({
         <PreflightPrompt />
         <Resizer
           orientation="horizontal"
-          defaultSizePercent={64}
+          defaultSizePercent={50}
           firstPane={
             <DocumentGroup
               compose

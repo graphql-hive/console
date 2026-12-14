@@ -44,10 +44,10 @@ export const operationsListStyles = {
   ),
 
   section: style(
+    // The head brings a menu row's inset, which is a touch more than a row here has.
     {
-      ...typography.overline,
-      padding: `${vars.space[2]} ${vars.space[2]} ${vars.space[1]}`,
-      color: vars.text.tertiary,
+      paddingBlockStart: vars.space[1],
+      marginInline: `calc(${vars.space[2]} - ${vars.space[2.5]})`,
     },
     'operations-list-section',
   ),

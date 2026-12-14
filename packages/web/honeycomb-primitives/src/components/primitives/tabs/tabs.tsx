@@ -88,12 +88,8 @@ export type TabsProps = Omit<BaseTabs.Root.Props, 'className' | 'style' | 'rende
 };
 
 export type TabsPicker = {
-  /** Names the button and what it opens for assistive technology: "Find an operation". */
+  /** What the button says: "Operations". It does not change with the open document. */
   label: string;
-  /** The open document's name. */
-  title: ReactNode;
-  /** A quiet note after the name, such as the collection it is saved in. */
-  detail?: ReactNode;
   /** What the button opens. */
   content: ReactNode;
   open?: boolean;
@@ -363,12 +359,9 @@ function DocumentTabs({
             open={picker.open}
             onOpenChange={picker.onOpenChange}
             trigger={
-              <button type="button" className={tabsStyles.documentPicker} aria-label={picker.label}>
-                <span className={tabsStyles.documentPickerTitle}>{picker.title}</span>
-                {picker.detail ? (
-                  <span className={tabsStyles.documentPickerDetail}>{picker.detail}</span>
-                ) : null}
-                <Icon name="caret-up-down" size={16} />
+              <button type="button" className={tabsStyles.documentPicker}>
+                <span className={tabsStyles.documentPickerTitle}>{picker.label}</span>
+                <Icon name="caret-down" size={16} />
               </button>
             }
           >

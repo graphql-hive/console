@@ -34,6 +34,11 @@ export const schemaBrowserStyles = {
 
   crumb: style({ ...typography.codeSmall, ...linkButton }, 'schema-browser-crumb'),
 
+  crumbVia: style(
+    { ...typography.codeSmall, color: vars.text.secondary },
+    'schema-browser-crumb-via',
+  ),
+
   crumbCurrent: style(
     { ...typography.codeSmall, color: vars.text.primary },
     'schema-browser-crumb-current',

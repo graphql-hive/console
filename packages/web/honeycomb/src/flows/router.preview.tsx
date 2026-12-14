@@ -62,13 +62,9 @@ import { Report } from '../screens/project/upgrade-report/upgrade-report.preview
 import { Apps } from '../screens/target/apps/apps.preview';
 import { AppDeployment } from '../screens/target/apps/deployment.preview';
 import { AppRules } from '../screens/target/apps/rules.preview';
-import { Cdn } from '../screens/target/cdn/cdn.preview';
 import { Check } from '../screens/target/checks/check.preview';
 import { Checks } from '../screens/target/checks/checks.preview';
 import { CheckRules } from '../screens/target/checks/rules.preview';
-import { Contracts } from '../screens/target/contracts/contracts.preview';
-import { Version as HistoryVersion } from '../screens/target/history/version.preview';
-import { Versions as HistoryVersions } from '../screens/target/history/versions.preview';
 import { InsightsClient } from '../screens/target/insights/client.preview';
 import { InsightsClients } from '../screens/target/insights/clients.preview';
 import type { InsightsHostProps } from '../screens/target/insights/insights';
@@ -77,15 +73,20 @@ import { InsightsOperation } from '../screens/target/insights/operation.preview'
 import { InsightsOperations } from '../screens/target/insights/operations.preview';
 import { InsightsOverview } from '../screens/target/insights/overview.preview';
 import { SavedFilters } from '../screens/target/insights/saved-filters.preview';
+import { Lab } from '../screens/target/lab/lab.preview';
 import { Alert } from '../screens/target/metric-alerts/alert.preview';
 import { AlertHistory } from '../screens/target/metric-alerts/history.preview';
 import { AlertRules } from '../screens/target/metric-alerts/rules.preview';
-import { SchemaNotificationsPage } from '../screens/target/notifications/notifications.preview';
 import { Overview as TargetOverview } from '../screens/target/overview/overview.preview';
-import { EditProposal } from '../screens/target/proposals/edit.preview';
-import { Proposal } from '../screens/target/proposals/proposal.preview';
-import { Proposals } from '../screens/target/proposals/proposals.preview';
+import { Cdn } from '../screens/target/schema/cdn/cdn.preview';
+import { Contracts } from '../screens/target/schema/contracts/contracts.preview';
+import { Version as HistoryVersion } from '../screens/target/schema/history/version.preview';
+import { Versions as HistoryVersions } from '../screens/target/schema/history/versions.preview';
+import { SchemaNotificationsPage } from '../screens/target/schema/notifications/notifications.preview';
 import { Overview as SchemaOverview } from '../screens/target/schema/overview.preview';
+import { EditProposal } from '../screens/target/schema/proposals/edit.preview';
+import { Proposal } from '../screens/target/schema/proposals/proposal.preview';
+import { Proposals } from '../screens/target/schema/proposals/proposals.preview';
 import { Sdl as SchemaSdl } from '../screens/target/schema/sdl.preview';
 import { Type as SchemaType } from '../screens/target/schema/type.preview';
 import { Settings as TargetSettings } from '../screens/target/settings/settings.preview';
@@ -192,6 +193,8 @@ const alertsPages: Record<string, (target: string) => string> = {
 
 const tracesPath = (target: string) => `${projectPath}/targets/${target}/traces`;
 
+const labPath = (target: string) => `${projectPath}/targets/${target}/lab`;
+
 const appsPath = (target: string) => `${projectPath}/targets/${target}/apps`;
 
 // The same for the Apps item.
@@ -226,9 +229,11 @@ const targetLocation = (pathname: string, target: string): Location =>
     )[0] ??
   (pathname.startsWith(tracesPath(target))
     ? { section: 'Traces' }
-    : pathname.startsWith(targetSettingsPath(target))
-      ? { section: 'Settings' }
-      : { section: 'Overview' });
+    : pathname.startsWith(labPath(target))
+      ? { section: 'Lab' }
+      : pathname.startsWith(targetSettingsPath(target))
+        ? { section: 'Settings' }
+        : { section: 'Overview' });
 
 // The Insights range and filters are part of the address:
 // `?from=now-7d&to=now&client=hive-app&operation=AddToCart,CartSummary&field=User.fullName`.
@@ -423,6 +428,9 @@ function TargetLayout(): ReactElement {
     if (entry.label === 'Traces') {
       return { ...entry, ...link(tracesPath(targetId)) };
     }
+    if (entry.label === 'Lab') {
+      return { ...entry, ...link(labPath(targetId)) };
+    }
     if (entry.label === 'Settings') {
       return { ...entry, ...link(targetSettingsPath(targetId)) };
     }
@@ -461,9 +469,11 @@ function TargetLayout(): ReactElement {
               Object.values(targetPages[to.section] ?? {})[0] ??
               (to.section === 'Traces'
                 ? tracesPath
-                : to.section === 'Settings'
-                  ? targetSettingsPath
-                  : targetPath)
+                : to.section === 'Lab'
+                  ? labPath
+                  : to.section === 'Settings'
+                    ? targetSettingsPath
+                    : targetPath)
             )(targetId),
           }),
       }}
@@ -962,6 +972,11 @@ function TargetSettingsLeaf({ at }: { at: At }): ReactElement {
   );
 }
 
+// Lab keeps its own documents and runs, so the route has no loading state of its own.
+function LabLeaf(): ReactElement {
+  return <Lab view="browse" role="editor" endpoint="endpoint" schema="loaded" preflight={false} />;
+}
+
 function TracesLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
   const { targetId = '' } = useParams({ strict: false });
@@ -1432,6 +1447,7 @@ const targetTree = targetRoute.addChildren([
   leaf('/apps/rules', AppRulesLeaf, targetRoute),
   leaf('/apps/$appName/$version', AppDeploymentLeaf, targetRoute),
   leaf('/settings', TargetSettingsLeaf, targetRoute),
+  leaf('/lab', LabLeaf, targetRoute),
   leaf('/traces', TracesLeaf, targetRoute),
   leaf('/traces/$traceId', TraceLeaf, targetRoute),
   leaf('/alerts', AlertHistoryLeaf, targetRoute),

@@ -28,12 +28,17 @@ and screen reader users.
 | `switch`   | A setting that is on or off                                    |
 | `radio`    | A set of `options` where one is picked                         |
 | `submenu`  | Opens another menu beside the row, with its own `items`        |
+| `panel`    | Opens `content` beside the row, for a short form               |
 | `group`    | A section: an optional `label` and its `items`                 |
 | `divider`  | A line between groups                                          |
 | `link`     | Takes you somewhere else instead of doing something here       |
 | `info`     | Only says something, such as who is signed in. Can't be chosen |
 
 The menu stays open after a checkbox, switch or radio row is chosen.
+
+A `group` with a `label` can take `rule`, a line from the label to the end of the row, and `meta`, a
+quiet word after the rule that says what kind of section it is, such as "collection". A
+`MenuSectionHead` takes the same two.
 
 Entries are drawn in the order given and keyed by their place, so keep a row's state (`checked`,
 `value`) in the entry, not in the row.

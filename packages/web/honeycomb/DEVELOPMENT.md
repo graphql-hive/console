@@ -420,7 +420,9 @@ A screen is a foundry preview of a whole page, not a component: the app assemble
 way, so everything worth shipping lives in the pieces a screen lays out.
 
 - Folders and nav follow the Figma page names: `src/screens/<area>/<page>/` is
-  `Screens / <Area> / <Page>`. The areas are Getting in, Organization, Project, Target and User.
+  `Screens / <Area> / <Page>`. The areas are Getting in, Organization, Project, Target and User. A
+  page under another page is a folder under it, as in Figma: `src/screens/target/schema/history/` is
+  `Screens / Target / Schema / History`.
 - Every screen sits on the page layout its Figma frame uses (`PageWide`, `PageArticle`, `PageRail`,
   `PageFull`, `PageFocus`, `PageEntry`), inside `FixtureShell` where the layout has the app's
   chrome. A screen never lays out its own frame, head or bar: the head is a `PageHead`, controls go

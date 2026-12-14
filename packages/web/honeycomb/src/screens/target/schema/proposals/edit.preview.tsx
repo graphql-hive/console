@@ -7,19 +7,19 @@ import {
   ToastProvider,
   useToast,
 } from '@graphql-hive/honeycomb-primitives';
-import { SubgraphPicker } from '../../../components/blocks/history/subgraph-picker';
-import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
-import { NewSubgraphFields } from '../../../components/blocks/proposals/new-subgraph-fields';
-import { ProposalDetails } from '../../../components/blocks/proposals/proposal-details';
+import { SubgraphPicker } from '../../../../components/blocks/history/subgraph-picker';
+import { NoAccessBlock } from '../../../../components/blocks/no-access-block/no-access-block';
+import { NewSubgraphFields } from '../../../../components/blocks/proposals/new-subgraph-fields';
+import { ProposalDetails } from '../../../../components/blocks/proposals/proposal-details';
 import {
   SchemaEditor,
   type SchemaEditorView,
-} from '../../../components/data/schema-diff/schema-editor';
-import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
-import { PageHead } from '../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../components/layouts/page/page';
-import { version, versionSubgraphLists } from '../../../fixtures/history';
-import { toastLabels } from '../../../fixtures/labels';
+} from '../../../../components/data/schema-diff/schema-editor';
+import { ControlsRow } from '../../../../components/layouts/controls-row/controls-row';
+import { PageHead } from '../../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../../components/layouts/page/page';
+import { version, versionSubgraphLists } from '../../../../fixtures/history';
+import { toastLabels } from '../../../../fixtures/labels';
 import {
   newSubgraphDraft,
   proposal,
@@ -27,11 +27,11 @@ import {
   proposalScenes,
   proposalSdl,
   type ProposalSceneName,
-} from '../../../fixtures/proposals';
-import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+} from '../../../../fixtures/proposals';
+import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
+import { FixtureShell, type FixtureLink } from '../../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/Proposals/Edit';
+export const nav: NavPath = 'Screens/Target/Schema/Proposals/Edit';
 
 const modes = ['new', 'edit'] as const;
 const states = [

@@ -81,7 +81,6 @@ export const DocumentGroup = ({ preflight, operations, ...pane }: DocumentGroupP
   });
 
   const active = titled.find(document => document.id === activeId);
-  const collection = pane.save?.collections.find(entry => entry.id === active?.savedIn)?.name;
 
   return (
     <div {...instanceAttr} className={documentGroupStyles.container}>
@@ -158,9 +157,7 @@ export const DocumentGroup = ({ preflight, operations, ...pane }: DocumentGroupP
         picker={
           pane.compose && active
             ? {
-                label: 'Find an operation',
-                title: active.title,
-                detail: collection ? `in ${collection}` : undefined,
+                label: 'Operations',
                 open: picking,
                 onOpenChange: setPicking,
                 content: (
