@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import { TimeSeries, type TimeSeriesProps } from '../../data/time-series/time-series';
-import { BlockMessage } from '../block-message/block-message';
 import {
   DataBlock,
   type DataBlockLabels,
@@ -70,10 +69,10 @@ export function UsageBlock({
           ]}
         />
       }
-      state={state}
+      state={state === 'populated' && note ? 'empty' : state}
       labels={labels}
       skeleton={view === 'month' ? 'stat' : 'chart'}
-      message={note ? <BlockMessage kind="empty">{note}</BlockMessage> : undefined}
+      empty={note ? { text: note } : undefined}
     >
       {view === 'month' && headline ? (
         <PlanUsage {...headline}>{chart ? <TimeSeries {...chart} /> : null}</PlanUsage>

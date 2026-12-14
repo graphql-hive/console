@@ -316,7 +316,7 @@ export const upgradeReport = {
     docs: 'Read the docs',
   },
   failed: {
-    title: 'Couldn’t run the report',
+    title: 'Couldn’t run the report.',
     message:
       'This error was reported automatically to our technical support team. Error ID: 3f9c21ab',
     retry: 'Retry',

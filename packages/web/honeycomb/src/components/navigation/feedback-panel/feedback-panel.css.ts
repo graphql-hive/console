@@ -44,19 +44,6 @@ export const feedbackPanelStyles = {
 
   kind: style([resetStyles.box, layered({ display: 'flex' })]),
 
-  context: style([
-    resetStyles.box,
-    layered({
-      ...typography.bodyDense,
-      display: 'flex',
-      alignItems: 'center',
-      alignSelf: 'start',
-      gap: vars.space[2],
-      color: vars.text.secondary,
-      cursor: 'pointer',
-    }),
-  ]),
-
   actions: style([
     resetStyles.box,
     layered({ display: 'flex', alignItems: 'center', gap: vars.space[3] }),

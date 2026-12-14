@@ -1,7 +1,9 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Button, Link, Status, type LinkAction } from '@graphql-hive/honeycomb-primitives';
-import { Block, type BlockProps } from '../block/block';
+import { Button, Link, type LinkAction } from '@graphql-hive/honeycomb-primitives';
+import { type BlockProps } from '../block/block';
+import { SettingsBlock } from './settings-block';
 import { githubChecksBlockStyles as styles } from './github-checks-block.css';
+import { settingsBlockStyles } from './settings-block.css';
 
 export type GitHubChecksBlockLabels = {
   /** The block's name: "GitHub checks". */
@@ -60,43 +62,45 @@ export function GitHubChecksBlock({
 }: GitHubChecksBlockProps): ReactElement {
   const offers = state === 'connected' || state === 'loading';
   return (
-    <Block {...style} label={labels.title}>
-      <div className={styles.content}>
-        {state === 'on' ? <Status tone="success">{labels.on}</Status> : null}
-        <p className={styles.text}>
-          {state === 'on'
-            ? labels.onDescription
-            : state === 'not-connected'
-              ? labels.notConnected
-              : labels.description}
-        </p>
-        {state === 'on' ? <p className={styles.name}>{names.after}</p> : null}
-        {offers || state === 'view-only' ? (
-          <dl className={styles.names}>
-            <dt className={styles.cell}>{labels.now}</dt>
-            <dd className={styles.cell}>{names.now}</dd>
-            <dt className={styles.cell}>{labels.after}</dt>
-            <dd className={styles.cell}>{names.after}</dd>
-          </dl>
-        ) : null}
-        {offers || state === 'not-connected' ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={state !== 'connected' || busy}
-            onClick={onUse}
-          >
-            {labels.use}
-          </Button>
-        ) : null}
-        {offers ? <p className={styles.text}>{labels.note}</p> : null}
-        {state === 'view-only' ? <p className={styles.text}>{labels.viewOnly}</p> : null}
-        {state === 'not-connected' && link ? (
-          <Link href={link.href} render={link.render} onClick={link.onClick}>
-            {link.label}
-          </Link>
-        ) : null}
-      </div>
-    </Block>
+    <SettingsBlock
+      {...style}
+      label={labels.title}
+      status={state === 'on' ? { tone: 'success', label: labels.on } : undefined}
+      description={
+        state === 'on'
+          ? labels.onDescription
+          : state === 'not-connected'
+            ? labels.notConnected
+            : labels.description
+      }
+      align="start"
+    >
+      {state === 'on' ? <p className={styles.name}>{names.after}</p> : null}
+      {offers || state === 'view-only' ? (
+        <dl className={styles.names}>
+          <dt className={styles.cell}>{labels.now}</dt>
+          <dd className={styles.cell}>{names.now}</dd>
+          <dt className={styles.cell}>{labels.after}</dt>
+          <dd className={styles.cell}>{names.after}</dd>
+        </dl>
+      ) : null}
+      {offers || state === 'not-connected' ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={state !== 'connected' || busy}
+          onClick={onUse}
+        >
+          {labels.use}
+        </Button>
+      ) : null}
+      {offers ? <p className={settingsBlockStyles.text}>{labels.note}</p> : null}
+      {state === 'view-only' ? <p className={settingsBlockStyles.text}>{labels.viewOnly}</p> : null}
+      {state === 'not-connected' && link ? (
+        <Link href={link.href} render={link.render} onClick={link.onClick}>
+          {link.label}
+        </Link>
+      ) : null}
+    </SettingsBlock>
   );
 }

@@ -1,7 +1,4 @@
-import { useId } from 'react';
-import { Checkbox } from '@base-ui/react/checkbox';
-import { Radio } from '@base-ui/react/radio';
-import { RadioGroup } from '@base-ui/react/radio-group';
+import { LabeledCheckbox, RadioGroup } from '@graphql-hive/honeycomb-primitives';
 import { ShortcutKeys } from '../../../../keyboard/shortcut-keys';
 import { useLabels } from '../../../../labels/use-labels';
 import { useAppStore } from '../../../../state';
@@ -42,10 +39,6 @@ export const SettingsContent = ({ showInsertion = true, labels: own }: SettingsC
     'showFieldTypes',
     'setShowFieldTypes',
   );
-  // Associates the label with the control explicitly, so the pairing survives
-  // the extra markup the shortcut chip needs and two panels never share an id.
-  const showTypesId = useId();
-
   return (
     <div className={settingsContentStyles.container}>
       {showInsertion && (
@@ -57,38 +50,25 @@ export const SettingsContent = ({ showInsertion = true, labels: own }: SettingsC
             <ShortcutKeys shortcut="schema-tree.toggle-insertion-mode" />
           </div>
           <RadioGroup
-            className={settingsContentStyles.group}
+            aria-label={labels.insertion}
+            options={options}
             value={mode}
-            onValueChange={value => setMode(value)}
-          >
-            {options.map(option => (
-              <label key={option.value} className={settingsContentStyles.option}>
-                <Radio.Root className={settingsContentStyles.radio} value={option.value}>
-                  <Radio.Indicator className={settingsContentStyles.indicator} />
-                </Radio.Root>
-                {option.label}
-              </label>
-            ))}
-          </RadioGroup>
+            onValueChange={setMode}
+          />
 
           <span className={settingsContentStyles.divider} />
         </>
       )}
 
       <div className={settingsContentStyles.title}>{labels.display}</div>
-      <div className={settingsContentStyles.group}>
-        <label className={settingsContentStyles.shortcutOption} htmlFor={showTypesId}>
-          <Checkbox.Root
-            id={showTypesId}
-            className={settingsContentStyles.checkbox}
-            checked={showFieldTypes}
-            onCheckedChange={setShowFieldTypes}
-          >
-            <Checkbox.Indicator className={settingsContentStyles.checkIndicator} />
-          </Checkbox.Root>
-          <span className={settingsContentStyles.optionText}>{labels.showReturnTypes}</span>
-          <ShortcutKeys shortcut="schema-tree.toggle-field-types" />
-        </label>
+      <div className={settingsContentStyles.titleRow}>
+        <LabeledCheckbox
+          density="dense"
+          label={labels.showReturnTypes}
+          checked={showFieldTypes}
+          onCheckedChange={setShowFieldTypes}
+        />
+        <ShortcutKeys shortcut="schema-tree.toggle-field-types" />
       </div>
     </div>
   );

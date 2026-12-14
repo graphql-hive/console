@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { SettingRow } from '@graphql-hive/honeycomb-primitives';
-import { Block, type BlockProps } from '../block/block';
+import { type BlockProps } from '../block/block';
+import { SettingsBlock } from '../settings/settings-block';
 import { profileStyles } from './profile.css';
 
 export type Preference = {
@@ -64,22 +65,19 @@ export function PreferencesBlock({
 }: PreferencesBlockProps): ReactElement {
   const loading = state === 'loading';
   return (
-    <Block {...style} label={labels.title}>
-      <div className={profileStyles.content} aria-busy={loading || undefined}>
-        <p className={profileStyles.text}>{labels.description}</p>
-        <div className={profileStyles.rows}>
-          {preferences.map(preference => (
-            // Figma draws no loading state: switches that can't be changed are a stand-in.
-            <PreferencesBlockItem
-              key={preference.id}
-              {...preference}
-              on={loading ? false : preference.on}
-              disabled={loading || preference.disabled}
-              onChange={onPreferenceChange}
-            />
-          ))}
-        </div>
+    <SettingsBlock {...style} label={labels.title} description={labels.description} busy={loading}>
+      <div className={profileStyles.rows}>
+        {preferences.map(preference => (
+          // Figma draws no loading state: switches that can't be changed are a stand-in.
+          <PreferencesBlockItem
+            key={preference.id}
+            {...preference}
+            on={loading ? false : preference.on}
+            disabled={loading || preference.disabled}
+            onChange={onPreferenceChange}
+          />
+        ))}
       </div>
-    </Block>
+    </SettingsBlock>
   );
 }

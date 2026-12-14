@@ -63,7 +63,7 @@ function Index({ state, view: startView }: Values) {
         error={
           state === 'couldn’t load'
             ? {
-                title: 'Couldn’t load the types',
+                title: 'Couldn’t load the types.',
                 description:
                   'This error was reported automatically to our technical support team. Error ID: 3f9c21ab',
                 action: { label: 'Retry', onClick: () => undefined },

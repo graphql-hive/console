@@ -1,16 +1,10 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
-import {
-  Table,
-  type TableColumn,
-  type TableStatus,
-  type TableTextTone,
-} from '../../data/table/table';
-import { FilterRow, type FilterRowProps } from '../../filters/filter-row/filter-row';
-import { ControlsRow } from '../../layouts/controls-row/controls-row';
+import { type TableColumn, type TableStatus, type TableTextTone } from '../../data/table/table';
+import { type FilterRowProps } from '../../filters/filter-row/filter-row';
 import type { BlockMessageProps } from '../block-message/block-message';
-import { Block, type BlockProps } from '../block/block';
-import { proposalsStyles as styles } from './proposals.css';
+import { type BlockProps } from '../block/block';
+import { PageTableBlock } from '../page-table-block/page-table-block';
 
 export type ProposalRow = {
   id: string;
@@ -126,33 +120,20 @@ export function ProposalsBlock({
   variant = 'panel',
   ...style
 }: ProposalsBlockProps): ReactElement {
-  const loading = state === 'loading';
   return (
-    <div className={styles.proposals}>
-      {filter ? <ControlsRow leading={<FilterRow {...filter} />} /> : null}
-      <Block {...style} variant={variant} label={labels.title}>
-        <Table
-          label={labels.title}
-          density="comfortable"
-          columns={columns(labels.columns)}
-          rows={proposals}
-          rowKey={row => row.id}
-          rowHref={row => row.href}
-          rowRender={row => row.render}
-          loading={loading ? 6 : undefined}
-          empty={empty}
-          footer={
-            loading || proposals.length === 0 || (!showing && !onLoadMore)
-              ? undefined
-              : {
-                  text: showing,
-                  action: onLoadMore
-                    ? { label: labels.loadMore, onClick: onLoadMore, disabled: loadingMore }
-                    : undefined,
-                }
-          }
-        />
-      </Block>
-    </div>
+    <PageTableBlock
+      {...style}
+      variant={variant}
+      state={state}
+      label={labels.title}
+      columns={columns(labels.columns)}
+      rows={proposals}
+      filter={filter}
+      showing={showing}
+      onLoadMore={onLoadMore}
+      loadingMore={loadingMore}
+      empty={empty}
+      labels={labels}
+    />
   );
 }

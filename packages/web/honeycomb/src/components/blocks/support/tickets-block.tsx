@@ -1,17 +1,12 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { Banner } from '@graphql-hive/honeycomb-primitives';
-import {
-  Table,
-  type TableColumn,
-  type TableStatus,
-  type TableTextTone,
-} from '../../data/table/table';
-import { FilterRow, type FilterRowProps } from '../../filters/filter-row/filter-row';
-import { ControlsRow } from '../../layouts/controls-row/controls-row';
+import { type TableColumn, type TableStatus, type TableTextTone } from '../../data/table/table';
+import { type FilterRowProps } from '../../filters/filter-row/filter-row';
 import { EmptyState } from '../../layouts/empty-state/empty-state';
 import { BlockMessage } from '../block-message/block-message';
 import { Block, type BlockProps } from '../block/block';
+import { PageTableBlock } from '../page-table-block/page-table-block';
 import { supportStyles as styles } from './support.css';
 
 export type TicketRow = {
@@ -176,25 +171,19 @@ export function TicketsBlock({
       </Block>
     );
   }
-  // Figma draws no Load more in progress: a disabled button is a stand-in.
-  const more = onLoadMore
-    ? { label: labels.loadMore, onClick: onLoadMore, disabled: loadingMore }
-    : undefined;
   return (
-    <div className={styles.tickets}>
-      {filter ? <ControlsRow leading={<FilterRow {...filter} />} /> : null}
-      <Block variant="panel" {...style} label={labels.title} count={count}>
-        <Table
-          label={labels.title}
-          density="comfortable"
-          columns={columns(labels.columns)}
-          rows={tickets}
-          rowKey={row => row.id}
-          rowHref={row => row.href}
-          rowRender={row => row.render}
-          footer={showing || more ? { text: showing, action: more } : undefined}
-        />
-      </Block>
-    </div>
+    <PageTableBlock
+      variant="panel"
+      {...style}
+      label={labels.title}
+      count={count}
+      columns={columns(labels.columns)}
+      rows={tickets}
+      filter={filter}
+      showing={showing}
+      onLoadMore={onLoadMore}
+      loadingMore={loadingMore}
+      labels={labels}
+    />
   );
 }

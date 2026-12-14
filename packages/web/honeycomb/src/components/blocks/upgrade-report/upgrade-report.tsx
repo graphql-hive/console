@@ -11,8 +11,8 @@ import {
 } from '../../data/composition-errors/composition-errors';
 import { SchemaChanges, type SchemaChange } from '../../data/schema-changes/schema-changes';
 import { SchemaDiff, type SchemaDiffProps } from '../../data/schema-diff/schema-diff';
-import { MenuEmptyState } from '../../floating/menu/menu-panel';
 import { EmptyState, type EmptyStateProps } from '../../layouts/empty-state/empty-state';
+import { BlockMessage } from '../block-message/block-message';
 import { Block } from '../block/block';
 import { upgradeReportStyles as styles } from './upgrade-report.css';
 
@@ -153,13 +153,9 @@ export function UpgradeReport({
   }
   if (state === 'failed') {
     return (
-      <MenuEmptyState
-        icon="warning"
-        title={failed.title}
-        action={{ label: failed.retry, onClick: onRetry }}
-      >
-        {failed.message}
-      </MenuEmptyState>
+      <BlockMessage kind="error" action={{ label: failed.retry, onClick: onRetry }}>
+        {failed.title} {failed.message}
+      </BlockMessage>
     );
   }
   if (state === 'running') {

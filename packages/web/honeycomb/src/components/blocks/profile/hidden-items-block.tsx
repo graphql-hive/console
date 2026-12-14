@@ -3,6 +3,7 @@ import { SettingRow, type ButtonAction } from '@graphql-hive/honeycomb-primitive
 import { listStyles } from '@graphql-hive/honeycomb-primitives/styles/list.css';
 import { Block, type BlockProps } from '../block/block';
 import { BlockSkeleton } from '../block/block-skeleton';
+import { SettingsBlock } from '../settings/settings-block';
 import { profileStyles } from './profile.css';
 
 export type HiddenItem = {
@@ -59,19 +60,16 @@ export function HiddenItemsBlock({
   }
   return (
     // Figma draws no loading state: the block's skeleton under the description is a stand-in.
-    <Block {...style} label={labels.title}>
-      <div className={profileStyles.content}>
-        <p className={profileStyles.text}>{labels.description}</p>
-        {state === 'loading' ? (
-          <BlockSkeleton kind="rows" />
-        ) : (
-          <ul className={listStyles.list}>
-            {items.map(item => (
-              <HiddenItemsBlockItem key={item.id} {...item} />
-            ))}
-          </ul>
-        )}
-      </div>
-    </Block>
+    <SettingsBlock {...style} label={labels.title} description={labels.description}>
+      {state === 'loading' ? (
+        <BlockSkeleton kind="rows" />
+      ) : (
+        <ul className={listStyles.list}>
+          {items.map(item => (
+            <HiddenItemsBlockItem key={item.id} {...item} />
+          ))}
+        </ul>
+      )}
+    </SettingsBlock>
   );
 }

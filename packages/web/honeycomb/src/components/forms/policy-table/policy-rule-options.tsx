@@ -1,6 +1,12 @@
 import { useId, useState, type ReactElement } from 'react';
 import { JsonEditor, type JsonSchema } from '@graphql-hive/apiary/components';
-import { Checkbox, Field, Input, SegmentedControl, Tag } from '@graphql-hive/honeycomb-primitives';
+import {
+  Field,
+  Input,
+  LabeledCheckbox,
+  SegmentedControl,
+  Tag,
+} from '@graphql-hive/honeycomb-primitives';
 import { policyTableStyles as styles } from './policy-table.css';
 
 /** One option of a rule. Each kind is one control, named by the option. */
@@ -59,10 +65,12 @@ function CheckOption({
   onCheckedChange: (checked: boolean) => void;
 }): ReactElement {
   return (
-    <label className={styles.check}>
-      <Checkbox checked={checked} disabled={disabled} onCheckedChange={onCheckedChange} />
-      <span className={styles.checkName}>{name}</span>
-    </label>
+    <LabeledCheckbox
+      label={<span className={styles.checkName}>{name}</span>}
+      checked={checked}
+      disabled={disabled}
+      onCheckedChange={onCheckedChange}
+    />
   );
 }
 

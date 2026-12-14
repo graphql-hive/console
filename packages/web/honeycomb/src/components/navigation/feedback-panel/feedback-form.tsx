@@ -1,15 +1,8 @@
-import {
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type MutableRefObject,
-  type ReactElement,
-} from 'react';
+import { useLayoutEffect, useRef, useState, type MutableRefObject, type ReactElement } from 'react';
 import {
   Button,
-  Checkbox,
   Field,
+  LabeledCheckbox,
   Link,
   SegmentedControl,
   Textarea,
@@ -96,7 +89,6 @@ export function FeedbackForm({
   const [message, setMessage] = useState('');
   const [include, setInclude] = useState(true);
   const sending = status === 'sending';
-  const contextLabel = useId();
   const ownMessage = useRef<HTMLElement | null>(null);
   const sendMore = useRef<HTMLElement>(null);
   const was = useRef(status);
@@ -186,15 +178,13 @@ export function FeedbackForm({
           }}
         />
       </Field>
-      <label className={feedbackPanelStyles.context}>
-        <Checkbox
-          checked={include}
-          disabled={sending}
-          aria-labelledby={contextLabel}
-          onCheckedChange={next => setInclude(next)}
-        />
-        <span id={contextLabel}>{labels.includePage}</span>
-      </label>
+      <LabeledCheckbox
+        density="dense"
+        label={labels.includePage}
+        checked={include}
+        disabled={sending}
+        onCheckedChange={next => setInclude(next)}
+      />
       <div className={feedbackPanelStyles.actions}>
         <Button
           type="submit"

@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Field, Select, SettingRow, type SelectOption } from '@graphql-hive/honeycomb-primitives';
-import { Block, type BlockProps } from '../block/block';
+import { type BlockProps } from '../block/block';
+import { SettingsBlock } from '../settings/settings-block';
 import { singleSignOnStyles as styles } from './single-sign-on.css';
 
 export type JoiningRule = {
@@ -65,23 +66,20 @@ export function JoiningBlock({
   ...style
 }: JoiningBlockProps): ReactElement {
   return (
-    <Block {...style} label={labels.title}>
-      <div className={styles.content}>
-        <p className={styles.text}>{labels.description}</p>
-        {rules.map(rule => (
-          <JoiningBlockItem key={rule.id} {...rule} onChange={onRuleChange} />
-        ))}
-        <div className={styles.role}>
-          <Field label={defaultRole.label} help={defaultRole.help}>
-            <Select
-              aria-label={defaultRole.label}
-              value={defaultRole.value}
-              onValueChange={defaultRole.onValueChange}
-              options={defaultRole.options}
-            />
-          </Field>
-        </div>
+    <SettingsBlock {...style} label={labels.title} description={labels.description}>
+      {rules.map(rule => (
+        <JoiningBlockItem key={rule.id} {...rule} onChange={onRuleChange} />
+      ))}
+      <div className={styles.role}>
+        <Field label={defaultRole.label} help={defaultRole.help}>
+          <Select
+            aria-label={defaultRole.label}
+            value={defaultRole.value}
+            onValueChange={defaultRole.onValueChange}
+            options={defaultRole.options}
+          />
+        </Field>
       </div>
-    </Block>
+    </SettingsBlock>
   );
 }

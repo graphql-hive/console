@@ -5,7 +5,6 @@ import {
   type SearchFieldProps,
 } from '@graphql-hive/honeycomb-primitives';
 import { Table, type TableProps } from '../../data/table/table';
-import { BlockMessage } from '../block-message/block-message';
 import {
   DataBlock,
   type DataBlockLabels,
@@ -91,24 +90,20 @@ export function TableBlock<Row>({
       onRetry={onRetry}
       label={labels.title}
       count={count}
-      state={state === 'none' || inTable ? 'populated' : state}
+      state={inTable ? 'populated' : state === 'none' ? 'empty' : state}
       labels={labels}
       description={labels.description}
       footer={link}
-      message={
-        state === 'none' && labels.none !== undefined ? (
-          <BlockMessage
-            kind="empty"
-            icon={false}
-            action={
-              onEditFilter && labels.editFilter
-                ? { label: labels.editFilter, onClick: onEditFilter }
-                : undefined
+      empty={
+        labels.none === undefined
+          ? undefined
+          : {
+              text: labels.none,
+              action:
+                onEditFilter && labels.editFilter
+                  ? { label: labels.editFilter, onClick: onEditFilter }
+                  : undefined,
             }
-          >
-            {labels.none}
-          </BlockMessage>
-        ) : undefined
       }
     >
       {search ? (

@@ -1,6 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Button, Field, Input } from '@graphql-hive/honeycomb-primitives';
-import { Block, type BlockProps } from '../block/block';
+import { type BlockProps } from '../block/block';
+import { SettingsBlock } from './settings-block';
+import { settingsBlockStyles } from './settings-block.css';
 import { slugBlockStyles } from './slug-block.css';
 
 export type SlugBlockLabels = {
@@ -42,40 +44,37 @@ export function SlugBlock({
   const viewOnly = state === 'view-only';
   const loading = state === 'loading';
   return (
-    <Block {...style} label={labels.title}>
-      <div className={slugBlockStyles.content}>
-        <p className={slugBlockStyles.text}>{labels.description}</p>
-        <form
-          className={slugBlockStyles.form}
-          onSubmit={event => {
-            event.preventDefault();
-            onSave();
-          }}
-        >
-          <div className={slugBlockStyles.field}>
-            {/* Figma draws no rejected slug: the Field's error line is a stand-in. */}
-            <Field label={labels.field} error={viewOnly || loading ? undefined : error}>
-              <Input
-                value={loading ? '' : value}
-                onChange={event => onValueChange(event.currentTarget.value)}
-                readOnly={viewOnly}
-                disabled={loading}
-                spellCheck={false}
-                autoComplete="off"
-              />
-            </Field>
-          </div>
-          {viewOnly ? null : (
-            <span className={slugBlockStyles.save}>
-              {/* Figma draws no saving state: a disabled Save is a stand-in. */}
-              <Button type="submit" variant="secondary" size="sm" disabled={loading || saving}>
-                {labels.save}
-              </Button>
-            </span>
-          )}
-        </form>
-        {viewOnly ? <p className={slugBlockStyles.text}>{labels.viewOnly}</p> : null}
-      </div>
-    </Block>
+    <SettingsBlock {...style} label={labels.title} description={labels.description}>
+      <form
+        className={slugBlockStyles.form}
+        onSubmit={event => {
+          event.preventDefault();
+          onSave();
+        }}
+      >
+        <div className={slugBlockStyles.field}>
+          {/* Figma draws no rejected slug: the Field's error line is a stand-in. */}
+          <Field label={labels.field} error={viewOnly || loading ? undefined : error}>
+            <Input
+              value={loading ? '' : value}
+              onChange={event => onValueChange(event.currentTarget.value)}
+              readOnly={viewOnly}
+              disabled={loading}
+              spellCheck={false}
+              autoComplete="off"
+            />
+          </Field>
+        </div>
+        {viewOnly ? null : (
+          <span className={slugBlockStyles.save}>
+            {/* Figma draws no saving state: a disabled Save is a stand-in. */}
+            <Button type="submit" variant="secondary" size="sm" disabled={loading || saving}>
+              {labels.save}
+            </Button>
+          </span>
+        )}
+      </form>
+      {viewOnly ? <p className={settingsBlockStyles.text}>{labels.viewOnly}</p> : null}
+    </SettingsBlock>
   );
 }

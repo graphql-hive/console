@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { BlockMessage } from '../block-message/block-message';
+import { BlockMessage, type BlockMessageProps } from '../block-message/block-message';
 import { Block, type BlockProps, type BlockStyleLabels } from './block';
 
 /**
@@ -25,7 +25,10 @@ export type DataBlockOptions = Pick<BlockProps, 'variant' | 'onVariantChange'> &
 
 export type DataBlockProps = Omit<BlockProps, 'loading' | 'styleLabels'> &
   DataBlockOptions & {
-    state: DataBlockState;
+    /** `empty` shows `empty`'s sentence in place of the content: there is nothing to show yet. */
+    state: DataBlockState | 'empty';
+    /** What `empty` says, with one way forward, such as Edit filter. */
+    empty?: { text: ReactNode; action?: BlockMessageProps['action'] };
     /** Stands in for the content, for a state of the block's own. It drops the footer too. */
     message?: ReactNode;
     labels: DataBlockLabels;
@@ -37,8 +40,9 @@ export type DataBlockProps = Omit<BlockProps, 'loading' | 'styleLabels'> &
  * choice behind the pencil.
  */
 export function DataBlock({
-  state,
-  message,
+  state: given,
+  empty,
+  message: own,
   labels,
   onRetry,
   footer,
@@ -49,6 +53,15 @@ export function DataBlock({
   onVariantChange,
   ...block
 }: DataBlockProps): ReactElement {
+  const state = given === 'empty' ? 'populated' : given;
+  const message =
+    given === 'empty' && empty ? (
+      <BlockMessage kind="empty" action={empty.action}>
+        {empty.text}
+      </BlockMessage>
+    ) : (
+      own
+    );
   if (state === 'no-access') {
     // Only the name stays: the counts, controls and filters would say something about the data.
     return (

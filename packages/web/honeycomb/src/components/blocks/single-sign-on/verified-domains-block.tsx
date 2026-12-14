@@ -1,7 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Button, SettingRow, type ButtonAction } from '@graphql-hive/honeycomb-primitives';
 import { Table, type TableColumn, type TableStatus } from '../../data/table/table';
-import { Block, type BlockProps } from '../block/block';
+import { type BlockProps } from '../block/block';
+import { SettingsBlock } from '../settings/settings-block';
 import { singleSignOnStyles as styles } from './single-sign-on.css';
 
 export type VerifiedDomain = {
@@ -58,31 +59,28 @@ export function VerifiedDomainsBlock({
   ...style
 }: VerifiedDomainsBlockProps): ReactElement {
   return (
-    <Block {...style} label={labels.title}>
-      <div className={styles.content}>
-        <p className={styles.text}>{labels.description}</p>
-        {/* Figma draws no list without domains: the table is left out. */}
-        {domains.length > 0 ? (
-          <Table
-            label={labels.title}
-            density="comfortable"
-            columns={columns(labels.columns)}
-            rows={domains}
-            rowKey={row => row.id}
-          />
-        ) : null}
-        <span className={styles.start}>
-          <Button variant="secondary" size="sm" onClick={onAdd}>
-            {labels.add}
-          </Button>
-        </span>
-        <SettingRow
-          title={labels.require.title}
-          description={labels.require.description}
-          checked={required}
-          onCheckedChange={onRequiredChange}
+    <SettingsBlock {...style} label={labels.title} description={labels.description}>
+      {/* Figma draws no list without domains: the table is left out. */}
+      {domains.length > 0 ? (
+        <Table
+          label={labels.title}
+          density="comfortable"
+          columns={columns(labels.columns)}
+          rows={domains}
+          rowKey={row => row.id}
         />
-      </div>
-    </Block>
+      ) : null}
+      <span className={styles.start}>
+        <Button variant="secondary" size="sm" onClick={onAdd}>
+          {labels.add}
+        </Button>
+      </span>
+      <SettingRow
+        title={labels.require.title}
+        description={labels.require.description}
+        checked={required}
+        onCheckedChange={onRequiredChange}
+      />
+    </SettingsBlock>
   );
 }

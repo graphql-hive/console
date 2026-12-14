@@ -396,7 +396,7 @@ export const schemaOverview = {
   },
   failed: {
     title: 'Couldn’t load the overview',
-    typesTitle: 'Couldn’t load the types',
+    typesTitle: 'Couldn’t load the types.',
     text: 'This error was reported automatically to our technical support team. Error ID: 3f9c21ab',
     retry: 'Retry',
   },

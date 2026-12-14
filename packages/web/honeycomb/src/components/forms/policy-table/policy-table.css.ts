@@ -29,7 +29,6 @@ export const policyTableStyles = {
     gridTemplateRows: 'repeat(4, auto)',
     gap: `${vars.space[2]} ${vars.space[12]}`,
   }),
-  check: box({ display: 'flex', alignItems: 'center', gap: vars.space[2], cursor: 'pointer' }),
   checkName: box({ ...typography.codeSmall, color: vars.text.primary }),
 
   named: box({

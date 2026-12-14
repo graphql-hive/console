@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Checkbox, Field, Input } from '@graphql-hive/honeycomb-primitives';
+import { Field, Input, LabeledCheckbox } from '@graphql-hive/honeycomb-primitives';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { Form } from '../form/form';
 import { TagsField, type TagsFieldProps } from '../tags-field/tags-field';
@@ -95,14 +95,12 @@ export function ContractForm({
           </Field>
           <TagsField {...included} suggestions={tags} readOnly={busy} labels={tagLabels} />
           <TagsField {...excluded} suggestions={tags} readOnly={busy} labels={tagLabels} />
-          <label className={styles.check}>
-            <Checkbox
-              checked={removeUnreachable.checked}
-              disabled={busy}
-              onCheckedChange={checked => removeUnreachable.onCheckedChange(checked)}
-            />
-            {removeUnreachable.label}
-          </label>
+          <LabeledCheckbox
+            label={removeUnreachable.label}
+            checked={removeUnreachable.checked}
+            disabled={busy}
+            onCheckedChange={checked => removeUnreachable.onCheckedChange(checked)}
+          />
         </div>
       </Scroller>
     </Form>

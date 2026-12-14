@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Link, type ButtonAction, type StatusProps } from '@graphql-hive/honeycomb-primitives';
 import { Table, type TableColumn } from '../../data/table/table';
-import { BlockMessage } from '../block-message/block-message';
 import {
   DataBlock,
   type DataBlockLabels,
@@ -109,10 +108,10 @@ export function InvoicesBlock({
       variant={variant}
       label={labels.title}
       count={state === 'populated' && !none ? count : undefined}
-      state={state}
+      state={state === 'populated' && none && empty ? 'empty' : state}
       labels={labels}
       skeleton="rows"
-      message={none && empty ? <BlockMessage kind="empty">{empty}</BlockMessage> : undefined}
+      empty={empty ? { text: empty } : undefined}
     >
       <Table
         label={labels.title}

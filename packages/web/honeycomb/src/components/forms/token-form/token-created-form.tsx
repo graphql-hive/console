@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Checkbox, Field, Input } from '@graphql-hive/honeycomb-primitives';
+import { Field, Input, LabeledCheckbox } from '@graphql-hive/honeycomb-primitives';
 import { Form } from '../form/form';
-import { tokenFormStyles as styles } from './token-form.css';
 
 export type TokenCreatedFormProps = {
   /** Leave both out where the dialog around the form already says them. */
@@ -50,10 +49,11 @@ export function TokenCreatedForm({
       <Field label={token.label}>
         <Input readOnly value={token.value} />
       </Field>
-      <label className={styles.acknowledge}>
-        <Checkbox checked={copied} onCheckedChange={next => onCopiedChange(next)} />
-        {labels.acknowledge}
-      </label>
+      <LabeledCheckbox
+        label={labels.acknowledge}
+        checked={copied}
+        onCheckedChange={next => onCopiedChange(next)}
+      />
     </Form>
   );
 }

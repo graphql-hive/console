@@ -156,7 +156,7 @@ export const channelsBlockLabels: ChannelsBlockLabels = {
     docs: 'How channels work',
   },
   error: {
-    title: 'Couldn’t load channels',
+    title: 'Couldn’t load channels.',
     body: channelsText.channel.errorBody,
     retry: 'Retry',
   },

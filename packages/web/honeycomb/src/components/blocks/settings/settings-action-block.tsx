@@ -3,12 +3,13 @@ import {
   Button,
   Field,
   Input,
-  Status,
   type ButtonAction,
   type StatusProps,
 } from '@graphql-hive/honeycomb-primitives';
-import { Block, type BlockProps } from '../block/block';
+import { type BlockProps } from '../block/block';
+import { SettingsBlock } from './settings-block';
 import { settingsActionBlockStyles } from './settings-action-block.css';
+import { settingsBlockStyles } from './settings-block.css';
 
 export type SettingsActionBlockProps = Pick<
   BlockProps,
@@ -40,27 +41,23 @@ export function SettingsActionBlock({
   ...style
 }: SettingsActionBlockProps): ReactElement {
   return (
-    <Block {...style} label={label}>
-      <div className={settingsActionBlockStyles.content}>
-        {status ? <Status tone={status.tone}>{status.label}</Status> : null}
-        <p className={settingsActionBlockStyles.text}>{description}</p>
-        {fields?.map(field => (
-          <div key={field.label} className={settingsActionBlockStyles.field}>
-            <Field label={field.label}>
-              <Input readOnly value={field.value} />
-            </Field>
-          </div>
-        ))}
-        {actions?.length ? (
-          <div className={settingsActionBlockStyles.actions}>
-            {actions.map(({ label: actionLabel, variant = 'secondary', ...action }, index) => (
-              <Button key={index} size="sm" variant={variant} {...action}>
-                {actionLabel}
-              </Button>
-            ))}
-          </div>
-        ) : null}
-      </div>
-    </Block>
+    <SettingsBlock {...style} label={label} status={status} description={description} align="start">
+      {fields?.map(field => (
+        <div key={field.label} className={settingsActionBlockStyles.field}>
+          <Field label={field.label}>
+            <Input readOnly value={field.value} />
+          </Field>
+        </div>
+      ))}
+      {actions?.length ? (
+        <div className={settingsBlockStyles.actions}>
+          {actions.map(({ label: actionLabel, variant = 'secondary', ...action }, index) => (
+            <Button key={index} size="sm" variant={variant} {...action}>
+              {actionLabel}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+    </SettingsBlock>
   );
 }

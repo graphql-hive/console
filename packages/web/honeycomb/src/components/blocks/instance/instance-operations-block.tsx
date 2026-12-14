@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
 import { TimeSeries, type TimeSeriesProps } from '../../data/time-series/time-series';
-import { BlockMessage } from '../block-message/block-message';
 import {
   DataBlock,
   type DataBlockLabels,
@@ -41,16 +40,10 @@ export function InstanceOperationsBlock({
       variant={variant}
       label={labels.title}
       meta={state === 'loading' ? undefined : period}
-      state={state === 'no-data' ? 'populated' : state}
+      state={noData && (state === 'populated' || state === 'no-data') ? 'empty' : state}
       labels={labels}
       skeleton="chart"
-      message={
-        noData ? (
-          <BlockMessage kind="empty" icon={false}>
-            {labels.noData}
-          </BlockMessage>
-        ) : undefined
-      }
+      empty={{ text: labels.noData }}
     >
       {chart ? <TimeSeries {...chart} /> : null}
     </DataBlock>

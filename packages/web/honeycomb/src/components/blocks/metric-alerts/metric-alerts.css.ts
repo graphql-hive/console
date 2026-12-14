@@ -111,33 +111,6 @@ export const metricAlertsStyles = {
     }),
   ]),
 
-  options: style([
-    resetStyles.box,
-    layered({
-      display: 'flex',
-      flexDirection: 'column',
-      alignSelf: 'stretch',
-      gap: vars.space[3],
-      margin: 0,
-      padding: 0,
-      listStyle: 'none',
-    }),
-  ]),
-
-  option: style([
-    resetStyles.box,
-    layered({
-      display: 'flex',
-      alignItems: 'center',
-      gap: vars.space[2],
-      color: vars.text.primary,
-      cursor: 'pointer',
-      ...typography.bodyDense,
-    }),
-  ]),
-
-  optionKind: style([resetStyles.box, layered({ color: vars.text.secondary, ...typography.help })]),
-
   pickerNote: style([
     resetStyles.box,
     layered({ margin: 0, color: vars.text.secondary, ...typography.help }),

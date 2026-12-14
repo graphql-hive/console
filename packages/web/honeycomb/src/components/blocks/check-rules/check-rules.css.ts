@@ -29,18 +29,6 @@ export const checkRulesStyles = {
   wide: style([resetStyles.box, layered({ width: '18.75rem', maxWidth: '100%' })]),
 
   boxes: row(vars.space[5]),
-  box: style([
-    resetStyles.box,
-    layered({
-      ...typography.body,
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: vars.space[2],
-      color: vars.text.primary,
-      cursor: 'pointer',
-      selectors: { '&[data-disabled]': { cursor: 'default', color: vars.text.secondary } },
-    }),
-  ]),
   types: style([
     resetStyles.box,
     layered({

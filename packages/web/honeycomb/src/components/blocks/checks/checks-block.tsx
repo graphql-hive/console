@@ -1,16 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
-import {
-  Banner,
-  SegmentedControl,
-  type SegmentedControlProps,
-} from '@graphql-hive/honeycomb-primitives';
-import { Table, type TableColumn, type TableStatus } from '../../data/table/table';
-import { FilterRow, type FilterRowProps } from '../../filters/filter-row/filter-row';
-import { ControlsRow } from '../../layouts/controls-row/controls-row';
+import { type SegmentedControlProps } from '@graphql-hive/honeycomb-primitives';
+import { type TableColumn, type TableStatus } from '../../data/table/table';
+import { type FilterRowProps } from '../../filters/filter-row/filter-row';
 import type { BlockMessageProps } from '../block-message/block-message';
-import { Block, type BlockProps } from '../block/block';
-import { checksStyles as styles } from './checks.css';
+import { type BlockProps } from '../block/block';
+import { PageTableBlock } from '../page-table-block/page-table-block';
 
 export type CheckRow = {
   id: string;
@@ -149,54 +144,23 @@ export function ChecksBlock({
   variant = 'panel',
   ...style
 }: ChecksBlockProps): ReactElement {
-  if (state === 'error') {
-    return (
-      <Banner tone="danger" action={{ label: labels.retry, onClick: onRetry }}>
-        {labels.error}
-      </Banner>
-    );
-  }
-  const loading = state === 'loading';
   return (
-    <div className={styles.checks}>
-      {filter || quickFilter ? (
-        <ControlsRow
-          leading={filter ? <FilterRow {...filter} /> : undefined}
-          trailing={
-            quickFilter ? (
-              <SegmentedControl
-                aria-label={quickFilter.label}
-                value={quickFilter.value}
-                onValueChange={quickFilter.onValueChange}
-                options={quickFilter.options}
-              />
-            ) : undefined
-          }
-        />
-      ) : null}
-      <Block {...style} variant={variant} label={labels.title}>
-        <Table
-          label={labels.title}
-          density="comfortable"
-          columns={columns(labels.columns)}
-          rows={checks}
-          rowKey={row => row.id}
-          rowHref={row => row.href}
-          rowRender={row => row.render}
-          loading={loading ? 8 : undefined}
-          empty={empty}
-          footer={
-            loading || checks.length === 0 || (!showing && !onLoadMore)
-              ? undefined
-              : {
-                  text: showing,
-                  action: onLoadMore
-                    ? { label: labels.loadMore, onClick: onLoadMore, disabled: loadingMore }
-                    : undefined,
-                }
-          }
-        />
-      </Block>
-    </div>
+    <PageTableBlock
+      {...style}
+      variant={variant}
+      state={state}
+      label={labels.title}
+      columns={columns(labels.columns)}
+      rows={checks}
+      filter={filter}
+      quickFilter={quickFilter}
+      showing={showing}
+      onLoadMore={onLoadMore}
+      loadingMore={loadingMore}
+      loadingRows={8}
+      empty={empty}
+      onRetry={onRetry}
+      labels={labels}
+    />
   );
 }

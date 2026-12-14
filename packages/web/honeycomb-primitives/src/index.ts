@@ -16,6 +16,7 @@ export * from './components/primitives/button/button';
 export * from './components/primitives/card/card';
 export * from './components/primitives/checkbox/checkbox-mark';
 export * from './components/primitives/checkbox/checkbox';
+export * from './components/primitives/checkbox/labeled-checkbox';
 export * from './components/primitives/code-block/code-block';
 export * from './components/primitives/copy-button/copy-button';
 export * from './components/primitives/copy-button/use-copied';

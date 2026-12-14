@@ -7,7 +7,6 @@ import {
   type SegmentedControlProps,
 } from '@graphql-hive/honeycomb-primitives';
 import { Bars, type BarsProps } from '../../data/bars/bars';
-import { BlockMessage } from '../block-message/block-message';
 import {
   DataBlock,
   type DataBlockLabels,
@@ -61,17 +60,11 @@ export function BarsBlock({
       variant={variant}
       label={labels.title}
       count={count}
-      state={state === 'empty' ? 'populated' : state}
+      state={state}
       labels={labels}
       description={labels.description}
       footer={link}
-      message={
-        state === 'empty' ? (
-          <BlockMessage kind="empty" icon={false}>
-            {labels.empty}
-          </BlockMessage>
-        ) : undefined
-      }
+      empty={{ text: labels.empty }}
       control={grouping ? <SegmentedControl size="sm" {...grouping} /> : undefined}
     >
       <Bars items={items} />

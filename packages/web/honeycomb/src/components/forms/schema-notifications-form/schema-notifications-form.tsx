@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Checkbox, Link, type LinkAction } from '@graphql-hive/honeycomb-primitives';
+import { CheckboxList, Link, type LinkAction } from '@graphql-hive/honeycomb-primitives';
 import { Form } from '../form/form';
 import { schemaNotificationsFormStyles as styles } from './schema-notifications-form.css';
 
@@ -35,28 +35,6 @@ export type SchemaNotificationsFormProps = {
     close: string;
   };
 };
-
-function ChannelOption({
-  channel,
-  checked,
-  disabled,
-  onCheckedChange,
-}: {
-  channel: SchemaNotificationsChannel;
-  checked: boolean;
-  disabled: boolean;
-  onCheckedChange: (checked: boolean) => void;
-}): ReactElement {
-  return (
-    <li>
-      <label className={styles.channel}>
-        <Checkbox checked={checked} disabled={disabled} onCheckedChange={onCheckedChange} />
-        {channel.name}
-        {channel.note ? <span className={styles.note}>{channel.note}</span> : null}
-      </label>
-    </li>
-  );
-}
 
 /**
  * Figma's SchemaNotificationsForm, under Choose channels: ticks the channels that hear about a
@@ -95,21 +73,17 @@ export function SchemaNotificationsForm({
       }}
     >
       {none ? null : (
-        <ul className={styles.channels}>
-          {channels.map(channel => (
-            <ChannelOption
-              key={channel.id}
-              channel={channel}
-              checked={value.includes(channel.id)}
-              disabled={busy}
-              onCheckedChange={checked =>
-                onValueChange(
-                  checked ? [...value, channel.id] : value.filter(other => other !== channel.id),
-                )
-              }
-            />
-          ))}
-        </ul>
+        <CheckboxList
+          density="dense"
+          options={channels.map(channel => ({
+            value: channel.id,
+            label: channel.name,
+            detail: channel.note,
+          }))}
+          value={value}
+          onValueChange={onValueChange}
+          disabled={busy}
+        />
       )}
       <span className={styles.link}>
         <Link kind="internal" {...linkProps}>

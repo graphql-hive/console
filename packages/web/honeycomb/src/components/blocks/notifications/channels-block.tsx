@@ -1,8 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { Table, type TableColumn, type TableStatus } from '../../data/table/table';
-import { MenuEmptyState } from '../../floating/menu/menu-panel';
 import { EmptyState } from '../../layouts/empty-state/empty-state';
+import { BlockMessage } from '../block-message/block-message';
 import { Block, type BlockProps } from '../block/block';
 import { NoAccessBlock } from '../no-access-block/no-access-block';
 
@@ -141,13 +141,9 @@ export function ChannelsBlock({
   }
   if (state === 'error') {
     return (
-      <MenuEmptyState
-        icon="warning"
-        title={labels.error.title}
-        action={{ label: labels.error.retry, onClick: onRetry }}
-      >
-        {labels.error.body}
-      </MenuEmptyState>
+      <BlockMessage kind="error" action={{ label: labels.error.retry, onClick: onRetry }}>
+        {labels.error.title} {labels.error.body}
+      </BlockMessage>
     );
   }
   if (state === 'no-access') {

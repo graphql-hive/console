@@ -1,8 +1,9 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Button, type ButtonAction } from '@graphql-hive/honeycomb-primitives';
 import { Table, type TableColumn } from '../../data/table/table';
-import { Block, type BlockProps } from '../block/block';
-import { settingsActionBlockStyles as styles } from './settings-action-block.css';
+import { type BlockProps } from '../block/block';
+import { SettingsBlock } from './settings-block';
+import { settingsBlockStyles } from './settings-block.css';
 
 export type RegistryToken = {
   id: string;
@@ -75,30 +76,27 @@ export function RegistryTokensBlock({
     },
   ];
   return (
-    <Block {...block} label={labels.title}>
-      <div className={styles.content}>
-        <p className={styles.text}>{labels.description}</p>
-        <Table
-          label={labels.title}
-          density="comfortable"
-          columns={columns}
-          rows={tokens}
-          rowKey={row => row.id}
-        />
-        {action ? (
-          <div className={styles.actions}>
-            <Button
-              size="sm"
-              variant={action.variant ?? 'secondary'}
-              icon={action.icon}
-              disabled={action.disabled}
-              onClick={action.onClick}
-            >
-              {action.label}
-            </Button>
-          </div>
-        ) : null}
-      </div>
-    </Block>
+    <SettingsBlock {...block} label={labels.title} description={labels.description} align="start">
+      <Table
+        label={labels.title}
+        density="comfortable"
+        columns={columns}
+        rows={tokens}
+        rowKey={row => row.id}
+      />
+      {action ? (
+        <div className={settingsBlockStyles.actions}>
+          <Button
+            size="sm"
+            variant={action.variant ?? 'secondary'}
+            icon={action.icon}
+            disabled={action.disabled}
+            onClick={action.onClick}
+          >
+            {action.label}
+          </Button>
+        </div>
+      ) : null}
+    </SettingsBlock>
   );
 }

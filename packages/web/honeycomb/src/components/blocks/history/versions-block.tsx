@@ -1,11 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
-import { Banner, CodeLabel } from '@graphql-hive/honeycomb-primitives';
-import { Table, type TableColumn, type TableLabel, type TableStatus } from '../../data/table/table';
-import { FilterRow, type FilterRowProps } from '../../filters/filter-row/filter-row';
-import { ControlsRow } from '../../layouts/controls-row/controls-row';
+import { CodeLabel } from '@graphql-hive/honeycomb-primitives';
+import { type TableColumn, type TableLabel, type TableStatus } from '../../data/table/table';
+import { type FilterRowProps } from '../../filters/filter-row/filter-row';
 import type { BlockMessageProps } from '../block-message/block-message';
-import { Block, type BlockProps } from '../block/block';
+import { type BlockProps } from '../block/block';
+import { PageTableBlock } from '../page-table-block/page-table-block';
 import { historyStyles as styles } from './history.css';
 
 export type VersionRow = {
@@ -145,40 +145,21 @@ export function VersionsBlock({
   variant = 'panel',
   ...style
 }: VersionsBlockProps): ReactElement {
-  if (state === 'error') {
-    return (
-      <Banner tone="danger" action={{ label: labels.retry, onClick: onRetry }}>
-        {labels.error}
-      </Banner>
-    );
-  }
-  const loading = state === 'loading';
   return (
-    <div className={styles.versions}>
-      {filter ? <ControlsRow leading={<FilterRow {...filter} />} /> : null}
-      <Block {...style} variant={variant} label={labels.title}>
-        <Table
-          label={labels.title}
-          density="comfortable"
-          columns={columns(labels.columns)}
-          rows={versions}
-          rowKey={row => row.id}
-          rowHref={row => row.href}
-          rowRender={row => row.render}
-          loading={loading ? 6 : undefined}
-          empty={empty}
-          footer={
-            loading || versions.length === 0 || (!showing && !onLoadMore)
-              ? undefined
-              : {
-                  text: showing,
-                  action: onLoadMore
-                    ? { label: labels.loadMore, onClick: onLoadMore, disabled: loadingMore }
-                    : undefined,
-                }
-          }
-        />
-      </Block>
-    </div>
+    <PageTableBlock
+      {...style}
+      variant={variant}
+      state={state}
+      label={labels.title}
+      columns={columns(labels.columns)}
+      rows={versions}
+      filter={filter}
+      showing={showing}
+      onLoadMore={onLoadMore}
+      loadingMore={loadingMore}
+      empty={empty}
+      onRetry={onRetry}
+      labels={labels}
+    />
   );
 }

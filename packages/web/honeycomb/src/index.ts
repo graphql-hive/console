@@ -187,6 +187,11 @@ export {
 } from './components/blocks/notifications/channels-block';
 export { CheckApproval, type CheckApprovalProps } from './components/blocks/checks/check-approval';
 export { Checkbox, type CheckboxProps } from '@graphql-hive/honeycomb-primitives';
+export {
+  CheckboxList,
+  type CheckboxListOption,
+  type CheckboxListProps,
+} from '@graphql-hive/honeycomb-primitives';
 export { CheckedBefore, type CheckedBeforeProps } from './components/blocks/history/checked-before';
 export {
   CheckGraphMenu,
@@ -283,6 +288,7 @@ export {
   type CoordinateUsageLabels,
   type CoordinateUsageProps,
 } from './components/blocks/schema/coordinate-usage';
+export { CopyButton, type CopyButtonProps } from '@graphql-hive/honeycomb-primitives';
 export { Count, type CountProps } from '@graphql-hive/honeycomb-primitives';
 export {
   CountSummary,
@@ -347,6 +353,7 @@ export {
   type DenseTableRow,
 } from '@graphql-hive/honeycomb-primitives';
 export { Dialog, type DialogProps } from '@graphql-hive/honeycomb-primitives';
+export { DisclosureCaret, type DisclosureCaretProps } from '@graphql-hive/honeycomb-primitives';
 export {
   DropdownButton,
   type DropdownButtonProps,
@@ -501,6 +508,7 @@ export {
   type KbdProps,
   type KeyComboProps,
 } from '@graphql-hive/honeycomb-primitives';
+export { LabeledCheckbox, type LabeledCheckboxProps } from '@graphql-hive/honeycomb-primitives';
 export {
   LatencyBlock,
   type LatencyBlockLabels,
@@ -673,6 +681,12 @@ export {
   type SectionHeadMenu,
   type SectionHeadProps,
 } from '@graphql-hive/honeycomb-primitives';
+export {
+  PageTableBlock,
+  type PageTableBlockProps,
+  type PageTableQuickFilter,
+  type PageTableRow,
+} from './components/blocks/page-table-block/page-table-block';
 export {
   PageToolbar,
   type PageToolbarAction,
@@ -910,6 +924,10 @@ export {
   SettingsActionBlock,
   type SettingsActionBlockProps,
 } from './components/blocks/settings/settings-action-block';
+export {
+  SettingsBlock,
+  type SettingsBlockProps,
+} from './components/blocks/settings/settings-block';
 export { Sheet, type SheetProps } from './components/floating/sheet/sheet';
 export {
   ShortcutsList,
@@ -1156,3 +1174,4 @@ export {
   type TokenKindRow,
   type WhichTokenBlockProps,
 } from './components/blocks/tokens/which-token-block';
+export { useCopied, useInlineRename } from '@graphql-hive/honeycomb-primitives';

@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 import { SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import { TimeSeries, type TimeSeriesProps } from '../../data/time-series/time-series';
-import { BlockMessage } from '../block-message/block-message';
 import {
   DataBlock,
   type DataBlockLabels,
@@ -63,20 +62,13 @@ export function RequestsBlock({
       {...frame}
       variant={variant}
       label={labels.title}
-      state={state === 'no-data' ? 'populated' : state}
+      state={state === 'no-data' ? 'empty' : state}
       labels={labels}
       skeleton="chart"
-      message={
-        state === 'no-data' ? (
-          <BlockMessage
-            kind="empty"
-            icon={false}
-            action={onEditFilter ? { label: labels.editFilter, onClick: onEditFilter } : undefined}
-          >
-            {labels.noData}
-          </BlockMessage>
-        ) : undefined
-      }
+      empty={{
+        text: labels.noData,
+        action: onEditFilter ? { label: labels.editFilter, onClick: onEditFilter } : undefined,
+      }}
       control={
         <div className={insightsBlockStyles.controls}>
           <SegmentedControl

@@ -12,9 +12,9 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { Table, type TableColumn } from '../../data/table/table';
 import { FilterRow, type FilterRowProps } from '../../filters/filter-row/filter-row';
-import { MenuEmptyState } from '../../floating/menu/menu-panel';
 import { ControlsRow } from '../../layouts/controls-row/controls-row';
 import { Avatar } from '../../patterns/avatar/avatar';
+import { BlockMessage } from '../block-message/block-message';
 import { DataBlock, type DataBlockLabels, type DataBlockOptions } from '../block/data-block';
 import { membershipStyles as styles } from './membership.css';
 
@@ -181,13 +181,12 @@ export function MembersBlock({
         labels={labels}
         message={
           state === 'error' ? (
-            <MenuEmptyState
-              icon="warning"
-              title={labels.errorTitle}
+            <BlockMessage
+              kind="error"
               action={onRetry ? { label: labels.retry, onClick: onRetry } : undefined}
             >
-              {labels.errorBody}
-            </MenuEmptyState>
+              {labels.errorTitle} {labels.errorBody}
+            </BlockMessage>
           ) : undefined
         }
       >

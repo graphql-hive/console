@@ -4,13 +4,6 @@ import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css
 import { style } from '@vanilla-extract/css';
 
 export const slugBlockStyles = {
-  content: style([
-    resetStyles.box,
-    layered({ display: 'flex', flexDirection: 'column', gap: vars.space[3] }),
-  ]),
-
-  text: style([resetStyles.box, layered({ ...typography.body, color: vars.text.secondary })]),
-
   form: style([
     resetStyles.box,
     layered({ display: 'flex', alignItems: 'flex-start', gap: vars.space[2] }),

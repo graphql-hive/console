@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Checkbox, Link, type LinkProps } from '@graphql-hive/honeycomb-primitives';
+import { CheckboxList, Link, type LinkProps } from '@graphql-hive/honeycomb-primitives';
 import type { AlertChannel } from './alert-sends-to';
 import { metricAlertsStyles as styles } from './metric-alerts.css';
 
@@ -20,28 +20,6 @@ export type AlertChannelsFieldProps = {
   };
 };
 
-function AlertChannelOption({
-  channel,
-  checked,
-  disabled,
-  onCheckedChange,
-}: {
-  channel: AlertChannel;
-  checked: boolean;
-  disabled: boolean;
-  onCheckedChange: (checked: boolean) => void;
-}): ReactElement {
-  return (
-    <li>
-      <label className={styles.option}>
-        <Checkbox checked={checked} disabled={disabled} onCheckedChange={onCheckedChange} />
-        {channel.name}
-        <span className={styles.optionKind}>{channel.kind}</span>
-      </label>
-    </li>
-  );
-}
-
 /** The channels an alert sends to, each a tick, on the alert form's Who hears about it. */
 export function AlertChannelsField({
   channels,
@@ -57,21 +35,17 @@ export function AlertChannelsField({
         <p className={styles.pickerNote}>{labels.empty}</p>
       ) : (
         <>
-          <ul className={styles.options}>
-            {channels.map(channel => (
-              <AlertChannelOption
-                key={channel.id}
-                channel={channel}
-                checked={value.includes(channel.id)}
-                disabled={disabled}
-                onCheckedChange={checked =>
-                  onValueChange(
-                    checked ? [...value, channel.id] : value.filter(id => id !== channel.id),
-                  )
-                }
-              />
-            ))}
-          </ul>
+          <CheckboxList
+            density="dense"
+            options={channels.map(channel => ({
+              value: channel.id,
+              label: channel.name,
+              detail: channel.kind,
+            }))}
+            value={value}
+            onValueChange={onValueChange}
+            disabled={disabled}
+          />
           <p className={styles.pickerNote}>{labels.note}</p>
         </>
       )}

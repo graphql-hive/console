@@ -1,8 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
-  Checkbox,
   Field,
   Input,
+  LabeledCheckbox,
   MultiSelect,
   SegmentedControl,
   SettingRow,
@@ -83,10 +83,12 @@ type TargetBoxProps = {
 
 function TargetBox({ target, checked, disabled, onCheckedChange }: TargetBoxProps): ReactElement {
   return (
-    <label className={styles.box} {...(disabled ? { 'data-disabled': '' } : {})}>
-      <Checkbox checked={checked} disabled={disabled} onCheckedChange={onCheckedChange} />
-      {target.label}
-    </label>
+    <LabeledCheckbox
+      label={target.label}
+      checked={checked}
+      disabled={disabled}
+      onCheckedChange={onCheckedChange}
+    />
   );
 }
 

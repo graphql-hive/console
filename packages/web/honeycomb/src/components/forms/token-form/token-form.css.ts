@@ -14,18 +14,4 @@ export const tokenFormStyles = {
 
   // Where a token reaches, in words, when there is nothing to pick.
   access: style([resetStyles.box, layered({ ...typography.help, color: vars.text.secondary })]),
-
-  // The box and what checking it means, on one line.
-  acknowledge: style([
-    resetStyles.box,
-    layered({
-      ...typography.body,
-      display: 'flex',
-      alignItems: 'center',
-      alignSelf: 'start',
-      gap: vars.space[2],
-      color: vars.text.primary,
-      cursor: 'pointer',
-    }),
-  ]),
 };

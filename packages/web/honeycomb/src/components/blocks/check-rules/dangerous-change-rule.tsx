@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Banner, Checkbox, SettingRow } from '@graphql-hive/honeycomb-primitives';
+import { Banner, LabeledCheckbox, SettingRow } from '@graphql-hive/honeycomb-primitives';
 import { Block, type BlockProps } from '../block/block';
 import { SaveRow, type RuleSave } from './save-row';
 import { checkRulesStyles as styles } from './check-rules.css';
@@ -48,10 +48,12 @@ type TypeBoxProps = {
 function TypeBox({ type, checked, disabled, onCheckedChange }: TypeBoxProps): ReactElement {
   return (
     <li className={styles.type}>
-      <label className={styles.box} {...(disabled ? { 'data-disabled': '' } : {})}>
-        <Checkbox checked={checked} disabled={disabled} onCheckedChange={onCheckedChange} />
-        <span className={styles.typeName}>{type}</span>
-      </label>
+      <LabeledCheckbox
+        label={<span className={styles.typeName}>{type}</span>}
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={onCheckedChange}
+      />
     </li>
   );
 }
@@ -88,10 +90,12 @@ export function DangerousChangeRule({
         {enabled ? (
           <>
             {notice ? <Banner tone="info">{notice}</Banner> : null}
-            <label className={styles.box} {...(readOnly ? { 'data-disabled': '' } : {})}>
-              <Checkbox checked={failAll} disabled={readOnly} onCheckedChange={onFailAllChange} />
-              {labels.failAll}
-            </label>
+            <LabeledCheckbox
+              label={labels.failAll}
+              checked={failAll}
+              disabled={readOnly}
+              onCheckedChange={onFailAllChange}
+            />
             <ul className={styles.types} aria-label={labels.types}>
               {types.map(type => (
                 <TypeBox

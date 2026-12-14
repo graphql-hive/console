@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { Count, Icon, Menu, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
-import { MenuEmptyState } from '../../floating/menu/menu-panel';
+import { BlockMessage } from '../block-message/block-message';
 import { skeletonStyles } from '../../../styles/skeleton.css';
 import { barStyles } from '../../data/bars/bar.css';
 import { typeIndexStyles as styles } from './type-index.css';
@@ -179,9 +179,9 @@ export function TypeIndex({
   if (error) {
     return (
       <nav className={styles.root} aria-label={labels.index}>
-        <MenuEmptyState icon="warning" title={error.title} action={error.action}>
-          {error.description}
-        </MenuEmptyState>
+        <BlockMessage kind="error" action={error.action}>
+          {error.title} {error.description}
+        </BlockMessage>
       </nav>
     );
   }

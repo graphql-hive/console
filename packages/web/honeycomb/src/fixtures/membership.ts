@@ -299,7 +299,7 @@ export const membersBlockLabels: MembersBlockLabels = {
   columns: { member: 'Member', email: 'Email', role: 'Role', access: 'Access', actions },
   actionsFor: name => `Actions for ${name}`,
   noMatch: search => `No members match “${search}”. Try a name or an email address.`,
-  errorTitle: 'Couldn’t load members',
+  errorTitle: 'Couldn’t load members.',
   errorBody:
     'This error was reported automatically to our technical support team. Error ID: 3f9c21ab',
 };

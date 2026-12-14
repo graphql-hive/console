@@ -4,12 +4,12 @@ import {
   Input,
   Link,
   SettingRow,
-  Status,
   type LinkAction,
   type StatusProps,
 } from '@graphql-hive/honeycomb-primitives';
 import { Table, type TableColumn } from '../../data/table/table';
-import { Block, type BlockProps } from '../block/block';
+import { type BlockProps } from '../block/block';
+import { SettingsBlock } from '../settings/settings-block';
 import { singleSignOnStyles as styles } from './single-sign-on.css';
 
 export type ScimDecision = {
@@ -74,40 +74,32 @@ export function ScimBlock({
   ...style
 }: ScimBlockProps): ReactElement {
   return (
-    <Block {...style} label={labels.title}>
-      <div className={styles.content}>
-        {status ? (
-          <span className={styles.start}>
-            <Status tone={status.tone}>{status.label}</Status>
-          </span>
-        ) : null}
-        <p className={styles.text}>{labels.description}</p>
-        <div className={styles.url}>
-          <Field label={labels.baseUrl}>
-            <Input readOnly value={baseUrl} />
-          </Field>
-        </div>
-        <SettingRow
-          title={labels.require.title}
-          description={labels.require.description}
-          checked={required}
-          onCheckedChange={onRequiredChange}
-        />
-        <Table
-          label={labels.title}
-          density="comfortable"
-          columns={columns(labels.columns)}
-          rows={decisions}
-          rowKey={row => row.id}
-        />
-        {link ? (
-          <span className={styles.start}>
-            <Link kind="internal" href={link.href} render={link.render} onClick={link.onClick}>
-              {link.label}
-            </Link>
-          </span>
-        ) : null}
+    <SettingsBlock {...style} label={labels.title} status={status} description={labels.description}>
+      <div className={styles.url}>
+        <Field label={labels.baseUrl}>
+          <Input readOnly value={baseUrl} />
+        </Field>
       </div>
-    </Block>
+      <SettingRow
+        title={labels.require.title}
+        description={labels.require.description}
+        checked={required}
+        onCheckedChange={onRequiredChange}
+      />
+      <Table
+        label={labels.title}
+        density="comfortable"
+        columns={columns(labels.columns)}
+        rows={decisions}
+        rowKey={row => row.id}
+      />
+      {link ? (
+        <span className={styles.start}>
+          <Link kind="internal" href={link.href} render={link.render} onClick={link.onClick}>
+            {link.label}
+          </Link>
+        </span>
+      ) : null}
+    </SettingsBlock>
   );
 }
