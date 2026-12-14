@@ -22,7 +22,7 @@
     "prettier": "catalog:"
   },
   "devDependencies": {
-    "@graphql-hive/gateway": "3.0.0",
+    "@graphql-hive/gateway": "3.1.0",
     "@types/js-yaml": "4.0.9",
     "@types/node": "catalog:",
     "@typescript/native": "catalog:",
