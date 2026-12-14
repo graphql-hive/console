@@ -1,7 +1,5 @@
 import { style, typography, vars } from '../../../theme';
 
-const bar = { height: '0.625rem', borderRadius: '0.25rem', background: vars.fill.neutral };
-
 export const responsePaneStyles = {
   // The message over the events a lost subscription leaves behind.
   disconnected: style(
@@ -145,20 +143,9 @@ export const responsePaneStyles = {
 
   skeleton: style(
     {
-      display: 'flex',
-      flexDirection: 'column',
       gap: vars.space[3.5],
       padding: `1.125rem ${vars.space[3.5]} ${vars.space[3.5]}`,
     },
     'response-pane-skeleton',
   ),
-
-  skeletonBar: {
-    1: style({ ...bar, width: '10rem' }),
-    2: style({ ...bar, width: '15.375rem' }),
-    3: style({ ...bar, width: '20.75rem' }),
-    4: style({ ...bar, width: '11.75rem' }),
-    5: style({ ...bar, width: '17.125rem' }),
-    6: style({ ...bar, width: '22.5rem' }),
-  },
 };

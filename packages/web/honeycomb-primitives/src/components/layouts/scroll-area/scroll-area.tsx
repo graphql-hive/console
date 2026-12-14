@@ -21,7 +21,10 @@ type ScrollerProps = {
   pageLayout?: string;
 };
 
-/** The scrolling region honeycomb's own components are built on. Not exported from the package. */
+/**
+ * The scrolling region honeycomb's own components are built on. Not in the package's index:
+ * honeycomb imports it from `@graphql-hive/honeycomb-primitives/scroller`.
+ */
 export function Scroller({
   children,
   className,

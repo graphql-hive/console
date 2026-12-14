@@ -1,3 +1,5 @@
+import { plural } from '../../../labels/format';
+
 export type VariablesFormLabels = {
   title: string;
   /** The switch between the form and JSON. */
@@ -38,7 +40,7 @@ export const defaultVariablesFormLabels: VariablesFormLabels = {
   remove: name => `Remove ${name}`,
   addItem: name => `Add an item to ${name}`,
   item: position => `Item ${position}`,
-  items: count => (count === 1 ? '1 item' : `${count} items`),
-  fields: count => (count === 1 ? '1 field' : `${count} fields`),
+  items: count => plural(count, 'item'),
+  fields: count => plural(count, 'field'),
   fieldsSet: (set, total) => `${set} of ${total} set`,
 };

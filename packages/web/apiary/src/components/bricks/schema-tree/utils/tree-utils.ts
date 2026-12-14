@@ -28,8 +28,6 @@ export type TreeNode = {
   graphqlArgument?: GraphQLArgument;
 };
 
-export type TabType = 'query' | 'mutation' | 'subscription';
-
 /**
  * How deep a user can drill. Not a limit on what exists (cycles make that
  * infinite) but a bound on manual expansion, which also bounds node id length.

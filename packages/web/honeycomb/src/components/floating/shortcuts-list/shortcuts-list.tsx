@@ -1,7 +1,8 @@
 import { useRef, type ReactElement, type ReactNode } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import { Kbd, KeyCombo, MenuSectionHead, Scroller } from '@graphql-hive/honeycomb-primitives';
+import { Kbd, KeyCombo, MenuSectionHead } from '@graphql-hive/honeycomb-primitives';
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
+import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { useShortcut } from '../../../hooks/use-shortcut';
 import { shortcutsListStyles } from './shortcuts-list.css';
 

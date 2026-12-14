@@ -1,3 +1,5 @@
+import { plural } from '../../../../labels/format';
+
 export type QueryPlanLabels = {
   viewLabel: string;
   diagram: string;
@@ -46,7 +48,7 @@ export const defaultQueryPlanLabels: QueryPlanLabels = {
   findPlaceholder: 'Find a subgraph, type or path',
   findClear: 'Clear',
   findCount: (position, total) => (total === 0 ? '0' : `${position} of ${total}`),
-  fetchCount: count => (count === 1 ? '1 fetch' : `${count} fetches`),
+  fetchCount: count => plural(count, 'fetch', 'fetches'),
   zoomOut: 'Zoom out',
   zoomIn: 'Zoom in',
   zoom: percent => `${percent}%`,

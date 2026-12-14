@@ -11,13 +11,13 @@ import {
   MenuFooter,
   MenuSectionHead,
   RowContent,
-  Scroller,
   SearchField,
   SegmentedControl,
   type IconName,
   type SegmentedControlOption,
 } from '@graphql-hive/honeycomb-primitives';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
+import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { MenuEmptyState } from '../../../floating/menu/menu-panel';
 import {
   EditorChoice,

@@ -12,11 +12,10 @@ import {
   type OperationDefinitionNode,
   type SelectionSetNode,
 } from 'graphql';
-
-export type RootOperation = 'query' | 'mutation' | 'subscription';
+import { type OperationKind } from '../../../../shared/operation-kinds';
 
 /** A field of the operation, or one of its arguments, addressed the way the store's `toggleField` takes it. */
-export type ComposeTarget = { rootOperation: RootOperation; path: string[]; argument?: string };
+export type ComposeTarget = { rootOperation: OperationKind; path: string[]; argument?: string };
 
 /** A picked field that starts its line: a ticked box goes before it. */
 export type PickedMark = { pos: number; name: string; target: ComposeTarget };
@@ -59,7 +58,7 @@ type Composite = GraphQLObjectType | GraphQLInterfaceType;
 
 const INDENT = 2;
 
-const rootTypeOf = (schema: GraphQLSchema, operation: RootOperation) => {
+const rootTypeOf = (schema: GraphQLSchema, operation: OperationKind) => {
   if (operation === 'mutation') return schema.getMutationType();
   if (operation === 'subscription') return schema.getSubscriptionType();
   return schema.getQueryType();
@@ -77,7 +76,7 @@ const signatureOf = (field: GraphQLField<unknown, unknown>) => {
 const unusedField = (
   parent: Composite,
   field: GraphQLField<unknown, unknown>,
-  rootOperation: RootOperation,
+  rootOperation: OperationKind,
   path: string[],
 ): UnusedField => ({
   kind: 'field',
@@ -103,7 +102,7 @@ export const composeMarks = ({
   query: string;
   schema: GraphQLSchema;
   unusedFields?: boolean;
-  emptyRoot?: RootOperation;
+  emptyRoot?: OperationKind;
 }): ComposeMarks | undefined => {
   const marks: ComposeMarks = { picked: [], types: [], unused: [], arguments: [] };
 
@@ -140,7 +139,7 @@ export const composeMarks = ({
   const walk = (
     set: SelectionSetNode,
     parent: Composite,
-    rootOperation: RootOperation,
+    rootOperation: OperationKind,
     path: string[],
   ) => {
     if (!set.loc) return;

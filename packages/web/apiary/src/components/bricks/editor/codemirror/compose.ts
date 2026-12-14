@@ -10,16 +10,12 @@ import {
   type DecorationSet,
 } from '@codemirror/view';
 import { checkboxStyles } from '@graphql-hive/honeycomb-primitives/components/primitives/checkbox/checkbox.css';
+import { type OperationKind } from '../../../../shared/operation-kinds';
 import { fieldNote } from '../../../../store/slices/data/field-note';
 import type { ApiaryData } from '../../../../store/slices/data/types';
 import { typography, vars } from '../../../../theme';
 import type { EditorLabels } from '../editor.labels';
-import {
-  composeMarks,
-  type ComposeTarget,
-  type RootOperation,
-  type UnusedField,
-} from './compose-marks';
+import { composeMarks, type ComposeTarget, type UnusedField } from './compose-marks';
 import { editorLabels } from './labels';
 
 export type ComposeConfig = {
@@ -27,7 +23,7 @@ export type ComposeConfig = {
   /** Whether the fields a selection leaves out are listed under it. */
   unusedFields: boolean;
   /** The root type an empty document offers fields from. */
-  emptyRoot: RootOperation;
+  emptyRoot: OperationKind;
   /** What the host says about each field, shown at the end of an unused field's row. */
   fields?: Pick<ApiaryData, 'annotations' | 'tags'>;
   /** Called with the field to add or take out. The caret is already in its operation. */

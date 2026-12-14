@@ -1,3 +1,5 @@
+import { plural } from '../../../labels/format';
+
 export type SchemaBrowserLabels = {
   noSchema: string;
   /** The first crumb of the path, and the heading when no type is open. */
@@ -29,8 +31,8 @@ export const defaultSchemaBrowserLabels: SchemaBrowserLabels = {
   rootKind: 'schema',
   rootDescription: 'Where every operation starts. Pick a root type to see its fields.',
   rootTypesHeading: 'Root types',
-  rootTypes: count => (count === 1 ? '1 root type' : `${count} root types`),
-  fields: count => (count === 1 ? '1 field' : `${count} fields`),
+  rootTypes: count => plural(count, 'root type'),
+  fields: count => plural(count, 'field'),
   returns: type => `returns ${type}`,
   add: name => `Add ${name}`,
   browse: (name, type) => `Browse ${name}, ${type}`,

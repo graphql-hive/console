@@ -11,8 +11,9 @@ import {
   type OperationDefinitionNode,
   type SelectionSetNode,
 } from 'graphql';
+import { operationKinds, type OperationKind } from '../../../../shared/operation-kinds';
 import { selectActiveOperationIndex } from './active-operation';
-import type { ComposeTarget, RootOperation } from './compose-marks';
+import type { ComposeTarget } from './compose-marks';
 
 type Match = {
   name: string;
@@ -36,9 +37,7 @@ export type ComposeSearchResult = {
   elsewhere: ElsewhereMatch[];
 };
 
-const ROOTS: RootOperation[] = ['query', 'mutation', 'subscription'];
-
-const rootType = (schema: GraphQLSchema, operation: RootOperation) =>
+const rootType = (schema: GraphQLSchema, operation: OperationKind) =>
   operation === 'mutation'
     ? schema.getMutationType()
     : operation === 'subscription'
@@ -82,7 +81,7 @@ export const composeSearch = ({
 
   const offer = (
     parent: Composite,
-    rootOperation: RootOperation,
+    rootOperation: OperationKind,
     path: string[],
     skip: Set<string>,
   ) => {
@@ -98,7 +97,7 @@ export const composeSearch = ({
   const walk = (
     set: SelectionSetNode,
     parent: Composite,
-    rootOperation: RootOperation,
+    rootOperation: OperationKind,
     path: string[],
   ) => {
     const fields = parent.getFields();
@@ -131,7 +130,7 @@ export const composeSearch = ({
     for (const descend of inner) descend();
   };
 
-  let activeRoot: RootOperation = 'query';
+  let activeRoot: OperationKind = 'query';
   if (query.trim() === '') {
     const root = schema.getQueryType();
     if (root) offer(root, 'query', [], new Set());
@@ -158,7 +157,7 @@ export const composeSearch = ({
 
   // Breadth first, so the first way found to a field is the shortest one.
   const found = new Set([...result.picked, ...result.addable].map(item => item.coordinate));
-  for (const rootOperation of [activeRoot, ...ROOTS.filter(root => root !== activeRoot)]) {
+  for (const rootOperation of [activeRoot, ...operationKinds.filter(root => root !== activeRoot)]) {
     const root = rootType(schema, rootOperation);
     if (!root) continue;
     const seen = new Set<string>([root.name]);

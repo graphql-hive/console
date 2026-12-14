@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactElement } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
-import { Scroller } from '@graphql-hive/honeycomb-primitives';
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
+import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { MenuPanelHead } from '../../floating/menu/menu-panel';
 import { FeedbackForm, type FeedbackFormProps } from './feedback-form';
 import { feedbackPanelStyles } from './feedback-panel.css';

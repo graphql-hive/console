@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
-import { ActionLink, Button, Scroller, type LinkAction } from '@graphql-hive/honeycomb-primitives';
+import { ActionLink, Button, type LinkAction } from '@graphql-hive/honeycomb-primitives';
+import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { Logo } from '../../foundations/logo/logo';
 import { pageStyles } from './page.css';
 

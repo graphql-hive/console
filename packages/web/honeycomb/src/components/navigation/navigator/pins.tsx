@@ -22,13 +22,13 @@ import {
   rowAttributes,
   RowContent,
   rowElement,
-  Scroller,
   SegmentedControl,
   Tooltip,
   type IconName,
   type RowLink,
 } from '@graphql-hive/honeycomb-primitives';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
+import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { MenuEmptyState } from '../../floating/menu/menu-panel';
 import { navigatorStyles } from './navigator.css';
 import { pinsStyles } from './pins.css';

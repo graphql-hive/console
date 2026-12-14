@@ -29,6 +29,7 @@ function Bar({ place, unseen }: { place: Place; unseen: boolean }) {
     <div className={headerPreviewStyles.frame}>
       <Header
         homeHref="#home"
+        homeLabel="Home"
         context={<ContextButton {...places[place]} />}
         pins={<Button iconOnly variant="ghost" size="sm" icon="push-pin" label="Pins" />}
         search={<SearchTrigger keys={['⌘', 'K']}>Search or jump to…</SearchTrigger>}

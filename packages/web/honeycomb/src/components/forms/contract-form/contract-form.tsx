@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Checkbox, Input, Scroller } from '@graphql-hive/honeycomb-primitives';
+import { Checkbox, Input } from '@graphql-hive/honeycomb-primitives';
+import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { Field } from '../field/field';
 import { Form } from '../form/form';
 import { TagsField, type TagsFieldProps } from '../tags-field/tags-field';

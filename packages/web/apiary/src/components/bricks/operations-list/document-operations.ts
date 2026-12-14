@@ -1,9 +1,10 @@
 import { Kind, parse, type OperationDefinitionNode } from 'graphql';
+import { type OperationKind } from '../../../shared/operation-kinds';
 
 export type DocumentOperation = {
   /** Undefined for an operation without a name. */
   name?: string;
-  kind: 'query' | 'mutation' | 'subscription';
+  kind: OperationKind;
   /** Where it starts in the document. */
   offset: number;
 };

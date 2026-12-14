@@ -1,3 +1,6 @@
+import { duration, plural } from '../../../labels/format';
+import { type OperationKind } from '../../../shared/operation-kinds';
+
 export type RunnerLabels = {
   run: string;
   stop: string;
@@ -8,7 +11,7 @@ export type RunnerLabels = {
   /** In place of the endpoint when the operation runs in this browser against the schema. */
   local: string;
   /** Over the operation, by its kind. */
-  operation: (kind: 'query' | 'mutation' | 'subscription') => string;
+  operation: (kind: OperationKind) => string;
   variables: string;
   /** Above Run, for an operation that changes data. */
   mutationWarning: string;
@@ -41,7 +44,7 @@ export type RunnerLabels = {
 };
 
 const timing = (status: number | undefined, durationMs: number | undefined) =>
-  [status, durationMs === undefined ? undefined : `${Math.round(durationMs)} ms`]
+  [status, durationMs === undefined ? undefined : duration(Math.round(durationMs))]
     .filter(part => part !== undefined)
     .join(' · ');
 
@@ -71,7 +74,7 @@ export const defaultRunnerLabels: RunnerLabels = {
   resultDone: (name, status, durationMs) => joined(name, timing(status, durationMs)),
   resultRunning: name => `${name} · running`,
   resultFailed: name => `${name} · no response`,
-  resultErrors: count => (count === 1 ? '1 GraphQL error' : `${count} GraphQL errors`),
+  resultErrors: count => plural(count, 'GraphQL error'),
   resultNoResponse: endpoint =>
     `Your browser couldn’t reach ${endpoint}. It may be down, or it may not allow requests from this page (CORS).`,
 };

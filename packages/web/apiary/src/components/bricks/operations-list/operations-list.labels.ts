@@ -1,3 +1,5 @@
+import { duration } from '../../../labels/format';
+
 export type OperationsListLabels = {
   search: string;
   clearSearch: string;
@@ -41,7 +43,7 @@ export const defaultOperationsListLabels: OperationsListLabels = {
   recentRunsKind: 'history',
   recentRunsEmpty: 'Nothing has run here yet.',
   noResponse: 'no response',
-  duration: ms => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`),
+  duration,
   ago: minutes => {
     if (minutes < 1) return 'just now';
     if (minutes < 60) return `${minutes} min ago`;

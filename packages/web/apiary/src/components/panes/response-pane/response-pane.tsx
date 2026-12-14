@@ -16,6 +16,7 @@ import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import type { HttpExchange, PreflightLog, PreflightRun, SubscriptionEvent } from '../../../store';
+import { SkeletonBars, type SkeletonBar } from '../../bricks/skeleton-bars/skeleton-bars';
 import { useCopy } from '../copy-text';
 import { byteSize } from './json-folds';
 import { planOf } from './query-plan/plan';
@@ -125,7 +126,7 @@ const logColumns = (labels: ResponsePaneLabels): DenseTableColumn[] => [
 const runDetail = (run: PreflightRun | undefined, labels: ResponsePaneLabels) => {
   if (!run) return labels.preflightNotRun;
   if (run.state === 'running') return labels.preflightRunning;
-  const took = run.durationMs === undefined ? undefined : duration(run.durationMs);
+  const took = run.durationMs === undefined ? undefined : labels.duration(run.durationMs);
   if (run.state === 'passed') return labels.preflightFinished(took);
   return run.state === 'failed' ? labels.preflightFailed(took) : labels.preflightStopped(took);
 };
@@ -172,7 +173,14 @@ const headerColumns = (labels: ResponsePaneLabels): DenseTableColumn[] => [
 const headerRows = (headers: Record<string, string>): DenseTableRow[] =>
   Object.entries(headers).map(([name, value]) => ({ key: name, cells: { name, value } }));
 
-const skeletonBars = [1, 2, 3, 4, 5, 6] as const;
+const SKELETON_BARS: readonly SkeletonBar[] = [
+  { width: '10rem' },
+  { width: '15.375rem' },
+  { width: '20.75rem' },
+  { width: '11.75rem' },
+  { width: '17.125rem' },
+  { width: '22.5rem' },
+];
 
 const parse = (response: string): unknown => {
   try {
@@ -181,8 +189,6 @@ const parse = (response: string): unknown => {
     return undefined;
   }
 };
-
-const duration = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
 
 const errorCount = (result: unknown): number => {
   const errors = (result as { errors?: unknown } | undefined)?.errors;
@@ -206,14 +212,6 @@ const ResponseMessage = ({
     <div className={responsePaneStyles.messageBody}>{body}</div>
     {detail ? <div className={responsePaneStyles.messageDetail}>{detail}</div> : null}
     {action ? <ActionLink kind="inline" action={action} /> : null}
-  </div>
-);
-
-const ResponseSkeleton = ({ labels }: { labels: ResponsePaneLabels }) => (
-  <div role="status" aria-label={labels.waiting} className={responsePaneStyles.skeleton}>
-    {skeletonBars.map(bar => (
-      <div key={bar} className={responsePaneStyles.skeletonBar[bar]} />
-    ))}
   </div>
 );
 
@@ -496,7 +494,12 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
     body = <ResponseHeaders exchange={exchange} labels={labels} />;
   } else if (response === '') {
     body = running ? (
-      <ResponseSkeleton labels={labels} />
+      <SkeletonBars
+        label={labels.waiting}
+        bars={SKELETON_BARS}
+        look="result"
+        className={responsePaneStyles.skeleton}
+      />
     ) : (
       <ResponseMessage title={labels.emptyTitle} body={labels.emptyBody} />
     );
@@ -576,7 +579,7 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
         ) : durationMs !== undefined && status !== 'error' && !preflight?.test ? (
           <div className={responsePaneStyles.meta}>
             {labels.meta(
-              duration(durationMs),
+              labels.duration(durationMs),
               size === undefined || response === '' ? undefined : byteSize(size),
             )}
           </div>

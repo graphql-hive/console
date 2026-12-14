@@ -16,7 +16,7 @@ export type HeaderProps = {
   /** The element to render for the logo link, an `a` by default. Pass a router's link here. */
   homeRender?: useRender.RenderProp;
   /** Names the logo link for assistive technology. */
-  homeLabel?: string;
+  homeLabel: string;
   /** The place you are in: a ContextButton, wrapped in whatever it opens. */
   context: ReactNode;
   /** The Pins button, right beside the context. */
@@ -31,7 +31,7 @@ export type HeaderProps = {
 export function Header({
   homeHref,
   homeRender,
-  homeLabel = 'Home',
+  homeLabel,
   context,
   pins,
   search,

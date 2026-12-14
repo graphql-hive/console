@@ -11,14 +11,13 @@ import {
   type GraphQLObjectType,
   type GraphQLSchema,
 } from 'graphql';
-
-export type RootOperation = 'query' | 'mutation' | 'subscription';
+import { operationKinds, type OperationKind } from '../../../shared/operation-kinds';
 
 /** Where the browser is: a root type, then the fields followed from it. Undefined is the root. */
-export type BrowsePath = { rootOperation: RootOperation; fields: readonly string[] };
+export type BrowsePath = { rootOperation: OperationKind; fields: readonly string[] };
 
 export type BrowseRoot = {
-  rootOperation: RootOperation;
+  rootOperation: OperationKind;
   name: string;
   fieldCount: number;
   description: string;
@@ -43,11 +42,9 @@ export type BrowseView = {
   entries: BrowseEntry[];
 };
 
-const ROOTS: readonly RootOperation[] = ['query', 'mutation', 'subscription'];
-
 const rootType = (
   schema: GraphQLSchema,
-  rootOperation: RootOperation,
+  rootOperation: OperationKind,
 ): GraphQLObjectType | undefined => {
   if (rootOperation === 'query') return schema.getQueryType() ?? undefined;
   if (rootOperation === 'mutation') return schema.getMutationType() ?? undefined;
@@ -55,10 +52,10 @@ const rootType = (
 };
 
 /** What each root type is for, when the schema does not say. */
-export type RootDescriptions = Record<RootOperation, string>;
+export type RootDescriptions = Record<OperationKind, string>;
 
 export const browseRoots = (schema: GraphQLSchema, descriptions: RootDescriptions): BrowseRoot[] =>
-  ROOTS.flatMap(rootOperation => {
+  operationKinds.flatMap(rootOperation => {
     const type = rootType(schema, rootOperation);
     return type
       ? [

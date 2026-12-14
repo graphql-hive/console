@@ -1,11 +1,6 @@
+import { isOperationKind } from '../../../../shared/operation-kinds';
 import type { ToggleFieldTarget } from '../../../../store';
 import type { TreeNode } from './tree-utils';
-
-const ROOT_OPERATIONS = ['query', 'mutation', 'subscription'] as const;
-
-function isRootOperation(value: string | undefined): value is (typeof ROOT_OPERATIONS)[number] {
-  return ROOT_OPERATIONS.includes(value as (typeof ROOT_OPERATIONS)[number]);
-}
 
 /**
  * What activating a node toggles in the document, or nothing for a node that is
@@ -18,7 +13,7 @@ function isRootOperation(value: string | undefined): value is (typeof ROOT_OPERA
  */
 export function toggleTargetFor(node: TreeNode): ToggleFieldTarget | undefined {
   const [root, ...rest] = node.id.split('.');
-  if (!isRootOperation(root)) return undefined;
+  if (!isOperationKind(root)) return undefined;
 
   if (node.type === 'field') return { rootOperation: root, path: rest };
 

@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
-import {
-  Button,
-  Popover,
-  SearchField,
-  SegmentedControl,
-  type SegmentedControlOption,
-} from '@graphql-hive/honeycomb-primitives';
+import { Button, Popover, SearchField, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import { useShortcut } from '../../../keyboard';
 import { useLabels } from '../../../labels/use-labels';
+import {
+  isOperationKind,
+  operationOptions,
+  type OperationKind,
+} from '../../../shared/operation-kinds';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { scope } from '../../../theme/scope';
@@ -17,14 +16,12 @@ import { useSchemaTree } from './hooks/use-schema-tree';
 import { useTreeExpansion } from './hooks/use-tree-expansion';
 import type { SchemaTreeLabels } from './schema-tree.labels';
 import { activeOperationType, computePresentPaths } from './utils/present-paths';
-import { flattenTree, type TabType } from './utils/tree-utils';
+import { flattenTree } from './utils/tree-utils';
 import { schemaTreeStyles } from './schema-tree.css';
 
-const TAB_TYPES = ['query', 'mutation', 'subscription'] as const;
-
 /** The tab selection can come from a manual click, so narrow it back. */
-const asTabType = (value: string | null | undefined): TabType =>
-  TAB_TYPES.includes(value as TabType) ? (value as TabType) : 'query';
+const asTabType = (value: string | null | undefined): OperationKind =>
+  isOperationKind(value) ? value : 'query';
 
 export type SchemaTreeProps = {
   /** Strings for this placement, over the provider's. */
@@ -103,10 +100,7 @@ export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
     />
   );
 
-  const tabs: SegmentedControlOption[] = [];
-  if (roots.query) tabs.push({ value: 'query', label: labels.query });
-  if (roots.mutation) tabs.push({ value: 'mutation', label: labels.mutation });
-  if (roots.subscription) tabs.push({ value: 'subscription', label: labels.subscription });
+  const tabs = operationOptions(roots, labels);
 
   const closeSearch = () => {
     setSearchTerm('');

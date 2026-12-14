@@ -8,7 +8,7 @@ export * from './components/floating/toast/toast';
 export * from './components/floating/tooltip/tooltip';
 export * from './components/foundations/icon/glyphs';
 export * from './components/foundations/icon/icon';
-export * from './components/layouts/scroll-area/scroll-area';
+export { ScrollArea, type ScrollAreaProps } from './components/layouts/scroll-area/scroll-area';
 export * from './components/primitives/accordion/accordion';
 export * from './components/primitives/banner/banner';
 export * from './components/primitives/button/button';

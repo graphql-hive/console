@@ -1,3 +1,5 @@
+import { duration, plural } from '../../../labels/format';
+
 export type ResponsePaneLabels = {
   viewsLabel: string;
   tabTable: string;
@@ -22,6 +24,7 @@ export type ResponsePaneLabels = {
   statusAndErrors: (status: number, errors: string) => string;
   eventCount: (count: number) => string;
   /** How long the run took, and how big the response is when that is known. */
+  duration: (ms: number) => string;
   meta: (duration: string, size: string | undefined) => string;
   waiting: string;
   emptyTitle: string;
@@ -109,9 +112,10 @@ export const defaultResponsePaneLabels: ResponsePaneLabels = {
   running: 'Running',
   notSent: 'Not sent',
   noResponse: 'No response',
-  errors: count => (count === 1 ? '1 error' : `${count} errors`),
+  errors: count => plural(count, 'error'),
   statusAndErrors: (status, errors) => `${status}, ${errors}`,
-  eventCount: count => (count === 1 ? '1 event' : `${count} events`),
+  eventCount: count => plural(count, 'event'),
+  duration,
   meta: (duration, size) => (size === undefined ? duration : `${duration} · ${size}`),
   waiting: 'Waiting for the response',
   emptyTitle: 'Nothing has run yet.',
@@ -154,14 +158,14 @@ export const defaultResponsePaneLabels: ResponsePaneLabels = {
   fieldColumn: 'Field',
   pathColumn: 'Path',
   codeColumn: 'Code',
-  headerCount: count => (count === 1 ? '1 header' : `${count} headers`),
+  headerCount: count => plural(count, 'header'),
   responseHeaders: 'Response headers',
   requestHeaders: 'Request headers',
   copyAsJson: 'Copy as JSON',
   copiedHeaders: 'Copied the headers as JSON',
   copiedResponse: 'Copied the response as JSON',
   copyFailed: 'Could not copy to the clipboard.',
-  items: count => `${count} ${count === 1 ? 'item' : 'items'}`,
+  items: count => plural(count, 'item'),
   oneObject: '1 object',
   partialData: 'what did come back',
   noMatchingRow: 'No row has this text.',

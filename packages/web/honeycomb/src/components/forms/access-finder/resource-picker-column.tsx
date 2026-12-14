@@ -12,9 +12,9 @@ import {
   Icon,
   rowAttributes,
   RowContent,
-  Scroller,
 } from '@graphql-hive/honeycomb-primitives';
 import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
+import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { resourcePickerColumnStyles as styles } from './resource-picker-column.css';
 
 export type ResourcePickerRow = {

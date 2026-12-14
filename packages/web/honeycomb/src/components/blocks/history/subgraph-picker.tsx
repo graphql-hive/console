@@ -5,9 +5,9 @@ import {
   MenuDivider,
   rowAttributes,
   RowContent,
-  Scroller,
   SearchField,
 } from '@graphql-hive/honeycomb-primitives';
+import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { Block, type BlockProps } from '../block/block';
 import { historyStyles as styles } from './history.css';
 

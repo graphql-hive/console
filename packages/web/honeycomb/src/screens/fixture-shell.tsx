@@ -241,6 +241,7 @@ function FixtureFrame({
   const header = (
     <Header
       homeHref="#home"
+      homeLabel="Home"
       context={
         <Navigator
           labels={navigatorLabels}

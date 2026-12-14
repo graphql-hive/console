@@ -10,24 +10,25 @@ import {
   SegmentedControl,
   Toggle,
   type LinkAction,
-  type SegmentedControlOption,
 } from '@graphql-hive/honeycomb-primitives';
 import { formatToken } from '../../../keyboard/format';
 import { isApplePlatform } from '../../../keyboard/platform';
 import { SHORTCUTS } from '../../../keyboard/shortcuts';
 import { useShortcut } from '../../../keyboard/use-shortcut';
 import { useLabels } from '../../../labels/use-labels';
+import { operationOptions, type OperationKind } from '../../../shared/operation-kinds';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { isUnsaved, LOCAL_ENDPOINT, parseVariables } from '../../../store';
 import { scope } from '../../../theme/scope';
 import { composeExtension } from '../../bricks/editor/codemirror/compose';
-import type { ComposeTarget, RootOperation } from '../../bricks/editor/codemirror/compose-marks';
+import type { ComposeTarget } from '../../bricks/editor/codemirror/compose-marks';
 import { Editor } from '../../bricks/editor/editor';
 import { useOperationExtensions } from '../../bricks/editor/hooks/use-operation-extensions';
 import { FieldSearch } from '../../bricks/field-search/field-search';
 import { HeadersEditor } from '../../bricks/headers-editor/headers-editor';
 import { firstOperationName } from '../../bricks/operations-list/document-operations';
+import { SkeletonBars, type SkeletonBar } from '../../bricks/skeleton-bars/skeleton-bars';
 import { isNested, operationVariables } from '../../bricks/variables-form/variable-fields';
 import { VariablesForm } from '../../bricks/variables-form/variables-form';
 import { useCopy } from '../copy-text';
@@ -38,7 +39,18 @@ import { documentPaneStyles } from './document-pane.css';
 
 const NARROW_PX = 480;
 
-const SKELETON_BARS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+// Three groups of three lines, each a step further in, on the editor's rows.
+const SKELETON_BARS: readonly SkeletonBar[] = [
+  { width: '7.5rem' },
+  { width: '10.8125rem', indent: '1.125rem' },
+  { width: '14.125rem', indent: '2.25rem' },
+  { width: '17.4375rem' },
+  { width: '10.75rem', indent: '1.125rem' },
+  { width: '14.0625rem', indent: '2.25rem' },
+  { width: '17.375rem' },
+  { width: '10.6875rem', indent: '1.125rem' },
+  { width: '14rem', indent: '2.25rem' },
+];
 
 // A popover is drawn outside the pane, so what it holds needs the scope again.
 // Each editor brings its own heading, with its switch of views in it. The run key works from
@@ -214,7 +226,7 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
   );
 
   const [unusedFields, setUnusedFields] = useState(true);
-  const [emptyRoot, setEmptyRoot] = useState<RootOperation>('query');
+  const [emptyRoot, setEmptyRoot] = useState<OperationKind>('query');
   const latestToggle = useRef(toggleField);
   useEffect(() => {
     latestToggle.current = toggleField;
@@ -239,12 +251,14 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
   const nestedVariables =
     declared.ok && declared.variables.some(variable => isNested(variable.shape));
 
-  const rootOptions: SegmentedControlOption[] = [];
-  if (schema?.getQueryType()) rootOptions.push({ value: 'query', label: labels.query });
-  if (schema?.getMutationType()) rootOptions.push({ value: 'mutation', label: labels.mutation });
-  if (schema?.getSubscriptionType()) {
-    rootOptions.push({ value: 'subscription', label: labels.subscription });
-  }
+  const rootOptions = operationOptions(
+    {
+      query: schema?.getQueryType(),
+      mutation: schema?.getMutationType(),
+      subscription: schema?.getSubscriptionType(),
+    },
+    labels,
+  );
   useShortcut('document.run', run);
 
   const keyLabels = useLabels('shortcuts');
@@ -432,21 +446,18 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
             aria-label={labels.operationType}
             options={rootOptions}
             value={emptyRoot}
-            onValueChange={value => setEmptyRoot(value as RootOperation)}
+            onValueChange={value => setEmptyRoot(value as OperationKind)}
           />
         </div>
       ) : null}
       {compose && !composing ? (
         schemaStatus === 'connecting' ? (
-          <div
-            role="status"
-            aria-label={labels.loadingSchema}
+          <SkeletonBars
+            label={labels.loadingSchema}
+            bars={SKELETON_BARS}
+            look="code"
             className={documentPaneStyles.skeleton}
-          >
-            {SKELETON_BARS.map(bar => (
-              <div key={bar} className={documentPaneStyles.skeletonBar[bar]} />
-            ))}
-          </div>
+          />
         ) : (
           <div className={documentPaneStyles.message}>
             <div className={documentPaneStyles.messageTitle}>

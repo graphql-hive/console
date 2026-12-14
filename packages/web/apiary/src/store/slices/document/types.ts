@@ -1,3 +1,4 @@
+import { type OperationKind } from '../../../shared/operation-kinds';
 import type { HttpExchange } from '../../transport/types';
 import type { ExecutionErrorKind } from '../execution/types';
 
@@ -7,7 +8,7 @@ import type { ExecutionErrorKind } from '../execution/types';
  * argument toggled on or off instead of the field itself.
  */
 export type ToggleFieldTarget = {
-  rootOperation: 'query' | 'mutation' | 'subscription';
+  rootOperation: OperationKind;
   path: string[];
   argument?: string;
 };

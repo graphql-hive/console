@@ -11,6 +11,7 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
+    "./scroller": "./src/components/layouts/scroll-area/scroll-area.tsx",
     "./*": "./src/*.ts"
   },
   "scripts": {
