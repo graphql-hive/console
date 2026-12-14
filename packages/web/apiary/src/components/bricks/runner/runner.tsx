@@ -1,9 +1,10 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Banner, Button } from '@graphql-hive/honeycomb-primitives';
+import { Banner } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { RunBlock } from './run-block';
+import { RunButton } from './run-button';
 import type { RunnerLabels } from './runner.labels';
 import { useRun } from './use-run';
 import { runnerStyles as styles } from './runner.css';
@@ -68,15 +69,14 @@ export const Runner = ({ end, labels: own }: RunnerProps): ReactElement => {
     <div {...instanceAttr} className={styles.runner}>
       {run.kind === 'mutation' ? <Banner tone="warning">{labels.mutationWarning}</Banner> : null}
       <div className={styles.bar}>
-        {run.listening ? (
-          <Button variant="secondary" size="sm" icon="stop" onClick={cancel}>
-            {labels.stop}
-          </Button>
-        ) : (
-          <Button variant="primary" size="sm" disabled={run.running} onClick={() => void execute()}>
-            {labels.run}
-          </Button>
-        )}
+        <RunButton
+          running={run.listening}
+          onRun={() => void execute()}
+          onStop={cancel}
+          label={labels.run}
+          stopLabel={labels.stop}
+          disabled={run.running}
+        />
         <span className={styles.endpoint}>{run.where}</span>
         {end}
       </div>

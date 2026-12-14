@@ -3,7 +3,7 @@ import JSON5 from 'json5';
 import { Button, Input, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
-import { Editor } from '../editor/editor';
+import { Json5Field } from '../json5-field/json5-field';
 import type { HeadersEditorLabels } from './headers-editor.labels';
 import { headersEditorStyles as styles } from './headers-editor.css';
 
@@ -189,16 +189,7 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
           </div>
         </div>
       ) : (
-        <>
-          <Editor
-            language="json5"
-            value={rawText}
-            onChange={onRawChange}
-            frame="bordered"
-            height={160}
-          />
-          {rawError && <div className={styles.error}>{rawError}</div>}
-        </>
+        <Json5Field value={rawText} onChange={onRawChange} error={rawError} />
       )}
     </div>
   );

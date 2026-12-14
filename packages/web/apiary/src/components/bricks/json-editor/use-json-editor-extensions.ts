@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react';
 import { json } from '@codemirror/lang-json';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { Prec, type Extension } from '@codemirror/state';
-import { EditorView, ViewPlugin } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { vars } from '../../../theme';
-import { codeEditorTheme } from '../sdl-shared/code-editor-theme';
-import { diagnostics, recheck, type Report } from '../sdl-shared/diagnostics';
+import type { Report } from '../sdl-shared/diagnostics';
+import { useCheckedEditor } from '../sdl-shared/use-checked-editor';
 import { createJsonCheck, type JsonSchema } from './diagnose-json';
 import { defaultJsonEditorLabels, type JsonEditorLabels } from './json-editor.labels';
 
@@ -24,19 +23,11 @@ const keyColor = Prec.high(
   ),
 );
 
-/** Latest props and the live view, held outside React's render data. */
-class Handlers {
-  view: EditorView | null = null;
+/** The check for the current schema and words. */
+class JsonCheck {
   check = createJsonCheck();
   schemaText: string | undefined;
   labels: JsonEditorLabels = defaultJsonEditorLabels;
-  label?: string;
-  onDiagnostics?: Report;
-
-  update({ label, onDiagnostics }: UseJsonEditorExtensionsParams) {
-    this.label = label;
-    this.onDiagnostics = onDiagnostics;
-  }
 
   /** Returns whether the schema is a different one, by content, or the words changed. */
   setSchema(schema: JsonSchema | boolean | undefined, labels: JsonEditorLabels) {
@@ -51,51 +42,24 @@ class Handlers {
   }
 }
 
-const createHandlers = (params: UseJsonEditorExtensionsParams) => {
-  const handlers = new Handlers();
-  handlers.update(params);
-  handlers.setSchema(params.schema, params.labels);
-
-  const extensions: Extension = [
-    json(),
-    keyColor,
-    codeEditorTheme,
-    diagnostics(
-      text => handlers.check(text),
-      (found, text) => handlers.onDiagnostics?.(found, text),
-    ),
-    EditorView.contentAttributes.of(
-      (): Record<string, string> =>
-        handlers.label === undefined ? {} : { 'aria-label': handlers.label },
-    ),
-    ViewPlugin.define(view => {
-      handlers.view = view;
-      return {
-        destroy: () => {
-          handlers.view = null;
-        },
-      };
-    }),
-  ];
-
-  return { handlers, extensions };
-};
-
 /** Extensions that make Editor a JSON editor. Stable across renders. */
 export const useJsonEditorExtensions = (params: UseJsonEditorExtensionsParams): Extension => {
   // eslint-disable-next-line react/hook-use-state
-  const [{ handlers, extensions }] = useState(() => createHandlers(params));
-  const { schema, labels } = params;
-
-  useEffect(() => {
-    handlers.update(params);
+  const [current] = useState(() => {
+    const created = new JsonCheck();
+    created.setSchema(params.schema, params.labels);
+    return created;
   });
+  const { handle, extensions } = useCheckedEditor(params, () => ({
+    language: [json(), keyColor],
+    check: text => current.check(text),
+  }));
+  const { schema, labels } = params;
 
   // By content, so a schema written inline does not recheck on every render.
   useEffect(() => {
-    if (!handlers.setSchema(schema, labels)) return;
-    handlers.view?.dispatch({ effects: recheck.of(null) });
-  }, [handlers, schema, labels]);
+    if (current.setSchema(schema, labels)) handle.recheck();
+  }, [handle, current, schema, labels]);
 
   return extensions;
 };

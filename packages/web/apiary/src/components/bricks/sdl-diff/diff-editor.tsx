@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ViewPlugin, type EditorView } from '@codemirror/view';
+import { type EditorView } from '@codemirror/view';
+import { viewHandle } from '../editor/codemirror/view-handle';
 import { Editor } from '../editor/editor';
 import { FindBar } from '../sdl-shared/find-bar';
 import { definitionClick } from '../sdl-shared/go-to-definition';
@@ -27,14 +28,7 @@ const createBase = ({ rows, folds, lines }: DiffView) => {
     definitionClick,
     sdlTheme,
     diffTheme,
-    ViewPlugin.define(view => {
-      handle.view = view;
-      return {
-        destroy: () => {
-          handle.view = null;
-        },
-      };
-    }),
+    viewHandle(handle),
   ];
   return { handle, extensions };
 };

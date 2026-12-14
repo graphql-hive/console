@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { codeFolding, foldEffect, unfoldAll } from '@codemirror/language';
 import { closeSearchPanel, openSearchPanel } from '@codemirror/search';
@@ -8,13 +8,11 @@ import { useLabels } from '../../../labels/use-labels';
 import { vars } from '../../../theme';
 import { Editor } from '../../bricks/editor/editor';
 import { PaneHead } from '../../bricks/pane/pane';
-import { findExtensions, FindStore } from '../../bricks/sdl-shared/find';
 import { FindBar } from '../../bricks/sdl-shared/find-bar';
+import { useFindPanel } from '../../bricks/sdl-shared/use-find-panel';
 import { byteSize, foldLine, listFolds, longestList } from './json-folds';
 import type { ResponsePaneLabels } from './response-pane.labels';
 import { responsePaneStyles as styles } from './response-pane.css';
-
-type FindPanel = { view: EditorView; dom: HTMLElement };
 
 const foldLists = (view: EditorView) => {
   const effects = listFolds(view.state.doc.toString()).map(range => foldEffect.of(range));
@@ -82,16 +80,16 @@ export type ResponseJsonProps = {
 export const ResponseJson = ({ response, result, name, labels: own }: ResponseJsonProps) => {
   const labels = useLabels('responsePane', own);
   const [view, setView] = useState<EditorView | null>(null);
-  const [panel, setPanel] = useState<FindPanel | null>(null);
   const [folded, setFolded] = useState(false);
-  // eslint-disable-next-line react/hook-use-state
-  const [store] = useState(() => new FindStore());
+  const { panel: opened, extension: find } = useFindPanel({ startOpen: false });
+  // The panel belongs to the view, so it goes when the view does.
+  const panel = view ? opened : null;
 
   const extensions = useMemo(
     () => [
       findTheme,
       foldPlaceholder(labels.unfold),
-      findExtensions(store, setPanel, { startOpen: false }),
+      find,
       ViewPlugin.define(created => {
         let live = true;
         // A view cannot dispatch while it is being built or updated.
@@ -114,13 +112,8 @@ export const ResponseJson = ({ response, result, name, labels: own }: ResponseJs
         };
       }),
     ],
-    [store, labels.unfold],
+    [find, labels.unfold],
   );
-
-  // The panel belongs to the view, so it goes when the view does.
-  useEffect(() => {
-    if (!view) setPanel(null);
-  }, [view]);
 
   const items = useMemo(() => longestList(result), [result]);
   const size = useMemo(() => byteSize(new Blob([response]).size), [response]);
@@ -174,7 +167,7 @@ export const ResponseJson = ({ response, result, name, labels: own }: ResponseJs
         ? createPortal(
             <FindBar
               view={panel.view}
-              store={store}
+              store={panel.store}
               placeholder={labels.findInResponse}
               // eslint-disable-next-line jsx-a11y/no-autofocus
               autoFocus

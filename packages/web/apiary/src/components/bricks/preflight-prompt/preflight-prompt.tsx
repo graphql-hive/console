@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Dialog, Field, FormActions, Input } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
-import { scope } from '../../../theme/scope';
+import { Scoped } from '../../primitives/scoped/scoped';
 import type { PreflightPromptLabels } from './preflight-prompt.labels';
 import { preflightPromptStyles as styles } from './preflight-prompt.css';
 
@@ -46,7 +46,7 @@ export const PreflightPrompt = ({ labels: own }: PreflightPromptProps = {}) => {
       }}
       title={labels.title(title)}
       content={
-        <div {...scope}>
+        <Scoped>
           <form className={styles.form} onSubmit={submit}>
             <Field label={title}>
               <Input
@@ -64,7 +64,7 @@ export const PreflightPrompt = ({ labels: own }: PreflightPromptProps = {}) => {
               ]}
             />
           </form>
-        </div>
+        </Scoped>
       }
     >
       {shown?.description ?? labels.description}

@@ -3,7 +3,7 @@ import { Button, Field, FormActions, Input, Select } from '@graphql-hive/honeyco
 import { useLabels } from '../../../labels/use-labels';
 import { useApiaryStore } from '../../../state';
 import { useNotify } from '../../../state/notify-context';
-import { scope } from '../../../theme/scope';
+import { Scoped } from '../../primitives/scoped/scoped';
 import type { DocumentPaneLabels } from './document-pane.labels';
 import { documentPaneStyles as styles } from './document-pane.css';
 
@@ -111,7 +111,7 @@ export const SaveForm = ({ save, name, onSave, onCancel, labels }: SaveFormProps
   };
 
   return (
-    <div {...scope}>
+    <Scoped>
       <form className={styles.saveForm} onSubmit={submit}>
         <Field label={labels.saveName}>
           <Input value={value} onChange={event => setTyped(event.currentTarget.value)} />
@@ -136,6 +136,6 @@ export const SaveForm = ({ save, name, onSave, onCancel, labels }: SaveFormProps
           ]}
         />
       </form>
-    </div>
+    </Scoped>
   );
 };

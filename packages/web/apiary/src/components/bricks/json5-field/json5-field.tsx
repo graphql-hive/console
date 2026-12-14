@@ -1,0 +1,31 @@
+import type { ReactNode } from 'react';
+import { Editor, type EditorProps } from '../editor/editor';
+import { json5FieldStyles as styles } from './json5-field.css';
+
+/** A line under a field that says what is wrong with it, read out as it appears. */
+export const FieldError = ({ children }: { children: ReactNode }) => (
+  <div className={styles.error} role="alert">
+    {children}
+  </div>
+);
+
+export type Json5FieldProps = Pick<EditorProps, 'frame' | 'height'> & {
+  value: string;
+  onChange: (value: string) => void;
+  /** What is wrong with the text, under the editor. */
+  error?: ReactNode;
+};
+
+/** JSON5 typed by hand, such as variables or headers, with what is wrong with it underneath. */
+export const Json5Field = ({
+  value,
+  onChange,
+  frame = 'bordered',
+  height = 160,
+  error,
+}: Json5FieldProps) => (
+  <>
+    <Editor language="json5" value={value} onChange={onChange} frame={frame} height={height} />
+    {error ? <FieldError>{error}</FieldError> : null}
+  </>
+);

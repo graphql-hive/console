@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { javascript } from '@codemirror/lang-javascript';
 import { placeholder } from '@codemirror/view';
-import { Banner, Button, Toggle } from '@graphql-hive/honeycomb-primitives';
+import { Banner, Toggle } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
+import { RunButton } from '../runner/run-button';
 import { CodeEditor } from '../sdl-shared/code-editor';
 import { codeEditorTheme } from '../sdl-shared/code-editor-theme';
 import { diagnostics } from '../sdl-shared/diagnostics';
@@ -63,20 +64,15 @@ export const PreflightEditor = ({ labels: own }: PreflightEditorProps = {}) => {
       <div className={styles.head}>
         <Toggle label={labels.enabled} checked={enabled} onCheckedChange={setEnabled} />
         <div className={styles.spacer} />
-        {testing ? (
-          <Button variant="secondary" size="sm" onClick={cancel}>
-            {labels.stop}
-          </Button>
-        ) : (
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={script.trim() === ''}
-            onClick={() => void test()}
-          >
-            {labels.test}
-          </Button>
-        )}
+        <RunButton
+          running={testing}
+          onRun={() => void test()}
+          onStop={cancel}
+          label={labels.test}
+          stopLabel={labels.stop}
+          variant="secondary"
+          disabled={script.trim() === ''}
+        />
       </div>
       <div className={styles.banner}>
         <Banner tone="warning" lead={labels.sharedLead}>

@@ -7,9 +7,4 @@ export const variablesEditorStyles = {
     gap: vars.space[1],
     minHeight: 0,
   }),
-
-  error: style({
-    color: vars.status.danger,
-    fontSize: vars.type.help.size,
-  }),
 };

@@ -27,6 +27,7 @@ import { FieldSearch } from '../../bricks/field-search/field-search';
 import { HeadersEditor } from '../../bricks/headers-editor/headers-editor';
 import { firstOperationName } from '../../bricks/operations-list/document-operations';
 import { PaneHead, PaneMessage, PaneNote } from '../../bricks/pane/pane';
+import { RunButton } from '../../bricks/runner/run-button';
 import { SkeletonBars, type SkeletonBar } from '../../bricks/skeleton-bars/skeleton-bars';
 import { isNested, operationVariables } from '../../bricks/variables-form/variable-fields';
 import { VariablesForm } from '../../bricks/variables-form/variables-form';
@@ -387,21 +388,15 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
               labels={labels}
             />
           ) : null}
-          {running ? (
-            <Button variant="secondary" size="sm" onClick={cancel}>
-              {labels.stop}
-            </Button>
-          ) : (
-            <Button
-              variant="primary"
-              size="sm"
-              shortcut={narrow ? undefined : runKeys}
-              aria-label={operationName ? labels.runOperation(operationName) : undefined}
-              onClick={run}
-            >
-              {operationName && !narrow ? labels.runOperation(operationName) : labels.run}
-            </Button>
-          )}
+          <RunButton
+            running={running}
+            onRun={run}
+            onStop={cancel}
+            label={operationName && !narrow ? labels.runOperation(operationName) : labels.run}
+            stopLabel={labels.stop}
+            aria-label={operationName ? labels.runOperation(operationName) : undefined}
+            shortcut={narrow ? undefined : runKeys}
+          />
         </div>
       </PaneHead>
       {note ? <PaneNote>{note}</PaneNote> : null}

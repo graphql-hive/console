@@ -1,16 +1,8 @@
 import { useAppStore } from '../../../state';
 import { LOCAL_ENDPOINT } from '../../../store';
+import { errorCount, parseResponse } from '../../../store/execution/error-count';
 import { operationKind } from '../../../store/execution/operation-kind';
 import type { RunnerLabels } from './runner.labels';
-
-const errorCount = (response: string) => {
-  try {
-    const errors = (JSON.parse(response) as { errors?: unknown }).errors;
-    return Array.isArray(errors) ? errors.length : 0;
-  } catch {
-    return 0;
-  }
-};
 
 /** What a runner shows about the operation in the store and its last run. */
 export const useRun = (labels: RunnerLabels) => {
@@ -71,6 +63,6 @@ export const useRun = (labels: RunnerLabels) => {
     status: exchange?.status,
     durationMs,
     events,
-    errors: response === '' ? 0 : errorCount(response),
+    errors: response === '' ? 0 : errorCount(parseResponse(response)),
   };
 };

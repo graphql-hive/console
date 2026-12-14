@@ -9,7 +9,7 @@ import {
 } from '../../../shared/operation-kinds';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
-import { scope } from '../../../theme/scope';
+import { Scoped } from '../../primitives/scoped/scoped';
 import { PaneHead, PaneMessage } from '../pane/pane';
 import { SettingsContent } from './components/settings-content';
 import { TreeContainer } from './components/tree-container';
@@ -167,10 +167,9 @@ export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
               <Button iconOnly variant="ghost" size="xs" icon="gear" label={labels.settings} />
             }
           >
-            {/* The popover is portaled out of the tree, so it carries the scope itself. */}
-            <div {...scope}>
+            <Scoped>
               <SettingsContent showInsertion={!readOnly} labels={labels} />
-            </div>
+            </Scoped>
           </Popover>
         </div>
       </PaneHead>

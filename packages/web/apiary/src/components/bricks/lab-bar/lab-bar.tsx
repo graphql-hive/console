@@ -4,7 +4,7 @@ import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { LOCAL_ENDPOINT, type LabView } from '../../../store';
-import { scope } from '../../../theme/scope';
+import { Scoped } from '../../primitives/scoped/scoped';
 import type { LabBarLabels } from './lab-bar.labels';
 import { LabSettingsForm } from './lab-settings-form';
 import { labBarStyles as styles } from './lab-bar.css';
@@ -122,11 +122,11 @@ export const LabBar = ({ mode, end, labels: own }: LabBarProps) => {
             <Button iconOnly variant="ghost" size="sm" icon="gear" label={labels.settings} />
           }
         >
-          <div {...scope}>
+          <Scoped>
             {settingsOpen ? (
               <LabSettingsForm labels={labels} onClose={() => setSettingsOpen(false)} />
             ) : null}
-          </div>
+          </Scoped>
         </Popover>
         {end}
       </div>

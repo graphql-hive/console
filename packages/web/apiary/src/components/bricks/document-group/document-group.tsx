@@ -4,9 +4,9 @@ import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { isUnsaved } from '../../../store';
-import { scope } from '../../../theme/scope';
 import { DocumentPane, type DocumentPaneProps } from '../../panes/document-pane/document-pane';
 import { useSaveDocument } from '../../panes/document-pane/save-control';
+import { Scoped } from '../../primitives/scoped/scoped';
 import { EnvVariablesEditor } from '../env-variables-editor/env-variables-editor';
 import { firstOperationName } from '../operations-list/document-operations';
 import { OperationsList } from '../operations-list/operations-list';
@@ -175,9 +175,9 @@ export const DocumentGroup = ({ labels: own, ...pane }: DocumentGroupProps) => {
                 open: picking,
                 onOpenChange: setPicking,
                 content: (
-                  <div {...scope} className={documentGroupStyles.picker}>
+                  <Scoped className={documentGroupStyles.picker}>
                     <OperationsList floating onPick={() => setPicking(false)} />
-                  </div>
+                  </Scoped>
                 ),
               }
             : undefined

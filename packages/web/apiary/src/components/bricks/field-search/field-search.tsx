@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Button, MenuSectionHead, Popover, SearchField } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
-import { scope } from '../../../theme/scope';
+import { Scoped } from '../../primitives/scoped/scoped';
 import {
   composeSearch,
   type AddableMatch,
@@ -132,8 +132,7 @@ export const FieldSearch = ({ labels: own }: FieldSearchProps = {}) => {
         />
       }
     >
-      {/* The popover is drawn outside the pane, so what it holds needs the scope again. */}
-      <div {...scope} className={styles.panel}>
+      <Scoped className={styles.panel}>
         <SearchField
           variant="inset"
           label={labels.find}
@@ -160,7 +159,7 @@ export const FieldSearch = ({ labels: own }: FieldSearchProps = {}) => {
           }}
         />
         <div className={styles.results}>{body}</div>
-      </div>
+      </Scoped>
     </Popover>
   );
 };

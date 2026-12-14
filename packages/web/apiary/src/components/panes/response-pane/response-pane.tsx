@@ -14,6 +14,7 @@ import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import type { HttpExchange, PreflightLog, PreflightRun, SubscriptionEvent } from '../../../store';
+import { errorCount, parseResponse } from '../../../store/execution/error-count';
 import { Pane, PaneHead, PaneMessage } from '../../bricks/pane/pane';
 import { SkeletonBars, type SkeletonBar } from '../../bricks/skeleton-bars/skeleton-bars';
 import { useCopy } from '../copy-text';
@@ -171,19 +172,6 @@ const SKELETON_BARS: readonly SkeletonBar[] = [
   { width: '17.125rem' },
   { width: '22.5rem' },
 ];
-
-const parse = (response: string): unknown => {
-  try {
-    return JSON.parse(response);
-  } catch {
-    return undefined;
-  }
-};
-
-const errorCount = (result: unknown): number => {
-  const errors = (result as { errors?: unknown } | undefined)?.errors;
-  return Array.isArray(errors) ? errors.length : 0;
-};
 
 const ResponseSectionItem = ({
   title,
@@ -362,7 +350,7 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
   const instanceAttr = useInstanceAttr();
   const copy = useCopy(labels.copyFailed);
 
-  const result = useMemo(() => parse(response), [response]);
+  const result = useMemo(() => parseResponse(response), [response]);
   const sections = useMemo(() => responseSections(result, labels), [result, labels]);
   const errors = errorCount(result);
   const plan = useMemo(() => planOf(result), [result]);

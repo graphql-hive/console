@@ -34,10 +34,5 @@ export const headersEditorStyles = {
 
   field: style({ flex: 1, minWidth: 0 }),
 
-  error: style({
-    fontSize: vars.type.help.size,
-    color: vars.status.danger,
-  }),
-
   addButton: style({ alignSelf: 'flex-start' }),
 };

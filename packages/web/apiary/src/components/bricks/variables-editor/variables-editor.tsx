@@ -3,7 +3,7 @@ import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { parseVariables } from '../../../store';
-import { Editor } from '../editor/editor';
+import { Json5Field } from '../json5-field/json5-field';
 import type { VariablesEditorLabels } from './variables-editor.labels';
 import { variablesEditorStyles } from './variables-editor.css';
 
@@ -40,19 +40,13 @@ export const VariablesEditor = ({
     <div {...instanceAttr} className={variablesEditorStyles.container}>
       {label && <SectionHead label={label} rule={false} />}
 
-      <Editor
-        language="json5"
+      <Json5Field
         value={variables}
         onChange={setVariables}
         frame={frame}
         height={height}
+        error={parsed.ok ? undefined : labels.invalid}
       />
-
-      {!parsed.ok && (
-        <div className={variablesEditorStyles.error} role="alert">
-          {labels.invalid}
-        </div>
-      )}
     </div>
   );
 };

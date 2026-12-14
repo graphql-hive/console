@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { Compartment, type Extension } from '@codemirror/state';
-import { EditorView, ViewPlugin } from '@codemirror/view';
+import { EditorView } from '@codemirror/view';
 import { vars } from '../../../theme';
+import { viewHandle } from '../editor/codemirror/view-handle';
 import { annotationGutter } from './annotation-gutter';
-import { findExtensions, FindStore } from './find';
 import { hoverCard, type HoverCard, type RenderHover } from './hover-card';
 import {
   initialLineState,
@@ -25,6 +25,7 @@ import {
 import { rowAtLine, sdlRows, type SdlRow } from './sdl-rows';
 import { SDL_LINE_HEIGHT } from './sdl-theme';
 import { setTypeHref, typeHrefField, typeLinks, type TypeHref } from './type-links';
+import { useFindPanel, type FindPanel } from './use-find-panel';
 
 export type UseSdlExtensionsParams = {
   /** Dimming, and the annotation column. Without any there is no column. */
@@ -96,19 +97,15 @@ const slideColumn = (view: EditorView, handlers: Handlers, column: Compartment, 
   };
 };
 
-/** The open find panel, for the find bar to render into. */
-export type FindPanel = { view: EditorView; dom: HTMLElement; store: FindStore };
-
 const createHandlers = (
   base: Extension,
   params: UseSdlExtensionsParams,
-  setPanel: (panel: FindPanel | null) => void,
+  find: Extension,
   setCard: (update: (card: HoverCard | null) => HoverCard | null) => void,
 ) => {
   const handlers = new Handlers();
   handlers.update(params);
   const column = new Compartment();
-  const store = new FindStore();
   const { data = NO_DATA, selected } = params;
 
   const extensions: Extension = [
@@ -118,7 +115,7 @@ const createHandlers = (
     linePointer,
     typeLinks(params.typeHref),
     column.of(showsColumn(params) ? annotationGutter : []),
-    findExtensions(store, panel => setPanel(panel ? { ...panel, store } : null)),
+    find,
     hoverCard((coordinate, side) => handlers.renderHover?.(coordinate, side), setCard),
     // Only user selections are reported; host ones arrive as syncSelected.
     EditorView.updateListener.of(update => {
@@ -130,15 +127,7 @@ const createHandlers = (
         }
       }
     }),
-    ViewPlugin.define(view => {
-      handlers.view = view;
-      return {
-        destroy: () => {
-          handlers.slide?.cancel();
-          handlers.view = null;
-        },
-      };
-    }),
+    viewHandle(handlers, () => handlers.slide?.cancel()),
   ];
 
   return { handlers, column, extensions };
@@ -158,11 +147,11 @@ export const useSdlExtensions = (
   findPanel: FindPanel | null;
   card: HoverCard | null;
 } => {
-  const [findPanel, setFindPanel] = useState<FindPanel | null>(null);
+  const { panel: findPanel, extension: find } = useFindPanel();
   const [card, setCard] = useState<HoverCard | null>(null);
   // eslint-disable-next-line react/hook-use-state
   const [{ handlers, column, extensions }] = useState(() =>
-    createHandlers(base, params, setFindPanel, setCard),
+    createHandlers(base, params, find, setCard),
   );
   const { data = NO_DATA, messages = NO_MESSAGES, reveal, typeHref } = params;
   const { side, coordinate } = params.selected ?? {};
