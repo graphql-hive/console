@@ -22,10 +22,10 @@ import {
   loadSchemaFromGitHistory,
   parseBaselineGitFileReference,
 } from '../../helpers/git-schema-loader';
+import { minifySchema } from '../../helpers/minify-schema';
 import {
   loadSchema,
   loadSchemaSdl,
-  minifySchema,
   renderChanges,
   renderErrors,
   renderWarnings,
