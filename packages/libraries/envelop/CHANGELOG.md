@@ -1,5 +1,13 @@
 # @graphql-hive/envelop
 
+## 0.41.2
+
+### Patch Changes
+
+- Updated dependencies
+  [[`68d916f`](https://github.com/graphql-hive/console/commit/68d916f98bd9bb730056fb83014461707db1a87f)]:
+  - @graphql-hive/core@0.26.0
+
 ## 0.41.1
 
 ### Patch Changes

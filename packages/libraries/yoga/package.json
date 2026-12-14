@@ -1,6 +1,6 @@
 {
   "name": "@graphql-hive/yoga",
-  "version": "0.52.0",
+  "version": "0.52.1",
   "type": "module",
   "description": "Hive Console + GraphQL Yoga",
   "repository": {

@@ -1,5 +1,49 @@
 # @graphql-hive/cli
 
+## 0.70.0
+
+### Minor Changes
+
+- [#9079](https://github.com/graphql-hive/console/pull/9079)
+  [`19883b5`](https://github.com/graphql-hive/console/commit/19883b559d506e39b70da11e20d907339a19e6b9)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Support Apollo Federation v2.10 to v2.13 in
+  composition: subgraphs that link them (`@link(url: "https://specs.apollo.dev/federation/v2.13")`)
+  compose in schema checks and publishes, and in `hive dev` for local composition.
+
+  Some features of these versions are not supported yet. A subgraph that uses one fails composition
+  with an `UNSUPPORTED_FEATURE` error.
+
+  - Apollo Connectors: a subgraph that links `https://specs.apollo.dev/connect`.
+  - `@cacheTag` (federation v2.12 and later).
+
+  Federation versions above v2.13 are still rejected.
+
+- [#9079](https://github.com/graphql-hive/console/pull/9079)
+  [`19883b5`](https://github.com/graphql-hive/console/commit/19883b559d506e39b70da11e20d907339a19e6b9)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - `hive dev` composes locally with
+  `@graphql-hive/federation-composition-wasm`, the same composition the Hive schema service runs,
+  instead of `@theguild/federation-composition`.
+
+### Patch Changes
+
+- [#9088](https://github.com/graphql-hive/console/pull/9088)
+  [`d746725`](https://github.com/graphql-hive/console/commit/d746725dd305055b69292ddf8e711bdc307c2099)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update `graphql-tag` to `2.13.0`.
+
+- [#9089](https://github.com/graphql-hive/console/pull/9089)
+  [`68d916f`](https://github.com/graphql-hive/console/commit/68d916f98bd9bb730056fb83014461707db1a87f)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Add `minifySchema`, which minifies SDL and trims
+  its descriptions without building an AST. The CLI now uses it from `@graphql-hive/core`.
+
+- [#9078](https://github.com/graphql-hive/console/pull/9078)
+  [`945d959`](https://github.com/graphql-hive/console/commit/945d9598ddbdda0d1b76795d95d8e9ab16dff74c)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Normalize SDL descriptions before publishing the
+  schema.
+
+- Updated dependencies
+  [[`68d916f`](https://github.com/graphql-hive/console/commit/68d916f98bd9bb730056fb83014461707db1a87f)]:
+  - @graphql-hive/core@0.26.0
+
 ## 0.69.1
 
 ### Patch Changes
