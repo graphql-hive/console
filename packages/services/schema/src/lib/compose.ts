@@ -121,8 +121,9 @@ export type SubgraphInput = {
 };
 
 type NativeComposition = typeof import('@graphql-hive/federation-composition-wasm');
+/** A supergraph's or a contract's result; a supergraph's `CompositionResult` is one, plus `tags`. */
 type NativeCompositionResult =
-  import('@graphql-hive/federation-composition-wasm').CompositionResult;
+  import('@graphql-hive/federation-composition-wasm').ContractCompositionResult;
 
 let nativeComposition: Promise<NativeComposition> | undefined;
 /** The module once loaded, to read its memory without loading it. */
