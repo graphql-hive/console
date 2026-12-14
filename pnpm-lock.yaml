@@ -764,8 +764,8 @@ importers:
         specifier: 'workspace:'
         version: link:../core/dist
       '@graphql-hive/federation-composition-wasm':
-        specifier: 0.1.5
-        version: 0.1.5
+        specifier: 0.1.6
+        version: 0.1.6
       '@graphql-inspector/core':
         specifier: ^9.1.0
         version: 9.1.0(graphql@17.1.0)
@@ -1704,8 +1704,8 @@ importers:
         specifier: 'catalog:'
         version: 0.38.1(patch_hash=98a6f7e2562880404647ced0ab484b972d159cc58e542449c691a99cbb6658b5)(encoding@0.1.13)(graphql@17.1.0)
       '@graphql-hive/federation-composition-wasm':
-        specifier: 0.1.5
-        version: 0.1.5
+        specifier: 0.1.6
+        version: 0.1.6
       '@graphql-tools/merge':
         specifier: 'catalog:'
         version: 10.0.10(graphql@17.1.0)
@@ -3768,9 +3768,9 @@ packages:
     peerDependencies:
       graphql: 17.1.0
 
-  '@graphql-hive/federation-composition-wasm@0.1.5':
-    resolution: {integrity: sha512-rJHaCPf9KSFQ+7NzVoisS7fk91v5ubNLiT+1u8AlqWZD8aj5QfU6GbYJ9D912QLHboUWqsd7Tdw7eghd7/efew==}
-    engines: {node: '>=26'}
+  '@graphql-hive/federation-composition-wasm@0.1.6':
+    resolution: {integrity: sha512-BnjKSZ5ei3fgvVPHRUuxqgV4TCP2fUNu+PAsrLOOLB2IOZHvbvLa9a9iPzJ2uDlXpYaxE/I4C44COY6g7eTSGg==}
+    engines: {node: '>=22.12.0'}
 
   '@graphql-hive/gateway-runtime@3.0.0':
     resolution: {integrity: sha512-iXR9o/4TXFysvCO/FPJ1fp9Ug1rUqyY0r7iyjaLpsx1tQliYlTe81PTf55K6DxTXsgVlABVzTSW+TCixikcYVA==}
@@ -16162,7 +16162,7 @@ snapshots:
       parse-filepath: 1.0.2
       tslib: 2.8.1
 
-  '@graphql-hive/federation-composition-wasm@0.1.5': {}
+  '@graphql-hive/federation-composition-wasm@0.1.6': {}
 
   '@graphql-hive/gateway-runtime@3.0.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)':
     dependencies:
