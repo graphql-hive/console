@@ -57,6 +57,41 @@ export const Compose = createPreview({
   ),
 });
 
+const collections = [
+  { id: 'storefront', name: 'Storefront' },
+  { id: 'checkout', name: 'Checkout' },
+];
+
+// The host keeps where a document is saved. Here that is one piece of state.
+const Saving = ({ width }: { width: number }) => {
+  const [savedIn, setSavedIn] = useState<string>();
+  return (
+    <div style={{ width, height: 520 }}>
+      <ApiaryProvider endpoint={LOCAL_ENDPOINT} schema={graphiqlTestSchema} defaultQuery={query}>
+        <DocumentPane
+          save={{
+            collections,
+            savedIn,
+            changed: true,
+            note: 'Everyone who can open this target sees the collection.',
+            onSave: ({ collectionId }) => setSavedIn(collectionId),
+          }}
+        />
+      </ApiaryProvider>
+    </div>
+  );
+};
+
+export const WithSave = createPreview({
+  label: 'With Save',
+  render: () => <Saving width={640} />,
+});
+
+export const WithSaveNarrow = createPreview({
+  label: 'With Save, narrow',
+  render: () => <Saving width={420} />,
+});
+
 const withArguments = `query ExampleQuery {
   hasArgs(string: "a")
   test {

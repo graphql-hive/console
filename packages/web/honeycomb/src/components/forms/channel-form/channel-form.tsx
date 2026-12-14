@@ -1,10 +1,15 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Input, Link } from '@graphql-hive/honeycomb-primitives';
+import {
+  Input,
+  Link,
+  MultiSelect,
+  Select,
+  type MultiSelectProps,
+  type SelectOption,
+} from '@graphql-hive/honeycomb-primitives';
 import { Scroller } from '../../layouts/scroll-area/scroll-area';
 import { Field } from '../field/field';
 import { Form } from '../form/form';
-import { MultiSelect, type MultiSelectProps } from '../select/multi-select';
-import { Select, type SelectOption } from '../select/select';
 import { ChannelTest, type ChannelTestProps } from './channel-test';
 import { channelFormStyles as styles } from './channel-form.css';
 

@@ -1,8 +1,8 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Select } from '@graphql-hive/honeycomb-primitives';
 import { roleOptions } from '../../../fixtures/membership';
 import { Field } from '../field/field';
-import { Select } from './select';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Forms/Select';

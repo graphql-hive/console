@@ -26,6 +26,8 @@ export * from './components/primitives/search-field/search-field';
 export * from './components/primitives/section-head/section-head';
 export * from './components/primitives/segmented-control/segmented-control';
 export * from './components/primitives/segmented-control/use-active-rect';
+export * from './components/primitives/select/multi-select';
+export * from './components/primitives/select/select';
 export * from './components/primitives/setting-row/setting-row';
 export * from './components/primitives/slider/slider';
 export * from './components/primitives/status/status';

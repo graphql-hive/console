@@ -13,20 +13,22 @@ export type WorkspaceProps = {
   view?: LabPanelProps['view'] | 'compose';
   /** Browse and Classic: fields cannot be added to the document. */
   readOnly?: boolean;
-} & Pick<DocumentGroupProps, 'fieldUsage' | 'noSchema'>;
+} & Pick<DocumentGroupProps, 'fieldUsage' | 'noSchema' | 'save'>;
 
 /**
  * The whole editor: the schema and operations panel, the open documents and the response, side by
  * side with a handle between each. Use EditorGroup for the last two without the panel.
  */
-export const Workspace = ({ view, readOnly, fieldUsage, noSchema }: WorkspaceProps) => {
+export const Workspace = ({ view, readOnly, fieldUsage, noSchema, save }: WorkspaceProps) => {
   if (view === 'compose') {
     return (
       <div {...scope} className={workspaceStyles.container}>
         <Resizer
           orientation="horizontal"
           defaultSizePercent={64}
-          firstPane={<DocumentGroup compose fieldUsage={fieldUsage} noSchema={noSchema} />}
+          firstPane={
+            <DocumentGroup compose fieldUsage={fieldUsage} noSchema={noSchema} save={save} />
+          }
           secondPane={<ResponsePane />}
         />
       </div>
@@ -45,7 +47,7 @@ export const Workspace = ({ view, readOnly, fieldUsage, noSchema }: WorkspacePro
           <Resizer
             orientation="horizontal"
             defaultSizePercent={56}
-            firstPane={<DocumentGroup />}
+            firstPane={<DocumentGroup save={save} />}
             secondPane={<ResponsePane />}
           />
         }

@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Input, Textarea } from '@graphql-hive/honeycomb-primitives';
+import { Input, Select, Textarea, type SelectOption } from '@graphql-hive/honeycomb-primitives';
 import { Scroller } from '../../layouts/scroll-area/scroll-area';
 import { AccessList, type AccessListProps } from '../access-list/access-list';
 import { Field } from '../field/field';
@@ -7,7 +7,6 @@ import { Form } from '../form/form';
 import { ReviewRows, type ReviewRowEntry } from '../review-rows/review-rows';
 import { AccessField, type AccessFieldProps } from '../role-access/role-access-fields';
 import { PermissionsField, type PermissionsFieldProps } from '../role-form/permissions-field';
-import { Select, type SelectOption } from '../select/select';
 import { StepForm, type StepFormLabels } from '../step-form/step-form';
 import { tokenFormStyles as styles } from './token-form.css';
 

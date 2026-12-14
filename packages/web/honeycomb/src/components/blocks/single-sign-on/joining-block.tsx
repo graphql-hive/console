@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
-import { SettingRow } from '@graphql-hive/honeycomb-primitives';
+import { Select, SettingRow, type SelectOption } from '@graphql-hive/honeycomb-primitives';
 import { Field } from '../../forms/field/field';
-import { Select, type SelectOption } from '../../forms/select/select';
 import { Block, type BlockProps } from '../block/block';
 import { singleSignOnStyles as styles } from './single-sign-on.css';
 

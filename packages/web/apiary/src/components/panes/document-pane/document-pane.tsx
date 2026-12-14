@@ -26,10 +26,12 @@ import type { ComposeTarget, RootOperation } from '../../bricks/editor/codemirro
 import { Editor } from '../../bricks/editor/editor';
 import { useOperationExtensions } from '../../bricks/editor/hooks/use-operation-extensions';
 import { FieldSearch } from '../../bricks/field-search/field-search';
+import { firstOperationName } from '../../bricks/operations-list/document-operations';
 import { isNested, operationVariables } from '../../bricks/variables-form/variable-fields';
 import { VariablesForm } from '../../bricks/variables-form/variables-form';
 import { copyText } from '../copy-text';
 import { curlCommand } from './curl-command';
+import { SaveControl, type DocumentSave } from './save-control';
 import { documentPaneStyles } from './document-pane.css';
 
 const NARROW_PX = 480;
@@ -79,16 +81,26 @@ export type DocumentPaneProps = {
   fieldUsage?: FieldUsage;
   /** Compose: what to say when there is no schema, in the host's words. */
   noSchema?: { title: string; body: string; link?: LinkAction };
+  /** Adds Save before Run. Leave it out where documents cannot be saved. */
+  save?: DocumentSave;
 };
 
 /**
  * The operation document: a row of controls (Variables, Headers, More and Run) over the editor.
  * Variables and headers open from their chips, which show how many are set.
  */
-export const DocumentPane = ({ compose = false, fieldUsage, noSchema }: DocumentPaneProps) => {
+export const DocumentPane = ({
+  compose = false,
+  fieldUsage,
+  noSchema,
+  save,
+}: DocumentPaneProps) => {
   const schema = useAppStore.use.schema();
   const schemaStatus = useAppStore.use.schemaStatus();
   const documentId = useAppStore.use.activeDocumentId();
+  const documentTitle = useAppStore.use
+    .documents()
+    .find(document => document.id === documentId)?.title;
   const query = useAppStore.use.query();
   const variables = useAppStore.use.variables();
   const headers = useAppStore.use.headers();
@@ -193,6 +205,10 @@ export const DocumentPane = ({ compose = false, fieldUsage, noSchema }: Document
   const running = status === 'fetching' || status === 'streaming';
 
   const local = endpoint === LOCAL_ENDPOINT;
+  const documentName = documentTitle ?? firstOperationName(query) ?? '';
+  // In a narrow pane a saved document's Save moves into More, so Run keeps its room.
+  const savedIn = save?.savedIn;
+  const saveInMore = save !== undefined && savedIn !== undefined && narrow;
   const copyCurl = () =>
     copyText(
       curlCommand({
@@ -259,6 +275,11 @@ export const DocumentPane = ({ compose = false, fieldUsage, noSchema }: Document
             align="end"
             trigger={<Button iconOnly variant="ghost" size="sm" icon="dots-three" label="More" />}
             items={[
+              saveInMore && {
+                label: 'Save',
+                disabled: !save.changed,
+                onSelect: () => save.onSave({ name: documentName, collectionId: savedIn }),
+              },
               {
                 label: 'Copy as cURL',
                 // The in-process endpoint is not an address curl could reach.
@@ -268,6 +289,7 @@ export const DocumentPane = ({ compose = false, fieldUsage, noSchema }: Document
               },
             ]}
           />
+          {save && !saveInMore ? <SaveControl save={save} name={documentName} /> : null}
           {running ? (
             <Button variant="secondary" size="sm" onClick={cancel}>
               Stop

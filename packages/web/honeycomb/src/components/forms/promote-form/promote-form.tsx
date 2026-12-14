@@ -1,8 +1,13 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Banner, CodeBlock, type CodeBlockProps } from '@graphql-hive/honeycomb-primitives';
+import {
+  Banner,
+  CodeBlock,
+  Select,
+  type CodeBlockProps,
+  type SelectOption,
+} from '@graphql-hive/honeycomb-primitives';
 import { Field } from '../field/field';
 import { Form } from '../form/form';
-import { Select, type SelectOption } from '../select/select';
 import { promoteFormStyles as styles } from './promote-form.css';
 
 export type PromoteFormProps = {

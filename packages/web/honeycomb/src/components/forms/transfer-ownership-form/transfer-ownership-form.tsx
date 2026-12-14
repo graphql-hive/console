@@ -1,8 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Input } from '@graphql-hive/honeycomb-primitives';
+import { Input, Select, type SelectOption } from '@graphql-hive/honeycomb-primitives';
 import { Field } from '../field/field';
 import { Form } from '../form/form';
-import { Select, type SelectOption } from '../select/select';
 
 export type TransferOwnershipFormProps = {
   /** Leave both out where the dialog around the form already says them. */

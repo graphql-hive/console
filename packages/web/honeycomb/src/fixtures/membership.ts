@@ -1,3 +1,4 @@
+import type { SelectOption } from '@graphql-hive/honeycomb-primitives';
 import type { GroupEntry, GroupsBlockLabels } from '../components/blocks/membership/groups-block';
 import type {
   InvitationRow,
@@ -11,7 +12,6 @@ import type { RoleEntry, RolesBlockLabels } from '../components/blocks/membershi
 import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group';
 import type { AccessGrant, AccessListLabels } from '../components/forms/access-list/access-list';
 import type { RolePermissionGroup } from '../components/forms/role-form/role-form';
-import type { SelectOption } from '../components/forms/select/select';
 import { dataBlockLabels } from './labels';
 
 const organization = 'acme';

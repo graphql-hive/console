@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Icon, Menu } from '@graphql-hive/honeycomb-primitives';
-import { inputStyles } from '@graphql-hive/honeycomb-primitives/components/primitives/input/input.css';
+import { Menu } from '../../floating/menu/menu';
+import { Icon } from '../../foundations/icon/icon';
+import { inputStyles } from '../input/input.css';
 import { selectStyles } from './select.css';
 
 export type SelectOption = {

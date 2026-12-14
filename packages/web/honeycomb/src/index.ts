@@ -291,7 +291,6 @@ export {
   type MembersBlockLabels,
   type MembersBlockProps,
 } from './components/blocks/membership/members-block';
-export { MultiSelect, type MultiSelectProps } from './components/forms/select/multi-select';
 export {
   NewTicketForm,
   type NewTicketFormProps,
@@ -494,7 +493,6 @@ export {
   type ScimBlockProps,
   type ScimDecision,
 } from './components/blocks/single-sign-on/scim-block';
-export { Select, type SelectOption, type SelectProps } from './components/forms/select/select';
 export {
   GitHubChecksBlock,
   type GitHubChecksBlockLabels,
@@ -847,6 +845,11 @@ export {
 export {
   MenuFooter,
   type MenuFooterProps,
+  MultiSelect,
+  type MultiSelectProps,
+  Select,
+  type SelectOption,
+  type SelectProps,
   type MenuHintEntry,
 } from '@graphql-hive/honeycomb-primitives';
 export {

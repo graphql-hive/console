@@ -1,7 +1,12 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Checkbox, Input, SegmentedControl, SettingRow } from '@graphql-hive/honeycomb-primitives';
+import {
+  Checkbox,
+  Input,
+  MultiSelect,
+  SegmentedControl,
+  SettingRow,
+} from '@graphql-hive/honeycomb-primitives';
 import { Field } from '../../forms/field/field';
-import { MultiSelect } from '../../forms/select/multi-select';
 import { Block, type BlockProps } from '../block/block';
 import { SaveRow, type RuleSave } from './save-row';
 import { checkRulesStyles as styles } from './check-rules.css';

@@ -3,6 +3,7 @@ import {
   CodeBlock,
   Input,
   SegmentedControl,
+  Select,
   type LinkProps,
 } from '@graphql-hive/honeycomb-primitives';
 import { Block } from '../../blocks/block/block';
@@ -27,7 +28,6 @@ import { Row } from '../../layouts/row/row';
 import { Stack } from '../../layouts/stack/stack';
 import { Field } from '../field/field';
 import { ReviewRows, type ReviewRowEntry } from '../review-rows/review-rows';
-import { Select } from '../select/select';
 import { StepForm, type StepFormLabels } from '../step-form/step-form';
 
 type Option = { value: string; label: string };

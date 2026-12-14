@@ -1,8 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
-import { SegmentedControl } from '@graphql-hive/honeycomb-primitives';
+import { SegmentedControl, Select, type SelectOption } from '@graphql-hive/honeycomb-primitives';
 import { AccessList, type AccessListProps } from '../access-list/access-list';
 import { Field } from '../field/field';
-import { Select, type SelectOption } from '../select/select';
 import { roleAccessStyles as styles } from './role-access.css';
 
 export type AccessScope = 'all' | 'selected';

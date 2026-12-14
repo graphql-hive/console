@@ -1,7 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Input, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
+import {
+  Input,
+  SegmentedControl,
+  Select,
+  type SelectOption,
+} from '@graphql-hive/honeycomb-primitives';
 import { Field } from '../../forms/field/field';
-import { Select, type SelectOption } from '../../forms/select/select';
 import { metricAlertsStyles as styles } from './metric-alerts.css';
 
 export type AlertConditionProps = {
