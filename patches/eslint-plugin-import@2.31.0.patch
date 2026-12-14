@@ -1,0 +1,19 @@
+diff --git a/lib/exportMap/visitor.js b/lib/exportMap/visitor.js
+index 38f51889f1a05b8bf14d46e95220ab15f77e6797..23d8b6138741d6d8a09d332743efb5dcc82e6611 100644
+--- a/lib/exportMap/visitor.js
++++ b/lib/exportMap/visitor.js
+@@ -1,5 +1,4 @@
+ 'use strict';Object.defineProperty(exports, "__esModule", { value: true });var _createClass = function () {function defineProperties(target, props) {for (var i = 0; i < props.length; i++) {var descriptor = props[i];descriptor.enumerable = descriptor.enumerable || false;descriptor.configurable = true;if ("value" in descriptor) descriptor.writable = true;Object.defineProperty(target, descriptor.key, descriptor);}}return function (Constructor, protoProps, staticProps) {if (protoProps) defineProperties(Constructor.prototype, protoProps);if (staticProps) defineProperties(Constructor, staticProps);return Constructor;};}();var _arrayIncludes = require('array-includes');var _arrayIncludes2 = _interopRequireDefault(_arrayIncludes);
+-var _eslint = require('eslint');
+ var _doc = require('./doc');
+ var _namespace = require('./namespace');var _namespace2 = _interopRequireDefault(_namespace);
+ var _specifier = require('./specifier');var _specifier2 = _interopRequireDefault(_specifier);
+@@ -11,6 +10,8 @@ var _remotePath = require('./remotePath');function _interopRequireDefault(obj) {
+                                                                                                                                                                                                                                                                                                 * sometimes legacy support isn't _that_ hard... right?
+                                                                                                                                                                                                                                                                                                 */
+ function makeSourceCode(text, ast) {
++  // Loaded lazily: oxlint loads this plugin without ESLint installed, and only the export map needs it.
++  var _eslint = require('eslint');
+   if (_eslint.SourceCode.length > 1) {
+     // ESLint 3
+     return new _eslint.SourceCode(text, ast);

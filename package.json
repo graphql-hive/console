@@ -128,7 +128,6 @@
   "pnpm": {
     "overrides.esbuild": "To address CVE: https://github.com/graphql-hive/console/security/dependabot/259",
     "overrides.csstype": "To fix type check error https://github.com/JedWatson/react-select/issues/5952",
-    "overrides.mjml": "Our patch removes html-minifier from mjml-core, we dont need this dependency and its causing false-alarm (CVE https://nvd.nist.gov/vuln/detail/cve-2022-37620)",
     "overrides.tar-fs": "https://github.com/graphql-hive/console/security/dependabot/290",
     "overrides.diff@<8.0.3": "address https://github.com/graphql-hive/console/security/dependabot/438",
     "overrides.lodash@4.x.x": "address https://github.com/graphql-hive/console/security/dependabot/455",
@@ -142,6 +141,8 @@
     "overrides.@graphql-hive/core": "Use the in-repository version.",
     "overrides.graphql-jit": "Bump graphql-jit to 0.8.10",
     "overrides.@whatwg-node/fetch": "Move every consumer to 0.12.x to address vulnerabilities. 0.12.0 stopped exporting crypto, which patches/@whatwg-node__fetch@0.12.1.patch re-adds (see patches/README.md)",
+    "overrides.eslint": "Nothing runs ESLint; oxlint only loads ESLint plugins as jsPlugins, and pnpm would otherwise auto-install ESLint 8 as their peer (which pulls in glob 7 through flat-cache@3 > rimraf@3). The eslint-plugin-import and eslint-plugin-react patches stop those plugins from requiring ESLint at load time (see patches/README.md).",
+    "overrides.mjml-core": "We render emails with mjml-core but never minify or beautify them, so htmlnano, cssnano, cssnano-preset-lite and js-beautify (and their large postcss/svgo trees) are dropped. patches/mjml-core@5.4.1.patch removes their requires; the minify and beautify options throw (see patches/README.md).",
     "overrides.typescript": "TypeScript 7 ships no JS API, so packages that import `typescript` (ts-node, dts plugins) get the TypeScript 6 API through Microsoft's compat package. The compiler itself (`tsc`) comes from @typescript/native. A `typescript` peer dependency only gets the compat package in workspace packages that declare `typescript` themselves; elsewhere pnpm resolves it to 7.x, so declare `typescript` as `catalog:` in a package whose dependency loads its `typescript` peer.",
     "overrides": {
       "graphql-jit@0.8.x": "0.8.10",
@@ -149,8 +150,6 @@
       "@apollo/server>@graphql-tools/utils": "12.1.0",
       "esbuild": "0.28.1",
       "csstype": "3.1.2",
-      "mjml-core@4.14.0>html-minifier": "-",
-      "mjml-cli@4.14.0>html-minifier": "-",
       "ws@^8.0.0": "^8.21.0",
       "ws@*": ">=8.21.0 || >=7.5.10 || >=6.2.3 || >=5.2.4",
       "tar-fs": "2.1.4",
@@ -185,15 +184,22 @@
       "pg": "8.23.1",
       "@whatwg-node/fetch": "0.12.1",
       "follow-redirects": "1.16.2",
-      "glob@13.x.x": "13.0.7"
+      "glob@13.x.x": "14.0.9",
+      "eslint": "-",
+      "mjml-core@5.4.1>htmlnano": "-",
+      "mjml-core@5.4.1>cssnano": "-",
+      "mjml-core@5.4.1>cssnano-preset-lite": "-",
+      "mjml-core@5.4.1>js-beautify": "-"
     },
     "patchedDependencies": {
-      "mjml-core@4.14.0": "patches/mjml-core@4.14.0.patch",
       "@apollo/federation@0.38.1": "patches/@apollo__federation@0.38.1.patch",
       "got@16.1.0": "patches/got@16.1.0.patch",
       "oclif@6.0.15": "patches/oclif@6.0.15.patch",
       "@slonik/pg-driver@48.19.0": "patches/@slonik__pg-driver@48.19.0.patch",
-      "@whatwg-node/fetch@0.12.1": "patches/@whatwg-node__fetch@0.12.1.patch"
+      "@whatwg-node/fetch@0.12.1": "patches/@whatwg-node__fetch@0.12.1.patch",
+      "eslint-plugin-import@2.31.0": "patches/eslint-plugin-import@2.31.0.patch",
+      "eslint-plugin-react@7.37.4": "patches/eslint-plugin-react@7.37.4.patch",
+      "mjml-core@5.4.1": "patches/mjml-core@5.4.1.patch"
     },
     "onlyBuiltDependencies": [
       "msw"
