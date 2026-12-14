@@ -1,3 +1,7 @@
+// Referenced here, not left to tsconfig "include": other services type-check this file through
+// @hive/workflows/tasks/* imports and would not see the declarations otherwise.
+/// <reference path="./mjml-modules.d.ts" />
+/// <reference path="./mjml-core-augment.d.ts" />
 import * as mjmlCore from 'mjml-core';
 import mjmlPresetCore from 'mjml-preset-core';
 import { assignDependencies, dependencies } from 'mjml-validator';
