@@ -15,13 +15,16 @@ import {
   compositionFederationDurationMS,
   compositionQueuedLevel,
   compositionQueueDurationMS,
+  compositionQueueWaitPeakMS,
   compositionTotalDurationMS,
   compositionWorkerDurationMS,
   compositionWorkerMemoryNearLimitCounter,
+  compositionWorkerMemoryPeakBytes,
   compositionWorkerMemoryPeakRatio,
   compositionWorkerOutOfMemoryCounter,
   compositionWorkersBusyLevel,
   compositionWorkersGauge,
+  type CompositionKind,
 } from './metrics';
 
 /**
@@ -68,7 +71,9 @@ type WorkerInterface = {
   readonly isIdle: boolean;
   name: string;
   /** Run a task on the worker. */
-  run: (args: WorkerRunArgs) => Promise<CompositionTaskResult>;
+  run: (
+    args: WorkerRunArgs,
+  ) => Promise<{ result: CompositionTaskResult; composition: CompositionKind }>;
   /**
    * Once the worker is being replaced: resolves when its thread has exited and its replacement is
    * in its slot. `null` until then.
@@ -139,17 +144,22 @@ export class CompositionScheduler {
           // find the same idle worker.
           worker = idle;
           const startProcessingTime = now();
-          compositionQueueDurationMS.observe(startProcessingTime - data.addedToQueueTime);
+          const queueWaitMs = startProcessingTime - data.addedToQueueTime;
+          compositionQueueDurationMS.observe(queueWaitMs);
+          compositionQueueWaitPeakMS.observe({}, queueWaitMs);
 
           compositionWorkersBusyLevel.inc();
           try {
-            const result = await worker.run(data.args);
+            const { result, composition } = await worker.run(data.args);
             const finishedTime = now();
             compositionWorkerDurationMS.observe(
-              { type: data.args.data.type },
+              { type: data.args.data.type, composition },
               finishedTime - startProcessingTime,
             );
-            compositionTotalDurationMS.observe(finishedTime - data.addedToQueueTime);
+            compositionTotalDurationMS.observe(
+              { composition },
+              finishedTime - data.addedToQueueTime,
+            );
             data.result.resolve(result);
           } finally {
             compositionWorkersBusyLevel.dec();
@@ -343,6 +353,8 @@ export class CompositionScheduler {
             );
           }
           const type = args.data.type;
+          const composition: CompositionKind =
+            type === 'federation' ? (federationComposition?.path ?? 'unknown') : type;
           const observeMemoryPeak = (
             memory: 'heap' | 'wasm',
             peakBytes: number,
@@ -350,6 +362,7 @@ export class CompositionScheduler {
           ) => {
             const ratio = peakBytes / (limitMb * MB);
             compositionWorkerMemoryPeakRatio.observe({ type, memory }, ratio);
+            compositionWorkerMemoryPeakBytes.observe({ memory, composition }, peakBytes);
             if (ratio >= COMPOSITION_MEMORY_NEAR_LIMIT_RATIO) {
               compositionWorkerMemoryNearLimitCounter.inc({ type, memory });
               logger.warn(
@@ -395,7 +408,10 @@ export class CompositionScheduler {
           ) {
             recreate(new Error('WebAssembly memory above the recycle threshold'));
           }
-          return { ...result.data, memoryPeakRatio } satisfies CompositionTaskResult;
+          return {
+            result: { ...result.data, memoryPeakRatio } satisfies CompositionTaskResult,
+            composition,
+          };
         });
     }
 
