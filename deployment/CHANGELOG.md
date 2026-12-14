@@ -1,5 +1,59 @@
 # hive
 
+## 15.11.0
+
+### Minor Changes
+
+- [#9079](https://github.com/graphql-hive/console/pull/9079)
+  [`19883b5`](https://github.com/graphql-hive/console/commit/19883b559d506e39b70da11e20d907339a19e6b9)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Support Apollo Federation v2.10 to v2.13 in
+  composition: subgraphs that link them (`@link(url: "https://specs.apollo.dev/federation/v2.13")`)
+  compose in schema checks and publishes, and in `hive dev` for local composition.
+
+  Some features of these versions are not supported yet. A subgraph that uses one fails composition
+  with an `UNSUPPORTED_FEATURE` error.
+
+  - Apollo Connectors: a subgraph that links `https://specs.apollo.dev/connect`.
+  - `@cacheTag` (federation v2.12 and later).
+
+  Federation versions above v2.13 are still rejected.
+
+### Patch Changes
+
+- [#9089](https://github.com/graphql-hive/console/pull/9089)
+  [`68d916f`](https://github.com/graphql-hive/console/commit/68d916f98bd9bb730056fb83014461707db1a87f)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Process less SDL in JavaScript during federation
+  composition in the schema service.
+
+  - With native composition, the tags of the supergraph come from the composition instead of parsing
+    and traversing the composed supergraph.
+  - Subgraph SDL is minified and its descriptions are trimmed without parsing it. With native
+    composition, a subgraph is only parsed in JavaScript if it uses `@meta`.
+  - `@meta` metadata is only extracted from subgraphs that reference the Hive spec
+    (`@link(url: "https://specs.graphql-hive.com/hive/v1.0", import: ["@meta"])`). A `@meta`
+    directive in a subgraph that does not link the spec is no longer collected as metadata.
+
+- [#9090](https://github.com/graphql-hive/console/pull/9090)
+  [`1f18352`](https://github.com/graphql-hive/console/commit/1f18352615a5188c0963aa367321dc43ee300c41)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Add schema service metrics for composition latency
+  by composer, peak memory and worst-case queue wait.
+
+  - `composition_total_duration_ms` and `composition_worker_duration_ms` have a `composition` label:
+    `native`, `v1` or `external` for federation, `single` or `stitching`, and `unknown` for a
+    federation composition that failed before a composer was chosen.
+  - New `composition_worker_memory_peak_bytes{memory, composition}`: the largest JS heap (`heap`) or
+    WebAssembly (`wasm`) memory peak of a composition since the last scrape. `max_over_time()` of it
+    is the exact peak in a time range.
+  - New `composition_queue_wait_peak_ms`: the longest time a composition waited for a worker since
+    the last scrape.
+  - `composition_queue_duration_ms` uses fine buckets starting at 1 ms, so quantiles of the queue
+    wait are meaningful. Quantiles across the deploy mix the old and new buckets.
+
+- [#9084](https://github.com/graphql-hive/console/pull/9084)
+  [`eea744a`](https://github.com/graphql-hive/console/commit/eea744aac075174f35d2aa6ba0f8fff4b9ef357a)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update Node.js to
+  [`v26.15.0`](https://nodejs.org/en/blog/release/v26.15.0).
+
 ## 15.10.2
 
 ### Patch Changes
