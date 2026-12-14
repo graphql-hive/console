@@ -106,6 +106,11 @@ const Federated = () => {
     created.setState({
       response: JSON.stringify({ data: { isTest: true }, extensions: { queryPlan: cartPlan } }),
       durationMs: 142,
+      exchange: {
+        status: 200,
+        requestHeaders: { 'content-type': 'application/json' },
+        responseHeaders: { 'content-type': 'application/graphql-response+json; charset=utf-8' },
+      },
     });
     return created;
   });

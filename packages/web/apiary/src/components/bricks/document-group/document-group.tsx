@@ -80,8 +80,6 @@ export const DocumentGroup = ({ preflight, operations, ...pane }: DocumentGroupP
     };
   });
 
-  const active = titled.find(document => document.id === activeId);
-
   return (
     <div {...instanceAttr} className={documentGroupStyles.container}>
       <Tabs
@@ -155,7 +153,7 @@ export const DocumentGroup = ({ preflight, operations, ...pane }: DocumentGroupP
         ]}
         // Compose has no panel beside the document, so the way to another operation sits here.
         picker={
-          pane.compose && active
+          pane.compose
             ? {
                 label: 'Operations',
                 open: picking,

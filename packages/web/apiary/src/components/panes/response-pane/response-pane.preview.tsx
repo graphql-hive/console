@@ -26,36 +26,6 @@ const search = Array.from({ length: 248 }, (_, index) => ({
 
 const json = (result: unknown) => JSON.stringify(result, null, 2);
 
-// The pane reads the last run from the store, so each preview seeds a store in that state.
-const Seeded = ({
-  state,
-  queryPlan,
-  width = 400,
-}: {
-  state: Partial<AppState>;
-  queryPlan?: ResponsePaneProps['queryPlan'];
-  width?: number;
-}): ReactElement => {
-  const [store] = useState(() => {
-    const created = createApiaryStore({ persist: false });
-    created.setState(state);
-    return created;
-  });
-
-  return (
-    <div style={{ width, height: 560 }}>
-      <ApiaryProvider store={store}>
-        <ResponsePane queryPlan={queryPlan} />
-      </ApiaryProvider>
-    </div>
-  );
-};
-
-export const AfterARun = createPreview({
-  label: 'After a run',
-  render: () => <Seeded state={{ response: json({ data: { product } }), durationMs: 142 }} />,
-});
-
 const exchange = {
   status: 200,
   requestHeaders: {
@@ -71,11 +41,37 @@ const exchange = {
   },
 };
 
-export const OverHttp = createPreview({
-  label: 'Over HTTP',
-  render: () => (
-    <Seeded state={{ response: json({ data: { product } }), durationMs: 142, exchange }} />
-  ),
+// The pane reads the last run from the store, so each preview seeds a store in that state.
+// A finished run went over HTTP, so it has headers unless the preview says otherwise.
+const Seeded = ({
+  state,
+  queryPlan,
+  width = 400,
+}: {
+  state: Partial<AppState>;
+  queryPlan?: ResponsePaneProps['queryPlan'];
+  width?: number;
+}): ReactElement => {
+  const [store] = useState(() => {
+    const created = createApiaryStore({ persist: false });
+    created.setState(
+      state.durationMs !== undefined && !('exchange' in state) ? { exchange, ...state } : state,
+    );
+    return created;
+  });
+
+  return (
+    <div style={{ width, height: 560 }}>
+      <ApiaryProvider store={store}>
+        <ResponsePane queryPlan={queryPlan} />
+      </ApiaryProvider>
+    </div>
+  );
+};
+
+export const AfterARun = createPreview({
+  label: 'After a run',
+  render: () => <Seeded state={{ response: json({ data: { product } }), durationMs: 142 }} />,
 });
 
 export const OverHttpWithErrors = createPreview({
