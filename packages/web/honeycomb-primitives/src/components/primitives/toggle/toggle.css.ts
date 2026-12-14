@@ -27,6 +27,7 @@ export const toggleStyles = {
           background: vars.fill.primary,
           boxShadow: edge(vars.fill.primaryEdge),
         },
+        '&[aria-invalid="true"]': { boxShadow: edge(vars.status.danger) },
         '&[data-disabled]': { opacity: 0.5, cursor: 'not-allowed' },
       },
     }),

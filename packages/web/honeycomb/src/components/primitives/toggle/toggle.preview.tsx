@@ -18,6 +18,10 @@ export const States = createPreview(() => (
         <Text>On</Text>
       </Row>
       <Row gap={2} render={<label />}>
+        <Toggle invalid />
+        <Text>Has to be set</Text>
+      </Row>
+      <Row gap={2} render={<label />}>
         <Toggle disabled />
         <Text tone="disabled">Disabled</Text>
       </Row>

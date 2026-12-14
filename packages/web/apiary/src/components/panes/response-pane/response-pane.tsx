@@ -354,11 +354,13 @@ export const ResponsePane = ({ queryPlan }: ResponsePaneProps = {}) => {
   const sections = useMemo(() => responseSections(result), [result]);
   const errors = errorCount(result);
   const plan = useMemo(() => planOf(result), [result]);
-  // The size of the response as it would travel, without the spaces it is shown with.
-  const size = useMemo(
-    () => (result === undefined ? undefined : new Blob([JSON.stringify(result)]).size),
-    [result],
-  );
+  // The size the endpoint says it sent. When it does not say, as for a response sent in parts or
+  // one that never left the browser, the size of the response without the spaces it is shown with.
+  const sent = Number(exchange?.responseHeaders['content-length']);
+  const size = useMemo(() => {
+    if (Number.isFinite(sent) && sent > 0) return sent;
+    return result === undefined ? undefined : new Blob([JSON.stringify(result)]).size;
+  }, [result, sent]);
   const showsPlan = view === 'plan' && status !== 'error' && plan !== undefined;
   // Full screen belongs to the diagram, so it ends when the diagram is not what is shown.
   useEffect(() => {

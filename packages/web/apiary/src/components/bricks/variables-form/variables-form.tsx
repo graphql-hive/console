@@ -196,15 +196,22 @@ const ScalarToggle = ({
   name,
   placeholder,
   value,
+  invalid,
   onValue,
 }: {
   name: string;
   placeholder: string;
   value: boolean | undefined;
+  invalid?: boolean;
   onValue: (value: unknown) => void;
 }) => (
   <div className={styles.toggle}>
-    <Toggle aria-label={name} checked={value === true} onCheckedChange={onValue} />
+    <Toggle
+      aria-label={name}
+      checked={value === true}
+      invalid={invalid}
+      onCheckedChange={onValue}
+    />
     <span className={value === undefined ? styles.toggleUnset : styles.toggleValue}>
       {value === undefined ? placeholder : String(value)}
     </span>
@@ -246,6 +253,7 @@ const VariableNode = ({
           name={name}
           placeholder={placeholder}
           value={typeof value === 'boolean' ? value : undefined}
+          invalid={missing}
           onValue={next => context.set(path, next)}
         />
       ) : picks ? (

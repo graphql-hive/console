@@ -110,22 +110,35 @@ const createHTTPTransport = ({
  * @defer/@stream incremental delivery all normalize to the same async iterable
  * the HTTP transport yields, minus the network hop.
  */
-// A made-up value of the field's type, for a schema with nothing behind it.
-const mockValue = (type: GraphQLOutputType, name: string): unknown => {
-  if (isNonNullType(type)) return mockValue(type.ofType, name);
-  if (isListType(type)) return [mockValue(type.ofType, name), mockValue(type.ofType, name)];
-  if (isEnumType(type)) return type.getValues()[0]?.value;
-  if (!isScalarType(type)) return {};
-  if (type.name === 'Int') return 42;
-  if (type.name === 'Float') return 4.2;
-  if (type.name === 'Boolean') return true;
-  if (type.name === 'ID') return `${name}-1`;
-  return name;
+// Which event of a mock subscription an object belongs to, carried down so each event differs.
+const TURN = Symbol('mock event');
+
+type Turned = { [TURN]?: number };
+
+// A made-up value of the field's type, for a schema with nothing behind it. `turn` is 0 for a
+// query and counts up over a subscription's events, so no two events in a row are the same.
+const mockValue = (type: GraphQLOutputType, name: string, turn: number): unknown => {
+  if (isNonNullType(type)) return mockValue(type.ofType, name, turn);
+  if (isListType(type)) {
+    return [mockValue(type.ofType, name, turn), mockValue(type.ofType, name, turn)];
+  }
+  if (isEnumType(type)) {
+    const values = type.getValues();
+    return values[turn % Math.max(values.length, 1)]?.value;
+  }
+  if (!isScalarType(type)) return { [TURN]: turn };
+  if (type.name === 'Int') return 42 + turn;
+  if (type.name === 'Float') return 4.2 + turn;
+  if (type.name === 'Boolean') return turn % 2 === 0;
+  if (type.name === 'ID') return `${name}-${turn + 1}`;
+  return turn === 0 ? name : `${name} ${turn + 1}`;
 };
 
 const mockFieldResolver: GraphQLFieldResolver<unknown, unknown> = (source, args, context, info) => {
   const own: unknown = defaultFieldResolver(source, args, context, info);
-  return own === undefined ? mockValue(info.returnType, info.fieldName) : own;
+  if (own !== undefined) return own;
+  const turn = (source as Turned | null | undefined)?.[TURN] ?? 0;
+  return mockValue(info.returnType, info.fieldName, turn);
 };
 
 const mockTypeResolver: GraphQLTypeResolver<unknown, unknown> = (
@@ -141,8 +154,8 @@ const MOCK_EVENT_GAP_MS = 2000;
 // every two seconds until it is stopped. The mock field resolver fills each of them.
 const mockEvents = (signal: AbortSignal | undefined) =>
   async function* () {
-    while (!signal?.aborted) {
-      yield {};
+    for (let turn = 0; !signal?.aborted; turn += 1) {
+      yield { [TURN]: turn };
       await new Promise<void>(resolve => {
         const done = () => {
           clearTimeout(timer);

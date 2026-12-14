@@ -8,15 +8,22 @@ export type ToggleProps = Omit<Switch.Root.Props, 'className' | 'style' | 'child
    * descriptions in a SectionHead. Without it, give the switch an `aria-label`.
    */
   label?: ReactNode;
+  /** Marks a switch that has to be set and is not, with the danger edge an Input gets. */
+  invalid?: boolean;
 };
 
 /** An on/off switch that takes effect at once. A setting on its own line is a SettingRow. */
 export const Toggle = forwardRef<HTMLElement, ToggleProps>(function Toggle(
-  { label, ...props },
+  { label, invalid, ...props },
   ref,
 ) {
   const control = (
-    <Switch.Root ref={ref} {...props} className={toggleStyles.toggle}>
+    <Switch.Root
+      ref={ref}
+      {...props}
+      aria-invalid={invalid || undefined}
+      className={toggleStyles.toggle}
+    >
       <Switch.Thumb className={toggleStyles.knob} />
     </Switch.Root>
   );
