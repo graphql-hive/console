@@ -40,6 +40,17 @@ export const documentPaneStyles = {
     'document-pane-controls',
   ),
 
+  note: style(
+    {
+      ...typography.bodyDense,
+      flex: 'none',
+      padding: `${vars.space[2.5]} ${vars.space[3.5]}`,
+      borderBottom: `1px solid ${vars.border.subtle}`,
+      color: vars.text.secondary,
+    },
+    'document-pane-note',
+  ),
+
   // Controls keep their own width. When the row is too narrow for them all, it wraps.
   fixed: style({ display: 'flex', flex: 'none' }, 'document-pane-fixed'),
 

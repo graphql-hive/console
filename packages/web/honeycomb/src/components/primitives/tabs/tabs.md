@@ -46,13 +46,16 @@ link as `render`. Set `value` from the route, and render the page under the tabs
 ## Document tabs
 
 Each entry can take `close` (an x on the active tab and on hover) and `unsaved` (a dot after the
-label). `add` puts a plus after the tabs. `all` takes every document as menu rows and shows a button
-for them only when the tabs do not fit; the strip then scrolls and fades at its end. `rename` lets a
-tab be renamed in place: a double click or F2 swaps the label for a small field, Enter or leaving
-the field keeps the name, and Escape gives it up. `onRename` gets an empty string when the name was
-cleared, so the owner can fall back to its own default. `picker` puts a button before the tabs that
-names the open document, with an optional quiet `detail` such as its collection, and opens `content`
-in a popover: a way to find another document. Use it where nothing else on the screen lists them.
+label). `close.confirm` makes the x ask under the tab first, for a tab with unsaved changes: a
+title, a line of body, and Cancel, Discard and an optional save button. Discard calls the close's
+`onClick`; the save button's own `onClick` saves and closes. `add` puts a plus after the tabs. `all`
+takes every document as menu rows and shows a button for them only when the tabs do not fit; the
+strip then scrolls and fades at its end. `rename` lets a tab be renamed in place: a double click or
+F2 swaps the label for a small field, Enter or leaving the field keeps the name, and Escape gives it
+up. `onRename` gets an empty string when the name was cleared, so the owner can fall back to its own
+default. `picker` puts a button before the tabs that names the open document, with an optional quiet
+`detail` such as its collection, and opens `content` in a popover: a way to find another document.
+Use it where nothing else on the screen lists them.
 
 ```tsx
 <Tabs

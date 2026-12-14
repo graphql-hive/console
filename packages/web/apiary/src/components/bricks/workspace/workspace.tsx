@@ -15,7 +15,10 @@ export type WorkspaceProps = {
   view?: LabPanelProps['view'] | 'compose';
   /** Browse and Classic: fields cannot be added to the document. */
   readOnly?: boolean;
-} & Pick<DocumentGroupProps, 'fieldUsage' | 'noSchema' | 'save' | 'preflight' | 'operations'> &
+} & Pick<
+  DocumentGroupProps,
+  'fieldUsage' | 'noSchema' | 'save' | 'note' | 'preflight' | 'operations'
+> &
   ResponsePaneProps;
 
 /**
@@ -28,6 +31,7 @@ export const Workspace = ({
   fieldUsage,
   noSchema,
   save,
+  note,
   preflight,
   operations,
   queryPlan,
@@ -57,6 +61,7 @@ export const Workspace = ({
               fieldUsage={fieldUsage}
               noSchema={noSchema}
               save={save}
+              note={note}
               preflight={preflight}
               operations={operations}
             />
@@ -80,7 +85,7 @@ export const Workspace = ({
           <Resizer
             orientation="horizontal"
             defaultSizePercent={56}
-            firstPane={<DocumentGroup save={save} preflight={preflight} />}
+            firstPane={<DocumentGroup save={save} note={note} preflight={preflight} />}
             secondPane={response}
           />
         }

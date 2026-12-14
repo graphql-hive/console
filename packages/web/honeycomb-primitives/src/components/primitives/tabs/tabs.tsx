@@ -33,14 +33,29 @@ export type TabEntry = {
   render?: ReactElement<Record<string, unknown>>;
   /** `document` only: a dot after the label for changes that are not saved, named by `label`. */
   unsaved?: { label: string };
-  /** `document` only: an x that closes the tab, shown on the active tab and on hover. */
-  close?: { label: string; onClick: () => void };
+  /**
+   * `document` only: an x that closes the tab, shown on the active tab and on hover. With
+   * `confirm` the x first asks under the tab, for a document whose changes would be lost.
+   */
+  close?: { label: string; onClick: () => void; confirm?: TabCloseConfirm };
   /**
    * `document` only: lets the tab be renamed in place, by a double click or F2. `label` names the
    * field and `value` is the text it starts with. `onRename` gets the trimmed text, which is empty
    * when the name was cleared.
    */
   rename?: { label: string; value: string; onRename: (name: string) => void };
+};
+
+export type TabCloseConfirm = {
+  /** What would be lost: "productPage has unsaved changes". */
+  title: ReactNode;
+  body?: ReactNode;
+  /** The label of the button that keeps the tab open. */
+  cancel: string;
+  /** The label of the button that closes the tab, which calls the close's `onClick`. */
+  discard: string;
+  /** A third button that saves first. Its `onClick` does the saving and the closing. */
+  save?: { label: string; onClick: () => void };
 };
 
 // The tab's label becomes the link's content.
@@ -168,6 +183,8 @@ function DocumentTabsItem({
   rename,
 }: TabEntry): ReactElement {
   const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const item = useRef<HTMLDivElement | null>(null);
   const tab = useRef<HTMLElement | null>(null);
   const refocus = useRef(false);
 
@@ -179,9 +196,24 @@ function DocumentTabsItem({
   }, [editing]);
 
   const canRename = rename !== undefined && !disabled;
+  const confirm = close?.confirm;
+  const closeButton = close ? (
+    <Button
+      iconOnly
+      variant="ghost"
+      size="xs"
+      icon="x"
+      label={close.label}
+      onClick={confirm ? undefined : close.onClick}
+    />
+  ) : null;
 
   return (
-    <div className={tabsStyles.documentItem}>
+    <div
+      ref={item}
+      className={tabsStyles.documentItem}
+      data-confirming={confirming ? '' : undefined}
+    >
       {editing && rename ? (
         <DocumentRenameField
           label={rename.label}
@@ -218,14 +250,51 @@ function DocumentTabsItem({
       </BaseTabs.Tab>
       {close && !editing ? (
         <span className={tabsStyles.documentClose}>
-          <Button
-            iconOnly
-            variant="ghost"
-            size="xs"
-            icon="x"
-            label={close.label}
-            onClick={close.onClick}
-          />
+          {confirm && closeButton ? (
+            <Popover
+              label={close.label}
+              anchor={item}
+              open={confirming}
+              onOpenChange={setConfirming}
+              trigger={closeButton}
+            >
+              <div className={tabsStyles.closeConfirm}>
+                <div className={tabsStyles.closeConfirmTitle}>{confirm.title}</div>
+                {confirm.body ? (
+                  <div className={tabsStyles.closeConfirmBody}>{confirm.body}</div>
+                ) : null}
+                <div className={tabsStyles.closeConfirmActions}>
+                  <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>
+                    {confirm.cancel}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      setConfirming(false);
+                      close.onClick();
+                    }}
+                  >
+                    {confirm.discard}
+                  </Button>
+                  {confirm.save ? (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => {
+                        setConfirming(false);
+                        confirm.save?.onClick();
+                      }}
+                    >
+                      {confirm.save.label}
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+            </Popover>
+          ) : (
+            closeButton
+          )}
         </span>
       ) : null}
     </div>

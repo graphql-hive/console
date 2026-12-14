@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createApiaryStore } from '../../store/create-apiary-store';
 import { createMemoryStorage } from '../../store/persist-settings';
+import { isUnsaved } from './types';
 
 const create = () => createApiaryStore({ persist: false, initialState: { query: '{ first }' } });
 
@@ -60,5 +61,25 @@ describe('open documents', () => {
 
     after.getState().openDocument();
     expect(new Set(after.getState().documents.map(document => document.id)).size).toBe(3);
+  });
+
+  it('knows when a document opened from a collection differs from what was saved', () => {
+    const store = create();
+    store
+      .getState()
+      .openOperation({ query: '{ saved }', saved: { collectionId: 'c', operationId: 'o' } });
+    const id = store.getState().activeDocumentId!;
+    expect(isUnsaved(store.getState())).toBe(false);
+
+    store.getState().setQuery('{ edited }');
+    expect(isUnsaved(store.getState())).toBe(true);
+
+    // The copy travels with the document when another takes its place, and saving brings it level.
+    store.getState().openDocument();
+    const entry = () => store.getState().documents.find(document => document.id === id)!;
+    expect(isUnsaved(entry())).toBe(true);
+    store.getState().markSaved(id, { collectionId: 'c', operationId: 'o' });
+    expect(isUnsaved(entry())).toBe(false);
+    expect(isUnsaved(store.getState())).toBe(false);
   });
 });

@@ -19,6 +19,21 @@ export type ToggleFieldTarget = {
  */
 export type PendingSelection = { anchor: number; head: number; nonce: number };
 
+/** Where a document is saved, with the text that was saved there. */
+export type SavedCopy = {
+  collectionId: string;
+  /** The host's id for the saved operation. Missing until the host has given it one. */
+  operationId?: string;
+  query: string;
+  variables: string;
+};
+
+/** Whether a saved document differs from what was saved. A document saved nowhere never does. */
+export const isUnsaved = (document: Pick<OpenDocument, 'query' | 'variables' | 'savedCopy'>) =>
+  document.savedCopy !== undefined &&
+  (document.savedCopy.query !== document.query ||
+    document.savedCopy.variables !== document.variables);
+
 /**
  * One open document: what was typed and the last run. The active document's live values are the
  * store's own fields (`query`, `response` and the rest); its entry here is refreshed when another
@@ -37,6 +52,8 @@ export type OpenDocument = {
   errorKind?: ExecutionErrorKind;
   durationMs?: number;
   exchange?: HttpExchange;
+  /** Set for a document opened from a collection or saved to one. */
+  savedCopy?: SavedCopy;
 };
 
 export type DocumentSlice = {
@@ -47,13 +64,23 @@ export type DocumentSlice = {
   /** Opens an empty document and shows it. */
   openDocument: () => void;
   /** Opens an operation from somewhere else, such as a collection, in a document of its own. */
-  openOperation: (operation: { query: string; variables?: string; title?: string }) => void;
+  openOperation: (operation: {
+    query: string;
+    variables?: string;
+    title?: string;
+    /** For an operation the host keeps: where, so the tab knows what it would save over. */
+    saved?: Pick<SavedCopy, 'collectionId' | 'operationId'>;
+  }) => void;
   /** Shows another open document. A run in flight is stopped. */
   selectDocument: (id: string) => void;
   /** Closes a document. Closing the one on screen shows the one after it, else the one before. */
   closeDocument: (id: string) => void;
   /** Names a document's tab. An empty name goes back to the name of its first operation. */
   renameDocument: (id: string, title: string) => void;
+  /** Records that a document's text is now what the host keeps in a collection. */
+  markSaved: (id: string, where: Pick<SavedCopy, 'collectionId' | 'operationId'>) => void;
+  /** The saved copy of the document on screen. */
+  savedCopy?: SavedCopy;
   query: string;
   variables: string;
   operationName?: string;

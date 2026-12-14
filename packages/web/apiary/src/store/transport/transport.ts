@@ -135,6 +135,26 @@ const mockTypeResolver: GraphQLTypeResolver<unknown, unknown> = (
   abstract,
 ) => info.schema.getPossibleTypes(abstract)[0]?.name;
 
+const MOCK_EVENT_GAP_MS = 2000;
+
+// A mock subscription has no source of events, so it sends an empty one right away and then one
+// every two seconds until it is stopped. The mock field resolver fills each of them.
+const mockEvents = (signal: AbortSignal | undefined) =>
+  async function* () {
+    while (!signal?.aborted) {
+      yield {};
+      await new Promise<void>(resolve => {
+        const done = () => {
+          clearTimeout(timer);
+          signal?.removeEventListener('abort', done);
+          resolve();
+        };
+        const timer = setTimeout(done, MOCK_EVENT_GAP_MS);
+        signal?.addEventListener('abort', done);
+      });
+    }
+  };
+
 const createLocalTransport = ({
   schema,
   mock = false,
@@ -156,7 +176,13 @@ const createLocalTransport = ({
       variableValues: request.variables,
       operationName: request.operationName,
       signal: options?.signal,
-      ...(mock ? { fieldResolver: mockFieldResolver, typeResolver: mockTypeResolver } : {}),
+      ...(mock
+        ? {
+            fieldResolver: mockFieldResolver,
+            typeResolver: mockTypeResolver,
+            subscribeFieldResolver: mockEvents(options?.signal),
+          }
+        : {}),
     });
 
     if (!isAsyncIterable<ExecutionResult>(outcome)) {

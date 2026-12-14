@@ -97,7 +97,21 @@ export const Document = createPreview(() => {
             value: name,
             label: title(name),
             unsaved: name === 'checkout' ? { label: 'Unsaved changes' } : undefined,
-            close: { label: `Close ${title(name)}`, onClick: () => close(name) },
+            close: {
+              label: `Close ${title(name)}`,
+              onClick: () => close(name),
+              // A tab with unsaved changes asks before it closes.
+              confirm:
+                name === 'checkout'
+                  ? {
+                      title: `${title(name)} has unsaved changes`,
+                      body: 'Closing the tab loses them unless you save first.',
+                      cancel: 'Cancel',
+                      discard: 'Discard',
+                      save: { label: 'Save and close', onClick: () => close(name) },
+                    }
+                  : undefined,
+            },
             rename: {
               label: 'Operation name',
               value: title(name),

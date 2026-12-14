@@ -67,11 +67,13 @@ export const clearQuery = (view: EditorView) => {
 /**
  * CodeMirror's search, with its panel kept open at the top as an empty element
  * for the host to render the find bar into. Match highlighting only draws
- * while the panel is open.
+ * while the panel is open. With `startOpen` off the panel waits for `openSearchPanel`, such as
+ * from a Find button or Cmd/Ctrl-F.
  */
 export const findExtensions = (
   store: FindStore,
   onPanel: (panel: { view: EditorView; dom: HTMLElement } | null) => void,
+  { startOpen = true }: { startOpen?: boolean } = {},
 ): Extension => [
   search({
     top: true,
@@ -93,7 +95,7 @@ export const findExtensions = (
     let live = true;
     // A view can't dispatch while it is being built.
     queueMicrotask(() => {
-      if (live) openSearchPanel(view);
+      if (live && startOpen) openSearchPanel(view);
     });
     return {
       destroy: () => {

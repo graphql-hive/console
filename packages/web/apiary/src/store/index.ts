@@ -3,9 +3,11 @@ export type { ApiaryInitialState, CreateApiaryStoreOptions } from './store/creat
 export { SETTINGS_STORAGE_KEY } from './store/persist-settings';
 export type { AppState } from './store/types';
 
+export { isUnsaved } from './slices/document/types';
 export type {
   DocumentSlice,
   OpenDocument,
+  SavedCopy,
   ToggleFieldTarget,
   PendingSelection,
 } from './slices/document/types';

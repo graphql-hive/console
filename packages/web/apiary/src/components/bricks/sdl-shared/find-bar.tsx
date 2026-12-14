@@ -92,6 +92,10 @@ export type FindBarProps = {
   store: FindStore;
   /** Heading over the annotation column. */
   label?: string;
+  /** What the field searches, as its placeholder and name. */
+  placeholder?: string;
+  /** Puts the caret in the field when the bar shows, for a bar that a button opens. */
+  autoFocus?: boolean;
   /** The viewer has annotation data, so the column can show. */
   withColumn: boolean;
   collapsed?: boolean;
@@ -107,6 +111,8 @@ export const FindBar = ({
   view,
   store,
   label,
+  placeholder = 'Search this schema',
+  autoFocus = false,
   withColumn,
   collapsed = false,
   onToggleColumn,
@@ -182,8 +188,10 @@ export const FindBar = ({
           type="text"
           autoComplete="off"
           spellCheck={false}
-          placeholder="Search this schema"
-          aria-label="Search this schema"
+          placeholder={placeholder}
+          aria-label={placeholder}
+          // eslint-disable-next-line jsx-a11y/no-autofocus
+          autoFocus={autoFocus}
           value={query}
           onChange={event => setQuery(event.target.value)}
           onKeyDown={onKeyDown}

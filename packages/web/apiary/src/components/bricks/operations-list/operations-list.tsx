@@ -113,7 +113,7 @@ export const OperationsList = ({
   const nothing =
     wanted !== '' && inDocument.length === 0 && groups.length === 0 && runs.length === 0;
 
-  const open = (operation: { query: string; variables?: string; title?: string }) => {
+  const open = (operation: Parameters<typeof openOperation>[0]) => {
     openOperation(operation);
     onPick?.();
   };
@@ -182,6 +182,7 @@ export const OperationsList = ({
                       query: operation.query,
                       variables: operation.variables,
                       title: operation.name,
+                      saved: { collectionId: collection.id, operationId: operation.id },
                     })
                   }
                 />

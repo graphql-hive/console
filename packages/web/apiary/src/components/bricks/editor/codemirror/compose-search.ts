@@ -27,9 +27,28 @@ export type PickedMatch = Match & { pos: number; line: number };
 /** A matching field that can be ticked into the operation where it is now. */
 export type AddableMatch = Match & { target: ComposeTarget };
 
-export type ComposeSearchResult = { picked: PickedMatch[]; addable: AddableMatch[] };
+/** A matching field under a selection the operation does not have yet, or under another root. */
+export type ElsewhereMatch = Match & { target: ComposeTarget };
+
+export type ComposeSearchResult = {
+  picked: PickedMatch[];
+  addable: AddableMatch[];
+  elsewhere: ElsewhereMatch[];
+};
+
+const ROOTS: RootOperation[] = ['query', 'mutation', 'subscription'];
+
+const rootType = (schema: GraphQLSchema, operation: RootOperation) =>
+  operation === 'mutation'
+    ? schema.getMutationType()
+    : operation === 'subscription'
+      ? schema.getSubscriptionType()
+      : schema.getQueryType();
 
 type Composite = GraphQLObjectType | GraphQLInterfaceType;
+
+// Enough matches to sort and cut from, without walking a whole large schema for a short term.
+const ELSEWHERE_SCAN = 200;
 
 const match = (parent: Composite, field: GraphQLField<unknown, unknown>): Match => ({
   name: field.name,
@@ -39,8 +58,9 @@ const match = (parent: Composite, field: GraphQLField<unknown, unknown>): Match 
 
 /**
  * Fields whose name holds `term`, in the operation the caret is in: the ones it picks, then the
- * ones that could be added under a selection it already has. Names that start with the term come
- * first. An empty document offers the query type's fields.
+ * ones that could be added under a selection it already has, then the rest of the schema with the
+ * shortest path that reaches each, from the operation's root type first. Names that start with the
+ * term come first. An empty document offers the query type's fields.
  */
 export const composeSearch = ({
   query,
@@ -55,7 +75,7 @@ export const composeSearch = ({
   term: string;
   limit?: number;
 }): ComposeSearchResult => {
-  const result: ComposeSearchResult = { picked: [], addable: [] };
+  const result: ComposeSearchResult = { picked: [], addable: [], elsewhere: [] };
   const wanted = term.trim().toLowerCase();
   if (wanted === '') return result;
   const matches = (name: string) => name.toLowerCase().includes(wanted);
@@ -111,6 +131,7 @@ export const composeSearch = ({
     for (const descend of inner) descend();
   };
 
+  let activeRoot: RootOperation = 'query';
   if (query.trim() === '') {
     const root = schema.getQueryType();
     if (root) offer(root, 'query', [], new Set());
@@ -130,13 +151,39 @@ export const composeSearch = ({
     }));
     const operation = operations[selectActiveOperationIndex(ranges, cursor)];
     if (!operation) return result;
-    const root =
-      operation.operation === 'mutation'
-        ? schema.getMutationType()
-        : operation.operation === 'subscription'
-          ? schema.getSubscriptionType()
-          : schema.getQueryType();
-    if (root) walk(operation.selectionSet, root, operation.operation, []);
+    activeRoot = operation.operation;
+    const root = rootType(schema, activeRoot);
+    if (root) walk(operation.selectionSet, root, activeRoot, []);
+  }
+
+  // Breadth first, so the first way found to a field is the shortest one.
+  const found = new Set([...result.picked, ...result.addable].map(item => item.coordinate));
+  for (const rootOperation of [activeRoot, ...ROOTS.filter(root => root !== activeRoot)]) {
+    const root = rootType(schema, rootOperation);
+    if (!root) continue;
+    const seen = new Set<string>([root.name]);
+    let level: { type: Composite; path: string[] }[] = [{ type: root, path: [] }];
+    while (level.length > 0 && result.elsewhere.length < ELSEWHERE_SCAN) {
+      const next: typeof level = [];
+      for (const { type, path } of level) {
+        for (const field of Object.values(type.getFields())) {
+          const item = match(type, field);
+          if (matches(field.name) && !found.has(item.coordinate)) {
+            found.add(item.coordinate);
+            result.elsewhere.push({
+              ...item,
+              target: { rootOperation, path: [...path, field.name] },
+            });
+          }
+          const named = getNamedType(field.type);
+          if ((isObjectType(named) || isInterfaceType(named)) && !seen.has(named.name)) {
+            seen.add(named.name);
+            next.push({ type: named, path: [...path, field.name] });
+          }
+        }
+      }
+      level = next;
+    }
   }
 
   const startsFirst = <T extends Match>(list: T[]) =>
@@ -145,5 +192,9 @@ export const composeSearch = ({
       ...list.filter(item => !item.name.toLowerCase().startsWith(wanted)),
     ].slice(0, limit);
 
-  return { picked: startsFirst(result.picked), addable: startsFirst(result.addable) };
+  return {
+    picked: startsFirst(result.picked),
+    addable: startsFirst(result.addable),
+    elsewhere: startsFirst(result.elsewhere),
+  };
 };

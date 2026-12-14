@@ -1,34 +1,72 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Input, Popover, Select } from '@graphql-hive/honeycomb-primitives';
+import { useApiaryStore } from '../../../state';
 import { scope } from '../../../theme/scope';
 import { documentPaneStyles as styles } from './document-pane.css';
 
-/** Saving the open document to a collection. The host keeps the collections and does the saving. */
+/**
+ * Saving a document to a collection. The host keeps the collections and does the saving; which
+ * collection a document is saved in, and whether it has changed since, is kept with the document.
+ */
 export type DocumentSave = {
   collections: readonly { id: string; name: string }[];
-  /** The id of the collection the open document is saved in. Without it, Save asks for one. */
-  savedIn?: string;
-  /** Whether the document differs from what is saved. Save is disabled while it does not. */
-  changed?: boolean;
   /** A line under the collection, such as who can see it. */
   note?: string;
-  onSave: (save: { name: string; collectionId: string }) => void;
+  /** `operationId` is set when the save goes over an operation the host already keeps. */
+  onSave: (save: {
+    name: string;
+    collectionId: string;
+    operationId?: string;
+    query: string;
+    variables: string;
+  }) => void;
+};
+
+type SaveTo = { name: string; collectionId: string };
+
+/** Hands an open document to the host to save, and records what was saved with the document. */
+export const useSaveDocument = (save: DocumentSave | undefined) => {
+  const store = useApiaryStore();
+  return (id: string, to: SaveTo) => {
+    const state = store.getState();
+    const document =
+      id === state.activeDocumentId
+        ? state
+        : state.documents.find(candidate => candidate.id === id);
+    if (!save || !document) return;
+    const operationId =
+      document.savedCopy?.collectionId === to.collectionId
+        ? document.savedCopy.operationId
+        : undefined;
+    save.onSave({ ...to, operationId, query: document.query, variables: document.variables });
+    state.markSaved(id, { collectionId: to.collectionId, operationId });
+  };
+};
+
+type SaveControlProps = {
+  save: DocumentSave;
+  /** The document's name, which a new save starts from. */
+  name: string;
+  /** The id of the collection the document is saved in. Without it, Save asks for one. */
+  savedIn?: string;
+  /** Whether the document differs from what is saved. Save is disabled while it does not. */
+  changed: boolean;
+  onSave: (to: SaveTo) => void;
 };
 
 /** Save for a saved document; "Save to collection", which asks for a name and a collection, for a new one. */
-export const SaveControl = ({ save, name }: { save: DocumentSave; name: string }) => {
+export const SaveControl = ({ save, name, savedIn, changed, onSave }: SaveControlProps) => {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState<string>();
   const [picked, setPicked] = useState<string>();
 
-  if (save.savedIn !== undefined) {
-    const collectionId = save.savedIn;
+  if (savedIn !== undefined) {
     return (
       <Button
         variant="secondary"
         size="sm"
-        disabled={!save.changed}
-        onClick={() => save.onSave({ name, collectionId })}
+        disabled={!changed}
+        onClick={() => onSave({ name, collectionId: savedIn })}
       >
         Save
       </Button>
@@ -50,7 +88,7 @@ export const SaveControl = ({ save, name }: { save: DocumentSave; name: string }
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!ready) return;
-    save.onSave({ name: value.trim(), collectionId: collection.id });
+    onSave({ name: value.trim(), collectionId: collection.id });
     change(false);
   };
 

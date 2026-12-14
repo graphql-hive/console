@@ -241,4 +241,24 @@ describe('createTransport (local executor)', () => {
     await expect(collect(transport.execute({ query: '{ hello }' }))).rejects.toThrow(/schema/i);
     expect(buildHTTPExecutorMock).not.toHaveBeenCalled();
   });
+
+  it('sends a mock subscription an event at once, and stops when it is aborted', async () => {
+    const schema = buildSchema(`
+      type Query { ok: Boolean }
+      type Subscription { count: Int! }
+    `);
+    const transport = createTransport({ endpoint: 'http://localhost/graphql', schema, mock: true });
+    const abort = new AbortController();
+
+    const results: unknown[] = [];
+    for await (const result of transport.execute(
+      { query: 'subscription { count }' },
+      { signal: abort.signal },
+    )) {
+      results.push(result);
+      abort.abort();
+    }
+
+    expect(results).toEqual([{ data: { count: 42 } }]);
+  });
 });

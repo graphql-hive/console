@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Button, Tabs } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
+import { isUnsaved } from '../../../store';
 import { scope } from '../../../theme/scope';
 import { DocumentPane, type DocumentPaneProps } from '../../panes/document-pane/document-pane';
+import { useSaveDocument } from '../../panes/document-pane/save-control';
 import { EnvVariablesEditor } from '../env-variables-editor/env-variables-editor';
 import { firstOperationName } from '../operations-list/document-operations';
 import { OperationsList, type OperationsListProps } from '../operations-list/operations-list';
@@ -20,7 +22,7 @@ const PREFLIGHT_TAB = 'apiary:preflight-script';
 
 export type DocumentGroupProps = Pick<
   DocumentPaneProps,
-  'compose' | 'fieldUsage' | 'noSchema' | 'save'
+  'compose' | 'fieldUsage' | 'noSchema' | 'save' | 'note'
 > & {
   /** How the preflight script is shown when it is open as a tab. */
   preflight?: PreflightEditorProps;
@@ -32,6 +34,9 @@ export const DocumentGroup = ({ preflight, operations, ...pane }: DocumentGroupP
   const documents = useAppStore.use.documents();
   const activeId = useAppStore.use.activeDocumentId();
   const activeQuery = useAppStore.use.query();
+  const activeVariables = useAppStore.use.variables();
+  const activeSavedCopy = useAppStore.use.savedCopy();
+  const saveDocument = useSaveDocument(pane.save);
   const openDocument = useAppStore.use.openDocument();
   const selectDocument = useAppStore.use.selectDocument();
   const closeDocument = useAppStore.use.closeDocument();
@@ -61,16 +66,22 @@ export const DocumentGroup = ({ preflight, operations, ...pane }: DocumentGroupP
       : undefined;
 
   // The entry of the document on screen is only refreshed when another takes its place.
-  const titled = documents.map(document => ({
-    id: document.id,
-    title:
-      document.title ??
-      firstOperationName(document.id === activeId ? activeQuery : document.query) ??
-      'Untitled',
-  }));
+  const titled = documents.map(document => {
+    const live =
+      document.id === activeId
+        ? { query: activeQuery, variables: activeVariables, savedCopy: activeSavedCopy }
+        : document;
+    return {
+      id: document.id,
+      title: document.title ?? firstOperationName(live.query) ?? 'Untitled',
+      savedIn: live.savedCopy?.collectionId,
+      // Where nothing can be saved there is nothing to lose track of.
+      unsaved: pane.save !== undefined && isUnsaved(live),
+    };
+  });
 
   const active = titled.find(document => document.id === activeId);
-  const collection = pane.save?.collections.find(entry => entry.id === pane.save?.savedIn)?.name;
+  const collection = pane.save?.collections.find(entry => entry.id === active?.savedIn)?.name;
 
   return (
     <div {...instanceAttr} className={documentGroupStyles.container}>
@@ -85,10 +96,30 @@ export const DocumentGroup = ({ preflight, operations, ...pane }: DocumentGroupP
           if (!isExtra) selectDocument(tab);
         }}
         tabs={[
-          ...titled.map(({ id, title }) => ({
+          ...titled.map(({ id, title, savedIn, unsaved }) => ({
             value: id,
             label: title,
-            close: { label: `Close ${title}`, onClick: () => closeDocument(id) },
+            unsaved: unsaved ? { label: 'Unsaved changes' } : undefined,
+            close: {
+              label: `Close ${title}`,
+              onClick: () => closeDocument(id),
+              confirm:
+                unsaved && savedIn !== undefined
+                  ? {
+                      title: `${title} has unsaved changes`,
+                      body: 'Closing the tab loses them unless you save first.',
+                      cancel: 'Cancel',
+                      discard: 'Discard',
+                      save: {
+                        label: 'Save and close',
+                        onClick: () => {
+                          saveDocument(id, { name: title, collectionId: savedIn });
+                          closeDocument(id);
+                        },
+                      },
+                    }
+                  : undefined,
+            },
             rename: {
               label: 'Tab name',
               value: title,

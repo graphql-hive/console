@@ -39,6 +39,31 @@ describe('composeSearch', () => {
     expect(composeSearch({ query, schema, cursor: 0, term: ' ' })).toEqual({
       picked: [],
       addable: [],
+      elsewhere: [],
     });
+  });
+
+  it('finds fields the operation cannot reach yet, with the shortest path to each', () => {
+    const wide = buildSchema(`
+      type Author { fullName: String, reviews: [Review!]! }
+      type Review { rating: Int, author: Author }
+      type Product { upc: ID!, reviews: [Review!]! }
+      type Query { product: Product, topAuthor: Author }
+      type Mutation { writeReview(body: String!): Review }
+    `);
+    const found = composeSearch({
+      query: '{ product { upc } }',
+      schema: wide,
+      cursor: 0,
+      term: 're',
+    });
+
+    expect(found.addable.map(item => item.coordinate)).toEqual(['Product.reviews']);
+    expect(
+      found.elsewhere.map(item => [item.coordinate, item.target.rootOperation, item.target.path]),
+    ).toEqual([
+      ['Author.reviews', 'query', ['topAuthor', 'reviews']],
+      ['Mutation.writeReview', 'mutation', ['writeReview']],
+    ]);
   });
 });

@@ -47,6 +47,31 @@ export const responsePaneStyles = {
 
   editor: style({ flex: '1 1 0', minHeight: 0 }, 'response-pane-editor'),
 
+  json: style(
+    { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 },
+    'response-pane-json',
+  ),
+
+  jsonHead: style(
+    {
+      display: 'flex',
+      alignItems: 'center',
+      gap: vars.space[3.5],
+      flex: 'none',
+      minHeight: '2.25rem',
+      padding: `0 ${vars.space[3.5]}`,
+      borderBottom: `1px solid ${vars.border.subtle}`,
+    },
+    'response-pane-json-head',
+  ),
+
+  jsonSize: style(
+    { ...typography.help, flex: 'none', color: vars.text.tertiary },
+    'response-pane-json-size',
+  ),
+
+  jsonEditor: style({ flex: '1 1 0', minHeight: 0 }, 'response-pane-json-editor'),
+
   sectionHead: style(
     {
       display: 'flex',

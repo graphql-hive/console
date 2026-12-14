@@ -249,7 +249,39 @@ export const tabsStyles = {
         [`${documentItem}:hover &`]: { display: 'inline-flex' },
         [`${documentItem}:focus-within &`]: { display: 'inline-flex' },
         [`${documentItem}:has([data-active]) &`]: { display: 'inline-flex' },
+        [`${documentItem}[data-confirming] &`]: { display: 'inline-flex' },
       },
+    }),
+  ]),
+
+  closeConfirm: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flexDirection: 'column',
+      gap: vars.space[1],
+      width: 'min(19rem, var(--available-width))',
+      padding: vars.space[1.5],
+    }),
+  ]),
+
+  closeConfirmTitle: style([
+    resetStyles.box,
+    layered({ ...typography.bodyDense, color: vars.text.primary }),
+  ]),
+
+  closeConfirmBody: style([
+    resetStyles.box,
+    layered({ ...typography.help, color: vars.text.secondary }),
+  ]),
+
+  closeConfirmActions: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      justifyContent: 'flex-end',
+      gap: vars.space[2],
+      marginBlockStart: vars.space[2.5],
     }),
   ]),
 

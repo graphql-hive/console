@@ -18,7 +18,7 @@ import { SHORTCUTS } from '../../../keyboard/shortcuts';
 import { useShortcut } from '../../../keyboard/use-shortcut';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
-import { LOCAL_ENDPOINT, parseVariables } from '../../../store';
+import { isUnsaved, LOCAL_ENDPOINT, parseVariables } from '../../../store';
 import { scope } from '../../../theme/scope';
 import { HeadersEditor } from '../../bricks/connection-bar/components/headers-editor';
 import { composeExtension, type FieldUsage } from '../../bricks/editor/codemirror/compose';
@@ -31,7 +31,7 @@ import { isNested, operationVariables } from '../../bricks/variables-form/variab
 import { VariablesForm } from '../../bricks/variables-form/variables-form';
 import { useCopy } from '../copy-text';
 import { curlCommand } from './curl-command';
-import { SaveControl, type DocumentSave } from './save-control';
+import { SaveControl, useSaveDocument, type DocumentSave } from './save-control';
 import { documentPaneStyles } from './document-pane.css';
 
 const NARROW_PX = 480;
@@ -101,6 +101,8 @@ export type DocumentPaneProps = {
   noSchema?: { title: string; body: string; link?: LinkAction };
   /** Adds Save before Run. Leave it out where documents cannot be saved. */
   save?: DocumentSave;
+  /** A line under the controls, such as why a role that can run the document cannot save it. */
+  note?: string;
 };
 
 /**
@@ -112,6 +114,7 @@ export const DocumentPane = ({
   fieldUsage,
   noSchema,
   save,
+  note,
 }: DocumentPaneProps) => {
   const schema = useAppStore.use.schema();
   const schemaStatus = useAppStore.use.schemaStatus();
@@ -121,6 +124,7 @@ export const DocumentPane = ({
     .find(document => document.id === documentId)?.title;
   const query = useAppStore.use.query();
   const variables = useAppStore.use.variables();
+  const savedCopy = useAppStore.use.savedCopy();
   const headers = useAppStore.use.headers();
   const endpoint = useAppStore.use.endpoint();
   const operationName = useAppStore.use.operationName();
@@ -248,8 +252,13 @@ export const DocumentPane = ({
   const local = endpoint === LOCAL_ENDPOINT;
   const documentName = documentTitle ?? firstOperationName(query) ?? '';
   // In a narrow pane a saved document's Save moves into More, so Run keeps its room.
-  const savedIn = save?.savedIn;
+  const savedIn = savedCopy?.collectionId;
+  const changed = isUnsaved({ query, variables, savedCopy });
   const saveInMore = save !== undefined && savedIn !== undefined && narrow;
+  const saveDocument = useSaveDocument(save);
+  const saveTo = (to: { name: string; collectionId: string }) => {
+    if (documentId !== undefined) saveDocument(documentId, to);
+  };
   const copy = useCopy();
   const copyCurl = () =>
     copy(
@@ -330,8 +339,8 @@ export const DocumentPane = ({
             items={[
               saveInMore && {
                 label: 'Save',
-                disabled: !save.changed,
-                onSelect: () => save.onSave({ name: documentName, collectionId: savedIn }),
+                disabled: !changed,
+                onSelect: () => saveTo({ name: documentName, collectionId: savedIn }),
               },
               {
                 label: 'Copy as cURL',
@@ -342,7 +351,15 @@ export const DocumentPane = ({
               },
             ]}
           />
-          {save && !saveInMore ? <SaveControl save={save} name={documentName} /> : null}
+          {save && !saveInMore ? (
+            <SaveControl
+              save={save}
+              name={documentName}
+              savedIn={savedIn}
+              changed={changed}
+              onSave={saveTo}
+            />
+          ) : null}
           {running ? (
             <Button variant="secondary" size="sm" onClick={cancel}>
               Stop
@@ -360,6 +377,7 @@ export const DocumentPane = ({
           )}
         </div>
       </div>
+      {note ? <div className={documentPaneStyles.note}>{note}</div> : null}
       {composing && query.trim() === '' && rootOptions.length > 1 ? (
         <div className={documentPaneStyles.operationType}>
           <span className={documentPaneStyles.operationTypeLabel}>Operation type</span>

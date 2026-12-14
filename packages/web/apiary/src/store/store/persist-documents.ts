@@ -9,7 +9,10 @@ const VERSION = 1;
  * What survives a reload of a document: what the user wrote. The response is left out because it
  * can be large and carries the headers that were sent, which may hold a token.
  */
-type StoredDocument = Pick<OpenDocument, 'id' | 'title' | 'query' | 'variables' | 'operationName'>;
+type StoredDocument = Pick<
+  OpenDocument,
+  'id' | 'title' | 'query' | 'variables' | 'operationName' | 'savedCopy'
+>;
 
 type StoredDocuments = {
   version: number;
@@ -19,8 +22,19 @@ type StoredDocuments = {
 
 type HydratedDocuments = Pick<
   AppState,
-  'documents' | 'activeDocumentId' | 'query' | 'variables' | 'operationName'
+  'documents' | 'activeDocumentId' | 'query' | 'variables' | 'operationName' | 'savedCopy'
 >;
+
+const isSavedCopy = (value: unknown) => {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.collectionId === 'string' &&
+    typeof candidate.query === 'string' &&
+    typeof candidate.variables === 'string' &&
+    (candidate.operationId === undefined || typeof candidate.operationId === 'string')
+  );
+};
 
 const isStoredDocument = (value: unknown): value is StoredDocument => {
   if (typeof value !== 'object' || value === null) return false;
@@ -30,6 +44,7 @@ const isStoredDocument = (value: unknown): value is StoredDocument => {
     typeof candidate.query === 'string' &&
     typeof candidate.variables === 'string' &&
     (candidate.title === undefined || typeof candidate.title === 'string') &&
+    (candidate.savedCopy === undefined || isSavedCopy(candidate.savedCopy)) &&
     (candidate.operationName === undefined || typeof candidate.operationName === 'string')
   );
 };
@@ -72,6 +87,7 @@ export const readStoredDocuments = (
     query: document.query,
     variables: document.variables,
     operationName: document.operationName,
+    savedCopy: document.savedCopy,
     cursor: 0,
     response: '',
   }));
@@ -83,6 +99,7 @@ export const readStoredDocuments = (
     query: active?.query ?? '',
     variables: active?.variables ?? '',
     operationName: active?.operationName,
+    savedCopy: active?.savedCopy,
   };
 };
 
@@ -98,6 +115,7 @@ const stored = (state: AppState): StoredDocuments => ({
       query: source.query,
       variables: source.variables,
       operationName: source.operationName,
+      savedCopy: source.savedCopy,
     };
   }),
 });
@@ -116,7 +134,8 @@ export const writeDocumentsOnChange = (
       state.activeDocumentId === previous.activeDocumentId &&
       state.query === previous.query &&
       state.variables === previous.variables &&
-      state.operationName === previous.operationName
+      state.operationName === previous.operationName &&
+      state.savedCopy === previous.savedCopy
     ) {
       return;
     }

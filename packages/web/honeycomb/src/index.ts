@@ -1030,7 +1030,12 @@ export {
   type SubgraphEntry,
   type SubgraphListProps,
 } from './components/blocks/subgraph-list/subgraph-list';
-export { Tabs, type TabEntry, type TabsProps } from '@graphql-hive/honeycomb-primitives';
+export {
+  Tabs,
+  type TabCloseConfirm,
+  type TabEntry,
+  type TabsProps,
+} from '@graphql-hive/honeycomb-primitives';
 export { Tag, type TagProps } from '@graphql-hive/honeycomb-primitives';
 export {
   TargetList,

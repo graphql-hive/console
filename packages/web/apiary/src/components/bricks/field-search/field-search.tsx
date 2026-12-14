@@ -5,15 +5,22 @@ import { scope } from '../../../theme/scope';
 import {
   composeSearch,
   type AddableMatch,
+  type ElsewhereMatch,
   type PickedMatch,
 } from '../editor/codemirror/compose-search';
 import { fieldSearchStyles as styles } from './field-search.css';
 
-type Row = { kind: 'picked'; match: PickedMatch } | { kind: 'addable'; match: AddableMatch };
+type Row =
+  | { kind: 'picked'; match: PickedMatch }
+  | { kind: 'addable'; match: AddableMatch }
+  | { kind: 'elsewhere'; match: ElsewhereMatch };
+
+const NONE = { picked: [], addable: [], elsewhere: [] };
 
 /**
  * Finds a field for the operation the caret is in, from a button in the Compose view's control
- * row: the fields it already picks, to jump to, and the fields that can be added where it stands.
+ * row: the fields it already picks, to jump to, the fields that can be added where it stands, and
+ * the fields anywhere else in the schema, which are added with the path that reaches them.
  */
 export const FieldSearch = () => {
   const schema = useAppStore.use.schema();
@@ -27,13 +34,13 @@ export const FieldSearch = () => {
   const [active, setActive] = useState(0);
 
   const found = useMemo(
-    () =>
-      schema && open ? composeSearch({ query, schema, cursor, term }) : { picked: [], addable: [] },
+    () => (schema && open ? composeSearch({ query, schema, cursor, term }) : NONE),
     [schema, open, query, cursor, term],
   );
   const rows: Row[] = [
     ...found.picked.map(match => ({ kind: 'picked' as const, match })),
     ...found.addable.map(match => ({ kind: 'addable' as const, match })),
+    ...found.elsewhere.map(match => ({ kind: 'elsewhere' as const, match })),
   ];
   const current = Math.min(active, rows.length - 1);
 
@@ -63,7 +70,11 @@ export const FieldSearch = () => {
         {row.match.coordinate}&nbsp;&nbsp;{row.match.typeLabel}
       </span>
       <span className={styles.action}>
-        {row.kind === 'picked' ? `picked, line ${row.match.line}` : 'Add'}
+        {row.kind === 'picked'
+          ? `picked, line ${row.match.line}`
+          : row.kind === 'addable'
+            ? 'Add'
+            : 'Go to'}
       </span>
     </button>
   );
@@ -72,7 +83,7 @@ export const FieldSearch = () => {
   if (term.trim() === '') {
     body = <div className={styles.message}>Type the name of a field.</div>;
   } else if (rows.length === 0) {
-    body = <div className={styles.message}>No field of this operation matches.</div>;
+    body = <div className={styles.message}>No field of the schema matches.</div>;
   } else {
     body = (
       <>
@@ -81,6 +92,12 @@ export const FieldSearch = () => {
         {found.addable.length > 0 ? <MenuSectionHead>Can be added here</MenuSectionHead> : null}
         {found.addable.map((match, index) =>
           rowAt({ kind: 'addable', match }, found.picked.length + index),
+        )}
+        {found.elsewhere.length > 0 ? (
+          <MenuSectionHead>Elsewhere in the schema</MenuSectionHead>
+        ) : null}
+        {found.elsewhere.map((match, index) =>
+          rowAt({ kind: 'elsewhere', match }, found.picked.length + found.addable.length + index),
         )}
         <div className={styles.foot}>Enter adds the field at its place in the operation.</div>
       </>

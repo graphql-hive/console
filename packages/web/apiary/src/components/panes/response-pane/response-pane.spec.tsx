@@ -39,7 +39,7 @@ describe('ResponsePane', () => {
 
     expect(screen.getByRole('table', { name: 'product' })).toBeTruthy();
     expect(screen.getByText('"top-1"')).toBeTruthy();
-    expect(screen.getByText('142 ms')).toBeTruthy();
+    expect(screen.getByText(/^142 ms · \d+ B$/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('tab', { name: 'JSON' }));
 

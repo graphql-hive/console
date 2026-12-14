@@ -23,6 +23,7 @@ const fields = (document: Omit<OpenDocument, 'id'>): Omit<OpenDocument, 'id'> =>
   errorKind: document.errorKind,
   durationMs: document.durationMs,
   exchange: document.exchange,
+  savedCopy: document.savedCopy,
 });
 
 export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) => {
@@ -63,8 +64,14 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
       const document = blank(nextId());
       show([...saved(), document], document);
     },
-    openOperation: ({ query, variables = '', title }) => {
-      const document = { ...blank(nextId()), query, variables, title };
+    openOperation: ({ query, variables = '', title, saved: where }) => {
+      const document: OpenDocument = {
+        ...blank(nextId()),
+        query,
+        variables,
+        title,
+        savedCopy: where && { ...where, query, variables },
+      };
       show([...saved(), document], document);
     },
     selectDocument: id => {
@@ -90,6 +97,24 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
           document.id === id ? { ...document, title: title.trim() || undefined } : document,
         ),
       }),
+    markSaved: (id, where) => {
+      const state = get();
+      if (id === state.activeDocumentId) {
+        set({ savedCopy: { ...where, query: state.query, variables: state.variables } });
+        return;
+      }
+      set({
+        documents: state.documents.map(document =>
+          document.id === id
+            ? {
+                ...document,
+                savedCopy: { ...where, query: document.query, variables: document.variables },
+              }
+            : document,
+        ),
+      });
+    },
+    savedCopy: undefined,
     query: '',
     variables: '',
     operationName: undefined,

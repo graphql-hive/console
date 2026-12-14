@@ -13,10 +13,11 @@ import {
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import type { HttpExchange, PreflightLog, PreflightRun, SubscriptionEvent } from '../../../store';
-import { Editor } from '../../bricks/editor/editor';
 import { useCopy } from '../copy-text';
+import { byteSize } from './json-folds';
 import { planOf } from './query-plan/plan';
 import { QueryPlan } from './query-plan/query-plan';
+import { ResponseJson } from './response-json';
 import { eventsTable, responseSections, type ResponseSection } from './response-sections';
 import { responsePaneStyles } from './response-pane.css';
 
@@ -325,6 +326,11 @@ export const ResponsePane = ({ queryPlan }: ResponsePaneProps = {}) => {
   const sections = useMemo(() => responseSections(result), [result]);
   const errors = errorCount(result);
   const plan = useMemo(() => planOf(result), [result]);
+  // The size of the response as it would travel, without the spaces it is shown with.
+  const size = useMemo(
+    () => (result === undefined ? undefined : new Blob([JSON.stringify(result)]).size),
+    [result],
+  );
   const showsPlan = view === 'plan' && status !== 'error' && plan !== undefined;
   // Full screen belongs to the diagram, so it ends when the diagram is not what is shown.
   useEffect(() => {
@@ -425,7 +431,7 @@ export const ResponsePane = ({ queryPlan }: ResponsePaneProps = {}) => {
       />
     );
   } else if (view === 'json') {
-    body = <Editor language="json5" value={response} readOnly />;
+    body = <ResponseJson response={response} result={result} name={operationName} />;
   } else {
     body = (
       <>
@@ -471,7 +477,10 @@ export const ResponsePane = ({ queryPlan }: ResponsePaneProps = {}) => {
             {events.length === 1 ? '1 event' : `${events.length} events`}
           </div>
         ) : durationMs !== undefined && status !== 'error' && !preflight?.test ? (
-          <div className={responsePaneStyles.meta}>{duration(durationMs)}</div>
+          <div className={responsePaneStyles.meta}>
+            {duration(durationMs)}
+            {size === undefined || response === '' ? '' : ` · ${byteSize(size)}`}
+          </div>
         ) : null}
       </div>
       <div className={showsEditor ? responsePaneStyles.editor : responsePaneStyles.view}>

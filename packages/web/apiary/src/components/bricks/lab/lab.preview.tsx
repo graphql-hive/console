@@ -128,6 +128,62 @@ export const WithCollectionsAndQueryPlan = createPreview({
   render: () => <Federated />,
 });
 
+// Two tabs from a collection, one of them edited since: it carries a dot, its x asks before it
+// closes, and Save is on. The other closes at once.
+const Saved = ({ viewOnly = false }: { viewOnly?: boolean }) => {
+  const [store] = useState(() => {
+    const created = createApiaryStore({
+      persist: false,
+      initialState: { endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema },
+    });
+    const [storefront] = collections;
+    for (const operation of storefront?.operations ?? []) {
+      created.getState().openOperation({
+        query: operation.query,
+        title: operation.name,
+        saved: { collectionId: storefront?.id ?? '', operationId: operation.id },
+      });
+    }
+    created.getState().closeDocument('document-1');
+    created.getState().setQuery(`${created.getState().query}\n# edited`);
+    return created;
+  });
+
+  return (
+    <div style={{ width: 1280, height: 720 }}>
+      <ApiaryProvider store={store}>
+        <Lab
+          mode={{}}
+          operations={{ collections, collectionsReadOnly: viewOnly }}
+          save={
+            viewOnly
+              ? undefined
+              : {
+                  collections: collections.map(({ id, name }) => ({ id, name })),
+                  onSave: () => {},
+                }
+          }
+          note={
+            viewOnly
+              ? 'You can run this operation. Your role cannot save changes to it.'
+              : undefined
+          }
+        />
+      </ApiaryProvider>
+    </div>
+  );
+};
+
+export const UnsavedChanges = createPreview({
+  label: 'Unsaved changes',
+  render: () => <Saved />,
+});
+
+export const ViewOnly = createPreview({
+  label: 'View only',
+  render: () => <Saved viewOnly />,
+});
+
 // A host with no endpoint: Live is disabled and every run is answered with made-up data.
 export const NoEndpoint = createPreview({
   label: 'No endpoint, mock only',

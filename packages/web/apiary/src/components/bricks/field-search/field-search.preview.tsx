@@ -13,7 +13,8 @@ const query = `query ExampleQuery {
 }
 `;
 
-// Open it and type "te": the picked fields come first, then the ones that can be added.
+// Open it and type "te": the picked fields come first, then the ones that can be added, then the
+// ones elsewhere in the schema, which are added with the path that reaches them.
 export const InAnOperation = createPreview({
   label: 'In an operation',
   render: () => (

@@ -76,25 +76,21 @@ const collections = [
   { id: 'checkout', name: 'Checkout' },
 ];
 
-// The host keeps where a document is saved. Here that is one piece of state.
-const Saving = ({ width }: { width: number }) => {
-  const [savedIn, setSavedIn] = useState<string>();
-  return (
-    <div style={{ width, height: 520 }}>
-      <ApiaryProvider endpoint={LOCAL_ENDPOINT} schema={graphiqlTestSchema} defaultQuery={query}>
-        <DocumentPane
-          save={{
-            collections,
-            savedIn,
-            changed: true,
-            note: 'Everyone who can open this target sees the collection.',
-            onSave: ({ collectionId }) => setSavedIn(collectionId),
-          }}
-        />
-      </ApiaryProvider>
-    </div>
-  );
-};
+// The host does the saving. Where a document is saved, and whether it has changed since, is kept
+// with the document: save it once, then edit it to get Save back.
+const Saving = ({ width }: { width: number }) => (
+  <div style={{ width, height: 520 }}>
+    <ApiaryProvider endpoint={LOCAL_ENDPOINT} schema={graphiqlTestSchema} defaultQuery={query}>
+      <DocumentPane
+        save={{
+          collections,
+          note: 'Everyone who can open this target sees the collection.',
+          onSave: () => {},
+        }}
+      />
+    </ApiaryProvider>
+  </div>
+);
 
 export const WithSave = createPreview({
   label: 'With Save',
@@ -104,4 +100,16 @@ export const WithSave = createPreview({
 export const WithSaveNarrow = createPreview({
   label: 'With Save, narrow',
   render: () => <Saving width={420} />,
+});
+
+// A role that can run a saved operation and cannot change it: no Save, and a line that says so.
+export const ViewOnly = createPreview({
+  label: 'View only',
+  render: () => (
+    <div style={{ width: 506, height: 520 }}>
+      <ApiaryProvider endpoint={LOCAL_ENDPOINT} schema={graphiqlTestSchema} defaultQuery={query}>
+        <DocumentPane note="You can run this operation. Your role cannot save changes to it." />
+      </ApiaryProvider>
+    </div>
+  ),
 });
