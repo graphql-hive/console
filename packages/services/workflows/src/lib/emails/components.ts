@@ -1,5 +1,17 @@
-import mjml2html from 'mjml';
+import * as mjmlCore from 'mjml-core';
+import mjmlPresetCore from 'mjml-preset-core';
+import { assignDependencies, dependencies } from 'mjml-validator';
 import { mjml, type MJMLValue } from './mjml.js';
+
+// What the `mjml` package does, without its CLI (mjml-cli and its dependencies): register the
+// standard <mj-*> components and their validation rules with mjml-core.
+mjmlCore.assignComponents(mjmlCore.components, mjmlPresetCore.components);
+assignDependencies(dependencies, mjmlPresetCore.dependencies);
+
+// mjml-core is CommonJS with `exports.default`: Node's ESM loader hands out the whole exports object
+// as the default import, while bundlers and type definitions unwrap it.
+const mjml2html = ((mjmlCore.default as unknown as { default?: typeof mjmlCore.default }).default ??
+  mjmlCore.default) as typeof mjmlCore.default;
 
 export { mjml };
 
@@ -19,7 +31,7 @@ export function button(input: { url: string; text: string }) {
   `;
 }
 
-export function email(input: { title: string | MJMLValue; body: MJMLValue }) {
+export async function email(input: { title: string | MJMLValue; body: MJMLValue }) {
   const body = mjml`
     <mjml>
       <mj-body>
@@ -51,10 +63,8 @@ export function email(input: { title: string | MJMLValue; body: MJMLValue }) {
     </mjml>
   `.content;
 
-  const rendered = mjml2html(body, {
-    minify: false,
-    minifyOptions: undefined,
-  });
+  // `minify` and `beautify` throw: their dependencies are removed from the install (see patches/README.md).
+  const rendered = await mjml2html(body);
 
   if (rendered.errors.length > 0) {
     throw new Error(rendered.errors.map(e => e.formattedMessage).join('\n'));

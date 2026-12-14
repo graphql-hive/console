@@ -28,7 +28,7 @@ export const task = implementTask(AuditLogExportTask, async args => {
     email: {
       to: args.input.email,
       subject: 'Hive - Audit Log Report',
-      body: renderAuditLogsReportEmail({
+      body: await renderAuditLogsReportEmail({
         url: args.input.url,
         organizationName: args.input.organizationName,
         formattedStartDate: args.input.formattedStartDate,

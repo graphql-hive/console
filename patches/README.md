@@ -59,6 +59,22 @@ Retire once nothing in the tree reads `crypto` from `@whatwg-node/fetch` or from
 with `grep -rE "\bcrypto\b" node_modules/.pnpm/*/node_modules/<pkg>` for each package that depends
 on fetch.
 
+## `eslint-plugin-import@2.31.0.patch` and `eslint-plugin-react@7.37.4.patch`
+
+ESLint itself is removed from the tree by the `eslint: "-"` override in `package.json`: nothing runs
+it, oxlint only loads these plugins as `jsPlugins`. Both plugins require ESLint while loading, so
+oxlint fails with `Cannot find module 'eslint'` without these patches.
+
+- `eslint-plugin-import`: moves `require('eslint')` in `lib/exportMap/visitor.js` into
+  `makeSourceCode`. Only the export map needs it, and none of the rules we enable use the export
+  map.
+- `eslint-plugin-react`: `lib/util/message.js` read `eslint/package.json` to check for ESLint
+  > = 4.15 before using `messageId`. Every linter we run supports `messageId`, so it now always uses
+  > it.
+
+Re-cut on every bump of either plugin. If a newly enabled rule needs ESLint at runtime, lint fails
+with the same error: drop the override instead.
+
 ## `got@14.4.7.patch`
 
 Copies `types` out of `exports` into a top-level `types` field. The services' tsconfig uses
@@ -68,15 +84,21 @@ Copies `types` out of `exports` into a top-level `types` field. The services' ts
 Retire by moving the services to `moduleResolution: bundler`, which reads `exports` and fits how
 tsup bundles them. Until then re-cut on every got bump.
 
-## `mjml-core@4.14.0.patch`
+## `mjml-core@5.4.1.patch`
 
-Removes the `html-minifier` import and the `minify` code path from the email renderer. html-minifier
-carries an unfixed ReDoS (CVE-2022-37620) that trips scanners, and we never minify. The two
-`pnpm.overrides` that drop the dependency from the tree (`mjml-core@4.14.0>html-minifier`,
-`mjml-cli@4.14.0>html-minifier`) are documented next to them in `package.json`.
+Removes the requires of `htmlnano`, `cssnano-preset-lite` (`lib/index.js`) and `js-beautify`
+(`lib/helpers/formatHtml.js`); the `minify` and `beautify` options now throw instead. We render
+emails with neither, so the `mjml-core@5.4.1>…: "-"` overrides in `package.json` drop those packages
+and their postcss/svgo/posthtml trees (about 55 packages) from the install. The requires are removed
+rather than made lazy because the services bundle `mjml-core` with esbuild, which resolves every
+`require()` at build time, including the ones in `api` and `commerce` that import
+`@hive/workflows/tasks/*`.
 
-Retire with mjml 5, which replaced html-minifier with htmlnano. Every 4.x release still depends on
-html-minifier, so a 4.x bump only re-cuts the patch.
+`@hive/workflows` depends on `mjml-core`, `mjml-preset-core` and `mjml-validator` instead of the
+`mjml` package, which only adds `mjml-cli` (glob, chokidar, yargs) for its command line tool;
+`lib/emails/components.ts` does the component registration `mjml` would do.
+
+Re-cut on every mjml bump, and update the version in the overrides with it.
 
 ## `oclif@4.24.0.patch`
 

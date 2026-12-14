@@ -1,0 +1,53 @@
+diff --git a/lib/helpers/formatHtml.js b/lib/helpers/formatHtml.js
+index a096f71b995997958a62de2fe492026871b77323..a86249cc668364624fe32d58da51e74c5d2beaee 100644
+--- a/lib/helpers/formatHtml.js
++++ b/lib/helpers/formatHtml.js
+@@ -5,9 +5,6 @@ Object.defineProperty(exports, "__esModule", {
+ });
+ exports.default = exports.DEFAULT_BEAUTIFY_OPTIONS = void 0;
+ exports.formatHtml = formatHtml;
+-const {
+-  html: beautify
+-} = require('js-beautify');
+ const DEFAULT_BEAUTIFY_OPTIONS = exports.DEFAULT_BEAUTIFY_OPTIONS = {
+   indent_size: 2,
+   indent_char: ' ',
+@@ -27,6 +24,8 @@ const DEFAULT_BEAUTIFY_OPTIONS = exports.DEFAULT_BEAUTIFY_OPTIONS = {
+  * @returns {string} formatted HTML
+  */
+ function formatHtml(html, beautifyOptions = DEFAULT_BEAUTIFY_OPTIONS) {
++  // Patched: js-beautify is not installed, so `beautify` throws (see patches/README.md).
++  throw new Error('mjml-core: the "beautify" option is not available: htmlnano, cssnano-preset-lite and js-beautify are removed from this install (see patches/README.md).');
+   const doctypeIndex = html.search(/<!doctype\s/i);
+   const prefix = doctypeIndex > 0 ? html.slice(0, doctypeIndex) : '';
+   const body = doctypeIndex > 0 ? html.slice(doctypeIndex) : html;
+diff --git a/lib/index.js b/lib/index.js
+index 5eb900ce3a8db9c77debe902f8f97b358183bd0a..e07303eab5c5fc4ea80420454099f19ef42cb679 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -74,7 +74,6 @@ var _wrapNativeSuper2 = _interopRequireDefault(require("@babel/runtime/helpers/w
+ var _lodash = require("lodash");
+ var _juice = _interopRequireDefault(require("juice"));
+ var _cheerio = require("cheerio");
+-var _htmlnano = _interopRequireDefault(require("htmlnano"));
+ var _mjmlParserXml = _interopRequireDefault(require("mjml-parser-xml"));
+ var _mjmlValidator = _interopRequireWildcard(require("mjml-validator"));
+ var _createComponent = require("./createComponent");
+@@ -91,7 +90,8 @@ var _mjmlconfig = _interopRequireWildcard(require("./helpers/mjmlconfig"));
+ const isNode = require('detect-node');
+ const fs = require('fs');
+ const path = require('path');
+-const cssnanoLitePreset = require('cssnano-preset-lite');
++// Patched: htmlnano and cssnano-preset-lite are not installed, so `minify` throws (see patches/README.md).
++let cssnanoLitePreset;
+ function normalizeMinifyCssOption(minifyCss) {
+   if (minifyCss === 'lite') {
+     return {
+@@ -846,6 +846,7 @@ async function mjml2html(mjml, options = {}) {
+ 
+   // PostProcessors
+   if (minify) {
++    throw new Error('mjml-core: the "minify" option is not available: htmlnano, cssnano-preset-lite and js-beautify are removed from this install (see patches/README.md).');
+     let normalizedMinifyOptions = minifyOptions;
+     if (minifyOptions && typeof minifyOptions.minifyCss === 'undefined' && typeof minifyOptions.minifyCSS !== 'undefined') {
+       const mapped = minifyOptions.minifyCSS ? {

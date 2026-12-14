@@ -27,7 +27,7 @@ export const task = implementTask(OrganizationOwnershipTransferTask, async args 
     email: {
       to: args.input.email,
       subject: `Organization transfer from ${args.input.authorName} (${args.input.organizationName})`,
-      body: renderOrganizationOwnershipTransferEmail({
+      body: await renderOrganizationOwnershipTransferEmail({
         link: args.input.link,
         organizationName: args.input.organizationName,
         authorName: args.input.authorName,

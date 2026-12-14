@@ -18,16 +18,18 @@ export const EmailVerificationTask = defineTask({
 });
 
 export const task = implementTask(EmailVerificationTask, async args => {
+  const body = await renderEmailVerificationEmail({
+    verificationLink: args.input.emailVerifyLink,
+    toEmail: args.input.user.email,
+    validForMinutes: EMAIL_VERIFICATION_LINK_VALID_MINUTES,
+  });
+
   await attemptEmail(
     () =>
       args.context.email.send({
         to: args.input.user.email,
         subject: 'Verify your email',
-        body: renderEmailVerificationEmail({
-          verificationLink: args.input.emailVerifyLink,
-          toEmail: args.input.user.email,
-          validForMinutes: EMAIL_VERIFICATION_LINK_VALID_MINUTES,
-        }),
+        body,
       }),
     args,
   );
