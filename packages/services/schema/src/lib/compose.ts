@@ -60,6 +60,11 @@ type ComposerMethodResultSuccess = {
     supergraph: string;
     supergraphDocumentNode: DocumentNode;
     sdlDocumentNode: DocumentNode;
+    /**
+     * The distinct `@tag(name:)` values of the supergraph, when the composition collected them
+     * (native composition of the supergraph). Otherwise they have to be read from the supergraph.
+     */
+    tags?: Array<string>;
   };
 };
 
@@ -178,6 +183,16 @@ export function takeNativeCompositionTrapped(): boolean {
   return trapped;
 }
 
+/** The error native composition throws for SDL that does not parse. */
+function isSyntaxError(error: unknown): error is Error {
+  return (
+    error instanceof Error &&
+    !isWebAssemblyTrap(error) &&
+    !('rustPanicLocation' in error) &&
+    error.message.startsWith('Syntax Error:')
+  );
+}
+
 /** A trap, or the error the package throws for one (with the trap as its `cause`). */
 function isWebAssemblyTrap(error: unknown): boolean {
   return (
@@ -192,7 +207,7 @@ function isWebAssemblyTrap(error: unknown): boolean {
  * Contracts are derived from the composed supergraph state instead of being composed from scratch.
  */
 export async function composeFederationV2(
-  subgraphs: Array<SubgraphInput>,
+  subgraphs: Array<{ name: string; url: string | undefined; sdl: string }>,
   contracts: Array<SchemaContract>,
   logger?: ServiceLogger,
 ): Promise<{
@@ -210,7 +225,7 @@ export async function composeFederationV2(
       subgraphs.map(subgraph => ({
         name: subgraph.name,
         url: subgraph.url,
-        sdl: print(subgraph.typeDefs),
+        sdl: subgraph.sdl,
       })),
       contracts.map(contract => ({
         filter: {
@@ -222,7 +237,9 @@ export async function composeFederationV2(
     );
     try {
       return {
-        supergraph: toComposerMethodResult(result.supergraph, logger),
+        // Only the supergraph's result has `tags`: a contract's filter replaced every `@tag`.
+        // Read before `dispose()`, after which a value not read before throws.
+        supergraph: toComposerMethodResult(result.supergraph, logger, () => result.supergraph.tags),
         contracts: result.contracts.map(contract => toComposerMethodResult(contract, logger)),
       };
     } finally {
@@ -239,6 +256,11 @@ export async function composeFederationV2(
     if (isMemoryLimitError(error)) {
       throw error;
     }
+    // The subgraphs are not parsed in JavaScript, so SDL that does not parse is first rejected
+    // here. Thrown as a `GraphQLError`, as `parse` would, so it is reported as a graphql error.
+    if (isSyntaxError(error)) {
+      throw new GraphQLError(error.message);
+    }
     const failure = unexpectedCompositionFailure(error, logger);
     return { supergraph: failure, contracts: contracts.map(() => failure) };
   }
@@ -247,6 +269,7 @@ export async function composeFederationV2(
 function toComposerMethodResult(
   result: NativeCompositionResult,
   logger: ServiceLogger | undefined,
+  readTags?: () => Array<string> | undefined,
 ): ComposerMethodResult {
   if (result.errors) {
     logger?.debug('Native composition failed with composition errors.');
@@ -269,23 +292,28 @@ function toComposerMethodResult(
 
   // `publicSdl` is computed when first read, and throws where upstream throws.
   // Callers catch that through `composeFederationV2`.
-  return successWithLazyDocumentNodes({ supergraph: result.supergraphSdl, sdl: result.publicSdl });
+  return successWithLazyDocumentNodes({
+    supergraph: result.supergraphSdl,
+    sdl: result.publicSdl,
+    tags: readTags?.(),
+  });
 }
 
 /**
  * A successful composition whose ASTs are parsed when first read. For large supergraphs each AST
  * is up to hundreds of MB, and most are never read: the supergraph only needs
- * `supergraphDocumentNode` (tags and link imports), and a contract only needs either when it removes
- * unreachable types. Parsing all of them eagerly pushed compositions past the worker's heap limit
- * (ERR_WORKER_OUT_OF_MEMORY).
+ * `supergraphDocumentNode` for its tags when the composition did not collect them, and a contract
+ * only needs either when it removes unreachable types. Parsing all of them eagerly pushed
+ * compositions past the worker's heap limit (ERR_WORKER_OUT_OF_MEMORY).
  *
  * Only for SDL from our own composition: a syntax error would throw when an AST is read.
  */
 function successWithLazyDocumentNodes(args: {
   supergraph: string;
   sdl: string;
+  tags?: Array<string>;
 }): ComposerMethodResultSuccess {
-  const { supergraph, sdl } = args;
+  const { supergraph, sdl, tags } = args;
   let supergraphDocumentNode: DocumentNode | undefined;
   let sdlDocumentNode: DocumentNode | undefined;
 
@@ -294,6 +322,7 @@ function successWithLazyDocumentNodes(args: {
     result: {
       supergraph,
       sdl,
+      tags,
       get supergraphDocumentNode() {
         return (supergraphDocumentNode ??= parseSdl(supergraph));
       },

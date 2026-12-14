@@ -1710,6 +1710,9 @@ importers:
       '@apollo/federation':
         specifier: 'catalog:'
         version: 0.38.1(patch_hash=98a6f7e2562880404647ced0ab484b972d159cc58e542449c691a99cbb6658b5)(encoding@0.1.13)(graphql@17.1.0)
+      '@graphql-hive/core':
+        specifier: 'workspace:'
+        version: link:../../libraries/core/dist
       '@graphql-hive/federation-composition-wasm':
         specifier: 0.1.7
         version: 0.1.7

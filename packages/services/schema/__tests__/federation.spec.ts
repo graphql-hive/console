@@ -74,7 +74,7 @@ test('native federation formats the composed supergraph', async ({ expect }) => 
     await composeFederationV2(
       [
         {
-          typeDefs: parse(/* GraphQL */ `
+          sdl: /* GraphQL */ `
             extend schema @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key"])
 
             type Product @key(fields: "id") {
@@ -84,7 +84,7 @@ test('native federation formats the composed supergraph', async ({ expect }) => 
             type Query {
               product: Product
             }
-          `),
+          `,
           name: 'products',
           url: 'https://products.example.com/graphql',
         },
@@ -189,6 +189,38 @@ test.each([
     ]);
   },
 );
+
+test('native federation returns the supergraph tags, and none for contracts', async ({
+  expect,
+}) => {
+  const result = await composeFederationV2(
+    [
+      {
+        sdl: /* GraphQL */ `
+          extend schema
+            @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key", "@tag"])
+
+          type Product @key(fields: "id") @tag(name: "public") {
+            id: ID!
+            price: Int @tag(name: "internal")
+          }
+
+          type Query {
+            product: Product @tag(name: "public")
+          }
+        `,
+        name: 'products',
+        url: undefined,
+      },
+    ],
+    [{ filter: { include: new Set(['public']), exclude: new Set() } }],
+  );
+
+  assert(result.supergraph.type === 'success');
+  expect(result.supergraph.result.tags).toEqual(['internal', 'public']);
+  assert(result.contracts[0].type === 'success');
+  expect(result.contracts[0].result.tags).toBeUndefined();
+});
 
 test('federation v1 keeps the definitions declared after a root type without fields', ({
   expect,
