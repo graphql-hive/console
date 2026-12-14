@@ -26,7 +26,6 @@ export type { JsonSchema } from './bricks/json-editor/diagnose-json';
 export type { EditorDiagnostic } from './bricks/sdl-shared/diagnostics';
 
 // Bricks. Each reads its configuration from the surrounding ApiaryProvider.
-export { ConnectionBar } from './bricks/connection-bar/connection-bar';
 export { DocumentGroup } from './bricks/document-group/document-group';
 export type { DocumentGroupProps } from './bricks/document-group/document-group';
 export { LabPanel } from './bricks/lab-panel/lab-panel';

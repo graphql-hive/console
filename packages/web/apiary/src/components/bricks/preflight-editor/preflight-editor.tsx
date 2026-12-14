@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { javascript } from '@codemirror/lang-javascript';
 import { placeholder } from '@codemirror/view';
-import { Banner, Button } from '@graphql-hive/honeycomb-primitives';
+import { Banner, Button, Toggle } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { CodeEditor } from '../sdl-shared/code-editor';
@@ -25,10 +25,12 @@ const PLACEHOLDER = `// Runs before each operation in Lab
 // await lab.prompt("Email") asks for a value`;
 
 /**
- * The preflight script: JavaScript that runs in the browser before every operation, checked as it
- * is typed. Test runs it once without sending an operation; what it logs shows in the response pane.
+ * The preflight script: JavaScript that runs in the browser before every operation while its switch
+ * is on, checked as it is typed. Test runs it once without sending an operation; what it logs shows in the response pane.
  */
 export const PreflightEditor = ({ sharedWith, readOnly, onChange }: PreflightEditorProps) => {
+  const enabled = useAppStore.use.preflightEnabled();
+  const setEnabled = useAppStore.use.setPreflightEnabled();
   const script = useAppStore.use.preflightScript();
   const setScript = useAppStore.use.setPreflightScript();
   const run = useAppStore.use.preflight();
@@ -50,7 +52,8 @@ export const PreflightEditor = ({ sharedWith, readOnly, onChange }: PreflightEdi
   return (
     <div {...instanceAttr} className={styles.container}>
       <div className={styles.head}>
-        <div className={styles.note}>Runs in your browser before every operation.</div>
+        <Toggle label="Run before every operation" checked={enabled} onCheckedChange={setEnabled} />
+        <div className={styles.spacer} />
         {testing ? (
           <Button variant="secondary" size="sm" onClick={cancel}>
             Stop
@@ -67,10 +70,8 @@ export const PreflightEditor = ({ sharedWith, readOnly, onChange }: PreflightEdi
         )}
       </div>
       <div className={styles.banner}>
-        <Banner tone="warning" lead="Shared:">
-          {sharedWith
-            ? `everyone with access to ${sharedWith} can read this script, and it runs in their browser too. Don’t put secrets in it.`
-            : 'everyone who can open Lab here can read this script, and it runs in their browser too. Don’t put secrets in it.'}
+        <Banner tone="warning" lead="Shared script:">
+          {`${sharedWith ? `everyone with access to ${sharedWith}` : 'everyone who can open Lab here'} can read it, so don’t write secrets in it. It runs in each person’s own browser, never on Hive, and the values it sets or asks for stay on their device.`}
         </Banner>
         {readOnly ? <Banner tone="info">{readOnly}</Banner> : null}
       </div>

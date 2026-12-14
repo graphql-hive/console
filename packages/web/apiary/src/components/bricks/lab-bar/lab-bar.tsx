@@ -1,11 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import {
-  Button,
-  Popover,
-  SegmentedControl,
-  Toggle,
-  Tooltip,
-} from '@graphql-hive/honeycomb-primitives';
+import { Button, Popover, SegmentedControl, Tooltip } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { LOCAL_ENDPOINT } from '../../../store';
@@ -23,7 +17,7 @@ export type LabBarProps = {
    * made-up data. `liveDisabled` is for a host with no endpoint to send to.
    */
   mode?: { liveDisabled?: boolean };
-  /** Adds the Preflight switch and the way into the script. */
+  /** Adds the way into the preflight script, which has its own on and off switch. */
   preflight?: boolean;
   /** The host's own controls at the end of the bar, such as pin and copy link. */
   end?: ReactNode;
@@ -45,8 +39,6 @@ export const LabBar = ({ view, onViewChange, mode, preflight, end }: LabBarProps
   const setMock = useAppStore.use.setMock();
   const environmentOpen = useAppStore.use.environmentOpen();
   const setEnvironmentOpen = useAppStore.use.setEnvironmentOpen();
-  const preflightEnabled = useAppStore.use.preflightEnabled();
-  const setPreflightEnabled = useAppStore.use.setPreflightEnabled();
   const preflightOpen = useAppStore.use.preflightOpen();
   const setPreflightOpen = useAppStore.use.setPreflightOpen();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -95,21 +87,14 @@ export const LabBar = ({ view, onViewChange, mode, preflight, end }: LabBarProps
       </span>
       <div className={styles.end}>
         {preflight ? (
-          <div className={styles.preflight}>
-            <Toggle
-              aria-label="Run the preflight script before every operation"
-              checked={preflightEnabled}
-              onCheckedChange={setPreflightEnabled}
-            />
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-pressed={preflightOpen}
-              onClick={() => setPreflightOpen(!preflightOpen)}
-            >
-              Preflight
-            </Button>
-          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-pressed={preflightOpen}
+            onClick={() => setPreflightOpen(!preflightOpen)}
+          >
+            Preflight
+          </Button>
         ) : null}
         <Button
           variant="ghost"

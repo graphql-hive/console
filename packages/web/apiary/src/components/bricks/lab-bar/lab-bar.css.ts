@@ -17,11 +17,6 @@ export const labBarStyles = {
 
   mode: style({ display: 'flex', flex: 'none' }, 'lab-bar-mode'),
 
-  preflight: style(
-    { display: 'flex', flex: 'none', alignItems: 'center', gap: vars.space[1.5] },
-    'lab-bar-preflight',
-  ),
-
   settings: style(
     { display: 'flex', flexDirection: 'column', gap: vars.space[3.5], width: '100%' },
     'lab-bar-settings',

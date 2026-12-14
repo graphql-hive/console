@@ -22,7 +22,7 @@ type Props = {
   /** Without an endpoint Live is off and every run is answered with made-up data. */
   endpoint: (typeof endpoints)[number];
   schema: (typeof schemas)[number];
-  /** The bar gets the Preflight switch and the way into the script. Off for a host without it. */
+  /** The bar gets the way into the preflight script. Off for a host without it. */
   preflight: boolean;
   /** The target's gateway can send its query plan, so the response gets a Query plan tab. */
   queryPlan?: boolean;

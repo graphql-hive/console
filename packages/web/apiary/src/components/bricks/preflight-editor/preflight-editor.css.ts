@@ -1,4 +1,4 @@
-import { style, typography, vars } from '../../../theme';
+import { style, vars } from '../../../theme';
 
 export const preflightEditorStyles = {
   container: style(
@@ -16,10 +16,7 @@ export const preflightEditorStyles = {
     'preflight-editor-head',
   ),
 
-  note: style(
-    { ...typography.bodyDense, flex: '1 1 0', minWidth: 0, color: vars.text.secondary },
-    'preflight-editor-note',
-  ),
+  spacer: style({ flex: '1 1 0' }, 'preflight-editor-spacer'),
 
   banner: style(
     {

@@ -9,7 +9,6 @@ export default defineConfig({
     {
       label: 'Bricks',
       children: [
-        { label: 'Connection Bar' },
         { label: 'Document Group' },
         { label: 'Editor' },
         { label: 'Env Variables Editor' },
