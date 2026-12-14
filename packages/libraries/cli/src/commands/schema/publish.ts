@@ -1,3 +1,4 @@
+import { minifySchema } from '@graphql-hive/core';
 import { Args, Errors, Flags } from '@oclif/core';
 import Command from '../../base-command';
 import { DocumentType, graphql } from '../../gql';
@@ -19,7 +20,6 @@ import {
   UnexpectedError,
 } from '../../helpers/errors';
 import { gitInfo } from '../../helpers/git';
-import { minifySchema } from '../../helpers/minify-schema';
 import { loadSchemaSdl, renderChanges, renderErrors } from '../../helpers/schema';
 import * as TargetInput from '../../helpers/target-input';
 import { Texture } from '../../helpers/texture/texture';

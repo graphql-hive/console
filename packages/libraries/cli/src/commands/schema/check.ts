@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { minifySchema } from '@graphql-hive/core';
 import { Args, Errors, Flags } from '@oclif/core';
 import Command from '../../base-command';
 import { DocumentType, graphql } from '../../gql';
@@ -22,7 +23,6 @@ import {
   loadSchemaFromGitHistory,
   parseBaselineGitFileReference,
 } from '../../helpers/git-schema-loader';
-import { minifySchema } from '../../helpers/minify-schema';
 import {
   loadSchema,
   loadSchemaSdl,
