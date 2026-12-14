@@ -41,3 +41,9 @@ extensions:
   - gomod: github.com/graphql-hive/console/docker/configs/otel-collector/extension-statsviz v0.0.0
     path: ./extension-statsviz
     name: statsvizextension
+
+replaces:
+  # CVE-2026-124275 / CVE-2026-126533 (client-go JSONPath data race, metadata client SSRF).
+  # Pulled in transitively at v0.37.1 by collector/service and contrib/otelconf (EKS detector).
+  # Remove once the OTel collector release ships client-go >= 0.37.4.
+  - k8s.io/client-go => k8s.io/client-go v0.37.4
