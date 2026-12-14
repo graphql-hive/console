@@ -256,8 +256,11 @@ export const DocumentPane = ({
   const changed = isUnsaved({ query, variables, savedCopy });
   const saveInMore = save !== undefined && savedIn !== undefined && narrow;
   const saveDocument = useSaveDocument(save);
+  const [saving, setSaving] = useState(false);
   const saveTo = (to: { name: string; collectionId: string }) => {
-    if (documentId !== undefined) saveDocument(documentId, to);
+    if (documentId === undefined) return;
+    setSaving(true);
+    void saveDocument(documentId, to).finally(() => setSaving(false));
   };
   const copy = useCopy();
   const copyCurl = () =>
@@ -357,6 +360,7 @@ export const DocumentPane = ({
               name={documentName}
               savedIn={savedIn}
               changed={changed}
+              saving={saving}
               onSave={saveTo}
             />
           ) : null}

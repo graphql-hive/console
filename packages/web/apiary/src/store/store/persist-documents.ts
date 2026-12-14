@@ -1,6 +1,7 @@
 import type { StateStorage } from 'zustand/middleware';
 import type { StoreApi } from 'zustand/vanilla';
 import type { OpenDocument } from '../slices/document/types';
+import type { RecentRun } from '../slices/execution/types';
 import type { AppState } from './types';
 
 const VERSION = 1;
@@ -18,12 +19,34 @@ type StoredDocuments = {
   version: number;
   activeDocumentId?: string;
   documents: StoredDocument[];
+  /** What was sent and how it went, never the response. */
+  recentRuns?: RecentRun[];
 };
 
 type HydratedDocuments = Pick<
   AppState,
-  'documents' | 'activeDocumentId' | 'query' | 'variables' | 'operationName' | 'savedCopy'
+  | 'documents'
+  | 'activeDocumentId'
+  | 'query'
+  | 'variables'
+  | 'operationName'
+  | 'savedCopy'
+  | 'recentRuns'
 >;
+
+const isRecentRun = (value: unknown): value is RecentRun => {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.at === 'number' &&
+    typeof candidate.query === 'string' &&
+    typeof candidate.variables === 'string' &&
+    typeof candidate.failed === 'boolean' &&
+    (candidate.name === undefined || typeof candidate.name === 'string') &&
+    (candidate.status === undefined || typeof candidate.status === 'number') &&
+    (candidate.durationMs === undefined || typeof candidate.durationMs === 'number')
+  );
+};
 
 const isSavedCopy = (value: unknown) => {
   if (typeof value !== 'object' || value === null) return false;
@@ -60,6 +83,7 @@ const parseStored = (raw: string): StoredDocuments | undefined => {
     return {
       version: VERSION,
       documents: parsed.documents,
+      recentRuns: Array.isArray(parsed.recentRuns) ? parsed.recentRuns.filter(isRecentRun) : [],
       activeDocumentId:
         typeof parsed.activeDocumentId === 'string' && ids.has(parsed.activeDocumentId)
           ? parsed.activeDocumentId
@@ -100,12 +124,14 @@ export const readStoredDocuments = (
     variables: active?.variables ?? '',
     operationName: active?.operationName,
     savedCopy: active?.savedCopy,
+    recentRuns: stored.recentRuns ?? [],
   };
 };
 
 const stored = (state: AppState): StoredDocuments => ({
   version: VERSION,
   activeDocumentId: state.activeDocumentId,
+  recentRuns: state.recentRuns,
   // The document on screen is edited in the top-level fields, so its entry is read from there.
   documents: state.documents.map(document => {
     const source = document.id === state.activeDocumentId ? state : document;
@@ -135,7 +161,8 @@ export const writeDocumentsOnChange = (
       state.query === previous.query &&
       state.variables === previous.variables &&
       state.operationName === previous.operationName &&
-      state.savedCopy === previous.savedCopy
+      state.savedCopy === previous.savedCopy &&
+      state.recentRuns === previous.recentRuns
     ) {
       return;
     }

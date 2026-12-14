@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Input, Popover, Select } from '@graphql-hive/honeycomb-primitives';
 import { useApiaryStore } from '../../../state';
+import { useNotify } from '../../../state/notify-context';
 import { scope } from '../../../theme/scope';
 import { documentPaneStyles as styles } from './document-pane.css';
 
@@ -12,34 +13,55 @@ export type DocumentSave = {
   collections: readonly { id: string; name: string }[];
   /** A line under the collection, such as who can see it. */
   note?: string;
-  /** `operationId` is set when the save goes over an operation the host already keeps. */
+  /**
+   * `operationId` is set when the save goes over an operation the host already keeps. Return a
+   * promise and the document stays unsaved until it resolves; if it rejects, a toast says the
+   * save failed. It may resolve with the id the host gave a new operation.
+   */
   onSave: (save: {
     name: string;
     collectionId: string;
     operationId?: string;
     query: string;
     variables: string;
-  }) => void;
+  }) => void | Promise<void | { operationId?: string }>;
 };
 
 type SaveTo = { name: string; collectionId: string };
 
-/** Hands an open document to the host to save, and records what was saved with the document. */
+/**
+ * Hands an open document to the host to save and, once the host has it, records what was saved
+ * with the document. Resolves to whether it was saved.
+ */
 export const useSaveDocument = (save: DocumentSave | undefined) => {
   const store = useApiaryStore();
-  return (id: string, to: SaveTo) => {
+  const notify = useNotify();
+  return async (id: string, to: SaveTo): Promise<boolean> => {
     const state = store.getState();
     const document =
       id === state.activeDocumentId
         ? state
         : state.documents.find(candidate => candidate.id === id);
-    if (!save || !document) return;
+    if (!save || !document) return false;
     const operationId =
       document.savedCopy?.collectionId === to.collectionId
         ? document.savedCopy.operationId
         : undefined;
-    save.onSave({ ...to, operationId, query: document.query, variables: document.variables });
-    state.markSaved(id, { collectionId: to.collectionId, operationId });
+    // What is handed over is what gets marked saved, so typing during the save stays unsaved.
+    const { query, variables } = document;
+    try {
+      const kept = await save.onSave({ ...to, operationId, query, variables });
+      store.getState().markSaved(id, {
+        collectionId: to.collectionId,
+        operationId: kept?.operationId ?? operationId,
+        query,
+        variables,
+      });
+      return true;
+    } catch {
+      notify({ tone: 'danger', title: `Could not save ${to.name}.` });
+      return false;
+    }
   };
 };
 
@@ -51,11 +73,20 @@ type SaveControlProps = {
   savedIn?: string;
   /** Whether the document differs from what is saved. Save is disabled while it does not. */
   changed: boolean;
+  /** A save is with the host. Save is disabled until it answers. */
+  saving?: boolean;
   onSave: (to: SaveTo) => void;
 };
 
 /** Save for a saved document; "Save to collection", which asks for a name and a collection, for a new one. */
-export const SaveControl = ({ save, name, savedIn, changed, onSave }: SaveControlProps) => {
+export const SaveControl = ({
+  save,
+  name,
+  savedIn,
+  changed,
+  saving = false,
+  onSave,
+}: SaveControlProps) => {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState<string>();
   const [picked, setPicked] = useState<string>();
@@ -65,7 +96,7 @@ export const SaveControl = ({ save, name, savedIn, changed, onSave }: SaveContro
       <Button
         variant="secondary"
         size="sm"
-        disabled={!changed}
+        disabled={!changed || saving}
         onClick={() => onSave({ name, collectionId: savedIn })}
       >
         Save

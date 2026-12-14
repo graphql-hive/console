@@ -448,11 +448,12 @@ export const VariablesForm = ({ focus }: VariablesFormProps) => {
     if (!focus) return;
     // After the popover has placed its own focus.
     const timer = setTimeout(() => {
-      container.current
-        ?.querySelector<HTMLElement>(
-          `:is(input, button, [role="switch"])[aria-label="${focus.name}"]`,
-        )
-        ?.focus();
+      const field = container.current?.querySelector<HTMLElement>(
+        `:is(input, button, [role="switch"])[aria-label="${focus.name}"]`,
+      );
+      field?.focus();
+      // A Select has nothing to type in, so it opens.
+      if (field instanceof HTMLButtonElement) field.click();
     });
     return () => clearTimeout(timer);
   }, [focus]);

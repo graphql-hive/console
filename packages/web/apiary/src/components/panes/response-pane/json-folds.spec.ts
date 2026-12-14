@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { byteSize, listFolds, longestList } from './json-folds';
+import { byteSize, foldLine, listFolds, longestList } from './json-folds';
 
 describe('listFolds', () => {
   it('folds the objects of a list that is long enough, and nothing else', () => {
@@ -30,5 +30,14 @@ describe('longestList and byteSize', () => {
       '41 kB',
       '1.2 MB',
     ]);
+  });
+});
+
+describe('foldLine', () => {
+  it('shows the first property, or only an ellipsis when it opens another level', () => {
+    expect(foldLine('\n      "name": "Table",\n      "price": 899\n    ')).toBe(
+      ' "name": "Table", … ',
+    );
+    expect(foldLine('\n      "price": {\n        "amount": 899\n      }\n    ')).toBe(' … ');
   });
 });

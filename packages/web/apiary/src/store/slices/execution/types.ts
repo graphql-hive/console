@@ -51,7 +51,7 @@ export type ExecutionSlice = {
   clearEvents: () => void;
   /** When the subscription opened, for how long it has been listening. */
   subscriptionStartedAt?: number;
-  /** The last runs that reached the endpoint, newest first. Kept for this visit. */
+  /** The last runs that reached the endpoint, newest first. Kept with the open documents. */
   recentRuns: RecentRun[];
   /** Whether the query plan takes the whole workspace. */
   queryPlanFullScreen: boolean;

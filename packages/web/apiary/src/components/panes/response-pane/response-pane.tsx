@@ -60,7 +60,12 @@ const ResponseEvents = ({
         <div className={responsePaneStyles.sectionTitle}>{title}</div>
         <div className={responsePaneStyles.sectionDetail}>one row per event, newest first</div>
       </div>
-      <DenseTable label="Events" columns={columns} rows={rows} />
+      <DenseTable
+        label="Events"
+        columns={columns}
+        rows={rows}
+        windowed={rows.length > LONG_TABLE}
+      />
       <div className={responsePaneStyles.actions}>
         <ActionLink
           kind="inline"

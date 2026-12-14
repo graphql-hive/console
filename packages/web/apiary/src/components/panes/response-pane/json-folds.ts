@@ -40,6 +40,19 @@ export const listFolds = (text: string, over = FOLD_LISTS_OVER) => {
   return folds.slice(0, MOST_FOLDS).sort((a, b) => a.from - b.from);
 };
 
+/**
+ * What a folded object shows between its braces: its first property and an ellipsis, so a folded
+ * list reads as one name per line. Just the ellipsis when the first property opens another level.
+ */
+export const foldLine = (inside: string) => {
+  const first =
+    inside
+      .split('\n')
+      .find(line => line.trim() !== '')
+      ?.trim() ?? '';
+  return first === '' || /[[{]$/.test(first) ? ' … ' : ` ${first} … `;
+};
+
 /** The length of the longest list anywhere in a value, or 0 when it holds none. */
 export const longestList = (value: unknown): number => {
   if (Array.isArray(value)) {

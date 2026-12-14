@@ -78,19 +78,39 @@ const collections = [
 
 // The host does the saving. Where a document is saved, and whether it has changed since, is kept
 // with the document: save it once, then edit it to get Save back.
-const Saving = ({ width }: { width: number }) => (
+const later = <T,>(answer: () => T) =>
+  new Promise<T>((resolve, reject) => {
+    setTimeout(() => {
+      try {
+        resolve(answer());
+      } catch (error) {
+        reject(error as Error);
+      }
+    }, 1200);
+  });
+
+const Saving = ({ width, fails = false }: { width: number; fails?: boolean }) => (
   <div style={{ width, height: 520 }}>
     <ApiaryProvider endpoint={LOCAL_ENDPOINT} schema={graphiqlTestSchema} defaultQuery={query}>
       <DocumentPane
         save={{
           collections,
           note: 'Everyone who can open this target sees the collection.',
-          onSave: () => {},
+          onSave: () =>
+            later(() => {
+              if (fails) throw new Error('The host could not save.');
+            }),
         }}
       />
     </ApiaryProvider>
   </div>
 );
+
+// The host's save is refused after a moment: the document stays unsaved and a toast says why.
+export const SaveFails = createPreview({
+  label: 'Save fails',
+  render: () => <Saving width={640} fails />,
+});
 
 export const WithSave = createPreview({
   label: 'With Save',

@@ -113,8 +113,11 @@ export const DocumentGroup = ({ preflight, operations, ...pane }: DocumentGroupP
                       save: {
                         label: 'Save and close',
                         onClick: () => {
-                          saveDocument(id, { name: title, collectionId: savedIn });
-                          closeDocument(id);
+                          void saveDocument(id, { name: title, collectionId: savedIn }).then(
+                            saved => {
+                              if (saved) closeDocument(id);
+                            },
+                          );
                         },
                       },
                     }

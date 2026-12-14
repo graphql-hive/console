@@ -78,7 +78,12 @@ export type DocumentSlice = {
   /** Names a document's tab. An empty name goes back to the name of its first operation. */
   renameDocument: (id: string, title: string) => void;
   /** Records that a document's text is now what the host keeps in a collection. */
-  markSaved: (id: string, where: Pick<SavedCopy, 'collectionId' | 'operationId'>) => void;
+  /** Without `query` and `variables`, what the document holds now is what was saved. */
+  markSaved: (
+    id: string,
+    where: Pick<SavedCopy, 'collectionId' | 'operationId'> &
+      Partial<Pick<SavedCopy, 'query' | 'variables'>>,
+  ) => void;
   /** The saved copy of the document on screen. */
   savedCopy?: SavedCopy;
   query: string;

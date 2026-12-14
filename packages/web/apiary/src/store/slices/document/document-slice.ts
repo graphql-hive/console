@@ -100,7 +100,7 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
     markSaved: (id, where) => {
       const state = get();
       if (id === state.activeDocumentId) {
-        set({ savedCopy: { ...where, query: state.query, variables: state.variables } });
+        set({ savedCopy: { query: state.query, variables: state.variables, ...where } });
         return;
       }
       set({
@@ -108,7 +108,7 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
           document.id === id
             ? {
                 ...document,
-                savedCopy: { ...where, query: document.query, variables: document.variables },
+                savedCopy: { query: document.query, variables: document.variables, ...where },
               }
             : document,
         ),

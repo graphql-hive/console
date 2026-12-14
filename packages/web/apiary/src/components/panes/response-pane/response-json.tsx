@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { foldEffect, unfoldAll } from '@codemirror/language';
+import { codeFolding, foldEffect, unfoldAll } from '@codemirror/language';
 import { closeSearchPanel, openSearchPanel } from '@codemirror/search';
 import { EditorView, ViewPlugin } from '@codemirror/view';
 import { ActionLink } from '@graphql-hive/honeycomb-primitives';
@@ -8,7 +8,7 @@ import { vars } from '../../../theme';
 import { Editor } from '../../bricks/editor/editor';
 import { findExtensions, FindStore } from '../../bricks/sdl-shared/find';
 import { FindBar } from '../../bricks/sdl-shared/find-bar';
-import { byteSize, listFolds, longestList } from './json-folds';
+import { byteSize, foldLine, listFolds, longestList } from './json-folds';
 import { responsePaneStyles as styles } from './response-pane.css';
 
 type FindPanel = { view: EditorView; dom: HTMLElement };
@@ -19,7 +19,32 @@ const foldLists = (view: EditorView) => {
   return effects.length;
 };
 
+// Read far enough for a first property with a long value, without copying a whole large object.
+const FOLD_LINE_READS = 240;
+
+const foldPlaceholder = codeFolding({
+  preparePlaceholder: (state, range) =>
+    foldLine(state.doc.sliceString(range.from, Math.min(range.to, range.from + FOLD_LINE_READS))),
+  placeholderDOM: (_view, onclick, prepared: string) => {
+    const element = document.createElement('span');
+    element.className = 'cm-foldPlaceholder';
+    element.textContent = prepared;
+    element.title = 'Unfold';
+    element.onclick = onclick;
+    return element;
+  },
+});
+
 const findTheme = EditorView.theme({
+  '.cm-foldPlaceholder': {
+    margin: 0,
+    padding: 0,
+    border: 'none',
+    backgroundColor: 'transparent',
+    color: vars.text.primary,
+    whiteSpace: 'pre',
+    cursor: 'pointer',
+  },
   '.cm-panels': { color: vars.text.secondary, backgroundColor: vars.bg.surface },
   '.cm-panels.cm-panels-top': { borderBottom: `1px solid ${vars.border.subtle}` },
   '.cm-searchMatch': { backgroundColor: vars.fill.accentSoftHover, outline: 'none' },
@@ -60,6 +85,7 @@ export const ResponseJson = ({
   const extensions = useMemo(
     () => [
       findTheme,
+      foldPlaceholder,
       findExtensions(store, setPanel, { startOpen: false }),
       ViewPlugin.define(created => {
         let live = true;

@@ -169,7 +169,14 @@ export const tabsStyles = {
 
   documentScroll: style([
     resetStyles.box,
-    layered({ position: 'relative', display: 'flex', alignSelf: 'stretch' }),
+    // Takes the room that is left, so what follows the tabs sits at the strip's end.
+    layered({
+      position: 'relative',
+      display: 'flex',
+      flex: '1 1 0',
+      alignSelf: 'stretch',
+      minWidth: 0,
+    }),
   ]),
 
   documentList: style([
@@ -248,11 +255,14 @@ export const tabsStyles = {
       display: 'grid',
       gridTemplateColumns: '0fr',
       marginInlineEnd: `calc(-1 * ${vars.space[1.5]})`,
+      // Clipped while hidden, so an x that is not showing adds no width to scroll to.
+      overflow: 'hidden',
       opacity: 0,
       visibility: 'hidden',
       selectors: {
         [`${documentItem}:is(:hover, :focus-within, [data-confirming], :has([data-active])) &`]: {
           gridTemplateColumns: '1fr',
+          overflow: 'visible',
           opacity: 1,
           visibility: 'visible',
         },
