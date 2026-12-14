@@ -53,6 +53,7 @@
   },
   "devDependencies": {
     "@envelop/types": "catalog:",
+    "@graphql-hive/gateway-runtime": "3.1.0",
     "graphql-yoga": "catalog:",
     "tiny-lru": "11.4.7"
   },

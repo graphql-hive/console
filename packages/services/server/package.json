@@ -12,8 +12,8 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@envelop/core": "6.0.1",
-    "@envelop/graphql-modules": "10.0.1",
+    "@envelop/core": "6.0.2",
+    "@envelop/graphql-modules": "10.0.2",
     "@escape.tech/graphql-armor-max-aliases": "2.6.3",
     "@escape.tech/graphql-armor-max-depth": "2.4.3",
     "@escape.tech/graphql-armor-max-directives": "2.3.2",

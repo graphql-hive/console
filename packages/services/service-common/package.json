@@ -18,7 +18,7 @@
     "@aws-sdk/util-format-url": "3.972.13",
     "@fastify/cors": "catalog:",
     "@graphql-hive/core": "workspace:*",
-    "@graphql-hive/logger": "1.1.1",
+    "@graphql-hive/logger": "1.2.0",
     "@graphql-hive/plugin-opentelemetry": "catalog:",
     "@graphql-hive/yoga": "workspace:*",
     "@opentelemetry/api": "1.10.0",

@@ -144,8 +144,10 @@
     "overrides.eslint": "Nothing runs ESLint; oxlint only loads ESLint plugins as jsPlugins, and pnpm would otherwise auto-install ESLint 8 as their peer (which pulls in glob 7 through flat-cache@3 > rimraf@3). The eslint-plugin-import and eslint-plugin-react patches stop those plugins from requiring ESLint at load time (see patches/README.md).",
     "overrides.mjml-core": "We render emails with mjml-core but never minify or beautify them, so htmlnano, cssnano, cssnano-preset-lite and js-beautify (and their large postcss/svgo trees) are dropped. patches/mjml-core@5.4.1.patch removes their requires; the minify and beautify options throw (see patches/README.md).",
     "overrides.typescript": "TypeScript 7 ships no JS API, so packages that import `typescript` (ts-node, dts plugins) get the TypeScript 6 API through Microsoft's compat package. The compiler itself (`tsc`) comes from @typescript/native. A `typescript` peer dependency only gets the compat package in workspace packages that declare `typescript` themselves; elsewhere pnpm resolves it to 7.x, so declare `typescript` as `catalog:` in a package whose dependency loads its `typescript` peer.",
+    "overrides.@envelop/core@5": "graphql-armor plugins list @envelop/core ^5 as an optional dependency but only import its types (`Plugin`), so they get the same @envelop/core 6 as the rest of the workspace instead of a second copy.",
     "overrides": {
       "graphql-jit@0.8.x": "0.8.10",
+      "@envelop/core@5": "^6.0.2",
       "graphile-worker>@types/pg": "8.11.10",
       "@apollo/server>@graphql-tools/utils": "12.1.0",
       "esbuild": "0.28.1",

@@ -52,9 +52,9 @@
   },
   "devDependencies": {
     "@graphql-tools/schema": "catalog:",
-    "@graphql-yoga/plugin-defer-stream": "4.1.1",
-    "@graphql-yoga/plugin-disable-introspection": "3.1.1",
-    "@graphql-yoga/plugin-graphql-sse": "4.1.1",
+    "@graphql-yoga/plugin-defer-stream": "4.2.0",
+    "@graphql-yoga/plugin-disable-introspection": "3.2.0",
+    "@graphql-yoga/plugin-graphql-sse": "4.2.0",
     "@graphql-yoga/plugin-response-cache": "catalog:",
     "@whatwg-node/fetch": "0.12.1",
     "graphql-ws": "catalog:",
