@@ -39,6 +39,7 @@ const row = style([
     userSelect: 'none',
     selectors: {
       '&[data-tone="danger"]': { color: vars.status.danger },
+      '[data-size="sm"] &': { paddingBlock: vars.space[1], paddingInline: vars.space[2] },
       // A row keeps its hover fill while the submenu it opened is showing.
       '&:is([data-highlighted], [data-popup-open])': { background: vars.bg.hover },
       // A row on the inset band lifts on hover, because bg/hover would match the band.
@@ -123,6 +124,8 @@ export const menuStyles = {
       ...truncate,
       selectors: {
         [`${row}[aria-current] &`]: typography.bodyStrong,
+        [`[data-size="sm"] ${row} &`]: typography.bodyDense,
+        [`[data-size="sm"] ${row}[aria-current] &`]: typography.bodyDenseStrong,
       },
     }),
   ]),

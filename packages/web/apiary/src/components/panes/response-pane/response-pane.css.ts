@@ -43,7 +43,7 @@ export const responsePaneStyles = {
     'response-pane-meta',
   ),
 
-  view: style({ flex: '1 1 0', minHeight: 0, overflow: 'auto' }, 'response-pane-view'),
+  view: style({ flex: '1 1 0', minHeight: 0 }, 'response-pane-view'),
 
   editor: style({ flex: '1 1 0', minHeight: 0 }, 'response-pane-editor'),
 
@@ -80,6 +80,26 @@ export const responsePaneStyles = {
       padding: `${vars.space[3.5]} ${vars.space[3.5]} ${vars.space[1.5]}`,
     },
     'response-pane-section-head',
+  ),
+
+  // Under the view, so it stays put while the tables scroll.
+  find: style(
+    {
+      flex: 'none',
+      padding: `${vars.space[2]} ${vars.space[3.5]}`,
+      background: vars.bg.inset,
+      borderTop: `1px solid ${vars.border.subtle}`,
+    },
+    'response-pane-find',
+  ),
+
+  sectionEmpty: style(
+    {
+      ...typography.help,
+      padding: `${vars.space[2.5]} ${vars.space[3.5]}`,
+      color: vars.text.tertiary,
+    },
+    'response-pane-section-empty',
   ),
 
   sectionTitle: style(

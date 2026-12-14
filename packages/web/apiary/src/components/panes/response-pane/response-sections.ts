@@ -12,9 +12,6 @@ export type ResponseSection = {
   rows: DenseTableRow[];
 };
 
-/** A longer list is cut here, and its detail says how many rows are shown. */
-export const ROW_LIMIT = 200;
-
 const FIELD_WIDTH = 172;
 
 type Json = Record<string, unknown>;
@@ -61,10 +58,9 @@ const fieldColumns: DenseTableColumn[] = [
 ];
 
 const listSection = (title: string, items: unknown[]): ResponseSection => {
-  const shown = items.slice(0, ROW_LIMIT);
   const columns = new Map<string, DenseTableColumn>();
 
-  const rows = shown.map((item, index): DenseTableRow => {
+  const rows = items.map((item, index): DenseTableRow => {
     const cells: Record<string, DenseTableCell> = {};
     const add = (path: string, value: DenseTableCell) => {
       if (!columns.has(path)) columns.set(path, { key: path, header: path });
@@ -84,7 +80,7 @@ const listSection = (title: string, items: unknown[]): ResponseSection => {
 
   return {
     title,
-    detail: `${shown.length} of ${countOf(items.length, 'item', 'items')}`,
+    detail: countOf(items.length, 'item', 'items'),
     columns: [...columns.values()],
     rows,
   };
@@ -101,17 +97,15 @@ const objectSections = (title: string, record: Json): ResponseSection[] => {
 };
 
 const errorSection = (errors: readonly unknown[]): ResponseSection => {
-  const shown = errors.slice(0, ROW_LIMIT);
-
   return {
     title: 'errors',
-    detail: `${shown.length} of ${errors.length}`,
+    detail: countOf(errors.length, 'error', 'errors'),
     columns: [
       { key: 'message', header: 'Message' },
       { key: 'path', header: 'Path', width: 96 },
       { key: 'code', header: 'Code', width: 96 },
     ],
-    rows: shown.map((error, index) => {
+    rows: errors.map((error, index) => {
       const { message, path, extensions } = isRecord(error) ? error : { message: error };
       const code = isRecord(extensions) ? extensions.code : undefined;
 
@@ -159,6 +153,17 @@ export const responseSections = (result: unknown): ResponseSection[] => {
   }
 
   return [...sections, ...nested];
+};
+
+/** The rows with `term` in any cell, whatever its case. Every row when there is no term. */
+export const findRows = (rows: readonly DenseTableRow[], term: string) => {
+  const wanted = term.trim().toLowerCase();
+  if (wanted === '') return rows;
+  return rows.filter(row =>
+    Object.values(row.cells).some(value =>
+      (typeof value === 'string' ? value : value.value).toLowerCase().includes(wanted),
+    ),
+  );
 };
 
 const EVENT_COLUMN_LIMIT = 6;

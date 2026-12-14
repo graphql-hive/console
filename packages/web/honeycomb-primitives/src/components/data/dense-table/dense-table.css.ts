@@ -50,6 +50,21 @@ export const denseTableStyles = {
     }),
   ]),
 
+  // A windowed table counts on every row being this high.
+  rowOneLine: style([
+    resetStyles.box,
+    layered({
+      ...grid,
+      ...ruled('0.3125rem', vars.border.subtle),
+      alignItems: 'center',
+      height: '1.9375rem',
+    }),
+  ]),
+
+  textOneLine: style([value, layered({ color: vars.text.secondary })]),
+
+  errorOneLine: style([value, layered({ color: vars.status.danger })]),
+
   header: style([cell, layered({ color: vars.text.tertiary })]),
 
   text: style([cell, layered({ color: vars.text.secondary, overflowWrap: 'anywhere' })]),

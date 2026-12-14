@@ -127,6 +127,29 @@ export const variablesFormStyles = {
     'variables-form-unset-text',
   ),
 
+  toggle: style(
+    { display: 'flex', alignItems: 'center', gap: vars.space[2], minHeight: '1.5rem' },
+    'variables-form-toggle',
+  ),
+
+  toggleValue: style(
+    { ...typography.codeSmall, flex: '1 1 0', minWidth: 0, color: vars.text.primary },
+    'variables-form-toggle-value',
+  ),
+
+  toggleUnset: style(
+    {
+      ...typography.codeSmall,
+      flex: '1 1 0',
+      minWidth: 0,
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      color: vars.text.tertiary,
+    },
+    'variables-form-toggle-unset',
+  ),
+
   itemInput: style({ flex: '1 1 0', minWidth: 0 }, 'variables-form-item-input'),
 
   error: style(

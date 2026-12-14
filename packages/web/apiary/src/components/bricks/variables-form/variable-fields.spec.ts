@@ -58,4 +58,16 @@ describe('variable values', () => {
     expect(set).toEqual({ keep: 1, order: { items: [{ upc: 'top-1' }] } });
     expect(setAt(set, ['keep'], undefined)).toEqual({ order: { items: [{ upc: 'top-1' }] } });
   });
+
+  it('gives an enum and a Boolean the values they can take', () => {
+    const picked = operationVariables({
+      query: 'query ($sort: Sort, $inStock: Boolean!) { ok }',
+      schema: buildSchema('enum Sort { NEWEST, PRICE_UP } type Query { ok: Boolean }'),
+    });
+
+    expect(picked.ok && picked.variables.map(variable => variable.shape)).toMatchObject([
+      { kind: 'scalar', required: false, options: ['NEWEST', 'PRICE_UP'] },
+      { kind: 'scalar', required: true, options: [true, false] },
+    ]);
+  });
 });

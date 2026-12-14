@@ -19,6 +19,12 @@ A cell is plain text or a JSON value.
 - `{ kind: 'error', value }` is plain text in the danger color, for a line of a log that failed. It
   wraps like plain text.
 
+## Long tables
+
+`windowed` draws only the rows on screen, inside whatever scrolls the table, so a list of thousands
+costs the same as a short one. Every row is then one line high: plain text is cut where it would
+have wrapped. Use it from a few dozen rows up; a short table does not need it.
+
 ## Usage
 
 ```tsx

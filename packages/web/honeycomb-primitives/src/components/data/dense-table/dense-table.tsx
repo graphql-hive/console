@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+  type RefObject,
+} from 'react';
 import { Tooltip } from '../../floating/tooltip/tooltip';
 import { denseTableStyles } from './dense-table.css';
 
@@ -31,7 +38,66 @@ export type DenseTableProps = {
   label: string;
   columns: readonly DenseTableColumn[];
   rows: readonly DenseTableRow[];
+  /**
+   * For a long table: only the rows on screen are drawn, inside whatever scrolls the table. Every
+   * row is then one line high, so text that would wrap is cut.
+   */
+  windowed?: boolean;
 };
+
+const ROW_REM = 1.9375;
+const OVERSCAN = 12;
+// Drawn before anything is measured, and where nothing can be, such as a test.
+const FIRST_ROWS = 40;
+
+const scrollerOf = (element: HTMLElement): HTMLElement | null => {
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    const { overflowY } = getComputedStyle(parent);
+    if (overflowY === 'auto' || overflowY === 'scroll') {
+      return parent;
+    }
+  }
+  return null;
+};
+
+// The rows a scroller shows of a body of equal rows, with some to spare on each side.
+function useWindow(body: RefObject<HTMLDivElement | null>, count: number, on: boolean) {
+  const [range, setRange] = useState({ from: 0, to: FIRST_ROWS, rowPx: ROW_REM * 16 });
+
+  useEffect(() => {
+    const element = body.current;
+    const scroller = on && element ? scrollerOf(element) : null;
+    if (!element || !scroller) {
+      return;
+    }
+    const measure = () => {
+      const rowPx = ROW_REM * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const above = scroller.getBoundingClientRect().top - element.getBoundingClientRect().top;
+      const from = Math.max(0, Math.floor(above / rowPx) - OVERSCAN);
+      const to = Math.ceil((above + scroller.clientHeight) / rowPx) + OVERSCAN;
+      setRange(previous =>
+        previous.from === from && previous.to === to && previous.rowPx === rowPx
+          ? previous
+          : { from, to, rowPx },
+      );
+    };
+    measure();
+    scroller.addEventListener('scroll', measure, { passive: true });
+    const resizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    resizes?.observe(scroller);
+    return () => {
+      scroller.removeEventListener('scroll', measure);
+      resizes?.disconnect();
+    };
+  }, [body, on, count]);
+
+  if (!on) {
+    return { from: 0, to: count, before: 0, after: 0 };
+  }
+  const from = Math.min(range.from, Math.max(0, count - 1));
+  const to = Math.min(count, Math.max(range.to, from + 1));
+  return { from, to, before: from * range.rowPx, after: (count - to) * range.rowPx };
+}
 
 const track = (width: DenseTableColumn['width']): string =>
   width === undefined ? 'minmax(0, 1fr)' : `${width / 16}rem`;
@@ -42,21 +108,23 @@ function DenseTableCellItem({
   id,
   cell,
   truncated,
+  oneLine,
 }: {
   id: string;
   cell: DenseTableCell | undefined;
   truncated: boolean;
+  oneLine: boolean;
 }): ReactElement {
   if (cell === undefined || typeof cell === 'string') {
     return (
-      <div role="cell" className={denseTableStyles.text}>
+      <div role="cell" className={oneLine ? denseTableStyles.textOneLine : denseTableStyles.text}>
         {cell}
       </div>
     );
   }
   if (cell.kind === 'error') {
     return (
-      <div role="cell" className={denseTableStyles.error}>
+      <div role="cell" className={oneLine ? denseTableStyles.errorOneLine : denseTableStyles.error}>
         {cell.value}
       </div>
     );
@@ -73,13 +141,15 @@ function DenseTableRowItem({
   row,
   columns,
   truncated,
+  oneLine,
 }: {
   row: DenseTableRow;
   columns: readonly DenseTableColumn[];
   truncated: ReadonlySet<string>;
+  oneLine: boolean;
 }): ReactElement {
   return (
-    <div role="row" className={denseTableStyles.row}>
+    <div role="row" className={oneLine ? denseTableStyles.rowOneLine : denseTableStyles.row}>
       {columns.map(column => {
         const id = cellId(row.key, column.key);
         return (
@@ -88,6 +158,7 @@ function DenseTableRowItem({
             id={id}
             cell={row.cells[column.key]}
             truncated={truncated.has(id)}
+            oneLine={oneLine}
           />
         );
       })}
@@ -102,8 +173,15 @@ const sameSet = (a: ReadonlySet<string>, b: ReadonlySet<string>) =>
  * A small read-only table of code: names beside their values, or a short log. Its rows are 31px
  * high and do nothing when clicked. For a table that sorts, selects, links or loads, use Table.
  */
-export function DenseTable({ label, columns, rows }: DenseTableProps): ReactElement {
+export function DenseTable({
+  label,
+  columns,
+  rows,
+  windowed = false,
+}: DenseTableProps): ReactElement {
   const table = useRef<HTMLDivElement | null>(null);
+  const body = useRef<HTMLDivElement | null>(null);
+  const shown = useWindow(body, rows.length, windowed);
   const [truncated, setTruncated] = useState<ReadonlySet<string>>(() => new Set());
 
   // A cut value gets a tip with all of it. Which values are cut changes with the table's width.
@@ -125,7 +203,7 @@ export function DenseTable({ label, columns, rows }: DenseTableProps): ReactElem
     const resizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     resizes?.observe(element);
     return () => resizes?.disconnect();
-  }, [columns, rows]);
+  }, [columns, rows, shown.from, shown.to]);
 
   const template = {
     '--hc-dense-table-columns': columns.map(column => track(column.width)).join(' '),
@@ -136,6 +214,7 @@ export function DenseTable({ label, columns, rows }: DenseTableProps): ReactElem
       ref={table}
       role="table"
       aria-label={label}
+      aria-rowcount={windowed ? rows.length + 1 : undefined}
       className={denseTableStyles.table}
       style={template}
     >
@@ -148,10 +227,18 @@ export function DenseTable({ label, columns, rows }: DenseTableProps): ReactElem
           ))}
         </div>
       </div>
-      <div role="rowgroup" className={denseTableStyles.group}>
-        {rows.map(row => (
-          <DenseTableRowItem key={row.key} row={row} columns={columns} truncated={truncated} />
+      <div ref={body} role="rowgroup" className={denseTableStyles.group}>
+        {shown.before > 0 ? <div role="presentation" style={{ height: shown.before }} /> : null}
+        {rows.slice(shown.from, shown.to).map(row => (
+          <DenseTableRowItem
+            key={row.key}
+            row={row}
+            columns={columns}
+            truncated={truncated}
+            oneLine={windowed}
+          />
         ))}
+        {shown.after > 0 ? <div role="presentation" style={{ height: shown.after }} /> : null}
       </div>
     </div>
   );

@@ -23,5 +23,12 @@ export const selectStyles = {
     layered({ ...typography.body, ...truncate, flex: 1, minWidth: 0, color: vars.text.primary }),
   ]),
 
+  small: style(layered(typography.bodyDense)),
+
+  code: {
+    md: style(layered(typography.code)),
+    sm: style(layered(typography.codeSmall)),
+  },
+
   placeholder: style(layered({ color: vars.text.tertiary })),
 };

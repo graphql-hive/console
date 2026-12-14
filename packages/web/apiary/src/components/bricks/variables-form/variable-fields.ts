@@ -21,6 +21,8 @@ export type VariableShape =
       required: boolean;
       /** How typed text becomes a value. */
       reads: 'text' | 'number' | 'boolean' | 'json';
+      /** The only values there are, for an enum or a Boolean, as they are written in JSON. */
+      options?: readonly unknown[];
     }
   | { kind: 'list'; typeLabel: string; required: boolean; item: () => VariableShape }
   | { kind: 'object'; typeLabel: string; required: boolean; fields: () => VariableField[] };
@@ -40,6 +42,19 @@ const readsOf = (name: string): 'text' | 'number' | 'boolean' | 'json' => {
   if (NUMBER.has(name)) return 'number';
   if (name === 'Boolean') return 'boolean';
   return 'json';
+};
+
+const BOOLEANS = [true, false] as const;
+
+const scalar = (name: string, typeLabel: string, required: boolean): VariableShape => {
+  const reads = readsOf(name);
+  return {
+    kind: 'scalar',
+    typeLabel,
+    required,
+    reads,
+    options: reads === 'boolean' ? BOOLEANS : undefined,
+  };
 };
 
 const shapeOfType = (type: GraphQLInputType, hasDefault = false): VariableShape => {
@@ -64,12 +79,16 @@ const shapeOfType = (type: GraphQLInputType, hasDefault = false): VariableShape 
         })),
     };
   }
-  return {
-    kind: 'scalar',
-    typeLabel,
-    required,
-    reads: isEnumType(inner) ? 'text' : readsOf(inner.name),
-  };
+  if (isEnumType(inner)) {
+    return {
+      kind: 'scalar',
+      typeLabel,
+      required,
+      reads: 'text',
+      options: inner.getValues().map(value => value.name),
+    };
+  }
+  return scalar(inner.name, typeLabel, required);
 };
 
 // With no schema the operation still says which variables are lists; a named type it does not
@@ -82,7 +101,7 @@ const shapeOfNode = (node: TypeNode, hasDefault = false): VariableShape => {
   if (inner.kind === Kind.LIST_TYPE) {
     return { kind: 'list', typeLabel, required, item: () => shapeOfNode(inner.type) };
   }
-  return { kind: 'scalar', typeLabel, required, reads: readsOf(inner.name.value) };
+  return scalar(inner.name.value, typeLabel, required);
 };
 
 export type OperationVariables =

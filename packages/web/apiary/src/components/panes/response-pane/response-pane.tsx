@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ActionLink,
   DenseTable,
+  ScrollArea,
+  SearchField,
   Status,
   Tabs,
   type DenseTableColumn,
@@ -18,7 +20,7 @@ import { byteSize } from './json-folds';
 import { planOf } from './query-plan/plan';
 import { QueryPlan } from './query-plan/query-plan';
 import { ResponseJson } from './response-json';
-import { eventsTable, responseSections, type ResponseSection } from './response-sections';
+import { eventsTable, findRows, responseSections, type ResponseSection } from './response-sections';
 import { responsePaneStyles } from './response-pane.css';
 
 type View = 'table' | 'json' | 'headers' | 'events' | 'plan' | 'preflight';
@@ -203,15 +205,36 @@ const ResponseSkeleton = () => (
   </div>
 );
 
-const ResponseSectionItem = ({ title, detail, columns, rows }: ResponseSection) => (
-  <section>
-    <div className={responsePaneStyles.sectionHead}>
-      <div className={responsePaneStyles.sectionTitle}>{title}</div>
-      <div className={responsePaneStyles.sectionDetail}>{detail}</div>
-    </div>
-    <DenseTable label={title} columns={columns} rows={rows} />
-  </section>
-);
+// A table this long draws only the rows on screen, and gives the view its Find bar.
+const LONG_TABLE = 20;
+
+const ResponseSectionItem = ({
+  title,
+  detail,
+  columns,
+  rows,
+  term,
+}: ResponseSection & { term: string }) => {
+  const found = useMemo(() => findRows(rows, term), [rows, term]);
+
+  return (
+    <section>
+      <div className={responsePaneStyles.sectionHead}>
+        <div className={responsePaneStyles.sectionTitle}>{title}</div>
+        <div className={responsePaneStyles.sectionDetail}>{detail}</div>
+      </div>
+      <DenseTable
+        label={title}
+        columns={columns}
+        rows={found}
+        windowed={rows.length > LONG_TABLE}
+      />
+      {rows.length > 0 && found.length === 0 ? (
+        <div className={responsePaneStyles.sectionEmpty}>No row has this text.</div>
+      ) : null}
+    </section>
+  );
+};
 
 const HeadersSection = ({ title, headers }: { title: string; headers: Record<string, string> }) => {
   const count = Object.keys(headers).length;
@@ -337,6 +360,7 @@ export const ResponsePane = ({ queryPlan }: ResponsePaneProps = {}) => {
     if (planFullScreen && !showsPlan) setPlanFullScreen(false);
   }, [planFullScreen, showsPlan, setPlanFullScreen]);
   const running = status === 'fetching' || status === 'streaming';
+  const [term, setTerm] = useState('');
 
   let state: { tone: StatusProps['tone']; label: string } | undefined;
   if (preflight?.test) {
@@ -362,6 +386,7 @@ export const ResponsePane = ({ queryPlan }: ResponsePaneProps = {}) => {
   }
 
   let body;
+  let find;
   if (view === 'preflight') {
     body = (
       <>
@@ -436,7 +461,7 @@ export const ResponsePane = ({ queryPlan }: ResponsePaneProps = {}) => {
     body = (
       <>
         {sections.map(section => (
-          <ResponseSectionItem key={section.title} {...section} />
+          <ResponseSectionItem key={section.title} {...section} term={term} />
         ))}
         <div className={responsePaneStyles.actions}>
           <ActionLink
@@ -449,6 +474,23 @@ export const ResponsePane = ({ queryPlan }: ResponsePaneProps = {}) => {
         </div>
       </>
     );
+    if (sections.some(section => section.rows.length > LONG_TABLE)) {
+      const total = sections.reduce((sum, section) => sum + section.rows.length, 0);
+      const found = sections.reduce((sum, section) => sum + findRows(section.rows, term).length, 0);
+      find = (
+        <div className={responsePaneStyles.find}>
+          <SearchField
+            variant="raised"
+            label="Find in the table"
+            clearLabel="Clear"
+            placeholder="Find in the table"
+            value={term}
+            count={term.trim() === '' ? undefined : `${found} of ${total}`}
+            onValueChange={setTerm}
+          />
+        </div>
+      );
+    }
   }
 
   const showsEditor = (status !== 'error' && response !== '' && view === 'json') || showsPlan;
@@ -483,9 +525,14 @@ export const ResponsePane = ({ queryPlan }: ResponsePaneProps = {}) => {
           </div>
         ) : null}
       </div>
-      <div className={showsEditor ? responsePaneStyles.editor : responsePaneStyles.view}>
-        {body}
-      </div>
+      {showsEditor ? (
+        <div className={responsePaneStyles.editor}>{body}</div>
+      ) : (
+        <div className={responsePaneStyles.view}>
+          <ScrollArea>{body}</ScrollArea>
+        </div>
+      )}
+      {find}
     </div>
   );
 };

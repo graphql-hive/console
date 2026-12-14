@@ -239,20 +239,29 @@ export const tabsStyles = {
     }),
   ]),
 
-  // Pulled into the item's end padding, which is 6px beside an x and 12px without one.
+  // Pulled into the item's end padding, which is 6px beside an x and 12px without one. A grid
+  // column from 0fr to 1fr, so the tab widens as the x fades in.
   documentClose: style([
     resetStyles.box,
     layered({
-      display: 'none',
+      ...steadyTransition('grid-template-columns', 'opacity', 'visibility'),
+      display: 'grid',
+      gridTemplateColumns: '0fr',
       marginInlineEnd: `calc(-1 * ${vars.space[1.5]})`,
+      opacity: 0,
+      visibility: 'hidden',
       selectors: {
-        [`${documentItem}:hover &`]: { display: 'inline-flex' },
-        [`${documentItem}:focus-within &`]: { display: 'inline-flex' },
-        [`${documentItem}:has([data-active]) &`]: { display: 'inline-flex' },
-        [`${documentItem}[data-confirming] &`]: { display: 'inline-flex' },
+        [`${documentItem}:is(:hover, :focus-within, [data-confirming], :has([data-active])) &`]: {
+          gridTemplateColumns: '1fr',
+          opacity: 1,
+          visibility: 'visible',
+        },
       },
     }),
   ]),
+
+  // Not clipped, so the button's focus ring shows.
+  documentCloseButton: style([resetStyles.box, layered({ display: 'flex', minWidth: 0 })]),
 
   closeConfirm: style([
     resetStyles.box,

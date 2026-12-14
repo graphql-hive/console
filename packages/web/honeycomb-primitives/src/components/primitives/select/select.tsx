@@ -20,6 +20,10 @@ export type SelectProps = {
   options: readonly SelectOption[];
   placeholder?: string;
   disabled?: boolean;
+  /** `sm` is 24 high with smaller options, for a dense row beside small inputs. */
+  size?: 'md' | 'sm';
+  /** Shows the picked value in the code font, for a value that is code. */
+  code?: boolean;
   /** Marks the value as wrong. */
   invalid?: boolean;
   /** Names the field for assistive technology. In a Field, repeat the Field's label. */
@@ -36,24 +40,26 @@ export function Select({
   options,
   placeholder,
   disabled,
+  size = 'md',
+  code = false,
   invalid,
   'aria-label': label,
 }: SelectProps): ReactElement {
   const picked = options.find(option => option.value === value);
+  const text = code ? selectStyles.code[size] : size === 'sm' ? selectStyles.small : '';
 
   return (
     <Menu
+      size={size}
       trigger={
         <button
           type="button"
-          className={`${inputStyles.field({ lines: 'one' })} ${selectStyles.trigger}`}
+          className={`${inputStyles.field({ lines: 'one', size })} ${selectStyles.trigger}`}
           aria-label={picked ? `${label}: ${picked.label}` : label}
           disabled={disabled}
         >
           <span
-            className={
-              picked ? selectStyles.value : `${selectStyles.value} ${selectStyles.placeholder}`
-            }
+            className={`${selectStyles.value} ${text} ${picked ? '' : selectStyles.placeholder}`}
             data-invalid={invalid || undefined}
           >
             {picked ? picked.label : placeholder}

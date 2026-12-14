@@ -29,6 +29,8 @@ export type MenuProps = {
   sideOffset?: number;
   /** At least 296px wide, for a menu of many rows with icons at both ends. */
   wide?: boolean;
+  /** `sm` draws tighter rows in smaller text, for the menu of a small control. */
+  size?: 'md' | 'sm';
   /** Where focus goes when the menu closes, the trigger by default. */
   finalFocus?: BaseMenu.Popup.Props['finalFocus'];
   /** The rows, top to bottom. */
@@ -45,6 +47,7 @@ export function Menu({
   onOpenChange,
   sideOffset = space[1.5],
   wide = false,
+  size = 'md',
   finalFocus,
   items,
 }: MenuProps): ReactElement {
@@ -82,6 +85,7 @@ export function Menu({
             onKeyDownCapture={() => setKeyboard(true)}
             onPointerMove={() => setKeyboard(false)}
             {...(keyboard ? { 'data-keyboard': '' } : {})}
+            {...(size === 'sm' ? { 'data-size': 'sm' } : {})}
           >
             <KeyboardContext.Provider value={keyboard}>
               <MenuEntries items={items} />

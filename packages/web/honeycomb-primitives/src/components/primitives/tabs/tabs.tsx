@@ -250,51 +250,53 @@ function DocumentTabsItem({
       </BaseTabs.Tab>
       {close && !editing ? (
         <span className={tabsStyles.documentClose}>
-          {confirm && closeButton ? (
-            <Popover
-              label={close.label}
-              anchor={item}
-              open={confirming}
-              onOpenChange={setConfirming}
-              trigger={closeButton}
-            >
-              <div className={tabsStyles.closeConfirm}>
-                <div className={tabsStyles.closeConfirmTitle}>{confirm.title}</div>
-                {confirm.body ? (
-                  <div className={tabsStyles.closeConfirmBody}>{confirm.body}</div>
-                ) : null}
-                <div className={tabsStyles.closeConfirmActions}>
-                  <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>
-                    {confirm.cancel}
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      setConfirming(false);
-                      close.onClick();
-                    }}
-                  >
-                    {confirm.discard}
-                  </Button>
-                  {confirm.save ? (
+          <span className={tabsStyles.documentCloseButton}>
+            {confirm && closeButton ? (
+              <Popover
+                label={close.label}
+                anchor={item}
+                open={confirming}
+                onOpenChange={setConfirming}
+                trigger={closeButton}
+              >
+                <div className={tabsStyles.closeConfirm}>
+                  <div className={tabsStyles.closeConfirmTitle}>{confirm.title}</div>
+                  {confirm.body ? (
+                    <div className={tabsStyles.closeConfirmBody}>{confirm.body}</div>
+                  ) : null}
+                  <div className={tabsStyles.closeConfirmActions}>
+                    <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>
+                      {confirm.cancel}
+                    </Button>
                     <Button
-                      variant="primary"
+                      variant="secondary"
                       size="sm"
                       onClick={() => {
                         setConfirming(false);
-                        confirm.save?.onClick();
+                        close.onClick();
                       }}
                     >
-                      {confirm.save.label}
+                      {confirm.discard}
                     </Button>
-                  ) : null}
+                    {confirm.save ? (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => {
+                          setConfirming(false);
+                          confirm.save?.onClick();
+                        }}
+                      >
+                        {confirm.save.label}
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-            </Popover>
-          ) : (
-            closeButton
-          )}
+              </Popover>
+            ) : (
+              closeButton
+            )}
+          </span>
         </span>
       ) : null}
     </div>

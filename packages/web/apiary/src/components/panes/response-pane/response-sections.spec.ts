@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { responseSections, ROW_LIMIT } from './response-sections';
+import { findRows, responseSections } from './response-sections';
 
 describe('responseSections', () => {
   it('gives an object a table of its fields and a list of objects a table of its own', () => {
@@ -16,7 +16,7 @@ describe('responseSections', () => {
 
     expect(sections.map(section => [section.title, section.detail])).toEqual([
       ['product', '1 object'],
-      ['product.reviews', '2 of 2 items'],
+      ['product.reviews', '2 items'],
     ]);
     expect(sections[0]?.rows.map(row => row.cells)).toEqual([
       { field: 'upc', value: { kind: 'string', value: '"top-1"' } },
@@ -34,7 +34,7 @@ describe('responseSections', () => {
     });
 
     expect(sections.map(section => [section.title, section.detail])).toEqual([
-      ['errors', '1 of 1'],
+      ['errors', '1 error'],
       ['data', 'what did come back'],
     ]);
     expect(sections[0]?.rows[0]?.cells).toEqual({
@@ -48,12 +48,25 @@ describe('responseSections', () => {
     });
   });
 
-  it('cuts a long list and says how many rows are shown', () => {
-    const items = Array.from({ length: ROW_LIMIT + 5 }, (_, id) => ({ id }));
+  it('keeps every row of a long list, and finds rows by the text of any cell', () => {
+    const items = Array.from({ length: 300 }, (_, id) => ({ id, name: `Table ${id}` }));
 
     const [section] = responseSections({ data: { items } });
 
-    expect(section?.rows).toHaveLength(ROW_LIMIT);
-    expect(section?.detail).toBe(`${ROW_LIMIT} of ${ROW_LIMIT + 5} items`);
+    expect(section?.rows).toHaveLength(300);
+    expect(section?.detail).toBe('300 items');
+    expect(findRows(section?.rows ?? [], ' table 29').map(row => row.key)).toEqual([
+      '29',
+      '290',
+      '291',
+      '292',
+      '293',
+      '294',
+      '295',
+      '296',
+      '297',
+      '298',
+      '299',
+    ]);
   });
 });

@@ -1,5 +1,5 @@
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { DenseTable } from '@graphql-hive/honeycomb-primitives';
+import { DenseTable, ScrollArea } from '@graphql-hive/honeycomb-primitives';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Data/DenseTable';
@@ -123,6 +123,38 @@ export const LongContent = createPreview(() => (
           { key: 'missing', cells: { name: 'x-request-id' } },
         ]}
       />
+    </div>
+  </div>
+));
+
+const manyRows = Array.from({ length: 2000 }, (_, index) => ({
+  key: String(index),
+  cells: {
+    name: { kind: 'string' as const, value: `"Table ${index + 1}"` },
+    amount: { kind: 'number' as const, value: String(899 - (index % 400)) },
+    description: {
+      kind: 'string' as const,
+      value: '"A solid oak piece that is longer than the column it sits in."',
+    },
+  },
+}));
+
+// 2,000 rows in a box that scrolls: only the rows on screen are in the page.
+export const Windowed = createPreview(() => (
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.narrow}>
+      <ScrollArea maxHeight={420}>
+        <DenseTable
+          windowed
+          label="search"
+          columns={[
+            { key: 'name', header: 'name', width: 140 },
+            { key: 'amount', header: 'price.amount', width: 100 },
+            { key: 'description', header: 'description' },
+          ]}
+          rows={manyRows}
+        />
+      </ScrollArea>
     </div>
   </div>
 ));

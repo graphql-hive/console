@@ -14,7 +14,9 @@ const schema = buildSchema(`
   input OrderInput { cartId: ID!, items: [OrderItemInput!]!, shipping: AddressInput }
   input ReviewInput { upc: ID!, rating: Int!, body: String, photos: [Upload!] }
   type Product { upc: ID!, name: String }
+  enum Sort { NEWEST, PRICE_UP, PRICE_DOWN }
   type Query {
+    search(term: String!, sort: Sort, inStock: Boolean!, gift: GiftInput): [Product!]!
     product(upc: ID!, reviews: Int): Product
     products(upcs: [ID!]!): [Product!]!
   }
@@ -58,6 +60,32 @@ export const Scalars = createPreview(() => (
     <VariablesForm />
   </Framed>
 ));
+
+const searchQuery = `query Search($term: String!, $sort: Sort, $inStock: Boolean!, $gift: GiftInput) {
+  search(term: $term, sort: $sort, inStock: $inStock, gift: $gift) {
+    name
+  }
+}`;
+
+// An enum is picked from its values and a Boolean is a switch. A value that is none of them, here the sort
+// typed in the JSON view, stays an input so it can be fixed.
+export const EnumsAndBooleans = createPreview({
+  label: 'Enums and Booleans',
+  render: () => (
+    <Framed query={searchQuery} variables={{ term: 'table', sort: 'NEWEST' }}>
+      <VariablesForm />
+    </Framed>
+  ),
+});
+
+export const EnumValueNotInTheSchema = createPreview({
+  label: 'An enum value the schema does not have',
+  render: () => (
+    <Framed query={searchQuery} variables={{ term: 'table', sort: 'OLDEST', inStock: true }}>
+      <VariablesForm />
+    </Framed>
+  ),
+});
 
 export const RequiredAndEmpty = createPreview({
   label: 'A required variable is empty',

@@ -4,6 +4,8 @@ import {
   Button,
   Input,
   SegmentedControl,
+  Select,
+  Toggle,
   type AccordionAction,
 } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../state';
@@ -152,6 +154,73 @@ const ScalarInput = ({
   );
 };
 
+const NOT_SET = '';
+
+// A value that can only be one of a few is picked, not typed. A value that is none of them, such
+// as one typed in the JSON view, stays an input so it can be seen and fixed.
+const ScalarSelect = ({
+  name,
+  placeholder,
+  value,
+  options,
+  invalid,
+  onValue,
+}: {
+  name: string;
+  placeholder: string;
+  value: unknown;
+  options: readonly unknown[];
+  invalid?: boolean;
+  onValue: (value: unknown) => void;
+}) => (
+  <Select
+    size="sm"
+    code
+    aria-label={name}
+    placeholder={placeholder}
+    invalid={invalid}
+    value={isSetValue(value) ? valueText(value) : undefined}
+    onValueChange={picked =>
+      onValue(picked === NOT_SET ? undefined : options.find(option => valueText(option) === picked))
+    }
+    options={[
+      ...options.map(option => ({ value: valueText(option), label: valueText(option) })),
+      ...(isSetValue(value) ? [{ value: NOT_SET, label: 'Not set' }] : []),
+    ]}
+  />
+);
+
+// A Boolean is a switch. Off also draws a Boolean with no value, which the text beside it tells
+// apart from false, and the x takes the value away again.
+const ScalarToggle = ({
+  name,
+  placeholder,
+  value,
+  onValue,
+}: {
+  name: string;
+  placeholder: string;
+  value: boolean | undefined;
+  onValue: (value: unknown) => void;
+}) => (
+  <div className={styles.toggle}>
+    <Toggle aria-label={name} checked={value === true} onCheckedChange={onValue} />
+    <span className={value === undefined ? styles.toggleUnset : styles.toggleValue}>
+      {value === undefined ? placeholder : String(value)}
+    </span>
+    {value === undefined ? null : (
+      <Button
+        iconOnly
+        variant="ghost"
+        size="xs"
+        icon="x"
+        label={`Clear ${name}`}
+        onClick={() => onValue(undefined)}
+      />
+    )}
+  </div>
+);
+
 const VariableNode = ({
   context,
   label,
@@ -170,16 +239,34 @@ const VariableNode = ({
   if (shape.kind === 'scalar') {
     const missing = shape.required && parentSet && !isSetValue(value);
     const placeholder = defaultLabel ? `${shape.typeLabel} = ${defaultLabel}` : shape.typeLabel;
-    const input = (
-      <ScalarInput
-        name={name}
-        placeholder={placeholder}
-        value={value}
-        reads={shape.reads}
-        invalid={missing}
-        onValue={next => context.set(path, next)}
-      />
-    );
+    const picks = shape.options && (!isSetValue(value) || shape.options.includes(value));
+    const input =
+      picks && shape.reads === 'boolean' ? (
+        <ScalarToggle
+          name={name}
+          placeholder={placeholder}
+          value={typeof value === 'boolean' ? value : undefined}
+          onValue={next => context.set(path, next)}
+        />
+      ) : picks ? (
+        <ScalarSelect
+          name={name}
+          placeholder={placeholder}
+          value={value}
+          options={shape.options ?? []}
+          invalid={missing}
+          onValue={next => context.set(path, next)}
+        />
+      ) : (
+        <ScalarInput
+          name={name}
+          placeholder={placeholder}
+          value={value}
+          reads={shape.reads}
+          invalid={missing}
+          onValue={next => context.set(path, next)}
+        />
+      );
 
     // An item of a list has no name of its own, so the input takes the row.
     if (onRemove) {
@@ -361,7 +448,11 @@ export const VariablesForm = ({ focus }: VariablesFormProps) => {
     if (!focus) return;
     // After the popover has placed its own focus.
     const timer = setTimeout(() => {
-      container.current?.querySelector<HTMLElement>(`input[aria-label="${focus.name}"]`)?.focus();
+      container.current
+        ?.querySelector<HTMLElement>(
+          `:is(input, button, [role="switch"])[aria-label="${focus.name}"]`,
+        )
+        ?.focus();
     });
     return () => clearTimeout(timer);
   }, [focus]);
