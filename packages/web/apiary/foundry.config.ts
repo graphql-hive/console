@@ -12,7 +12,6 @@ export default defineConfig({
         { label: 'Connection Bar' },
         { label: 'Document Group' },
         { label: 'Editor' },
-        { label: 'Editor Group' },
         { label: 'Env Variables Editor' },
         { label: 'Field Search' },
         { label: 'Headers Editor' },

@@ -22,12 +22,14 @@ type Props = {
   /** Without an endpoint Live is off and every run is answered with made-up data. */
   endpoint: (typeof endpoints)[number];
   schema: (typeof schemas)[number];
-  /** The target has a preflight script, so the bar gets its switch. */
+  /** The bar gets the Preflight switch and the way into the script. Off for a host without it. */
   preflight: boolean;
+  /** The target's gateway can send its query plan, so the response gets a Query plan tab. */
+  queryPlan?: boolean;
 };
 
 /** The page inside the provider: the bar in the layout's bar, the workspace filling the rest. */
-function LabPage({ view: start, role, endpoint, preflight }: Props): ReactElement {
+function LabPage({ view: start, role, endpoint, preflight, queryPlan }: Props): ReactElement {
   const [view, setView] = useState<LabView>(start);
   const viewOnly = role === 'view only';
   const script = preflight ? { sharedWith: labText.preflightSharedWith } : undefined;
@@ -49,6 +51,9 @@ function LabPage({ view: start, role, endpoint, preflight }: Props): ReactElemen
           <Workspace
             view={view}
             readOnly={viewOnly}
+            queryPlan={
+              queryPlan ? { help: { label: 'How to send query plans', href: '#' } } : undefined
+            }
             preflight={script}
             operations={{ collections: labCollections, collectionsReadOnly: viewOnly }}
             note={viewOnly ? labText.viewOnly : undefined}
@@ -101,12 +106,52 @@ export const LabScreen = createPreview({
     role: { type: 'radio', options: roles, default: 'editor' },
     endpoint: { type: 'radio', options: endpoints, default: 'endpoint' },
     schema: { type: 'radio', options: schemas, default: 'loaded' },
-    preflight: { type: 'boolean', default: false },
+    preflight: { type: 'boolean', default: true },
+    queryPlan: { type: 'boolean', default: false },
   }),
-  render: values => (
-    <Lab
-      key={`${values.view} ${values.role} ${values.endpoint} ${values.schema} ${values.preflight}`}
-      {...values}
-    />
-  ),
+  render: values => <Lab key={Object.values(values).join(' ')} {...values} />,
+});
+
+const base: Props = {
+  view: 'browse',
+  role: 'editor',
+  endpoint: 'endpoint',
+  schema: 'loaded',
+  preflight: true,
+};
+
+/** Compose: no schema panel, fields are ticked inside the document, and Operations opens the list. */
+export const Compose = createPreview({
+  layout: 'fullscreen',
+  render: () => <Lab {...base} view="compose" />,
+});
+
+/** Classic: the schema as a tree beside the document. */
+export const Classic = createPreview({
+  layout: 'fullscreen',
+  render: () => <Lab {...base} view="classic" />,
+});
+
+/** A role that can run operations and cannot save them: no Save, and a line that says why. */
+export const ViewOnly = createPreview({
+  layout: 'fullscreen',
+  render: () => <Lab {...base} role="view only" />,
+});
+
+/** A target that has published nothing: Compose has no fields to list and says so. */
+export const NoSchema = createPreview({
+  layout: 'fullscreen',
+  render: () => <Lab {...base} view="compose" schema="none" />,
+});
+
+/** No endpoint: Live is off and every run is answered with made-up data. */
+export const MockOnly = createPreview({
+  layout: 'fullscreen',
+  render: () => <Lab {...base} endpoint="none, mock only" />,
+});
+
+/** A gateway that sends its plan: the response has a Query plan tab. Run to fill it. */
+export const QueryPlan = createPreview({
+  layout: 'fullscreen',
+  render: () => <Lab {...base} queryPlan />,
 });

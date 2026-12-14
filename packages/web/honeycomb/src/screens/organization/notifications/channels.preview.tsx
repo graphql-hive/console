@@ -17,7 +17,7 @@ import { FixtureShell, type FixtureLink } from '../../fixture-shell';
 import { ConfirmDialog } from '../settings/settings-state';
 import { ChannelSheet } from './notifications-state';
 
-export const nav: NavPath = 'Screens/Organization/Channels';
+export const nav: NavPath = 'Screens/Organization/Notifications/Channels';
 
 const states = [
   'default',

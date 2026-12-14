@@ -23,7 +23,7 @@ export type WorkspaceProps = {
 
 /**
  * The whole editor: the schema and operations panel, the open documents and the response, side by
- * side with a handle between each. Use EditorGroup for the last two without the panel.
+ * side with a handle between each.
  */
 export const Workspace = ({
   view,

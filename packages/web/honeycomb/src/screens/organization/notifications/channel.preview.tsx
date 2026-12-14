@@ -25,7 +25,7 @@ import { FixtureShell, type FixtureLink } from '../../fixture-shell';
 import { ConfirmDialog } from '../settings/settings-state';
 import { ChannelSheet, ChartBlock } from './notifications-state';
 
-export const nav: NavPath = 'Screens/Organization/Channel';
+export const nav: NavPath = 'Screens/Organization/Notifications/Channel';
 
 const states = [
   'failing',

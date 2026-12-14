@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import JSON5 from 'json5';
 import { Button, Input, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
-import { useAppStore } from '../../../../state';
-import { Editor } from '../../editor/editor';
+import { useAppStore } from '../../../state';
+import { Editor } from '../editor/editor';
 import { headersEditorStyles as styles } from './headers-editor.css';
 
 type Row = { id: number; key: string; value: string };

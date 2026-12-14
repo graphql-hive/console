@@ -1,5 +1,5 @@
 import { createPreview, type NavPath } from 'react-foundry';
-import { DemoGrid } from '../../../utility-components/previews/components';
+import { DemoGrid } from '../../utility-components/previews/components';
 import { HeadersEditor } from './headers-editor';
 
 export const nav: NavPath = 'Bricks/Headers Editor';

@@ -18,7 +18,7 @@ import { attentionRows } from '../../../fixtures/attention';
 import { filterRowLabels } from '../../../fixtures/labels';
 import { FixtureShell } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Organization/Activity';
+export const nav: NavPath = 'Screens/Organization/Activity/Activity';
 
 const states = [
   'default',

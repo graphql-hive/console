@@ -1,4 +1,4 @@
-import { style, typography, vars } from '../../../../theme';
+import { style, typography, vars } from '../../../theme';
 
 export const headersEditorStyles = {
   container: style({

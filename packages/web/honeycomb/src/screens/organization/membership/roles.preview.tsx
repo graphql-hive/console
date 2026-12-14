@@ -15,7 +15,7 @@ import {
 import { FixtureShell } from '../../fixture-shell';
 import { ConfirmDialog, MembershipNoAccess, RoleSheet } from './membership-state';
 
-export const nav: NavPath = 'Screens/Organization/Roles';
+export const nav: NavPath = 'Screens/Organization/Membership/Roles';
 
 const states = ['default', 'loading', 'couldn’t load', 'no access'] as const;
 const dialogs = ['none', 'view', 'delete', 'new role', 'edit role'] as const;

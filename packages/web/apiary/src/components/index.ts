@@ -29,7 +29,6 @@ export type { EditorDiagnostic } from './bricks/sdl-shared/diagnostics';
 export { ConnectionBar } from './bricks/connection-bar/connection-bar';
 export { DocumentGroup } from './bricks/document-group/document-group';
 export type { DocumentGroupProps } from './bricks/document-group/document-group';
-export { EditorGroup } from './bricks/editor-group/editor-group';
 export { LabPanel } from './bricks/lab-panel/lab-panel';
 export type { LabPanelProps } from './bricks/lab-panel/lab-panel';
 export { OperationsList } from './bricks/operations-list/operations-list';

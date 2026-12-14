@@ -30,6 +30,8 @@ export type OperationsListProps = {
   collectionsReadOnly?: boolean;
   /** For a host that shows the list in something that should close once an operation is picked. */
   onPick?: () => void;
+  /** The list is a floating panel's content, so the search is the panel's bar, edge to edge. */
+  floating?: boolean;
 };
 
 const ago = (at: number, now: number) => {
@@ -98,6 +100,7 @@ export const OperationsList = ({
   collections,
   collectionsReadOnly,
   onPick,
+  floating = false,
 }: OperationsListProps) => {
   const query = useAppStore.use.query();
   const revealAt = useAppStore.use.revealAt();
@@ -131,18 +134,20 @@ export const OperationsList = ({
     onPick?.();
   };
 
+  const search = (variant: 'bar' | 'plain') => (
+    <SearchField
+      variant={variant}
+      label="Find an operation"
+      clearLabel="Clear"
+      placeholder="Find an operation"
+      value={term}
+      onValueChange={setTerm}
+    />
+  );
+
   return (
     <div {...instanceAttr} className={styles.container}>
-      <div className={styles.search}>
-        <SearchField
-          variant="plain"
-          label="Find an operation"
-          clearLabel="Clear"
-          placeholder="Find an operation"
-          value={term}
-          onValueChange={setTerm}
-        />
-      </div>
+      {floating ? search('bar') : <div className={styles.search}>{search('plain')}</div>}
       <div className={styles.groups}>
         {nothing ? <div className={styles.message}>No operation matches.</div> : null}
         {wanted === '' || inDocument.length > 0 ? (

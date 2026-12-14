@@ -19,7 +19,7 @@ import {
 import { useNewTicketForm } from '../../../fixtures/use-new-ticket-form';
 import { FixtureShell, type FixtureLink } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Organization/Support';
+export const nav: NavPath = 'Screens/Organization/Support/Support';
 
 const states = [
   'default',

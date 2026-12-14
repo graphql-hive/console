@@ -13,7 +13,7 @@ import { groupsBlockLabels, membership, membershipGroups } from '../../../fixtur
 import { FixtureShell } from '../../fixture-shell';
 import { ConfirmDialog, MembershipNoAccess, RoleDialog } from './membership-state';
 
-export const nav: NavPath = 'Screens/Organization/Groups';
+export const nav: NavPath = 'Screens/Organization/Membership/Groups';
 
 const states = [
   'default',

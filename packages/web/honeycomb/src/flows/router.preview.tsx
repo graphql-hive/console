@@ -35,7 +35,7 @@ import type { Location } from '../fixtures/use-place';
 import { FixtureShell, type FixtureLink } from '../screens/fixture-shell';
 import { AccessTokens } from '../screens/organization/access-tokens/access-tokens.preview';
 import { Activity } from '../screens/organization/activity/activity.preview';
-import { AuditLog } from '../screens/organization/audit-log/audit-log.preview';
+import { AuditLog } from '../screens/organization/activity/audit-log/audit-log.preview';
 import { OrgDashboard } from '../screens/organization/dashboard/dashboard';
 import { Groups } from '../screens/organization/membership/groups.preview';
 import { Invitations } from '../screens/organization/membership/invitations.preview';
@@ -974,7 +974,7 @@ function TargetSettingsLeaf({ at }: { at: At }): ReactElement {
 
 // Lab keeps its own documents and runs, so the route has no loading state of its own.
 function LabLeaf(): ReactElement {
-  return <Lab view="browse" role="editor" endpoint="endpoint" schema="loaded" preflight={false} />;
+  return <Lab view="browse" role="editor" endpoint="endpoint" schema="loaded" preflight />;
 }
 
 function TracesLeaf({ at }: { at: At }): ReactElement {

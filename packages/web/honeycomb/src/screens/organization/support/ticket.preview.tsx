@@ -7,7 +7,7 @@ import { PageWide } from '../../../components/layouts/page/page';
 import { openTicket, solvedTicket, support, ticketThreadLabels } from '../../../fixtures/support';
 import { FixtureShell, type FixtureLink } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Organization/SupportTicket';
+export const nav: NavPath = 'Screens/Organization/Support/Ticket';
 
 const states = [
   'open',

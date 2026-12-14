@@ -22,7 +22,7 @@ import { FixtureShell } from '../../fixture-shell';
 import { ConfirmDialog, InviteSheet, RoleDialog } from './membership-state';
 import { membershipPreviewStyles as styles } from './membership.preview.css';
 
-export const nav: NavPath = 'Screens/Organization/Members';
+export const nav: NavPath = 'Screens/Organization/Membership/Members';
 
 const states = [
   'default',

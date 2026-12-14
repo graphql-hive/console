@@ -16,7 +16,7 @@ import {
 import { FixtureShell } from '../../fixture-shell';
 import { ConfirmDialog, InviteSheet, MembershipNoAccess } from './membership-state';
 
-export const nav: NavPath = 'Screens/Organization/Invitations';
+export const nav: NavPath = 'Screens/Organization/Membership/Invitations';
 
 const states = ['default', 'none', 'loading', 'couldn’t load', 'no access'] as const;
 const dialogs = ['none', 'invite', 'delete'] as const;

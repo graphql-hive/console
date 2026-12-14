@@ -16,7 +16,7 @@ import {
 } from '../../../fixtures/use-manage-subscription-form';
 import { FixtureShell, type FixtureLink } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Organization/ManageSubscription';
+export const nav: NavPath = 'Screens/Organization/Subscription/Manage';
 
 const states = [...manageSubscriptionPresets, 'couldn’t load', 'no access'] as const;
 

@@ -162,7 +162,7 @@ export const DocumentGroup = ({ preflight, operations, ...pane }: DocumentGroupP
                 onOpenChange: setPicking,
                 content: (
                   <div {...scope} className={documentGroupStyles.picker}>
-                    <OperationsList {...operations} onPick={() => setPicking(false)} />
+                    <OperationsList {...operations} floating onPick={() => setPicking(false)} />
                   </div>
                 ),
               }

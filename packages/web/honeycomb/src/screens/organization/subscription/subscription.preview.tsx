@@ -36,7 +36,7 @@ import { usageChart, usageHeadline, type UsageStateName } from '../../../fixture
 import { useCardField } from '../../../fixtures/use-manage-subscription-form';
 import { FixtureShell } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Organization/Subscription';
+export const nav: NavPath = 'Screens/Organization/Subscription/Subscription';
 
 const states = [
   'pro',

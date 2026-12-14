@@ -1,30 +1,30 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Button, Popover, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
-import { AuditLogExport } from '../../../components/blocks/audit-log-export/audit-log-export';
-import { AuditLogBlock } from '../../../components/blocks/audit-log/audit-log-block';
-import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
-import { FilterRow } from '../../../components/filters/filter-row/filter-row';
-import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
-import { PageHead } from '../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../components/layouts/page/page';
+import { AuditLogExport } from '../../../../components/blocks/audit-log-export/audit-log-export';
+import { AuditLogBlock } from '../../../../components/blocks/audit-log/audit-log-block';
+import { NoAccessBlock } from '../../../../components/blocks/no-access-block/no-access-block';
+import { FilterRow } from '../../../../components/filters/filter-row/filter-row';
+import { ControlsRow } from '../../../../components/layouts/controls-row/controls-row';
+import { PageHead } from '../../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../../components/layouts/page/page';
 import {
   auditLogBlockLabels,
   auditLogEvents,
   auditLogOlder,
   auditLogPage,
-} from '../../../fixtures/audit-log';
-import { fromShortDateText, toShortDateText } from '../../../fixtures/dates';
+} from '../../../../fixtures/audit-log';
+import { fromShortDateText, toShortDateText } from '../../../../fixtures/dates';
 import {
   auditExportLabels,
   dateRangeCalendarLabels,
   filterRowLabels,
   toastLabels,
-} from '../../../fixtures/labels';
-import { FixtureShell } from '../../fixture-shell';
+} from '../../../../fixtures/labels';
+import { FixtureShell } from '../../../fixture-shell';
 import { auditLogPreviewStyles as styles } from './audit-log.preview.css';
 
-export const nav: NavPath = 'Screens/Organization/AuditLog';
+export const nav: NavPath = 'Screens/Organization/Activity/AuditLog';
 
 const states = [
   'default',

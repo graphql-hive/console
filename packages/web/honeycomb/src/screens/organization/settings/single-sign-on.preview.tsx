@@ -28,7 +28,7 @@ import { settingsActionBlocks } from '../../../fixtures/settings';
 import { FixtureShell } from '../../fixture-shell';
 import { ConfirmDialog, SettingsFailed, SettingsHead } from './settings-state';
 
-export const nav: NavPath = 'Screens/Organization/SingleSignOn';
+export const nav: NavPath = 'Screens/Organization/Settings/SingleSignOn';
 
 const states = [
   'connected',

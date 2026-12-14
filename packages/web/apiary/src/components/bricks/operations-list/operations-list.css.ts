@@ -7,13 +7,19 @@ export const operationsListStyles = {
       flexDirection: 'column',
       height: '100%',
       minWidth: 0,
-      padding: `${vars.space[2]} ${vars.space[1.5]}`,
     },
     'operations-list',
   ),
 
   groups: style(
-    { display: 'flex', flexDirection: 'column', gap: '1px', minHeight: 0, overflow: 'auto' },
+    {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '1px',
+      minHeight: 0,
+      paddingInline: vars.space[1.5],
+      overflow: 'auto',
+    },
     'operations-list-groups',
   ),
 
@@ -31,7 +37,8 @@ export const operationsListStyles = {
       alignItems: 'baseline',
       gap: `${vars.space[1]} ${vars.space[3]}`,
       marginBlockStart: vars.space[1],
-      padding: `${vars.space[2]} ${vars.space[2]} 0`,
+      marginInline: vars.space[1.5],
+      padding: vars.space[2],
       borderBlockStart: `1px solid ${vars.border.subtle}`,
       color: vars.text.tertiary,
     },
@@ -39,7 +46,11 @@ export const operationsListStyles = {
   ),
 
   search: style(
-    { flex: 'none', borderBottom: `1px solid ${vars.border.subtle}` },
+    {
+      flex: 'none',
+      padding: `${vars.space[1]} ${vars.space[1.5]} 0`,
+      borderBottom: `1px solid ${vars.border.subtle}`,
+    },
     'operations-list-search',
   ),
 

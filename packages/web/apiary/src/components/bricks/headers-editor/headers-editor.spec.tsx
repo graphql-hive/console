@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 
-vi.mock('../../editor/editor', () => ({
+vi.mock('../editor/editor', () => ({
   Editor: ({ value, onChange }: { value?: string; onChange?: (value: string) => void }) => (
     <textarea
       data-testid="raw-editor"
@@ -12,7 +12,7 @@ vi.mock('../../editor/editor', () => ({
 }));
 
 const { createTestStore, renderWithProvider } = await import(
-  '../../../../test-utils/render-with-provider'
+  '../../../test-utils/render-with-provider'
 );
 const { HeadersEditor } = await import('./headers-editor');
 

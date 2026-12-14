@@ -18,7 +18,7 @@ import {
 import { FixtureShell } from '../../fixture-shell';
 import { ChartBlock } from './notifications-state';
 
-export const nav: NavPath = 'Screens/Organization/EmailDeliveries';
+export const nav: NavPath = 'Screens/Organization/Notifications/EmailDeliveries';
 
 const states = [
   'default',

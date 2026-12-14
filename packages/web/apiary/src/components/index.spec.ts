@@ -14,7 +14,6 @@ describe('public exports', () => {
       'DocumentGroup',
       'DocumentPane',
       'Editor',
-      'EditorGroup',
       'EnvVariablesEditor',
       'FieldSearch',
       'JsonEditor',

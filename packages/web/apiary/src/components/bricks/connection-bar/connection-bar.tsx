@@ -3,7 +3,7 @@ import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import type { SchemaStatus } from '../../../store';
 import { scope } from '../../../theme/scope';
-import { HeadersEditor } from './components/headers-editor';
+import { HeadersEditor } from '../headers-editor/headers-editor';
 import { connectionBarStyles as styles } from './connection-bar.css';
 
 const STATUS_LABEL: Record<SchemaStatus, string> = {
