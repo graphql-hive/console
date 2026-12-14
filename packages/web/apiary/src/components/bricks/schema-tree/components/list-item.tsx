@@ -1,6 +1,7 @@
 import { forwardRef } from 'react';
 import { Checkbox, Icon } from '@graphql-hive/honeycomb-primitives';
 import type { ToggleFieldTarget } from '../../../../store';
+import type { SchemaTreeLabels } from '../schema-tree.labels';
 import { toggleTargetFor } from '../utils/toggle-target';
 import type { FlatRow } from '../utils/tree-utils';
 import { typeLabelFor } from '../utils/type-label';
@@ -19,6 +20,7 @@ type ListItemProps = {
   /** Draw the field's return type, or the argument's input type, after its name. */
   showTypes: boolean;
   activePaths: Set<string>;
+  labels: SchemaTreeLabels;
   'data-index'?: number;
 };
 
@@ -35,6 +37,7 @@ export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(function ListI
     isTabStop,
     showTypes,
     activePaths,
+    labels,
     'data-index': dataIndex,
   },
   ref,
@@ -71,7 +74,7 @@ export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(function ListI
         <button
           type="button"
           className={schemaTreeStyles.listItemCaret}
-          aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${node.name}`}
+          aria-label={isExpanded ? labels.collapse(node.name) : labels.expand(node.name)}
           tabIndex={-1}
           onClick={() => onToggleExpand(node.id)}
         >
@@ -83,7 +86,7 @@ export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(function ListI
 
       {canToggle ? (
         <Checkbox
-          aria-label={`Add ${node.name}`}
+          aria-label={labels.add(node.name)}
           checked={active}
           onCheckedChange={handleToggle}
           tabIndex={-1}
@@ -91,7 +94,7 @@ export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(function ListI
       ) : null}
 
       {isArgumentsNode ? (
-        <span className={schemaTreeStyles.listItemArgumentsLabel}>{node.name}</span>
+        <span className={schemaTreeStyles.listItemArgumentsLabel}>{labels.arguments}</span>
       ) : canToggle ? (
         // A native button so clicking the name toggles the field/argument
         // into the document. Keyboard users activate the row itself, so it

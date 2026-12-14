@@ -2,6 +2,7 @@ import type { LinkAction } from '@graphql-hive/honeycomb-primitives';
 import type { OperationCollection } from '../../../components/bricks/operations-list/operations-list';
 import type { SdlAnnotation, SdlTag } from '../../../components/bricks/sdl-shared/line-state';
 import type { DocumentSave } from '../../../components/panes/document-pane/save-control';
+import type { ApiaryLabels, ApiaryLabelsOverride } from '../../../labels/labels';
 
 /**
  * What the host knows about the API being worked on, for any brick to show. Apiary never changes
@@ -52,4 +53,8 @@ export type ApiaryData = {
 export type DataSlice = {
   data: ApiaryData;
   setData: (data: ApiaryData) => void;
+  /** Everything Apiary says: the defaults with the host's strings over them. */
+  labels: ApiaryLabels;
+  /** Replaces the host's strings. Every string the override leaves out keeps its default. */
+  setLabels: (override: ApiaryLabelsOverride | undefined) => void;
 };

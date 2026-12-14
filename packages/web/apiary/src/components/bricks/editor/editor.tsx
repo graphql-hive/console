@@ -2,9 +2,12 @@ import { useMemo } from 'react';
 import type { GraphQLSchema } from 'graphql';
 import type { Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
+import { useLabels } from '../../../labels/use-labels';
 import { scope } from '../../../theme/scope';
+import { editorLabels } from './codemirror/labels';
 import { plainNumbered, plain as plainSetup } from './codemirror/theme';
 import type { EditorLanguage } from './codemirror/types';
+import type { EditorLabels } from './editor.labels';
 import { useCodemirror } from './hooks/use-codemirror';
 import { editorStyles } from './editor.css';
 
@@ -42,6 +45,8 @@ export type EditorProps = {
   lineNumbers?: boolean;
   /** Names the editor for assistive technology. */
   label?: string;
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<EditorLabels>;
 };
 
 /**
@@ -61,14 +66,17 @@ export const Editor = ({
   plain = false,
   lineNumbers = false,
   label,
+  labels: own,
 }: EditorProps) => {
+  const labels = useLabels('editor', own);
   const allExtensions = useMemo(
     () => [
+      editorLabels.of(labels),
       plain ? (lineNumbers ? plainNumbered : plainSetup) : [],
       label === undefined ? [] : EditorView.contentAttributes.of({ 'aria-label': label }),
       extensions ?? [],
     ],
-    [plain, lineNumbers, label, extensions],
+    [labels, plain, lineNumbers, label, extensions],
   );
   const containerRef = useCodemirror({
     value,

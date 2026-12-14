@@ -11,6 +11,9 @@ export { useAppStore } from './use-app-store';
 // Spread onto a custom brick's root so shortcuts route to its instance.
 export { useInstanceAttr } from './instance-id';
 export { useOperation } from './use-operation';
+export { useLabels } from '../labels/use-labels';
+export { defaultLabels } from '../labels/labels';
+export type { ApiaryLabels, ApiaryLabelsOverride } from '../labels/labels';
 export type { UseOperationOptions, UseOperationResult } from './use-operation';
 
 // Re-exported so a consumer writing a fetch wrapper or a custom transport never

@@ -1,26 +1,35 @@
+import { useMemo } from 'react';
 import { placeholder } from '@codemirror/view';
+import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { Editor } from '../editor/editor';
+import type { EnvVariablesEditorLabels } from './env-variables-editor.labels';
 import { envVariablesEditorStyles as styles } from './env-variables-editor.css';
 
-const extensions = placeholder('token=abc123\nregion=eu-west-1');
+export type EnvVariablesEditorProps = {
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<EnvVariablesEditorLabels>;
+};
 
 /**
  * Env variables: one `name=value` per line, kept in this browser. A value is used by writing
  * `{{name}}` in a header, a variable or the endpoint.
  */
-export const EnvVariablesEditor = () => {
-  const environment = useAppStore.use.environment();
-  const setEnvironment = useAppStore.use.setEnvironment();
+export const EnvVariablesEditor = ({ labels: own }: EnvVariablesEditorProps = {}) => {
+  const labels = useLabels('envVariablesEditor', own);
+  const { environment, setEnvironment } = useAppStore.pick('environment', 'setEnvironment');
   const instanceAttr = useInstanceAttr();
+  const extensions = useMemo(() => placeholder(labels.placeholder), [labels.placeholder]);
 
   return (
     <div {...instanceAttr} className={styles.container}>
       <div className={styles.note}>
-        Kept in this browser. One <span className={styles.code}>name=value</span> per line; use a
-        value as <span className={styles.code}>{'{{name}}'}</span> in headers, variables and the
-        endpoint.
+        {labels.noteStart}
+        <span className={styles.code}>name=value</span>
+        {labels.noteMiddle}
+        <span className={styles.code}>{'{{name}}'}</span>
+        {labels.noteEnd}
       </div>
       <div className={styles.editor}>
         <Editor value={environment} onChange={setEnvironment} extensions={extensions} />

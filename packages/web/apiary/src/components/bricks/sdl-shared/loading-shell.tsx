@@ -1,5 +1,7 @@
 import { Icon } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
 import { vars } from '../../../theme';
+import type { SdlLabels } from './sdl.labels';
 import { findBarStyles } from './find-bar.css';
 import { skeletonStyles as styles } from './loading-shell.css';
 
@@ -29,47 +31,60 @@ const ROWS: Row[] = BLOCKS.flatMap((block, b) => {
   ];
 });
 
+export type LoadingShellProps = {
+  label?: string;
+  withColumn: boolean;
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<SdlLabels>;
+};
+
 /** Placeholder lines and a disabled find bar while the schema loads. */
-export const LoadingShell = ({ label, withColumn }: { label?: string; withColumn: boolean }) => (
-  <>
-    <div className={findBarStyles.bar} style={{ borderBottom: `1px solid ${vars.border.subtle}` }}>
-      <div className={findBarStyles.field}>
-        <Icon name="magnifying-glass" size={12} />
-        <input
-          className={findBarStyles.input}
-          placeholder="Search this schema"
-          aria-label="Search this schema"
-          disabled
-        />
+export const LoadingShell = ({ label, withColumn, labels: own }: LoadingShellProps) => {
+  const labels = useLabels('sdl', own);
+  return (
+    <>
+      <div
+        className={findBarStyles.bar}
+        style={{ borderBottom: `1px solid ${vars.border.subtle}` }}
+      >
+        <div className={findBarStyles.field}>
+          <Icon name="magnifying-glass" size={12} />
+          <input
+            className={findBarStyles.input}
+            placeholder={labels.search}
+            aria-label={labels.search}
+            disabled
+          />
+        </div>
+        {label !== undefined && (
+          <div className={findBarStyles.heading}>
+            <span className={findBarStyles.divider} />
+            {label}
+          </div>
+        )}
       </div>
-      {label !== undefined && (
-        <div className={findBarStyles.heading}>
-          <span className={findBarStyles.divider} />
-          {label}
-        </div>
-      )}
-    </div>
-    <div className={styles.lines} aria-hidden>
-      {ROWS.map(row => (
-        <div key={row.key} className={styles.row}>
-          <span className={styles.number} />
-          {row.width !== undefined && (
-            <span
-              className={styles.code}
-              style={{
-                width: `${row.width}%`,
-                marginInlineStart: row.indent ? 16 : 0,
-              }}
-            />
-          )}
-          {row.field && withColumn && (
-            <span className={styles.annotation}>
-              <span className={styles.track} />
-              <span className={styles.value} />
-            </span>
-          )}
-        </div>
-      ))}
-    </div>
-  </>
-);
+      <div className={styles.lines} aria-hidden>
+        {ROWS.map(row => (
+          <div key={row.key} className={styles.row}>
+            <span className={styles.number} />
+            {row.width !== undefined && (
+              <span
+                className={styles.code}
+                style={{
+                  width: `${row.width}%`,
+                  marginInlineStart: row.indent ? 16 : 0,
+                }}
+              />
+            )}
+            {row.field && withColumn && (
+              <span className={styles.annotation}>
+                <span className={styles.track} />
+                <span className={styles.value} />
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+};

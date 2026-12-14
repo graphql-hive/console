@@ -1,5 +1,6 @@
 import { persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
+import { mergeLabels, type ApiaryLabelsOverride } from '../../labels/labels';
 import { runPreflightInWorker, type PreflightRunner } from '../execution/preflight';
 import { createDataSlice } from '../slices/data/data-slice';
 import type { ApiaryData } from '../slices/data/types';
@@ -67,6 +68,8 @@ export type CreateApiaryStoreOptions = PersistSettingsOptions & {
   initialState?: ApiaryInitialState;
   /** What the host knows about the API, for any brick to show. */
   data?: ApiaryData;
+  /** The strings the host changes. Every other string keeps its English default. */
+  labels?: ApiaryLabelsOverride;
   /**
    * Give a key to keep the open documents between visits; without one they are not stored. Its own
    * key, so clearing preferences leaves the documents alone and a host can keep a set per target.
@@ -120,6 +123,7 @@ export const createApiaryStore = ({
   documentsStorageKey,
   initialState,
   data,
+  labels,
   transport,
   fetch,
   preflightRunner,
@@ -170,6 +174,7 @@ export const createApiaryStore = ({
             ? { response: run.response, durationMs: run.durationMs, exchange: run.exchange }
             : {}),
           ...(data ? { data } : {}),
+          ...(labels ? { labels: mergeLabels(labels) } : {}),
           // A seeded schema is loaded by definition, so the connection bar
           // should not read "not connected" beside a working editor.
           ...(seed.schema ? { schemaStatus: 'connected' as const } : {}),

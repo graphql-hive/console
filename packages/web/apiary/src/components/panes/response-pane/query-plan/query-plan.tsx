@@ -15,6 +15,7 @@ import {
   SearchField,
   SegmentedControl,
 } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../../labels/use-labels';
 import { useAppStore } from '../../../../state';
 import { Editor } from '../../../bricks/editor/editor';
 import { useCopy } from '../../copy-text';
@@ -26,6 +27,7 @@ import {
   type PlanItem,
   type PlanNode,
 } from './plan';
+import type { QueryPlanLabels } from './query-plan.labels';
 import { queryPlanStyles as styles } from './query-plan.css';
 
 type View = { x: number; y: number; scale: number };
@@ -53,6 +55,7 @@ type Drawing = {
   current?: string;
   onSelect: (id: string) => void;
   register: (id: string, element: HTMLElement | null) => void;
+  labels: QueryPlanLabels;
 };
 
 const QueryPlanFetchCard = ({ fetch, drawing }: { fetch: PlanFetch; drawing: Drawing }) => (
@@ -70,7 +73,7 @@ const QueryPlanFetchCard = ({ fetch, drawing }: { fetch: PlanFetch; drawing: Dra
       {fetch.batch ? <Count>{fetch.paths.length}</Count> : null}
     </span>
     {fetch.paths.length === 0 ? (
-      <span className={styles.cardPath}>root</span>
+      <span className={styles.cardPath}>{drawing.labels.root}</span>
     ) : (
       fetch.paths.map(path => (
         <span key={path} className={styles.cardPath}>
@@ -114,7 +117,7 @@ const QueryPlanItem = ({ item, drawing }: { item: PlanItem; drawing: Drawing }) 
     return (
       <div className={styles.parallel}>
         <div className={styles.frameHead}>
-          <span className={styles.overline}>Parallel</span>
+          <span className={styles.overline}>{drawing.labels.parallel}</span>
           <Count>{item.items.length}</Count>
         </div>
         <div className={styles.parallelItems}>
@@ -160,24 +163,41 @@ const pretty = (operation: string) => {
 };
 
 // What one fetch does: where its result lands, what it needs first, and what goes to the subgraph.
-const QueryPlanFetchDetail = ({ fetch, onClose }: { fetch: PlanFetch; onClose: () => void }) => {
+const QueryPlanFetchDetail = ({
+  fetch,
+  onClose,
+  labels,
+}: {
+  fetch: PlanFetch;
+  onClose: () => void;
+  labels: QueryPlanLabels;
+}) => {
   const copy = useCopy();
   const operation = useMemo(() => pretty(fetch.operation), [fetch.operation]);
   const rows: [label: string, value: string][] = [
-    ...fetch.paths.map((path): [string, string] => ['Lands at', path]),
-    ...(fetch.requires ? [['Requires', fetch.requires] as [string, string]] : []),
+    ...fetch.paths.map((path): [string, string] => [labels.landsAt, path]),
+    ...(fetch.requires ? [[labels.requires, fetch.requires] as [string, string]] : []),
     ...(fetch.variables.length > 0
-      ? [['Variables', fetch.variables.map(name => `$${name}`).join(' ')] as [string, string]]
+      ? [[labels.variables, fetch.variables.map(name => `$${name}`).join(' ')] as [string, string]]
       : []),
-    ...(fetch.operationKind ? [['Sends', fetch.operationKind] as [string, string]] : []),
+    ...(fetch.operationKind ? [[labels.sends, fetch.operationKind] as [string, string]] : []),
   ];
 
   return (
-    <div className={styles.detail} role="region" aria-label={`${fetch.service} fetch`}>
+    <div className={styles.detail} role="region" aria-label={labels.fetchRegion(fetch.service)}>
       <div className={styles.detailHead}>
         <span className={styles.detailTitle}>{fetch.service}</span>
-        <span className={styles.detailKind}>{fetch.batch ? 'BatchFetch' : 'Fetch'}</span>
-        <Button iconOnly variant="ghost" size="sm" icon="x" label="Close" onClick={onClose} />
+        <span className={styles.detailKind}>
+          {fetch.batch ? labels.batchFetchKind : labels.fetchKind}
+        </span>
+        <Button
+          iconOnly
+          variant="ghost"
+          size="sm"
+          icon="x"
+          label={labels.close}
+          onClick={onClose}
+        />
       </div>
       {rows.map(([label, value]) => (
         <div key={`${label}-${value}`} className={styles.detailRow}>
@@ -192,8 +212,8 @@ const QueryPlanFetchDetail = ({ fetch, onClose }: { fetch: PlanFetch; onClose: (
         <ActionLink
           kind="inline"
           action={{
-            label: 'Copy operation',
-            onClick: () => copy(operation, 'Copied the operation'),
+            label: labels.copyOperation,
+            onClick: () => copy(operation, labels.copiedOperation),
           }}
         />
       </div>
@@ -201,13 +221,20 @@ const QueryPlanFetchDetail = ({ fetch, onClose }: { fetch: PlanFetch; onClose: (
   );
 };
 
+export type QueryPlanProps = {
+  plan: PlanNode;
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<QueryPlanLabels>;
+};
+
 /**
  * The query plan a gateway sent with the response, as a diagram or as the JSON it came in. The
  * diagram opens fitted to the pane and pans and zooms; picking a fetch shows what it does.
  */
-export const QueryPlan = ({ plan }: { plan: PlanNode }) => {
-  const fullScreen = useAppStore.use.queryPlanFullScreen();
-  const setFullScreen = useAppStore.use.setQueryPlanFullScreen();
+export const QueryPlan = ({ plan, labels: own }: QueryPlanProps) => {
+  const labels = useLabels('queryPlan', own);
+  const { queryPlanFullScreen: fullScreen, setQueryPlanFullScreen: setFullScreen } =
+    useAppStore.pick('queryPlanFullScreen', 'setQueryPlanFullScreen');
 
   const [mode, setMode] = useState<'diagram' | 'json'>('diagram');
   const [view, setView] = useState<View>({ x: MARGIN, y: MARGIN, scale: 1 });
@@ -215,7 +242,7 @@ export const QueryPlan = ({ plan }: { plan: PlanNode }) => {
   const [term, setTerm] = useState('');
   const [step, setStep] = useState(0);
 
-  const item = useMemo(() => planItem(plan), [plan]);
+  const item = useMemo(() => planItem(plan, labels), [plan, labels]);
   const fetches = useMemo(() => planFetches(item), [item]);
   const json = useMemo(() => JSON.stringify(plan, null, 2), [plan]);
   const matches = useMemo(
@@ -340,6 +367,7 @@ export const QueryPlan = ({ plan }: { plan: PlanNode }) => {
     current,
     onSelect: id => setSelected(previous => (previous === id ? undefined : id)),
     register,
+    labels,
   };
 
   return (
@@ -347,28 +375,29 @@ export const QueryPlan = ({ plan }: { plan: PlanNode }) => {
       <div className={styles.bar}>
         <SegmentedControl
           size="sm"
-          aria-label="Query plan view"
+          aria-label={labels.viewLabel}
           value={mode}
           onValueChange={value => setMode(value as 'diagram' | 'json')}
           options={[
-            { value: 'diagram', label: 'Diagram' },
-            { value: 'json', label: 'JSON' },
+            { value: 'diagram', label: labels.diagram },
+            { value: 'json', label: labels.json },
           ]}
         />
         {mode === 'diagram' && fullScreen ? (
           <div className={styles.find}>
             <SearchField
               variant="inset"
-              label="Find a fetch"
-              clearLabel="Clear"
-              placeholder="Find a subgraph, type or path"
+              label={labels.findLabel}
+              clearLabel={labels.findClear}
+              placeholder={labels.findPlaceholder}
               value={term}
               count={
                 term.trim() === ''
                   ? undefined
-                  : matches.length === 0
-                    ? '0'
-                    : `${(step % matches.length) + 1} of ${matches.length}`
+                  : labels.findCount(
+                      matches.length === 0 ? 0 : (step % matches.length) + 1,
+                      matches.length,
+                    )
               }
               onValueChange={value => {
                 setTerm(value);
@@ -384,9 +413,7 @@ export const QueryPlan = ({ plan }: { plan: PlanNode }) => {
             />
           </div>
         ) : null}
-        <div className={styles.count}>
-          {fetches.length === 1 ? '1 fetch' : `${fetches.length} fetches`}
-        </div>
+        <div className={styles.count}>{labels.fetchCount(fetches.length)}</div>
       </div>
       {mode === 'json' ? (
         <div className={styles.json}>
@@ -411,7 +438,11 @@ export const QueryPlan = ({ plan }: { plan: PlanNode }) => {
             </div>
           </div>
           {picked ? (
-            <QueryPlanFetchDetail fetch={picked} onClose={() => setSelected(undefined)} />
+            <QueryPlanFetchDetail
+              fetch={picked}
+              onClose={() => setSelected(undefined)}
+              labels={labels}
+            />
           ) : null}
           <div className={styles.controls}>
             <Button
@@ -419,16 +450,16 @@ export const QueryPlan = ({ plan }: { plan: PlanNode }) => {
               variant="ghost"
               size="sm"
               icon="minus"
-              label="Zoom out"
+              label={labels.zoomOut}
               onClick={() => zoomTo(view.scale - 0.1)}
             />
-            <span className={styles.zoom}>{Math.round(view.scale * 100)}%</span>
+            <span className={styles.zoom}>{labels.zoom(Math.round(view.scale * 100))}</span>
             <Button
               iconOnly
               variant="ghost"
               size="sm"
               icon="plus"
-              label="Zoom in"
+              label={labels.zoomIn}
               onClick={() => zoomTo(view.scale + 0.1)}
             />
             <span className={styles.divider} />
@@ -437,7 +468,7 @@ export const QueryPlan = ({ plan }: { plan: PlanNode }) => {
               variant="ghost"
               size="sm"
               icon="corners-out"
-              label="Fit to the pane"
+              label={labels.fit}
               onClick={fit}
             />
             <Button
@@ -445,7 +476,7 @@ export const QueryPlan = ({ plan }: { plan: PlanNode }) => {
               variant="ghost"
               size="sm"
               icon={fullScreen ? 'arrows-in' : 'arrows-out'}
-              label={fullScreen ? 'Leave full screen' : 'Full screen'}
+              label={fullScreen ? labels.leaveFullScreen : labels.fullScreen}
               onClick={() => setFullScreen(!fullScreen)}
             />
           </div>

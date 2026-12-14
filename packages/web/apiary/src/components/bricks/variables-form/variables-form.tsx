@@ -8,6 +8,7 @@ import {
   Toggle,
   type AccordionAction,
 } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { parseVariables } from '../../../store';
@@ -22,12 +23,10 @@ import {
   type VariableField,
   type VariableShape,
 } from './variable-fields';
+import type { VariablesFormLabels } from './variables-form.labels';
 import { variablesFormStyles as styles } from './variables-form.css';
 
 type Mode = 'form' | 'json';
-
-const plural = (count: number, one: string, many: string) =>
-  count === 1 ? `1 ${one}` : `${count} ${many}`;
 
 type Toggled = Record<string, boolean>;
 
@@ -102,6 +101,7 @@ type FormContext = {
   removeItem: (path: ValuePath, index: number) => void;
   toggled: Toggled;
   toggle: (key: string, open: boolean) => void;
+  labels: VariablesFormLabels;
 };
 
 type NodeProps = {
@@ -165,6 +165,7 @@ const ScalarSelect = ({
   options,
   invalid,
   onValue,
+  labels,
 }: {
   name: string;
   placeholder: string;
@@ -172,6 +173,7 @@ const ScalarSelect = ({
   options: readonly unknown[];
   invalid?: boolean;
   onValue: (value: unknown) => void;
+  labels: VariablesFormLabels;
 }) => (
   <Select
     size="sm"
@@ -185,7 +187,7 @@ const ScalarSelect = ({
     }
     options={[
       ...options.map(option => ({ value: valueText(option), label: valueText(option) })),
-      ...(isSetValue(value) ? [{ value: NOT_SET, label: 'Not set' }] : []),
+      ...(isSetValue(value) ? [{ value: NOT_SET, label: labels.notSet }] : []),
     ]}
   />
 );
@@ -198,12 +200,14 @@ const ScalarToggle = ({
   value,
   invalid,
   onValue,
+  labels,
 }: {
   name: string;
   placeholder: string;
   value: boolean | undefined;
   invalid?: boolean;
   onValue: (value: unknown) => void;
+  labels: VariablesFormLabels;
 }) => (
   <div className={styles.toggle}>
     <Toggle
@@ -221,7 +225,7 @@ const ScalarToggle = ({
         variant="ghost"
         size="xs"
         icon="x"
-        label={`Clear ${name}`}
+        label={labels.clear(name)}
         onClick={() => onValue(undefined)}
       />
     )}
@@ -255,6 +259,7 @@ const VariableNode = ({
           value={typeof value === 'boolean' ? value : undefined}
           invalid={missing}
           onValue={next => context.set(path, next)}
+          labels={context.labels}
         />
       ) : picks ? (
         <ScalarSelect
@@ -264,6 +269,7 @@ const VariableNode = ({
           options={shape.options ?? []}
           invalid={missing}
           onValue={next => context.set(path, next)}
+          labels={context.labels}
         />
       ) : (
         <ScalarInput
@@ -287,7 +293,7 @@ const VariableNode = ({
               variant="ghost"
               size="xs"
               icon="x"
-              label={`Remove ${name}`}
+              label={context.labels.remove(name)}
               onClick={onRemove}
             />
           </div>
@@ -303,7 +309,7 @@ const VariableNode = ({
         </div>
         {missing ? (
           <div className={styles.error} role="alert">
-            <div className={styles.value}>Needs a value.</div>
+            <div className={styles.value}>{context.labels.needsValue}</div>
           </div>
         ) : null}
       </div>
@@ -319,17 +325,17 @@ const VariableNode = ({
           <div className={`${styles.name} ${styles.nameFill}`}>{label}</div>
           <div className={styles.type}>{shape.typeLabel}</div>
           <div className={`${styles.value} ${styles.unset}`}>
-            <span className={styles.unsetText}>Not set</span>
+            <span className={styles.unsetText}>{context.labels.notSet}</span>
             <Button
               variant="secondary"
               size="sm"
-              aria-label={`Set ${name}`}
+              aria-label={context.labels.setName(name)}
               onClick={() => {
                 context.set(path, {});
                 context.toggle(key, true);
               }}
             >
-              Set
+              {context.labels.set}
             </Button>
           </div>
         </div>
@@ -343,7 +349,7 @@ const VariableNode = ({
   const record = shape.kind === 'object' && isSet ? (value as Record<string, unknown>) : {};
 
   let meta = '';
-  if (shape.kind === 'list') meta = plural(items.length, 'item', 'items');
+  if (shape.kind === 'list') meta = context.labels.items(items.length);
   else {
     const set = fields.filter(field => record[field.name] !== undefined).length;
     const summary = open ? '' : summaryOf(fields, record);
@@ -353,8 +359,8 @@ const VariableNode = ({
     else {
       meta =
         set > 0 && set < fields.length
-          ? `${set} of ${fields.length} set`
-          : plural(fields.length, 'field', 'fields');
+          ? context.labels.fieldsSet(set, fields.length)
+          : context.labels.fields(fields.length);
     }
   }
 
@@ -362,14 +368,14 @@ const VariableNode = ({
   if (shape.kind === 'list') {
     actions.push({
       icon: 'plus',
-      label: `Add an item to ${name}`,
+      label: context.labels.addItem(name),
       onClick: () => {
         context.set([...path, items.length], shape.item().kind === 'object' ? {} : null);
         context.toggle(key, true);
       },
     });
   }
-  if (onRemove) actions.push({ icon: 'x', label: `Remove ${name}`, onClick: onRemove });
+  if (onRemove) actions.push({ icon: 'x', label: context.labels.remove(name), onClick: onRemove });
 
   return (
     <Accordion
@@ -408,7 +414,7 @@ const VariableNode = ({
                     // eslint-disable-next-line react/no-array-index-key
                     key={index}
                     context={context}
-                    label={`Item ${index + 1}`}
+                    label={context.labels.item(index + 1)}
                     name={`${name}.${index + 1}`}
                     shape={shape.item()}
                     path={[...path, index]}
@@ -430,14 +436,19 @@ const VariableNode = ({
 export type VariablesFormProps = {
   /** Puts the keyboard in this variable's input. A new `nonce` asks again for the same name. */
   focus?: { name: string; nonce: number };
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<VariablesFormLabels>;
 };
 
-export const VariablesForm = ({ focus }: VariablesFormProps) => {
-  const query = useAppStore.use.query();
-  const operationName = useAppStore.use.operationName();
-  const schema = useAppStore.use.schema();
-  const variables = useAppStore.use.variables();
-  const setVariables = useAppStore.use.setVariables();
+export const VariablesForm = ({ focus, labels: own }: VariablesFormProps) => {
+  const labels = useLabels('variablesForm', own);
+  const { query, operationName, schema, variables, setVariables } = useAppStore.pick(
+    'query',
+    'operationName',
+    'schema',
+    'variables',
+    'setVariables',
+  );
 
   const parsed = parseVariables(variables);
   const readable =
@@ -494,13 +505,14 @@ export const VariablesForm = ({ focus }: VariablesFormProps) => {
     },
     toggled,
     toggle: (key, open) => setToggled(current => ({ ...current, [key]: open })),
+    labels,
   };
 
   let body;
   if (mode === 'json') body = <VariablesEditor />;
-  else if (!declared.ok) body = <div className={styles.message}>{declared.message}</div>;
+  else if (!declared.ok) body = <div className={styles.message}>{labels.syntaxError}</div>;
   else if (declared.variables.length === 0) {
-    body = <div className={styles.message}>This operation takes no variables.</div>;
+    body = <div className={styles.message}>{labels.noVariables}</div>;
   } else {
     body = (
       <div className={styles.rows}>
@@ -523,16 +535,16 @@ export const VariablesForm = ({ focus }: VariablesFormProps) => {
   return (
     <div {...instanceAttr} ref={container} className={styles.container}>
       <div className={styles.head}>
-        <div className={styles.title}>Variables</div>
+        <div className={styles.title}>{labels.title}</div>
         <div className={styles.rule} />
         <SegmentedControl
           size="sm"
-          aria-label="Edit variables as"
+          aria-label={labels.editAs}
           value={mode}
           onValueChange={next => setMode(next as Mode)}
           options={[
-            { value: 'form', label: 'Form', disabled: !readable },
-            { value: 'json', label: 'JSON' },
+            { value: 'form', label: labels.form, disabled: !readable },
+            { value: 'json', label: labels.json },
           ]}
         />
       </div>

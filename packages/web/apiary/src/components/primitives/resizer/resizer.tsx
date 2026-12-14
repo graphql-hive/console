@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLabels } from '../../../labels/use-labels';
 import type { RecipeVariants } from '../../../theme';
 import { scope } from '../../../theme/scope';
+import type { ResizerLabels } from './resizer.labels';
 import { resizerStyles } from './resizer.css';
 
 const KEYBOARD_STEP = 2;
@@ -16,6 +18,8 @@ export type ResizerProps = {
   defaultSizePercent?: number;
   minSizePercent?: number;
   maxSizePercent?: number;
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<ResizerLabels>;
 };
 
 export const Resizer = ({
@@ -25,7 +29,9 @@ export const Resizer = ({
   defaultSizePercent = 50,
   minSizePercent = 10,
   maxSizePercent = 90,
+  labels: own,
 }: ResizerProps) => {
+  const labels = useLabels('resizer', own);
   const [sizePercent, setSizePercent] = useState(defaultSizePercent);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -154,7 +160,7 @@ export const Resizer = ({
         aria-valuenow={Math.round(sizePercent)}
         aria-valuemin={minSizePercent}
         aria-valuemax={maxSizePercent}
-        aria-label="Resize panes"
+        aria-label={labels.handle}
         tabIndex={0}
         onMouseDown={handleMouseDown}
         onKeyDown={handleKeyDown}

@@ -478,10 +478,7 @@ export {
   type RunResultPopoverProps,
 } from './components/patterns/run-sheet/run-result-popover';
 export { SchemaSdl, type SchemaSdlProps } from './components/blocks/schema/schema-sdl';
-export {
-  RunSheetBlock,
-  type RunSheetBlockProps,
-} from './components/patterns/run-sheet/run-sheet-block';
+export type { RunApiary } from './components/patterns/run-sheet/run-apiary';
 export {
   IdBlock,
   type IdBlockLabels,

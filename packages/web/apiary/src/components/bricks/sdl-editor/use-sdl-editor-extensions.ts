@@ -8,12 +8,14 @@ import { sdlColors } from '../sdl-shared/sdl-theme';
 import { SdlChecker } from './check/sdl-checker';
 import { completeSdl } from './codemirror/complete';
 import { sdlEditing } from './codemirror/edit-field';
+import type { SdlEditorLabels } from './sdl-editor.labels';
 
 export type UseSdlEditorExtensionsParams = {
   contextSdl?: string;
   contextLabel?: string;
   label?: string;
   onDiagnostics?: Report;
+  labels: SdlEditorLabels;
 };
 
 /** Latest props and the live view, held outside React's render data. */
@@ -35,7 +37,7 @@ const sdlLanguage = [EditorState.languageData.of(() => [{ commentTokens: { line:
 const createHandlers = (params: UseSdlEditorExtensionsParams) => {
   const handlers = new Handlers();
   handlers.update(params);
-  const checker = new SdlChecker(params.contextSdl);
+  const checker = new SdlChecker(params.contextSdl, params.labels);
 
   const extensions: Extension = [
     sdlLanguage,
@@ -77,7 +79,7 @@ const createHandlers = (params: UseSdlEditorExtensionsParams) => {
 export const useSdlEditorExtensions = (params: UseSdlEditorExtensionsParams): Extension => {
   // eslint-disable-next-line react/hook-use-state
   const [{ handlers, checker, extensions }] = useState(() => createHandlers(params));
-  const { contextSdl } = params;
+  const { contextSdl, labels } = params;
 
   useEffect(() => {
     handlers.update(params);
@@ -87,6 +89,11 @@ export const useSdlEditorExtensions = (params: UseSdlEditorExtensionsParams): Ex
     if (!checker.setContext(contextSdl)) return;
     handlers.view?.dispatch({ effects: recheck.of(null) });
   }, [handlers, checker, contextSdl]);
+
+  useEffect(() => {
+    if (!checker.setLabels(labels)) return;
+    handlers.view?.dispatch({ effects: recheck.of(null) });
+  }, [handlers, checker, labels]);
 
   return extensions;
 };

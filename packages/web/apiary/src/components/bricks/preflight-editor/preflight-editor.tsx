@@ -2,33 +2,46 @@ import { useMemo } from 'react';
 import { javascript } from '@codemirror/lang-javascript';
 import { placeholder } from '@codemirror/view';
 import { Banner, Button, Toggle } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { CodeEditor } from '../sdl-shared/code-editor';
 import { codeEditorTheme } from '../sdl-shared/code-editor-theme';
 import { diagnostics } from '../sdl-shared/diagnostics';
 import { checkScript } from './check-script';
+import type { PreflightEditorLabels } from './preflight-editor.labels';
 import { preflightEditorStyles as styles } from './preflight-editor.css';
 
-const PLACEHOLDER = `// Runs before each operation in Lab
-// lab.environment.set("token", "...") writes an env variable
-// lab.request.headers.set("authorization", "...") sets a header
-// await lab.prompt("Email") asks for a value`;
+export type PreflightEditorProps = {
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<PreflightEditorLabels>;
+};
 
 /**
  * The preflight script: JavaScript that runs in the browser before every operation while its switch
  * is on, checked as it is typed. Test runs it once without sending an operation; what it logs shows in the response pane.
  * Who it is shared with, why it is read-only and where edits go are the host's `data.preflight`.
  */
-export const PreflightEditor = () => {
+export const PreflightEditor = ({ labels: own }: PreflightEditorProps = {}) => {
+  const labels = useLabels('preflightEditor', own);
   const { sharedWith, readOnly, onChange } = useAppStore.use.data().preflight ?? {};
-  const enabled = useAppStore.use.preflightEnabled();
-  const setEnabled = useAppStore.use.setPreflightEnabled();
-  const script = useAppStore.use.preflightScript();
-  const setScript = useAppStore.use.setPreflightScript();
-  const run = useAppStore.use.preflight();
-  const test = useAppStore.use.testPreflight();
-  const cancel = useAppStore.use.cancel();
+  const {
+    preflightEnabled: enabled,
+    setPreflightEnabled: setEnabled,
+    preflightScript: script,
+    setPreflightScript: setScript,
+    preflight: run,
+    testPreflight: test,
+    cancel,
+  } = useAppStore.pick(
+    'preflightEnabled',
+    'setPreflightEnabled',
+    'preflightScript',
+    'setPreflightScript',
+    'preflight',
+    'testPreflight',
+    'cancel',
+  );
   const instanceAttr = useInstanceAttr();
   const testing = run?.state === 'running' && run.test;
 
@@ -36,20 +49,23 @@ export const PreflightEditor = () => {
     () => [
       javascript(),
       codeEditorTheme,
-      placeholder(PLACEHOLDER),
-      diagnostics(checkScript, () => {}),
+      placeholder(labels.placeholder),
+      diagnostics(
+        script => checkScript(script, labels.syntaxError),
+        () => {},
+      ),
     ],
-    [],
+    [labels.placeholder, labels.syntaxError],
   );
 
   return (
     <div {...instanceAttr} className={styles.container}>
       <div className={styles.head}>
-        <Toggle label="Run before every operation" checked={enabled} onCheckedChange={setEnabled} />
+        <Toggle label={labels.enabled} checked={enabled} onCheckedChange={setEnabled} />
         <div className={styles.spacer} />
         {testing ? (
           <Button variant="secondary" size="sm" onClick={cancel}>
-            Stop
+            {labels.stop}
           </Button>
         ) : (
           <Button
@@ -58,13 +74,13 @@ export const PreflightEditor = () => {
             disabled={script.trim() === ''}
             onClick={() => void test()}
           >
-            Test
+            {labels.test}
           </Button>
         )}
       </div>
       <div className={styles.banner}>
-        <Banner tone="warning" lead="Shared script:">
-          {`${sharedWith ? `everyone with access to ${sharedWith}` : 'everyone who can open Lab here'} can read it, so don’t write secrets in it. It runs in each person’s own browser, never on Hive, and the values it sets or asks for stay on their device.`}
+        <Banner tone="warning" lead={labels.sharedLead}>
+          {labels.shared(sharedWith)}
         </Banner>
         {readOnly ? <Banner tone="info">{readOnly}</Banner> : null}
       </div>

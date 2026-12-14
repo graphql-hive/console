@@ -12,6 +12,7 @@ import {
   type StatusProps,
   type TabEntry,
 } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import type { HttpExchange, PreflightLog, PreflightRun, SubscriptionEvent } from '../../../store';
@@ -20,20 +21,11 @@ import { byteSize } from './json-folds';
 import { planOf } from './query-plan/plan';
 import { QueryPlan } from './query-plan/query-plan';
 import { ResponseJson } from './response-json';
+import type { ResponsePaneLabels } from './response-pane.labels';
 import { eventsTable, findRows, responseSections, type ResponseSection } from './response-sections';
 import { responsePaneStyles } from './response-pane.css';
 
 type View = 'table' | 'json' | 'headers' | 'events' | 'plan' | 'preflight';
-
-const views: TabEntry[] = [
-  { value: 'table', label: 'Table', icon: 'table' },
-  { value: 'json', label: 'JSON', icon: 'brackets-curly' },
-];
-
-const headersView: TabEntry = { value: 'headers', label: 'Headers', icon: 'list-dashes' };
-const eventsView: TabEntry = { value: 'events', label: 'Events', icon: 'broadcast' };
-const planView: TabEntry = { value: 'plan', label: 'Query plan', icon: 'tree-structure' };
-const preflightView: TabEntry = { value: 'preflight', label: 'Preflight', icon: 'lightning' };
 
 const clock = new Intl.DateTimeFormat('en', {
   hour: '2-digit',
@@ -48,20 +40,25 @@ const time = (at: number) => clock.format(at);
 const ResponseEvents = ({
   events,
   onClear,
+  labels,
 }: {
   events: readonly SubscriptionEvent[];
   onClear: () => void;
+  labels: ResponsePaneLabels;
 }) => {
-  const copy = useCopy();
-  const { title, columns, rows } = useMemo(() => eventsTable(events, time), [events]);
+  const copy = useCopy(labels.copyFailed);
+  const { title, columns, rows } = useMemo(
+    () => eventsTable(events, time, labels),
+    [events, labels],
+  );
   return (
     <section>
       <div className={responsePaneStyles.sectionHead}>
         <div className={responsePaneStyles.sectionTitle}>{title}</div>
-        <div className={responsePaneStyles.sectionDetail}>one row per event, newest first</div>
+        <div className={responsePaneStyles.sectionDetail}>{labels.eventsDetail}</div>
       </div>
       <DenseTable
-        label="Events"
+        label={labels.eventsLabel}
         columns={columns}
         rows={rows}
         windowed={rows.length > LONG_TABLE}
@@ -70,7 +67,7 @@ const ResponseEvents = ({
         <ActionLink
           kind="inline"
           action={{
-            label: 'Copy events as JSON',
+            label: labels.copyEvents,
             onClick: () =>
               copy(
                 JSON.stringify(
@@ -81,11 +78,11 @@ const ResponseEvents = ({
                   null,
                   2,
                 ),
-                'Copied the events as JSON',
+                labels.copiedEvents,
               ),
           }}
         />
-        <ActionLink kind="inline" action={{ label: 'Clear', onClick: onClear }} />
+        <ActionLink kind="inline" action={{ label: labels.clearEvents, onClick: onClear }} />
       </div>
     </section>
   );
@@ -101,7 +98,13 @@ const elapsed = (ms: number) => {
 };
 
 // How long a subscription has been open, so a quiet stream does not read as a broken one.
-const ListeningStatus = ({ since }: { since: number | undefined }) => {
+const ListeningStatus = ({
+  since,
+  labels,
+}: {
+  since: number | undefined;
+  labels: ResponsePaneLabels;
+}) => {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -109,43 +112,46 @@ const ListeningStatus = ({ since }: { since: number | undefined }) => {
   }, []);
   return (
     <Status tone="info">
-      {since === undefined ? 'Listening' : `Listening, ${elapsed(now - since)}`}
+      {since === undefined ? labels.listening : labels.listeningFor(elapsed(now - since))}
     </Status>
   );
 };
 
-const logColumns: DenseTableColumn[] = [
-  { key: 'time', header: 'Time', width: 86 },
-  { key: 'message', header: 'Message' },
+const logColumns = (labels: ResponsePaneLabels): DenseTableColumn[] => [
+  { key: 'time', header: labels.timeColumn, width: 86 },
+  { key: 'message', header: labels.messageColumn },
 ];
 
-const runDetail = (run: PreflightRun | undefined) => {
-  if (!run) return 'has not run yet';
-  if (run.state === 'running') return 'running';
-  const took = run.durationMs === undefined ? '' : ` ${duration(run.durationMs)}`;
-  if (run.state === 'passed') return `finished in${took}`;
-  return run.state === 'failed' ? `failed after${took}` : `stopped after${took}`;
+const runDetail = (run: PreflightRun | undefined, labels: ResponsePaneLabels) => {
+  if (!run) return labels.preflightNotRun;
+  if (run.state === 'running') return labels.preflightRunning;
+  const took = run.durationMs === undefined ? undefined : duration(run.durationMs);
+  if (run.state === 'passed') return labels.preflightFinished(took);
+  return run.state === 'failed' ? labels.preflightFailed(took) : labels.preflightStopped(took);
 };
 
 // What the preflight script logged before this run, oldest first.
 const ResponsePreflight = ({
   run,
   logs,
+  labels,
 }: {
   run: PreflightRun | undefined;
   logs: readonly PreflightLog[];
+  labels: ResponsePaneLabels;
 }) => (
   <section>
     <div className={responsePaneStyles.sectionHead}>
-      <div className={responsePaneStyles.sectionTitle}>Preflight</div>
-      <div className={responsePaneStyles.sectionDetail}>{runDetail(run)}</div>
+      <div className={responsePaneStyles.sectionTitle}>{labels.preflightTitle}</div>
+      <div className={responsePaneStyles.sectionDetail}>{runDetail(run, labels)}</div>
     </div>
     <DenseTable
-      label="Preflight log"
-      columns={logColumns}
+      label={labels.preflightLog}
+      columns={logColumns(labels)}
       windowed={logs.length > LONG_TABLE}
       rows={logs.map((log, index) => {
-        const message = log.line === undefined ? log.message : `${log.message} (line ${log.line})`;
+        const message =
+          log.line === undefined ? log.message : labels.logLine(log.message, log.line);
         return {
           key: String(index),
           cells: {
@@ -158,9 +164,9 @@ const ResponsePreflight = ({
   </section>
 );
 
-const headerColumns: DenseTableColumn[] = [
-  { key: 'name', header: 'Name', width: 140 },
-  { key: 'value', header: 'Value' },
+const headerColumns = (labels: ResponsePaneLabels): DenseTableColumn[] => [
+  { key: 'name', header: labels.nameColumn, width: 140 },
+  { key: 'value', header: labels.valueColumn },
 ];
 
 const headerRows = (headers: Record<string, string>): DenseTableRow[] =>
@@ -203,8 +209,8 @@ const ResponseMessage = ({
   </div>
 );
 
-const ResponseSkeleton = () => (
-  <div role="status" aria-label="Waiting for the response" className={responsePaneStyles.skeleton}>
+const ResponseSkeleton = ({ labels }: { labels: ResponsePaneLabels }) => (
+  <div role="status" aria-label={labels.waiting} className={responsePaneStyles.skeleton}>
     {skeletonBars.map(bar => (
       <div key={bar} className={responsePaneStyles.skeletonBar[bar]} />
     ))}
@@ -220,7 +226,8 @@ const ResponseSectionItem = ({
   columns,
   rows,
   term,
-}: ResponseSection & { term: string }) => {
+  labels,
+}: ResponseSection & { term: string; labels: ResponsePaneLabels }) => {
   const found = useMemo(() => findRows(rows, term), [rows, term]);
 
   return (
@@ -236,38 +243,58 @@ const ResponseSectionItem = ({
         windowed={rows.length > LONG_TABLE}
       />
       {rows.length > 0 && found.length === 0 ? (
-        <div className={responsePaneStyles.sectionEmpty}>No row has this text.</div>
+        <div className={responsePaneStyles.sectionEmpty}>{labels.noMatchingRow}</div>
       ) : null}
     </section>
   );
 };
 
-const HeadersSection = ({ title, headers }: { title: string; headers: Record<string, string> }) => {
+const HeadersSection = ({
+  title,
+  headers,
+  labels,
+}: {
+  title: string;
+  headers: Record<string, string>;
+  labels: ResponsePaneLabels;
+}) => {
   const count = Object.keys(headers).length;
   return (
     <section>
       <div className={responsePaneStyles.sectionHead}>
         <div className={responsePaneStyles.sectionTitle}>{title}</div>
-        <div className={responsePaneStyles.sectionDetail}>
-          {count === 1 ? '1 header' : `${count} headers`}
-        </div>
+        <div className={responsePaneStyles.sectionDetail}>{labels.headerCount(count)}</div>
       </div>
-      <DenseTable label={title} columns={headerColumns} rows={headerRows(headers)} />
+      <DenseTable label={title} columns={headerColumns(labels)} rows={headerRows(headers)} />
     </section>
   );
 };
 
-const ResponseHeaders = ({ exchange }: { exchange: HttpExchange }) => {
-  const copy = useCopy();
+const ResponseHeaders = ({
+  exchange,
+  labels,
+}: {
+  exchange: HttpExchange;
+  labels: ResponsePaneLabels;
+}) => {
+  const copy = useCopy(labels.copyFailed);
   return (
     <>
-      <HeadersSection title="Response headers" headers={exchange.responseHeaders} />
-      <HeadersSection title="Request headers" headers={exchange.requestHeaders} />
+      <HeadersSection
+        title={labels.responseHeaders}
+        headers={exchange.responseHeaders}
+        labels={labels}
+      />
+      <HeadersSection
+        title={labels.requestHeaders}
+        headers={exchange.requestHeaders}
+        labels={labels}
+      />
       <div className={responsePaneStyles.actions}>
         <ActionLink
           kind="inline"
           action={{
-            label: 'Copy as JSON',
+            label: labels.copyAsJson,
             onClick: () =>
               copy(
                 JSON.stringify(
@@ -275,7 +302,7 @@ const ResponseHeaders = ({ exchange }: { exchange: HttpExchange }) => {
                   null,
                   2,
                 ),
-                'Copied the headers as JSON',
+                labels.copiedHeaders,
               ),
           }}
         />
@@ -284,31 +311,58 @@ const ResponseHeaders = ({ exchange }: { exchange: HttpExchange }) => {
   );
 };
 
+export type ResponsePaneProps = {
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<ResponsePaneLabels>;
+};
+
 /**
  * The response to the last run. The head holds the views as icon tabs, then the state and timing
  * of the run; under it is the response as tables or as JSON, or a short message when there is none.
  * The Query plan tab is there when the host's `data.queryPlan` says the gateway can send one.
  */
-export const ResponsePane = () => {
+export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
+  const labels = useLabels('responsePane', own);
   const { queryPlan } = useAppStore.use.data();
-  const response = useAppStore.use.response();
-  const status = useAppStore.use.status();
-  const error = useAppStore.use.error();
-  const errorKind = useAppStore.use.errorKind();
-  const durationMs = useAppStore.use.durationMs();
-  const exchange = useAppStore.use.exchange();
-  const subscription = useAppStore.use.subscription();
-  const events = useAppStore.use.events();
-  const clearEvents = useAppStore.use.clearEvents();
-  const subscriptionStartedAt = useAppStore.use.subscriptionStartedAt();
-  const planFullScreen = useAppStore.use.queryPlanFullScreen();
-  const setPlanFullScreen = useAppStore.use.setQueryPlanFullScreen();
-  const execute = useAppStore.use.execute();
-  const operationName = useAppStore.use.operationName();
-  const preflightEnabled = useAppStore.use.preflightEnabled();
-  const preflight = useAppStore.use.preflight();
-  const preflightLogs = useAppStore.use.preflightLogs();
-  const setPreflightOpen = useAppStore.use.setPreflightOpen();
+  const {
+    response,
+    status,
+    error,
+    errorKind,
+    durationMs,
+    exchange,
+    subscription,
+    events,
+    clearEvents,
+    subscriptionStartedAt,
+    queryPlanFullScreen: planFullScreen,
+    setQueryPlanFullScreen: setPlanFullScreen,
+    execute,
+    operationName,
+    preflightEnabled,
+    preflight,
+    preflightLogs,
+    setPreflightOpen,
+  } = useAppStore.pick(
+    'response',
+    'status',
+    'error',
+    'errorKind',
+    'durationMs',
+    'exchange',
+    'subscription',
+    'events',
+    'clearEvents',
+    'subscriptionStartedAt',
+    'queryPlanFullScreen',
+    'setQueryPlanFullScreen',
+    'execute',
+    'operationName',
+    'preflightEnabled',
+    'preflight',
+    'preflightLogs',
+    'setPreflightOpen',
+  );
 
   const [chosenView, setView] = useState<View>('table');
   // A run with no HTTP exchange has no headers to show, so the tab goes and the view falls back.
@@ -332,21 +386,22 @@ export const ResponsePane = () => {
   if (view === 'plan' && !queryPlan) view = 'table';
   if (view === 'events' && !subscription) view = 'table';
   if (view === 'headers' && !exchange) view = 'table';
-  const tabs = useMemo(
-    () => [
-      ...(subscription ? [eventsView] : []),
-      ...views,
-      ...(exchange ? [headersView] : []),
-      ...(queryPlan ? [planView] : []),
-      ...(hasPreflight ? [preflightView] : []),
-    ],
-    [exchange, subscription, hasPreflight, queryPlan !== undefined],
-  );
+  const tabs = useMemo((): TabEntry[] => {
+    const tab = (on: unknown, entry: TabEntry): TabEntry[] => (on ? [entry] : []);
+    return [
+      ...tab(subscription, { value: 'events', label: labels.tabEvents, icon: 'broadcast' }),
+      { value: 'table', label: labels.tabTable, icon: 'table' },
+      { value: 'json', label: labels.tabJson, icon: 'brackets-curly' },
+      ...tab(exchange, { value: 'headers', label: labels.tabHeaders, icon: 'list-dashes' }),
+      ...tab(queryPlan, { value: 'plan', label: labels.tabPlan, icon: 'tree-structure' }),
+      ...tab(hasPreflight, { value: 'preflight', label: labels.tabPreflight, icon: 'lightning' }),
+    ];
+  }, [exchange, subscription, hasPreflight, queryPlan !== undefined, labels]);
   const instanceAttr = useInstanceAttr();
-  const copy = useCopy();
+  const copy = useCopy(labels.copyFailed);
 
   const result = useMemo(() => parse(response), [response]);
-  const sections = useMemo(() => responseSections(result), [result]);
+  const sections = useMemo(() => responseSections(result, labels), [result, labels]);
   const errors = errorCount(result);
   const plan = useMemo(() => planOf(result), [result]);
   // The size the endpoint says it sent. When it does not say, as for a response sent in parts or
@@ -364,25 +419,33 @@ export const ResponsePane = () => {
   const running = status === 'fetching' || status === 'streaming';
   const [term, setTerm] = useState('');
 
-  let state: { tone: StatusProps['tone']; label: string } | undefined;
+  let state: { tone: StatusProps['tone']; label: string; listening?: true } | undefined;
   if (preflight?.test) {
-    if (preflight.state === 'running') state = { tone: 'info', label: 'Testing' };
-    else if (preflight.state === 'passed') state = { tone: 'success', label: 'Test passed' };
-    else if (preflight.state === 'failed') state = { tone: 'danger', label: 'Test failed' };
-    else state = { tone: 'neutral', label: 'Stopped' };
-  } else if (subscription === 'listening') state = { tone: 'info', label: 'Listening' };
-  else if (subscription === 'stopped') state = { tone: 'neutral', label: 'Stopped' };
-  else if (subscription === 'disconnected') state = { tone: 'danger', label: 'Disconnected' };
-  else if (running) state = { tone: 'info', label: 'Running' };
+    if (preflight.state === 'running') state = { tone: 'info', label: labels.testing };
+    else if (preflight.state === 'passed') state = { tone: 'success', label: labels.testPassed };
+    else if (preflight.state === 'failed') state = { tone: 'danger', label: labels.testFailed };
+    else state = { tone: 'neutral', label: labels.stopped };
+  } else if (subscription === 'listening') {
+    state = { tone: 'info', label: labels.listening, listening: true };
+  } else if (subscription === 'stopped') state = { tone: 'neutral', label: labels.stopped };
+  else if (subscription === 'disconnected') {
+    state = { tone: 'danger', label: labels.disconnected };
+  } else if (running) state = { tone: 'info', label: labels.running };
   else if (status === 'error') {
-    state = { tone: 'danger', label: errorKind === 'not-sent' ? 'Not sent' : 'No response' };
+    state = {
+      tone: 'danger',
+      label: errorKind === 'not-sent' ? labels.notSent : labels.noResponse,
+    };
   } else {
-    const errorLabel = errors === 1 ? '1 error' : `${errors} errors`;
+    const errorLabel = labels.errors(errors);
     const failed = exchange !== undefined && (exchange.status < 200 || exchange.status > 299);
     if (exchange) {
       state = {
         tone: failed ? 'danger' : errors > 0 ? 'warning' : 'success',
-        label: errors > 0 ? `${exchange.status}, ${errorLabel}` : String(exchange.status),
+        label:
+          errors > 0
+            ? labels.statusAndErrors(exchange.status, errorLabel)
+            : String(exchange.status),
       };
     } else if (errors > 0) state = { tone: 'warning', label: errorLabel };
   }
@@ -392,12 +455,12 @@ export const ResponsePane = () => {
   if (view === 'preflight') {
     body = (
       <>
-        <ResponsePreflight run={preflight} logs={preflightLogs} />
+        <ResponsePreflight run={preflight} logs={preflightLogs} labels={labels} />
         {preflightFailed ? (
           <ResponseMessage
-            title="The operation was not sent."
-            body={`The preflight script stopped with an error, so Lab did not send ${operationName ?? 'the operation'}. Fix the script, or turn Preflight off to run without it.`}
-            action={{ label: 'Open the preflight script', onClick: () => setPreflightOpen(true) }}
+            title={labels.preflightStoppedTitle}
+            body={labels.preflightStoppedBody(operationName)}
+            action={{ label: labels.openPreflight, onClick: () => setPreflightOpen(true) }}
           />
         ) : null}
       </>
@@ -405,13 +468,9 @@ export const ResponsePane = () => {
   } else if (status === 'error') {
     body =
       errorKind === 'not-sent' ? (
-        <ResponseMessage title="Not sent." body={error ?? ''} />
+        <ResponseMessage title={labels.notSentTitle} body={error ?? ''} />
       ) : (
-        <ResponseMessage
-          title="The endpoint did not answer."
-          body="It may be down, or it may not allow requests from this address (CORS). Your browser sends the request, so the endpoint has to allow it."
-          detail={error}
-        />
+        <ResponseMessage title={labels.noAnswerTitle} body={labels.noAnswerBody} detail={error} />
       );
   } else if (view === 'events') {
     body = (
@@ -419,58 +478,54 @@ export const ResponsePane = () => {
         {subscription === 'disconnected' ? (
           <div className={responsePaneStyles.disconnected}>
             <ResponseMessage
-              title="The endpoint closed the connection."
-              body="The events received so far are kept below."
+              title={labels.closedTitle}
+              body={labels.closedBody}
               detail={error}
-              action={{ label: 'Reconnect', onClick: () => void execute() }}
+              action={{ label: labels.reconnect, onClick: () => void execute() }}
             />
           </div>
         ) : null}
         {events.length === 0 && subscription === 'listening' ? (
-          <ResponseMessage
-            title="Waiting for the first event."
-            body="The subscription is open. Events show here as they arrive, newest first."
-          />
+          <ResponseMessage title={labels.waitingTitle} body={labels.waitingBody} />
         ) : (
-          <ResponseEvents events={events} onClear={clearEvents} />
+          <ResponseEvents events={events} onClear={clearEvents} labels={labels} />
         )}
       </>
     );
   } else if (view === 'headers' && exchange) {
-    body = <ResponseHeaders exchange={exchange} />;
+    body = <ResponseHeaders exchange={exchange} labels={labels} />;
   } else if (response === '') {
     body = running ? (
-      <ResponseSkeleton />
+      <ResponseSkeleton labels={labels} />
     ) : (
-      <ResponseMessage
-        title="Nothing has run yet."
-        body="Run the operation to see its response here."
-      />
+      <ResponseMessage title={labels.emptyTitle} body={labels.emptyBody} />
     );
   } else if (view === 'plan') {
     body = plan ? (
       <QueryPlan plan={plan} />
     ) : (
       <ResponseMessage
-        title="This response has no query plan."
-        body="A query plan shows how the gateway split the operation across subgraphs. Hive Gateway and Hive Router can send one with each response."
+        title={labels.noPlanTitle}
+        body={labels.noPlanBody}
         action={queryPlan?.help}
       />
     );
   } else if (view === 'json') {
-    body = <ResponseJson response={response} result={result} name={operationName} />;
+    body = (
+      <ResponseJson response={response} result={result} name={operationName} labels={labels} />
+    );
   } else {
     body = (
       <>
         {sections.map(section => (
-          <ResponseSectionItem key={section.title} {...section} term={term} />
+          <ResponseSectionItem key={section.title} {...section} term={term} labels={labels} />
         ))}
         <div className={responsePaneStyles.actions}>
           <ActionLink
             kind="inline"
             action={{
-              label: 'Copy as JSON',
-              onClick: () => copy(response, 'Copied the response as JSON'),
+              label: labels.copyAsJson,
+              onClick: () => copy(response, labels.copiedResponse),
             }}
           />
         </div>
@@ -483,11 +538,11 @@ export const ResponsePane = () => {
         <div className={responsePaneStyles.find}>
           <SearchField
             variant="raised"
-            label="Find in the table"
-            clearLabel="Clear"
-            placeholder="Find in the table"
+            label={labels.findLabel}
+            clearLabel={labels.findClear}
+            placeholder={labels.findPlaceholder}
             value={term}
-            count={term.trim() === '' ? undefined : `${found} of ${total}`}
+            count={term.trim() === '' ? undefined : labels.findCount(found, total)}
             onValueChange={setTerm}
           />
         </div>
@@ -502,7 +557,7 @@ export const ResponsePane = () => {
       <div className={responsePaneStyles.head}>
         <Tabs
           variant="icon"
-          aria-label="Response views"
+          aria-label={labels.viewsLabel}
           tabs={tabs}
           value={view}
           onValueChange={value => {
@@ -511,19 +566,19 @@ export const ResponsePane = () => {
           }}
         />
         <div className={responsePaneStyles.spacer} />
-        {state?.label === 'Listening' ? (
-          <ListeningStatus since={subscriptionStartedAt} />
+        {state?.listening ? (
+          <ListeningStatus since={subscriptionStartedAt} labels={labels} />
         ) : state ? (
           <Status tone={state.tone}>{state.label}</Status>
         ) : null}
         {subscription && !preflight?.test ? (
-          <div className={responsePaneStyles.meta}>
-            {events.length === 1 ? '1 event' : `${events.length} events`}
-          </div>
+          <div className={responsePaneStyles.meta}>{labels.eventCount(events.length)}</div>
         ) : durationMs !== undefined && status !== 'error' && !preflight?.test ? (
           <div className={responsePaneStyles.meta}>
-            {duration(durationMs)}
-            {size === undefined || response === '' ? '' : ` · ${byteSize(size)}`}
+            {labels.meta(
+              duration(durationMs),
+              size === undefined || response === '' ? undefined : byteSize(size),
+            )}
           </div>
         ) : null}
       </div>

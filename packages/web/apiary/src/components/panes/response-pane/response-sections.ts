@@ -3,6 +3,7 @@ import type {
   DenseTableColumn,
   DenseTableRow,
 } from '@graphql-hive/honeycomb-primitives';
+import { defaultResponsePaneLabels, type ResponsePaneLabels } from './response-pane.labels';
 
 export type ResponseSection = {
   /** The path of the object or list in the response, such as `product.reviews`. */
@@ -35,9 +36,6 @@ const cell = (value: unknown): DenseTableCell => {
   return JSON.stringify(value) ?? '';
 };
 
-const countOf = (count: number, one: string, many: string) =>
-  `${count} ${count === 1 ? one : many}`;
-
 // Nested objects become dotted paths. Lists of objects are left for a table of their own.
 const flatten = (record: Json, prefix = '', flat: Flat = { leaves: [], lists: [] }): Flat => {
   for (const [key, value] of Object.entries(record)) {
@@ -52,12 +50,16 @@ const flatten = (record: Json, prefix = '', flat: Flat = { leaves: [], lists: []
 const fieldRows = (leaves: Flat['leaves']): DenseTableRow[] =>
   leaves.map(([path, value]) => ({ key: path, cells: { field: path, value: cell(value) } }));
 
-const fieldColumns: DenseTableColumn[] = [
-  { key: 'field', header: 'Field', width: FIELD_WIDTH },
-  { key: 'value', header: 'Value' },
+const fieldColumns = (labels: ResponsePaneLabels): DenseTableColumn[] => [
+  { key: 'field', header: labels.fieldColumn, width: FIELD_WIDTH },
+  { key: 'value', header: labels.valueColumn },
 ];
 
-const listSection = (title: string, items: unknown[]): ResponseSection => {
+const listSection = (
+  title: string,
+  items: unknown[],
+  labels: ResponsePaneLabels,
+): ResponseSection => {
   const columns = new Map<string, DenseTableColumn>();
 
   const rows = items.map((item, index): DenseTableRow => {
@@ -70,7 +72,7 @@ const listSection = (title: string, items: unknown[]): ResponseSection => {
     if (isRecord(item)) {
       const { leaves, lists } = flatten(item);
       for (const [path, value] of leaves) add(path, cell(value));
-      for (const [path, nested] of lists) add(path, countOf(nested.length, 'item', 'items'));
+      for (const [path, nested] of lists) add(path, labels.items(nested.length));
     } else {
       add('value', cell(item));
     }
@@ -80,30 +82,41 @@ const listSection = (title: string, items: unknown[]): ResponseSection => {
 
   return {
     title,
-    detail: countOf(items.length, 'item', 'items'),
+    detail: labels.items(items.length),
     columns: [...columns.values()],
     rows,
   };
 };
 
-const objectSections = (title: string, record: Json): ResponseSection[] => {
+const objectSections = (
+  title: string,
+  record: Json,
+  labels: ResponsePaneLabels,
+): ResponseSection[] => {
   const { leaves, lists } = flatten(record);
   const own: ResponseSection[] =
     leaves.length > 0
-      ? [{ title, detail: '1 object', columns: fieldColumns, rows: fieldRows(leaves) }]
+      ? [
+          {
+            title,
+            detail: labels.oneObject,
+            columns: fieldColumns(labels),
+            rows: fieldRows(leaves),
+          },
+        ]
       : [];
 
-  return [...own, ...lists.map(([path, items]) => listSection(`${title}.${path}`, items))];
+  return [...own, ...lists.map(([path, items]) => listSection(`${title}.${path}`, items, labels))];
 };
 
-const errorSection = (errors: readonly unknown[]): ResponseSection => {
+const errorSection = (errors: readonly unknown[], labels: ResponsePaneLabels): ResponseSection => {
   return {
     title: 'errors',
-    detail: countOf(errors.length, 'error', 'errors'),
+    detail: labels.errors(errors.length),
     columns: [
-      { key: 'message', header: 'Message' },
-      { key: 'path', header: 'Path', width: 96 },
-      { key: 'code', header: 'Code', width: 96 },
+      { key: 'message', header: labels.messageColumn },
+      { key: 'path', header: labels.pathColumn, width: 96 },
+      { key: 'code', header: labels.codeColumn, width: 96 },
     ],
     rows: errors.map((error, index) => {
       const { message, path, extensions } = isRecord(error) ? error : { message: error };
@@ -125,11 +138,14 @@ const errorSection = (errors: readonly unknown[]): ResponseSection => {
  * A response as tables: its errors, then one table per object or list of objects in its data. Fields
  * that sit straight on `data` share a table named `data`.
  */
-export const responseSections = (result: unknown): ResponseSection[] => {
+export const responseSections = (
+  result: unknown,
+  labels: ResponsePaneLabels = defaultResponsePaneLabels,
+): ResponseSection[] => {
   if (!isRecord(result)) return [];
 
   const errors = Array.isArray(result.errors) ? result.errors : [];
-  const sections: ResponseSection[] = errors.length > 0 ? [errorSection(errors)] : [];
+  const sections: ResponseSection[] = errors.length > 0 ? [errorSection(errors, labels)] : [];
 
   if (!isRecord(result.data)) return sections;
 
@@ -138,16 +154,16 @@ export const responseSections = (result: unknown): ResponseSection[] => {
 
   for (const [key, value] of Object.entries(result.data)) {
     if (isRecord(value) && Object.keys(value).length > 0)
-      nested.push(...objectSections(key, value));
-    else if (isObjectList(value)) nested.push(listSection(key, value));
+      nested.push(...objectSections(key, value, labels));
+    else if (isObjectList(value)) nested.push(listSection(key, value, labels));
     else root.push([key, value]);
   }
 
   if (root.length > 0) {
     sections.push({
       title: 'data',
-      detail: errors.length > 0 ? 'what did come back' : '1 object',
-      columns: fieldColumns,
+      detail: errors.length > 0 ? labels.partialData : labels.oneObject,
+      columns: fieldColumns(labels),
       rows: fieldRows(root),
     });
   }
@@ -208,6 +224,7 @@ const eventLeaves = (result: string): Flat['leaves'] => {
 export const eventsTable = (
   events: readonly { at: number; result: string }[],
   time: (at: number) => string,
+  labels: ResponsePaneLabels = defaultResponsePaneLabels,
 ): Pick<ResponseSection, 'title' | 'columns' | 'rows'> => {
   const paths: string[] = [];
   const rows = events.map((event, index) => {
@@ -220,9 +237,9 @@ export const eventsTable = (
   });
 
   return {
-    title: (events[0] && eventRoot(events[0].result)) ?? 'Events',
+    title: (events[0] && eventRoot(events[0].result)) ?? labels.eventsTitle,
     columns: [
-      { key: 'received', header: 'Received', width: 86 },
+      { key: 'received', header: labels.receivedColumn, width: 86 },
       ...paths.slice(0, EVENT_COLUMN_LIMIT).map(path => ({ key: path, header: path })),
     ],
     rows,

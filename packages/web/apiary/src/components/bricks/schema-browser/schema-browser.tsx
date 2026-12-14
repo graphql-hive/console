@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
 import { Checkbox, Icon, SectionHead } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { fieldNote } from '../../../store/slices/data/field-note';
@@ -13,20 +14,27 @@ import {
   type BrowsePath,
   type BrowseRoot,
 } from './browse-schema';
+import type { SchemaBrowserLabels } from './schema-browser.labels';
 import { schemaBrowserStyles as styles } from './schema-browser.css';
 
 type Crumb = { label: string; path: BrowsePath | undefined };
 
-const BrowseRootItem = ({ root, onOpen }: { root: BrowseRoot; onOpen: () => void }) => (
+const BrowseRootItem = ({
+  root,
+  onOpen,
+  labels,
+}: {
+  root: BrowseRoot;
+  onOpen: () => void;
+  labels: SchemaBrowserLabels;
+}) => (
   <div className={styles.row}>
     <div className={styles.rowText}>
       <div className={styles.rowHead}>
         <button type="button" className={styles.rowNameButton} onClick={onOpen}>
           {root.name}
         </button>
-        <span className={styles.help}>
-          {root.fieldCount === 1 ? '1 field' : `${root.fieldCount} fields`}
-        </span>
+        <span className={styles.help}>{labels.fields(root.fieldCount)}</span>
       </div>
       <div className={styles.rowDescription}>{root.description}</div>
     </div>
@@ -40,14 +48,15 @@ type BrowseEntryItemProps = {
   onOpen?: () => void;
   /** What the host says about the field, at the end of its first line. */
   note?: string;
+  labels: SchemaBrowserLabels;
 };
 
-const BrowseEntryItem = ({ entry, check, onOpen, note }: BrowseEntryItemProps) => (
+const BrowseEntryItem = ({ entry, check, onOpen, note, labels }: BrowseEntryItemProps) => (
   <div className={styles.row}>
     {check ? (
       <div className={styles.rowCheck}>
         <Checkbox
-          aria-label={`Add ${entry.name}`}
+          aria-label={labels.add(entry.name)}
           checked={check.checked}
           onCheckedChange={check.onToggle}
         />
@@ -59,7 +68,7 @@ const BrowseEntryItem = ({ entry, check, onOpen, note }: BrowseEntryItemProps) =
           <button
             type="button"
             className={styles.rowOpen}
-            aria-label={`Browse ${entry.name}, ${entry.type}`}
+            aria-label={labels.browse(entry.name, entry.type)}
             onClick={onOpen}
           >
             <span className={styles.rowName}>{entry.signature}</span>
@@ -75,18 +84,26 @@ const BrowseEntryItem = ({ entry, check, onOpen, note }: BrowseEntryItemProps) =
   </div>
 );
 
+export type SchemaBrowserProps = {
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<SchemaBrowserLabels>;
+};
+
 /**
  * The schema one type at a time: where you are as a path, what the type is, and its fields with
  * their descriptions. A field's type opens that type; its checkbox adds it to the operation unless
  * the host's `data.permissions.readOnly` says fields cannot be added.
  */
-export const SchemaBrowser = () => {
+export const SchemaBrowser = ({ labels: own }: SchemaBrowserProps = {}) => {
+  const labels = useLabels('schemaBrowser', own);
   const { permissions, annotations, tags } = useAppStore.use.data();
   const readOnly = permissions?.readOnly === true;
-  const schema = useAppStore.use.schema();
-  const query = useAppStore.use.query();
-  const cursor = useAppStore.use.cursor();
-  const toggleField = useAppStore.use.toggleField();
+  const { schema, query, cursor, toggleField } = useAppStore.pick(
+    'schema',
+    'query',
+    'cursor',
+    'toggleField',
+  );
   const instanceAttr = useInstanceAttr();
 
   const [path, setPath] = useState<BrowsePath>();
@@ -95,20 +112,30 @@ export const SchemaBrowser = () => {
   if (!schema) {
     return (
       <div {...instanceAttr} className={styles.container}>
-        <div className={styles.message}>No schema loaded.</div>
+        <div className={styles.message}>{labels.noSchema}</div>
       </div>
     );
   }
 
-  const roots = browseRoots(schema);
+  const roots = browseRoots(schema, {
+    query: labels.queryDescription,
+    mutation: labels.mutationDescription,
+    subscription: labels.subscriptionDescription,
+  });
   // A path the schema no longer has falls back to the root.
   const type = path ? typeAt(schema, path) : undefined;
   const at = type ? path : undefined;
-  const view = type ? browseView(type) : undefined;
+  const view = type
+    ? browseView(type, {
+        fields: labels.fieldsHeading,
+        values: labels.valuesHeading,
+        possibleTypes: labels.possibleTypesHeading,
+      })
+    : undefined;
   // The field that was followed to get here, with what it says about itself.
   const via = at && at.fields.length > 0 ? fieldAt(schema, at) : undefined;
 
-  const crumbs: Crumb[] = [{ label: 'Root', path: undefined }];
+  const crumbs: Crumb[] = [{ label: labels.root, path: undefined }];
   if (at) {
     const root = roots.find(candidate => candidate.rootOperation === at.rootOperation);
     crumbs.push({ label: root?.name ?? at.rootOperation, path: { ...at, fields: [] } });
@@ -123,7 +150,7 @@ export const SchemaBrowser = () => {
 
   return (
     <div {...instanceAttr} className={styles.container}>
-      <nav aria-label="Schema path" className={styles.breadcrumb}>
+      <nav aria-label={labels.path} className={styles.breadcrumb}>
         {crumbs.map((crumb, index) => (
           <Fragment key={index}>
             {viaCrumb && index === crumbs.length - 1 ? (
@@ -144,28 +171,22 @@ export const SchemaBrowser = () => {
       <div className={styles.body}>
         <div className={styles.about}>
           <div className={styles.aboutHead}>
-            <span className={styles.aboutName}>{view?.name ?? 'Root'}</span>
-            <span className={styles.help}>{view?.kind ?? 'schema'}</span>
+            <span className={styles.aboutName}>{view?.name ?? labels.root}</span>
+            <span className={styles.help}>{view?.kind ?? labels.rootKind}</span>
           </div>
           {via ? (
             <div className={styles.aboutVia}>
               <span className={styles.rowName}>{via.signature}</span>
-              <span className={styles.aboutReturns}>returns {via.type}</span>
+              <span className={styles.aboutReturns}>{labels.returns(via.type ?? '')}</span>
             </div>
           ) : null}
           {via?.description ? (
             <div className={styles.aboutDescription}>{via.description}</div>
           ) : null}
           <div className={styles.aboutDescription}>
-            {view
-              ? view.description
-              : 'Where every operation starts. Pick a root type to see its fields.'}
+            {view ? view.description : labels.rootDescription}
           </div>
-          {view ? null : (
-            <div className={styles.help}>
-              {roots.length === 1 ? '1 root type' : `${roots.length} root types`}
-            </div>
-          )}
+          {view ? null : <div className={styles.help}>{labels.rootTypes(roots.length)}</div>}
         </div>
 
         {at && view ? (
@@ -197,6 +218,7 @@ export const SchemaBrowser = () => {
                       ? fieldNote({ annotations, tags }, `${view.name}.${entry.name}`)
                       : undefined
                   }
+                  labels={labels}
                 />
               );
             })}
@@ -204,13 +226,14 @@ export const SchemaBrowser = () => {
         ) : (
           <>
             <div className={styles.section}>
-              <SectionHead label="Root types" />
+              <SectionHead label={labels.rootTypesHeading} />
             </div>
             {roots.map(root => (
               <BrowseRootItem
                 key={root.rootOperation}
                 root={root}
                 onOpen={() => setPath({ rootOperation: root.rootOperation, fields: [] })}
+                labels={labels}
               />
             ))}
           </>

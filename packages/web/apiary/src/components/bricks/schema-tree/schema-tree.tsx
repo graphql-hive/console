@@ -7,6 +7,7 @@ import {
   type SegmentedControlOption,
 } from '@graphql-hive/honeycomb-primitives';
 import { useShortcut } from '../../../keyboard';
+import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { scope } from '../../../theme/scope';
@@ -14,6 +15,7 @@ import { SettingsContent } from './components/settings-content';
 import { TreeContainer } from './components/tree-container';
 import { useSchemaTree } from './hooks/use-schema-tree';
 import { useTreeExpansion } from './hooks/use-tree-expansion';
+import type { SchemaTreeLabels } from './schema-tree.labels';
 import { activeOperationType, computePresentPaths } from './utils/present-paths';
 import { flattenTree, type TabType } from './utils/tree-utils';
 import { schemaTreeStyles } from './schema-tree.css';
@@ -24,18 +26,34 @@ const TAB_TYPES = ['query', 'mutation', 'subscription'] as const;
 const asTabType = (value: string | null | undefined): TabType =>
   TAB_TYPES.includes(value as TabType) ? (value as TabType) : 'query';
 
+export type SchemaTreeProps = {
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<SchemaTreeLabels>;
+};
+
 /** The schema as a tree of fields. Ticking one adds it unless `data.permissions.readOnly` is set. */
-export const SchemaTree = () => {
+export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
+  const labels = useLabels('schemaTree', own);
   const readOnly = useAppStore.use.data().permissions?.readOnly === true;
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [searching, setSearching] = useState(false);
-  const toggleField = useAppStore.use.toggleField();
-  const showFieldTypes = useAppStore.use.showFieldTypes();
-  const toggleShowFieldTypes = useAppStore.use.toggleShowFieldTypes();
-  const toggleInsertionMode = useAppStore.use.toggleObjectFieldInsertionMode();
-  const activeSchema = useAppStore.use.schema();
-  const query = useAppStore.use.query();
-  const cursor = useAppStore.use.cursor();
+  const {
+    toggleField,
+    showFieldTypes,
+    toggleShowFieldTypes,
+    toggleObjectFieldInsertionMode: toggleInsertionMode,
+    schema: activeSchema,
+    query,
+    cursor,
+  } = useAppStore.pick(
+    'toggleField',
+    'showFieldTypes',
+    'toggleShowFieldTypes',
+    'toggleObjectFieldInsertionMode',
+    'schema',
+    'query',
+    'cursor',
+  );
 
   // Field/argument paths in the active operation, so only what you are editing
   // reads as active in the tree.
@@ -69,7 +87,7 @@ export const SchemaTree = () => {
   if (!activeSchema) {
     return (
       <div {...instanceAttr} className={schemaTreeStyles.container}>
-        <div className={schemaTreeStyles.emptyState}>No schema loaded.</div>
+        <div className={schemaTreeStyles.emptyState}>{labels.noSchema}</div>
       </div>
     );
   }
@@ -81,13 +99,14 @@ export const SchemaTree = () => {
       onToggleExpand={toggleExpanded}
       showTypes={showFieldTypes}
       activePaths={activePaths}
+      labels={labels}
     />
   );
 
   const tabs: SegmentedControlOption[] = [];
-  if (roots.query) tabs.push({ value: 'query', label: 'Query' });
-  if (roots.mutation) tabs.push({ value: 'mutation', label: 'Mutation' });
-  if (roots.subscription) tabs.push({ value: 'subscription', label: 'Subscription' });
+  if (roots.query) tabs.push({ value: 'query', label: labels.query });
+  if (roots.mutation) tabs.push({ value: 'mutation', label: labels.mutation });
+  if (roots.subscription) tabs.push({ value: 'subscription', label: labels.subscription });
 
   const closeSearch = () => {
     setSearchTerm('');
@@ -102,9 +121,9 @@ export const SchemaTree = () => {
             <div className={schemaTreeStyles.headerSearch}>
               <SearchField
                 variant="plain"
-                label="Search schema"
-                clearLabel="Clear search"
-                placeholder="Search schema..."
+                label={labels.search}
+                clearLabel={labels.clearSearch}
+                placeholder={labels.searchPlaceholder}
                 autoFocus
                 value={searchTerm}
                 onValueChange={setSearchTerm}
@@ -118,7 +137,7 @@ export const SchemaTree = () => {
           <div className={schemaTreeStyles.headerSwitch}>
             <SegmentedControl
               size="sm"
-              aria-label="Root type"
+              aria-label={labels.rootType}
               options={tabs}
               value={activeTab}
               onValueChange={setManualTab}
@@ -132,7 +151,7 @@ export const SchemaTree = () => {
               variant="ghost"
               size="xs"
               icon="x"
-              label="Close search"
+              label={labels.closeSearch}
               onClick={closeSearch}
             />
           ) : (
@@ -141,20 +160,20 @@ export const SchemaTree = () => {
               variant="ghost"
               size="xs"
               icon="magnifying-glass"
-              label="Search schema"
+              label={labels.search}
               onClick={() => setSearching(true)}
             />
           )}
           <Popover
-            label="Schema tree settings"
+            label={labels.settings}
             align="end"
             trigger={
-              <Button iconOnly variant="ghost" size="xs" icon="gear" label="Schema tree settings" />
+              <Button iconOnly variant="ghost" size="xs" icon="gear" label={labels.settings} />
             }
           >
             {/* The popover is portaled out of the tree, so it carries the scope itself. */}
             <div {...scope}>
-              <SettingsContent showInsertion={!readOnly} />
+              <SettingsContent showInsertion={!readOnly} labels={labels} />
             </div>
           </Popover>
         </div>

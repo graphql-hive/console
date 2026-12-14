@@ -43,11 +43,7 @@ export type BrowseView = {
   entries: BrowseEntry[];
 };
 
-const ROOTS: readonly [RootOperation, string][] = [
-  ['query', 'Read data.'],
-  ['mutation', 'Change data.'],
-  ['subscription', 'Get events as they happen.'],
-];
+const ROOTS: readonly RootOperation[] = ['query', 'mutation', 'subscription'];
 
 const rootType = (
   schema: GraphQLSchema,
@@ -58,8 +54,11 @@ const rootType = (
   return schema.getSubscriptionType() ?? undefined;
 };
 
-export const browseRoots = (schema: GraphQLSchema): BrowseRoot[] =>
-  ROOTS.flatMap(([rootOperation, description]) => {
+/** What each root type is for, when the schema does not say. */
+export type RootDescriptions = Record<RootOperation, string>;
+
+export const browseRoots = (schema: GraphQLSchema, descriptions: RootDescriptions): BrowseRoot[] =>
+  ROOTS.flatMap(rootOperation => {
     const type = rootType(schema, rootOperation);
     return type
       ? [
@@ -67,7 +66,7 @@ export const browseRoots = (schema: GraphQLSchema): BrowseRoot[] =>
             rootOperation,
             name: type.name,
             fieldCount: Object.keys(type.getFields()).length,
-            description: type.description ?? description,
+            description: type.description ?? descriptions[rootOperation],
           },
         ]
       : [];
@@ -121,13 +120,16 @@ export const fieldAt = (schema: GraphQLSchema, path: BrowsePath): BrowseEntry | 
     : undefined;
 };
 
-export const browseView = (type: GraphQLNamedType): BrowseView => {
+/** The headings over a type's entries. */
+export type BrowseHeadings = { fields: string; values: string; possibleTypes: string };
+
+export const browseView = (type: GraphQLNamedType, headings: BrowseHeadings): BrowseView => {
   const about = { name: type.name, kind: kindOf(type), description: type.description ?? undefined };
 
   if (isObjectType(type) || isInterfaceType(type)) {
     return {
       ...about,
-      section: 'Fields',
+      section: headings.fields,
       entries: Object.values(type.getFields()).map(field => ({
         name: field.name,
         signature: signatureOf(field),
@@ -140,7 +142,7 @@ export const browseView = (type: GraphQLNamedType): BrowseView => {
   if (isEnumType(type)) {
     return {
       ...about,
-      section: 'Values',
+      section: headings.values,
       entries: type.getValues().map(value => ({
         name: value.name,
         signature: value.name,
@@ -152,7 +154,7 @@ export const browseView = (type: GraphQLNamedType): BrowseView => {
   if (isUnionType(type)) {
     return {
       ...about,
-      section: 'Possible types',
+      section: headings.possibleTypes,
       entries: type.getTypes().map(member => ({
         name: member.name,
         signature: member.name,

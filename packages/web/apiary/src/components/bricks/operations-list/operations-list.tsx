@@ -1,9 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { ActionLink, MenuSectionHead, SearchField } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import type { RecentRun } from '../../../store';
 import { documentOperations, firstOperationName } from './document-operations';
+import type { OperationsListLabels } from './operations-list.labels';
 import { operationsListStyles as styles } from './operations-list.css';
 
 /** An operation the host keeps, such as one saved to a collection. */
@@ -25,24 +27,16 @@ export type OperationsListProps = {
   onPick?: () => void;
   /** The list is a floating panel's content, so the search is the panel's bar, edge to edge. */
   floating?: boolean;
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<OperationsListLabels>;
 };
 
-const ago = (at: number, now: number) => {
-  const minutes = Math.floor((now - at) / 60_000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes} min ago`;
-  const hours = Math.floor(minutes / 60);
-  return hours < 24 ? `${hours} hr ago` : `${Math.floor(hours / 24)} d ago`;
-};
+const ago = (at: number, now: number, labels: OperationsListLabels) =>
+  labels.ago(Math.floor((now - at) / 60_000));
 
-const outcome = (run: RecentRun) => {
-  if (run.failed) return 'no response';
-  const took =
-    run.durationMs === undefined
-      ? undefined
-      : run.durationMs < 1000
-        ? `${run.durationMs} ms`
-        : `${(run.durationMs / 1000).toFixed(1)} s`;
+const outcome = (run: RecentRun, labels: OperationsListLabels) => {
+  if (run.failed) return labels.noResponse;
+  const took = run.durationMs === undefined ? undefined : labels.duration(run.durationMs);
   return [run.status, took].filter(part => part !== undefined).join(', ');
 };
 
@@ -90,14 +84,17 @@ const OperationsListSection = ({
  * which makes it the one Run runs; any other opens in a tab of its own. The collections are the
  * host's `data.collections`.
  */
-export const OperationsList = ({ onPick, floating = false }: OperationsListProps) => {
+export const OperationsList = ({ onPick, floating = false, labels: own }: OperationsListProps) => {
+  const labels = useLabels('operationsList', own);
   const { collections, permissions } = useAppStore.use.data();
   const collectionsReadOnly = permissions?.collectionsReadOnly === true;
-  const query = useAppStore.use.query();
-  const revealAt = useAppStore.use.revealAt();
-  const openDocument = useAppStore.use.openDocument();
-  const openOperation = useAppStore.use.openOperation();
-  const recentRuns = useAppStore.use.recentRuns();
+  const { query, revealAt, openDocument, openOperation, recentRuns } = useAppStore.pick(
+    'query',
+    'revealAt',
+    'openDocument',
+    'openOperation',
+    'recentRuns',
+  );
   const instanceAttr = useInstanceAttr();
   const [term, setTerm] = useState('');
 
@@ -106,7 +103,7 @@ export const OperationsList = ({ onPick, floating = false }: OperationsListProps
   const matches = (name: string) => wanted === '' || name.toLowerCase().includes(wanted);
   const kindOf = (text: string) => documentOperations(text)[0]?.kind ?? 'query';
 
-  const inDocument = operations.filter(operation => matches(operation.name ?? 'untitled'));
+  const inDocument = operations.filter(operation => matches(operation.name ?? labels.untitled));
   const groups = (collections ?? [])
     .map(collection => ({
       ...collection,
@@ -114,7 +111,7 @@ export const OperationsList = ({ onPick, floating = false }: OperationsListProps
     }))
     .filter(collection => wanted === '' || collection.operations.length > 0);
   const runs = recentRuns
-    .map(run => ({ ...run, shown: run.name ?? firstOperationName(run.query) ?? 'Untitled' }))
+    .map(run => ({ ...run, shown: run.name ?? firstOperationName(run.query) ?? labels.untitled }))
     .filter(run => matches(run.shown));
   const now = Date.now();
   const nothing =
@@ -128,9 +125,9 @@ export const OperationsList = ({ onPick, floating = false }: OperationsListProps
   const search = (variant: 'bar' | 'plain') => (
     <SearchField
       variant={variant}
-      label="Find an operation"
-      clearLabel="Clear"
-      placeholder="Find an operation"
+      label={labels.search}
+      clearLabel={labels.clearSearch}
+      placeholder={labels.search}
       value={term}
       onValueChange={setTerm}
     />
@@ -140,16 +137,16 @@ export const OperationsList = ({ onPick, floating = false }: OperationsListProps
     <div {...instanceAttr} className={styles.container}>
       {floating ? search('bar') : <div className={styles.search}>{search('plain')}</div>}
       <div className={styles.groups}>
-        {nothing ? <div className={styles.message}>No operation matches.</div> : null}
+        {nothing ? <div className={styles.message}>{labels.noMatch}</div> : null}
         {wanted === '' || inDocument.length > 0 ? (
-          <OperationsListSection title="In this document">
+          <OperationsListSection title={labels.inDocument}>
             {inDocument.length === 0 ? (
-              <div className={styles.message}>No operations yet. Write one in the editor.</div>
+              <div className={styles.message}>{labels.inDocumentEmpty}</div>
             ) : (
               inDocument.map(operation => (
                 <OperationsListItem
                   key={operation.offset}
-                  name={operation.name ?? 'Untitled'}
+                  name={operation.name ?? labels.untitled}
                   detail={operation.kind}
                   onOpen={() => {
                     revealAt(operation.offset);
@@ -161,16 +158,18 @@ export const OperationsList = ({ onPick, floating = false }: OperationsListProps
           </OperationsListSection>
         ) : null}
         {collections?.length === 0 && wanted === '' ? (
-          <OperationsListSection title="Collections">
-            <div className={styles.message}>
-              No collections yet. Save an operation to start one.
-            </div>
+          <OperationsListSection title={labels.collections}>
+            <div className={styles.message}>{labels.collectionsEmpty}</div>
           </OperationsListSection>
         ) : null}
         {groups.map(collection => (
-          <OperationsListSection key={collection.id} title={collection.name} kind="collection">
+          <OperationsListSection
+            key={collection.id}
+            title={collection.name}
+            kind={labels.collectionKind}
+          >
             {collection.operations.length === 0 ? (
-              <div className={styles.message}>Nothing saved here yet.</div>
+              <div className={styles.message}>{labels.collectionEmpty}</div>
             ) : (
               collection.operations.map(operation => (
                 <OperationsListItem
@@ -191,16 +190,16 @@ export const OperationsList = ({ onPick, floating = false }: OperationsListProps
           </OperationsListSection>
         ))}
         {wanted === '' || runs.length > 0 ? (
-          <OperationsListSection title="Recent runs" kind="history">
+          <OperationsListSection title={labels.recentRuns} kind={labels.recentRunsKind}>
             {runs.length === 0 ? (
-              <div className={styles.message}>Nothing has run here yet.</div>
+              <div className={styles.message}>{labels.recentRunsEmpty}</div>
             ) : (
               runs.map((run, index) => (
                 <OperationsListItem
                   key={`${run.at}-${runs.length - index}`}
                   name={run.shown}
-                  detail={outcome(run)}
-                  end={ago(run.at, now)}
+                  detail={outcome(run, labels)}
+                  end={ago(run.at, now, labels)}
                   onOpen={() => open({ query: run.query, variables: run.variables })}
                 />
               ))
@@ -209,12 +208,8 @@ export const OperationsList = ({ onPick, floating = false }: OperationsListProps
         ) : null}
       </div>
       <div className={styles.foot}>
-        <ActionLink kind="inline" action={{ label: 'New operation', onClick: openDocument }} />
-        <span>
-          {collectionsReadOnly
-            ? 'Collections are read only for your role.'
-            : 'Opens an empty operation in a new tab.'}
-        </span>
+        <ActionLink kind="inline" action={{ label: labels.newOperation, onClick: openDocument }} />
+        <span>{collectionsReadOnly ? labels.collectionsReadOnly : labels.newOperationNote}</span>
       </div>
     </div>
   );

@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
 import { scope } from '../../../theme/scope';
 import { Editor } from '../editor/editor';
 import { FindBar } from '../sdl-shared/find-bar';
 import type { SdlAnnotation, SdlTag } from '../sdl-shared/line-state';
 import { LoadingShell } from '../sdl-shared/loading-shell';
-import type { SdlMessages } from '../sdl-shared/message-rows';
+import { messageLabels, type SdlMessages } from '../sdl-shared/message-rows';
 import type { Coordinate } from '../sdl-shared/sdl-index';
+import type { SdlLabels } from '../sdl-shared/sdl.labels';
 import type { TypeHref } from '../sdl-shared/type-links';
 import { useSdlExtensions } from '../sdl-shared/use-sdl-extensions';
 import { sdlExtensions } from './codemirror/sdl-extensions';
@@ -75,11 +77,21 @@ export type SdlViewerProps = {
   frame?: 'none' | 'bordered';
   /** Explicit height; defaults to filling the parent. */
   height?: number | string;
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<SdlLabels>;
 };
 
 const COPIED_FOR = 1500;
 
-const CopyButton = ({ text, disabled }: { text: string; disabled: boolean }) => {
+const CopyButton = ({
+  text,
+  disabled,
+  labels,
+}: {
+  text: string;
+  disabled: boolean;
+  labels: SdlLabels;
+}) => {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -99,7 +111,7 @@ const CopyButton = ({ text, disabled }: { text: string; disabled: boolean }) => 
 
   return (
     <Button variant="ghost" size="sm" disabled={disabled} onClick={() => void copy()}>
-      {copied ? 'Copied' : 'Copy SDL'}
+      {copied ? labels.copied : labels.copySdl}
     </Button>
   );
 };
@@ -114,7 +126,7 @@ export const SdlViewer = ({
   sdl,
   format,
   loading = false,
-  empty = 'No composed schema yet',
+  empty,
   annotations,
   annotationLabel,
   tags,
@@ -130,7 +142,9 @@ export const SdlViewer = ({
   status,
   frame,
   height,
+  labels: own,
 }: SdlViewerProps) => {
+  const labels = useLabels('sdl', own);
   const withColumn = annotations !== undefined || tags !== undefined;
   const pretty = format ?? (withColumn && messages === undefined);
   const text = useMemo(() => (pretty ? formatSdl(sdl) : sdl), [pretty, sdl]);
@@ -151,6 +165,11 @@ export const SdlViewer = ({
     renderHover,
     columnCollapsed: collapsed,
   });
+  const { warning, error } = labels;
+  const editorExtensions = useMemo(
+    () => [extensions, messageLabels.of({ warning, error })],
+    [extensions, warning, error],
+  );
 
   return (
     <div
@@ -162,28 +181,29 @@ export const SdlViewer = ({
       <div className={frameStyles.body}>
         {/* Stays mounted under the overlays, so its state never goes stale. */}
         <div {...(loading || isEmpty ? { inert: '' } : {})} className={frameStyles.editor}>
-          <Editor value={text} readOnly extensions={extensions} />
+          <Editor value={text} readOnly extensions={editorExtensions} />
         </div>
         {loading && (
           <div className={frameStyles.overlay}>
             <LoadingShell
               label={collapsed ? undefined : annotationLabel}
               withColumn={(withColumn || annotationLabel !== undefined) && !collapsed}
+              labels={labels}
             />
           </div>
         )}
         {isEmpty && (
           <div className={frameStyles.overlay}>
-            <div className={frameStyles.empty}>{empty}</div>
+            <div className={frameStyles.empty}>{empty === undefined ? labels.empty : empty}</div>
           </div>
         )}
       </div>
       {(status !== undefined || loading) && (
         <div className={styles.footer}>
           <span className={styles.status} aria-live="polite">
-            {loading ? 'Loading schema…' : status}
+            {loading ? labels.loading : status}
           </span>
-          <CopyButton text={text} disabled={loading || isEmpty} />
+          <CopyButton text={text} disabled={loading || isEmpty} labels={labels} />
         </div>
       )}
       {findPanel &&
@@ -195,6 +215,7 @@ export const SdlViewer = ({
             withColumn={withColumn}
             collapsed={collapsed}
             onToggleColumn={toggleColumn}
+            labels={labels}
           />,
           findPanel.dom,
         )}

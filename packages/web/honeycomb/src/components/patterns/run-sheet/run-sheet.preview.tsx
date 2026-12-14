@@ -2,26 +2,18 @@ import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Button } from '@graphql-hive/honeycomb-primitives';
 import { runSheetLabels } from '../../../fixtures/labels';
-import { runSheetFailed, runSheets } from '../../../fixtures/run-sheet';
-import { RunSheet, type RunSheetProps } from './run-sheet';
+import { runApiary, runResults, runSheets, type RunResult } from '../../../fixtures/run-sheet';
+import { RunSheet } from './run-sheet';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Patterns/RunSheet';
 
-type StageProps = {
-  kind: keyof typeof runSheets;
-  /** `running` and `failed` are not drawn in Figma. */
-  run: 'as drawn' | 'running' | 'failed';
-};
+type StageProps = { kind: keyof typeof runSheets; result: RunResult };
 
-// Holds the sheet, the operation and its variables, as the app would.
-function Stage({ kind, run }: StageProps): ReactElement {
+// Nothing is sent: Run is answered with `result` after a moment.
+function Stage({ kind, result }: StageProps): ReactElement {
   const sheet = runSheets[kind];
   const [open, setOpen] = useState(true);
-  const [operation, setOperation] = useState(sheet.operation);
-  const [variables, setVariables] = useState(sheet.variables);
-  const state: RunSheetProps['state'] =
-    run === 'running' ? 'running' : kind === 'subscription' ? 'listening' : 'ready';
   return (
     <div className={foundationsStyles.page}>
       <Button variant="secondary" onClick={() => setOpen(true)}>
@@ -32,14 +24,7 @@ function Stage({ kind, run }: StageProps): ReactElement {
         onOpenChange={setOpen}
         title={sheet.title}
         description={sheet.description}
-        state={state}
-        warning={'warning' in sheet ? sheet.warning : undefined}
-        endpoint={sheet.endpoint}
-        operation={{ label: sheet.operationLabel, code: operation, onCodeChange: setOperation }}
-        variables={{ label: runSheetLabels.variables, code: variables, onCodeChange: setVariables }}
-        result={run === 'failed' ? runSheetFailed : sheet.result}
-        onRun={() => {}}
-        onStop={() => {}}
+        apiary={runApiary(sheet, result)}
         openInLab={{ onClick: () => {} }}
         labels={runSheetLabels}
       />
@@ -47,6 +32,10 @@ function Stage({ kind, run }: StageProps): ReactElement {
   );
 }
 
+/**
+ * Figma's RunSheet: Apiary's Runner in a Sheet. A mutation gets its warning and a subscription
+ * listens until Stop, from the operation's own kind.
+ */
 export const Playground = createPreview({
   controls: defineControls({
     kind: {
@@ -54,7 +43,9 @@ export const Playground = createPreview({
       options: ['field', 'variables', 'mutation', 'subscription'],
       default: 'field',
     },
-    run: { type: 'radio', options: ['as drawn', 'running', 'failed'], default: 'as drawn' },
+    result: { type: 'radio', options: runResults, default: 'data' },
   }),
-  render: values => <Stage key={values.kind} kind={values.kind} run={values.run} />,
+  render: values => (
+    <Stage key={`${values.kind} ${values.result}`} kind={values.kind} result={values.result} />
+  ),
 });

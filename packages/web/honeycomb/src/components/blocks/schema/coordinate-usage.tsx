@@ -100,8 +100,10 @@ export type CoordinateUsageProps = {
   operations?: {
     rows: readonly CoordinateOperation[];
     onRun?: (operation: CoordinateOperation) => void;
-    /** What the operation with this hash came back with, under its Run button. */
-    result?: { hash: string } & Omit<RunResultPopoverProps, 'anchor'>;
+    /**
+     * The run under the Run button of the operation with this hash. A new `key` runs it again.
+     */
+    result?: { hash: string; key?: string } & Omit<RunResultPopoverProps, 'anchor'>;
     /** Why nothing can run, with where to fix it. Run is then disabled. */
     blocked?: { text: ReactNode; link?: LinkProps };
     more?: CoordinateMore;
@@ -117,7 +119,7 @@ type RunCellProps = {
   label: string;
   blocked: boolean;
   onRun: () => void;
-  result?: Omit<RunResultPopoverProps, 'anchor'>;
+  result?: { key?: string } & Omit<RunResultPopoverProps, 'anchor'>;
 };
 
 function RunCell({ label, blocked, onRun, result }: RunCellProps): ReactElement {
@@ -133,7 +135,17 @@ function RunCell({ label, blocked, onRun, result }: RunCellProps): ReactElement 
       >
         {label}
       </Button>
-      {result ? <RunResultPopover anchor={anchor} {...result} /> : null}
+      {result ? (
+        <RunResultPopover
+          key={result.key}
+          anchor={anchor}
+          open={result.open}
+          onOpenChange={result.onOpenChange}
+          label={result.label}
+          apiary={result.apiary}
+          openInLab={result.openInLab}
+        />
+      ) : null}
     </span>
   );
 }

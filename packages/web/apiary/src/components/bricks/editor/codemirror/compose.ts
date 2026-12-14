@@ -13,12 +13,14 @@ import { checkboxStyles } from '@graphql-hive/honeycomb-primitives/components/pr
 import { fieldNote } from '../../../../store/slices/data/field-note';
 import type { ApiaryData } from '../../../../store/slices/data/types';
 import { typography, vars } from '../../../../theme';
+import type { EditorLabels } from '../editor.labels';
 import {
   composeMarks,
   type ComposeTarget,
   type RootOperation,
   type UnusedField,
 } from './compose-marks';
+import { editorLabels } from './labels';
 
 export type ComposeConfig = {
   schema: GraphQLSchema;
@@ -125,11 +127,13 @@ class UnusedWidget extends WidgetType {
   readonly indent: number;
   readonly rows: readonly UnusedField[];
   readonly notes: readonly (string | undefined)[];
+  readonly names: readonly string[];
 
   constructor(
     at: number,
     indent: number,
     rows: readonly UnusedField[],
+    labels: EditorLabels,
     fields: ComposeConfig['fields'] = {},
   ) {
     super();
@@ -137,7 +141,10 @@ class UnusedWidget extends WidgetType {
     this.indent = indent;
     this.rows = rows;
     this.notes = rows.map(row =>
-      row.kind === 'argument' ? 'argument' : fieldNote(fields, row.coordinate),
+      row.kind === 'argument' ? labels.argument : fieldNote(fields, row.coordinate),
+    );
+    this.names = rows.map(row =>
+      row.kind === 'argument' ? labels.argumentRow(row.name) : row.name,
     );
   }
 
@@ -151,7 +158,8 @@ class UnusedWidget extends WidgetType {
         return (
           mine !== undefined &&
           sameTarget(row.target, mine.target) &&
-          other.notes[index] === this.notes[index]
+          other.notes[index] === this.notes[index] &&
+          other.names[index] === this.names[index]
         );
       })
     );
@@ -166,10 +174,7 @@ class UnusedWidget extends WidgetType {
       row.className = 'cm-apiary-compose-unused';
       row.setAttribute('role', 'checkbox');
       row.setAttribute('aria-checked', 'false');
-      row.setAttribute(
-        'aria-label',
-        field.kind === 'argument' ? `${field.name} argument` : field.name,
-      );
+      row.setAttribute('aria-label', this.names[index] ?? field.name);
       row.append(checkbox(false));
       const name = row.appendChild(document.createElement('span'));
       name.textContent =
@@ -199,6 +204,7 @@ class UnusedWidget extends WidgetType {
 const build = (state: EditorState): DecorationSet | undefined => {
   const config = state.facet(composeConfig);
   if (!config) return Decoration.none;
+  const labels = state.facet(editorLabels);
 
   const marks = composeMarks({
     query: state.doc.toString(),
@@ -222,14 +228,14 @@ const build = (state: EditorState): DecorationSet | undefined => {
       // Before the unused fields that share its line: the arguments belong to the field above.
       ...marks.arguments.map(mark =>
         Decoration.widget({
-          widget: new UnusedWidget(mark.at, mark.indent, mark.rows, config.fields),
+          widget: new UnusedWidget(mark.at, mark.indent, mark.rows, labels, config.fields),
           block: true,
           side: -2,
         }).range(mark.pos),
       ),
       ...marks.unused.map(mark =>
         Decoration.widget({
-          widget: new UnusedWidget(mark.at, mark.indent, mark.rows, config.fields),
+          widget: new UnusedWidget(mark.at, mark.indent, mark.rows, labels, config.fields),
           block: true,
           side: -1,
         }).range(mark.pos),
@@ -243,7 +249,9 @@ const build = (state: EditorState): DecorationSet | undefined => {
 const composeField = StateField.define<DecorationSet>({
   create: state => build(state) ?? Decoration.none,
   update: (value, tr) => {
-    const configured = tr.startState.facet(composeConfig) !== tr.state.facet(composeConfig);
+    const configured =
+      tr.startState.facet(composeConfig) !== tr.state.facet(composeConfig) ||
+      tr.startState.facet(editorLabels) !== tr.state.facet(editorLabels);
     if (!tr.docChanged && !configured) return value;
     // While the text does not parse the marks stay where they were, so the lines do not jump.
     return build(tr.state) ?? value.map(tr.changes);
@@ -311,7 +319,7 @@ const composeNumbers: Extension = [
 
 const composeTheme = EditorView.baseTheme({
   '.cm-apiary-compose-numbers > div': { lineHeight: '1.625rem' },
-  // Figma's editor row, with room for a 16px box.
+  // Tall enough for a 16px box.
   '.cm-line, .cm-gutterElement': { lineHeight: '1.625rem' },
   '.cm-apiary-compose-check': {
     marginInlineEnd: vars.space[2],

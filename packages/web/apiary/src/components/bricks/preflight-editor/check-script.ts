@@ -14,7 +14,7 @@ const compileError = (script: string): string | undefined => {
 };
 
 /** The first place a preflight script does not parse, with the browser's own words for it. */
-export const checkScript = (script: string): Problem[] => {
+export const checkScript = (script: string, syntaxError: string): Problem[] => {
   let at: { from: number; to: number } | undefined;
   javascriptLanguage.parser.parse(script).iterate({
     enter: node => {
@@ -29,5 +29,5 @@ export const checkScript = (script: string): Problem[] => {
 
   const from = Math.min(at?.from ?? script.length, Math.max(script.length - 1, 0));
   const to = Math.max(at?.to ?? script.length, from + 1);
-  return [{ severity: 'error', message: message ?? 'Syntax error', from, to }];
+  return [{ severity: 'error', message: message ?? syntaxError, from, to }];
 };

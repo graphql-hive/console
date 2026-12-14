@@ -30,6 +30,7 @@ import {
 } from 'graphql';
 import type { Problem } from '../../sdl-shared/diagnostics';
 import { lexTolerant } from '../../sdl-shared/scan-sdl';
+import { defaultSdlEditorLabels, type SdlEditorLabels } from '../sdl-editor.labels';
 import type { ContextIndex } from './context-index';
 
 // Suggestions compare a name with every other, so only so many get one.
@@ -69,11 +70,17 @@ const TOKEN_WORDS: Record<string, string> = {
   Float: 'number',
 };
 
+/**
+ * A problem whose message may still need words: `syntax` has only graphql-js's detail, and
+ * `onlyTypeSystem` none yet. Plain data, so a worker can send it.
+ */
+export type SdlProblem = Problem & { says?: 'syntax' | 'onlyTypeSystem' };
+
 /** graphql-js's message in the design's words: curly quotes, sentence case. */
-const wording = (message: string) => {
+const wording = (message: string): { text: string; syntax: boolean } => {
   const syntax = message.startsWith('Syntax Error: ');
   const text = syntax ? message.slice('Syntax Error: '.length) : message;
-  return text
+  const worded = text
     .split(/("[^"]*")/)
     .map((part, i) => {
       if (i % 2) return `“${part.slice(1, -1)}”`;
@@ -81,9 +88,15 @@ const wording = (message: string) => {
       const words = part
         .replace('<EOF>', 'the end of the text')
         .replace(/\b(Name|String|BlockString|Int|Float)\b/g, word => TOKEN_WORDS[word] ?? word);
-      return i === 0 ? `Syntax error: ${words.charAt(0).toLowerCase()}${words.slice(1)}` : words;
+      return i === 0 ? `${words.charAt(0).toLowerCase()}${words.slice(1)}` : words;
     })
     .join('');
+  return { text: worded, syntax };
+};
+
+const worded = (message: string): Pick<SdlProblem, 'message' | 'says'> => {
+  const { text, syntax } = wording(message);
+  return syntax ? { message: text, says: 'syntax' } : { message: text };
 };
 
 /** From `from`, past any whitespace, to the end of that line. */
@@ -110,9 +123,9 @@ const syntaxRange = (sdl: string, message: string, at: number) => {
   return { from: at, to: at + 1 };
 };
 
-const syntaxProblem = (sdl: string, error: GraphQLError): Problem => ({
+const syntaxProblem = (sdl: string, error: GraphQLError): SdlProblem => ({
   severity: 'error',
-  message: wording(error.message),
+  ...worded(error.message),
   ...syntaxRange(sdl, error.message, error.positions?.[0] ?? 0),
 });
 
@@ -130,13 +143,13 @@ const rangeOf = (node: ASTNode) => {
   return { from: start, to: end };
 };
 
-const problemFor = (error: GraphQLError): Problem | undefined => {
+const problemFor = (error: GraphQLError): SdlProblem | undefined => {
   // Where a name is repeated, the last one is the one to change.
   const range = error.nodes?.map(rangeOf).findLast(found => found !== undefined);
   if (!range) return undefined;
   return {
     severity: isUnresolved(error.message) ? 'warning' : 'error',
-    message: wording(error.message),
+    ...worded(error.message),
     ...range,
   };
 };
@@ -165,11 +178,8 @@ const limitSuggestions = (
 const isSdl = (node: DefinitionNode) =>
   isTypeSystemDefinitionNode(node) || isTypeSystemExtensionNode(node);
 
-/**
- * Problems in an SDL document, in order. With a context, names it defines count
- * as defined. Never throws.
- */
-export const diagnoseSdl = (sdl: string, context?: ContextIndex): Problem[] => {
+/** What diagnoseSdl finds, before the words a host may change. */
+export const findSdlProblems = (sdl: string, context?: ContextIndex): SdlProblem[] => {
   if (isBlank(sdl)) return [];
 
   let ast: DocumentNode;
@@ -180,8 +190,8 @@ export const diagnoseSdl = (sdl: string, context?: ContextIndex): Problem[] => {
     throw error;
   }
 
-  const problems: Problem[] = [];
-  const add = (problem: Problem | undefined) => {
+  const problems: SdlProblem[] = [];
+  const add = (problem: SdlProblem | undefined) => {
     if (problem) problems.push(problem);
   };
 
@@ -191,7 +201,8 @@ export const diagnoseSdl = (sdl: string, context?: ContextIndex): Problem[] => {
     add(
       range && {
         severity: 'error',
-        message: 'Only type system definitions belong in SDL.',
+        message: '',
+        says: 'onlyTypeSystem',
         ...range,
       },
     );
@@ -258,3 +269,26 @@ export const diagnoseSdl = (sdl: string, context?: ContextIndex): Problem[] => {
 
   return problems.sort((a, b) => a.from - b.from);
 };
+
+/** Problems as findSdlProblems leaves them, with every message in words. */
+export const wordSdlProblems = (
+  problems: readonly SdlProblem[],
+  labels: SdlEditorLabels,
+): Problem[] =>
+  problems.map(({ says, ...problem }) =>
+    says === 'syntax'
+      ? { ...problem, message: labels.syntaxError(problem.message) }
+      : says === 'onlyTypeSystem'
+        ? { ...problem, message: labels.onlyTypeSystem }
+        : problem,
+  );
+
+/**
+ * Problems in an SDL document, in order. With a context, names it defines count
+ * as defined. Never throws.
+ */
+export const diagnoseSdl = (
+  sdl: string,
+  context?: ContextIndex,
+  labels: SdlEditorLabels = defaultSdlEditorLabels,
+): Problem[] => wordSdlProblems(findSdlProblems(sdl, context), labels);

@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLabels } from '../../../labels/use-labels';
 import { scope } from '../../../theme/scope';
 import type { RenderHover } from '../sdl-shared/hover-card';
 import { LoadingShell } from '../sdl-shared/loading-shell';
 import type { SdlRow } from '../sdl-shared/sdl-rows';
+import type { SdlLabels } from '../sdl-shared/sdl.labels';
 import type { TypeHref } from '../sdl-shared/type-links';
 import type { SdlDiffKind } from './compare/compare-sdl';
 import { DiffEditor } from './diff-editor';
+import type { SdlDiffLabels } from './sdl-diff.labels';
 import { useSdlComparison } from './use-sdl-comparison';
 import { sdlFrameStyles as frameStyles } from '../sdl-shared/sdl-frame.css';
 import { sdlDiffStyles as styles } from './sdl-diff.css';
@@ -47,6 +50,8 @@ export type SdlDiffProps = {
   frame?: 'none' | 'bordered';
   /** Explicit height; defaults to filling the parent. */
   height?: number | string;
+  /** Strings for this placement, over the provider's: the diff's own and the find bar's. */
+  labels?: Partial<SdlDiffLabels & SdlLabels>;
 };
 
 /**
@@ -63,14 +68,17 @@ export const SdlDiff = ({
   view = 'diff',
   context = 3,
   loading = false,
-  tooLarge = 'This diff is too large to show.',
+  tooLarge,
   onSelect,
   typeHref,
   renderHover,
   onResult,
   frame,
   height,
+  labels: own,
 }: SdlDiffProps) => {
+  const labels = useLabels('sdlDiff', own);
+  const sdlLabels = useLabels('sdl', own);
   // Each is kept once made, so switching back and forth is instant. A document
   // compared with itself is shown in full, with the diff's own gutter.
   const [fullSeen, setFullSeen] = useState(false);
@@ -104,10 +112,12 @@ export const SdlDiff = ({
       <div className={frameStyles.body}>
         {!result && (
           <div className={frameStyles.overlay}>
-            <LoadingShell withColumn={false} />
+            <LoadingShell withColumn={false} labels={sdlLabels} />
           </div>
         )}
-        {result?.kind === 'too-large' && <div className={styles.notice}>{tooLarge}</div>}
+        {result?.kind === 'too-large' && (
+          <div className={styles.notice}>{tooLarge === undefined ? labels.tooLarge : tooLarge}</div>
+        )}
         {result && result.kind !== 'too-large' && (
           <div className={frameStyles.editor}>
             <DiffEditor
@@ -117,6 +127,8 @@ export const SdlDiff = ({
               onSelect={onSelect}
               typeHref={typeHref}
               renderHover={renderHover}
+              labels={labels}
+              sdlLabels={sdlLabels}
             />
           </div>
         )}

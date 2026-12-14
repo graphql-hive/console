@@ -22,9 +22,11 @@ export type WorkspaceProps = {
  * side with a handle between each.
  */
 export const Workspace = ({ view: shownView, noSchema }: WorkspaceProps) => {
-  const storeView = useAppStore.use.view();
+  const { view: storeView, queryPlanFullScreen: planFullScreen } = useAppStore.pick(
+    'view',
+    'queryPlanFullScreen',
+  );
   const view = shownView ?? storeView;
-  const planFullScreen = useAppStore.use.queryPlanFullScreen();
   const response = <ResponsePane />;
 
   // The query plan in full screen takes the place of everything else.

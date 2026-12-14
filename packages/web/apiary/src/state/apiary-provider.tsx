@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { GraphQLSchema } from 'graphql';
 import type { StateStorage } from 'zustand/middleware';
 import type { StoreApi } from 'zustand/vanilla';
+import { sameLabels, type ApiaryLabelsOverride } from '../labels/labels';
 import {
   createApiaryStore,
   type ApiaryData,
@@ -67,6 +68,11 @@ type ProviderConfig = {
   defaults?: ApiaryDefaults;
   /** What the host knows about the API, for any brick to show. Followed as it changes. */
   data?: ApiaryData;
+  /**
+   * The strings the host changes, by section: `{ responsePane: { headers: 'Kopfzeilen' } }`. Every
+   * other string keeps its English default. Followed as it changes.
+   */
+  labels?: ApiaryLabelsOverride;
   setup?: ApiarySetup;
 };
 
@@ -103,6 +109,7 @@ export const ApiaryProvider = ({
   connection = {},
   defaults = {},
   data,
+  labels,
   setup = {},
 }: ApiaryProviderProps) => {
   const { endpoint, headers, schema } = connection;
@@ -121,17 +128,18 @@ export const ApiaryProvider = ({
       fetch: setup.fetch,
       initialState: { endpoint, headers, schema, ...defaults },
       data,
+      labels,
     }),
   );
 
   const store = providedStore ?? ownStore;
-  const synced = useRef({ endpoint, headers, schema, data });
+  const synced = useRef({ endpoint, headers, schema, data, labels });
 
   useEffect(() => {
     // Compared against the previous prop, not against store state: comparing
     // against state would re-assert the prop over a user's own edits.
     const previous = synced.current;
-    synced.current = { endpoint, headers, schema, data };
+    synced.current = { endpoint, headers, schema, data, labels };
 
     if (providedStore) return;
 
@@ -154,7 +162,11 @@ export const ApiaryProvider = ({
     if (data !== undefined && !shallowEqual(data, previous.data)) {
       store.getState().setData(data);
     }
-  }, [store, providedStore, endpoint, headers, schema, data]);
+
+    if (!sameLabels(labels, previous.labels)) {
+      store.getState().setLabels(labels);
+    }
+  }, [store, providedStore, endpoint, headers, schema, data, labels]);
 
   // Declared after the sync above, so the store already holds a new endpoint.
   // The props type rules out autoConnect alongside a provided store.

@@ -1,5 +1,11 @@
 import { foldedRanges } from '@codemirror/language';
-import { StateEffect, StateField, type EditorState, type Extension } from '@codemirror/state';
+import {
+  Facet,
+  StateEffect,
+  StateField,
+  type EditorState,
+  type Extension,
+} from '@codemirror/state';
 import {
   Decoration,
   EditorView,
@@ -10,6 +16,7 @@ import {
   type DecorationSet,
   type ViewUpdate,
 } from '@codemirror/view';
+import { defaultSdlLabels, type SdlLabels } from './sdl.labels';
 
 /** Text to show under a line of the document. */
 export type SdlMessage = {
@@ -31,21 +38,29 @@ export const MESSAGE_ROW_HEIGHT = 30;
 // Past this, scrolling reads better than wrapping every word.
 const MIN_MESSAGE_WIDTH = 240;
 
-const TONE_LABEL = { warning: 'Warning', danger: 'Error' };
+export type MessageLabels = Pick<SdlLabels, 'warning' | 'error'>;
+
+/** What the dot before a message is called. */
+export const messageLabels = Facet.define<MessageLabels, MessageLabels>({
+  combine: values => values[0] ?? defaultSdlLabels,
+});
 
 /** The host's messages changed. */
 export const setMessages = StateEffect.define<SdlMessages>();
 
 class MessageRow extends WidgetType {
   readonly message: SdlMessage;
+  readonly toneLabel: string;
 
-  constructor(message: SdlMessage) {
+  constructor(message: SdlMessage, labels: MessageLabels) {
     super();
     this.message = message;
+    this.toneLabel = message.tone === 'warning' ? labels.warning : labels.error;
   }
 
-  override eq({ message }: MessageRow) {
+  override eq({ message, toneLabel }: MessageRow) {
     return (
+      toneLabel === this.toneLabel &&
       message.tone === this.message.tone &&
       message.text === this.message.text &&
       message.code === this.message.code
@@ -63,7 +78,7 @@ class MessageRow extends WidgetType {
     const dot = row.appendChild(document.createElement('span'));
     dot.className = 'cm-sdl-message-dot';
     dot.role = 'img';
-    dot.ariaLabel = TONE_LABEL[tone];
+    dot.ariaLabel = this.toneLabel;
     const body = row.appendChild(document.createElement('span'));
     body.textContent = text;
     if (code) {
@@ -102,20 +117,22 @@ const rowEnd = (state: EditorState, line: number) => {
   return end;
 };
 
-const build = (state: EditorState, messages: SdlMessages): DecorationSet =>
-  Decoration.set(
+const build = (state: EditorState, messages: SdlMessages): DecorationSet => {
+  const labels = state.facet(messageLabels);
+  return Decoration.set(
     messages
       .filter(({ line }) => line >= 1 && line <= state.doc.lines)
       .sort((a, b) => a.line - b.line)
       .map(message =>
         Decoration.widget({
-          widget: new MessageRow(message),
+          widget: new MessageRow(message, labels),
           block: true,
           side: 1,
         }).range(rowEnd(state, message.line)),
       ),
     true,
   );
+};
 
 type State = { messages: SdlMessages; rows: DecorationSet };
 
@@ -130,7 +147,8 @@ export const messageRows = StateField.define<State>({
     if (
       messages === value.messages &&
       !tr.docChanged &&
-      foldedRanges(tr.state) === foldedRanges(tr.startState)
+      foldedRanges(tr.state) === foldedRanges(tr.startState) &&
+      tr.state.facet(messageLabels) === tr.startState.facet(messageLabels)
     ) {
       return value;
     }

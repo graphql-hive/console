@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button, MenuSectionHead, Popover, SearchField } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { scope } from '../../../theme/scope';
 import {
@@ -8,6 +9,7 @@ import {
   type ElsewhereMatch,
   type PickedMatch,
 } from '../editor/codemirror/compose-search';
+import type { FieldSearchLabels } from './field-search.labels';
 import { fieldSearchStyles as styles } from './field-search.css';
 
 type Row =
@@ -17,17 +19,25 @@ type Row =
 
 const NONE = { picked: [], addable: [], elsewhere: [] };
 
+export type FieldSearchProps = {
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<FieldSearchLabels>;
+};
+
 /**
  * Finds a field for the operation the caret is in, from a button in the Compose view's control
  * row: the fields it already picks, to jump to, the fields that can be added where it stands, and
  * the fields anywhere else in the schema, which are added with the path that reaches them.
  */
-export const FieldSearch = () => {
-  const schema = useAppStore.use.schema();
-  const query = useAppStore.use.query();
-  const cursor = useAppStore.use.cursor();
-  const revealAt = useAppStore.use.revealAt();
-  const toggleField = useAppStore.use.toggleField();
+export const FieldSearch = ({ labels: own }: FieldSearchProps = {}) => {
+  const labels = useLabels('fieldSearch', own);
+  const { schema, query, cursor, revealAt, toggleField } = useAppStore.pick(
+    'schema',
+    'query',
+    'cursor',
+    'revealAt',
+    'toggleField',
+  );
 
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState('');
@@ -71,42 +81,44 @@ export const FieldSearch = () => {
       </span>
       <span className={styles.action}>
         {row.kind === 'picked'
-          ? `picked, line ${row.match.line}`
+          ? labels.picked(row.match.line)
           : row.kind === 'addable'
-            ? 'Add'
-            : 'Go to'}
+            ? labels.add
+            : labels.goTo}
       </span>
     </button>
   );
 
   let body;
   if (term.trim() === '') {
-    body = <div className={styles.message}>Type the name of a field.</div>;
+    body = <div className={styles.message}>{labels.prompt}</div>;
   } else if (rows.length === 0) {
-    body = <div className={styles.message}>No field of the schema matches.</div>;
+    body = <div className={styles.message}>{labels.noMatch}</div>;
   } else {
     body = (
       <>
-        {found.picked.length > 0 ? <MenuSectionHead>In this operation</MenuSectionHead> : null}
+        {found.picked.length > 0 ? <MenuSectionHead>{labels.pickedHeading}</MenuSectionHead> : null}
         {found.picked.map((match, index) => rowAt({ kind: 'picked', match }, index))}
-        {found.addable.length > 0 ? <MenuSectionHead>Can be added here</MenuSectionHead> : null}
+        {found.addable.length > 0 ? (
+          <MenuSectionHead>{labels.addableHeading}</MenuSectionHead>
+        ) : null}
         {found.addable.map((match, index) =>
           rowAt({ kind: 'addable', match }, found.picked.length + index),
         )}
         {found.elsewhere.length > 0 ? (
-          <MenuSectionHead>Elsewhere in the schema</MenuSectionHead>
+          <MenuSectionHead>{labels.elsewhereHeading}</MenuSectionHead>
         ) : null}
         {found.elsewhere.map((match, index) =>
           rowAt({ kind: 'elsewhere', match }, found.picked.length + found.addable.length + index),
         )}
-        <div className={styles.foot}>Enter adds the field at its place in the operation.</div>
+        <div className={styles.foot}>{labels.hint}</div>
       </>
     );
   }
 
   return (
     <Popover
-      label="Find a field"
+      label={labels.find}
       open={open}
       onOpenChange={next => (next ? setOpen(true) : close())}
       trigger={
@@ -115,7 +127,7 @@ export const FieldSearch = () => {
           variant="secondary"
           size="sm"
           icon="magnifying-glass"
-          label="Find a field"
+          label={labels.find}
         />
       }
     >
@@ -123,9 +135,9 @@ export const FieldSearch = () => {
       <div {...scope} className={styles.panel}>
         <SearchField
           variant="inset"
-          label="Find a field"
-          clearLabel="Clear"
-          placeholder="Find a field"
+          label={labels.find}
+          clearLabel={labels.clear}
+          placeholder={labels.find}
           autoFocus
           value={term}
           onValueChange={next => {

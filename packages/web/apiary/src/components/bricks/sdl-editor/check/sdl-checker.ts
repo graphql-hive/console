@@ -1,7 +1,8 @@
 import type { Problem } from '../../sdl-shared/diagnostics';
+import { defaultSdlEditorLabels, type SdlEditorLabels } from '../sdl-editor.labels';
 import type { CheckReply, CheckRequest } from './check.worker';
 import { indexContext, type ContextIndex, type SdlName } from './context-index';
-import { diagnoseSdl } from './diagnose-sdl';
+import { diagnoseSdl, wordSdlProblems } from './diagnose-sdl';
 
 /** Up to this much text is quick enough to check on the main thread. */
 export const MAX_HERE = 100_000;
@@ -38,9 +39,23 @@ export class SdlChecker {
   private sent: string | undefined;
   private nextId = 0;
   private readonly pending = new Map<number, Pending>();
+  private labels: SdlEditorLabels;
 
-  constructor(context: string | undefined) {
+  constructor(context: string | undefined, labels: SdlEditorLabels = defaultSdlEditorLabels) {
     this.context = context;
+    this.labels = labels;
+  }
+
+  /** Returns whether the words for problems changed. */
+  setLabels(labels: SdlEditorLabels) {
+    if (
+      labels.syntaxError === this.labels.syntaxError &&
+      labels.onlyTypeSystem === this.labels.onlyTypeSystem
+    ) {
+      return false;
+    }
+    this.labels = labels;
+    return true;
   }
 
   /** Returns whether the context is a different one. */
@@ -91,7 +106,7 @@ export class SdlChecker {
   }
 
   private checkHere(text: string) {
-    return diagnoseSdl(text, this.indexHere());
+    return diagnoseSdl(text, this.indexHere(), this.labels);
   }
 
   private send(request: CheckRequest) {
@@ -107,7 +122,7 @@ export class SdlChecker {
     }
     worker.onmessage = ({ data }: MessageEvent<CheckReply>) => {
       if ('id' in data) {
-        this.pending.get(data.id)?.resolve(data.problems);
+        this.pending.get(data.id)?.resolve(wordSdlProblems(data.problems, this.labels));
         this.pending.delete(data.id);
       } else if (this.sent === this.context) {
         this.workerNames = data.names;

@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import JSON5 from 'json5';
 import { Button, Input, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { Editor } from '../editor/editor';
+import type { HeadersEditorLabels } from './headers-editor.labels';
 import { headersEditorStyles as styles } from './headers-editor.css';
 
 type Row = { id: number; key: string; value: string };
@@ -35,21 +37,29 @@ const recordToRows = (record: Record<string, string>, startId: number): Row[] =>
  * unquoted keys, trailing commas, and comments are accepted. Throws when the
  * shape is not an object of primitive values.
  */
-const parseRawHeaders = (text: string): Record<string, string> => {
+const parseRawHeaders = (
+  text: string,
+  labels: Pick<HeadersEditorLabels, 'notObject' | 'notString'>,
+): Record<string, string> => {
   const trimmed = text.trim();
   if (!trimmed) return {};
   const parsed: unknown = JSON5.parse(trimmed);
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    throw new Error('Headers must be an object.');
+    throw new Error(labels.notObject);
   }
   const record: Record<string, string> = {};
   for (const [key, value] of Object.entries(parsed)) {
     if (typeof value === 'object' && value !== null) {
-      throw new Error('Header values must be strings.');
+      throw new Error(labels.notString);
     }
     record[key] = String(value);
   }
   return record;
+};
+
+export type HeadersEditorProps = {
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<HeadersEditorLabels>;
 };
 
 /**
@@ -57,9 +67,9 @@ const parseRawHeaders = (text: string): Record<string, string> => {
  * Record<string, string>; this component owns the editing ergonomics and offers
  * two interchangeable views: key/value rows and a raw JSON textarea.
  */
-export const HeadersEditor = () => {
-  const headers = useAppStore.use.headers();
-  const setHeaders = useAppStore.use.setHeaders();
+export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
+  const labels = useLabels('headersEditor', own);
+  const { headers, setHeaders } = useAppStore.pick('headers', 'setHeaders');
 
   const [mode, setMode] = useState<Mode>('kv');
   const [rows, setRows] = useState<Row[]>(() => recordToRows(headers, 0));
@@ -93,11 +103,11 @@ export const HeadersEditor = () => {
   const onRawChange = (text: string) => {
     setRawText(text);
     try {
-      setHeaders(parseRawHeaders(text));
+      setHeaders(parseRawHeaders(text, labels));
       setRawError(undefined);
     } catch (error) {
       // Keep the last valid headers in the store; just flag the text.
-      setRawError(error instanceof Error ? error.message : 'Invalid JSON5.');
+      setRawError(error instanceof Error ? error.message : labels.invalid);
     }
   };
 
@@ -110,30 +120,30 @@ export const HeadersEditor = () => {
     }
     // Only switch to rows when the raw JSON is valid; otherwise stay put.
     try {
-      const record = parseRawHeaders(rawText);
+      const record = parseRawHeaders(rawText, labels);
       setHeaders(record);
       setRows(freshRows(record));
       setRawError(undefined);
       setMode('kv');
     } catch (error) {
-      setRawError(error instanceof Error ? error.message : 'Invalid JSON5.');
+      setRawError(error instanceof Error ? error.message : labels.invalid);
     }
   };
 
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <div className={styles.title}>Headers</div>
+        <div className={styles.title}>{labels.title}</div>
         <SegmentedControl
           size="sm"
-          aria-label="Edit headers as"
+          aria-label={labels.editAs}
           value={mode}
           onValueChange={next => {
             if (next !== mode) toggleMode();
           }}
           options={[
-            { value: 'kv', label: 'Key and value rows', icon: 'list', iconOnly: true },
-            { value: 'raw', label: 'JSON', icon: 'code', iconOnly: true },
+            { value: 'kv', label: labels.rows, icon: 'list', iconOnly: true },
+            { value: 'raw', label: labels.json, icon: 'code', iconOnly: true },
           ]}
         />
       </div>
@@ -145,9 +155,9 @@ export const HeadersEditor = () => {
               <div className={styles.field}>
                 <Input
                   name={`header-key-${row.id}`}
-                  aria-label="Header name"
+                  aria-label={labels.nameLabel}
                   autoComplete="off"
-                  placeholder="Header"
+                  placeholder={labels.namePlaceholder}
                   value={row.key}
                   onChange={e => updateRow(row.id, { key: e.target.value })}
                 />
@@ -155,9 +165,9 @@ export const HeadersEditor = () => {
               <div className={styles.field}>
                 <Input
                   name={`header-value-${row.id}`}
-                  aria-label="Header value"
+                  aria-label={labels.valueLabel}
                   autoComplete="off"
-                  placeholder="Value"
+                  placeholder={labels.valuePlaceholder}
                   value={row.value}
                   onChange={e => updateRow(row.id, { value: e.target.value })}
                 />
@@ -167,14 +177,14 @@ export const HeadersEditor = () => {
                 variant="ghost"
                 size="xs"
                 icon="x"
-                label="Remove header"
+                label={labels.remove}
                 onClick={() => removeRow(row.id)}
               />
             </div>
           ))}
           <div className={styles.addButton}>
             <Button size="sm" icon="plus" onClick={addRow}>
-              Add header
+              {labels.add}
             </Button>
           </div>
         </div>

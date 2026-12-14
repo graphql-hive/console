@@ -69,7 +69,6 @@ export default defineConfig({
         { label: 'Explainer' },
         { label: 'ReviewComment' },
         { label: 'ReviewThread' },
-        { label: 'RunSheetBlock' },
         { label: 'RunSheet' },
         { label: 'RunResultPopover' },
       ],

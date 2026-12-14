@@ -1,6 +1,7 @@
 import React from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { ToggleFieldTarget } from '../../../../store';
+import type { SchemaTreeLabels } from '../schema-tree.labels';
 import { toggleTargetFor } from '../utils/toggle-target';
 import type { FlatRow } from '../utils/tree-utils';
 import { ListItem } from './list-item';
@@ -14,6 +15,7 @@ type TreeContainerProps = {
   /** Read once by the tree rather than subscribed to by every row. */
   showTypes: boolean;
   activePaths: Set<string>;
+  labels: SchemaTreeLabels;
 };
 
 /** How long consecutive keystrokes keep building one typeahead search. */
@@ -25,6 +27,7 @@ export const TreeContainer = ({
   onToggleExpand,
   showTypes,
   activePaths,
+  labels,
 }: TreeContainerProps) => {
   const parentRef = React.useRef<HTMLDivElement>(null);
 
@@ -168,7 +171,7 @@ export const TreeContainer = ({
           }}
         >
           <div
-            aria-label="Schema tree view"
+            aria-label={labels.tree}
             // Selection means "in the document", so a browse-only tree has none.
             aria-multiselectable={onToggle ? true : undefined}
             className={schemaTreeStyles.treeList}
@@ -189,6 +192,7 @@ export const TreeContainer = ({
                   isTabStop={virtualItem.index === focusIndex}
                   showTypes={showTypes}
                   activePaths={activePaths}
+                  labels={labels}
                   ref={virtualizer.measureElement}
                 />
               );

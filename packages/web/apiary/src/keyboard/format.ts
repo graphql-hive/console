@@ -1,21 +1,28 @@
 import { isApplePlatform } from './platform';
 import type { KeyToken } from './shortcuts';
+import { defaultShortcutsLabels, type ShortcutsLabels } from './shortcuts.labels';
 
-const GLYPHS: Record<string, { apple: string; other: string }> = {
-  Mod: { apple: '⌘', other: 'Ctrl' },
-  Shift: { apple: '⇧', other: 'Shift' },
-  Enter: { apple: '↵', other: 'Enter' },
-  Escape: { apple: '⎋', other: 'Esc' },
-};
+type Names = Partial<Record<string, { apple: string; other: string }>>;
 
-const SPOKEN: Record<string, { apple: string; other: string }> = {
-  Mod: { apple: 'Command', other: 'Control' },
-  Shift: { apple: 'Shift', other: 'Shift' },
-};
+const glyphs = (labels: ShortcutsLabels): Names => ({
+  Mod: { apple: '⌘', other: labels.ctrlKey },
+  Shift: { apple: '⇧', other: labels.shiftKey },
+  Enter: { apple: '↵', other: labels.enterKey },
+  Escape: { apple: '⎋', other: labels.escapeKey },
+});
+
+const spoken = (labels: ShortcutsLabels): Names => ({
+  Mod: { apple: labels.commandSpoken, other: labels.controlSpoken },
+  Shift: { apple: labels.shiftSpoken, other: labels.shiftSpoken },
+});
 
 /** What a key looks like on this platform. Single letters read better capitalized. */
-export const formatToken = (token: KeyToken, mac = isApplePlatform()): string => {
-  const glyph = GLYPHS[token];
+export const formatToken = (
+  token: KeyToken,
+  mac = isApplePlatform(),
+  labels: ShortcutsLabels = defaultShortcutsLabels,
+): string => {
+  const glyph = glyphs(labels)[token];
   if (glyph) return mac ? glyph.apple : glyph.other;
   return token.length === 1 ? token.toUpperCase() : token;
 };
@@ -24,11 +31,17 @@ export const formatToken = (token: KeyToken, mac = isApplePlatform()): string =>
  * The same combo in words. Screen readers announce `⌘⇧L` as noise, so the
  * glyphs are hidden and this is exposed alongside them.
  */
-export const spokenCombo = (combo: readonly KeyToken[], mac = isApplePlatform()): string =>
-  combo
+export const spokenCombo = (
+  combo: readonly KeyToken[],
+  mac = isApplePlatform(),
+  labels: ShortcutsLabels = defaultShortcutsLabels,
+): string => {
+  const names = spoken(labels);
+  return combo
     .map(token => {
-      const spoken = SPOKEN[token];
-      if (spoken) return mac ? spoken.apple : spoken.other;
+      const name = names[token];
+      if (name) return mac ? name.apple : name.other;
       return token.length === 1 ? token.toUpperCase() : token;
     })
     .join(' ');
+};

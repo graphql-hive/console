@@ -1,7 +1,9 @@
+import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { parseVariables } from '../../../store';
 import { Editor } from '../editor/editor';
+import type { VariablesEditorLabels } from './variables-editor.labels';
 import { variablesEditorStyles } from './variables-editor.css';
 
 export type VariablesEditorProps = {
@@ -10,6 +12,8 @@ export type VariablesEditorProps = {
   frame?: 'none' | 'bordered';
   /** Heading text. Omit to render the editor alone. */
   label?: string;
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<VariablesEditorLabels>;
 };
 
 /**
@@ -20,9 +24,10 @@ export const VariablesEditor = ({
   height = 160,
   frame = 'bordered',
   label,
+  labels: own,
 }: VariablesEditorProps) => {
-  const variables = useAppStore.use.variables();
-  const setVariables = useAppStore.use.setVariables();
+  const labels = useLabels('variablesEditor', own);
+  const { variables, setVariables } = useAppStore.pick('variables', 'setVariables');
 
   // Reported here rather than only at execution, since the editor highlights
   // json5 and the mistake is easier to fix while looking at it.
@@ -44,7 +49,7 @@ export const VariablesEditor = ({
 
       {!parsed.ok && (
         <div className={variablesEditorStyles.error} role="alert">
-          {parsed.message}
+          {labels.invalid}
         </div>
       )}
     </div>

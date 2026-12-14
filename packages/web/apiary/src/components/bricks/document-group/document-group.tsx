@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button, Tabs } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { isUnsaved } from '../../../store';
@@ -10,6 +11,7 @@ import { EnvVariablesEditor } from '../env-variables-editor/env-variables-editor
 import { firstOperationName } from '../operations-list/document-operations';
 import { OperationsList } from '../operations-list/operations-list';
 import { PreflightEditor } from '../preflight-editor/preflight-editor';
+import type { DocumentGroupLabels } from './document-group.labels';
 import { documentGroupStyles } from './document-group.css';
 
 /**
@@ -20,30 +22,50 @@ import { documentGroupStyles } from './document-group.css';
 const ENVIRONMENT_TAB = 'apiary:env-variables';
 const PREFLIGHT_TAB = 'apiary:preflight-script';
 
-export type DocumentGroupProps = Pick<DocumentPaneProps, 'compose' | 'noSchema'>;
+export type DocumentGroupProps = Pick<DocumentPaneProps, 'compose' | 'noSchema'> & {
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<DocumentGroupLabels>;
+};
 
-export const DocumentGroup = (pane: DocumentGroupProps) => {
+export const DocumentGroup = ({ labels: own, ...pane }: DocumentGroupProps) => {
+  const labels = useLabels('documentGroup', own);
   const { save } = useAppStore.use.data();
-  const documents = useAppStore.use.documents();
-  const activeId = useAppStore.use.activeDocumentId();
-  const activeQuery = useAppStore.use.query();
-  const activeVariables = useAppStore.use.variables();
-  const activeSavedCopy = useAppStore.use.savedCopy();
+  const {
+    documents,
+    activeDocumentId: activeId,
+    query: activeQuery,
+    variables: activeVariables,
+    savedCopy: activeSavedCopy,
+    openDocument,
+    selectDocument,
+    closeDocument,
+    renameDocument,
+    environmentOpen,
+    setEnvironmentOpen,
+    preflightOpen,
+    setPreflightOpen,
+  } = useAppStore.pick(
+    'documents',
+    'activeDocumentId',
+    'query',
+    'variables',
+    'savedCopy',
+    'openDocument',
+    'selectDocument',
+    'closeDocument',
+    'renameDocument',
+    'environmentOpen',
+    'setEnvironmentOpen',
+    'preflightOpen',
+    'setPreflightOpen',
+  );
   const saveDocument = useSaveDocument(save);
-  const openDocument = useAppStore.use.openDocument();
-  const selectDocument = useAppStore.use.selectDocument();
-  const closeDocument = useAppStore.use.closeDocument();
-  const renameDocument = useAppStore.use.renameDocument();
 
   const instanceAttr = useInstanceAttr();
   const [picking, setPicking] = useState(false);
 
   // Env variables and the preflight script open as tabs after the documents. Opening one shows it;
   // picking a document goes back.
-  const environmentOpen = useAppStore.use.environmentOpen();
-  const setEnvironmentOpen = useAppStore.use.setEnvironmentOpen();
-  const preflightOpen = useAppStore.use.preflightOpen();
-  const setPreflightOpen = useAppStore.use.setPreflightOpen();
   const [extra, setExtra] = useState<string | undefined>(
     preflightOpen ? PREFLIGHT_TAB : environmentOpen ? ENVIRONMENT_TAB : undefined,
   );
@@ -66,7 +88,7 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
         : document;
     return {
       id: document.id,
-      title: document.title ?? firstOperationName(live.query) ?? 'Untitled',
+      title: document.title ?? firstOperationName(live.query) ?? labels.untitled,
       savedIn: live.savedCopy?.collectionId,
       // Where nothing can be saved there is nothing to lose track of.
       unsaved: save !== undefined && isUnsaved(live),
@@ -77,7 +99,7 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
     <div {...instanceAttr} className={documentGroupStyles.container}>
       <Tabs
         variant="document"
-        aria-label="Open operations"
+        aria-label={labels.tabs}
         value={shown ?? activeId ?? null}
         onValueChange={value => {
           const tab = String(value);
@@ -89,19 +111,19 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
           ...titled.map(({ id, title, savedIn, unsaved }) => ({
             value: id,
             label: title,
-            unsaved: unsaved ? { label: 'Unsaved changes' } : undefined,
+            unsaved: unsaved ? { label: labels.unsaved } : undefined,
             close: {
-              label: `Close ${title}`,
+              label: labels.close(title),
               onClick: () => closeDocument(id),
               confirm:
                 unsaved && savedIn !== undefined
                   ? {
-                      title: `${title} has unsaved changes`,
-                      body: 'Closing the tab loses them unless you save first.',
-                      cancel: 'Cancel',
-                      discard: 'Discard',
+                      title: labels.closeConfirmTitle(title),
+                      body: labels.closeConfirmBody,
+                      cancel: labels.closeConfirmCancel,
+                      discard: labels.closeConfirmDiscard,
                       save: {
-                        label: 'Save and close',
+                        label: labels.closeConfirmSave,
                         onClick: () => {
                           void saveDocument(id, { name: title, collectionId: savedIn }).then(
                             saved => {
@@ -114,7 +136,7 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
                   : undefined,
             },
             rename: {
-              label: 'Tab name',
+              label: labels.rename,
               value: title,
               onRename: (name: string) => renameDocument(id, name),
             },
@@ -123,9 +145,9 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
             ? [
                 {
                   value: ENVIRONMENT_TAB,
-                  label: 'Env variables',
+                  label: labels.envVariables,
                   close: {
-                    label: 'Close Env variables',
+                    label: labels.closeEnvVariables,
                     onClick: () => setEnvironmentOpen(false),
                   },
                 },
@@ -135,9 +157,9 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
             ? [
                 {
                   value: PREFLIGHT_TAB,
-                  label: 'Preflight script',
+                  label: labels.preflight,
                   close: {
-                    label: 'Close Preflight script',
+                    label: labels.closePreflight,
                     onClick: () => setPreflightOpen(false),
                   },
                 },
@@ -148,7 +170,7 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
         picker={
           pane.compose
             ? {
-                label: 'Operations',
+                label: labels.picker,
                 open: picking,
                 onOpenChange: setPicking,
                 content: (
@@ -159,9 +181,9 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
               }
             : undefined
         }
-        add={{ label: 'New operation', onClick: openDocument }}
+        add={{ label: labels.newOperation, onClick: openDocument }}
         all={{
-          label: 'All operations',
+          label: labels.allOperations,
           items: titled.map(({ id, title }) => ({
             label: title,
             selected: id === activeId,
@@ -176,10 +198,10 @@ export const DocumentGroup = (pane: DocumentGroupProps) => {
           <PreflightEditor />
         ) : activeId === undefined ? (
           <div className={documentGroupStyles.empty}>
-            <div className={documentGroupStyles.emptyTitle}>No operation open</div>
-            <div className={documentGroupStyles.emptyBody}>Start a new one.</div>
+            <div className={documentGroupStyles.emptyTitle}>{labels.emptyTitle}</div>
+            <div className={documentGroupStyles.emptyBody}>{labels.emptyBody}</div>
             <Button variant="soft" size="sm" onClick={openDocument}>
-              New operation
+              {labels.newOperation}
             </Button>
           </div>
         ) : (

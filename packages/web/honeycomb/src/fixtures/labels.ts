@@ -574,16 +574,7 @@ export const orgDashboardText = {
 
 export const sheetLabels = { close: 'Close', closeKey: 'esc' };
 
-export const runSheetLabels = {
-  ...sheetLabels,
-  run: 'Run',
-  stop: 'Stop',
-  openInLab: 'Open in Lab',
-  empty: 'Run the operation to see its response.',
-  waiting: 'Waiting for a response…',
-  variables: 'Variables',
-  response: 'Response',
-};
+export const runSheetLabels = { ...sheetLabels, openInLab: 'Open in Lab' };
 
 export const pageFocusLabels = { logo: 'Hive' };
 

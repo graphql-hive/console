@@ -8,11 +8,13 @@ import { vars } from '../../../theme';
 import { codeEditorTheme } from '../sdl-shared/code-editor-theme';
 import { diagnostics, recheck, type Report } from '../sdl-shared/diagnostics';
 import { createJsonCheck, type JsonSchema } from './diagnose-json';
+import { defaultJsonEditorLabels, type JsonEditorLabels } from './json-editor.labels';
 
 export type UseJsonEditorExtensionsParams = {
   schema?: JsonSchema | boolean;
   label?: string;
   onDiagnostics?: Report;
+  labels: JsonEditorLabels;
 };
 
 // Other languages here color property names as text.
@@ -27,6 +29,7 @@ class Handlers {
   view: EditorView | null = null;
   check = createJsonCheck();
   schemaText: string | undefined;
+  labels: JsonEditorLabels = defaultJsonEditorLabels;
   label?: string;
   onDiagnostics?: Report;
 
@@ -35,12 +38,15 @@ class Handlers {
     this.onDiagnostics = onDiagnostics;
   }
 
-  /** Returns whether the schema is a different one, by content. */
-  setSchema(schema: JsonSchema | boolean | undefined) {
+  /** Returns whether the schema is a different one, by content, or the words changed. */
+  setSchema(schema: JsonSchema | boolean | undefined, labels: JsonEditorLabels) {
     const text = JSON.stringify(schema);
-    if (text === this.schemaText) return false;
+    const keys = Object.keys(labels) as (keyof JsonEditorLabels)[];
+    const sameLabels = keys.every(key => labels[key] === this.labels[key]);
+    if (text === this.schemaText && sameLabels) return false;
     this.schemaText = text;
-    this.check = createJsonCheck(schema);
+    this.labels = labels;
+    this.check = createJsonCheck(schema, labels);
     return true;
   }
 }
@@ -48,7 +54,7 @@ class Handlers {
 const createHandlers = (params: UseJsonEditorExtensionsParams) => {
   const handlers = new Handlers();
   handlers.update(params);
-  handlers.setSchema(params.schema);
+  handlers.setSchema(params.schema, params.labels);
 
   const extensions: Extension = [
     json(),
@@ -79,7 +85,7 @@ const createHandlers = (params: UseJsonEditorExtensionsParams) => {
 export const useJsonEditorExtensions = (params: UseJsonEditorExtensionsParams): Extension => {
   // eslint-disable-next-line react/hook-use-state
   const [{ handlers, extensions }] = useState(() => createHandlers(params));
-  const { schema } = params;
+  const { schema, labels } = params;
 
   useEffect(() => {
     handlers.update(params);
@@ -87,9 +93,9 @@ export const useJsonEditorExtensions = (params: UseJsonEditorExtensionsParams): 
 
   // By content, so a schema written inline does not recheck on every render.
   useEffect(() => {
-    if (!handlers.setSchema(schema)) return;
+    if (!handlers.setSchema(schema, labels)) return;
     handlers.view?.dispatch({ effects: recheck.of(null) });
-  }, [handlers, schema]);
+  }, [handlers, schema, labels]);
 
   return extensions;
 };

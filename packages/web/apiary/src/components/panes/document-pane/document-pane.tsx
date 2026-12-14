@@ -16,6 +16,7 @@ import { formatToken } from '../../../keyboard/format';
 import { isApplePlatform } from '../../../keyboard/platform';
 import { SHORTCUTS } from '../../../keyboard/shortcuts';
 import { useShortcut } from '../../../keyboard/use-shortcut';
+import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { isUnsaved, LOCAL_ENDPOINT, parseVariables } from '../../../store';
@@ -31,6 +32,7 @@ import { isNested, operationVariables } from '../../bricks/variables-form/variab
 import { VariablesForm } from '../../bricks/variables-form/variables-form';
 import { useCopy } from '../copy-text';
 import { curlCommand } from './curl-command';
+import type { DocumentPaneLabels } from './document-pane.labels';
 import { SaveControl, SaveForm, useSaveDocument } from './save-control';
 import { documentPaneStyles } from './document-pane.css';
 
@@ -45,11 +47,13 @@ const Panel = ({
   onRun,
   runKeys,
   wide = false,
+  labels,
   children,
 }: {
   onRun: () => void;
   runKeys: readonly string[];
   wide?: boolean;
+  labels: DocumentPaneLabels;
   children: ReactNode;
 }) => (
   // eslint-disable-next-line jsx-a11y/no-static-element-interactions
@@ -65,8 +69,8 @@ const Panel = ({
     {children}
     <MenuFooter
       density="dense"
-      hints={[{ keys: ['esc'], label: 'close' }]}
-      endHint={{ keys: runKeys, label: 'run, stays open' }}
+      hints={[{ keys: ['esc'], label: labels.hintClose }]}
+      endHint={{ keys: runKeys, label: labels.hintRun }}
     />
   </div>
 );
@@ -74,7 +78,7 @@ const Panel = ({
 const PREVIEW_ROWS = 6;
 
 // What a closed chip holds, as rows for its tooltip. Nothing when it holds nothing.
-const preview = (rows: string[][]) =>
+const preview = (rows: string[][], labels: DocumentPaneLabels) =>
   rows.length === 0 ? undefined : (
     <span className={documentPaneStyles.preview}>
       {rows.slice(0, PREVIEW_ROWS).map(([name, value]) => (
@@ -85,7 +89,9 @@ const preview = (rows: string[][]) =>
           )}
         </span>
       ))}
-      {rows.length > PREVIEW_ROWS ? <span>and {rows.length - PREVIEW_ROWS} more</span> : null}
+      {rows.length > PREVIEW_ROWS ? (
+        <span>{labels.previewMore(rows.length - PREVIEW_ROWS)}</span>
+      ) : null}
     </span>
   );
 
@@ -97,6 +103,8 @@ export type DocumentPaneProps = {
   compose?: boolean;
   /** Compose: what to say when there is no schema, in the host's words. */
   noSchema?: { title: string; body: string; link?: LinkAction };
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<DocumentPaneLabels>;
 };
 
 /**
@@ -105,29 +113,50 @@ export type DocumentPaneProps = {
  * Variables and headers open from their chips, which show how many are set. Save, the note under
  * the controls and what Compose says about each field come from the host's `data`.
  */
-export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) => {
+export const DocumentPane = ({ compose = false, noSchema, labels: own }: DocumentPaneProps) => {
+  const labels = useLabels('documentPane', own);
   const { save, permissions, annotations, tags } = useAppStore.use.data();
   const note = permissions?.note;
-  const schema = useAppStore.use.schema();
-  const schemaStatus = useAppStore.use.schemaStatus();
-  const documentId = useAppStore.use.activeDocumentId();
+  const {
+    schema,
+    schemaStatus,
+    activeDocumentId: documentId,
+    query,
+    variables,
+    savedCopy,
+    headers,
+    endpoint,
+    operationName,
+    pendingSelection,
+    setQuery,
+    setOperationName,
+    setCursor,
+    toggleField,
+    execute,
+    cancel,
+    status,
+  } = useAppStore.pick(
+    'schema',
+    'schemaStatus',
+    'activeDocumentId',
+    'query',
+    'variables',
+    'savedCopy',
+    'headers',
+    'endpoint',
+    'operationName',
+    'pendingSelection',
+    'setQuery',
+    'setOperationName',
+    'setCursor',
+    'toggleField',
+    'execute',
+    'cancel',
+    'status',
+  );
   const documentTitle = useAppStore.use
     .documents()
     .find(document => document.id === documentId)?.title;
-  const query = useAppStore.use.query();
-  const variables = useAppStore.use.variables();
-  const savedCopy = useAppStore.use.savedCopy();
-  const headers = useAppStore.use.headers();
-  const endpoint = useAppStore.use.endpoint();
-  const operationName = useAppStore.use.operationName();
-  const pendingSelection = useAppStore.use.pendingSelection();
-  const setQuery = useAppStore.use.setQuery();
-  const setOperationName = useAppStore.use.setOperationName();
-  const setCursor = useAppStore.use.setCursor();
-  const toggleField = useAppStore.use.toggleField();
-  const execute = useAppStore.use.execute();
-  const cancel = useAppStore.use.cancel();
-  const status = useAppStore.use.status();
 
   const instanceAttr = useInstanceAttr();
   const operation = useOperationExtensions({
@@ -212,18 +241,16 @@ export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) =
     declared.ok && declared.variables.some(variable => isNested(variable.shape));
 
   const rootOptions: SegmentedControlOption[] = [];
-  if (schema?.getQueryType()) rootOptions.push({ value: 'query', label: 'Query' });
-  if (schema?.getMutationType()) rootOptions.push({ value: 'mutation', label: 'Mutation' });
+  if (schema?.getQueryType()) rootOptions.push({ value: 'query', label: labels.query });
+  if (schema?.getMutationType()) rootOptions.push({ value: 'mutation', label: labels.mutation });
   if (schema?.getSubscriptionType()) {
-    rootOptions.push({ value: 'subscription', label: 'Subscription' });
+    rootOptions.push({ value: 'subscription', label: labels.subscription });
   }
   useShortcut('document.run', run);
 
-  // eslint-disable-next-line react/hook-use-state
-  const [runKeys] = useState(() => {
-    const mac = isApplePlatform();
-    return SHORTCUTS['document.run'].combo.map(token => formatToken(token, mac));
-  });
+  const keyLabels = useLabels('shortcuts');
+  const [mac] = useState(isApplePlatform);
+  const runKeys = SHORTCUTS['document.run'].combo.map(token => formatToken(token, mac, keyLabels));
 
   // In a narrow pane the run button drops the operation's name and its keys, so the row still fits.
   const container = useRef<HTMLDivElement>(null);
@@ -248,7 +275,7 @@ export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) =
   const changed = isUnsaved({ query, variables, savedCopy });
   const saveInMore = save !== undefined && savedIn !== undefined && narrow;
   const [moreOpen, setMoreOpen] = useState(false);
-  const saveDocument = useSaveDocument(save);
+  const saveDocument = useSaveDocument(save, own);
   const [saving, setSaving] = useState(false);
   const saveTo = (to: { name: string; collectionId: string }) => {
     if (documentId === undefined) return;
@@ -265,7 +292,7 @@ export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) =
         variables: parsed.ok ? parsed.value : undefined,
         operationName,
       }),
-      'Copied as cURL',
+      labels.copiedCurl,
     );
 
   return (
@@ -275,7 +302,7 @@ export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) =
           <FilterChip
             surface="inset"
             chip={{
-              name: 'Variables',
+              name: labels.variables,
               icon: 'brackets-curly',
               value: variableCount,
               preview: preview(
@@ -283,13 +310,14 @@ export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) =
                   '$' + name,
                   JSON.stringify(value),
                 ]),
+                labels,
               ),
               panel: {
                 kind: 'menu',
                 open: variablesOpen,
                 onOpenChange: setVariablesOpen,
                 content: (
-                  <Panel onRun={run} runKeys={runKeys} wide={nestedVariables}>
+                  <Panel onRun={run} runKeys={runKeys} wide={nestedVariables} labels={labels}>
                     <VariablesForm focus={focusVariable} />
                   </Panel>
                 ),
@@ -301,15 +329,18 @@ export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) =
           <FilterChip
             surface="inset"
             chip={{
-              name: 'Headers',
+              name: labels.headers,
               icon: 'list-dashes',
               value: Object.keys(headers).length,
               // Names only: a header's value is often a secret.
-              preview: preview(Object.keys(headers).map(name => [name])),
+              preview: preview(
+                Object.keys(headers).map(name => [name]),
+                labels,
+              ),
               panel: {
                 kind: 'menu',
                 content: (
-                  <Panel onRun={run} runKeys={runKeys}>
+                  <Panel onRun={run} runKeys={runKeys} labels={labels}>
                     <HeadersEditor />
                   </Panel>
                 ),
@@ -325,7 +356,7 @@ export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) =
         {composing ? (
           <label className={documentPaneStyles.unusedFields}>
             <Toggle checked={unusedFields} onCheckedChange={setUnusedFields} />
-            Unused
+            {labels.unusedFields}
           </label>
         ) : null}
         <div className={documentPaneStyles.actions}>
@@ -333,17 +364,19 @@ export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) =
             align="end"
             open={moreOpen}
             onOpenChange={setMoreOpen}
-            trigger={<Button iconOnly variant="ghost" size="sm" icon="dots-three" label="More" />}
+            trigger={
+              <Button iconOnly variant="ghost" size="sm" icon="dots-three" label={labels.more} />
+            }
             items={[
               saveInMore && {
-                label: 'Save',
+                label: labels.save,
                 disabled: !changed,
                 onSelect: () => saveTo({ name: documentName, collectionId: savedIn }),
               },
               save !== undefined &&
                 savedIn === undefined && {
                   type: 'panel',
-                  label: 'Save to collection',
+                  label: labels.saveToCollection,
                   disabled: saving,
                   content: (
                     <SaveForm
@@ -354,13 +387,14 @@ export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) =
                         saveTo(to);
                       }}
                       onCancel={() => setMoreOpen(false)}
+                      labels={labels}
                     />
                   ),
                 },
               {
-                label: 'Copy as cURL',
+                label: labels.copyCurl,
                 // The in-process endpoint is not an address curl could reach.
-                subtitle: local ? 'Needs an endpoint address' : undefined,
+                subtitle: local ? labels.copyCurlNeedsEndpoint : undefined,
                 disabled: local,
                 onSelect: copyCurl,
               },
@@ -370,21 +404,22 @@ export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) =
             <SaveControl
               disabled={!changed || saving}
               onSave={() => saveTo({ name: documentName, collectionId: savedIn })}
+              labels={labels}
             />
           ) : null}
           {running ? (
             <Button variant="secondary" size="sm" onClick={cancel}>
-              Stop
+              {labels.stop}
             </Button>
           ) : (
             <Button
               variant="primary"
               size="sm"
               shortcut={narrow ? undefined : runKeys}
-              aria-label={operationName ? `Run ${operationName}` : undefined}
+              aria-label={operationName ? labels.runOperation(operationName) : undefined}
               onClick={run}
             >
-              {operationName && !narrow ? `Run ${operationName}` : 'Run'}
+              {operationName && !narrow ? labels.runOperation(operationName) : labels.run}
             </Button>
           )}
         </div>
@@ -394,7 +429,7 @@ export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) =
         <div className={documentPaneStyles.operationType}>
           <SegmentedControl
             size="sm"
-            aria-label="Operation type"
+            aria-label={labels.operationType}
             options={rootOptions}
             value={emptyRoot}
             onValueChange={value => setEmptyRoot(value as RootOperation)}
@@ -405,7 +440,7 @@ export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) =
         schemaStatus === 'connecting' ? (
           <div
             role="status"
-            aria-label="Loading the schema"
+            aria-label={labels.loadingSchema}
             className={documentPaneStyles.skeleton}
           >
             {SKELETON_BARS.map(bar => (
@@ -415,11 +450,10 @@ export const DocumentPane = ({ compose = false, noSchema }: DocumentPaneProps) =
         ) : (
           <div className={documentPaneStyles.message}>
             <div className={documentPaneStyles.messageTitle}>
-              {noSchema?.title ?? 'No schema yet.'}
+              {noSchema?.title ?? labels.noSchemaTitle}
             </div>
             <div className={documentPaneStyles.messageBody}>
-              {noSchema?.body ??
-                'Compose lists the fields of the schema to tick. Once a schema is loaded, its fields show up here.'}
+              {noSchema?.body ?? labels.noSchemaBody}
             </div>
             {noSchema?.link ? <ActionLink kind="external" action={noSchema.link} /> : null}
           </div>

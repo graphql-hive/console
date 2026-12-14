@@ -29,15 +29,18 @@ pnpm exec vitest run packages/web/apiary
   `DocumentGroup`, `ResponsePane`, `SchemaTree`, `OperationsList`. Assemblies build on them:
   `Workspace`, then `Lab`.
 
-A runner is an assembly too. Honeycomb's Run sheet and Try this field are made from Apiary pieces in
-a provider of their own, with the store doing the running.
+Runners are assemblies too. `Runner` is Run, the operation, its variables and the response or the
+events; `RunResult` is what a one-click Run shows under its button and runs itself with `autoRun`.
+Honeycomb's RunSheet and RunResultPopover place them in a Sheet and a Popover, each in a provider of
+its own seeded with `defaults.query`, so the store does the running.
 
 ## All logic lives in the store
 
 Running and cancelling, transports, subscriptions, the preflight script, introspection, open
 documents, recent runs and what is kept between visits all live in the store
 (`src/store/store/create-apiary-store.ts`, one slice per concern under `src/store/slices`).
-Components read it with `useAppStore.use.<key>()` and call its actions. A component keeps only state
+Components read it in one call, `const { query, setQuery } = useAppStore.pick('query', 'setQuery')`,
+or `useAppStore.use.<key>()` for a single key, and call its actions. A component keeps only state
 about its own look, such as a menu being open or a hover.
 
 ## The provider
@@ -51,6 +54,7 @@ behaves:
   defaults={{ query, variables, documents, run, view, preflightScript, preflightEnabled, environment }}
   data={{ annotations, tags, collections, save, preflight, queryPlan, permissions }}
   setup={{ autoConnect, transport, fetch, persist, storage, storageKey, documentsStorageKey }}
+  labels={{ runner: { run: 'Send' } }}
   notify={toast}
 >
 ```
@@ -61,6 +65,7 @@ behaves:
 | `defaults`   | Where Apiary starts                               | Once. Later changes are ignored    |
 | `data`       | What the host knows about the API being worked on | At the start, then on every change |
 | `setup`      | How the store is wired                            | Once                               |
+| `labels`     | Strings over Apiary's English, by section         | At the start, then on every change |
 
 - **`defaults` never overwrite a person's edits.** A value the person has stored, such as Preflight
   being off, wins over a default.
@@ -92,6 +97,16 @@ same shape as props. One value and one tag per field; the host writes the text.
 
 Apiary has default English for everything it says, and every string can be overridden. A host gives
 the strings it wants to change, and the rest stay as they are.
+
+- Each section's strings live beside it in `<brick>.labels.ts`: an `XLabels` type and
+  `defaultXLabels`. `src/labels/labels.ts` lists the sections.
+- The provider's `labels` change strings everywhere, by section. A component's `labels` prop changes
+  them for that placement only, over the provider's.
+- A component reads its strings with `useLabels('<section>', labels)`. It works with no provider.
+- A string with a value in it is a function:
+  ``eventsReceived: count => `Events · ${count} received` ``.
+- Code that is not a component takes the strings it shows as arguments.
+- Names from GraphQL itself (type kinds, `... on X`, JSON paths) and units stay as they are.
 
 ## Components
 

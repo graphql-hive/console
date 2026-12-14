@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Input, Select } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
 import { useApiaryStore } from '../../../state';
 import { useNotify } from '../../../state/notify-context';
 import { scope } from '../../../theme/scope';
+import type { DocumentPaneLabels } from './document-pane.labels';
 import { documentPaneStyles as styles } from './document-pane.css';
 
 /**
@@ -33,9 +35,13 @@ type SaveTo = { name: string; collectionId: string };
  * Hands an open document to the host to save and, once the host has it, records what was saved
  * with the document. Resolves to whether it was saved.
  */
-export const useSaveDocument = (save: DocumentSave | undefined) => {
+export const useSaveDocument = (
+  save: DocumentSave | undefined,
+  own?: Partial<DocumentPaneLabels>,
+) => {
   const store = useApiaryStore();
   const notify = useNotify();
+  const labels = useLabels('documentPane', own);
   return async (id: string, to: SaveTo): Promise<boolean> => {
     const state = store.getState();
     const document =
@@ -59,7 +65,7 @@ export const useSaveDocument = (save: DocumentSave | undefined) => {
       });
       return true;
     } catch {
-      notify({ tone: 'danger', title: `Could not save ${to.name}.` });
+      notify({ tone: 'danger', title: labels.saveFailed(to.name) });
       return false;
     }
   };
@@ -69,12 +75,13 @@ type SaveControlProps = {
   /** Nothing has changed since the last save, or a save is with the host. */
   disabled: boolean;
   onSave: () => void;
+  labels: DocumentPaneLabels;
 };
 
 /** Save for a document that is already in a collection. A new one is saved from More, with SaveForm. */
-export const SaveControl = ({ disabled, onSave }: SaveControlProps) => (
+export const SaveControl = ({ disabled, onSave, labels }: SaveControlProps) => (
   <Button variant="secondary" size="sm" disabled={disabled} onClick={onSave}>
-    Save
+    {labels.save}
   </Button>
 );
 
@@ -84,10 +91,11 @@ type SaveFormProps = {
   name: string;
   onSave: (to: SaveTo) => void;
   onCancel: () => void;
+  labels: DocumentPaneLabels;
 };
 
 /** Asks for a name and a collection for a document that is not saved yet. Opens from More. */
-export const SaveForm = ({ save, name, onSave, onCancel }: SaveFormProps) => {
+export const SaveForm = ({ save, name, onSave, onCancel, labels }: SaveFormProps) => {
   const [typed, setTyped] = useState<string>();
   const [picked, setPicked] = useState<string>();
 
@@ -106,29 +114,29 @@ export const SaveForm = ({ save, name, onSave, onCancel }: SaveFormProps) => {
     <div {...scope}>
       <form className={styles.saveForm} onSubmit={submit}>
         <label className={styles.saveField}>
-          <span className={styles.saveLabel}>Name</span>
+          <span className={styles.saveLabel}>{labels.saveName}</span>
           <Input value={value} onChange={event => setTyped(event.currentTarget.value)} />
         </label>
         <div className={styles.saveField}>
-          <span className={styles.saveLabel}>Collection</span>
+          <span className={styles.saveLabel}>{labels.saveCollection}</span>
           {collection ? (
             <Select
-              aria-label="Collection"
+              aria-label={labels.saveCollection}
               value={collection.id}
               onValueChange={setPicked}
               options={save.collections.map(entry => ({ value: entry.id, label: entry.name }))}
             />
           ) : (
-            <span className={styles.saveNote}>There are no collections yet.</span>
+            <span className={styles.saveNote}>{labels.saveNoCollections}</span>
           )}
           {save.note ? <span className={styles.saveNote}>{save.note}</span> : null}
         </div>
         <div className={styles.saveActions}>
           <Button variant="ghost" size="sm" type="button" onClick={onCancel}>
-            Cancel
+            {labels.saveCancel}
           </Button>
           <Button variant="primary" size="sm" type="submit" disabled={!ready}>
-            Save
+            {labels.save}
           </Button>
         </div>
       </form>

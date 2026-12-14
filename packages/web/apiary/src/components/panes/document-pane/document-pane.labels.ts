@@ -1,0 +1,67 @@
+export type DocumentPaneLabels = {
+  /** Key hint in the footer of the Variables and Headers popovers. */
+  hintClose: string;
+  /** Key hint for running from inside the Variables and Headers popovers. */
+  hintRun: string;
+  /** The last line of a chip's preview, given how many rows are left out. */
+  previewMore: (count: number) => string;
+  variables: string;
+  headers: string;
+  /** Beside the switch that lists the fields a selection leaves out, in Compose. */
+  unusedFields: string;
+  more: string;
+  save: string;
+  saveToCollection: string;
+  copyCurl: string;
+  /** Under Copy as cURL when operations run in the browser. */
+  copyCurlNeedsEndpoint: string;
+  copiedCurl: string;
+  stop: string;
+  run: string;
+  runOperation: (name: string) => string;
+  /** The switch of root operation for an empty document in Compose. */
+  operationType: string;
+  query: string;
+  mutation: string;
+  subscription: string;
+  loadingSchema: string;
+  noSchemaTitle: string;
+  noSchemaBody: string;
+  /** A toast when the host fails to save, given the document's name. */
+  saveFailed: (name: string) => string;
+  saveName: string;
+  saveCollection: string;
+  saveNoCollections: string;
+  saveCancel: string;
+};
+
+export const defaultDocumentPaneLabels: DocumentPaneLabels = {
+  hintClose: 'close',
+  hintRun: 'run, stays open',
+  previewMore: count => `and ${count} more`,
+  variables: 'Variables',
+  headers: 'Headers',
+  unusedFields: 'Unused',
+  more: 'More',
+  save: 'Save',
+  saveToCollection: 'Save to collection',
+  copyCurl: 'Copy as cURL',
+  copyCurlNeedsEndpoint: 'Needs an endpoint address',
+  copiedCurl: 'Copied as cURL',
+  stop: 'Stop',
+  run: 'Run',
+  runOperation: name => `Run ${name}`,
+  operationType: 'Operation type',
+  query: 'Query',
+  mutation: 'Mutation',
+  subscription: 'Subscription',
+  loadingSchema: 'Loading the schema',
+  noSchemaTitle: 'No schema yet.',
+  noSchemaBody:
+    'Compose lists the fields of the schema to tick. Once a schema is loaded, its fields show up here.',
+  saveFailed: name => `Could not save ${name}.`,
+  saveName: 'Name',
+  saveCollection: 'Collection',
+  saveNoCollections: 'There are no collections yet.',
+  saveCancel: 'Cancel',
+};

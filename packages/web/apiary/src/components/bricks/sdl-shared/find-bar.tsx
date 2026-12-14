@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { setSearchQuery } from '@codemirror/search';
 import { EditorView } from '@codemirror/view';
 import { Button, Icon } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
 import { findMatches, queryFor, type FindStore } from './find';
+import type { SdlLabels } from './sdl.labels';
 import { findBarStyles as styles } from './find-bar.css';
 
 // Above this many characters, counting waits for a pause in typing.
@@ -100,6 +102,8 @@ export type FindBarProps = {
   withColumn: boolean;
   collapsed?: boolean;
   onToggleColumn?: () => void;
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<SdlLabels>;
 };
 
 /**
@@ -111,12 +115,15 @@ export const FindBar = ({
   view,
   store,
   label,
-  placeholder = 'Search this schema',
+  placeholder,
   autoFocus = false,
   withColumn,
   collapsed = false,
   onToggleColumn,
+  labels: own,
 }: FindBarProps) => {
+  const labels = useLabels('sdl', own);
+  const name = placeholder ?? labels.search;
   const { query, from, to, doc } = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const [result, setResult] = useState<{
     query: string;
@@ -152,10 +159,10 @@ export const FindBar = ({
   const count = !matches
     ? ''
     : total === 0
-      ? 'No matches'
+      ? labels.noMatches
       : current === -1
-        ? `${total} matches`
-        : `${current + 1} of ${total}`;
+        ? labels.matches(total)
+        : labels.matchPosition(current + 1, total);
 
   const setQuery = (text: string) => view.dispatch({ effects: setSearchQuery.of(queryFor(text)) });
 
@@ -188,8 +195,8 @@ export const FindBar = ({
           type="text"
           autoComplete="off"
           spellCheck={false}
-          placeholder={placeholder}
-          aria-label={placeholder}
+          placeholder={name}
+          aria-label={name}
           // eslint-disable-next-line jsx-a11y/no-autofocus
           autoFocus={autoFocus}
           value={query}
@@ -206,7 +213,7 @@ export const FindBar = ({
               variant="ghost"
               size="xs"
               icon="x"
-              label="Clear search"
+              label={labels.clearSearch}
               onClick={() => setQuery('')}
             />
           </>
@@ -219,7 +226,7 @@ export const FindBar = ({
             variant="ghost"
             size="xs"
             icon="caret-left"
-            label="Previous match"
+            label={labels.previousMatch}
             disabled={total === 0}
             onClick={() => step(-1)}
           />
@@ -228,7 +235,7 @@ export const FindBar = ({
             variant="ghost"
             size="xs"
             icon="caret-right"
-            label="Next match"
+            label={labels.nextMatch}
             disabled={total === 0}
             onClick={() => step(1)}
           />
@@ -251,11 +258,7 @@ export const FindBar = ({
               variant="ghost"
               size="xs"
               icon={collapsed ? 'caret-left' : 'caret-right'}
-              label={
-                collapsed
-                  ? `Show ${label ?? 'annotation'} column`
-                  : `Hide ${label ?? 'annotation'} column`
-              }
+              label={collapsed ? labels.showColumn(label) : labels.hideColumn(label)}
               onClick={onToggleColumn}
             />
           )}

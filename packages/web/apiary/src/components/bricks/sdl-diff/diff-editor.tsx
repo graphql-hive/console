@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ViewPlugin, type EditorView } from '@codemirror/view';
 import { Editor } from '../editor/editor';
@@ -7,14 +7,16 @@ import { definitionClick } from '../sdl-shared/go-to-definition';
 import type { RenderHover } from '../sdl-shared/hover-card';
 import type { SdlRow } from '../sdl-shared/sdl-rows';
 import { sdlTheme } from '../sdl-shared/sdl-theme';
+import type { SdlLabels } from '../sdl-shared/sdl.labels';
 import type { TypeHref } from '../sdl-shared/type-links';
 import { useSdlExtensions } from '../sdl-shared/use-sdl-extensions';
 import { diffDetailsExtension, setDetails } from './codemirror/diff-details';
-import { diffFolds } from './codemirror/diff-folds';
+import { diffFolds, foldLabels } from './codemirror/diff-folds';
 import { diffRows } from './codemirror/diff-rows';
 import { diffTheme } from './codemirror/diff-theme';
 import type { DiffDetails } from './compare/diff-details';
 import type { DiffView } from './compare/run-comparison';
+import type { SdlDiffLabels } from './sdl-diff.labels';
 
 const createBase = ({ rows, folds, lines }: DiffView) => {
   const handle: { view: EditorView | null } = { view: null };
@@ -43,10 +45,20 @@ export type DiffEditorProps = {
   onSelect?: (row: SdlRow) => void;
   typeHref?: TypeHref;
   renderHover?: RenderHover;
+  labels: SdlDiffLabels;
+  sdlLabels: SdlLabels;
 };
 
 /** One diff in an editor. Mount another for the next diff. */
-export const DiffEditor = ({ diff, details, onSelect, typeHref, renderHover }: DiffEditorProps) => {
+export const DiffEditor = ({
+  diff,
+  details,
+  onSelect,
+  typeHref,
+  renderHover,
+  labels,
+  sdlLabels,
+}: DiffEditorProps) => {
   // eslint-disable-next-line react/hook-use-state
   const [{ handle, extensions: base }] = useState(() => createBase(diff));
 
@@ -60,13 +72,23 @@ export const DiffEditor = ({ diff, details, onSelect, typeHref, renderHover }: D
     typeHref,
     renderHover,
   });
+  const { unchangedLines, showLines } = labels;
+  const editorExtensions = useMemo(
+    () => [extensions, foldLabels.of({ unchangedLines, showLines })],
+    [extensions, unchangedLines, showLines],
+  );
 
   return (
     <>
-      <Editor value={diff.text} readOnly extensions={extensions} />
+      <Editor value={diff.text} readOnly extensions={editorExtensions} />
       {findPanel &&
         createPortal(
-          <FindBar view={findPanel.view} store={findPanel.store} withColumn={false} />,
+          <FindBar
+            view={findPanel.view}
+            store={findPanel.store}
+            withColumn={false}
+            labels={sdlLabels}
+          />,
           findPanel.dom,
         )}
       {card &&

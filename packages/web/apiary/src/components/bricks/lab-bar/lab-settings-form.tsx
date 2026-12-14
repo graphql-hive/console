@@ -2,30 +2,33 @@ import { useState, type FormEvent } from 'react';
 import { Button, Input, Select, SettingRow } from '@graphql-hive/honeycomb-primitives';
 import { useAppStore } from '../../../state';
 import type { RequestSettings } from '../../../store';
+import type { LabBarLabels } from './lab-bar.labels';
 import { labBarStyles as styles } from './lab-bar.css';
-
-const CREDENTIALS = [
-  { value: 'same-origin', label: 'Same-origin' },
-  { value: 'include', label: 'Include' },
-  { value: 'omit', label: 'Omit' },
-];
-
-const PROTOCOLS = [
-  { value: 'sse', label: 'Server-sent events' },
-  { value: 'ws', label: 'WebSocket' },
-  { value: 'legacy-ws', label: 'Legacy WebSocket' },
-];
 
 /**
  * Lab settings: the request options a person keeps for themselves, in this browser. Nothing
  * changes until Save.
  */
-export const LabSettingsForm = ({ onClose }: { onClose: () => void }) => {
-  const credentials = useAppStore.use.credentials();
-  const timeoutSeconds = useAppStore.use.timeoutSeconds();
-  const useGetForQueries = useAppStore.use.useGetForQueries();
-  const subscriptionProtocol = useAppStore.use.subscriptionProtocol();
-  const save = useAppStore.use.setRequestSettings();
+export const LabSettingsForm = ({
+  onClose,
+  labels,
+}: {
+  onClose: () => void;
+  labels: LabBarLabels;
+}) => {
+  const {
+    credentials,
+    timeoutSeconds,
+    useGetForQueries,
+    subscriptionProtocol,
+    setRequestSettings: save,
+  } = useAppStore.pick(
+    'credentials',
+    'timeoutSeconds',
+    'useGetForQueries',
+    'subscriptionProtocol',
+    'setRequestSettings',
+  );
 
   const [draft, setDraft] = useState<RequestSettings>({
     credentials,
@@ -47,45 +50,51 @@ export const LabSettingsForm = ({ onClose }: { onClose: () => void }) => {
   return (
     <form className={styles.settings} onSubmit={submit}>
       <div className={styles.settingsHead}>
-        <div className={styles.settingsTitle}>Lab settings</div>
-        <div className={styles.settingsNote}>Kept in this browser.</div>
+        <div className={styles.settingsTitle}>{labels.settings}</div>
+        <div className={styles.settingsNote}>{labels.settingsNote}</div>
       </div>
       <div className={styles.settingsField}>
-        <span className={styles.settingsLabel}>Credentials</span>
+        <span className={styles.settingsLabel}>{labels.credentials}</span>
         <Select
-          aria-label="Credentials"
+          aria-label={labels.credentials}
           value={draft.credentials}
-          options={CREDENTIALS}
+          options={[
+            { value: 'same-origin', label: labels.credentialsSameOrigin },
+            { value: 'include', label: labels.credentialsInclude },
+            { value: 'omit', label: labels.credentialsOmit },
+          ]}
           onValueChange={value =>
             setDraft({ ...draft, credentials: value as RequestSettings['credentials'] })
           }
         />
-        <span className={styles.settingsNote}>Whether cookies are sent with each request.</span>
+        <span className={styles.settingsNote}>{labels.credentialsNote}</span>
       </div>
       <label className={styles.settingsField}>
-        <span className={styles.settingsLabel}>Timeout, in seconds</span>
+        <span className={styles.settingsLabel}>{labels.timeout}</span>
         <Input
           inputMode="numeric"
           value={timeout}
           invalid={!timeoutValid}
           onChange={event => setTimeoutText(event.currentTarget.value)}
         />
-        <span className={styles.settingsNote}>
-          How long a query or mutation may take. 0 is no limit.
-        </span>
+        <span className={styles.settingsNote}>{labels.timeoutNote}</span>
       </label>
       <SettingRow
-        title="Use GET for queries"
-        description="Mutations always use POST."
+        title={labels.useGet}
+        description={labels.useGetNote}
         checked={draft.useGetForQueries}
         onCheckedChange={checked => setDraft({ ...draft, useGetForQueries: checked })}
       />
       <div className={styles.settingsField}>
-        <span className={styles.settingsLabel}>Subscriptions</span>
+        <span className={styles.settingsLabel}>{labels.subscriptions}</span>
         <Select
-          aria-label="Subscriptions"
+          aria-label={labels.subscriptions}
           value={draft.subscriptionProtocol}
-          options={PROTOCOLS}
+          options={[
+            { value: 'sse', label: labels.protocolSse },
+            { value: 'ws', label: labels.protocolWs },
+            { value: 'legacy-ws', label: labels.protocolLegacyWs },
+          ]}
           onValueChange={value =>
             setDraft({
               ...draft,
@@ -93,16 +102,14 @@ export const LabSettingsForm = ({ onClose }: { onClose: () => void }) => {
             })
           }
         />
-        <span className={styles.settingsNote}>
-          Server-sent events, WebSocket, or legacy WebSocket.
-        </span>
+        <span className={styles.settingsNote}>{labels.subscriptionsNote}</span>
       </div>
       <div className={styles.settingsActions}>
         <Button variant="secondary" size="sm" type="button" onClick={onClose}>
-          Cancel
+          {labels.cancel}
         </Button>
         <Button variant="primary" size="sm" type="submit" disabled={!timeoutValid}>
-          Save
+          {labels.save}
         </Button>
       </div>
     </form>

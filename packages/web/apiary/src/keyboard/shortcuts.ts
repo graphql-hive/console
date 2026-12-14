@@ -1,3 +1,5 @@
+import { defaultShortcutsLabels as labels } from './shortcuts.labels';
+
 /**
  * `Mod` is Command on Apple platforms and Control everywhere else, matching
  * CodeMirror's convention so the editor and the rest of the app agree.
@@ -34,20 +36,20 @@ export const SHORTCUTS = {
   // CodeMirror binds Mod-Enter to a new line, so the document editor binds this ahead of it.
   'document.run': {
     combo: ['Mod', 'Enter'],
-    label: 'Run the operation',
-    group: 'Document',
+    label: labels.runOperation,
+    group: labels.documentGroup,
   },
   'schema-tree.toggle-field-types': {
     combo: ['Mod', 'Shift', 'L'],
-    label: 'Toggle return types',
-    group: 'Schema tree',
+    label: labels.toggleFieldTypes,
+    group: labels.schemaTreeGroup,
   },
   // Every mnemonic letter is spoken for: T reopens a tab, O and B are the
   // bookmark managers, I is devtools. X is arbitrary, but it is free.
   'schema-tree.toggle-insertion-mode': {
     combo: ['Mod', 'Shift', 'X'],
-    label: 'Toggle __typename insertion',
-    group: 'Schema tree',
+    label: labels.toggleInsertionMode,
+    group: labels.schemaTreeGroup,
   },
 } as const satisfies Record<string, ShortcutDefinition>;
 

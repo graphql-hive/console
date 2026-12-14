@@ -1,3 +1,5 @@
+import { defaultQueryPlanLabels, type QueryPlanLabels } from './query-plan.labels';
+
 /**
  * A query plan as a gateway sends it in `extensions.queryPlan`. It is read as it comes, with no
  * schema of its own: a kind this file does not know is drawn as a frame around whatever it holds.
@@ -68,7 +70,12 @@ const selectionText = (selections: unknown): string => {
     .join(' ');
 };
 
-const fetchOf = (node: PlanNode, id: string, path: string | undefined): PlanFetch => {
+const fetchOf = (
+  node: PlanNode,
+  id: string,
+  path: string | undefined,
+  labels: QueryPlanLabels,
+): PlanFetch => {
   const batch = node.kind === 'BatchFetch';
   const aliases =
     batch && isRecord(node.entityBatch) && Array.isArray(node.entityBatch.aliases)
@@ -81,7 +88,7 @@ const fetchOf = (node: PlanNode, id: string, path: string | undefined): PlanFetc
 
   return {
     id,
-    service: text(node.serviceName) ?? 'unknown',
+    service: text(node.serviceName) ?? labels.unknownSubgraph,
     batch,
     paths: batch ? batchPaths : path ? [path] : [],
     requires: selectionText(requires) || undefined,
@@ -97,22 +104,32 @@ const section = (
   label: string | undefined,
   node: unknown,
   id: string,
+  labels: QueryPlanLabels,
   detail?: string,
-): PlanSection => ({ label, detail, item: isNode(node) ? itemOf(node, id, undefined) : undefined });
+): PlanSection => ({
+  label,
+  detail,
+  item: isNode(node) ? itemOf(node, id, undefined, labels) : undefined,
+});
 
-const itemOf = (node: PlanNode, id: string, path: string | undefined): PlanItem => {
+const itemOf = (
+  node: PlanNode,
+  id: string,
+  path: string | undefined,
+  labels: QueryPlanLabels,
+): PlanItem => {
   const children = (nodes: unknown) =>
     (Array.isArray(nodes) ? nodes.filter(isNode) : []).map((child, index) =>
-      itemOf(child, `${id}.${index}`, undefined),
+      itemOf(child, `${id}.${index}`, undefined, labels),
     );
 
   switch (node.kind) {
     case 'Fetch':
     case 'BatchFetch':
-      return { type: 'fetch', fetch: fetchOf(node, id, path) };
+      return { type: 'fetch', fetch: fetchOf(node, id, path, labels) };
     case 'Flatten':
       return isNode(node.node)
-        ? itemOf(node.node, id, pathText(node.path))
+        ? itemOf(node.node, id, pathText(node.path), labels)
         : { type: 'sequence', items: [] };
     case 'Sequence':
       return { type: 'sequence', items: children(node.nodes) };
@@ -121,29 +138,39 @@ const itemOf = (node: PlanNode, id: string, path: string | undefined): PlanItem 
     case 'Condition':
       return {
         type: 'frame',
-        label: 'Condition',
+        label: labels.condition,
         detail: text(node.condition) ? `$${text(node.condition)}` : undefined,
         sections: [
-          ...(isNode(node.ifClause) ? [section('If', node.ifClause, `${id}.if`)] : []),
-          ...(isNode(node.elseClause) ? [section('Else', node.elseClause, `${id}.else`)] : []),
+          ...(isNode(node.ifClause)
+            ? [section(labels.ifBranch, node.ifClause, `${id}.if`, labels)]
+            : []),
+          ...(isNode(node.elseClause)
+            ? [section(labels.elseBranch, node.elseClause, `${id}.else`, labels)]
+            : []),
         ],
       };
     case 'Subscription':
       return {
         type: 'frame',
-        label: 'Subscription',
-        sections: [section(undefined, node.primary, `${id}.primary`)],
+        label: labels.subscription,
+        sections: [section(undefined, node.primary, `${id}.primary`, labels)],
       };
     case 'Defer': {
       const primary = isRecord(node.primary) ? node.primary.node : undefined;
       const deferred = Array.isArray(node.deferred) ? node.deferred.filter(isRecord) : [];
       return {
         type: 'frame',
-        label: 'Defer',
+        label: labels.defer,
         sections: [
-          section('Primary', primary, `${id}.primary`),
+          section(labels.primary, primary, `${id}.primary`, labels),
           ...deferred.map((entry, index) =>
-            section('Deferred', entry.node, `${id}.deferred${index}`, text(entry.label)),
+            section(
+              labels.deferred,
+              entry.node,
+              `${id}.deferred${index}`,
+              labels,
+              text(entry.label),
+            ),
           ),
         ],
       };
@@ -153,7 +180,7 @@ const itemOf = (node: PlanNode, id: string, path: string | undefined): PlanItem 
         type: 'frame',
         label: node.kind,
         sections: [
-          ...(isNode(node.node) ? [section(undefined, node.node, `${id}.node`)] : []),
+          ...(isNode(node.node) ? [section(undefined, node.node, `${id}.node`, labels)] : []),
           ...children(node.nodes).map(item => ({ item })),
         ],
       };
@@ -168,9 +195,12 @@ export const planOf = (result: unknown): PlanNode | undefined => {
 };
 
 /** What to draw for a plan. Undefined for a plan with nothing to fetch. */
-export const planItem = (plan: PlanNode): PlanItem | undefined => {
+export const planItem = (
+  plan: PlanNode,
+  labels: QueryPlanLabels = defaultQueryPlanLabels,
+): PlanItem | undefined => {
   const root = plan.kind === 'QueryPlan' ? plan.node : plan;
-  return isNode(root) ? itemOf(root, '0', undefined) : undefined;
+  return isNode(root) ? itemOf(root, '0', undefined, labels) : undefined;
 };
 
 export const planFetches = (item: PlanItem | undefined): PlanFetch[] => {

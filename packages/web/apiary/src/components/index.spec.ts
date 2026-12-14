@@ -24,6 +24,9 @@ describe('public exports', () => {
       'PreflightPrompt',
       'Resizer',
       'ResponsePane',
+      'RunBlock',
+      'RunResult',
+      'Runner',
       'SchemaBrowser',
       'SchemaTree',
       'SdlDiff',
@@ -43,9 +46,11 @@ describe('public exports', () => {
       'ApiaryProvider',
       'ApiaryStoreContext',
       'LOCAL_ENDPOINT',
+      'defaultLabels',
       'useApiaryStore',
       'useAppStore',
       'useInstanceAttr',
+      'useLabels',
       'useOperation',
     ]);
   });

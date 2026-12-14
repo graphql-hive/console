@@ -17,6 +17,7 @@ export default defineConfig({
         { label: 'JSON Editor' },
         { label: 'Lab' },
         { label: 'Preflight Editor' },
+        { label: 'Runner' },
         { label: 'Schema Tree' },
         { label: 'Schema Tree Settings' },
         { label: 'SDL Diff' },
@@ -36,7 +37,7 @@ export default defineConfig({
     },
     {
       label: 'Primitives',
-      children: [{ label: 'Resizer' }, { label: 'Run Control' }],
+      children: [{ label: 'Resizer' }],
     },
   ],
   viteConfig: {

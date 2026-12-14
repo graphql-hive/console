@@ -1,0 +1,47 @@
+export type DocumentGroupLabels = {
+  /** A tab's name when it has none and its document has no named operation. */
+  untitled: string;
+  /** The tab list, for screen readers. */
+  tabs: string;
+  unsaved: string;
+  close: (title: string) => string;
+  /** Asked before closing a saved document with unsaved changes. */
+  closeConfirmTitle: (title: string) => string;
+  closeConfirmBody: string;
+  closeConfirmCancel: string;
+  closeConfirmDiscard: string;
+  closeConfirmSave: string;
+  rename: string;
+  envVariables: string;
+  closeEnvVariables: string;
+  preflight: string;
+  closePreflight: string;
+  /** The way to another operation in Compose. */
+  picker: string;
+  newOperation: string;
+  allOperations: string;
+  emptyTitle: string;
+  emptyBody: string;
+};
+
+export const defaultDocumentGroupLabels: DocumentGroupLabels = {
+  untitled: 'Untitled',
+  tabs: 'Open operations',
+  unsaved: 'Unsaved changes',
+  close: title => `Close ${title}`,
+  closeConfirmTitle: title => `${title} has unsaved changes`,
+  closeConfirmBody: 'Closing the tab loses them unless you save first.',
+  closeConfirmCancel: 'Cancel',
+  closeConfirmDiscard: 'Discard',
+  closeConfirmSave: 'Save and close',
+  rename: 'Tab name',
+  envVariables: 'Env variables',
+  closeEnvVariables: 'Close Env variables',
+  preflight: 'Preflight script',
+  closePreflight: 'Close Preflight script',
+  picker: 'Operations',
+  newOperation: 'New operation',
+  allOperations: 'All operations',
+  emptyTitle: 'No operation open',
+  emptyBody: 'Start a new one.',
+};

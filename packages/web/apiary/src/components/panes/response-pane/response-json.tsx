@@ -4,11 +4,13 @@ import { codeFolding, foldEffect, unfoldAll } from '@codemirror/language';
 import { closeSearchPanel, openSearchPanel } from '@codemirror/search';
 import { EditorView, ViewPlugin } from '@codemirror/view';
 import { ActionLink } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
 import { vars } from '../../../theme';
 import { Editor } from '../../bricks/editor/editor';
 import { findExtensions, FindStore } from '../../bricks/sdl-shared/find';
 import { FindBar } from '../../bricks/sdl-shared/find-bar';
 import { byteSize, foldLine, listFolds, longestList } from './json-folds';
+import type { ResponsePaneLabels } from './response-pane.labels';
 import { responsePaneStyles as styles } from './response-pane.css';
 
 type FindPanel = { view: EditorView; dom: HTMLElement };
@@ -22,18 +24,19 @@ const foldLists = (view: EditorView) => {
 // Read far enough for a first property with a long value, without copying a whole large object.
 const FOLD_LINE_READS = 240;
 
-const foldPlaceholder = codeFolding({
-  preparePlaceholder: (state, range) =>
-    foldLine(state.doc.sliceString(range.from, Math.min(range.to, range.from + FOLD_LINE_READS))),
-  placeholderDOM: (_view, onclick, prepared: string) => {
-    const element = document.createElement('span');
-    element.className = 'cm-foldPlaceholder';
-    element.textContent = prepared;
-    element.title = 'Unfold';
-    element.onclick = onclick;
-    return element;
-  },
-});
+const foldPlaceholder = (unfold: string) =>
+  codeFolding({
+    preparePlaceholder: (state, range) =>
+      foldLine(state.doc.sliceString(range.from, Math.min(range.to, range.from + FOLD_LINE_READS))),
+    placeholderDOM: (_view, onclick, prepared: string) => {
+      const element = document.createElement('span');
+      element.className = 'cm-foldPlaceholder';
+      element.textContent = prepared;
+      element.title = unfold;
+      element.onclick = onclick;
+      return element;
+    },
+  });
 
 const findTheme = EditorView.theme({
   '.cm-foldPlaceholder': {
@@ -60,22 +63,23 @@ const download = (text: string, name: string) => {
   URL.revokeObjectURL(url);
 };
 
-/**
- * The response as JSON under a row that says how big it is. A long list starts with each item
- * folded to a line, so the list can be read down before any item is opened; the row unfolds them
- * all, finds text, and downloads the response as a file.
- */
-export const ResponseJson = ({
-  response,
-  result,
-  name,
-}: {
+export type ResponseJsonProps = {
   response: string;
   /** The parsed response, to count from. */
   result: unknown;
   /** Names the downloaded file. */
   name?: string;
-}) => {
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<ResponsePaneLabels>;
+};
+
+/**
+ * The response as JSON under a row that says how big it is. A long list starts with each item
+ * folded to a line, so the list can be read down before any item is opened; the row unfolds them
+ * all, finds text, and downloads the response as a file.
+ */
+export const ResponseJson = ({ response, result, name, labels: own }: ResponseJsonProps) => {
+  const labels = useLabels('responsePane', own);
   const [view, setView] = useState<EditorView | null>(null);
   const [panel, setPanel] = useState<FindPanel | null>(null);
   const [folded, setFolded] = useState(false);
@@ -85,7 +89,7 @@ export const ResponseJson = ({
   const extensions = useMemo(
     () => [
       findTheme,
-      foldPlaceholder,
+      foldPlaceholder(labels.unfold),
       findExtensions(store, setPanel, { startOpen: false }),
       ViewPlugin.define(created => {
         let live = true;
@@ -109,7 +113,7 @@ export const ResponseJson = ({
         };
       }),
     ],
-    [store],
+    [store, labels.unfold],
   );
 
   // The panel belongs to the view, so it goes when the view does.
@@ -124,16 +128,13 @@ export const ResponseJson = ({
   return (
     <div className={styles.json}>
       <div className={styles.jsonHead}>
-        <span className={styles.jsonSize}>
-          {items > 0 ? `${items.toLocaleString('en-US')} ${items === 1 ? 'item' : 'items'}, ` : ''}
-          {size}
-        </span>
+        <span className={styles.jsonSize}>{labels.jsonSize(items, size)}</span>
         <div className={styles.spacer} />
         {hasFolds && view ? (
           <ActionLink
             kind="inline"
             action={{
-              label: folded ? 'Unfold all' : 'Fold lists',
+              label: folded ? labels.unfoldAll : labels.foldLists,
               onClick: () => {
                 if (folded) {
                   unfoldAll(view);
@@ -149,7 +150,7 @@ export const ResponseJson = ({
           <ActionLink
             kind="inline"
             action={{
-              label: panel ? 'Close find' : 'Find',
+              label: panel ? labels.closeFind : labels.find,
               onClick: () => {
                 if (panel) closeSearchPanel(view);
                 else openSearchPanel(view);
@@ -160,7 +161,7 @@ export const ResponseJson = ({
         <ActionLink
           kind="inline"
           action={{
-            label: 'Download JSON',
+            label: labels.downloadJson,
             onClick: () => download(response, `${name ?? 'response'}.json`),
           }}
         />
@@ -173,7 +174,7 @@ export const ResponseJson = ({
             <FindBar
               view={panel.view}
               store={store}
-              placeholder="Find in the response"
+              placeholder={labels.findInResponse}
               autoFocus
               withColumn={false}
             />,

@@ -1,6 +1,7 @@
 import type { Node } from 'jsonc-parser';
 import { Validator, type OutputUnit, type SchemaDraft } from '@cfworker/json-schema';
 import type { Problem } from '../sdl-shared/diagnostics';
+import { defaultJsonEditorLabels, type JsonEditorLabels } from './json-editor.labels';
 import { parseJson } from './parse-json';
 
 /** A JSON schema. A string `errorMessage` beside a keyword replaces its message. */
@@ -45,13 +46,6 @@ const schemaAt = (root: unknown, pointer: string) =>
       : undefined;
   }, root);
 
-const article = (word: string) => (/^[aeio]/.test(word) ? 'an' : 'a');
-
-const show = (value: unknown) => (typeof value === 'string' ? `“${value}”` : JSON.stringify(value));
-
-const list = (items: string[]) =>
-  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} or ${items.at(-1)}`;
-
 const curly = (text: string) => text.replace(/"([^"]*)"/g, '“$1”');
 
 /** One failure, with the failures inside it. */
@@ -92,9 +86,11 @@ type Found = { at: string; message: string; underline: 'key' | 'value' };
 
 class Describer {
   private readonly schema: JsonSchema | boolean;
+  private readonly labels: JsonEditorLabels;
 
-  constructor(schema: JsonSchema | boolean) {
+  constructor(schema: JsonSchema | boolean, labels: JsonEditorLabels) {
     this.schema = schema;
+    this.labels = labels;
   }
 
   describe(failure: Failure): Found[] {
@@ -120,11 +116,7 @@ class Describer {
       { at, message: custom ?? message, underline: 'value' },
     ];
     if (!inner.length) {
-      return whole(
-        keyword === 'oneOf'
-          ? 'This matches more than one allowed form.'
-          : 'This matches no allowed form.',
-      );
+      return whole(keyword === 'oneOf' ? this.labels.matchesMoreThanOne : this.labels.matchesNone);
     }
 
     const branches = new Map<string, Failure[]>();
@@ -139,15 +131,13 @@ class Describer {
       }))
       .sort((a, b) => a.score - b.score);
     const [best, second] = scored;
-    if (!best) return whole('This matches no allowed form.');
+    if (!best) return whole(this.labels.matchesNone);
 
     const found = best.failures.flatMap(each => this.describe(each));
     if (custom !== undefined && found.every(each => each.at === at)) {
       return whole(custom);
     }
-    return best.score > 1 && best.score === second?.score
-      ? whole('This matches no allowed form.')
-      : found;
+    return best.score > 1 && best.score === second?.score ? whole(this.labels.matchesNone) : found;
   }
 
   /** How far a value is from a form: its details, its content, or its type. */
@@ -169,6 +159,7 @@ class Describer {
 
   private leaf(failure: Failure, custom: string | undefined): Found {
     const { keyword, instanceLocation: at, keywordLocation, error } = failure;
+    const { labels } = this;
     const value = schemaAt(this.schema, keywordLocation);
     const found = (message: string, underline: Found['underline'] = 'value') => ({
       at,
@@ -181,25 +172,21 @@ class Describer {
         const types = (Array.isArray(value) ? value : [value]).filter(
           each => typeof each === 'string',
         );
-        return found(
-          types.length
-            ? `Expected ${list(types.map(type => `${article(type)} ${type}`))}.`
-            : curly(error),
-        );
+        return found(types.length ? labels.expectedTypes(types) : curly(error));
       }
       case 'enum':
-        return found(Array.isArray(value) ? `Use ${list(value.map(show))}.` : curly(error));
+        return found(Array.isArray(value) ? labels.useOneOf(value) : curly(error));
       case 'const':
-        return found(`Use ${show(value)}.`);
+        return found(labels.useValue(value));
       case 'required': {
         const name = /"(.*)"/.exec(error)?.[1];
-        return found(name === undefined ? curly(error) : `Missing property “${name}”.`);
+        return found(name === undefined ? curly(error) : labels.missingProperty(name));
       }
       case 'false': {
         const name = decode(at).at(-1);
         return /additionalProperties|unevaluatedProperties/.test(parentOf(keywordLocation))
-          ? found(`Unknown property “${name}”.`, 'key')
-          : found('This is not allowed here.', 'key');
+          ? found(labels.unknownProperty(name), 'key')
+          : found(labels.notAllowed, 'key');
       }
       default:
         return found(curly(error));
@@ -224,12 +211,15 @@ const rangeOf = (root: Node, { at, underline }: Found) => {
 };
 
 /** Checks JSON against one schema, or only as JSON without one. */
-export const createJsonCheck = (schema?: JsonSchema | boolean) => {
+export const createJsonCheck = (
+  schema?: JsonSchema | boolean,
+  labels: JsonEditorLabels = defaultJsonEditorLabels,
+) => {
   const validator =
     schema === undefined ? undefined : new Validator(schema, draftOf(schema), false);
 
   return (text: string): Problem[] => {
-    const parsed = parseJson(text);
+    const parsed = parseJson(text, labels);
     if ('problem' in parsed) return [parsed.problem];
     if (!validator || schema === undefined) return [];
 
@@ -237,7 +227,7 @@ export const createJsonCheck = (schema?: JsonSchema | boolean) => {
     const { valid, errors } = validator.validate(value);
     if (valid) return [];
 
-    const describer = new Describer(schema);
+    const describer = new Describer(schema, labels);
     const problems = new Map<string, Problem>();
     for (const found of nest(errors).flatMap(each => describer.describe(each))) {
       const problem: Problem = {

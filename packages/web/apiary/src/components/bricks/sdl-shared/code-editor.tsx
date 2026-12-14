@@ -1,7 +1,11 @@
+import { useMemo } from 'react';
 import type { Extension } from '@codemirror/state';
+import { useLabels } from '../../../labels/use-labels';
 import { scope } from '../../../theme/scope';
 import { Editor } from '../editor/editor';
 import type { Report } from './diagnostics';
+import { messageLabels } from './message-rows';
+import type { SdlLabels } from './sdl.labels';
 import { codeEditorStyles } from './code-editor.css';
 
 /** What SdlEditor and JsonEditor share. */
@@ -31,10 +35,27 @@ export type CodeEditorProps = {
 
 type Props = Omit<CodeEditorProps, 'onDiagnostics' | 'label'> & {
   extensions: Extension;
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<SdlLabels>;
 };
 
-export const CodeEditor = ({ frame, height, minHeight, ...editor }: Props) => (
-  <div {...scope} className={codeEditorStyles.root({ frame })} style={{ height, minHeight }}>
-    <Editor {...editor} />
-  </div>
-);
+export const CodeEditor = ({
+  frame,
+  height,
+  minHeight,
+  extensions,
+  labels: own,
+  ...editor
+}: Props) => {
+  const { warning, error } = useLabels('sdl', own);
+  const all = useMemo(
+    () => [extensions, messageLabels.of({ warning, error })],
+    [extensions, warning, error],
+  );
+
+  return (
+    <div {...scope} className={codeEditorStyles.root({ frame })} style={{ height, minHeight }}>
+      <Editor {...editor} extensions={all} />
+    </div>
+  );
+};
