@@ -23,7 +23,8 @@ A cell is plain text or a JSON value.
 
 `windowed` draws only the rows on screen, inside whatever scrolls the table, so a list of thousands
 costs the same as a short one. Every row is then one line high: plain text is cut where it would
-have wrapped. Use it from a few dozen rows up; a short table does not need it.
+have wrapped, and a cut cell shows all of its text in a tip. Use it from a few dozen rows up; a
+short table does not need it.
 
 ## Usage
 

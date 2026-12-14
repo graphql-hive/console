@@ -42,7 +42,7 @@ export const listFolds = (text: string, over = FOLD_LISTS_OVER) => {
 
 /**
  * What a folded object shows between its braces: its first property and an ellipsis, so a folded
- * list reads as one name per line. Just the ellipsis when the first property opens another level.
+ * list reads as one name per line. A first property that opens another level is shown shut.
  */
 export const foldLine = (inside: string) => {
   const first =
@@ -50,7 +50,10 @@ export const foldLine = (inside: string) => {
       .split('\n')
       .find(line => line.trim() !== '')
       ?.trim() ?? '';
-  return first === '' || /[[{]$/.test(first) ? ' … ' : ` ${first} … `;
+  if (first === '') return ' … ';
+  if (first.endsWith('{')) return ` ${first}…}, … `;
+  if (first.endsWith('[')) return ` ${first}…], … `;
+  return ` ${first} … `;
 };
 
 /** The length of the longest list anywhere in a value, or 0 when it holds none. */

@@ -34,10 +34,12 @@ describe('longestList and byteSize', () => {
 });
 
 describe('foldLine', () => {
-  it('shows the first property, or only an ellipsis when it opens another level', () => {
+  it('shows the first property, shut when it opens another level', () => {
     expect(foldLine('\n      "name": "Table",\n      "price": 899\n    ')).toBe(
       ' "name": "Table", … ',
     );
-    expect(foldLine('\n      "price": {\n        "amount": 899\n      }\n    ')).toBe(' … ');
+    expect(foldLine('\n      "price": {\n        "amount": 899\n      }\n    ')).toBe(
+      ' "price": {…}, … ',
+    );
   });
 });

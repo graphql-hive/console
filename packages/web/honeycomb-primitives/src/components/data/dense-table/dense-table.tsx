@@ -40,7 +40,7 @@ export type DenseTableProps = {
   rows: readonly DenseTableRow[];
   /**
    * For a long table: only the rows on screen are drawn, inside whatever scrolls the table. Every
-   * row is then one line high, so text that would wrap is cut.
+   * row is then one line high, so text that would wrap is cut, with all of it in a tip.
    */
   windowed?: boolean;
 };
@@ -115,19 +115,27 @@ function DenseTableCellItem({
   truncated: boolean;
   oneLine: boolean;
 }): ReactElement {
-  if (cell === undefined || typeof cell === 'string') {
-    return (
-      <div role="cell" className={oneLine ? denseTableStyles.textOneLine : denseTableStyles.text}>
-        {cell}
+  // Text wraps, so it is only ever cut on the one line of a windowed table, where it gets the tip.
+  if (cell === undefined || typeof cell === 'string' || cell.kind === 'error') {
+    const text = typeof cell === 'object' ? cell.value : cell;
+    const failed = typeof cell === 'object';
+    if (!oneLine) {
+      return (
+        <div role="cell" className={failed ? denseTableStyles.error : denseTableStyles.text}>
+          {text}
+        </div>
+      );
+    }
+    const line = (
+      <div
+        role="cell"
+        data-value={id}
+        className={failed ? denseTableStyles.errorOneLine : denseTableStyles.textOneLine}
+      >
+        {text}
       </div>
     );
-  }
-  if (cell.kind === 'error') {
-    return (
-      <div role="cell" className={oneLine ? denseTableStyles.errorOneLine : denseTableStyles.error}>
-        {cell.value}
-      </div>
-    );
+    return truncated && text ? <Tooltip content={text}>{line}</Tooltip> : line;
   }
   const value = (
     <div role="cell" data-value={id} className={denseTableStyles.value[cell.kind]}>

@@ -143,6 +143,7 @@ const ResponsePreflight = ({
     <DenseTable
       label="Preflight log"
       columns={logColumns}
+      windowed={logs.length > LONG_TABLE}
       rows={logs.map((log, index) => {
         const message = log.line === undefined ? log.message : `${log.message} (line ${log.line})`;
         return {
