@@ -3334,10 +3334,10 @@ export class SchemaPublisher {
           failDiffOnDangerousChange: false,
           failAllDangerousChanges: false,
           failDangerousChangeTypes: [],
-          getAffectedAppDeployments: schemaCoordinates =>
+          getAffectedAppDeployments: lookups =>
             this.appDeployments.getAffectedAppDeploymentsBySchemaCoordinates({
               targetId: target.id,
-              schemaCoordinates,
+              ...lookups,
               excludedAppDeploymentNames:
                 conditionalBreakingChangeConfiguration?.conditionalBreakingChangeDiffConfig
                   ?.excludedAppDeploymentNames ?? null,

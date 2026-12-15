@@ -206,10 +206,10 @@ export class SingleModel {
           targetId: selector.targetId,
         });
 
-    const getAffectedAppDeployments: GetAffectedAppDeployments = schemaCoordinates =>
+    const getAffectedAppDeployments: GetAffectedAppDeployments = lookups =>
       this.appDeployments.getAffectedAppDeploymentsBySchemaCoordinates({
         targetId: selector.targetId,
-        schemaCoordinates,
+        ...lookups,
         excludedAppDeploymentNames:
           conditionalBreakingChangeDiffConfig?.excludedAppDeploymentNames ?? null,
       });
@@ -399,10 +399,10 @@ export class SingleModel {
       targetId: target.id,
     });
 
-    const getAffectedAppDeploymentsForPublish: GetAffectedAppDeployments = schemaCoordinates =>
+    const getAffectedAppDeploymentsForPublish: GetAffectedAppDeployments = lookups =>
       this.appDeployments.getAffectedAppDeploymentsBySchemaCoordinates({
         targetId: target.id,
-        schemaCoordinates,
+        ...lookups,
         excludedAppDeploymentNames:
           conditionalBreakingChangeDiffConfig?.excludedAppDeploymentNames ?? null,
       });
