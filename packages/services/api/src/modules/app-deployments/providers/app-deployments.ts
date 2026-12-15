@@ -1603,7 +1603,23 @@ export class AppDeployments {
         this.getAffectedAppDeploymentsWithout(args),
       ]);
     for (const [without, affectedAppDeployments] of affectedAppDeploymentsWithout) {
-      affectedAppDeploymentsBySchemaCoordinate.set(without, affectedAppDeployments);
+      // Documents with `without` never match the without lookup, so none is counted twice.
+      const merged = affectedAppDeploymentsBySchemaCoordinate.get(without) ?? [];
+      for (const deployment of affectedAppDeployments) {
+        const index = merged.findIndex(existing => existing.id === deployment.id);
+        if (index === -1) {
+          merged.push(deployment);
+        } else {
+          merged[index] = {
+            ...merged[index],
+            affectedOperations: [
+              ...merged[index].affectedOperations,
+              ...deployment.affectedOperations,
+            ],
+          };
+        }
+      }
+      affectedAppDeploymentsBySchemaCoordinate.set(without, merged);
     }
     return affectedAppDeploymentsBySchemaCoordinate;
   }

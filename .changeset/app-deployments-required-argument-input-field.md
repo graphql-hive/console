@@ -12,6 +12,7 @@ counts a variable that was not null as set for an argument or for a field inside
 literal; an input object passed whole in a variable counts as not setting its fields unless
 `processVariables` is enabled. A document uploaded before app deployments recorded the types their
 documents use carries the input field but not its input type; it is still flagged when it passes the
-input field as `null` or through a variable, and never when it leaves the input field out.
+input field as `null` or through a variable, or at all when the new type does not accept every value
+the old one did (such as `String` → `Int!`), and never when it leaves the input field out.
 Previously a document was flagged when it contained the argument or input field, and missed when it
 left the argument or input field out.

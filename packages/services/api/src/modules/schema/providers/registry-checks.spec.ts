@@ -455,6 +455,10 @@ describe('RegistryChecks.diff', () => {
           {
             existingSdl,
             incomingSdl: sdl('Int!', 'Int!'),
+            getAffectedAppDeployments: activeAppDeployments({
+              CreateOrderInput: ['web-app'],
+              'CreateOrderInput.note without CreateOrderInput': ['old-app'],
+            }),
           },
         ),
       ).resolves.toMatchObject({
@@ -464,6 +468,10 @@ describe('RegistryChecks.diff', () => {
             expect.objectContaining({
               type: 'INPUT_FIELD_TYPE_CHANGED',
               isSafeBasedOnUsage: false,
+              affectedAppDeployments: [
+                expect.objectContaining({ name: 'web-app' }),
+                expect.objectContaining({ name: 'old-app' }),
+              ],
             }),
             expect.objectContaining({
               type: 'FIELD_ARGUMENT_TYPE_CHANGED',

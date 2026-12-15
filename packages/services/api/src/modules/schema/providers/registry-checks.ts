@@ -60,7 +60,10 @@ export type AffectedAppDeploymentsResult = {
   totalDeployments: number;
 };
 
-/** The result is keyed by schema coordinate, and for a `withoutCoordinates` lookup by its `without` coordinate. */
+/**
+ * The result is keyed by schema coordinate, and for a `withoutCoordinates` lookup by its `without` coordinate;
+ * when that is also a schema coordinate, the lookup's documents join that coordinate's result.
+ */
 export type GetAffectedAppDeployments = (lookups: {
   schemaCoordinates: string[];
   withoutCoordinates: AppDeploymentCoordinateWithout[];
@@ -697,6 +700,13 @@ export class RegistryChecks {
             }
           } else if (lookup) {
             breakingCoordinates.add(lookup.coordinate);
+            if (lookup.fallbackCoordinate) {
+              // Documents uploaded before types were recorded, added to the measured coordinate's result
+              withoutCoordinates.push({
+                coordinate: lookup.fallbackCoordinate,
+                without: lookup.coordinate,
+              });
+            }
           }
         }
       }
