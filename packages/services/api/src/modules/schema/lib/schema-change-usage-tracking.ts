@@ -25,15 +25,17 @@ const TRACKED = new Set<InspectorChangeType>([
   ChangeType.EnumValueAdded,
   ChangeType.EnumValueRemoved,
   ChangeType.UnionMemberRemoved,
-  ChangeType.ObjectTypeInterfaceRemoved,
   ChangeType.TypeKindChanged,
   ChangeType.TypeRemoved,
 ]);
 
 /**
- * Whether a change's "safe based on usage" can be trusted. Directives are never recorded, and a union
- * or interface only when an operation selects on it directly, not through fragments on its members.
- * Only meaningful for breaking changes and for dangerous changes the target fails on.
+ * Whether a change's "safe based on usage" can be trusted. Directives are never recorded, a union
+ * or interface only when an operation selects on it directly, not through fragments on its members,
+ * a scalar only in input positions, never as a field's type, and an object type dropping an
+ * interface is measured on the object type, which the operations it breaks (a fragment on the
+ * interface inside its selection) never record. Only meaningful for breaking changes and for
+ * dangerous changes the target fails on.
  */
 export function isSchemaChangeUsageTracked(
   change: Pick<SchemaChangeMapper, 'type' | 'path' | 'breakingChangeSchemaCoordinate' | 'meta'>,
@@ -44,7 +46,8 @@ export function isSchemaChangeUsageTracked(
   if (
     change.type === ChangeType.TypeKindChanged &&
     (change.meta.oldTypeKind === Kind.UNION_TYPE_DEFINITION ||
-      change.meta.oldTypeKind === Kind.INTERFACE_TYPE_DEFINITION)
+      change.meta.oldTypeKind === Kind.INTERFACE_TYPE_DEFINITION ||
+      change.meta.oldTypeKind === Kind.SCALAR_TYPE_DEFINITION)
   ) {
     return false;
   }
