@@ -107,7 +107,7 @@ export const WEBHOOK_PAYLOAD_EXAMPLES: WebhookPayloadExample[] = [
             'Adding an enum value may break existing clients that were not programming defensively against an added case when querying an enum.',
           usageStatistics: null,
           affectedAppDeployments: null,
-          breakingChangeSchemaCoordinate: 'Role.AUDITOR',
+          breakingChangeSchemaCoordinate: 'Role',
         },
         {
           id: 'c0296072ab04fb6527c38f330d4194f8',
