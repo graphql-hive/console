@@ -198,7 +198,6 @@ export function breakingSchemaCheck(
                   __typename: 'SchemaChange' as const,
                   path: ['Query', 'products'],
                   usageCoordinate: 'Query.products',
-                  appDeploymentCoordinates: ['Query.products'],
                   message: "Object field 'Query.products' was removed",
                   severityLevel: 'BREAKING',
                   severityReason: null,
@@ -310,7 +309,6 @@ function removedFieldAt(index: number) {
     __typename: 'SchemaChange' as const,
     path: [`StressType_${index}`, 'value7'],
     usageCoordinate: `StressType_${index}.value7`,
-    appDeploymentCoordinates: [`StressType_${index}.value7`],
     message: `Object field 'StressType_${index}.value7' was removed`,
     severityLevel: 'BREAKING',
     severityReason: FIELD_REMOVED_REASON,
@@ -486,7 +484,6 @@ function breakingChange(change: {
       __typename: 'SchemaChange' as const,
       ...change,
       usageCoordinate: change.usageCoordinate ?? change.path.join('.'),
-      appDeploymentCoordinates: [change.usageCoordinate ?? change.path.join('.')],
       severityLevel: 'BREAKING',
       approval: null,
       usageStatistics: null,
@@ -566,7 +563,7 @@ export function affectedDeploymentsSchemaCheck(variables: { schemaCheckId: strin
               node: {
                 __typename: 'SchemaChange' as const,
                 path: ['CreateOrderInput', 'note'],
-                appDeploymentCoordinates: ['CreateOrderInput', 'CreateOrderInput.note'],
+                usageCoordinate: 'CreateOrderInput',
                 message:
                   "Input field 'CreateOrderInput.note' changed type from 'String' to 'String!'",
                 affectedAppDeployments: {

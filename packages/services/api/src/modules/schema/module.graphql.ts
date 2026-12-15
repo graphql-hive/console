@@ -598,13 +598,6 @@ export default gql`
     """
     usageCoordinate: String
     """
-    The schema coordinates affected app deployments are looked up by: 'usageCoordinate', and for an
-    argument or input field made required without a default also the argument or input field
-    itself, which documents uploaded before app deployments recorded types are matched on. Null for
-    safe changes.
-    """
-    appDeploymentCoordinates: [String!]
-    """
     The type of this change, such as FIELD_REMOVED (the same value as 'SchemaChangeGroup.kind').
     """
     kind: SchemaChangeKind!

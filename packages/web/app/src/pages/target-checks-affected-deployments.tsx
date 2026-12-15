@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useQuery } from 'urql';
 import { LayoutContent } from '@/components/layouts/layout-content';
+import { appDeploymentCoordinates } from '@/components/target/history/errors-and-changes';
 import { DataTable } from '@/components/ui/data-table/data-table';
 import { DataTableCell } from '@/components/ui/data-table/data-table-cell';
 import { EmptyList } from '@/components/ui/empty-list';
@@ -40,7 +41,7 @@ export const AffectedDeploymentsQuery = graphql(`
             edges {
               node {
                 path
-                appDeploymentCoordinates
+                usageCoordinate
                 message(withSafeBasedOnUsageNote: false)
                 affectedAppDeployments(first: $first, after: $after) {
                   edges {
@@ -70,7 +71,7 @@ export const AffectedDeploymentsQuery = graphql(`
             edges {
               node {
                 path
-                appDeploymentCoordinates
+                usageCoordinate
                 message(withSafeBasedOnUsageNote: false)
                 affectedAppDeployments(first: $first, after: $after) {
                   edges {
@@ -125,7 +126,7 @@ const EMPTY_PAGE = {
   hasNextPage: false,
   endCursor: null as string | null | undefined,
   totalCount: 0,
-  appDeploymentCoordinates: null as ReadonlyArray<string> | null,
+  usageCoordinate: null as string | null,
 };
 
 function TargetChecksAffectedDeploymentsContent(props: {
@@ -181,7 +182,7 @@ function TargetChecksAffectedDeploymentsContent(props: {
           hasNextPage: change.affectedAppDeployments.pageInfo.hasNextPage,
           endCursor: change.affectedAppDeployments.pageInfo.endCursor,
           totalCount: change.affectedAppDeployments.totalCount,
-          appDeploymentCoordinates: change.appDeploymentCoordinates ?? null,
+          usageCoordinate: change.usageCoordinate ?? null,
         };
       }
     }
@@ -196,7 +197,7 @@ function TargetChecksAffectedDeploymentsContent(props: {
   if (!loading) {
     settledPage.current = page;
   }
-  const { deployments, hasNextPage, endCursor, totalCount, appDeploymentCoordinates } = loading
+  const { deployments, hasNextPage, endCursor, totalCount, usageCoordinate } = loading
     ? settledPage.current
     : page;
 
@@ -215,8 +216,9 @@ function TargetChecksAffectedDeploymentsContent(props: {
       appName: deployment.name,
       appVersion: deployment.version,
     },
-    // The deployments were looked up by these coordinates, which can differ from the path.
-    search: { coordinates: appDeploymentCoordinates?.join(',') ?? props.coordinate },
+    search: {
+      coordinates: appDeploymentCoordinates(props.coordinate, usageCoordinate)?.join(','),
+    },
   });
 
   const columns: ColumnDef<AffectedDeployment, unknown>[] = [

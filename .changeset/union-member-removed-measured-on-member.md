@@ -11,13 +11,14 @@ member removal that is safe based on usage now shows "No usage" instead of "Usag
 on checks and schema versions recorded earlier, whose verdict was taken on the union. The change's
 `breakingChangeSchemaCoordinate` is now the removed member type, also in webhook payloads.
 
-On a check, the links from an affected app deployment to its operations now filter by the schema
-coordinates the deployment was looked up by instead of the change's path: the member type of a
-removed union member, the field of an added argument, the input type of an added input field, and
-for an argument or input field made required without a default both its field or input type and the
-argument or input field itself, which documents uploaded before app deployments recorded types
-carry. For an argument or input field made required whose new type still accepts every value the old
-one did apart from `null` (such as `String` → `String!`), the linked list also includes documents
-that set it; the deployment's own list of affected operations is exact. On checks run before usage
-was recorded per target, the link to a target's insights now opens the coordinate whose usage
-decides the change, as it already did on newer checks.
+On a check, the links from an affected app deployment to its operations filtered by the change's
+path. They now filter by the coordinate whose usage decides the change, and also by the path when it
+lies below that coordinate: the member type of a removed union member, the field and the argument of
+an added argument, the input type and the input field of an added input field, and for an argument
+or input field made required without a default both its field or input type and the argument or
+input field itself, which documents uploaded before app deployments recorded types carry. For an
+argument or input field made required whose new type still accepts every value the old one did apart
+from `null` (such as `String` → `String!`), the linked list also includes documents that set it; the
+deployment's own list of affected operations is exact. On checks run before usage was recorded per
+target, the link to a target's insights now opens the coordinate whose usage decides the change, as
+it already did on newer checks.

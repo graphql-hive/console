@@ -1125,16 +1125,6 @@ function appDeploymentLookup(change: SchemaChangeType) {
   };
 }
 
-export function appDeploymentCoordinates(change: SchemaChangeType) {
-  const lookup = appDeploymentLookup(change);
-  if (!lookup) {
-    return null;
-  }
-  return lookup.fallbackCoordinate
-    ? [lookup.coordinate, lookup.fallbackCoordinate]
-    : [lookup.coordinate];
-}
-
 export function usageCoordinate(change: SchemaChangeType, coordinate: string) {
   if (isNullToRequiredArgumentChange(change) && breaksOperationsThatOmitIt(change)) {
     /**

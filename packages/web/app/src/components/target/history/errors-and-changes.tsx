@@ -79,7 +79,6 @@ export const ChangesBlock_SchemaChangeWithUsageFragment = graphql(`
   fragment ChangesBlock_SchemaChangeWithUsageFragment on SchemaChange {
     path
     usageCoordinate
-    appDeploymentCoordinates
     message(withSafeBasedOnUsageNote: false)
     severityLevel
     severityReason
@@ -333,7 +332,7 @@ function ChangeItem(
         <AffectedAppDeploymentsPanel
           schemaCheckId={props.schemaCheckId}
           coordinate={change.path?.join('.')}
-          appDeploymentCoordinates={change.appDeploymentCoordinates}
+          usageCoordinate={change.usageCoordinate}
           connection={change.affectedAppDeployments}
         />
       ) : null}
@@ -391,7 +390,7 @@ function ChangeItem(
           <AffectedAppDeploymentsPanel
             schemaCheckId={props.schemaCheckId}
             coordinate={change.path?.join('.')}
-            appDeploymentCoordinates={change.appDeploymentCoordinates}
+            usageCoordinate={change.usageCoordinate}
             connection={change.affectedAppDeployments}
           />
         </div>
@@ -403,7 +402,7 @@ function ChangeItem(
     <AffectedAppDeploymentsPanel
       schemaCheckId={props.schemaCheckId}
       coordinate={change.path?.join('.')}
-      appDeploymentCoordinates={change.appDeploymentCoordinates}
+      usageCoordinate={change.usageCoordinate}
       connection={change.affectedAppDeployments}
     />
   ) : change.severityReason ? (
@@ -637,11 +636,22 @@ function UsageStatisticsPanels(props: {
   );
 }
 
+/** The usage coordinate, and a path below it: documents uploaded before app deployments recorded types carry an input field but never its input type, and the API matches them on the field. */
+export function appDeploymentCoordinates(
+  path: string | undefined,
+  usageCoordinate: string | null | undefined,
+) {
+  if (!usageCoordinate) {
+    return path ? [path] : null;
+  }
+  return path?.startsWith(`${usageCoordinate}.`) ? [usageCoordinate, path] : [usageCoordinate];
+}
+
 function AffectedAppDeploymentsPanel(props: {
   schemaCheckId: string;
   /** The change's path, which identifies it on the affected-deployments page. */
   coordinate: string | undefined;
-  appDeploymentCoordinates: ReadonlyArray<string> | null | undefined;
+  usageCoordinate: string | null | undefined;
   connection: AffectedDeploymentConnection;
 }) {
   const { organizationSlug, projectSlug, targetSlug } = useSlugs('target');
@@ -654,7 +664,9 @@ function AffectedAppDeploymentsPanel(props: {
       appName: deployment.name,
       appVersion: deployment.version,
     },
-    search: { coordinates: props.appDeploymentCoordinates?.join(',') ?? props.coordinate },
+    search: {
+      coordinates: appDeploymentCoordinates(props.coordinate, props.usageCoordinate)?.join(','),
+    },
   });
 
   const columns: ColumnDef<AffectedDeployment, unknown>[] = [

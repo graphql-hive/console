@@ -61,7 +61,6 @@ describe('ChangesBlock', () => {
         __typename: 'SchemaChange' as const,
         path: ['CreateOrderInput', 'note'],
         usageCoordinate: 'CreateOrderInput',
-        appDeploymentCoordinates: ['CreateOrderInput', 'CreateOrderInput.note'],
         message: "Input field 'CreateOrderInput.note' changed type from 'String' to 'String!'",
         severityLevel: SeverityLevelType.Breaking,
         severityReason:
