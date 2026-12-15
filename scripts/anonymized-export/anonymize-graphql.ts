@@ -948,7 +948,11 @@ function definition(node: DefinitionNode, ctx: Context): DefinitionNode {
       })),
     };
   }
-  if (isVerbatimType(typeName, ctx)) return node;
+  if (isVerbatimType(typeName, ctx)) {
+    // Keep the name, but still map directives: a subgraph's own `scalar FieldSet` gets
+    // `@join__type(graph: ...)` in the supergraph, which would leak the subgraph names.
+    return { ...node, directives: directives(node.directives, ctx) } as DefinitionNode;
+  }
 
   const name = nameNode(ctx.typeName(typeName));
   switch (node.kind) {
