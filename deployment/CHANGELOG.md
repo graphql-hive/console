@@ -1,5 +1,26 @@
 # hive
 
+## 15.11.1
+
+### Patch Changes
+
+- [#9092](https://github.com/graphql-hive/console/pull/9092)
+  [`b0ab523`](https://github.com/graphql-hive/console/commit/b0ab523b5343432f1ee0eb4e680e0694dea63d87)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update federation composition
+  (`@theguild/federation-composition` 0.29.2, `@graphql-hive/federation-composition-wasm` 0.1.9)
+  with fixes for `@interfaceObject`:
+
+  - Non-entity types implementing an interface can now reach fields of an `@interfaceObject` type in
+    another subgraph, instead of failing with a false-positive `SATISFIABILITY_ERROR`.
+  - `@shareable` on `@interfaceObject` types and their fields is respected.
+  - `INVALID_FIELD_SHARING` is reported when a non-shareable field of an interface implementation is
+    also resolved by an `@interfaceObject` type in another subgraph (as a `@key` field or through
+    `@provides`).
+  - `@override` on fields of `@interfaceObject` types is rejected with
+    `OVERRIDE_COLLISION_WITH_ANOTHER_DIRECTIVE`.
+  - Fix a crash (`Expected Item to be an interface type`) when a field with `@provides` that returns
+    an `@interfaceObject` type is defined before that type.
+
 ## 15.11.0
 
 ### Minor Changes
