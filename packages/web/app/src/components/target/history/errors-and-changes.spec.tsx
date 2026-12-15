@@ -59,19 +59,20 @@ describe('ChangesBlock', () => {
     const change = makeFragmentData(
       {
         __typename: 'SchemaChange' as const,
-        path: ['Query', 'products', 'region'],
-        usageCoordinate: 'Query.products',
-        message: "Argument 'Query.products(region:)' of type 'String!' was added",
+        path: ['CreateOrderInput', 'note'],
+        usageCoordinate: 'CreateOrderInput',
+        appDeploymentCoordinates: ['CreateOrderInput', 'CreateOrderInput.note'],
+        message: "Input field 'CreateOrderInput.note' changed type from 'String' to 'String!'",
         severityLevel: SeverityLevelType.Breaking,
         severityReason:
-          'Adding a non-null argument without a default value to an existing field will cause existing queries that do not provide it to error.',
+          'Changing the type of an input field can cause existing queries that use this field to error.',
         isSafeBasedOnUsage: false,
         isUsageTracked: true,
-        kind: SchemaChangeKind.FieldArgumentAdded,
+        kind: SchemaChangeKind.InputFieldTypeChanged,
         approval: null,
         usageStatistics: {
           __typename: 'SchemaChangeUsageStatistics' as const,
-          schemaCoordinate: 'Query.products',
+          schemaCoordinate: 'CreateOrderInput',
           topAffectedOperations: [
             {
               __typename: 'SchemaChangeUsageStatisticsAffectedOperation' as const,
@@ -163,20 +164,20 @@ describe('ChangesBlock', () => {
     const deployments = await screen.findByText('101 deployments');
     const clients = screen.getByText('1 client');
     expect(deployments.parentElement).toBe(clients.parentElement);
-    expect(screen.getByText(/was added/).textContent).toBe(
-      'Argument Query.products(region:) of type String! was added',
+    expect(screen.getByText(/changed type/).textContent).toBe(
+      'Input field CreateOrderInput.note changed type from String to String!',
     );
 
-    // A deployment links to its operations by the coordinate it was matched on, not the path.
-    fireEvent.click(screen.getByRole('button', { name: /was added/ }));
+    // A deployment links to its operations by the coordinates it was looked up by, not the path.
+    fireEvent.click(screen.getByRole('button', { name: /changed type/ }));
     const link = await screen.findByRole('link', { name: 'webapp' });
     expect(new URL(link.getAttribute('href')!, 'http://x').searchParams.get('coordinates')).toBe(
-      'Query.products',
+      'CreateOrderInput,CreateOrderInput.note',
     );
-    // So does the live-usage link: the statistics beside it were taken on that coordinate.
+    // The live-usage link opens the coordinate the statistics beside it were taken on.
     const insights = screen.getByRole('link', { name: 'production' });
     expect(new URL(insights.getAttribute('href')!, 'http://x').pathname).toBe(
-      '/acme/shop/production/insights/schema-coordinate/Query.products',
+      '/acme/shop/production/insights/schema-coordinate/CreateOrderInput',
     );
   });
 });

@@ -5,7 +5,11 @@ import type { OperationsReader } from '../../operations/providers/operations-rea
 import type { SchemaPolicyProvider } from '../../policy/providers/schema-policy.provider';
 import { NoopLogger } from '../../shared/providers/logger';
 import type { CompositionOrchestrator } from './orchestrator/composition-orchestrator';
-import { RegistryChecks, type GetAffectedAppDeployments } from './registry-checks';
+import {
+  appDeploymentCoordinates,
+  RegistryChecks,
+  type GetAffectedAppDeployments,
+} from './registry-checks';
 import { SchemaDiffScheduler, SchemaDiffWorkerConfig } from './schema-diff-scheduler';
 import { SchemaHelper } from './schema-helper';
 
@@ -454,17 +458,16 @@ describe('RegistryChecks.diff', () => {
         },
       });
 
-      await expect(
-        diff(createRegistryChecks({}), {
-          existingSdl,
-          incomingSdl: sdl('String!', 'String'),
-          getAffectedAppDeployments: activeAppDeployments({
-            'CreateOrderInput without CreateOrderInput.note!': ['web-app'],
-            // Uploaded before documents recorded types: it carries the input field, not its type.
-            'CreateOrderInput.note without CreateOrderInput.note!': ['old-app'],
-          }),
+      const inputFieldMadeRequired = diff(createRegistryChecks({}), {
+        existingSdl,
+        incomingSdl: sdl('String!', 'String'),
+        getAffectedAppDeployments: activeAppDeployments({
+          'CreateOrderInput without CreateOrderInput.note!': ['web-app'],
+          // Uploaded before documents recorded types: it carries the input field, not its type.
+          'CreateOrderInput.note without CreateOrderInput.note!': ['old-app'],
         }),
-      ).resolves.toMatchObject({
+      });
+      await expect(inputFieldMadeRequired).resolves.toMatchObject({
         status: 'failed',
         reason: {
           breaking: [
@@ -476,6 +479,12 @@ describe('RegistryChecks.diff', () => {
           ],
         },
       });
+      // The links to a deployment's operations filter by both, so they list old-app's documents too.
+      await expect(
+        inputFieldMadeRequired.then(result =>
+          result.status === 'failed' ? appDeploymentCoordinates(result.reason.breaking[0]) : null,
+        ),
+      ).resolves.toEqual(['CreateOrderInput', 'CreateOrderInput.note']);
 
       await expect(
         diff(

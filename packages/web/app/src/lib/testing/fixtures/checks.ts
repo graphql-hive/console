@@ -198,6 +198,7 @@ export function breakingSchemaCheck(
                   __typename: 'SchemaChange' as const,
                   path: ['Query', 'products'],
                   usageCoordinate: 'Query.products',
+                  appDeploymentCoordinates: ['Query.products'],
                   message: "Object field 'Query.products' was removed",
                   severityLevel: 'BREAKING',
                   severityReason: null,
@@ -309,6 +310,7 @@ function removedFieldAt(index: number) {
     __typename: 'SchemaChange' as const,
     path: [`StressType_${index}`, 'value7'],
     usageCoordinate: `StressType_${index}.value7`,
+    appDeploymentCoordinates: [`StressType_${index}.value7`],
     message: `Object field 'StressType_${index}.value7' was removed`,
     severityLevel: 'BREAKING',
     severityReason: FIELD_REMOVED_REASON,
@@ -484,6 +486,7 @@ function breakingChange(change: {
       __typename: 'SchemaChange' as const,
       ...change,
       usageCoordinate: change.usageCoordinate ?? change.path.join('.'),
+      appDeploymentCoordinates: [change.usageCoordinate ?? change.path.join('.')],
       severityLevel: 'BREAKING',
       approval: null,
       usageStatistics: null,
@@ -545,7 +548,7 @@ export function untrackedUsageSchemaCheck(variables: { schemaCheckId: string }) 
   };
 }
 
-/** `AffectedDeploymentsQuery`: a required argument added, with one deployment matched on its field. */
+/** `AffectedDeploymentsQuery`: an input field made required, with one deployment matched on it. */
 export function affectedDeploymentsSchemaCheck(variables: { schemaCheckId: string }) {
   return {
     __typename: 'Query' as const,
@@ -562,9 +565,10 @@ export function affectedDeploymentsSchemaCheck(variables: { schemaCheckId: strin
               __typename: 'SchemaChangeEdge' as const,
               node: {
                 __typename: 'SchemaChange' as const,
-                path: ['Query', 'products', 'region'],
-                usageCoordinate: 'Query.products',
-                message: "Argument 'Query.products(region:)' of type 'String!' was added",
+                path: ['CreateOrderInput', 'note'],
+                appDeploymentCoordinates: ['CreateOrderInput', 'CreateOrderInput.note'],
+                message:
+                  "Input field 'CreateOrderInput.note' changed type from 'String' to 'String!'",
                 affectedAppDeployments: {
                   __typename: 'SchemaChangeAffectedAppDeploymentsConnection' as const,
                   edges: [

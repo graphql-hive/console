@@ -66,6 +66,7 @@ function breakingChangeAt(index: number) {
       __typename: 'SchemaChange' as const,
       path: [`StressType_${index + 1}`, 'value7'],
       usageCoordinate: `StressType_${index + 1}.value7`,
+      appDeploymentCoordinates: [`StressType_${index + 1}.value7`],
       message: `Object field 'StressType_${index + 1}.value7' was removed`,
       severityLevel: SeverityLevelType.Breaking,
       severityReason:

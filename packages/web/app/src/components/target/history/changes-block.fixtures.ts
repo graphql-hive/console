@@ -111,6 +111,7 @@ export function buildChanges(args: {
         __typename: 'SchemaChange' as const,
         path: [change.type],
         usageCoordinate: change.type,
+        appDeploymentCoordinates: [change.type],
         message: `Type '${change.type}' was removed`,
         severityLevel: SeverityLevelType.Breaking,
         severityReason:

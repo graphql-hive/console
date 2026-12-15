@@ -79,6 +79,7 @@ export const ChangesBlock_SchemaChangeWithUsageFragment = graphql(`
   fragment ChangesBlock_SchemaChangeWithUsageFragment on SchemaChange {
     path
     usageCoordinate
+    appDeploymentCoordinates
     message(withSafeBasedOnUsageNote: false)
     severityLevel
     severityReason
@@ -332,7 +333,7 @@ function ChangeItem(
         <AffectedAppDeploymentsPanel
           schemaCheckId={props.schemaCheckId}
           coordinate={change.path?.join('.')}
-          usageCoordinate={change.usageCoordinate}
+          appDeploymentCoordinates={change.appDeploymentCoordinates}
           connection={change.affectedAppDeployments}
         />
       ) : null}
@@ -390,7 +391,7 @@ function ChangeItem(
           <AffectedAppDeploymentsPanel
             schemaCheckId={props.schemaCheckId}
             coordinate={change.path?.join('.')}
-            usageCoordinate={change.usageCoordinate}
+            appDeploymentCoordinates={change.appDeploymentCoordinates}
             connection={change.affectedAppDeployments}
           />
         </div>
@@ -402,7 +403,7 @@ function ChangeItem(
     <AffectedAppDeploymentsPanel
       schemaCheckId={props.schemaCheckId}
       coordinate={change.path?.join('.')}
-      usageCoordinate={change.usageCoordinate}
+      appDeploymentCoordinates={change.appDeploymentCoordinates}
       connection={change.affectedAppDeployments}
     />
   ) : change.severityReason ? (
@@ -640,7 +641,7 @@ function AffectedAppDeploymentsPanel(props: {
   schemaCheckId: string;
   /** The change's path, which identifies it on the affected-deployments page. */
   coordinate: string | undefined;
-  usageCoordinate: string | null | undefined;
+  appDeploymentCoordinates: ReadonlyArray<string> | null | undefined;
   connection: AffectedDeploymentConnection;
 }) {
   const { organizationSlug, projectSlug, targetSlug } = useSlugs('target');
@@ -653,7 +654,7 @@ function AffectedAppDeploymentsPanel(props: {
       appName: deployment.name,
       appVersion: deployment.version,
     },
-    search: { coordinates: props.usageCoordinate ?? props.coordinate },
+    search: { coordinates: props.appDeploymentCoordinates?.join(',') ?? props.coordinate },
   });
 
   const columns: ColumnDef<AffectedDeployment, unknown>[] = [

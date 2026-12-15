@@ -269,16 +269,16 @@ describe('checks route loaders', () => {
         affectedDeploymentsSchemaCheck(variables as { schemaCheckId: string }),
       );
       const { router } = renderAtUrl(
-        `${CHECKS_PAGE}/check-1/affected-deployments?coordinate=Query.products.region`,
+        `${CHECKS_PAGE}/check-1/affected-deployments?coordinate=CreateOrderInput.note`,
         { client: testClient },
       );
-      // A deployment links to its operations by the coordinate it was matched on, not the path.
+      // A deployment links to its operations by the coordinates it was looked up by, not the path.
       const link = await screen.findByRole('link', { name: 'webapp' }, { timeout: 10_000 });
       expect(new URL(link.getAttribute('href')!, 'http://x').searchParams.get('coordinates')).toBe(
-        'Query.products',
+        'CreateOrderInput,CreateOrderInput.note',
       );
 
-      expect(router.state.location.search).toEqual({ coordinate: 'Query.products.region' });
+      expect(router.state.location.search).toEqual({ coordinate: 'CreateOrderInput.note' });
       const affected = testClient.requests('AffectedDeploymentsQuery');
       expect(affected.map(operation => operation.variables)).toEqual([
         { ...SLUGS, schemaCheckId: 'check-1', first: 20, after: null },

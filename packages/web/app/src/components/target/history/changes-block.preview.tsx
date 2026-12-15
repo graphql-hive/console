@@ -203,12 +203,14 @@ function usageLabelChange(
   > &
     Partial<Pick<UsageLabelChange, 'usageCoordinate' | 'approval' | 'affectedAppDeployments'>>,
 ) {
+  const usageCoordinate = change.usageCoordinate ?? change.path?.join('.') ?? null;
   return makeFragmentData(
     {
       __typename: 'SchemaChange' as const,
       severityLevel: SeverityLevelType.Breaking,
       isSafeBasedOnUsage: true,
-      usageCoordinate: change.path?.join('.') ?? null,
+      usageCoordinate,
+      appDeploymentCoordinates: usageCoordinate ? [usageCoordinate] : null,
       approval: null,
       usageStatistics: null,
       affectedAppDeployments: null,

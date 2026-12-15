@@ -40,7 +40,7 @@ export const AffectedDeploymentsQuery = graphql(`
             edges {
               node {
                 path
-                usageCoordinate
+                appDeploymentCoordinates
                 message(withSafeBasedOnUsageNote: false)
                 affectedAppDeployments(first: $first, after: $after) {
                   edges {
@@ -70,7 +70,7 @@ export const AffectedDeploymentsQuery = graphql(`
             edges {
               node {
                 path
-                usageCoordinate
+                appDeploymentCoordinates
                 message(withSafeBasedOnUsageNote: false)
                 affectedAppDeployments(first: $first, after: $after) {
                   edges {
@@ -125,7 +125,7 @@ const EMPTY_PAGE = {
   hasNextPage: false,
   endCursor: null as string | null | undefined,
   totalCount: 0,
-  usageCoordinate: null as string | null,
+  appDeploymentCoordinates: null as ReadonlyArray<string> | null,
 };
 
 function TargetChecksAffectedDeploymentsContent(props: {
@@ -181,7 +181,7 @@ function TargetChecksAffectedDeploymentsContent(props: {
           hasNextPage: change.affectedAppDeployments.pageInfo.hasNextPage,
           endCursor: change.affectedAppDeployments.pageInfo.endCursor,
           totalCount: change.affectedAppDeployments.totalCount,
-          usageCoordinate: change.usageCoordinate ?? null,
+          appDeploymentCoordinates: change.appDeploymentCoordinates ?? null,
         };
       }
     }
@@ -196,7 +196,7 @@ function TargetChecksAffectedDeploymentsContent(props: {
   if (!loading) {
     settledPage.current = page;
   }
-  const { deployments, hasNextPage, endCursor, totalCount, usageCoordinate } = loading
+  const { deployments, hasNextPage, endCursor, totalCount, appDeploymentCoordinates } = loading
     ? settledPage.current
     : page;
 
@@ -215,8 +215,8 @@ function TargetChecksAffectedDeploymentsContent(props: {
       appName: deployment.name,
       appVersion: deployment.version,
     },
-    // The deployments were matched on the usage coordinate, which can differ from the path.
-    search: { coordinates: usageCoordinate ?? props.coordinate },
+    // The deployments were looked up by these coordinates, which can differ from the path.
+    search: { coordinates: appDeploymentCoordinates?.join(',') ?? props.coordinate },
   });
 
   const columns: ColumnDef<AffectedDeployment, unknown>[] = [
