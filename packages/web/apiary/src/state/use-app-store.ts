@@ -4,9 +4,8 @@ import { createApiaryStore, type AppState } from '../store';
 import { useApiaryStore } from './apiary-store-context';
 
 // Enumerated from a throwaway store rather than hardcoded, so a new slice field
-// cannot silently end up without a hook. persist:false keeps it off storage, and
-// only the key names survive.
-const STATE_KEYS = new Set(Object.keys(createApiaryStore({ persist: false }).getInitialState()));
+// cannot silently end up without a hook. Only the key names survive.
+const STATE_KEYS = new Set(Object.keys(createApiaryStore().getInitialState()));
 
 const hooks = new Map<string, () => unknown>();
 

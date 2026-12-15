@@ -21,11 +21,11 @@ export type PreflightEditorProps = {
 /**
  * The preflight script: JavaScript that runs in the browser before every operation while its switch
  * is on, checked as it is typed. Test runs it once without sending an operation; what it logs shows in the response pane.
- * Who it is shared with, why it is read-only and where edits go are the host's `data.preflight`.
+ * Who it is shared with and why it is read-only are the host's `data.preflight`; edits reach the host through `onChange.preflightScript`.
  */
 export const PreflightEditor = ({ labels: own }: PreflightEditorProps = {}) => {
   const labels = useLabels('preflightEditor', own);
-  const { sharedWith, readOnly, onChange } = useAppStore.use.data().preflight ?? {};
+  const { sharedWith, readOnly } = useAppStore.use.data().preflight ?? {};
   const {
     preflightEnabled: enabled,
     setPreflightEnabled: setEnabled,
@@ -84,10 +84,7 @@ export const PreflightEditor = ({ labels: own }: PreflightEditorProps = {}) => {
         <CodeEditor
           value={script}
           readOnly={readOnly !== undefined}
-          onChange={next => {
-            setScript(next);
-            onChange?.(next);
-          }}
+          onChange={setScript}
           extensions={extensions}
         />
       </div>

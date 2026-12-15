@@ -23,11 +23,14 @@ pnpm exec vitest run packages/web/apiary
 
 ## The two kinds of pieces
 
-- **Prop-driven pieces** work with no provider: `Editor`, `SdlViewer`, `SdlDiff`, `SdlEditor`,
-  `JsonEditor`. Everything they show comes in as props.
+- **Prop-driven pieces** work with no provider: `Editor`, `CodeView`, `SdlViewer`, `SdlDiff`,
+  `SdlEditor`, `JsonEditor`. Everything they show comes in as props.
 - **Store-driven pieces** read the store an `ApiaryProvider` makes: the bricks and panes, such as
   `DocumentGroup`, `ResponsePane`, `SchemaTree`, `OperationsList`. Assemblies build on them:
   `Workspace`, then `Lab`.
+
+How many providers a host needs and where they go is on the Provider page in foundry
+(`src/state/apiary-provider.md`).
 
 Runners are assemblies too. `Runner` is Run, the operation, its variables and the response or the
 events; `RunResult` is what a one-click Run shows under its button and runs itself with `autoRun`.
@@ -51,29 +54,34 @@ behaves:
 ```tsx
 <ApiaryProvider
   connection={{ endpoint, headers, schema }}
-  defaults={{ query, variables, documents, run, view, preflightScript, preflightEnabled, environment }}
+  defaults={{ query, variables, documents, activeDocumentId, run, recentRuns, view, environment, headers, preflightScript, preflightEnabled, settings }}
+  onChange={{ documents, recentRuns, environment, headers, preflightScript, preflightEnabled, settings }}
   data={{ annotations, tags, collections, save, preflight, queryPlan, permissions }}
-  setup={{ autoConnect, transport, fetch, persist, storage, storageKey, documentsStorageKey }}
+  setup={{ autoConnect, transport, fetch }}
   labels={{ runner: { run: 'Send' } }}
   notify={toast}
 >
 ```
 
-| Group        | What it is                                        | When it is read                    |
-| ------------ | ------------------------------------------------- | ---------------------------------- |
-| `connection` | Where operations go                               | At the start, then on every change |
-| `defaults`   | Where Apiary starts                               | Once. Later changes are ignored    |
-| `data`       | What the host knows about the API being worked on | At the start, then on every change |
-| `setup`      | How the store is wired                            | Once                               |
-| `labels`     | Strings over Apiary's English, by section         | At the start, then on every change |
+| Group        | What it is                                        | When it is read                      |
+| ------------ | ------------------------------------------------- | ------------------------------------ |
+| `connection` | Where operations go                               | At the start, then on every change   |
+| `defaults`   | Where Apiary starts                               | Once. Later changes are ignored      |
+| `onChange`   | Called as what is worth keeping changes           | The latest callbacks, on each change |
+| `data`       | What the host knows about the API being worked on | At the start, then on every change   |
+| `setup`      | How the store is wired                            | Once                                 |
+| `labels`     | Strings over Apiary's English, by section         | At the start, then on every change   |
 
-- **`defaults` never overwrite a person's edits.** A value the person has stored, such as Preflight
-  being off, wins over a default.
+- **`defaults` never overwrite a person's edits.** They are read once, so a value the host loads
+  from a server has to be there before the provider mounts.
+- **Apiary stores nothing.** Each `onChange` callback gets the new value of the `defaults` entry
+  with the same name, and the host saves it where it chooses. The Provider page in foundry lists
+  them.
 - **`data` is read-only to Apiary.** Any brick may show it. The provider only writes it to the store
   when an entry changes, so a host can pass a fresh object each render.
 - **`store`** takes a store made with `createApiaryStore` instead of the groups, for a host or a
   preview that needs one by hand. `createApiaryStore` takes `initialState` (connection and defaults
-  together) and `data`.
+  together), `onChange` and `data`.
 
 ### Provider or prop
 
@@ -114,8 +122,8 @@ the strings it wants to change, and the rest stay as they are.
   (`vars.*`, `typography.*`). No raw colors, sizes or spacing where a token exists.
 - A store-driven component's root spreads `useInstanceAttr()`, so keyboard shortcuts reach the right
   instance when a page has more than one.
-- Content in a portal (a popover, a menu panel, a dialog) is wrapped in `<div {...scope}>` so it
-  keeps Apiary's styles.
+- Content in a portal (a popover, a menu panel, a dialog) is wrapped in `Scoped`
+  (`components/primitives/scoped`) so it keeps Apiary's styles.
 - No `className` or `style` props, no compound components. Lists draw each entry with a named
   component in the same file.
 - Controls come from honeycomb-primitives. A hand-drawn control is only for code editor widgets,
@@ -130,7 +138,7 @@ src/
     panes/<name>/      the document and response panes
     primitives/        Apiary's own small parts
   state/               ApiaryProvider, useAppStore, useOperation
-  store/               the store: slices, transports, execution, persistence
+  store/               the store: slices, transports, execution, what a host saves
   keyboard/            shortcuts
   theme/               style helpers and the scope reset
 ```

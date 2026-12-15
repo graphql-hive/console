@@ -1,0 +1,181 @@
+import type { OpenDocument } from '../slices/document/types';
+import type { HeaderPair, RecentRun, SavedHeaders } from '../slices/execution/types';
+import type { RequestSettings, SettingsSlice } from '../slices/settings/types';
+import type { AppState } from './types';
+
+/**
+ * What a host keeps of a document: what the user wrote. The response is left out because it can be
+ * large and carries the headers that were sent, which may hold a token.
+ */
+export type SavedDocument = Pick<
+  OpenDocument,
+  'id' | 'title' | 'query' | 'variables' | 'operationName' | 'savedCopy'
+>;
+
+export type SavedDocuments = { documents: SavedDocument[]; activeDocumentId?: string };
+
+/** The choices a person makes for themselves in Lab settings. */
+export type ApiarySettings = Pick<SettingsSlice, 'objectFieldInsertionMode' | 'showFieldTypes'> &
+  RequestSettings;
+
+const record = (value: unknown): Record<string, unknown> | undefined =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined;
+
+const optional = (value: unknown, type: 'string' | 'number') =>
+  value === undefined || typeof value === type;
+
+const isSavedCopy = (value: unknown) => {
+  const candidate = record(value);
+  return (
+    candidate !== undefined &&
+    typeof candidate.collectionId === 'string' &&
+    typeof candidate.query === 'string' &&
+    typeof candidate.variables === 'string' &&
+    optional(candidate.operationId, 'string')
+  );
+};
+
+const isSavedDocument = (value: unknown): value is SavedDocument => {
+  const candidate = record(value);
+  return (
+    candidate !== undefined &&
+    typeof candidate.id === 'string' &&
+    typeof candidate.query === 'string' &&
+    typeof candidate.variables === 'string' &&
+    optional(candidate.title, 'string') &&
+    optional(candidate.operationName, 'string') &&
+    (candidate.savedCopy === undefined || isSavedCopy(candidate.savedCopy))
+  );
+};
+
+const isRecentRun = (value: unknown): value is RecentRun => {
+  const candidate = record(value);
+  return (
+    candidate !== undefined &&
+    typeof candidate.at === 'number' &&
+    typeof candidate.query === 'string' &&
+    typeof candidate.variables === 'string' &&
+    typeof candidate.failed === 'boolean' &&
+    optional(candidate.name, 'string') &&
+    optional(candidate.status, 'number') &&
+    optional(candidate.durationMs, 'number')
+  );
+};
+
+const isHeaderPair = (value: unknown): value is HeaderPair => {
+  const candidate = record(value);
+  return (
+    candidate !== undefined &&
+    typeof candidate.name === 'string' &&
+    typeof candidate.value === 'string' &&
+    typeof candidate.enabled === 'boolean'
+  );
+};
+
+// What a host stored is untrusted: it can be from an older release or edited by hand. Each of these
+// takes a parsed value and keeps only what fits, so the defaults win over anything else.
+
+/** Stored documents, checked. Undefined when they cannot be used, so the host's own start applies. */
+export const parseSavedDocuments = (stored: unknown): SavedDocuments | undefined => {
+  const candidate = record(stored);
+  if (!candidate || !Array.isArray(candidate.documents)) return undefined;
+  if (!candidate.documents.every(isSavedDocument)) return undefined;
+  const ids = new Set(candidate.documents.map(document => document.id));
+  if (ids.size !== candidate.documents.length) return undefined;
+  return {
+    documents: candidate.documents,
+    activeDocumentId:
+      typeof candidate.activeDocumentId === 'string' && ids.has(candidate.activeDocumentId)
+        ? candidate.activeDocumentId
+        : candidate.documents[0]?.id,
+  };
+};
+
+/** Stored recent runs, with any that do not fit dropped. */
+export const parseSavedRecentRuns = (stored: unknown): RecentRun[] =>
+  Array.isArray(stored) ? stored.filter(isRecentRun) : [];
+
+/** Stored headers, with any that do not fit dropped. */
+export const parseSavedHeaders = (stored: unknown): SavedHeaders => {
+  const candidate = record(stored);
+  return {
+    custom: Array.isArray(candidate?.custom) ? candidate.custom.filter(isHeaderPair) : [],
+    providedOff: Array.isArray(candidate?.providedOff)
+      ? candidate.providedOff.filter(name => typeof name === 'string')
+      : [],
+  };
+};
+
+/** Stored settings, with any that do not fit left out. */
+export const parseSavedSettings = (stored: unknown): Partial<ApiarySettings> => {
+  const candidate = record(stored);
+  if (!candidate) return {};
+  const valid: Partial<ApiarySettings> = {};
+
+  if (
+    candidate.objectFieldInsertionMode === 'typename' ||
+    candidate.objectFieldInsertionMode === 'bare'
+  ) {
+    valid.objectFieldInsertionMode = candidate.objectFieldInsertionMode;
+  }
+  if (typeof candidate.showFieldTypes === 'boolean') {
+    valid.showFieldTypes = candidate.showFieldTypes;
+  }
+  if (
+    candidate.credentials === 'same-origin' ||
+    candidate.credentials === 'include' ||
+    candidate.credentials === 'omit'
+  ) {
+    valid.credentials = candidate.credentials;
+  }
+  if (
+    typeof candidate.timeoutSeconds === 'number' &&
+    Number.isFinite(candidate.timeoutSeconds) &&
+    candidate.timeoutSeconds >= 0
+  ) {
+    valid.timeoutSeconds = candidate.timeoutSeconds;
+  }
+  if (typeof candidate.useGetForQueries === 'boolean') {
+    valid.useGetForQueries = candidate.useGetForQueries;
+  }
+  if (
+    candidate.subscriptionProtocol === 'sse' ||
+    candidate.subscriptionProtocol === 'ws' ||
+    candidate.subscriptionProtocol === 'legacy-ws'
+  ) {
+    valid.subscriptionProtocol = candidate.subscriptionProtocol;
+  }
+  return valid;
+};
+
+export const savedDocuments = (state: AppState): SavedDocuments => ({
+  activeDocumentId: state.activeDocumentId,
+  // The document on screen is edited in the top-level fields, so its entry is read from there.
+  documents: state.documents.map(document => {
+    const source = document.id === state.activeDocumentId ? state : document;
+    return {
+      id: document.id,
+      title: document.title,
+      query: source.query,
+      variables: source.variables,
+      operationName: source.operationName,
+      savedCopy: source.savedCopy,
+    };
+  }),
+});
+
+export const savedHeaders = (state: AppState): SavedHeaders => ({
+  custom: state.customHeaders,
+  providedOff: state.providedHeadersOff,
+});
+
+export const savedSettings = (state: AppState): ApiarySettings => ({
+  objectFieldInsertionMode: state.objectFieldInsertionMode,
+  showFieldTypes: state.showFieldTypes,
+  credentials: state.credentials,
+  timeoutSeconds: state.timeoutSeconds,
+  useGetForQueries: state.useGetForQueries,
+  subscriptionProtocol: state.subscriptionProtocol,
+});

@@ -1,6 +1,5 @@
 import { buildSchema } from 'graphql';
 import { describe, expect, it } from 'vitest';
-import type { StateStorage } from 'zustand/middleware';
 import type { StoreApi } from 'zustand/vanilla';
 import { act, render } from '@testing-library/react';
 import type { AppState } from '../store';
@@ -62,7 +61,7 @@ describe('ApiaryProvider', () => {
 
     const state = store().getState();
     expect(state.endpoint).toBe('https://api.example.com/graphql');
-    expect(state.headers).toEqual({ authorization: 'Bearer t' });
+    expect(state.providedHeaders).toEqual({ authorization: 'Bearer t' });
     expect(state.schema).toBe(schemaA);
     expect(state.query).toBe('{ seeded }');
     expect(state.variables).toBe('{ id: 1 }');
@@ -90,21 +89,7 @@ describe('ApiaryProvider', () => {
   });
 
   // Consumers inline `headers={{...}}`, so the prop's identity changes on every
-  // render while its contents do not. The edit in the middle is what makes this
-  // bite: comparing against store state rather than the previous prop sees a
-  // difference and re-asserts the prop over the user's own headers.
-  it('does not re-assert an unchanged headers prop over a user edit', () => {
-    const { store, mount } = renderProvider({
-      connection: { headers: { a: '1' } },
-      children: null,
-    });
-
-    act(() => store().getState().setHeaders({ a: '1', edited: 'yes' }));
-    act(() => mount({ connection: { headers: { a: '1' } }, children: null }));
-
-    expect(store().getState().headers).toEqual({ a: '1', edited: 'yes' });
-  });
-
+  // render while its contents do not.
   it('writes nothing when re-rendered with an equal headers object', () => {
     const { store, mount } = renderProvider({
       connection: { headers: { a: '1' } },
@@ -112,7 +97,7 @@ describe('ApiaryProvider', () => {
     });
 
     const writes: unknown[] = [];
-    store().subscribe(state => writes.push(state.headers));
+    store().subscribe(state => writes.push(state.providedHeaders));
 
     act(() => mount({ connection: { headers: { a: '1' } }, children: null }));
 
@@ -127,7 +112,7 @@ describe('ApiaryProvider', () => {
 
     act(() => mount({ connection: { headers: { a: '2' } }, children: null }));
 
-    expect(store().getState().headers).toEqual({ a: '2' });
+    expect(store().getState().providedHeaders).toEqual({ a: '2' });
   });
 
   // The bug the prop removal fixed: rerendering with the same value passes even
@@ -169,8 +154,6 @@ describe('ApiaryProvider', () => {
         view: 'compose',
         preflightEnabled: true,
       },
-      // A stored choice would win over the seeded one.
-      setup: { persist: false },
       children: null,
     });
 
@@ -205,30 +188,19 @@ describe('ApiaryProvider', () => {
     expect(store()).toBe(provided);
   });
 
-  it('keeps settings apart when storage keys differ', () => {
-    const values = new Map<string, string>();
-    const storage: StateStorage = {
-      getItem: name => values.get(name) ?? null,
-      setItem: (name, value) => {
-        values.set(name, value);
-      },
-      removeItem: name => {
-        values.delete(name);
-      },
-    };
-
-    const { store } = renderProvider({
-      setup: { persist: true, storage, storageKey: 'apiary-a' },
-      children: null,
-    });
-    renderProvider({
-      setup: { persist: true, storage, storageKey: 'apiary-b' },
+  it('calls the latest onChange with what changed', () => {
+    const first: string[] = [];
+    const second: string[] = [];
+    const { store, mount } = renderProvider({
+      onChange: { environment: text => first.push(text) },
       children: null,
     });
 
-    act(() => store().getState().setObjectFieldInsertionMode('bare'));
+    act(() => store().getState().setEnvironment('a=1'));
+    act(() => mount({ onChange: { environment: text => second.push(text) }, children: null }));
+    act(() => store().getState().setEnvironment('a=2'));
 
-    expect(values.get('apiary-a')).toContain('bare');
-    expect(values.get('apiary-b')).toBeUndefined();
+    expect(first).toEqual(['a=1']);
+    expect(second).toEqual(['a=2']);
   });
 });

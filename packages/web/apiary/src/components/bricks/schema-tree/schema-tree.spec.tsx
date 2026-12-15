@@ -58,7 +58,7 @@ const nth = <T,>(items: T[], index: number): T => {
 // row is exactly the DOM growth that makes the cycle test slow.
 const renderTree = (schema: GraphQLSchema, initialState: ApiaryInitialState = {}) =>
   renderWithProvider(<SchemaTree />, {
-    store: createTestStore({ schema, showFieldTypes: false, ...initialState }),
+    store: createTestStore({ schema, settings: { showFieldTypes: false }, ...initialState }),
   });
 
 describe('SchemaTree', () => {
@@ -218,7 +218,7 @@ describe('SchemaTree', () => {
     // field stays queryable by its own name and the type is not part of the
     // click target that inserts it.
     it('leave the field name intact', () => {
-      renderTree(deepTestSchema, { showFieldTypes: true });
+      renderTree(deepTestSchema, { settings: { showFieldTypes: true } });
 
       expect(screen.getByRole('button', { name: 'hub' })).toBeDefined();
     });
@@ -258,7 +258,7 @@ describe('SchemaTree', () => {
     const renderReadOnly = () =>
       renderWithProvider(<SchemaTree />, {
         store: createTestStore(
-          { schema: deepTestSchema, showFieldTypes: false },
+          { schema: deepTestSchema, settings: { showFieldTypes: false } },
           { data: { permissions: { readOnly: true } } },
         ),
       });

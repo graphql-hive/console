@@ -27,7 +27,6 @@ const Framed = ({ script, ...preflight }: FramedProps) => (
   <div style={{ width: 506, height: 480 }}>
     <ApiaryProvider
       store={createApiaryStore({
-        persist: false,
         initialState: { preflightScript: script },
         data: { preflight },
       })}

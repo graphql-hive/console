@@ -6,6 +6,7 @@ export default defineConfig({
   title: 'Apiary',
   port: 5176,
   nav: [
+    { label: 'Provider' },
     {
       label: 'Bricks',
       children: [

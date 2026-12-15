@@ -165,7 +165,6 @@ describe('execution slice', () => {
     executeMock.mockReturnValue(iterableOf({ data: { isTest: true } }));
     const sent: Record<string, string>[] = [];
     const store = createApiaryStore({
-      persist: false,
       transport: options => {
         sent.push({ ...options.headers, endpoint: options.endpoint });
         return { execute: executeMock };
@@ -183,7 +182,7 @@ describe('execution slice', () => {
       query: '{ isTest }',
       environment: 'host=example.com',
       endpoint: 'https://{{host}}/graphql',
-      headers: { authorization: 'Bearer {{token}}' },
+      customHeaders: [{ name: 'authorization', value: 'Bearer {{token}}', enabled: true }],
       preflightScript: 'lab.environment.set("token", "abc")',
       preflightEnabled: true,
     });
@@ -208,7 +207,6 @@ describe('execution slice', () => {
 
   it('does not send the operation when the preflight script fails', async () => {
     const store = createApiaryStore({
-      persist: false,
       preflightRunner: async (_script, { environment }) => ({
         ok: false,
         error: 'TypeError: token is undefined',
@@ -235,7 +233,6 @@ describe('execution slice', () => {
 
   it('stops the run when a preflight prompt is canceled', async () => {
     const store = createApiaryStore({
-      persist: false,
       preflightRunner: (_script, { environment, prompt, signal }) =>
         new Promise(resolve => {
           void prompt({ title: 'Email' });

@@ -99,7 +99,7 @@ export const runApiary = (
   connection: { endpoint },
   defaults: { query, variables },
   labels: runLabels,
-  setup: { persist: false, transport: runTransport(result) },
+  setup: { transport: runTransport(result) },
 });
 
 /** The operation a Run button in a table sends: it needs no variables. */

@@ -29,9 +29,7 @@ export type RequestSettings = {
 /**
  * User preferences. Every one is a flat top-level key on purpose: the generated
  * selectors are per key, so a component subscribes to the one preference it
- * reads, and persistence merges keys individually rather than replacing a
- * nested object and dropping newly added defaults. Grouping preferences for
- * display is the settings panel's job.
+ * reads. Grouping preferences for display is the settings panel's job.
  */
 export type SettingsSlice = {
   objectFieldInsertionMode: ObjectFieldInsertionMode;

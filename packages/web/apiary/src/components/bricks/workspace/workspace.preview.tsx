@@ -20,21 +20,12 @@ query SecondQuery {
 `;
 
 // Runs in-process against the bundled schema, so Run works with no server.
-const Framed = ({
-  children,
-  documentsStorageKey,
-  data,
-}: {
-  children: ReactNode;
-  documentsStorageKey?: string;
-  data?: ApiaryData;
-}) => (
+const Framed = ({ children, data }: { children: ReactNode; data?: ApiaryData }) => (
   <div style={{ height: 640, width: '100%' }}>
     <ApiaryProvider
       connection={{ endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema }}
       defaults={{ query }}
       data={data}
-      setup={{ documentsStorageKey }}
     >
       {children}
     </ApiaryProvider>
@@ -64,15 +55,6 @@ export const ViewOnly = createPreview({
   render: () => (
     <Framed data={{ permissions: { readOnly: true } }}>
       <Workspace view="browse" />
-    </Framed>
-  ),
-});
-
-export const KeptAcrossReloads = createPreview({
-  label: 'Kept across reloads',
-  render: () => (
-    <Framed documentsStorageKey="apiary-foundry-workspace-documents">
-      <Workspace view="classic" />
     </Framed>
   ),
 });

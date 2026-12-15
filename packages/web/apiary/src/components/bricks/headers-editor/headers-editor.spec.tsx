@@ -18,65 +18,66 @@ const { HeadersEditor } = await import('./headers-editor');
 
 const toRaw = () => fireEvent.click(screen.getByRole('button', { name: 'JSON' }));
 
+const pair = (name: string, value: string, enabled = true) => ({ name, value, enabled });
+
 describe('HeadersEditor', () => {
-  it('shows existing headers as rows', () => {
+  it("shows the person's headers as rows", () => {
     renderWithProvider(<HeadersEditor />, {
-      store: createTestStore({ headers: { authorization: 'Bearer t' } }),
+      store: createTestStore({ headers: { custom: [pair('authorization', 'Bearer t')] } }),
     });
 
     expect(screen.getByPlaceholderText('Header')).toHaveProperty('value', 'authorization');
     expect(screen.getByPlaceholderText('Value')).toHaveProperty('value', 'Bearer t');
   });
 
-  it('writes row edits into the store as a flat record', () => {
+  it('writes row edits into the store, and keeps a header that is turned off', () => {
     const { store } = renderWithProvider(<HeadersEditor />);
 
-    fireEvent.change(screen.getByPlaceholderText('Header'), {
-      target: { value: 'x-api-key' },
-    });
-    fireEvent.change(screen.getByPlaceholderText('Value'), {
-      target: { value: 'abc123' },
-    });
+    fireEvent.change(screen.getByPlaceholderText('Header'), { target: { value: 'x-api-key' } });
+    fireEvent.change(screen.getByPlaceholderText('Value'), { target: { value: 'abc123' } });
+    expect(store.getState().customHeaders).toEqual([pair('x-api-key', 'abc123')]);
 
-    expect(store.getState().headers).toEqual({ 'x-api-key': 'abc123' });
+    fireEvent.click(screen.getByRole('switch', { name: 'Send x-api-key' }));
+    expect(store.getState().customHeaders).toEqual([pair('x-api-key', 'abc123', false)]);
   });
 
-  it('accepts json5 in raw mode', () => {
-    const { store } = renderWithProvider(<HeadersEditor />);
+  it('turns a provided header off without offering to edit or remove it', () => {
+    const { store } = renderWithProvider(<HeadersEditor />, {
+      store: createTestStore({ providedHeaders: { 'x-client': 'lab' } }),
+    });
+
+    expect(screen.getByText('Headers provided for you')).toBeDefined();
+    expect(screen.getAllByRole('textbox')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('switch', { name: 'Send x-client' }));
+
+    expect(store.getState().providedHeadersOff).toEqual(['x-client']);
+  });
+
+  it('accepts json5 in raw mode, and carries the headers that are off past it', () => {
+    const { store } = renderWithProvider(<HeadersEditor />, {
+      store: createTestStore({ headers: { custom: [pair('x-off', '1', false)] } }),
+    });
     toRaw();
 
+    expect(screen.getByTestId('raw-editor')).toHaveProperty('value', '{}');
     fireEvent.change(screen.getByTestId('raw-editor'), {
       target: { value: '{ authorization: "Bearer t", /* note */ }' },
     });
 
-    expect(store.getState().headers).toEqual({ authorization: 'Bearer t' });
+    expect(store.getState().customHeaders).toEqual([
+      pair('authorization', 'Bearer t'),
+      pair('x-off', '1', false),
+    ]);
   });
 
   it('keeps the last valid headers when raw text is malformed', () => {
     const { store } = renderWithProvider(<HeadersEditor />, {
-      store: createTestStore({ headers: { a: '1' } }),
+      store: createTestStore({ headers: { custom: [pair('a', '1')] } }),
     });
     toRaw();
 
-    fireEvent.change(screen.getByTestId('raw-editor'), {
-      target: { value: '{ not valid' },
-    });
+    fireEvent.change(screen.getByTestId('raw-editor'), { target: { value: '{ not valid' } });
 
-    expect(store.getState().headers).toEqual({ a: '1' });
-  });
-
-  /**
-   * Characterization, not endorsement. Local rows are seeded from the store once
-   * at mount, so a later store write leaves this component showing stale values.
-   * Pre-existing, and now reachable through ApiaryProvider's headers prop.
-   */
-  it('does not follow a store change made after mount', () => {
-    const { store } = renderWithProvider(<HeadersEditor />, {
-      store: createTestStore({ headers: { a: '1' } }),
-    });
-
-    store.setState({ headers: { b: '2' } });
-
-    expect(screen.getByPlaceholderText('Header')).toHaveProperty('value', 'a');
+    expect(store.getState().customHeaders).toEqual([pair('a', '1')]);
   });
 });

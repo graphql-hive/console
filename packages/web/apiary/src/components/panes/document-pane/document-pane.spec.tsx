@@ -72,7 +72,7 @@ describe('DocumentPane', () => {
   it('shows how many variables and headers are set', () => {
     const store = createTestStore({
       variables: '{ "upc": "top-1", "first": 2 }',
-      headers: { authorization: 'Bearer abc' },
+      providedHeaders: { authorization: 'Bearer abc' },
     });
     renderWithProvider(<DocumentPane />, { store });
 

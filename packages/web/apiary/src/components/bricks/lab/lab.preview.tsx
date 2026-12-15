@@ -1,13 +1,20 @@
 import { useState, type ReactNode } from 'react';
-import { createPreview, type NavPath } from 'react-foundry';
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import type { ApiaryLabelsOverride } from '../../../labels/labels';
 import { graphiqlTestSchema } from '../../../shared';
 import {
   ApiaryProvider,
   type ApiaryConnection,
   type ApiaryData,
   type ApiaryDefaults,
+  type ApiarySetup,
 } from '../../../state';
-import { createApiaryStore, LOCAL_ENDPOINT } from '../../../store';
+import {
+  createApiaryStore,
+  createTransport,
+  LOCAL_ENDPOINT,
+  type TransportFactory,
+} from '../../../store';
 import { cartPlan } from '../../panes/response-pane/query-plan/__fixtures__/plans';
 import { Lab } from './lab';
 
@@ -26,20 +33,135 @@ type FramedProps = {
   connection?: ApiaryConnection;
   defaults?: ApiaryDefaults;
   data?: ApiaryData;
+  setup?: ApiarySetup;
+  labels?: ApiaryLabelsOverride;
 };
 
-const Framed = ({ children, connection, defaults, data }: FramedProps) => (
+const Framed = ({ children, connection, defaults, data, setup, labels }: FramedProps) => (
   <div style={{ width: 1280, height: 720 }}>
     <ApiaryProvider
       connection={{ endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema, ...connection }}
       defaults={{ query, ...defaults }}
       data={data}
-      setup={{ persist: false }}
+      labels={labels}
+      setup={{ ...setup }}
     >
       {children}
     </ApiaryProvider>
   </div>
 );
+
+const scripts = {
+  runs: `const email = await lab.prompt("Email", "", { placeholder: "user@example.com" });
+lab.environment.set("email", email);
+console.info("Signed in as", email);
+`,
+  fails: `console.log("Reading the token");
+const token = lab.environment.get("token");
+token.trim();
+`,
+};
+
+// The gateway's answer with its plan in the extensions, as a gateway that sends plans does.
+const withPlan: TransportFactory = options => {
+  const transport = createTransport(options);
+  return {
+    async *execute(request, options) {
+      for await (const result of transport.execute(request, options)) {
+        yield { ...result, extensions: { ...(result.extensions as object), queryPlan: cartPlan } };
+      }
+    },
+  };
+};
+
+const annotations = new Map([
+  ['Query.isTest', { value: '48.2k requests' }],
+  ['Query.test', { value: 'no requests in 30d' }],
+]);
+
+const tags = new Map([['Query.isTest', { label: 'Payments' }]]);
+
+type PlaygroundProps = {
+  view: 'browse' | 'compose' | 'classic';
+  schema: 'loaded' | 'none';
+  endpoint: 'live' | 'none, mock only';
+  access: 'editor' | 'view only';
+  preflight: 'off' | 'runs' | 'fails';
+  collections: boolean;
+  annotations: boolean;
+  queryPlan: boolean;
+  providedHeaders: boolean;
+  labels: boolean;
+};
+
+// Each control is one provider option. `defaults` and `setup` are read once, so the preview remounts
+// on every change.
+const PlaygroundLab = (props: PlaygroundProps) => {
+  const viewOnly = props.access === 'view only';
+  const mockOnly = props.endpoint === 'none, mock only';
+  return (
+    <Framed
+      connection={{
+        endpoint: mockOnly ? '' : LOCAL_ENDPOINT,
+        schema: props.schema === 'loaded' ? graphiqlTestSchema : undefined,
+        headers: props.providedHeaders
+          ? { 'x-client-name': 'lab', 'x-client-version': '1.4.0' }
+          : undefined,
+      }}
+      defaults={{
+        view: props.view,
+        preflightScript: props.preflight === 'off' ? undefined : scripts[props.preflight],
+        preflightEnabled: props.preflight !== 'off',
+      }}
+      data={{
+        annotations: props.annotations ? annotations : undefined,
+        tags: props.annotations ? tags : undefined,
+        collections: props.collections ? collections : undefined,
+        save:
+          viewOnly || !props.collections
+            ? undefined
+            : { collections: collections.map(({ id, name }) => ({ id, name })), onSave: () => {} },
+        preflight: props.preflight === 'off' ? undefined : { sharedWith: 'production' },
+        queryPlan: props.queryPlan
+          ? { help: { label: 'How to send query plans', href: '#' } }
+          : undefined,
+        permissions: {
+          readOnly: viewOnly,
+          collectionsReadOnly: viewOnly,
+          liveDisabled: mockOnly,
+          note: viewOnly
+            ? 'You can run this operation. Your role cannot save changes to it.'
+            : undefined,
+        },
+      }}
+      setup={{ transport: props.queryPlan ? withPlan : undefined }}
+      labels={props.labels ? { documentPane: { run: 'Send' } } : undefined}
+    >
+      <Lab mode />
+    </Framed>
+  );
+};
+
+/**
+ * The provider's options as controls, to try them together. `queryPlan` turns on the Query plan tab
+ * and has every Live run answer with a plan. `providedHeaders` passes two headers, listed under
+ * Headers as provided. `labels` renames Run to Send through the provider.
+ */
+export const Playground = createPreview({
+  controls: defineControls({
+    view: { type: 'radio', options: ['browse', 'compose', 'classic'], default: 'browse' },
+    schema: { type: 'radio', options: ['loaded', 'none'], default: 'loaded' },
+    endpoint: { type: 'radio', options: ['live', 'none, mock only'], default: 'live' },
+    access: { type: 'radio', options: ['editor', 'view only'], default: 'editor' },
+    preflight: { type: 'radio', options: ['off', 'runs', 'fails'], default: 'off' },
+    collections: { type: 'boolean', default: true },
+    annotations: { type: 'boolean', default: false },
+    queryPlan: { type: 'boolean', default: false },
+    providedHeaders: { type: 'boolean', default: false },
+    labels: { type: 'boolean', default: false },
+  }),
+  render: values => <PlaygroundLab key={Object.values(values).join(' ')} {...values} />,
+});
 
 // Preflight is on from the start, so Run goes through the script.
 const WithScript = ({ script }: { script: string }) => (
@@ -136,7 +258,6 @@ const Saved = ({ viewOnly = false }: { viewOnly?: boolean }) => {
   // eslint-disable-next-line react/hook-use-state
   const [store] = useState(() => {
     const created = createApiaryStore({
-      persist: false,
       initialState: { endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema },
       data: {
         collections,
@@ -191,6 +312,39 @@ export const NoEndpoint = createPreview({
       connection={{ endpoint: '' }}
       defaults={{ view: 'compose' }}
       data={{ permissions: { liveDisabled: true } }}
+    >
+      <Lab mode />
+    </Framed>
+  ),
+});
+
+// The schema as a tree beside the document.
+export const Classic = createPreview({
+  label: 'Classic view',
+  render: () => (
+    <Framed defaults={{ view: 'classic' }}>
+      <Lab mode />
+    </Framed>
+  ),
+});
+
+// A target that has published nothing: Browse and Compose have no fields to list and say so.
+export const NoSchema = createPreview({
+  label: 'No schema',
+  render: () => (
+    <Framed connection={{ schema: undefined }}>
+      <Lab mode />
+    </Framed>
+  ),
+});
+
+// A gateway that sends its plan: the response has a Query plan tab, which fills on Run.
+export const QueryPlanOnRun = createPreview({
+  label: 'Query plan on Run',
+  render: () => (
+    <Framed
+      data={{ queryPlan: { help: { label: 'How to send query plans', href: '#' } } }}
+      setup={{ transport: withPlan }}
     >
       <Lab mode />
     </Framed>

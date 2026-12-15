@@ -64,7 +64,7 @@ const Framed = ({
     <ApiaryProvider
       connection={{ endpoint, schema: graphiqlTestSchema }}
       defaults={{ query, variables }}
-      setup={{ persist: false, transport: answering(outcome) }}
+      setup={{ transport: answering(outcome) }}
     >
       {children}
     </ApiaryProvider>

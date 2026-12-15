@@ -33,7 +33,7 @@ describe('useAppStore', () => {
   });
 
   it('exposes a hook for every state key', () => {
-    const keys = Object.keys(createApiaryStore({ persist: false }).getInitialState());
+    const keys = Object.keys(createApiaryStore().getInitialState());
 
     for (const key of keys) {
       expect(typeof useAppStore.use[key as 'query']).toBe('function');
@@ -105,25 +105,5 @@ describe('two providers on one page', () => {
     // whichever provider rendered first.
     act(() => a.getState().setQuery('A2'));
     expect(texts()).toEqual(['A2', 'B2']);
-  });
-
-  it('does not share settings when given separate storage keys', () => {
-    const values = new Map<string, string>();
-    const storage = {
-      getItem: (name: string) => values.get(name) ?? null,
-      setItem: (name: string, value: string) => {
-        values.set(name, value);
-      },
-      removeItem: (name: string) => {
-        values.delete(name);
-      },
-    };
-
-    const a = createTestStore({}, { persist: true, storage, storageKey: 'apiary-a' });
-    createTestStore({}, { persist: true, storage, storageKey: 'apiary-b' });
-
-    act(() => a.getState().setShowFieldTypes(true));
-
-    expect(values.get('apiary-b')).toBeUndefined();
   });
 });

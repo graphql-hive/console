@@ -121,7 +121,7 @@ export const NoSchemaHostMessage = createPreview({
 const LoadingPane = () => {
   // eslint-disable-next-line react/hook-use-state
   const [store] = useState(() => {
-    const created = createApiaryStore({ persist: false });
+    const created = createApiaryStore();
     created.setState({ schemaStatus: 'connecting' });
     return created;
   });

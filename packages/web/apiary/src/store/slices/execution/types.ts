@@ -32,9 +32,23 @@ export type RecentRun = {
   failed: boolean;
 };
 
+/** One of the person's own headers. A pair that is off is kept and not sent. */
+export type HeaderPair = { name: string; value: string; enabled: boolean };
+
+/** What a host keeps of the headers: the person's own pairs, and the provided headers turned off. */
+export type SavedHeaders = { custom: HeaderPair[]; providedOff: string[] };
+
 export type ExecutionSlice = {
   endpoint: string;
-  headers: Record<string, string>;
+  /** Headers the host provides for every operation. Followed as the host's prop changes. */
+  providedHeaders: Record<string, string>;
+  setProvidedHeaders: (headers: Record<string, string>) => void;
+  /** The names of provided headers the person turned off. */
+  providedHeadersOff: string[];
+  setProvidedHeaderEnabled: (name: string, enabled: boolean) => void;
+  /** The person's own headers, for every document. One with the name of a provided header is sent in its place. */
+  customHeaders: HeaderPair[];
+  setCustomHeaders: (headers: HeaderPair[]) => void;
   status: ExecutionStatus;
   response: string;
   error?: string;
@@ -51,7 +65,7 @@ export type ExecutionSlice = {
   clearEvents: () => void;
   /** When the subscription opened, for how long it has been listening. */
   subscriptionStartedAt?: number;
-  /** The last runs that reached the endpoint, newest first. Kept with the open documents. */
+  /** The last runs that reached the endpoint, newest first. */
   recentRuns: RecentRun[];
   /** Whether the query plan takes the whole workspace. */
   queryPlanFullScreen: boolean;
@@ -84,7 +98,6 @@ export type ExecutionSlice = {
   /** Runs the script once, without sending an operation. */
   testPreflight: () => Promise<void>;
   setEndpoint: (endpoint: string) => void;
-  setHeaders: (headers: Record<string, string>) => void;
   execute: () => Promise<void>;
   cancel: () => void;
 };

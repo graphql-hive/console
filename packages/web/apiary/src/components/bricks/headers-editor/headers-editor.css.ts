@@ -34,5 +34,28 @@ export const headersEditorStyles = {
 
   field: style({ flex: 1, minWidth: 0 }),
 
+  off: style({ opacity: 0.55 }),
+
   addButton: style({ alignSelf: 'flex-start' }),
+
+  provided: style({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: vars.space[2],
+    marginTop: vars.space[4],
+  }),
+
+  providedText: style({
+    ...typography.code,
+    flex: 1,
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    color: vars.text.primary,
+  }),
+
+  providedOff: style({ color: vars.text.tertiary }),
+
+  replaced: style({ color: vars.text.tertiary, textDecoration: 'line-through' }),
 };

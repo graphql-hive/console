@@ -8,6 +8,7 @@ import { operationKind } from '../../execution/operation-kind';
 import { parseVariables } from '../../execution/parse-variables';
 import type { PreflightLog } from '../../execution/preflight';
 import { runRequest } from '../../execution/run-request';
+import { sentHeaders } from '../../execution/sent-headers';
 import type { AppSliceCreator } from '../../store/types';
 import type { ExecutionSlice, RecentRun } from './types';
 
@@ -64,7 +65,9 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
 
   return {
     endpoint: DEFAULT_ENDPOINT,
-    headers: {},
+    providedHeaders: {},
+    providedHeadersOff: [],
+    customHeaders: [],
     status: 'idle',
     response: '',
     error: undefined,
@@ -109,7 +112,13 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
       await runPreflight(controller.signal, true);
     },
     setEndpoint: endpoint => set({ endpoint }),
-    setHeaders: headers => set({ headers }),
+    setProvidedHeaders: providedHeaders => set({ providedHeaders }),
+    setProvidedHeaderEnabled: (name, enabled) =>
+      set(state => {
+        const others = state.providedHeadersOff.filter(off => off !== name);
+        return { providedHeadersOff: enabled ? others : [...others, name] };
+      }),
+    setCustomHeaders: customHeaders => set({ customHeaders }),
 
     cancel: () => {
       controller?.abort();
@@ -131,7 +140,8 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
 
       let started = performance.now();
 
-      const { query, variables, operationName, getTransport, endpoint, headers } = get();
+      const { query, variables, operationName, getTransport, endpoint } = get();
+      const headers = sentHeaders(get());
       const subscribing = operationKind(query, operationName) === 'subscription';
       const scripted = get().preflightEnabled && get().preflightScript.trim() !== '';
 

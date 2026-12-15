@@ -85,7 +85,6 @@ export function Lab({
           note: viewOnly ? labText.viewOnly : undefined,
         },
       }}
-      setup={{ persist: false }}
     >
       <FixtureShell scope="target" startOn={{ section: 'Lab' }}>
         {({ toolbar }) => (

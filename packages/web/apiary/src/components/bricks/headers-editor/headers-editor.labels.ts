@@ -1,5 +1,8 @@
 export type HeadersEditorLabels = {
+  /** Over the person's own headers. */
   title: string;
+  /** Over the headers the host provides. */
+  provided: string;
   /** The switch between rows and JSON. */
   editAs: string;
   rows: string;
@@ -8,6 +11,10 @@ export type HeadersEditorLabels = {
   namePlaceholder: string;
   valueLabel: string;
   valuePlaceholder: string;
+  /** Names the switch that turns a header on or off. */
+  send: (name: string) => string;
+  /** Read after a provided header that one of the person's own takes the place of. */
+  replaced: string;
   remove: string;
   add: string;
   /** Under the JSON when it is not an object. */
@@ -19,14 +26,17 @@ export type HeadersEditorLabels = {
 };
 
 export const defaultHeadersEditorLabels: HeadersEditorLabels = {
-  title: 'Headers',
-  editAs: 'Edit headers as',
+  title: 'Custom headers',
+  provided: 'Headers provided for you',
+  editAs: 'Edit custom headers as',
   rows: 'Key and value rows',
   json: 'JSON',
   nameLabel: 'Header name',
   namePlaceholder: 'Header',
   valueLabel: 'Header value',
   valuePlaceholder: 'Value',
+  send: name => (name ? `Send ${name}` : 'Send this header'),
+  replaced: 'Replaced by your header',
   remove: 'Remove header',
   add: 'Add header',
   notObject: 'Headers must be an object.',

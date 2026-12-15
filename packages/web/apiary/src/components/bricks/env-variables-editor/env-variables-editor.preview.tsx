@@ -6,7 +6,7 @@ import { EnvVariablesEditor } from './env-variables-editor';
 export const nav: NavPath = 'Bricks/Env Variables Editor';
 
 const seeded = (environment: string) => {
-  const store = createApiaryStore({ persist: false });
+  const store = createApiaryStore();
   store.setState({ environment });
   return store;
 };

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createApiaryStore } from '../../store/create-apiary-store';
-import { createMemoryStorage } from '../../store/persist-settings';
+import { parseSavedDocuments, type SavedDocuments } from '../../store/saved-state';
 import { isUnsaved } from './types';
 
-const create = () => createApiaryStore({ persist: false, initialState: { query: '{ first }' } });
+const create = () => createApiaryStore({ initialState: { query: '{ first }' } });
 
 describe('open documents', () => {
   it('gives each document its own text and last response', () => {
@@ -44,14 +44,19 @@ describe('open documents', () => {
     });
   });
 
-  it('brings the open documents back on the next visit, without their responses', () => {
-    const options = { storage: createMemoryStorage(), documentsStorageKey: 'documents' };
-    const before = createApiaryStore({ ...options, initialState: { query: '{ first }' } });
+  it('hands the open documents over without their responses, to start from next time', () => {
+    let saved: SavedDocuments | undefined;
+    const before = createApiaryStore({
+      initialState: { query: '{ first }' },
+      onChange: { documents: next => (saved = next) },
+    });
     before.setState({ response: '{"data":{}}' });
     before.getState().openDocument();
     before.getState().setQuery('{ second }');
 
-    const after = createApiaryStore({ ...options, initialState: { query: '{ seeded }' } });
+    const after = createApiaryStore({
+      initialState: { query: '{ seeded }', ...parseSavedDocuments(structuredClone(saved)) },
+    });
 
     expect(after.getState().documents.map(document => document.query)).toEqual([
       '{ first }',

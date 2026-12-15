@@ -6,7 +6,15 @@ export type {
   SeededRun,
 } from './store/create-apiary-store';
 export type { ApiaryData, DataSlice } from './slices/data/types';
-export { SETTINGS_STORAGE_KEY } from './store/persist-settings';
+export type { ApiaryOnChange } from './store/notify-changes';
+export {
+  parseSavedDocuments,
+  parseSavedHeaders,
+  parseSavedRecentRuns,
+  parseSavedSettings,
+} from './store/saved-state';
+export type { ApiarySettings, SavedDocument, SavedDocuments } from './store/saved-state';
+export { sentHeaders } from './execution/sent-headers';
 export type { AppState } from './store/types';
 
 export { isUnsaved } from './slices/document/types';
@@ -42,7 +50,7 @@ export type {
   TransportFactory,
 } from './transport/types';
 export type { SubscriptionEvent, SubscriptionState } from './slices/execution/types';
-export type { PreflightRun, RecentRun } from './slices/execution/types';
+export type { HeaderPair, PreflightRun, RecentRun, SavedHeaders } from './slices/execution/types';
 export type {
   PreflightLog,
   PreflightOutcome,

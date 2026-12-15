@@ -14,7 +14,7 @@ describe('SettingsContent', () => {
 
   it('reflects the setting when it was changed elsewhere', () => {
     renderWithProvider(<SettingsContent />, {
-      store: createTestStore({ showFieldTypes: true }),
+      store: createTestStore({ settings: { showFieldTypes: true } }),
     });
 
     expect(screen.getByRole('checkbox', { name: /show return types/i })).toHaveProperty(

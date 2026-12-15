@@ -54,7 +54,7 @@ const Seeded = ({
 }): ReactElement => {
   // eslint-disable-next-line react/hook-use-state
   const [store] = useState(() => {
-    const created = createApiaryStore({ persist: false, data: { queryPlan } });
+    const created = createApiaryStore({ data: { queryPlan } });
     created.setState(
       state.durationMs !== undefined && !('exchange' in state) ? { exchange, ...state } : state,
     );

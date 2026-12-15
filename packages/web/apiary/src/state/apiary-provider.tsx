@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { GraphQLSchema } from 'graphql';
-import type { StateStorage } from 'zustand/middleware';
 import type { StoreApi } from 'zustand/vanilla';
 import { sameLabels, type ApiaryLabelsOverride } from '../labels/labels';
 import {
   createApiaryStore,
   type ApiaryData,
+  type ApiaryOnChange,
+  type ApiarySettings,
   type AppState,
   type LabView,
-  type ObjectFieldInsertionMode,
+  type RecentRun,
+  type SavedHeaders,
   type SeededDocument,
   type SeededRun,
   type Transport,
@@ -21,6 +23,10 @@ import { OwnToasts } from './own-toasts';
 /** Where operations go. Followed as the host's props change. */
 export type ApiaryConnection = {
   endpoint?: string;
+  /**
+   * Headers sent with every operation, listed in the headers editor as provided. A person can turn
+   * one off or add their own with the same name, and cannot edit it.
+   */
   headers?: Record<string, string>;
   /** A schema the host already has. Without one, `setup.autoConnect` introspects the endpoint. */
   schema?: GraphQLSchema;
@@ -28,24 +34,29 @@ export type ApiaryConnection = {
 
 /**
  * Where Apiary starts. Read once when the store is made; later changes are ignored so a person's
- * edits are never overwritten.
+ * edits are never overwritten. A value the host loads from a server has to be here before the
+ * provider mounts. Each entry that `onChange` also has is what that callback handed over.
  */
 export type ApiaryDefaults = {
   query?: string;
   variables?: string;
-  /** The tabs open at the start, the first one on screen. Takes the place of `query` and `variables`. */
+  /** The tabs open at the start. Takes the place of `query` and `variables`. */
   documents?: readonly SeededDocument[];
+  /** The tab on screen at the start, by `id`. The first one without it. */
+  activeDocumentId?: string;
   /** A run that has already finished, shown in the response pane. */
   run?: SeededRun;
+  recentRuns?: RecentRun[];
   view?: LabView;
   /** The preflight script the host has stored. */
   preflightScript?: string;
-  /** Whether the script runs before every operation. A stored choice of the person's wins. */
+  /** Whether the script runs before every operation. */
   preflightEnabled?: boolean;
   /** Env variables, one `name=value` per line. */
   environment?: string;
-  objectFieldInsertionMode?: ObjectFieldInsertionMode;
-  showFieldTypes?: boolean;
+  /** The person's own headers, and the provided ones they turned off. */
+  headers?: Partial<SavedHeaders>;
+  settings?: Partial<ApiarySettings>;
 };
 
 /** How the store is wired. Read once when the store is made. */
@@ -55,17 +66,16 @@ export type ApiarySetup = {
   /** Replaces endpoint-based transport selection. */
   transport?: Transport | TransportFactory;
   fetch?: typeof globalThis.fetch;
-  persist?: boolean;
-  storage?: StateStorage;
-  /** Override when two IDEs share an origin, or their settings collide. */
-  storageKey?: string;
-  /** Give a key to keep the open documents between visits. Without one they are not stored. */
-  documentsStorageKey?: string;
 };
 
 type ProviderConfig = {
   connection?: ApiaryConnection;
   defaults?: ApiaryDefaults;
+  /**
+   * Called as what is worth keeping changes, for the host to save where it chooses. Apiary stores
+   * nothing itself. The latest callbacks are used, so they need not be stable.
+   */
+  onChange?: ApiaryOnChange;
   /** What the host knows about the API, for any brick to show. Followed as it changes. */
   data?: ApiaryData;
   /**
@@ -99,8 +109,8 @@ const shallowEqual = (a: object | undefined, b: object | undefined) => {
 };
 
 /**
- * Creates the store every Apiary component reads. `defaults` and `setup` are read once; `connection`
- * and `data` are followed as they change.
+ * Creates the store every Apiary component reads. `defaults` and `setup` are read once; `connection`,
+ * `data` and `onChange` are followed as they change.
  */
 export const ApiaryProvider = ({
   children,
@@ -108,11 +118,16 @@ export const ApiaryProvider = ({
   notify,
   connection = {},
   defaults = {},
+  onChange,
   data,
   labels,
   setup = {},
 }: ApiaryProviderProps) => {
   const { endpoint, headers, schema } = connection;
+  const latestOnChange = useRef(onChange);
+  useEffect(() => {
+    latestOnChange.current = onChange;
+  }, [onChange]);
 
   // Built unconditionally so the hook order never depends on a prop, then
   // discarded when the caller brought their own. Reading `store` off state
@@ -120,13 +135,10 @@ export const ApiaryProvider = ({
   // eslint-disable-next-line react/hook-use-state
   const [ownStore] = useState(() =>
     createApiaryStore({
-      persist: setup.persist,
-      storage: setup.storage,
-      storageKey: setup.storageKey,
-      documentsStorageKey: setup.documentsStorageKey,
       transport: setup.transport,
       fetch: setup.fetch,
-      initialState: { endpoint, headers, schema, ...defaults },
+      initialState: { endpoint, providedHeaders: headers, schema, ...defaults },
+      onChange: () => latestOnChange.current ?? {},
       data,
       labels,
     }),
@@ -148,7 +160,7 @@ export const ApiaryProvider = ({
     }
 
     if (headers !== undefined && !shallowEqual(headers, previous.headers)) {
-      store.getState().setHeaders(headers);
+      store.getState().setProvidedHeaders(headers);
     }
 
     // Guarded on undefined because setSchema accepts it, so an omitted or

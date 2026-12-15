@@ -1,35 +1,36 @@
 import { useRef, useState } from 'react';
 import JSON5 from 'json5';
-import { Button, Input, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
+import { Button, Input, SegmentedControl, Toggle } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
+import type { HeaderPair } from '../../../store';
+import { isReplaced } from '../../../store/execution/sent-headers';
 import { Json5Field } from '../json5-field/json5-field';
 import type { HeadersEditorLabels } from './headers-editor.labels';
 import { headersEditorStyles as styles } from './headers-editor.css';
 
-type Row = { id: number; key: string; value: string };
+type Row = HeaderPair & { id: number };
 type Mode = 'kv' | 'raw';
 
-const rowsToRecord = (rows: Row[]): Record<string, string> => {
+const blank = (id: number): Row => ({ id, name: '', value: '', enabled: true });
+
+// A row with nothing typed in it is the editor's own, not a header to keep.
+const rowsToPairs = (rows: Row[]): HeaderPair[] =>
+  rows
+    .filter(row => row.name.trim() !== '' || row.value !== '')
+    .map(({ name, value, enabled }) => ({ name, value, enabled }));
+
+// The JSON is what gets sent, so it holds the pairs that are on.
+const pairsToRecord = (pairs: HeaderPair[]): Record<string, string> => {
   const record: Record<string, string> = {};
-  for (const { key, value } of rows) {
-    const name = key.trim();
-    if (name) record[name] = value;
+  for (const { name, value, enabled } of pairs) {
+    if (enabled && name.trim()) record[name.trim()] = value;
   }
   return record;
 };
 
-// Pure: assigns row ids from `startId` upward. Always yields at least one
-// (empty) row so the editor never renders with nothing to type into.
-const recordToRows = (record: Record<string, string>, startId: number): Row[] => {
-  const entries = Object.entries(record);
-  const source: [string, string][] = entries.length ? entries : [['', '']];
-  return source.map(([key, value], index) => ({
-    id: startId + index,
-    key,
-    value,
-  }));
-};
+const recordToPairs = (record: Record<string, string>): HeaderPair[] =>
+  Object.entries(record).map(([name, value]) => ({ name, value, enabled: true }));
 
 /**
  * Coerce arbitrary parsed JSON5 into a flat string->string header map. Parsed as
@@ -63,47 +64,63 @@ export type HeadersEditorProps = {
 };
 
 /**
- * Edits the connection headers in shared state. The store holds the canonical
- * Record<string, string>; this component owns the editing ergonomics and offers
- * two interchangeable views: key/value rows and a raw JSON textarea.
+ * The headers every operation is sent with, in two groups. The person's own can be edited, removed
+ * and turned off, as rows or as JSON; the JSON holds the ones that are on. The headers the host
+ * provides can only be turned off, and one is struck through while one of the person's own has its
+ * name.
  */
 export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
   const labels = useLabels('headersEditor', own);
-  const { headers, setHeaders } = useAppStore.pick('headers', 'setHeaders');
+  const {
+    customHeaders,
+    setCustomHeaders,
+    providedHeaders,
+    providedHeadersOff,
+    setProvidedHeaderEnabled,
+  } = useAppStore.pick(
+    'customHeaders',
+    'setCustomHeaders',
+    'providedHeaders',
+    'providedHeadersOff',
+    'setProvidedHeaderEnabled',
+  );
 
   const [mode, setMode] = useState<Mode>('kv');
-  const [rows, setRows] = useState<Row[]>(() => recordToRows(headers, 0));
-  const [rawText, setRawText] = useState(() => JSON.stringify(headers, null, 2));
+  const [rows, setRows] = useState<Row[]>(() =>
+    customHeaders.length ? customHeaders.map((pair, id) => ({ ...pair, id })) : [blank(0)],
+  );
+  const [rawText, setRawText] = useState('');
   const [rawError, setRawError] = useState<string>();
 
   // Stable, ever-increasing row ids so React keeps input focus across
   // edits/removals. Only ever bumped inside event handlers, never during render.
   const nextId = useRef(rows.length);
-  const freshRows = (record: Record<string, string>): Row[] => {
-    const rowsForRecord = recordToRows(record, nextId.current);
-    nextId.current += rowsForRecord.length;
-    return rowsForRecord;
-  };
 
   const commitRows = (next: Row[]) => {
     setRows(next);
-    setHeaders(rowsToRecord(next));
+    setCustomHeaders(rowsToPairs(next));
   };
 
   const updateRow = (id: number, patch: Partial<Row>) =>
     commitRows(rows.map(row => (row.id === id ? { ...row, ...patch } : row)));
 
-  const addRow = () => commitRows([...rows, { id: nextId.current++, key: '', value: '' }]);
+  const addRow = () => commitRows([...rows, blank(nextId.current++)]);
 
   const removeRow = (id: number) => {
     const next = rows.filter(row => row.id !== id);
-    commitRows(next.length ? next : [{ id: nextId.current++, key: '', value: '' }]);
+    commitRows(next.length ? next : [blank(nextId.current++)]);
   };
+
+  // The pairs that are off are not in the JSON, so they are carried past it.
+  const withOff = (record: Record<string, string>) => [
+    ...recordToPairs(record),
+    ...rowsToPairs(rows).filter(pair => !pair.enabled),
+  ];
 
   const onRawChange = (text: string) => {
     setRawText(text);
     try {
-      setHeaders(parseRawHeaders(text, labels));
+      setCustomHeaders(withOff(parseRawHeaders(text, labels)));
       setRawError(undefined);
     } catch (error) {
       // Keep the last valid headers in the store; just flag the text.
@@ -113,22 +130,25 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
 
   const toggleMode = () => {
     if (mode === 'kv') {
-      setRawText(JSON.stringify(rowsToRecord(rows), null, 2));
+      setRawText(JSON.stringify(pairsToRecord(rowsToPairs(rows)), null, 2));
       setRawError(undefined);
       setMode('raw');
       return;
     }
     // Only switch to rows when the raw JSON is valid; otherwise stay put.
     try {
-      const record = parseRawHeaders(rawText, labels);
-      setHeaders(record);
-      setRows(freshRows(record));
+      const pairs = withOff(parseRawHeaders(rawText, labels));
+      setCustomHeaders(pairs);
+      const fresh = pairs.map(pair => ({ ...pair, id: nextId.current++ }));
+      setRows(fresh.length ? fresh : [blank(nextId.current++)]);
       setRawError(undefined);
       setMode('kv');
     } catch (error) {
       setRawError(error instanceof Error ? error.message : labels.invalid);
     }
   };
+
+  const provided = Object.entries(providedHeaders);
 
   return (
     <div className={styles.container}>
@@ -152,18 +172,27 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
         <div className={styles.rows}>
           {rows.map(row => (
             <div key={row.id} className={styles.row}>
-              <div className={styles.field}>
+              <Toggle
+                aria-label={labels.send(row.name.trim())}
+                checked={row.enabled}
+                onCheckedChange={enabled => updateRow(row.id, { enabled })}
+              />
+              <div className={row.enabled ? styles.field : `${styles.field} ${styles.off}`}>
                 <Input
+                  size="sm"
+                  code
                   name={`header-key-${row.id}`}
                   aria-label={labels.nameLabel}
                   autoComplete="off"
                   placeholder={labels.namePlaceholder}
-                  value={row.key}
-                  onChange={e => updateRow(row.id, { key: e.target.value })}
+                  value={row.name}
+                  onChange={e => updateRow(row.id, { name: e.target.value })}
                 />
               </div>
-              <div className={styles.field}>
+              <div className={row.enabled ? styles.field : `${styles.field} ${styles.off}`}>
                 <Input
+                  size="sm"
+                  code
                   name={`header-value-${row.id}`}
                   aria-label={labels.valueLabel}
                   autoComplete="off"
@@ -191,6 +220,38 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
       ) : (
         <Json5Field value={rawText} onChange={onRawChange} error={rawError} />
       )}
+
+      {provided.length ? (
+        <div className={styles.provided}>
+          <div className={styles.title}>{labels.provided}</div>
+          <div className={styles.rows}>
+            {provided.map(([name, value]) => {
+              const on = !providedHeadersOff.includes(name);
+              const replaced = on && isReplaced(name, customHeaders);
+              const text = replaced
+                ? `${styles.providedText} ${styles.replaced}`
+                : on
+                  ? styles.providedText
+                  : `${styles.providedText} ${styles.providedOff}`;
+              return (
+                <div
+                  key={name}
+                  className={styles.row}
+                  title={replaced ? labels.replaced : undefined}
+                >
+                  <Toggle
+                    aria-label={labels.send(name)}
+                    checked={on}
+                    onCheckedChange={enabled => setProvidedHeaderEnabled(name, enabled)}
+                  />
+                  <div className={text}>{name}</div>
+                  <div className={text}>{value}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };

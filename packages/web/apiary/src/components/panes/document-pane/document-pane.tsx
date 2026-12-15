@@ -18,7 +18,7 @@ import { useLabels } from '../../../labels/use-labels';
 import { operationOptions, type OperationKind } from '../../../shared/operation-kinds';
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
-import { isUnsaved, LOCAL_ENDPOINT, parseVariables } from '../../../store';
+import { isUnsaved, LOCAL_ENDPOINT, parseVariables, sentHeaders } from '../../../store';
 import { composeExtension } from '../../bricks/editor/codemirror/compose';
 import type { ComposeTarget } from '../../bricks/editor/codemirror/compose-marks';
 import { Editor } from '../../bricks/editor/editor';
@@ -102,7 +102,9 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
     query,
     variables,
     savedCopy,
-    headers,
+    providedHeaders,
+    providedHeadersOff,
+    customHeaders,
     endpoint,
     operationName,
     pendingSelection,
@@ -120,7 +122,9 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
     'query',
     'variables',
     'savedCopy',
-    'headers',
+    'providedHeaders',
+    'providedHeadersOff',
+    'customHeaders',
     'endpoint',
     'operationName',
     'pendingSelection',
@@ -132,6 +136,7 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
     'cancel',
     'status',
   );
+  const headers = sentHeaders({ providedHeaders, providedHeadersOff, customHeaders });
   const documentTitle = useAppStore.use
     .documents()
     .find(document => document.id === documentId)?.title;

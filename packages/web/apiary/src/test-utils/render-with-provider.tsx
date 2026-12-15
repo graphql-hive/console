@@ -9,14 +9,10 @@ import {
   type CreateApiaryStoreOptions,
 } from '../store';
 
-/**
- * Memory-backed by default: jsdom shares one localStorage per file, so
- * persisted settings would otherwise leak between tests.
- */
 export const createTestStore = (
   initialState?: ApiaryInitialState,
   options?: Omit<CreateApiaryStoreOptions, 'initialState'>,
-): StoreApi<AppState> => createApiaryStore({ persist: false, ...options, initialState });
+): StoreApi<AppState> => createApiaryStore({ ...options, initialState });
 
 type RenderWithProviderOptions = RenderOptions & {
   store?: StoreApi<AppState>;

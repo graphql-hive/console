@@ -26,14 +26,4 @@ export type AppState = DataSlice &
   SettingsSlice &
   TransportAccess;
 
-/**
- * How every slice is typed. The persist mutator has to be declared here so a
- * slice's `set` matches the one the middleware hands it; without it each slice
- * would report a mismatched signature at the composition site.
- */
-export type AppSliceCreator<Slice> = StateCreator<
-  AppState,
-  [['zustand/persist', unknown]],
-  [],
-  Slice
->;
+export type AppSliceCreator<Slice> = StateCreator<AppState, [], [], Slice>;

@@ -29,8 +29,6 @@ export type ApiaryData = {
     sharedWith?: string;
     /** Makes the script read-only, and says why in a line over it. */
     readOnly?: string;
-    /** Called with the script on every edit, for the host to save. */
-    onChange?: (script: string) => void;
   };
   /**
    * The gateway can send its query plan with the response, so the response gets a Query plan tab.

@@ -1,9 +1,7 @@
 import { buildSchema } from 'graphql';
 import { describe, expect, it, vi } from 'vitest';
-import type { StateStorage } from 'zustand/middleware';
 import type { CreateTransportOptions, Transport } from '../transport/types';
 import { createApiaryStore } from './create-apiary-store';
-import { SETTINGS_STORAGE_KEY } from './persist-settings';
 
 const DEFAULT_ENDPOINT = 'http://localhost:4000/graphql';
 
@@ -16,37 +14,22 @@ const stubTransport = (): Transport => ({
     })(),
 });
 
-const storageSeededWith = (state: unknown): StateStorage => {
-  const values = new Map<string, string>([
-    [SETTINGS_STORAGE_KEY, JSON.stringify({ state, version: 1 })],
-  ]);
-
-  return {
-    getItem: name => values.get(name) ?? null,
-    setItem: (name, value) => {
-      values.set(name, value);
-    },
-    removeItem: name => {
-      values.delete(name);
-    },
-  };
-};
-
 describe('createApiaryStore initialState', () => {
   it('seeds the keys a host owns', () => {
     const state = createApiaryStore({
       initialState: {
         endpoint: 'https://api.example.com/graphql',
-        headers: { authorization: 'Bearer t' },
+        providedHeaders: { authorization: 'Bearer t' },
+        headers: { custom: [{ name: 'x-mine', value: '1', enabled: true }] },
         query: '{ seeded }',
         variables: '{ id: 1 }',
-        showFieldTypes: true,
-        objectFieldInsertionMode: 'bare',
+        settings: { showFieldTypes: true, objectFieldInsertionMode: 'bare' },
       },
     }).getState();
 
     expect(state.endpoint).toBe('https://api.example.com/graphql');
-    expect(state.headers).toEqual({ authorization: 'Bearer t' });
+    expect(state.providedHeaders).toEqual({ authorization: 'Bearer t' });
+    expect(state.customHeaders).toHaveLength(1);
     expect(state.query).toBe('{ seeded }');
     expect(state.variables).toBe('{ id: 1 }');
     expect(state.showFieldTypes).toBe(true);
@@ -74,36 +57,6 @@ describe('createApiaryStore initialState', () => {
   it('stays idle when no schema is seeded', () => {
     expect(createApiaryStore().getState().schemaStatus).toBe('idle');
   });
-
-  it('keeps actions intact through hydration', () => {
-    const state = createApiaryStore({
-      storage: storageSeededWith({ showFieldTypes: true }),
-      initialState: { query: '{ seeded }' },
-    }).getState();
-
-    expect(typeof state.execute).toBe('function');
-    expect(typeof state.getTransport).toBe('function');
-    expect(state.query).toBe('{ seeded }');
-  });
-
-  // A stored preference is the user's; a seed is only the host's default.
-  it('lets a persisted setting win over a seeded one', () => {
-    const state = createApiaryStore({
-      storage: storageSeededWith({ objectFieldInsertionMode: 'bare' }),
-      initialState: { objectFieldInsertionMode: 'typename' },
-    }).getState();
-
-    expect(state.objectFieldInsertionMode).toBe('bare');
-  });
-
-  it('uses the seeded setting when storage holds nothing', () => {
-    const state = createApiaryStore({
-      persist: false,
-      initialState: { objectFieldInsertionMode: 'bare' },
-    }).getState();
-
-    expect(state.objectFieldInsertionMode).toBe('bare');
-  });
 });
 
 describe('createApiaryStore transport', () => {
@@ -115,7 +68,7 @@ describe('createApiaryStore transport', () => {
 
     store.getState().getTransport();
     store.getState().setEndpoint('https://b.example.com/graphql');
-    store.getState().setHeaders({ a: '1' });
+    store.getState().setCustomHeaders([{ name: 'a', value: '1', enabled: true }]);
     store.getState().getTransport();
 
     expect(factory).toHaveBeenCalledTimes(2);

@@ -1,4 +1,5 @@
 import { buildClientSchema, getIntrospectionQuery, type IntrospectionQuery } from 'graphql';
+import { sentHeaders } from '../../execution/sent-headers';
 import type { AppSliceCreator } from '../../store/types';
 import { createTransport } from '../../transport/transport';
 import type { SchemaSlice } from './types';
@@ -17,7 +18,8 @@ export const createSchemaSlice: AppSliceCreator<SchemaSlice> = (set, get) => {
 
     connect: async () => {
       const call = ++latest;
-      const { endpoint, headers } = get();
+      const { endpoint } = get();
+      const headers = sentHeaders(get());
       set({ schemaStatus: 'connecting', schemaError: undefined });
 
       try {

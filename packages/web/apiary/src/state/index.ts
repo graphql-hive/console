@@ -18,10 +18,23 @@ export type { UseOperationOptions, UseOperationResult } from './use-operation';
 
 // Re-exported so a consumer writing a fetch wrapper or a custom transport never
 // has to depend on the state package directly.
-export { LOCAL_ENDPOINT } from '../store';
+export {
+  LOCAL_ENDPOINT,
+  parseSavedDocuments,
+  parseSavedHeaders,
+  parseSavedRecentRuns,
+  parseSavedSettings,
+} from '../store';
 export type {
   ApiaryData,
   ApiaryInitialState,
+  ApiaryOnChange,
+  ApiarySettings,
+  HeaderPair,
+  RecentRun,
+  SavedDocument,
+  SavedDocuments,
+  SavedHeaders,
   LabView,
   SeededDocument,
   SeededRun,
