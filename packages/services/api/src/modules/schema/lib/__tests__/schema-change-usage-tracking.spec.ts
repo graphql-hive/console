@@ -21,12 +21,13 @@ describe('isSchemaChangeUsageTracked', () => {
     [ChangeType.InputFieldTypeChanged, 'ProductFilter.name'],
     [ChangeType.EnumValueRemoved, 'Status.PENDING'],
     [ChangeType.TypeRemoved, 'Currency'],
-    [ChangeType.ObjectTypeInterfaceRemoved, 'Dog'],
   ])('tracks %s, whose coordinate usage is recorded for', (type, path) => {
     expect(isSchemaChangeUsageTracked(change(type, path))).toBe(true);
   });
 
   it.each([
+    // Fragment type conditions are not collected, so `dog { ... on Animal { name } }` never records Dog.
+    [ChangeType.ObjectTypeInterfaceRemoved, 'Dog', 'Dog'],
     // Directives are not collected, even mid-path.
     [ChangeType.DirectiveRemoved, '@cacheControl', '@cacheControl'],
     [ChangeType.DirectiveUsageInputObjectAdded, 'ProductFilter.@oneOf', 'ProductFilter.@oneOf'],
@@ -42,11 +43,13 @@ describe('isSchemaChangeUsageTracked', () => {
     expect(isSchemaChangeUsageTracked(change(type, path, coordinate))).toBe(true);
   });
 
-  it('tracks TypeKindChanged unless the type was a union or interface', () => {
+  it('tracks TypeKindChanged unless the type was a union, interface or scalar', () => {
     const kindChange = (oldTypeKind: string) =>
       change(ChangeType.TypeKindChanged, 'Status', 'Status', { oldTypeKind });
     expect(isSchemaChangeUsageTracked(kindChange(Kind.ENUM_TYPE_DEFINITION))).toBe(true);
     expect(isSchemaChangeUsageTracked(kindChange(Kind.UNION_TYPE_DEFINITION))).toBe(false);
+    // A scalar used only as a field's type is never recorded.
+    expect(isSchemaChangeUsageTracked(kindChange(Kind.SCALAR_TYPE_DEFINITION))).toBe(false);
   });
 
   it('does not track a change without a coordinate, like a new query root type', () => {
