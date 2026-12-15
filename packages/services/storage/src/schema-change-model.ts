@@ -1435,6 +1435,8 @@ const AffectedAppDeploymentModel = z.object({
       name: z.string().nullable(),
     }),
   ),
+  /** Every document of the deployment the lookup matched; `affectedOperations` is a sample of them. */
+  totalAffectedOperations: z.number().optional(),
 });
 
 const AffectedAppDeploymentsModel = z.array(AffectedAppDeploymentModel);
@@ -1526,6 +1528,7 @@ export const HiveSchemaChangeModel = z
             activatedAt?: string | null;
             retiredAt?: string | null;
             affectedOperations: { hash: string; name: string | null }[];
+            totalAffectedOperations?: number;
           }[]
         | null;
       readonly breakingChangeSchemaCoordinate: string | null;

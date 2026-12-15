@@ -91,7 +91,8 @@ export const SchemaChange: Pick<
         retiredAt: d.retiredAt ?? null,
         status: d.retiredAt ? ('retired' as const) : ('active' as const),
         operations: d.affectedOperations,
-        totalOperations: d.affectedOperations.length,
+        // Checks stored before the count existed only have the sample.
+        totalOperations: d.totalAffectedOperations ?? d.affectedOperations.length,
       },
     }));
 
