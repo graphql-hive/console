@@ -266,6 +266,21 @@ describe('collectSchemaCoordinates', () => {
         'String',
       ].sort(),
     );
+
+    const emptyInput = collectSchemaCoordinates({
+      documentNode: parse(/* GraphQL */ `
+        query {
+          random(a: { b: {} })
+        }
+      `),
+      schema,
+      processVariables: false,
+      variables: null,
+      typeInfo: new TypeInfo(schema),
+    });
+    expect(Array.from(emptyInput).sort()).toEqual(
+      ['Query.random', 'Query.random.a', 'Query.random.a!', 'A.b', 'A.b!', 'B'].sort(),
+    );
   });
 
   test('required variable as argument', () => {
@@ -458,6 +473,21 @@ describe('collectSchemaCoordinates', () => {
         'C.d!',
         'String',
       ].sort(),
+    );
+
+    const emptyInput = collectSchemaCoordinates({
+      documentNode: parse(/* GraphQL */ `
+        query Random($a: A) {
+          random(a: $a)
+        }
+      `),
+      schema,
+      processVariables: true,
+      variables: { a: { b: {} } },
+      typeInfo: new TypeInfo(schema),
+    });
+    expect(Array.from(emptyInput).sort()).toEqual(
+      ['Query.random', 'Query.random.a', 'Query.random.a!', 'A.b', 'A.b!', 'B'].sort(),
     );
   });
 
