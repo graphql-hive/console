@@ -1,5 +1,4 @@
 import { URL } from 'node:url';
-import { Kind, parseType, type TypeNode } from 'graphql';
 import { Injectable, Scope } from 'graphql-modules';
 import hashObject from 'object-hash';
 import promClient from 'prom-client';
@@ -21,8 +20,8 @@ import type {
 import { OperationsReader } from '../../operations/providers/operations-reader';
 import { SchemaPolicyProvider } from '../../policy/providers/schema-policy.provider';
 import {
-  argumentOrInputFieldTypes,
   isSchemaChangeUsageTracked,
+  requiresAdvancedNullabilityCheck,
   usageCoordinate,
 } from '../lib/schema-change-usage-tracking';
 import type {
@@ -715,10 +714,11 @@ export class RegistryChecks {
         }
       }
 
-      if (breakingCoordinates.size > 0 || withoutCoordinates.length > 0) {
+      const lookupCount = breakingCoordinates.size + withoutCoordinates.length;
+      if (lookupCount > 0) {
         this.logger.debug(
-          'Checking affected app deployments for %d breaking schema coordinates',
-          breakingCoordinates.size,
+          'Checking affected app deployments for %d schema coordinate lookups',
+          lookupCount,
         );
 
         try {
@@ -757,8 +757,8 @@ export class RegistryChecks {
           }
         } catch (error) {
           this.logger.error(
-            'Failed to check affected app deployments (coordinateCount=%d): %s',
-            breakingCoordinates.size,
+            'Failed to check affected app deployments (lookupCount=%d): %s',
+            lookupCount,
             error instanceof Error ? error.stack : String(error),
           );
           throw error;
@@ -1127,31 +1127,4 @@ function appDeploymentLookup(change: SchemaChangeType) {
     // they recorded types carry an input field but never its input type.
     fallbackCoordinate: measured !== coordinate ? coordinate : null,
   };
-}
-
-function requiresAdvancedNullabilityCheck(change: SchemaChangeType) {
-  const types = argumentOrInputFieldTypes(change);
-  if (!types?.oldType || !types.newType) {
-    return false;
-  }
-  const oldType = parseType(types.oldType);
-  const newType = parseType(types.newType);
-  return (
-    newType.kind === Kind.NON_NULL_TYPE &&
-    oldType.kind !== Kind.NON_NULL_TYPE &&
-    acceptsEveryValueOf(oldType, newType.type)
-  );
-}
-
-function acceptsEveryValueOf(from: TypeNode, to: TypeNode): boolean {
-  if (to.kind === Kind.NON_NULL_TYPE) {
-    return from.kind === Kind.NON_NULL_TYPE && acceptsEveryValueOf(from.type, to.type);
-  }
-  if (from.kind === Kind.NON_NULL_TYPE) {
-    return acceptsEveryValueOf(from.type, to);
-  }
-  if (from.kind === Kind.LIST_TYPE) {
-    return to.kind === Kind.LIST_TYPE && acceptsEveryValueOf(from.type, to.type);
-  }
-  return to.kind === Kind.NAMED_TYPE && from.name.value === to.name.value;
 }

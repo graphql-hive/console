@@ -307,7 +307,7 @@ function TargetAppVersionContent(props: {
         {coordinates ? (
           <div className="mt-4 flex items-center justify-between rounded-md border border-warning-line bg-warning-tint px-4 py-2 text-sm">
             <span>
-              Showing operations affected by{' '}
+              Showing operations using{' '}
               {coordinates.map((coordinate, index) => (
                 <Fragment key={coordinate}>
                   {index > 0 ? ' or ' : null}
