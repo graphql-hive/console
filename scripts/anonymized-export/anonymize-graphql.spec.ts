@@ -218,6 +218,31 @@ describe('anonymize-graphql', () => {
     expect(anonymizedSupergraph).toContain('@cost(weight: 3)');
   });
 
+  test('subgraph names on verbatim types are anonymized', () => {
+    const fieldSetSubgraph = (name: string, type: string) => ({
+      name,
+      url: `http://${name}:4000/graphql`,
+      sdl: /* GraphQL */ `
+        extend schema @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key"])
+        scalar FieldSet
+        type ${type} @key(fields: "id") {
+          id: ID!
+        }
+        type Query {
+          ${type.toLowerCase()}: ${type}
+        }
+      `,
+    });
+    const { anonymizedSupergraph } = expectCompositionRoundTrip([
+      fieldSetSubgraph('advice', 'Advice'),
+      fieldSetSubgraph('billing-info', 'Billing'),
+    ]);
+    expect(anonymizedSupergraph).toMatch(/scalar FieldSet @join__type\(graph: SUBGRAPH_/);
+    for (const leaked of ['ADVICE', 'BILLING_INFO', 'billing-info']) {
+      expect(anonymizedSupergraph).not.toContain(leaked);
+    }
+  });
+
   test('contexts round-trip through composition', () => {
     const { anonymizedSupergraph } = expectCompositionRoundTrip([
       { name: 'a', url: 'http://a', sdl: contextA },
