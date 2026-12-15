@@ -1,0 +1,2 @@
+# Failure screenshots from `pnpm test:browser`
+.vitest/

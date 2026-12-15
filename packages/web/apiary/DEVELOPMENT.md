@@ -10,6 +10,9 @@ design-tokens  ->  honeycomb-primitives  ->  apiary  ->  honeycomb
 Apiary imports honeycomb-primitives for its controls and never imports honeycomb. Honeycomb places
 Apiary pieces on its pages.
 
+[README.md](./README.md) is for a host using Apiary. It lists the specs that hold what it says; a
+change to what a host sees updates both.
+
 ## Commands
 
 ```sh
@@ -17,6 +20,8 @@ Apiary pieces on its pages.
 pnpm --filter @graphql-hive/apiary foundry
 pnpm --filter @graphql-hive/apiary typecheck
 pnpm exec vitest run packages/web/apiary
+# specs that need a real browser (*.browser.spec.tsx), local only
+pnpm --filter @graphql-hive/apiary test:browser
 ```
 
 `pnpm --filter @graphql-hive/apiary yoga` starts a local GraphQL server for trying Live runs.

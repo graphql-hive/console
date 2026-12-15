@@ -83,6 +83,24 @@ Most of what a host passes is the same everywhere: `notify` with its own toasts,
 stack of them, its `labels`, and the headers its endpoint needs. Wrap `ApiaryProvider` once in the
 host with those filled in, and have each place pass only its own connection, defaults and data.
 
+## Colors
+
+Apiary draws every color from the design tokens' CSS variables (`--hc-*`), which the host loads with
+`@graphql-hive/design-tokens/tokens.css`. Two things change them:
+
+- `data-theme="dark"` or `"light"` on an element above Apiary. Put it on `<html>`: dropdowns and
+  dialogs are drawn at the end of the page, outside any wrapper.
+- A variable set to another value. Set it on `[data-apiary]`, which every Apiary root carries,
+  dropdowns and dialogs included. A variable set on a wrapper reaches the page's own pieces only.
+
+```css
+[data-apiary] {
+  --hc-fill-primary: #2563eb;
+}
+```
+
+Which variables are safe to rely on is not decided yet.
+
 ## Trying the options
 
 Bricks / Lab's Playground has a control for each provider option. `defaults` and `setup` are read

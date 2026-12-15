@@ -1,0 +1,144 @@
+# `@graphql-hive/apiary`
+
+Apiary is a set of GraphQL building blocks for React.
+
+This page is for someone putting Apiary in an app. To work on Apiary itself, read
+[DEVELOPMENT.md](./DEVELOPMENT.md).
+
+## Status
+
+Apiary is not published yet. The package is private and has no build: its two entry points are
+TypeScript source with vanilla-extract styles, so for now it only works inside this repo, in a
+bundler that has the vanilla-extract plugin.
+
+| Import from                       | What is there                                                     |
+| --------------------------------- | ----------------------------------------------------------------- |
+| `@graphql-hive/apiary/components` | The pieces: `Lab`, `Runner`, `SdlViewer`, `Editor` and the rest   |
+| `@graphql-hive/apiary/state`      | `ApiaryProvider`, `useAppStore`, the types, and the saved parsers |
+
+Import from these two only. Paths inside `src` can change without notice.
+
+## A Lab in a page
+
+```tsx
+import '@graphql-hive/design-tokens/tokens.css'
+import { Lab } from '@graphql-hive/apiary/components'
+import { ApiaryProvider } from '@graphql-hive/apiary/state'
+
+export const Page = () => (
+  <div style={{ height: '100vh' }}>
+    <ApiaryProvider
+      connection={{
+        endpoint: 'https://api.example.com/graphql',
+        headers: { 'x-client': 'docs' }
+      }}
+      defaults={{ query: 'query Hello {\n  hello\n}\n' }}
+      setup={{ autoConnect: true }}
+    >
+      <Lab />
+    </ApiaryProvider>
+  </div>
+)
+```
+
+- **The host loads the tokens.** Apiary's colors, sizes and type come from
+  `@graphql-hive/design-tokens/tokens.css`. The fonts are in `fonts.css` in the same package.
+- **`setup.autoConnect`** introspects the endpoint for the schema. Leave it out when the host passes
+  `connection.schema`.
+- **Some pieces need no provider:** `Editor`, `CodeView`, `SdlViewer`, `SdlDiff`, `SdlEditor` and
+  `JsonEditor` take everything as props.
+
+## What the provider takes
+
+| Group        | What it is                                        | When it is read                      |
+| ------------ | ------------------------------------------------- | ------------------------------------ |
+| `connection` | Where operations go: endpoint, headers, schema    | At the start, then on every change   |
+| `defaults`   | Where Apiary starts                               | Once. Later changes are ignored      |
+| `onChange`   | Called as what is worth keeping changes           | The latest callbacks, on each change |
+| `data`       | What the host knows about the API being worked on | At the start, then on every change   |
+| `setup`      | How the store is wired: transport, fetch          | Once                                 |
+| `labels`     | Strings over Apiary's English, by section         | At the start, then on every change   |
+| `notify`     | The host's own toasts                             | On each message                      |
+
+The [Provider page](./src/state/apiary-provider.md) has the detail: how many providers a page needs,
+every `defaults` and `onChange` entry, and how headers behave.
+
+## Saving is the host's
+
+Apiary stores nothing between visits. Each `onChange` callback is called with the new value of the
+`defaults` entry with the same name; the host saves it where it chooses and passes it back the next
+time.
+
+```tsx
+import { ApiaryProvider, parseSavedHeaders } from '@graphql-hive/apiary/state'
+
+const key = `lab:${targetId}`
+
+<ApiaryProvider
+  key={key}
+  defaults={{ headers: parseSavedHeaders(read(`${key}:headers`)) }}
+  onChange={{ headers: saved => write(`${key}:headers`, saved) }}
+/>
+```
+
+Pass what was stored through `parseSavedDocuments`, `parseSavedRecentRuns`, `parseSavedHeaders` or
+`parseSavedSettings` first. They drop whatever does not fit, so a value from an older release cannot
+break the start.
+
+## Headers
+
+- **`connection.headers`** are the headers the host provides. A person can turn one off for a test
+  and cannot edit or remove it.
+- **Custom headers** are the person's own, and are saved through `onChange.headers` together with
+  which provided ones are off.
+
+A header that is off is not sent. A custom header that is on replaces a provided one with the same
+name.
+
+## Copy
+
+Every string Apiary shows can be replaced, by section. A string with a value in it is a function.
+
+```tsx
+<ApiaryProvider labels={{ documentPane: { run: 'Send', runOperation: name => `Send ${name}` } }} />
+```
+
+## Colors
+
+Every Apiary color is one of the tokens' CSS variables (`--hc-*`).
+
+- **Dark and light:** set `data-theme="dark"` or `"light"` on `<html>`. On a wrapper it reaches the
+  page's own pieces and not dropdowns or dialogs, which are drawn at the end of the page.
+- **Other colors:** set a variable on `[data-apiary]`, which every Apiary root carries, dropdowns
+  and dialogs included.
+
+```css
+[data-apiary] {
+  --hc-fill-primary: #2563eb;
+}
+```
+
+There is no theming API yet, and which variables are safe to rely on is not decided.
+
+## What is tested
+
+What this page says is checked by these specs, so a change that breaks a host fails one of them.
+
+| Spec                                  | What it holds                                                                                                                           |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/external-usage.spec.tsx`         | A host using only the two entry points: mount `Lab`, run, turn a provided header off, save and start again from what was saved, relabel |
+| `src/external-usage.types.ts`         | The public types are exported and each provider group has its keys. Checked by `typecheck`                                              |
+| `src/components/index.spec.ts`        | The names each entry point exports                                                                                                      |
+| `src/store/store/saved-state.spec.ts` | The `parseSaved*` functions keep good values and drop bad ones                                                                          |
+| `src/theme/themeable.spec.ts`         | No style file has a hard-coded color                                                                                                    |
+| `src/theme/theme.browser.spec.tsx`    | In a real browser: variables and `data-theme` change the colors, in the editor and in dropdowns                                         |
+
+```sh
+# from the repo root
+pnpm exec vitest run packages/web/apiary
+pnpm --filter @graphql-hive/apiary typecheck
+# real browser, local only
+pnpm --filter @graphql-hive/apiary test:browser
+```
+
+Not covered yet: the published package (there is no build), and which variables are public.
