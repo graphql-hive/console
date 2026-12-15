@@ -10,5 +10,8 @@ through a variable, because the default applies when it is omitted. A document t
 variable is flagged because uploaded documents carry no variable values, whereas reported usage
 counts a variable that was not null as set for an argument or for a field inside an input object
 literal; an input object passed whole in a variable counts as not setting its fields unless
-`processVariables` is enabled. Previously a document was flagged when it contained the argument or
-input field, and missed when it left the argument or input field out.
+`processVariables` is enabled. A document uploaded before app deployments recorded the types their
+documents use carries the input field but not its input type; it is still flagged when it passes the
+input field as `null` or through a variable, and never when it leaves the input field out.
+Previously a document was flagged when it contained the argument or input field, and missed when it
+left the argument or input field out.

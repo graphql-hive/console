@@ -689,6 +689,12 @@ export class RegistryChecks {
           const lookup = appDeploymentLookup(change);
           if (lookup?.without) {
             withoutCoordinates.push({ coordinate: lookup.coordinate, without: lookup.without });
+            if (lookup.fallbackCoordinate) {
+              withoutCoordinates.push({
+                coordinate: lookup.fallbackCoordinate,
+                without: lookup.without,
+              });
+            }
           } else if (lookup) {
             breakingCoordinates.add(lookup.coordinate);
           }
@@ -1099,9 +1105,13 @@ function appDeploymentLookup(change: SchemaChangeType) {
   if (!coordinate) {
     return null;
   }
+  const measured = usageCoordinate(change, coordinate);
   return {
-    coordinate: usageCoordinate(change, coordinate),
+    coordinate: measured,
     without: requiresAdvancedNullabilityCheck(change) ? `${coordinate}!` : null,
+    // Also the change's own coordinate when it was measured on a parent: documents uploaded before
+    // they recorded types carry an input field but never its input type.
+    fallbackCoordinate: measured !== coordinate ? coordinate : null,
   };
 }
 
