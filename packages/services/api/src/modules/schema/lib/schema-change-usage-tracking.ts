@@ -1,5 +1,7 @@
 import type { SchemaChangeMapper } from '../module.graphql.mappers';
-import { ChangeType } from '@graphql-inspector/core';
+import { Kind, parseType, type TypeNode } from 'graphql';
+import { ChangeType, TypeOfChangeType } from '@graphql-inspector/core';
+import type { SchemaChangeType } from '@hive/storage';
 
 type InspectorChangeType = (typeof ChangeType)[keyof typeof ChangeType];
 
@@ -41,7 +43,7 @@ export function isSchemaChangeUsageTracked(
   return TRACKED.has(change.type as InspectorChangeType);
 }
 
-export function usageCoordinate(change: SchemaChangeMapper, coordinate: string) {
+export function usageCoordinate(change: SchemaChangeType, coordinate: string) {
   if (isNullToRequiredArgumentChange(change) && breaksOperationsThatOmitIt(change)) {
     /**
      * It's necessary to check the parent field in this case because an argument is included in the
@@ -72,31 +74,58 @@ export function usageCoordinate(change: SchemaChangeMapper, coordinate: string) 
   return coordinate;
 }
 
-function breaksOperationsThatOmitIt(change: SchemaChangeMapper) {
+export function requiresAdvancedNullabilityCheck(change: SchemaChangeType) {
+  const types = argumentOrInputFieldTypes(change);
+  if (!types?.oldType || !types.newType) {
+    return false;
+  }
+  const oldType = parseType(types.oldType);
+  const newType = parseType(types.newType);
+  return (
+    newType.kind === Kind.NON_NULL_TYPE &&
+    oldType.kind !== Kind.NON_NULL_TYPE &&
+    acceptsEveryValueOf(oldType, newType.type)
+  );
+}
+
+function acceptsEveryValueOf(from: TypeNode, to: TypeNode): boolean {
+  if (to.kind === Kind.NON_NULL_TYPE) {
+    return from.kind === Kind.NON_NULL_TYPE && acceptsEveryValueOf(from.type, to.type);
+  }
+  if (from.kind === Kind.NON_NULL_TYPE) {
+    return acceptsEveryValueOf(from.type, to);
+  }
+  if (from.kind === Kind.LIST_TYPE) {
+    return to.kind === Kind.LIST_TYPE && acceptsEveryValueOf(from.type, to.type);
+  }
+  return to.kind === Kind.NAMED_TYPE && from.name.value === to.name.value;
+}
+
+function breaksOperationsThatOmitIt(change: SchemaChangeType) {
   return change.meta.newDefaultValue === undefined;
 }
 
-function isNullToRequiredInputFieldChange(change: SchemaChangeMapper) {
+function isNullToRequiredInputFieldChange(change: SchemaChangeType) {
   return (
-    ChangeType.InputFieldTypeChanged === (change.type as InspectorChangeType) &&
+    ChangeType.InputFieldTypeChanged === (change.type as TypeOfChangeType) &&
     isNullToRequired(change)
   );
 }
 
-function isNullToRequiredArgumentChange(change: SchemaChangeMapper) {
+function isNullToRequiredArgumentChange(change: SchemaChangeType) {
   return (
-    ChangeType.FieldArgumentTypeChanged === (change.type as InspectorChangeType) &&
+    ChangeType.FieldArgumentTypeChanged === (change.type as TypeOfChangeType) &&
     isNullToRequired(change)
   );
 }
 
-function isNullToRequired(change: SchemaChangeMapper) {
+function isNullToRequired(change: SchemaChangeType) {
   const types = argumentOrInputFieldTypes(change);
   return types !== null && !types.oldType.endsWith('!') && types.newType.endsWith('!');
 }
 
-export function argumentOrInputFieldTypes(change: SchemaChangeMapper) {
-  switch (change.type as InspectorChangeType) {
+function argumentOrInputFieldTypes(change: SchemaChangeType) {
+  switch (change.type as TypeOfChangeType) {
     case ChangeType.InputFieldTypeChanged:
       return {
         oldType: String(change.meta.oldInputFieldType),
