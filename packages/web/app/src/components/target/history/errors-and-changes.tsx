@@ -363,7 +363,7 @@ function ChangeItem(
                       organizationSlug,
                       projectSlug,
                       targetSlug: target.target.slug,
-                      coordinate: change.path!.join('.'),
+                      coordinate: change.usageCoordinate ?? change.path!.join('.'),
                     }}
                     search={{ from: metadata.period.from, to: metadata.period.to }}
                     target="_blank"

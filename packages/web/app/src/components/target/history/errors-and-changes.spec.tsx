@@ -7,6 +7,7 @@ import { PATH } from './changes-block.fixtures';
 import {
   ChangesBlock,
   ChangesBlock_SchemaChangeWithUsageFragment,
+  ChangesBlock_SchemaCheckConditionalBreakingChangeMetadataFragment,
   CompositionErrorsList,
   labelize,
 } from './errors-and-changes';
@@ -127,9 +128,36 @@ describe('ChangesBlock', () => {
       },
       ChangesBlock_SchemaChangeWithUsageFragment,
     );
+    const metadata = makeFragmentData(
+      {
+        __typename: 'SchemaCheckConditionalBreakingChangeMetadata' as const,
+        period: {
+          __typename: 'DateRange' as const,
+          from: '2026-10-01T10:00:00.000Z',
+          to: '2026-10-08T10:00:00.000Z',
+        },
+        settings: {
+          __typename: 'SchemaCheckConditionalBreakingChangeMetadataSettings' as const,
+          retentionInDays: 30,
+          targets: [
+            {
+              __typename: 'BreakingChangeMetadataTarget' as const,
+              id: 't1',
+              slug: 'production',
+              target: { __typename: 'Target' as const, id: 't1', slug: 'production' },
+            },
+          ],
+        },
+      },
+      ChangesBlock_SchemaCheckConditionalBreakingChangeMetadataFragment,
+    );
     render(
       <RouterAt path={PATH}>
-        <ChangesBlock schemaCheckId="check-1" changesWithUsage={[change]} />
+        <ChangesBlock
+          schemaCheckId="check-1"
+          changesWithUsage={[change]}
+          conditionBreakingChangeMetadata={metadata}
+        />
       </RouterAt>,
     );
     const deployments = await screen.findByText('101 deployments');
@@ -144,6 +172,11 @@ describe('ChangesBlock', () => {
     const link = await screen.findByRole('link', { name: 'webapp' });
     expect(new URL(link.getAttribute('href')!, 'http://x').searchParams.get('coordinates')).toBe(
       'Query.products',
+    );
+    // So does the live-usage link: the statistics beside it were taken on that coordinate.
+    const insights = screen.getByRole('link', { name: 'production' });
+    expect(new URL(insights.getAttribute('href')!, 'http://x').pathname).toBe(
+      '/acme/shop/production/insights/schema-coordinate/Query.products',
     );
   });
 });
