@@ -27,6 +27,7 @@ import type { TargetNode } from './world';
 /** One change between two schemas, as the API's own diff finds it, with who would notice. */
 export type ChangeNode = {
   id: string;
+  target: TargetNode;
   change: Change;
   /** The project's operations that use what changed. Empty for a change nobody would notice. */
   usedBy: readonly Operation[];
@@ -130,7 +131,7 @@ const schemaOf = (sdl: string) => {
 };
 
 /** The schema coordinates an operation touches: `Type.field` and `Type.field.argument`. */
-function coordinatesOf(schema: GraphQLSchema, operation: Operation): Set<string> {
+export function coordinatesOf(schema: GraphQLSchema, operation: Operation): Set<string> {
   const found = new Set<string>();
   const info = new TypeInfo(schema);
   try {
@@ -170,6 +171,7 @@ function changesBetween(
   );
   return diffSchema(old, schemaOf(to.sdl)).map((change, index) => ({
     id: idOf('change', key, String(index)),
+    target,
     change,
     usedBy:
       change.criticality.level === 'BREAKING' && change.path
@@ -409,4 +411,19 @@ export function publish(
     proposal.updated = {};
   }
   return { version: historyOf(target).versions[0]!, implemented };
+}
+
+/** Whether an operation touches a schema coordinate, in the target's schema as it is served. */
+export function touches(target: TargetNode, coordinate: string): (operation: Operation) => boolean {
+  const sdl = historyOf(target).versions.find(version => version.composed.sdl)?.composed.sdl;
+  const schema = sdl ? schemaOf(sdl) : undefined;
+  const found = new Map<Operation, boolean>();
+  return operation => {
+    let touched = found.get(operation);
+    if (touched === undefined) {
+      touched = schema ? coordinatesOf(schema, operation).has(coordinate) : false;
+      found.set(operation, touched);
+    }
+    return touched;
+  };
 }

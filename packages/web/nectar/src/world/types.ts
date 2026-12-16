@@ -142,6 +142,8 @@ export type Traffic = {
   /** Requests in a usual week. */
   weekly: number;
   trend?: Trend;
+  /** A bad stretch: more failures and slower answers on every target, for a few hours. */
+  incident?: { daysAgo: number; atHour: number; hours: number };
 };
 
 export type ProjectType = 'FEDERATION' | 'SINGLE' | 'STITCHING';
@@ -153,10 +155,26 @@ export type Service = { name: string; sdl: string };
 export type Schema = { sdl: string } | { services: readonly Service[] };
 
 /** A named operation the project's clients send. */
-export type Operation = { name: string; document: string };
+export type Operation = {
+  name: string;
+  document: string;
+  /** How much of the traffic it is, against the other operations. 1 when left out. */
+  share?: number;
+  /** Its usual response time in milliseconds. 80 when left out. */
+  latency?: number;
+  /** The part of its requests that fail, from 0 to 1. 0.002 when left out. */
+  failing?: number;
+  /** The clients that send it, by name. Every client when left out. */
+  clients?: readonly string[];
+};
 
 /** An app that sends operations, with the versions in use, newest first. */
-export type Client = { name: string; versions: readonly string[] };
+export type Client = {
+  name: string;
+  versions: readonly string[];
+  /** How much of the traffic it sends, against the other clients. 1 when left out. */
+  share?: number;
+};
 
 export type Project = {
   slug: string;

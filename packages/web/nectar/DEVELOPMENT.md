@@ -115,9 +115,12 @@ fails nectar's typecheck. Three specs cover what types cannot:
 - **Proposals** are written on a target with their checks and reviews. A review mutation can comment
   and move the stage. `schemaPublish` puts a new version on top of a target, and an approved
   proposal whose change it is becomes implemented, the only way to that stage.
-- **No usage numbers are written.** A project has a weekly request total and a trend (`traffic`).
-  `world/usage.ts` spreads that over the hours of any period, with the same noise for the same hour
-  on every load, so a total, its chart and a later look at the same days agree.
+- **No usage numbers are written.** A project has a weekly request total and a trend (`traffic`);
+  its operations and clients have a share of it, and each operation a usual response time and
+  failure rate. `world/traffic.ts` works out a target's usage once a session, as hourly counts per
+  operation, client and version. Every total, chart, percentage and percentile is summed from those
+  counts, so the parts always add up, and an hour that has passed reads the same later that day.
+  Percentiles come from response-time buckets, merged over whatever is asked for.
 - **A mutation changes the world** the nectar holds, and its subscribers ask again. Nothing is
   stored yet, so a reload starts over.
 - **Only resolvers read the world.** Nothing outside nectar imports it.

@@ -1,6 +1,7 @@
 import { parse } from 'graphql';
 import { createNectar } from './nectar';
 import { permissions } from './world/roles';
+import { formatCount, formatPercentage, retentionDays } from './world/traffic';
 
 // Nectar copies a few of the API's rules by hand. These specs read the API's own source and fail
 // when a copy has fallen behind. The API is loaded by path at run time, so nectar's typecheck does
@@ -51,4 +52,30 @@ test('a project slug is refused for the same reasons, in the same words', async 
     }>(create, { slug });
     expect(data?.createProject.error?.inputErrors.slug ?? null, `slug "${slug}"`).toBe(theirs);
   }
+});
+
+test('counts and percentages are written for people the way the API writes them', async () => {
+  const theirs = await api<{
+    formatNumber(value: number): string;
+    formatPercentage(value: number): string;
+  }>('modules/schema/lib/number-formatting.ts');
+
+  for (const value of [0, 7, 999, 1000, 7900, 322_428, 1_200_000, 3_400_000_000]) {
+    expect(formatCount(value), `count ${value}`).toBe(theirs.formatNumber(value));
+  }
+  for (const value of [0, 0.004, 0.01, 0.4, 29.806, 100]) {
+    expect(formatPercentage(value), `percentage ${value}`).toBe(theirs.formatPercentage(value));
+  }
+});
+
+test('each plan keeps usage for as many days as the API says', async () => {
+  const { USAGE_DEFAULT_LIMITATIONS } = await api<{
+    USAGE_DEFAULT_LIMITATIONS: Record<string, { retention: number }>;
+  }>('modules/commerce/constants.ts');
+
+  expect(retentionDays).toEqual(
+    Object.fromEntries(
+      Object.entries(USAGE_DEFAULT_LIMITATIONS).map(([plan, limits]) => [plan, limits.retention]),
+    ),
+  );
 });

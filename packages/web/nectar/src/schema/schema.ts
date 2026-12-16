@@ -7,12 +7,14 @@ import { organizationResolvers } from '../resolvers/organization';
 import { projectResolvers } from '../resolvers/project';
 import { proposalResolvers } from '../resolvers/proposals';
 import { schemaHistoryResolvers } from '../resolvers/schema-history';
+import { usageResolvers } from '../resolvers/usage';
 
 const resolvers: readonly Resolvers[] = [
   organizationResolvers,
   projectResolvers,
   proposalResolvers,
   schemaHistoryResolvers,
+  usageResolvers,
 ];
 
 function attach(schema: GraphQLSchema, resolvers: Resolvers) {

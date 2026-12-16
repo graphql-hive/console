@@ -6,8 +6,15 @@ import type {
 import { can } from '../answer/can';
 import { connection } from '../answer/connection';
 import { historyOf, type ChangeNode, type CheckNode, type VersionNode } from '../world/history';
-import { hash, idOf } from '../world/ids';
+import { idOf } from '../world/ids';
 import { ago } from '../world/time';
+import {
+  formatCount,
+  formatPercentage,
+  operationHash,
+  trafficOf,
+  type Atom,
+} from '../world/traffic';
 import type { Schema } from '../world/types';
 import type { World } from '../world/world';
 
@@ -222,16 +229,44 @@ export const schemaHistoryResolvers: Resolvers = {
             schemaCheckId: node.approval.check.id,
           }
         : null,
-    usageStatistics: node =>
-      node.usedBy.length > 0
-        ? {
-            schemaCoordinate: node.change.path ?? null,
-            topAffectedOperations: node.usedBy.map(operation => ({
-              name: operation.name,
-              hash: hash(operation.document).toString(16).padStart(8, '0'),
-            })),
-          }
-        : null,
+    usageStatistics: (node, _args, { now }) => {
+      if (node.usedBy.length === 0) {
+        return null;
+      }
+      // The API looks at the last seven days unless the target's check rules say otherwise.
+      const to = now.getTime();
+      const from = to - 7 * 24 * 3_600_000;
+      const traffic = trafficOf(node.target, now);
+      const total = traffic.requests(() => true, from, to);
+      const counted = (count: number) => {
+        const percentage = total === 0 ? 0 : (count / total) * 100;
+        return {
+          count,
+          countFormatted: formatCount(count),
+          percentage,
+          percentageFormatted: formatPercentage(percentage),
+        };
+      };
+      const affected = (atom: Atom) => node.usedBy.includes(atom.operation);
+      const clients = [...new Set(traffic.atoms.filter(affected).map(atom => atom.client))];
+      const byCount = (a: { count: number }, b: { count: number }) => b.count - a.count;
+      return {
+        schemaCoordinate: node.change.path ?? null,
+        topAffectedOperations: node.usedBy
+          .map(operation => ({
+            name: operation.name,
+            hash: operationHash(operation),
+            ...counted(traffic.requests(atom => atom.operation === operation, from, to)),
+          }))
+          .sort(byCount),
+        topAffectedClients: clients
+          .map(name => ({
+            name,
+            ...counted(traffic.requests(atom => affected(atom) && atom.client === name, from, to)),
+          }))
+          .sort(byCount),
+      };
+    },
     affectedAppDeployments: () => null,
     meta: () => null,
   },

@@ -250,9 +250,15 @@ export const storefrontServices: Service[] = [
   { name: 'billing', sdl: billing },
 ];
 
+// The three apps customers shop in. The partner portal and the back office send less.
+const shoppers = ['storefront-web', 'storefront-ios', 'storefront-android'];
+
 export const storefrontOperations: Operation[] = [
   {
     name: 'productPage',
+    share: 30,
+    latency: 120,
+    clients: shoppers,
     document: /* GraphQL */ `
       query productPage($upc: ID!, $reviews: Int = 3) {
         product(upc: $upc) {
@@ -276,6 +282,9 @@ export const storefrontOperations: Operation[] = [
   },
   {
     name: 'productList',
+    share: 22,
+    latency: 95,
+    clients: shoppers,
     document: /* GraphQL */ `
       query productList($sort: Sort, $inStock: Boolean) {
         products(sort: $sort, inStock: $inStock) {
@@ -295,6 +304,9 @@ export const storefrontOperations: Operation[] = [
   },
   {
     name: 'search',
+    share: 14,
+    latency: 60,
+    clients: shoppers,
     document: /* GraphQL */ `
       query search($term: String!) {
         search(term: $term) {
@@ -306,6 +318,8 @@ export const storefrontOperations: Operation[] = [
   },
   {
     name: 'viewer',
+    share: 12,
+    latency: 35,
     document: /* GraphQL */ `
       query viewer {
         me {
@@ -319,6 +333,9 @@ export const storefrontOperations: Operation[] = [
   },
   {
     name: 'orderHistory',
+    share: 6,
+    latency: 140,
+    clients: shoppers,
     document: /* GraphQL */ `
       query orderHistory($first: Int) {
         me {
@@ -338,6 +355,9 @@ export const storefrontOperations: Operation[] = [
   },
   {
     name: 'orderDetails',
+    share: 5,
+    latency: 180,
+    failing: 0.012,
     document: /* GraphQL */ `
       query orderDetails($id: ID!) {
         order(id: $id) {
@@ -368,6 +388,9 @@ export const storefrontOperations: Operation[] = [
   },
   {
     name: 'myReviews',
+    share: 2,
+    latency: 90,
+    clients: shoppers,
     document: /* GraphQL */ `
       query myReviews($first: Int, $after: ID) {
         me {
@@ -387,6 +410,10 @@ export const storefrontOperations: Operation[] = [
   },
   {
     name: 'writeReview',
+    share: 1.5,
+    latency: 160,
+    failing: 0.02,
+    clients: shoppers,
     document: /* GraphQL */ `
       mutation writeReview($upc: ID!, $rating: Int!, $body: String!) {
         writeReview(upc: $upc, rating: $rating, body: $body) {
@@ -399,6 +426,10 @@ export const storefrontOperations: Operation[] = [
   },
   {
     name: 'placeOrder',
+    share: 4,
+    latency: 320,
+    failing: 0.03,
+    clients: shoppers,
     document: /* GraphQL */ `
       mutation placeOrder($input: PlaceOrderInput!) {
         placeOrder(input: $input) {
@@ -414,6 +445,9 @@ export const storefrontOperations: Operation[] = [
   },
   {
     name: 'orderUpdated',
+    share: 3.5,
+    latency: 20,
+    clients: shoppers,
     document: /* GraphQL */ `
       subscription orderUpdated($id: ID!) {
         orderUpdated(id: $id) {
@@ -426,9 +460,9 @@ export const storefrontOperations: Operation[] = [
 ];
 
 export const storefrontClients: Client[] = [
-  { name: 'storefront-web', versions: ['4.12.0', '4.11.2', '4.10.0'] },
-  { name: 'storefront-ios', versions: ['3.8.1', '3.7.0'] },
-  { name: 'storefront-android', versions: ['3.8.0', '3.6.4'] },
-  { name: 'partner-portal', versions: ['1.4.0'] },
-  { name: 'back-office', versions: ['2.0.3', '2.0.2'] },
+  { name: 'storefront-web', share: 45, versions: ['4.12.0', '4.11.2', '4.10.0'] },
+  { name: 'storefront-ios', share: 25, versions: ['3.8.1', '3.7.0'] },
+  { name: 'storefront-android', share: 20, versions: ['3.8.0', '3.6.4'] },
+  { name: 'partner-portal', share: 4, versions: ['1.4.0'] },
+  { name: 'back-office', share: 6, versions: ['2.0.3', '2.0.2'] },
 ];

@@ -3,12 +3,9 @@ import { can } from '../answer/can';
 import { connection } from '../answer/connection';
 import { idOf } from '../world/ids';
 import { ago } from '../world/time';
-import { requestsBetween, requestsOverTime } from '../world/usage';
-import type { ProjectNode } from '../world/world';
+import { overTime, projectRequests } from '../world/traffic';
 
 const week = 7 * 24 * 3_600_000;
-
-const keyOf = (project: ProjectNode) => `${project.organization.data.slug}/${project.data.slug}`;
 
 const span = (period: { from: string; to: string }) =>
   [new Date(period.from).getTime(), new Date(period.to).getTime()] as const;
@@ -27,10 +24,12 @@ export const projectResolvers: Resolvers = {
       can(world, organization, 'project:create'),
   },
   Project: {
-    totalRequests: (project, { period }, { now }) =>
-      requestsBetween(keyOf(project), project.data.traffic, now, ...span(period)),
-    requestsOverTime: (project, { period, resolution }, { now }) =>
-      requestsOverTime(keyOf(project), project.data.traffic, now, ...span(period), resolution),
+    totalRequests: (project, { period }, { now, world }) =>
+      projectRequests(world.targetsOf(project), now, ...span(period)),
+    requestsOverTime: (project, { period, resolution }, { now, world }) =>
+      overTime(...span(period), resolution, (start, end) =>
+        projectRequests(world.targetsOf(project), now, start, end),
+      ),
     schemaVersionsCount: (project, { period }, { now }) => {
       const [from, to] = period
         ? span(period)

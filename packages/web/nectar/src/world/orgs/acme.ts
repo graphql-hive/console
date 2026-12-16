@@ -91,6 +91,8 @@ export const acme: Organization = {
   projects: [
     {
       ...storefront,
+      // A bad afternoon two days ago, for the charts and the alerts to show.
+      traffic: { weekly: 1_200_000, trend: 'up', incident: { daysAgo: 2, atHour: 13, hours: 3 } },
       schema: { services: storefrontServices },
       operations: storefrontOperations,
       clients: storefrontClients,
