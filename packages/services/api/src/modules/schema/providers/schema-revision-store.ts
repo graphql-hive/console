@@ -41,6 +41,7 @@ export class SchemaRevisionStore {
     revision: string;
     digest: string;
     sdl: string;
+    sdlSha256: string;
     expiresAt: Date;
   }): Promise<
     | { ok: { schemaRevision: SchemaRevision }; error?: never }
@@ -53,9 +54,11 @@ export class SchemaRevisionStore {
       }
 
       await trx.query(psql`
-        INSERT INTO "sdl_artifacts" ("digest", "sdl", "hash_version")
-        VALUES (${args.digest}, ${args.sdl}, 1)
-        ON CONFLICT ("digest") DO NOTHING
+        INSERT INTO "sdl_artifacts" ("digest", "sdl", "hash_version", "sdl_sha256")
+        VALUES (${args.digest}, ${args.sdl}, 1, ${args.sdlSha256})
+        ON CONFLICT ("digest") DO UPDATE
+          SET "sdl_sha256" = EXCLUDED."sdl_sha256"
+          WHERE "sdl_artifacts"."sdl_sha256" IS NULL
       `);
 
       const revision = await trx.maybeOne(psql`

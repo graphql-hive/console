@@ -1,8 +1,8 @@
 import { createContract, deleteContract, schemaVersionPromote } from 'testkit/flow';
 import { ProjectType, ResourceAssignmentModeType } from 'testkit/gql/graphql';
+import { createSchemaVersionStore } from 'testkit/schema-version-store';
 import { initSeed } from 'testkit/seed';
 import { assertNonNullish } from 'testkit/utils';
-import { SchemaVersionStore } from '@hive/api/modules/schema/providers/schema-version-store';
 import { psql } from '@hive/postgres';
 
 test.concurrent('creating a target creates its default graph', async ({ expect }) => {
@@ -40,7 +40,7 @@ test.concurrent(
     assertNonNullish(graph);
 
     const db = await seed.createDbConnection();
-    const schemaVersions = new SchemaVersionStore(db.pool);
+    const schemaVersions = createSchemaVersionStore(db.pool);
 
     await token
       .publishSchema({
@@ -104,7 +104,7 @@ test.concurrent(
     assertNonNullish(graph);
 
     await using db = await seed.createDbConnection();
-    const schemaVersions = new SchemaVersionStore(db.pool);
+    const schemaVersions = createSchemaVersionStore(db.pool);
     const version = await schemaVersions.getMaybeLatestSchemaVersionForGraph(graph);
     assertNonNullish(version);
 

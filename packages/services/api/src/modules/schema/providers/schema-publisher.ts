@@ -98,6 +98,7 @@ import {
   type SchemaVersion,
   type SchemaVersionMeta,
 } from './schema-version-store';
+import { SdlObjectStore } from './sdl-object-store';
 
 const schemaCheckCount = new promClient.Counter({
   name: 'registry_check_count',
@@ -230,6 +231,7 @@ export class SchemaPublisher {
     private graphStore: GraphStore,
     private schemaHelper: SchemaHelper,
     private auditLog: AuditLogRecorder,
+    private sdlObjectStore: SdlObjectStore,
     @Inject(SCHEMA_MODULE_CONFIG) private schemaModuleConfig: SchemaModuleConfig,
     singleModel: SingleModel,
     compositeModel: CompositeModel,
@@ -827,7 +829,7 @@ export class SchemaPublisher {
     }
 
     if (checkResult.conclusion === SchemaCheckConclusion.Failure) {
-      schemaCheck = await this.storage.createSchemaCheck({
+      schemaCheck = await this.createSchemaCheck(project.orgId, {
         schemaSDL: sdl,
         // A baseline-aware skip is only returned when baseline, head, and registry match, so the
         // latest registry artifacts are also the exact baseline composition artifacts.
@@ -893,7 +895,7 @@ export class SchemaPublisher {
       });
       this.logger.info('created failed schema check. (schemaCheckId=%s)', schemaCheck.id);
     } else if (checkResult.conclusion === SchemaCheckConclusion.Success) {
-      schemaCheck = await this.storage.createSchemaCheck({
+      schemaCheck = await this.createSchemaCheck(project.orgId, {
         schemaSDL: sdl,
         baselineSchemaSdl: baselineSdl,
         baselineSchemaHash,
@@ -964,7 +966,7 @@ export class SchemaPublisher {
         this.schemaVersionHelper.getSchemaCompositionErrors(latestVersion.version),
       ]);
 
-      schemaCheck = await this.storage.createSchemaCheck({
+      schemaCheck = await this.createSchemaCheck(project.orgId, {
         schemaSDL: sdl,
         baselineSchemaSdl: baselineSdl,
         baselineSchemaHash,
@@ -3792,6 +3794,32 @@ export class SchemaPublisher {
     });
 
     this.logger.debug('Successfully updated graph manifest.');
+  }
+
+  /**
+   * Persist a schema check.
+   * The SDLs are written to S3 before the check references them, a failed S3 write fails the check.
+   */
+  private async createSchemaCheck(
+    organizationId: string,
+    args: Parameters<Storage['createSchemaCheck']>[0],
+  ) {
+    await this.sdlObjectStore.putMany(organizationId, [
+      args.schemaSDL,
+      args.baselineSchemaSdl,
+      args.baselinePublicSdl,
+      args.baselineSupergraphSdl,
+      args.compositeSchemaSDL,
+      args.supergraphSDL,
+      ...(args.contracts ?? []).flatMap(contract => [
+        contract.compositeSchemaSdl,
+        contract.supergraphSchemaSdl,
+        contract.baselineCompositeSchemaSdl,
+        contract.baselineSupergraphSchemaSdl,
+      ]),
+    ]);
+
+    return await this.storage.createSchemaCheck(args);
   }
 
   @traceFn('SchemaPublisher.publishToCDN')

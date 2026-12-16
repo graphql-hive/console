@@ -20,6 +20,7 @@ import { batch, batchBy, cache } from '../../../shared/helpers';
 import { Graph } from '../../graph/providers/graph-store';
 import { Logger, NoopLogger } from '../../shared/providers/logger';
 import { SchemaRevisionStore, SchemaRevisionUnavailableError } from './schema-revision-store';
+import { SdlObjectStore } from './sdl-object-store';
 
 const DefaultGraphMetadataModel = z.object({
   type: z.literal('default'),
@@ -59,6 +60,7 @@ export class SchemaVersionStore {
 
   constructor(
     private pg: PostgresDatabasePool,
+    private sdlObjectStore: SdlObjectStore,
     logger: Logger = new NoopLogger(),
   ) {
     this.logger = logger.child({ module: 'SchemaVersionStore' });
@@ -68,6 +70,7 @@ export class SchemaVersionStore {
     trx: CommonQueryMethods,
     args: {
       isComposable: boolean;
+      organizationId: string;
       targetId: string;
       origin: SchemaVersionOrigin;
       baseSchema: string | null;
@@ -98,6 +101,12 @@ export class SchemaVersionStore {
       sourceSchemaVersionId: string | null;
     },
   ) {
+    const [baseSchemaSha256, compositeSchemaSdlSha256, supergraphSdlSha256] = await Promise.all([
+      this.sdlObjectStore.putNullable(args.organizationId, args.baseSchema),
+      this.sdlObjectStore.putNullable(args.organizationId, args.compositeSchemaSDL),
+      this.sdlObjectStore.putNullable(args.organizationId, args.supergraphSDL),
+    ]);
+
     const query = psql`/* insertSchemaVersion */
       INSERT INTO schema_versions
         (
@@ -105,11 +114,14 @@ export class SchemaVersionStore {
           "is_composable",
           "target_id",
           "base_schema",
+          "base_schema_sha256",
           "has_persisted_schema_changes",
           "previous_schema_version_id",
           "diff_schema_version_id",
           "composite_schema_sdl",
+          "composite_schema_sdl_sha256",
           "supergraph_sdl",
+          "supergraph_sdl_sha256",
           "supergraph_changes",
           "schema_composition_errors",
           "github_repository",
@@ -131,11 +143,14 @@ export class SchemaVersionStore {
           ${args.isComposable},
           ${args.targetId},
           ${args.baseSchema},
+          ${baseSchemaSha256},
           true,
           ${args.previousSchemaVersionId},
           ${args.diffSchemaVersionId},
           ${args.compositeSchemaSDL},
+          ${compositeSchemaSdlSha256},
           ${args.supergraphSDL},
+          ${supergraphSdlSha256},
           ${psql.jsonbOrNull(args.supergraphChanges?.map(toSerializableSchemaChange))},
           ${psql.jsonbOrNull(args.schemaCompositionErrors)},
           ${args.github?.repository ?? null},
@@ -202,11 +217,14 @@ export class SchemaVersionStore {
       url: string | null;
       commit: string;
       schema: string;
+      organizationId: string;
       projectId: string;
       metadata: string | null;
       schemaRevisionId: string | null;
     },
   ) {
+    const sdlSha256 = await this.sdlObjectStore.put(args.organizationId, args.schema);
+
     const query = psql`/* insertSchemaLog */
       INSERT INTO "schema_log"
         (
@@ -215,6 +233,7 @@ export class SchemaVersionStore {
           "service_url",
           "commit",
           "sdl",
+          "sdl_sha256",
           "project_id",
           "metadata",
           "schema_revision_id",
@@ -227,6 +246,7 @@ export class SchemaVersionStore {
         ${args.url}::text,
         ${args.commit}::text,
         ${args.schema}::text,
+        ${sdlSha256},
         ${args.projectId},
         ${args.metadata},
         ${args.schemaRevisionId},
@@ -259,6 +279,7 @@ export class SchemaVersionStore {
     },
   ): Promise<SchemaVersion> {
     const version = await this.insertSchemaVersion(trx, {
+      organizationId: args.graph.organizationId,
       sourceSchemaVersionId: args.schemaVersionId,
       graphMetadata: {
         id: args.graph.id,
@@ -389,6 +410,7 @@ export class SchemaVersionStore {
         author: args.author,
         commit: args.commit,
         metadata: args.metadata,
+        organizationId: args.organizationId,
         projectId: args.projectId,
         schema: args.schema,
         service: args.service?.name ?? null,
@@ -418,6 +440,7 @@ export class SchemaVersionStore {
       // creates a new version
       const schemaVersion = await this.insertSchemaVersion(trx, {
         isComposable: args.valid,
+        organizationId: args.organizationId,
         targetId: args.targetId,
         graphId: args.graph.id,
         graphMetadata: {
@@ -625,6 +648,7 @@ export class SchemaVersionStore {
 
       const schemaVersion = await this.insertSchemaVersion(trx, {
         isComposable: args.composable,
+        organizationId: graph.organizationId,
         targetId: graph.targetId,
         origin,
         baseSchema: latestVersion.baseSchema,
@@ -1677,6 +1701,7 @@ export class SchemaVersionStore {
 
       const schemaVersion = await this.insertSchemaVersion(trx, {
         isComposable: args.origin.version.isComposable,
+        organizationId: args.target.graph.organizationId,
         targetId: args.target.target.id,
         origin,
         baseSchema: args.origin.version.baseSchema,
