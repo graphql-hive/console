@@ -115,4 +115,18 @@ describe('DocumentPane', () => {
     expect(screen.getByRole('group', { name: 'Variables' }).textContent).toContain('2');
     expect(screen.getByRole('group', { name: 'Headers' }).textContent).toContain('1');
   });
+
+  it('keeps Headers open when the last header is turned off', async () => {
+    const store = createTestStore({
+      headers: { custom: [{ name: 'some', value: 'header2', enabled: true }] },
+    });
+    renderWithProvider(<DocumentPane />, { store });
+
+    const chip = screen.getByRole('group', { name: 'Headers' });
+    fireEvent.click(chip.querySelector('button')!);
+    fireEvent.click(await screen.findByRole('switch', { name: 'Send some' }));
+
+    expect(store.getState().customHeaders[0]?.enabled).toBe(false);
+    expect(screen.getByRole('switch', { name: 'Send some' })).toBeTruthy();
+  });
 });

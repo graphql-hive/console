@@ -125,10 +125,14 @@ export function FilterChip({ chip, labels, surface = 'raised' }: ChipProps): Rea
     </div>
   );
 
-  return preview === undefined ? (
-    body
-  ) : (
-    <Tooltip title={name} content={preview} side="bottom" disabled={open}>
+  // Always wrapped: unwrapping when the preview empties would remount the open panel and close it.
+  return (
+    <Tooltip
+      title={name}
+      content={preview}
+      side="bottom"
+      disabled={open || preview === undefined}
+    >
       {body}
     </Tooltip>
   );
