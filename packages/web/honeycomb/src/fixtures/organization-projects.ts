@@ -99,8 +99,9 @@ export const projectsPage = {
   overline: 'Organization',
   title: 'Projects',
   lede: {
-    list: `18 projects in acme. ${about}`,
-    'none yet': `acme has no projects yet. ${about}`,
+    list: (count: number, organization: string) =>
+      `${plural(count, 'project', 'projects')} in ${organization}. ${about}`,
+    'none yet': (organization: string) => `${organization} has no projects yet. ${about}`,
     'couldn’t load': about,
     'view only': `6 projects you can open in acme. ${about}`,
   },

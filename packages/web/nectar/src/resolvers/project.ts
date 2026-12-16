@@ -1,0 +1,100 @@
+import type { Resolvers } from '../__generated__/types';
+import { can } from '../answer/can';
+import { connection } from '../answer/connection';
+import { idOf } from '../world/ids';
+import { ago } from '../world/time';
+import { requestsBetween, requestsOverTime } from '../world/usage';
+import type { ProjectNode } from '../world/world';
+
+const week = 7 * 24 * 3_600_000;
+
+const keyOf = (project: ProjectNode) => `${project.organization.data.slug}/${project.data.slug}`;
+
+const span = (period: { from: string; to: string }) =>
+  [new Date(period.from).getTime(), new Date(period.to).getTime()] as const;
+
+/** The targets the API gives every new project. */
+const firstTargets = ['production', 'staging', 'development'];
+
+const refused = (message: string, slug: string | null = null) => ({
+  ok: null,
+  error: { message, inputErrors: { slug } },
+});
+
+export const projectResolvers: Resolvers = {
+  Organization: {
+    viewerCanCreateProject: (organization, _args, { world }) =>
+      can(world, organization, 'project:create'),
+  },
+  Project: {
+    totalRequests: (project, { period }, { now }) =>
+      requestsBetween(keyOf(project), project.data.traffic, now, ...span(period)),
+    requestsOverTime: (project, { period, resolution }, { now }) =>
+      requestsOverTime(keyOf(project), project.data.traffic, now, ...span(period), resolution),
+    schemaVersionsCount: (project, { period }, { now }) => {
+      const [from, to] = period
+        ? span(period)
+        : [new Date(ago(now, project.data.created)).getTime(), now.getTime()];
+      return Math.round(((project.data.publishes ?? 0) * Math.max(0, to - from)) / week);
+    },
+  },
+  Target: {
+    latestSchemaVersion: (target, _args, { now }) =>
+      target.data.published
+        ? { id: idOf('version', target.id, 'latest'), date: ago(now, target.data.published) }
+        : null,
+    contracts: (target, page) =>
+      connection(
+        (target.data.contracts ?? []).map(contractName => ({
+          id: idOf('contract', target.id, contractName),
+          contractName,
+        })),
+        page,
+      ),
+  },
+  Mutation: {
+    createProject: (_, { input }, { world }) => {
+      const reference = input.organization;
+      const organization = world.organization(
+        reference.byId != null
+          ? { id: reference.byId }
+          : { slug: reference.bySelector?.organizationSlug ?? '' },
+      );
+      if (!organization || !can(world, organization, 'project:create')) {
+        throw new Error("Missing permission for performing 'project:create' on resource");
+      }
+      const slug = input.slug;
+      // The API's own rules and words (`project/validation.ts`, `project-store.ts`).
+      const problem =
+        slug.length === 0
+          ? 'Project slug is required'
+          : slug.length > 50
+            ? 'Slug must be at most 50 characters long'
+            : !/^[a-z0-9-]+$/.test(slug)
+              ? 'Slug can only contain lowercase letters, numbers and dashes'
+              : slug === 'view'
+                ? "Slug can't be 'view'"
+                : null;
+      if (problem) {
+        return refused('Please check your input.', problem);
+      }
+      if (world.projectsOf(organization).some(project => project.data.slug === slug)) {
+        return refused('Project slug is already taken');
+      }
+      const createdProject = world.addProject(organization, {
+        slug,
+        type: input.type,
+        created: {},
+        targets: firstTargets.map(target => ({ slug: target })),
+      });
+      return {
+        ok: {
+          createdProject,
+          createdTargets: [...world.targetsOf(createdProject)],
+          updatedOrganization: organization,
+        },
+        error: null,
+      };
+    },
+  },
+};

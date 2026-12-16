@@ -69,7 +69,7 @@ src/
       <component>.md          its foundry docs page, when it needs one
   styles/                   shared style helpers (layers, reset, focus, motion, space, edge, truncate, dot)
   hooks/                    shared hooks (use-shortcut)
-  fixtures/                 the data and wording previews, flows and screens pass in
+  fixtures/                 the wording, the queries sent to nectar, and the data not moved there yet
   foundations/              previews of the tokens, and the styles previews share
   screens/<area>/<page>/    whole pages, as previews only (see "Screens")
   flows/                    tasks done from start to finish
@@ -157,8 +157,20 @@ A host uses a honeycomb component by passing props. It never assembles one from 
 9. **All copy is props.** No visible string and no label for assistive technology is written inside
    a component. A component with wording takes a required `labels` object, typed per component; a
    string with a value in it is a function. Honeycomb exports no English.
-10. **Fixtures live in `src/fixtures`.** Only previews, flows and screens import them. The wording
-    they pass is in `src/fixtures/labels.ts`.
+10. **Preview data comes from nectar.** Previews, flows and screens ask `@graphql-hive/nectar`, the
+    stand-in for the GraphQL API, and pass the answer on as plain props. Components never import it;
+    lint holds that.
+    - An area's queries and mutations are in `src/fixtures/queries/<area>.ts`, each beside the
+      function that turns its answer into a component's props.
+    - `src/fixtures/nectar.ts` has the one nectar and its hooks: `useAnswer` answers straight away,
+      for the shell; `useAsked` answers as a server does, so a screen's loading and failed states
+      are real and a `network` control can slow them down.
+    - New preview data goes into nectar's world, not into a new fixture file. The older files in
+      `src/fixtures` are being moved over one area at a time.
+    - The types for the queries are written into `src/fixtures/__generated__/` (gitignored) by the
+      root `codegen.mts`. The dev watcher and CI write them; do not run `pnpm graphql:generate` by
+      hand.
+    - Wording is not data. It stays in `src/fixtures/labels.ts` and the area's fixture file.
 
 ```tsx
 <Menu
@@ -237,20 +249,22 @@ inherited color and font. Put it first in the `style([...])` or recipe `base` ar
 
 ### Shared helpers (`../honeycomb-primitives/src/styles/`, with `space` and `skeleton` in `src/styles/`)
 
-| Helper                       | Use                                                                                                                     |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `layered(rule)`              | Puts a rule in `hc.components`                                                                                          |
-| `resetStyles.box`            | The reset class, first in every element's styles                                                                        |
-| `focusRing`                  | The 2px focus ring. Spread into a layered rule                                                                          |
-| `truncate`                   | One line, cut off with an ellipsis. Spread into a layered rule                                                          |
-| `targetArea`                 | A 24px hit area around a control drawn smaller. Spread into a layered rule, and its `selectors` beside the rule's own   |
-| `edge(color)`                | The 1px inside edge, as a `boxShadow` value or the first shadow in a list                                               |
-| `dotStyles.dot`              | The 7px round status dot. Compose it and give it a `background`                                                         |
-| `transition(...props)`       | Animates the named properties on the one curve at the quick duration, only for people who haven't asked for less motion |
-| `steadyTransition(...props)` | The same at the steady duration, for a surface that changes size or moves                                               |
-| `gapVariants(steps?)`        | One recipe variant per spacing step, for a `gap` prop typed `Space`                                                     |
-| `listStyles.list`            | The `ul` of a list block: a column with no markers                                                                      |
-| `listStyles.rule`            | The hairline of a list row: `above` every row, or `between` rows. Compose it into the row                               |
+| Helper                       | Use                                                                                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layered(rule)`              | Puts a rule in `hc.components`                                                                                                                                      |
+| `resetStyles.box`            | The reset class, first in every element's styles                                                                                                                    |
+| `focusRing`                  | The 2px focus ring. Spread into a layered rule                                                                                                                      |
+| `truncate`                   | One line, cut off with an ellipsis. Spread into a layered rule                                                                                                      |
+| `targetArea`                 | A 24px hit area around a control drawn smaller. Spread into a layered rule, and its `selectors` beside the rule's own                                               |
+| `edge(color)`                | The 1px inside edge, as a `boxShadow` value or the first shadow in a list                                                                                           |
+| `dotStyles.dot`              | The 7px round status dot. Compose it and give it a `background`                                                                                                     |
+| `transition(...props)`       | Animates the named properties on the one curve at the quick duration, only for people who haven't asked for less motion                                             |
+| `steadyTransition(...props)` | The same at the steady duration, for a surface that changes size or moves                                                                                           |
+| `skeletonStyles.bar`         | The bar that stands in for a line of text while it loads. Compose it and give it a width and a height                                                               |
+| `skeletonPulse`              | The slow fade of a loading shape, only for people who haven't asked for less motion. `skeletonStyles.bar` has it; spread it into a layered rule for any other shape |
+| `gapVariants(steps?)`        | One recipe variant per spacing step, for a `gap` prop typed `Space`                                                                                                 |
+| `listStyles.list`            | The `ul` of a list block: a column with no markers                                                                                                                  |
+| `listStyles.rule`            | The hairline of a list row: `above` every row, or `between` rows. Compose it into the row                                                                           |
 
 `focusRing` carries its own `selectors`. A rule that spreads it and also has `selectors` has to
 spread them again, or the ring is lost:

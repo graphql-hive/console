@@ -28,6 +28,19 @@ export type Member = {
 
 export type Target = {
   slug: string;
+  /** When its schema was last published. Left out for a target nothing was published to. */
+  published?: Duration;
+  /** The names of its contracts, each a graph cut from the target's own. */
+  contracts?: readonly string[];
+};
+
+/** How a project's requests have been moving over the last weeks. */
+export type Trend = 'up' | 'steady' | 'down';
+
+export type Traffic = {
+  /** Requests in a usual week. */
+  weekly: number;
+  trend?: Trend;
 };
 
 export type ProjectType = 'FEDERATION' | 'SINGLE' | 'STITCHING';
@@ -36,6 +49,10 @@ export type Project = {
   slug: string;
   type: ProjectType;
   created: Duration;
+  /** Left out for a project that reports no usage. */
+  traffic?: Traffic;
+  /** Schema versions published in a usual week. */
+  publishes?: number;
   targets: readonly Target[];
 };
 

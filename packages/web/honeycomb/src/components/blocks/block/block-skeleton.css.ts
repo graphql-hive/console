@@ -1,6 +1,7 @@
 import { vars } from '@graphql-hive/design-tokens';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
+import { skeletonPulse } from '@graphql-hive/honeycomb-primitives/styles/skeleton.css';
 import { style, styleVariants } from '@vanilla-extract/css';
 
 const column = { display: 'flex', flexDirection: 'column' } as const;
@@ -13,6 +14,7 @@ const bar = style([
     maxWidth: '100%',
     borderRadius: vars.radius.full,
     background: vars.border.subtle,
+    ...skeletonPulse,
   }),
 ]);
 
@@ -75,6 +77,7 @@ export const blockSkeletonStyles = {
       height: '5.625rem',
       borderRadius: vars.radius.xs,
       background: vars.border.subtle,
+      ...skeletonPulse,
     }),
   ]),
   axis: style([

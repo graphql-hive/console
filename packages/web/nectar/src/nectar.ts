@@ -45,10 +45,12 @@ export type Nectar = {
   /**
    * Answers a query or a mutation the way a server would: later, after the wait the `network`
    * option sets. The answer is made when the wait is over. `offline` rejects; `stalled` never settles.
+   * A preview with a network control passes its own `network` for the one request.
    */
   request<Data = Record<string, unknown>, Vars = Variables>(
     document: Operation<Data, Vars>,
     variables?: Vars,
+    options?: { network?: Network },
   ): Promise<Answer<Data>>;
   /** Calls back after each mutation. Returns the way to stop. */
   subscribe(listener: () => void): () => void;
@@ -132,7 +134,11 @@ export function createNectar(options: NectarOptions = {}): Nectar {
   return {
     query: (document, variables) => answer('query', document, variables),
     mutate,
-    request<Data>(source: string | DocumentNode, variables?: unknown) {
+    request<Data>(
+      source: string | DocumentNode,
+      variables?: unknown,
+      options?: { network?: Network },
+    ) {
       return new Promise<Answer<Data>>((resolve, reject) => {
         let document: DocumentNode;
         try {
@@ -141,12 +147,13 @@ export function createNectar(options: NectarOptions = {}): Nectar {
           resolve({ errors: [error as GraphQLError] });
           return;
         }
-        const wait = delay(network, document, random);
+        const sentOn = options?.network ?? network;
+        const wait = delay(sentOn, document, random);
         if (wait === Infinity) {
           return;
         }
         setTimeout(() => {
-          if (network === 'offline') {
+          if (sentOn === 'offline') {
             reject(new TypeError('Failed to fetch'));
           } else if (getOperationAST(document)?.operation === 'mutation') {
             resolve(mutate<Data>(document, variables));

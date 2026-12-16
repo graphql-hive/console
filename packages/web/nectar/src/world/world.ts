@@ -25,6 +25,8 @@ export type World = {
   targetsOf(project: ProjectNode): readonly TargetNode[];
   membersOf(organization: OrganizationNode): readonly MemberNode[];
   rolesOf(organization: OrganizationNode): readonly RoleNode[];
+  /** Puts a new project first in an organization, as the API lists the newest first. */
+  addProject(organization: OrganizationNode, project: Project): ProjectNode;
 };
 
 export type WorldInput = {
@@ -64,6 +66,29 @@ export function createWorld(input: WorldInput): World {
     project: new Map<string, ProjectNode>(),
     target: new Map<string, TargetNode>(),
   };
+
+  function placeProject(organization: OrganizationNode, data: Project): ProjectNode {
+    const at = [organization.data.slug, data.slug] as const;
+    const project: ProjectNode = { id: idOf('project', ...at), data, organization };
+    byId.project.set(project.id, project);
+    unique(
+      `target in ${at.join('/')}`,
+      data.targets.map(target => target.slug),
+    );
+    targets.set(
+      project,
+      data.targets.map((targetData): TargetNode => {
+        const target: TargetNode = {
+          id: idOf('target', ...at, targetData.slug),
+          data: targetData,
+          project,
+        };
+        byId.target.set(target.id, target);
+        return target;
+      }),
+    );
+    return project;
+  }
 
   for (const data of input.organizations) {
     const organization: OrganizationNode = { id: idOf('organization', data.slug), data };
@@ -117,31 +142,7 @@ export function createWorld(input: WorldInput): World {
     );
     projects.set(
       organization,
-      data.projects.map((projectData): ProjectNode => {
-        const project: ProjectNode = {
-          id: idOf('project', data.slug, projectData.slug),
-          data: projectData,
-          organization,
-        };
-        byId.project.set(project.id, project);
-        unique(
-          `target in ${data.slug}/${projectData.slug}`,
-          projectData.targets.map(target => target.slug),
-        );
-        targets.set(
-          project,
-          projectData.targets.map((targetData): TargetNode => {
-            const target: TargetNode = {
-              id: idOf('target', data.slug, projectData.slug, targetData.slug),
-              data: targetData,
-              project,
-            };
-            byId.target.set(target.id, target);
-            return target;
-          }),
-        );
-        return project;
-      }),
+      data.projects.map(project => placeProject(organization, project)),
     );
   }
 
@@ -162,5 +163,10 @@ export function createWorld(input: WorldInput): World {
     targetsOf: project => targets.get(project) ?? [],
     membersOf,
     rolesOf: organization => roles.get(organization) ?? [],
+    addProject(organization, data) {
+      const project = placeProject(organization, data);
+      projects.set(organization, [project, ...(projects.get(organization) ?? [])]);
+      return project;
+    },
   };
 }

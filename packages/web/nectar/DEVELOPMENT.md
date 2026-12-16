@@ -58,6 +58,9 @@ their loading states are real. How long it takes is the `network` option:
 
 The waits are picked to feel like a hosted API. They are not measured from one.
 
+`createNectar({ network })` sets it for every request, and
+`request(document, variables, { network })` for one, which is how a preview's network control works.
+
 `createNectar({ now })` fixes the clock. Only specs and screenshot runs do that; everywhere else
 dates are counted back from the real now.
 
@@ -89,6 +92,11 @@ passing as resolvers are added.
   `createWorld` throws on a name that is not there.
 - **No dates are written.** A moment is a duration before now (`created: { weeks: 86 }`), turned
   into a date when it is answered.
+- **No usage numbers are written.** A project has a weekly request total and a trend (`traffic`).
+  `world/usage.ts` spreads that over the hours of any period, with the same noise for the same hour
+  on every load, so a total, its chart and a later look at the same days agree.
+- **A mutation changes the world** the nectar holds, and its subscribers ask again. Nothing is
+  stored yet, so a reload starts over.
 - **Only resolvers read the world.** Nothing outside nectar imports it.
 
 Demo data names no real person, customer or Hive product.

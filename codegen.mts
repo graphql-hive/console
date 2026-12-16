@@ -126,6 +126,25 @@ const config: CodegenConfig = {
         },
       },
     },
+    // Honeycomb: the queries its foundry previews send to nectar.
+    './packages/web/honeycomb/src/fixtures/__generated__/': {
+      documents: ['./packages/web/honeycomb/src/fixtures/queries/*.ts'],
+      preset: 'client',
+      config: {
+        useTypeImports: true,
+        enumsAsTypes: true,
+        scalars: {
+          ID: 'string',
+          DateTime: 'string',
+          DateTime64: 'string',
+          Date: 'string',
+          SafeInt: 'number',
+        },
+      },
+      presetConfig: {
+        fragmentMasking: false,
+      },
+    },
     // CLI
     './packages/libraries/cli/src/gql/': {
       documents: ['./packages/libraries/cli/src/{commands,helpers}/**/*.ts'],

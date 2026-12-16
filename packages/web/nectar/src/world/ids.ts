@@ -1,5 +1,5 @@
 /** A 32-bit hash of a text, the same on every load. */
-function hash(text: string, seed = 0): number {
+export function hash(text: string, seed = 0): number {
   let value = 0x811c9dc5 ^ seed;
   for (let index = 0; index < text.length; index++) {
     value ^= text.charCodeAt(index);

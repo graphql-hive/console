@@ -175,6 +175,13 @@ the strings it wants to change, and the rest stay as they are.
 - Controls come from honeycomb-primitives. A hand-drawn control is only for code editor widgets,
   which are plain DOM.
 
+## Preview data
+
+New preview data (schemas, operations, collections, usage) goes into `@graphql-hive/nectar`'s world,
+not into a new fixture file here, so Apiary's previews show the same demo project as honeycomb's.
+Apiary's previews move onto nectar after honeycomb's; until then the existing fixtures stay. The
+spec and stress schemas stay in Apiary.
+
 ## Folders
 
 ```

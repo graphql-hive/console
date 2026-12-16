@@ -733,6 +733,73 @@
             ],
             "patterns": [
               {
+                "group": ["@graphql-hive/nectar", "@graphql-hive/nectar/**"],
+                "message": "Components take plain props. Data from nectar comes in through previews, screens, flows and `src/fixtures`."
+              },
+              {
+                "group": ["@phosphor-icons/**"],
+                "message": "Honeycomb draws its own icons from the Figma file. Use `Icon` from honeycomb."
+              },
+              {
+                "group": ["@hive/**", "@/**"],
+                "message": "Honeycomb components take plain props, so they work outside the console."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/web/honeycomb/**/*.preview.tsx",
+        "packages/web/honeycomb/**/*.spec.{ts,tsx}",
+        "packages/web/honeycomb/src/fixtures/**",
+        "packages/web/honeycomb/src/screens/**",
+        "packages/web/honeycomb/src/flows/**"
+      ],
+      "rules": {
+        "jsx-a11y/heading-has-content": "off",
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["FC", "FunctionComponent"],
+                "message": "Just type props and `ReactElement` as return type"
+              },
+              {
+                "name": "react",
+                "importNames": ["PropsWithChildren"],
+                "message": "`PropsWithChildren` set `children` as optional, explicitly define `children` field in your type"
+              },
+              {
+                "name": "urql",
+                "message": "Honeycomb components take plain props, so they work outside the console."
+              },
+              {
+                "name": "@urql/core",
+                "message": "Honeycomb components take plain props, so they work outside the console."
+              },
+              {
+                "name": "@tanstack/react-router",
+                "message": "Honeycomb components take plain props, so they work outside the console. Take the link element through a `render` prop."
+              },
+              {
+                "name": "lucide-react",
+                "message": "Use `Icon` from honeycomb."
+              },
+              {
+                "name": "tailwind-merge",
+                "message": "Honeycomb is styled with vanilla-extract and the design tokens, not Tailwind."
+              },
+              {
+                "name": "class-variance-authority",
+                "message": "Honeycomb is styled with vanilla-extract and the design tokens, not Tailwind. Use a recipe."
+              }
+            ],
+            "patterns": [
+              {
                 "group": ["@phosphor-icons/**"],
                 "message": "Honeycomb draws its own icons from the Figma file. Use `Icon` from honeycomb."
               },

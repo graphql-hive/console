@@ -297,3 +297,120 @@ describe('answering later, as a server does', () => {
     expect(heard).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("a project's requests", () => {
+  const requests = /* GraphQL */ `
+    query ($from: DateTime!, $to: DateTime!) {
+      project(
+        reference: { bySelector: { organizationSlug: "acme", projectSlug: "storefront-api" } }
+      ) {
+        totalRequests(period: { from: $from, to: $to })
+        requestsOverTime(period: { from: $from, to: $to }, resolution: 28) {
+          value
+        }
+      }
+    }
+  `;
+  type Data = { project: { totalRequests: number; requestsOverTime: Array<{ value: number }> } };
+  const lastWeek = { from: '2026-11-10T09:30:00.000Z', to: '2026-11-17T09:30:00.000Z' };
+
+  test('come to about the weekly number, and the chart adds up to the total', () => {
+    const { project } = createNectar({ now }).query<Data>(requests, lastWeek).data!;
+    const charted = project.requestsOverTime.reduce((sum, point) => sum + point.value, 0);
+
+    expect(project.totalRequests).toBeGreaterThan(1_200_000 * 0.9);
+    expect(project.totalRequests).toBeLessThan(1_200_000 * 1.1);
+    expect(Math.abs(charted - project.totalRequests)).toBeLessThan(28);
+  });
+
+  test('do not change for a week that has passed when it is asked about later the same day', () => {
+    const before = { from: '2026-11-03T00:00:00.000Z', to: '2026-11-10T00:00:00.000Z' };
+    const morning = createNectar({ now }).query<Data>(requests, before);
+    const evening = createNectar({ now: new Date('2026-11-17T21:10:00.000Z') }).query<Data>(
+      requests,
+      before,
+    );
+
+    expect(morning.data?.project.totalRequests).toBeGreaterThan(0);
+    expect(evening.data).toEqual(morning.data);
+  });
+});
+
+describe('creating a project', () => {
+  const create = /* GraphQL */ `
+    mutation ($slug: String!) {
+      createProject(
+        input: {
+          organization: { bySelector: { organizationSlug: "acme" } }
+          slug: $slug
+          type: SINGLE
+        }
+      ) {
+        ok {
+          createdTargets {
+            slug
+          }
+        }
+        error {
+          message
+          inputErrors {
+            slug
+          }
+        }
+      }
+    }
+  `;
+  const first = /* GraphQL */ `
+    query {
+      organizationBySlug(organizationSlug: "acme") {
+        projects {
+          edges {
+            node {
+              slug
+            }
+          }
+        }
+      }
+    }
+  `;
+  type Projects = {
+    organizationBySlug: { projects: { edges: Array<{ node: { slug: string } }> } };
+  };
+  const firstOf = (nectar: ReturnType<typeof createNectar>) =>
+    nectar.query<Projects>(first).data?.organizationBySlug.projects.edges[0]?.node.slug;
+
+  test('puts it first in its organization, with the three targets the API starts a project with', () => {
+    const nectar = createNectar({ now });
+
+    expect(nectar.mutate(create, { slug: 'returns' }).data).toEqual({
+      createProject: {
+        ok: {
+          createdTargets: [{ slug: 'production' }, { slug: 'staging' }, { slug: 'development' }],
+        },
+        error: null,
+      },
+    });
+    expect(firstOf(nectar)).toBe('returns');
+    expect(firstOf(createNectar({ now }))).toBe('storefront-api');
+  });
+
+  test("refuses a slug that is taken or badly written, in the API's words", () => {
+    const nectar = createNectar({ now });
+
+    expect(nectar.mutate(create, { slug: 'checkout' }).data).toEqual({
+      createProject: {
+        ok: null,
+        error: { message: 'Project slug is already taken', inputErrors: { slug: null } },
+      },
+    });
+    expect(nectar.mutate(create, { slug: 'Check Out' }).data).toEqual({
+      createProject: {
+        ok: null,
+        error: {
+          message: 'Please check your input.',
+          inputErrors: { slug: 'Slug can only contain lowercase letters, numbers and dashes' },
+        },
+      },
+    });
+  });
+});

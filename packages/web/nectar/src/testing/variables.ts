@@ -10,9 +10,16 @@ import {
   type GraphQLSchema,
 } from 'graphql';
 
-function valueFor(type: GraphQLInputType, required = false): unknown {
+/** Names that have to point at something in the demo world for an operation to get past them. */
+const known: Record<string, string> = {
+  organizationSlug: 'acme',
+  projectSlug: 'storefront-api',
+  targetSlug: 'production',
+};
+
+function valueFor(type: GraphQLInputType, required = false, name = ''): unknown {
   if (isNonNullType(type)) {
-    return valueFor(type.ofType, true);
+    return valueFor(type.ofType, true, name);
   }
   if (!required) {
     return null;
@@ -26,13 +33,14 @@ function valueFor(type: GraphQLInputType, required = false): unknown {
   if (isInputObjectType(type)) {
     const fields = Object.values(type.getFields());
     if (type.isOneOf) {
-      const first = fields[0];
+      // A reference by its slugs can be filled in; one by id cannot.
+      const first = fields.find(field => field.name === 'bySelector') ?? fields[0];
       return first ? { [first.name]: valueFor(first.type, true) } : {};
     }
     return Object.fromEntries(
       fields
         .filter(field => isNonNullType(field.type) && field.defaultValue === undefined)
-        .map(field => [field.name, valueFor(field.type)]),
+        .map(field => [field.name, valueFor(field.type, false, field.name)]),
     );
   }
   switch (type.name) {
@@ -52,7 +60,7 @@ function valueFor(type: GraphQLInputType, required = false): unknown {
     case 'JSONSchemaObject':
       return {};
     default:
-      return 'anything';
+      return known[name] ?? 'anything';
   }
 }
 
@@ -65,7 +73,8 @@ export function requiredVariables(
   for (const definition of getOperationAST(document)?.variableDefinitions ?? []) {
     const type = typeFromAST(schema, definition.type) as GraphQLInputType | undefined;
     if (type && isNonNullType(type) && !definition.defaultValue) {
-      variables[definition.variable.name.value] = valueFor(type);
+      const name = definition.variable.name.value;
+      variables[name] = valueFor(type, false, name);
     }
   }
   return variables;

@@ -48,12 +48,14 @@ export function ProjectsState({
   onViewChange,
   projects,
   onCreate,
+  onRetry,
 }: {
   state: ProjectsStateName;
   view: 'list' | 'grid';
   onViewChange: (view: 'list' | 'grid') => void;
   projects: readonly OrganizationProject[];
   onCreate?: () => void;
+  onRetry?: () => void;
 }): ReactElement {
   const startSearch = state === 'nothing matches' ? 'paymnts' : '';
   const [held, setHeld] = useState({ state, search: startSearch });
@@ -96,7 +98,7 @@ export function ProjectsState({
       }
       onLoadMore={matches.length > visible.length ? () => setShown(shown + page) : undefined}
       onCreate={onCreate}
-      onRetry={() => {}}
+      onRetry={() => onRetry?.()}
       labels={organizationProjectsLabels}
     />
   );
@@ -119,12 +121,19 @@ const start = (state: CreateProjectStateName): CreateProjectValues => ({
   target: state === 'target-error' ? 'Production EU' : 'production',
 });
 
+/** What came back for the form that was sent, shown over the state's own. */
+export type SentProject = { busy?: boolean; errors?: { slug?: string }; error?: string };
+
 export function CreateProjectState({
   state,
+  sent,
+  onEdit,
   onCancel,
   onSubmit,
 }: {
   state: CreateProjectStateName;
+  sent?: SentProject;
+  onEdit?: () => void;
   onCancel: () => void;
   onSubmit: (values: CreateProjectValues) => void;
 }): ReactElement {
@@ -136,13 +145,16 @@ export function CreateProjectState({
   return (
     <CreateProjectForm
       values={values}
-      onValuesChange={next => setHeld({ state, values: next })}
+      onValuesChange={next => {
+        setHeld({ state, values: next });
+        onEdit?.();
+      }}
       errors={{
-        slug: state === 'slug-error' ? createProjectErrors.slug : undefined,
+        slug: sent?.errors?.slug ?? (state === 'slug-error' ? createProjectErrors.slug : undefined),
         target: state === 'target-error' ? createProjectErrors.target : undefined,
       }}
-      error={state === 'failed' ? createProjectErrors.failed : undefined}
-      busy={state === 'submitting'}
+      error={sent?.error ?? (state === 'failed' ? createProjectErrors.failed : undefined)}
+      busy={sent?.busy || state === 'submitting'}
       valid={/^[a-z0-9-]+$/.test(values.slug)}
       onSubmit={() => onSubmit(values)}
       onCancel={onCancel}

@@ -2,7 +2,10 @@ import type {
   CommandMenuGroup,
   CommandMenuItem,
 } from '../components/navigation/command-menu/command-menu';
-import type { NavigatorPlace } from '../components/navigation/navigator/navigator';
+import type {
+  NavigatorPlace,
+  NavigatorProject,
+} from '../components/navigation/navigator/navigator';
 import { projectsOf } from './places';
 import type { Location } from './use-place';
 
@@ -38,9 +41,15 @@ const projectsPage = (organization: string): SearchResult => ({
   location: { section: 'Projects' },
 });
 
-/** Everything ⌘K can find in an organization: its places, a few pages and a few saved things. */
-export function everything(organization: string): SearchResult[] {
-  const places = (projectsOf[organization] ?? []).flatMap(project => [
+/**
+ * Everything ⌘K can find in an organization: its places, a few pages and a few saved things. The
+ * places are the organization's projects, the fixture ones unless the caller has its own.
+ */
+export function everything(
+  organization: string,
+  projects: readonly NavigatorProject[] = projectsOf[organization] ?? [],
+): SearchResult[] {
+  const places = projects.flatMap(project => [
     {
       id: project.name,
       icon: 'cube' as const,
@@ -130,9 +139,10 @@ export function search(
   query: string,
   tab: string,
   pinnedPages: readonly SearchResult[] = [],
+  projects?: readonly NavigatorProject[],
 ): CommandMenuGroup[] {
   const text = query.trim().toLowerCase();
-  const all = [...everything(organization), ...pinnedPages].map(item => ({
+  const all = [...everything(organization, projects), ...pinnedPages].map(item => ({
     ...item,
     href: `#/${organization}/${encodeURIComponent(item.id)}`,
     pinned: pins.includes(item.id),
