@@ -1,0 +1,54 @@
+import { parse } from 'graphql';
+import { createNectar } from './nectar';
+import { permissions } from './world/roles';
+
+// Nectar copies a few of the API's rules by hand. These specs read the API's own source and fail
+// when a copy has fallen behind. The API is loaded by path at run time, so nectar's typecheck does
+// not take the API's sources in, and each use says what it expects to find.
+const api = <Module>(path: string) =>
+  import(
+    /* @vite-ignore */ new URL(`../../../services/api/src/${path}`, import.meta.url).href
+  ) as Promise<Module>;
+
+test("the permissions a role can hold are the API's", async () => {
+  const theirs = await api<{
+    permissions: { assignable: ReadonlySet<string>; default: ReadonlySet<string> };
+  }>('modules/organization/lib/organization-member-permissions.ts');
+
+  expect([...permissions].sort()).toEqual(
+    [...theirs.permissions.assignable, ...theirs.permissions.default].sort(),
+  );
+});
+
+test('a project slug is refused for the same reasons, in the same words', async () => {
+  const { ProjectSlugModel } = await api<{
+    ProjectSlugModel: {
+      safeParse(slug: string): { success: boolean; error?: { issues: { message: string }[] } };
+    };
+  }>('modules/project/validation.ts');
+  const create = parse(/* GraphQL */ `
+    mutation ($slug: String!) {
+      createProject(
+        input: {
+          organization: { bySelector: { organizationSlug: "acme" } }
+          slug: $slug
+          type: SINGLE
+        }
+      ) {
+        error {
+          inputErrors {
+            slug
+          }
+        }
+      }
+    }
+  `);
+
+  for (const slug of ['', 'a'.repeat(51), 'Has Capitals', 'under_score', 'view', 'fine-1']) {
+    const theirs = ProjectSlugModel.safeParse(slug).error?.issues[0]?.message ?? null;
+    const { data } = createNectar().mutate<{
+      createProject: { error: { inputErrors: { slug: string | null } } | null };
+    }>(create, { slug });
+    expect(data?.createProject.error?.inputErrors.slug ?? null, `slug "${slug}"`).toBe(theirs);
+  }
+});

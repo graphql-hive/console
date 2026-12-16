@@ -81,6 +81,17 @@ to see what a screen still needs.
 `src/nectar.spec.ts` runs every operation today's app sends and fails if one errors. It must keep
 passing as resolvers are added.
 
+## Keeping up with the API
+
+The schema and the resolver types are generated from the API, so a field the API drops or retypes
+fails nectar's typecheck. Three specs cover what types cannot:
+
+- `src/nectar.spec.ts` runs every operation today's app sends.
+- `src/parity.spec.ts` reads the API's own source and compares the rules nectar copies by hand (the
+  permission list, the project slug rules). A rule copied into nectar gets a case there.
+- Honeycomb's `src/fixtures/queries/queries.spec.ts` runs every query a preview sends and fails if
+  one reads a field nectar only answers with a placeholder.
+
 ## The world
 
 `src/world/` is the demo data, written by hand.

@@ -165,6 +165,8 @@ A host uses a honeycomb component by passing props. It never assembles one from 
     - `src/fixtures/nectar.ts` has the one nectar and its hooks: `useAnswer` answers straight away,
       for the shell; `useAsked` answers as a server does, so a screen's loading and failed states
       are real and a `network` control can slow them down.
+    - `queries/queries.spec.ts` runs every query in that folder and fails if one reads a field
+      nectar only answers with a placeholder. Write the answer in nectar when it does.
     - New preview data goes into nectar's world, not into a new fixture file. The older files in
       `src/fixtures` are being moved over one area at a time.
     - The types for the queries are written into `src/fixtures/__generated__/` (gitignored) by the
