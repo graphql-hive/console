@@ -19,10 +19,11 @@
     "graphql": "^17.0.0"
   },
   "dependencies": {
-    "@graphql-typed-document-node/core": "catalog:"
+    "@graphql-inspector/core": "catalog:",
+    "@graphql-typed-document-node/core": "catalog:",
+    "@theguild/federation-composition": "catalog:"
   },
   "devDependencies": {
-    "@theguild/federation-composition": "catalog:",
     "graphql": "catalog:",
     "vitest": "catalog:"
   },

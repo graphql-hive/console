@@ -26,12 +26,80 @@ export type Member = {
   owner?: boolean;
 };
 
+/** A piece of SDL and what stands in its place: `[from, to]`. The first must be there exactly once. */
+export type Edit = readonly [from: string, to: string];
+
+/** One publish to a target, which made a schema version. */
+export type Publish = {
+  ago: Duration;
+  /** A `Person.key`, or the name of a bot. */
+  by: string;
+  commit: string;
+  /** The service published or removed. Left out in a monolith. */
+  service?: string;
+  /**
+   * How the SDL read before this publish: each edit goes from the text as published to the text as
+   * it was. Left out when nothing in the schema changed.
+   */
+  was?: readonly Edit[];
+  /**
+   * A publish that did not go together: each edit goes from the text before to the text published.
+   * The publish after it put the service right.
+   */
+  broke?: readonly Edit[];
+  /** The publish that brought the service in. */
+  added?: boolean;
+  /** The publish took the service out. This is the SDL it had. */
+  removed?: string;
+};
+
+/** What a policy rule found in a checked schema. */
+export type PolicyFinding = {
+  rule: string;
+  message: string;
+  severity: 'warning' | 'error';
+  /** A piece of the checked SDL the finding points at. */
+  at: string;
+};
+
+/** A schema checked against a target before it is published. */
+export type Check = {
+  ago: Duration;
+  /** A `Person.key`, or the name of a bot. */
+  by: string;
+  commit: string;
+  service?: string;
+  /** The pull request or branch it ran for, such as `acme/api#412`. */
+  context?: string;
+  /** From the target's schema to the one checked. Left out when they are the same. */
+  change?: readonly Edit[];
+  /** Somebody let its breaking changes through. `by` is a `Person.key`. */
+  approved?: { by: string; ago: Duration; comment?: string };
+  policy?: readonly PolicyFinding[];
+};
+
+/** A graph cut from the target's own by the tags on its fields. */
+export type Contract = {
+  name: string;
+  created: Duration;
+  include?: readonly string[];
+  exclude?: readonly string[];
+  /** Types nothing in the contract reaches are kept. */
+  keepUnreachable?: boolean;
+};
+
 export type Target = {
   slug: string;
   /** When its schema was last published. Left out for a target nothing was published to. */
   published?: Duration;
-  /** The names of its contracts, each a graph cut from the target's own. */
-  contracts?: readonly string[];
+  /**
+   * Its publishes, newest first, ending with the first one. Without it a published target has the
+   * one version, from `published`.
+   */
+  history?: readonly Publish[];
+  /** Its schema checks, newest first. */
+  checks?: readonly Check[];
+  contracts?: readonly Contract[];
 };
 
 /** How a project's requests have been moving over the last weeks. */
@@ -70,6 +138,8 @@ export type Project = {
   schema?: Schema;
   operations?: readonly Operation[];
   clients?: readonly Client[];
+  /** SDL merged into every schema of the project before it is checked or published. */
+  baseSchema?: string;
 };
 
 export type Plan = 'HOBBY' | 'PRO' | 'ENTERPRISE';

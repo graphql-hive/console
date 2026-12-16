@@ -16,6 +16,8 @@ export type TargetNode = { id: string; data: Target; project: ProjectNode };
 /** The organizations as written, with ids and the ways to find each thing in them. */
 export type World = {
   viewer: Person;
+  /** One of the people, by the short name the world refers to them by. */
+  person(key: string): Person | undefined;
   /** The organizations the viewer is a member of, in the order written. */
   organizations: readonly OrganizationNode[];
   organization(reference: { slug: string } | { id: string }): OrganizationNode | undefined;
@@ -150,6 +152,7 @@ export function createWorld(input: WorldInput): World {
 
   return {
     viewer,
+    person: key => people.get(key),
     organizations: organizations.filter(organization =>
       membersOf(organization).some(member => member.person === viewer),
     ),

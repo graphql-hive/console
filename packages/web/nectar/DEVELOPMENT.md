@@ -96,6 +96,11 @@ passing as resolvers are added.
   (five subgraphs), inventory as a monolith, search as two stitched services, and a short generated
   one for every other project. `schemas.spec.ts` composes each the way its project type does and
   checks that every operation is valid against the result.
+- **Versions and checks are worked out, not written.** A target has its publishes and checks
+  (`history`, `checks`), each as edits to the project's schema. `world/history.ts` walks back from
+  the schema as it is now, composes every version with the library the API uses and diffs it with
+  the API's own diff, so validity, composition errors and change lists are never typed in. A
+  breaking change counts as in use when one of the project's operations touches what it changes.
 - **No usage numbers are written.** A project has a weekly request total and a trend (`traffic`).
   `world/usage.ts` spreads that over the hours of any period, with the same noise for the same hour
   on every load, so a total, its chart and a later look at the same days agree.

@@ -1,8 +1,21 @@
 import { admin, billing, releaseManager, schemaReviewer, viewer } from '../roles';
-import { inventoryClients, inventoryOperations, inventorySdl } from '../schemas/inventory';
+import {
+  inventoryChecks,
+  inventoryClients,
+  inventoryHistory,
+  inventoryOperations,
+  inventorySdl,
+} from '../schemas/inventory';
 import { searchClients, searchOperations, searchServices } from '../schemas/search';
 import { smallSchema } from '../schemas/small';
 import { storefrontClients, storefrontOperations, storefrontServices } from '../schemas/storefront';
+import {
+  storefrontBaseSchema,
+  storefrontChecks,
+  storefrontContracts,
+  storefrontDevelopmentHistory,
+  storefrontHistory,
+} from '../schemas/storefront-history';
 import type { Duration, Organization, Project, ProjectType, Target, Trend } from '../types';
 
 const published: Record<string, Duration> = {
@@ -41,6 +54,18 @@ const small = (about: Project, thing: string, fields: readonly string[]): Projec
   ...smallSchema(about.type, thing, fields),
 });
 
+/** Gives a project's production target its written publishes and checks. */
+const withHistory = (
+  about: Project,
+  history: Target['history'],
+  checks: Target['checks'],
+): Project => ({
+  ...about,
+  targets: about.targets.map(target =>
+    target.slug === 'production' ? { ...target, history, checks } : target,
+  ),
+});
+
 const storefront = project('storefront-api', 'FEDERATION', { weeks: 86 }, 1_200_000, 'up', 18, [
   ...environments,
   'preview',
@@ -68,10 +93,18 @@ export const acme: Organization = {
       schema: { services: storefrontServices },
       operations: storefrontOperations,
       clients: storefrontClients,
+      baseSchema: storefrontBaseSchema,
       targets: storefront.targets.map(target =>
         target.slug === 'production'
-          ? { ...target, contracts: ['public-api', 'partner-api'] }
-          : target,
+          ? {
+              ...target,
+              history: storefrontHistory,
+              checks: storefrontChecks,
+              contracts: storefrontContracts,
+            }
+          : target.slug === 'development'
+            ? { ...target, history: storefrontDevelopmentHistory }
+            : target,
       ),
     },
     small(project('checkout-gateway', 'FEDERATION', { weeks: 112 }, 3_400_000, 'up', 41), 'cart', [
@@ -126,7 +159,11 @@ export const acme: Organization = {
       ['channel: String!', 'sentAt: String', 'read: Boolean!'],
     ),
     {
-      ...project('inventory', 'SINGLE', { weeks: 33 }, 5_100, 'steady', 0),
+      ...withHistory(
+        project('inventory', 'SINGLE', { weeks: 33 }, 5_100, 'steady', 0),
+        inventoryHistory,
+        inventoryChecks,
+      ),
       schema: { sdl: inventorySdl },
       operations: inventoryOperations,
       clients: inventoryClients,

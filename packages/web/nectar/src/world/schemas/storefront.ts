@@ -372,7 +372,6 @@ export const storefrontOperations: Operation[] = [
       query myReviews($first: Int, $after: ID) {
         me {
           id
-          handle
           reviews(first: $first, after: $after) {
             nodes {
               id

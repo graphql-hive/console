@@ -1,31 +1,19 @@
-import { buildASTSchema, buildSchema, parse, validate, type GraphQLSchema } from 'graphql';
-import { composeServices } from '@theguild/federation-composition';
+import { buildSchema, parse, validate, type GraphQLSchema } from 'graphql';
 import { demoWorld } from '../index';
 import type { Project } from '../types';
-import { stitch } from './stitch';
+import { compose } from './compose';
 
 // The API a project's clients see, put together the way its project type does it.
 function apiOf(project: Project): GraphQLSchema {
   const schema = project.schema!;
-  if (project.type === 'SINGLE') {
-    if (!('sdl' in schema)) {
-      throw new Error('A monolith has one SDL.');
-    }
-    return buildSchema(schema.sdl);
+  if ('sdl' in schema !== (project.type === 'SINGLE')) {
+    throw new Error('A monolith has one SDL, and the other project types have services.');
   }
-  if (!('services' in schema)) {
-    throw new Error(`A ${project.type.toLowerCase()} project has services.`);
+  const composed = compose(project.type, schema);
+  if (!composed.sdl) {
+    throw new Error(composed.errors.join('\n'));
   }
-  if (project.type === 'STITCHING') {
-    return buildASTSchema(stitch(schema.services));
-  }
-  const composed = composeServices(
-    schema.services.map(service => ({ name: service.name, typeDefs: parse(service.sdl) })),
-  );
-  if (composed.errors) {
-    throw new Error(composed.errors.map(error => error.message).join('\n'));
-  }
-  return buildSchema(composed.publicSdl!);
+  return buildSchema(composed.sdl);
 }
 
 const projects = demoWorld.organizations.flatMap(organization =>

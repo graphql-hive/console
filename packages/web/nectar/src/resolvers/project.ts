@@ -39,15 +39,16 @@ export const projectResolvers: Resolvers = {
     },
   },
   Target: {
-    latestSchemaVersion: (target, _args, { now }) =>
-      target.data.published
-        ? { id: idOf('version', target.id, 'latest'), date: ago(now, target.data.published) }
-        : null,
-    contracts: (target, page) =>
+    contracts: (target, page, { now }) =>
       connection(
-        (target.data.contracts ?? []).map(contractName => ({
-          id: idOf('contract', target.id, contractName),
-          contractName,
+        (target.data.contracts ?? []).map(contract => ({
+          id: idOf('contract', target.id, contract.name),
+          contractName: contract.name,
+          createdAt: ago(now, contract.created),
+          includeTags: contract.include ? [...contract.include] : null,
+          excludeTags: contract.exclude ? [...contract.exclude] : null,
+          removeUnreachableTypesFromPublicApiSchema: !contract.keepUnreachable,
+          target,
         })),
         page,
       ),

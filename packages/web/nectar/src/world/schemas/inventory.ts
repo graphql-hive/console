@@ -1,4 +1,4 @@
-import type { Client, Operation } from '../types';
+import type { Check, Client, Operation, Publish } from '../types';
 
 /** One schema developed as a monolith: what is in stock, and where. */
 export const inventorySdl = /* GraphQL */ `
@@ -114,4 +114,27 @@ export const inventoryOperations: Operation[] = [
 export const inventoryClients: Client[] = [
   { name: 'warehouse-scanner', versions: ['2.3.0', '2.2.1'] },
   { name: 'back-office', versions: ['2.0.3'] },
+];
+
+/** Production's publishes, newest first, with one that was not a valid schema. */
+export const inventoryHistory: Publish[] = [
+  { ago: { hours: 1 }, by: 'mira', commit: '5f02ad9', was: [['    arrivesAt: String\n', '']] },
+  {
+    ago: { days: 3 },
+    by: 'mira',
+    commit: '77a09d3',
+    broke: [['    status: ShipmentStatus!', '    status: ShipmentState!']],
+  },
+  { ago: { weeks: 3 }, by: 'nadia', commit: '1c5e8f4' },
+];
+
+/** One failing check: it removes a field the warehouse scanner reads. */
+export const inventoryChecks: Check[] = [
+  {
+    ago: { minutes: 25 },
+    by: 'tomas',
+    commit: 'f03e6d9',
+    context: 'acme/inventory#88',
+    change: [['    reserved: Int!\n', '']],
+  },
 ];
