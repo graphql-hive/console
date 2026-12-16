@@ -18,7 +18,8 @@ Pick the lightest kind that can see the behavior:
 
 `pnpm test` runs the first two. The browser specs run with `pnpm test:browser`
 (`pnpm exec playwright install chromium firefox webkit` once), and on a pull request in the
-`test / browser` check.
+`test browser` check, which skips them unless the pull request changes one of those packages,
+`design-tokens`, `honeycomb-primitives` or the lockfile.
 
 Test our own code. A spec that only shows a library doing its job, such as a dialog returning focus
 when it closes, is not needed.

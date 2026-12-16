@@ -56,11 +56,6 @@ jobs:
     name: test
     uses: ./.github/workflows/tests-unit.yaml
 
-  # Component tests using Vitest in real browsers (honeycomb and apiary)
-  browser-tests:
-    name: test
-    uses: ./.github/workflows/tests-browser.yaml
-
   # Integration tests that are based on Docker images created during build step.
   integration-tests:
     name: test

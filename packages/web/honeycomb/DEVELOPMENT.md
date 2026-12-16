@@ -31,7 +31,7 @@ and honeycomb builds on Apiary, so the primitives can't sit in honeycomb without
 pnpm foundry:honeycomb
 pnpm --filter @graphql-hive/honeycomb typecheck
 pnpm exec vitest run packages/web/honeycomb
-# specs that need a real browser (*.browser.spec.tsx); the test / browser check runs them too
+# specs that need a real browser (*.browser.spec.tsx); the test browser check runs them too
 pnpm --filter @graphql-hive/honeycomb test:browser
 ```
 

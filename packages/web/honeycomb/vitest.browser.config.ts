@@ -37,7 +37,7 @@ const everyEngine = ['block', 'dashboard', 'pins'].map(name => `src/**/${name}.b
 
 // Interaction specs run in a real browser, where layout, hover, focus and pointer events behave as
 // they do for people: all of them in Chromium, and the ones above in Firefox and WebKit too.
-// `pnpm test:browser`, and the `test / browser` check on a pull request.
+// `pnpm test:browser`, and the `test browser` check on a pull request.
 export default defineConfig({
   plugins: [vanillaExtractPlugin()],
   // Found late through the primitives package otherwise, and the reload that follows fails a run.

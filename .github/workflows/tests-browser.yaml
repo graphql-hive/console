@@ -1,5 +1,17 @@
+name: test browser
 on:
-  workflow_call:
+  pull_request:
+    paths:
+      - packages/web/apiary/**
+      - packages/web/design-tokens/**
+      - packages/web/honeycomb/**
+      - packages/web/honeycomb-primitives/**
+      - pnpm-lock.yaml
+      - .github/workflows/tests-browser.yaml
+
+concurrency:
+  group: test-browser-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   browser:

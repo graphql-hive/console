@@ -3,7 +3,7 @@ import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import { playwright } from '@vitest/browser-playwright';
 
 // Specs that need a real browser, such as what a CSS variable resolves to: `pnpm test:browser`, and
-// the `test / browser` check on a pull request.
+// the `test browser` check on a pull request.
 export default defineConfig({
   plugins: [vanillaExtractPlugin()],
   // Found late through the primitives package otherwise, and the reload that follows fails a run.
