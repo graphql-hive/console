@@ -7,6 +7,9 @@ export type SdlDiffLabels = {
   showLines: string;
   /** Names the diff for assistive technology. */
   diff: string;
+  /** Read before an added and a removed line, which show as + and − on screen. */
+  added: string;
+  removed: string;
 };
 
 export const defaultSdlDiffLabels: SdlDiffLabels = {
@@ -14,4 +17,6 @@ export const defaultSdlDiffLabels: SdlDiffLabels = {
   unchangedLines: lines => `${lines.toLocaleString()} unchanged lines`,
   showLines: 'Show these lines',
   diff: 'Schema changes',
+  added: 'Added',
+  removed: 'Removed',
 };

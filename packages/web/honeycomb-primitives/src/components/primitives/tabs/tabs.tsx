@@ -1,6 +1,7 @@
 import {
   cloneElement,
   useEffect,
+  useId,
   useRef,
   useState,
   type ReactElement,
@@ -155,13 +156,14 @@ function DocumentRenameField({ label, value, onDone }: DocumentRenameFieldProps)
 }
 
 function DocumentTabsItem({
+  id,
   value,
   label,
   disabled,
   unsaved,
   close,
   rename,
-}: TabEntry): ReactElement {
+}: TabEntry & { id: string }): ReactElement {
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const item = useRef<HTMLDivElement | null>(null);
@@ -209,19 +211,23 @@ function DocumentTabsItem({
       ) : null}
       <BaseTabs.Tab
         ref={tab}
+        id={id}
         value={value}
         disabled={disabled}
         className={editing ? tabsStyles.documentTabEditing : tabsStyles.documentTab}
         onDoubleClick={canRename ? () => setEditing(true) : undefined}
-        onKeyDown={
-          canRename
-            ? event => {
-                if (event.key === 'F2') {
-                  setEditing(true);
-                }
-              }
-            : undefined
-        }
+        onKeyDown={event => {
+          if (event.key === 'F2' && canRename) {
+            setEditing(true);
+          } else if ((event.key === 'Delete' || event.key === 'Backspace') && close && !disabled) {
+            event.preventDefault();
+            if (confirm) {
+              setConfirming(true);
+            } else {
+              close.onClick();
+            }
+          }
+        }}
       >
         {label}
         {unsaved ? (
@@ -315,6 +321,8 @@ function DocumentTabs({
 }: DocumentTabsProps): ReactElement {
   const list = useRef<HTMLDivElement | null>(null);
   const [overflowing, setOverflowing] = useState(false);
+  const base = useId();
+  const ids = tabs.map((_, index) => `${base}-${index}`);
 
   useEffect(() => {
     const element = list.current;
@@ -364,9 +372,17 @@ function DocumentTabs({
           </Popover>
         ) : null}
         <div className={tabsStyles.documentScroll}>
-          <BaseTabs.List ref={list} aria-label={label} className={tabsStyles.documentList}>
-            {tabs.map(tab => (
-              <DocumentTabsItem key={tab.value} {...tab} />
+          {/* A tab list may hold only tabs, and each item here also holds a close button and a
+              rename field. So this empty element is the tab list and owns the tabs alone. */}
+          <span
+            role="tablist"
+            aria-label={label}
+            aria-owns={ids.join(' ')}
+            className={tabsStyles.documentOwner}
+          />
+          <BaseTabs.List ref={list} role="presentation" className={tabsStyles.documentList}>
+            {tabs.map((tab, index) => (
+              <DocumentTabsItem key={tab.value} id={ids[index] ?? ''} {...tab} />
             ))}
           </BaseTabs.List>
           {overflowing ? <span className={tabsStyles.documentFade} /> : null}

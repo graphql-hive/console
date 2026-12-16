@@ -97,7 +97,7 @@ export const DocumentGroup = ({ labels: own, ...pane }: DocumentGroupProps) => {
   });
 
   return (
-    <Pane {...instanceAttr}>
+    <Pane {...instanceAttr} label={labels.region}>
       <Tabs
         variant="document"
         aria-label={labels.tabs}

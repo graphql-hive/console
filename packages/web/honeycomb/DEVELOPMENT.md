@@ -243,6 +243,7 @@ inherited color and font. Put it first in the `style([...])` or recipe `base` ar
 | `resetStyles.box`            | The reset class, first in every element's styles                                                                        |
 | `focusRing`                  | The 2px focus ring. Spread into a layered rule                                                                          |
 | `truncate`                   | One line, cut off with an ellipsis. Spread into a layered rule                                                          |
+| `targetArea`                 | A 24px hit area around a control drawn smaller. Spread into a layered rule, and its `selectors` beside the rule's own   |
 | `edge(color)`                | The 1px inside edge, as a `boxShadow` value or the first shadow in a list                                               |
 | `dotStyles.dot`              | The 7px round status dot. Compose it and give it a `background`                                                         |
 | `transition(...props)`       | Animates the named properties on the one curve at the quick duration, only for people who haven't asked for less motion |
@@ -424,6 +425,14 @@ from `vitest`.
 - Removing the thing that has the focus (a tag, a chip, a tab) moves the focus somewhere useful.
 - A Tooltip that says more than the control's name takes `describes`.
 - A Slider whose numbers are not what the person is choosing takes `valueText`.
+- A control drawn smaller than 24px takes `targetArea`, so it is still easy to hit.
+- A button that turns itself off while it works (Load more, Send a test) takes
+  `focusableWhenDisabled`, so the focus stays on it. Not a submit button: Enter in a form goes
+  through it.
+- What can be dragged can be moved with the keyboard, and each move is said in a polite live region
+  (Dashboard, Navigator pins).
+- A list role holds only its own kind of child. Document tabs keep the close button and rename field
+  beside each tab, so an empty element is the `tablist` and owns the tabs with `aria-owns`.
 - A button that stands in for a field's control spreads `useFieldMessage()`, as Select does, so it
   is described by the Field's help or error line.
 - The first control to focus in a sheet or a step is found with `firstControl`

@@ -2,6 +2,7 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { style } from '@vanilla-extract/css';
 import { focusRing } from '../../../styles/focus';
 import { layered } from '../../../styles/layered';
+import { targetArea } from '../../../styles/target';
 import { resetStyles } from '../../../styles/reset.css';
 
 export const fieldStyles = {
@@ -27,6 +28,7 @@ export const fieldStyles = {
     resetStyles.box,
     layered({
       ...focusRing,
+      ...targetArea,
       display: 'flex',
       padding: 0,
       border: 0,
@@ -34,6 +36,7 @@ export const fieldStyles = {
       background: 'none',
       color: vars.text.tertiary,
       cursor: 'help',
+      selectors: { ...focusRing.selectors, ...targetArea.selectors },
     }),
   ]),
 

@@ -23,6 +23,12 @@ describe('DocumentGroup', () => {
     expect(screen.getByTestId('editor').textContent).toBe('{ first }');
   });
 
+  it('is a region with a name', () => {
+    renderWithProvider(<DocumentGroup />);
+
+    expect(screen.getByRole('region', { name: 'Operation' })).toBeTruthy();
+  });
+
   it('offers a new operation when the last one is closed', () => {
     renderWithProvider(<DocumentGroup />);
 

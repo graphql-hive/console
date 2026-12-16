@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -67,6 +68,12 @@ export type NavigatorPinsLabels = {
   nameNewGroup: string;
   /** In an empty group. */
   dragPinsHere: string;
+  /** Read after a pin or a group that can be moved: the keys that move it. */
+  moveHint: string;
+  /** Said after the keys moved a pin, such as "Checks moved to 2 of 5 in On-call". */
+  moved: (pin: string, place: number, total: number, group: string) => string;
+  /** Said after the keys moved a group, such as "On-call moved to 1 of 3". */
+  movedGroup: (group: string, place: number, total: number) => string;
   /** In the row's type for a moment after copying. */
   linkCopied: string;
   copyLink: (pin: string) => string;
@@ -287,6 +294,12 @@ export function PinsView({
   const [deleting, setDeleting] = useState<NavigatorPinGroup>();
   const [highlight, setHighlight] = useState<string>();
   const [copied, markCopied] = useCopied<string>();
+  // The action the keyboard is on in a row's end, by the row's pin.
+  const [action, setAction] = useState<{ pin: string; index: number }>();
+  const [said, setSaid] = useState('');
+  const hintId = useId();
+  /** What the keys just moved. It keeps the focus when its element is put somewhere else. */
+  const keep = useRef<{ pin: string } | { group: string }>();
   const [drag, setDrag] = useState<Drag>();
   const [drop, setDrop] = useState<Drop>();
   const dropped = useRef<{ x: number; y: number; pin?: string }>();
@@ -529,6 +542,52 @@ export function PinsView({
   const rowsIn = () => [...(root.current?.querySelectorAll<HTMLElement>('[data-pin]') ?? [])];
 
   useLayoutEffect(() => {
+    const kept = keep.current;
+    if (!kept) {
+      return;
+    }
+    const element =
+      'pin' in kept
+        ? rowsIn().find(row => row.dataset.pin === kept.pin)
+        : [...(root.current?.querySelectorAll<HTMLElement>('[data-card]') ?? [])]
+            .find(card => card.dataset.card === kept.group)
+            ?.querySelector<HTMLElement>('button[aria-expanded]');
+    if (element && document.activeElement !== element) {
+      element.focus({ preventScroll: true });
+    }
+  });
+
+  const movePin = (pin: NavigatorPin, step: 1 | -1) => {
+    const at = cards.findIndex(card => card.pins.some(other => other.id === pin.id));
+    const from = cards[at];
+    if (!from) {
+      return;
+    }
+    const place = from.pins.findIndex(other => other.id === pin.id);
+    const within = place + step >= 0 && place + step < from.pins.length;
+    const to = within ? from : cards[at + step];
+    if (!to) {
+      return;
+    }
+    const index = within ? place + step : step === 1 ? 0 : to.pins.length;
+    keep.current = { pin: pin.id };
+    // A pin that lands in a closed group would be out of sight, and out of reach of the keys.
+    setClosed(nowClosed => nowClosed.filter(key => key !== to.key));
+    pins.onMovePin?.(pin, { group: to.group?.id, index });
+    setSaid(labels.moved(pin.title, index + 1, to.pins.length + (within ? 0 : 1), to.name));
+  };
+
+  const moveGroup = (group: NavigatorPinGroup, step: 1 | -1) => {
+    const index = pins.groups.findIndex(other => other.id === group.id) + step;
+    if (index < 0 || index >= pins.groups.length) {
+      return;
+    }
+    keep.current = { group: group.id };
+    pins.onMoveGroup?.(group, index);
+    setSaid(labels.movedGroup(group.name, index + 1, pins.groups.length));
+  };
+
+  useLayoutEffect(() => {
     const first = rowsIn()[0] ?? backButton.current;
     initialFocus.current = first ?? null;
     first?.focus();
@@ -551,6 +610,10 @@ export function PinsView({
       onBack();
       return;
     }
+    if (event.altKey) {
+      return;
+    }
+    keep.current = undefined;
     const rows = rowsIn();
     const at = rows.indexOf(event.target as HTMLElement);
     if (at === -1) {
@@ -582,6 +645,23 @@ export function PinsView({
       close();
     };
     const onCopyLink = pins.onCopyLink;
+    const copyLink = onCopyLink
+      ? {
+          icon: copied === pin.id ? ('check' as const) : ('link' as const),
+          label: labels.copyLink(pin.title),
+          onClick: () => {
+            onCopyLink(pin);
+            markCopied(pin.id);
+          },
+        }
+      : undefined;
+    const unpinAction = {
+      icon: 'push-pin-slash' as const,
+      label: labels.unpin(pin.title),
+      onClick: () => unpin(pin),
+    };
+    const actions = copyLink ? ([copyLink, unpinAction] as const) : ([unpinAction] as const);
+    const onAction = action?.pin === pin.id ? action.index : -1;
     return rowElement(
       pin,
       pin.id,
@@ -589,11 +669,14 @@ export function PinsView({
         role: 'menuitem',
         tabIndex: highlight === pin.id || (highlight === undefined && pin === firstPin) ? 0 : -1,
         'data-pin': pin.id,
-        ...(movable ? { 'data-movable': '' } : {}),
+        ...(movable ? { 'data-movable': '', 'aria-describedby': hintId } : {}),
         ...(drag?.pin?.id === pin.id ? { 'data-dragging': '' } : {}),
         className: `${rowAttributes({}).className} ${pinsStyles.pin}`,
         ...(highlight === pin.id ? { 'data-highlighted': '' } : {}),
-        onFocus: () => setHighlight(pin.id),
+        onFocus: () => {
+          setHighlight(pin.id);
+          setAction(now => (now?.pin === pin.id ? now : undefined));
+        },
         onBlur: (event: FocusEvent<HTMLElement>) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
             setHighlight(now => (now === pin.id ? undefined : now));
@@ -616,10 +699,27 @@ export function PinsView({
           if (event.target !== event.currentTarget) {
             return;
           }
-          if (event.key === 'Enter' || event.key === ' ') {
+          if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+            if (movable) {
+              event.preventDefault();
+              event.stopPropagation();
+              movePin(pin, event.key === 'ArrowDown' ? 1 : -1);
+            }
+          } else if (event.key === 'ArrowRight') {
             event.preventDefault();
-            // Through the row's own click, so a link row also goes where its link goes.
-            event.currentTarget.click();
+            setAction({ pin: pin.id, index: Math.min(onAction + 1, actions.length - 1) });
+          } else if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            setAction(onAction > 0 ? { pin: pin.id, index: onAction - 1 } : undefined);
+          } else if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            const pressed = actions[onAction];
+            if (pressed) {
+              pressed.onClick();
+            } else {
+              // Through the row's own click, so a link row also goes where its link goes.
+              event.currentTarget.click();
+            }
           } else if (event.key === 'Backspace' || event.key === 'Delete') {
             event.preventDefault();
             unpin(pin);
@@ -652,35 +752,7 @@ export function PinsView({
           }
           subtitle={pin.subtitle}
           type={copied === pin.id ? labels.linkCopied : pin.type}
-          end={
-            <ItemEnd
-              actions={
-                onCopyLink
-                  ? [
-                      {
-                        icon: copied === pin.id ? 'check' : 'link',
-                        label: labels.copyLink(pin.title),
-                        onClick: () => {
-                          onCopyLink(pin);
-                          markCopied(pin.id);
-                        },
-                      },
-                      {
-                        icon: 'push-pin-slash',
-                        label: labels.unpin(pin.title),
-                        onClick: () => unpin(pin),
-                      },
-                    ]
-                  : [
-                      {
-                        icon: 'push-pin-slash',
-                        label: labels.unpin(pin.title),
-                        onClick: () => unpin(pin),
-                      },
-                    ]
-              }
-            />
-          }
+          end={<ItemEnd actions={actions} activeAction={onAction === -1 ? undefined : onAction} />}
         >
           {pin.title}
         </RowContent>
@@ -747,8 +819,17 @@ export function PinsView({
             type="button"
             className={pinsStyles.toggle}
             aria-expanded={open}
+            aria-describedby={movableGroup ? hintId : undefined}
             onClick={toggle}
             onDoubleClick={() => setNaming(group.id)}
+            onKeyDown={event => {
+              const vertical = event.key === 'ArrowUp' || event.key === 'ArrowDown';
+              if (movableGroup && event.altKey && vertical) {
+                event.preventDefault();
+                event.stopPropagation();
+                moveGroup(group, event.key === 'ArrowDown' ? 1 : -1);
+              }
+            }}
           >
             {caret}
             <span className={pinsStyles.name}>{group.name}</span>
@@ -823,6 +904,9 @@ export function PinsView({
       ref={root}
       className={pinsStyles.view}
       onKeyDown={onKeyDown}
+      onPointerDown={() => {
+        keep.current = undefined;
+      }}
       {...(drag ? { 'data-dragging': '' } : {})}
     >
       <button
@@ -871,13 +955,7 @@ export function PinsView({
             )}
           </div>
           <Scroller className={pinsStyles.listScroll} focusable={false}>
-            <div
-              className={pinsStyles.list}
-              role="menu"
-              ref={list}
-              tabIndex={-1}
-              aria-label={labels.title}
-            >
+            <div className={pinsStyles.list} ref={list}>
               {cards.map((card, index) => {
                 const open = !editable || !card.group || !closed.includes(card.key);
                 const id = card.group?.id ?? '';
@@ -904,7 +982,7 @@ export function PinsView({
                   >
                     {header(card, open)}
                     {!open ? null : card.pins.length > 0 ? (
-                      <div className={pinsStyles.rows}>
+                      <div className={pinsStyles.rows} role="menu" aria-label={card.name}>
                         {card.pins.flatMap(pin => [line(pin.id), row(pin)])}
                         {line(undefined)}
                       </div>
@@ -968,6 +1046,12 @@ export function PinsView({
       >
         {labels.deleteDialog.body(deleting?.pins.length ?? 0)}
       </ConfirmDialog>
+      <span id={hintId} hidden>
+        {labels.moveHint}
+      </span>
+      <span className={pinsStyles.said} aria-live="polite">
+        {said}
+      </span>
     </div>
   );
 }

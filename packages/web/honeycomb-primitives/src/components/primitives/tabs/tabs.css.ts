@@ -174,6 +174,8 @@ export const tabsStyles = {
     }),
   ]),
 
+  documentOwner: style([resetStyles.box, layered({ position: 'absolute' })]),
+
   documentList: style([
     resetStyles.box,
     layered({

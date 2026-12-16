@@ -1,5 +1,6 @@
 import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
 import { style, typography, vars } from '../../../theme';
+import { EDITOR_RING } from '../editor/editor-ring';
 
 export const runnerStyles = {
   runner: style(
@@ -82,6 +83,7 @@ export const runnerStyles = {
     {
       outline: '2px solid transparent',
       outlineOffset: '1px',
+      vars: { [EDITOR_RING]: 'transparent' },
       selectors: { '&:focus-within': { outlineColor: vars.focus.ring } },
     },
     'run-block-editable',

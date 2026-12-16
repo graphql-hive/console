@@ -42,10 +42,7 @@ const pages: [name: string, preview: Preview][] = [
 ];
 
 // Open accessibility work: a rule here is off for every page, with the reason it is not fixed yet.
-const exceptions: Record<string, string> = {
-  'aria-required-children':
-    'The document tab list holds close buttons and a rename field, and the pins menu holds group heads. Both need a decision on their structure.',
-};
+const exceptions: Record<string, string> = {};
 
 const rules = Object.fromEntries(Object.keys(exceptions).map(id => [id, { enabled: false }]));
 

@@ -1,6 +1,15 @@
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { gutter, GutterMarker, type ViewUpdate } from '@codemirror/view';
+import { RangeSetBuilder, type EditorState, type Extension } from '@codemirror/state';
+import {
+  Decoration,
+  gutter,
+  GutterMarker,
+  ViewPlugin,
+  type DecorationSet,
+  type EditorView,
+  type ViewUpdate,
+} from '@codemirror/view';
 import { Icon, type IconName } from '@graphql-hive/honeycomb-primitives';
 import { tagStyles } from '@graphql-hive/honeycomb-primitives/components/primitives/tag/tag.css';
 import {
@@ -10,7 +19,8 @@ import {
   type SdlAnnotation,
   type SdlTag,
 } from './line-state';
-import { rowAtLine } from './sdl-rows';
+import { lineNote } from './line-words';
+import { rowAtLine, sdlRows } from './sdl-rows';
 
 const tagClass = tagStyles.tag({ tone: 'neutral', mono: false, removable: false });
 
@@ -105,8 +115,57 @@ const spacerFor = ({ annotations, tags }: LineData) => {
 const dataChanged = (update: ViewUpdate) =>
   update.transactions.some(tr => tr.effects.some(e => e.is(setLineData)));
 
-/** The trailing column: an optional tag and error, then a bar and a value. */
-export const annotationGutter = gutter({
+/** What the column shows on a line, as words. */
+const annotationWords = (state: EditorState, line: number) => {
+  const { coordinate } = rowAtLine(state, line);
+  if (coordinate === undefined) return undefined;
+  const { data } = state.field(lineStateField);
+  const annotation = data.annotations?.get(coordinate);
+  const words = [data.tags?.get(coordinate)?.label, annotation?.error, annotation?.value].filter(
+    word => word !== undefined && word !== '',
+  );
+  return words.length > 0 ? words.join(', ') : undefined;
+};
+
+const buildWords = (view: EditorView): DecorationSet => {
+  const builder = new RangeSetBuilder<Decoration>();
+  for (const { from, to } of view.visibleRanges) {
+    for (let offset = from; offset <= to; ) {
+      const line = view.state.doc.lineAt(offset);
+      const words = annotationWords(view.state, line.number);
+      if (words !== undefined) {
+        builder.add(
+          line.from,
+          line.from,
+          Decoration.line({ attributes: { 'data-sdl-annotation': words } }),
+        );
+      }
+      offset = line.to + 1;
+    }
+  }
+  return builder.finish();
+};
+
+// The column is a gutter, which screen readers skip, so each visible line carries its words too.
+const annotationNotes = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet;
+
+    constructor(view: EditorView) {
+      this.decorations = buildWords(view);
+    }
+
+    update(update: ViewUpdate) {
+      const rowsChanged = update.state.facet(sdlRows) !== update.startState.facet(sdlRows);
+      if (update.viewportChanged || update.docChanged || rowsChanged || dataChanged(update)) {
+        this.decorations = buildWords(update.view);
+      }
+    }
+  },
+  { decorations: plugin => plugin.decorations },
+);
+
+const column = gutter({
   class: 'cm-sdl-annotations',
   side: 'after',
   // Every row gets an element, so row tints run through the column.
@@ -125,3 +184,6 @@ export const annotationGutter = gutter({
   updateSpacer: (spacer, update) =>
     dataChanged(update) ? spacerFor(update.state.field(lineStateField).data) : spacer,
 });
+
+/** The trailing column: an optional tag and error, then a bar and a value. */
+export const annotationGutter: Extension = [column, annotationNotes, lineNote.of(annotationWords)];

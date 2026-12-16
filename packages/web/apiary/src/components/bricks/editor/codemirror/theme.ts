@@ -1,5 +1,6 @@
 import { EditorView } from '@codemirror/view';
 import { typography, vars } from '../../../../theme';
+import { EDITOR_RING } from '../editor-ring';
 
 /**
  * The editor's chrome theme (gutters, selection, caret, active line,
@@ -26,6 +27,12 @@ export const editorTheme = (dark: boolean) =>
       },
       '&.cm-focused': {
         outline: 'none',
+      },
+      // The ring is inside the edge, since most placements clip what is outside it. A placement
+      // that draws its own ring around the editor sets the variable to transparent.
+      '&:has(.cm-content:focus-visible)': {
+        outline: `2px solid var(${EDITOR_RING}, ${vars.focus.ring})`,
+        outlineOffset: '-2px',
       },
       '&.cm-focused .cm-cursor': {
         borderLeftColor: vars.accent.line,

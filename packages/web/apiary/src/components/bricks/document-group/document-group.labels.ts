@@ -3,6 +3,8 @@ export type DocumentGroupLabels = {
   untitled: string;
   /** The tab list, for screen readers. */
   tabs: string;
+  /** Names the pane for assistive technology. */
+  region: string;
   unsaved: string;
   close: (title: string) => string;
   /** Asked before closing a saved document with unsaved changes. */
@@ -27,6 +29,7 @@ export type DocumentGroupLabels = {
 export const defaultDocumentGroupLabels: DocumentGroupLabels = {
   untitled: 'Untitled',
   tabs: 'Open operations',
+  region: 'Operation',
   unsaved: 'Unsaved changes',
   close: title => `Close ${title}`,
   closeConfirmTitle: title => `${title} has unsaved changes`,

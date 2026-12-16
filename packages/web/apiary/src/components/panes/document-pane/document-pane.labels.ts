@@ -35,6 +35,10 @@ export type DocumentPaneLabels = {
   saveCancel: string;
   /** Names the editor for assistive technology. */
   editorLabel: string;
+  /** Read after the editor's name. Tab indents in it, so this says how to leave. */
+  editorLeave: string;
+  /** Read after that in the Compose view, given the keys that open field search. */
+  editorFindField: (keys: string) => string;
 };
 
 export const defaultDocumentPaneLabels: DocumentPaneLabels = {
@@ -67,4 +71,6 @@ export const defaultDocumentPaneLabels: DocumentPaneLabels = {
   saveNoCollections: 'There are no collections yet.',
   saveCancel: 'Cancel',
   editorLabel: 'Operation',
+  editorLeave: 'Press Escape, then Tab, to leave the editor.',
+  editorFindField: keys => `Press ${keys} to find a field to add or remove.`,
 };

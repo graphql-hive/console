@@ -1,4 +1,4 @@
-import { RangeSetBuilder, type Extension } from '@codemirror/state';
+import { Facet, RangeSetBuilder, type Extension } from '@codemirror/state';
 import {
   Decoration,
   gutter,
@@ -8,8 +8,17 @@ import {
   type EditorView,
   type ViewUpdate,
 } from '@codemirror/view';
+import { lineNote } from '../../sdl-shared/line-words';
 import { ADDED, REMOVED, type Rows } from '../compare/compare-sdl';
+import { defaultSdlDiffLabels, type SdlDiffLabels } from '../sdl-diff.labels';
 import { foldMarker } from './diff-folds';
+
+export type RowLabels = Pick<SdlDiffLabels, 'added' | 'removed'>;
+
+/** What an added and a removed row are called, for a screen reader. */
+export const rowLabels = Facet.define<RowLabels, RowLabels>({
+  combine: values => values[0] ?? defaultSdlDiffLabels,
+});
 
 const ROW_CLASS = { [REMOVED]: 'cm-sdl-removed', [ADDED]: 'cm-sdl-added' };
 const SIGN = { [REMOVED]: '−', [ADDED]: '+' };
@@ -17,10 +26,14 @@ const SIGN = { [REMOVED]: '−', [ADDED]: '+' };
 const rowClass = (kind: number) =>
   kind === REMOVED || kind === ADDED ? ROW_CLASS[kind] : undefined;
 
-const lineDecoration = {
-  [REMOVED]: Decoration.line({ class: ROW_CLASS[REMOVED] }),
-  [ADDED]: Decoration.line({ class: ROW_CLASS[ADDED] }),
-};
+// The note is read before the line's text: the sign is in a gutter, which screen readers skip.
+const lineDecorations = ({ added, removed }: RowLabels) => ({
+  [REMOVED]: Decoration.line({
+    class: ROW_CLASS[REMOVED],
+    attributes: { 'data-sdl-note': removed },
+  }),
+  [ADDED]: Decoration.line({ class: ROW_CLASS[ADDED], attributes: { 'data-sdl-note': added } }),
+});
 
 /** A row's line number and its + or −, so meaning doesn't rest on color. */
 class RowMarker extends GutterMarker {
@@ -66,6 +79,7 @@ const rowMarker = (rows: Rows, row: number) => {
 
 const rowTints = (rows: Rows) => {
   const build = (view: EditorView): DecorationSet => {
+    const lineDecoration = lineDecorations(view.state.facet(rowLabels));
     const builder = new RangeSetBuilder<Decoration>();
     for (const { from, to } of view.visibleRanges) {
       for (let offset = from; offset <= to; ) {
@@ -89,7 +103,8 @@ const rowTints = (rows: Rows) => {
       }
 
       update(update: ViewUpdate) {
-        if (update.viewportChanged) this.decorations = build(update.view);
+        const relabeled = update.state.facet(rowLabels) !== update.startState.facet(rowLabels);
+        if (update.viewportChanged || relabeled) this.decorations = build(update.view);
       }
     },
     { decorations: plugin => plugin.decorations },
@@ -101,6 +116,11 @@ export const diffRows = (rows: Rows, lines: number): Extension => {
   const widest = new RowMarker(String(lines), ADDED);
   return [
     rowTints(rows),
+    lineNote.of((state, line) => {
+      const kind = rows.kinds[line - 1];
+      if (kind === ADDED) return state.facet(rowLabels).added;
+      return kind === REMOVED ? state.facet(rowLabels).removed : undefined;
+    }),
     gutter({
       class: 'cm-sdl-diff-gutter',
       lineMarker: (view, line) => rowMarker(rows, rowAt(view, line.from)),

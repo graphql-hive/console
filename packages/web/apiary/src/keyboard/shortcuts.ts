@@ -39,6 +39,12 @@ export const SHORTCUTS = {
     label: labels.runOperation,
     group: labels.documentGroup,
   },
+  // The browser's own use of this, a toolbar in full screen, gives way to a page that takes the key.
+  'document.find-field': {
+    combo: ['Mod', 'Shift', 'F'],
+    label: labels.findField,
+    group: labels.documentGroup,
+  },
   'schema-tree.toggle-field-types': {
     combo: ['Mod', 'Shift', 'L'],
     label: labels.toggleFieldTypes,

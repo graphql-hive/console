@@ -4,11 +4,17 @@ import { paneStyles as styles } from './pane.css';
 export type PaneProps = Omit<ComponentProps<'div'>, 'className'> & {
   /** `raised` for a pane that sits over the others, such as the Lab panel. */
   surface?: 'surface' | 'raised';
+  /** Names the pane and makes it a region, so assistive technology can go straight to it. */
+  label?: string;
 };
 
 /** The bordered box every Apiary pane is drawn in. */
-export const Pane = ({ surface = 'surface', ...rest }: PaneProps): ReactElement => (
-  <div {...rest} className={styles[surface]} />
+export const Pane = ({ surface = 'surface', label, ...rest }: PaneProps): ReactElement => (
+  <div
+    {...rest}
+    {...(label === undefined ? {} : { role: 'region', 'aria-label': label })}
+    className={styles[surface]}
+  />
 );
 
 export type PaneHeadProps = {

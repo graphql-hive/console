@@ -1,6 +1,8 @@
 import { duration, plural } from '../../../labels/format';
 
 export type ResponsePaneLabels = {
+  /** Names the pane for assistive technology. */
+  region: string;
   viewsLabel: string;
   tabTable: string;
   tabJson: string;
@@ -97,6 +99,7 @@ export type ResponsePaneLabels = {
 };
 
 export const defaultResponsePaneLabels: ResponsePaneLabels = {
+  region: 'Response',
   viewsLabel: 'Response views',
   tabTable: 'Table',
   tabJson: 'JSON',

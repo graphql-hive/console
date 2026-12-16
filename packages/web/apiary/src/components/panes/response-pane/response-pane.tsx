@@ -518,7 +518,7 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
   const showsEditor = (status !== 'error' && response !== '' && view === 'json') || showsPlan;
 
   return (
-    <Pane {...instanceAttr}>
+    <Pane {...instanceAttr} label={labels.region}>
       <PaneHead className={responsePaneStyles.head}>
         <Tabs
           variant="icon"

@@ -5,6 +5,7 @@ import { vars } from '../../../theme';
 import { viewHandle } from '../editor/codemirror/view-handle';
 import { annotationGutter } from './annotation-gutter';
 import { hoverCard, type HoverCard, type RenderHover } from './hover-card';
+import { lineKeys } from './line-keys';
 import {
   initialLineState,
   linePointer,
@@ -117,6 +118,7 @@ const createHandlers = (
     column.of(showsColumn(params) ? annotationGutter : []),
     find,
     hoverCard((coordinate, side) => handlers.renderHover?.(coordinate, side), setCard),
+    lineKeys,
     // Only user selections are reported; host ones arrive as syncSelected.
     EditorView.updateListener.of(update => {
       for (const tr of update.transactions) {
@@ -160,6 +162,17 @@ export const useSdlExtensions = (
   useEffect(() => {
     handlers.update(params);
   });
+
+  // A card the keyboard opened takes focus when it holds something to press. The host's content
+  // is in it by now: this runs after the commit that portals it in.
+  useEffect(() => {
+    if (!card?.byKey) return;
+    card.dom
+      .querySelector<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )
+      ?.focus();
+  }, [card]);
 
   // These run after Editor's own effects, so the document is already current.
   useEffect(() => {

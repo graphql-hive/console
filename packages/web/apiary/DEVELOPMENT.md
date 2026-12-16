@@ -134,6 +134,30 @@ the strings it wants to change, and the rest stay as they are.
   `aria-activedescendant` names the active option.
 - Rows of a virtualized tree carry `aria-setsize` and `aria-posinset`.
 - A reason shown in a tooltip is also the control's description.
+- An editor shows the focus ring inside its own edge. A placement that draws a ring around the
+  editor sets `EDITOR_RING` (`editor/editor-ring.ts`) to `transparent`, as the Runner does.
+- `Editor` takes `description`, read after its name: how to leave an editor that binds Tab, and the
+  keys of a read-only view.
+- A pane is a named region: pass `label` to `Pane`.
+- Screen readers skip gutters. What a gutter shows on a line also goes on the line in words: a
+  source registers a `lineNote` (`sdl-shared/line-words.ts`) and puts the same words in a `data-`
+  attribute that the theme draws in a hidden `::before` or `::after`. `describeLine` collects them.
+- SdlViewer and SdlDiff have no cursor. The line their selection is on is highlighted while the
+  keyboard has focus (`sdl-shared/line-keys.ts`), and each move is said through
+  `EditorView.announce`:
+
+  | Key                        | Does                                                             |
+  | -------------------------- | ---------------------------------------------------------------- |
+  | Up, Down, PageUp, PageDown | Move by line                                                     |
+  | Home, End                  | First and last line                                              |
+  | Enter                      | Selects the line, as a click does                                |
+  | Left, Right                | Step through the type and directive names on the line            |
+  | Enter on a name            | Goes to its definition. With Shift and Mod, opens its `typeHref` |
+  | Space                      | Opens the line's hover card, and focus goes to its first control |
+  | Escape                     | Closes the card                                                  |
+
+- In Compose the boxes are for the pointer. The keyboard's way to add or remove a field is field
+  search, opened with the `document.find-field` shortcut.
 - New keyboard behavior gets a spec. `src/testing/axe.browser.spec.tsx` runs axe over Lab, Runner,
   SdlViewer and SdlDiff in light and dark; a rule that cannot pass yet goes in its `exceptions` with
   the reason.

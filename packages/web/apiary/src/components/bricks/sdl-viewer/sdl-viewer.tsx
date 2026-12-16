@@ -6,6 +6,7 @@ import { useLabels } from '../../../labels/use-labels';
 import { scope } from '../../../theme/scope';
 import { Editor } from '../editor/editor';
 import { FindBar } from '../sdl-shared/find-bar';
+import { lineKeyLabels } from '../sdl-shared/line-keys';
 import type { SdlAnnotation, SdlTag } from '../sdl-shared/line-state';
 import { LoadingShell } from '../sdl-shared/loading-shell';
 import { messageLabels, type SdlMessages } from '../sdl-shared/message-rows';
@@ -131,10 +132,14 @@ export const SdlViewer = ({
     renderHover,
     columnCollapsed: collapsed,
   });
-  const { warning, error } = labels;
+  const { warning, error, selected: selectedWord, hasDetails, blankLine } = labels;
   const editorExtensions = useMemo(
-    () => [extensions, messageLabels.of({ warning, error })],
-    [extensions, warning, error],
+    () => [
+      extensions,
+      messageLabels.of({ warning, error }),
+      lineKeyLabels.of({ selected: selectedWord, hasDetails, blankLine }),
+    ],
+    [extensions, warning, error, selectedWord, hasDetails, blankLine],
   );
 
   return (
@@ -147,7 +152,13 @@ export const SdlViewer = ({
       <div className={frameStyles.body}>
         {/* Stays mounted under the overlays, so its state never goes stale. */}
         <div {...inert(loading || isEmpty)} className={frameStyles.editor}>
-          <Editor value={text} readOnly label={labels.viewer} extensions={editorExtensions} />
+          <Editor
+            value={text}
+            readOnly
+            label={labels.viewer}
+            description={labels.keysHelp}
+            extensions={editorExtensions}
+          />
         </div>
         {loading && (
           <div className={frameStyles.overlay}>

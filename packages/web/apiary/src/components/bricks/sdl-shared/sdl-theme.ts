@@ -83,6 +83,25 @@ const viewer = EditorView.theme({
   '.cm-sdl-selected': { backgroundColor: vars.bg.selected },
   '.cm-gutterElement.cm-sdl-selected': { color: vars.text.primary },
   '.cm-sdl-dimmed': { opacity: 0.35 },
+  // The line the keys act on, shown while the keyboard has focus on the text.
+  '&:has(.cm-content:focus-visible) .cm-sdl-active:not(.cm-sdl-selected)': {
+    backgroundColor: vars.bg.hover,
+  },
+  '&:has(.cm-content:focus-visible) .cm-line.cm-sdl-active': {
+    boxShadow: `inset 2px 0 0 ${vars.focus.ring}`,
+  },
+
+  // Words for what a gutter shows, read with the line and not drawn.
+  '.cm-line[data-sdl-note]::before, .cm-line[data-sdl-annotation]::after': {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    overflow: 'hidden',
+    clipPath: 'inset(50%)',
+    whiteSpace: 'nowrap',
+  },
+  '.cm-line[data-sdl-note]::before': { content: 'attr(data-sdl-note) ". "' },
+  '.cm-line[data-sdl-annotation]::after': { content: '". " attr(data-sdl-annotation)' },
   // A click places a selection, which would outline brackets in a read-only view.
   '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': { outline: 'none' },
 
@@ -96,7 +115,7 @@ const viewer = EditorView.theme({
   '.cm-sdl-link:hover': { textDecoration: 'underline' },
 
   // Hover card: CodeMirror's tooltip only places it. The surface is the primitives' panel, on the card.
-  '.cm-tooltip.cm-tooltip-hover': {
+  '.cm-tooltip.cm-tooltip-hover, .cm-tooltip.cm-sdl-card-host': {
     marginTop: vars.space[1],
     borderRadius: 0,
     backgroundColor: 'transparent',

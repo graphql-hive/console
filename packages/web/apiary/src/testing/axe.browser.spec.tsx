@@ -55,10 +55,7 @@ const pages: [name: string, ui: ReactNode, open?: (host: HTMLElement) => Promise
 ];
 
 // Open accessibility work: a rule here is off for every page, with the reason it is not fixed yet.
-const exceptions: Record<string, string> = {
-  'aria-required-children':
-    'The document tab list holds close buttons and a rename field. It needs a decision on its structure.',
-};
+const exceptions: Record<string, string> = {};
 
 const rules = Object.fromEntries(Object.keys(exceptions).map(id => [id, { enabled: false }]));
 

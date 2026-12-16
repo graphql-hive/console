@@ -5,6 +5,7 @@ import { edge } from '../../../styles/edge';
 import { focusRing } from '../../../styles/focus';
 import { layered } from '../../../styles/layered';
 import { transition } from '../../../styles/motion';
+import { targetArea } from '../../../styles/target';
 import { resetStyles } from '../../../styles/reset.css';
 
 const tone = (background: string, color: string) => layered({ background, color });
@@ -58,6 +59,7 @@ export const tagStyles = {
     resetStyles.box,
     layered({
       ...focusRing,
+      ...targetArea,
       ...transition('color'),
       display: 'inline-flex',
       flex: 'none',
@@ -73,6 +75,7 @@ export const tagStyles = {
       cursor: 'pointer',
       selectors: {
         ...focusRing.selectors,
+        ...targetArea.selectors,
         '&:hover': { color: vars.text.primary },
       },
     }),

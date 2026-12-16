@@ -53,7 +53,8 @@ Pass `pins` and places gets the Pinned bar; the bar, its keys (<kbd>⌘</kbd> <k
   name, <kbd>esc</kbd> drops the change.
 - Each group's `···` menu (also on right-click) has Rename, Share with team (turned off) and Delete
   group. Delete group removes its pins too, behind a Dialog that says so.
-- Hovering a pin lifts it and shows copy link and unpin.
+- Hovering a pin, or moving the keys onto it, lifts it and shows copy link and unpin. <kbd>→</kbd>
+  moves onto them, <kbd>←</kbd> back, and <kbd>↵</kbd> presses the one the keys are on.
 - <kbd>↑</kbd> <kbd>↓</kbd> move through the pins across groups, <kbd>⌫</kbd> unpins, <kbd>↵</kbd>
   opens, and <kbd>esc</kbd> goes back to places.
 
@@ -83,8 +84,11 @@ Pass `onMovePin` and `onMoveGroup` and, in Show by Groups, pins and groups can b
   top or bottom edge. Escape calls the drag off and leaves the panel on Pinned.
 - It is built on pointer events, as the Dashboard is, so a mouse and a pen work alike. A finger
   can't start a drag yet: the grip shows on hover only, and a finger on a header scrolls the list.
-- Dragging is pointer only, by mouse, pen or finger: a finger drags a pin by its grip, which always
-  shows where there is no hover. Pins and groups don't move with the keyboard.
+- A finger drags a pin by its grip, which always shows where there is no hover.
+- With the keyboard, <kbd>Alt</kbd> <kbd>↑</kbd> and <kbd>Alt</kbd> <kbd>↓</kbd> move the focused
+  pin one place, into the next group at a group's edge, and move a group when its header has the
+  focus. Each move is said to a screen reader (`labels.moved`, `labels.movedGroup`), and
+  `labels.moveHint` names the keys.
 
 ## Wording
 

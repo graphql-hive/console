@@ -263,6 +263,18 @@ export const pinsStyles = {
     }),
   ]),
 
+  said: style([
+    resetStyles.box,
+    layered({
+      position: 'absolute',
+      width: '1px',
+      height: '1px',
+      overflow: 'hidden',
+      clipPath: 'inset(50%)',
+      whiteSpace: 'nowrap',
+    }),
+  ]),
+
   dropArea: style([
     resetStyles.box,
     layered({

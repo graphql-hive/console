@@ -189,7 +189,12 @@ export function EntityList<Item extends EntityListItem>({
             <div className={styles.footer}>
               <span className={styles.footerText}>{count}</span>
               {loadMore ? (
-                <Button size="sm" disabled={loadMore.disabled} onClick={loadMore.onClick}>
+                <Button
+                  size="sm"
+                  disabled={loadMore.disabled}
+                  focusableWhenDisabled
+                  onClick={loadMore.onClick}
+                >
                   {loadMore.label}
                 </Button>
               ) : null}

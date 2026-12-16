@@ -10,7 +10,7 @@ import {
   Toggle,
   type LinkAction,
 } from '@graphql-hive/honeycomb-primitives';
-import { formatToken } from '../../../keyboard/format';
+import { formatToken, spokenCombo } from '../../../keyboard/format';
 import { isApplePlatform } from '../../../keyboard/platform';
 import { SHORTCUTS } from '../../../keyboard/shortcuts';
 import { useShortcut } from '../../../keyboard/use-shortcut';
@@ -453,6 +453,13 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
             value={query}
             onChange={setQuery}
             label={labels.editorLabel}
+            description={
+              composing
+                ? `${labels.editorLeave} ${labels.editorFindField(
+                    spokenCombo(SHORTCUTS['document.find-field'].combo, mac, keyLabels),
+                  )}`
+                : labels.editorLeave
+            }
             extensions={extensions}
           />
         </div>

@@ -29,7 +29,13 @@ export function ChannelTest({
   const sending = state === 'sending';
   return (
     <div className={styles.test}>
-      <Button size="sm" variant="secondary" disabled={disabled || sending} onClick={onTest}>
+      <Button
+        size="sm"
+        variant="secondary"
+        disabled={disabled || sending}
+        focusableWhenDisabled
+        onClick={onTest}
+      >
         {sending ? labels.sending : labels.test}
       </Button>
       {result && (state === 'delivered' || state === 'failed') ? (

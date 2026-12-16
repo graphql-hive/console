@@ -22,6 +22,14 @@ export type SdlLabels = {
   loading: string;
   /** Names the schema text for assistive technology. */
   viewer: string;
+  /** Read after that name: the keys that work in the text. */
+  keysHelp: string;
+  /** Said when Enter selects the line. */
+  selected: string;
+  /** Said after a line that Space opens a card for. */
+  hasDetails: string;
+  /** Said for a line with no text. */
+  blankLine: string;
 };
 
 export const defaultSdlLabels: SdlLabels = {
@@ -41,4 +49,9 @@ export const defaultSdlLabels: SdlLabels = {
   empty: 'No composed schema yet',
   loading: 'Loading schema…',
   viewer: 'Schema',
+  keysHelp:
+    'Up and Down move by line. Enter selects the line. Left and Right move through the type names on it, and Enter on a name goes to its definition. Space shows details for the line.',
+  selected: 'Selected',
+  hasDetails: 'Has details, press Space',
+  blankLine: 'Blank',
 };

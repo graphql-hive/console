@@ -58,6 +58,16 @@ describe('SdlDiff', () => {
     expect(gutter(container)).toEqual(['1', '2−', '2+', '3']);
   });
 
+  it('says added and removed in words on each changed line, for a screen reader', () => {
+    const { container } = setup();
+    const note = (selector: string) =>
+      findAll(container, `.cm-line${selector}`).map(line => line.getAttribute('data-sdl-note'));
+
+    expect(note('.cm-sdl-removed')).toEqual(['Removed']);
+    expect(note('.cm-sdl-added')).toEqual(['Added']);
+    expect(note(':not(.cm-sdl-added):not(.cm-sdl-removed)')).toEqual([null, null]);
+  });
+
   it('colors both sides', () => {
     const { container } = setup();
 

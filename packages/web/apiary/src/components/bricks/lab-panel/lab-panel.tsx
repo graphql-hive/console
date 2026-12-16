@@ -28,7 +28,7 @@ export const LabPanel = ({ view = 'classic', labels: own }: LabPanelProps) => {
   const instanceAttr = useInstanceAttr();
 
   return (
-    <Pane {...instanceAttr} surface="raised">
+    <Pane {...instanceAttr} surface="raised" label={labels.region}>
       <PaneHead className={labPanelStyles.head}>
         <SegmentedControl
           size="sm"

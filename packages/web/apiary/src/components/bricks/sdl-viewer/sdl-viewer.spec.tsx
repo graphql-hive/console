@@ -509,6 +509,7 @@ describe('SdlViewer', () => {
         dom: shown.dom,
         side: 'after',
         coordinate: 'User.id',
+        byKey: false,
       });
       shown.destroy?.();
       expect(card).toBeNull();

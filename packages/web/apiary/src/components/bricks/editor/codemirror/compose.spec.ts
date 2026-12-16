@@ -52,6 +52,8 @@ describe('composeExtension', () => {
     expect(onToggle).toHaveBeenCalledWith({ rootOperation: 'query', path: ['product', 'brand'] });
     // The caret goes to the brace that closes the selection, inside the operation.
     expect(view.state.selection.main.head).toBe(query.indexOf('  }') + 2);
+    // And the editor has the focus, so the arrow keys work straight after a click.
+    expect(view.hasFocus).toBe(true);
 
     view.destroy();
   });

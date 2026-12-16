@@ -5,6 +5,7 @@ import { edge } from '../../../styles/edge';
 import { focusRing } from '../../../styles/focus';
 import { layered } from '../../../styles/layered';
 import { transition } from '../../../styles/motion';
+import { targetArea } from '../../../styles/target';
 import { resetStyles } from '../../../styles/reset.css';
 
 export const searchFieldStyles = {
@@ -74,6 +75,7 @@ export const searchFieldStyles = {
     resetStyles.box,
     layered({
       ...focusRing,
+      ...targetArea,
       ...transition('color'),
       display: 'flex',
       flex: 'none',
@@ -81,6 +83,7 @@ export const searchFieldStyles = {
       cursor: 'pointer',
       selectors: {
         ...focusRing.selectors,
+        ...targetArea.selectors,
         '&:hover': { color: vars.text.primary },
       },
     }),

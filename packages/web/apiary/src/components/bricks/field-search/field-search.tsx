@@ -1,7 +1,10 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { Button, MenuSectionHead, Popover, SearchField } from '@graphql-hive/honeycomb-primitives';
+import { isApplePlatform } from '../../../keyboard/platform';
+import { useShortcut } from '../../../keyboard/use-shortcut';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
+import { INSTANCE_ATTR } from '../../../state/instance-id';
 import { Scoped } from '../../primitives/scoped/scoped';
 import {
   composeSearch,
@@ -44,6 +47,15 @@ export const FieldSearch = ({ labels: own }: FieldSearchProps = {}) => {
   const [term, setTerm] = useState('');
   const [active, setActive] = useState(0);
   const listId = useId();
+  const here = useRef<HTMLSpanElement>(null);
+  // Where focus goes when the popover closes, when that is not its button.
+  const returnTo = useRef<HTMLElement | null>(null);
+
+  useShortcut('document.find-field', () => {
+    returnTo.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setOpen(true);
+  });
 
   const found = useMemo(
     () => (schema && open ? composeSearch({ query, schema, cursor, term }) : NONE),
@@ -64,6 +76,10 @@ export const FieldSearch = ({ labels: own }: FieldSearchProps = {}) => {
 
   const choose = (row: Row | undefined) => {
     if (!row) return;
+    // The field is found or added in the editor, so that is where to carry on.
+    returnTo.current =
+      here.current?.closest(`[${INSTANCE_ATTR}]`)?.querySelector<HTMLElement>('.cm-content') ??
+      null;
     if (row.kind === 'picked') revealAt(row.match.pos);
     else toggleField(row.match.target);
     close();
@@ -122,53 +138,62 @@ export const FieldSearch = ({ labels: own }: FieldSearchProps = {}) => {
   }
 
   return (
-    <Popover
-      label={labels.find}
-      open={open}
-      onOpenChange={next => (next ? setOpen(true) : close())}
-      trigger={
-        <Button
-          iconOnly
-          variant="secondary"
-          size="sm"
-          icon="magnifying-glass"
-          label={labels.find}
-        />
-      }
-    >
-      <Scoped className={styles.panel}>
-        <SearchField
-          variant="inset"
-          label={labels.find}
-          clearLabel={labels.clear}
-          placeholder={labels.find}
-          role="combobox"
-          aria-expanded={rows.length > 0}
-          aria-controls={rows.length > 0 ? listId : undefined}
-          aria-activedescendant={rows.length > 0 ? `${listId}-${current}` : undefined}
-          aria-autocomplete="list"
-          // eslint-disable-next-line jsx-a11y/no-autofocus
-          autoFocus
-          value={term}
-          onValueChange={next => {
-            setTerm(next);
-            setActive(0);
-          }}
-          onKeyDown={event => {
-            if (event.key === 'ArrowDown') {
-              event.preventDefault();
-              setActive(Math.min(current + 1, rows.length - 1));
-            } else if (event.key === 'ArrowUp') {
-              event.preventDefault();
-              setActive(Math.max(current - 1, 0));
-            } else if (event.key === 'Enter') {
-              event.preventDefault();
-              choose(rows[current]);
-            }
-          }}
-        />
-        <div className={styles.results}>{body}</div>
-      </Scoped>
-    </Popover>
+    <>
+      <span ref={here} hidden />
+      <Popover
+        label={labels.find}
+        open={open}
+        onOpenChange={next => (next ? setOpen(true) : close())}
+        finalFocus={() => {
+          const target = returnTo.current;
+          returnTo.current = null;
+          return target?.isConnected ? target : true;
+        }}
+        trigger={
+          <Button
+            iconOnly
+            variant="secondary"
+            size="sm"
+            icon="magnifying-glass"
+            label={labels.find}
+            aria-keyshortcuts={isApplePlatform() ? 'Meta+Shift+F' : 'Control+Shift+F'}
+          />
+        }
+      >
+        <Scoped className={styles.panel}>
+          <SearchField
+            variant="inset"
+            label={labels.find}
+            clearLabel={labels.clear}
+            placeholder={labels.find}
+            role="combobox"
+            aria-expanded={rows.length > 0}
+            aria-controls={rows.length > 0 ? listId : undefined}
+            aria-activedescendant={rows.length > 0 ? `${listId}-${current}` : undefined}
+            aria-autocomplete="list"
+            // eslint-disable-next-line jsx-a11y/no-autofocus
+            autoFocus
+            value={term}
+            onValueChange={next => {
+              setTerm(next);
+              setActive(0);
+            }}
+            onKeyDown={event => {
+              if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                setActive(Math.min(current + 1, rows.length - 1));
+              } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                setActive(Math.max(current - 1, 0));
+              } else if (event.key === 'Enter') {
+                event.preventDefault();
+                choose(rows[current]);
+              }
+            }}
+          />
+          <div className={styles.results}>{body}</div>
+        </Scoped>
+      </Popover>
+    </>
   );
 };

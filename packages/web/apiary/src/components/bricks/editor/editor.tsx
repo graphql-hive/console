@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import type { GraphQLSchema } from 'graphql';
 import type { Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
@@ -45,6 +45,8 @@ export type EditorProps = {
   lineNumbers?: boolean;
   /** Names the editor for assistive technology. */
   label?: string;
+  /** Read after the name: how to use the editor by keyboard, such as how to leave it. */
+  description?: string;
   /** Strings for this placement, over the provider's. */
   labels?: Partial<EditorLabels>;
 };
@@ -66,17 +68,21 @@ export const Editor = ({
   plain = false,
   lineNumbers = false,
   label,
+  description,
   labels: own,
 }: EditorProps) => {
   const labels = useLabels('editor', own);
+  const descriptionId = useId();
+  const described = description !== undefined;
   const allExtensions = useMemo(
     () => [
       editorLabels.of(labels),
       plain ? (lineNumbers ? plainNumbered : plainSetup) : [],
       label === undefined ? [] : EditorView.contentAttributes.of({ 'aria-label': label }),
+      described ? EditorView.contentAttributes.of({ 'aria-describedby': descriptionId }) : [],
       extensions ?? [],
     ],
-    [labels, plain, lineNumbers, label, extensions],
+    [labels, plain, lineNumbers, label, described, descriptionId, extensions],
   );
   const containerRef = useCodemirror({
     value,
@@ -89,11 +95,18 @@ export const Editor = ({
   });
 
   return (
-    <div
-      {...scope}
-      ref={containerRef}
-      className={editorStyles.container({ frame })}
-      style={height !== undefined ? { height } : undefined}
-    />
+    <>
+      <div
+        {...scope}
+        ref={containerRef}
+        className={editorStyles.container({ frame })}
+        style={height !== undefined ? { height } : undefined}
+      />
+      {described ? (
+        <span id={descriptionId} hidden>
+          {description}
+        </span>
+      ) : null}
+    </>
   );
 };
