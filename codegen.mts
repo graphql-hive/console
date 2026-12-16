@@ -128,6 +128,8 @@ const config: CodegenConfig = {
           SchemaCheck: '../world/history#CheckNode',
           SuccessfulSchemaCheck: '../world/history#CheckNode',
           FailedSchemaCheck: '../world/history#CheckNode',
+          SchemaProposal: '../world/history#ProposalNode',
+          SchemaProposalReview: '../world/history#ReviewNode',
         },
       },
     },

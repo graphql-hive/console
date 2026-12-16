@@ -1,4 +1,4 @@
-import type { Check, Contract, Publish } from '../types';
+import type { Check, Contract, Proposal, Publish } from '../types';
 
 const loyalty = /* GraphQL */ `
   extend schema @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key"])
@@ -214,3 +214,193 @@ export const storefrontBaseSchema = `directive @cost(value: Int!) on FIELD_DEFIN
 
 scalar URL
 `;
+
+/** Production's proposals, newest first: one at every stage, and one that does not compose. */
+export const storefrontProposals: Proposal[] = [
+  {
+    title: 'Add pronouns and last seen to User',
+    description:
+      'Clients want to show how a person likes to be addressed, and support wants to see when someone was last active. This adds two optional fields to User. Nothing is removed.',
+    stage: 'OPEN',
+    by: 'nadia',
+    created: { days: 3 },
+    updated: { hours: 2 },
+    checks: [
+      {
+        ago: { hours: 2 },
+        by: 'nadia',
+        commit: '98fe12e',
+        service: 'users',
+        change: [
+          [
+            '    legacyId: String\n',
+            '    legacyId: String\n    pronouns: String\n    lastSeenAt: String\n',
+          ],
+        ],
+      },
+    ],
+    reviews: [
+      {
+        ago: { days: 2 },
+        by: 'kai',
+        coordinate: 'User.pronouns',
+        service: 'users',
+        body: 'Should this be nullable? Older clients send no pronouns and we would rather return null than an empty string.',
+        replies: [
+          { ago: { days: 2 }, by: 'nadia', body: 'Agreed, nullable. I will update the proposal.' },
+        ],
+      },
+      {
+        ago: { days: 1 },
+        by: 'tomas',
+        coordinate: 'User.pronouns',
+        service: 'users',
+        body: 'Is this a free-text field or an enum?',
+        replies: [{ ago: { days: 1 }, by: 'nadia', body: 'Free text. People write their own.' }],
+      },
+    ],
+  },
+  {
+    title: 'Resolve Order.total in billing',
+    description:
+      'Billing prints the order total on every invoice and asks orders for it each time. This lets billing resolve Order.total itself.',
+    stage: 'OPEN',
+    by: 'tomas',
+    created: { days: 4 },
+    updated: { days: 1 },
+    checks: [
+      {
+        ago: { days: 1 },
+        by: 'tomas',
+        commit: 'b7c20d4',
+        service: 'billing',
+        change: [['    invoice: Invoice\n', '    invoice: Invoice\n    total: Money!\n']],
+      },
+    ],
+    reviews: [
+      {
+        ago: { days: 1 },
+        by: 'mira',
+        body: 'billing can only add Order.total if orders marks it @shareable. Until then this does not compose.',
+      },
+    ],
+  },
+  {
+    title: 'Remove User.fullName',
+    description:
+      'fullName has been deprecated in favour of displayName since the spring. This takes it out.',
+    stage: 'OPEN',
+    by: 'mira',
+    created: { days: 6 },
+    updated: { days: 5 },
+    checks: [
+      {
+        ago: { days: 5 },
+        by: 'mira',
+        commit: '5e07a31',
+        service: 'users',
+        change: [
+          [
+            '    "First and last name in one string."\n    fullName: String! @deprecated(reason: "Use displayName")\n',
+            '',
+          ],
+        ],
+      },
+    ],
+    reviews: [
+      {
+        ago: { days: 5 },
+        by: 'kai',
+        coordinate: 'User.fullName',
+        service: 'users',
+        body: 'The product page still selects this. Can we keep it deprecated for one more release before removing it?',
+      },
+    ],
+  },
+  {
+    title: 'Cursor pagination for product reviews',
+    description:
+      'Product.reviews returns a plain list, so a product with thousands of reviews cannot be paged. This adds a connection beside it.',
+    stage: 'DRAFT',
+    by: 'nadia',
+    created: { days: 1 },
+    checks: [
+      {
+        ago: { days: 1 },
+        by: 'nadia',
+        commit: '2d6f0c9',
+        service: 'reviews',
+        change: [
+          [
+            '    reviewCount: Int! @tag(name: "public")\n',
+            '    reviewCount: Int! @tag(name: "public")\n    reviewPage(first: Int, after: ID): ReviewConnection!\n',
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Loyalty points on Product',
+    description: 'Shows how many points buying a product earns, for the new rewards programme.',
+    stage: 'APPROVED',
+    by: 'kim',
+    created: { weeks: 1 },
+    updated: { days: 2 },
+    checks: [
+      {
+        ago: { days: 3 },
+        by: 'kim',
+        commit: 'a3c7d10',
+        service: 'products',
+        change: [
+          [
+            '    brand: Brand! @tag(name: "public")\n',
+            '    brand: Brand! @tag(name: "public")\n    "Points a customer earns by buying one."\n    loyaltyPoints: Int!\n',
+          ],
+        ],
+      },
+    ],
+    reviews: [
+      {
+        ago: { days: 2 },
+        by: 'sam',
+        body: 'Looks good. Ship it with the next products release.',
+        moved: 'APPROVED',
+      },
+    ],
+  },
+  {
+    title: 'Brand on Product',
+    description: 'Adds the brand that makes a product, so the store can filter and link by it.',
+    stage: 'IMPLEMENTED',
+    by: 'tomas',
+    created: { weeks: 2 },
+    updated: { days: 6, hours: 5 },
+    reviews: [{ ago: { weeks: 1 }, by: 'nadia', moved: 'APPROVED' }],
+  },
+  {
+    title: 'Remove the legacy cart id',
+    description: 'PlaceOrderInput.legacyCartId is from the old checkout. Nothing should send it.',
+    stage: 'CLOSED',
+    by: 'mira',
+    created: { weeks: 3 },
+    updated: { weeks: 2 },
+    checks: [
+      {
+        ago: { weeks: 3 },
+        by: 'mira',
+        commit: '7e19b42',
+        service: 'orders',
+        change: [['    legacyCartId: String\n', '']],
+      },
+    ],
+    reviews: [
+      {
+        ago: { weeks: 2 },
+        by: 'alex',
+        body: 'The partner portal still sends it. Closing until they have moved.',
+        moved: 'CLOSED',
+      },
+    ],
+  },
+];

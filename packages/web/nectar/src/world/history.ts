@@ -10,7 +10,18 @@ import type { Change } from '@graphql-inspector/core';
 import { diffSchema } from '@graphql-inspector/core/diff/schema';
 import { idOf } from './ids';
 import { compose, type Composed } from './schemas/compose';
-import type { Check, Duration, Edit, Operation, PolicyFinding, Publish, Schema } from './types';
+import type {
+  Check,
+  Duration,
+  Edit,
+  Operation,
+  PolicyFinding,
+  Proposal,
+  ProposalStage,
+  Publish,
+  Review,
+  Schema,
+} from './types';
 import type { TargetNode } from './world';
 
 /** One change between two schemas, as the API's own diff finds it, with who would notice. */
@@ -50,6 +61,19 @@ export type CheckNode = {
   unapproved: readonly ChangeNode[];
   policy: readonly PolicyFinding[];
 };
+
+/** A proposal as it stands now: its stage and reviews change as people act on it. */
+export type ProposalNode = {
+  id: string;
+  target: TargetNode;
+  data: Proposal;
+  stage: ProposalStage;
+  updated: Duration;
+  reviews: ReviewNode[];
+};
+
+export type ReviewNode = { id: string; proposal: ProposalNode; data: Review; replies: ReplyNode[] };
+export type ReplyNode = { id: string; ago: Duration; by: string; body: string };
 
 const where = (target: TargetNode) =>
   `${target.project.organization.data.slug}/${target.project.data.slug}/${target.data.slug}`;
@@ -169,7 +193,51 @@ const lazy = <Key extends string, Value>(object: object, key: Key, make: () => V
   });
 };
 
-export type History = { versions: readonly VersionNode[]; checks: readonly CheckNode[] };
+export type History = {
+  versions: readonly VersionNode[];
+  checks: readonly CheckNode[];
+  /** The checks that ran for a proposal, newest first. */
+  checksOf(proposal: ProposalNode): readonly CheckNode[];
+};
+
+const proposals = new WeakMap<TargetNode, ProposalNode[]>();
+
+/** A target's proposals, newest first. */
+export function proposalsOf(target: TargetNode): ProposalNode[] {
+  let held = proposals.get(target);
+  if (!held) {
+    held = (target.data.proposals ?? []).map((data, index, all): ProposalNode => {
+      const proposal: ProposalNode = {
+        id: idOf('proposal', target.id, String(all.length - index)),
+        target,
+        data,
+        stage: data.stage,
+        updated: data.updated ?? data.created,
+        reviews: [],
+      };
+      proposal.reviews = (data.reviews ?? []).map((review, at) => ({
+        id: idOf('review', proposal.id, String(at)),
+        proposal,
+        data: review,
+        replies: (review.replies ?? []).map((reply, under) => ({
+          id: idOf('reply', proposal.id, String(at), String(under)),
+          ...reply,
+        })),
+      }));
+      return proposal;
+    });
+    proposals.set(target, held);
+  }
+  return held;
+}
+
+const publishesOf = (target: TargetNode): readonly Publish[] =>
+  target.data.history ??
+  (target.data.published && target.project.data.schema
+    ? [{ ago: target.data.published, by: 'github-actions', commit: idOf(target.id).slice(0, 7) }]
+    : []);
+
+const schemaNow = (target: TargetNode) => target.data.schema ?? target.project.data.schema;
 
 const histories = new WeakMap<TargetNode, History>();
 
@@ -184,14 +252,10 @@ export function historyOf(target: TargetNode): History {
     return held;
   }
   const project = target.project.data;
-  const publishes: readonly Publish[] =
-    target.data.history ??
-    (target.data.published && project.schema
-      ? [{ ago: target.data.published, by: 'github-actions', commit: idOf(target.id).slice(0, 7) }]
-      : []);
+  const publishes = publishesOf(target);
 
   const versions: VersionNode[] = [];
-  let current = project.schema;
+  let current = schemaNow(target);
   for (const [index, publish] of publishes.entries()) {
     if (!current) {
       break;
@@ -221,16 +285,16 @@ export function historyOf(target: TargetNode): History {
   }
 
   const latestValid = () => versions.find(version => version.composed.sdl);
-  const checks = (target.data.checks ?? []).map((check, index, all): CheckNode => {
+  const checkOf = (check: Check, key: string): CheckNode => {
     const node = {
-      id: idOf('check', target.id, check.commit, String(all.length - index)),
+      id: idOf('check', target.id, check.commit, key),
       target,
       check,
       policy: check.policy ?? [],
     } as CheckNode;
     lazy(node, 'against', latestValid);
     lazy(node, 'schema', () => {
-      const base = node.against?.schema ?? project.schema ?? { sdl: '' };
+      const base = node.against?.schema ?? schemaNow(target) ?? { sdl: '' };
       return check.change ? edit(target, base, check.service, check.change) : base;
     });
     lazy(node, 'composed', () => compose(project.type, node.schema));
@@ -252,9 +316,97 @@ export function historyOf(target: TargetNode): History {
         : 'SuccessfulSchemaCheck',
     );
     return node;
-  });
+  };
+  const checks = (target.data.checks ?? []).map((check, index, all) =>
+    checkOf(check, String(all.length - index)),
+  );
+  const proposed = new Map<ProposalNode, CheckNode[]>();
 
-  const history = { versions, checks };
+  const history: History = {
+    versions,
+    checks,
+    checksOf(proposal) {
+      let held = proposed.get(proposal);
+      if (!held) {
+        // Once a proposal is in the schema its edits have nothing left to change.
+        const written = proposal.stage === 'IMPLEMENTED' ? [] : (proposal.data.checks ?? []);
+        held = written.map((check, index, all) =>
+          checkOf(check, `${proposal.id}/${all.length - index}`),
+        );
+        proposed.set(proposal, held);
+      }
+      return held;
+    },
+  };
   histories.set(target, history);
   return history;
+}
+
+export type Published = { version: VersionNode; implemented: readonly ProposalNode[] };
+
+/**
+ * Publishes an SDL to a target, as the CLI does: a new version on top, valid or not. An approved
+ * proposal whose change this is becomes implemented.
+ */
+export function publish(
+  target: TargetNode,
+  input: { sdl: string; service?: string; by: string; commit: string },
+): Published {
+  const standing = schemaNow(target);
+  const type = target.project.data.type;
+  const old =
+    standing &&
+    ('sdl' in standing
+      ? standing.sdl
+      : standing.services.find(one => one.name === input.service)?.sdl);
+  const next: Schema =
+    type === 'SINGLE'
+      ? { sdl: input.sdl }
+      : {
+          services: [
+            ...(standing && 'services' in standing ? standing.services : []).filter(
+              one => one.name !== input.service,
+            ),
+            { name: input.service ?? '', sdl: input.sdl },
+          ],
+        };
+  const composes = compose(type, next).sdl != null;
+  const about = { ago: {}, by: input.by, commit: input.commit, service: input.service };
+  const entry: Publish =
+    old == null
+      ? { ...about, added: true }
+      : old === input.sdl
+        ? about
+        : composes
+          ? { ...about, was: [[input.sdl, old]] }
+          : { ...about, broke: [[old, input.sdl]] };
+
+  // What the proposals ask for has to be read before the schema under them moves.
+  const asked = proposalsOf(target)
+    .filter(proposal => proposal.stage === 'APPROVED')
+    .filter(proposal =>
+      historyOf(target)
+        .checksOf(proposal)
+        .some(
+          check =>
+            check.check.service === input.service &&
+            ('sdl' in check.schema
+              ? check.schema.sdl
+              : check.schema.services.find(one => one.name === input.service)?.sdl) === input.sdl,
+        ),
+    );
+
+  target.data = {
+    ...target.data,
+    published: {},
+    history: [entry, ...publishesOf(target)],
+    schema: composes ? next : standing,
+  };
+  histories.delete(target);
+  const implemented = composes ? asked : [];
+  for (const proposal of implemented) {
+    proposal.stage = 'IMPLEMENTED';
+    proposal.updated = {};
+  }
+  return { version: historyOf(target).versions[0]!, implemented };
 }

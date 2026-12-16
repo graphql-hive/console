@@ -15,6 +15,7 @@ import {
   storefrontContracts,
   storefrontDevelopmentHistory,
   storefrontHistory,
+  storefrontProposals,
 } from '../schemas/storefront-history';
 import type { Duration, Organization, Project, ProjectType, Target, Trend } from '../types';
 
@@ -101,6 +102,7 @@ export const acme: Organization = {
               history: storefrontHistory,
               checks: storefrontChecks,
               contracts: storefrontContracts,
+              proposals: storefrontProposals,
             }
           : target.slug === 'development'
             ? { ...target, history: storefrontDevelopmentHistory }

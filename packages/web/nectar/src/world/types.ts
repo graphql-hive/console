@@ -78,6 +78,36 @@ export type Check = {
   policy?: readonly PolicyFinding[];
 };
 
+/** A comment on a proposal, or on one coordinate of it, with the replies under it. */
+export type Review = {
+  ago: Duration;
+  /** A `Person.key`. */
+  by: string;
+  body?: string;
+  /** What it is about, such as `User.pronouns`, in which service. Left out for the whole proposal. */
+  coordinate?: string;
+  service?: string;
+  /** The reviewer moved the proposal to this stage with the review. */
+  moved?: ProposalStage;
+  replies?: readonly { ago: Duration; by: string; body: string }[];
+};
+
+export type ProposalStage = 'DRAFT' | 'OPEN' | 'APPROVED' | 'IMPLEMENTED' | 'CLOSED';
+
+/** A change to a target's schema put up for discussion before anyone builds it. */
+export type Proposal = {
+  title: string;
+  description: string;
+  stage: ProposalStage;
+  /** A `Person.key`. */
+  by: string;
+  created: Duration;
+  updated?: Duration;
+  /** A check for each service it changes, newest first. An implemented proposal's are left out. */
+  checks?: readonly Check[];
+  reviews?: readonly Review[];
+};
+
 /** A graph cut from the target's own by the tags on its fields. */
 export type Contract = {
   name: string;
@@ -100,6 +130,9 @@ export type Target = {
   /** Its schema checks, newest first. */
   checks?: readonly Check[];
   contracts?: readonly Contract[];
+  proposals?: readonly Proposal[];
+  /** The target's own schema, once something was published to it that its project's does not have. */
+  schema?: Schema;
 };
 
 /** How a project's requests have been moving over the last weeks. */

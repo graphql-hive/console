@@ -1,5 +1,6 @@
 import type { Resolvers } from '../__generated__/types';
 import { connection } from '../answer/connection';
+import { targetBy } from '../answer/find';
 import { idOf } from '../world/ids';
 import { ago } from '../world/time';
 import type { Plan } from '../world/types';
@@ -45,21 +46,7 @@ export const organizationResolvers: Resolvers = {
         null
       );
     },
-    target: (_, { reference }, { world }) => {
-      if (reference.byId != null) {
-        return world.target({ id: reference.byId }) ?? null;
-      }
-      const selector = reference.bySelector;
-      const organization = world.organization({ slug: selector?.organizationSlug ?? '' });
-      const project =
-        organization &&
-        world.projectsOf(organization).find(found => found.data.slug === selector?.projectSlug);
-      return (
-        (project &&
-          world.targetsOf(project).find(target => target.data.slug === selector?.targetSlug)) ??
-        null
-      );
-    },
+    target: (_, { reference }, { world }) => targetBy(world, reference) ?? null,
     targets: (_, { selector }, { world }) => {
       const organization = world.organization({ slug: selector.organizationSlug });
       const project =

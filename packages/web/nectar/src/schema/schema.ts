@@ -5,11 +5,13 @@ import type { Context } from '../answer/context';
 import { answerByDefault, isPlaceholder } from '../answer/placeholder';
 import { organizationResolvers } from '../resolvers/organization';
 import { projectResolvers } from '../resolvers/project';
+import { proposalResolvers } from '../resolvers/proposals';
 import { schemaHistoryResolvers } from '../resolvers/schema-history';
 
 const resolvers: readonly Resolvers[] = [
   organizationResolvers,
   projectResolvers,
+  proposalResolvers,
   schemaHistoryResolvers,
 ];
 
