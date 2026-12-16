@@ -1,4 +1,8 @@
 import { admin, billing, releaseManager, schemaReviewer, viewer } from '../roles';
+import { inventoryClients, inventoryOperations, inventorySdl } from '../schemas/inventory';
+import { searchClients, searchOperations, searchServices } from '../schemas/search';
+import { smallSchema } from '../schemas/small';
+import { storefrontClients, storefrontOperations, storefrontServices } from '../schemas/storefront';
 import type { Duration, Organization, Project, ProjectType, Target, Trend } from '../types';
 
 const published: Record<string, Duration> = {
@@ -31,6 +35,12 @@ const project = (
   targets: targets(targetSlugs),
 });
 
+/** A project the tour passes by, with a short schema about one thing. */
+const small = (about: Project, thing: string, fields: readonly string[]): Project => ({
+  ...about,
+  ...smallSchema(about.type, thing, fields),
+});
+
 const storefront = project('storefront-api', 'FEDERATION', { weeks: 86 }, 1_200_000, 'up', 18, [
   ...environments,
   'preview',
@@ -55,39 +65,108 @@ export const acme: Organization = {
   projects: [
     {
       ...storefront,
+      schema: { services: storefrontServices },
+      operations: storefrontOperations,
+      clients: storefrontClients,
       targets: storefront.targets.map(target =>
         target.slug === 'production'
           ? { ...target, contracts: ['public-api', 'partner-api'] }
           : target,
       ),
     },
-    project('checkout-gateway', 'FEDERATION', { weeks: 112 }, 3_400_000, 'up', 41),
-    project('checkout', 'SINGLE', { weeks: 104 }, 884_000, 'steady', 6),
+    small(project('checkout-gateway', 'FEDERATION', { weeks: 112 }, 3_400_000, 'up', 41), 'cart', [
+      'items: Int!',
+      'total: Int!',
+      'currency: String!',
+    ]),
+    small(project('checkout', 'SINGLE', { weeks: 104 }, 884_000, 'steady', 6), 'checkoutSession', [
+      'status: String!',
+      'expiresAt: String!',
+    ]),
     { slug: 'identity', type: 'SINGLE', created: { days: 3 }, targets: [] },
-    project('catalog', 'STITCHING', { weeks: 71 }, 240_000, 'down', 3, ['production', 'staging']),
-    project('mobile-gateway', 'FEDERATION', { weeks: 64 }, 96_300, 'up', 27, [
-      ...environments,
-      'preview',
-      'qa',
-      'canary',
-      'eu-west',
-      'us-east',
-      'load-test',
+    small(
+      project('catalog', 'STITCHING', { weeks: 71 }, 240_000, 'down', 3, ['production', 'staging']),
+      'collection',
+      ['name: String!', 'productCount: Int!'],
+    ),
+    small(
+      project('mobile-gateway', 'FEDERATION', { weeks: 64 }, 96_300, 'up', 27, [
+        ...environments,
+        'preview',
+        'qa',
+        'canary',
+        'eu-west',
+        'us-east',
+        'load-test',
+      ]),
+      'screen',
+      ['title: String!', 'layout: String!'],
+    ),
+    small(project('payments', 'SINGLE', { weeks: 58 }, 71_100, 'steady', 2), 'payment', [
+      'amount: Int!',
+      'currency: String!',
+      'status: String!',
     ]),
-    project('payments', 'SINGLE', { weeks: 58 }, 71_100, 'steady', 2),
-    project('search', 'STITCHING', { weeks: 49 }, 42_900, 'up', 4),
-    project('partner-api', 'FEDERATION', { weeks: 40 }, 18_400, 'down', 1),
-    project('notifications', 'SINGLE', { weeks: 37 }, 9_200, 'steady', 1, [
-      'production',
-      'staging',
+    {
+      ...project('search', 'STITCHING', { weeks: 49 }, 42_900, 'up', 4),
+      schema: { services: searchServices },
+      operations: searchOperations,
+      clients: searchClients,
+    },
+    small(project('partner-api', 'FEDERATION', { weeks: 40 }, 18_400, 'down', 1), 'partner', [
+      'name: String!',
+      'tier: String!',
     ]),
-    project('inventory', 'SINGLE', { weeks: 33 }, 5_100, 'steady', 0),
-    project('billing', 'SINGLE', { weeks: 30 }, 2_500, 'down', 1, ['production', 'staging']),
-    project('loyalty', 'SINGLE', { weeks: 22 }, 1_900, 'up', 2, ['production']),
-    project('reviews', 'FEDERATION', { weeks: 19 }, 1_100, 'steady', 3, ['production', 'staging']),
-    project('shipping', 'SINGLE', { weeks: 15 }, 860, 'down', 0, ['production', 'staging']),
-    project('recommendations', 'FEDERATION', { weeks: 9 }, 412, 'up', 5),
-    project('internal-tools', 'STITCHING', { weeks: 6 }, 96, 'steady', 0, ['production']),
-    project('sandbox', 'FEDERATION', { days: 9 }, 0, 'steady', 0, ['development']),
+    small(
+      project('notifications', 'SINGLE', { weeks: 37 }, 9_200, 'steady', 1, [
+        'production',
+        'staging',
+      ]),
+      'notification',
+      ['channel: String!', 'sentAt: String', 'read: Boolean!'],
+    ),
+    {
+      ...project('inventory', 'SINGLE', { weeks: 33 }, 5_100, 'steady', 0),
+      schema: { sdl: inventorySdl },
+      operations: inventoryOperations,
+      clients: inventoryClients,
+    },
+    small(
+      project('billing', 'SINGLE', { weeks: 30 }, 2_500, 'down', 1, ['production', 'staging']),
+      'invoice',
+      ['total: Int!', 'dueAt: String!', 'paid: Boolean!'],
+    ),
+    small(
+      project('loyalty', 'SINGLE', { weeks: 22 }, 1_900, 'up', 2, ['production']),
+      'loyaltyAccount',
+      ['points: Int!', 'tier: String!'],
+    ),
+    small(
+      project('reviews', 'FEDERATION', { weeks: 19 }, 1_100, 'steady', 3, [
+        'production',
+        'staging',
+      ]),
+      'review',
+      ['rating: Int!', 'body: String!'],
+    ),
+    small(
+      project('shipping', 'SINGLE', { weeks: 15 }, 860, 'down', 0, ['production', 'staging']),
+      'parcel',
+      ['carrier: String!', 'trackingCode: String!', 'delivered: Boolean!'],
+    ),
+    small(project('recommendations', 'FEDERATION', { weeks: 9 }, 412, 'up', 5), 'recommendation', [
+      'upc: ID!',
+      'score: Float!',
+    ]),
+    small(
+      project('internal-tools', 'STITCHING', { weeks: 6 }, 96, 'steady', 0, ['production']),
+      'featureFlag',
+      ['name: String!', 'enabled: Boolean!'],
+    ),
+    small(
+      project('sandbox', 'FEDERATION', { days: 9 }, 0, 'steady', 0, ['development']),
+      'example',
+      ['name: String!'],
+    ),
   ],
 };

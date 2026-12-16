@@ -92,6 +92,10 @@ passing as resolvers are added.
   `createWorld` throws on a name that is not there.
 - **No dates are written.** A moment is a duration before now (`created: { weeks: 86 }`), turned
   into a date when it is answered.
+- **A project's schema, operations and clients** are in `world/schemas/`: the storefront in full
+  (five subgraphs), inventory as a monolith, search as two stitched services, and a short generated
+  one for every other project. `schemas.spec.ts` composes each the way its project type does and
+  checks that every operation is valid against the result.
 - **No usage numbers are written.** A project has a weekly request total and a trend (`traffic`).
   `world/usage.ts` spreads that over the hours of any period, with the same noise for the same hour
   on every load, so a total, its chart and a later look at the same days agree.

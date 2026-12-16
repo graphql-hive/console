@@ -22,6 +22,7 @@
     "@graphql-typed-document-node/core": "catalog:"
   },
   "devDependencies": {
+    "@theguild/federation-composition": "catalog:",
     "graphql": "catalog:",
     "vitest": "catalog:"
   },

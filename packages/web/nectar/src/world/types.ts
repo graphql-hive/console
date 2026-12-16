@@ -45,6 +45,18 @@ export type Traffic = {
 
 export type ProjectType = 'FEDERATION' | 'SINGLE' | 'STITCHING';
 
+/** One of the schemas a federation or stitching project is put together from. */
+export type Service = { name: string; sdl: string };
+
+/** A project's schema: one SDL for a monolith, a service each for the parts of the others. */
+export type Schema = { sdl: string } | { services: readonly Service[] };
+
+/** A named operation the project's clients send. */
+export type Operation = { name: string; document: string };
+
+/** An app that sends operations, with the versions in use, newest first. */
+export type Client = { name: string; versions: readonly string[] };
+
 export type Project = {
   slug: string;
   type: ProjectType;
@@ -54,6 +66,10 @@ export type Project = {
   /** Schema versions published in a usual week. */
   publishes?: number;
   targets: readonly Target[];
+  /** What its targets have published. Left out for a project nothing was published to. */
+  schema?: Schema;
+  operations?: readonly Operation[];
+  clients?: readonly Client[];
 };
 
 export type Plan = 'HOBBY' | 'PRO' | 'ENTERPRISE';
