@@ -1047,6 +1047,10 @@ export class SchemaManager {
     schemaCheckId: string;
     comment: string | null | undefined;
     author?: string | null;
+    /** Whether the returned check includes its SDLs. Defaults to true. */
+    withSDL?: boolean;
+    /** Whether the returned check includes its schema changes. Defaults to true. */
+    withChanges?: boolean;
   }) {
     this.logger.debug('Manually approve failed schema check (args=%o)', args);
 
@@ -1156,6 +1160,8 @@ export class SchemaManager {
       userId: viewer?.id ?? null,
       comment: args.comment,
       author: args.author ?? null,
+      withSDL: args.withSDL,
+      withChanges: args.withChanges,
     });
 
     if (!schemaCheck) {
