@@ -92,6 +92,10 @@ export default defineConfig({
           name: 'honeycomb',
           include: ['packages/web/{honeycomb,honeycomb-primitives}/src/**/*.spec.tsx'],
           environment: 'jsdom',
+          setupFiles: [
+            new URL('./packages/web/honeycomb/src/testing/jsdom-setup.ts', import.meta.url)
+              .pathname,
+          ],
         },
       },
       {

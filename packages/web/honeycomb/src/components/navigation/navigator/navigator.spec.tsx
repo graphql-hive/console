@@ -4,18 +4,6 @@ import { memberships, projectsOf } from '../../../fixtures/places';
 import { ContextButton } from '../context-button/context-button';
 import { Navigator } from './navigator';
 
-Element.prototype.scrollIntoView = () => undefined;
-// Base UI's scroll area asks for these once a ResizeObserver exists.
-Element.prototype.getAnimations = () => [];
-vi.stubGlobal(
-  'ResizeObserver',
-  class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  },
-);
-
 const noop = () => undefined;
 const projects = projectsOf.acme ?? [];
 const storefront = projects.findIndex(project => project.name === 'storefront-api');

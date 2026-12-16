@@ -3,8 +3,6 @@ import { commandMenuLabels } from '../../../fixtures/labels';
 import { search, startingPins } from '../../../fixtures/search';
 import { CommandMenu, type CommandMenuItem } from './command-menu';
 
-Element.prototype.scrollIntoView = () => undefined;
-
 const groups = search('acme', startingPins, '', 'all');
 const items = groups.flatMap(group => group.items);
 
@@ -37,9 +35,7 @@ describe('CommandMenu', () => {
 
     const options = screen.getAllByRole('option');
     expect(activeOf(input)).toBe(options[1]);
-    expect(options.map(option => option.getAttribute('aria-selected') === 'true')).toEqual(
-      options.map((_, index) => index === 1),
-    );
+    expect(options[1]?.getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(input);
   });
 

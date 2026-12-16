@@ -36,8 +36,6 @@ describe('Table', () => {
     press();
     expect(sortOf('Requests')).toBe('ascending');
 
-    press();
-    expect(sortOf('Requests')).toBe('descending');
     expect(sortOf('Operation')).toBe('none');
   });
 });

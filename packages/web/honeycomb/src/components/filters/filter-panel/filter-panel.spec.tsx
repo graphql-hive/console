@@ -4,8 +4,6 @@ import { clientOptions, subgraphOptions } from '../../../fixtures/filters';
 import { clearLabel } from '../../../fixtures/labels';
 import { FilterPanel } from './filter-panel';
 
-Element.prototype.scrollIntoView = () => undefined;
-
 function Clients() {
   const [value, setValue] = useState<string[]>([]);
   return (

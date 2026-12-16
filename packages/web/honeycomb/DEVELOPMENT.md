@@ -73,7 +73,7 @@ src/
   foundations/              previews of the tokens, and the styles previews share
   screens/<area>/<page>/    whole pages, as previews only (see "Screens")
   flows/                    tasks done from start to finish
-  testing/                  helpers for the browser specs
+  testing/                  helpers and setup for the specs
 figma/pull-icons.js         exports the icons from the Figma file
 ```
 
