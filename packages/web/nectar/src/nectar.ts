@@ -1,0 +1,166 @@
+import {
+  executeSync,
+  getOperationAST,
+  GraphQLError,
+  parse,
+  validate,
+  type DocumentNode,
+  type ExecutionResult,
+} from 'graphql';
+import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
+import type { Context } from './answer/context';
+import { delay, type Network } from './answer/network';
+import { answerByDefault } from './answer/placeholder';
+import { apiSchema } from './schema/schema';
+import { demoWorld } from './world/index';
+import { startOfMinute } from './world/time';
+import { createWorld, type WorldInput } from './world/world';
+
+export type NectarOptions = {
+  /** The moment every date is counted back from. The real clock unless a spec or a screenshot fixes it. */
+  now?: Date;
+  /** The organizations and people to answer from. The demo world unless a spec brings its own. */
+  world?: WorldInput;
+  /** How long `request` takes. `instant` unless a preview wants to show loading. */
+  network?: Network;
+  /** The dice for `realistic` and `slow` waits. `Math.random` unless a spec loads them. */
+  random?: () => number;
+};
+
+export type Variables = Record<string, unknown>;
+export type Answer<Data = Record<string, unknown>> = ExecutionResult<Data>;
+/** An operation as text, as a parsed document, or as a typed document, which types the answer too. */
+export type Operation<Data, Vars> = string | TypedDocumentNode<Data, Vars>;
+
+type Ask = <Data = Record<string, unknown>, Vars = Variables>(
+  document: Operation<Data, Vars>,
+  variables?: Vars,
+) => Answer<Data>;
+
+export type Nectar = {
+  /** Answers a query, straight away. */
+  query: Ask;
+  /** Answers a mutation, then tells whoever subscribed that answers may have changed. */
+  mutate: Ask;
+  /**
+   * Answers a query or a mutation the way a server would: later, after the wait the `network`
+   * option sets. The answer is made when the wait is over. `offline` rejects; `stalled` never settles.
+   */
+  request<Data = Record<string, unknown>, Vars = Variables>(
+    document: Operation<Data, Vars>,
+    variables?: Vars,
+  ): Promise<Answer<Data>>;
+  /** Calls back after each mutation. Returns the way to stop. */
+  subscribe(listener: () => void): () => void;
+  /** The fields answered with a placeholder so far, as `Type.field`, sorted. */
+  placeholders(): string[];
+  /** The moment every date in an answer is counted back from. */
+  now: Date;
+};
+
+const parsed = new Map<string, DocumentNode>();
+const checked = new WeakMap<DocumentNode, readonly GraphQLError[]>();
+
+function read(document: string | DocumentNode): DocumentNode {
+  if (typeof document !== 'string') {
+    return document;
+  }
+  let node = parsed.get(document);
+  if (!node) {
+    node = parse(document);
+    parsed.set(document, node);
+  }
+  return node;
+}
+
+const refuse = <Data>(message: string): Answer<Data> => ({ errors: [new GraphQLError(message)] });
+
+export function createNectar(options: NectarOptions = {}): Nectar {
+  const schema = apiSchema();
+  const now = startOfMinute(options.now ?? new Date());
+  const context: Context = {
+    world: createWorld(options.world ?? demoWorld),
+    now,
+    placeholders: new Set(),
+  };
+  const listeners = new Set<() => void>();
+  const network = options.network ?? 'instant';
+  const random = options.random ?? Math.random;
+
+  function answer<Data>(
+    kind: 'query' | 'mutation',
+    source: string | DocumentNode,
+    variables?: unknown,
+  ): Answer<Data> {
+    let document: DocumentNode;
+    try {
+      document = read(source);
+    } catch (error) {
+      return { errors: [error as GraphQLError] };
+    }
+    let errors = checked.get(document);
+    if (!errors) {
+      errors = validate(schema, document);
+      checked.set(document, errors);
+    }
+    if (errors.length > 0) {
+      return { errors };
+    }
+    const operation = getOperationAST(document);
+    if (operation?.operation !== kind) {
+      return refuse(
+        `Nectar was asked to run a ${operation?.operation ?? 'document with several operations'} as a ${kind}.`,
+      );
+    }
+    return executeSync({
+      schema,
+      document,
+      variableValues: variables as Variables | undefined,
+      contextValue: context,
+      fieldResolver: answerByDefault,
+    }) as Answer<Data>;
+  }
+
+  function mutate<Data>(document: string | DocumentNode, variables?: unknown): Answer<Data> {
+    const result = answer<Data>('mutation', document, variables);
+    for (const listener of listeners) {
+      listener();
+    }
+    return result;
+  }
+
+  return {
+    query: (document, variables) => answer('query', document, variables),
+    mutate,
+    request<Data>(source: string | DocumentNode, variables?: unknown) {
+      return new Promise<Answer<Data>>((resolve, reject) => {
+        let document: DocumentNode;
+        try {
+          document = read(source);
+        } catch (error) {
+          resolve({ errors: [error as GraphQLError] });
+          return;
+        }
+        const wait = delay(network, document, random);
+        if (wait === Infinity) {
+          return;
+        }
+        setTimeout(() => {
+          if (network === 'offline') {
+            reject(new TypeError('Failed to fetch'));
+          } else if (getOperationAST(document)?.operation === 'mutation') {
+            resolve(mutate<Data>(document, variables));
+          } else {
+            resolve(answer<Data>('query', document, variables));
+          }
+        }, wait);
+      });
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    placeholders: () => [...context.placeholders].sort(),
+    now,
+  };
+}

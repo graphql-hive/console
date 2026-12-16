@@ -1,0 +1,166 @@
+import { idOf } from './ids';
+import type { Member, Organization, Person, Project, Role, Target, Viewer } from './types';
+
+export type OrganizationNode = { id: string; data: Organization };
+export type RoleNode = { id: string; data: Role; organization: OrganizationNode };
+export type MemberNode = {
+  id: string;
+  data: Member;
+  organization: OrganizationNode;
+  person: Person;
+  role: RoleNode;
+};
+export type ProjectNode = { id: string; data: Project; organization: OrganizationNode };
+export type TargetNode = { id: string; data: Target; project: ProjectNode };
+
+/** The organizations as written, with ids and the ways to find each thing in them. */
+export type World = {
+  viewer: Person;
+  /** The organizations the viewer is a member of, in the order written. */
+  organizations: readonly OrganizationNode[];
+  organization(reference: { slug: string } | { id: string }): OrganizationNode | undefined;
+  project(reference: { id: string }): ProjectNode | undefined;
+  target(reference: { id: string }): TargetNode | undefined;
+  projectsOf(organization: OrganizationNode): readonly ProjectNode[];
+  targetsOf(project: ProjectNode): readonly TargetNode[];
+  membersOf(organization: OrganizationNode): readonly MemberNode[];
+  rolesOf(organization: OrganizationNode): readonly RoleNode[];
+};
+
+export type WorldInput = {
+  people: readonly Person[];
+  viewer: Viewer;
+  organizations: readonly Organization[];
+};
+
+const unique = (kind: string, names: readonly string[]) => {
+  const seen = new Set<string>();
+  for (const name of names) {
+    if (seen.has(name)) {
+      throw new Error(`Nectar world: ${kind} "${name}" is written twice.`);
+    }
+    seen.add(name);
+  }
+};
+
+export function createWorld(input: WorldInput): World {
+  const people = new Map(input.people.map(person => [person.key, person]));
+  const viewer = people.get(input.viewer.person);
+  if (!viewer) {
+    throw new Error(`Nectar world: the viewer "${input.viewer.person}" is not one of the people.`);
+  }
+  unique(
+    'organization',
+    input.organizations.map(organization => organization.slug),
+  );
+
+  const organizations: OrganizationNode[] = [];
+  const projects = new Map<OrganizationNode, ProjectNode[]>();
+  const targets = new Map<ProjectNode, TargetNode[]>();
+  const members = new Map<OrganizationNode, MemberNode[]>();
+  const roles = new Map<OrganizationNode, RoleNode[]>();
+  const byId = {
+    organization: new Map<string, OrganizationNode>(),
+    project: new Map<string, ProjectNode>(),
+    target: new Map<string, TargetNode>(),
+  };
+
+  for (const data of input.organizations) {
+    const organization: OrganizationNode = { id: idOf('organization', data.slug), data };
+    organizations.push(organization);
+    byId.organization.set(organization.id, organization);
+
+    unique(
+      `role in ${data.slug}`,
+      data.roles.map(role => role.name),
+    );
+    const organizationRoles = data.roles.map(
+      (role): RoleNode => ({ id: idOf('role', data.slug, role.name), data: role, organization }),
+    );
+    roles.set(organization, organizationRoles);
+
+    unique(
+      `member of ${data.slug}`,
+      data.members.map(member => member.person),
+    );
+    members.set(
+      organization,
+      data.members.map((member): MemberNode => {
+        const person = people.get(member.person);
+        const role = organizationRoles.find(node => node.data.name === member.role);
+        if (!person) {
+          throw new Error(
+            `Nectar world: ${data.slug} has a member "${member.person}" who is not one of the people.`,
+          );
+        }
+        if (!role) {
+          throw new Error(
+            `Nectar world: ${data.slug} gives ${member.person} the role "${member.role}", which it does not have.`,
+          );
+        }
+        return {
+          id: idOf('member', data.slug, member.person),
+          data: member,
+          organization,
+          person,
+          role,
+        };
+      }),
+    );
+    if (data.members.filter(member => member.owner).length !== 1) {
+      throw new Error(`Nectar world: ${data.slug} needs exactly one owner.`);
+    }
+
+    unique(
+      `project in ${data.slug}`,
+      data.projects.map(project => project.slug),
+    );
+    projects.set(
+      organization,
+      data.projects.map((projectData): ProjectNode => {
+        const project: ProjectNode = {
+          id: idOf('project', data.slug, projectData.slug),
+          data: projectData,
+          organization,
+        };
+        byId.project.set(project.id, project);
+        unique(
+          `target in ${data.slug}/${projectData.slug}`,
+          projectData.targets.map(target => target.slug),
+        );
+        targets.set(
+          project,
+          projectData.targets.map((targetData): TargetNode => {
+            const target: TargetNode = {
+              id: idOf('target', data.slug, projectData.slug, targetData.slug),
+              data: targetData,
+              project,
+            };
+            byId.target.set(target.id, target);
+            return target;
+          }),
+        );
+        return project;
+      }),
+    );
+  }
+
+  const membersOf = (organization: OrganizationNode) => members.get(organization) ?? [];
+
+  return {
+    viewer,
+    organizations: organizations.filter(organization =>
+      membersOf(organization).some(member => member.person === viewer),
+    ),
+    organization: reference =>
+      'id' in reference
+        ? byId.organization.get(reference.id)
+        : organizations.find(organization => organization.data.slug === reference.slug),
+    project: reference => byId.project.get(reference.id),
+    target: reference => byId.target.get(reference.id),
+    projectsOf: organization => projects.get(organization) ?? [],
+    targetsOf: project => targets.get(project) ?? [],
+    membersOf,
+    rolesOf: organization => roles.get(organization) ?? [],
+  };
+}

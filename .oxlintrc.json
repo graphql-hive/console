@@ -647,6 +647,48 @@
       }
     },
     {
+      "files": ["packages/web/nectar/**"],
+      "env": {
+        "browser": true
+      },
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "message": "Nectar answers GraphQL requests and has no UI. React belongs to the package that shows the answer."
+              },
+              {
+                "name": "react-dom",
+                "message": "Nectar answers GraphQL requests and has no UI. React belongs to the package that shows the answer."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@graphql-hive/design-tokens",
+                  "@graphql-hive/design-tokens/**",
+                  "@graphql-hive/honeycomb-primitives",
+                  "@graphql-hive/honeycomb-primitives/**",
+                  "@graphql-hive/apiary",
+                  "@graphql-hive/apiary/**",
+                  "@graphql-hive/honeycomb",
+                  "@graphql-hive/honeycomb/**"
+                ],
+                "message": "Nectar stands beside the design system packages. They may read it in previews; it never reads them."
+              },
+              {
+                "group": ["@hive/**", "@/**"],
+                "message": "Nectar runs in the browser on its own. It takes the API's schema from codegen, not from the services."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["packages/web/honeycomb/**", "packages/web/honeycomb-primitives/**"],
       "rules": {
         "jsx-a11y/heading-has-content": "off",

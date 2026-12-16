@@ -92,6 +92,40 @@ const config: CodegenConfig = {
         module: 'es2015',
       },
     },
+    // Nectar: the schema it answers in the browser, and the types its answers are held to.
+    './packages/web/nectar/src/__generated__/schema.graphql': {
+      plugins: ['schema-ast'],
+      config: { includeDirectives: true },
+    },
+    './packages/web/nectar/src/__generated__/types.ts': {
+      plugins: ['typescript', 'typescript-resolvers'],
+      config: {
+        useTypeImports: true,
+        enumsAsTypes: true,
+        scalars: {
+          ID: 'string',
+          DateTime: 'string',
+          DateTime64: 'string',
+          Date: 'string',
+          SafeInt: 'number',
+          JSON: 'unknown',
+          JSONObject: 'Record<string, unknown>',
+          JSONSchemaObject: 'Record<string, unknown>',
+        },
+        contextType: '../answer/context#Context',
+        // Nectar answers without waiting, so a resolver may not return a promise.
+        resolverTypeWrapperSignature: 'T',
+        defaultMapper: '../answer/parent#Parent<{T}>',
+        mappers: {
+          Organization: '../world/world#OrganizationNode',
+          Project: '../world/world#ProjectNode',
+          Target: '../world/world#TargetNode',
+          Member: '../world/world#MemberNode',
+          MemberRole: '../world/world#RoleNode',
+          User: '../world/types#Person',
+        },
+      },
+    },
     // CLI
     './packages/libraries/cli/src/gql/': {
       documents: ['./packages/libraries/cli/src/{commands,helpers}/**/*.ts'],

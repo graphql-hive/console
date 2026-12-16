@@ -1,0 +1,299 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { getOperationAST, parse } from 'graphql';
+import { createNectar } from './nectar';
+import { apiSchema } from './schema/schema';
+import { requiredVariables } from './testing/variables';
+
+const now = new Date('2026-11-17T09:30:45.000Z');
+
+describe('every operation the app sends', () => {
+  // Written by codegen (`pnpm graphql:generate`), which CI and the dev watcher both run.
+  const path = new URL('../../app/src/gql/persisted-documents.json', import.meta.url);
+
+  test('gets an answer without an error', () => {
+    expect(existsSync(path), 'run codegen to write the persisted documents').toBe(true);
+    const documents = Object.values(
+      JSON.parse(readFileSync(path, 'utf8')) as Record<string, string>,
+    );
+    const nectar = createNectar({ now });
+    const failed: string[] = [];
+    let answered = 0;
+
+    for (const text of documents) {
+      const document = parse(text);
+      const operation = getOperationAST(document);
+      if (!operation || operation.operation === 'subscription') {
+        continue;
+      }
+      const variables = requiredVariables(apiSchema(), document);
+      const answer =
+        operation.operation === 'query'
+          ? nectar.query(document, variables)
+          : nectar.mutate(document, variables);
+      answered++;
+      if (answer.errors?.length) {
+        failed.push(`${operation.name?.value}: ${answer.errors[0]?.message}`);
+      }
+    }
+
+    expect(failed).toEqual([]);
+    expect(answered).toBeGreaterThan(100);
+  });
+});
+
+describe('answers from the world', () => {
+  const organizations = /* GraphQL */ `
+    query {
+      me {
+        displayName
+      }
+      organizations {
+        total
+        nodes {
+          slug
+          plan
+          usageRetentionInDays
+          me {
+            isOwner
+            role {
+              name
+            }
+          }
+          projects {
+            edges {
+              node {
+                slug
+              }
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  test('the viewer sees the organizations they belong to, each with its own projects', () => {
+    const { data, errors } = createNectar({ now }).query<{
+      me: { displayName: string };
+      organizations: {
+        total: number;
+        nodes: Array<{
+          slug: string;
+          plan: string;
+          usageRetentionInDays: number;
+          me: { isOwner: boolean; role: { name: string } };
+          projects: { edges: Array<{ node: { slug: string } }> };
+        }>;
+      };
+    }>(organizations);
+
+    expect(errors).toBeUndefined();
+    expect(data?.me.displayName).toBe('Sam Rivera');
+    const [acme, labs] = data?.organizations.nodes ?? [];
+    expect(acme).toMatchObject({
+      slug: 'acme',
+      plan: 'PRO',
+      usageRetentionInDays: 90,
+      me: { isOwner: true, role: { name: 'Admin' } },
+    });
+    expect(acme?.projects.edges.length).toBeGreaterThan(12);
+    expect(labs).toMatchObject({
+      slug: 'acme-labs',
+      plan: 'HOBBY',
+      usageRetentionInDays: 7,
+      me: { isOwner: false },
+      projects: { edges: [] },
+    });
+  });
+
+  const target = /* GraphQL */ `
+    query ($selector: TargetSelectorInput!) {
+      target(reference: { bySelector: $selector }) {
+        id
+        slug
+        project {
+          slug
+          type
+          createdAt
+        }
+      }
+    }
+  `;
+  const selector = {
+    organizationSlug: 'acme',
+    projectSlug: 'storefront-api',
+    targetSlug: 'production',
+  };
+
+  test('a target is found by its slugs, with dates counted back from now and an id that never changes', () => {
+    type Data = { target: { id: string; project: { createdAt: string } } | null };
+    const first = createNectar({ now }).query<Data>(target, { selector });
+    const later = createNectar({ now: new Date('2026-11-18T09:30:00.000Z') }).query<Data>(target, {
+      selector,
+    });
+
+    expect(first.data?.target).toMatchObject({
+      slug: 'production',
+      project: {
+        slug: 'storefront-api',
+        type: 'FEDERATION',
+        createdAt: '2025-03-25T09:30:00.000Z',
+      },
+    });
+    expect(later.data?.target?.id).toBe(first.data?.target?.id);
+    expect(later.data?.target?.project.createdAt).toBe('2025-03-26T09:30:00.000Z');
+  });
+
+  test('a slug that is not in the world answers null, not a placeholder', () => {
+    const nectar = createNectar({ now });
+    const answer = nectar.query(target, { selector: { ...selector, targetSlug: 'nowhere' } });
+
+    expect(answer).toEqual({ data: { target: null } });
+    expect(nectar.placeholders()).toEqual([]);
+  });
+});
+
+describe('fields nobody has written an answer for', () => {
+  test('get a placeholder of the right type and are listed', () => {
+    const nectar = createNectar({ now });
+    const answer = nectar.query(/* GraphQL */ `
+      query {
+        organizationBySlug(organizationSlug: "acme") {
+          slug
+          monthlyOperationsLimit
+          getStarted {
+            creatingProject
+          }
+          supportTickets {
+            edges {
+              node {
+                id
+              }
+            }
+          }
+        }
+      }
+    `);
+
+    expect(answer).toEqual({
+      data: {
+        organizationBySlug: {
+          slug: 'acme',
+          monthlyOperationsLimit: 0,
+          getStarted: { creatingProject: false },
+          supportTickets: { edges: [] },
+        },
+      },
+    });
+    expect(nectar.placeholders()).toEqual([
+      'Organization.getStarted',
+      'Organization.monthlyOperationsLimit',
+      'Organization.supportTickets',
+      'OrganizationGetStarted.creatingProject',
+      'SupportTicketConnection.edges',
+    ]);
+  });
+});
+
+describe('what nectar refuses', () => {
+  test('a mutation sent as a query, so a change never goes unannounced', () => {
+    const nectar = createNectar({ now });
+    const heard = vi.fn();
+    nectar.subscribe(heard);
+    const document = /* GraphQL */ `
+      mutation {
+        deleteOrganization(selector: { organizationSlug: "acme" }) {
+          selector {
+            organizationSlug
+          }
+        }
+      }
+    `;
+
+    expect(nectar.query(document).errors?.[0]?.message).toMatch(/mutation as a query/);
+    expect(heard).not.toHaveBeenCalled();
+    expect(nectar.mutate(document).errors).toBeUndefined();
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('answering later, as a server does', () => {
+  const light = /* GraphQL */ `
+    query {
+      me {
+        displayName
+      }
+    }
+  `;
+  const heavy = /* GraphQL */ `
+    query {
+      organizationBySlug(organizationSlug: "acme") {
+        projects {
+          edges {
+            node {
+              totalRequests(period: { from: "2026-11-10T00:00:00Z", to: "2026-11-17T00:00:00Z" })
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const settled = async (promise: Promise<unknown>, afterMs: number) => {
+    let state = 'waiting';
+    promise.then(
+      () => (state = 'answered'),
+      () => (state = 'failed'),
+    );
+    await vi.advanceTimersByTimeAsync(afterMs);
+    return state;
+  };
+
+  test('a usage query takes longer than a lookup, and slow takes four times as long', async () => {
+    const middle = () => 0.5;
+    const realistic = createNectar({ now, network: 'realistic', random: middle });
+    const slow = createNectar({ now, network: 'slow', random: middle });
+
+    expect(await settled(realistic.request(light), 164)).toBe('waiting');
+    expect(await settled(realistic.request(light), 165)).toBe('answered');
+    expect(await settled(realistic.request(heavy), 949)).toBe('waiting');
+    expect(await settled(realistic.request(heavy), 950)).toBe('answered');
+    expect(await settled(slow.request(light), 659)).toBe('waiting');
+    expect(await settled(slow.request(light), 660)).toBe('answered');
+  });
+
+  test('stalled never answers and offline fails like a dropped connection', async () => {
+    const stalled = createNectar({ now, network: 'stalled' }).request(light);
+    const offline = createNectar({ now, network: 'offline' }).request(light);
+    offline.catch(() => {});
+
+    expect(await settled(stalled, 600_000)).toBe('waiting');
+    await expect(offline).rejects.toThrow('Failed to fetch');
+  });
+
+  test('a mutation is announced when its answer arrives, not when it is sent', async () => {
+    const nectar = createNectar({ now, network: 'realistic', random: () => 0.5 });
+    const heard = vi.fn();
+    nectar.subscribe(heard);
+    const sent = nectar.request(/* GraphQL */ `
+      mutation {
+        deleteOrganization(selector: { organizationSlug: "acme" }) {
+          selector {
+            organizationSlug
+          }
+        }
+      }
+    `);
+
+    expect(await settled(sent, 449)).toBe('waiting');
+    expect(heard).not.toHaveBeenCalled();
+    expect(await settled(sent, 1)).toBe('answered');
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+});

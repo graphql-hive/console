@@ -1,0 +1,114 @@
+# Developing `@graphql-hive/nectar`
+
+Nectar stands in for the GraphQL API, in the browser. It holds the API's real schema and one demo
+world, and answers the same queries and mutations the API does, without a network.
+
+It is there for two things:
+
+- **Foundry previews now.** Honeycomb's and Apiary's previews ask nectar for their data, so every
+  screen shows the same organizations, projects and numbers.
+- **The demo app later.** The redesigned console runs unchanged with nectar answering in place of
+  the API.
+
+The console itself uses the real API in development. It does not read nectar.
+
+```
+design-tokens  ->  honeycomb-primitives  ->  apiary  ->  honeycomb
+                                              |             |
+                                              +-- nectar ---+     previews and specs only
+```
+
+Nectar has no React and imports none of the packages above. Lint holds both directions.
+
+## Commands
+
+```sh
+# from the repo root
+pnpm --filter @graphql-hive/nectar typecheck
+pnpm exec vitest run packages/web/nectar
+```
+
+## Using it
+
+```ts
+import { createNectar } from '@graphql-hive/nectar'
+
+const nectar = createNectar()
+const { data, errors } = nectar.query(document, variables)
+nectar.mutate(document, variables)
+const stop = nectar.subscribe(() => {
+  /* a mutation ran: ask again */
+})
+```
+
+`query` and `mutate` answer straight away, not as a promise. Specs, screenshot runs and small
+previews use them. `query` refuses a mutation, so a change is never made without subscribers hearing
+of it.
+
+`request` takes either kind and answers later, as a server does. Screens and the demo app use it, so
+their loading states are real. How long it takes is the `network` option:
+
+| `network`   | `request` answers                                                             |
+| ----------- | ----------------------------------------------------------------------------- |
+| `instant`   | on the next tick (the default)                                                |
+| `realistic` | after a random wait: short for a lookup, longer for a list, longest for usage |
+| `slow`      | the same, four times longer                                                   |
+| `stalled`   | never, so a screen stays loading                                              |
+| `offline`   | with a rejected promise, as a dropped connection does                         |
+
+The waits are picked to feel like a hosted API. They are not measured from one.
+
+`createNectar({ now })` fixes the clock. Only specs and screenshot runs do that; everywhere else
+dates are counted back from the real now.
+
+## How an answer is made
+
+1. **The schema** is the API's, written by the root `codegen.mts` into `src/__generated__/`
+   (gitignored) together with the resolver types. Do not edit or commit those files. The dev watcher
+   and CI write them. Do not run `pnpm graphql:generate` by hand to refresh them: it can overwrite
+   hand-written resolver files in the API.
+2. **A field with a resolver** in `src/resolvers/` is answered from the world.
+3. **Any other field** gets a placeholder of the right type: `0`, `false`, an empty list, or the
+   field's own name in brackets, such as `[Project.buildUrl]`. A nullable error is `null`. So every
+   valid operation gets an answer, and a missing one is easy to see.
+
+`nectar.placeholders()` lists the fields answered with a placeholder so far, as `Type.field`. Use it
+to see what a screen still needs.
+
+`src/nectar.spec.ts` runs every operation today's app sends and fails if one errors. It must keep
+passing as resolvers are added.
+
+## The world
+
+`src/world/` is the demo data, written by hand.
+
+- **One object per organization** in `world/orgs/`, nested the way the product is. `world/index.ts`
+  lists the organizations and names the viewer.
+- **No ids are written.** `createWorld` gives each thing an id made from where it is, so it is the
+  same on every load. Things point at each other by name (a member's `person` and `role`), and
+  `createWorld` throws on a name that is not there.
+- **No dates are written.** A moment is a duration before now (`created: { weeks: 86 }`), turned
+  into a date when it is answered.
+- **Only resolvers read the world.** Nothing outside nectar imports it.
+
+Demo data names no real person, customer or Hive product.
+
+## Adding an answer
+
+1. Add what is missing to the world's types (`world/types.ts`) and to the organizations that should
+   have it.
+2. Write the resolver in `src/resolvers/`, typed by `Resolvers` from the generated types, and list
+   its file in `schema/schema.ts`.
+3. If the type is one the world holds as its own object, map it in `codegen.mts` (`mappers`), so its
+   resolvers get that object as their parent. Every other type takes any part of its fields, and
+   placeholders fill in the rest.
+4. Add a case to a spec when the answer has logic that can break. Reading a field off the world does
+   not need one.
+
+A resolver returns its value, never a promise. The generated types hold it to that.
+
+## What nectar does not do
+
+- **Signing in.** The API's sign-in is not GraphQL. Nectar is always signed in as the world's viewer
+  and never answers "unauthenticated".
+- **Subscriptions.**
