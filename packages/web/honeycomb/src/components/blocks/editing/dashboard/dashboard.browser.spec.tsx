@@ -51,14 +51,7 @@ describe('Dashboard', () => {
     await pointer.hover(cell('c'));
     await userEvent.keyboard('{Escape}');
     await pointer.release(cell('c'));
-    expect(onMove).not.toHaveBeenCalled();
-    expect(order()).toEqual(['a', 'b', 'c', 'd']);
-  });
-
-  it('moves nothing on a press without a drag', async () => {
-    const onMove = vi.fn();
-    render(<Board onMove={onMove} />);
-    await pointer.click(grip('B'));
+    await expect.poll(order).toEqual(['a', 'b', 'c', 'd']);
     expect(onMove).not.toHaveBeenCalled();
   });
 

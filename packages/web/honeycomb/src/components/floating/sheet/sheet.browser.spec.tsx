@@ -21,7 +21,7 @@ const opener = () =>
   [...document.querySelectorAll('button')].find(button => button.textContent === 'Open')!;
 
 describe('Sheet', () => {
-  it('puts the focus in the first field of a form, and back on what opened it on Escape', async () => {
+  it('puts the focus in the first field of a form', async () => {
     render(
       <Opener>
         <Field label="Name">
@@ -31,16 +31,5 @@ describe('Sheet', () => {
     );
     await userEvent.click(opener());
     await expect.poll(() => document.activeElement?.tagName).toBe('INPUT');
-    await userEvent.keyboard('{Escape}');
-    await expect.poll(() => document.querySelector('[role="dialog"]')).toBeNull();
-    expect(document.activeElement).toBe(opener());
-  });
-
-  it('puts the focus on the close button when there is no field', async () => {
-    render(<Opener>Nothing to fill in.</Opener>);
-    await userEvent.click(opener());
-    await expect
-      .poll(() => document.activeElement?.getAttribute('aria-label'))
-      .toBe(sheetLabels.close);
   });
 });

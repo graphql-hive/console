@@ -38,25 +38,18 @@ function Finder() {
 }
 
 const focused = () => document.activeElement;
-const settled = () => new Promise(resolve => setTimeout(resolve, 300));
+const inSearch = () => focused()?.getAttribute('placeholder');
 
-test('the keyboard goes from the search into the list, on to the next step, and back out', async () => {
+test('the keyboard goes from the search into the list and on to the next step', async () => {
   render(<Finder />);
-  const trigger = document.querySelector('button')!;
-  trigger.focus();
+  document.querySelector('button')!.focus();
   await userEvent.keyboard('{Enter}');
-  await settled();
-  expect(focused()?.getAttribute('placeholder')).toBe('Find');
+  await expect.poll(inSearch).toBe('Find');
 
   await userEvent.keyboard('{ArrowDown}');
-  expect(focused()?.getAttribute('role')).toBe('listbox');
+  await expect.poll(() => focused()?.getAttribute('role')).toBe('listbox');
 
   await userEvent.keyboard('{ArrowRight}');
-  await settled();
-  expect(document.querySelector('[role=option]')?.textContent).toBe('production');
-  expect(focused()?.getAttribute('placeholder')).toBe('Find');
-
-  await userEvent.keyboard('{Escape}');
-  await settled();
-  expect(focused()).toBe(trigger);
+  await expect.poll(() => document.querySelector('[role=option]')?.textContent).toBe('production');
+  await expect.poll(inSearch).toBe('Find');
 });

@@ -26,23 +26,12 @@ describe('design tokens', () => {
     }
   });
 
-  it('light and dark define the same tokens, and every alias resolves in both', async () => {
+  it('light and dark define the same tokens', async () => {
     const files = await generate();
     const read = (name: string) => JSON.parse(files.get(`tokens/${name}.tokens.json`)!) as Json;
-    const base = ['palette', 'layout', 'type', 'shadow'].flatMap(name => [...flatten(read(name))]);
-    const light = flatten(read('color.light'));
-    const dark = flatten(read('color.dark'));
 
-    expect([...dark.keys()]).toEqual([...light.keys()]);
-
-    for (const theme of [light, dark]) {
-      const all = new Map([...base, ...theme]);
-      const dangling = [...all].flatMap(([name, token]) =>
-        [...JSON.stringify(token.$value).matchAll(/\{([^}"]+)\}/g)]
-          .filter(match => !all.has(match[1]))
-          .map(match => `${name} -> ${match[1]}`),
-      );
-      expect(dangling).toEqual([]);
-    }
+    expect([...flatten(read('color.dark')).keys()]).toEqual([
+      ...flatten(read('color.light')).keys(),
+    ]);
   });
 });

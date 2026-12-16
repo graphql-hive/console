@@ -6,6 +6,23 @@ We are using Vitest.
 
 Simply run `pnpm test` to run all the tests locally.
 
+### Component specs in `packages/web/honeycomb` and `packages/web/apiary`
+
+Pick the lightest kind that can see the behavior:
+
+| File name            | Runs in        | Use it for                                             |
+| -------------------- | -------------- | ------------------------------------------------------ |
+| `*.spec.ts`          | Node or jsdom  | Logic with no rendering: parsing, math, a store        |
+| `*.spec.tsx`         | jsdom          | Keyboard handling, focus, roles and names, hooks       |
+| `*.browser.spec.tsx` | A real browser | Layout, hover, pointer drags, computed styles, workers |
+
+`pnpm test` runs the first two. The browser specs run with `pnpm test:browser`
+(`pnpm exec playwright install chromium firefox webkit` once), and on a pull request in the
+`test / browser` check.
+
+Test our own code. A spec that only shows a library doing its job, such as a dialog returning focus
+when it closes, is not needed.
+
 ## Integration Tests
 
 We are using Vitest to test the following concerns:

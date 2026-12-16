@@ -32,8 +32,12 @@ const mouse: BrowserCommand<[steps: MouseStep[], width: number]> = async (
   }
 };
 
-// Interaction specs run in real Chromium, Firefox and WebKit, where layout, hover, focus and
-// pointer events behave as they do for people. Local only for now: `pnpm test:browser`.
+// The specs where the engines differ: hover media queries, `:has()` and pointer events.
+const everyEngine = ['block', 'dashboard', 'pins'].map(name => `src/**/${name}.browser.spec.tsx`);
+
+// Interaction specs run in a real browser, where layout, hover, focus and pointer events behave as
+// they do for people: all of them in Chromium, and the ones above in Firefox and WebKit too.
+// `pnpm test:browser`, and the `test / browser` check on a pull request.
 export default defineConfig({
   plugins: [vanillaExtractPlugin()],
   // Found late through the primitives package otherwise, and the reload that follows fails a run.
@@ -50,7 +54,11 @@ export default defineConfig({
       provider: playwright(),
       commands: { mouse },
       viewport: { width: 1280, height: 800 },
-      instances: [{ browser: 'chromium' }, { browser: 'firefox' }, { browser: 'webkit' }],
+      instances: [
+        { browser: 'chromium' },
+        { browser: 'firefox', include: everyEngine },
+        { browser: 'webkit', include: everyEngine },
+      ],
     },
   },
 });

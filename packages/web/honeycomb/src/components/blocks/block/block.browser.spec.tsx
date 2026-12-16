@@ -62,15 +62,6 @@ async function widthsDuring(act: () => Promise<void>, ms = 900): Promise<number[
 }
 
 describe('Block menu pencil', () => {
-  it('shows while the block is hovered, and goes when the pointer leaves', async () => {
-    render(<Page />);
-    await expect.poll(width).toBe(0);
-    await pointer.hover(document.querySelector('section')!);
-    await expect.poll(width).toBe(shown());
-    await pointer.hover(button('Outside'));
-    await expect.poll(width, settled).toBe(0);
-  });
-
   it('shows when the keyboard reaches it', async () => {
     render(<Page />);
     button('Before').focus();
@@ -79,7 +70,7 @@ describe('Block menu pencil', () => {
     await expect.poll(width).toBe(shown());
   });
 
-  it('leaves without coming back when its menu is closed by a click elsewhere', async () => {
+  it('shows on hover, and leaves without coming back when its menu is closed by a click elsewhere', async () => {
     render(<Page />);
     await pointer.hover(document.querySelector('section')!);
     await expect.poll(width).toBe(shown());

@@ -31,7 +31,12 @@ and honeycomb builds on Apiary, so the primitives can't sit in honeycomb without
 pnpm foundry:honeycomb
 pnpm --filter @graphql-hive/honeycomb typecheck
 pnpm exec vitest run packages/web/honeycomb
+# specs that need a real browser (*.browser.spec.tsx); the test / browser check runs them too
+pnpm --filter @graphql-hive/honeycomb test:browser
 ```
+
+Every browser spec runs in Chromium. `vitest.browser.config.ts` lists the few that also run in
+Firefox and WebKit, where the engines differ: hover, `:has()` and pointer events.
 
 The app's foundry takes the default port and the Laboratory's takes 5174, so all three can run at
 once.

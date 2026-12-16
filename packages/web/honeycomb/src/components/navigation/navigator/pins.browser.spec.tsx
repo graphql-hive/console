@@ -5,7 +5,6 @@ import { pointer } from '../../../testing/pointer';
 import { render } from '../../../testing/render';
 import { ContextButton } from '../context-button/context-button';
 import { Navigator } from './navigator';
-import { pinsStyles } from './pins.css';
 
 const noop = () => undefined;
 
@@ -28,8 +27,6 @@ function Pins() {
   );
 }
 
-// A composed style is several class names.
-const gripSelector = `.${pinsStyles.grip.split(' ').join('.')}`;
 const pin = (id: string) => document.querySelector<HTMLElement>(`[data-pin="${id}"]`)!;
 const groupOf = (id: string) =>
   pin(id).closest('[role="group"]')?.getAttribute('aria-label') ?? undefined;
@@ -43,7 +40,7 @@ describe('Navigator pins', () => {
     const moving = 'storefront-api/production';
     expect(groupOf(moving)).not.toBe('On-call');
     await pointer.hover(pin(moving));
-    const grip = pin(moving).querySelector<HTMLElement>(gripSelector)!;
+    const grip = pin(moving).querySelector<HTMLElement>('[data-pin-grip]')!;
     await pointer.drag(grip, pin('alert:p95'), pin('insights:ios'));
     await expect.poll(() => groupOf(moving)).toBe('On-call');
   });

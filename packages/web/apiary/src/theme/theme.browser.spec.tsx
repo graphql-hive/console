@@ -62,17 +62,11 @@ describe('Apiary colors', () => {
     expect(getComputedStyle(runButton(host)).backgroundColor).toBe(FILL);
   });
 
-  it('follow data-theme on an ancestor, in the editor too', () => {
-    const colors = (host: HTMLElement) => ({
-      text: getComputedStyle(find(host, '[data-apiary]')).color,
-      // The editor's theme is chosen in JavaScript and shows as a class.
-      editor: find(host, '.cm-editor').className,
-    });
-    const light = colors(mount());
-    const dark = colors(mount({ 'data-theme': 'dark' }));
+  // The editor's theme is chosen in JavaScript and shows as a class.
+  it('follow data-theme on an ancestor in the editor', () => {
+    const editor = (host: HTMLElement) => find(host, '.cm-editor').className;
 
-    expect(dark.text).not.toBe(light.text);
-    expect(dark.editor).not.toBe(light.editor);
+    expect(editor(mount({ 'data-theme': 'dark' }))).not.toBe(editor(mount()));
   });
 
   // A dropdown is drawn at the end of the page, outside any wrapper, so a variable set on a

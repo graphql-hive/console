@@ -636,6 +636,7 @@ export function PinsView({
               {movable ? (
                 <span
                   className={pinsStyles.grip}
+                  data-pin-grip=""
                   onPointerDown={event =>
                     begin(event, { pin }, event.currentTarget.closest<HTMLElement>('[data-pin]'))
                   }

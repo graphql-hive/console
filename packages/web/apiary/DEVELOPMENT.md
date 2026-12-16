@@ -20,7 +20,7 @@ change to what a host sees updates both.
 pnpm --filter @graphql-hive/apiary foundry
 pnpm --filter @graphql-hive/apiary typecheck
 pnpm exec vitest run packages/web/apiary
-# specs that need a real browser (*.browser.spec.tsx), local only
+# specs that need a real browser (*.browser.spec.tsx); the test / browser check runs them too
 pnpm --filter @graphql-hive/apiary test:browser
 ```
 

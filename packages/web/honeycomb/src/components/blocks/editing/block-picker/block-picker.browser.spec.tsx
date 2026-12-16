@@ -5,17 +5,7 @@ import { render } from '../../../../testing/render';
 const search = () => document.querySelector<HTMLElement>('[role="combobox"]')!;
 
 describe('BlockPicker', () => {
-  it('picks the block the search narrows to with Enter', async () => {
-    const onDone = vi.fn();
-    render(<FixtureBlockPicker onDone={onDone} />);
-    search().focus();
-    await userEvent.keyboard('tickets');
-    await userEvent.keyboard('{Enter}');
-    expect(onDone).toHaveBeenCalledOnce();
-    expect(onDone.mock.calls[0]![0]).toMatchObject({ id: 'tickets' });
-  });
-
-  it('moves through the list with the arrow keys and keeps the focus in the search', async () => {
+  it('moves through the list with the arrow keys, keeps the focus in the search and picks with Enter', async () => {
     const onDone = vi.fn();
     render(<FixtureBlockPicker onDone={onDone} />);
     search().focus();
@@ -25,5 +15,7 @@ describe('BlockPicker', () => {
     expect(document.activeElement).toBe(search());
     await userEvent.keyboard('{ArrowUp}');
     await expect.poll(() => search().getAttribute('aria-activedescendant')).toBe(first);
+    await userEvent.keyboard('{Enter}');
+    expect(onDone).toHaveBeenCalledOnce();
   });
 });

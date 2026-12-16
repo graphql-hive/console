@@ -137,7 +137,7 @@ What this page says is checked by these specs, so a change that breaks a host fa
 # from the repo root
 pnpm exec vitest run packages/web/apiary
 pnpm --filter @graphql-hive/apiary typecheck
-# real browser, local only
+# real browser; the test / browser check runs it too
 pnpm --filter @graphql-hive/apiary test:browser
 ```
 

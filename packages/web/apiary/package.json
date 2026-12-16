@@ -15,7 +15,7 @@
   },
   "scripts": {
     "foundry": "foundry dev",
-    "test:browser": "vitest --config vitest.browser.config.ts",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
     "typecheck": "tsc --noEmit",
     "yoga": "tsx dev/yoga.ts"
   },
