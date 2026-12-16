@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CopyButton } from '@graphql-hive/honeycomb-primitives';
+import { inert } from '@graphql-hive/honeycomb-primitives/inert';
 import { useLabels } from '../../../labels/use-labels';
 import { scope } from '../../../theme/scope';
 import { Editor } from '../editor/editor';
@@ -145,7 +146,7 @@ export const SdlViewer = ({
     >
       <div className={frameStyles.body}>
         {/* Stays mounted under the overlays, so its state never goes stale. */}
-        <div {...(loading || isEmpty ? { inert: '' } : {})} className={frameStyles.editor}>
+        <div {...inert(loading || isEmpty)} className={frameStyles.editor}>
           <Editor value={text} readOnly label={labels.viewer} extensions={editorExtensions} />
         </div>
         {loading && (

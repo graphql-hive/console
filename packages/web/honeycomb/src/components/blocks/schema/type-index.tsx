@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { Count, Icon, Menu, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
+import { inert } from '@graphql-hive/honeycomb-primitives/inert';
 import { skeletonStyles } from '@graphql-hive/honeycomb-primitives/styles/skeleton.css';
 import { BlockMessage } from '../block-message/block-message';
 import { barStyles } from '../../data/bars/bar.css';
@@ -247,7 +248,11 @@ export function TypeIndex({
                   open={open}
                   onToggle={() => toggle(group.id)}
                 />
-                <div className={styles.fold} {...(open ? {} : { 'data-folded': '', inert: '' })}>
+                <div
+                  className={styles.fold}
+                  {...(open ? {} : { 'data-folded': '' })}
+                  {...inert(!open)}
+                >
                   <div className={styles.foldInner}>
                     <TypeIndexRows items={group.items} />
                   </div>

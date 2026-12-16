@@ -7,6 +7,7 @@ import {
   RowContent,
   SearchField,
 } from '@graphql-hive/honeycomb-primitives';
+import { inert } from '@graphql-hive/honeycomb-primitives/inert';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { Block, type BlockProps } from '../block/block';
 import { historyStyles as styles } from './history.css';
@@ -151,7 +152,8 @@ export function SubgraphPicker({
             </button>
             <div
               className={styles.fold}
-              {...(unchanged.open ? {} : { 'data-folded': '', inert: '' })}
+              {...(unchanged.open ? {} : { 'data-folded': '' })}
+              {...inert(!unchanged.open)}
             >
               <div className={styles.foldInner}>
                 <Scroller maxHeight={unchangedHeight} focusable={false}>

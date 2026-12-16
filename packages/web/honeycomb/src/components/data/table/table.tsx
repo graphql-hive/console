@@ -13,6 +13,7 @@ import {
   type MenuItems,
   type StatusProps,
 } from '@graphql-hive/honeycomb-primitives';
+import { inert } from '@graphql-hive/honeycomb-primitives/inert';
 import { skeletonStyles } from '@graphql-hive/honeycomb-primitives/styles/skeleton.css';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { BlockMessage, type BlockMessageProps } from '../../blocks/block-message/block-message';
@@ -478,7 +479,8 @@ function Row<Row>({
       <div
         role="presentation"
         className={tableStyles.fold}
-        {...(folded ? { 'data-folded': '', inert: '' } : {})}
+        {...(folded ? { 'data-folded': '' } : {})}
+        {...inert(folded)}
       >
         <div role="presentation" className={tableStyles.foldInner}>
           {cells}

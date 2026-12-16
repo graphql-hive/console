@@ -16,6 +16,7 @@ import {
   type IconName,
 } from '@graphql-hive/honeycomb-primitives';
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
+import { inert } from '@graphql-hive/honeycomb-primitives/inert';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { isPlainShortcut, useShortcut } from '../../../hooks/use-shortcut';
 import { SidebarItem, SidebarPageItem } from './sidebar-item';
@@ -217,7 +218,11 @@ function Entry({ entry, collapsed, footer }: EntryProps): ReactElement {
         </Tooltip>
       )}
       {hasPages ? (
-        <div className={sidebarStyles.pagesWrap} {...(open ? { 'data-open': '' } : { inert: '' })}>
+        <div
+          className={sidebarStyles.pagesWrap}
+          {...(open ? { 'data-open': '' } : {})}
+          {...inert(!open)}
+        >
           <div className={sidebarStyles.pagesClip}>
             <ul className={sidebarStyles.pages}>
               {pages.map(({ label: pageLabel, ...page }) => (
