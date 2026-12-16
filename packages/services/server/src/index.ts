@@ -22,6 +22,7 @@ import { createDefaultCredentialProvider } from '@hive/api/modules/cdn/providers
 import { IntegrationStateStore } from '@hive/api/modules/integrations/providers/integration-state-store';
 import { OIDCIntegrationConfig } from '@hive/api/modules/oidc-integrations/providers/oidc-integration-config';
 import { OIDCIntegrationStore } from '@hive/api/modules/oidc-integrations/providers/oidc-integration.store';
+import { LEGACY_SDL_PATH_PREFIX } from '@hive/api/modules/schema/lib/legacy-sdl-url';
 import { RedisRateLimiter } from '@hive/api/modules/shared/providers/redis-rate-limiter';
 import { TargetsByIdCache } from '@hive/api/modules/target/providers/targets-by-id-cache';
 import { TargetsBySlugCache } from '@hive/api/modules/target/providers/targets-by-slug-cache';
@@ -61,6 +62,7 @@ import { CorsError } from './cors-error';
 import { env } from './environment';
 import { graphqlHandler } from './graphql-handler';
 import { registerIntegrationRoutes } from './integration-routes';
+import { createLegacySdlEndpointPluginFromRegistry } from './legacy-sdl-endpoint';
 import { clickHouseElapsedDuration, clickHouseReadDuration } from './metrics';
 import { createBrokerFetch } from './oauth-fetch';
 import { createOtelAuthEndpoint } from './otel-auth-endpoint';
@@ -358,6 +360,7 @@ export async function main() {
       encryptionSecret: env.encryptionSecret,
       schemaDiffWorker: env.schemaDiffWorker,
       schemaExplorerCache: env.schemaExplorerCache,
+      sdlUrl: env.sdlUrl,
       schemaConfig: env.hiveServices.webApp
         ? {
             schemaPublishLink(input) {
@@ -675,6 +678,10 @@ export async function main() {
       env.clientIPHeaderName,
     );
     await server.register(scimPlugin, { prefix: '/scim/v2' });
+
+    await server.register(createLegacySdlEndpointPluginFromRegistry(registry.injector), {
+      prefix: LEGACY_SDL_PATH_PREFIX,
+    });
 
     if (auditLogApiConfig.isEnabled) {
       await server.register(

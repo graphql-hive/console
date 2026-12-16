@@ -47,8 +47,10 @@ import { proposalsModule } from './modules/proposals';
 import { SCHEMA_PROPOSALS_ENABLED } from './modules/proposals/providers/schema-proposals-enabled-token';
 import { savedFiltersModule } from './modules/saved-filters';
 import { schemaModule } from './modules/schema';
+import { LegacySdlUrlSigner } from './modules/schema/lib/legacy-sdl-url';
 import { ArtifactStorageWriter } from './modules/schema/providers/artifact-storage-writer';
 import { provideSchemaModuleConfig, SchemaModuleConfig } from './modules/schema/providers/config';
+import { LegacySdlReader } from './modules/schema/providers/legacy-sdl-reader';
 import {
   SCHEMA_SERVICE_CONFIG,
   SchemaServiceConfig,
@@ -127,6 +129,7 @@ export function createRegistry({
   schemaConfig,
   schemaDiffWorker,
   schemaExplorerCache,
+  sdlUrl,
   supportConfig,
   oidcIntegrationConfig,
   pubSub,
@@ -175,6 +178,10 @@ export function createRegistry({
   schemaConfig: SchemaModuleConfig;
   schemaDiffWorker: SchemaDiffWorkerConfig['config'];
   schemaExplorerCache: SchemaExplorerCacheConfig['config'];
+  sdlUrl: {
+    /** The URL the legacy SDL endpoint is reachable at, see `LegacySdlUrlSigner`. */
+    fallbackBaseUrl: string;
+  };
   supportConfig: SupportConfig | null;
   oidcIntegrationConfig: OIDCIntegrationConfig;
   pubSub: HivePubSub;
@@ -356,6 +363,12 @@ export function createRegistry({
       scope: Scope.Singleton,
       useValue: new Encryptor(encryptionSecret),
     },
+    {
+      provide: LegacySdlUrlSigner,
+      scope: Scope.Singleton,
+      useValue: new LegacySdlUrlSigner(encryptionSecret, sdlUrl.fallbackBaseUrl),
+    },
+    LegacySdlReader,
     provideSchemaModuleConfig(schemaConfig),
     {
       provide: SchemaDiffWorkerConfig,
