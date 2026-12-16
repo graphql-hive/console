@@ -92,6 +92,8 @@ export type ResponsePaneLabels = {
   closeFind: string;
   downloadJson: string;
   findInResponse: string;
+  /** Names the JSON view for assistive technology. */
+  jsonLabel: string;
 };
 
 export const defaultResponsePaneLabels: ResponsePaneLabels = {
@@ -182,4 +184,5 @@ export const defaultResponsePaneLabels: ResponsePaneLabels = {
   closeFind: 'Close find',
   downloadJson: 'Download JSON',
   findInResponse: 'Find in the response',
+  jsonLabel: 'Response as JSON',
 };

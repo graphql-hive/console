@@ -104,7 +104,9 @@ function TargetSetting({ target }: { target: CompositionTarget }): ReactElement 
         </Button>
       ) : null}
       {setting.disabledReason ? (
-        <Tooltip content={setting.disabledReason}>{button}</Tooltip>
+        <Tooltip content={setting.disabledReason} describes>
+          {button}
+        </Tooltip>
       ) : (
         button
       )}

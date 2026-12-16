@@ -55,7 +55,7 @@ export const RunResult = ({ autoRun = false, end, labels: own }: RunResultProps)
         toggle={document}
         onToggleChange={setDocument}
       />
-      <RunBlock label={response.label} code={response.code} language={response.language} />
+      <RunBlock label={response.label} code={response.code} language={response.language} announce />
       {run.errors > 0 && !run.running ? (
         <Status tone="danger">{labels.resultErrors(run.errors)}</Status>
       ) : null}

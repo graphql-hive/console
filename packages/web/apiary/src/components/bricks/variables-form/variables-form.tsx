@@ -268,7 +268,7 @@ const VariableNode = ({
           value: key,
           striped,
           title: (
-            <span className={styles.groupTitle} aria-label={name}>
+            <span className={styles.groupTitle}>
               <span className={`${styles.name} ${styles.nameFill}`}>{label}</span>
               <span className={styles.type}>{shape.typeLabel}</span>
             </span>
@@ -348,7 +348,8 @@ export const VariablesForm = ({ focus, labels: own }: VariablesFormProps) => {
     // After the popover has placed its own focus.
     const timer = setTimeout(() => {
       const field = container.current?.querySelector<HTMLElement>(
-        `:is(input, button, [role="switch"])[aria-label="${focus.name}"]`,
+        // Inputs are named by the way to them, which starts at `$name`.
+        `:is(input, button, [role="switch"])[aria-label="$${focus.name}"]`,
       );
       field?.focus();
       // A Select has nothing to type in, so it opens.

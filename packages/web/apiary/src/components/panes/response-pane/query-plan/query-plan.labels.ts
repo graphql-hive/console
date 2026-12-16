@@ -38,6 +38,10 @@ export type QueryPlanLabels = {
   sends: string;
   copyOperation: string;
   copiedOperation: string;
+  /** Names the JSON view for assistive technology. */
+  jsonLabel: string;
+  /** Names a fetch's operation for assistive technology. */
+  operationLabel: string;
 };
 
 export const defaultQueryPlanLabels: QueryPlanLabels = {
@@ -75,4 +79,6 @@ export const defaultQueryPlanLabels: QueryPlanLabels = {
   sends: 'Sends',
   copyOperation: 'Copy operation',
   copiedOperation: 'Copied the operation',
+  jsonLabel: 'Query plan as JSON',
+  operationLabel: 'Operation sent to the subgraph',
 };

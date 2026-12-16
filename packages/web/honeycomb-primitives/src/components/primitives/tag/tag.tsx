@@ -2,19 +2,21 @@ import type { ReactElement, ReactNode } from 'react';
 import { Icon, type IconName } from '../../foundations/icon/icon';
 import { tagStyles } from './tag.css';
 
-export type TagProps = {
+type Removal =
+  | { onRemove?: undefined; removeLabel?: undefined }
+  | {
+      /** Makes the tag a value that can be taken out of a field: an x after the label that calls this. */
+      onRemove: () => void;
+      /** Names the x for assistive technology: "Remove public". */
+      removeLabel: string;
+    };
+
+export type TagProps = Removal & {
   tone?: 'neutral' | 'accent' | 'borage' | 'heather';
   /** A 12px icon before the label, in the label's color. */
   icon?: IconName;
   /** Sets the label in the mono face, for hashes and IDs. */
   mono?: boolean;
-  /**
-   * Makes the tag a value that can be taken out of a field: an x after the label that calls this.
-   * Needs `removeLabel`.
-   */
-  onRemove?: () => void;
-  /** Names the x for assistive technology: "Remove public". */
-  removeLabel?: string;
   children: ReactNode;
 };
 

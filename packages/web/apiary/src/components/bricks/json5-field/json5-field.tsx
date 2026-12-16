@@ -12,6 +12,8 @@ export const FieldError = ({ children }: { children: ReactNode }) => (
 export type Json5FieldProps = Pick<EditorProps, 'frame' | 'height'> & {
   value: string;
   onChange: (value: string) => void;
+  /** Names the editor for assistive technology. */
+  label: string;
   /** What is wrong with the text, under the editor. */
   error?: ReactNode;
 };
@@ -20,12 +22,20 @@ export type Json5FieldProps = Pick<EditorProps, 'frame' | 'height'> & {
 export const Json5Field = ({
   value,
   onChange,
+  label,
   frame = 'bordered',
   height = 160,
   error,
 }: Json5FieldProps) => (
   <>
-    <Editor language="json5" value={value} onChange={onChange} frame={frame} height={height} />
+    <Editor
+      language="json5"
+      value={value}
+      onChange={onChange}
+      label={label}
+      frame={frame}
+      height={height}
+    />
     {error ? <FieldError>{error}</FieldError> : null}
   </>
 );

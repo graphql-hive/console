@@ -32,6 +32,19 @@ describe('DocumentGroup', () => {
     expect(screen.queryByTestId('editor')).toBeNull();
   });
 
+  it("moves the focus to the tab that takes a closed one's place", () => {
+    renderWithProvider(<DocumentGroup />, {
+      store: createTestStore({ query: 'query First { a }' }),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'New operation' }));
+    const close = screen.getByRole('button', { name: 'Close Untitled' });
+    close.focus();
+
+    fireEvent.click(close);
+
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'First' }));
+  });
+
   it('names a tab after the first operation, not the one the caret is in, until it is renamed', () => {
     const store = createTestStore({ query: 'query First { a } query Second { b }' });
     renderWithProvider(<DocumentGroup />, { store });

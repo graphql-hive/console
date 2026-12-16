@@ -1,4 +1,4 @@
-import { useId, useState, type ReactElement } from 'react';
+import { useId, useRef, useState, type ReactElement } from 'react';
 import { JsonEditor, type JsonSchema } from '@graphql-hive/apiary/components';
 import {
   Field,
@@ -81,6 +81,7 @@ function ListOption({
 }: Shared & { option: Extract<PolicyRuleOption, { kind: 'list' }> }): ReactElement {
   const [draft, setDraft] = useState('');
   const listId = useId();
+  const input = useRef<HTMLElement>(null);
   const add = (value: string) => {
     const next = value.trim();
     if (next && !option.values.includes(next)) option.onAdd(next);
@@ -93,6 +94,7 @@ function ListOption({
         {/* Figma draws a field with a caret for picking from a list: the browser's own list of
             suggestions is a stand-in until honeycomb has a picker. */}
         <Input
+          ref={input}
           aria-label={option.name}
           placeholder={option.placeholder}
           value={draft}
@@ -122,16 +124,25 @@ function ListOption({
       </div>
       {option.values.length ? (
         <div className={styles.tags}>
-          {option.values.map(value => (
-            <Tag
-              key={value}
-              mono
-              onRemove={disabled ? undefined : () => option.onRemove(value)}
-              removeLabel={labels.remove(value)}
-            >
-              {value}
-            </Tag>
-          ))}
+          {option.values.map(value =>
+            disabled ? (
+              <Tag key={value} mono>
+                {value}
+              </Tag>
+            ) : (
+              <Tag
+                key={value}
+                mono
+                removeLabel={labels.remove(value)}
+                onRemove={() => {
+                  option.onRemove(value);
+                  input.current?.focus();
+                }}
+              >
+                {value}
+              </Tag>
+            ),
+          )}
         </div>
       ) : null}
     </div>

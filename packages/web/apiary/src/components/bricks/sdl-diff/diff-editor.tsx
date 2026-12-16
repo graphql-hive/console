@@ -74,7 +74,7 @@ export const DiffEditor = ({
 
   return (
     <>
-      <Editor value={diff.text} readOnly extensions={editorExtensions} />
+      <Editor value={diff.text} readOnly label={labels.diff} extensions={editorExtensions} />
       {findPanel &&
         createPortal(
           <FindBar

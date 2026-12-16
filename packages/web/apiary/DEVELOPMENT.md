@@ -121,6 +121,23 @@ the strings it wants to change, and the rest stay as they are.
 - Code that is not a component takes the strings it shows as arguments.
 - Names from GraphQL itself (type kinds, `... on X`, JSON paths) and units stay as they are.
 
+## Accessibility
+
+- Every editor Apiary places has a name from labels (`label` on `Editor`, `Json5Field` and
+  `CodeEditor`). `src/components/editor-names.spec.tsx` lists them: add a new placement there.
+- How a run ended is in a live region that is always in the page (`role="status"` in the response
+  pane and on the Runner's response block), so it is read out. Text that changes every second, such
+  as the listening clock, stays outside it.
+- Removing or closing the thing that has the focus moves the focus: to the next tab, the next row,
+  or the button that opened it.
+- A list steered from a search field is a combobox with a listbox: the field keeps the focus and
+  `aria-activedescendant` names the active option.
+- Rows of a virtualized tree carry `aria-setsize` and `aria-posinset`.
+- A reason shown in a tooltip is also the control's description.
+- New keyboard behavior gets a spec. `src/testing/axe.browser.spec.tsx` runs axe over Lab, Runner,
+  SdlViewer and SdlDiff in light and dark; a rule that cannot pass yet goes in its `exceptions` with
+  the reason.
+
 ## Components
 
 - Styles are vanilla-extract `style({...}, 'debug-name')` from `src/theme`, with token values

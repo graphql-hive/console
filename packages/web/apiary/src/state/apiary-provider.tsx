@@ -188,12 +188,14 @@ export const ApiaryProvider = ({
     void store.getState().connect();
   }, [autoConnect, schema, store, endpoint]);
 
-  const content = (
-    <ApiaryStoreContext.Provider value={store}>{children}</ApiaryStoreContext.Provider>
-  );
-  return notify ? (
-    <NotifyContext.Provider value={notify}>{content}</NotifyContext.Provider>
-  ) : (
-    <OwnToasts>{content}</OwnToasts>
+  // The store is outermost, so Apiary's own toasts are named from its labels.
+  return (
+    <ApiaryStoreContext.Provider value={store}>
+      {notify ? (
+        <NotifyContext.Provider value={notify}>{children}</NotifyContext.Provider>
+      ) : (
+        <OwnToasts>{children}</OwnToasts>
+      )}
+    </ApiaryStoreContext.Provider>
   );
 };

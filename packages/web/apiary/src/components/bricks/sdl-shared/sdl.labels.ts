@@ -20,6 +20,8 @@ export type SdlLabels = {
   /** In the viewer when there is no SDL. */
   empty: string;
   loading: string;
+  /** Names the schema text for assistive technology. */
+  viewer: string;
 };
 
 export const defaultSdlLabels: SdlLabels = {
@@ -38,4 +40,5 @@ export const defaultSdlLabels: SdlLabels = {
   copied: 'Copied',
   empty: 'No composed schema yet',
   loading: 'Loading schema…',
+  viewer: 'Schema',
 };

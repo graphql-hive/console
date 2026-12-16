@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import JSON5 from 'json5';
 import { Button, Input, SegmentedControl, Toggle } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
@@ -150,6 +150,18 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
 
   const provided = Object.entries(providedHeaders);
 
+  // A removed row takes its button with it. The focus goes to the row that moves up into its
+  // place, or to Add after the last one.
+  const rowsBox = useRef<HTMLDivElement>(null);
+  const removedAt = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    const index = removedAt.current;
+    removedAt.current = undefined;
+    if (index === undefined) return;
+    const buttons = rowsBox.current?.children[index]?.querySelectorAll('button');
+    buttons?.[buttons.length - 1]?.focus();
+  }, [rows.length]);
+
   return (
     <div className={styles.container}>
       <div className={styles.header}>
@@ -169,8 +181,8 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
       </div>
 
       {mode === 'kv' ? (
-        <div className={styles.rows}>
-          {rows.map(row => (
+        <div ref={rowsBox} className={styles.rows}>
+          {rows.map((row, index) => (
             <div key={row.id} className={styles.row}>
               <Toggle
                 aria-label={labels.send(row.name.trim())}
@@ -207,7 +219,10 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
                 size="xs"
                 icon="x"
                 label={labels.remove}
-                onClick={() => removeRow(row.id)}
+                onClick={() => {
+                  removedAt.current = index;
+                  removeRow(row.id);
+                }}
               />
             </div>
           ))}
@@ -218,7 +233,12 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
           </div>
         </div>
       ) : (
-        <Json5Field value={rawText} onChange={onRawChange} error={rawError} />
+        <Json5Field
+          value={rawText}
+          onChange={onRawChange}
+          label={labels.jsonLabel}
+          error={rawError}
+        />
       )}
 
       {provided.length ? (

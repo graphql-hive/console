@@ -69,7 +69,8 @@ describe('ResponsePane', () => {
     };
     renderWithProvider(<ResponsePane />, { store: storeShowing({ response, exchange }) });
 
-    expect(screen.getByText('200')).toBeTruthy();
+    // In a live region, so a screen reader says how the run ended.
+    expect(screen.getByRole('status').textContent).toBe('200');
 
     fireEvent.click(screen.getByRole('tab', { name: 'Headers' }));
 

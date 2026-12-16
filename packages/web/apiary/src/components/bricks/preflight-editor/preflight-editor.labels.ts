@@ -11,6 +11,8 @@ export type PreflightEditorLabels = {
   placeholder: string;
   /** Under a line that does not parse, when the browser gives no words of its own. */
   syntaxError: string;
+  /** Names the editor for assistive technology. */
+  editorLabel: string;
 };
 
 export const defaultPreflightEditorLabels: PreflightEditorLabels = {
@@ -25,4 +27,5 @@ export const defaultPreflightEditorLabels: PreflightEditorLabels = {
 // lab.request.headers.set("authorization", "...") sets a header
 // await lab.prompt("Email") asks for a value`,
   syntaxError: 'Syntax error',
+  editorLabel: 'Preflight script',
 };

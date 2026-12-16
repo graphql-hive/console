@@ -172,6 +172,7 @@ export function ManageSubscriptionForm({
                   min={volume.min}
                   max={volume.max}
                   ticks={volume.ticks}
+                  valueText={volume.valueText}
                   readOnly={volume.readOnly}
                 />
                 {volume.help ? <span className={fieldStyles.help}>{volume.help}</span> : null}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
+import { firstControl } from '../../../hooks/first-control';
 import { Form } from '../form/form';
 import { Steps } from '../steps/steps';
 import { stepFormStyles as styles } from './step-form.css';
@@ -63,9 +64,12 @@ export function StepForm({
       return;
     }
     shown.current = current;
-    const control = content.current?.querySelector<HTMLElement>(
-      'input, textarea, button, [role="switch"]:not([disabled])',
-    );
+    const control = firstControl(content.current, [
+      'input',
+      'textarea',
+      'button',
+      '[role="switch"]',
+    ]);
     (control ?? content.current)?.focus();
   }, [current]);
 

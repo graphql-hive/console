@@ -18,6 +18,7 @@ function Held({ onChange }: { onChange: (value: number) => void }): ReactElement
         min={1}
         max={5000}
         ticks={[]}
+        valueText={millions => `${millions}M`}
       />
     </div>
   );
@@ -31,4 +32,9 @@ test('an arrow key moves one round value, however far apart they are on the trac
   host.querySelector<HTMLElement>('input[type="range"]')!.focus();
   await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowLeft}');
   expect(seen).toEqual([10, 15, 20, 15]);
+});
+
+test('reads out the volume, not where the thumb is on the track', () => {
+  const host = render(<Held onChange={() => undefined} />);
+  expect(host.querySelector('input[type="range"]')?.getAttribute('aria-valuetext')).toBe('9M');
 });

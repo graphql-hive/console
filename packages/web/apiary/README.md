@@ -132,6 +132,8 @@ What this page says is checked by these specs, so a change that breaks a host fa
 | `src/store/store/saved-state.spec.ts`           | The `parseSaved*` functions keep good values and drop bad ones                                                                          |
 | `src/store/slices/schema/schema-slice.spec.ts`  | Introspection goes through the host's transport, with env values filled in                                                              |
 | `src/store/execution/preflight.browser.spec.ts` | In a real browser: a preflight script runs in a worker that cannot reach the page, and stops on cancel or after 30 seconds              |
+| `src/components/editor-names.spec.tsx`          | Every editor has a name for assistive technology                                                                                        |
+| `src/testing/axe.browser.spec.tsx`              | In a real browser: axe finds nothing wrong with Lab, Runner, SdlViewer and SdlDiff, in light and dark                                   |
 | `src/theme/themeable.spec.ts`                   | No style file has a hard-coded color                                                                                                    |
 | `src/theme/theme.browser.spec.tsx`              | In a real browser: variables and `data-theme` change the colors, in the editor and in dropdowns                                         |
 

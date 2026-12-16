@@ -167,6 +167,7 @@ export function useManageSubscriptionForm(options: Options): {
         ? {
             ...volumeRange,
             ticks: volumeTicks,
+            valueText: formatVolume,
             label: text.volume,
             value: volume,
             onValueChange: next => {

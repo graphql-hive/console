@@ -172,7 +172,7 @@ export function PageToolbar({
             </Button>
           ) : null}
           {action?.disabled && action.disabledReason ? (
-            <Tooltip title={action.disabledTitle} content={action.disabledReason}>
+            <Tooltip title={action.disabledTitle} content={action.disabledReason} describes>
               <Button variant="soft" size="sm" icon={action.icon} disabled focusableWhenDisabled>
                 {action.label}
               </Button>

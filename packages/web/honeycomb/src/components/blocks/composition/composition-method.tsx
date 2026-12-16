@@ -89,7 +89,7 @@ function MethodField({
 function MethodButton({ action }: { action: CompositionMethodAction }): ReactElement {
   const { disabledReason, label, variant = 'secondary', ...button } = action;
   return disabledReason ? (
-    <Tooltip content={disabledReason}>
+    <Tooltip content={disabledReason} describes>
       <Button size="sm" variant={variant} icon={button.icon} disabled focusableWhenDisabled>
         {label}
       </Button>

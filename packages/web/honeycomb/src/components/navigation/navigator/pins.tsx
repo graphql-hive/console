@@ -862,7 +862,13 @@ export function PinsView({
               ]}
             />
             <span className={pinsStyles.spacer} />
-            {editable ? newGroup : <Tooltip content={labels.newGroupDisabled}>{newGroup}</Tooltip>}
+            {editable ? (
+              newGroup
+            ) : (
+              <Tooltip content={labels.newGroupDisabled} describes>
+                {newGroup}
+              </Tooltip>
+            )}
           </div>
           <Scroller className={pinsStyles.listScroll} focusable={false}>
             <div

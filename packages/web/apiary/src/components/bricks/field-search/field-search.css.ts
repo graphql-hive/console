@@ -16,6 +16,9 @@ export const fieldSearchStyles = {
     'field-search-results',
   ),
 
+  // The listbox and its groups stack their rows as the results do.
+  list: style({ display: 'flex', flexDirection: 'column', gap: 1 }, 'field-search-list'),
+
   foot: style(
     {
       ...typography.help,

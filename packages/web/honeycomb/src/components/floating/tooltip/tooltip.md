@@ -14,12 +14,19 @@ A disabled button can't be focused, so its tip would never show for a keyboard u
 `focusableWhenDisabled` to the Button:
 
 ```tsx
-<Tooltip content="Only the owner can publish">
+<Tooltip content="Only the owner can publish" describes>
   <Button variant="primary" disabled focusableWhenDisabled>
     Publish
   </Button>
 </Tooltip>
 ```
+
+## When the tip says something new
+
+A tip that repeats the control's name, such as the label of an icon button, needs nothing more. A
+tip that says something the name does not (why a button is disabled, what a label means) takes
+`describes`. Its text is then also the control's description, so a screen reader reads it with the
+name without the tip having to open.
 
 ## Which floating component
 

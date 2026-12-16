@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { userEvent } from 'vitest/browser';
-import { Button, Field, Input } from '@graphql-hive/honeycomb-primitives';
+import { Button, Field, Input, LabeledCheckbox } from '@graphql-hive/honeycomb-primitives';
 import { sheetLabels } from '../../../fixtures/labels';
 import { render } from '../../../testing/render';
 import { Sheet } from './sheet';
@@ -31,5 +31,18 @@ describe('Sheet', () => {
     );
     await userEvent.click(opener());
     await expect.poll(() => document.activeElement?.tagName).toBe('INPUT');
+  });
+
+  it('skips the hidden input a checkbox is drawn over', async () => {
+    render(
+      <Opener>
+        <LabeledCheckbox label="Notify me" checked={false} onCheckedChange={() => undefined} />
+        <Field label="Name">
+          <Input />
+        </Field>
+      </Opener>,
+    );
+    await userEvent.click(opener());
+    await expect.poll(() => (document.activeElement as HTMLInputElement | null)?.type).toBe('text');
   });
 });

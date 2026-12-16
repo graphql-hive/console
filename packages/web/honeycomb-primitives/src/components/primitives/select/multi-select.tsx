@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { Menu } from '../../floating/menu/menu';
 import { Icon } from '../../foundations/icon/icon';
+import { useFieldMessage } from '../field/field-message';
 import { inputStyles } from '../input/input.css';
 import { selectStyles } from './select.css';
 
@@ -32,6 +33,7 @@ export function MultiSelect({
   disabled,
   'aria-label': label,
 }: MultiSelectProps): ReactElement {
+  const message = useFieldMessage();
   return (
     <Menu
       trigger={
@@ -39,6 +41,7 @@ export function MultiSelect({
           type="button"
           className={`${inputStyles.field({ lines: 'one' })} ${selectStyles.trigger}`}
           aria-label={`${label}: ${display}`}
+          {...message}
           disabled={disabled}
         >
           <span className={selectStyles.value}>{display}</span>

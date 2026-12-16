@@ -44,6 +44,8 @@ catalog:
   '@swc/core': 1.16.0
   '@tanstack/react-router': 1.170.41
   '@tanstack/react-virtual': 3.14.13
+  '@testing-library/dom': 10.4.2
+  '@testing-library/react': 16.3.3
   '@theguild/federation-composition': 0.28.0
   '@trpc/client': 10.45.3
   '@trpc/server': 10.45.3
@@ -65,6 +67,7 @@ catalog:
   '@whatwg-node/server': 0.13.3
   agentkeepalive: 4.6.0
   ajv: 8.20.0
+  axe-core: 4.11.0
   bcryptjs: 2.4.3
   bentocache: 1.5.1
   crypto-js: 4.2.0

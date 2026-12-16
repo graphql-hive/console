@@ -92,7 +92,13 @@ export const Runner = ({ end, labels: own }: RunnerProps): ReactElement => {
         language="json"
         onCodeChange={setVariables}
       />
-      <RunBlock label={result.label} code={result.code} language={result.language} />
+      <RunBlock
+        label={result.label}
+        code={result.code}
+        language={result.language}
+        // A stream would be read out event by event.
+        announce={!subscription}
+      />
     </div>
   );
 };

@@ -452,6 +452,7 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
             schema={schema}
             value={query}
             onChange={setQuery}
+            label={labels.editorLabel}
             extensions={extensions}
           />
         </div>

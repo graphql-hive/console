@@ -12,6 +12,11 @@ export type PickerRowProps = {
   active?: boolean;
   onClick: () => void;
   onMouseEnter?: () => void;
+  /**
+   * Makes the row an option of a listbox that a search field steers, with this id for the field's
+   * `aria-activedescendant`. The focus stays in the field, so the row is not a tab stop.
+   */
+  optionId?: string;
 };
 
 /** One row in an Apiary picker, such as the operations list or the field search. */
@@ -22,11 +27,15 @@ export const PickerRow = ({
   active = false,
   onClick,
   onMouseEnter,
+  optionId,
 }: PickerRowProps): ReactElement => (
   <button
     type="button"
     className={styles.row}
     {...(active ? { 'data-active': '' } : {})}
+    {...(optionId === undefined
+      ? {}
+      : { id: optionId, role: 'option', 'aria-selected': active, tabIndex: -1 })}
     onClick={onClick}
     onMouseEnter={onMouseEnter}
   >

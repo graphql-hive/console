@@ -20,6 +20,8 @@ export type SegmentedControlProps = {
   disabled?: boolean;
   /** Names the group for assistive technology, for example "Time range". */
   'aria-label': string;
+  /** The id of text that says more about the control, such as why an option is off. */
+  'aria-describedby'?: string;
   /** The segments, in order. */
   options: readonly SegmentedControlOption[];
 };

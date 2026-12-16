@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { Button, MenuSectionHead, Popover, SearchField } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
@@ -43,6 +43,7 @@ export const FieldSearch = ({ labels: own }: FieldSearchProps = {}) => {
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState('');
   const [active, setActive] = useState(0);
+  const listId = useId();
 
   const found = useMemo(
     () => (schema && open ? composeSearch({ query, schema, cursor, term }) : NONE),
@@ -85,6 +86,7 @@ export const FieldSearch = ({ labels: own }: FieldSearchProps = {}) => {
             : labels.goTo
       }
       active={index === current}
+      optionId={`${listId}-${index}`}
       onMouseEnter={() => setActive(index)}
       onClick={() => choose(row)}
     />
@@ -96,22 +98,24 @@ export const FieldSearch = ({ labels: own }: FieldSearchProps = {}) => {
   } else if (rows.length === 0) {
     body = <div className={styles.message}>{labels.noMatch}</div>;
   } else {
+    const section = (heading: string, kind: Row['kind'], from: number) =>
+      found[kind].length > 0 ? (
+        <div role="group" aria-label={heading} className={styles.list}>
+          <MenuSectionHead>{heading}</MenuSectionHead>
+          {found[kind].map((match, index) => rowAt({ kind, match } as Row, from + index))}
+        </div>
+      ) : null;
     body = (
       <>
-        {found.picked.length > 0 ? <MenuSectionHead>{labels.pickedHeading}</MenuSectionHead> : null}
-        {found.picked.map((match, index) => rowAt({ kind: 'picked', match }, index))}
-        {found.addable.length > 0 ? (
-          <MenuSectionHead>{labels.addableHeading}</MenuSectionHead>
-        ) : null}
-        {found.addable.map((match, index) =>
-          rowAt({ kind: 'addable', match }, found.picked.length + index),
-        )}
-        {found.elsewhere.length > 0 ? (
-          <MenuSectionHead>{labels.elsewhereHeading}</MenuSectionHead>
-        ) : null}
-        {found.elsewhere.map((match, index) =>
-          rowAt({ kind: 'elsewhere', match }, found.picked.length + found.addable.length + index),
-        )}
+        <div id={listId} role="listbox" aria-label={labels.find} className={styles.list}>
+          {section(labels.pickedHeading, 'picked', 0)}
+          {section(labels.addableHeading, 'addable', found.picked.length)}
+          {section(
+            labels.elsewhereHeading,
+            'elsewhere',
+            found.picked.length + found.addable.length,
+          )}
+        </div>
         <div className={styles.foot}>{labels.hint}</div>
       </>
     );
@@ -138,6 +142,11 @@ export const FieldSearch = ({ labels: own }: FieldSearchProps = {}) => {
           label={labels.find}
           clearLabel={labels.clear}
           placeholder={labels.find}
+          role="combobox"
+          aria-expanded={rows.length > 0}
+          aria-controls={rows.length > 0 ? listId : undefined}
+          aria-activedescendant={rows.length > 0 ? `${listId}-${current}` : undefined}
+          aria-autocomplete="list"
           // eslint-disable-next-line jsx-a11y/no-autofocus
           autoFocus
           value={term}

@@ -1,4 +1,4 @@
-import { useId, useState, type ReactElement, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Field, Input, rowAttributes, RowContent, Tag } from '@graphql-hive/honeycomb-primitives';
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { tagsFieldStyles as styles } from './tags-field.css';
@@ -63,9 +63,13 @@ function AddedTag({
 }): ReactElement {
   return (
     <li>
-      <Tag mono onRemove={onRemove} removeLabel={removeLabel}>
-        {tag}
-      </Tag>
+      {onRemove ? (
+        <Tag mono onRemove={onRemove} removeLabel={removeLabel}>
+          {tag}
+        </Tag>
+      ) : (
+        <Tag mono>{tag}</Tag>
+      )}
     </li>
   );
 }
@@ -86,6 +90,7 @@ export function TagsField({
   labels,
 }: TagsFieldProps): ReactElement {
   const listId = useId();
+  const input = useRef<HTMLElement>(null);
   const [typed, setTyped] = useState('');
   const [focused, setFocused] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -112,6 +117,7 @@ export function TagsField({
       <Field label={label} help={help} error={error}>
         <div className={styles.anchor}>
           <Input
+            ref={input}
             role="combobox"
             aria-expanded={open}
             aria-controls={open ? listId : undefined}
@@ -180,7 +186,13 @@ export function TagsField({
               key={tag}
               tag={tag}
               onRemove={
-                readOnly ? undefined : () => onValueChange(value.filter(other => other !== tag))
+                readOnly
+                  ? undefined
+                  : () => {
+                      onValueChange(value.filter(other => other !== tag));
+                      // The x goes with its tag, so the focus moves to where the next one is typed.
+                      input.current?.focus();
+                    }
               }
               removeLabel={labels.remove(tag)}
             />

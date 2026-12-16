@@ -82,6 +82,7 @@ import {
   type ResizerLabels,
 } from '../components/primitives/resizer/resizer.labels';
 import { defaultShortcutsLabels, type ShortcutsLabels } from '../keyboard/shortcuts.labels';
+import { defaultToastsLabels, type ToastsLabels } from '../state/own-toasts.labels';
 
 /**
  * Everything Apiary says, one section per piece. Apiary ships English; a host overrides any string
@@ -112,6 +113,7 @@ export type ApiaryLabels = {
   shortcuts: ShortcutsLabels;
   resizer: ResizerLabels;
   runner: RunnerLabels;
+  toasts: ToastsLabels;
 };
 
 /** The strings a host changes. Every other string keeps its default. */
@@ -144,6 +146,7 @@ export const defaultLabels: ApiaryLabels = {
   shortcuts: defaultShortcutsLabels,
   resizer: defaultResizerLabels,
   runner: defaultRunnerLabels,
+  toasts: defaultToastsLabels,
 };
 
 /** The defaults with the host's strings over them, section by section. */

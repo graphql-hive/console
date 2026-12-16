@@ -42,7 +42,7 @@ export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(function ListI
   },
   ref,
 ) {
-  const { node, depth, hasChildren, isExpanded } = row;
+  const { node, depth, hasChildren, isExpanded, position, siblings } = row;
 
   // Special handling for ARGUMENTS node
   const isArgumentsNode = node.type === 'arguments';
@@ -63,6 +63,8 @@ export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(function ListI
       data-index={dataIndex}
       role="treeitem"
       aria-level={depth + 1}
+      aria-posinset={position}
+      aria-setsize={siblings}
       aria-expanded={hasChildren ? isExpanded : undefined}
       aria-selected={toggleTarget ? activePaths.has(node.id) : false}
       tabIndex={isTabStop ? 0 : -1}

@@ -33,7 +33,12 @@ export const EnvVariablesEditor = ({ labels: own }: EnvVariablesEditorProps = {}
         {labels.noteEnd}
       </PaneNote>
       <div className={styles.editor}>
-        <Editor value={environment} onChange={setEnvironment} extensions={extensions} />
+        <Editor
+          value={environment}
+          onChange={setEnvironment}
+          label={labels.editorLabel}
+          extensions={extensions}
+        />
       </div>
     </div>
   );

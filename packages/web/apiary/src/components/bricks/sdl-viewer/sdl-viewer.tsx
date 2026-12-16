@@ -146,7 +146,7 @@ export const SdlViewer = ({
       <div className={frameStyles.body}>
         {/* Stays mounted under the overlays, so its state never goes stale. */}
         <div {...(loading || isEmpty ? { inert: '' } : {})} className={frameStyles.editor}>
-          <Editor value={text} readOnly extensions={editorExtensions} />
+          <Editor value={text} readOnly label={labels.viewer} extensions={editorExtensions} />
         </div>
         {loading && (
           <div className={frameStyles.overlay}>

@@ -32,9 +32,15 @@ const typing = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
-/** Whether a key press is this single key, pressed outside a field with nothing held. */
+/**
+ * Whether a key press is this single key, pressed outside a field with nothing held, and not
+ * already used by what has focus, such as a menu's type-ahead.
+ */
 export const isPlainShortcut = (event: KeyboardEvent, key: string): boolean =>
-  !event.repeat && !typing(event.target) && matchesShortcut(event, [key]);
+  !event.repeat &&
+  !event.defaultPrevented &&
+  !typing(event.target) &&
+  matchesShortcut(event, [key]);
 
 /** Runs `handler` when the keys are pressed anywhere on the page. A plain key is ignored while typing in a field. */
 export function useShortcut(keys: readonly string[] | undefined, handler: () => void): void {
@@ -49,7 +55,8 @@ export function useShortcut(keys: readonly string[] | undefined, handler: () => 
     const combo = signature.split(' ');
     const plain = !combo.some(key => modifiers[key]);
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat || (plain && typing(event.target)) || !matchesShortcut(event, combo)) {
+      const taken = plain && (event.defaultPrevented || typing(event.target));
+      if (event.repeat || taken || !matchesShortcut(event, combo)) {
         return;
       }
       event.preventDefault();

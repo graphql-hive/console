@@ -222,7 +222,7 @@ export const QueryPlan = ({ plan, labels: own }: QueryPlanProps) => {
       </PaneHead>
       {mode === 'json' ? (
         <div className={styles.json}>
-          <Editor language="json5" value={json} readOnly />
+          <Editor language="json5" value={json} readOnly label={labels.jsonLabel} />
         </div>
       ) : (
         <div className={styles.stage}>
@@ -245,7 +245,11 @@ export const QueryPlan = ({ plan, labels: own }: QueryPlanProps) => {
           {picked ? (
             <QueryPlanFetchDetail
               fetch={picked}
-              onClose={() => setSelected(undefined)}
+              onClose={() => {
+                // Back to the card the detail was opened from.
+                cards.current.get(picked.id)?.focus();
+                setSelected(undefined);
+              }}
               labels={labels}
             />
           ) : null}

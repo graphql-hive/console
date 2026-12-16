@@ -161,7 +161,13 @@ export const ResponseJson = ({ response, result, name, labels: own }: ResponseJs
         />
       </PaneHead>
       <div className={styles.jsonEditor}>
-        <Editor language="json5" value={response} readOnly extensions={extensions} />
+        <Editor
+          language="json5"
+          value={response}
+          readOnly
+          label={labels.jsonLabel}
+          extensions={extensions}
+        />
       </div>
       {panel
         ? createPortal(

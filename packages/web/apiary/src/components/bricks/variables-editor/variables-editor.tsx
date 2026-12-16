@@ -43,6 +43,7 @@ export const VariablesEditor = ({
       <Json5Field
         value={variables}
         onChange={setVariables}
+        label={label ?? labels.editorLabel}
         frame={frame}
         height={height}
         error={parsed.ok ? undefined : labels.invalid}

@@ -59,7 +59,13 @@ export const QueryPlanFetchDetail = ({
         </div>
       ))}
       <div className={styles.detailCode}>
-        <Editor language="graphql" value={operation} readOnly height="auto" />
+        <Editor
+          language="graphql"
+          value={operation}
+          readOnly
+          label={labels.operationLabel}
+          height="auto"
+        />
       </div>
       <div>
         <ActionLink

@@ -15,6 +15,8 @@ export type VolumeSliderProps = {
   readOnly?: boolean;
   /** Names the slider for assistive technology: "Reserved volume". */
   label: string;
+  /** The volume as assistive technology reads it out: "100M". */
+  valueText: (value: number) => string;
 };
 
 // How finely the track is cut. The thumb only rests on round values, so this is never seen.
@@ -42,6 +44,7 @@ export function VolumeSlider({
   ticks,
   readOnly = false,
   label,
+  valueText,
 }: VolumeSliderProps): ReactElement {
   const span = Math.log10(max / min);
   const at = (volume: number) => Math.log10(Math.min(max, Math.max(min, volume)) / min) / span;
@@ -81,6 +84,7 @@ export function VolumeSlider({
         value={position}
         disabled={readOnly}
         onValueChange={move}
+        valueText={() => valueText(value)}
       />
       <div className={styles.scale} aria-hidden>
         {ticks.map(tick => (

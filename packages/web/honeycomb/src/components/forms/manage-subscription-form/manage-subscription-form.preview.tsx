@@ -1,6 +1,11 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { subscription, volumeRange, volumeTicks } from '../../../fixtures/subscription';
+import {
+  formatVolume,
+  subscription,
+  volumeRange,
+  volumeTicks,
+} from '../../../fixtures/subscription';
 import {
   manageSubscriptionPresets,
   useCardField,
@@ -57,6 +62,7 @@ function HeldSlider({ start, readOnly }: { start: number; readOnly: boolean }): 
       onValueChange={setValue}
       {...volumeRange}
       ticks={volumeTicks}
+      valueText={formatVolume}
       readOnly={readOnly}
     />
   );

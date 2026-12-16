@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Popover, SearchField, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import { useShortcut } from '../../../keyboard';
 import { useLabels } from '../../../labels/use-labels';
@@ -35,6 +35,19 @@ export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
   const readOnly = useAppStore.use.data().permissions?.readOnly === true;
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [searching, setSearching] = useState(false);
+  // Closing the search removes the field that has the focus, so the button that opens it takes it.
+  const actions = useRef<HTMLDivElement>(null);
+  const refocus = useRef(false);
+  const closeSearch = () => {
+    refocus.current = true;
+    setSearchTerm('');
+    setSearching(false);
+  };
+  useEffect(() => {
+    if (searching || !refocus.current) return;
+    refocus.current = false;
+    actions.current?.querySelector('button')?.focus();
+  }, [searching]);
   const {
     toggleField,
     showFieldTypes,
@@ -103,11 +116,6 @@ export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
 
   const tabs = operationOptions(roots, labels);
 
-  const closeSearch = () => {
-    setSearchTerm('');
-    setSearching(false);
-  };
-
   return (
     <div {...instanceAttr} className={schemaTreeStyles.container}>
       <PaneHead className={schemaTreeStyles.header}>
@@ -140,7 +148,7 @@ export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
             />
           </div>
         )}
-        <div className={schemaTreeStyles.headerActions}>
+        <div ref={actions} className={schemaTreeStyles.headerActions}>
           {searching ? (
             <Button
               iconOnly

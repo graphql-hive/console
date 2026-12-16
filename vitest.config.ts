@@ -63,7 +63,13 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: 'default', exclude: ['packages/web/apiary/**'] },
+        test: {
+          name: 'default',
+          exclude: [
+            'packages/web/apiary/**',
+            'packages/web/{honeycomb,honeycomb-primitives}/src/**/*.spec.tsx',
+          ],
+        },
       },
       {
         // Apiary's specs render CodeMirror, so they run in jsdom with the package's own setup.
@@ -77,6 +83,15 @@ export default defineConfig({
           ],
           // Inlined so their `graphql` import goes through the single-instance plugin above.
           server: { deps: { inline: ['graphql-language-service', '@graphql-tools/executor'] } },
+        },
+      },
+      {
+        // Honeycomb's keyboard and focus specs render components, so they run in jsdom.
+        extends: true,
+        test: {
+          name: 'honeycomb',
+          include: ['packages/web/{honeycomb,honeycomb-primitives}/src/**/*.spec.tsx'],
+          environment: 'jsdom',
         },
       },
       {

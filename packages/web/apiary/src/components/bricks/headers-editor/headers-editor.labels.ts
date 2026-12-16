@@ -23,6 +23,8 @@ export type HeadersEditorLabels = {
   notString: string;
   /** Under the JSON when it does not parse and the parser gives no words of its own. */
   invalid: string;
+  /** Names the JSON editor for assistive technology. */
+  jsonLabel: string;
 };
 
 export const defaultHeadersEditorLabels: HeadersEditorLabels = {
@@ -42,4 +44,5 @@ export const defaultHeadersEditorLabels: HeadersEditorLabels = {
   notObject: 'Headers must be an object.',
   notString: 'Header values must be strings.',
   invalid: 'Invalid JSON5.',
+  jsonLabel: 'Custom headers as JSON',
 };

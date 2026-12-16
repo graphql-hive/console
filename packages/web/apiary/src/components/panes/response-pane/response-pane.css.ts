@@ -18,6 +18,21 @@ export const responsePaneStyles = {
 
   spacer: style({ flex: '1 1 0', minWidth: 0 }, 'response-pane-spacer'),
 
+  // No box of its own, so the head lays its children out as before.
+  announced: style({ display: 'contents' }, 'response-pane-announced'),
+
+  unseen: style(
+    {
+      position: 'absolute',
+      width: '1px',
+      height: '1px',
+      overflow: 'hidden',
+      clipPath: 'inset(50%)',
+      whiteSpace: 'nowrap',
+    },
+    'response-pane-unseen',
+  ),
+
   meta: style(
     { ...typography.codeSmall, flex: 'none', color: vars.text.tertiary },
     'response-pane-meta',

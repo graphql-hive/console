@@ -85,6 +85,7 @@ export const PreflightEditor = ({ labels: own }: PreflightEditorProps = {}) => {
           value={script}
           readOnly={readOnly !== undefined}
           onChange={setScript}
+          label={labels.editorLabel}
           extensions={extensions}
         />
       </div>

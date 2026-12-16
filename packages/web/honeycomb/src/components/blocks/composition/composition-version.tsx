@@ -60,7 +60,9 @@ export function CompositionVersion({
           <span className={styles.versionValue}>
             {version.build ? <span className={styles.build}>{version.build}</span> : null}
             {version.disabledReason ? (
-              <Tooltip content={version.disabledReason}>{button!}</Tooltip>
+              <Tooltip content={version.disabledReason} describes>
+                {button!}
+              </Tooltip>
             ) : (
               button
             )}

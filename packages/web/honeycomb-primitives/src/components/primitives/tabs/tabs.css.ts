@@ -111,7 +111,7 @@ export const tabsStyles = {
     }),
   ]),
 
-  panel: style([resetStyles.box, layered({ outline: 'none' })]),
+  panel: style([resetStyles.box, layered(focusRing)]),
 
   /** No gap: the active document tab joins what it shows. */
   documentRoot: style([resetStyles.box, layered({ display: 'flex', flexDirection: 'column' })]),

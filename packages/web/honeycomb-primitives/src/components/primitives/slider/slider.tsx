@@ -13,6 +13,8 @@ type Shared = {
   name?: string;
   /** How a value is read out by assistive technology, such as a percentage or a unit. */
   format?: Intl.NumberFormatOptions;
+  /** The value in words, for a track whose numbers are not what the person is choosing: "100M". */
+  valueText?: (value: number) => string;
 };
 
 type One = Shared & {
@@ -42,7 +44,7 @@ const isRange = (props: SliderProps): props is Two => typeof props.value !== 'nu
  * pair picks a range between two values. It shows no number: put the value beside it.
  */
 export function Slider(props: SliderProps): ReactElement {
-  const { min, max, step, disabled, name, format } = props;
+  const { min, max, step, disabled, name, format, valueText } = props;
   const shared = { min, max, step, disabled, name, format, thumbAlignment: 'edge' as const };
   const track = (labels: readonly string[]) => (
     <BaseSlider.Control className={sliderStyles.control}>
@@ -53,6 +55,7 @@ export function Slider(props: SliderProps): ReactElement {
             key={index}
             index={index}
             getAriaLabel={() => label}
+            getAriaValueText={valueText ? (_formatted, value) => valueText(value) : undefined}
             className={sliderStyles.thumb}
           />
         ))}

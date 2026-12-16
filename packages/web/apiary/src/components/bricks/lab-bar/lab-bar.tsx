@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Button, Popover, SegmentedControl, Tooltip } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppStore } from '../../../state';
@@ -56,6 +56,7 @@ export const LabBar = ({ mode, end, labels: own }: LabBarProps) => {
   const instanceAttr = useInstanceAttr();
   // With nowhere to send to, every run has to be answered from the schema.
   const liveDisabled = permissions?.liveDisabled === true;
+  const reasonId = useId();
   const mocking = mock || liveDisabled;
   useEffect(() => {
     if (liveDisabled) setMock(true);
@@ -80,6 +81,7 @@ export const LabBar = ({ mode, end, labels: own }: LabBarProps) => {
             <SegmentedControl
               size="sm"
               aria-label={labels.mode}
+              aria-describedby={liveDisabled ? reasonId : undefined}
               options={[
                 { value: 'live', label: labels.live, disabled: liveDisabled },
                 { value: 'mock', label: labels.mock },
@@ -87,6 +89,12 @@ export const LabBar = ({ mode, end, labels: own }: LabBarProps) => {
               value={mocking ? 'mock' : 'live'}
               onValueChange={value => setMock(value === 'mock')}
             />
+            {/* The tip only shows on hover, so the reason is also the switch's description. */}
+            {liveDisabled ? (
+              <span id={reasonId} hidden>
+                {labels.liveDisabled}
+              </span>
+            ) : null}
           </span>
         </Tooltip>
       ) : null}

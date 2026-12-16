@@ -242,6 +242,23 @@ describe('SchemaTree', () => {
     expect(store.getState().objectFieldInsertionMode).toBe('bare');
   });
 
+  it('says where a row is among its siblings, as only some rows are in the page', () => {
+    renderTree(deepTestSchema);
+    const rows = screen.getAllByRole('treeitem');
+
+    expect(nth(rows, 1).getAttribute('aria-posinset')).toBe('2');
+    expect(nth(rows, 1).getAttribute('aria-setsize')).toBe(String(rows.length));
+  });
+
+  it('gives the focus back to the search button when the search is closed with Escape', () => {
+    renderTree(deepTestSchema);
+    fireEvent.click(screen.getByRole('button', { name: 'Search schema' }));
+
+    fireEvent.keyDown(screen.getByPlaceholderText('Search schema...'), { key: 'Escape' });
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Search schema' }));
+  });
+
   it('filters root fields by search term', () => {
     renderTree(deepTestSchema);
 

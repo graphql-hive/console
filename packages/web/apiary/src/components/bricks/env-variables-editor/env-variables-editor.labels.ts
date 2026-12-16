@@ -7,6 +7,8 @@ export type EnvVariablesEditorLabels = {
   noteEnd: string;
   /** In the empty editor: example lines. */
   placeholder: string;
+  /** Names the editor for assistive technology. */
+  editorLabel: string;
 };
 
 export const defaultEnvVariablesEditorLabels: EnvVariablesEditorLabels = {
@@ -14,4 +16,5 @@ export const defaultEnvVariablesEditorLabels: EnvVariablesEditorLabels = {
   noteMiddle: ' per line; use a value as ',
   noteEnd: ' in headers, variables and the endpoint.',
   placeholder: 'token=abc123\nregion=eu-west-1',
+  editorLabel: 'Env variables',
 };

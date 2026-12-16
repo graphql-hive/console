@@ -41,6 +41,19 @@ describe('HeadersEditor', () => {
     expect(store.getState().customHeaders).toEqual([pair('x-api-key', 'abc123', false)]);
   });
 
+  it("moves the focus to the row that takes a removed one's place", () => {
+    renderWithProvider(<HeadersEditor />, {
+      store: createTestStore({ headers: { custom: [pair('a', '1'), pair('b', '2')] } }),
+    });
+    const [first] = screen.getAllByRole('button', { name: 'Remove header' });
+    first?.focus();
+
+    fireEvent.click(first!);
+
+    expect(screen.getByPlaceholderText('Header')).toHaveProperty('value', 'b');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove header' }));
+  });
+
   it('turns a provided header off without offering to edit or remove it', () => {
     const { store } = renderWithProvider(<HeadersEditor />, {
       store: createTestStore({ providedHeaders: { 'x-client': 'lab' } }),

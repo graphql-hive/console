@@ -531,10 +531,17 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
           }}
         />
         <div className={responsePaneStyles.spacer} />
+        {/* Always in the page, so a screen reader reads the state out when a run ends. The
+            listening clock ticks every second, so it stays outside and only its word is read. */}
+        <div role="status" className={responsePaneStyles.announced}>
+          {state?.listening ? (
+            <span className={responsePaneStyles.unseen}>{state.label}</span>
+          ) : state ? (
+            <Status tone={state.tone}>{state.label}</Status>
+          ) : null}
+        </div>
         {state?.listening ? (
           <ListeningStatus since={subscriptionStartedAt} labels={labels} />
-        ) : state ? (
-          <Status tone={state.tone}>{state.label}</Status>
         ) : null}
         {subscription && !preflight?.test ? (
           <div className={responsePaneStyles.meta}>{labels.eventCount(events.length)}</div>

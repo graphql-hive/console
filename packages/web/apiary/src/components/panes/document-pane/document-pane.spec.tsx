@@ -1,3 +1,4 @@
+import { buildSchema } from 'graphql';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 
@@ -54,6 +55,22 @@ describe('DocumentPane', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Run/ }));
 
     expect(execute).toHaveBeenCalled();
+  });
+
+  it('opens Variables on the input of a required variable with no value, in place of running', async () => {
+    const execute = vi.fn();
+    const store = createTestStore({
+      schema: buildSchema('type Query { user(id: ID!): String }'),
+      query: 'query User($id: ID!) { user(id: $id) }',
+    });
+    store.setState({ execute });
+    renderWithProvider(<DocumentPane />, { store });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Run/ }));
+
+    const input = await screen.findByLabelText('$id');
+    await vi.waitFor(() => expect(document.activeElement).toBe(input));
+    expect(execute).not.toHaveBeenCalled();
   });
 
   it('offers stop while a run is in flight', () => {

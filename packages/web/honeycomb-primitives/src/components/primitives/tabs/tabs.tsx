@@ -333,6 +333,17 @@ function DocumentTabs({
     active?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }, [rest.value, tabs.length]);
 
+  // A tab closed from its own x takes the focus out of the page with it. The tab that is shown
+  // in its place gets it, so the keyboard stays in the strip.
+  const count = useRef(tabs.length);
+  useEffect(() => {
+    const closed = tabs.length < count.current;
+    count.current = tabs.length;
+    if (closed && document.activeElement === document.body) {
+      list.current?.querySelector<HTMLElement>('[role="tab"][data-active]')?.focus();
+    }
+  }, [tabs.length]);
+
   return (
     <BaseTabs.Root {...rest} className={tabsStyles.documentRoot}>
       <div className={tabsStyles.documentStrip}>

@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Menu } from '../../floating/menu/menu';
 import { Icon } from '../../foundations/icon/icon';
+import { useFieldMessage } from '../field/field-message';
 import { inputStyles } from '../input/input.css';
 import { selectStyles } from './select.css';
 
@@ -45,6 +46,7 @@ export function Select({
   invalid,
   'aria-label': label,
 }: SelectProps): ReactElement {
+  const message = useFieldMessage(invalid);
   const picked = options.find(option => option.value === value);
   const text = code ? selectStyles.code[size] : size === 'sm' ? selectStyles.small : '';
 
@@ -56,6 +58,7 @@ export function Select({
           type="button"
           className={`${inputStyles.field({ lines: 'one', size })} ${selectStyles.trigger}`}
           aria-label={picked ? `${label}: ${picked.label}` : label}
+          {...message}
           disabled={disabled}
         >
           <span

@@ -411,6 +411,24 @@ values, so a cached one would go stale after a token change.
 Test behavior that is easy to break and hard to see (keyboard handling, what is announced, a
 selection that can't be emptied). The look is checked in the previews.
 
+A `*.spec.tsx` in this package or in `honeycomb-primitives` runs in jsdom, in the `honeycomb`
+project of the root config. Specs in `honeycomb-primitives` import `describe`, `it` and `expect`
+from `vitest`.
+
+### Accessibility
+
+- New keyboard handling, focus movement or ARIA wiring gets a jsdom spec beside the component.
+- `src/testing/axe.browser.spec.tsx` runs axe over a fixed list of previews, in light and dark. It
+  finds structure, names, contrast and target size, not keyboard behavior. A rule that cannot pass
+  yet goes in its `exceptions` with the reason; that list is the open work.
+- Removing the thing that has the focus (a tag, a chip, a tab) moves the focus somewhere useful.
+- A Tooltip that says more than the control's name takes `describes`.
+- A Slider whose numbers are not what the person is choosing takes `valueText`.
+- A button that stands in for a field's control spreads `useFieldMessage()`, as Select does, so it
+  is described by the Field's help or error line.
+- The first control to focus in a sheet or a step is found with `firstControl`
+  (`src/hooks/first-control.ts`), which skips the hidden inputs Base UI draws controls over.
+
 ## Dependencies and publishing
 
 - Keep dependencies to a minimum: Base UI, vanilla-extract and the design tokens. Before adding one,

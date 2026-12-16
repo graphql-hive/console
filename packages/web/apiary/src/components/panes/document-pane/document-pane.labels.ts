@@ -33,6 +33,8 @@ export type DocumentPaneLabels = {
   saveCollection: string;
   saveNoCollections: string;
   saveCancel: string;
+  /** Names the editor for assistive technology. */
+  editorLabel: string;
 };
 
 export const defaultDocumentPaneLabels: DocumentPaneLabels = {
@@ -64,4 +66,5 @@ export const defaultDocumentPaneLabels: DocumentPaneLabels = {
   saveCollection: 'Collection',
   saveNoCollections: 'There are no collections yet.',
   saveCancel: 'Cancel',
+  editorLabel: 'Operation',
 };

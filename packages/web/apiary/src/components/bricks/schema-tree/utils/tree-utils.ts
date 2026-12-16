@@ -40,6 +40,9 @@ export type FlatRow = {
   depth: number;
   hasChildren: boolean;
   isExpanded: boolean;
+  /** Where the node is among its siblings, from 1, and how many there are. Only some rows are drawn. */
+  position: number;
+  siblings: number;
   /**
    * One entry per ancestor column, innermost last: whether that ancestor still
    * has rows below this one, so the indent rail should run the full height
@@ -223,21 +226,29 @@ export function flattenTree(
   getChildren: (node: TreeNode) => TreeNode[],
 ): FlatRow[] {
   const rows: FlatRow[] = [];
-  const stack: { node: TreeNode; depth: number; guides: readonly boolean[] }[] = [];
+  const stack: {
+    node: TreeNode;
+    depth: number;
+    position: number;
+    siblings: number;
+    guides: readonly boolean[];
+  }[] = [];
 
   for (let i = roots.length - 1; i >= 0; i--) {
     const node = roots[i];
-    if (node) stack.push({ node, depth: 0, guides: NO_GUIDES });
+    if (node) {
+      stack.push({ node, depth: 0, position: i + 1, siblings: roots.length, guides: NO_GUIDES });
+    }
   }
 
   while (stack.length > 0) {
     const entry = stack.pop();
     if (!entry) break;
 
-    const { node, depth, guides } = entry;
+    const { node, depth, position, siblings, guides } = entry;
     const hasChildren = nodeHasChildren(node);
     const isExpanded = hasChildren && expanded.has(node.id);
-    rows.push({ node, depth, hasChildren, isExpanded, guides });
+    rows.push({ node, depth, hasChildren, isExpanded, position, siblings, guides });
 
     if (!isExpanded || depth + 1 >= MAX_TREE_DEPTH) continue;
 
@@ -249,6 +260,8 @@ export function flattenTree(
         stack.push({
           node: child,
           depth: depth + 1,
+          position: i + 1,
+          siblings: children.length,
           guides: [...guides, i !== children.length - 1],
         });
     }

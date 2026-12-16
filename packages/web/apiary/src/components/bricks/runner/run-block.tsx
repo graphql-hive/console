@@ -21,6 +21,8 @@ export type RunBlockProps = {
   onToggleChange?: (toggle: 'closed' | 'open') => void;
   /** Makes the code editable: called with the new text on every edit. */
   onCodeChange?: (code: string) => void;
+  /** Reads the label out when it changes, for the block that says how a run ended. */
+  announce?: boolean;
 };
 
 /** One labeled piece of code in a Runner or a RunResult. */
@@ -32,6 +34,7 @@ export const RunBlock = ({
   toggle = 'none',
   onToggleChange,
   onCodeChange,
+  announce = false,
 }: RunBlockProps): ReactElement => {
   const codeId = useId();
   const shown = (
@@ -49,7 +52,9 @@ export const RunBlock = ({
   if (toggle === 'none') {
     return (
       <div className={styles.block}>
-        <span className={styles.label}>{label}</span>
+        <span className={styles.label} role={announce ? 'status' : undefined}>
+          {label}
+        </span>
         {shown}
       </div>
     );

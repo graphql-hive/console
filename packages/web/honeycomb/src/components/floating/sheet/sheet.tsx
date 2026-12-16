@@ -3,6 +3,7 @@ import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Button, Kbd, type ButtonAction } from '@graphql-hive/honeycomb-primitives';
 import { floatingStyles } from '@graphql-hive/honeycomb-primitives/components/floating/floating/floating.css';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
+import { firstControl } from '../../../hooks/first-control';
 import { sheetStyles as styles } from './sheet.css';
 
 export type SheetProps = {
@@ -84,9 +85,8 @@ export function Sheet({
           className={`${floatingStyles.floating({ kind: 'sheet' })} ${styles.popup}`}
           // A form's first field takes the focus. Without one, the close button does.
           initialFocus={() =>
-            content.current?.querySelector<HTMLElement>(
-              'input, textarea, select, [role="combobox"]',
-            ) ?? true
+            firstControl(content.current, ['input', 'textarea', 'select', '[role="combobox"]']) ??
+            true
           }
         >
           {fill ? body : <Scroller focusable={false}>{body}</Scroller>}

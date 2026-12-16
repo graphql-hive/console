@@ -33,7 +33,8 @@ export type CodeEditorProps = {
   minHeight?: number | string;
 };
 
-type Props = Omit<CodeEditorProps, 'onDiagnostics' | 'label'> & {
+// SdlEditor and JsonEditor name the editor through their extensions; other placements pass `label`.
+type Props = Omit<CodeEditorProps, 'onDiagnostics'> & {
   extensions: Extension;
   /** Strings for this placement, over the provider's. */
   labels?: Partial<SdlLabels>;
