@@ -126,3 +126,40 @@ export function deployCloudFlareSecurityTransform(options: {
     ],
   });
 }
+
+/**
+ * The legacy SDL endpoint (`/sdl/v1` on the app host) is only meant to be reached through the CDN
+ * worker's SDL proxy, which rejects expired and malformed URLs and caches the responses at the edge.
+ * Requests that do not come from a Worker of this zone are blocked before they reach the origin.
+ *
+ * Subrequests of a Worker to a host on its own zone either skip the WAF or carry
+ * `cf.worker.upstream_zone`, so the worker passes in both cases.
+ */
+export function deployCloudFlareLegacySdlFirewall(options: {
+  environment: Environment;
+  /** The path prefix of the legacy SDL endpoint, routed to the API by Envoy. */
+  pathPrefix: string;
+}) {
+  const zoneId = cfConfig.require('zoneId');
+  const zone = cf.getZoneOutput({ zoneId });
+  const pathPrefix = options.pathPrefix.toLowerCase();
+  // Decoded and lower cased, so encoded or upper cased variants of the path are blocked too.
+  // Envoy merges repeated slashes, so paths starting with `//` are blocked when they contain the prefix.
+  const path = 'lower(url_decode(http.request.uri.path))';
+
+  return new cf.Ruleset('cloudflare-legacy-sdl-firewall', {
+    zoneId,
+    description: 'Only the CDN worker may reach the legacy SDL endpoint',
+    name: `Legacy SDL Firewall (${options.environment.envName})`,
+    kind: 'zone',
+    phase: 'http_request_firewall_custom',
+    rules: [
+      {
+        action: 'block',
+        enabled: true,
+        description: `Block direct requests to the legacy SDL endpoint (${options.environment.envName})`,
+        expression: pulumi.interpolate`http.host eq "${options.environment.appDns}" and (starts_with(${path}, "${pathPrefix}") or (starts_with(${path}, "//") and ${path} contains "${pathPrefix}")) and not cf.worker.upstream_zone eq "${zone.name}"`,
+      },
+    ],
+  });
+}

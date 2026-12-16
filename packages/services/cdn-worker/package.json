@@ -30,6 +30,7 @@
     "itty-router": "catalog:",
     "toucan-js": "catalog:",
     "undici": "catalog:",
+    "vitest": "catalog:",
     "zod": "catalog:"
   }
 }

@@ -145,6 +145,39 @@ curl --fail "$WORKER_URL/_health"
 
 The health request should return `OK`.
 
+##### SDL download proxy (optional)
+
+The worker can also serve the SDL download URLs handed out by the API (`…Url` fields of schema
+versions and checks), so these URLs expose neither the endpoint of the S3 bucket nor the API's
+origin. The first path segment selects the target (`<worker url>/<bucket id>/…`):
+
+- `<worker url>/<SDL_PROXY_BUCKET_ID>/<key>?<query>`: presigned S3 URLs, forwarded to
+  `<S3_ENDPOINT>/<S3_BUCKET_NAME>/<key>?<query>`, the exact path and query the API signed. No
+  credentials are used, the bucket validates the signature.
+- `<worker url>/<SDL_PROXY_FALLBACK_BUCKET_ID>/sdl/v1/…?<query>`: signed URLs of SDLs that are only
+  stored in the database, forwarded to `<SDL_PROXY_FALLBACK_API_ORIGIN>/sdl/v1/…?<query>`, where the
+  API verifies the signature.
+
+Only `GET` and `HEAD` requests for keys and paths the API signs, carrying an unexpired signature of
+the expected shape, are forwarded. The signature itself is only checked by the bucket or the API,
+the worker holds no secret for it. Responses are cached at the edge, keyed by the full signed URL,
+until the URL expires, so repeated downloads of a URL reach neither the bucket nor the API. Other
+paths reach the CDN as before. Enable it by setting all three variables on the worker, e.g. in
+`wrangler.toml`:
+
+```toml
+[vars]
+SDL_PROXY_BUCKET_ID = "comb"
+SDL_PROXY_FALLBACK_BUCKET_ID = "amber"
+SDL_PROXY_FALLBACK_API_ORIGIN = "https://hive.example.com"
+```
+
+The ids must not be `artifacts`, `_health` or a UUID, as these paths are used by the CDN itself.
+Then point the API to it with `SDL_URL_BUCKET_PROXY_BASE_URL=<worker url>/comb` and
+`SDL_URL_FALLBACK_BASE_URL=<worker url>/amber`. When the bucket is switched, the new bucket can get
+a new id, so URLs handed out for the old bucket keep working until they expire. The AWS Lambda build
+does not include the proxy.
+
 #### AWS Lambda
 
 Download the Lambda archive for the stable Hive version. Upload this ZIP directly; do not extract or
