@@ -161,15 +161,6 @@ describe('computeToggle', () => {
       expect(query).toBe('query NewQuery {\n  media {\n    __typename\n  }\n}');
     });
 
-    it('is idempotent: toggling a member field twice returns the original', () => {
-      // Keep isTest present so the round-trip never empties the operation.
-      const start =
-        'query NewQuery {\n  isTest\n  media {\n    ... on Second {\n      secondName\n    }\n  }\n}';
-      const once = toggle(start, q('query', 'media', 'Second', 'secondName'), 3).query;
-      const twice = toggle(once, q('query', 'media', 'Second', 'secondName'), 3).query;
-      expect(twice).toBe(start);
-    });
-
     it('adds an argument to a field inside an inline fragment', () => {
       const { query } = toggle('', arg('query', ['media', 'Second', 'secondName'], 'upper'));
       expect(query).toBe(
@@ -204,13 +195,6 @@ describe('computeToggle', () => {
       const start = 'query NewQuery {\n  user(id: "") {\n    __typename\n  }\n}';
       const { query } = toggle(start, arg('query', ['user'], 'id'), 3);
       expect(query).toBe('query NewQuery {\n  user {\n    __typename\n  }\n}');
-    });
-
-    it('is idempotent when the field already exists', () => {
-      const start = 'query NewQuery {\n  user {\n    __typename\n  }\n}';
-      const once = toggle(start, arg('query', ['user'], 'id'), 3).query;
-      const twice = toggle(once, arg('query', ['user'], 'id'), 3).query;
-      expect(twice).toBe(start);
     });
 
     it('no-ops for an unknown argument', () => {

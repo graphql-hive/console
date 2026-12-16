@@ -9,7 +9,7 @@ export default defineConfig({
   // Found late through the primitives package otherwise, and the reload that follows fails a run.
   optimizeDeps: { include: ['@vanilla-extract/recipes/createRuntimeFn'] },
   test: {
-    include: ['src/**/*.browser.spec.tsx'],
+    include: ['src/**/*.browser.spec.{ts,tsx}'],
     browser: {
       enabled: true,
       headless: true,

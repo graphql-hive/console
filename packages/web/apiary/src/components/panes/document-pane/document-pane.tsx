@@ -19,6 +19,11 @@ import { operationOptions, type OperationKind } from '../../../shared/operation-
 import { useAppStore } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { isUnsaved, LOCAL_ENDPOINT, parseVariables, sentHeaders } from '../../../store';
+import {
+  parseEnvironment,
+  withEnvironment,
+  withEnvironmentDeep,
+} from '../../../store/execution/environment';
 import { composeExtension } from '../../bricks/editor/codemirror/compose';
 import type { ComposeTarget } from '../../bricks/editor/codemirror/compose-marks';
 import { Editor } from '../../bricks/editor/editor';
@@ -106,6 +111,7 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
     providedHeadersOff,
     customHeaders,
     endpoint,
+    environment,
     operationName,
     pendingSelection,
     setQuery,
@@ -126,6 +132,7 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
     'providedHeadersOff',
     'customHeaders',
     'endpoint',
+    'environment',
     'operationName',
     'pendingSelection',
     'setQuery',
@@ -269,17 +276,20 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
     void saveDocument(documentId, to).finally(() => setSaving(false));
   };
   const copy = useCopy();
-  const copyCurl = () =>
+  // What a run would send, so env values are filled in.
+  const copyCurl = () => {
+    const values = parseEnvironment(environment);
     copy(
       curlCommand({
-        endpoint,
-        headers,
+        endpoint: withEnvironment(endpoint, values),
+        headers: withEnvironmentDeep(headers, values),
         query,
-        variables: parsed.ok ? parsed.value : undefined,
+        variables: parsed.ok ? withEnvironmentDeep(parsed.value, values) : undefined,
         operationName,
       }),
       labels.copiedCurl,
     );
+  };
 
   return (
     <div {...instanceAttr} ref={container} className={documentPaneStyles.container}>

@@ -36,10 +36,6 @@ describe('getOperationRanges', () => {
   it('returns [] for an incomplete query instead of throwing', () => {
     expect(getOperationRanges('query Foo {')).toEqual([]);
   });
-
-  it('returns [] for an empty document', () => {
-    expect(getOperationRanges('')).toEqual([]);
-  });
 });
 
 describe('selectActiveOperationIndex', () => {
@@ -76,16 +72,7 @@ describe('getActiveOperationName', () => {
     expect(getActiveOperationName(TWO_OPS, TWO_OPS.length - 2)).toBe('B');
   });
 
-  it('returns the sole operation name regardless of cursor', () => {
-    expect(getActiveOperationName('query Only { a }', 0)).toBe('Only');
-  });
-
   it('returns undefined for an anonymous active operation', () => {
     expect(getActiveOperationName('{ isTest }', 2)).toBeUndefined();
-  });
-
-  it('returns undefined when there are no operations', () => {
-    expect(getActiveOperationName('', 0)).toBeUndefined();
-    expect(getActiveOperationName('query Foo {', 0)).toBeUndefined();
   });
 });

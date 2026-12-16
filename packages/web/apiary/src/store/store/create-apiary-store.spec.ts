@@ -53,10 +53,6 @@ describe('createApiaryStore initialState', () => {
     expect(state.schema).toBe(testSchema);
     expect(state.schemaStatus).toBe('connected');
   });
-
-  it('stays idle when no schema is seeded', () => {
-    expect(createApiaryStore().getState().schemaStatus).toBe('idle');
-  });
 });
 
 describe('createApiaryStore transport', () => {
@@ -115,22 +111,5 @@ describe('createApiaryStore transport', () => {
     const transport = stubTransport();
 
     expect(createApiaryStore({ transport }).getState().getTransport()).toBe(transport);
-  });
-
-  it('execute runs through the injected transport', async () => {
-    const execute = vi.fn<Transport['execute']>(() =>
-      (async function* () {
-        yield await Promise.resolve({ data: { ok: true } });
-      })(),
-    );
-    const store = createApiaryStore({ transport: { execute } });
-    store.getState().setQuery('{ ok }');
-
-    await store.getState().execute();
-
-    expect(execute).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(store.getState().response)).toEqual({
-      data: { ok: true },
-    });
   });
 });

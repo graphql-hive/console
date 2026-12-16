@@ -43,8 +43,8 @@ export const Page = () => (
 
 - **The host loads the tokens.** Apiary's colors, sizes and type come from
   `@graphql-hive/design-tokens/tokens.css`. The fonts are in `fonts.css` in the same package.
-- **`setup.autoConnect`** introspects the endpoint for the schema. Leave it out when the host passes
-  `connection.schema`.
+- **`setup.autoConnect`** introspects the endpoint for the schema, through `setup.transport` when
+  the host gives one. Leave it out when the host passes `connection.schema`.
 - **Some pieces need no provider:** `Editor`, `CodeView`, `SdlViewer`, `SdlDiff`, `SdlEditor` and
   `JsonEditor` take everything as props.
 
@@ -124,14 +124,16 @@ There is no theming API yet, and which variables are safe to rely on is not deci
 
 What this page says is checked by these specs, so a change that breaks a host fails one of them.
 
-| Spec                                  | What it holds                                                                                                                           |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/external-usage.spec.tsx`         | A host using only the two entry points: mount `Lab`, run, turn a provided header off, save and start again from what was saved, relabel |
-| `src/external-usage.types.ts`         | The public types are exported and each provider group has its keys. Checked by `typecheck`                                              |
-| `src/components/index.spec.ts`        | The names each entry point exports                                                                                                      |
-| `src/store/store/saved-state.spec.ts` | The `parseSaved*` functions keep good values and drop bad ones                                                                          |
-| `src/theme/themeable.spec.ts`         | No style file has a hard-coded color                                                                                                    |
-| `src/theme/theme.browser.spec.tsx`    | In a real browser: variables and `data-theme` change the colors, in the editor and in dropdowns                                         |
+| Spec                                            | What it holds                                                                                                                           |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/external-usage.spec.tsx`                   | A host using only the two entry points: mount `Lab`, run, turn a provided header off, save and start again from what was saved, relabel |
+| `src/external-usage.types.ts`                   | The public types are exported and each provider group has its keys. Checked by `typecheck`                                              |
+| `src/components/index.spec.ts`                  | The names each entry point exports                                                                                                      |
+| `src/store/store/saved-state.spec.ts`           | The `parseSaved*` functions keep good values and drop bad ones                                                                          |
+| `src/store/slices/schema/schema-slice.spec.ts`  | Introspection goes through the host's transport, with env values filled in                                                              |
+| `src/store/execution/preflight.browser.spec.ts` | In a real browser: a preflight script runs in a worker that cannot reach the page, and stops on cancel or after 30 seconds              |
+| `src/theme/themeable.spec.ts`                   | No style file has a hard-coded color                                                                                                    |
+| `src/theme/theme.browser.spec.tsx`              | In a real browser: variables and `data-theme` change the colors, in the editor and in dropdowns                                         |
 
 ```sh
 # from the repo root

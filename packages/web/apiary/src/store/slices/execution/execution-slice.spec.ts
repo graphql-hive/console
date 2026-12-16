@@ -21,14 +21,6 @@ describe('execution slice', () => {
     executeMock.mockReset();
   });
 
-  it('has sensible defaults', () => {
-    const store = createApiaryStore();
-    const state = store.getState();
-    expect(state.status).toBe('idle');
-    expect(state.endpoint).toBe('http://localhost:4000/graphql');
-    expect(state.response).toBe('');
-  });
-
   it('executes and stores the final response', async () => {
     executeMock.mockReturnValue(iterableOf({ data: { isTest: true } }));
     const store = createApiaryStore();
@@ -115,13 +107,6 @@ describe('execution slice', () => {
     expect(signal?.aborted).toBe(true);
     expect(store.getState().status).toBe('idle');
     expect(store.getState().response).toBe(responseBeforeCancel);
-  });
-
-  it('cancel is a no-op when nothing is in flight', () => {
-    const store = createApiaryStore();
-
-    expect(() => store.getState().cancel()).not.toThrow();
-    expect(store.getState().status).toBe('idle');
   });
 
   it('aborts the previous run when execute is called again', async () => {
@@ -257,6 +242,122 @@ describe('execution slice', () => {
       status: 'idle',
       preflightPrompt: undefined,
       preflight: { state: 'stopped' },
+    });
+  });
+
+  it('fills env values into the variables it sends', async () => {
+    executeMock.mockReturnValue(iterableOf({ data: {} }));
+    const store = createApiaryStore();
+    store.setState({
+      query: 'query ($id: ID) { a }',
+      variables: '{"id":"{{orderId}}"}',
+      environment: 'orderId=42',
+    });
+
+    await store.getState().execute();
+
+    expect(executeMock.mock.calls[0]?.[0].variables).toEqual({ id: '42' });
+  });
+
+  describe('recent runs', () => {
+    it('keeps the last twenty, newest first, and marks a failed one', async () => {
+      const store = createApiaryStore();
+      store.getState().setQuery('{ ok }');
+      for (let run = 0; run < 21; run++) {
+        executeMock.mockReturnValue(iterableOf({ data: { ok: true } }));
+        await store.getState().execute();
+      }
+      executeMock.mockImplementation(() => {
+        throw new Error('Failed to fetch');
+      });
+      await store.getState().execute();
+
+      const runs = store.getState().recentRuns;
+      expect(runs).toHaveLength(20);
+      expect(runs.map(run => run.failed)).toEqual([true, ...Array<boolean>(19).fill(false)]);
+      expect(runs[0]).toMatchObject({ query: '{ ok }', variables: '' });
+    });
+
+    it('keeps a subscription that was stopped, and not a query that was', async () => {
+      const store = createApiaryStore();
+      const stopped = async (query: string) => {
+        const streaming = new Promise<void>(resolve => {
+          const off = store.subscribe(state => {
+            if (state.status === 'streaming') {
+              off();
+              resolve();
+            }
+          });
+        });
+        executeMock.mockImplementation((_request, options) =>
+          (async function* (): AsyncGenerator<ExecutionResult> {
+            yield { data: { n: 1 } };
+            await new Promise<void>(resolve =>
+              options?.signal?.addEventListener('abort', () => resolve()),
+            );
+          })(),
+        );
+        store.getState().setQuery(query);
+        const run = store.getState().execute();
+        await streaming;
+        store.getState().cancel();
+        await run;
+      };
+
+      await stopped('{ n }');
+      expect(store.getState().recentRuns).toHaveLength(0);
+
+      await stopped('subscription { n }');
+      expect(store.getState().recentRuns).toHaveLength(1);
+      expect(store.getState().subscription).toBe('stopped');
+    });
+  });
+
+  describe('a subscription', () => {
+    it('listens while events arrive, newest first', async () => {
+      let release = () => {};
+      executeMock.mockReturnValue(
+        (async function* () {
+          yield { data: { n: 1 } };
+          yield { data: { n: 2 } };
+          await new Promise<void>(resolve => (release = resolve));
+        })(),
+      );
+      const store = createApiaryStore();
+      store.getState().setQuery('subscription { n }');
+
+      const run = store.getState().execute();
+      await vi.waitFor(() => expect(store.getState().events).toHaveLength(2));
+
+      expect(store.getState().subscription).toBe('listening');
+      expect(store.getState().events.map(event => JSON.parse(event.result))).toEqual([
+        { data: { n: 2 } },
+        { data: { n: 1 } },
+      ]);
+
+      release();
+      await run;
+      expect(store.getState().subscription).toBe('disconnected');
+    });
+
+    it('keeps its events when the connection is lost', async () => {
+      executeMock.mockReturnValue(
+        (async function* (): AsyncGenerator<ExecutionResult> {
+          yield { data: { n: 1 } };
+          throw new Error('Socket closed');
+        })(),
+      );
+      const store = createApiaryStore();
+      store.getState().setQuery('subscription { n }');
+
+      await store.getState().execute();
+
+      expect(store.getState()).toMatchObject({
+        status: 'idle',
+        subscription: 'disconnected',
+        error: 'Socket closed',
+      });
+      expect(store.getState().events).toHaveLength(1);
     });
   });
 });

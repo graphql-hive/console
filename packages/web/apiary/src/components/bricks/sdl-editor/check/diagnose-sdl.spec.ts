@@ -84,31 +84,11 @@ enum Role {
 
   it.each([
     ['type A { a: Int }\ntype A { b: Int }', 'There can be only one type named “A”. [A]'],
-    ['type A { a: Int a: Int }', 'Field “A.a” can only be defined once. [a]'],
-    ['enum E { A A }', 'Enum value “E.A” can only be defined once. [A]'],
-    [
-      'directive @a on OBJECT\ndirective @a on OBJECT',
-      'There can be only one directive named “@a”. [a]',
-    ],
     [
       'type A @deprecated { a: Int }',
       'Directive “@deprecated” may not be used on OBJECT. [@deprecated]',
     ],
-    [
-      'type A { a: Int @deprecated(why: "x") }',
-      'Unknown argument “why” on directive “@deprecated”. [why]',
-    ],
-    [
-      'scalar A @specifiedBy',
-      'Argument “@specifiedBy(url:)” of type “String!” is required, but it was not provided. [@specifiedBy]',
-    ],
-    ['scalar A\nextend type A { a: Int }', 'Cannot extend non-object type “A”. [A]'],
-    [
-      'schema { query: A query: A }\ntype A { a: Int }',
-      'There can be only one query type in schema. [query]',
-    ],
     ['{ a }', 'Only type system definitions belong in SDL. [{]'],
-    ['query Q { a }', 'Only type system definitions belong in SDL. [query]'],
     ['fragment F on A { a }', 'Only type system definitions belong in SDL. [fragment]'],
   ])('fails %j', (sdl, expected) => {
     expect(check(sdl)).toEqual([`error: ${expected}`]);

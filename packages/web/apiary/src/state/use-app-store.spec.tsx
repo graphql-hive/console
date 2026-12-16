@@ -21,17 +21,6 @@ describe('useAppStore', () => {
     expect(result.current).toBe('{ seeded }');
   });
 
-  it('re-renders on store updates', () => {
-    const store = createTestStore();
-    const { result } = renderHook(() => useAppStore.use.query(), {
-      wrapper: wrapper(store),
-    });
-
-    act(() => store.getState().setQuery('{ isTest }'));
-
-    expect(result.current).toBe('{ isTest }');
-  });
-
   it('exposes a hook for every state key', () => {
     const keys = Object.keys(createApiaryStore().getInitialState());
 

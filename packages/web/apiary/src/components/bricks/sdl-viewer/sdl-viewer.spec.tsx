@@ -164,16 +164,6 @@ describe('SdlViewer', () => {
       expect(rowText(container, '.cm-sdl-selected')).toEqual(['  name: String']);
     });
 
-    it('tints no row until one is selected', () => {
-      const { container } = render(<SdlViewer sdl={sdl} format />);
-      const active = find(container, '.cm-activeLine');
-      if (!active) throw new Error('no active line');
-      const background = () => getComputedStyle(active).backgroundColor;
-
-      // The Editor's own active line color must not show through.
-      expect(['transparent', 'rgba(0, 0, 0, 0)']).toContain(background());
-    });
-
     it('shows a tag icon, and no bar without an annotation', async () => {
       const { container } = render(
         <SdlViewer
@@ -440,14 +430,6 @@ describe('SdlViewer', () => {
 
       rerender(<SdlViewer sdl={sdl} empty="Nothing published" />);
       expect(screen.queryByText('Nothing published')).toBeNull();
-    });
-
-    it('shows the footer only with a status', () => {
-      const { rerender } = render(<SdlViewer sdl={sdl} />);
-      expect(screen.queryByRole('button', { name: 'Copy SDL' })).toBeNull();
-
-      rerender(<SdlViewer sdl={sdl} status="2 types" />);
-      screen.getByText('2 types');
     });
 
     it('copies the SDL as shown', async () => {

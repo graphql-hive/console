@@ -1,7 +1,11 @@
 import { buildClientSchema, getIntrospectionQuery, type IntrospectionQuery } from 'graphql';
+import {
+  parseEnvironment,
+  withEnvironment,
+  withEnvironmentDeep,
+} from '../../execution/environment';
 import { sentHeaders } from '../../execution/sent-headers';
 import type { AppSliceCreator } from '../../store/types';
-import { createTransport } from '../../transport/transport';
 import type { SchemaSlice } from './types';
 
 export const createSchemaSlice: AppSliceCreator<SchemaSlice> = (set, get) => {
@@ -18,12 +22,19 @@ export const createSchemaSlice: AppSliceCreator<SchemaSlice> = (set, get) => {
 
     connect: async () => {
       const call = ++latest;
-      const { endpoint } = get();
-      const headers = sentHeaders(get());
+      const { endpoint, environment, getTransport } = get();
+      const values = parseEnvironment(environment);
       set({ schemaStatus: 'connecting', schemaError: undefined });
 
       try {
-        const transport = createTransport({ endpoint, headers });
+        // The host's transport and the same env values as a run. It has to reach the endpoint: not
+        // the mock, and not the schema it is about to replace.
+        const transport = getTransport({
+          endpoint: withEnvironment(endpoint, values),
+          headers: withEnvironmentDeep(sentHeaders(get()), values),
+          mock: false,
+          schema: undefined,
+        });
 
         // Introspection returns a single result; drain the iterable and keep the
         // last value so incremental transports would still resolve correctly.

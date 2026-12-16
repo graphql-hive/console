@@ -10,11 +10,11 @@ Simply run `pnpm test` to run all the tests locally.
 
 Pick the lightest kind that can see the behavior:
 
-| File name            | Runs in        | Use it for                                             |
-| -------------------- | -------------- | ------------------------------------------------------ |
-| `*.spec.ts`          | Node or jsdom  | Logic with no rendering: parsing, math, a store        |
-| `*.spec.tsx`         | jsdom          | Keyboard handling, focus, roles and names, hooks       |
-| `*.browser.spec.tsx` | A real browser | Layout, hover, pointer drags, computed styles, workers |
+| File name                                 | Runs in        | Use it for                                             |
+| ----------------------------------------- | -------------- | ------------------------------------------------------ |
+| `*.spec.ts`                               | Node or jsdom  | Logic with no rendering: parsing, math, a store        |
+| `*.spec.tsx`                              | jsdom          | Keyboard handling, focus, roles and names, hooks       |
+| `*.browser.spec.ts`, `*.browser.spec.tsx` | A real browser | Layout, hover, pointer drags, computed styles, workers |
 
 `pnpm test` runs the first two. The browser specs run with `pnpm test:browser`
 (`pnpm exec playwright install chromium firefox webkit` once), and on a pull request in the

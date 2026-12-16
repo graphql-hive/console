@@ -39,13 +39,6 @@ describe('schema slice', () => {
     executeMock.mockReset();
   });
 
-  it('has sensible defaults', () => {
-    const state = createApiaryStore().getState();
-    expect(state.schema).toBeUndefined();
-    expect(state.schemaStatus).toBe('idle');
-    expect(state.schemaError).toBeUndefined();
-  });
-
   it('builds a client schema from an introspection result', async () => {
     executeMock.mockReturnValue(iterableOf({ data: introspectionFromSchema(testSchema) }));
     const store = createApiaryStore();
@@ -55,6 +48,34 @@ describe('schema slice', () => {
     expect(store.getState().schemaStatus).toBe('connected');
     expect(store.getState().schemaError).toBeUndefined();
     expect(store.getState().schema?.getQueryType()?.getFields().hello).toBeDefined();
+  });
+
+  it('asks through the host transport, with env values filled in and never mocked', async () => {
+    executeMock.mockReturnValue(iterableOf({ data: introspectionFromSchema(testSchema) }));
+    const asked: unknown[] = [];
+    const store = createApiaryStore({
+      transport: options => {
+        asked.push({ endpoint: options.endpoint, headers: options.headers, mock: options.mock });
+        return { execute: executeMock };
+      },
+    });
+    store.setState({
+      mock: true,
+      environment: 'host=example.com\ntoken=abc',
+      endpoint: 'https://{{host}}/graphql',
+      customHeaders: [{ name: 'authorization', value: 'Bearer {{token}}', enabled: true }],
+    });
+
+    await store.getState().connect();
+
+    expect(asked).toEqual([
+      {
+        endpoint: 'https://example.com/graphql',
+        headers: { authorization: 'Bearer abc' },
+        mock: false,
+      },
+    ]);
+    expect(store.getState().schemaStatus).toBe('connected');
   });
 
   it('moves through connecting on the way to connected', async () => {

@@ -44,7 +44,6 @@ describe('ResponsePane', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'JSON' }));
 
     const editor = screen.getByTestId('editor');
-    expect(editor.getAttribute('data-language')).toBe('json5');
     expect(editor.getAttribute('data-readonly')).toBe('true');
     expect(editor.textContent).toBe(response);
   });

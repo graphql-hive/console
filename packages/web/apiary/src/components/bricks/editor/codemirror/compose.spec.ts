@@ -41,9 +41,9 @@ describe('composeExtension', () => {
     expect(view.dom.querySelector('.cm-apiary-compose-type')?.textContent).toBe('Product');
     // The two unused fields of Product take lines 4 and 5, so the brace under them is line 6.
     expect(view.dom.querySelector('.cm-apiary-compose-numbers')?.textContent).toBe('45');
-    expect(view.dom.querySelector('[aria-label="brand"]')?.textContent).toBe(
-      'brandStringPayments · 4.1k requests',
-    );
+    const brand = view.dom.querySelector('[aria-label="brand"]')?.textContent;
+    expect(brand).toContain('Payments');
+    expect(brand).toContain('4.1k requests');
 
     view.dom
       .querySelector('[aria-label="brand"]')

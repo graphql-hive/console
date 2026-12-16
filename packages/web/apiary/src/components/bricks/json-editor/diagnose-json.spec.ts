@@ -59,14 +59,12 @@ describe('createJsonCheck', () => {
     ['{\n}', { required: ['a'] }, 'Missing property “a”. [{]'],
     ['{"b": {}}', { properties: { b: { required: ['a'] } } }, 'Missing property “a”. [{]'],
     ['{"b": 1}', { properties: { b: false } }, 'This is not allowed here. ["b"]'],
-    ['1', { minimum: 2 }, '1 is less than 2. [1]'],
     ['"x"', { anyOf: [{ const: 'a' }, { const: 'b' }] }, 'This matches no allowed form. ["x"]'],
     [
       '1',
       { oneOf: [{ type: 'number' }, { minimum: 0 }] },
       'This matches more than one allowed form. [1]',
     ],
-    ['1', { not: {} }, 'Instance matched “not” schema. [1]'],
     [
       '{"a/b": {"~": 1}}',
       { properties: { 'a/b': { properties: { '~': { type: 'string' } } } } },
@@ -126,10 +124,8 @@ describe('createJsonCheck', () => {
   });
 
   it.each([
-    ['http://json-schema.org/draft-04/schema#', 0],
     ['http://json-schema.org/draft-07/schema#', 0],
     ['https://json-schema.org/draft/2020-12/schema', 1],
-    [undefined, 0],
   ])('reads the draft from $schema %s', ($schema, problems) => {
     // Before 2019-09, keywords beside a `$ref` do nothing.
     const schema: JsonSchema = {

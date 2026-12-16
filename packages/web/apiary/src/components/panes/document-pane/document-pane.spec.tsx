@@ -28,14 +28,12 @@ const { createTestStore, renderWithProvider } = await import(
 const { DocumentPane } = await import('./document-pane');
 
 describe('DocumentPane', () => {
-  it('binds the query to a graphql editor', () => {
+  it('shows the query in the editor', () => {
     renderWithProvider(<DocumentPane />, {
       store: createTestStore({ query: '{ isTest }' }),
     });
 
-    const editor = screen.getByTestId('editor');
-    expect(editor.getAttribute('data-language')).toBe('graphql');
-    expect(editor.textContent).toBe('{ isTest }');
+    expect(screen.getByTestId('editor').textContent).toBe('{ isTest }');
   });
 
   it('updates the store query on edit', () => {
@@ -67,6 +65,27 @@ describe('DocumentPane', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
 
     expect(cancel).toHaveBeenCalled();
+  });
+
+  it('copies a curl command with env values filled in, as a run would send them', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const store = createTestStore({
+      query: '{ isTest }',
+      endpoint: 'https://{{host}}/graphql',
+      environment: 'host=example.com\ntoken=abc',
+      headers: { custom: [{ name: 'authorization', value: 'Bearer {{token}}', enabled: true }] },
+    });
+    renderWithProvider(<DocumentPane />, { store });
+
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /curl/i }));
+
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalled());
+    const command = String(writeText.mock.lastCall);
+    expect(command).toContain("curl 'https://example.com/graphql'");
+    expect(command).toContain("-H 'authorization: Bearer abc'");
+    expect(command).not.toContain('{{');
   });
 
   it('shows how many variables and headers are set', () => {

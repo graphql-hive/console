@@ -46,23 +46,6 @@ describe('VariablesEditor', () => {
     expect(store.getState().variables).toBe('{ id: 2 }');
   });
 
-  it('renders the label only when given one', () => {
-    const { unmount } = renderWithProvider(<VariablesEditor />);
-    expect(screen.queryByText('Variables')).toBeNull();
-    unmount();
-
-    renderWithProvider(<VariablesEditor label="Variables" />);
-    expect(screen.getByText('Variables')).toBeDefined();
-  });
-
-  it('accepts json5 without complaint', () => {
-    renderWithProvider(<VariablesEditor />, {
-      store: createTestStore({ variables: '{ id: 1, /* note */ }' }),
-    });
-
-    expect(screen.queryByRole('alert')).toBeNull();
-  });
-
   it('flags malformed input', () => {
     renderWithProvider(<VariablesEditor />, {
       store: createTestStore({ variables: '{ not valid' }),

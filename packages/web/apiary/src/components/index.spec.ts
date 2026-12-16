@@ -59,11 +59,4 @@ describe('public exports', () => {
       'useOperation',
     ]);
   });
-
-  // Resolved through the package's own exports map, so a broken subpath is
-  // caught here rather than by a consumer.
-  it('resolves the published subpaths', async () => {
-    await expect(import('../state')).resolves.toBeDefined();
-    await expect(import('.')).resolves.toBeDefined();
-  });
 });

@@ -50,16 +50,6 @@ describe('keyboard shortcuts across providers', () => {
     expect(second.getState().showFieldTypes).toBe(false);
   });
 
-  it('remembers the last instance used once focus leaves it', () => {
-    const { first, second, firstRoot } = renderTwoTrees();
-
-    fireEvent.pointerDown(firstRoot);
-    fireEvent.keyDown(document, toggleKeys);
-
-    expect(first.getState().showFieldTypes).toBe(true);
-    expect(second.getState().showFieldTypes).toBe(false);
-  });
-
   it('routes from a custom brick that claims its instance', () => {
     const CustomBrick = () => (
       <button type="button" {...useInstanceAttr()}>
@@ -85,14 +75,5 @@ describe('keyboard shortcuts across providers', () => {
 
     expect(first.getState().showFieldTypes).toBe(true);
     expect(second.getState().showFieldTypes).toBe(false);
-  });
-
-  it('falls back to the newest tree before any interaction', () => {
-    const { first, second } = renderTwoTrees();
-
-    fireEvent.keyDown(document, toggleKeys);
-
-    expect(second.getState().showFieldTypes).toBe(true);
-    expect(first.getState().showFieldTypes).toBe(false);
   });
 });

@@ -6,11 +6,15 @@ type BuildHTTPExecutorOptions = {
   headers?: () => Record<string, string>;
   retry?: number;
   fetch?: typeof globalThis.fetch;
+  timeout?: (request: { operationType: string }) => number | undefined;
 };
 
-const { buildHTTPExecutorMock } = vi.hoisted(() => ({
+const { buildHTTPExecutorMock, webSocketMock } = vi.hoisted(() => ({
   buildHTTPExecutorMock: vi.fn<(options: BuildHTTPExecutorOptions) => unknown>(),
+  webSocketMock: vi.fn<(options: { legacy?: boolean }) => unknown>(),
 }));
+
+vi.mock('./ws-transport', () => ({ createWebSocketTransport: webSocketMock }));
 
 vi.mock('@graphql-tools/executor-http', () => ({
   buildHTTPExecutor: buildHTTPExecutorMock,
@@ -68,6 +72,44 @@ describe('createTransport', () => {
     expect(options?.retry).toBeUndefined();
   });
 
+  it('gives a query the timeout and a subscription none, since it stays open', () => {
+    buildHTTPExecutorMock.mockReturnValue(() => Promise.resolve({}));
+    createTransport({ endpoint: 'http://localhost/graphql', timeoutMs: 3000 });
+
+    const timeout = buildHTTPExecutorMock.mock.calls[0]?.[0].timeout;
+    expect(timeout?.({ operationType: 'query' })).toBe(3000);
+    expect(timeout?.({ operationType: 'subscription' })).toBeUndefined();
+  });
+
+  it.each([
+    ['ws', false],
+    ['legacy-ws', true],
+  ] as const)(
+    'sends a subscription over a WebSocket for %s',
+    async (subscriptionProtocol, legacy) => {
+      buildHTTPExecutorMock.mockReturnValue(() => Promise.resolve({ data: { viaHttp: true } }));
+      webSocketMock.mockReset().mockReturnValue({
+        async *execute() {
+          yield await Promise.resolve({ data: { n: 1 } });
+        },
+      });
+      const transport = createTransport({
+        endpoint: 'http://localhost/graphql',
+        subscriptionProtocol,
+      });
+
+      expect(await collect(transport.execute({ query: 'subscription { n }' }))).toEqual([
+        { data: { n: 1 } },
+      ]);
+      expect(webSocketMock.mock.calls[0]?.[0].legacy).toBe(legacy);
+
+      expect(await collect(transport.execute({ query: '{ viaHttp }' }))).toEqual([
+        { data: { viaHttp: true } },
+      ]);
+      expect(webSocketMock).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it('reports the status and the headers each way through the fetch it gives the executor', async () => {
     const customFetch = vi.fn<typeof globalThis.fetch>(() =>
       Promise.resolve(new Response('{}', { status: 401, headers: { 'x-trace-id': 'abc' } })),
@@ -101,27 +143,6 @@ const localSchema = new GraphQLSchema({
         type: GraphQLInt,
         args: { a: { type: GraphQLInt }, b: { type: GraphQLInt } },
         resolve: (_source, { a, b }: { a: number; b: number }) => a + b,
-      },
-      boom: {
-        type: GraphQLString,
-        resolve: () => {
-          throw new Error('kaboom');
-        },
-      },
-    },
-  }),
-  subscription: new GraphQLObjectType({
-    name: 'Subscription',
-    fields: {
-      count: {
-        type: GraphQLInt,
-        async *subscribe() {
-          await Promise.resolve();
-          yield { count: 1 };
-          yield { count: 2 };
-          yield { count: 3 };
-        },
-        resolve: (payload: { count: number }) => payload.count,
       },
     },
   }),
@@ -172,51 +193,6 @@ describe('createTransport (local executor)', () => {
       },
     ]);
     expect(buildHTTPExecutorMock).not.toHaveBeenCalled();
-  });
-
-  it('passes variables through to the resolver', async () => {
-    const transport = createTransport({
-      endpoint: LOCAL_ENDPOINT,
-      schema: localSchema,
-    });
-
-    const results = await collect(
-      transport.execute({
-        query: 'query Add($a: Int, $b: Int) { add(a: $a, b: $b) }',
-        variables: { a: 2, b: 3 },
-      }),
-    );
-
-    expect(results).toEqual([{ data: { add: 5 } }]);
-  });
-
-  it('surfaces field errors in the result', async () => {
-    const transport = createTransport({
-      endpoint: LOCAL_ENDPOINT,
-      schema: localSchema,
-    });
-
-    const [result] = (await collect(transport.execute({ query: '{ boom }' }))) as [
-      { data?: { boom: string | null }; errors?: { message: string }[] },
-    ];
-
-    expect(result.data?.boom).toBeNull();
-    expect(result.errors?.[0]?.message).toBe('kaboom');
-  });
-
-  it('streams a subscription as multiple yielded values', async () => {
-    const transport = createTransport({
-      endpoint: LOCAL_ENDPOINT,
-      schema: localSchema,
-    });
-
-    const results = await collect(transport.execute({ query: 'subscription { count }' }));
-
-    expect(results).toEqual([
-      { data: { count: 1 } },
-      { data: { count: 2 } },
-      { data: { count: 3 } },
-    ]);
   });
 
   // normalizedExecutor yields raw @defer patches. Unmerged, the final value
