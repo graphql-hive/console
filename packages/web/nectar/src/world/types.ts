@@ -506,6 +506,10 @@ export type Organization = {
   /** SCIM provisioning is turned on for the organization by support. Off when left out. */
   scim?: boolean;
   groups?: readonly Group[];
+  /** What it has connected: Slack, and the GitHub repositories the app was given. */
+  integrations?: { slack?: boolean; github?: readonly string[] };
+  /** Its owner asked a member (a `Person.key`) to take it over, and they have not answered. */
+  transfer?: { to: string; code: string };
   projects: readonly Project[];
 };
 

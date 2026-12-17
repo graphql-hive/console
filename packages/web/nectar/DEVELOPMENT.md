@@ -160,6 +160,10 @@ fails nectar's typecheck. Three specs cover what types cannot:
   project's or target's usage, history and ids are worked out from, so it never changes. Read
   `slugOf(node)` (`world/slugs.ts`) wherever a slug is answered or looked up, and `data.slug` only
   as that key. A target made in a session has no usage and no schema.
+- **An organization made in a session is the viewer's**, on Hobby with the two roles every one
+  starts with. An invitation's code lets in only the address it was sent to, for seven days, and a
+  `transfer` is answered by the member it names. What an organization has connected is its
+  `integrations`. Getting started is worked out from what the organization shows, not kept.
 - **Settings start at the API's defaults.** A target's `settings` writes only what differs
   (`world/settings.ts`), and its contracts and registry tokens are lists a mutation changes.
   Changing how breaking changes are judged does not re-run the checks already written.

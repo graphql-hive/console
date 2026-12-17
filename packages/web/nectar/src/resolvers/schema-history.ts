@@ -130,6 +130,16 @@ export const schemaHistoryResolvers: Resolvers = {
     hasSchemaChanges: version => version.changes.length > 0,
     sdl: version => version.composed.sdl ?? null,
     supergraph: version => version.composed.supergraph ?? null,
+    tags: version => {
+      const parts =
+        'services' in version.schema
+          ? version.schema.services.map(service => service.sdl)
+          : [version.schema.sdl];
+      const tags = parts.flatMap(sdl =>
+        [...sdl.matchAll(/@tag\(name: "([^"]+)"\)/g)].map(match => match[1]!),
+      );
+      return tags.length > 0 ? [...new Set(tags)].sort() : null;
+    },
     baseSchema: version => version.target.project.data.baseSchema ?? null,
     previousDiffableSchemaVersion: version => version.diffable ?? null,
     schemaChanges: version => changesOrNone(version.changes),

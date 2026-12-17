@@ -312,7 +312,13 @@ export const alertResolvers: Resolvers = {
       const updatedAlertChannel =
         project && notifyingOf(project).channels.find(one => one.id === input.channelId);
       if (!project || !updatedAlertChannel) {
-        return { ok: null, error: { message: 'Alert channel not found.', inputErrors: {} } };
+        return {
+          ok: null,
+          error: {
+            message: 'Alert channel not found.',
+            inputErrors: { name: null, slackChannel: null, webhookEndpoint: null },
+          },
+        };
       }
       allowed(world, project.organization, 'alert:modify');
       const slack = updatedAlertChannel.data.type === 'SLACK';

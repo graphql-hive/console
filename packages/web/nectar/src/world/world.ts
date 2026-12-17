@@ -33,6 +33,8 @@ export type World = {
   person(key: string): Person | undefined;
   /** The organizations the viewer is a member of, in the order written. */
   organizations: readonly OrganizationNode[];
+  /** Every organization, the viewer's or not: an invitation may be to one they are not in yet. */
+  everyOrganization: readonly OrganizationNode[];
   organization(reference: { slug: string } | { id: string }): OrganizationNode | undefined;
   project(reference: { id: string }): ProjectNode | undefined;
   target(reference: { id: string }): TargetNode | undefined;
@@ -40,6 +42,13 @@ export type World = {
   targetsOf(project: ProjectNode): readonly TargetNode[];
   membersOf(organization: OrganizationNode): readonly MemberNode[];
   rolesOf(organization: OrganizationNode): readonly RoleNode[];
+  /** Makes an organization, which has to name the viewer as its owner. */
+  addOrganization(organization: Organization): OrganizationNode;
+  removeOrganization(organization: OrganizationNode): void;
+  /** Puts a new member last in an organization. */
+  addMember(organization: OrganizationNode, member: Member): MemberNode;
+  /** Hands an organization to one of its members. */
+  setOwner(member: MemberNode): void;
   /** Puts a new project first in an organization, as the API lists the newest first. */
   addProject(organization: OrganizationNode, project: Project): ProjectNode;
   removeProject(project: ProjectNode): void;
@@ -116,7 +125,31 @@ export function createWorld(input: WorldInput): World {
     return project;
   }
 
-  for (const data of input.organizations) {
+  function placeMember(organization: OrganizationNode, member: Member): MemberNode {
+    const { slug } = organization.data;
+    const person = people.get(member.person);
+    const role = (roles.get(organization) ?? []).find(node => node.data.name === member.role);
+    if (!person) {
+      throw new Error(
+        `Nectar world: ${slug} has a member "${member.person}" who is not one of the people.`,
+      );
+    }
+    if (!role) {
+      throw new Error(
+        `Nectar world: ${slug} gives ${member.person} the role "${member.role}", which it does not have.`,
+      );
+    }
+    return {
+      id: idOf('member', slug, member.person),
+      data: member,
+      organization,
+      person,
+      role,
+      assigned: member.assigned,
+    };
+  }
+
+  function placeOrganization(data: Organization): OrganizationNode {
     const organization: OrganizationNode = { id: idOf('organization', data.slug), data };
     organizations.push(organization);
     byId.organization.set(organization.id, organization);
@@ -136,28 +169,7 @@ export function createWorld(input: WorldInput): World {
     );
     members.set(
       organization,
-      data.members.map((member): MemberNode => {
-        const person = people.get(member.person);
-        const role = organizationRoles.find(node => node.data.name === member.role);
-        if (!person) {
-          throw new Error(
-            `Nectar world: ${data.slug} has a member "${member.person}" who is not one of the people.`,
-          );
-        }
-        if (!role) {
-          throw new Error(
-            `Nectar world: ${data.slug} gives ${member.person} the role "${member.role}", which it does not have.`,
-          );
-        }
-        return {
-          id: idOf('member', data.slug, member.person),
-          data: member,
-          organization,
-          person,
-          role,
-          assigned: member.assigned,
-        };
-      }),
+      data.members.map(member => placeMember(organization, member)),
     );
     if (data.members.filter(member => member.owner).length !== 1) {
       throw new Error(`Nectar world: ${data.slug} needs exactly one owner.`);
@@ -171,6 +183,11 @@ export function createWorld(input: WorldInput): World {
       organization,
       data.projects.map(project => placeProject(organization, project)),
     );
+    return organization;
+  }
+
+  for (const data of input.organizations) {
+    placeOrganization(data);
   }
 
   const membersOf = (organization: OrganizationNode) => members.get(organization) ?? [];
@@ -183,6 +200,30 @@ export function createWorld(input: WorldInput): World {
       return organizations.filter(organization =>
         membersOf(organization).some(member => member.person === viewer),
       );
+    },
+    everyOrganization: organizations,
+    addOrganization: placeOrganization,
+    removeOrganization(organization) {
+      organizations.splice(organizations.indexOf(organization), 1);
+      byId.organization.delete(organization.id);
+      for (const project of projects.get(organization) ?? []) {
+        byId.project.delete(project.id);
+        for (const target of targets.get(project) ?? []) {
+          byId.target.delete(target.id);
+        }
+      }
+    },
+    addMember(organization, data) {
+      const member = placeMember(organization, data);
+      members.set(organization, [...membersOf(organization), member]);
+      return member;
+    },
+    setOwner(member) {
+      for (const one of membersOf(member.organization)) {
+        if (one.data.owner || one === member) {
+          one.data = { ...one.data, owner: one === member };
+        }
+      }
     },
     organization: reference =>
       'id' in reference

@@ -134,6 +134,7 @@ export const acme: Organization = {
     { person: 'tomas', role: 'Viewer', providers: ['GOOGLE', 'USERNAME_PASSWORD'] },
     { person: 'kim', role: 'Viewer' },
   ],
+  integrations: { slack: true, github: ['acme/api', 'acme/inventory', 'acme/platform'] },
   invitations: [
     { email: 'devon@acme.example', role: 'Viewer', sent: { hours: 5 }, bounced: true },
     { email: 'priya@acme.example', role: 'Admin', sent: { days: 1 } },

@@ -14,6 +14,7 @@ import {
   type EmailEvent,
 } from '../world/deliveries';
 import { idOf } from '../world/ids';
+import { integrationsOf } from '../world/integrations';
 import { overTime } from '../world/traffic';
 import type { Channel } from '../world/types';
 import type { OrganizationNode, ProjectNode, World } from '../world/world';
@@ -93,6 +94,7 @@ const notSent = (message: string) => ({ ok: null, error: { message, idempotencyK
 
 function test(
   world: World,
+  organization: OrganizationNode,
   type: Channel['type'],
   subjectId: string,
   destination: { slack?: { channel: string } | null; webhook?: { endpoint: string } | null },
@@ -113,6 +115,9 @@ function test(
   const to = destination.slack?.channel ?? destination.webhook?.endpoint;
   if (to == null) {
     return notSent('A destination is required.');
+  }
+  if (type === 'SLACK' && !integrationsOf(organization).slack) {
+    return notSent('Connect Slack to the organization first.');
   }
   const count = (tests.get(world) ?? 0) + 1;
   tests.set(world, count);
@@ -216,7 +221,14 @@ export const deliveryResolvers: Resolvers = {
         return notSent('Alert channel not found.');
       }
       allowed(world, found.project.organization, 'alert:modify');
-      return test(world, found.data.type, found.id, input.destination, found);
+      return test(
+        world,
+        found.project.organization,
+        found.data.type,
+        found.id,
+        input.destination,
+        found,
+      );
     },
     testNewDeliveryChannel: (_, { input }, { world }) => {
       const project = projectBy(world, input.project);
@@ -224,7 +236,7 @@ export const deliveryResolvers: Resolvers = {
         throw new Error('Project not found.');
       }
       allowed(world, project.organization, 'alert:modify');
-      return test(world, input.type, project.id, input.destination);
+      return test(world, project.organization, input.type, project.id, input.destination);
     },
   },
 };

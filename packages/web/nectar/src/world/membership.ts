@@ -1,6 +1,6 @@
 import { hash, idOf } from './ids';
 import type { Invitation } from './types';
-import type { OrganizationNode } from './world';
+import type { MemberNode, OrganizationNode } from './world';
 
 export type InvitationNode = {
   id: string;
@@ -24,6 +24,41 @@ export const invitationNode = (
     data,
     code: [1, 2, 3].map(seed => hash(key, seed).toString(36)).join(''),
   };
+};
+
+/** An owner's standing request that a member take the organization over. */
+export type TransferNode = { to: MemberNode; code: string };
+
+const transfers = new WeakMap<OrganizationNode, { asked?: TransferNode }>();
+
+const transferCode = (organization: OrganizationNode, to: MemberNode, count: number) =>
+  [1, 2].map(seed => hash(`${organization.id}/${to.id}/${count}`, seed).toString(36)).join('');
+
+export function transferOf(
+  organization: OrganizationNode,
+  members: readonly MemberNode[],
+): TransferNode | undefined {
+  let held = transfers.get(organization);
+  if (!held) {
+    const written = organization.data.transfer;
+    const to = written && members.find(member => member.data.person === written.to);
+    held = { asked: to && { to, code: written.code } };
+    transfers.set(organization, held);
+  }
+  return held.asked;
+}
+
+let asked = 0;
+
+/** Asks a member to take the organization over, in place of whoever was asked before. */
+export function askTransfer(organization: OrganizationNode, to: MemberNode): TransferNode {
+  const transfer = { to, code: transferCode(organization, to, ++asked) };
+  transfers.set(organization, { asked: transfer });
+  return transfer;
+}
+
+export const endTransfer = (organization: OrganizationNode): void => {
+  transfers.set(organization, {});
 };
 
 const held = new WeakMap<OrganizationNode, InvitationNode[]>();

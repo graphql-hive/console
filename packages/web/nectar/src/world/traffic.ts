@@ -452,6 +452,8 @@ export type StatsNode = {
   pick: (atom: Atom) => boolean;
   from: number;
   to: number;
+  /** What the slice is the usage of, when it is one schema coordinate's. */
+  coordinate?: string;
 };
 
 /** A number as the API writes it for people: 7900 is "7.9K". Its `formatNumber`. */

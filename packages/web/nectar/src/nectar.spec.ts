@@ -166,11 +166,19 @@ describe('fields nobody has written an answer for', () => {
     const nectar = createNectar({ now });
     const answer = nectar.query(/* GraphQL */ `
       query {
-        organizationBySlug(organizationSlug: "acme") {
-          slug
-          hasSlackIntegration
-          getStarted {
-            creatingProject
+        me {
+          email
+        }
+        admin {
+          stats(
+            period: { from: "2026-12-01T00:00:00Z", to: "2026-12-16T00:00:00Z" }
+            resolution: 4
+          ) {
+            general {
+              operationsOverTime {
+                count
+              }
+            }
           }
         }
       }
@@ -178,17 +186,15 @@ describe('fields nobody has written an answer for', () => {
 
     expect(answer).toEqual({
       data: {
-        organizationBySlug: {
-          slug: 'acme',
-          hasSlackIntegration: false,
-          getStarted: { creatingProject: false },
-        },
+        me: { email: 'sam@example.com' },
+        admin: { stats: { general: { operationsOverTime: [] } } },
       },
     });
     expect(nectar.placeholders()).toEqual([
-      'Organization.getStarted',
-      'Organization.hasSlackIntegration',
-      'OrganizationGetStarted.creatingProject',
+      'AdminGeneralStats.operationsOverTime',
+      'AdminQuery.stats',
+      'AdminStats.general',
+      'Query.admin',
     ]);
   });
 });

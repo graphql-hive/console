@@ -11,6 +11,7 @@ import { explorerResolvers } from '../resolvers/explorer';
 import { labResolvers } from '../resolvers/lab';
 import { membershipResolvers } from '../resolvers/membership';
 import { organizationResolvers } from '../resolvers/organization';
+import { organizationLifecycleResolvers } from '../resolvers/organization-lifecycle';
 import { planUsageResolvers } from '../resolvers/plan-usage';
 import { policyResolvers } from '../resolvers/policy';
 import { projectResolvers } from '../resolvers/project';
@@ -32,6 +33,7 @@ const resolvers: readonly Resolvers[] = [
   explorerResolvers,
   membershipResolvers,
   savedFilterResolvers,
+  organizationLifecycleResolvers,
   organizationResolvers,
   planUsageResolvers,
   billingResolvers,

@@ -1,7 +1,9 @@
 import { getOperationAST, parse } from 'graphql';
 import type { Resolvers } from '../__generated__/types';
+import { projectBy } from '../answer/find';
 import { withinRetention } from '../answer/retention';
-import { touches } from '../world/history';
+import { ownersOf } from '../world/explorer';
+import { historyOf, touches } from '../world/history';
 import { hash } from '../world/ids';
 import { operationHash, overTime, trafficOf, type Atom, type StatsNode } from '../world/traffic';
 import type { Operation } from '../world/types';
@@ -128,6 +130,34 @@ const failuresOverTime = (stats: StatsNode, resolution: number) =>
   );
 
 export const usageResolvers: Resolvers = {
+  Query: {
+    // The clients of several of a project's targets together, without their versions, as in the API.
+    clientStatsByTargets: (_, { selector }, { world, now }) => {
+      const project = projectBy(world, { bySelector: selector });
+      const slices = (project ? world.targetsOf(project) : [])
+        .filter(target => selector.targetIds.includes(target.id))
+        .map(target => slice(target, now, selector.period));
+      const counts = new Map<string, number>();
+      for (const { traffic, from, to } of slices) {
+        for (const name of unique(traffic.atoms.map(atom => atom.client))) {
+          const count = traffic.requests(atom => atom.client === name, from, to);
+          counts.set(name, (counts.get(name) ?? 0) + count);
+        }
+      }
+      const total = slices.reduce((sum, one) => sum + requests(one), 0);
+      return page(
+        [...counts]
+          .filter(([, count]) => count > 0)
+          .sort((a, b) => b[1] - a[1])
+          .map(([name, count]) => ({
+            name,
+            count,
+            percentage: percentOf(count, total),
+            versions: [],
+          })),
+      );
+    },
+  },
   Target: {
     totalRequests: (target, { period }, { now }) => requests(slice(target, now, period)),
     requestsOverTime: (target, { period, resolution }, { now }) =>
@@ -179,7 +209,10 @@ export const usageResolvers: Resolvers = {
       slice(target, now, period, atom => atom.client === clientName),
     schemaCoordinateStats: (target, { schemaCoordinate, period }, { now }) => {
       const touched = touches(target, schemaCoordinate);
-      return slice(target, now, period, atom => touched(atom.operation));
+      return {
+        ...slice(target, now, period, atom => touched(atom.operation)),
+        coordinate: schemaCoordinate,
+      };
     },
   },
   OperationsStats: {
@@ -208,6 +241,18 @@ export const usageResolvers: Resolvers = {
     requestsOverTime: (stats, { resolution }) => requestsOverTime(stats, resolution),
   },
   SchemaCoordinateStats: {
+    // Nectar's usage holds requests, so a field is resolved once for each request that asks for it.
+    totalResolutions: requests,
+    resolutionsOverTime: (stats, { resolution }) => requestsOverTime(stats, resolution),
+    // Error codes by field need subgraph visibility, which no organization here has.
+    errorCodes: () => null,
+    errorCodesOverTime: () => null,
+    supergraphMetadata: stats => {
+      const version = historyOf(stats.target).versions.find(one => one.composed.sdl);
+      return version && stats.coordinate && 'services' in version.schema
+        ? { ownedByServiceNames: ownersOf(version, stats.coordinate), metadata: null }
+        : null;
+    },
     totalRequests: requests,
     totalFailures: failures,
     operations: operationsOf,

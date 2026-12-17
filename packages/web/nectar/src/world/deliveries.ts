@@ -220,6 +220,38 @@ const kept = (attempts: DeliveryNode[], now: Date) =>
     .filter(one => one.at >= now.getTime() - deliveryDays * day && one.at <= now.getTime())
     .sort((a, b) => b.at - a.at);
 
+const mailed = new WeakMap<OrganizationNode, DeliveryNode[]>();
+
+/** Records an email a mutation sent, such as the one asking a member to take over. */
+export function mail(
+  organization: OrganizationNode,
+  event: EmailEvent,
+  to: string,
+  subject: string,
+  now: Date,
+): void {
+  const sent = mailed.get(organization) ?? [];
+  const key = `${event}:${organization.id}:${to}:${sent.length}`;
+  sent.push({
+    at: now.getTime(),
+    event,
+    destination: to,
+    ok: true,
+    statusCode: 200,
+    statusText: 'OK',
+    durationMs: tookMs(key),
+    attempt: 1,
+    maxAttempts: emailAttempts,
+    metadata: {
+      subject,
+      job_id: jobOf(key),
+      hive_request_id: idOf('request', key),
+      message_id: idOf('message', key),
+    },
+  });
+  mailed.set(organization, sent);
+}
+
 const jobOf = (key: string) => String(1_000_000 + (hash(key, 7) % 9_000_000));
 
 /**
@@ -232,7 +264,7 @@ export function emailDeliveries(
   now: Date,
 ): DeliveryNode[] {
   const name = organization.data.slug;
-  const attempts: DeliveryNode[] = [];
+  const attempts: DeliveryNode[] = [...(mailed.get(organization) ?? [])];
   for (const invitation of invitationsOf(organization)) {
     const createdAt = ago(now, invitation.data.sent);
     const key = `organization-invitation:${createdAt}:${invitation.data.email}`;
