@@ -286,7 +286,9 @@ describe('refreshIamAuth', () => {
         const pool = (
           cluster as unknown as {
             connectionPool: {
-              findOrCreate(node: { host: string; port: number }): { options: { password?: string } };
+              findOrCreate(node: { host: string; port: number }): {
+                options: { password?: string };
+              };
             };
           }
         ).connectionPool;
