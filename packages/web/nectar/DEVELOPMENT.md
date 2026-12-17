@@ -183,6 +183,18 @@ fails nectar's typecheck. Three specs cover what types cannot:
   tokens about to run out and members SCIM is waiting on. Both show only what the viewer may see.
   What a person has seen is kept for the session; a session starts three hours after the last look.
   The 30 days, the 7 days of warning for a token and the three hours are nectar's own numbers.
+- **Pins are a person's, kept per organization** (`world/pins.ts`, in flight as `pins`). A pin is an
+  address, a type and a label, loose or in one named group, in the order its owner left it. The
+  world's viewer writes theirs by naming what each points at (`viewer.pins`), and nectar works out
+  the address in the shape today's app gives that page; everyone else starts with none. A pin
+  remembers its project, so it is left out once its owner can no longer see the project. Deleting a
+  group deletes its pins.
+- **A dashboard is the default layout until its owner changes it** (`world/dashboard.ts`, in flight
+  as `dashboard`). A block is a `kind` from the app's catalogue, a size, a card style and, for a
+  block that reads one target, that target. Nectar does not know the catalogue; it only holds the
+  layout and insists Needs attention stays. `Organization.usageSummary` adds up the usage of every
+  project the viewer can see, from the same hourly counts Insights reads, so its numbers agree with
+  the projects' own.
 - **Access tokens are an organization's, a project's or a member's own** (`tokens` on each). A token
   says what it may do and where; a personal token is held to what its member's role may do and
   reach, and a member whose role lacks `personalAccessToken:modify` has none that work. A key is

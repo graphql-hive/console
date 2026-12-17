@@ -148,7 +148,7 @@ export const operationHash = (operation: Operation) =>
   hash(operation.document, 2).toString(16).padStart(8, '0');
 
 // Response times fall into buckets that grow by a quarter each, from 1 ms to about 45 s.
-const bucketCount = 49;
+export const bucketCount = 49;
 const boundOf = (index: number) => 1.25 ** index;
 
 // How much slower answers get as load rises through the day, and during an incident.
@@ -182,7 +182,8 @@ function spread(median: number): number[] {
 
 export type Durations = { avg: number; p75: number; p90: number; p95: number; p99: number };
 
-function durationsFrom(buckets: Float64Array): Durations {
+/** The response times a set of latency bucket counts stands for. Counts from several targets add up. */
+export function durationsFrom(buckets: Float64Array): Durations {
   const total = buckets.reduce((sum, one) => sum + one, 0);
   if (total === 0) {
     return { avg: 0, p75: 0, p90: 0, p95: 0, p99: 0 };
@@ -227,6 +228,8 @@ export type Traffic = {
   requests(pick: (atom: Atom) => boolean, from: number, to: number): number;
   failures(pick: (atom: Atom) => boolean, from: number, to: number): number;
   durations(pick: (atom: Atom) => boolean, from: number, to: number): Durations;
+  /** The requests behind `durations`, counted by latency bucket. */
+  buckets(pick: (atom: Atom) => boolean, from: number, to: number): Float64Array;
   /** The whole hours usage is held for: the first one's start, and how many there are. */
   first: number;
   hours: number;
@@ -241,6 +244,7 @@ const empty: Traffic = {
   requests: () => 0,
   failures: () => 0,
   durations: () => durationsFrom(new Float64Array(bucketCount)),
+  buckets: () => new Float64Array(bucketCount),
   first: 0,
   hours: 0,
   inHour: () => ({ requests: 0, failures: 0, usual: 0 }),
@@ -386,6 +390,9 @@ export function trafficOf(target: TargetNode, now: Date): Traffic {
     requests: between('requests'),
     failures: between('failures'),
     durations(pick, from, to) {
+      return durationsFrom(model.buckets(pick, from, to));
+    },
+    buckets(pick, from, to) {
       const buckets = new Float64Array(bucketCount);
       const start = Math.max(0, Math.floor((Math.max(from, first) - first) / hour));
       const stop = Math.min(hours, Math.ceil((Math.min(to, end) - first) / hour));
@@ -404,7 +411,7 @@ export function trafficOf(target: TargetNode, now: Date): Traffic {
           }
         }
       }
-      return durationsFrom(buckets);
+      return buckets;
     },
     first,
     hours,

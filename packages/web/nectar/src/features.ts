@@ -14,6 +14,16 @@ export const features = {
     about:
       'Reading the audit log a page at a time, with filters. The API only exports it as a file.',
   },
+  pins: {
+    state: 'in-flight',
+    about:
+      'Pages a member keeps at hand in one organization, loose or in named groups. Personal, never shared.',
+  },
+  dashboard: {
+    state: 'in-flight',
+    about:
+      "The organization's home: each member's own layout of blocks over a default, and the organization-wide usage its blocks show.",
+  },
 } as const satisfies Record<string, { state: 'shipped' | 'in-flight'; about: string }>;
 
 export type Feature = keyof typeof features;

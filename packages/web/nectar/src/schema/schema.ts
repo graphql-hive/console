@@ -14,12 +14,14 @@ import { activityResolvers } from '../resolvers/activity';
 import { alertResolvers } from '../resolvers/alerts';
 import { appResolvers } from '../resolvers/apps';
 import { billingResolvers } from '../resolvers/billing';
+import { dashboardResolvers } from '../resolvers/dashboard';
 import { deliveryResolvers } from '../resolvers/deliveries';
 import { explorerResolvers } from '../resolvers/explorer';
 import { labResolvers } from '../resolvers/lab';
 import { membershipResolvers } from '../resolvers/membership';
 import { organizationResolvers } from '../resolvers/organization';
 import { organizationLifecycleResolvers } from '../resolvers/organization-lifecycle';
+import { pinResolvers } from '../resolvers/pins';
 import { planUsageResolvers } from '../resolvers/plan-usage';
 import { policyResolvers } from '../resolvers/policy';
 import { projectResolvers } from '../resolvers/project';
@@ -35,6 +37,8 @@ import { usageResolvers } from '../resolvers/usage';
 
 const resolvers: readonly Resolvers[] = [
   activityResolvers,
+  dashboardResolvers,
+  pinResolvers,
   alertResolvers,
   deliveryResolvers,
   appResolvers,

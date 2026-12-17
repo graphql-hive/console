@@ -9,6 +9,52 @@ import type { WorldInput } from './world';
 /** The world nectar answers from unless it is given another. */
 export const demoWorld: WorldInput = {
   people,
-  viewer: { person: 'sam' },
+  viewer: {
+    person: 'sam',
+    pins: {
+      acme: {
+        ungrouped: [
+          { type: 'TARGET', project: 'storefront-api', target: 'production' },
+          { type: 'GRAPH', project: 'storefront-api', target: 'production', of: 'public-api' },
+        ],
+        groups: [
+          {
+            name: 'On-call',
+            pins: [
+              {
+                type: 'ALERT_RULE',
+                project: 'storefront-api',
+                target: 'production',
+                of: 'Slow answers',
+              },
+              {
+                type: 'SAVED_FILTER',
+                project: 'storefront-api',
+                target: 'production',
+                of: 'Mobile apps',
+              },
+            ],
+          },
+          {
+            name: 'Schema review',
+            pins: [
+              {
+                type: 'SCHEMA_CHECK',
+                project: 'storefront-api',
+                target: 'production',
+                of: 'users',
+              },
+              { type: 'PROJECT', project: 'billing' },
+            ],
+          },
+          {
+            name: 'Release week',
+            pins: [{ type: 'TARGET', project: 'inventory', target: 'staging' }],
+          },
+          { name: 'Ideas', pins: [] },
+        ],
+      },
+    },
+  },
   organizations: [acme, acmeLabs, northwind, tidewater, stressTest],
 };

@@ -209,4 +209,253 @@ export const extensions = /* GraphQL */ `
     """
     metadata: JSONObject!
   }
+
+  # pins
+
+  extend type Organization {
+    """
+    What the viewer pinned in this organization. A pin to a project the viewer can no longer see
+    is left out.
+    """
+    viewerPins: ViewerPins! @inFlight(feature: "pins")
+  }
+
+  extend type Mutation {
+    createPin(input: CreatePinInput!): ViewerPinsResult! @inFlight(feature: "pins")
+    deletePin(input: DeletePinInput!): ViewerPinsResult! @inFlight(feature: "pins")
+    movePin(input: MovePinInput!): ViewerPinsResult! @inFlight(feature: "pins")
+    createPinGroup(input: CreatePinGroupInput!): ViewerPinsResult! @inFlight(feature: "pins")
+    updatePinGroup(input: UpdatePinGroupInput!): ViewerPinsResult! @inFlight(feature: "pins")
+    """
+    Deletes the group and the pins in it.
+    """
+    deletePinGroup(input: DeletePinGroupInput!): ViewerPinsResult! @inFlight(feature: "pins")
+    movePinGroup(input: MovePinGroupInput!): ViewerPinsResult! @inFlight(feature: "pins")
+  }
+
+  enum PinType {
+    PROJECT
+    TARGET
+    GRAPH
+    PAGE
+    ALERT_RULE
+    SAVED_FILTER
+    SCHEMA_CHECK
+  }
+
+  type ViewerPins {
+    ungrouped: [Pin!]!
+    groups: [PinGroup!]!
+  }
+
+  type PinGroup {
+    id: ID!
+    name: String!
+    pins: [Pin!]!
+  }
+
+  type Pin {
+    id: ID!
+    type: PinType!
+    """
+    The path in the app, from the organization's slug on. The API does not read it.
+    """
+    url: String!
+    label: String!
+    project: Project
+    target: Target
+  }
+
+  input CreatePinInput {
+    organization: OrganizationReferenceInput!
+    type: PinType!
+    url: String!
+    label: String!
+    """
+    The place the page belongs to, so the pin goes when the viewer can no longer see the place.
+    """
+    projectId: ID
+    targetId: ID
+    """
+    Left out, the pin is not in a group.
+    """
+    groupId: ID
+  }
+
+  input DeletePinInput {
+    organization: OrganizationReferenceInput!
+    pinId: ID!
+  }
+
+  input MovePinInput {
+    organization: OrganizationReferenceInput!
+    pinId: ID!
+    """
+    Left out, the pin leaves its group.
+    """
+    groupId: ID
+    """
+    Where in the list, from 0. Left out, last.
+    """
+    index: Int
+  }
+
+  input CreatePinGroupInput {
+    organization: OrganizationReferenceInput!
+    name: String!
+    """
+    A pin to move into the new group.
+    """
+    pinId: ID
+  }
+
+  input UpdatePinGroupInput {
+    organization: OrganizationReferenceInput!
+    groupId: ID!
+    name: String!
+  }
+
+  input DeletePinGroupInput {
+    organization: OrganizationReferenceInput!
+    groupId: ID!
+  }
+
+  input MovePinGroupInput {
+    organization: OrganizationReferenceInput!
+    groupId: ID!
+    index: Int!
+  }
+
+  type ViewerPinsResult {
+    ok: ViewerPinsResultOk
+    error: ViewerPinsResultError
+  }
+
+  type ViewerPinsResultOk {
+    pins: ViewerPins!
+    """
+    The pin or the group the mutation made.
+    """
+    pin: Pin
+    group: PinGroup
+  }
+
+  type ViewerPinsResultError implements Error {
+    message: String!
+  }
+
+  # dashboard
+
+  extend type Organization {
+    """
+    The viewer's layout of the organization's dashboard, or the default while they have not
+    changed it.
+    """
+    viewerDashboard: Dashboard! @inFlight(feature: "dashboard")
+    """
+    Usage across every project of the organization the viewer can see, within its retention.
+    """
+    usageSummary(period: DateRangeInput!): OrganizationUsageSummary! @inFlight(feature: "dashboard")
+  }
+
+  extend type Mutation {
+    """
+    Replaces the viewer's layout. The Needs attention block has to stay, once.
+    """
+    updateViewerDashboard(input: UpdateViewerDashboardInput!): ViewerDashboardResult!
+      @inFlight(feature: "dashboard")
+    """
+    Goes back to the default layout.
+    """
+    resetViewerDashboard(input: ResetViewerDashboardInput!): ViewerDashboardResult!
+      @inFlight(feature: "dashboard")
+  }
+
+  enum DashboardBlockSize {
+    """
+    A quarter of the row.
+    """
+    S
+    M
+    L
+    FULL
+  }
+
+  enum DashboardBlockStyle {
+    OPEN
+    PANEL
+    TRAY
+  }
+
+  type Dashboard {
+    isDefault: Boolean!
+    """
+    In reading order. Rows fill from the sizes.
+    """
+    blocks: [DashboardBlock!]!
+  }
+
+  type DashboardBlock {
+    id: ID!
+    """
+    The block's name in the app's catalogue. The API does not know the catalogue.
+    """
+    kind: String!
+    size: DashboardBlockSize!
+    style: DashboardBlockStyle!
+    """
+    The one place a block reads. Null for a block about the whole organization.
+    """
+    project: Project
+    target: Target
+    """
+    The filters and date range the block brought from the page it was added on.
+    """
+    settings: JSONObject
+  }
+
+  input DashboardBlockInput {
+    """
+    Left out for a block that is new.
+    """
+    id: ID
+    kind: String!
+    size: DashboardBlockSize!
+    style: DashboardBlockStyle!
+    projectId: ID
+    targetId: ID
+    settings: JSONObject
+  }
+
+  input UpdateViewerDashboardInput {
+    organization: OrganizationReferenceInput!
+    blocks: [DashboardBlockInput!]!
+  }
+
+  input ResetViewerDashboardInput {
+    organization: OrganizationReferenceInput!
+  }
+
+  type ViewerDashboardResult {
+    ok: ViewerDashboardResultOk
+    error: ViewerDashboardResultError
+  }
+
+  type ViewerDashboardResultOk {
+    dashboard: Dashboard!
+  }
+
+  type ViewerDashboardResultError implements Error {
+    message: String!
+  }
+
+  type OrganizationUsageSummary {
+    totalRequests: SafeInt!
+    totalFailures: SafeInt!
+    """
+    Distinct operations, by hash, counted once per target they are sent to.
+    """
+    totalOperations: Int!
+    duration: DurationValues!
+  }
 `;

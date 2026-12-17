@@ -32,6 +32,8 @@ export type World = {
   readonly viewer: Person;
   /** Signs the session in as another person, by `Person.key`. */
   viewAs(person: string): void;
+  /** What the world writes as a person's own, which it only does for its viewer. */
+  belongingsOf(person: Person): Viewer | undefined;
   /** One of the people, by the short name the world refers to them by. */
   person(key: string): Person | undefined;
   /** The organizations the viewer is a member of, in the order written. */
@@ -213,6 +215,7 @@ export function createWorld(input: WorldInput): World {
     viewAs(key) {
       viewer = called(key);
     },
+    belongingsOf: person => (person.key === input.viewer.person ? input.viewer : undefined),
     person: key => people.get(key),
     // Read each time, since the viewer can leave one.
     get organizations() {

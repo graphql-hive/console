@@ -547,4 +547,35 @@ export type Audit = {
 export type Viewer = {
   /** A `Person.key`. */
   person: string;
+  /** What they pinned, by `Organization.slug`. Pins are never shown outside their organization. */
+  pins?: Record<string, Pins>;
+};
+
+export type PinType =
+  | 'PROJECT'
+  | 'TARGET'
+  | 'GRAPH'
+  | 'PAGE'
+  | 'ALERT_RULE'
+  | 'SAVED_FILTER'
+  | 'SCHEMA_CHECK';
+
+/** A page a person keeps at hand. The world names what it points at; nectar works out the address. */
+export type Pin = {
+  type: PinType;
+  /** A `Project.slug`, and a `Target.slug` in it. */
+  project?: string;
+  target?: string;
+  /**
+   * What in that place: a contract's name for a graph, an alert rule's or saved filter's name, the
+   * service of the newest check, or a page's path under the place.
+   */
+  of?: string;
+  /** What the pin is called. The place's or the thing's own name when left out. */
+  label?: string;
+};
+
+export type Pins = {
+  ungrouped: readonly Pin[];
+  groups: ReadonlyArray<{ name: string; pins: readonly Pin[] }>;
 };
