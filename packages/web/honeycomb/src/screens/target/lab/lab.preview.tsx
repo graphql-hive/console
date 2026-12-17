@@ -47,7 +47,7 @@ type Props = {
  * the saved operations, the preflight script and each field's requests are the target's in nectar,
  * and Save and the script are sent there.
  */
-export function Lab({
+function Lab({
   view,
   access,
   endpoint,

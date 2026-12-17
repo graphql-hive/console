@@ -28,7 +28,7 @@ type Values = { state: (typeof states)[number]; dialog: (typeof dialogs)[number]
 
 const text = organizationSettings.integrations;
 
-export function Integrations({ state, dialog }: Values): ReactElement {
+function Integrations({ state, dialog }: Values): ReactElement {
   const toasts = useToast();
   const { organization, shell } = useScreenOrganization();
   const data = useAnswer(OrganizationSettingsDocument, {

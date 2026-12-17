@@ -30,7 +30,7 @@ type Values = { state: (typeof states)[number]; dialog: (typeof dialogs)[number]
 
 const text = membership.invitations;
 
-export function Invitations({ state, dialog }: Values): ReactElement {
+function Invitations({ state, dialog }: Values): ReactElement {
   const { organization, shell } = useScreenOrganization();
   const data = useAnswer(OrganizationMembershipDocument, {
     organizationSlug: organization,

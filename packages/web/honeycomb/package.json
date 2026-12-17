@@ -35,7 +35,6 @@
   "devDependencies": {
     "@graphql-hive/nectar": "workspace:*",
     "@graphql-typed-document-node/core": "catalog:",
-    "@tanstack/react-router": "catalog:",
     "@testing-library/dom": "catalog:",
     "@testing-library/react": "catalog:",
     "@types/react": "catalog:",

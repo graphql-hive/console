@@ -3,7 +3,6 @@ import { Text, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitive
 import type { DateRangeText } from '../../../components/filters/date-range-menu/date-range-menu';
 import {
   FilterMenu,
-  type FilterMenuActionEntry,
   type FilterMenuEntry,
 } from '../../../components/filters/filter-menu/filter-menu';
 import { FilterPanel } from '../../../components/filters/filter-panel/filter-panel';
@@ -54,15 +53,13 @@ const none: Filters = { operations: [], clients: [], field: '', range: week };
 export const noInsightsFilters = none;
 
 export type InsightsBarProps = {
-  /** The filters. With `onFiltersChange` the host holds them, as a router does in the address. */
+  /** The filters. With `onFiltersChange` the caller holds them. */
   filters?: InsightsFilters;
   onFiltersChange?: (filters: InsightsFilters) => void;
   /** Off on an operation's page, which is already one operation. */
   operationFilter?: boolean;
   /** Off on a client's page, which is already one client. */
   clientFilter?: boolean;
-  /** Where Manage saved filters goes. */
-  manageLink?: { href?: string; render?: FilterMenuActionEntry['render'] };
   /** The target whose operations, clients and saved filters the bar offers. */
   place: InsightsPlace;
   /** What the numbers are compared with, at the bar's end. */
@@ -98,7 +95,6 @@ function Bar({
   onFiltersChange,
   operationFilter = true,
   clientFilter = true,
-  manageLink,
   place,
   compared = insightsHead.compared,
 }: InsightsBarProps): ReactElement {
@@ -257,7 +253,6 @@ function Bar({
       id: 'manage',
       label: 'Manage saved filters',
       href: '#saved-filters',
-      ...manageLink,
     },
   ];
 

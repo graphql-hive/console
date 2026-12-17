@@ -7,20 +7,20 @@ import {
   ToastProvider,
   useToast,
 } from '@graphql-hive/honeycomb-primitives';
-import { SubgraphPicker } from '../../../../components/blocks/history/subgraph-picker';
-import { NoAccessBlock } from '../../../../components/blocks/no-access-block/no-access-block';
-import { NewSubgraphFields } from '../../../../components/blocks/proposals/new-subgraph-fields';
-import { ProposalDetails } from '../../../../components/blocks/proposals/proposal-details';
+import { SubgraphPicker } from '../../../components/blocks/history/subgraph-picker';
+import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
+import { NewSubgraphFields } from '../../../components/blocks/proposals/new-subgraph-fields';
+import { ProposalDetails } from '../../../components/blocks/proposals/proposal-details';
 import {
   SchemaEditor,
   type SchemaEditorView,
-} from '../../../../components/data/schema-diff/schema-editor';
-import { ControlsRow } from '../../../../components/layouts/controls-row/controls-row';
-import { PageHead } from '../../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../../components/layouts/page/page';
-import { version, versionSubgraphLists } from '../../../../fixtures/history';
-import { toastLabels } from '../../../../fixtures/labels';
-import { nectar, send, Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
+} from '../../../components/data/schema-diff/schema-editor';
+import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
+import { PageHead } from '../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../components/layouts/page/page';
+import { version, versionSubgraphLists } from '../../../fixtures/history';
+import { toastLabels } from '../../../fixtures/labels';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
   newSubgraphDraft,
   proposal,
@@ -28,24 +28,24 @@ import {
   proposalScenes,
   proposalSdl,
   type ProposalSceneName,
-} from '../../../../fixtures/proposals';
-import { proposalIdFor, toLiveProposal } from '../../../../fixtures/queries/proposal-scene';
+} from '../../../fixtures/proposals';
+import { proposalIdFor, toLiveProposal } from '../../../fixtures/queries/proposal-scene';
 import {
   CreateSchemaProposalDocument,
   ProposeSchemaDocument,
   SchemaProposalDocument,
   SchemaProposalsDocument,
-} from '../../../../fixtures/queries/proposals';
+} from '../../../fixtures/queries/proposals';
 import {
   SchemaVersionDocument,
   SchemaVersionsDocument,
-} from '../../../../fixtures/queries/schema-history';
-import { ShellDocument } from '../../../../fixtures/queries/shell';
-import { toLiveVersion } from '../../../../fixtures/queries/version-scene';
-import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../../fixture-shell';
+} from '../../../fixtures/queries/schema-history';
+import { ShellDocument } from '../../../fixtures/queries/shell';
+import { toLiveVersion } from '../../../fixtures/queries/version-scene';
+import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/Schema/Proposals/Edit';
+export const nav: NavPath = 'Screens/Target/Proposals/Edit';
 
 const modes = ['new', 'edit'] as const;
 const states = [
@@ -67,16 +67,8 @@ type Props = {
   project: SchemaProject;
   /** What the editor opens on. */
   view?: SchemaEditorView;
-  /** The proposal `edit` opens, where `proposalId` names none: the first at this scene's stage. */
+  /** The proposal `edit` opens: the first at this scene's stage. */
   proposal?: ProposalSceneName;
-  /** The proposal `edit` opens, as a router has it in the address. */
-  proposalId?: string;
-  /** Where the link above the head goes. */
-  backLink?: FixtureLink;
-  /** Discard: the app leaves the page. Without it the page starts over. */
-  onDiscard?: () => void;
-  /** After the save: the app opens the proposal. A proposal nectar made comes with its id. */
-  onSaved?: (proposalId?: string) => void;
 };
 
 type Added = { id: string; name: string; url: string };
@@ -109,10 +101,7 @@ function Editing({
   project: givenProject,
   view: givenView = 'edit',
   proposal: sceneName = 'draft',
-  proposalId,
-  backLink,
   onDiscard,
-  onSaved,
 }: Props & { onDiscard: () => void }): ReactElement {
   const toasts = useToast();
   const at = useScreenPlace('target');
@@ -135,7 +124,7 @@ function Editing({
   );
   const editing = toLiveProposal(
     useAnswer(SchemaProposalDocument, {
-      id: mode === 'edit' ? (proposalId ?? proposalIdFor(listed, sceneName) ?? '') : '',
+      id: mode === 'edit' ? (proposalIdFor(listed, sceneName) ?? '') : '',
     })?.schemaProposal,
     nectar.now,
   );
@@ -152,8 +141,7 @@ function Editing({
   const scene = (live ? editing?.scene : undefined) ?? proposalScenes[sceneName];
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
-  const missing = mode === 'edit' && proposalId !== undefined && !editing;
-  const failed = (state === 'couldn’t load' && !retried) || missing;
+  const failed = state === 'couldn’t load' && !retried;
   const adding = state === 'new subgraph' && mode === 'new' && !monolith;
 
   const sdl = monolith ? proposalSdl.schema : proposalSdl.subgraph;
@@ -299,14 +287,10 @@ function Editing({
             : undefined);
         if (refused) {
           toasts.add({ tone: 'danger', title: refused });
-          if (mode === 'new') {
-            onSaved?.(proposalId);
-          }
           return;
         }
       }
       toasts.add({ tone: 'success', title: text.done[mode] });
-      onSaved?.(proposalId);
       return;
     }
     setBusy(true);
@@ -318,11 +302,10 @@ function Editing({
         return;
       }
       toasts.add({ tone: 'success', title: text.done[mode] });
-      onSaved?.();
     }, 700);
   };
 
-  const back = { children: text.back[mode], href: '#', ...backLink };
+  const back = { children: text.back[mode], href: '#' };
   const shell = {
     ...at.shell,
     scope: 'target',
@@ -508,15 +491,13 @@ function Editing({
   );
 }
 
-/** The page starts over on Discard unless the host leaves it. */
-export function EditProposal({ onDiscard, ...props }: Props): ReactElement {
+/** The page starts over on Discard. */
+function EditProposal(props: Props): ReactElement {
   const [round, setRound] = useState(0);
-  return (
-    <Editing key={round} {...props} onDiscard={onDiscard ?? (() => setRound(now => now + 1))} />
-  );
+  return <Editing key={round} {...props} onDiscard={() => setRound(now => now + 1)} />;
 }
 
-export function TargetEditProposal(props: Props): ReactElement {
+function TargetEditProposal(props: Props): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <EditProposal {...props} />

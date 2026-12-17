@@ -38,7 +38,7 @@ import {
   targetWeekNone,
   type TargetNote,
 } from '../../../fixtures/target-overview';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 import { targetOverviewStyles as styles } from './overview.css';
 
 export const nav: NavPath = 'Screens/Target/Overview';
@@ -60,24 +60,11 @@ type Values = {
   created?: boolean;
 };
 
-type Props = Values & {
-  /** The target to show, when a router's address names it. Otherwise the shell's. */
-  target?: string;
-  /** Where the links in the block heads and the notes go, by the link's wording. */
-  linkTo?: (label: string) => FixtureLink | undefined;
-  onOpenComposition?: () => void;
-  onOpenProject?: () => void;
-};
-
 const text = targetOverview;
 
-function Note({ note, linkTo }: { note: TargetNote; linkTo: Props['linkTo'] }): ReactElement {
+function Note({ note }: { note: TargetNote }): ReactElement {
   return (
-    <MarginNote
-      tone={note.tone}
-      title={note.title}
-      link={{ ...note.link, ...linkTo?.(String(note.link.children)) }}
-    >
+    <MarginNote tone={note.tone} title={note.title} link={note.link}>
       {note.text}
       {note.rows ? (
         <ul className={styles.rows}>
@@ -110,17 +97,10 @@ function NoteRow({
 
 const month = 30 * 24 * 3_600_000;
 
-export function Overview({
-  state,
-  created = false,
-  target: named,
-  linkTo,
-  onOpenComposition,
-  onOpenProject,
-}: Props): ReactElement {
+function Overview({ state, created = false }: Values): ReactElement {
   const toasts = useToast();
   const place = useScreenPlace('target');
-  const target = named ?? place.target;
+  const { target } = place;
   const reference = {
     bySelector: {
       organizationSlug: place.organization,
@@ -164,7 +144,7 @@ export function Overview({
             version: row.version,
           })),
         });
-  const link = (label: string) => ({ children: label, href: '#', ...linkTo?.(label) });
+  const link = (label: string) => ({ children: label, href: '#' });
   const command = text.publish.command(target);
 
   // Figma's Target created frame: the toast the app shows as it lands here.
@@ -190,7 +170,7 @@ export function Overview({
             <NotHere
               title={missing.title}
               lede={missing.lede}
-              actions={missing.actions.map(label => ({ label, onClick: () => onOpenProject?.() }))}
+              actions={missing.actions.map(label => ({ label, onClick: () => {} }))}
             />
           </PageArticle>
         )}
@@ -231,7 +211,7 @@ export function Overview({
                   tone="warning"
                   action={{
                     label: projectOverview.legacy.action,
-                    onClick: () => onOpenComposition?.(),
+                    onClick: () => {},
                   }}
                 >
                   {projectOverview.legacy.text}
@@ -240,9 +220,7 @@ export function Overview({
             </>
           }
           notes={
-            loading || failed
-              ? undefined
-              : notes.map(note => <Note key={note.title} note={note} linkTo={linkTo} />)
+            loading || failed ? undefined : notes.map(note => <Note key={note.title} note={note} />)
           }
         >
           {noSchema ? (
@@ -315,7 +293,7 @@ export function Overview({
   );
 }
 
-export function TargetOverview(props: Props): ReactElement {
+function TargetOverview(props: Values): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <Overview {...props} />

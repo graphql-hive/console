@@ -25,7 +25,7 @@ import type { AppDeploymentRow } from '../../../fixtures/apps';
 import { clearLabel, filterRowLabels } from '../../../fixtures/labels';
 import { Session, sessionControls } from '../../../fixtures/nectar';
 import { useAppDeployment, useAppDeployments } from '../../../fixtures/queries/apps';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Apps/Deployment';
 
@@ -49,16 +49,6 @@ type Props = {
   state: (typeof states)[number];
   /** Whether the Publish or Retire form under the action starts open. */
   form?: (typeof forms)[number];
-  /** The deployment, as a router has it in the address. Without them the state picks one. */
-  app?: string;
-  version?: string;
-  /** The filters. With `onFiltersChange` the host holds them, as a router does in the address. */
-  filters?: AppOperationsFilters;
-  onFiltersChange?: (filters: AppOperationsFilters) => void;
-  backLink?: FixtureLink;
-  rulesLink?: FixtureLink;
-  /** Where an operation's Insights link goes, by its name. */
-  insightsLink?: (operation: string) => FixtureLink;
 };
 
 const text = appDeploymentText;
@@ -106,20 +96,8 @@ const columns: TableColumn<AppOperation>[] = [
   },
 ];
 
-export function AppDeployment({
-  state,
-  form = 'closed',
-  app,
-  version,
-  filters: given,
-  onFiltersChange,
-  backLink,
-  rulesLink,
-  insightsLink,
-}: Props): ReactElement {
-  const [own, setOwn] = useState(() => startFilters(state));
-  const filters = onFiltersChange ? (given ?? noAppOperationsFilters) : own;
-  const change = onFiltersChange ?? setOwn;
+function AppDeployment({ state, form = 'closed' }: Props): ReactElement {
+  const [filters, setFilters] = useState(() => startFilters(state));
   const [menuOpen, setMenuOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(form === 'open');
   const [copied, markCopied] = useCopied(1500);
@@ -133,12 +111,7 @@ export function AppDeployment({
   } as const;
   const listed = useAppDeployments(selector).rows;
   const scene = listed.find(drawn[state] ?? inUse) ?? listed[0];
-  const asked = useAppDeployment(
-    selector,
-    app ?? scene?.app ?? '',
-    version ?? scene?.version ?? '',
-    filters.field,
-  );
+  const asked = useAppDeployment(selector, scene?.app ?? '', scene?.version ?? '', filters.field);
   const [opened, setOpened] = useState<string>();
   // Figma opens a mutation's row.
   const open =
@@ -148,13 +121,13 @@ export function AppDeployment({
       : undefined);
   const [retried, setRetried] = useState(false);
   const set = (next: Partial<AppOperationsFilters>) => {
-    change({ ...filters, ...next });
+    setFilters({ ...filters, ...next });
     setShown(step);
   };
 
   const page =
     state === 'not found' || !asked ? undefined : appDeploymentPageFor(asked.row, asked.times);
-  const back = { children: text.back, href: '#', ...backLink };
+  const back = { children: text.back, href: '#' };
 
   if (!page) {
     return (
@@ -303,7 +276,7 @@ export function AppDeployment({
               {page.retire && !loading ? (
                 <FactsBlock
                   facts={page.retire.facts}
-                  link={{ children: text.rules, href: '#', ...rulesLink }}
+                  link={{ children: text.rules, href: '#' }}
                   labels={{ title: text.canRetire }}
                 />
               ) : null}
@@ -353,7 +326,6 @@ export function AppDeployment({
                         id: 'insights',
                         children: text.insights(operation.name),
                         href: '#',
-                        ...insightsLink?.(operation.name),
                       },
                       { id: 'lab', children: text.lab, href: '#' },
                     ]}
@@ -364,7 +336,10 @@ export function AppDeployment({
                 filtered
                   ? {
                       message: text.nothingMatches,
-                      action: { label: text.clear, onClick: () => change(noAppOperationsFilters) },
+                      action: {
+                        label: text.clear,
+                        onClick: () => setFilters(noAppOperationsFilters),
+                      },
                     }
                   : { message: text.noOperations.empty }
               }

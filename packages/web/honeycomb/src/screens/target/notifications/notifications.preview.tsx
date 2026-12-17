@@ -1,22 +1,22 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
-import { SchemaNotifications } from '../../../../components/blocks/notifications/schema-notifications';
-import { SchemaNotificationsForm } from '../../../../components/forms/schema-notifications-form/schema-notifications-form';
-import { PageHead } from '../../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../../components/layouts/page/page';
-import { toastLabels } from '../../../../fixtures/labels';
-import { nectar, send, Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
+import { SchemaNotifications } from '../../../components/blocks/notifications/schema-notifications';
+import { SchemaNotificationsForm } from '../../../components/forms/schema-notifications-form/schema-notifications-form';
+import { PageHead } from '../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../components/layouts/page/page';
+import { toastLabels } from '../../../fixtures/labels';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
   AddSchemaNotificationDocument,
   RemoveSchemaNotificationsDocument,
   SchemaNotificationsDocument,
   toSchemaNotifications,
-} from '../../../../fixtures/queries/schema-notifications';
-import { schemaNotifications } from '../../../../fixtures/schema-notifications';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../../fixture-shell';
+} from '../../../fixtures/queries/schema-notifications';
+import { schemaNotifications } from '../../../fixtures/schema-notifications';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/Schema/Notifications';
+export const nav: NavPath = 'Screens/Target/Notifications';
 
 const states = [
   'default',
@@ -32,21 +32,12 @@ type Props = {
   state: (typeof states)[number];
   /** The Choose channels form. */
   form?: (typeof forms)[number];
-  /** Where a channel's row goes, by its id. */
-  channelLink?: (id: string) => FixtureLink;
-  /** Where Notification channels in the form goes. */
-  channelsLink?: FixtureLink;
 };
 
 const text = schemaNotifications;
 const noChannels: string[] = [];
 
-export function SchemaNotificationsPage({
-  state,
-  form = 'closed',
-  channelLink,
-  channelsLink,
-}: Props): ReactElement {
+function SchemaNotificationsPage({ state, form = 'closed' }: Props): ReactElement {
   const toasts = useToast();
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
@@ -143,7 +134,7 @@ export function SchemaNotificationsPage({
                       channels={usable}
                       value={ticked}
                       onValueChange={setTicked}
-                      link={{ label: text.channelsLink, href: '#', ...channelsLink }}
+                      link={{ label: text.channelsLink, href: '#' }}
                       error={saveFailed ? text.failedSave : refused}
                       busy={busy}
                       onCancel={() => setOpen(false)}
@@ -170,10 +161,7 @@ export function SchemaNotificationsPage({
         >
           <SchemaNotifications
             state={failed ? 'error' : loading ? 'loading' : 'list'}
-            channels={rows.map(({ note: _note, failing: _failing, ...channel }) => ({
-              ...channel,
-              ...channelLink?.(channel.id),
-            }))}
+            channels={rows.map(({ note: _note, failing: _failing, ...channel }) => channel)}
             onRetry={() => setRetried(true)}
             labels={text.table}
           />
@@ -183,7 +171,7 @@ export function SchemaNotificationsPage({
   );
 }
 
-export function TargetSchemaNotifications(props: Props): ReactElement {
+function TargetSchemaNotifications(props: Props): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <SchemaNotificationsPage {...props} />

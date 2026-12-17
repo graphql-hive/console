@@ -10,7 +10,6 @@ import {
 import { StatsBlock } from '../../../components/blocks/insights/stats-block';
 import { TableBlock } from '../../../components/blocks/table-block/table-block';
 import type { TableSort } from '../../../components/data/table/table';
-import type { TimeSeriesCell } from '../../../components/data/time-series/time-series';
 import { Grid } from '../../../components/layouts/grid/grid';
 import { PageWide } from '../../../components/layouts/page/page';
 import { insightsListHeads, insightsWords, latencyStats } from '../../../fixtures/insights';
@@ -26,7 +25,6 @@ import {
 import { Session, sessionControls } from '../../../fixtures/nectar';
 import {
   emptyChart,
-  heatmapBucket,
   toClientShares,
   toInsightsTitle,
   toLatencyChart,
@@ -44,7 +42,6 @@ import {
   insightsStates,
   useBlockStyle,
   useInsights,
-  type InsightsHostProps,
   type InsightsState,
 } from './insights';
 import { sortOperations } from './operations';
@@ -54,7 +51,7 @@ export const nav: NavPath = 'Screens/Target/Insights/Overview';
 const requestViews = ['line', 'bars'] as const;
 const latencyViews = ['line', 'histogram', 'heatmap'] as const;
 
-type Props = InsightsHostProps & {
+type Props = {
   state: InsightsState;
   /** The chart Requests over time opens on. */
   requests: RequestsView;
@@ -62,8 +59,6 @@ type Props = InsightsHostProps & {
   latency: LatencyView;
   /** Off is a target that sends no traces: the heatmap's cells open nothing. */
   traces: boolean;
-  /** A heatmap cell was opened: where its time starts and its latency range, in ms. */
-  onTracesOpen?: (bucket: { from: number; min: number; max: number }) => void;
 };
 
 const noop = () => undefined;
@@ -74,27 +69,12 @@ export function InsightsOverview({
   requests,
   latency,
   traces,
-  onTracesOpen,
-  links,
-  ...host
 }: Props): ReactElement {
   const { place, bar, filters, period, range, stats, before, state, retry } = useInsights({
-    ...host,
-    links,
     state: forced,
   });
-  const latencyOf = (view: LatencyView) => {
-    if (!stats) {
-      return undefined;
-    }
-    const chart = toLatencyChart(stats, period, { view, traces });
-    return chart.kind === 'heatmap' && traces && onTracesOpen
-      ? {
-          ...chart,
-          onCellOpen: (cell: TimeSeriesCell) => onTracesOpen(heatmapBucket(stats, period, cell)),
-        }
-      : chart;
-  };
+  const latencyOf = (view: LatencyView) =>
+    stats ? toLatencyChart(stats, period, { view, traces }) : undefined;
   const [unit, setUnit] = useState<RequestsUnit>('requests');
   const [requestsView, setRequestsView] = useState(requests);
   const [latencyView, setLatencyView] = useState(latency);
@@ -115,9 +95,7 @@ export function InsightsOverview({
   const operations = toOperationRows(stats);
   const total = operations.length;
   const more = Math.min(25, total - shown);
-  const clients = toClientShares(stats, grouping).map(entry =>
-    'muted' in entry ? entry : { ...entry, ...links?.client?.(entry.label) },
-  );
+  const clients = toClientShares(stats, grouping);
   const requestsOf = stats
     ? toRequestsChart(stats, period, { unit, view: requestsView })
     : undefined;
@@ -195,7 +173,6 @@ export function InsightsOverview({
               link={{
                 href: '#',
                 children: insightsWords.allClients(stats?.clients.edges.length ?? 0),
-                ...links?.clients,
               }}
               labels={clientsBlockLabels}
               onRetry={retry}
@@ -208,8 +185,7 @@ export function InsightsOverview({
             columns={operationColumns()}
             rows={sortOperations(operations, sort).slice(0, shown)}
             rowKey={operationKey}
-            rowHref={row => links?.operation?.(operationKey(row)).href ?? '#'}
-            rowRender={row => links?.operation?.(operationKey(row)).render}
+            rowHref={() => '#'}
             sort={sort}
             onSortChange={setSort}
             tableFooter={{

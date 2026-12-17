@@ -36,7 +36,7 @@ import {
 import type { TypeField } from '../../../fixtures/schema-types';
 import type { FieldRow } from '../../../fixtures/tables';
 import { FixtureDateMenu } from '../../date-chip';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
 export const schemaStatuses = ['all', 'unused', 'deprecated'] as const;
 
@@ -90,14 +90,10 @@ export type SchemaFrameProps = {
   noUsage?: boolean;
   /** The type being read. Without it the frame keeps track of the row that was picked. */
   current?: string;
-  /** Where a type's row goes. Without it a row calls `onTypePick`. */
-  typeLink?: (name: string) => FixtureLink | undefined;
   /** A type was picked in the rail or in the Type filter. */
   onTypePick?: (name: string) => void;
   /** Monolith has no Subgraph and Metadata filters. Stitching has Service and no Metadata. */
   project?: SchemaProject;
-  /** Reference or SDL was picked. Without it the control stays where it is. */
-  onViewPick?: (view: 'reference' | 'sdl') => void;
   /**
    * The SDL view, on Page / Wide: no rail, the page's head over the bar, and the Schema filter
    * that picks whose SDL is read.
@@ -203,10 +199,8 @@ export function SchemaFrame({
   typesFailed: typesFailedProp = false,
   noUsage = false,
   current,
-  typeLink,
   onTypePick,
   project = 'federation',
-  onViewPick,
   sdl,
   children,
 }: SchemaFrameProps): ReactElement {
@@ -276,7 +270,8 @@ export function SchemaFrame({
               share: Math.max(0.03, type.requests / schema.mostRequests),
             }),
       current: reading === type.name,
-      ...(typeLink?.(type.name) ?? { href: `#${type.name}`, onClick: open(type.name) }),
+      href: `#${type.name}`,
+      onClick: open(type.name),
     };
   };
   const items = sorted.map(entry);
@@ -517,7 +512,7 @@ export function SchemaFrame({
         <SegmentedControl
           aria-label={text.views.label}
           value={sdl ? 'sdl' : 'reference'}
-          onValueChange={value => onViewPick?.(value as 'reference' | 'sdl')}
+          onValueChange={() => {}}
           options={[
             { value: 'reference', label: text.views.reference },
             { value: 'sdl', label: text.views.sdl },

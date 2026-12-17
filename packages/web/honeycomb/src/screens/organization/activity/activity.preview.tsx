@@ -42,7 +42,7 @@ const chipIcons = {
   org: 'users',
 } as const;
 
-export function Activity({ state, filter: startFilter }: Values): ReactElement {
+function Activity({ state, filter: startFilter }: Values): ReactElement {
   const { organization, shell } = useScreenOrganization();
   const asked = useAnswer(ShellActivityDocument, { organizationSlug: organization });
   const [filter, setFilter] = useState<ActivityPageFilter>(

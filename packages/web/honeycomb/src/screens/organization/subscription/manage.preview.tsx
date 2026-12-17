@@ -21,12 +21,7 @@ import {
   useManageSubscriptionForm,
   type ManageSubscriptionPreset,
 } from '../../../fixtures/use-manage-subscription-form';
-import {
-  FixtureShell,
-  useScreenOrganization,
-  useShellOrganization,
-  type FixtureLink,
-} from '../../fixture-shell';
+import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Organization/Subscription/Manage';
 
@@ -44,26 +39,24 @@ type FieldsProps = {
   organization: string;
   /** The plan the organization is on in nectar. A change is sent when the form starts from it. */
   plan?: string;
-  onLeave: () => void;
 };
 
 const million = 1_000_000;
 
-function Fields({ preset, organization, plan, onLeave }: FieldsProps): ReactElement {
+function Fields({ preset, organization, plan }: FieldsProps): ReactElement {
   const toasts = useToast();
-  // Says what happened and leaves, or says why nectar refused and stays.
+  // Says what happened, or why nectar refused.
   const done = (toast: { title: string; description: string }, refused?: string) => {
     if (refused) {
       toasts.add({ tone: 'danger', title: refused });
       return;
     }
     toasts.add({ tone: 'success', ...toast });
-    onLeave();
   };
   const selector = { organizationSlug: organization };
   const { form, confirm } = useManageSubscriptionForm({
     preset,
-    onCancel: onLeave,
+    onCancel: () => {},
     // A state drawn for another plan than the organization's changes nothing in nectar.
     onUpgraded: millions =>
       done(
@@ -123,29 +116,15 @@ function Fields({ preset, organization, plan, onLeave }: FieldsProps): ReactElem
   );
 }
 
-export function ManageSubscription({
-  state,
-  backLink,
-  onLeave,
-}: Values & { backLink?: FixtureLink; onLeave?: () => void }): ReactElement {
+function ManageSubscription({ state }: Values): ReactElement {
   const { organization, shell } = useScreenOrganization();
-  const routed = useShellOrganization() !== undefined;
   const asked = useAnswer(OrganizationSubscriptionDocument, {
     organizationSlug: organization,
   })?.organizationBySlug;
   const [retried, setRetried] = useState(false);
   const failed = state === 'couldn’t load' && !retried;
   const hidden = state === 'no access' || asked?.viewerCanModifyBilling === false;
-  // In a router the form rests on the plan the organization is on, whichever state it was given.
-  const resting = ({ HOBBY: 'on hobby', PRO: 'on pro', ENTERPRISE: 'on enterprise' } as const)[
-    asked?.plan ?? 'HOBBY'
-  ];
-  const preset =
-    state === 'couldn’t load' || state === 'no access'
-      ? 'on hobby'
-      : routed && state === 'on pro'
-        ? resting
-        : state;
+  const preset = state === 'couldn’t load' || state === 'no access' ? 'on hobby' : state;
 
   return (
     <FixtureShell scope="organization" {...shell} startOn={{ section: 'Subscription' }}>
@@ -155,7 +134,7 @@ export function ManageSubscription({
           head={
             <PageHead
               titleKind="name"
-              back={{ ...backHere, ...backLink }}
+              back={backHere}
               overline={subscription.overline}
               title={text.title}
               lede={text.lede}
@@ -182,13 +161,7 @@ export function ManageSubscription({
               {null}
             </DataBlock>
           ) : (
-            <Fields
-              key={preset}
-              preset={preset}
-              organization={organization}
-              plan={asked?.plan}
-              onLeave={() => onLeave?.()}
-            />
+            <Fields key={preset} preset={preset} organization={organization} plan={asked?.plan} />
           )}
         </PageArticle>
       )}

@@ -1,25 +1,22 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Banner, SegmentedControl, useCopied } from '@graphql-hive/honeycomb-primitives';
-import { BlockMessage } from '../../../../components/blocks/block-message/block-message';
-import { Block } from '../../../../components/blocks/block/block';
-import { FactsBlock } from '../../../../components/blocks/facts-block/facts-block';
-import { CheckedBefore } from '../../../../components/blocks/history/checked-before';
-import { FileChanges } from '../../../../components/blocks/history/file-changes';
-import { SubgraphPicker } from '../../../../components/blocks/history/subgraph-picker';
-import { VersionSubgraphs } from '../../../../components/blocks/history/version-subgraphs';
-import { StatGroup } from '../../../../components/blocks/stat-group/stat-group';
-import { CompositionErrors } from '../../../../components/data/composition-errors/composition-errors';
-import { SchemaChanges } from '../../../../components/data/schema-changes/schema-changes';
-import {
-  SchemaDiff,
-  type SchemaDiffView,
-} from '../../../../components/data/schema-diff/schema-diff';
-import { PromoteForm } from '../../../../components/forms/promote-form/promote-form';
-import { ControlsRow } from '../../../../components/layouts/controls-row/controls-row';
-import { PageHead } from '../../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../../components/layouts/page/page';
-import { CheckGraphMenu } from '../../../../components/navigation/check-graph-menu/check-graph-menu';
+import { BlockMessage } from '../../../components/blocks/block-message/block-message';
+import { Block } from '../../../components/blocks/block/block';
+import { FactsBlock } from '../../../components/blocks/facts-block/facts-block';
+import { CheckedBefore } from '../../../components/blocks/history/checked-before';
+import { FileChanges } from '../../../components/blocks/history/file-changes';
+import { SubgraphPicker } from '../../../components/blocks/history/subgraph-picker';
+import { VersionSubgraphs } from '../../../components/blocks/history/version-subgraphs';
+import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
+import { CompositionErrors } from '../../../components/data/composition-errors/composition-errors';
+import { SchemaChanges } from '../../../components/data/schema-changes/schema-changes';
+import { SchemaDiff, type SchemaDiffView } from '../../../components/data/schema-diff/schema-diff';
+import { PromoteForm } from '../../../components/forms/promote-form/promote-form';
+import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
+import { PageHead } from '../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../components/layouts/page/page';
+import { CheckGraphMenu } from '../../../components/navigation/check-graph-menu/check-graph-menu';
 import {
   promoteTargets,
   subgraphVersion,
@@ -32,18 +29,18 @@ import {
   type VersionScene,
   type VersionSceneName,
   type VersionTab,
-} from '../../../../fixtures/history';
-import { checkGraphMenuLabels } from '../../../../fixtures/labels';
-import { nectar, Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
+} from '../../../fixtures/history';
+import { checkGraphMenuLabels } from '../../../fixtures/labels';
+import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
   SchemaVersionDocument,
   SchemaVersionsDocument,
-} from '../../../../fixtures/queries/schema-history';
-import { toLiveVersion, versionIdFor } from '../../../../fixtures/queries/version-scene';
-import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../../fixture-shell';
+} from '../../../fixtures/queries/schema-history';
+import { toLiveVersion, versionIdFor } from '../../../fixtures/queries/version-scene';
+import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/Schema/History/Version';
+export const nav: NavPath = 'Screens/Target/History/Version';
 
 const sceneNames = Object.keys(versionScenes) as VersionSceneName[];
 const states = [...sceneNames, 'loading', 'couldn’t load', 'not found'] as const;
@@ -53,40 +50,24 @@ const promotes = ['closed', 'open', 'different composition', 'roll back'] as con
 type Props = {
   state: (typeof states)[number];
   project: SchemaProject;
-  /** The version to show, as a router has it in the address. Without it, the newest in `state`. */
-  versionId?: string;
-  /** The tab that shows. With `onTabChange` the host holds it, as a router does in the address. */
+  /** The tab the page opens on. */
   tab?: VersionTab;
-  onTabChange?: (tab: VersionTab) => void;
-  /** The subgraph the Subgraphs tab shows. With `onSubgraphChange` the host holds it. */
-  subgraph?: string;
-  onSubgraphChange?: (subgraph: string) => void;
   /**
    * The Promote form. `different composition` is a target that composes with another version, and
    * `roll back` picks this target, on a version that isn't live.
    */
   promote?: (typeof promotes)[number];
-  /** Where the link above the head goes. */
-  backLink?: FixtureLink;
-  /** Where Open check goes. */
-  checkLink?: FixtureLink;
 };
 
 const text = version;
 const diffHeight = 560;
 const ours = '0.27.1';
 
-export function Version({
+function Version({
   state,
   project: givenProject,
-  versionId,
   tab: givenTab,
-  onTabChange,
-  subgraph: givenSubgraph,
-  onSubgraphChange,
   promote = 'closed',
-  backLink,
-  checkLink,
 }: Props): ReactElement {
   const place = useScreenPlace('target');
   const reference = {
@@ -107,8 +88,7 @@ export function Version({
   const named = sceneNames.includes(state as VersionSceneName);
   // The project control asks for Figma's frame of another kind of project than the place's.
   const id =
-    versionId ??
-    (givenProject === placeProject ? versionIdFor(listed, named ? state : 'live') : undefined);
+    givenProject === placeProject ? versionIdFor(listed, named ? state : 'live') : undefined;
   const live = toLiveVersion(
     useAnswer(SchemaVersionDocument, { target: reference, id: id ?? '' })?.target,
     nectar.now,
@@ -123,7 +103,6 @@ export function Version({
         ? versionMonolithScene
         : versionScenes[state as VersionSceneName]
       : undefined;
-  const missing = versionId !== undefined && !live;
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
@@ -131,10 +110,8 @@ export function Version({
   const shown: VersionScene = scene ?? (monolith ? versionMonolithScene : versionScenes.live);
 
   const options = versionTabs(project);
-  const [ownTab, setOwnTab] = useState<VersionTab>(givenTab ?? 'changes');
-  const asked = onTabChange ? (givenTab ?? 'changes') : ownTab;
+  const [asked, setAsked] = useState<VersionTab>(givenTab ?? 'changes');
   const tab = options.some(option => option.value === asked) ? asked : 'changes';
-  const setTab = onTabChange ?? setOwnTab;
 
   const [graph, setGraph] = useState('default');
   const [view, setView] = useState<SchemaDiffView>('diff');
@@ -156,13 +133,12 @@ export function Version({
   const first = shown.compared === undefined;
   const changed = first ? [...lists.changed, ...lists.unchanged] : lists.changed;
   const unchanged = first ? [] : lists.unchanged;
-  const [ownSubgraph, setOwnSubgraph] = useState(givenSubgraph);
-  const picked =
-    (onSubgraphChange ? givenSubgraph : ownSubgraph) ?? (changed[0] ?? unchanged[0])?.id ?? '';
+  const [subgraph, setSubgraph] = useState<string>();
+  const picked = subgraph ?? (changed[0] ?? unchanged[0])?.id ?? '';
   const pickedRow = shown.subgraphs.find(row => row.name === picked);
-  const setSubgraph = (id: string) => {
+  const pick = (id: string) => {
     setView(shown.subgraphs.some(row => row.name === id) ? 'diff' : 'full');
-    (onSubgraphChange ?? setOwnSubgraph)(id);
+    setSubgraph(id);
   };
   const matches = <T extends { name: string }>(entries: readonly T[]) =>
     entries.filter(entry => entry.name.toLowerCase().includes(query.trim().toLowerCase()));
@@ -285,10 +261,7 @@ export function Version({
           />
         )}
         {loading || !shown.check ? null : (
-          <CheckedBefore
-            label={text.checked}
-            link={{ children: shown.check.link, href: '#', ...checkLink }}
-          >
+          <CheckedBefore label={text.checked} link={{ children: shown.check.link, href: '#' }}>
             {shown.check.text}
           </CheckedBefore>
         )}
@@ -311,7 +284,7 @@ export function Version({
             : undefined
         }
         value={picked}
-        onValueChange={setSubgraph}
+        onValueChange={pick}
         search={{ value: query, onValueChange: setQuery }}
         labels={text.picker}
       />
@@ -319,9 +292,9 @@ export function Version({
       <FileChanges changes={shown.fileChanges} labels={text.fileChanges} />
     ) : undefined;
 
-  const back = { children: text.back, href: '#', ...backLink };
+  const back = { children: text.back, href: '#' };
 
-  if (state === 'not found' || missing) {
+  if (state === 'not found') {
     return (
       <FixtureShell
         {...place.shell}
@@ -465,7 +438,7 @@ export function Version({
                     size="sm"
                     aria-label={text.tabs}
                     value={tab}
-                    onValueChange={value => setTab(value as VersionTab)}
+                    onValueChange={value => setAsked(value as VersionTab)}
                     options={options}
                   />
                 }

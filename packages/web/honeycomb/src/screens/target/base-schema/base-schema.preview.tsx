@@ -2,20 +2,20 @@ import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import type { EditorDiagnostic } from '@graphql-hive/apiary/components';
 import { Banner, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
-import { BaseSchemaEditor } from '../../../../components/blocks/schema/base-schema-editor';
-import { MarginNote } from '../../../../components/layouts/margin-note/margin-note';
-import { PageHead } from '../../../../components/layouts/page-head/page-head';
-import { PageArticle } from '../../../../components/layouts/page/page';
-import { baseSchema, baseSchemaSdl } from '../../../../fixtures/base-schema';
-import { toastLabels } from '../../../../fixtures/labels';
-import { send, Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
+import { BaseSchemaEditor } from '../../../components/blocks/schema/base-schema-editor';
+import { MarginNote } from '../../../components/layouts/margin-note/margin-note';
+import { PageHead } from '../../../components/layouts/page-head/page-head';
+import { PageArticle } from '../../../components/layouts/page/page';
+import { baseSchema, baseSchemaSdl } from '../../../fixtures/base-schema';
+import { toastLabels } from '../../../fixtures/labels';
+import { send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
   BaseSchemaDocument,
   UpdateBaseSchemaDocument,
-} from '../../../../fixtures/queries/base-schema';
-import { FixtureShell, useScreenPlace } from '../../../fixture-shell';
+} from '../../../fixtures/queries/base-schema';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/Schema/BaseSchema';
+export const nav: NavPath = 'Screens/Target/BaseSchema';
 
 const states = [
   'default',
@@ -46,7 +46,7 @@ const drawnText = (state: Props['state']): string | undefined =>
           ? baseSchemaSdl.unsaved
           : undefined;
 
-export function BaseSchema({ state }: Props): ReactElement {
+function BaseSchema({ state }: Props): ReactElement {
   const toasts = useToast();
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
@@ -165,7 +165,7 @@ export function BaseSchema({ state }: Props): ReactElement {
   );
 }
 
-export function TargetBaseSchema(props: Props): ReactElement {
+function TargetBaseSchema(props: Props): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <BaseSchema {...props} />

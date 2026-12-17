@@ -19,7 +19,7 @@ import {
   UpdateProjectSlugDocument,
   UseProjectNameInChecksDocument,
 } from '../../../fixtures/queries/project-settings';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Project/Settings';
 
@@ -38,14 +38,6 @@ const dialogs = ['none', 'use the project name', 'delete project'] as const;
 
 type DialogName = (typeof dialogs)[number];
 type Values = { state: (typeof states)[number]; dialog: DialogName };
-
-type Props = Values & {
-  organizationSettingsLink?: FixtureLink;
-  onOpenComposition?: () => void;
-  onOpenProjects?: () => void;
-  /** After the project is deleted: the app goes to the organization's Projects page. */
-  onDeleted?: () => void;
-};
 
 type Text = ReturnType<typeof projectSettingsFor>;
 
@@ -80,14 +72,7 @@ function DeleteFields({
   );
 }
 
-export function Settings({
-  state,
-  dialog: startDialog,
-  organizationSettingsLink,
-  onOpenComposition,
-  onOpenProjects,
-  onDeleted,
-}: Props): ReactElement {
+function Settings({ state, dialog: startDialog }: Values): ReactElement {
   const toasts = useToast();
   const { organization, project: placed, shell } = useScreenPlace('project');
   // The shell keeps the address it had, so the page follows a slug it changed itself.
@@ -140,7 +125,7 @@ export function Settings({
             <NotHere
               title={text.notFound.title}
               lede={text.notFound.lede}
-              actions={[{ label: text.notFound.action, onClick: () => onOpenProjects?.() }]}
+              actions={[{ label: text.notFound.action, onClick: () => {} }]}
             />
           </PageArticle>
         ) : (
@@ -159,7 +144,7 @@ export function Settings({
                     tone="warning"
                     action={{
                       label: projectOverview.legacy.action,
-                      onClick: () => onOpenComposition?.(),
+                      onClick: () => {},
                     }}
                   >
                     {projectOverview.legacy.text}
@@ -199,11 +184,7 @@ export function Settings({
                   }
                   names={checks.names}
                   onUse={() => setDialog('use the project name')}
-                  link={{
-                    label: checks.link,
-                    href: '#organization-settings',
-                    ...organizationSettingsLink,
-                  }}
+                  link={{ label: checks.link, href: '#organization-settings' }}
                   labels={checks.labels}
                 />
                 <SettingsActionBlock
@@ -251,7 +232,6 @@ export function Settings({
                         toasts.add({ tone: 'danger', title: refused });
                       } else {
                         toasts.add({ tone: 'success', title: text.delete.done });
-                        onDeleted?.();
                       }
                     }}
                   />
@@ -267,7 +247,7 @@ export function Settings({
   );
 }
 
-export function ProjectSettings(props: Props): ReactElement {
+function ProjectSettings(props: Values): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <Settings {...props} />

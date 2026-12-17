@@ -43,7 +43,7 @@ function errorsOf(value: AppRetireRuleValue) {
   };
 }
 
-export function AppRules({ state }: Props): ReactElement {
+function AppRules({ state }: Props): ReactElement {
   const toasts = useToast();
   const { organization, project, target, shell } = useScreenPlace('target');
   const selector = { organizationSlug: organization, projectSlug: project, targetSlug: target };
@@ -144,7 +144,7 @@ export function AppRules({ state }: Props): ReactElement {
   );
 }
 
-export function TargetAppRules(props: Props): ReactElement {
+function TargetAppRules(props: Props): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <AppRules {...props} />

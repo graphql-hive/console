@@ -27,9 +27,9 @@ import {
   upgradeReportHeads,
   upgradeReportTargets,
 } from '../../../fixtures/upgrade-report';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Project/UpgradeReport';
+export const nav: NavPath = 'Screens/Project/Composition/UpgradeReport';
 
 const text = upgradeReport;
 const docs = 'https://the-guild.dev/graphql/hive/docs';
@@ -81,13 +81,9 @@ const sceneOf: Record<string, SceneName> = {
   preview: 'nothing to compose',
 };
 
-type Props = {
-  state: SceneName;
-  /** Where the link above the head goes. */
-  backLink?: FixtureLink;
-};
+type Props = { state: SceneName };
 
-export function Report({ state, backLink }: Props): ReactElement {
+function Report({ state }: Props): ReactElement {
   const toasts = useToast();
   const { organization, project: projectSlug, shell } = useScreenPlace('project');
   const asked = useAnswer(UpgradeReportDocument, { organizationSlug: organization, projectSlug });
@@ -413,7 +409,7 @@ export function Report({ state, backLink }: Props): ReactElement {
               <>
                 <PageHead
                   titleKind="statement"
-                  back={{ children: text.back, href: '#', ...backLink }}
+                  back={{ children: text.back, href: '#' }}
                   overline={upgradeReportFor.overline(told.to)}
                   title={told.head.title}
                   lede={told.head.lede}
@@ -490,7 +486,7 @@ export function Report({ state, backLink }: Props): ReactElement {
             <>
               <PageHead
                 titleKind="statement"
-                back={{ children: text.back, href: '#', ...backLink }}
+                back={{ children: text.back, href: '#' }}
                 overline={text.overline[native ? 'native' : 'version']}
                 title={head.title}
                 lede={head.lede}
@@ -568,7 +564,7 @@ export function Report({ state, backLink }: Props): ReactElement {
   );
 }
 
-export function ProjectUpgradeReport(props: Props): ReactElement {
+function ProjectUpgradeReport(props: Props): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <Report {...props} />

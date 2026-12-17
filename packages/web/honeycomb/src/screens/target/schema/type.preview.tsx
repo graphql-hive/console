@@ -32,7 +32,6 @@ import {
   type TypeField,
   type TypePage,
 } from '../../../fixtures/schema-types';
-import type { FixtureLink } from '../../fixture-shell';
 import {
   fieldPasses as passes,
   SchemaFrame,
@@ -71,25 +70,16 @@ type Props = {
   status: SchemaStatus;
   /** The rail as one list, or grouped by kind. */
   view: TypeIndexView;
-  /** Where a type's row goes. Without it a row calls `onTypePick`. */
-  typeLink?: (name: string) => FixtureLink | undefined;
-  onTypePick?: (name: string) => void;
-  /** Where a row of the fields table goes: the page with that row selected, or with none. */
-  selectLink: (selected: string | undefined) => FixtureLink;
-  /** Back to the overview, from a type that isn't there. */
-  onBrowse?: () => void;
-  onOpenComposition?: () => void;
-  onOpenSettings?: () => void;
+  /** A type was picked in the rail or in the Type filter. */
+  onTypePick: (name: string) => void;
+  /** What a row of the fields table is: a link that selects that row, or none. */
+  selectLink: (selected: string | undefined) => { href: string; render: ReactElement };
   /** Monolith has no subgraphs or metadata. Stitching has services and no metadata. */
   project?: SchemaProject;
   /** What a run comes back with. Nothing is sent: it shows after a moment. */
   run?: RunResult;
   /** The run sheet the page opens with. */
   sheet?: RunSheetKind;
-  /** Where View in SDL goes. */
-  sdlLink?: (coordinate: string) => FixtureLink;
-  /** Reference or SDL was picked in the bar. */
-  onViewPick?: (view: 'reference' | 'sdl') => void;
 };
 
 const text = typePageText;
@@ -106,7 +96,7 @@ const sortValue = (field: TypeField, key: string): number | string =>
           ? field.clients
           : field.requests;
 
-type ContentProps = Omit<Props, 'status' | 'view' | 'typeLink' | 'onTypePick' | 'onViewPick'> & {
+type ContentProps = Omit<Props, 'status' | 'view' | 'onTypePick'> & {
   frame: SchemaFrameState;
   descriptions: boolean;
   onDescriptionsChange: (on: boolean) => void;
@@ -117,13 +107,9 @@ function Content({
   selected,
   state,
   selectLink,
-  onBrowse,
-  onOpenComposition,
-  onOpenSettings,
   project = 'federation',
   run = 'data',
   sheet,
-  sdlLink,
   frame,
   descriptions,
   onDescriptionsChange,
@@ -149,7 +135,7 @@ function Content({
       <MenuEmptyState
         icon="magnifying-glass"
         title={text.notFound.title(typeName)}
-        action={{ label: text.notFound.action, onClick: () => onBrowse?.() }}
+        action={{ label: text.notFound.action, onClick: () => {} }}
       >
         {text.notFound.text}
       </MenuEmptyState>
@@ -254,7 +240,7 @@ function Content({
     state === 'no endpoint'
       ? {
           text: text.noEndpoint.text,
-          link: { children: text.noEndpoint.link, onClick: () => onOpenSettings?.() },
+          link: { children: text.noEndpoint.link, onClick: () => {} },
         }
       : undefined;
 
@@ -263,7 +249,7 @@ function Content({
   ) : state === 'rule off' && ruleNotice ? (
     <Banner
       link={text.notices.ruleOff.link}
-      action={{ label: text.notices.ruleOff.action, onClick: () => onOpenSettings?.() }}
+      action={{ label: text.notices.ruleOff.action, onClick: () => {} }}
       dismiss={{ label: text.notices.ruleOff.dismiss, onClick: () => setRuleNotice(false) }}
     >
       {text.notices.ruleOff.text}
@@ -282,10 +268,7 @@ function Content({
           </>
         ) : null}
         {state === 'latest publish did not compose' ? (
-          <Banner
-            tone="warning"
-            link={{ label: text.notices.notComposed.link, onClick: () => onOpenComposition?.() }}
-          >
+          <Banner tone="warning" link={{ label: text.notices.notComposed.link, onClick: () => {} }}>
             {text.notices.notComposed.text}
           </Banner>
         ) : null}
@@ -304,7 +287,7 @@ function Content({
             tone="warning"
             action={{
               label: projectOverview.legacy.action,
-              onClick: () => onOpenComposition?.(),
+              onClick: () => {},
             }}
           >
             {projectOverview.legacy.text}
@@ -437,12 +420,8 @@ function Content({
               code={page.sdl}
               link={{
                 children: text.viewInSdl,
-                ...(sdlLink?.(
-                  selected && !selected.includes('.') ? `${page.name}.${selected}` : page.name,
-                ) ?? {
-                  href: '#sdl',
-                  onClick: event => event.preventDefault(),
-                }),
+                href: '#sdl',
+                onClick: event => event.preventDefault(),
               }}
             />
           </>
@@ -453,15 +432,7 @@ function Content({
   );
 }
 
-export function Type({
-  typeName,
-  status,
-  view,
-  typeLink,
-  onTypePick,
-  onViewPick,
-  ...content
-}: Props): ReactElement {
+function Type({ typeName, status, view, onTypePick, ...content }: Props): ReactElement {
   // Show descriptions is remembered from type to type.
   const [descriptions, setDescriptions] = useState(false);
   const { state } = content;
@@ -473,10 +444,8 @@ export function Type({
       typesFailed={state === 'types couldn’t load'}
       noUsage={state === 'no usage data'}
       current={typeName}
-      typeLink={typeLink}
       onTypePick={onTypePick}
       project={content.project}
-      onViewPick={onViewPick}
     >
       {frame => (
         <Content
@@ -494,7 +463,7 @@ export function Type({
 
 type SelectAnchorProps = ComponentPropsWithoutRef<'a'> & { onSelect: () => void };
 
-/** A row's link outside a router: it selects the row and leaves the address alone. */
+/** A row's link: it selects the row and leaves the address alone. */
 function SelectAnchor({ onSelect, children, ...props }: SelectAnchorProps): ReactElement {
   return (
     <a
@@ -533,8 +502,8 @@ type Values = {
   sheet: 'none' | RunSheetKind;
 };
 
-/** The screen outside a router: it holds the type and the selected row itself. */
-export function SchemaType({ type, selected: start, sheet, ...values }: Values): ReactElement {
+/** Holds the type and the selected row. */
+function SchemaType({ type, selected: start, sheet, ...values }: Values): ReactElement {
   const drawn = selection[type] ?? {};
   const [typeName, setTypeName] = useState(type);
   const [selected, setSelected] = useState(
@@ -571,7 +540,7 @@ export function SchemaType({ type, selected: start, sheet, ...values }: Values):
  * hide rows of the fields table, and the footer says how many. Nothing is sent when an operation
  * runs: Run shows `run` under the button after a moment, Run… and Try this field open the sheet,
  * and `sheet` opens one of the four to start with. `project` is the kind of project the target is
- * in. View in SDL goes to the SDL view in the Router flow. Show more's loading isn't drawn.
+ * in. View in SDL goes nowhere here. Show more's loading isn't drawn.
  */
 export const SchemaTypeScreen = createPreview({
   layout: 'fullscreen',

@@ -1,7 +1,6 @@
 import { graphql } from '../__generated__';
 import type { ProjectOverviewQuery } from '../__generated__/graphql';
 import type { ProjectTarget } from '../../components/blocks/project-targets/project-targets';
-import { addressOf } from '../address';
 import { formatCompact } from '../charts';
 import { nectar } from '../nectar';
 import { projectOverviewWords } from '../project-overview';
@@ -141,11 +140,7 @@ export function toProjectTargets(
       return {
         id: target.slug,
         name: target.slug,
-        href: addressOf({
-          organization: organization.slug,
-          project: project.slug,
-          target: target.slug,
-        }),
+        href: '#',
         version: version ? (version.meta?.commit ?? version.id).slice(0, 7) : undefined,
         published: version
           ? projectOverviewWords.published(timeAgo(version.date, now), author)

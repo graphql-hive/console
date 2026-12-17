@@ -43,7 +43,7 @@ import {
   type CheckSceneName,
   type CheckTab,
 } from '../../../fixtures/schema-checks';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Checks/Check';
 
@@ -57,24 +57,12 @@ const approves = ['closed', 'open'] as const;
 type Props = {
   state: (typeof states)[number];
   project: (typeof projects)[number];
-  /** The check to show, as a router has it in the address. Without it, the newest in `state`. */
-  checkId?: string;
-  /** The tab that shows. With `onTabChange` the host holds it, as a router does in the address. */
+  /** The tab the page opens on. */
   tab?: CheckTab;
-  onTabChange?: (tab: CheckTab) => void;
-  /** The graph every tab follows. With `onGraphChange` the host holds it. */
+  /** The graph every tab follows at first. */
   graph?: string;
-  onGraphChange?: (graph: string) => void;
   /** The Approve form, on a check with unapproved breaking changes. */
   approve?: (typeof approves)[number];
-  /** Where the link above the head goes. */
-  backLink?: FixtureLink;
-  /** Where Check rules goes. */
-  rulesLink?: FixtureLink;
-  /** Where Open in Schema goes, by the changed coordinate. */
-  schemaLink?: (coordinate: string) => FixtureLink;
-  /** Where an affected app deployment goes, narrowed to the operations that use the coordinate. */
-  deploymentLink?: (app: string, version: string, coordinate: string) => FixtureLink;
 };
 
 const text = check;
@@ -116,19 +104,12 @@ const approvedScene = (scene: CheckScene, { comment }: Approved): CheckScene => 
   ),
 });
 
-export function Check({
+function Check({
   state,
   project,
-  checkId,
   tab: givenTab,
-  onTabChange,
   graph: givenGraph,
-  onGraphChange,
   approve = 'closed',
-  backLink,
-  rulesLink,
-  schemaLink,
-  deploymentLink,
 }: Props): ReactElement {
   const toasts = useToast();
   const place = useScreenPlace('target');
@@ -146,7 +127,6 @@ export function Check({
   // The monolith control asks for Figma's Monolith frame where the place is a federation.
   const drawnMonolith = project === 'monolith' && listed?.project.type !== 'SINGLE';
   const id =
-    checkId ??
     (held?.for === listed?.id ? held?.id : undefined) ??
     (drawnMonolith ? undefined : checkIdFor(listed, wanted));
   const live = toLiveCheck(
@@ -161,26 +141,21 @@ export function Check({
   // A scene nectar has no check for at this place stays Figma's frame.
   const base: CheckScene = live ? live.scene : monolith ? checkMonolithScene : named;
   const shown = approved && !live ? approvedScene(base, approved) : base;
-  const missing = checkId !== undefined && !live;
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
 
-  const [ownGraph, setOwnGraph] = useState(givenGraph ?? 'default');
-  const askedGraph = onGraphChange ? (givenGraph ?? 'default') : ownGraph;
+  const [askedGraph, setAskedGraph] = useState(givenGraph ?? 'default');
   const graph =
     !monolith && shown.graphs.contracts.some(entry => entry.id === askedGraph)
       ? askedGraph
       : 'default';
-  const setGraph = onGraphChange ?? setOwnGraph;
   const onContract = graph !== 'default';
   const findings: CheckFindings = (onContract && shown.contractFindings?.[graph]) || shown;
 
   const options = checkTabs(monolith, onContract);
-  const [ownTab, setOwnTab] = useState<CheckTab>(givenTab ?? 'changes');
-  const asked = onTabChange ? (givenTab ?? 'changes') : ownTab;
+  const [asked, setAsked] = useState<CheckTab>(givenTab ?? 'changes');
   const tab = options.some(option => option.value === asked) ? asked : 'changes';
-  const setTab = onTabChange ?? setOwnTab;
 
   const [view, setView] = useState<SchemaDiffView>('diff');
   const [formOpen, setFormOpen] = useState(approve === 'open');
@@ -216,10 +191,9 @@ export function Check({
     }, 700);
   };
 
-  const links = (coordinate: string) => [
-    // The usage page comes with Insights, so the link goes nowhere yet.
+  const links = [
     { children: text.links.insights, href: '#' },
-    { children: text.links.schema, href: '#', ...schemaLink?.(coordinate) },
+    { children: text.links.schema, href: '#' },
   ];
   const withLinks = (group: CheckChangeGroup) =>
     group.changes.map(change =>
@@ -228,15 +202,8 @@ export function Check({
             ...change,
             details: {
               ...change.details,
-              deployments: change.details.deployments?.map(entry => {
-                const [app = '', version = ''] = String(entry.label).split(' ');
-                return {
-                  href: '#',
-                  ...entry,
-                  ...deploymentLink?.(app, version, change.coordinate),
-                };
-              }),
-              links: links(change.coordinate),
+              deployments: change.details.deployments?.map(entry => ({ href: '#', ...entry })),
+              links,
             },
           }
         : change,
@@ -326,10 +293,7 @@ export function Check({
     );
 
   const rulesBlock = shown.rule ? (
-    <CheckedBefore
-      label={text.rule.title}
-      link={{ children: text.rule.link, href: '#', ...rulesLink }}
-    >
+    <CheckedBefore label={text.rule.title} link={{ children: text.rule.link, href: '#' }}>
       {shown.rule}
     </CheckedBefore>
   ) : null;
@@ -369,10 +333,10 @@ export function Check({
       />
     ) : undefined;
 
-  const back = { children: text.back, href: '#', ...backLink };
+  const back = { children: text.back, href: '#' };
   const startOn = { section: 'Checks', page: 'Checks' };
 
-  if (state === 'not found' || missing) {
+  if (state === 'not found') {
     return (
       <FixtureShell {...place.shell} scope="target" startOn={startOn}>
         {({ toolbar }) => (
@@ -478,7 +442,7 @@ export function Check({
                       defaultGraph={shown.graphs.defaultGraph}
                       contracts={shown.graphs.contracts}
                       value={graph}
-                      onValueChange={setGraph}
+                      onValueChange={setAskedGraph}
                       labels={checkGraphMenuLabels}
                     />
                   )
@@ -488,7 +452,7 @@ export function Check({
                     size="sm"
                     aria-label={text.tabs}
                     value={tab}
-                    onValueChange={value => setTab(value as CheckTab)}
+                    onValueChange={value => setAsked(value as CheckTab)}
                     options={options}
                   />
                 }
@@ -504,7 +468,7 @@ export function Check({
   );
 }
 
-export function TargetCheck(props: Props): ReactElement {
+function TargetCheck(props: Props): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <Check {...props} />

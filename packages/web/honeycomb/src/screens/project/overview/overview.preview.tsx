@@ -28,7 +28,7 @@ import {
   ProjectOverviewDocument,
   toProjectTargets,
 } from '../../../fixtures/queries/project-overview';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Project/Overview';
 
@@ -84,20 +84,12 @@ const sortedBy = {
   name: { column: 'target', direction: 'asc' },
 } as const;
 
-export function Overview({
+function Overview({
   state,
   view: startView,
   form = 'closed',
   formState = 'empty',
-  rowLink,
-  onOpenComposition,
-  onCreated,
-}: Values & {
-  rowLink?: (id: string) => FixtureLink;
-  /** After a target is created: the app opens it. */
-  onCreated?: (slug: string) => void;
-  onOpenComposition?: () => void;
-}): ReactElement {
+}: Values): ReactElement {
   const { organization, project: projectSlug, shell } = useScreenPlace('project');
   const asked = useAnswer(ProjectOverviewDocument, {
     organizationSlug: organization,
@@ -139,7 +131,6 @@ export function Overview({
       title: text.createTarget.created,
       description: text.createTarget.createdDescription(name),
     });
-    onCreated?.(name);
   };
 
   const create = () => {
@@ -181,7 +172,7 @@ export function Overview({
           ? a.target.name.localeCompare(b.target.name)
           : a.index - b.index,
     )
-    .map(({ target }) => ({ ...target, ...rowLink?.(target.id) }));
+    .map(({ target }) => target);
   const visible = matches.slice(0, shown);
 
   return (
@@ -236,10 +227,7 @@ export function Overview({
                 loading={loading}
               />
               {state === 'legacy v1' ? (
-                <Banner
-                  tone="warning"
-                  action={{ label: text.legacy.action, onClick: () => onOpenComposition?.() }}
-                >
+                <Banner tone="warning" action={{ label: text.legacy.action, onClick: () => {} }}>
                   {text.legacy.text}
                 </Banner>
               ) : null}
@@ -278,7 +266,7 @@ export function Overview({
   );
 }
 
-export function ProjectOverview(props: Parameters<typeof Overview>[0]): ReactElement {
+function ProjectOverview(props: Parameters<typeof Overview>[0]): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <Overview {...props} />

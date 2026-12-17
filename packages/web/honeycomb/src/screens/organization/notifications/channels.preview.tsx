@@ -21,10 +21,10 @@ import {
   toProjectOptions,
 } from '../../../fixtures/queries/notifications';
 import { channelFormPresets, type ChannelFormPreset } from '../../../fixtures/use-channel-form';
-import { FixtureShell, useScreenOrganization, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 import { ChannelSheet } from './notifications-state';
 
-export const nav: NavPath = 'Screens/Organization/Notifications/Channels';
+export const nav: NavPath = 'Screens/Organization/Notifications/Channels/Channels';
 
 const states = [
   'default',
@@ -53,13 +53,7 @@ const docsLink = {
   children: text.docsLabel,
 } as const;
 
-export function Channels({
-  state,
-  dialog,
-  form,
-  slackConnected,
-  rowLink,
-}: Values & { rowLink?: (id: string) => FixtureLink }): ReactElement {
+function Channels({ state, dialog, form, slackConnected }: Values): ReactElement {
   const toasts = useToast();
   const { organization, shell } = useScreenOrganization();
   const access = useAnswer(NotificationsAccessDocument, { organizationSlug: organization });
@@ -139,10 +133,7 @@ export function Channels({
                       ? 'no-access'
                       : 'list'
             }
-            channels={rows.map(row => ({
-              ...row,
-              ...rowLink?.(row.id),
-            }))}
+            channels={rows}
             docsHref={text.docs}
             onCreate={start}
             onRetry={() => setRetried(true)}

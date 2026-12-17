@@ -21,7 +21,6 @@ import {
 } from '../../../fixtures/schema';
 import { typePageText } from '../../../fixtures/schema-types';
 import { fieldColumns, type FieldRow } from '../../../fixtures/tables';
-import type { FixtureLink } from '../../fixture-shell';
 import {
   SchemaFrame,
   schemaStatuses,
@@ -53,22 +52,15 @@ type Values = {
 };
 
 type Props = Values & {
-  /** Where a type's row goes. Without it a row only marks itself as the one being read. */
-  typeLink?: (name: string) => FixtureLink | undefined;
-  /** A type was picked in the Type filter. */
-  onTypePick?: (name: string) => void;
-  onOpenComposition?: () => void;
   /** Monolith has no Subgraph and Metadata filters. Stitching has Service and no Metadata. */
   project?: SchemaProject;
-  /** Reference or SDL was picked in the bar. */
-  onViewPick?: (view: 'reference' | 'sdl') => void;
 };
 
 const text = schemaOverview;
 
-type ContentProps = Pick<Props, 'state' | 'onOpenComposition'> & { frame: SchemaFrameState };
+type ContentProps = Pick<Props, 'state'> & { frame: SchemaFrameState };
 
-function Content({ state, frame, onOpenComposition }: ContentProps): ReactElement {
+function Content({ state, frame }: ContentProps): ReactElement {
   const [retried, setRetried] = useState(false);
   const { filters, set, schema } = frame;
   const unpublished = state === 'no schema published' || schema.unpublished;
@@ -139,7 +131,7 @@ function Content({ state, frame, onOpenComposition }: ContentProps): ReactElemen
                 tone="warning"
                 action={{
                   label: projectOverview.legacy.action,
-                  onClick: () => onOpenComposition?.(),
+                  onClick: () => {},
                 }}
               >
                 {projectOverview.legacy.text}
@@ -234,16 +226,7 @@ function Content({ state, frame, onOpenComposition }: ContentProps): ReactElemen
   );
 }
 
-export function Overview({
-  state,
-  status,
-  view,
-  typeLink,
-  onTypePick,
-  onOpenComposition,
-  project,
-  onViewPick,
-}: Props): ReactElement {
+function Overview({ state, status, view, project }: Props): ReactElement {
   return (
     <SchemaFrame
       status={status}
@@ -253,17 +236,14 @@ export function Overview({
       loading={state === 'loading'}
       noUsage={state === 'no usage data'}
       typesFailed={state === 'types couldn’t load'}
-      typeLink={typeLink}
-      onTypePick={onTypePick}
       project={project}
-      onViewPick={onViewPick}
     >
-      {frame => <Content state={state} frame={frame} onOpenComposition={onOpenComposition} />}
+      {frame => <Content state={state} frame={frame} />}
     </SchemaFrame>
   );
 }
 
-export function SchemaOverview(props: Props): ReactElement {
+function SchemaOverview(props: Props): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <Overview {...props} />
@@ -279,7 +259,7 @@ export function SchemaOverview(props: Props): ReactElement {
  * draw. `nothing to flag` and `loading` aren't drawn either. `no usage data` is a target nothing has
  * reported to: no usage numbers anywhere, and Status: Unused is off with the reason under the list. `project` is the kind of project the
  * target is in, which Figma draws for the type page and the SDL view only: here it changes the
- * Filter menu alone. Rows, the Type filter and SDL go to their pages in the Router flow. The
+ * Filter menu alone. A row only marks itself as the one being read. The
  * schema is nectar's: the target's latest composed version, with usage in the date range.
  */
 export const SchemaOverviewScreen = createPreview({

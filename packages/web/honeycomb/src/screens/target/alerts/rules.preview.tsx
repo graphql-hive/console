@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { ToastProvider } from '@graphql-hive/honeycomb-primitives';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
@@ -28,11 +28,11 @@ import {
   toAlertInput,
   toAlertRules,
 } from '../../../fixtures/queries/metric-alerts';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 import { AlertSheet, alertSheetStates } from './alert-sheet';
 import { alertStatus, newAlertAction } from './alerts';
 
-export const nav: NavPath = 'Screens/Target/MetricAlerts/Rules';
+export const nav: NavPath = 'Screens/Target/Alerts/Rules';
 
 const states = [
   'default',
@@ -47,18 +47,9 @@ const states = [
 
 type Props = {
   state: (typeof states)[number];
-  /** Where a rule's row goes, by its id. */
-  alertLink?: (id: string) => FixtureLink;
-  /** Opens on the New alert sheet. With `onSheetClose` the host holds it. */
+  /** Opens on the New alert sheet. */
   sheet?: boolean;
   sheetState?: (typeof alertSheetStates)[number];
-  onSheetClose?: () => void;
-  /** The new alert opens with this saved filter picked, by its id. */
-  filter?: string;
-  channelsLink?: FixtureLink;
-  onNewAlert?: () => void;
-  /** An alert was created, under this name and with this id. */
-  onCreated?: (name: string, id: string) => void;
 };
 
 const text = metricAlertsText;
@@ -109,8 +100,7 @@ const columns: TableColumn<AlertRule>[] = [
   },
 ];
 
-export function AlertRules(props: Props): ReactElement {
-  const { state, alertLink, sheet = false, onSheetClose } = props;
+function AlertRules({ state, sheet = false, sheetState }: Props): ReactElement {
   const { organization, project, target, shell } = useScreenPlace('target');
   const reference = {
     bySelector: { organizationSlug: organization, projectSlug: project, targetSlug: target },
@@ -120,9 +110,7 @@ export function AlertRules(props: Props): ReactElement {
   const asked = toAlertRules(data, nectar.now);
   const limit = data?.target?.metricAlertRulesLimit;
   const [retried, setRetried] = useState(false);
-  const [opened, setOpened] = useState(sheet);
-  const open = onSheetClose ? sheet : opened;
-  const onNewAlert = props.onNewAlert ?? (() => setOpened(true));
+  const [open, setOpen] = useState(sheet);
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
   // All normal and Limit reached are Figma's frames. Every other state is the target's own rules.
@@ -138,7 +126,7 @@ export function AlertRules(props: Props): ReactElement {
     (limit !== undefined && asked.length >= limit && state !== 'all normal');
   const action = newAlertAction(
     viewOnly ? 'view only' : atLimit ? 'limit reached' : undefined,
-    onNewAlert,
+    () => setOpen(true),
   );
   const title =
     state === 'all normal' || state === 'limit reached'
@@ -149,14 +137,11 @@ export function AlertRules(props: Props): ReactElement {
           rows.filter(row => row.state === 'paused').length,
         );
   const none = state === 'none yet' || (rows.length === 0 && !loading && !failed);
-  // The new rule's id comes back with the answer, so the page it opens is its own.
-  const made = useRef<string | undefined>(undefined);
   const create = (values: AlertFormValues) => {
     const answer = nectar.mutate(AddMetricAlertRuleDocument, {
       input: { ...toAlertInput(values), target: reference },
     });
-    made.current = answer.data?.addMetricAlertRule.ok?.addedMetricAlertRule.id;
-    return made.current
+    return answer.data?.addMetricAlertRule.ok
       ? undefined
       : (answer.errors?.[0]?.message ??
           answer.data?.addMetricAlertRule.error?.message ??
@@ -180,13 +165,10 @@ export function AlertRules(props: Props): ReactElement {
       <AlertSheet
         mode="new"
         open={open}
-        onOpenChange={next => (next ? undefined : onSheetClose ? onSheetClose() : setOpened(false))}
-        state={props.sheetState}
-        filter={props.filter}
-        channelsLink={props.channelsLink}
+        onOpenChange={next => (next ? undefined : setOpen(false))}
+        state={sheetState}
         options={options}
         onSend={create}
-        onSaved={name => (made.current ? props.onCreated?.(name, made.current) : undefined)}
       />
       <FixtureShell
         scope="target"
@@ -200,7 +182,9 @@ export function AlertRules(props: Props): ReactElement {
               <EmptyState
                 size="page"
                 title={words.empty.title}
-                action={viewOnly ? undefined : { label: text.newAlert, onClick: onNewAlert }}
+                action={
+                  viewOnly ? undefined : { label: text.newAlert, onClick: () => setOpen(true) }
+                }
                 docsLink={{ label: text.docs, href: '#' }}
               >
                 {words.empty.text}
@@ -231,8 +215,7 @@ export function AlertRules(props: Props): ReactElement {
                 columns={columns}
                 rows={rows}
                 rowKey={row => row.id}
-                rowHref={row => alertLink?.(row.id).href ?? '#'}
-                rowRender={row => alertLink?.(row.id).render}
+                rowHref={() => '#'}
                 tableFooter={loading ? undefined : { text: words.used(rows.length) }}
                 labels={tableBlockLabels(words.block)}
                 onRetry={() => setRetried(true)}
@@ -245,7 +228,7 @@ export function AlertRules(props: Props): ReactElement {
   );
 }
 
-export function TargetAlertRules(props: Props): ReactElement {
+function TargetAlertRules(props: Props): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <AlertRules {...props} />

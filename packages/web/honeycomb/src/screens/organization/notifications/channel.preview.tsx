@@ -33,10 +33,10 @@ import {
   UpdateChannelDocument,
   UpdateChannelProjectsDocument,
 } from '../../../fixtures/queries/notifications';
-import { FixtureShell, useScreenOrganization, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 import { ChannelSheet, ChartBlock } from './notifications-state';
 
-export const nav: NavPath = 'Screens/Organization/Notifications/Channel';
+export const nav: NavPath = 'Screens/Organization/Notifications/Channels/Channel';
 
 const states = [
   'failing',
@@ -60,7 +60,7 @@ type Values = {
 };
 
 const text = channelsText.channel;
-const backHere = { children: text.back, href: '#' };
+const back = { children: text.back, href: '#' };
 const healthOf: Partial<Record<Values['state'], ChannelHealth>> = {
   healthy: 'healthy',
   paused: 'paused',
@@ -68,21 +68,7 @@ const healthOf: Partial<Record<Values['state'], ChannelHealth>> = {
   'no recent calls': 'none',
 };
 
-export function Channel({
-  state,
-  dialog,
-  test,
-  deliveryOpen,
-  channelId,
-  backLink,
-  onDeleted,
-}: Values & {
-  /** The channel to open. Without it, the first one that is where `state` says: failing, paused. */
-  channelId?: string;
-  backLink?: FixtureLink;
-  onDeleted?: () => void;
-}): ReactElement {
-  const back = { ...backHere, ...backLink };
+function Channel({ state, dialog, test, deliveryOpen }: Values): ReactElement {
   const toasts = useToast();
   const { organization, shell } = useScreenOrganization();
   const recent = recently(nectar.now);
@@ -95,9 +81,7 @@ export function Channel({
   );
   const wanted: ChannelHealth = healthOf[state] ?? 'failing';
   // Held, so the page stays on its channel when pausing it moves it to another state.
-  const id = useRef(
-    channelId ?? (listed.find(entry => entry.health === wanted) ?? listed[0])?.id ?? '',
-  ).current;
+  const id = useRef((listed.find(entry => entry.health === wanted) ?? listed[0])?.id ?? '').current;
   const [retried, setRetried] = useState(false);
   const [openId, setOpenId] = useState<string | undefined>(deliveryOpen ? '1' : undefined);
   const [testing, setTesting] = useState<TestState>(test);
@@ -305,9 +289,6 @@ export function Channel({
               });
               setDeleting(false);
               said(`${name} deleted`, refused);
-              if (!refused) {
-                onDeleted?.();
-              }
             }}
           >
             {`This permanently deletes the channel. ${page.uses} stop reaching it.`}

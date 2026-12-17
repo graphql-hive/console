@@ -134,7 +134,7 @@ function ProviderFields({
   );
 }
 
-export function SingleSignOn({ state, dialog: startDialog, saveFails }: Values): ReactElement {
+function SingleSignOn({ state, dialog: startDialog, saveFails }: Values): ReactElement {
   const toasts = useToast();
   const [dialog, setDialog] = useState<DialogName>(startDialog);
   const { organization, shell } = useScreenOrganization();

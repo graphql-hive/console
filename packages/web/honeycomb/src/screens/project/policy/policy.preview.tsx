@@ -60,13 +60,7 @@ const startValues = (state: State, asked: PolicyValues): PolicyValues => {
 const settings = (values: PolicyValues) =>
   JSON.stringify(Object.entries(values).filter(([key]) => !key.endsWith('.open')));
 
-export function Policy({
-  state,
-  onOpenComposition,
-}: {
-  state: State;
-  onOpenComposition?: () => void;
-}): ReactElement {
+function Policy({ state }: { state: State }): ReactElement {
   const { organization, project, shell } = useScreenPlace('project');
   const policy = toProjectPolicy(
     useAnswer(ProjectPolicyDocument, { organizationSlug: organization, projectSlug: project }),
@@ -129,10 +123,7 @@ export function Policy({
   ) : locked ? (
     <Banner tone="info">{text.lockedBy(organization)}</Banner>
   ) : state === 'legacy v1' ? (
-    <Banner
-      tone="warning"
-      action={{ label: projectOverview.legacy.action, onClick: () => onOpenComposition?.() }}
-    >
+    <Banner tone="warning" action={{ label: projectOverview.legacy.action, onClick: () => {} }}>
       {projectOverview.legacy.text}
     </Banner>
   ) : null;
@@ -246,7 +237,7 @@ export function Policy({
   );
 }
 
-export function ProjectPolicy(props: Parameters<typeof Policy>[0]): ReactElement {
+function ProjectPolicy(props: Parameters<typeof Policy>[0]): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <Policy {...props} />

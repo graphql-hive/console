@@ -40,7 +40,7 @@ type Open =
   | { dialog: 'add'; group: GroupEntry }
   | { dialog: 'edit' | 'remove'; group: GroupEntry; role: MembershipGroupRole };
 
-export function Groups({ state, dialog }: Values): ReactElement {
+function Groups({ state, dialog }: Values): ReactElement {
   const { organization, shell } = useScreenOrganization();
   const data = useAnswer(OrganizationMembershipDocument, {
     organizationSlug: organization,

@@ -43,9 +43,9 @@ import {
   SetTargetCompositionVersionDocument,
   toCompositionTargets,
 } from '../../../fixtures/queries/composition';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Project/Composition';
+export const nav: NavPath = 'Screens/Project/Composition/Composition';
 
 type BannerName = keyof typeof compositionBanners;
 
@@ -122,20 +122,7 @@ const method = compositionMethod;
 const page = 8;
 const wait = 900;
 
-export function Composition({
-  state,
-  check,
-  test,
-  reportLink,
-  onOpenReport,
-  onOpenHistory,
-  onOpenOverview,
-}: Values & {
-  reportLink?: FixtureLink;
-  onOpenReport?: () => void;
-  onOpenHistory?: () => void;
-  onOpenOverview?: () => void;
-}): ReactElement {
+function Composition({ state, check, test }: Values): ReactElement {
   const { organization, project: projectSlug, shell } = useScreenPlace('project');
   const asked = useAnswer(ProjectCompositionDocument, {
     organizationSlug: organization,
@@ -225,7 +212,6 @@ export function Composition({
     ? (next?.name ?? offered.at(-1)?.name ?? '')
     : compositionVersions.options[1].value;
   const idOf = (name: string) => offered.find(version => version.name === name)?.id;
-  const report = { ...reportLink, onClick: onOpenReport };
 
   const move = (id: string) => {
     setAsking(undefined);
@@ -240,7 +226,7 @@ export function Composition({
           tone: 'success',
           title: text.toasts.moved(id),
           description: text.toasts.movedDescription,
-          action: { label: text.toasts.movedAction, onClick: () => onOpenHistory?.() },
+          action: { label: text.toasts.movedAction, onClick: () => {} },
         });
       }
       return;
@@ -261,7 +247,7 @@ export function Composition({
         tone: 'success',
         title: text.toasts.moved(id),
         description: text.toasts.movedDescription,
-        action: { label: text.toasts.movedAction, onClick: () => onOpenHistory?.() },
+        action: { label: text.toasts.movedAction, onClick: () => {} },
       });
     }, wait);
   };
@@ -323,9 +309,7 @@ export function Composition({
     composesOn: seed.composesOn,
     status: seed.status,
     errors: seed.errors,
-    reportLink: seed.errors
-      ? { ...report, kind: 'internal', children: text.fullReport }
-      : undefined,
+    reportLink: seed.errors ? { kind: 'internal', children: text.fullReport } : undefined,
     setting: {
       label: seed.id === movingId ? text.setting.moving : seed.setting,
       items: settingItems(seed),
@@ -451,7 +435,7 @@ export function Composition({
       }
       secondaryAction={
         viewing === 'native' && looking && compatibility.action
-          ? { label: compatibility.action, onClick: () => onOpenReport?.() }
+          ? { label: compatibility.action, onClick: () => {} }
           : viewing === 'external' && !looking && !viewOnly
             ? { label: method.runTest, disabled: testing, onClick: () => setTesting(true) }
             : undefined
@@ -475,11 +459,9 @@ export function Composition({
         onClick: () => {
           if (failed) {
             setRetried(true);
-          } else if (shownBanner.action === 'report') {
-            onOpenReport?.();
           } else if (shownBanner.action === 'move') {
             setAsking({ kind: 'move', id: waiting[0]?.id ?? 'production' });
-          } else {
+          } else if (shownBanner.action !== 'report') {
             move('production');
           }
         },
@@ -518,7 +500,7 @@ export function Composition({
             <NotHere
               title={text.notFederation.title}
               lede={text.notFederation.lede}
-              actions={[{ label: text.notFederation.action, onClick: () => onOpenOverview?.() }]}
+              actions={[{ label: text.notFederation.action, onClick: () => {} }]}
             />
           </PageWide>
         )}
@@ -604,9 +586,7 @@ export function Composition({
                   state={loading ? 'loading' : 'populated'}
                   targets={targets}
                   link={
-                    nextVersion
-                      ? { ...report, kind: 'internal', children: text.upgradeReport }
-                      : undefined
+                    nextVersion ? { kind: 'internal', children: text.upgradeReport } : undefined
                   }
                   openId={openId}
                   onOpenChange={setOpenId}
@@ -726,7 +706,7 @@ export function Composition({
   );
 }
 
-export function ProjectComposition(props: Parameters<typeof Composition>[0]): ReactElement {
+function ProjectComposition(props: Parameters<typeof Composition>[0]): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <Composition {...props} />

@@ -7,7 +7,6 @@ import type {
   ActivityGroup,
 } from '../../components/navigation/activity-panel/activity-panel';
 import { activityWords as words } from '../activity';
-import { addressOf } from '../address';
 import type { PinnedPage } from '../pins';
 import { dateOf, dayLabel, momentOf, timeAgo, timeOf } from './format';
 
@@ -24,7 +23,6 @@ export const ShellActivityDocument = graphql(`
         severity
         at
         subject
-        entityId
         count
         project {
           id
@@ -44,7 +42,6 @@ export const ShellActivityDocument = graphql(`
             at
             count
             subject
-            entityId
             needsAttention
             seen
             actors {
@@ -90,46 +87,40 @@ const placeOf = ({ project, target }: Place) =>
   [project?.slug, target?.slug].filter(Boolean).join(' / ');
 const at = ({ project, target }: Place) => ({ project: project?.slug, target: target?.slug });
 
-/** Where an entry goes: a page, and the one thing on it the entry is about. */
-export type Destination = PinnedPage & { entity?: string };
-
-const hrefOf = (organization: string, to: Destination) => addressOf({ organization, ...to });
-
-type Told = Pick<ActivityEntry, 'icon' | 'title'> & { to: Destination };
+type Told = Pick<ActivityEntry, 'icon' | 'title'> & { to: PinnedPage };
 
 // What each thing that needs someone says, and the page that deals with it.
 function attentionOf(item: Attention): Told & { dashboardTitle: string } {
   const subject = item.subject ?? '';
   const here = at(item);
-  const entity = item.entityId ?? undefined;
   switch (item.type) {
     case 'ALERT_FIRING':
       return {
         icon: 'bell-ringing',
         title: words.attention.alertFiring(subject),
         dashboardTitle: words.attention.alertFiringShort(subject),
-        to: { ...here, location: { section: 'Metric Alerts', page: 'History' }, entity },
+        to: { ...here, location: { section: 'Metric Alerts', page: 'History' } },
       };
     case 'SCHEMA_CHECK_FAILING':
       return {
         icon: 'x-circle',
         title: words.attention.checkFailing,
         dashboardTitle: words.attention.checkFailing,
-        to: { ...here, location: { section: 'Checks', page: 'Checks' }, entity },
+        to: { ...here, location: { section: 'Checks', page: 'Checks' } },
       };
     case 'SCHEMA_NOT_COMPOSING':
       return {
         icon: 'x-circle',
         title: words.attention.notComposing(subject),
         dashboardTitle: words.attention.notComposingShort,
-        to: { ...here, location: { section: 'Schema', page: 'History' }, entity },
+        to: { ...here, location: { section: 'Schema', page: 'History' } },
       };
     case 'CHANNEL_FAILING':
       return {
         icon: 'broadcast',
         title: words.attention.channelFailing(subject),
         dashboardTitle: words.attention.channelFailingShort(subject),
-        to: { location: { section: 'Notifications', page: 'Channels' }, entity },
+        to: { location: { section: 'Notifications', page: 'Channels' } },
       };
     case 'USAGE_LIMIT_EXCEEDED':
       return {
@@ -167,11 +158,10 @@ function entryOf(entry: Entry, organization: string): Told {
   const subject = entry.subject ?? '';
   const here = at(entry);
   const target = entry.target?.slug ?? '';
-  const entity = entry.entityId ?? undefined;
-  const history = { ...here, location: { section: 'Schema', page: 'History' }, entity };
-  const checks = { ...here, location: { section: 'Checks', page: 'Checks' }, entity };
-  const proposals = { ...here, location: { section: 'Schema', page: 'Proposals' }, entity };
-  const alerts = { ...here, location: { section: 'Metric Alerts', page: 'History' }, entity };
+  const history = { ...here, location: { section: 'Schema', page: 'History' } };
+  const checks = { ...here, location: { section: 'Checks', page: 'Checks' } };
+  const proposals = { ...here, location: { section: 'Schema', page: 'Proposals' } };
+  const alerts = { ...here, location: { section: 'Metric Alerts', page: 'History' } };
   const members = { location: { section: 'Membership', page: 'Members' } };
   const projects = { location: { section: 'Projects' } };
   switch (entry.type) {
@@ -273,7 +263,7 @@ function groupsOf(
   organization: string,
   entries: readonly Entry[],
   now: Date,
-  destinations: Record<string, Destination> = {},
+  destinations: Record<string, PinnedPage> = {},
 ): ActivityGroup[] {
   const groups: ActivityGroup[] = [];
   for (const entry of entries) {
@@ -292,7 +282,7 @@ function groupsOf(
       time: timeOf(entry.at),
       status: entry.needsAttention ? failing : undefined,
       unseen: !entry.seen,
-      href: hrefOf(organization, to),
+      href: '#',
     });
   }
   return groups;
@@ -305,7 +295,7 @@ export type ShellActivity = {
   now: ActivityEntry[];
   groups: ActivityGroup[];
   /** The page opening an entry goes to, by the entry's id. */
-  destinations: Record<string, Destination>;
+  destinations: Record<string, PinnedPage>;
 };
 
 /** The Activity panel's content for a filter: what is still true, then the log by day. */
@@ -318,7 +308,7 @@ export function toShellActivity(
   if (!organization) {
     return { attention: 0, unseen: false, now: [], groups: [], destinations: {} };
   }
-  const destinations: Record<string, Destination> = {};
+  const destinations: Record<string, PinnedPage> = {};
   const entries = organization.activity.edges.map(edge => edge.node);
   const rightNow = organization.attention.map((item): ActivityEntry => {
     const { to, dashboardTitle: _, ...told } = attentionOf(item);
@@ -330,7 +320,7 @@ export function toShellActivity(
       time:
         item.type === 'ACCESS_TOKEN_EXPIRING' ? '' : words.attention.since(momentOf(item.at, now)),
       status: item.severity === 'DANGER' ? failing : undefined,
-      href: hrefOf(organization.slug, to),
+      href: '#',
     };
   });
   const groups = groupsOf(
@@ -363,7 +353,7 @@ export function toAttentionRows(data: ShellActivityQuery | undefined, now: Date)
         item.type === 'ACCESS_TOKEN_EXPIRING'
           ? words.attention.expires(dateOf(item.at))
           : timeAgo(item.at, now),
-      href: hrefOf(organization?.slug ?? '', told.to),
+      href: '#',
     };
   });
 }

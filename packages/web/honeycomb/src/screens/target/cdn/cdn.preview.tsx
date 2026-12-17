@@ -1,15 +1,15 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Banner, ToastProvider, useCopied, useToast } from '@graphql-hive/honeycomb-primitives';
-import { BlockSkeleton } from '../../../../components/blocks/block/block-skeleton';
-import { CdnConnect } from '../../../../components/blocks/cdn/cdn-connect';
-import { CdnFiles } from '../../../../components/blocks/cdn/cdn-files';
-import { CdnNote } from '../../../../components/blocks/cdn/cdn-note';
-import { ControlsRow } from '../../../../components/layouts/controls-row/controls-row';
-import { PageHead } from '../../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../../components/layouts/page/page';
-import { Stack } from '../../../../components/layouts/stack/stack';
-import { DropdownButton } from '../../../../components/navigation/dropdown-button/dropdown-button';
+import { BlockSkeleton } from '../../../components/blocks/block/block-skeleton';
+import { CdnConnect } from '../../../components/blocks/cdn/cdn-connect';
+import { CdnFiles } from '../../../components/blocks/cdn/cdn-files';
+import { CdnNote } from '../../../components/blocks/cdn/cdn-note';
+import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
+import { PageHead } from '../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../components/layouts/page/page';
+import { Stack } from '../../../components/layouts/stack/stack';
+import { DropdownButton } from '../../../components/navigation/dropdown-button/dropdown-button';
 import {
   cdn,
   cdnArtifacts,
@@ -20,14 +20,14 @@ import {
   defaultGraph,
   manifestExample,
   type CdnGateway,
-} from '../../../../fixtures/cdn';
-import { toastLabels } from '../../../../fixtures/labels';
-import { Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
-import { TargetCdnDocument, toCdnPlace } from '../../../../fixtures/queries/cdn';
-import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../../fixture-shell';
+} from '../../../fixtures/cdn';
+import { toastLabels } from '../../../fixtures/labels';
+import { Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { TargetCdnDocument, toCdnPlace } from '../../../fixtures/queries/cdn';
+import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/Schema/CDN';
+export const nav: NavPath = 'Screens/Target/CDN';
 
 const states = [
   'default',
@@ -44,34 +44,24 @@ const examples = ['closed', 'open'] as const;
 type Props = {
   state: (typeof states)[number];
   project: SchemaProject;
-  /** The graph whose files show. With `onGraphChange` the host holds it, as a router does. */
+  /** The graph whose files show at first. */
   graph?: string;
-  onGraphChange?: (graph: string) => void;
-  /** The gateway the command is for. With `onGatewayChange` the host holds it. */
+  /** The gateway the command is for at first. */
   gateway?: CdnGateway;
-  onGatewayChange?: (gateway: CdnGateway) => void;
   /** The manifest's example, under the files. */
   example?: (typeof examples)[number];
-  /** Where Open version goes. */
-  versionLink?: FixtureLink;
-  /** Where CDN Tokens goes. */
-  tokensLink?: FixtureLink;
 };
 
 const text = cdn;
 const isGateway = (value: string): value is CdnGateway =>
   (gateways as readonly string[]).includes(value);
 
-export function Cdn({
+function Cdn({
   state,
   project,
-  graph: givenGraph,
-  onGraphChange,
-  gateway: givenGateway,
-  onGatewayChange,
+  graph: givenGraph = defaultGraph,
+  gateway: givenGateway = 'hive-gateway',
   example = 'closed',
-  versionLink,
-  tokensLink,
 }: Props): ReactElement {
   const toasts = useToast();
   const [retried, setRetried] = useState(false);
@@ -88,13 +78,9 @@ export function Cdn({
   const federation = project === 'federation';
   const contracts = federation && state !== 'no contracts' ? place.contracts : [];
 
-  const [ownGraph, setOwnGraph] = useState(givenGraph ?? defaultGraph);
-  const asked = (onGraphChange ? givenGraph : ownGraph) ?? defaultGraph;
+  const [asked, setAsked] = useState(givenGraph);
   const graph = contracts.includes(asked) ? asked : defaultGraph;
-  const setGraph = onGraphChange ?? setOwnGraph;
-  const [ownGateway, setOwnGateway] = useState<CdnGateway>(givenGateway ?? 'hive-gateway');
-  const gateway = (onGatewayChange ? givenGateway : ownGateway) ?? 'hive-gateway';
-  const setGateway = onGatewayChange ?? setOwnGateway;
+  const [gateway, setGateway] = useState<CdnGateway>(givenGateway);
   const [exampleOpen, setExampleOpen] = useState(example === 'open');
   const [copied, markCopied] = useCopied<string>(1500);
 
@@ -158,7 +144,7 @@ export function Cdn({
                       {
                         type: 'radio',
                         value: graph,
-                        onValueChange: setGraph,
+                        onValueChange: setAsked,
                         options: [
                           { value: defaultGraph, label: text.graph.default },
                           ...contracts.map(name => ({ value: name, label: name })),
@@ -178,15 +164,12 @@ export function Cdn({
                 {loading || nothingYet ? null : (
                   <CdnNote
                     title={text.serving.title}
-                    link={{ label: text.serving.link, href: '#', ...versionLink }}
+                    link={{ label: text.serving.link, href: '#' }}
                   >
                     {text.serving.text(project)}
                   </CdnNote>
                 )}
-                <CdnNote
-                  title={text.token.title}
-                  link={{ label: text.token.link, href: '#', ...tokensLink }}
-                >
+                <CdnNote title={text.token.title} link={{ label: text.token.link, href: '#' }}>
                   {text.token.text}
                 </CdnNote>
                 <CdnNote
@@ -258,7 +241,7 @@ export function Cdn({
   );
 }
 
-export function TargetCdn(props: Props): ReactElement {
+function TargetCdn(props: Props): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <Cdn {...props} />

@@ -117,13 +117,7 @@ function CardDialogForm({ start, onClose, onSaved }: CardDialogProps): ReactElem
   );
 }
 
-export function Subscription({
-  state,
-  usage,
-  dialog,
-  moreInvoices,
-  onManage,
-}: Values & { onManage?: () => void }): ReactElement {
+function Subscription({ state, usage, dialog, moreInvoices }: Values): ReactElement {
   const toasts = useToast();
   const { organization, shell } = useScreenOrganization();
   const asked = toSubscription(
@@ -185,7 +179,7 @@ export function Subscription({
                 disabledReason: text.cantManage,
                 onClick: () => {},
               }
-            : { label: text.manage, onClick: () => onManage?.() }
+            : { label: text.manage, onClick: () => {} }
       }
     >
       {({ toolbar }) => (

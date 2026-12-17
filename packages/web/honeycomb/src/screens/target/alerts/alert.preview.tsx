@@ -26,7 +26,6 @@ import {
   alertPages,
   alertPageText,
   alertRanges,
-  alertRulesAtLimit,
   alertStateNames,
   alertStateTones,
   metricAlertsText,
@@ -35,7 +34,6 @@ import {
 } from '../../../fixtures/metric-alert-pages';
 import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import { lastWeek } from '../../../fixtures/queries/format';
-import { toInsightsFilters } from '../../../fixtures/queries/insights-saved-filters';
 import {
   AlertFormOptionsDocument,
   AlertMetricDocument,
@@ -53,11 +51,10 @@ import {
   toAlertPage,
   UpdateMetricAlertRuleDocument,
 } from '../../../fixtures/queries/metric-alerts';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
-import type { InsightsFilters } from '../insights/insights-bar';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 import { AlertSheet, alertSheetStates } from './alert-sheet';
 
-export const nav: NavPath = 'Screens/Target/MetricAlerts/Alert';
+export const nav: NavPath = 'Screens/Target/Alerts/Alert';
 
 const states = [
   'firing',
@@ -75,36 +72,15 @@ const kinds = ['latency', 'percent change'] as const;
 type Props = {
   state: (typeof states)[number];
   /**
-   * Which alert opens when none is named: one on a fixed threshold, or one on a change against the
-   * window before. Where the target has none in the state asked for, it is the one Figma draws.
+   * Which alert opens: the target's first in the state asked for, on a fixed threshold or on a
+   * change against the window before. Where the target has none, it is the one Figma draws.
    */
   kind: (typeof kinds)[number];
-  /** The alert, by its id. Left out, it is the target's first alert in the state asked for. */
-  alert?: string;
-  /** The name of an alert that was just created. */
-  name?: string;
-  /** The range of the State bar and the chart. With `onRangeChange` the host holds it. */
-  range?: string;
-  onRangeChange?: (range: string) => void;
   /** Opens on the Delete confirmation. */
   deleting?: boolean;
-  backLink?: FixtureLink;
-  editLink?: FixtureLink;
-  channelsLink?: FixtureLink;
-  /**
-   * Where the saved filter's numbers are in Insights: the filter's id, and what nectar's filter
-   * narrows Insights to when the rule is nectar's.
-   */
-  insightsLink?: (filter: string | undefined, filters?: InsightsFilters) => FixtureLink;
-  /** Where the traces over the threshold are, by the threshold in milliseconds. */
-  tracesLink?: (min: number) => FixtureLink;
-  onEdit?: () => void;
-  /** Opens on the Edit sheet. With `onEditClose` the host holds it. */
+  /** Opens on the Edit sheet. */
   editing?: boolean;
   editState?: (typeof alertSheetStates)[number];
-  onEditClose?: () => void;
-  /** The alert was deleted. */
-  onDeleted?: () => void;
 };
 
 const text = alertPageText;
@@ -130,36 +106,18 @@ const columns = [
   column('threshold', 120),
 ];
 
-export function Alert({
+function Alert({
   state,
   kind,
-  alert,
-  name: givenName,
-  range: givenRange,
-  onRangeChange,
   deleting: startDeleting = false,
   editing = false,
   editState,
-  onEditClose,
-  backLink,
-  editLink,
-  channelsLink,
-  insightsLink,
-  tracesLink,
-  onEdit,
-  onDeleted,
 }: Props): ReactElement {
   const toasts = useToast();
-  const id: AlertPageId =
-    alert && alert in alertPages
-      ? (alert as AlertPageId)
-      : kind === 'percent change'
-        ? 'traffic-halved'
-        : 'checkout-p95';
+  const id: AlertPageId = kind === 'percent change' ? 'traffic-halved' : 'checkout-p95';
   const drawn = alertPages[id];
 
-  const [ownRange, setOwnRange] = useState('7d');
-  const range = onRangeChange ? (givenRange ?? '7d') : ownRange;
+  const [range, setRange] = useState('7d');
 
   const { organization, project, target, shell: place } = useScreenPlace('target');
   const shell = { ...frame, ...place };
@@ -180,7 +138,7 @@ export function Alert({
         ) ?? fitting[0]);
   const asked = useAnswer(AlertRuleDocument, {
     target: reference,
-    id: alert ?? scene?.id ?? '',
+    id: scene?.id ?? '',
     ...period,
   })?.target;
   const rule = asked?.metricAlertRule ?? undefined;
@@ -193,22 +151,19 @@ export function Alert({
   });
   const options = toAlertFormOptions(useAnswer(AlertFormOptionsDocument, { target: reference }));
   const page = live ?? drawn;
-  const figma = alert === undefined || alertRulesAtLimit.some(row => row.id === alert);
-  const name =
-    live?.name ?? givenName ?? alertRulesAtLimit.find(row => row.id === alert)?.name ?? drawn.name;
+  const name = live?.name ?? drawn.name;
   const [retried, setRetried] = useState(false);
   // A percent-change alert is drawn normal. The latency alert is the one that fires.
   const firing = state === 'firing' || state === 'view only' || state === 'couldn’t load';
   const [paused, setPaused] = useState(state === 'paused');
   const checking = live ? live.state !== 'paused' : !paused;
   const [deleting, setDeleting] = useState(startDeleting);
-  const [editingOwn, setEditingOwn] = useState(editing);
-  const editOpen = onEditClose ? editing : editingOwn;
+  const [editOpen, setEditOpen] = useState(editing);
   const [busy, setBusy] = useState(false);
 
-  const back = { children: text.back, href: '#', ...backLink };
+  const back = { children: text.back, href: '#' };
 
-  const missing = state === 'not found' || (!live && !figma);
+  const missing = state === 'not found';
   if (missing || state === 'no access') {
     return (
       <FixtureShell {...shell}>
@@ -316,7 +271,6 @@ export function Alert({
         return;
       }
       toasts.add({ tone: 'success', title: text.delete.done(name) });
-      onDeleted?.();
       return;
     }
     setBusy(true);
@@ -324,25 +278,13 @@ export function Alert({
       setBusy(false);
       setDeleting(false);
       toasts.add({ tone: 'success', title: text.delete.done(name) });
-      onDeleted?.();
     }, wait);
   };
 
   const viewOnly = state === 'view only' || asked?.project.viewerCanModifyAlerts === false;
-  const threshold = rule?.thresholdValue ?? 5000;
   const links = [
-    {
-      id: 'insights',
-      children: page.links.insights,
-      href: '#',
-      ...insightsLink?.(
-        page.filter,
-        rule?.savedFilter ? toInsightsFilters(rule.savedFilter.filters) : undefined,
-      ),
-    },
-    ...(page.links.traces
-      ? [{ id: 'traces', children: page.links.traces, href: '#', ...tracesLink?.(threshold) }]
-      : []),
+    { id: 'insights', children: page.links.insights, href: '#' },
+    ...(page.links.traces ? [{ id: 'traces', children: page.links.traces, href: '#' }] : []),
   ];
 
   return (
@@ -350,8 +292,7 @@ export function Alert({
       {...shell}
       action={{
         label: text.edit,
-        onClick: onEdit ?? (() => setEditingOwn(true)),
-        ...editLink,
+        onClick: () => setEditOpen(true),
         disabled: viewOnly,
         disabledTitle: viewOnly ? text.viewOnly.title : undefined,
         disabledReason: viewOnly ? text.viewOnly.reason : undefined,
@@ -380,7 +321,7 @@ export function Alert({
             <SegmentedControl
               aria-label={text.range}
               value={range}
-              onValueChange={onRangeChange ?? setOwnRange}
+              onValueChange={setRange}
               options={alertRanges}
             />
           }
@@ -405,7 +346,7 @@ export function Alert({
                 <>
                   <AlertSendsTo
                     channels={page.channels}
-                    link={{ children: text.channels, href: '#', ...channelsLink }}
+                    link={{ children: text.channels, href: '#' }}
                     labels={text.sendsTo}
                   />
                   <AlertLinks links={links} labels={{ title: page.more }} />
@@ -464,12 +405,9 @@ export function Alert({
           <AlertSheet
             mode="edit"
             open={editOpen}
-            onOpenChange={next =>
-              next ? undefined : onEditClose ? onEditClose() : setEditingOwn(false)
-            }
+            onOpenChange={next => (next ? undefined : setEditOpen(false))}
             state={editState}
-            alert={alert ?? (kind === 'latency' ? 'checkout-p95' : 'traffic-halved')}
-            channelsLink={channelsLink}
+            alert={id}
             options={rule ? options : undefined}
             values={rule ? toAlertFormValues(rule) : undefined}
             onSend={
@@ -512,7 +450,7 @@ export function Alert({
 
 type Values = Pick<Props, 'state' | 'kind' | 'editing' | 'editState'> & { deleting: boolean };
 
-export function TargetAlert(values: Values): ReactElement {
+function TargetAlert(values: Values): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <Alert {...values} />

@@ -27,7 +27,6 @@ import {
 import { dataBlockLabels, sheetLabels } from '../../../fixtures/labels';
 import { alertPages, alertRulesAtLimit } from '../../../fixtures/metric-alert-pages';
 import type { AlertFormOptions } from '../../../fixtures/queries/metric-alerts';
-import type { FixtureLink } from '../../fixture-shell';
 
 export const alertSheetStates = ['default', 'no channels', 'save fails', 'loading'] as const;
 
@@ -39,17 +38,12 @@ export type AlertSheetProps = {
   state?: (typeof alertSheetStates)[number];
   /** The alert to edit, by its id. */
   alert?: string;
-  /** A new alert opens with this saved filter picked, by its id. */
-  filter?: string;
-  channelsLink?: FixtureLink;
   /** The channels and saved filters to pick from, in place of Figma's. */
   options?: AlertFormOptions;
   /** What the form opens on, in place of Figma's alert. */
   values?: AlertFormValues;
   /** Sends the filled form, and gives back why it was refused if it was. */
   onSend?: (values: AlertFormValues) => string | undefined;
-  /** The alert was created or saved, under this name. */
-  onSaved?: (name: string) => void;
 };
 
 const text = alertFormText;
@@ -57,15 +51,14 @@ const text = alertFormText;
 const wait = 700;
 
 const start = (props: AlertSheetProps): AlertFormValues => {
-  const { mode, state, alert, filter, options } = props;
+  const { mode, state, alert, options } = props;
   const channels = state === 'no channels' ? { channels: [] } : {};
   if (props.values) {
     return { ...props.values, ...channels };
   }
   if (options) {
     // Figma's new alert, on what this target has: no channel is ticked until one is picked.
-    const on = options.filters.some(option => option.value === filter) ? filter! : 'all';
-    const picked = { ...alertFormStart.latency, on, channels: [] };
+    const picked = { ...alertFormStart.latency, on: 'all', channels: [] };
     return { ...picked, name: alertFormName(picked, options.filters) };
   }
   if (mode === 'edit') {
@@ -76,20 +69,11 @@ const start = (props: AlertSheetProps): AlertFormValues => {
       ];
     return { ...values, ...channels, ...(name ? { name } : {}) };
   }
-  const values = alertFormStart.latency;
-  const picked =
-    filter && alertFormFilters.some(option => option.value === filter)
-      ? { ...values, on: filter }
-      : values;
-  return {
-    ...picked,
-    ...channels,
-    ...(picked === values ? {} : { name: alertFormName(picked) }),
-  };
+  return { ...alertFormStart.latency, ...channels };
 };
 
 function AlertSheetForm(props: AlertSheetProps): ReactElement {
-  const { mode, state = 'default', channelsLink, options, onOpenChange, onSend, onSaved } = props;
+  const { mode, state = 'default', options, onOpenChange, onSend } = props;
   const filters = options?.filters ?? alertFormFilters;
   const channels = options?.channels ?? alertFormChannels;
   const channelKinds = options?.channelKinds ?? alertFormChannelKinds;
@@ -133,7 +117,6 @@ function AlertSheetForm(props: AlertSheetProps): ReactElement {
       }
       toasts.add({ tone: 'success', title: words.done(values.name) });
       onOpenChange(false);
-      onSaved?.(values.name);
       return;
     }
     setBusy(true);
@@ -145,7 +128,6 @@ function AlertSheetForm(props: AlertSheetProps): ReactElement {
       }
       toasts.add({ tone: 'success', title: words.done(values.name) });
       onOpenChange(false);
-      onSaved?.(values.name);
     }, wait);
   };
 
@@ -168,7 +150,7 @@ function AlertSheetForm(props: AlertSheetProps): ReactElement {
         onRangeChange: setRange,
       }}
       channels={state === 'no channels' ? [] : channels}
-      channelsLink={{ href: '#', children: text.hears.link, ...channelsLink }}
+      channelsLink={{ href: '#', children: text.hears.link }}
       message={
         kinds.length > 0
           ? {

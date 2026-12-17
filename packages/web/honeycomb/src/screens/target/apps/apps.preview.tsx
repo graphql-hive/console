@@ -22,7 +22,7 @@ import {
 import { clearLabel, filterRowLabels, tableBlockLabels } from '../../../fixtures/labels';
 import { Session, sessionControls } from '../../../fixtures/nectar';
 import { useAppDeployments } from '../../../fixtures/queries/apps';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Apps/Apps';
 
@@ -36,16 +36,7 @@ const states = [
   'couldn’t load',
 ] as const;
 
-type Props = {
-  state: (typeof states)[number];
-  /** The filters. With `onFiltersChange` the host holds them, as a router does in the address. */
-  filters?: AppsFilters;
-  onFiltersChange?: (filters: AppsFilters) => void;
-  /** Where a row goes, by its app and version. */
-  deploymentLink?: (app: string, version: string) => FixtureLink;
-  /** Publish a schema, on a target that has none. */
-  onPublishSchema?: () => void;
-};
+type Props = { state: (typeof states)[number] };
 
 const text = appsText;
 const step = 12;
@@ -100,28 +91,20 @@ const startFilters = (state: Props['state']): AppsFilters =>
       ? { ...noAppsFilters, app: 'watch', status: ['active'] }
       : noAppsFilters;
 
-export function Apps({
-  state,
-  filters: given,
-  onFiltersChange,
-  deploymentLink,
-  onPublishSchema,
-}: Props): ReactElement {
+function Apps({ state }: Props): ReactElement {
   const { organization, project, target, shell: place } = useScreenPlace('target');
   const asked = useAppDeployments({
     organizationSlug: organization,
     projectSlug: project,
     targetSlug: target,
   });
-  const [own, setOwn] = useState(() => startFilters(state));
-  const filters = onFiltersChange ? (given ?? noAppsFilters) : own;
-  const change = onFiltersChange ?? setOwn;
+  const [filters, setFilters] = useState(() => startFilters(state));
   const [menuOpen, setMenuOpen] = useState(false);
   const [shown, setShown] = useState(step);
   const [retried, setRetried] = useState(false);
   const [copied, markCopied] = useCopied(1500);
   const set = (next: Partial<AppsFilters>) => {
-    change({ ...filters, ...next });
+    setFilters({ ...filters, ...next });
     setShown(step);
   };
 
@@ -143,7 +126,7 @@ export function Apps({
               title={text.noSchema.titleFor(target)}
               secondaryAction={{
                 label: text.noSchema.action,
-                onClick: onPublishSchema ?? (() => undefined),
+                onClick: () => undefined,
               }}
             >
               {text.noSchema.text}
@@ -314,12 +297,11 @@ export function Apps({
             sort={{ key: 'created', direction: 'desc' }}
             rows={rows.slice(0, shown)}
             rowKey={row => row.id}
-            rowHref={row => deploymentLink?.(row.app, row.version).href ?? '#'}
-            rowRender={row => deploymentLink?.(row.app, row.version).render}
+            rowHref={() => '#'}
             empty={{
               message: onlyActive ? text.nothingMatches : text.nothingMatchesAny,
               action: appsFiltered(filters)
-                ? { label: text.clear, onClick: () => change(noAppsFilters) }
+                ? { label: text.clear, onClick: () => setFilters(noAppsFilters) }
                 : undefined,
             }}
             tableFooter={

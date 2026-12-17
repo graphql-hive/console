@@ -47,7 +47,7 @@ import {
   type TracesTextFilter,
 } from '../../../fixtures/traces';
 import { useDateChip } from '../../date-chip';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Traces/Traces';
 
@@ -60,17 +60,7 @@ const states = [
   'couldn’t load',
 ] as const;
 
-type Props = {
-  state: (typeof states)[number];
-  /** The filters. With `onFiltersChange` the host holds them, as a router does in the address. */
-  filters?: TracesFilters;
-  onFiltersChange?: (filters: TracesFilters) => void;
-  /** Where a row goes, by its trace's ID. */
-  traceLink?: (id: string) => FixtureLink;
-  /** Create an access token, on a target that has sent no traces. */
-  onCreateToken?: () => void;
-  supportLink?: FixtureLink;
-};
+type Props = { state: (typeof states)[number] };
 
 const text = tracesText;
 const frame = { scope: 'target', startOn: { section: 'Traces' } } as const;
@@ -150,23 +140,16 @@ const columns: TableColumn<TraceRow>[] = [
 // Figma's nothing-matches frame: two clients, and no trace of theirs took 20 seconds.
 const nothingMatches: TracesFilters = { ...noTracesFilters, client: ['ios', 'web'], min: 20_000 };
 
-export function Traces({
-  state,
-  filters: given,
-  onFiltersChange,
-  traceLink,
-  onCreateToken,
-  supportLink,
-}: Props): ReactElement {
-  const [own, setOwn] = useState(state === 'nothing matches' ? nothingMatches : noTracesFilters);
-  const filters = onFiltersChange ? (given ?? noTracesFilters) : own;
-  const change = onFiltersChange ?? setOwn;
+function Traces({ state }: Props): ReactElement {
+  const [filters, setFilters] = useState(
+    state === 'nothing matches' ? nothingMatches : noTracesFilters,
+  );
   const [menuOpen, setMenuOpen] = useState(false);
   const [shown, setShown] = useState(step);
   const [retried, setRetried] = useState(false);
   const [copied, markCopied] = useCopied(1500);
   const set = (next: Partial<TracesFilters>) => {
-    change({ ...filters, ...next });
+    setFilters({ ...filters, ...next });
     setShown(step);
   };
   const dateChip = useDateChip(filters.range, range => set({ range }));
@@ -196,7 +179,7 @@ export function Traces({
               <PageHead
                 title={text.off.title}
                 lede={text.off.lede}
-                docsLink={{ href: '#', children: text.off.support, ...supportLink }}
+                docsLink={{ href: '#', children: text.off.support }}
               />
             }
           >
@@ -215,7 +198,7 @@ export function Traces({
             <EmptyState
               size="page"
               title={text.empty.title}
-              action={{ label: text.empty.action, onClick: onCreateToken ?? (() => undefined) }}
+              action={{ label: text.empty.action, onClick: () => undefined }}
               docsLink={{ label: text.empty.docs, href: '#' }}
               setUpWidth="wide"
               setUp={
@@ -446,13 +429,12 @@ export function Traces({
             sort={{ key: 'when', direction: 'desc' }}
             rows={rows}
             rowKey={row => row.id}
-            rowHref={row => traceLink?.(row.id).href ?? '#'}
-            rowRender={row => traceLink?.(row.id).render}
+            rowHref={() => '#'}
             empty={{
               message: text.nothingMatches,
               action: {
                 label: text.clear,
-                onClick: () => change({ ...noTracesFilters, range: filters.range }),
+                onClick: () => setFilters({ ...noTracesFilters, range: filters.range }),
               },
             }}
             tableFooter={

@@ -1,28 +1,28 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Banner, CodeBlock, useCopied } from '@graphql-hive/honeycomb-primitives';
-import { Block } from '../../../../components/blocks/block/block';
-import { VersionsBlock } from '../../../../components/blocks/history/versions-block';
-import { StatGroup } from '../../../../components/blocks/stat-group/stat-group';
-import { FilterMenu } from '../../../../components/filters/filter-menu/filter-menu';
-import { FilterPanel } from '../../../../components/filters/filter-panel/filter-panel';
-import type { FilterChipProps } from '../../../../components/filters/filter-row/filter-row';
-import { EmptyState } from '../../../../components/layouts/empty-state/empty-state';
-import { PageHead } from '../../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../../components/layouts/page/page';
-import { history, versionsBlockLabels } from '../../../../fixtures/history';
-import { clearLabel, filterRowLabels } from '../../../../fixtures/labels';
-import { nectar, Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
-import { timeAgo } from '../../../../fixtures/queries/format';
+import { Block } from '../../../components/blocks/block/block';
+import { VersionsBlock } from '../../../components/blocks/history/versions-block';
+import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
+import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
+import { FilterPanel } from '../../../components/filters/filter-panel/filter-panel';
+import type { FilterChipProps } from '../../../components/filters/filter-row/filter-row';
+import { EmptyState } from '../../../components/layouts/empty-state/empty-state';
+import { PageHead } from '../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../components/layouts/page/page';
+import { history, versionsBlockLabels } from '../../../fixtures/history';
+import { clearLabel, filterRowLabels } from '../../../fixtures/labels';
+import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { timeAgo } from '../../../fixtures/queries/format';
 import {
   SchemaVersionsDocument,
   toHistoryRows,
   toLiveStats,
-} from '../../../../fixtures/queries/schema-history';
-import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../../fixture-shell';
+} from '../../../fixtures/queries/schema-history';
+import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/Schema/History/Versions';
+export const nav: NavPath = 'Screens/Target/History/Versions';
 
 const states = [
   'default',
@@ -36,10 +36,6 @@ const states = [
 type Props = {
   state: (typeof states)[number];
   project: SchemaProject;
-  /** Where a version's row goes, by its id. */
-  versionLink?: (id: string) => FixtureLink;
-  /** Opens a version from a button, by its id. */
-  onVersionOpen?: (id: string) => void;
 };
 
 const text = history;
@@ -47,7 +43,7 @@ const docsLink = { kind: 'external', target: '_blank', rel: 'noreferrer', ...tex
 
 const page = 10;
 
-export function Versions({ state, project, versionLink, onVersionOpen }: Props): ReactElement {
+function Versions({ state, project }: Props): ReactElement {
   const place = useScreenPlace('target');
   const [first, setFirst] = useState(page);
   const target = useAnswer(SchemaVersionsDocument, {
@@ -93,7 +89,6 @@ export function Versions({ state, project, versionLink, onVersionOpen }: Props):
           ? { title: text.heads.stillLive(live.version), lede }
           : { title: text.heads.liveSince(live.version, live.when), lede };
 
-  const link = (id: string) => versionLink?.(id) ?? { href: '#' };
   const filtered = subgraph !== 'all' || onlyChanges;
   const shown = nobodys
     ? []
@@ -192,7 +187,7 @@ export function Versions({ state, project, versionLink, onVersionOpen }: Props):
                     lead={text.latestFailed.lead}
                     action={{
                       label: text.latestFailed.action,
-                      onClick: () => onVersionOpen?.(newest.id),
+                      onClick: () => {},
                     }}
                   >
                     {text.latestFailedFor(
@@ -214,7 +209,7 @@ export function Versions({ state, project, versionLink, onVersionOpen }: Props):
               <Block
                 variant="tray"
                 label={text.liveNow.title}
-                link={{ children: text.liveNow.link, ...link(live?.id ?? '') }}
+                link={{ children: text.liveNow.link, href: '#' }}
                 loading={loading}
                 skeleton="stat"
               >
@@ -224,7 +219,7 @@ export function Versions({ state, project, versionLink, onVersionOpen }: Props):
             <VersionsBlock
               // Nectar has no such target in this organization.
               state={loading ? 'loading' : failed || missing ? 'error' : 'list'}
-              versions={shown.map(row => ({ ...row, ...link(row.id) }))}
+              versions={shown.map(row => ({ ...row, href: '#' }))}
               filter={
                 monolith || failed
                   ? undefined

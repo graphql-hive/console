@@ -49,13 +49,7 @@ type Values = {
 
 const text = projectAccessTokens;
 
-export function Tokens({
-  state,
-  dialog,
-  step,
-  createFails,
-  onOpenComposition,
-}: Values & { onOpenComposition?: () => void }): ReactElement {
+function Tokens({ state, dialog, step, createFails }: Values): ReactElement {
   const toasts = useToast();
   const { organization, project, shell } = useScreenPlace('project');
   const place = { organizationSlug: organization, projectSlug: project };
@@ -118,7 +112,7 @@ export function Tokens({
                   tone="warning"
                   action={{
                     label: projectOverview.legacy.action,
-                    onClick: () => onOpenComposition?.(),
+                    onClick: () => {},
                   }}
                 >
                   {projectOverview.legacy.text}
@@ -217,7 +211,7 @@ export function Tokens({
   );
 }
 
-export function ProjectAccessTokens(props: Parameters<typeof Tokens>[0]): ReactElement {
+function ProjectAccessTokens(props: Parameters<typeof Tokens>[0]): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <Tokens {...props} />

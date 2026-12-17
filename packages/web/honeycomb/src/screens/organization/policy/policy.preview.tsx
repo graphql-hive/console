@@ -73,7 +73,7 @@ const startValues = (state: State, asked: PolicyValues): PolicyValues => ({
 const settings = (values: PolicyValues) =>
   JSON.stringify(Object.entries(values).filter(([key]) => !key.endsWith('.open')));
 
-export function Policy({ state }: { state: State }): ReactElement {
+function Policy({ state }: { state: State }): ReactElement {
   const { organization, shell } = useScreenOrganization();
   const data = useAnswer(OrganizationPolicyDocument, { organizationSlug: organization });
   const start = startValues(state, toPolicyValues(data));

@@ -37,7 +37,7 @@ import {
   UpdateSelfApprovalDocument,
 } from '../../../fixtures/queries/check-rules';
 import { lastWeek } from '../../../fixtures/queries/format';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Checks/Rules';
 
@@ -54,10 +54,6 @@ const projects = ['federation', 'monolith'] as const;
 type Props = {
   state: (typeof states)[number];
   project: (typeof projects)[number];
-  /** Where the links to the pages that set a rule go, by the link's label. */
-  linkTo?: (label: string) => FixtureLink | undefined;
-  /** See report, on the banner about the next composition version. */
-  onOpenReport?: () => void;
 };
 
 const text = checkRulesPage;
@@ -80,7 +76,7 @@ function errorsOf(value: BreakingChangeRuleValue) {
   };
 }
 
-export function CheckRules({ state, project, linkTo, onOpenReport }: Props): ReactElement {
+function CheckRules({ state, project }: Props): ReactElement {
   const toasts = useToast();
   const place = useScreenPlace('target');
   const reference = {
@@ -156,7 +152,7 @@ export function CheckRules({ state, project, linkTo, onOpenReport }: Props): Rea
   const status = (dirty: boolean, wrong = false) =>
     wrong ? text.status.invalid : dirty ? text.status.unsaved : text.status.saved;
 
-  const link = (label: string) => ({ children: label, href: '#', ...linkTo?.(label) });
+  const link = (label: string) => ({ children: label, href: '#' });
   const elsewhere = [
     text.elsewhere.policy,
     monolith ? text.elsewhere.baseSchema : text.elsewhere.contracts,
@@ -189,10 +185,7 @@ export function CheckRules({ state, project, linkTo, onOpenReport }: Props): Rea
               ) : null}
               {readOnly ? <Banner tone="info">{text.viewOnly}</Banner> : null}
               {state === 'default' && !monolith ? (
-                <Banner
-                  tone="warning"
-                  action={{ label: text.upgrade.action, onClick: () => onOpenReport?.() }}
-                >
+                <Banner tone="warning" action={{ label: text.upgrade.action, onClick: () => {} }}>
                   {text.upgrade.text}
                 </Banner>
               ) : null}
@@ -322,7 +315,7 @@ export function CheckRules({ state, project, linkTo, onOpenReport }: Props): Rea
   );
 }
 
-export function TargetCheckRules(props: Props): ReactElement {
+function TargetCheckRules(props: Props): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <CheckRules {...props} />

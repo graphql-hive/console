@@ -33,10 +33,10 @@ import {
   toAlertHistoryCounts,
 } from '../../../fixtures/queries/metric-alerts';
 import { useDateChip } from '../../date-chip';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 import { alertStatus, newAlertAction } from './alerts';
 
-export const nav: NavPath = 'Screens/Target/MetricAlerts/History';
+export const nav: NavPath = 'Screens/Target/Alerts/History';
 
 const states = [
   'default',
@@ -49,7 +49,7 @@ const states = [
   'no access',
 ] as const;
 
-export type AlertHistoryFilters = {
+type AlertHistoryFilters = {
   /** A severity's name, or `all`. */
   severity: string;
   /** A type's name, or `all`. */
@@ -59,18 +59,12 @@ export type AlertHistoryFilters = {
 
 type Props = {
   state: (typeof states)[number];
-  /** The filters. With `onFiltersChange` the host holds them, as a router does in the address. */
-  filters?: AlertHistoryFilters;
-  onFiltersChange?: (filters: AlertHistoryFilters) => void;
-  /** Where a change's row goes, by its alert's id. */
-  alertLink?: (id: string) => FixtureLink;
-  onNewAlert?: () => void;
 };
 
 const text = metricAlertsText;
 const words = text.history;
 const docsLink = { href: '#', children: text.docs };
-export const noAlertHistoryFilters: AlertHistoryFilters = {
+const noAlertHistoryFilters: AlertHistoryFilters = {
   severity: 'all',
   type: 'all',
   range: { from: 'now-7d', to: 'now' },
@@ -134,22 +128,14 @@ const options = (all: string, names: readonly string[]) => [
   ...names.map(name => ({ value: name, label: name })),
 ];
 
-export function AlertHistory({
-  state,
-  filters: given,
-  onFiltersChange,
-  alertLink,
-  onNewAlert,
-}: Props): ReactElement {
-  const [own, setOwn] = useState<AlertHistoryFilters>(
+function AlertHistory({ state }: Props): ReactElement {
+  const [filters, setFilters] = useState<AlertHistoryFilters>(
     state === 'nothing matches'
       ? // Figma's nothing-matches frame: no Info alert watches the error rate.
         { ...noAlertHistoryFilters, severity: 'Info', type: 'Error rate' }
       : noAlertHistoryFilters,
   );
-  const filters = onFiltersChange ? (given ?? noAlertHistoryFilters) : own;
-  const change = onFiltersChange ?? setOwn;
-  const set = (next: Partial<AlertHistoryFilters>) => change({ ...filters, ...next });
+  const set = (next: Partial<AlertHistoryFilters>) => setFilters({ ...filters, ...next });
   const [menuOpen, setMenuOpen] = useState(false);
   const [shown, setShown] = useState(step);
   const [retried, setRetried] = useState(false);
@@ -167,7 +153,7 @@ export function AlertHistory({
   const firings = toAlertFiringsChart(data, period);
 
   const viewOnly = state === 'view only' || data?.target?.project.viewerCanModifyAlerts === false;
-  const action = newAlertAction(viewOnly ? 'view only' : undefined, onNewAlert);
+  const action = newAlertAction(viewOnly ? 'view only' : undefined, undefined);
   const shell = {
     scope: 'target',
     ...place,
@@ -196,11 +182,7 @@ export function AlertHistory({
             <EmptyState
               size="page"
               title={words.empty.title}
-              action={
-                viewOnly
-                  ? undefined
-                  : { label: text.newAlert, onClick: onNewAlert ?? (() => undefined) }
-              }
+              action={viewOnly ? undefined : { label: text.newAlert, onClick: () => undefined }}
               docsLink={{ label: text.docs, href: '#' }}
             >
               {words.empty.text}
@@ -327,15 +309,14 @@ export function AlertHistory({
             columns={columns}
             rows={rows.slice(0, shown)}
             rowKey={row => row.id}
-            rowHref={row => alertLink?.(row.alert).href ?? '#'}
-            rowRender={row => alertLink?.(row.alert).render}
+            rowHref={() => '#'}
             empty={
               filtered
                 ? {
                     message: words.nothingMatches,
                     action: {
                       label: words.clear,
-                      onClick: () => change({ ...noAlertHistoryFilters, range: filters.range }),
+                      onClick: () => setFilters({ ...noAlertHistoryFilters, range: filters.range }),
                     },
                   }
                 : { message: words.nothingFired }

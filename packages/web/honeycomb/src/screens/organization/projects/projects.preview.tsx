@@ -24,7 +24,7 @@ import {
   projectTypeOf,
   toOrganizationProjects,
 } from '../../../fixtures/queries/projects';
-import { FixtureShell, useShellOrganization, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell } from '../../fixture-shell';
 import {
   CreateProjectState,
   createProjectStates,
@@ -49,16 +49,15 @@ type Values = {
 
 const startIn = (state: ProjectsStateName) => (state === 'none yet' ? 'acme-labs' : 'acme');
 
-export function Projects({
+function Projects({
   state,
   view: startView,
   form,
   formState,
   network = 'instant',
-  rowLink,
   viewAs,
   reset,
-}: Values & { rowLink?: (id: string) => FixtureLink }): ReactElement {
+}: Values): ReactElement {
   useSession({ viewAs, reset });
   const [held, setHeld] = useState({ startView, form, view: startView, open: form === 'open' });
   if (held.startView !== startView || held.form !== form) {
@@ -69,7 +68,7 @@ export function Projects({
   if (place.state !== state) {
     setPlace({ state, organization: startIn(state) });
   }
-  const organization = useShellOrganization() ?? place.organization;
+  const { organization } = place;
   const [sent, setSent] = useState<SentProject>({});
   const toasts = useToast();
   const viewOnly = state === 'view only';
@@ -78,9 +77,7 @@ export function Projects({
     { organizationSlug: organization, period: lastWeek(nectar.now) },
     state === 'loading' ? 'stalled' : state === 'couldn’t load' ? 'offline' : network,
   );
-  const projects = (
-    viewOnly ? organizationProjectsViewOnly : toOrganizationProjects(asked.data)
-  ).map(project => ({ ...project, ...rowLink?.(project.id) }));
+  const projects = viewOnly ? organizationProjectsViewOnly : toOrganizationProjects(asked.data);
   const shown: ProjectsStateName = viewOnly
     ? state
     : asked.status === 'loading'

@@ -34,8 +34,7 @@ import {
   traceTicks,
   type TracePageKey,
 } from '../../../fixtures/trace-pages';
-import { traceRows } from '../../../fixtures/traces';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Traces/Trace';
 
@@ -49,57 +48,22 @@ const states = [
   'couldn’t load',
 ] as const;
 
-type Props = {
-  state: (typeof states)[number];
-  /**
-   * The trace, by its whole ID. Left out, it is the target's latest trace of the kind `state` asks
-   * for, and the one Figma draws where the target has none.
-   */
-  trace?: string;
-  /** The selected span's `id`. With `onSpanChange` the host holds it, as a router does. */
-  span?: string;
-  onSpanChange?: (span: string | undefined) => void;
-  backLink?: FixtureLink;
-  /** Where the operation's numbers are in Insights. */
-  insightsLink?: (operation: string) => FixtureLink;
-  /** Where the operation's traces are: all of them, or the ones with errors. */
-  tracesLink?: (operation: string, errors: boolean) => FixtureLink;
-};
+type Props = { state: (typeof states)[number] };
 
 const text = tracePageText;
 const frame = { scope: 'target', startOn: { section: 'Traces' } } as const;
 // Figma's selected span: the call to payments.
 const drawnSpan = '0.0.3.3';
 
-const pageOf = (state: Props['state'], trace: string | undefined): TracePageKey => {
-  const row = trace ? traceRows.find(entry => entry.id.startsWith(trace)) : undefined;
-  const drawn = (Object.keys(tracePages) as TracePageKey[]).find(
-    key => row && tracePages[key].id.startsWith(row.id.slice(0, 8)),
-  );
-  return (
-    drawn ??
-    (row
-      ? row.ok
-        ? 'ok'
-        : 'failed'
-      : state === 'no errors'
-        ? 'ok'
-        : state === 'long trace'
-          ? 'long'
-          : 'failed')
-  );
-};
+const pageOf = (state: Props['state']): TracePageKey =>
+  state === 'no errors' ? 'ok' : state === 'long trace' ? 'long' : 'failed';
 
-export function Trace({
-  state,
-  trace,
-  span: givenSpan,
-  onSpanChange,
-  backLink,
-  insightsLink,
-  tracesLink,
-}: Props): ReactElement {
-  const key = pageOf(state, trace);
+/**
+ * The target's latest trace of the kind `state` asks for, and the one Figma draws where the target
+ * has none.
+ */
+function Trace({ state }: Props): ReactElement {
+  const key = pageOf(state);
   const drawn = tracePages[key];
   const { organization, project, target, shell: place } = useScreenPlace('target');
   const shell = { ...frame, ...place };
@@ -117,13 +81,11 @@ export function Trace({
         ? { sort: 'DURATION' as const, direction: 'DESC' as const }
         : { sort: 'TIMESTAMP' as const, direction: 'DESC' as const },
   })?.target?.traces.edges[0]?.node.id;
-  const asked = useAnswer(TraceDocument, { target: reference, id: trace ?? scene ?? '' })?.target
-    ?.trace;
+  const asked = useAnswer(TraceDocument, { target: reference, id: scene ?? '' })?.target?.trace;
   const live = tracing && asked ? toTracePage(asked) : undefined;
   const page = live ?? drawn;
-  const id =
-    live?.id ?? traceRows.find(entry => trace && entry.id.startsWith(trace))?.id ?? drawn.id;
-  const [ownSpan, setOwnSpan] = useState(state === 'span selected' ? drawnSpan : undefined);
+  const id = live?.id ?? drawn.id;
+  const [span, setSpan] = useState(state === 'span selected' ? drawnSpan : undefined);
   const [closedSpans, setClosedSpans] = useState<{ of: string; spans: string[] }>(() => ({
     of: live?.id ?? key,
     spans: live ? [] : traceClosedAtFirst(key),
@@ -134,17 +96,14 @@ export function Trace({
   const setClosed = (spans: string[]) => setClosedSpans({ of: live?.id ?? key, spans });
   const [retried, setRetried] = useState(false);
   // Span selected picks Figma's span on Figma's trace, and the slowest subgraph call on a real one.
-  const sceneSpan =
-    live && ownSpan === drawnSpan
+  const selected =
+    live && span === drawnSpan
       ? [...live.flats].filter(span => span.depth > 0).sort((a, b) => b.ms - a.ms)[0]?.id
-      : ownSpan;
-  const selected = onSpanChange ? givenSpan : sceneSpan;
-  const select = onSpanChange ?? setOwnSpan;
+      : span;
 
-  const back = { children: text.back, href: '#', ...backLink };
-  const known = live !== undefined || !trace || traceRows.some(entry => entry.id.startsWith(trace));
+  const back = { children: text.back, href: '#' };
 
-  if (state === 'not found' || !known) {
+  if (state === 'not found') {
     return (
       <FixtureShell {...shell}>
         {({ toolbar }) => (
@@ -210,7 +169,7 @@ export function Trace({
                 <Link
                   kind="back"
                   render={<button type="button" />}
-                  onClick={() => select(undefined)}
+                  onClick={() => setSpan(undefined)}
                 >
                   {text.about}
                 </Link>
@@ -232,19 +191,16 @@ export function Trace({
                         id: 'insights',
                         children: text.insights,
                         href: '#',
-                        ...insightsLink?.(name),
                       },
                       {
                         id: 'all',
                         children: text.all(name),
                         href: '#',
-                        ...tracesLink?.(name, false),
                       },
                       {
                         id: 'errors',
                         children: text.withErrors(name),
                         href: '#',
-                        ...tracesLink?.(name, true),
                       },
                     ]}
                     labels={{ title: text.more(name) }}
@@ -266,7 +222,7 @@ export function Trace({
                 spans={spans}
                 ticks={live ? toTraceTicks(live) : traceTicks(key)}
                 selected={selected}
-                onSelect={span => select(span === selected ? undefined : span)}
+                onSelect={next => setSpan(next === selected ? undefined : next)}
                 onToggle={toggle}
                 legend={live ? toTraceLegend(live) : traceLegend(key)}
                 more={

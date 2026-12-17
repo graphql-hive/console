@@ -34,7 +34,6 @@ import {
   type TypeField,
   type TypePage,
 } from '../../../fixtures/schema-types';
-import type { FixtureLink } from '../../fixture-shell';
 import {
   fieldPasses,
   SchemaFrame,
@@ -65,13 +64,6 @@ type Props = {
   selected?: string;
   /** A field's line was selected, or the selection was cleared. */
   onSelect: (coordinate: string | undefined) => void;
-  /** The definition to scroll to on arriving, such as `User` from that type's page. */
-  reveal?: string;
-  /** Where a type's page is. */
-  typeLink?: (name: string) => FixtureLink | undefined;
-  /** Reference or SDL was picked in the bar. */
-  onViewPick?: (view: 'reference' | 'sdl') => void;
-  onOpenComposition?: () => void;
   /** What a run comes back with. Nothing is sent. */
   run?: RunResult;
   /** The composed schema is a few thousand lines long, to try the page's scrolling. */
@@ -84,7 +76,7 @@ const stay = {
   onClick: (event: { preventDefault: () => void }) => event.preventDefault(),
 };
 
-type ContentProps = Omit<Props, 'schema' | 'onViewPick'> & {
+type ContentProps = Omit<Props, 'schema'> & {
   schema: string;
   frame: SchemaFrameState;
 };
@@ -95,9 +87,6 @@ function Content({
   schema,
   selected,
   onSelect,
-  reveal,
-  typeLink,
-  onOpenComposition,
   run = 'data',
   large,
   frame,
@@ -152,7 +141,7 @@ function Content({
       action: tryable
         ? { label: typePageText.tryField, onClick: () => runs.tryField(coordinate) }
         : undefined,
-      link: { ...(typeLink?.(page.name) ?? stay), children: text.openType },
+      link: { ...stay, children: text.openType },
       operations: rows ? { rows, ...runs.operations } : undefined,
     };
   };
@@ -193,7 +182,7 @@ function Content({
           tone="warning"
           link={{
             label: typePageText.notices.notComposed.link,
-            onClick: () => onOpenComposition?.(),
+            onClick: () => {},
           }}
         >
           {typePageText.notices.notComposed.text}
@@ -210,15 +199,13 @@ function Content({
         onSelect={coordinate =>
           onSelect(sdlField(shown.types, coordinate) ? coordinate : undefined)
         }
-        reveal={reveal ? { coordinate: reveal, nonce: 1 } : undefined}
-        typeHref={name => typeLink?.(name)?.href}
         renderHover={coordinate => {
           const found = sdlField(shown.types, coordinate);
           return found ? (
             <CoordinateHoverCard
               {...sdlHoverCard(found.page, found.field, project, frame.rangeWords)}
               links={[
-                { ...(typeLink?.(found.page.name) ?? stay), children: text.openType },
+                { ...stay, children: text.openType },
                 {
                   ...stay,
                   onClick: event => {
@@ -239,7 +226,7 @@ function Content({
   );
 }
 
-export function Sdl({ schema: start, onViewPick, ...content }: Props): ReactElement {
+function Sdl({ schema: start, ...content }: Props): ReactElement {
   const { project, state } = content;
   const options = sdlOptionsOf(project, useSchemaSubgraphs());
   const [picked, setPicked] = useState(start ?? apiSchema);
@@ -250,7 +237,6 @@ export function Sdl({ schema: start, onViewPick, ...content }: Props): ReactElem
       status="all"
       view="list"
       project={project}
-      onViewPick={onViewPick}
       sdl={{
         head: frame => {
           const range = rangeLabel(frame.filters.range);
@@ -297,8 +283,8 @@ type Values = {
 
 const schemaValues = { 'API schema': apiSchema, Supergraph: supergraph, users: 'users' };
 
-/** The screen outside a router: it holds the selected field itself. */
-export function SchemaSdlView({ schema, selected: start, size, ...values }: Values): ReactElement {
+/** Holds the selected field. */
+function SchemaSdlView({ schema, selected: start, size, ...values }: Values): ReactElement {
   const [selected, setSelected] = useState(start === 'field' ? 'User.fullName' : undefined);
   return (
     <ToastProvider labels={toastLabels}>

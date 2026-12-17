@@ -32,33 +32,23 @@ import { statGroups } from '../../../fixtures/stats';
 import { fieldOperationColumns, type FieldOperation } from '../../../fixtures/tables';
 import { FixtureShell } from '../../fixture-shell';
 import { SchemaRunSheet } from '../schema/schema-run';
-import { blockState, useBlockStyle, useInsights, type InsightsHostProps } from './insights';
+import { blockState, useBlockStyle, useInsights } from './insights';
 
-export const nav: NavPath = 'Screens/Target/Insights/Client';
+export const nav: NavPath = 'Screens/Target/Insights/Clients/Client';
 
 const states = ['default', 'loading', 'couldn’t load', 'no operations yet'] as const;
 
-type Props = InsightsHostProps & {
+type Props = {
   state: (typeof states)[number];
-  /** The client's name, from the link. Without one it is the client that sent the most. */
-  client?: string;
 };
 
 const text = insightsPageText;
 const words = text.client;
-const key = (row: FieldOperation) => `${row.hash}_${row.name}`;
 
-export function InsightsClient({
-  state: forced,
-  client: given,
-  links,
-  ...host
-}: Props): ReactElement {
+function InsightsClient({ state: forced }: Props): ReactElement {
   const nameOf = (offered: { clients: readonly { value: string }[] }) =>
-    given ?? offered.clients[0]?.value ?? '';
+    offered.clients[0]?.value ?? '';
   const insights = useInsights({
-    ...host,
-    links,
     clientFilter: false,
     state: forced === 'no operations yet' ? 'default' : forced,
     narrow: offered => ({ clients: [nameOf(offered)] }),
@@ -66,7 +56,7 @@ export function InsightsClient({
   const { place, bar, filters, period, stats, before, offered, retry } = insights;
   const client = nameOf(offered);
   // A target that answered with no traffic at all, in a period its plan keeps.
-  const unused = offered.there && offered.total === 0 && given === undefined;
+  const unused = offered.there && offered.total === 0;
   const state = forced === 'no operations yet' || unused ? 'no operations yet' : insights.state;
   const [unit, setUnit] = useState<RequestsUnit>('requests');
   const [running, setRunning] = useState<FieldOperation>();
@@ -129,7 +119,7 @@ export function InsightsClient({
           head={
             <PageHead
               titleKind="name"
-              back={{ children: text.back, href: '#', ...links?.overview }}
+              back={{ children: text.back, href: '#' }}
               overline={words.overline}
               title={client}
               lede={
@@ -167,13 +157,11 @@ export function InsightsClient({
               columns={columns}
               rows={operations}
               rowKey={row => row.hash}
-              rowHref={row => links?.operation?.(key(row)).href ?? '#'}
-              rowRender={row => links?.operation?.(key(row)).render}
+              rowHref={() => '#'}
               count={operations.length}
               link={{
                 href: '#',
                 children: insightsPageWords.allOperations(operations.length),
-                ...links?.operations,
               }}
               labels={tableBlockLabels('Operations', words.operationsOf(client))}
               onRetry={retry}
@@ -202,8 +190,7 @@ export function InsightsClient({
 /**
  * Figma's Screen / Insights / Client, on Page / Wide, from nectar: one client's numbers, its
  * activity, the operations it sent and the versions that sent them, for the bar's range and
- * filters. Outside a router it is the client that sent the most. An operation opens its page with this client
- * as a filter, and Run on a row opens the run sheet.
+ * filters: the client that sent the most. Run on a row opens the run sheet.
  */
 export const Client = createPreview({
   layout: 'fullscreen',

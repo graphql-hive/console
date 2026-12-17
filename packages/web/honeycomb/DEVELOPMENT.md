@@ -168,8 +168,7 @@ A host uses a honeycomb component by passing props. It never assembles one from 
     - What a preview changes is kept in the browser (`browserStore`), so it is there after a reload.
       A screen on nectar spreads `sessionControls` into its controls and wraps what it renders in
       `Session`: `viewAs` answers as another named member, and flipping `reset` forgets every
-      change. The screen component itself never applies the session, since the routed preview
-      renders it too.
+      change.
     - A screen takes its organization from `useScreenOrganization()` and spreads the `shell` it
       returns onto `FixtureShell`. Someone viewed as who is not in that organization lands in one of
       theirs, which is how northwind's members show single sign-on, SCIM and groups.
@@ -480,10 +479,13 @@ from `vitest`.
 A screen is a foundry preview of a whole page, not a component: the app assembles its routes its own
 way, so everything worth shipping lives in the pieces a screen lays out.
 
-- Folders and nav follow the Figma page names: `src/screens/<area>/<page>/` is
-  `Screens / <Area> / <Page>`. The areas are Getting in, Organization, Project, Target and User. A
-  page under another page is a folder under it, as in Figma: `src/screens/target/schema/history/` is
-  `Screens / Target / Schema / History`.
+- Folders and nav follow the app's routes, not the Sidebar or the Figma page names:
+  `src/screens/target/history/` is `Screens/Target/History`, the page at
+  `/projects/$projectId/targets/$targetId/history`, though the Sidebar and Figma have History under
+  Schema. The areas are Getting in, Organization, Project and Target, with Profile settings and
+  Manage instance beside them as they are outside an organization. A page under another page's route
+  is under it in the nav: `Screens/Target/Insights/Operations/Operation` is
+  `/insights/operations/$operationId`.
 - Every screen sits on the page layout its Figma frame uses (`PageWide`, `PageArticle`, `PageRail`,
   `PageFull`, `PageFocus`, `PageEntry`), inside `FixtureShell` where the layout has the app's
   chrome. A screen never lays out its own frame, head or bar: the head is a `PageHead`, controls go
@@ -492,7 +494,7 @@ way, so everything worth shipping lives in the pieces a screen lays out.
   `Shell` with the Header and Sidebar, and the screen inside it is what a leaf route renders at the
   Outlet, one page layout with its PageToolbar. A route's pending and error components render that
   same page layout with its blocks loading or failed.
-- A new screen exports its inner component and gets a route in `src/flows/router.preview.tsx`, with
-  its loading and couldn't-load states as the route's pending and error components.
+- Screens are not routed together in foundry. What a screen changes through nectar is there on the
+  next screen, and links between screens are `#`.
 - A page's pieces live beside its preview until a second page uses them, then move to
   `src/components/<group>/`.

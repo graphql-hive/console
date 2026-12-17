@@ -15,21 +15,20 @@ import {
   insightsStates,
   useBlockStyle,
   useInsights,
-  type InsightsHostProps,
   type InsightsState,
 } from './insights';
 import { sortOperations } from './operations';
 
-export const nav: NavPath = 'Screens/Target/Insights/Operations';
+export const nav: NavPath = 'Screens/Target/Insights/Operations/Operations';
 
-type Props = InsightsHostProps & { state: InsightsState };
+type Props = { state: InsightsState };
 
 const text = insightsListHeads;
 const step = 25;
 const noop = () => undefined;
 
-export function InsightsOperations({ state: forced, links, ...host }: Props): ReactElement {
-  const { place, bar, range, stats, state, retry } = useInsights({ ...host, links, state: forced });
+function InsightsOperations({ state: forced }: Props): ReactElement {
+  const { place, bar, range, stats, state, retry } = useInsights({ state: forced });
   const style = useBlockStyle('tray');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<TableSort>({ key: 'requests', direction: 'desc' });
@@ -81,8 +80,7 @@ export function InsightsOperations({ state: forced, links, ...host }: Props): Re
             columns={operationColumns()}
             rows={rows.slice(0, shown)}
             rowKey={operationKey}
-            rowHref={row => links?.operation?.(operationKey(row)).href ?? '#'}
-            rowRender={row => links?.operation?.(operationKey(row)).render}
+            rowHref={() => '#'}
             sort={sort}
             onSortChange={setSort}
             empty={{ message: text.noOperation(query.trim()) }}

@@ -1,7 +1,6 @@
 import { graphql } from '../__generated__';
 import type { OrganizationProjectsQuery } from '../__generated__/graphql';
 import type { OrganizationProject } from '../../components/blocks/organization-projects/organization-projects';
-import { addressOf } from '../address';
 import { formatCompact } from '../charts';
 import { projectTypeNames } from '../organization-projects';
 
@@ -71,10 +70,7 @@ export const toOrganizationProjects = (
   (data?.organizationBySlug?.projects.edges ?? []).map(({ node: project }) => ({
     id: project.slug,
     name: project.slug,
-    href: addressOf({
-      organization: data?.organizationBySlug?.slug ?? '',
-      project: project.slug,
-    }),
+    href: '#',
     type: projectTypeNames[project.type],
     targets: project.targets.edges.length,
     requests: formatCompact(project.totalRequests),

@@ -161,7 +161,7 @@ export function useSession({ viewAs, reset = false }: SessionValues): void {
   }, [reset]);
 }
 
-/** A screen under its preview's session controls. A screen in a router leaves them to the router. */
+/** A screen under its preview's session controls. */
 export function Session({
   children,
   ...session

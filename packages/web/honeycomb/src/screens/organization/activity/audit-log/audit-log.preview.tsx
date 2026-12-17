@@ -113,7 +113,7 @@ function Export({ organization, onCancel, onExport }: ExportProps): ReactElement
   );
 }
 
-export function AuditLog({ state }: { state: State }): ReactElement {
+function AuditLog({ state }: { state: State }): ReactElement {
   const { organization, shell } = useScreenOrganization();
   const access = useAnswer(AuditLogAccessDocument, {
     organizationSlug: organization,

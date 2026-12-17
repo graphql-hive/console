@@ -1,10 +1,10 @@
 import { useState, type ReactElement } from 'react';
-import { Sheet } from '../../../components/floating/sheet/sheet';
-import { TokenForm } from '../../../components/forms/token-form/token-form';
-import { accessTokens } from '../../../fixtures/access-tokens';
-import { sheetLabels } from '../../../fixtures/labels';
-import { profileSettings, type PersonalTokenFixture } from '../../../fixtures/profile-settings';
-import { usageOnlyGroups } from '../../../fixtures/use-token-form';
+import { Sheet } from '../../components/floating/sheet/sheet';
+import { TokenForm } from '../../components/forms/token-form/token-form';
+import { accessTokens } from '../../fixtures/access-tokens';
+import { sheetLabels } from '../../fixtures/labels';
+import { profileSettings, type PersonalTokenFixture } from '../../fixtures/profile-settings';
+import { usageOnlyGroups } from '../../fixtures/use-token-form';
 
 // The personal side of Figma's Access token management flow, on fixture data. Not components to ship.
 

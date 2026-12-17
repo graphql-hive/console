@@ -22,7 +22,6 @@ import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu'
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { exportRows, settingRows } from '../../../fixtures/actions';
-import { addressOf } from '../../../fixtures/address';
 import { catalogueBlock, type CatalogueBlock } from '../../../fixtures/block-picker';
 import { checkRows } from '../../../fixtures/checks';
 import { dashboardBlockMenu, rowOf, type DashboardPlacement } from '../../../fixtures/dashboard';
@@ -52,7 +51,7 @@ import {
 } from '../../../fixtures/queries/dashboard';
 import { lastWeek, weekBefore } from '../../../fixtures/queries/format';
 import { usageChart, usageHeadline, usageRanges } from '../../../fixtures/usage';
-import { FixtureShell, useShellOrganization } from '../../fixture-shell';
+import { FixtureShell } from '../../fixture-shell';
 import { orgDashboardStyles as styles } from './dashboard.css';
 
 const noop = () => undefined;
@@ -103,18 +102,8 @@ type Placed = DashboardPlacement & {
 };
 
 // The Insights page of the block's target. A block with no target has nowhere to go.
-const insightsOf = (block: Placed, organization: string, page: string, children: string) =>
-  block.project && block.target
-    ? {
-        href: addressOf({
-          organization,
-          project: block.project.slug,
-          target: block.target.slug,
-          location: { section: 'Insights', page },
-        }),
-        children,
-      }
-    : undefined;
+const insightsOf = (block: Placed, children: string) =>
+  block.project && block.target ? { href: '#', children } : undefined;
 
 /** Who sent the requests of the block's target this week. */
 function ClientBars({ target }: { target: string }): ReactElement {
@@ -129,7 +118,6 @@ function ClientBars({ target }: { target: string }): ReactElement {
 
 /** What the organization-wide blocks show, from nectar. */
 type Shown = {
-  organization: string;
   attention: ReturnType<typeof toAttentionRows>;
   week: ReturnType<typeof toWeekStats>;
   weekLabel: string;
@@ -142,14 +130,13 @@ type Shown = {
  */
 function draw(block: Placed, shown: Shown): Drawn {
   const narrow = block.size === 's';
-  const { organization } = shown;
   switch (block.kind ?? block.id) {
     case 'attention':
       return {
         count: shown.attention.length,
         meta: 'All targets · now',
         footer: {
-          href: addressOf({ organization, location: { section: 'Activity', page: 'Activity' } }),
+          href: '#',
           children: 'Open all',
         },
         // As many as the block has room for; the count and Open all cover the rest.
@@ -171,23 +158,20 @@ function draw(block: Placed, shown: Shown): Drawn {
     case 'chart':
       return {
         meta: 'last 7 days',
-        footer: insightsOf(block, organization, 'Overview', 'Open in Insights'),
+        footer: insightsOf(block, 'Open in Insights'),
         content: <SavedChart state="populated" height={194} />,
       };
     case 'clients':
       return {
         meta: 'last 7 days',
-        footer: insightsOf(block, organization, 'Clients', 'All clients'),
+        footer: insightsOf(block, 'All clients'),
         content: block.target ? <ClientBars target={block.target.id} /> : null,
       };
     case 'members':
       return {
         meta: shown.members.waiting > 0 ? `${shown.members.waiting} waiting` : undefined,
         footer: {
-          href: addressOf({
-            organization,
-            location: { section: 'Membership', page: 'Invitations' },
-          }),
+          href: '#',
           children: 'Invite member',
         },
         content: (
@@ -205,7 +189,7 @@ function draw(block: Placed, shown: Shown): Drawn {
       return {
         meta: 'Pro plan',
         footer: {
-          href: addressOf({ organization, location: { section: 'Subscription' } }),
+          href: '#',
           children: 'Billing & plan',
         },
         content: (
@@ -219,7 +203,7 @@ function draw(block: Placed, shown: Shown): Drawn {
     case 'settings':
       return {
         footer: {
-          href: addressOf({ organization, location: { section: 'Settings', page: 'General' } }),
+          href: '#',
           children: 'All settings',
         },
         content: <ActionList items={settingRows.populated!} />,
@@ -239,7 +223,7 @@ function draw(block: Placed, shown: Shown): Drawn {
 
 type Panel = { kind: 'add' } | { kind: 'swap'; id: string } | { kind: 'edit'; id: string };
 
-export type OrgDashboardProps = {
+type OrgDashboardProps = {
   /** Opens in Edit layout, for the rearranging flow. */
   startEditing?: boolean;
 };
@@ -250,8 +234,7 @@ export type OrgDashboardProps = {
  * change to it is a mutation. Not a component to ship.
  */
 export function OrgDashboard({ startEditing = false }: OrgDashboardProps): ReactElement {
-  const [own, setOwn] = useState('acme');
-  const organization = useShellOrganization() ?? own;
+  const [organization, setOrganization] = useState('acme');
   const week = lastWeek(nectar.now);
   const data = useAnswer(OrganizationDashboardDocument, {
     organizationSlug: organization,
@@ -266,7 +249,6 @@ export function OrgDashboard({ startEditing = false }: OrgDashboardProps): React
     (happening?.organizationBySlug?.attention ?? []).flatMap(item => item.project?.id ?? []),
   ).size;
   const shown: Shown = {
-    organization,
     attention: toAttentionRows(happening, nectar.now),
     week: toWeekStats(data ?? undefined, before),
     weekLabel: periodLabel(week),
@@ -364,7 +346,7 @@ export function OrgDashboard({ startEditing = false }: OrgDashboardProps): React
     <FixtureShell
       scope="organization"
       organization={organization}
-      onOrganizationChange={setOwn}
+      onOrganizationChange={setOrganization}
       action={{ label: text.newProject, icon: 'plus', onClick: noop }}
       secondaryAction={{ label: dashboardText.edit, onClick: () => setEditing(true) }}
       modeActions={

@@ -6,14 +6,14 @@ import {
   useToast,
   type MenuItems,
 } from '@graphql-hive/honeycomb-primitives';
-import { ContractsBlock } from '../../../../components/blocks/contracts/contracts-block';
-import { Sheet } from '../../../../components/floating/sheet/sheet';
-import { ContractForm } from '../../../../components/forms/contract-form/contract-form';
-import { PageHead } from '../../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../../components/layouts/page/page';
-import { contracts, schemaTags } from '../../../../fixtures/contracts';
-import { sheetLabels, toastLabels } from '../../../../fixtures/labels';
-import { send, Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
+import { ContractsBlock } from '../../../components/blocks/contracts/contracts-block';
+import { Sheet } from '../../../components/floating/sheet/sheet';
+import { ContractForm } from '../../../components/forms/contract-form/contract-form';
+import { PageHead } from '../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../components/layouts/page/page';
+import { contracts, schemaTags } from '../../../fixtures/contracts';
+import { sheetLabels, toastLabels } from '../../../fixtures/labels';
+import { send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
   contractsTarget,
   createContract,
@@ -23,10 +23,10 @@ import {
   updateContract,
   type ContractEntry,
   type ContractRefusal,
-} from '../../../../fixtures/queries/contracts';
-import { FixtureShell, useScreenPlace } from '../../../fixture-shell';
+} from '../../../fixtures/queries/contracts';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/Schema/Contracts';
+export const nav: NavPath = 'Screens/Target/Contracts';
 
 const states = ['default', 'none yet', 'view only', 'loading', 'couldn’t load'] as const;
 const sheets = ['closed', 'new', 'new, errors', 'edit', 'couldn’t save'] as const;
@@ -37,8 +37,6 @@ type Props = {
   /** The sheet the page opens with. */
   sheet?: (typeof sheets)[number];
   dialog?: (typeof dialogs)[number];
-  /** Connect a gateway, in a row's menu: the app opens CDN with that contract picked. */
-  onConnect?: (contract: string) => void;
 };
 
 const text = contracts;
@@ -61,12 +59,7 @@ const editingOf = (row: ContractEntry): Editing => ({
   remove: row.removeUnreachable,
 });
 
-export function Contracts({
-  state,
-  sheet = 'closed',
-  dialog = 'closed',
-  onConnect,
-}: Props): ReactElement {
+function Contracts({ state, sheet = 'closed', dialog = 'closed' }: Props): ReactElement {
   const toasts = useToast();
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
@@ -161,7 +154,7 @@ export function Contracts({
   };
 
   const menuOf = (row: ContractEntry): MenuItems => [
-    { label: text.menu.connect, onSelect: () => onConnect?.(row.name) },
+    { label: text.menu.connect, onSelect: () => {} },
     ...(viewOnly
       ? []
       : ([{ label: text.menu.edit, onSelect: () => open(editingOf(row)) }] satisfies MenuItems)),
@@ -295,7 +288,7 @@ export function Contracts({
   );
 }
 
-export function TargetContracts(props: Props): ReactElement {
+function TargetContracts(props: Props): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <Contracts {...props} />

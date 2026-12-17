@@ -1,17 +1,17 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Banner } from '@graphql-hive/honeycomb-primitives';
-import { Block } from '../../../../components/blocks/block/block';
-import { ProposalsBlock } from '../../../../components/blocks/proposals/proposals-block';
-import { StatGroup } from '../../../../components/blocks/stat-group/stat-group';
-import { FilterMenu } from '../../../../components/filters/filter-menu/filter-menu';
-import { FilterPanel } from '../../../../components/filters/filter-panel/filter-panel';
-import type { FilterChipProps } from '../../../../components/filters/filter-row/filter-row';
-import { EmptyState } from '../../../../components/layouts/empty-state/empty-state';
-import { PageHead } from '../../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../../components/layouts/page/page';
-import { filterRowLabels } from '../../../../fixtures/labels';
-import { nectar, Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
+import { Block } from '../../../components/blocks/block/block';
+import { ProposalsBlock } from '../../../components/blocks/proposals/proposals-block';
+import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
+import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
+import { FilterPanel } from '../../../components/filters/filter-panel/filter-panel';
+import type { FilterChipProps } from '../../../components/filters/filter-row/filter-row';
+import { EmptyState } from '../../../components/layouts/empty-state/empty-state';
+import { PageHead } from '../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../components/layouts/page/page';
+import { filterRowLabels } from '../../../fixtures/labels';
+import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
   activeStages,
   proposals,
@@ -19,17 +19,17 @@ import {
   proposalStageOptions,
   proposalStages,
   stageStatus,
-} from '../../../../fixtures/proposals';
+} from '../../../fixtures/proposals';
 import {
   proposalsHead,
   SchemaProposalsDocument,
   toProposalRows,
   toStageStats,
-} from '../../../../fixtures/queries/proposals';
-import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../../fixture-shell';
+} from '../../../fixtures/queries/proposals';
+import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/Schema/Proposals/Proposals';
+export const nav: NavPath = 'Screens/Target/Proposals/Proposals';
 
 const states = [
   'default',
@@ -45,10 +45,6 @@ const states = [
 type Props = {
   state: (typeof states)[number];
   project: SchemaProject;
-  /** Where a proposal's row goes, by its id. */
-  proposalLink?: (id: string) => FixtureLink;
-  /** Propose a change: the app opens the editor. */
-  onPropose?: () => void;
 };
 
 const text = proposals;
@@ -56,7 +52,7 @@ const docsLink = { kind: 'external', target: '_blank', rel: 'noreferrer', ...tex
 
 const page = 10;
 
-export function Proposals({ state, project, proposalLink, onPropose }: Props): ReactElement {
+function Proposals({ state, project }: Props): ReactElement {
   const place = useScreenPlace('target');
   // Every proposal at once: the stage counts are of all of them.
   const everything = toProposalRows(
@@ -98,7 +94,7 @@ export function Proposals({ state, project, proposalLink, onPropose }: Props): R
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
   const viewOnly = state === 'view only';
-  const propose = () => onPropose?.();
+  const propose = () => {};
 
   const active = everything.filter(row => activeStages.includes(row.stage));
   // Without a Stage filter the list is the active stages only.
@@ -248,7 +244,6 @@ export function Proposals({ state, project, proposalLink, onPropose }: Props): R
                 ...row,
                 stage: stageStatus[row.stage],
                 href: '#',
-                ...proposalLink?.(row.id),
               }))}
               filter={{
                 labels: filterRowLabels,

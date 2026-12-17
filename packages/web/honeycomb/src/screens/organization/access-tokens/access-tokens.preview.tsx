@@ -53,7 +53,7 @@ type Values = {
 
 const text = accessTokens;
 
-export function AccessTokens({ state, dialog, step, createFails }: Values): ReactElement {
+function AccessTokens({ state, dialog, step, createFails }: Values): ReactElement {
   const toasts = useToast();
   const { organization, shell } = useScreenOrganization();
   const access = useAnswer(AccessTokensAccessDocument, {

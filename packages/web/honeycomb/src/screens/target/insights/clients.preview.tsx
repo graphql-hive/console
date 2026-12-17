@@ -13,15 +13,14 @@ import {
   insightsStates,
   useBlockStyle,
   useInsights,
-  type InsightsHostProps,
   type InsightsState,
 } from './insights';
 
-export const nav: NavPath = 'Screens/Target/Insights/Clients';
+export const nav: NavPath = 'Screens/Target/Insights/Clients/Clients';
 
 const groupings = ['clients', 'versions'] as const;
 
-type Props = InsightsHostProps & {
+type Props = {
   state: InsightsState;
   /** How the block opens: one bar a client, or one a client's newest version. */
   view: (typeof groupings)[number];
@@ -30,8 +29,8 @@ type Props = InsightsHostProps & {
 const text = insightsListHeads;
 const first = 12;
 
-export function InsightsClients({ state: forced, view, links, ...host }: Props): ReactElement {
-  const { place, bar, range, stats, state, retry } = useInsights({ ...host, links, state: forced });
+function InsightsClients({ state: forced, view }: Props): ReactElement {
+  const { place, bar, range, stats, state, retry } = useInsights({ state: forced });
   const style = useBlockStyle('open');
   const [grouping, setGrouping] = useState<string>(view);
   const [all, setAll] = useState(false);
@@ -39,11 +38,7 @@ export function InsightsClients({ state: forced, view, links, ...host }: Props):
   const bars = toClientBars(stats, grouping);
   const rest = bars.length - first;
   const top = toClientBars(stats, 'clients')[0];
-  const items = bars.slice(0, all ? undefined : first).map(client => ({
-    ...client,
-    href: '#',
-    ...links?.client?.(client.label),
-  }));
+  const items = bars.slice(0, all ? undefined : first).map(client => ({ ...client, href: '#' }));
 
   return (
     <FixtureShell

@@ -7,32 +7,29 @@ import {
   useToast,
   type MenuItems,
 } from '@graphql-hive/honeycomb-primitives';
-import { BlockMessage } from '../../../../components/blocks/block-message/block-message';
-import { Block } from '../../../../components/blocks/block/block';
-import { FactsBlock } from '../../../../components/blocks/facts-block/facts-block';
-import { CheckedBefore } from '../../../../components/blocks/history/checked-before';
-import { FileChanges } from '../../../../components/blocks/history/file-changes';
-import { SubgraphPicker } from '../../../../components/blocks/history/subgraph-picker';
-import { VersionSubgraphs } from '../../../../components/blocks/history/version-subgraphs';
-import { ProposalChecks } from '../../../../components/blocks/proposals/proposal-checks';
+import { BlockMessage } from '../../../components/blocks/block-message/block-message';
+import { Block } from '../../../components/blocks/block/block';
+import { FactsBlock } from '../../../components/blocks/facts-block/facts-block';
+import { CheckedBefore } from '../../../components/blocks/history/checked-before';
+import { FileChanges } from '../../../components/blocks/history/file-changes';
+import { SubgraphPicker } from '../../../components/blocks/history/subgraph-picker';
+import { VersionSubgraphs } from '../../../components/blocks/history/version-subgraphs';
+import { ProposalChecks } from '../../../components/blocks/proposals/proposal-checks';
 import {
   ProposalComments,
   type ProposalThread,
-} from '../../../../components/blocks/proposals/proposal-comments';
-import { StatGroup } from '../../../../components/blocks/stat-group/stat-group';
-import { CompositionErrors } from '../../../../components/data/composition-errors/composition-errors';
-import { SchemaChanges } from '../../../../components/data/schema-changes/schema-changes';
-import {
-  SchemaDiff,
-  type SchemaDiffView,
-} from '../../../../components/data/schema-diff/schema-diff';
-import { StageChangeForm } from '../../../../components/forms/stage-change-form/stage-change-form';
-import { ControlsRow } from '../../../../components/layouts/controls-row/controls-row';
-import { PageHead } from '../../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../../components/layouts/page/page';
-import { version, versionSubgraphLists } from '../../../../fixtures/history';
-import { toastLabels } from '../../../../fixtures/labels';
-import { nectar, send, Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
+} from '../../../components/blocks/proposals/proposal-comments';
+import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
+import { CompositionErrors } from '../../../components/data/composition-errors/composition-errors';
+import { SchemaChanges } from '../../../components/data/schema-changes/schema-changes';
+import { SchemaDiff, type SchemaDiffView } from '../../../components/data/schema-diff/schema-diff';
+import { StageChangeForm } from '../../../components/forms/stage-change-form/stage-change-form';
+import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
+import { PageHead } from '../../../components/layouts/page-head/page-head';
+import { PageWide } from '../../../components/layouts/page/page';
+import { version, versionSubgraphLists } from '../../../fixtures/history';
+import { toastLabels } from '../../../fixtures/labels';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
   proposal,
   proposalChecks,
@@ -50,23 +47,23 @@ import {
   type ProposalStage,
   type ProposalTab,
   type StageStep,
-} from '../../../../fixtures/proposals';
+} from '../../../fixtures/proposals';
 import {
   apiStage,
   proposalIdFor,
   toLiveProposal,
   type LiveThread,
-} from '../../../../fixtures/queries/proposal-scene';
+} from '../../../fixtures/queries/proposal-scene';
 import {
   ReplyToSchemaProposalReviewDocument,
   ReviewSchemaProposalDocument,
   SchemaProposalDocument,
   SchemaProposalsDocument,
-} from '../../../../fixtures/queries/proposals';
-import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../../fixture-shell';
+} from '../../../fixtures/queries/proposals';
+import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
-export const nav: NavPath = 'Screens/Target/Schema/Proposals/Proposal';
+export const nav: NavPath = 'Screens/Target/Proposals/Proposal';
 
 const sceneNames = Object.keys(proposalScenes) as ProposalSceneName[];
 const states = [...sceneNames, 'view only', 'loading', 'couldn’t load', 'not found'] as const;
@@ -77,43 +74,24 @@ const forms = ['closed', 'approve', 'cancel'] as const;
 type Props = {
   state: (typeof states)[number];
   project: SchemaProject;
-  /** The proposal to show, as a router has it in the address. Without it, the first in `state`. */
-  proposalId?: string;
-  /** The tab that shows. With `onTabChange` the host holds it, as a router does in the address. */
+  /** The tab the page opens on. */
   tab?: ProposalTab;
-  onTabChange?: (tab: ProposalTab) => void;
-  /** The subgraph the Schema tab shows. With `onSubgraphChange` the host holds it. */
-  subgraph?: string;
-  onSubgraphChange?: (subgraph: string) => void;
   /** What the Schema tab's Comments start with. */
   comments?: (typeof commentStates)[number];
   /** The stage change form, on a proposal that is ready for review. */
   form?: (typeof forms)[number];
-  /** Where the link above the head goes. */
-  backLink?: FixtureLink;
-  /** Where a row of the Checks tab goes, by the check's id. */
-  checkLink?: (id: string) => FixtureLink;
-  /** Edit: the app opens the editor. */
-  onEdit?: () => void;
 };
 
 const text = proposal;
 const words = text.comments;
 const diffHeight = 560;
 
-export function Proposal({
+function Proposal({
   state,
   project,
-  proposalId,
   tab: givenTab,
-  onTabChange,
-  subgraph: givenSubgraph,
-  onSubgraphChange,
   comments = 'threads',
   form = 'closed',
-  backLink,
-  checkLink,
-  onEdit,
 }: Props): ReactElement {
   const toasts = useToast();
   const monolith = project === 'monolith';
@@ -136,7 +114,6 @@ export function Proposal({
   const [held, setHeld] = useState<{ for: string; id: string }>();
   const where = `${at.organization}/${at.project}/${at.target}`;
   const id =
-    proposalId ??
     (held?.for === where ? held.id : undefined) ??
     proposalIdFor(listed, named ? state : 'ready for review');
   const live = toLiveProposal(
@@ -147,7 +124,6 @@ export function Proposal({
   const scene: ProposalScene =
     live?.scene ??
     (named ? proposalScenes[state as ProposalSceneName] : proposalScenes['ready for review']);
-  const missing = proposalId !== undefined && !live;
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
@@ -159,10 +135,8 @@ export function Proposal({
   const editable = stage === 'draft' || stage === 'review' || stage === 'awaiting';
 
   const options = proposalTabs(project);
-  const [ownTab, setOwnTab] = useState<ProposalTab>(givenTab ?? (viewOnly ? 'schema' : 'changes'));
-  const asked = onTabChange ? (givenTab ?? 'changes') : ownTab;
+  const [asked, setAsked] = useState<ProposalTab>(givenTab ?? (viewOnly ? 'schema' : 'changes'));
   const tab = options.some(option => option.value === asked) ? asked : 'changes';
-  const setTab = onTabChange ?? setOwnTab;
 
   const [view, setView] = useState<SchemaDiffView>('diff');
   const [query, setQuery] = useState('');
@@ -177,13 +151,12 @@ export function Proposal({
         unchanged: Object.keys(live.unchanged).map(name => ({ id: name, name })),
       }
     : versionSubgraphLists(scene);
-  const [ownSubgraph, setOwnSubgraph] = useState(givenSubgraph);
-  const picked =
-    (onSubgraphChange ? givenSubgraph : ownSubgraph) ?? lists.changed[0]?.id ?? 'users';
+  const [subgraph, setSubgraph] = useState<string>();
+  const picked = subgraph ?? lists.changed[0]?.id ?? 'users';
   const pickedChanged = lists.changed.some(entry => entry.id === picked);
-  const setSubgraph = (id: string) => {
+  const pick = (id: string) => {
     setView(lists.changed.some(entry => entry.id === id) ? 'diff' : 'full');
-    (onSubgraphChange ?? setOwnSubgraph)(id);
+    setSubgraph(id);
   };
   const matches = <T extends { name: string }>(entries: readonly T[]) =>
     entries.filter(entry => entry.name.toLowerCase().includes(query.trim().toLowerCase()));
@@ -390,7 +363,7 @@ export function Proposal({
       onSelect: () => open(other),
     },
   ]);
-  const edit = { label: text.edit, onClick: () => onEdit?.() };
+  const edit = { label: text.edit, onClick: () => {} };
 
   const diff = (title: string, sdl: { before: string; after: string }, same: boolean) => (
     <SchemaDiff
@@ -475,7 +448,6 @@ export function Proposal({
         checks={(live?.checks ?? proposalChecks(scene)).map(check => ({
           ...check,
           href: '#',
-          ...checkLink?.(check.id),
         }))}
         note={text.checksNote(project)}
         labels={text.checksTab(project)}
@@ -509,7 +481,7 @@ export function Proposal({
             href: '#',
             onClick: event => {
               event.preventDefault();
-              setTab('checks');
+              setAsked('checks');
             },
           }}
         >
@@ -532,7 +504,7 @@ export function Proposal({
               onOpenChange: setUnchangedOpen,
             }}
             value={picked}
-            onValueChange={setSubgraph}
+            onValueChange={pick}
             search={{ value: query, onValueChange: setQuery }}
             labels={text.picker(project)}
           />
@@ -552,14 +524,14 @@ export function Proposal({
       about
     );
 
-  const back = { children: text.back, href: '#', ...backLink };
+  const back = { children: text.back, href: '#' };
   const shell = {
     ...at.shell,
     scope: 'target',
     startOn: { section: 'Schema', page: 'Proposals' },
   } as const;
 
-  if (state === 'not found' || missing) {
+  if (state === 'not found') {
     return (
       <FixtureShell {...shell}>
         {({ toolbar }) => (
@@ -665,7 +637,7 @@ export function Proposal({
                     size="sm"
                     aria-label={text.tabs}
                     value={tab}
-                    onValueChange={value => setTab(value as ProposalTab)}
+                    onValueChange={value => setAsked(value as ProposalTab)}
                     options={options}
                   />
                 }
@@ -682,7 +654,7 @@ export function Proposal({
   );
 }
 
-export function TargetProposal(props: Props): ReactElement {
+function TargetProposal(props: Props): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <Proposal {...props} />

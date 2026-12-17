@@ -1,21 +1,21 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
-import { DataBlock } from '../../../components/blocks/block/data-block';
-import { StatsBlock } from '../../../components/blocks/insights/stats-block';
-import { InstanceOperationsBlock } from '../../../components/blocks/instance/instance-operations-block';
-import { InstanceOrganizationsBlock } from '../../../components/blocks/instance/instance-organizations-block';
-import type { TableSort } from '../../../components/data/table/table';
+import { DataBlock } from '../../components/blocks/block/data-block';
+import { StatsBlock } from '../../components/blocks/insights/stats-block';
+import { InstanceOperationsBlock } from '../../components/blocks/instance/instance-operations-block';
+import { InstanceOrganizationsBlock } from '../../components/blocks/instance/instance-organizations-block';
+import type { TableSort } from '../../components/data/table/table';
 import {
   DateRangeMenu,
   type DateRangeText,
-} from '../../../components/filters/date-range-menu/date-range-menu';
-import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
-import { FilterRow } from '../../../components/filters/filter-row/filter-row';
-import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
-import { NotHere } from '../../../components/layouts/not-here/not-here';
-import { PageHead } from '../../../components/layouts/page-head/page-head';
-import { PageWide } from '../../../components/layouts/page/page';
+} from '../../components/filters/date-range-menu/date-range-menu';
+import { FilterMenu } from '../../components/filters/filter-menu/filter-menu';
+import { FilterRow } from '../../components/filters/filter-row/filter-row';
+import { ControlsRow } from '../../components/layouts/controls-row/controls-row';
+import { NotHere } from '../../components/layouts/not-here/not-here';
+import { PageHead } from '../../components/layouts/page-head/page-head';
+import { PageWide } from '../../components/layouts/page/page';
 import {
   oldestDay,
   rangeErrors,
@@ -24,7 +24,7 @@ import {
   toDateText,
   toDay,
   today,
-} from '../../../fixtures/dates';
+} from '../../fixtures/dates';
 import {
   clearLabel,
   closeLabel,
@@ -34,7 +34,7 @@ import {
   notHereText,
   showMore,
   toastLabels,
-} from '../../../fixtures/labels';
+} from '../../fixtures/labels';
 import {
   collectedOperationsChart,
   formatCount,
@@ -50,10 +50,10 @@ import {
   manageInstance as text,
   type InstanceCount,
   type InstanceOrganizationFixture,
-} from '../../../fixtures/manage-instance';
-import { FixtureShell } from '../../fixture-shell';
+} from '../../fixtures/manage-instance';
+import { FixtureShell } from '../fixture-shell';
 
-export const nav: NavPath = 'Screens/User/ManageInstance';
+export const nav: NavPath = 'Screens/ManageInstance';
 
 const states = [
   'default',
@@ -87,9 +87,7 @@ const sorted = (
   );
 };
 
-type InstanceProps = { state: State; onClose?: () => void };
-
-export function ManageInstance({ state, onClose }: InstanceProps): ReactElement {
+function ManageInstance({ state }: { state: State }): ReactElement {
   const toasts = useToast();
   const [on, setOn] = useState<readonly InstanceCount[]>(
     state === 'nothing matches' ? ['persistedOperations', 'collectedOperations'] : [],
@@ -132,7 +130,7 @@ export function ManageInstance({ state, onClose }: InstanceProps): ReactElement 
     <PageWide
       close={{
         label: closeLabel,
-        onClick: onClose ?? (() => toasts.add({ title: text.closed })),
+        onClick: () => toasts.add({ title: text.closed }),
       }}
       head={
         <PageHead titleKind="name" overline={text.overline} title={text.title} lede={text.lede} />

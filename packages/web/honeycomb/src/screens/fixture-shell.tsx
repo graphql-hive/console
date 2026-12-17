@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { space } from '@graphql-hive/design-tokens';
 import { Button } from '@graphql-hive/honeycomb-primitives';
 import { Shell } from '../components/layouts/page/page';
@@ -29,7 +21,7 @@ import {
   type PageToolbarProps,
 } from '../components/navigation/page-toolbar/page-toolbar';
 import { SearchTrigger } from '../components/navigation/search-trigger/search-trigger';
-import { Sidebar, type SidebarEntry } from '../components/navigation/sidebar/sidebar';
+import { Sidebar } from '../components/navigation/sidebar/sidebar';
 import { UserMenu, type UserMenuTheme } from '../components/navigation/user-menu/user-menu';
 import { AvatarButton } from '../components/patterns/avatar/avatar';
 import { contexts, links } from '../fixtures/account';
@@ -81,25 +73,11 @@ type FixtureShellProps = {
   onOrganizationChange?: (organization: string) => void;
   /** Told the project and target the person is in, whenever the Navigator moves them. */
   onPlaceChange?: (place: { project?: string; target?: string }) => void;
-  /**
-   * The project and target the person is in, held outside with `onOpenPlace`: a router's address.
-   * The shell then asks to be moved and keeps no place of its own.
-   */
-  project?: string;
-  target?: string;
-  /** Asked to go to a place, and to a page in it when the move names one. */
-  onOpenPlace?: (to: {
-    project?: string;
-    target?: string;
-    location?: Location;
-    /** The one thing on the page to open, by its id. */
-    entity?: string;
-  }) => void;
   /** Marks unseen activity on the bell. */
   unseen?: boolean;
   /**
-   * The address names an organization that isn't there. The Header asks for one, and there is no
-   * Sidebar, pins, bell or page toolbar.
+   * The organization asked for isn't there. The Header asks for one, and there is no Sidebar, pins,
+   * bell or page toolbar.
    */
   noOrganization?: boolean;
   /** The page's main action, in the PageToolbar. */
@@ -112,20 +90,11 @@ type FixtureShellProps = {
   form?: PageToolbarProps['form'];
   /** The actions of a mode the page is in, such as Edit layout. */
   modeActions?: PageToolbarProps['modeActions'];
-  /**
-   * Where the person is in the starting scope, held outside: a router's location, with Sidebar
-   * entries that are its links. Without it the shell keeps the place itself.
-   */
-  place?: FixturePlace;
-  /** Opens Profile settings from the user menu, for a preview that has the page. */
-  onProfileSettings?: () => void;
-  /** Opens Manage instance from the user menu. Leave it out for someone who isn't an instance admin. */
-  onManageInstance?: () => void;
 } & (
   | {
       /**
        * The page, on one of the page layouts, given its PageToolbar and where the person is. It
-       * goes in the `Shell`, where a router has its Outlet.
+       * goes in the `Shell`.
        */
       children: (page: FixturePage, location: Location, scope: Scope) => ReactNode;
       entry?: never;
@@ -140,42 +109,8 @@ type FixtureShellProps = {
 /** The PageToolbar for the page layout, and the organization the shell is in. */
 export type FixturePage = { toolbar?: ReactElement; organization: string };
 
-/** Where a row or a back link goes when a screen sits in a router: the address and its link element. */
-export type FixtureLink = { href: string; render?: SidebarEntry['render'] };
-
-export type FixturePlace = {
-  location: Location;
-  items: readonly SidebarEntry[];
-  footerItems: readonly SidebarEntry[];
-  open: (location: Location) => void;
-};
-
-type PageActions = Pick<
-  FixtureShellProps,
-  'action' | 'secondaryAction' | 'menuAction' | 'form' | 'modeActions'
->;
-
-type Outlet = {
-  toolbar: (actions: PageActions) => ReactElement | undefined;
-  location: Location;
-  scope: Scope;
-  organization: string;
-  project?: string;
-  target?: string;
-};
-
-// Set by the shell for what it holds, so a screen rendered at a router's Outlet joins the shell
-// that is already there instead of drawing a second one.
-const OutletContext = createContext<Outlet | undefined>(undefined);
-
 const start = (scope: Scope): Partial<NavigatorPlace> =>
   scope === 'organization' ? {} : contexts[scope];
-
-/**
- * The organization of the shell a screen is rendered inside, at a router's Outlet. Undefined when
- * the screen draws its own shell and so decides the organization itself.
- */
-export const useShellOrganization = () => useContext(OutletContext)?.organization;
 
 // The person viewed as may not be in the organization asked for, so they land in one of theirs.
 function useTheirs(wanted: string): string {
@@ -184,34 +119,29 @@ function useTheirs(wanted: string): string {
 }
 
 /**
- * The organization a screen asks nectar about: the shell's when the screen is inside one, or its
- * own, which starts as `start`. `shell` goes on the screen's `FixtureShell`, so the Navigator
- * moves it.
+ * The organization a screen asks nectar about, which starts as `start`. `shell` goes on the
+ * screen's `FixtureShell`, so the Navigator moves it.
  */
 export function useScreenOrganization(start = 'acme') {
-  const outer = useShellOrganization();
   const [own, setOwn] = useState(start);
-  const theirs = useTheirs(own);
-  const organization = outer ?? theirs;
+  const organization = useTheirs(own);
   return { organization, shell: { organization, onOrganizationChange: setOwn } };
 }
 
 /**
- * The project and target a screen asks nectar about, with its organization: the shell's when the
- * screen is inside one, or its own, which start as the scope's drawn place and follow the
- * Navigator. `shell` goes on the screen's `FixtureShell`. Outside the place's own organization
- * nectar has no such project, and the screen shows what it shows for one that isn't there.
+ * The project and target a screen asks nectar about, with its organization. They start as the
+ * scope's drawn place and follow the Navigator. `shell` goes on the screen's `FixtureShell`.
+ * Outside the place's own organization nectar has no such project, and the screen shows what it
+ * shows for one that isn't there.
  */
 export function useScreenPlace(scope: 'project' | 'target') {
-  const outer = useContext(OutletContext);
   const { organization, shell } = useScreenOrganization();
-  const [own, setOwn] = useState<{ project?: string; target?: string }>(contexts[scope]);
-  const place = outer ?? own;
+  const [place, setPlace] = useState<{ project?: string; target?: string }>(contexts[scope]);
   return {
     organization,
     project: place.project ?? contexts[scope].project,
     target: place.target ?? contexts.target.target,
-    shell: { ...shell, onPlaceChange: setOwn },
+    shell: { ...shell, onPlaceChange: setPlace },
   };
 }
 
@@ -219,31 +149,12 @@ export function useScreenPlace(scope: 'project' | 'target') {
  * The `Shell` with its Header and Sidebar on fixture data, and the PageToolbar for the page inside:
  * what a layout route is in the app. For screen and flow previews. Not a component to ship.
  */
-export function FixtureShell(props: FixtureShellProps): ReactElement {
-  const outlet = useContext(OutletContext);
-  if (outlet && props.children) {
-    return (
-      <>
-        {props.children(
-          { toolbar: outlet.toolbar(props), organization: outlet.organization },
-          outlet.location,
-          outlet.scope,
-        )}
-      </>
-    );
-  }
-  return <FixtureFrame {...props} />;
-}
-
-function FixtureFrame({
+export function FixtureShell({
   scope,
   startOn,
   organization: heldOrganization,
   onOrganizationChange,
   onPlaceChange,
-  project: heldProject,
-  target: heldTarget,
-  onOpenPlace,
   unseen = false,
   noOrganization = false,
   action,
@@ -251,9 +162,6 @@ function FixtureFrame({
   menuAction,
   form,
   modeActions,
-  place: routed,
-  onProfileSettings,
-  onManageInstance,
   children,
   entry,
 }: FixtureShellProps): ReactElement {
@@ -263,22 +171,12 @@ function FixtureFrame({
     setOwnOrganization(name);
     onOrganizationChange?.(name);
   };
-  const [ownPlace, setOwnPlace] = useState(() => start(scope));
-  const place: Partial<NavigatorPlace> = onOpenPlace
-    ? { project: heldProject, target: heldTarget, graph: ownPlace.graph }
-    : ownPlace;
-  // Held outside, a move is asked for; the graph is the shell's own either way.
-  const setPlace = (next: Partial<NavigatorPlace>, location?: Location, entity?: string) => {
-    setOwnPlace(next);
-    if (location || next.project !== heldProject || next.target !== heldTarget) {
-      onOpenPlace?.({ project: next.project, target: next.target, location, entity });
-    }
-  };
+  const [place, setPlace] = useState<Partial<NavigatorPlace>>(() => start(scope));
   const [started, setStarted] = useState(scope);
   if (started !== scope) {
     setStarted(scope);
     setOwnOrganization(contexts.organization.project);
-    setOwnPlace(start(scope));
+    setPlace(start(scope));
   }
   const here: Scope = place.target ? 'target' : place.project ? 'project' : 'organization';
   const told = useRef(onPlaceChange);
@@ -286,13 +184,14 @@ function FixtureFrame({
   useEffect(() => {
     told.current?.({ project: place.project, target: place.target });
   }, [place.project, place.target]);
-  const own = usePlace(here, startOn);
-  const { collapsed, setCollapsed } = own;
-  // A place held outside covers the scope the shell started in. The Navigator can still leave it.
-  const held = routed && here === scope ? routed : undefined;
-  const { location, items, footerItems } = held ?? own;
-  const openLocation = (at: Scope, next: Location) =>
-    routed && at === scope ? routed.open(next) : own.open(at, next);
+  const {
+    location,
+    items,
+    footerItems,
+    collapsed,
+    setCollapsed,
+    open: openLocation,
+  } = usePlace(here, startOn);
   const [theme, setTheme] = useState<UserMenuTheme>('system');
   const setFoundryTheme = useFoundryTheme();
   const noop = () => {};
@@ -328,11 +227,9 @@ function FixtureFrame({
   const listed = everything(organization, projects);
   const pins = useShellPins(organization, places, listed);
   const page = pageId({ project: place.project, target: place.target, location });
-  const goTo = (to: PinnedPage & { entity?: string }) => {
-    setPlace({ project: to.project, target: to.target }, to.location, to.entity);
-    if (!onOpenPlace) {
-      openLocation(scopeOf(to), to.location);
-    }
+  const goTo = (to: PinnedPage) => {
+    setPlace({ project: to.project, target: to.target });
+    openLocation(scopeOf(to), to.location);
   };
   // Where a pin or a search result goes: a page to that page, a place to the page the person is on.
   const openItem = (id: string) => {
@@ -404,10 +301,8 @@ function FixtureFrame({
           onOpen={setPlace}
           onOpenOverview={next => {
             const scope = next.target ? 'target' : 'project';
-            setPlace(next, home(scope));
-            if (!onOpenPlace) {
-              openLocation(scope, home(scope));
-            }
+            setPlace(next);
+            openLocation(scope, home(scope));
           }}
           onPin={noop}
           onCreateProject={noop}
@@ -415,7 +310,7 @@ function FixtureFrame({
             href: '#projects',
             onClick: event => {
               event.preventDefault();
-              setPlace({}, { section: 'Projects' });
+              setPlace({});
             },
           }}
           docs={docs}
@@ -521,8 +416,7 @@ function FixtureFrame({
           onSelect: () => switchOrganization(name),
         }))}
         onCreateOrganization={noop}
-        onProfileSettings={onProfileSettings ?? noop}
-        onManageInstance={onManageInstance}
+        onProfileSettings={noop}
         theme={theme}
         onThemeChange={next => {
           setTheme(next);
@@ -546,7 +440,7 @@ function FixtureFrame({
       collapseKeys={['⌘', '\\']}
     />
   );
-  const toolbarWith = (actions: PageActions) => (
+  const toolbar = (
     <PageToolbar
       labels={pageToolbarLabels}
       pin={{
@@ -561,14 +455,13 @@ function FixtureFrame({
         onCreateGroup: name => pins.createGroupWith(name, page),
       }}
       onCopyLink={noop}
-      action={actions.action}
-      secondaryAction={actions.secondaryAction}
-      menuAction={actions.menuAction}
-      form={actions.form}
-      modeActions={actions.modeActions}
+      action={action}
+      secondaryAction={secondaryAction}
+      menuAction={menuAction}
+      form={form}
+      modeActions={modeActions}
     />
   );
-  const toolbar = toolbarWith({ action, secondaryAction, menuAction, form, modeActions });
 
   return (
     <div className={fixtureShellStyles.shell}>
@@ -576,22 +469,7 @@ function FixtureFrame({
         entry(header)
       ) : (
         <Shell header={header} sidebar={noOrganization ? undefined : sidebar}>
-          <OutletContext.Provider
-            value={{
-              toolbar: actions => (noOrganization ? undefined : toolbarWith(actions)),
-              location,
-              scope: here,
-              organization,
-              project: place.project,
-              target: place.target,
-            }}
-          >
-            {children(
-              noOrganization ? { organization } : { toolbar, organization },
-              location,
-              here,
-            )}
-          </OutletContext.Provider>
+          {children(noOrganization ? { organization } : { toolbar, organization }, location, here)}
         </Shell>
       )}
       <CommandMenu

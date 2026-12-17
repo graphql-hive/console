@@ -16,14 +16,10 @@ import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { savedFiltersText } from '../../../fixtures/insights-pages';
 import { savedFiltersBlockLabels, statsBlockLabels, toastLabels } from '../../../fixtures/labels';
-import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
-import { lastWeek } from '../../../fixtures/queries/format';
-import { InsightsBarDocument, toBarOptions } from '../../../fixtures/queries/insights';
+import { send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
   DeleteSavedFilterDocument,
   SavedFiltersDocument,
-  savedFiltersOf,
-  toInsightsFilters,
   toSavedFilterRows,
   toSavedFiltersLede,
   toSavedFilterStats,
@@ -31,9 +27,8 @@ import {
 } from '../../../fixtures/queries/insights-saved-filters';
 import { useSavedFiltersTable } from '../../../fixtures/saved-filters-table';
 import type { SavedFilterRow } from '../../../fixtures/tables';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 import { useBlockStyle } from './insights';
-import type { InsightsFilters } from './insights-bar';
 
 export const nav: NavPath = 'Screens/Target/Insights/SavedFilters';
 
@@ -51,23 +46,11 @@ type Props = {
   state: (typeof states)[number];
   /** The dialog the page opens with, on the first filter that allows it. */
   dialog?: (typeof dialogs)[number];
-  /** Opens the main Insights page, from the empty state. */
-  onOpenInsights?: () => void;
-  /** Where View in Insights goes: the main page narrowed to what that filter keeps. */
-  viewLink?: (id: string, filters: InsightsFilters) => FixtureLink;
-  /** Where Create alert goes: a new alert rule on that filter. */
-  alertLink?: (id: string) => FixtureLink;
 };
 
 const text = savedFiltersText;
 
-export function SavedFilters({
-  state: forced,
-  dialog = 'none',
-  onOpenInsights,
-  viewLink,
-  alertLink,
-}: Props): ReactElement {
+function SavedFilters({ state: forced, dialog = 'none' }: Props): ReactElement {
   const toasts = useToast();
   const place = useScreenPlace('target');
   const reference = {
@@ -78,15 +61,6 @@ export function SavedFilters({
     },
   };
   const target = useAnswer(SavedFiltersDocument, { target: reference })?.target;
-  const saved = savedFiltersOf(target);
-  // What the last 7 days hold, for a filter that leaves some clients or operations out.
-  const offered = toBarOptions(
-    useAnswer(InsightsBarDocument, {
-      organizationSlug: place.organization,
-      target: reference,
-      period: lastWeek(nectar.now),
-    })?.target,
-  );
   const rows = toSavedFilterRows(target);
   const [retried, setRetried] = useState(false);
   const [renaming, setRenaming] = useState<SavedFilterRow | undefined>(
@@ -110,14 +84,6 @@ export function SavedFilters({
     rows,
     open: state === 'a filter open' ? rows[0]?.id : undefined,
     viewOnly,
-    viewLink: row => {
-      const kept = saved.find(filter => filter.id === row.id);
-      return {
-        href: '#',
-        ...(kept ? viewLink?.(row.id, toInsightsFilters(kept.filters, offered)) : {}),
-      };
-    },
-    alertLink: row => ({ href: '#', ...alertLink?.(row.id) }),
     onRename: row => {
       setName(row.name);
       setRenaming(row);
@@ -169,7 +135,7 @@ export function SavedFilters({
             <EmptyState
               size="page"
               title={text.none.title}
-              action={{ label: text.none.action, onClick: onOpenInsights ?? (() => undefined) }}
+              action={{ label: text.none.action, onClick: () => undefined }}
             >
               {text.none.text}
             </EmptyState>
@@ -266,7 +232,7 @@ export function SavedFilters({
   );
 }
 
-export function TargetSavedFilters(props: Props): ReactElement {
+function TargetSavedFilters(props: Props): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <SavedFilters {...props} />

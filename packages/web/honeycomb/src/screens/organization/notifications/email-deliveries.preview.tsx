@@ -36,7 +36,7 @@ type Values = { state: (typeof states)[number] };
 const text = emailsText;
 const labels = deliveriesBlockLabels('email');
 
-export function EmailDeliveries({ state }: Values): ReactElement {
+function EmailDeliveries({ state }: Values): ReactElement {
   const { organization, shell } = useScreenOrganization();
   const may = useAnswer(NotificationsAccessDocument, {
     organizationSlug: organization,

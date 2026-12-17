@@ -22,7 +22,7 @@ import {
   type TicketPriority,
 } from '../../../fixtures/support';
 import { useNewTicketForm } from '../../../fixtures/use-new-ticket-form';
-import { FixtureShell, useScreenOrganization, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Organization/Support/Support';
 
@@ -73,12 +73,7 @@ function NewTicketFields({
   return <NewTicketForm {...props} />;
 }
 
-export function Support({
-  state,
-  newTicket,
-  more,
-  rowLink,
-}: Values & { rowLink?: (id: string) => FixtureLink }): ReactElement {
+function Support({ state, newTicket, more }: Values): ReactElement {
   const toasts = useToast();
   const { organization, shell } = useScreenOrganization();
   const variables = { organizationSlug: organization };
@@ -153,10 +148,7 @@ export function Support({
                         ? 'error'
                         : 'list'
             }
-            tickets={tickets.map(ticket => ({
-              ...ticketRow(ticket),
-              ...rowLink?.(ticket.id),
-            }))}
+            tickets={tickets.map(ticketRow)}
             count={tickets.length}
             showing={more && !status && !priority ? text.showing : undefined}
             // Figma draws the Filter button closed only: this menu is a stand-in.

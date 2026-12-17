@@ -2,7 +2,6 @@ import { graphql } from '../__generated__';
 import type { TargetOverviewQuery, TargetPreviousWeekQuery } from '../__generated__/graphql';
 import type { StatGroupEntry } from '../../components/blocks/stat-group/stat-group';
 import type { VersionEntry } from '../../components/blocks/version-list/version-list';
-import { addressOf } from '../address';
 import { formatCompact } from '../charts';
 import { movedWords, timeWords } from '../labels';
 import { targetOverviewWords as words } from '../target-overview';
@@ -193,13 +192,7 @@ export const toVersionRows = (
         .join(' · '),
       status: verdictOf(version),
       live: index === 0 ? words.live : undefined,
-      href: addressOf({
-        organization,
-        project: target?.project.slug,
-        target: target?.slug,
-        location: { section: 'Schema', page: 'History' },
-        entity: version.id,
-      }),
+      href: '#',
     };
   });
 

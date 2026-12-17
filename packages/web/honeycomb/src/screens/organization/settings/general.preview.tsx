@@ -111,7 +111,7 @@ function DeleteFields({ organization, onClose, onDone }: FormProps): ReactElemen
   );
 }
 
-export function General({ state, dialog: startDialog }: Values): ReactElement {
+function General({ state, dialog: startDialog }: Values): ReactElement {
   const toasts = useToast();
   const [dialog, setDialog] = useState<DialogName>(startDialog);
   const { organization, shell } = useScreenOrganization();

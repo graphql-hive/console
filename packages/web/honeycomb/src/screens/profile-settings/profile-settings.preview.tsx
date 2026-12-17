@@ -1,20 +1,20 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Banner, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
-import { HiddenItemsBlock } from '../../../components/blocks/profile/hidden-items-block';
+import { HiddenItemsBlock } from '../../components/blocks/profile/hidden-items-block';
 import {
   PersonalTokensBlock,
   type PersonalTokenOrganization,
-} from '../../../components/blocks/profile/personal-tokens-block';
-import { PreferencesBlock } from '../../../components/blocks/profile/preferences-block';
-import { ProfileBlock } from '../../../components/blocks/profile/profile-block';
-import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
-import { PageHead } from '../../../components/layouts/page-head/page-head';
-import { PageArticle } from '../../../components/layouts/page/page';
-import { Stack } from '../../../components/layouts/stack/stack';
-import { accessTokens } from '../../../fixtures/access-tokens';
-import { toastLabels } from '../../../fixtures/labels';
-import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+} from '../../components/blocks/profile/personal-tokens-block';
+import { PreferencesBlock } from '../../components/blocks/profile/preferences-block';
+import { ProfileBlock } from '../../components/blocks/profile/profile-block';
+import { ConfirmDialog } from '../../components/floating/confirm-dialog/confirm-dialog';
+import { PageHead } from '../../components/layouts/page-head/page-head';
+import { PageArticle } from '../../components/layouts/page/page';
+import { Stack } from '../../components/layouts/stack/stack';
+import { accessTokens } from '../../fixtures/access-tokens';
+import { toastLabels } from '../../fixtures/labels';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../fixtures/nectar';
 import {
   activityPreferences,
   bellPreferences,
@@ -22,8 +22,8 @@ import {
   personalTokensBlockLabels,
   profileSettings,
   type PersonalTokenFixture,
-} from '../../../fixtures/profile-settings';
-import { DeleteAccessTokenDocument } from '../../../fixtures/queries/access-tokens';
+} from '../../fixtures/profile-settings';
+import { DeleteAccessTokenDocument } from '../../fixtures/queries/access-tokens';
 import {
   createPersonalToken,
   preferenceInput,
@@ -34,14 +34,11 @@ import {
   toPreferences,
   toTokenOrganizations,
   UpdatePreferencesDocument,
-} from '../../../fixtures/queries/profile';
-import {
-  TokenCreatedDialog,
-  TokenSheet,
-} from '../../organization/access-tokens/access-tokens-state';
+} from '../../fixtures/queries/profile';
+import { TokenCreatedDialog, TokenSheet } from '../organization/access-tokens/access-tokens-state';
 import { PersonalTokenDetailsSheet } from './profile-settings-state';
 
-export const nav: NavPath = 'Screens/User/ProfileSettings';
+export const nav: NavPath = 'Screens/ProfileSettings';
 
 const states = [
   'default',
@@ -68,14 +65,7 @@ const drawnFor = (state: State) =>
     ? personalTokenOrganizations[state]
     : undefined;
 
-type SettingsProps = Values & { onClose?: () => void };
-
-export function ProfileSettings({
-  state,
-  dialog,
-  saveFails,
-  onClose,
-}: SettingsProps): ReactElement {
+function ProfileSettings({ state, dialog, saveFails }: Values): ReactElement {
   const toasts = useToast();
   const loading = state === 'loading';
   const asked = useAnswer(ProfileDocument);
@@ -221,7 +211,7 @@ export function ProfileSettings({
       }
       close={{
         label: text.close,
-        onClick: onClose ?? (() => toasts.add({ title: text.closed })),
+        onClick: () => toasts.add({ title: text.closed }),
       }}
     >
       {state === 'couldn’t load' && !retried ? (

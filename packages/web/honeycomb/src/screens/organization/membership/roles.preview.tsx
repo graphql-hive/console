@@ -90,7 +90,7 @@ function ViewDialog({
   );
 }
 
-export function Roles({ state, dialog, step, saveFails }: Values): ReactElement {
+function Roles({ state, dialog, step, saveFails }: Values): ReactElement {
   const { organization, shell } = useScreenOrganization();
   const data = useAnswer(OrganizationMembershipDocument, {
     organizationSlug: organization,

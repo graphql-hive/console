@@ -16,7 +16,7 @@ import {
   toBarOptions,
   toCompared,
 } from '../../../fixtures/queries/insights';
-import { useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { useScreenPlace } from '../../fixture-shell';
 import {
   InsightsBar,
   noInsightsFilters,
@@ -29,25 +29,11 @@ export const insightsStates = ['default', 'nothing matches', 'loading', 'couldnâ
 
 export type InsightsState = (typeof insightsStates)[number];
 
-/** Where the Insights pages lead to each other. The host adds the range and filters to each. */
-export type InsightsLinks = {
-  /** The main page, from an operation's or a client's Back link. */
-  overview?: FixtureLink;
-  operations?: FixtureLink;
-  clients?: FixtureLink;
-  savedFilters?: FixtureLink;
-  /** An operation's page, by its hash and name: `be42_LatestSchemaVersion`. */
-  operation?: (key: string) => FixtureLink;
-  /** A client's page, by its name. */
-  client?: (name: string) => FixtureLink;
-};
-
-/** What every Insights screen takes from its host. */
-export type InsightsHostProps = {
-  /** The filters. With `onFiltersChange` the host holds them, as a router does in the address. */
+/** The bar's filters, for a screen that holds them itself. */
+export type InsightsHeldFilters = {
+  /** The filters. With `onFiltersChange` the screen holds them. */
   filters?: InsightsFilters;
   onFiltersChange?: (filters: InsightsFilters) => void;
-  links?: InsightsLinks;
 };
 
 /** The state of every block for a state of the page. */
@@ -60,33 +46,23 @@ export const useBlockStyle = (first: BlockVariant) => {
   return { variant, onVariantChange: setVariant };
 };
 
-type BarOptions = InsightsHostProps &
+type BarOptions = InsightsHeldFilters &
   Pick<InsightsBarProps, 'operationFilter' | 'clientFilter' | 'compared'> & {
     place: InsightsPlace;
-    /** The filters a preview opens with, when the host holds none. */
+    /** The filters a preview opens with, when the screen holds none. */
     start?: Partial<InsightsFilters>;
   };
 
-/** The bar of an Insights page and its filters, held here unless the host holds them. */
-export function useInsightsBar({
-  filters: given,
-  onFiltersChange,
-  links,
-  start,
-  ...bar
-}: BarOptions): { bar: ReactElement; filters: InsightsFilters } {
+/** The bar of an Insights page and its filters, held here unless the screen holds them. */
+export function useInsightsBar({ filters: given, onFiltersChange, start, ...bar }: BarOptions): {
+  bar: ReactElement;
+  filters: InsightsFilters;
+} {
   const [own, setOwn] = useState({ ...noInsightsFilters, ...start });
   const filters = onFiltersChange ? (given ?? noInsightsFilters) : own;
   return {
     filters,
-    bar: (
-      <InsightsBar
-        {...bar}
-        filters={filters}
-        onFiltersChange={onFiltersChange ?? setOwn}
-        manageLink={links?.savedFilters}
-      />
-    ),
+    bar: <InsightsBar {...bar} filters={filters} onFiltersChange={onFiltersChange ?? setOwn} />,
   };
 }
 

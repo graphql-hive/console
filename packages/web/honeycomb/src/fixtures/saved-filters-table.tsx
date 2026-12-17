@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react';
-import { Button, Text, type MenuLinkEntry } from '@graphql-hive/honeycomb-primitives';
+import { Button, Text } from '@graphql-hive/honeycomb-primitives';
 import { Table, type TableProps } from '../components/data/table/table';
 import { FilterRow } from '../components/filters/filter-row/filter-row';
 import { filterRowLabels } from './labels';
@@ -65,38 +65,23 @@ function FilterEditor({
   );
 }
 
-type RowLink = (row: SavedFilterRow) => { href: string; render?: unknown };
-
-// A router's link element fits any row that is a link.
-const linkTo = ({ href, render }: ReturnType<RowLink>) => ({
-  href,
-  render: render as MenuLinkEntry['render'],
-});
-
 export type SavedFiltersProps = {
   rows?: SavedFilterRow[];
   open?: string;
   loading?: boolean;
   /** Someone who may not change shared filters: their rows don't open, rename or delete. */
   viewOnly?: boolean;
-  /** Where View in Insights and Create alert go. */
-  viewLink?: RowLink;
-  alertLink?: RowLink;
   onRename?: (row: SavedFilterRow) => void;
   onDelete?: (row: SavedFilterRow) => void;
   /** Save changes was pressed in a row's editor. */
   onSave?: (row: SavedFilterRow) => void;
 };
 
-const nowhere: RowLink = () => ({ href: '#' });
-
 /** The Saved filters table on fixture data: a row opens its editor, and its menu has the rest. */
 export function useSavedFiltersTable({
   rows = savedFilterRows,
   open: openAtFirst,
   viewOnly = false,
-  viewLink = nowhere,
-  alertLink = nowhere,
   onRename = noop,
   onDelete = noop,
   onSave = noop,
@@ -106,8 +91,8 @@ export function useSavedFiltersTable({
   return {
     density: 'comfortable',
     columns: savedFilterColumns(row => [
-      { type: 'link', label: 'View in Insights', ...linkTo(viewLink(row)) },
-      { type: 'link', label: 'Create alert', ...linkTo(alertLink(row)) },
+      { type: 'link', label: 'View in Insights', href: '#' },
+      { type: 'link', label: 'Create alert', href: '#' },
       { label: 'Rename', disabled: locked(row), onSelect: () => onRename(row) },
       { type: 'divider' },
       {

@@ -19,7 +19,7 @@ import {
   toCheckRuleStats,
 } from '../../../fixtures/queries/checks';
 import { checks, checksBlockLabels } from '../../../fixtures/schema-checks';
-import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Checks/Checks';
 
@@ -33,7 +33,7 @@ const states = [
 ] as const;
 const projects = ['federation', 'monolith'] as const;
 
-export type ChecksFilters = {
+type ChecksFilters = {
   /** `failed` is the quick filter. */
   result: 'all' | 'failed';
   /** A subgraph's name, or `all`. */
@@ -44,13 +44,6 @@ export type ChecksFilters = {
 type Props = {
   state: (typeof states)[number];
   project: (typeof projects)[number];
-  /** The filters. With `onFiltersChange` the host holds them, as a router does in the address. */
-  filters?: ChecksFilters;
-  onFiltersChange?: (filters: ChecksFilters) => void;
-  /** Where a check's row goes, by its id. */
-  checkLink?: (id: string) => FixtureLink;
-  /** Where Check rules goes. */
-  rulesLink?: FixtureLink;
 };
 
 const text = checks;
@@ -58,14 +51,7 @@ const docsLink = { kind: 'external', target: '_blank', rel: 'noreferrer', ...tex
 const noFilters: ChecksFilters = { result: 'all', subgraph: 'all', onlyChanges: false };
 const page = 20;
 
-export function Checks({
-  state,
-  project,
-  filters: givenFilters,
-  onFiltersChange,
-  checkLink,
-  rulesLink,
-}: Props): ReactElement {
+function Checks({ state, project }: Props): ReactElement {
   const place = useScreenPlace('target');
   const [first, setFirst] = useState(page);
   const target = useAnswer(SchemaChecksDocument, {
@@ -82,7 +68,7 @@ export function Checks({
   const monolith = target ? target.project.type === 'SINGLE' : project === 'monolith';
   const all = toCheckRows(target, nectar.now);
   const subgraphs = target?.schemaCheckServiceNames ?? [];
-  const [ownFilters, setOwnFilters] = useState<ChecksFilters>(() => {
+  const [filters, setFilters] = useState<ChecksFilters>(() => {
     // Nothing matches: failed checks of a subgraph that has none, as Figma draws for reviews.
     const quiet = subgraphs.find(name => !all.some(row => row.failed && row.subgraph === name));
     return state === 'filtered'
@@ -91,9 +77,7 @@ export function Checks({
         ? { ...noFilters, result: 'failed', subgraph: quiet ?? 'all', onlyChanges: !quiet }
         : noFilters;
   });
-  const filters = onFiltersChange ? (givenFilters ?? noFilters) : ownFilters;
-  const setFilters = (next: Partial<ChecksFilters>) =>
-    (onFiltersChange ?? setOwnFilters)({ ...filters, ...next });
+  const patch = (next: Partial<ChecksFilters>) => setFilters({ ...filters, ...next });
   const [menuOpen, setMenuOpen] = useState(false);
   const [chipOpen, setChipOpen] = useState(false);
   const [retried, setRetried] = useState(false);
@@ -131,7 +115,7 @@ export function Checks({
     <Block
       variant="tray"
       label={text.rules.title}
-      link={{ children: text.rules.link, href: '#', ...rulesLink }}
+      link={{ children: text.rules.link, href: '#' }}
       loading={loading}
       skeleton="stat"
     >
@@ -155,7 +139,7 @@ export function Checks({
       empty={text.filters.empty}
       value={subgraph}
       onValueChange={value => {
-        setFilters({ subgraph: value });
+        patch({ subgraph: value });
         setMenuOpen(false);
         setChipOpen(false);
       }}
@@ -170,7 +154,7 @@ export function Checks({
             name: text.filters.subgraph,
             icon: 'package',
             value: subgraph,
-            onRemove: () => setFilters({ subgraph: 'all' }),
+            onRemove: () => patch({ subgraph: 'all' }),
             panel: { open: chipOpen, onOpenChange: setChipOpen, content: subgraphPanel },
           },
         ];
@@ -225,7 +209,7 @@ export function Checks({
             {failed ? null : rules}
             <ChecksBlock
               state={loading ? 'loading' : failed ? 'error' : 'list'}
-              checks={shown.map(row => ({ ...row, href: '#', ...checkLink?.(row.id) }))}
+              checks={shown.map(row => ({ ...row, href: '#' }))}
               filter={{
                 labels: filterRowLabels,
                 menu: {
@@ -251,7 +235,7 @@ export function Checks({
                           id: 'changes',
                           label: text.filters.onlyChanges,
                           checked: onlyChanges,
-                          onCheckedChange: checked => setFilters({ onlyChanges: checked }),
+                          onCheckedChange: checked => patch({ onlyChanges: checked }),
                         },
                       ]}
                     />
@@ -262,7 +246,7 @@ export function Checks({
               quickFilter={{
                 label: text.filters.result,
                 value: result,
-                onValueChange: value => setFilters({ result: value as ChecksFilters['result'] }),
+                onValueChange: value => patch({ result: value as ChecksFilters['result'] }),
                 options: text.filters.results,
               }}
               showing={
@@ -277,7 +261,7 @@ export function Checks({
                 message: text.nothingMatches.message,
                 action: {
                   label: text.nothingMatches.action,
-                  onClick: () => (onFiltersChange ?? setOwnFilters)(noFilters),
+                  onClick: () => setFilters(noFilters),
                 },
               }}
               onRetry={() => setRetried(true)}

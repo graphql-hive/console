@@ -129,7 +129,7 @@ function TransferDialog({
   );
 }
 
-export function Members({ state, dialog }: Values): ReactElement {
+function Members({ state, dialog }: Values): ReactElement {
   const { organization, shell } = useScreenOrganization();
   const data = useAnswer(OrganizationMembershipDocument, {
     organizationSlug: organization,

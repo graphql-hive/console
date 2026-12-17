@@ -13,7 +13,7 @@ import {
   toTickets,
 } from '../../../fixtures/queries/support';
 import { support, ticketThreadLabels } from '../../../fixtures/support';
-import { FixtureShell, useScreenOrganization, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Organization/Support/Ticket';
 
@@ -30,25 +30,16 @@ const states = [
 type Values = { state: (typeof states)[number] };
 
 const text = support.ticket;
-const backHere = { children: text.back, href: '#' };
+const back = { children: text.back, href: '#' };
 
-export function Ticket({
-  state,
-  ticketId,
-  backLink,
-}: Values & {
-  /** The ticket to open. Without it, the newest one that is open, or solved for that state. */
-  ticketId?: string;
-  backLink?: FixtureLink;
-}): ReactElement {
-  const back = { ...backHere, ...backLink };
+function Ticket({ state }: Values): ReactElement {
   const { organization, shell } = useScreenOrganization();
   const listed = toTickets(
     useAnswer(SupportTicketsDocument, { organizationSlug: organization }),
     nectar.now,
   );
   const wanted = state === 'solved' ? 'solved' : 'open';
-  const id = ticketId ?? (listed.find(entry => entry.status === wanted) ?? listed[0])?.id ?? '';
+  const id = (listed.find(entry => entry.status === wanted) ?? listed[0])?.id ?? '';
   const ticket = toTicketPage(
     useAnswer(SupportTicketDocument, { organizationSlug: organization, ticketId: id }),
     nectar.now,

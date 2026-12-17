@@ -40,13 +40,6 @@ const dialogs = ['none', 'delete target', 'revoke token'] as const;
 type DialogName = (typeof dialogs)[number];
 type Values = { state: (typeof states)[number]; dialog: DialogName };
 
-type Props = Values & {
-  /** New access token: the app goes to the project's Access tokens page. */
-  onNewToken?: () => void;
-  /** After the target is deleted: the app goes to the project's Overview. */
-  onDeleted?: () => void;
-};
-
 type Text = ReturnType<typeof targetSettingsFor>;
 
 function DeleteFields({
@@ -80,12 +73,7 @@ function DeleteFields({
   );
 }
 
-export function Settings({
-  state,
-  dialog: startDialog,
-  onNewToken,
-  onDeleted,
-}: Props): ReactElement {
+function Settings({ state, dialog: startDialog }: Values): ReactElement {
   const toasts = useToast();
   const { organization, project, target: placed, shell } = useScreenPlace('target');
   // The shell keeps the address it had, so the page follows a slug it changed itself.
@@ -169,7 +157,7 @@ export function Settings({
                       setRevoking(token);
                       setDialog('revoke token');
                     }}
-                    action={{ label: text.tokens.newToken, onClick: () => onNewToken?.() }}
+                    action={{ label: text.tokens.newToken, onClick: () => {} }}
                     labels={text.tokens}
                   />
                 ) : null}
@@ -234,7 +222,6 @@ export function Settings({
                         toasts.add({ tone: 'danger', title: refused });
                       } else {
                         toasts.add({ tone: 'success', title: text.delete.done });
-                        onDeleted?.();
                       }
                     }}
                   />
@@ -250,7 +237,7 @@ export function Settings({
   );
 }
 
-export function TargetSettings(props: Props): ReactElement {
+function TargetSettings(props: Values): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <Settings {...props} />

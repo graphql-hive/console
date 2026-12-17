@@ -53,10 +53,10 @@ import {
 } from '../../../fixtures/queries/insights';
 import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 import { SchemaRunSheet, type RunSheetKind } from '../schema/schema-run';
-import { blockState, useBlockStyle, useInsights, type InsightsHostProps } from './insights';
+import { blockState, useBlockStyle, useInsights, type InsightsHeldFilters } from './insights';
 import { noInsightsFilters, type InsightsFilters } from './insights-bar';
 
-export const nav: NavPath = 'Screens/Target/Insights/Operation';
+export const nav: NavPath = 'Screens/Target/Insights/Operations/Operation';
 
 const states = [
   'default',
@@ -68,12 +68,10 @@ const states = [
 ] as const;
 const kinds = ['query', 'mutation', 'subscription'] as const;
 
-type Props = InsightsHostProps & {
+type Props = InsightsHeldFilters & {
   state: (typeof states)[number];
-  /** Without `operation`, the kind whose most sent operation the page opens on. */
+  /** The kind whose most sent operation the page opens on. */
   kind: InsightsOperationKind;
-  /** The operation, by its hash and name as the link holds them: `be42_LatestSchemaVersion`. */
-  operation?: string;
   /** Opens on the run sheet. */
   sheet?: boolean;
 };
@@ -94,20 +92,17 @@ const numbersOf = (state: (typeof states)[number]) =>
       ? state
       : 'default';
 
-export function InsightsOperation({
+function InsightsOperation({
   state: forced,
   kind: givenKind,
-  operation,
   sheet = false,
-  links,
-  ...host
+  ...held
 }: Props): ReactElement {
   const toasts = useToast();
   const hashOf = (offered: { firstOf: (kind?: string) => string | undefined }) =>
-    operation?.split('_')[0] ?? offered.firstOf(givenKind) ?? '';
+    offered.firstOf(givenKind) ?? '';
   const insights = useInsights({
-    ...host,
-    links,
+    ...held,
     operationFilter: false,
     state: numbersOf(forced),
     narrow: offered => ({ operations: [hashOf(offered)] }),
@@ -118,14 +113,14 @@ export function InsightsOperation({
     ?.target?.operation;
   // nectar's world has no subscription to open, so the preview's subscription is the drawn one.
   const drawn =
-    operation === undefined && givenKind === 'subscription' && !read
+    givenKind === 'subscription' && !read
       ? { ...insightsOperationPages.subscription, body: operationBodies.subscription }
       : undefined;
   const kind: InsightsOperationKind = drawn
     ? 'subscription'
     : ((read?.type.toLowerCase() as InsightsOperationKind | undefined) ?? givenKind);
   const hash = drawn?.hash ?? read?.hash ?? asked;
-  const name = drawn?.name ?? read?.name ?? operation?.split('_').slice(1).join('_') ?? '';
+  const name = drawn?.name ?? read?.name ?? '';
   const body = drawn?.body ?? read?.body ?? '';
   const portion = offered.shareOf(asked);
   const state =
@@ -133,7 +128,7 @@ export function InsightsOperation({
       ? forced
       : drawn
         ? forced
-        : offered.there && offered.total === 0 && operation === undefined
+        : offered.there && offered.total === 0
           ? 'no operations yet'
           : offered.there && !read
             ? 'not found'
@@ -155,7 +150,7 @@ export function InsightsOperation({
     clients: useBlockStyle('open'),
   };
 
-  const back = { children: text.back, href: '#', ...links?.overview };
+  const back = { children: text.back, href: '#' };
 
   if (state === 'no operations yet' || state === 'not found') {
     return (
@@ -340,9 +335,7 @@ export function InsightsOperation({
                   {...styles.clients}
                   state={none ? 'empty' : at}
                   items={toClientShares(stats, grouping, 12).map(entry =>
-                    'muted' in entry
-                      ? entry
-                      : { ...entry, href: '#', ...links?.client?.(entry.label) },
+                    'muted' in entry ? entry : { ...entry, href: '#' },
                   )}
                   grouping={{
                     'aria-label': clientsGrouping.label,
@@ -401,8 +394,7 @@ function FromClient({ client, ...values }: Values): ReactElement {
   );
 }
 
-/** The screen outside a router: `client` is the page opened from a client's, its filter carried. */
-export function TargetInsightsOperation(values: Values): ReactElement {
+function TargetInsightsOperation(values: Values): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
       <FromClient {...values} />

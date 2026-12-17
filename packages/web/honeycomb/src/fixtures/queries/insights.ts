@@ -8,7 +8,6 @@ import type {
 import type { StatGroupEntry } from '../../components/blocks/stat-group/stat-group';
 import type { BarEntry } from '../../components/data/bars/bars';
 import type {
-  TimeSeriesCell,
   TimeSeriesHeatmapProps,
   TimeSeriesProps,
   TimeSeriesSeriesProps,
@@ -721,17 +720,6 @@ export function toLatencyChart(
     xTicks,
     formatPoint: index => formatTime(from + index * step),
     formatValue: formatLatency,
-  };
-}
-
-/** What a heatmap cell holds: where its time starts, and its latency range in ms. */
-export function heatmapBucket(now: Stats, period: Period, cell: TimeSeriesCell) {
-  const rows = heatRows(now.durationHeatmap);
-  return {
-    from:
-      new Date(period.from).getTime() + cell.column * stepOf(now.durationHeatmap.columns, period),
-    min: rows.edges[cell.row] ?? 0,
-    max: rows.edges[cell.row + 1] ?? 0,
   };
 }
 
