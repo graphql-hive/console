@@ -1,5 +1,14 @@
 # hive
 
+## 15.11.3
+
+### Patch Changes
+
+- [#9101](https://github.com/graphql-hive/console/pull/9101)
+  [`0477a94`](https://github.com/graphql-hive/console/commit/0477a940b44ef9410e0318be2242ca21cdf190b4)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update Node.js to
+  [`v26.15.1`](https://nodejs.org/en/blog/release/v26.15.1).
+
 ## 15.11.2
 
 ### Patch Changes
