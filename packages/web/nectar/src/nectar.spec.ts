@@ -32,8 +32,8 @@ describe('every operation the app sends', () => {
           : nectar.mutate(document, variables);
       answered++;
       const message = answer.errors?.[0]?.message;
-      // The API throws for a member id it doesn't know, and the spec invents its ids.
-      if (message && message !== 'Member not found') {
+      // The API throws for a member or organization id it doesn't know, and the spec invents its ids.
+      if (message && !/^(Member not found|Failed to locate organization )/.test(message)) {
         failed.push(`${operation.name?.value}: ${message}`);
       }
     }

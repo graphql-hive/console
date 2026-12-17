@@ -1,6 +1,8 @@
-import type { Resolvers, ResourceAssignmentInput } from '../__generated__/types';
+import type { Resolvers } from '../__generated__/types';
+import { resources, written } from '../answer/assignment';
 import { allowed, can } from '../answer/can';
 import { connection } from '../answer/connection';
+import { permissionGroupsFor } from '../answer/permissions';
 import { idOf } from '../world/ids';
 import {
   invitationDays,
@@ -8,11 +10,12 @@ import {
   invitationsOf,
   type InvitationNode,
 } from '../world/membership';
-import { levelOf, memberPermissionGroups } from '../world/permission-groups';
+import { memberPermissionGroups } from '../world/permission-groups';
 import type { Permission } from '../world/roles';
+import { integrationOf } from '../world/sso';
 import { ago } from '../world/time';
-import type { Assignment } from '../world/types';
 import type { MemberNode, OrganizationNode, RoleNode, World } from '../world/world';
+import { awaitingConfirmation } from './sso';
 
 const day = 86_400_000;
 
@@ -38,71 +41,6 @@ const roleBy = (world: World, id: string | null | undefined): RoleNode | undefin
 
 const any = (world: World, organization: OrganizationNode, permissions: readonly Permission[]) =>
   permissions.some(permission => can(world, organization, permission));
-
-/** A written assignment in the API's shape. Services and app deployments are always all of them. */
-function resources(world: World, organization: OrganizationNode, assigned?: readonly Assignment[]) {
-  if (!assigned) {
-    return { mode: 'ALL' as const, projects: null };
-  }
-  const everything = { mode: 'ALL' as const };
-  return {
-    mode: 'GRANULAR' as const,
-    projects: assigned.flatMap(one => {
-      const project = world.projectsOf(organization).find(found => found.data.slug === one.project);
-      if (!project) {
-        return [];
-      }
-      const targets = world
-        .targetsOf(project)
-        .filter(target => one.targets?.includes(target.data.slug));
-      return [
-        {
-          projectId: project.id,
-          project,
-          targets: one.targets
-            ? {
-                mode: 'GRANULAR' as const,
-                targets: targets.map(target => ({
-                  targetId: target.id,
-                  target,
-                  services: { ...everything, services: null },
-                  appDeployments: { ...everything, appDeployments: null },
-                })),
-              }
-            : { ...everything, targets: null },
-        },
-      ];
-    }),
-  };
-}
-
-/** What a form sends, as the world writes an assignment. */
-function written(
-  world: World,
-  input: ResourceAssignmentInput | null | undefined,
-): readonly Assignment[] | undefined {
-  if (!input || input.mode === 'ALL') {
-    return undefined;
-  }
-  return (input.projects ?? []).flatMap(one => {
-    const project = world.project({ id: one.projectId });
-    if (!project) {
-      return [];
-    }
-    const targets = world.targetsOf(project);
-    return [
-      {
-        project: project.data.slug,
-        targets:
-          one.targets.mode === 'ALL'
-            ? undefined
-            : (one.targets.targets ?? []).flatMap(
-                target => targets.find(found => found.id === target.targetId)?.data.slug ?? [],
-              ),
-      },
-    ];
-  });
-}
 
 // The API's rules and wording for a role's name and description, in its order.
 function roleProblems(name: string, description: string) {
@@ -164,7 +102,7 @@ export const membershipResolvers: Resolvers = {
           .membersOf(organization)
           .filter(
             member =>
-              !filters?.needsSCIMManagementConfirmation &&
+              (!filters?.needsSCIMManagementConfirmation || awaitingConfirmation(member)) &&
               (!wanted ||
                 member.person.displayName.toLowerCase().includes(wanted) ||
                 member.person.email.toLowerCase().includes(wanted)),
@@ -173,21 +111,8 @@ export const membershipResolvers: Resolvers = {
       );
     },
     invitations: (organization, page) => connection(invitationsOf(organization), page),
-    availableMemberPermissionGroups: () =>
-      memberPermissionGroups.map(group => ({
-        id: group.id,
-        title: group.title,
-        permissions: group.permissions.map(permission => ({
-          id: permission.id,
-          title: permission.title,
-          description: permission.description,
-          dependsOnId: 'dependsOn' in permission ? permission.dependsOn : null,
-          isReadOnly: 'isReadOnly' in permission,
-          warning: 'warning' in permission ? permission.warning : null,
-          level: levelOf(permission.id),
-          isAssignableByViewer: true,
-        })),
-      })),
+    availableMemberPermissionGroups: organization =>
+      permissionGroupsFor(organization, memberPermissionGroups),
     viewerCanSeeMembers: (organization, _args, { world }) =>
       can(world, organization, 'member:describe'),
     viewerCanManageInvitations: (organization, _args, { world }) =>
@@ -237,11 +162,16 @@ export const membershipResolvers: Resolvers = {
     viewerCanRemove: (member, _args, { world }) =>
       !member.data.owner && can(world, member.organization, 'member:modify'),
     canLeaveOrganization: (member, _args, { world }) => canLeave(world, member) === null,
-    authProviders: member =>
-      (member.data.providers ?? ['USERNAME_PASSWORD']).map(type => ({
+    authProviders: member => {
+      const enforced = integrationOf(member.organization)?.accessOnly && !member.data.owner;
+      return (member.data.providers ?? ['USERNAME_PASSWORD']).map(type => ({
         type,
-        disabledReason: null,
-      })),
+        disabledReason:
+          enforced && type !== 'OIDC'
+            ? 'OIDC authentication is enforced in the organization OIDC configuration'
+            : null,
+      }));
+    },
   },
   MemberRole: {
     canDelete: (role, _args, { world }) =>

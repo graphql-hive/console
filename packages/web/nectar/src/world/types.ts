@@ -8,6 +8,19 @@ export type Person = {
   displayName: string;
   email: string;
   isAdmin?: boolean;
+  /** The organization's identity provider made this account, through SCIM. */
+  provisioned?: Provisioned;
+};
+
+export type Provisioned = {
+  /** An `Organization.slug`. */
+  by: string;
+  /** What the identity provider calls them. */
+  externalId: string;
+  /** They had an account already, and nobody has confirmed that SCIM should manage it. */
+  pending?: boolean;
+  /** The identity provider turned them off. */
+  disabled?: boolean;
 };
 
 export type Role = {
@@ -31,6 +44,68 @@ export type Member = {
   assigned?: readonly Assignment[];
   /** How they sign in. Email and password when left out. */
   providers?: ReadonlyArray<'GITHUB' | 'GOOGLE' | 'OIDC' | 'USERNAME_PASSWORD'>;
+  /** Their personal access tokens in this organization, newest first. */
+  tokens?: readonly AccessToken[];
+};
+
+/** A key for the CLI and the API. An organization's, a project's or a member's own. */
+export type AccessToken = {
+  title: string;
+  description?: string;
+  created: Duration;
+  /** How long from now it stops working. It never does when both are left out. */
+  expiresIn?: Duration;
+  /** It stopped working this long ago. */
+  expired?: Duration;
+  /** What it may do. A personal token left without any may do what its member may. */
+  permissions?: readonly string[];
+  /** The projects it reaches, for an organization's or a personal token. Everything when left out. */
+  assigned?: readonly Assignment[];
+  /** The targets it reaches, for a project's token. Every target when left out. */
+  targets?: readonly string[];
+};
+
+/** A group the identity provider keeps through SCIM. Its members get the roles it is mapped to. */
+export type Group = {
+  name: string;
+  created: Duration;
+  /** `Person.key`s of members of the organization. */
+  members: readonly string[];
+  mappings: ReadonlyArray<{ role: string; assigned?: readonly Assignment[] }>;
+};
+
+/** A domain the organization says is its own, proven by a DNS record. */
+export type Domain = {
+  name: string;
+  registered: Duration;
+  /** Left out while the DNS record is still waited for. */
+  verified?: Duration;
+};
+
+/** Sign-in through the organization's own identity provider (OIDC). */
+export type SingleSignOn = {
+  clientId: string;
+  /** The last four characters of the client secret, which is all the API shows of it. */
+  secretEnding: string;
+  tokenEndpoint: string;
+  userinfoEndpoint: string;
+  authorizationEndpoint: string;
+  additionalScopes?: readonly string[];
+  /** The claim that tells users apart. `sub` when left out. */
+  userIdClaim?: string;
+  /** Only people who signed in through the provider can be members. */
+  accessOnly?: boolean;
+  /** New members can only join through the provider. */
+  joinOnly?: boolean;
+  requireInvitation?: boolean;
+  /** An account has to be provisioned through SCIM before it can sign in. */
+  provisioningRequired?: boolean;
+  /** Addresses on a verified domain can only sign in through the provider. */
+  verifiedDomainsRequired?: boolean;
+  /** A `Role.name` new members get. Viewer when left out. */
+  defaultRole?: string;
+  defaultAssigned?: readonly Assignment[];
+  domains?: readonly Domain[];
 };
 
 /** An invitation that is still waiting. It runs out a week after it was sent. */
@@ -273,6 +348,8 @@ export type Project = {
   channels?: readonly Channel[];
   /** Saved Insights filters, newest first. */
   filters?: readonly SavedFilter[];
+  /** Its access tokens, newest first. */
+  tokens?: readonly AccessToken[];
 };
 
 export type Plan = 'HOBBY' | 'PRO' | 'ENTERPRISE';
@@ -287,6 +364,12 @@ export type Organization = {
   roles: readonly Role[];
   members: readonly Member[];
   invitations?: readonly Invitation[];
+  /** Its own access tokens, newest first. */
+  tokens?: readonly AccessToken[];
+  sso?: SingleSignOn;
+  /** SCIM provisioning is turned on for the organization by support. Off when left out. */
+  scim?: boolean;
+  groups?: readonly Group[];
   projects: readonly Project[];
 };
 

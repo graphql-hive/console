@@ -1,6 +1,11 @@
 import { parse } from 'graphql';
 import { createNectar } from './nectar';
-import { levelOf, memberPermissionGroups, permissionLevels } from './world/permission-groups';
+import {
+  accessTokenPermissionGroups,
+  levelOf,
+  memberPermissionGroups,
+  permissionLevels,
+} from './world/permission-groups';
 import { permissions } from './world/roles';
 import {
   formatCount,
@@ -47,6 +52,14 @@ test("the permission groups of a member role, and each permission's level, are t
       ] ?? '';
     expect(levelOf(permission), permission).toBe(expected);
   }
+});
+
+test("the permission groups of an access token are the API's", async () => {
+  const theirs = await api<{ permissionGroups: unknown }>(
+    'modules/organization/lib/organization-access-token-permissions.ts',
+  );
+
+  expect(accessTokenPermissionGroups).toEqual(theirs.permissionGroups);
 });
 
 test('a project slug is refused for the same reasons, in the same words', async () => {

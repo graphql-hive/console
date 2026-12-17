@@ -81,6 +81,7 @@ export const schemaReviewer = role(
     'schemaCheck:approve',
     'schemaProposal:describe',
     'schemaProposal:modify',
+    'personalAccessToken:modify',
   ],
 );
 

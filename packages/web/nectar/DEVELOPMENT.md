@@ -135,6 +135,14 @@ fails nectar's typecheck. Three specs cover what types cannot:
   to some projects and targets; without an assignment the role reaches everything. The permission
   groups a role is built from are a copy of the API's (`world/permission-groups.ts`), held in step
   by `parity.spec.ts`.
+- **Access tokens are an organization's, a project's or a member's own** (`tokens` on each). A token
+  says what it may do and where; a personal token is held to what its member's role may do and
+  reach, and a member whose role lacks `personalAccessToken:modify` has none that work. A key is
+  shown only by the mutation that makes the token.
+- **Single sign-on, SCIM and groups are written, not run.** An organization writes its identity
+  provider (`sso`) and its groups, and a person says which organization provisioned them
+  (`provisioned`). Nobody signs in through nectar, and it has no DNS: verifying a domain always
+  finds the record.
 - **The explorer reads a version's composed schema**, and counts a field's usage from the operations
   that ask for it, over the same usage Insights reads. An operation also uses the scalars and enums
   its fields return, the unions its types are in, and the whole of every input type and enum it

@@ -60,8 +60,6 @@ export const organizationResolvers: Resolvers = {
     isAdmin: person => person.isAdmin === true,
     provider: () => 'USERNAME_PASSWORD',
     providers: () => ['USERNAME_PASSWORD'],
-    canSwitchOrganization: () => true,
-    provisionInfo: () => null,
   },
   Organization: {
     slug: organization => organization.data.slug,

@@ -86,7 +86,22 @@ export const acme: Organization = {
   tracing: true,
   roles: [admin, viewer, schemaReviewer, releaseManager, billing],
   members: [
-    { person: 'sam', role: 'Admin', owner: true },
+    {
+      person: 'sam',
+      role: 'Admin',
+      owner: true,
+      tokens: [
+        { title: 'Laptop CLI', created: { weeks: 9 } },
+        {
+          title: 'Proposal scripts',
+          description: 'Opens schema proposals from the design repository',
+          created: { days: 24 },
+          expiresIn: { days: 6 },
+          permissions: ['project:describe', 'schemaProposal:describe', 'schemaProposal:modify'],
+          assigned: [{ project: 'storefront-api' }],
+        },
+      ],
+    },
     { person: 'nadia', role: 'Admin', providers: ['GITHUB'] },
     {
       person: 'mira',
@@ -97,6 +112,14 @@ export const acme: Organization = {
       person: 'kai',
       role: 'Schema reviewer',
       assigned: [{ project: 'storefront-api', targets: ['production', 'staging'] }],
+      // More than a Schema reviewer may do, so the token is held to the role.
+      tokens: [
+        {
+          title: 'Review helper',
+          created: { weeks: 3 },
+          permissions: ['project:describe', 'schemaCheck:approve', 'schemaVersion:publish'],
+        },
+      ],
     },
     { person: 'lena', role: 'Billing' },
     { person: 'alex', role: 'Viewer' },
@@ -112,9 +135,61 @@ export const acme: Organization = {
       assigned: [{ project: 'storefront-api' }],
     },
   ],
+  tokens: [
+    {
+      title: 'CI publish',
+      description: 'Publishes and checks schemas from the main pipeline',
+      created: { weeks: 40 },
+      permissions: [
+        'project:describe',
+        'schemaCheck:create',
+        'schemaVersion:publish',
+        'appDeployment:create',
+        'appDeployment:publish',
+      ],
+    },
+    {
+      title: 'Gateway usage reporting',
+      created: { weeks: 16 },
+      expiresIn: { weeks: 10 },
+      permissions: ['usage:report', 'traces:report'],
+      assigned: [
+        { project: 'storefront-api', targets: ['production', 'staging'] },
+        { project: 'checkout-gateway' },
+      ],
+    },
+    {
+      title: 'Schema check bot',
+      description: 'Runs checks on pull requests',
+      created: { weeks: 11 },
+      expiresIn: { days: 20 },
+      permissions: ['project:describe', 'schemaCheck:create'],
+    },
+  ],
   projects: [
     {
       ...storefront,
+      tokens: [
+        {
+          title: 'Deploy from main',
+          created: { weeks: 6 },
+          expiresIn: { weeks: 6 },
+          permissions: ['schemaCheck:create', 'schemaVersion:publish', 'appDeployment:publish'],
+        },
+        {
+          title: 'Usage reporting production',
+          created: { weeks: 30 },
+          permissions: ['usage:report'],
+          targets: ['production'],
+        },
+        {
+          title: 'Storefront checks',
+          description: "Replaced by the organization's Schema check bot",
+          created: { weeks: 30 },
+          expired: { weeks: 5 },
+          permissions: ['project:describe', 'schemaCheck:create'],
+        },
+      ],
       // A bad afternoon two days ago, for the charts and the alerts to show.
       traffic: {
         weekly: 1_200_000,
