@@ -4,6 +4,7 @@ import type {
   Member,
   Organization,
   Person,
+  Plan,
   Project,
   Role,
   Target,
@@ -44,6 +45,8 @@ export type World = {
   addRole(organization: OrganizationNode, role: Role): RoleNode;
   removeRole(role: RoleNode): void;
   removeMember(member: MemberNode): void;
+  /** Moves an organization to another plan, with the operations a month it has bought. */
+  setPlan(organization: OrganizationNode, plan: Plan, operations: number | undefined): void;
 };
 
 export type WorldInput = {
@@ -63,7 +66,8 @@ const unique = (kind: string, names: readonly string[]) => {
 };
 
 export function createWorld(input: WorldInput): World {
-  const people = new Map(input.people.map(person => [person.key, person]));
+  // Copies, so what a session changes about a person stays in its own world.
+  const people = new Map(input.people.map(person => [person.key, { ...person }]));
   const viewer = people.get(input.viewer.person);
   if (!viewer) {
     throw new Error(`Nectar world: the viewer "${input.viewer.person}" is not one of the people.`);
@@ -205,6 +209,10 @@ export function createWorld(input: WorldInput): World {
         role.organization,
         (roles.get(role.organization) ?? []).filter(one => one !== role),
       );
+    },
+    setPlan(organization, plan, operations) {
+      // A new object, so what was counted for the old plan is counted again.
+      organization.data = { ...organization.data, plan, operations };
     },
     removeMember(member) {
       members.set(

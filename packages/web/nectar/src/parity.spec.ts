@@ -6,6 +6,7 @@ import {
   memberPermissionGroups,
   permissionLevels,
 } from './world/permission-groups';
+import { policyRules } from './world/policy-rules';
 import { permissions } from './world/roles';
 import {
   formatCount,
@@ -60,6 +61,27 @@ test("the permission groups of an access token are the API's", async () => {
   );
 
   expect(accessTokenPermissionGroups).toEqual(theirs.permissionGroups);
+});
+
+test("the lint rules of a schema policy are the policy service's", async () => {
+  const service = <Module>(path: string) =>
+    import(
+      /* @vite-ignore */ new URL(`../../../services/policy/src/${path}`, import.meta.url).href
+    ) as Promise<Module>;
+  type Rule = { meta: { schema: unknown; docs?: Record<string, unknown> } };
+  const { RELEVANT_RULES } = await service<{ RELEVANT_RULES: [string, Rule][] }>('rules.ts');
+  const { normalizeAjvSchema } = await service<{ normalizeAjvSchema(schema: unknown): unknown }>(
+    'policy.ts',
+  );
+
+  const theirs = RELEVANT_RULES.map(([name, rule]) => ({
+    name,
+    description: rule.meta.docs?.description || '',
+    recommended: rule.meta.docs?.recommended ?? false,
+    url: rule.meta.docs?.url,
+    schema: normalizeAjvSchema(rule.meta.schema),
+  }));
+  expect(policyRules).toEqual(JSON.parse(JSON.stringify(theirs)));
 });
 
 test('a project slug is refused for the same reasons, in the same words', async () => {

@@ -4,15 +4,18 @@ import type { Resolvers } from '../__generated__/types';
 import type { Context } from '../answer/context';
 import { answerByDefault, isPlaceholder } from '../answer/placeholder';
 import { alertResolvers } from '../resolvers/alerts';
+import { billingResolvers } from '../resolvers/billing';
 import { explorerResolvers } from '../resolvers/explorer';
 import { membershipResolvers } from '../resolvers/membership';
 import { organizationResolvers } from '../resolvers/organization';
 import { planUsageResolvers } from '../resolvers/plan-usage';
+import { policyResolvers } from '../resolvers/policy';
 import { projectResolvers } from '../resolvers/project';
 import { proposalResolvers } from '../resolvers/proposals';
 import { savedFilterResolvers } from '../resolvers/saved-filters';
 import { schemaHistoryResolvers } from '../resolvers/schema-history';
 import { ssoResolvers } from '../resolvers/sso';
+import { supportResolvers } from '../resolvers/support';
 import { tokenResolvers } from '../resolvers/tokens';
 import { traceResolvers } from '../resolvers/traces';
 import { usageResolvers } from '../resolvers/usage';
@@ -24,6 +27,9 @@ const resolvers: readonly Resolvers[] = [
   savedFilterResolvers,
   organizationResolvers,
   planUsageResolvers,
+  billingResolvers,
+  policyResolvers,
+  supportResolvers,
   projectResolvers,
   proposalResolvers,
   schemaHistoryResolvers,

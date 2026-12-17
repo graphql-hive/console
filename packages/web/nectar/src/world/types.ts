@@ -350,9 +350,57 @@ export type Project = {
   filters?: readonly SavedFilter[];
   /** Its access tokens, newest first. */
   tokens?: readonly AccessToken[];
+  policy?: Policy;
 };
 
 export type Plan = 'HOBBY' | 'PRO' | 'ENTERPRISE';
+
+/** One lint rule of a schema policy, by the name the policy service has it under. */
+export type PolicyRule = {
+  rule: string;
+  severity: 'OFF' | 'WARNING' | 'ERROR';
+  /** The rule's options, as its JSON schema describes them. */
+  options?: Readonly<Record<string, unknown>>;
+};
+
+/** The lint rules a schema check holds a schema to. A project's are merged over its organization's. */
+export type Policy = {
+  updated: Duration;
+  rules: readonly PolicyRule[];
+  /** An organization's projects may change its rules. They may when left out. */
+  allowOverrides?: boolean;
+};
+
+/** A support ticket the organization opened. */
+export type Ticket = {
+  number: number;
+  subject: string;
+  description: string;
+  priority: 'NORMAL' | 'HIGH' | 'URGENT';
+  solved?: boolean;
+  opened: Duration;
+  /** What was said after the description, oldest first. */
+  replies?: ReadonlyArray<{ ago: Duration; body: string; fromSupport?: boolean }>;
+};
+
+/** How a Pro organization pays. Without one it has no subscription. */
+export type Billing = {
+  /** It pays by bank transfer, so nothing about cards or invoices is shown. */
+  wire?: boolean;
+  card?: { brand: string; last4: string; expMonth: number; expiresInYears: number };
+  address?: {
+    line1: string;
+    line2?: string;
+    city: string;
+    state?: string;
+    postalCode: string;
+    country: string;
+  };
+  /** The operations it had bought in each month invoiced so far, newest first. */
+  invoiced?: readonly number[];
+  /** The last charge did not go through. */
+  failing?: boolean;
+};
 
 export type Organization = {
   slug: string;
@@ -366,6 +414,9 @@ export type Organization = {
   invitations?: readonly Invitation[];
   /** Its own access tokens, newest first. */
   tokens?: readonly AccessToken[];
+  policy?: Policy;
+  tickets?: readonly Ticket[];
+  billing?: Billing;
   sso?: SingleSignOn;
   /** SCIM provisioning is turned on for the organization by support. Off when left out. */
   scim?: boolean;

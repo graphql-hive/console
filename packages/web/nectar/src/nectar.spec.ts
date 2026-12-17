@@ -165,13 +165,6 @@ describe('fields nobody has written an answer for', () => {
           getStarted {
             creatingProject
           }
-          supportTickets {
-            edges {
-              node {
-                id
-              }
-            }
-          }
         }
       }
     `);
@@ -182,16 +175,13 @@ describe('fields nobody has written an answer for', () => {
           slug: 'acme',
           hasSlackIntegration: false,
           getStarted: { creatingProject: false },
-          supportTickets: { edges: [] },
         },
       },
     });
     expect(nectar.placeholders()).toEqual([
       'Organization.getStarted',
       'Organization.hasSlackIntegration',
-      'Organization.supportTickets',
       'OrganizationGetStarted.creatingProject',
-      'SupportTicketConnection.edges',
     ]);
   });
 });

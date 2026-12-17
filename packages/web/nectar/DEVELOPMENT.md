@@ -143,6 +143,13 @@ fails nectar's typecheck. Three specs cover what types cannot:
   provider (`sso`) and its groups, and a person says which organization provisioned them
   (`provisioned`). Nobody signs in through nectar, and it has no DNS: verifying a domain always
   finds the record.
+- **A schema policy is an organization's, and a project may have its own.** The rules it can turn on
+  are a copy of the policy service's list (`world/policy-rules.ts`), held in step by
+  `parity.spec.ts`. A rule's options are kept as given and not checked against its JSON schema.
+- **Billing is written, not charged.** A Pro organization writes how it pays and the operations it
+  had bought in each invoiced month (`billing`); invoices and the upcoming one are worked out from
+  that and `proPrice`. Changing plan changes the retention and the limit everything else reads.
+- **Support tickets are an organization's**, with what was said in each. Nobody answers a new one.
 - **The explorer reads a version's composed schema**, and counts a field's usage from the operations
   that ask for it, over the same usage Insights reads. An operation also uses the scalars and enums
   its fields return, the unions its types are in, and the whole of every input type and enum it

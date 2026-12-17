@@ -238,7 +238,7 @@ const empty: Traffic = {
   inHour: () => ({ requests: 0, failures: 0, usual: 0 }),
 };
 
-const models = new WeakMap<TargetNode, Map<number, Traffic>>();
+const models = new WeakMap<TargetNode, Map<string, Traffic>>();
 
 /**
  * A target's usage, worked out once for a session. Every total, chart and percentile is summed
@@ -259,7 +259,9 @@ export function trafficOf(target: TargetNode, now: Date): Traffic {
     held = new Map();
     models.set(target, held);
   }
-  const made = held.get(now.getTime());
+  // The plan sets how far back usage is kept, and with the limit, when ingestion pauses.
+  const session = `${now.getTime()}|${organization.plan}|${operationsLimit(organization)}`;
+  const made = held.get(session);
   if (made) {
     return made;
   }
@@ -406,7 +408,7 @@ export function trafficOf(target: TargetNode, now: Date): Traffic {
       };
     },
   };
-  held.set(now.getTime(), model);
+  held.set(session, model);
   return model;
 }
 

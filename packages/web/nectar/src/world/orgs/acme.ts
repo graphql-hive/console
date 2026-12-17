@@ -135,6 +135,139 @@ export const acme: Organization = {
       assigned: [{ project: 'storefront-api' }],
     },
   ],
+  policy: {
+    updated: { weeks: 7 },
+    rules: [
+      {
+        rule: 'require-description',
+        severity: 'WARNING',
+        options: { types: true, rootField: true },
+      },
+      { rule: 'description-style', severity: 'ERROR', options: { style: 'block' } },
+      {
+        rule: 'require-deprecation-date',
+        severity: 'WARNING',
+        options: { argumentName: 'deletionDate' },
+      },
+      {
+        rule: 'naming-convention',
+        severity: 'WARNING',
+        options: {
+          types: 'PascalCase',
+          FieldDefinition: 'camelCase',
+          EnumValueDefinition: 'UPPER_CASE',
+        },
+      },
+      { rule: 'require-deprecation-reason', severity: 'ERROR' },
+    ],
+  },
+  billing: {
+    card: { brand: 'visa', last4: '4242', expMonth: 8, expiresInYears: 2 },
+    address: {
+      line1: '410 Harbor Street',
+      line2: 'Floor 3',
+      city: 'Portland',
+      state: 'OR',
+      postalCode: '97204',
+      country: 'US',
+    },
+    invoiced: [
+      50_000_000, 50_000_000, 40_000_000, 25_000_000, 25_000_000, 25_000_000, 10_000_000,
+      10_000_000, 10_000_000, 5_000_000, 5_000_000, 5_000_000,
+    ],
+  },
+  tickets: [
+    {
+      number: 4821,
+      subject: 'Usage reports rejected with 429 since this morning',
+      description:
+        'Since about 08:40 UTC our gateways get 429 from the usage endpoint for storefront-api / production. Nothing changed on our side overnight.',
+      priority: 'URGENT',
+      opened: { hours: 3 },
+      replies: [
+        {
+          ago: { hours: 2, minutes: 40 },
+          fromSupport: true,
+          body: 'Thanks for the report. We see the rejections on our side and are looking into the limiter for your organization now.',
+        },
+        {
+          ago: { minutes: 12 },
+          fromSupport: true,
+          body: 'A limiter setting was applied to your organization by mistake. It is reverted, and reports should be going through again. Can you confirm?',
+        },
+      ],
+    },
+    {
+      number: 4807,
+      subject: 'Check passes locally but fails in CI with the same SDL',
+      description:
+        'The inventory check passes with the CLI on a laptop and fails in the pipeline, with the same schema file and the same target.',
+      priority: 'HIGH',
+      opened: { days: 1 },
+      replies: [
+        {
+          ago: { hours: 3 },
+          fromSupport: true,
+          body: 'Could you send the check ID of a failing run? The two runs may be comparing against different schema versions.',
+        },
+      ],
+    },
+    {
+      number: 4790,
+      subject: 'Can we raise the operations limit before the sale?',
+      description:
+        'We expect about three times the usual traffic for a week at the end of the month. What is the best way to raise the limit for that time?',
+      priority: 'NORMAL',
+      opened: { days: 1, hours: 5 },
+    },
+    {
+      number: 4712,
+      subject: 'Review links in emails open the wrong target',
+      description:
+        'The link in a schema proposal email opens staging, and the proposal is on production.',
+      priority: 'HIGH',
+      solved: true,
+      opened: { weeks: 5, days: 2 },
+      replies: [
+        {
+          ago: { weeks: 5 },
+          fromSupport: true,
+          body: 'This is fixed. Links in new emails open the proposal on its own target.',
+        },
+      ],
+    },
+    {
+      number: 4655,
+      subject: 'Invoice shows the wrong billing address',
+      description: 'Our last invoice still has the old office address on it.',
+      priority: 'NORMAL',
+      solved: true,
+      opened: { weeks: 7, days: 3 },
+      replies: [
+        {
+          ago: { weeks: 7 },
+          fromSupport: true,
+          body: 'The address is updated, and a corrected invoice is in your list.',
+        },
+      ],
+    },
+    {
+      number: 4601,
+      subject: 'How do contracts treat tags on interfaces?',
+      description:
+        'If an interface is tagged and a type that implements it is not, is the type kept in the contract?',
+      priority: 'NORMAL',
+      solved: true,
+      opened: { weeks: 10 },
+      replies: [
+        {
+          ago: { weeks: 9, days: 6 },
+          fromSupport: true,
+          body: 'The type is kept only if it is tagged itself or reached from a field that is. The contract docs have an example of this case.',
+        },
+      ],
+    },
+  ],
   tokens: [
     {
       title: 'CI publish',
@@ -169,6 +302,17 @@ export const acme: Organization = {
   projects: [
     {
       ...storefront,
+      // Stricter than the organization about descriptions.
+      policy: {
+        updated: { weeks: 2 },
+        rules: [
+          {
+            rule: 'require-description',
+            severity: 'ERROR',
+            options: { types: true, rootField: true, FieldDefinition: true },
+          },
+        ],
+      },
       tokens: [
         {
           title: 'Deploy from main',
