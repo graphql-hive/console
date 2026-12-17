@@ -160,6 +160,11 @@ fails nectar's typecheck. Three specs cover what types cannot:
   project's or target's usage, history and ids are worked out from, so it never changes. Read
   `slugOf(node)` (`world/slugs.ts`) wherever a slug is answered or looked up, and `data.slug` only
   as that key. A target made in a session has no usage and no schema.
+- **Each organization is there to show one thing**, said in the comment above it: `acme` the full
+  tour, `acme-labs` nothing yet, `northwind` single sign-on and provisioned members seen by an
+  ordinary member, `tidewater` a spent monthly limit, `stress-test` the longest names and lists.
+  `stress-test` is `previewOnly`, which the public demo will leave out. `orgs/orgs.spec.ts` holds
+  each to its purpose.
 - **An organization made in a session is the viewer's**, on Hobby with the two roles every one
   starts with. An invitation's code lets in only the address it was sent to, for seven days, and a
   `transfer` is answered by the member it names. What an organization has connected is its
