@@ -158,6 +158,7 @@ export const projectAccessTokens = {
   overline: 'Project',
   title: 'Access Tokens',
   lede: 'Tokens that can reach graphql-hive and nothing else.',
+  ledeFor: (project: string) => `Tokens that can reach ${project} and nothing else.`,
   // The permission's title is the API's: organization-member-permissions.ts. The API needs it to
   // list the tokens as well as to change them.
   noAccess:

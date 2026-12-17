@@ -19,16 +19,26 @@ import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { notHereText, toastLabels } from '../../../fixtures/labels';
+import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import { projectOverview } from '../../../fixtures/project-overview';
+import { toClientShares } from '../../../fixtures/queries/dashboard';
+import { lastWeek, weekBefore } from '../../../fixtures/queries/format';
 import {
-  targetClients,
+  TargetOverviewDocument,
+  TargetPreviousWeekDocument,
+  toTargetWeek,
+  toTargetWeekWords,
+  toUnusedFields,
+  toVersionRows,
+} from '../../../fixtures/queries/target-overview';
+import {
+  targetHeadFor,
+  targetNotesFor,
   targetOverview,
-  targetWeek,
   targetWeekNone,
   type TargetNote,
 } from '../../../fixtures/target-overview';
-import { versionRows } from '../../../fixtures/versions';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 import { targetOverviewStyles as styles } from './overview.css';
 
 export const nav: NavPath = 'Screens/Target/Overview';
@@ -51,7 +61,7 @@ type Values = {
 };
 
 type Props = Values & {
-  /** The target's name, for a target that has no schema yet. */
+  /** The target to show, when a router's address names it. Otherwise the shell's. */
   target?: string;
   /** Where the links in the block heads and the notes go, by the link's wording. */
   linkTo?: (label: string) => FixtureLink | undefined;
@@ -98,25 +108,62 @@ function NoteRow({
   );
 }
 
+const month = 30 * 24 * 3_600_000;
+
 export function Overview({
   state,
   created = false,
-  target = 'staging',
+  target: named,
   linkTo,
   onOpenComposition,
   onOpenProject,
 }: Props): ReactElement {
   const toasts = useToast();
+  const place = useScreenPlace('target');
+  const target = named ?? place.target;
+  const reference = {
+    bySelector: {
+      organizationSlug: place.organization,
+      projectSlug: place.project,
+      targetSlug: target,
+    },
+  };
+  const now = nectar.now;
+  const asked = useAnswer(TargetOverviewDocument, {
+    target: reference,
+    week: lastWeek(now),
+    month: { from: new Date(now.getTime() - month).toISOString(), to: now.toISOString() },
+  });
+  const before = useAnswer(TargetPreviousWeekDocument, {
+    target: reference,
+    before: weekBefore(now),
+  });
+  const live = asked?.target;
   const [retried, setRetried] = useState(false);
   const [copied, markCopied] = useCopied(1500);
-  const noSchema = state === 'no schema';
-  const noUsage = noSchema || state === 'no usage';
+  const noSchema = state === 'no schema' || live?.hasSchema === false;
+  const noUsage = noSchema || state === 'no usage' || live?.operationsStats.totalRequests === 0;
+  const monolith = state === 'monolith' || live?.project.type === 'SINGLE';
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
-  const head = noSchema
-    ? text.noSchema(target)
-    : text.heads[state === 'no usage' ? 'no usage' : 'default'];
-  const notes = text.notes[noSchema ? 'new' : state === 'monolith' ? 'monolith' : 'federation'];
+  const words = toTargetWeekWords(live, now);
+  const versions = toVersionRows(live, place.organization, now);
+  const unused = toUnusedFields(live);
+  const head = noSchema ? text.noSchema(target) : targetHeadFor(words, !noUsage);
+  const notes =
+    noSchema || !live
+      ? text.notes.new
+      : targetNotesFor({
+          monolith,
+          contracts: live.contracts.edges.map(edge => edge.node.contractName),
+          cdnUrl: live.cdnUrl,
+          published: versions.map(row => ({
+            when: String(row.meta)
+              .split(' · ')[0]!
+              .replace(/^Today /, ''),
+            version: row.version,
+          })),
+        });
   const link = (label: string) => ({ children: label, href: '#', ...linkTo?.(label) });
   const command = text.publish.command(target);
 
@@ -132,11 +179,12 @@ export function Overview({
     // Once, when the screen opens.
   }, []);
 
-  if (state === 'not found') {
+  // Also a target nectar doesn't have, as when the shell is in another organization.
+  if (state === 'not found' || (asked !== undefined && !live)) {
     // The API has no permission for seeing a target: one this member can't see isn't there.
     const missing = notHereText.target;
     return (
-      <FixtureShell scope="project">
+      <FixtureShell scope="project" {...place.shell}>
         {({ toolbar }) => (
           <PageArticle toolbar={toolbar}>
             <NotHere
@@ -151,7 +199,7 @@ export function Overview({
   }
 
   return (
-    <FixtureShell scope="target" startOn={{ section: 'Overview' }}>
+    <FixtureShell scope="target" {...place.shell} startOn={{ section: 'Overview' }}>
       {({ toolbar }) => (
         <PageArticle
           toolbar={toolbar}
@@ -159,12 +207,7 @@ export function Overview({
             <>
               {failed ? (
                 // Figma draws no failed load: the head is made from the data that didn't arrive.
-                <PageHead
-                  size="hero"
-                  titleKind="name"
-                  overline={head.overline}
-                  title="production"
-                />
+                <PageHead size="hero" titleKind="name" overline={head.overline} title={target} />
               ) : (
                 <PageHead
                   size="hero"
@@ -221,7 +264,7 @@ export function Overview({
                 {noSchema ? (
                   <BlockMessage icon={false}>{text.history.none(target)}</BlockMessage>
                 ) : (
-                  <VersionList items={versionRows} />
+                  <VersionList items={versions} />
                 )}
               </Block>
               <Block
@@ -233,7 +276,7 @@ export function Overview({
                 {noUsage ? (
                   <BlockMessage icon={false}>{text.clients.none}</BlockMessage>
                 ) : (
-                  <Bars items={targetClients} />
+                  <Bars items={toClientShares(asked).items} />
                 )}
               </Block>
               <Block
@@ -248,9 +291,9 @@ export function Overview({
                   </BlockMessage>
                 ) : (
                   <CountSummary
-                    count={text.unused.count}
-                    examples={text.unused.examples}
-                    more={text.unused.more}
+                    count={String(unused.length)}
+                    examples={unused.slice(0, 3)}
+                    more={unused.length > 3 ? `+${unused.length - 3} more` : undefined}
                   >
                     {text.unused.sentence}
                   </CountSummary>
@@ -258,7 +301,7 @@ export function Overview({
               </Block>
               <Block label={text.week.title} loading={loading} skeleton="stat">
                 <StatGroup
-                  items={noUsage ? targetWeekNone : targetWeek}
+                  items={noUsage ? targetWeekNone : toTargetWeek(live, before)}
                   note={
                     noUsage ? <BlockMessage icon={false}>{text.week.none}</BlockMessage> : undefined
                   }
@@ -282,15 +325,22 @@ export function TargetOverview(props: Props): ReactElement {
 
 /**
  * Figma's Screen / Target overview, on Page / Article: a headline made from the week, four blocks
- * and the margin notes. `no schema` is a target created a moment ago, with the publish command;
- * `created` adds the toast it lands with. `no usage` and `monolith` aren't drawn in Figma, and a
- * target this member can't see is `not found`: the API has no permission for seeing one.
+ * and the margin notes, all from what nectar answers for the target the shell is in. `no schema`
+ * is a target created a moment ago, with the publish command; `created` adds the toast it lands
+ * with. `no schema`, `no usage` and `monolith` force what a target of that kind shows by itself
+ * (inventory is a real Monolith), and a target this member can't see is `not found`: the API has no
+ * permission for seeing one.
  */
 export const TargetOverviewScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'default' },
     created: { type: 'boolean', default: false },
+    ...sessionControls,
   }),
-  render: values => <TargetOverview key={`${values.state} ${values.created}`} {...values} />,
+  render: ({ state, created, ...session }) => (
+    <Session {...session}>
+      <TargetOverview key={`${state} ${created}`} state={state} created={created} />
+    </Session>
+  ),
 });

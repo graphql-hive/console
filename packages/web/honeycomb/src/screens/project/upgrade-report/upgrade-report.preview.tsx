@@ -12,6 +12,10 @@ import type { SchemaDiffView } from '../../../components/data/schema-diff/schema
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { RunUpgradeReportDocument } from '../../../fixtures/queries/composition';
+import { dayLabel, longDateOf, timeOf } from '../../../fixtures/queries/format';
+import { toReportTargets, UpgradeReportDocument } from '../../../fixtures/queries/upgrade-report';
 import {
   supergraphAfter,
   supergraphBefore,
@@ -19,10 +23,11 @@ import {
   upgradeReportErrors,
   upgradeReportErrorsShown,
   upgradeReportFacts,
+  upgradeReportFor,
   upgradeReportHeads,
   upgradeReportTargets,
 } from '../../../fixtures/upgrade-report';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Project/UpgradeReport';
 
@@ -41,6 +46,8 @@ type Scene = {
 };
 
 const scenes = {
+  // The reports nectar has for the project the shell is in. Without one, a report that couldn't run.
+  'from nectar': { target: 'production', head: 'couldn’t run', body: 'couldn’t run' },
   fails: { target: 'production', head: 'fails', body: 'fails' },
   'output changes': { target: 'staging', head: 'output changes', body: 'output changes' },
   ready: { target: 'development', head: 'ready', body: 'ready' },
@@ -82,6 +89,9 @@ type Props = {
 
 export function Report({ state, backLink }: Props): ReactElement {
   const toasts = useToast();
+  const { organization, project: projectSlug, shell } = useScreenPlace('project');
+  const asked = useAnswer(UpgradeReportDocument, { organizationSlug: organization, projectSlug });
+  const reported = state === 'from nectar' ? toReportTargets(asked) : [];
   const [picked, setPicked] = useState<string>();
   const [phase, setPhase] = useState<'as drawn' | 'running' | 'ran'>('as drawn');
   const [view, setView] = useState<SchemaDiffView>('diff');
@@ -108,7 +118,31 @@ export function Report({ state, backLink }: Props): ReactElement {
   const failed = scene.body === 'couldn’t run';
   const outOfDate = !!scene.outOfDate && phase === 'as drawn' && !moved;
 
+  // The target whose report shows: the one picked, or the first that fails.
+  const liveTarget =
+    reported.find(target => target.slug === picked) ??
+    reported.find(target => target.composition.upgradeReport.status === 'FAILS') ??
+    reported[0];
+  const report = liveTarget?.composition.upgradeReport;
+
   const run = () => {
+    if (liveTarget) {
+      const refused = send(RunUpgradeReportDocument, {
+        input: {
+          target: {
+            bySelector: {
+              organizationSlug: organization,
+              projectSlug,
+              targetSlug: liveTarget.slug,
+            },
+          },
+        },
+      });
+      if (refused) {
+        toasts.add({ tone: 'danger', title: refused });
+        return;
+      }
+    }
     setPhase('running');
     window.setTimeout(() => setPhase('ran'), 1200);
   };
@@ -199,8 +233,256 @@ export function Report({ state, backLink }: Props): ReactElement {
     fact.label === 'Target' ? { ...fact, value: scene.target } : fact,
   );
 
+  // What the page shows for nectar's report, in place of a drawn scene.
+  const told = (() => {
+    if (!liveTarget || !report) {
+      return undefined;
+    }
+    const failing = report.contracts.filter(entry => entry.status === 'FAILS');
+    const changed = report.contracts.filter(entry => entry.status === 'CHANGED');
+    const kind =
+      phase === 'running'
+        ? 'running'
+        : report.status === 'FAILS'
+          ? 'fails'
+          : report.status === 'CONTRACT_FAILS'
+            ? 'contract fails'
+            : report.status === 'NO_SCHEMA'
+              ? 'nothing to compose'
+              : report.status === 'NOT_TRIED'
+                ? 'not tried'
+                : changed.length > 0
+                  ? 'output changes'
+                  : report.supergraphChanged
+                    ? 'supergraph changed'
+                    : 'ready';
+    const from = report.from.name;
+    const to = report.to.name;
+    const version = report.schemaVersion?.meta?.commit?.slice(0, 7);
+    const { label: _, ...same } = text.output.same[0]!;
+    const others = report.contracts
+      .filter(entry => entry.status === 'SAME')
+      .map(entry => ({ label: entry.contract.contractName, ...same }));
+    const rest: UpgradeReportSection[] =
+      others.length > 0
+        ? [
+            output({
+              kind: 'results',
+              label: text.contracts.other,
+              count: others.length,
+              results: others,
+            }),
+          ]
+        : [];
+    const found = report.errors.map(error => ({ message: error.message }));
+    const some = allErrors ? found : found.slice(0, upgradeReportErrorsShown);
+    const unchanged = output({
+      kind: 'results',
+      label: text.output.title,
+      results: text.output.same,
+    });
+    const byKind: Record<typeof kind, UpgradeReportSection[]> = {
+      running: [],
+      'nothing to compose': [],
+      'not tried': [],
+      fails: [
+        {
+          kind: 'errors',
+          label: text.fix,
+          count: found.length,
+          errors: some,
+          more:
+            some.length < found.length
+              ? {
+                  label: text.showMore(found.length - some.length),
+                  onClick: () => setAllErrors(true),
+                }
+              : undefined,
+        },
+        output({
+          kind: 'results',
+          label: text.output.title,
+          message: upgradeReportFor.waiting(liveTarget.slug),
+        }),
+        ...(report.contracts.length > 0
+          ? [
+              output({
+                kind: 'results',
+                label: text.contracts.title,
+                message: upgradeReportFor.skipped(report.contracts.length),
+              }),
+            ]
+          : []),
+      ],
+      'contract fails': [
+        unchanged,
+        ...failing.map(
+          (entry): UpgradeReportSection => ({
+            kind: 'errors',
+            label: text.fixIn(entry.contract.contractName),
+            count: entry.errors.length,
+            errors: entry.errors.map(error => ({ message: error.message })),
+          }),
+        ),
+        ...rest,
+      ],
+      'output changes': [
+        unchanged,
+        ...changed.map(
+          (entry): UpgradeReportSection => ({
+            kind: 'changes',
+            label: upgradeReportFor.changesIn(entry.contract.contractName),
+            changes: entry.changes,
+          }),
+        ),
+        ...rest,
+      ],
+      'supergraph changed': [
+        output({
+          kind: 'results',
+          label: text.output.title,
+          results: text.output.supergraphChanged,
+        }),
+        {
+          ...diff,
+          before: report.supergraphBefore ?? '',
+          after: report.supergraphAfter ?? '',
+          title: upgradeReportFor.diffTitle(version ?? '', from, to),
+        },
+      ],
+      ready: [
+        unchanged,
+        ...(others.length > 0
+          ? [output({ kind: 'results', label: text.contracts.title, results: others })]
+          : []),
+      ],
+    };
+    const results = upgradeReportFor.result;
+    const result =
+      kind === 'contract fails'
+        ? results['contract fails'](failing.length)
+        : kind === 'fails' ||
+            kind === 'nothing to compose' ||
+            kind === 'not tried' ||
+            kind === 'running'
+          ? results[kind]
+          : results.ready;
+    const on = liveTarget.composition.version.name;
+    return {
+      kind,
+      to,
+      target: liveTarget.slug,
+      head: upgradeReportFor.heads[kind]({
+        target: liveTarget.slug,
+        from,
+        to,
+        errors: found.length,
+        contracts: (kind === 'contract fails' ? failing : changed).map(
+          entry => entry.contract.contractName,
+        ),
+        due: report.to.defaultFrom ? longDateOf(report.to.defaultFrom) : undefined,
+      }),
+      sections: byKind[kind],
+      facts: upgradeReportFor.facts(
+        result,
+        liveTarget.slug,
+        version,
+        [on, on === to ? from : to],
+        report.to.build,
+        report.durationMs && kind !== 'running' ? `${report.durationMs} ms` : undefined,
+      ),
+      status:
+        kind === 'running'
+          ? text.running
+          : report.ranAt
+            ? upgradeReportFor.ran(dayLabel(report.ranAt, nectar.now), timeOf(report.ranAt))
+            : undefined,
+      stale: report.isOutOfDate && kind !== 'running',
+      empty: kind === 'nothing to compose' || kind === 'not tried',
+      news: report.to.changes,
+    };
+  })();
+
+  if (told) {
+    return (
+      <FixtureShell scope="project" {...shell} startOn={{ section: 'Composition' }}>
+        {({ toolbar }) => (
+          <PageWide
+            toolbar={toolbar}
+            head={
+              <>
+                <PageHead
+                  titleKind="statement"
+                  back={{ children: text.back, href: '#', ...backLink }}
+                  overline={upgradeReportFor.overline(told.to)}
+                  title={told.head.title}
+                  lede={told.head.lede}
+                />
+                {told.stale ? (
+                  <Banner
+                    tone="warning"
+                    lead={upgradeReportFor.outOfDate(told.target)}
+                    action={{ label: text.run, onClick: run }}
+                  >
+                    {text.outOfDate.text}
+                  </Banner>
+                ) : null}
+              </>
+            }
+            bar={
+              <UpgradeReportControls
+                targets={reported.map(target => ({ value: target.slug, label: target.slug }))}
+                target={told.target}
+                onTargetChange={target => {
+                  setPicked(target);
+                  setPhase('as drawn');
+                  setAllErrors(false);
+                }}
+                status={told.status}
+                copy={{
+                  label: text.copy,
+                  onClick: () => toasts.add({ tone: 'success', title: text.toasts.copied }),
+                }}
+                run={
+                  told.kind === 'nothing to compose' || told.stale
+                    ? undefined
+                    : { label: text.run, onClick: run, disabled: told.kind === 'running' }
+                }
+                labels={{ target: text.target }}
+              />
+            }
+            aside={
+              <>
+                <FactsBlock facts={told.facts} density="dense" labels={{ title: text.about }} />
+                <CompositionNews
+                  label={upgradeReportFor.news(told.to)}
+                  notes={told.news}
+                  link={{ children: text.news.link, href: docs }}
+                />
+              </>
+            }
+          >
+            <UpgradeReport
+              state={told.kind === 'running' ? 'running' : told.empty ? 'empty' : 'report'}
+              sections={told.sections}
+              empty={{
+                title: told.kind === 'not tried' ? upgradeReportFor.notTried : text.empty.title,
+                message:
+                  told.kind === 'not tried' ? told.head.lede : upgradeReportFor.empty(told.to),
+                docsLink: { label: text.empty.docs, href: docs },
+              }}
+              failed={text.failed}
+              onRetry={run}
+              labels={{ running: text.runningBlocks }}
+            />
+          </PageWide>
+        )}
+      </FixtureShell>
+    );
+  }
+
   return (
-    <FixtureShell scope="project" startOn={{ section: 'Composition' }}>
+    <FixtureShell scope="project" {...shell} startOn={{ section: 'Composition' }}>
       {({ toolbar }) => (
         <PageWide
           toolbar={toolbar}
@@ -296,7 +578,9 @@ export function ProjectUpgradeReport(props: Props): ReactElement {
 
 /**
  * Figma's Screen / Upgrade report, on Page / Wide: the controls in the bar, About this report and
- * New in Composition 2 in the aside. The target tabs move between reports, Run again runs for a
+ * New in Composition 2 in the aside. `from nectar` shows the reports nectar has for the project
+ * the shell is in, one per target, and Run again runs the report there. Every other `state` is one
+ * of Figma's frames on drawn data: the target tabs move between reports, Run again runs for a
  * moment, and Show more opens the rest of the errors.
  */
 export const ProjectUpgradeReportScreen = createPreview({
@@ -305,8 +589,13 @@ export const ProjectUpgradeReportScreen = createPreview({
     state: {
       type: 'select',
       options: Object.keys(scenes) as SceneName[],
-      default: 'fails',
+      default: 'from nectar',
     },
+    ...sessionControls,
   }),
-  render: values => <ProjectUpgradeReport key={values.state} state={values.state} />,
+  render: ({ state, ...session }) => (
+    <Session {...session}>
+      <ProjectUpgradeReport key={state} state={state} />
+    </Session>
+  ),
 });

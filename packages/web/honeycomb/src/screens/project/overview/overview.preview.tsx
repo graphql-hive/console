@@ -10,6 +10,7 @@ import { MarginNote } from '../../../components/layouts/margin-note/margin-note'
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageArticle } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';
+import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
   projectOverview,
   projectTargets,
@@ -20,7 +21,14 @@ import {
   projectTargetsSort,
   projectTargetsStitching,
 } from '../../../fixtures/project-overview';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { lastWeek } from '../../../fixtures/queries/format';
+import {
+  createTarget,
+  projectKindOf,
+  ProjectOverviewDocument,
+  toProjectTargets,
+} from '../../../fixtures/queries/project-overview';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Project/Overview';
 
@@ -90,6 +98,15 @@ export function Overview({
   onCreated?: (slug: string) => void;
   onOpenComposition?: () => void;
 }): ReactElement {
+  const { organization, project: projectSlug, shell } = useScreenPlace('project');
+  const asked = useAnswer(ProjectOverviewDocument, {
+    organizationSlug: organization,
+    projectSlug,
+    period: lastWeek(nectar.now),
+  });
+  const project = asked?.organizationBySlug?.projectBySlug;
+  // These states are Figma's frames of other projects. Every other state is nectar's project.
+  const drawn = state === 'many' || kinds[state] !== undefined;
   const [view, setView] = useState(startView);
   const [search, setSearch] = useState(state === 'nothing matches' ? 'prevew' : '');
   const [sort, setSort] = useState<keyof typeof sortedBy>('published');
@@ -104,12 +121,39 @@ export function Overview({
   const [refused, setRefused] = useState(formState === 'slug error');
   const [broken, setBroken] = useState(formState === 'failed');
   const [created, setCreated] = useState<ProjectTarget[]>([]);
+  // What nectar said about the slug, in place of the drawn wording.
+  const [refusal, setRefusal] = useState<string>();
 
-  const kind = kinds[state] ?? 'federation';
-  const all = [...created, ...(state === 'many' ? projectTargetsMany : rows[kind])];
+  const kind = kinds[state] ?? (project ? projectKindOf[project.type] : 'federation');
+  const all = drawn
+    ? [...created, ...(state === 'many' ? projectTargetsMany : rows[kind])]
+    : toProjectTargets(asked, nectar.now);
+  const viewOnly = state === 'view only' || (!drawn && project?.viewerCanCreateTarget === false);
+
+  const landed = (name: string) => {
+    setSending(false);
+    setOpen(false);
+    setSlug('');
+    toasts.add({
+      tone: 'success',
+      title: text.createTarget.created,
+      description: text.createTarget.createdDescription(name),
+    });
+    onCreated?.(name);
+  };
 
   const create = () => {
     const name = slug.trim();
+    if (!drawn) {
+      const why = createTarget(organization, projectSlug, name);
+      if (why) {
+        setRefusal(why);
+        setRefused(true);
+      } else {
+        landed(name);
+      }
+      return;
+    }
     if (all.some(target => target.name === name)) {
       setRefused(true);
       return;
@@ -119,20 +163,13 @@ export function Overview({
     window.setTimeout(() => {
       // The app opens the new target. Here it joins the list.
       setCreated(now => [{ ...projectTargetsNew[0]!, id: name, name }, ...now]);
-      setSending(false);
-      setOpen(false);
-      setSlug('');
-      toasts.add({
-        tone: 'success',
-        title: text.createTarget.created,
-        description: text.createTarget.createdDescription(name),
-      });
-      onCreated?.(name);
+      landed(name);
     }, 900);
   };
-  const failed = state === 'couldn’t load' && !retried;
+  // A project nectar doesn't have, as in another organization, is one that couldn't load.
+  const failed = (state === 'couldn’t load' && !retried) || (!drawn && !project);
   const loading = state === 'loading';
-  const head = text.heads[kind];
+  const head = drawn ? text.heads[kind] : { ...text.heads[kind], title: projectSlug };
   // The fixtures are in the order they were published, latest first.
   const matches = all
     .filter(target => target.name.includes(search.trim().toLowerCase()))
@@ -150,8 +187,9 @@ export function Overview({
   return (
     <FixtureShell
       scope="project"
+      {...shell}
       action={
-        state === 'view only'
+        viewOnly
           ? {
               label: text.newTarget,
               disabled: true,
@@ -170,8 +208,9 @@ export function Overview({
                     onValueChange={value => {
                       setSlug(value);
                       setRefused(false);
+                      setRefusal(undefined);
                     }}
-                    slugError={refused ? text.createTarget.taken : undefined}
+                    slugError={refused ? (refusal ?? text.createTarget.taken) : undefined}
                     error={broken ? text.createTarget.failed : undefined}
                     busy={sending}
                     valid={/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug.trim())}
@@ -249,9 +288,11 @@ export function ProjectOverview(props: Parameters<typeof Overview>[0]): ReactEle
 
 /**
  * Figma's Screen / Project overview, on Page / Article: the project's targets as a table or as
- * cards, with notes beside them. `state` picks the kind of project; search, sort, the view toggle
- * and Load more work from there. `new project` is the overview a project lands on once created.
- * Create target opens under New target; sending it adds the target to the list.
+ * cards, with notes beside them. The targets are nectar's for the project the shell is in, and
+ * Create target under New target makes one there. `many`, `monolith`, `stitching` and `new project`
+ * are Figma's frames of other projects, on drawn rows; search, sort, the view toggle and Load more
+ * work in every state. The Navigator's inventory and search are a real Monolith and a real
+ * stitched project.
  */
 export const ProjectOverviewScreen = createPreview({
   layout: 'fullscreen',
@@ -260,6 +301,11 @@ export const ProjectOverviewScreen = createPreview({
     view: { type: 'radio', options: ['list', 'grid'], default: 'list' },
     form: { type: 'radio', options: ['closed', 'open'], default: 'closed' },
     formState: { type: 'radio', options: formStates, default: 'empty' },
+    ...sessionControls,
   }),
-  render: values => <ProjectOverview key={Object.values(values).join(' ')} {...values} />,
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <ProjectOverview key={Object.values(values).join(' ')} {...values} />
+    </Session>
+  ),
 });

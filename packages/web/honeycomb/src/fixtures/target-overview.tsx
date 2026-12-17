@@ -177,3 +177,84 @@ export const targetOverview = {
 };
 
 export type TargetNote = Note;
+
+const many = (count: number, one: string, more: string) => `${count} ${count === 1 ? one : more}`;
+
+/** What the head and the notes say about a target nectar answered for. */
+export type TargetWords = {
+  version?: string;
+  since?: string;
+  publishes: number;
+  clients: number;
+  requests: string;
+  errorRate: string;
+  unused: number;
+};
+
+/** The head for a week as it went, in the wording of Figma's default head. */
+export const targetHeadFor = (words: TargetWords, usage: boolean): Head => ({
+  overline: 'Target · Last 7 days',
+  highlight: words.publishes === 0 ? 'No publishes' : many(words.publishes, 'publish', 'publishes'),
+  title: usage ? 'this week.' : 'this week. No traffic yet.',
+  lede: (
+    <>
+      Version <strong>{words.version}</strong> has been live since {words.since}.{' '}
+      {usage ? (
+        <>
+          <strong>{many(words.clients, 'client', 'clients')}</strong> sent{' '}
+          <strong>{words.requests} requests</strong> this week with a{' '}
+          <strong>{words.errorRate}</strong> error rate.{' '}
+          {words.unused > 0 ? (
+            <>
+              <strong>{many(words.unused, 'field', 'fields')}</strong>{' '}
+              {words.unused === 1 ? 'hasn’t' : 'haven’t'} been queried in 30 days, so{' '}
+              {words.unused === 1 ? 'it’s' : 'they’re'} safe to remove.
+            </>
+          ) : null}
+        </>
+      ) : (
+        'Nothing has reported operations to this target, so there are no clients or numbers to show.'
+      )}
+    </>
+  ),
+});
+
+/** The notes for a target nectar answered for: its contracts, its CDN address and its latest versions. */
+export function targetNotesFor(live: {
+  monolith: boolean;
+  contracts: readonly string[];
+  cdnUrl: string;
+  published: readonly { when: string; version: string }[];
+}): Note[] {
+  const address = live.cdnUrl.replace(/^https?:\/\//, '').replace('/artifacts/', '/\nartifacts/');
+  return [
+    whatsATarget,
+    ...(live.contracts.length > 0
+      ? [
+          {
+            ...graphs,
+            text: `This target serves ${live.contracts.length + 1} graphs from the same subgraphs.`,
+            rows: [graphs.rows![0]!, ...live.contracts.map(name => ({ name, value: 'contract' }))],
+          },
+        ]
+      : []),
+    {
+      ...connect,
+      text: live.monolith
+        ? 'Gateways and clients fetch the schema from the Hive CDN.'
+        : connect.text,
+      code: `${address}/${live.monolith ? 'sdl' : 'supergraph'}`,
+    },
+    ...(live.published.length > 0
+      ? [
+          {
+            ...recently,
+            rows: live.published.map(entry => ({
+              name: entry.when,
+              value: `${entry.version} published`,
+            })),
+          },
+        ]
+      : []),
+  ];
+}

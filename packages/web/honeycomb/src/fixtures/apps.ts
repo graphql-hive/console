@@ -102,8 +102,11 @@ export const noAppsFilters: AppsFilters = { app: '', status: [], unused: false }
 export const appsFiltered = (filters: AppsFilters): boolean =>
   filters.app !== '' || filters.status.length > 0 || filters.unused;
 
-export const appsMatching = (filters: AppsFilters): AppDeploymentRow[] =>
-  appDeployments.filter(
+export const appsMatching = (
+  filters: AppsFilters,
+  rows: readonly AppDeploymentRow[] = appDeployments,
+): AppDeploymentRow[] =>
+  rows.filter(
     row =>
       row.app.includes(filters.app.trim()) &&
       (filters.status.length === 0 || filters.status.includes(row.status)) &&
@@ -113,6 +116,10 @@ export const appsMatching = (filters: AppsFilters): AppDeploymentRow[] =>
 export const appsText = {
   name: 'Apps',
   head: '9 active app deployments. Three unused for 30 days.',
+  headFor: (active: number, unused: number) =>
+    `${active} active app ${active === 1 ? 'deployment' : 'deployments'}. ${
+      unused === 0 ? 'All used in the last 30 days.' : `${unused} unused for 30 days.`
+    }`,
   lede: 'An app deployment is one version of an app and the operations it can send. Checks know which active deployments a change would break.',
   docs: 'How app deployments work',
   block: 'Apps',
@@ -152,9 +159,17 @@ export const appsText = {
       '  --target "acme/graphql-hive/production" \\',
       '  persisted-documents.json',
     ],
+    commandFor: (target: string) => [
+      'hive app:create \\',
+      '  --name "web-app" \\',
+      '  --version "1.0.0" \\',
+      `  --target "${target}" \\`,
+      '  persisted-documents.json',
+    ],
   },
   noSchema: {
     title: 'production has no schema yet',
+    titleFor: (target: string) => `${target} has no schema yet`,
     text: 'Operations are checked against the latest schema, so publish one before creating an app deployment.',
     action: 'Publish a schema',
   },
@@ -173,6 +188,7 @@ export const appRulesText = {
   overline: 'Apps',
   title: 'Rules',
   lede: 'When an app deployment on production can be retired.',
+  ledeFor: (target: string) => `When an app deployment on ${target} can be retired.`,
   viewOnly:
     'You can see these rules but not change them. Ask someone who can modify this target’s settings.',
   rule: {

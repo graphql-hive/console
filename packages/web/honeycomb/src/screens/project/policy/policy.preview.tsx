@@ -8,18 +8,23 @@ import { ControlsRow } from '../../../components/layouts/controls-row/controls-r
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';
+import { send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
-  inheritedSeverity,
   policyPage,
   policySeverities,
   policyTableLabels,
-  projectPolicyDefaults,
   projectPolicyPage,
   projectPolicyRules,
   type PolicyValues,
 } from '../../../fixtures/policy';
 import { projectOverview } from '../../../fixtures/project-overview';
-import { FixtureShell } from '../../fixture-shell';
+import {
+  ProjectPolicyDocument,
+  toProjectPolicy,
+  toProjectPolicyInput,
+  UpdateProjectPolicyDocument,
+} from '../../../fixtures/queries/policy';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 import { policyPreviewStyles as styles } from '../../organization/policy/policy.preview.css';
 
 export const nav: NavPath = 'Screens/Project/Policy';
@@ -38,12 +43,19 @@ type State = (typeof states)[number];
 
 const text = projectPolicyPage;
 
-const startValues = (state: State): PolicyValues => ({
-  ...projectPolicyDefaults,
-  ...(state === 'overriding'
-    ? { 'no-unreachable-types.state': 'overridden', 'no-unreachable-types.severity': 'warning' }
-    : {}),
-});
+// Nectar's policy, with Figma's overriding frame: the first rule still inherited, as a warning.
+const startValues = (state: State, asked: PolicyValues): PolicyValues => {
+  const first = Object.keys(asked).find(
+    key => key.endsWith('.state') && asked[key] === 'inherited',
+  );
+  const rule = first?.slice(0, -'.state'.length);
+  return {
+    ...asked,
+    ...(state === 'overriding' && rule
+      ? { [`${rule}.state`]: 'overridden', [`${rule}.severity`]: 'warning' }
+      : {}),
+  };
+};
 
 const settings = (values: PolicyValues) =>
   JSON.stringify(Object.entries(values).filter(([key]) => !key.endsWith('.open')));
@@ -55,16 +67,31 @@ export function Policy({
   state: State;
   onOpenComposition?: () => void;
 }): ReactElement {
-  const [values, setValues] = useState(() => startValues(state));
+  const { organization, project, shell } = useScreenPlace('project');
+  const policy = toProjectPolicy(
+    useAnswer(ProjectPolicyDocument, { organizationSlug: organization, projectSlug: project }),
+  );
+  const asked = `${organization} ${project} ${settings(policy.values)}`;
+  const [values, setValues] = useState(() => startValues(state, policy.values));
   // Figma's overriding frame is one change away from what is saved.
-  const [saved, setSaved] = useState(() => settings(projectPolicyDefaults));
+  const [saved, setSaved] = useState(() => settings(policy.values));
+  const [from, setFrom] = useState(asked);
+  // Another project, a reset or a policy saved elsewhere: start again from nectar's answer.
+  if (from !== asked) {
+    setFrom(asked);
+    if (settings(policy.values) !== saved) {
+      setValues(startValues(state, policy.values));
+      setSaved(settings(policy.values));
+    }
+  }
   const [retried, setRetried] = useState(false);
   const toasts = useToast();
   const set = (key: string, value: unknown) => setValues(all => ({ ...all, [key]: value }));
-  const viewOnly = state === 'view only';
-  const locked = state === 'overrides not allowed';
+  const viewOnly = state === 'view only' || policy.viewOnly;
+  const locked = state === 'overrides not allowed' || policy.locked;
+  const inheritedSeverity = policy.severities;
 
-  const { inherited, own } = projectPolicyRules(values, set);
+  const { inherited, own } = projectPolicyRules(values, set, policy);
   const on = locked
     ? inherited
     : [
@@ -93,14 +120,14 @@ export function Policy({
       titleKind="name"
       overline={text.overline}
       title={text.title}
-      lede={text.lede}
+      lede={text.ledeFor(project)}
       loading={state === 'loading'}
     />
   );
   const notice = viewOnly ? (
     <Banner tone="info">{text.viewOnly}</Banner>
   ) : locked ? (
-    <Banner tone="info">{text.locked}</Banner>
+    <Banner tone="info">{text.lockedBy(organization)}</Banner>
   ) : state === 'legacy v1' ? (
     <Banner
       tone="warning"
@@ -111,9 +138,10 @@ export function Policy({
   ) : null;
 
   return (
-    <FixtureShell scope="project" startOn={{ section: 'Policy' }}>
+    <FixtureShell scope="project" {...shell} startOn={{ section: 'Policy' }}>
       {({ toolbar }) =>
-        state === 'loading' || (state === 'couldn’t load' && !retried) ? (
+        // A project nectar doesn't have shows as one that couldn't be loaded.
+        state === 'loading' || !policy.found || (state === 'couldn’t load' && !retried) ? (
           // Figma draws neither state for Policy: stand-ins, as on the organization's page.
           <PageWide toolbar={toolbar} head={head}>
             {state === 'loading' ? (
@@ -163,8 +191,18 @@ export function Policy({
                         size="sm"
                         disabled={!dirty}
                         onClick={() => {
-                          setSaved(settings(values));
-                          toasts.add({ tone: 'success', title: policyPage.savedToast });
+                          const refused = send(UpdateProjectPolicyDocument, {
+                            selector: { organizationSlug: organization, projectSlug: project },
+                            policy: toProjectPolicyInput(values, policy.given),
+                          });
+                          if (!refused) {
+                            setSaved(settings(values));
+                          }
+                          toasts.add(
+                            refused
+                              ? { tone: 'danger', title: refused }
+                              : { tone: 'success', title: policyPage.savedToast },
+                          );
                         }}
                       >
                         {policyPage.save}
@@ -176,7 +214,7 @@ export function Policy({
             }
           >
             <div className={styles.blocks}>
-              <Block label={text.inherited} count={inherited.length}>
+              <Block label={text.inheritedFrom(organization)} count={inherited.length}>
                 <PolicyTable {...table} columns="inherited" rules={inherited} />
               </Block>
               {locked ? null : (
@@ -217,14 +255,19 @@ export function ProjectPolicy(props: Parameters<typeof Policy>[0]): ReactElement
 }
 
 /**
- * Figma's four Screen / Project policy components as one screen, on Page / Wide. Override gives a
- * rule from the organization this project's own severity, and Save comes alive once something
- * changed.
+ * Figma's four Screen / Project policy components as one screen, on Page / Wide, with the
+ * project's policy and its organization's from nectar. Override gives a rule from the organization
+ * this project's own severity, and Save comes alive once something changed and sends the policy.
  */
 export const ProjectPolicyScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'default' },
+    ...sessionControls,
   }),
-  render: values => <ProjectPolicy key={values.state} state={values.state} />,
+  render: ({ state, ...session }) => (
+    <Session {...session}>
+      <ProjectPolicy key={state} state={state} />
+    </Session>
+  ),
 });

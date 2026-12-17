@@ -181,7 +181,8 @@ export const toTokens = (
     };
   });
 
-const periods: Record<string, TokenExpirationPeriod> = {
+/** The token form's expiry choices, as the API names them. */
+export const periods: Record<string, TokenExpirationPeriod> = {
   never: 'NEVER',
   'one-week': 'ONE_WEEK',
   'two-weeks': 'TWO_WEEKS',

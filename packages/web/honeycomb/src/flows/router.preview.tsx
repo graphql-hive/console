@@ -27,7 +27,6 @@ import { versionSceneOf, type VersionTab } from '../fixtures/history';
 import { notHereText, toastLabels } from '../fixtures/labels';
 import { sidebars, withCurrent } from '../fixtures/navigation';
 import { sessionControls, useSession, type SessionValues } from '../fixtures/nectar';
-import { projectTargets } from '../fixtures/project-overview';
 import { proposalSceneOf, proposalScenes, type ProposalTab } from '../fixtures/proposals';
 import { checkSceneOf, type CheckTab } from '../fixtures/schema-checks';
 import { targetOverview } from '../fixtures/target-overview';
@@ -645,7 +644,7 @@ function CompositionLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
   return (
     <Composition
-      state={state(at, 'production fails', 'loading', 'couldn’t load')}
+      state={state(at, 'from nectar', 'loading', 'couldn’t load')}
       check="compatible"
       test="available"
       reportLink={link(reportPath)}
@@ -695,11 +694,9 @@ function ProjectOverviewLeaf({ at }: { at: At }): ReactElement {
 function TargetOverviewLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
   const { targetId = '' } = useParams({ strict: false });
-  // A target the fixtures know has a schema. Any other was created a moment ago.
-  const known = projectTargets.some(target => target.id === targetId);
   return (
     <TargetOverview
-      state={state(at, known ? 'default' : 'no schema', 'loading', 'couldn’t load')}
+      state={failedOrLoading(at)}
       target={targetId}
       linkTo={label =>
         label === targetOverview.history.link
@@ -1496,7 +1493,7 @@ const projectTree = projectRoute.addChildren([
   projectLeaf('/composition', CompositionLeaf),
   // The report has no loading or couldn't-load state of its own: it opens on a report.
   projectLeaf('/composition/upgrade-report', () => (
-    <Report state="fails" backLink={link(compositionPath)} />
+    <Report state="from nectar" backLink={link(compositionPath)} />
   )),
   projectLeaf('/policy', ProjectPolicyLeaf),
   projectLeaf('/access-tokens', ProjectTokensLeaf),

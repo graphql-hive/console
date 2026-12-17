@@ -1,9 +1,8 @@
 import type { GitHubChecksBlockLabels } from '../components/blocks/settings/github-checks-block';
-import { settingsOrganization as org } from './settings';
+import { settingsOrganization } from './settings';
 
-const project = 'graphql-hive';
-
-export const githubChecks = {
+/** The GitHub checks block's wording for a project of an organization. */
+export const githubChecksFor = (project: string, org: string) => ({
   names: {
     now: `${org} > schema:check > production`,
     after: `${org} > schema:check > ${project} > production`,
@@ -24,10 +23,12 @@ export const githubChecks = {
     onDescription:
       'The project name is part of this project’s check names on GitHub. This can’t be switched back.',
   } satisfies GitHubChecksBlockLabels,
-};
+});
 
-/** The wording of Figma's Project settings page and its dialogs. */
-export const projectSettings = {
+export const githubChecks = githubChecksFor('graphql-hive', settingsOrganization);
+
+/** The wording of the Project settings page and its dialogs, for a project with so many targets. */
+export const projectSettingsFor = (project: string, org: string, targets = 3) => ({
   project,
   overline: 'Project',
   title: 'Settings',
@@ -49,7 +50,7 @@ export const projectSettings = {
     description: `Deletes every target in ${project}, with its schema versions and usage data. This can’t be undone.`,
     noPermission: `Deletes every target in ${project}, with its schema versions and usage data. Deleting it needs the Delete project permission.`,
     title: `Delete ${project}?`,
-    body: 'This deletes 3 targets, with every schema version and all usage data. Tokens for this project stop working at once. It can’t be undone.',
+    body: `This deletes ${targets} ${targets === 1 ? 'target' : 'targets'}, with every schema version and all usage data. Tokens for this project stop working at once. It can’t be undone.`,
     confirm: `Type ${project} to confirm`,
     submit: 'Delete project',
     done: `${project} deleted`,
@@ -59,4 +60,7 @@ export const projectSettings = {
     lede: 'It may have been deleted, or the link may be for another organization.',
     action: 'All projects',
   },
-};
+});
+
+/** The wording of Figma's Project settings page and its dialogs. */
+export const projectSettings = projectSettingsFor('graphql-hive', settingsOrganization);

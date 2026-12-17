@@ -13,17 +13,19 @@ import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import {
-  appDeploymentPage,
+  appDeploymentPageFor,
   appDeploymentText,
   appOperationLine,
-  appOperations,
   appOperationsMatching,
   noAppOperationsFilters,
   type AppOperation,
   type AppOperationsFilters,
 } from '../../../fixtures/app-deployment';
+import type { AppDeploymentRow } from '../../../fixtures/apps';
 import { clearLabel, filterRowLabels } from '../../../fixtures/labels';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { Session, sessionControls } from '../../../fixtures/nectar';
+import { useAppDeployment, useAppDeployments } from '../../../fixtures/queries/apps';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Apps/Deployment';
 
@@ -61,16 +63,16 @@ type Props = {
 
 const text = appDeploymentText;
 const step = 10;
-const shell = { scope: 'target', startOn: { section: 'Apps', page: 'Apps' } } as const;
 
-// The deployment each of Figma's frames draws.
-const drawn: Partial<Record<Props['state'], [app: string, version: string]>> = {
-  pending: ['admin', '1.5.0'],
-  'no operations': ['admin', '1.5.0'],
-  retired: ['web-app', '4.10.0'],
-  'never used': ['checkout-widget', '0.9.0'],
-  unused: ['android', '2.6.0'],
+// The kind of deployment each of Figma's frames draws: the newest of that kind the target has.
+const drawn: Partial<Record<Props['state'], (row: AppDeploymentRow) => boolean>> = {
+  pending: row => row.status === 'pending',
+  'no operations': row => row.status === 'pending',
+  retired: row => row.status === 'retired',
+  'never used': row => row.status === 'active' && row.lastUsed === 'Never',
+  unused: row => row.status === 'active' && row.unused && row.lastUsed !== 'Never',
 };
+const inUse = (row: AppDeploymentRow) => row.status === 'active' && !row.unused;
 
 const startFilters = (state: Props['state']): AppOperationsFilters =>
   state === 'opened from a check'
@@ -122,16 +124,36 @@ export function AppDeployment({
   const [formOpen, setFormOpen] = useState(form === 'open');
   const [copied, markCopied] = useCopied(1500);
   const [shown, setShown] = useState(step);
-  const [open, setOpen] = useState(state === 'operation open' ? '6b1f3c09ad77' : undefined);
+  const { organization, project, target, shell: place } = useScreenPlace('target');
+  const selector = { organizationSlug: organization, projectSlug: project, targetSlug: target };
+  const shell = {
+    scope: 'target',
+    ...place,
+    startOn: { section: 'Apps', page: 'Apps' },
+  } as const;
+  const listed = useAppDeployments(selector).rows;
+  const scene = listed.find(drawn[state] ?? inUse) ?? listed[0];
+  const asked = useAppDeployment(
+    selector,
+    app ?? scene?.app ?? '',
+    version ?? scene?.version ?? '',
+    filters.field,
+  );
+  const [opened, setOpened] = useState<string>();
+  // Figma opens a mutation's row.
+  const open =
+    opened ??
+    (state === 'operation open'
+      ? (asked?.operations.find(operation => operation.kind === 'M') ?? asked?.operations[0])?.hash
+      : undefined);
   const [retried, setRetried] = useState(false);
   const set = (next: Partial<AppOperationsFilters>) => {
     change({ ...filters, ...next });
     setShown(step);
   };
 
-  const [drawnApp, drawnVersion] = drawn[state] ?? ['web-app', '4.12.0'];
   const page =
-    state === 'not found' ? undefined : appDeploymentPage(app ?? drawnApp, version ?? drawnVersion);
+    state === 'not found' || !asked ? undefined : appDeploymentPageFor(asked.row, asked.times);
   const back = { children: text.back, href: '#', ...backLink };
 
   if (!page) {
@@ -177,14 +199,16 @@ export function AppDeployment({
   }
 
   const empty = state === 'no operations';
-  const all = empty ? [] : appOperations(row.operations);
   const filtered = filters.field !== '' || filters.operation !== '';
-  const rows = appOperationsMatching(all, filters);
+  // Nectar has already kept only the operations that read the field.
+  const rows = empty
+    ? []
+    : appOperationsMatching(asked?.operations ?? [], { ...filters, field: '' });
   const more = Math.min(step, rows.length - shown);
 
   const verb =
     row.status === 'pending' ? 'publish' : row.status === 'active' ? 'retire' : undefined;
-  const lines = verb ? text[verb].lines(row) : [];
+  const lines = verb ? text[verb].lines(row, `${organization}/${project}/${target}`) : [];
   const action =
     verb && !loading
       ? {
@@ -256,7 +280,7 @@ export function AppDeployment({
                 empty
                   ? text.noOperations.title(name)
                   : byField
-                    ? text.fromCheck.title(rows.length, all.length, name, filters.field)
+                    ? text.fromCheck.title(rows.length, row.operations, name, filters.field)
                     : page.title
               }
               lede={empty ? text.noOperations.lede : byField ? text.fromCheck.lede : page.lede}
@@ -319,9 +343,7 @@ export function AppDeployment({
               columns={columns}
               rows={rows.slice(0, shown)}
               rowKey={operation => operation.hash}
-              onRowToggle={operation =>
-                setOpen(open === operation.hash ? undefined : operation.hash)
-              }
+              onRowToggle={operation => setOpened(open === operation.hash ? '' : operation.hash)}
               rowDetail={operation =>
                 open === operation.hash ? (
                   <AppOperationDetail
@@ -366,16 +388,22 @@ export function AppDeployment({
 }
 
 /**
- * Figma's Screen / App deployment, on Page / Wide with the 301 aside: one version of an app and
- * the operations it can send, beside what it is and whether the app rules would let it be retired.
- * A row opens its document. Retire, or Publish on a pending deployment, opens the CLI command
- * under the action; a retired deployment has neither.
+ * Figma's Screen / App deployment, on Page / Wide with the 301 aside: one of nectar's deployments
+ * and the operations it can send, beside what it is and whether the target's app rules would let
+ * it be retired now. Each state opens the newest deployment of its kind. A row opens its document.
+ * Retire, or Publish on a pending deployment, opens the CLI command under the action; a retired
+ * deployment has neither.
  */
 export const AppDeploymentScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'select', options: states, default: 'default' },
     form: { type: 'radio', options: forms, default: 'closed' },
+    ...sessionControls,
   }),
-  render: values => <AppDeployment key={`${values.state}-${values.form}`} {...values} />,
+  render: ({ state, form, ...session }) => (
+    <Session {...session}>
+      <AppDeployment key={`${state}-${form}`} state={state} form={form} />
+    </Session>
+  ),
 });

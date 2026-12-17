@@ -1,7 +1,5 @@
 import type { RegistryToken } from '../components/blocks/settings/registry-tokens-block';
 
-const target = 'production';
-
 export const registryTokens: RegistryToken[] = [
   { id: 'ci', name: 'ci', token: '8f3a••••', access: 'Read and write', lastUsed: '2 hours ago' },
   {
@@ -13,8 +11,8 @@ export const registryTokens: RegistryToken[] = [
   },
 ];
 
-/** The wording of Figma's Target settings page and its dialogs. */
-export const targetSettings = {
+/** The wording of the Target settings page and its dialogs, for a target. */
+export const targetSettingsFor = (target: string) => ({
   target,
   overline: 'Target',
   title: 'Settings',
@@ -59,4 +57,7 @@ export const targetSettings = {
     title: 'This target can’t be found.',
     lede: 'It may have been deleted, or the link may be for another project.',
   },
-};
+});
+
+/** The wording of Figma's Target settings page and its dialogs. */
+export const targetSettings = targetSettingsFor('production');

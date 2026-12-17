@@ -324,3 +324,97 @@ export const upgradeReport = {
   runningBlocks: ['What to fix', 'Output changes'] as const,
   toasts: { copied: 'Subgraphs JSON copied' },
 };
+
+const count = (items: number, one: string, more: string) => `${items} ${items === 1 ? one : more}`;
+
+/** What a report nectar answered with is about, for the wording below. */
+export type ReportWords = {
+  target: string;
+  from: string;
+  to: string;
+  errors: number;
+  /** The contracts that changed or fail, by name. */
+  contracts: readonly string[];
+  /** The day targets move to the new version: "15 Jan 2027". */
+  due?: string;
+};
+
+const by = (due: string | undefined) => (due ? ` before ${due}, when it moves` : '');
+
+/** The heads and the wording around a report nectar answered with, after Figma's for each result. */
+export const upgradeReportFor = {
+  overline: (to: string) => `${to} report`,
+  news: (to: string) => `New in ${to}`,
+  ran: (day: string, time: string) => `Ran ${day.toLowerCase()} ${time}`,
+  outOfDate: (target: string) => `${target} was published after this report ran.`,
+  diffTitle: (version: string, from: string, to: string) => `${version} on ${from} → ${to}`,
+  waiting: (target: string) =>
+    `The supergraph and the API schema can be compared once ${target} composes.`,
+  skipped: (contracts: number) =>
+    `${count(contracts, 'contract was', 'contracts were')} skipped, because the default graph doesn’t compose.`,
+  changesIn: (contract: string) => `${contract} changes`,
+  empty: (to: string) => `${to} has nothing to compose on this target yet.`,
+  notTried: 'Not tried yet',
+  result: {
+    fails: { label: 'Fails', tone: 'danger' },
+    ready: { label: 'Ready', tone: 'success' },
+    'contract fails': (contracts: number) => ({
+      label: `${count(contracts, 'contract fails', 'contracts fail')}`,
+      tone: 'danger' as const,
+    }),
+    'nothing to compose': { label: 'No schema yet', tone: 'neutral' },
+    'not tried': { label: 'Not tried', tone: 'neutral' },
+    running: { label: 'Running', tone: 'neutral' },
+  } as const,
+  heads: {
+    fails: ({ target, to, errors, due }: ReportWords) => ({
+      title: `${target} doesn’t compose on ${to}.`,
+      lede: `${count(errors, 'error', 'errors')} to fix${by(due)}.`,
+    }),
+    'output changes': ({ target, from, to, contracts }: ReportWords) => ({
+      title: `${target} composes on ${to}, and ${count(contracts.length, 'contract', 'contracts')} changed.`,
+      lede: `${contracts.join(', ')} differs from ${from}. Review the changes before you move.`,
+    }),
+    ready: ({ target, from, to }: ReportWords) => ({
+      title: `${target} composes on ${to}, and nothing changed.`,
+      lede: `Clients and the gateway see the same schema as on ${from}.`,
+    }),
+    'supergraph changed': ({ target, to }: ReportWords) => ({
+      title: `${target} composes on ${to}, but its supergraph is different.`,
+      lede: 'Clients see the same schema. Review how the gateway could be affected before you move.',
+    }),
+    'contract fails': ({ target, to, contracts, due }: ReportWords) => ({
+      title: `${target} composes on ${to}, but ${count(contracts.length, 'contract doesn’t', 'contracts don’t')}.`,
+      lede: `${contracts.join(', ')} ${contracts.length === 1 ? 'keeps its' : 'keep their'} last supergraph${due ? ` from ${due}` : ''}, and checks on ${target} fail until it’s fixed.`,
+    }),
+    'nothing to compose': ({ target }: ReportWords) => ({
+      title: `${target} has no schema to compose.`,
+      lede: `Publish a schema to ${target}, and the report runs on it.`,
+    }),
+    'not tried': ({ target, to }: ReportWords) => ({
+      title: `${target} hasn’t been tried on ${to}.`,
+      lede: 'Run the report to see whether it composes and what would change.',
+    }),
+    running: ({ target, to }: ReportWords) => ({
+      title: `Composing ${target} on ${to}.`,
+      lede: upgradeReportHeads.running.lede,
+    }),
+  },
+  /** About this report, as Figma lists it. */
+  facts: (
+    result: { label: string; tone: Tone },
+    target: string,
+    version: string | undefined,
+    versions: readonly [string, string],
+    build: string,
+    took?: string,
+  ): FactEntry[] => [
+    { label: 'Result', value: result.label, kind: 'status', tone: result.tone },
+    { label: 'Target', value: target },
+    { label: 'Version', value: version ?? 'None', kind: version ? 'code' : 'text' },
+    { label: 'Now', value: versions[0] },
+    { label: 'Compared with', value: versions[1] },
+    { label: 'Build', value: build, kind: 'code' },
+    ...(took ? [{ label: 'Took', value: took, kind: 'code' } as const] : []),
+  ],
+};

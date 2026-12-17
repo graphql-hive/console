@@ -20,7 +20,9 @@ import {
   type AppsFilters,
 } from '../../../fixtures/apps';
 import { clearLabel, filterRowLabels, tableBlockLabels } from '../../../fixtures/labels';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { Session, sessionControls } from '../../../fixtures/nectar';
+import { useAppDeployments } from '../../../fixtures/queries/apps';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Apps/Apps';
 
@@ -90,7 +92,7 @@ const columns: TableColumn<AppDeploymentRow>[] = [
   },
 ];
 
-// Figma's filtered frames: the three unused deployments, and an app name no active one has.
+// Figma's filtered frames: the unused deployments, and an app name no active one has.
 const startFilters = (state: Props['state']): AppsFilters =>
   state === 'not used'
     ? { ...noAppsFilters, unused: true }
@@ -105,6 +107,12 @@ export function Apps({
   deploymentLink,
   onPublishSchema,
 }: Props): ReactElement {
+  const { organization, project, target, shell: place } = useScreenPlace('target');
+  const asked = useAppDeployments({
+    organizationSlug: organization,
+    projectSlug: project,
+    targetSlug: target,
+  });
   const [own, setOwn] = useState(() => startFilters(state));
   const filters = onFiltersChange ? (given ?? noAppsFilters) : own;
   const change = onFiltersChange ?? setOwn;
@@ -117,10 +125,37 @@ export function Apps({
     setShown(step);
   };
 
-  const shell = { scope: 'target', startOn: { section: 'Apps', page: 'Apps' } } as const;
+  const shell = {
+    scope: 'target',
+    ...place,
+    startOn: { section: 'Apps', page: 'Apps' },
+  } as const;
+  const found = asked.target !== undefined;
+  const settled = state === 'default' && found;
 
-  if (state === 'none yet') {
-    const command = text.empty.command.join('\n');
+  if (state === 'no schema yet' || (settled && !asked.target?.latestSchemaVersion)) {
+    return (
+      <FixtureShell {...shell}>
+        {({ toolbar }) => (
+          <PageWide toolbar={toolbar}>
+            <EmptyState
+              size="page"
+              title={text.noSchema.titleFor(target)}
+              secondaryAction={{
+                label: text.noSchema.action,
+                onClick: onPublishSchema ?? (() => undefined),
+              }}
+            >
+              {text.noSchema.text}
+            </EmptyState>
+          </PageWide>
+        )}
+      </FixtureShell>
+    );
+  }
+  if (state === 'none yet' || (settled && asked.rows.length === 0)) {
+    const lines = text.empty.commandFor(`${organization}/${project}/${target}`);
+    const command = lines.join('\n');
     return (
       <FixtureShell {...shell}>
         {({ toolbar }) => (
@@ -133,7 +168,7 @@ export function Apps({
               setUp={
                 <CodeBlock
                   fileName={text.empty.fileName}
-                  lines={text.empty.command}
+                  lines={lines}
                   copy={{
                     label: copied ? text.empty.copied : text.empty.copy,
                     onClick: () => {
@@ -151,30 +186,12 @@ export function Apps({
       </FixtureShell>
     );
   }
-  if (state === 'no schema yet') {
-    return (
-      <FixtureShell {...shell}>
-        {({ toolbar }) => (
-          <PageWide toolbar={toolbar}>
-            <EmptyState
-              size="page"
-              title={text.noSchema.title}
-              secondaryAction={{
-                label: text.noSchema.action,
-                onClick: onPublishSchema ?? (() => undefined),
-              }}
-            >
-              {text.noSchema.text}
-            </EmptyState>
-          </PageWide>
-        )}
-      </FixtureShell>
-    );
-  }
 
   const loading = state === 'loading';
-  const failed = state === 'couldn’t load' && !retried;
-  const rows = appsMatching(filters);
+  // A target nectar doesn't have shows as one that couldn't be loaded.
+  const failed = (state === 'couldn’t load' && !retried) || (!found && !loading);
+  const rows = appsMatching(filters, asked.rows);
+  const active = asked.rows.filter(row => row.status === 'active');
   const more = Math.min(step, rows.length - shown);
   const onlyActive = filters.status.length === 1 && filters.status[0] === 'active';
 
@@ -249,7 +266,7 @@ export function Apps({
               <PageHead titleKind="name" title={text.name} lede={text.couldntLoad} />
             ) : (
               <PageHead
-                title={text.head}
+                title={text.headFor(active.length, active.filter(row => row.unused).length)}
                 lede={text.lede}
                 docsLink={{ href: '#', children: text.docs }}
                 loading={loading}
@@ -326,15 +343,20 @@ export function Apps({
 }
 
 /**
- * Figma's Screen / Apps, on Page / Wide: every app deployment on a target, newest first. App,
- * Status and Not used narrow the table, and a row opens its deployment. A target with no
- * deployments shows the CLI command that creates one, and a target with no schema says to publish
- * one first.
+ * Figma's Screen / Apps, on Page / Wide: every app deployment nectar has on the target, newest
+ * first. App, Status and Not used narrow the table, and a row opens its deployment. A target with
+ * no deployments shows the CLI command that creates one, and a target with no schema says to
+ * publish one first: storefront-api's other targets show the first, the Navigator gets there.
  */
 export const AppsScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'select', options: states, default: 'default' },
+    ...sessionControls,
   }),
-  render: values => <Apps key={values.state} {...values} />,
+  render: ({ state, ...session }) => (
+    <Session {...session}>
+      <Apps key={state} state={state} />
+    </Session>
+  ),
 });

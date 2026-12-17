@@ -1,5 +1,9 @@
 import { graphql } from '../__generated__';
-import type { OrganizationPolicyQuery, SchemaPolicyInput } from '../__generated__/graphql';
+import type {
+  OrganizationPolicyQuery,
+  ProjectPolicyQuery,
+  SchemaPolicyInput,
+} from '../__generated__/graphql';
 import { policyDefaults, type PolicyValues } from '../policy';
 
 /** An organization's schema policy, every rule there is, and whether the viewer may change it. */
@@ -128,4 +132,142 @@ export const toPolicyInput = (values: PolicyValues): SchemaPolicyInput => ({
       severity: values[`${id}.severity`] === 'error' ? 'ERROR' : 'WARNING',
       configuration: options[id]?.write(values) ?? null,
     })),
+});
+
+/** A project's own rules and its organization's, every rule there is, and what the viewer may do. */
+export const ProjectPolicyDocument = graphql(`
+  query ProjectPolicy($organizationSlug: String!, $projectSlug: String!) {
+    schemaPolicyRules {
+      id
+      description
+    }
+    organizationBySlug(organizationSlug: $organizationSlug) {
+      id
+      slug
+      projectBySlug(projectSlug: $projectSlug) {
+        id
+        slug
+        viewerCanModifySchemaPolicy
+        schemaPolicy {
+          id
+          rules {
+            severity
+            configuration
+            rule {
+              id
+            }
+          }
+        }
+        parentSchemaPolicy {
+          id
+          allowOverrides
+          rules {
+            severity
+            configuration
+            rule {
+              id
+            }
+          }
+        }
+      }
+    }
+  }
+`);
+
+export const UpdateProjectPolicyDocument = graphql(`
+  mutation UpdateProjectPolicy($selector: ProjectSelectorInput!, $policy: SchemaPolicyInput!) {
+    updateSchemaPolicyForProject(selector: $selector, policy: $policy) {
+      error {
+        message
+      }
+    }
+  }
+`);
+
+const level = (severity: string) =>
+  severity === 'ERROR' ? ('error' as const) : ('warning' as const);
+
+/**
+ * A project's policy as its page holds it. The organization's rules are inherited until the
+ * project has the same rule itself, which overrides it; every other rule is the project's own.
+ */
+export function toProjectPolicy(data: ProjectPolicyQuery | undefined) {
+  const project = data?.organizationBySlug?.projectBySlug;
+  const parent = (project?.parentSchemaPolicy?.rules ?? []).filter(one => one.severity !== 'OFF');
+  const mine = project?.schemaPolicy?.rules ?? [];
+  const described = new Map((data?.schemaPolicyRules ?? []).map(rule => [rule.id, rule]));
+  const inherited = parent.map(one => ({
+    name: one.rule.id,
+    description: described.get(one.rule.id)?.description ?? '',
+    severity: level(one.severity),
+  }));
+  const own = (data?.schemaPolicyRules ?? [])
+    .filter(rule => !parent.some(one => one.rule.id === rule.id))
+    .map(rule => ({ name: rule.id, description: rule.description }));
+  const values: PolicyValues = { ...policyDefaults };
+  for (const key of Object.keys(values)) {
+    if (key.endsWith('.state')) {
+      values[key] = 'off';
+    } else if (key.endsWith('.open')) {
+      values[key] = false;
+    }
+  }
+  // What the organization gave a rule it set, which an override keeps unless the page draws it.
+  const given: Record<string, unknown> = {};
+  for (const { rule, severity, configuration } of parent) {
+    values[`${rule.id}.state`] = 'inherited';
+    values[`${rule.id}.severity`] = level(severity);
+    given[rule.id] = configuration ?? null;
+  }
+  for (const { rule, severity, configuration } of mine) {
+    const overrides = parent.some(one => one.rule.id === rule.id);
+    values[`${rule.id}.state`] = overrides ? 'overridden' : severity === 'OFF' ? 'off' : 'on';
+    values[`${rule.id}.severity`] = severity === 'OFF' ? 'off' : level(severity);
+    if (overrides) {
+      given[rule.id] = configuration ?? given[rule.id];
+    } else if (configuration && options[rule.id]) {
+      Object.assign(values, options[rule.id]!.read(rule.id, configuration as Options));
+    }
+  }
+  return {
+    found: project != null,
+    organization: data?.organizationBySlug?.slug ?? '',
+    values,
+    inherited,
+    own,
+    given,
+    severities: Object.fromEntries(inherited.map(rule => [rule.name, rule.severity])),
+    locked: project?.parentSchemaPolicy?.allowOverrides === false,
+    viewOnly: project?.viewerCanModifySchemaPolicy === false,
+  };
+}
+
+/** The project's overrides and its own rules that are on, as the API takes a policy. */
+export const toProjectPolicyInput = (
+  values: PolicyValues,
+  given: Record<string, unknown>,
+): SchemaPolicyInput => ({
+  rules: Object.keys(values)
+    .filter(key => key.endsWith('.state'))
+    .map(key => key.slice(0, -'.state'.length))
+    .flatMap(id => {
+      const state = values[`${id}.state`];
+      const severity = values[`${id}.severity`];
+      if (state !== 'overridden' && (state !== 'on' || severity === 'off')) {
+        return [];
+      }
+      return [
+        {
+          ruleId: id,
+          severity:
+            severity === 'error'
+              ? ('ERROR' as const)
+              : severity === 'off'
+                ? ('OFF' as const)
+                : ('WARNING' as const),
+          configuration:
+            state === 'overridden' ? (given[id] ?? null) : (options[id]?.write(values) ?? null),
+        },
+      ];
+    }),
 });

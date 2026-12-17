@@ -35,7 +35,15 @@ import {
   type CompositionTargetSeed,
 } from '../../../fixtures/composition';
 import { filterRowLabels, toastLabels } from '../../../fixtures/labels';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import {
+  ProjectCompositionDocument,
+  RunUpgradeReportDocument,
+  SetProjectCompositionVersionDocument,
+  SetTargetCompositionVersionDocument,
+  toCompositionTargets,
+} from '../../../fixtures/queries/composition';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Project/Composition';
 
@@ -57,6 +65,8 @@ type Scene = {
 const next = { version: 'next', local: 'split', notes: 'next version' } as const;
 
 const scenes = {
+  // What nectar answers for the project the shell is in. Every other state is one of Figma's frames.
+  'from nectar': {},
   'up to date': { targets: 'up to date' },
   'production fails': { ...next, targets: 'fails', banner: 'fails' },
   'errors open': { ...next, targets: 'fails', banner: 'fails', open: 'production' },
@@ -126,21 +136,67 @@ export function Composition({
   onOpenHistory?: () => void;
   onOpenOverview?: () => void;
 }): ReactElement {
-  const scene: Scene = scenes[state];
+  const { organization, project: projectSlug, shell } = useScreenPlace('project');
+  const asked = useAnswer(ProjectCompositionDocument, {
+    organizationSlug: organization,
+    projectSlug,
+  });
+  const live = state === 'from nectar';
+  const project = live ? asked?.organizationBySlug?.projectBySlug : undefined;
+  const offered = asked?.compositionVersions ?? [];
+  const next = project?.nextCompositionVersion ?? undefined;
+  const liveTargets = toCompositionTargets(
+    project,
+    compositionPage.setting.projectDefault,
+    nectar.now,
+  );
+  const waiting = liveTargets.filter(target => next && target.composesOn !== next.name);
+  const scene: Scene = live
+    ? {
+        method: project?.externalSchemaComposition
+          ? 'external'
+          : project?.isNativeFederationEnabled === false
+            ? 'legacy'
+            : 'native',
+        version: next ? 'next' : 'current',
+        notes: next ? 'next version' : 'quiet',
+        viewOnly: project?.viewerCanModifySettings === false,
+      }
+    : scenes[state];
+  // The drawn banners name production and Figma's dates, whichever target they are shown for.
+  const liveBanner: BannerName | undefined = waiting.some(target => target.errors)
+    ? 'fails'
+    : waiting.some(target => target.status.tone === 'warning')
+      ? 'contract fails'
+      : waiting.length > 0 && waiting.every(target => target.status.label === 'Ready')
+        ? 'ready'
+        : undefined;
   const toasts = useToast();
+  const reference = (targetSlug: string) => ({
+    bySelector: { organizationSlug: organization, projectSlug, targetSlug },
+  });
+  // Says what happened: the toast when it went through, or why nectar refused it.
+  const said = (refused: string | undefined, title: string) =>
+    toasts.add(refused ? { tone: 'danger', title: refused } : { tone: 'success', title });
   const [retried, setRetried] = useState(false);
   const [inUse, setInUse] = useState<CompositionMethodName>(scene.method ?? 'native');
   const [viewing, setViewing] = useState(inUse);
-  const [seeds, setSeeds] = useState<readonly CompositionTargetSeed[]>(
+  const [drawnSeeds, setDrawnSeeds] = useState<readonly CompositionTargetSeed[]>(
     scene.targets ? compositionTargets[scene.targets] : [],
   );
-  const [banner, setBanner] = useState(scene.banner);
+  const seeds: readonly CompositionTargetSeed[] = live ? liveTargets : drawnSeeds;
+  const [drawnBanner, setDrawnBanner] = useState(scene.banner);
+  const banner = live ? liveBanner : drawnBanner;
   const [openId, setOpenId] = useState(scene.open);
   const [movingId, setMovingId] = useState(scene.moving);
   const [asking, setAsking] = useState<Asking>();
-  const [projectDefault, setProjectDefault] = useState<string>(
+  const [drawnDefault, setDrawnDefault] = useState<string>(
     compositionVersions[scene.version ?? 'current'].name,
   );
+  const projectDefault = project?.compositionVersion?.name ?? drawnDefault;
+  const versionOptions = live
+    ? offered.map(version => ({ value: version.name, label: version.name, build: version.build }))
+    : compositionVersions.options;
   const [endpoint, setEndpoint] = useState<string>(
     scene.method === 'external' ? method.endpoint.value : '',
   );
@@ -160,21 +216,41 @@ export function Composition({
     return () => clearTimeout(timer);
   }, [testing]);
 
-  const failed = state === 'couldn’t load' && !retried;
+  // A project nectar doesn't have, as in another organization, is one that couldn't load.
+  const failed = (state === 'couldn’t load' && !retried) || (live && !project);
   const loading = state === 'loading';
   const nextVersion = scene.version === 'next';
   const viewOnly = !!scene.viewOnly;
-  const versionName = compositionVersions.options[1].value;
+  const versionName = live
+    ? (next?.name ?? offered.at(-1)?.name ?? '')
+    : compositionVersions.options[1].value;
+  const idOf = (name: string) => offered.find(version => version.name === name)?.id;
   const report = { ...reportLink, onClick: onOpenReport };
 
   const move = (id: string) => {
     setAsking(undefined);
+    if (live) {
+      const refused = send(SetTargetCompositionVersionDocument, {
+        input: { target: reference(id), versionId: idOf(versionName) },
+      });
+      if (refused) {
+        toasts.add({ tone: 'danger', title: refused });
+      } else {
+        toasts.add({
+          tone: 'success',
+          title: text.toasts.moved(id),
+          description: text.toasts.movedDescription,
+          action: { label: text.toasts.movedAction, onClick: () => onOpenHistory?.() },
+        });
+      }
+      return;
+    }
     setMovingId(id);
-    setBanner(now => (now === 'ready' || now === 'couldn’t move' ? 'moving' : now));
+    setDrawnBanner(now => (now === 'ready' || now === 'couldn’t move' ? 'moving' : now));
     setTimeout(() => {
       setMovingId(undefined);
-      setBanner(seeds.find(seed => seed.id === id)?.errors ? 'moved and failing' : undefined);
-      setSeeds(now =>
+      setDrawnBanner(seeds.find(seed => seed.id === id)?.errors ? 'moved and failing' : undefined);
+      setDrawnSeeds(now =>
         now.map(seed =>
           seed.id === id
             ? { ...seed, composesOn: versionName, setting: versionName, untried: false }
@@ -198,7 +274,19 @@ export function Composition({
       setAsking({ kind: 'move', id: seed.id });
       return;
     }
-    setSeeds(now => now.map(entry => (entry.id === seed.id ? { ...entry, setting } : entry)));
+    if (live) {
+      said(
+        send(SetTargetCompositionVersionDocument, {
+          input: {
+            target: reference(seed.id),
+            versionId: setting === text.setting.projectDefault ? null : idOf(setting),
+          },
+        }),
+        text.toasts.settingChanged(seed.name, setting),
+      );
+      return;
+    }
+    setDrawnSeeds(now => now.map(entry => (entry.id === seed.id ? { ...entry, setting } : entry)));
     toasts.add({ tone: 'success', title: text.toasts.settingChanged(seed.name, setting) });
   };
 
@@ -208,7 +296,7 @@ export function Composition({
         ? [{ value: text.setting.projectDefault }, { value: 'Legacy v1' }]
         : [
             { value: text.setting.projectDefault },
-            ...compositionVersions.options.map(option => ({
+            ...versionOptions.map(option => ({
               value: option.value,
               subtitle:
                 nextVersion && option.value === versionName
@@ -248,14 +336,24 @@ export function Composition({
       seed.untried && !viewOnly
         ? {
             label: text.tryNext,
-            onClick: () =>
-              setSeeds(now =>
+            onClick: () => {
+              if (live) {
+                const refused = send(RunUpgradeReportDocument, {
+                  input: { target: reference(seed.id) },
+                });
+                if (refused) {
+                  toasts.add({ tone: 'danger', title: refused });
+                }
+                return;
+              }
+              setDrawnSeeds(now =>
                 now.map(entry =>
                   entry.id === seed.id
                     ? { ...entry, untried: false, status: { tone: 'success', label: 'Ready' } }
                     : entry,
                 ),
-              ),
+              );
+            },
           }
         : undefined,
   }));
@@ -263,7 +361,7 @@ export function Composition({
   const use = (name: CompositionMethodName) => {
     setAsking(undefined);
     setInUse(name);
-    setBanner(undefined);
+    setDrawnBanner(undefined);
     toasts.add({ tone: 'success', title: text.toasts.methodChanged(method.names[name]) });
   };
 
@@ -380,7 +478,7 @@ export function Composition({
           } else if (shownBanner.action === 'report') {
             onOpenReport?.();
           } else if (shownBanner.action === 'move') {
-            setAsking({ kind: 'move', id: 'production' });
+            setAsking({ kind: 'move', id: waiting[0]?.id ?? 'production' });
           } else {
             move('production');
           }
@@ -388,12 +486,33 @@ export function Composition({
       }
     : undefined;
 
-  const asked = asking?.kind === 'move' ? seeds.find(seed => seed.id === asking.id) : undefined;
+  const moved = asking?.kind === 'move' ? seeds.find(seed => seed.id === asking.id) : undefined;
+  // Which CLI composes like which targets: the newest version came with a CLI release.
+  const liveLocalRows = offered
+    .filter(version => version.name === versionName || version.name === projectDefault)
+    .reverse()
+    .map(version => {
+      const cli = offered.find(one => one.cliVersion)?.cliVersion ?? '';
+      const on = liveTargets.filter(target => target.composesOn === version.name);
+      return {
+        cli: version.cliVersion
+          ? `${version.cliVersion} and later`
+          : `${cli.replace(/\d+$/, patch => String(Number(patch) - 1))} and earlier`,
+        composesOn: version.name,
+        sameAs:
+          on.length === 0
+            ? 'none'
+            : on.length === liveTargets.length
+              ? 'all targets'
+              : on.map(target => target.name).join(', '),
+      };
+    });
   const notes = compositionNotes[scene.notes ?? 'quiet'];
 
-  if (state === 'not federation') {
+  // Hive's versions are for a Federation project it composes, so a Monolith such as inventory.
+  if (state === 'not federation' || (live && project && !project.compositionVersion)) {
     return (
-      <FixtureShell scope="project">
+      <FixtureShell scope="project" {...shell}>
         {({ toolbar }) => (
           <PageWide toolbar={toolbar}>
             <NotHere
@@ -408,7 +527,7 @@ export function Composition({
   }
 
   return (
-    <FixtureShell scope="project" startOn={{ section: 'Composition' }}>
+    <FixtureShell scope="project" {...shell} startOn={{ section: 'Composition' }}>
       {({ toolbar }) => (
         <PageArticle
           toolbar={toolbar}
@@ -447,16 +566,27 @@ export function Composition({
                       ? {
                           label: text.version.projectDefault,
                           name: projectDefault,
-                          build: compositionVersions.options.find(
-                            option => option.value === projectDefault,
-                          )?.build,
+                          build: versionOptions.find(option => option.value === projectDefault)
+                            ?.build,
                           disabledReason: viewOnly ? text.noPermission.project : undefined,
-                          items: compositionVersions.options.map(option => ({
+                          items: versionOptions.map(option => ({
                             label: option.label,
                             selected: option.value === projectDefault,
                             onSelect: () => {
-                              if (option.value !== projectDefault) {
-                                setProjectDefault(option.value);
+                              if (option.value !== projectDefault && live) {
+                                said(
+                                  send(SetProjectCompositionVersionDocument, {
+                                    input: {
+                                      project: {
+                                        bySelector: { organizationSlug: organization, projectSlug },
+                                      },
+                                      versionId: idOf(option.value) ?? '',
+                                    },
+                                  }),
+                                  text.toasts.defaultChanged(option.label),
+                                );
+                              } else if (option.value !== projectDefault) {
+                                setDrawnDefault(option.value);
                                 toasts.add({
                                   tone: 'success',
                                   title: text.toasts.defaultChanged(option.label),
@@ -543,9 +673,11 @@ export function Composition({
                     : localCompositionText.otherMethod
                 }
                 rows={
-                  inUse === 'native'
-                    ? localCompositionRows[scene.local ?? 'all targets']
-                    : undefined
+                  inUse !== 'native'
+                    ? undefined
+                    : live
+                      ? liveLocalRows
+                      : localCompositionRows[scene.local ?? 'all targets']
                 }
               />
             </>
@@ -553,24 +685,24 @@ export function Composition({
           <Dialog
             open={asking?.kind === 'move'}
             onOpenChange={open => (open ? undefined : setAsking(undefined))}
-            title={text.move.title(asked?.name ?? '')}
+            title={text.move.title(moved?.name ?? '')}
             alert
             actions={[
               { label: text.cancel, variant: 'secondary', onClick: () => setAsking(undefined) },
-              asked?.errors
-                ? { label: text.move.anyway, variant: 'danger', onClick: () => move(asked.id) }
+              moved?.errors
+                ? { label: text.move.anyway, variant: 'danger', onClick: () => move(moved.id) }
                 : {
-                    label: text.move.submit(asked?.name ?? ''),
+                    label: text.move.submit(moved?.name ?? ''),
                     variant: 'primary',
-                    onClick: () => move(asked?.id ?? ''),
+                    onClick: () => move(moved?.id ?? ''),
                   },
             ]}
           >
-            {asked?.errors
-              ? text.move.failing(asked.name)
-              : asked?.changes
-                ? text.move.changes(asked.name)
-                : text.move.plain(asked?.name ?? '')}
+            {moved?.errors
+              ? text.move.failing(moved.name)
+              : moved?.changes
+                ? text.move.changes(moved.name)
+                : text.move.plain(moved?.name ?? '')}
           </Dialog>
           <Dialog
             open={asking?.kind === 'use'}
@@ -603,18 +735,25 @@ export function ProjectComposition(props: Parameters<typeof Composition>[0]): Re
 }
 
 /**
- * Figma's Screen / Project composition, on Page / Article. `state` picks the story; from there the
- * method, the project default, each target's Setting, the errors under a failing target, the move
- * and its confirmation all work. `check` is where the Native compatibility check stands when Native
+ * Figma's Screen / Project composition, on Page / Article. `from nectar` is the project the shell
+ * is in: its targets, versions and upgrade reports, where the project default, each target's
+ * Setting, Try and the move are sent to nectar. Every other `state` is one of Figma's frames on
+ * drawn data; from there the method, the project default, each target's Setting, the errors under
+ * a failing target, the move and its confirmation all work. `check` is where the Native compatibility check stands when Native
  * isn't in use (start from `legacy v1` or `external` and pick Native), and `test` is how the
  * External endpoint's test ends.
  */
 export const ProjectCompositionScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
-    state: { type: 'select', options: states, default: 'up to date' },
+    state: { type: 'select', options: states, default: 'from nectar' },
     check: { type: 'radio', options: checks, default: 'compatible' },
     test: { type: 'radio', options: tests, default: 'available' },
+    ...sessionControls,
   }),
-  render: values => <ProjectComposition key={values.state} {...values} />,
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <ProjectComposition key={values.state} {...values} />
+    </Session>
+  ),
 });

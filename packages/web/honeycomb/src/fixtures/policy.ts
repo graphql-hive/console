@@ -331,23 +331,45 @@ export const inheritedSeverity = Object.fromEntries(
   inheritedRules.map(([name, , severity]) => [name, severity]),
 );
 
-/** Figma's Project policy: acme's rules, which a project can override, and the project's own. */
+/** The rules of a project's page when a screen has asked for them: the organization's and the rest. */
+export type ProjectPolicyAsked = {
+  organization: string;
+  inherited: ReadonlyArray<{ name: string; description: string; severity: 'error' | 'warning' }>;
+  own: ReadonlyArray<{ name: string; description: string }>;
+};
+
+const worded = (name: string, description: string) =>
+  [...inheritedRules, ...ownRules, ...available].find(([known]) => known === name)?.[1] ??
+  firstSentence(description);
+
+/**
+ * Figma's Project policy: acme's rules, which a project can override, and the project's own. A
+ * screen that asked the API passes its rules, which keep Figma's wording where it has some.
+ */
 export function projectPolicyRules(
   values: PolicyValues,
   set: Set,
+  asked?: ProjectPolicyAsked,
 ): { inherited: PolicyRule[]; own: PolicyRule[] } {
   const withOptions = new Map(organizationPolicyRules(values, set).map(rule => [rule.id, rule]));
+  const organization = asked?.organization ?? 'acme';
+  const inherited: ReadonlyArray<readonly [string, string, 'error' | 'warning']> = asked
+    ? asked.inherited.map(rule => [rule.name, worded(rule.name, rule.description), rule.severity])
+    : inheritedRules;
+  const own: ReadonlyArray<readonly [string, string]> = asked
+    ? asked.own.map(rule => [rule.name, worded(rule.name, rule.description)])
+    : ownRules;
   return {
-    inherited: inheritedRules.map(([name, description, severity]) => ({
+    inherited: inherited.map(([name, description, severity]) => ({
       id: name,
       name,
       description,
       state: values[`${name}.state`] as PolicyRule['state'],
       severity: values[`${name}.severity`] as string,
       inherited: { tone: severityTone[severity], label: severityLabel[severity] },
-      note: `Overridden here. acme sets this to ${severityLabel[severity]}.`,
+      note: `Overridden here. ${organization} sets this to ${severityLabel[severity]}.`,
     })),
-    own: ownRules.map(([name, description]) => ({
+    own: own.map(([name, description]) => ({
       id: name,
       name,
       description,
@@ -364,7 +386,12 @@ export const projectPolicyPage = {
   overline: 'Project',
   title: 'Policy',
   lede: 'Rules for how schemas are written, checked in every target of graphql-hive.',
+  ledeFor: (project: string) =>
+    `Rules for how schemas are written, checked in every target of ${project}.`,
   inherited: 'From acme',
+  inheritedFrom: (organization: string) => `From ${organization}`,
+  lockedBy: (organization: string) =>
+    `${organization} sets every rule. Projects can’t override or add rules. Ask someone who can modify the organization’s policy.`,
   own: 'Added by this project',
   available: 'Available',
   // The permission's title is the API's: organization-member-permissions.ts.

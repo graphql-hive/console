@@ -1,6 +1,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useRef,
   useState,
   type ReactElement,
@@ -78,6 +79,8 @@ type FixtureShellProps = {
    */
   organization?: string;
   onOrganizationChange?: (organization: string) => void;
+  /** Told the project and target the person is in, whenever the Navigator moves them. */
+  onPlaceChange?: (place: { project?: string; target?: string }) => void;
   /** Marks unseen activity on the bell. */
   unseen?: boolean;
   /**
@@ -143,6 +146,8 @@ type Outlet = {
   location: Location;
   scope: Scope;
   organization: string;
+  project?: string;
+  target?: string;
 };
 
 // Set by the shell for what it holds, so a screen rendered at a router's Outlet joins the shell
@@ -178,6 +183,25 @@ export function useScreenOrganization(start = 'acme') {
 }
 
 /**
+ * The project and target a screen asks nectar about, with its organization: the shell's when the
+ * screen is inside one, or its own, which start as the scope's drawn place and follow the
+ * Navigator. `shell` goes on the screen's `FixtureShell`. Outside the place's own organization
+ * nectar has no such project, and the screen shows what it shows for one that isn't there.
+ */
+export function useScreenPlace(scope: 'project' | 'target') {
+  const outer = useContext(OutletContext);
+  const { organization, shell } = useScreenOrganization();
+  const [own, setOwn] = useState<{ project?: string; target?: string }>(contexts[scope]);
+  const place = outer ?? own;
+  return {
+    organization,
+    project: place.project ?? contexts[scope].project,
+    target: place.target ?? contexts.target.target,
+    shell: { ...shell, onPlaceChange: setOwn },
+  };
+}
+
+/**
  * The `Shell` with its Header and Sidebar on fixture data, and the PageToolbar for the page inside:
  * what a layout route is in the app. For screen and flow previews. Not a component to ship.
  */
@@ -202,6 +226,7 @@ function FixtureFrame({
   startOn,
   organization: heldOrganization,
   onOrganizationChange,
+  onPlaceChange,
   unseen = false,
   noOrganization = false,
   action,
@@ -229,6 +254,11 @@ function FixtureFrame({
     setPlace(start(scope));
   }
   const here: Scope = place.target ? 'target' : place.project ? 'project' : 'organization';
+  const told = useRef(onPlaceChange);
+  told.current = onPlaceChange;
+  useEffect(() => {
+    told.current?.({ project: place.project, target: place.target });
+  }, [place.project, place.target]);
   const own = usePlace(here, startOn);
   const { collapsed, setCollapsed } = own;
   // A place held outside covers the scope the shell started in. The Navigator can still leave it.
@@ -521,6 +551,8 @@ function FixtureFrame({
               location,
               scope: here,
               organization,
+              project: place.project,
+              target: place.target,
             }}
           >
             {children(

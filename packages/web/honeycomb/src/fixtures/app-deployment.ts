@@ -164,16 +164,16 @@ export type AppDeploymentPage = {
   retire?: { answer: RetireAnswer; facts: FactEntry[]; refused?: string };
 };
 
-// What Figma draws beyond the list's row: the times, and why a retire would be refused.
-const drawnPages: Record<
-  string,
-  {
-    created: string;
-    published: string;
-    lastUsed: string;
-    retire?: { answer: RetireAnswer; created: string; lastUsed: string; refused?: string };
-  }
-> = {
+/** What a page says beyond the list's row: the times, and why a retire would be refused. */
+export type AppDeploymentTimes = {
+  created: string;
+  published: string;
+  lastUsed: string;
+  retire?: { answer: RetireAnswer; created: string; lastUsed: string; refused?: string };
+};
+
+// What Figma draws beyond the list's row.
+const drawnPages: Record<string, AppDeploymentTimes> = {
   'web-app@4.12.0': {
     created: '12 Nov 09:02',
     published: '12 Nov 09:05',
@@ -221,11 +221,15 @@ const ago = (lastUsed: string) =>
 /** A deployment's page, or nothing for one the target doesn't have. */
 export const appDeploymentPage = (app: string, version: string): AppDeploymentPage | undefined => {
   const row = appDeployments.find(entry => entry.app === app && entry.version === version);
-  if (!row) {
-    return undefined;
-  }
+  return row ? appDeploymentPageFor(row, drawnPages[row.id]) : undefined;
+};
+
+/** The page of a deployment a screen has asked for, with its times when it has them. */
+export const appDeploymentPageFor = (
+  row: AppDeploymentRow,
+  times?: AppDeploymentTimes,
+): AppDeploymentPage => {
   const name = `${row.app} ${row.version}`;
-  const times = drawnPages[row.id];
   const never = row.lastUsed === 'Never';
   const status = appStatus(row);
   const created = row.created === 'Today' ? 'today' : `on ${row.created}`;
@@ -296,11 +300,15 @@ export const appDeploymentPage = (app: string, version: string): AppDeploymentPa
   };
 };
 
-const command = (verb: 'publish' | 'retire', row: AppDeploymentRow) => [
+const command = (
+  verb: 'publish' | 'retire',
+  row: AppDeploymentRow,
+  target = 'acme/graphql-hive/production',
+) => [
   `hive app:${verb} \\`,
   `  --name "${row.app}" \\`,
   `  --version "${row.version}" \\`,
-  '  --target "acme/graphql-hive/production"',
+  `  --target "${target}"`,
 ];
 
 export const appDeploymentText = {
@@ -342,7 +350,7 @@ export const appDeploymentText = {
     title: (name: string) => `Retire ${name}`,
     description:
       'Its operations stop being served as persisted documents, and checks stop looking at them. Run it in a terminal or in CI.',
-    lines: (row: AppDeploymentRow) => command('retire', row),
+    lines: (row: AppDeploymentRow, target?: string) => command('retire', row, target),
     note: (answer: RetireAnswer, refused?: string) =>
       [
         answer === 'no'
@@ -360,7 +368,7 @@ export const appDeploymentText = {
     title: (name: string) => `Publish ${name}`,
     description:
       'Its operations start being served as persisted documents, and checks start looking at them. Run it in a terminal or in CI.',
-    lines: (row: AppDeploymentRow) => command('publish', row),
+    lines: (row: AppDeploymentRow, target?: string) => command('publish', row, target),
     note: 'The command needs an access token that can publish app deployments.',
   },
 };
