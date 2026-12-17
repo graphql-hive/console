@@ -413,10 +413,15 @@ export function publish(
   return { version: historyOf(target).versions[0]!, implemented };
 }
 
+/** The target's schema as it is served: its newest version that composed. */
+export function servedSchema(target: TargetNode): GraphQLSchema | undefined {
+  const sdl = historyOf(target).versions.find(version => version.composed.sdl)?.composed.sdl;
+  return sdl ? schemaOf(sdl) : undefined;
+}
+
 /** Whether an operation touches a schema coordinate, in the target's schema as it is served. */
 export function touches(target: TargetNode, coordinate: string): (operation: Operation) => boolean {
-  const sdl = historyOf(target).versions.find(version => version.composed.sdl)?.composed.sdl;
-  const schema = sdl ? schemaOf(sdl) : undefined;
+  const schema = servedSchema(target);
   const found = new Map<Operation, boolean>();
   return operation => {
     let touched = found.get(operation);

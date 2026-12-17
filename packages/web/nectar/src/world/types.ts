@@ -144,6 +144,8 @@ export type Traffic = {
   trend?: Trend;
   /** A bad stretch: more failures and slower answers on every target, for a few hours. */
   incident?: { daysAgo: number; atHour: number; hours: number };
+  /** The share of requests the gateway traces. Without one, the project sends no traces. */
+  traced?: number;
 };
 
 export type ProjectType = 'FEDERATION' | 'SINGLE' | 'STITCHING';
@@ -198,6 +200,8 @@ export type Plan = 'HOBBY' | 'PRO' | 'ENTERPRISE';
 export type Organization = {
   slug: string;
   plan: Plan;
+  /** Tracing is turned on for the organization by support. Off when left out. */
+  tracing?: boolean;
   roles: readonly Role[];
   members: readonly Member[];
   projects: readonly Project[];

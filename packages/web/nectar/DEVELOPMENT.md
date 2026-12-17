@@ -121,6 +121,11 @@ fails nectar's typecheck. Three specs cover what types cannot:
   operation, client and version. Every total, chart, percentage and percentile is summed from those
   counts, so the parts always add up, and an hour that has passed reads the same later that day.
   Percentiles come from response-time buckets, merged over whatever is asked for.
+- **Traces are a sample of that usage.** An organization has tracing on or off (`tracing`), and a
+  project traces a share of its requests (`traffic.traced`); without one it has no traces yet.
+  `world/traces.ts` samples each hour's counts, so the traces' operations, clients, failures and
+  durations follow the usage. A federation trace calls the subgraphs that own the fields its
+  operation asks for. A trace ID carries its hour, so one trace is found without sampling the rest.
 - **A mutation changes the world** the nectar holds, and its subscribers ask again. Nothing is
   stored yet, so a reload starts over.
 - **Only resolvers read the world.** Nothing outside nectar imports it.

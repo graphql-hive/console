@@ -7,6 +7,7 @@ import { organizationResolvers } from '../resolvers/organization';
 import { projectResolvers } from '../resolvers/project';
 import { proposalResolvers } from '../resolvers/proposals';
 import { schemaHistoryResolvers } from '../resolvers/schema-history';
+import { traceResolvers } from '../resolvers/traces';
 import { usageResolvers } from '../resolvers/usage';
 
 const resolvers: readonly Resolvers[] = [
@@ -14,6 +15,7 @@ const resolvers: readonly Resolvers[] = [
   projectResolvers,
   proposalResolvers,
   schemaHistoryResolvers,
+  traceResolvers,
   usageResolvers,
 ];
 

@@ -77,6 +77,7 @@ const storefront = project('storefront-api', 'FEDERATION', { weeks: 86 }, 1_200_
 export const acme: Organization = {
   slug: 'acme',
   plan: 'PRO',
+  tracing: true,
   roles: [admin, viewer, schemaReviewer, releaseManager, billing],
   members: [
     { person: 'sam', role: 'Admin', owner: true },
@@ -92,7 +93,12 @@ export const acme: Organization = {
     {
       ...storefront,
       // A bad afternoon two days ago, for the charts and the alerts to show.
-      traffic: { weekly: 1_200_000, trend: 'up', incident: { daysAgo: 2, atHour: 13, hours: 3 } },
+      traffic: {
+        weekly: 1_200_000,
+        trend: 'up',
+        incident: { daysAgo: 2, atHour: 13, hours: 3 },
+        traced: 0.035,
+      },
       schema: { services: storefrontServices },
       operations: storefrontOperations,
       clients: storefrontClients,

@@ -19,10 +19,22 @@ const idOf = (operation: Operation) =>
     .toString(16)
     .padStart(8, '0');
 
-const kindOf = (operation: Operation) =>
-  getOperationAST(parse(operation.document))?.operation ?? 'query';
+const kinds = new WeakMap<Operation, 'query' | 'mutation' | 'subscription'>();
 
-const typeOf = { query: 'QUERY', mutation: 'MUTATION', subscription: 'SUBSCRIPTION' } as const;
+export const kindOf = (operation: Operation) => {
+  let kind = kinds.get(operation);
+  if (!kind) {
+    kind = getOperationAST(parse(operation.document))?.operation ?? 'query';
+    kinds.set(operation, kind);
+  }
+  return kind;
+};
+
+export const typeOf = {
+  query: 'QUERY',
+  mutation: 'MUTATION',
+  subscription: 'SUBSCRIPTION',
+} as const;
 
 const slice = (
   target: TargetNode,

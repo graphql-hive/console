@@ -133,6 +133,8 @@ const config: CodegenConfig = {
           SchemaCoordinateStats: '../world/traffic#StatsNode',
           SchemaProposal: '../world/history#ProposalNode',
           SchemaProposalReview: '../world/history#ReviewNode',
+          Trace: '../world/traces#TraceNode',
+          TracesFilterOptions: '../world/traces#TraceList',
         },
       },
     },

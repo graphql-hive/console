@@ -61,9 +61,12 @@ const erf = (x: number) => {
   return x >= 0 ? y : -y;
 };
 
+/** How far response times scatter around the usual one. */
+export const scatter = 0.55;
+
 /** The share of an operation's requests in each bucket, for a usual response time. */
 function spread(median: number): number[] {
-  const sigma = 0.55;
+  const sigma = scatter;
   const below = (bound: number) =>
     0.5 * (1 + erf((Math.log(bound) - Math.log(median)) / (sigma * Math.SQRT2)));
   return Array.from({ length: bucketCount }, (_, index) =>
@@ -120,6 +123,11 @@ export type Traffic = {
   requests(pick: (atom: Atom) => boolean, from: number, to: number): number;
   failures(pick: (atom: Atom) => boolean, from: number, to: number): number;
   durations(pick: (atom: Atom) => boolean, from: number, to: number): Durations;
+  /** The whole hours usage is held for: the first one's start, and how many there are. */
+  first: number;
+  hours: number;
+  /** One atom in one of those hours: its counts, and its usual response time then, in ms. */
+  inHour(atom: Atom, index: number): { requests: number; failures: number; usual: number };
 };
 
 const everything = () => true;
@@ -129,6 +137,9 @@ const empty: Traffic = {
   requests: () => 0,
   failures: () => 0,
   durations: () => durationsFrom(new Float64Array(bucketCount)),
+  first: 0,
+  hours: 0,
+  inHour: () => ({ requests: 0, failures: 0, usual: 0 }),
 };
 
 const models = new WeakMap<TargetNode, Map<number, Traffic>>();
@@ -284,6 +295,16 @@ export function trafficOf(target: TargetNode, now: Date): Traffic {
         }
       }
       return durationsFrom(buckets);
+    },
+    first,
+    hours,
+    inHour(atom, index) {
+      const line = atom as Line;
+      return {
+        requests: line.requests[index + 1]! - line.requests[index]!,
+        failures: line.failures[index + 1]! - line.failures[index]!,
+        usual: (line.operation.latency ?? 80) * slowdowns[level[index]!]!,
+      };
     },
   };
   held.set(now.getTime(), model);
