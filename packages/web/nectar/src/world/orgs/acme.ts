@@ -10,6 +10,11 @@ import { searchClients, searchOperations, searchServices } from '../schemas/sear
 import { smallSchema } from '../schemas/small';
 import { storefrontClients, storefrontOperations, storefrontServices } from '../schemas/storefront';
 import {
+  storefrontAlerts,
+  storefrontChannels,
+  storefrontFilters,
+} from '../schemas/storefront-alerts';
+import {
   storefrontBaseSchema,
   storefrontChecks,
   storefrontContracts,
@@ -104,6 +109,8 @@ export const acme: Organization = {
       operations: storefrontOperations,
       clients: storefrontClients,
       baseSchema: storefrontBaseSchema,
+      channels: storefrontChannels,
+      filters: storefrontFilters,
       targets: storefront.targets.map(target =>
         target.slug === 'production'
           ? {
@@ -112,6 +119,7 @@ export const acme: Organization = {
               checks: storefrontChecks,
               contracts: storefrontContracts,
               proposals: storefrontProposals,
+              alerts: storefrontAlerts,
             }
           : target.slug === 'development'
             ? { ...target, history: storefrontDevelopmentHistory }

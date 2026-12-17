@@ -133,6 +133,67 @@ export type Target = {
   proposals?: readonly Proposal[];
   /** The target's own schema, once something was published to it that its project's does not have. */
   schema?: Schema;
+  /** Its metric alert rules, newest first. Their incidents come from running them over its usage. */
+  alerts?: readonly AlertRule[];
+};
+
+/** Where a project's notifications are sent. */
+export type Channel = {
+  name: string;
+  type: 'SLACK' | 'WEBHOOK' | 'MSTEAMS_WEBHOOK' | 'DISCORD';
+  /** A Slack channel's name, or the URL the other kinds post to. */
+  to: string;
+  /** Without a person, the API turned it off after it had been failing for two days. */
+  disabled?: { ago: Duration; by?: string };
+};
+
+/** A saved Insights filter. A private one is only its maker's. */
+export type SavedFilter = {
+  name: string;
+  description?: string;
+  visibility: 'PRIVATE' | 'SHARED';
+  /** A `Person.key`. */
+  by: string;
+  created: Duration;
+  updated?: Duration;
+  updatedBy?: string;
+  views?: number;
+  /** Operation names, from the project's operations. */
+  operations?: readonly string[];
+  excludeOperations?: boolean;
+  clients?: ReadonlyArray<{ name: string; versions?: readonly string[] }>;
+  excludeClients?: boolean;
+  coordinates?: readonly string[];
+  /** As Insights writes a range: "now-7d" to "now". */
+  range?: { from: string; to: string };
+};
+
+export type AlertRule = {
+  name: string;
+  type: 'TRAFFIC' | 'ERROR_RATE' | 'LATENCY';
+  /** For a latency rule only. */
+  metric?: 'AVG' | 'P75' | 'P90' | 'P95' | 'P99';
+  /** Requests, a percentage of failures, or milliseconds; or a percentage of change. */
+  threshold: number;
+  /** A fixed value when left out. */
+  thresholdType?: 'FIXED_VALUE' | 'PERCENTAGE_CHANGE';
+  /** Above when left out. */
+  direction?: 'ABOVE' | 'BELOW';
+  windowMinutes: number;
+  /** How long it has to stay past the threshold before it fires, and under it before it resolves. */
+  confirmationMinutes?: number;
+  severity: 'INFO' | 'WARNING' | 'CRITICAL';
+  /** Names of the project's channels. */
+  channels: readonly string[];
+  /** The name of one of the project's shared filters. */
+  filter?: string;
+  /** A `Person.key`. */
+  by: string;
+  created: Duration;
+  updated?: Duration;
+  updatedBy?: string;
+  /** On when left out. */
+  enabled?: boolean;
 };
 
 /** How a project's requests have been moving over the last weeks. */
@@ -193,6 +254,9 @@ export type Project = {
   clients?: readonly Client[];
   /** SDL merged into every schema of the project before it is checked or published. */
   baseSchema?: string;
+  channels?: readonly Channel[];
+  /** Saved Insights filters, newest first. */
+  filters?: readonly SavedFilter[];
 };
 
 export type Plan = 'HOBBY' | 'PRO' | 'ENTERPRISE';

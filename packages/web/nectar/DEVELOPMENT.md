@@ -131,6 +131,10 @@ fails nectar's typecheck. Three specs cover what types cannot:
   `world/traces.ts` samples each hour's counts, so the traces' operations, clients, failures and
   durations follow the usage. A federation trace calls the subgraphs that own the fields its
   operation asks for. A trace ID carries its hour, so one trace is found without sampling the rest.
+- **Saved filters and channels are a project's; alert rules are a target's.** A rule names the
+  channels it sends to and may name one shared filter. No incident is written: `world/alerts.ts`
+  runs each rule over the target's usage with the API evaluator's state machine, so a rule fires
+  when the charts show why. Rules are run over the last 14 days, from when they were made.
 - **A mutation changes the world** the nectar holds, and its subscribers ask again. Nothing is
   stored yet, so a reload starts over.
 - **Only resolvers read the world.** Nothing outside nectar imports it.

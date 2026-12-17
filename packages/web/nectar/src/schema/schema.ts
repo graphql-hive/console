@@ -3,15 +3,19 @@ import { buildSchema, isObjectType, type GraphQLFieldResolver, type GraphQLSchem
 import type { Resolvers } from '../__generated__/types';
 import type { Context } from '../answer/context';
 import { answerByDefault, isPlaceholder } from '../answer/placeholder';
+import { alertResolvers } from '../resolvers/alerts';
 import { organizationResolvers } from '../resolvers/organization';
 import { planUsageResolvers } from '../resolvers/plan-usage';
 import { projectResolvers } from '../resolvers/project';
 import { proposalResolvers } from '../resolvers/proposals';
+import { savedFilterResolvers } from '../resolvers/saved-filters';
 import { schemaHistoryResolvers } from '../resolvers/schema-history';
 import { traceResolvers } from '../resolvers/traces';
 import { usageResolvers } from '../resolvers/usage';
 
 const resolvers: readonly Resolvers[] = [
+  alertResolvers,
+  savedFilterResolvers,
   organizationResolvers,
   planUsageResolvers,
   projectResolvers,
