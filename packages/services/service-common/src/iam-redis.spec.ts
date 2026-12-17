@@ -244,6 +244,63 @@ describe('refreshIamAuth', () => {
       expect(mockCluster.options.redisOptions.password).toBe('refreshed-token');
     });
 
+    it('updates the connection pool redisOptions copy before any AUTH', async () => {
+      const { refreshIamAuth } = await import('./iam-redis');
+      const logger = createMockLogger();
+
+      const poolRedisOptions = { password: 'old' };
+      let poolPasswordAtAuth: string | undefined;
+      const node = {
+        call: vi.fn().mockImplementation(() => {
+          poolPasswordAtAuth = poolRedisOptions.password;
+          return Promise.resolve('OK');
+        }),
+        options: { password: 'old' },
+      };
+
+      const mockCluster = Object.assign(Object.create(RedisCluster.prototype), {
+        nodes: vi.fn().mockReturnValue([node]),
+        options: { redisOptions: { password: 'old' } },
+        connectionPool: { redisOptions: poolRedisOptions },
+      });
+
+      await refreshIamAuth(mockCluster, 'new-token', 'user', logger);
+
+      expect(poolRedisOptions.password).toBe('new-token');
+      expect(poolPasswordAtAuth).toBe('new-token');
+    });
+
+    it('new node connections of a real ioredis Cluster use the refreshed token', async () => {
+      const { refreshIamAuth } = await import('./iam-redis');
+      const logger = createMockLogger();
+
+      const cluster = new RedisCluster([{ host: '127.0.0.1', port: 1 }], {
+        lazyConnect: true,
+        redisOptions: { username: 'user', password: 'startup-token' },
+      });
+
+      try {
+        await refreshIamAuth(cluster, 'refreshed-token', 'user', logger);
+
+        // Simulate ioredis creating a node connection after a reconnect / slot refresh.
+        const pool = (
+          cluster as unknown as {
+            connectionPool: {
+              findOrCreate(node: { host: string; port: number }): {
+                options: { password?: string };
+              };
+            };
+          }
+        ).connectionPool;
+        const newNode = pool.findOrCreate({ host: '127.0.0.1', port: 2 });
+
+        expect(newNode.options.password).toBe('refreshed-token');
+        expect(logger.warn).not.toHaveBeenCalled();
+      } finally {
+        cluster.disconnect();
+      }
+    });
+
     it('continues re-AUTHing remaining nodes when one node fails, then throws', async () => {
       const { refreshIamAuth } = await import('./iam-redis');
       const logger = createMockLogger();
@@ -308,8 +365,8 @@ describe('refreshIamAuth', () => {
 
       await refreshIamAuth(mockCluster, 'new-token', 'user', logger);
 
-      // Each node's password is set before its AUTH call
-      expect(callOrder).toEqual(['node1:password', 'node1:AUTH', 'node2:password', 'node2:AUTH']);
+      // All node passwords are set before any AUTH call, so a hanging AUTH cannot hold back the token
+      expect(callOrder).toEqual(['node1:password', 'node2:password', 'node1:AUTH', 'node2:AUTH']);
       expect(node1.options.password).toBe('new-token');
       expect(node2.options.password).toBe('new-token');
     });
