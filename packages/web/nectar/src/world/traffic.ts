@@ -259,7 +259,8 @@ export function trafficOf(target: TargetNode, now: Date): Traffic {
   const project = target.project.data;
   const organization = target.project.organization.data;
   const { traffic, operations = [], clients = [] } = project;
-  if (!traffic || !sends(project)) {
+  // A target made in the session is not one of the project's written ones, and has sent nothing.
+  if (!traffic || !sends(project) || !project.targets.includes(target.data)) {
     return empty;
   }
   let held = models.get(target);

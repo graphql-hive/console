@@ -83,6 +83,17 @@ export const storefrontCollections: readonly Collection[] = [
   },
 ];
 
+export const storefrontSettings: Target['settings'] = {
+  endpoint: 'https://api.example.com/graphql',
+  // Staging sees every release first, so what it still uses counts too.
+  conditional: { targets: ['production', 'staging'], excludedClients: ['back-office'] },
+};
+
+export const storefrontRegistryTokens: Target['registryTokens'] = [
+  { name: 'CI publish', created: { weeks: 58 }, lastUsed: { hours: 1 } },
+  { name: 'Gateway (old)', created: { weeks: 71 } },
+];
+
 export const storefrontPreflight: Target['preflight'] = {
   source: `const email = await lab.prompt("Email", "", { placeholder: "user@example.com" });
 lab.environment.set("email", email);

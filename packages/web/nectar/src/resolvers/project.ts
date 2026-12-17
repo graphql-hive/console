@@ -2,7 +2,9 @@ import type { Resolvers } from '../__generated__/types';
 import { can } from '../answer/can';
 import { connection } from '../answer/connection';
 import { withinRetention } from '../answer/retention';
-import { idOf } from '../world/ids';
+import { reservedSlugs, slugProblem } from '../answer/slug';
+import { contractsOf } from '../world/settings';
+import { slugOf } from '../world/slugs';
 import { ago } from '../world/time';
 import { overTime, projectRequests } from '../world/traffic';
 
@@ -43,19 +45,7 @@ export const projectResolvers: Resolvers = {
     },
   },
   Target: {
-    contracts: (target, page, { now }) =>
-      connection(
-        (target.data.contracts ?? []).map(contract => ({
-          id: idOf('contract', target.id, contract.name),
-          contractName: contract.name,
-          createdAt: ago(now, contract.created),
-          includeTags: contract.include ? [...contract.include] : null,
-          excludeTags: contract.exclude ? [...contract.exclude] : null,
-          removeUnreachableTypesFromPublicApiSchema: !contract.keepUnreachable,
-          target,
-        })),
-        page,
-      ),
+    contracts: (target, page, { now }) => connection(contractsOf(target, now), page),
   },
   Mutation: {
     createProject: (_, { input }, { world }) => {
@@ -69,21 +59,14 @@ export const projectResolvers: Resolvers = {
         throw new Error("Missing permission for performing 'project:create' on resource");
       }
       const slug = input.slug;
-      // The API's own rules and words (`project/validation.ts`, `project-store.ts`).
-      const problem =
-        slug.length === 0
-          ? 'Project slug is required'
-          : slug.length > 50
-            ? 'Slug must be at most 50 characters long'
-            : !/^[a-z0-9-]+$/.test(slug)
-              ? 'Slug can only contain lowercase letters, numbers and dashes'
-              : slug === 'view'
-                ? "Slug can't be 'view'"
-                : null;
+      const problem = slugProblem('Project', slug);
       if (problem) {
         return refused('Please check your input.', problem);
       }
-      if (world.projectsOf(organization).some(project => project.data.slug === slug)) {
+      if (reservedSlugs.includes(slug)) {
+        return refused('Slug is reserved', 'Slug is reserved');
+      }
+      if (world.projectsOf(organization).some(project => slugOf(project) === slug)) {
         return refused('Project slug is already taken');
       }
       const createdProject = world.addProject(organization, {

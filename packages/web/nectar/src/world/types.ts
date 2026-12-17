@@ -282,6 +282,31 @@ export type Target = {
   preflight?: { source: string; created: Duration; updated?: Duration };
   /** Names of the project's channels that are told when its schema changes. */
   notify?: readonly string[];
+  /** What was changed on its settings page. The API's defaults when left out. */
+  settings?: TargetSettings;
+  /** Its keys from before access tokens, newest first. */
+  registryTokens?: ReadonlyArray<{ name: string; created: Duration; lastUsed?: Duration }>;
+};
+
+export type TargetSettings = {
+  /** Where the Lab sends requests. */
+  endpoint?: string;
+  /**
+   * A breaking change only fails a check when something used what it breaks. Counted over 30
+   * days, as a share of the requests unless `requestCount` is written.
+   */
+  conditional?: {
+    period?: number;
+    percentage?: number;
+    requestCount?: number;
+    /** Slugs of the targets whose usage is looked at. Its own when left out. */
+    targets?: readonly string[];
+    excludedClients?: readonly string[];
+  };
+  /** Dangerous changes fail a check too. */
+  failDangerous?: boolean;
+  /** Whoever ran a check may approve it. */
+  selfApproval?: boolean;
 };
 
 /** Where a project's notifications are sent. */
@@ -403,6 +428,8 @@ export type Project = {
   clients?: readonly Client[];
   /** SDL merged into every schema of the project before it is checked or published. */
   baseSchema?: string;
+  /** How a federation project is composed: by Hive when left out. */
+  composition?: 'legacy' | { endpoint: string };
   channels?: readonly Channel[];
   /** Saved Insights filters, newest first. */
   filters?: readonly SavedFilter[];

@@ -27,6 +27,8 @@ import {
   storefrontCdnTokens,
   storefrontCollections,
   storefrontPreflight,
+  storefrontRegistryTokens,
+  storefrontSettings,
 } from '../schemas/storefront-target';
 import type { Duration, Organization, Project, ProjectType, Target, Trend } from '../types';
 
@@ -370,6 +372,8 @@ export const acme: Organization = {
               cdnTokens: storefrontCdnTokens,
               collections: storefrontCollections,
               preflight: storefrontPreflight,
+              settings: storefrontSettings,
+              registryTokens: storefrontRegistryTokens,
             }
           : target.slug === 'development'
             ? { ...target, history: storefrontDevelopmentHistory, notify: ['Mobile guild'] }

@@ -141,6 +141,8 @@ const config: CodegenConfig = {
           Delivery: '../world/deliveries#DeliveryNode',
           DeliveryStats: '../world/deliveries#DeliveryStatsNode',
           SavedFilter: '../world/alerts#FilterNode',
+          Token: '../world/settings#RegistryTokenNode',
+          ConditionalBreakingChangeConfiguration: '../world/settings#Conditional',
           MetricAlertRule: '../world/alerts#RuleNode',
           MetricAlertRuleIncident: '../world/alerts#IncidentNode',
           MetricAlertRuleStateChange: '../world/alerts#StateChangeNode',

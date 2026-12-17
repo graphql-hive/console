@@ -2,6 +2,7 @@ import type { Resolvers, SchemaPolicyInput } from '../__generated__/types';
 import { can } from '../answer/can';
 import { policyOf, setPolicy } from '../world/policy';
 import { policyRules } from '../world/policy-rules';
+import { slugOf } from '../world/slugs';
 import { ago } from '../world/time';
 import type { PolicyRule } from '../world/types';
 
@@ -87,7 +88,7 @@ export const policyResolvers: Resolvers = {
       const organization = world.organization({ slug: selector.organizationSlug });
       const project =
         organization &&
-        world.projectsOf(organization).find(one => one.data.slug === selector.projectSlug);
+        world.projectsOf(organization).find(one => slugOf(one) === selector.projectSlug);
       if (!organization || !project) {
         return refused('Project not found');
       }

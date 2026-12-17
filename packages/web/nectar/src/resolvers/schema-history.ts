@@ -7,6 +7,7 @@ import { can } from '../answer/can';
 import { connection } from '../answer/connection';
 import { historyOf, type ChangeNode, type CheckNode, type VersionNode } from '../world/history';
 import { idOf } from '../world/ids';
+import { settingsOf } from '../world/settings';
 import { ago } from '../world/time';
 import {
   formatCount,
@@ -115,7 +116,10 @@ export const schemaHistoryResolvers: Resolvers = {
       const schema = target.project.data.schema;
       return schema && 'services' in schema ? schema.services.map(service => service.name) : null;
     },
-    baseSchema: target => target.project.data.baseSchema ?? null,
+    baseSchema: (target, _args, { world }) => {
+      const set = settingsOf(target, world.targetsOf(target.project)).baseSchema;
+      return set === undefined ? (target.project.data.baseSchema ?? null) : set;
+    },
   },
   SchemaVersion: {
     date: (version, _args, { now }) => ago(now, version.publish.ago),

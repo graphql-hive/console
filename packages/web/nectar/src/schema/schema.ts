@@ -17,6 +17,7 @@ import { projectResolvers } from '../resolvers/project';
 import { proposalResolvers } from '../resolvers/proposals';
 import { savedFilterResolvers } from '../resolvers/saved-filters';
 import { schemaHistoryResolvers } from '../resolvers/schema-history';
+import { settingsResolvers } from '../resolvers/settings';
 import { ssoResolvers } from '../resolvers/sso';
 import { supportResolvers } from '../resolvers/support';
 import { tokenResolvers } from '../resolvers/tokens';
@@ -39,6 +40,7 @@ const resolvers: readonly Resolvers[] = [
   projectResolvers,
   proposalResolvers,
   schemaHistoryResolvers,
+  settingsResolvers,
   ssoResolvers,
   tokenResolvers,
   traceResolvers,

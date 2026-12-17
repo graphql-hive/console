@@ -156,6 +156,13 @@ fails nectar's typecheck. Three specs cover what types cannot:
   Retiring is held back by the target's protection settings, by the API's rules.
 - **The Lab's collections, its preflight script and CDN tokens are a target's.** A CDN token's key
   is shown only by the mutation that makes it, and the CDN address is one nothing answers at.
+- **A rename is kept beside the world, not in it.** `data.slug` is the key an organization's,
+  project's or target's usage, history and ids are worked out from, so it never changes. Read
+  `slugOf(node)` (`world/slugs.ts`) wherever a slug is answered or looked up, and `data.slug` only
+  as that key. A target made in a session has no usage and no schema.
+- **Settings start at the API's defaults.** A target's `settings` writes only what differs
+  (`world/settings.ts`), and its contracts and registry tokens are lists a mutation changes.
+  Changing how breaking changes are judged does not re-run the checks already written.
 - **No delivery is written.** `world/deliveries.ts` works out what the API would have recorded: a
   channel gets one attempt for each schema change of a target that names it in `notify` and each
   time one of its rules starts or stops firing; an organization's emails are its waiting invitations

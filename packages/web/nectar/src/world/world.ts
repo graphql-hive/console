@@ -1,4 +1,5 @@
 import { idOf } from './ids';
+import { slugOf } from './slugs';
 import type {
   Assignment,
   Member,
@@ -41,6 +42,10 @@ export type World = {
   rolesOf(organization: OrganizationNode): readonly RoleNode[];
   /** Puts a new project first in an organization, as the API lists the newest first. */
   addProject(organization: OrganizationNode, project: Project): ProjectNode;
+  removeProject(project: ProjectNode): void;
+  /** Puts a new target last in a project. */
+  addTarget(project: ProjectNode, target: Target): TargetNode;
+  removeTarget(target: TargetNode): void;
   /** Puts a new role last in an organization. */
   addRole(organization: OrganizationNode, role: Role): RoleNode;
   removeRole(role: RoleNode): void;
@@ -182,7 +187,7 @@ export function createWorld(input: WorldInput): World {
     organization: reference =>
       'id' in reference
         ? byId.organization.get(reference.id)
-        : organizations.find(organization => organization.data.slug === reference.slug),
+        : organizations.find(organization => slugOf(organization) === reference.slug),
     project: reference => byId.project.get(reference.id),
     target: reference => byId.target.get(reference.id),
     projectsOf: organization => projects.get(organization) ?? [],
@@ -193,6 +198,34 @@ export function createWorld(input: WorldInput): World {
       const project = placeProject(organization, data);
       projects.set(organization, [project, ...(projects.get(organization) ?? [])]);
       return project;
+    },
+    removeProject(project) {
+      projects.set(
+        project.organization,
+        (projects.get(project.organization) ?? []).filter(one => one !== project),
+      );
+      byId.project.delete(project.id);
+      for (const target of targets.get(project) ?? []) {
+        byId.target.delete(target.id);
+      }
+    },
+    addTarget(project, data) {
+      const list = targets.get(project) ?? [];
+      const target: TargetNode = {
+        id: idOf('target', project.id, 'made', String(list.length), data.slug),
+        data,
+        project,
+      };
+      byId.target.set(target.id, target);
+      targets.set(project, [...list, target]);
+      return target;
+    },
+    removeTarget(target) {
+      targets.set(
+        target.project,
+        (targets.get(target.project) ?? []).filter(one => one !== target),
+      );
+      byId.target.delete(target.id);
     },
     addRole(organization, data) {
       const list = roles.get(organization) ?? [];

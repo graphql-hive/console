@@ -15,7 +15,6 @@ describe('every operation the app sends', () => {
     const documents = Object.values(
       JSON.parse(readFileSync(path, 'utf8')) as Record<string, string>,
     );
-    const nectar = createNectar({ now });
     const failed: string[] = [];
     let answered = 0;
 
@@ -26,14 +25,22 @@ describe('every operation the app sends', () => {
         continue;
       }
       const variables = requiredVariables(apiSchema(), document);
+      // Each in its own world, as one may delete or rename what the next asks for.
+      const nectar = createNectar({ now });
       const answer =
         operation.operation === 'query'
           ? nectar.query(document, variables)
           : nectar.mutate(document, variables);
       answered++;
       const message = answer.errors?.[0]?.message;
-      // The API throws for a member or organization id it doesn't know, and the spec invents its ids.
-      if (message && !/^(Member not found|Failed to locate organization )/.test(message)) {
+      // The API throws for a member or organization id it doesn't know, and the spec invents its
+      // ids. It also throws when acme, on Pro already, asks to move to Pro.
+      if (
+        message &&
+        !/^(Member not found|Failed to locate organization |Unable to upgrade to Pro )/.test(
+          message,
+        )
+      ) {
         failed.push(`${operation.name?.value}: ${message}`);
       }
     }

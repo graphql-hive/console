@@ -1,3 +1,4 @@
+import { slugOf } from '../world/slugs';
 import type { ProjectNode, TargetNode, World } from '../world/world';
 
 type TargetReference = {
@@ -14,10 +15,8 @@ export function targetBy(world: World, reference: TargetReference): TargetNode |
   const organization = world.organization({ slug: selector?.organizationSlug ?? '' });
   const project =
     organization &&
-    world.projectsOf(organization).find(found => found.data.slug === selector?.projectSlug);
-  return (
-    project && world.targetsOf(project).find(found => found.data.slug === selector?.targetSlug)
-  );
+    world.projectsOf(organization).find(found => slugOf(found) === selector?.projectSlug);
+  return project && world.targetsOf(project).find(found => slugOf(found) === selector?.targetSlug);
 }
 
 /** Every target the viewer can reach. */
@@ -41,6 +40,6 @@ export function projectBy(world: World, reference: ProjectReference): ProjectNod
     organization &&
     world
       .projectsOf(organization)
-      .find(found => found.data.slug === reference.bySelector?.projectSlug)
+      .find(found => slugOf(found) === reference.bySelector?.projectSlug)
   );
 }

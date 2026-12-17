@@ -2,6 +2,7 @@ import type { Resolvers } from '../__generated__/types';
 import { connection } from '../answer/connection';
 import { targetBy } from '../answer/find';
 import { idOf } from '../world/ids';
+import { slugOf } from '../world/slugs';
 import { ago } from '../world/time';
 import { retentionDays } from '../world/traffic';
 
@@ -25,7 +26,7 @@ export const organizationResolvers: Resolvers = {
         world.organizations.find(found => found.id === previouslyVisitedOrganizationId) ??
         world.organizations[0];
       return organization
-        ? { organization, selector: { organizationSlug: organization.data.slug } }
+        ? { organization, selector: { organizationSlug: slugOf(organization) } }
         : null;
     },
     project: (_, { reference }, { world }) => {
@@ -39,7 +40,7 @@ export const organizationResolvers: Resolvers = {
         (organization &&
           world
             .projectsOf(organization)
-            .find(project => project.data.slug === reference.bySelector?.projectSlug)) ??
+            .find(project => slugOf(project) === reference.bySelector?.projectSlug)) ??
         null
       );
     },
@@ -48,7 +49,7 @@ export const organizationResolvers: Resolvers = {
       const organization = world.organization({ slug: selector.organizationSlug });
       const project =
         organization &&
-        world.projectsOf(organization).find(found => found.data.slug === selector.projectSlug);
+        world.projectsOf(organization).find(found => slugOf(found) === selector.projectSlug);
       return connection(project ? world.targetsOf(project) : []);
     },
   },
@@ -62,9 +63,9 @@ export const organizationResolvers: Resolvers = {
     providers: () => ['USERNAME_PASSWORD'],
   },
   Organization: {
-    slug: organization => organization.data.slug,
-    name: organization => organization.data.slug,
-    cleanId: organization => organization.data.slug,
+    slug: organization => slugOf(organization),
+    name: organization => slugOf(organization),
+    cleanId: organization => slugOf(organization),
     plan: organization => organization.data.plan,
     usageRetentionInDays: organization => retentionDays[organization.data.plan],
     me: (organization, _args, { world }) =>
@@ -79,7 +80,7 @@ export const organizationResolvers: Resolvers = {
     memberRoles: (organization, page, { world }) => connection(world.rolesOf(organization), page),
     projects: (organization, _args, { world }) => connection(world.projectsOf(organization)),
     projectBySlug: (organization, { projectSlug }, { world }) =>
-      world.projectsOf(organization).find(project => project.data.slug === projectSlug) ?? null,
+      world.projectsOf(organization).find(project => slugOf(project) === projectSlug) ?? null,
   },
   Member: {
     isOwner: member => member.data.owner === true,
@@ -94,18 +95,18 @@ export const organizationResolvers: Resolvers = {
       world.membersOf(role.organization).filter(member => member.role === role).length,
   },
   Project: {
-    slug: project => project.data.slug,
-    name: project => project.data.slug,
-    cleanId: project => project.data.slug,
+    slug: project => slugOf(project),
+    name: project => slugOf(project),
+    cleanId: project => slugOf(project),
     type: project => project.data.type,
     createdAt: (project, _args, { now }) => ago(now, project.data.created),
     targets: (project, _args, { world }) => connection(world.targetsOf(project)),
     targetBySlug: (project, { targetSlug }, { world }) =>
-      world.targetsOf(project).find(target => target.data.slug === targetSlug) ?? null,
+      world.targetsOf(project).find(target => slugOf(target) === targetSlug) ?? null,
   },
   Target: {
-    slug: target => target.data.slug,
-    name: target => target.data.slug,
-    cleanId: target => target.data.slug,
+    slug: target => slugOf(target),
+    name: target => slugOf(target),
+    cleanId: target => slugOf(target),
   },
 };

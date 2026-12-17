@@ -1,4 +1,5 @@
 import type { ResourceAssignmentInput } from '../__generated__/types';
+import { slugOf } from '../world/slugs';
 import type { Assignment } from '../world/types';
 import type { OrganizationNode, World } from '../world/world';
 
@@ -98,7 +99,7 @@ export function resourceIds(
   organization: OrganizationNode,
   assigned: readonly Assignment[] | undefined,
 ): ResourceIds {
-  const base = organization.data.slug;
+  const base = slugOf(organization);
   if (!assigned) {
     return {
       ORGANIZATION: [base],

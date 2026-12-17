@@ -186,6 +186,7 @@ const lazy = <Key extends string, Value>(object: object, key: Key, make: () => V
   let made = false;
   Object.defineProperty(object, key, {
     enumerable: true,
+    configurable: true,
     get() {
       if (!made) {
         value = make();
@@ -195,6 +196,24 @@ const lazy = <Key extends string, Value>(object: object, key: Key, make: () => V
     },
   });
 };
+
+/** Lets a failed check's breaking changes through, as a member does from the check's page. */
+export function approve(node: CheckNode, approved: NonNullable<Check['approved']>): void {
+  const changes = node.changes.map(change =>
+    change.usedBy.length > 0 ? { ...change, approval: { ...approved, check: node } } : change,
+  );
+  node.check = { ...node.check, approved };
+  const set = (key: string, value: unknown) =>
+    Object.defineProperty(node, key, { value, enumerable: true, configurable: true });
+  set('changes', changes);
+  set('unapproved', []);
+  set(
+    '__typename',
+    node.policy.some(finding => finding.severity === 'error')
+      ? 'FailedSchemaCheck'
+      : 'SuccessfulSchemaCheck',
+  );
+}
 
 export type History = {
   versions: readonly VersionNode[];
