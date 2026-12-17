@@ -33,16 +33,6 @@ ${schemaSubgraphOptions
 export const apiSchema = 'api';
 export const supergraph = 'supergraph';
 
-/** The Schema filter's choices. Monolith has one schema, so no filter. Stitching makes no supergraph. */
-export const sdlSchemaOptions = (project: SchemaProject) =>
-  project === 'monolith'
-    ? []
-    : [
-        { value: apiSchema, label: 'API schema' },
-        ...(project === 'federation' ? [{ value: supergraph, label: 'Supergraph' }] : []),
-        ...schemaSubgraphOptions.map(option => ({ value: option.value, label: option.value })),
-      ];
-
 export type SdlSchema = { sdl: string; status: string; types: readonly TypePage[] };
 
 // Invented: the drawn types again under other names, to make a schema long enough to scroll.

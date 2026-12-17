@@ -163,9 +163,6 @@ export const schemaTypes: SchemaType[] = [
   { name: 'UpdateMeInput', kind: 'input', requests: 9800, fields: 4, subgraphs: users },
 ];
 
-/** How many types the whole schema has in Figma. The list above is the ones its frames name. */
-export const schemaTypeCount = 284;
-
 /** The kind as the schema spells it, beside a type's name. */
 export const schemaKindWord: Record<SchemaKind, string> = {
   root: 'type',
@@ -209,14 +206,6 @@ export const schemaUnusedFields: FieldRow[] = [
   { name: 'Target.legacyGraph', type: 'String', subgraph: 'users' },
   { name: 'UpdateMeInput.nickname', type: 'String', subgraph: 'users' },
 ];
-
-/** The four the overview shows before See all. */
-export const schemaUnusedPreview = [
-  'User.legacyId',
-  'Order.legacyTotal',
-  'Product.weightKg',
-  'Organization.billingEmail',
-].map(name => schemaUnusedFields.find(field => field.name === name)!);
 
 const noTraffic = { requests: 'unused', clients: '–', topOperation: '–' };
 
@@ -299,12 +288,6 @@ export const schemaSubgraphOptions = [
   'inventory',
   'payments',
 ].map(option);
-
-export const schemaMetadata: Record<string, FilterOption[]> = {
-  owner: ['accounts', 'reviews', 'catalog', 'orders', 'supply', 'payments'].map(option),
-  pii: ['true', 'false'].map(option),
-  domain: ['catalog', 'orders', 'reviews'].map(option),
-};
 
 export const schemaStatusOptions: FilterOption[] = [
   { value: 'all', label: 'All' },

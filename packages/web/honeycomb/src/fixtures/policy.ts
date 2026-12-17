@@ -308,29 +308,6 @@ const ownRules: [name: string, description: string][] = [
   ['require-type-pattern-with-oneof', '@oneOf types have ok and error.'],
 ];
 
-/** What Figma's Project policy starts with: four rules from acme and eight of its own, all warnings. */
-export const projectPolicyDefaults: PolicyValues = {
-  ...policyDefaults,
-  ...Object.fromEntries(
-    inheritedRules.flatMap(([name, , severity]) => [
-      [`${name}.state`, 'inherited'],
-      [`${name}.severity`, severity],
-    ]),
-  ),
-  ...Object.fromEntries(
-    ownRules.flatMap(([name], index) => [
-      [`${name}.state`, index < 8 ? 'on' : 'off'],
-      [`${name}.severity`, 'warning'],
-    ]),
-  ),
-  'require-description.open': false,
-};
-
-/** The severity acme gives a rule, for going back to it. */
-export const inheritedSeverity = Object.fromEntries(
-  inheritedRules.map(([name, , severity]) => [name, severity]),
-);
-
 /** The rules of a project's page when a screen has asked for them: the organization's and the rest. */
 export type ProjectPolicyAsked = {
   organization: string;

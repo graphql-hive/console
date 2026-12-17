@@ -10,7 +10,7 @@ import { FilterRow, type FilterChipProps } from '../../../components/filters/fil
 import { SaveFilterPanel } from '../../../components/filters/save-filter-panel/save-filter-panel';
 import { SavedFilterList } from '../../../components/filters/saved-filter-list/saved-filter-list';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
-import { clientOptions, visibilityOptions } from '../../../fixtures/filters';
+import { visibilityOptions } from '../../../fixtures/filters';
 import { insightsHead } from '../../../fixtures/insights';
 import {
   clearLabel,
@@ -65,23 +65,6 @@ export type InsightsBarProps = {
   /** What the numbers are compared with, at the bar's end. */
   compared?: string;
 };
-
-// What each saved filter in the fixtures narrows the page to, for the links drawn on fixture ids.
-const savedAs: Record<string, Partial<Filters>> = {
-  mobile: { clients: ['storefront-web'] },
-  checkout: { operations: ['AddToCart', 'CartSummary', 'CheckoutSubmit'] },
-  'admin-errors': { clients: ['admin-app'], range: { from: 'now-24h', to: 'now' } },
-  slow: { range: { from: 'now-24h', to: 'now' } },
-  deprecated: { clients: ['storefront-web'], field: 'User.fullName' },
-  'no-cli': {
-    clients: clientOptions.map(option => option.value).filter(name => name !== 'Hive CLI'),
-  },
-  debugging: { operations: ['MemberList'], range: { from: 'now-1h', to: 'now' } },
-  'full-name': { field: 'User.fullName' },
-};
-
-/** What a saved filter narrows the Insights pages to, by its id. */
-export const savedFilterFilters = (id: string): InsightsFilters => ({ ...none, ...savedAs[id] });
 
 const same = (a: Filters, b: Filters) => JSON.stringify(a) === JSON.stringify(b);
 

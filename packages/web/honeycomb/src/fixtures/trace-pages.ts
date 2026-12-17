@@ -274,10 +274,6 @@ const flats = Object.fromEntries(
 export const traceClosedAtFirst = (key: TracePageKey): string[] =>
   flats[key].filter(span => span.hidden).map(span => span.id);
 
-/** Every span with something under it. */
-export const traceParents = (key: TracePageKey): string[] =>
-  flats[key].filter(span => span.under.length > 0).map(span => span.id);
-
 const colorOf = (page: Page, span: Flat): TraceSpanColor => {
   const subgraph = span.subgraph ?? span.parent?.subgraph;
   const at = subgraph ? page.subgraphs.indexOf(subgraph) : -1;

@@ -9,7 +9,6 @@ import type {
   MembersBlockLabels,
 } from '../components/blocks/membership/members-block';
 import type { RoleEntry, RolesBlockLabels } from '../components/blocks/membership/roles-block';
-import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group';
 import type { AccessGrant, AccessListLabels } from '../components/forms/access-list/access-list';
 import type { RolePermissionGroup } from '../components/forms/role-form/role-form';
 import { dataBlockLabels, plural } from './labels';
@@ -113,13 +112,6 @@ export const membershipScimMatches: Member[] = [
     role: 'Viewer',
     access: 'All resources',
   },
-];
-
-export const membershipStats = (members: number): StatGroupEntry[] => [
-  { label: 'Members', value: members, change: '3 managed by SCIM' },
-  { label: 'Roles in use', value: 4, change: 'of 5 roles' },
-  { label: 'Groups', value: 4, change: 'synced by SCIM' },
-  { label: 'Invitations', value: 3, change: 'waiting to be accepted' },
 ];
 
 export const membershipRoles: Omit<RoleEntry, 'actions'>[] = [

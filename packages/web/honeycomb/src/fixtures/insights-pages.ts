@@ -68,14 +68,6 @@ export const insightsOperationPages = {
   },
 };
 
-/** Figma's operation page opened from a client: the query's numbers for that client alone. */
-export const insightsOperationForClient = (client: string) => ({
-  summary: `12.4K requests in the last 7 days from ${client}, 0.7% of this target’s traffic. Its slowest 1% take 4.87s or more.`,
-  traffic: traffic(['12.4K', '1.2', '0.7%', '99.97%']),
-  latency: latency(['1.21s', '2.02s', '4.87s', '0.03%'], '4 failed requests'),
-  clients: [share(client, 100)],
-});
-
 const none = (stats: readonly StatGroupEntry[], zero: number): StatGroupEntry[] =>
   stats.map(({ label }, index) =>
     index < zero

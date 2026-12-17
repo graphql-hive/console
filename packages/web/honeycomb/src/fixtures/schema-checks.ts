@@ -11,7 +11,6 @@ import type {
   SchemaChangesLabels,
 } from '../components/data/schema-changes/schema-changes';
 import type { TableStatus } from '../components/data/table/table';
-import type { FilterOption } from '../components/filters/filter-panel/filter-panel';
 import type { CheckGraph } from '../components/navigation/check-graph-menu/check-graph-menu';
 import { capital, numberWord, plural } from './labels';
 
@@ -130,29 +129,6 @@ export const checkRows: Row[] = [
   row('2f60e9a', passed, '8 safe changes', 'products', 'Alex', 'acme/api#391', '2 days ago'),
   row('cd38b15', passed, '1 safe change', 'payments', 'Kim', 'acme/api#390', '2 days ago'),
   row('7e91a4f', passed, 'No changes', 'users', 'renovate', 'acme/api#388', '2 days ago'),
-];
-
-/** Older checks, for Load more. */
-export const checkOlderRows: Row[] = [
-  row('5a0c3b9', passed, '3 safe changes', 'orders', 'Tomas', 'acme/api#386', '3 days ago'),
-  row('c7e24d1', failed, '1 policy error', 'reviews', 'Kim', 'acme/api#385', '3 days ago'),
-  row('19f8a60', passed, 'No changes', 'payments', 'renovate', 'acme/api#383', '3 days ago'),
-  row('8d35e7c', passed, '6 safe changes', 'users', 'Nadia', 'acme/api#381', '4 days ago'),
-  row('f2b90a4', passed, '2 safe changes', 'inventory', 'Alex', 'acme/api#380', '4 days ago'),
-];
-
-/** A Monolith has one schema, so no check names a subgraph. */
-export const checkMonolithRows: Row[] = checkRows
-  .filter(entry => !String(entry.found).startsWith('Composition'))
-  .slice(0, 8)
-  .map(({ subgraph: _subgraph, ...entry }) => entry);
-
-export const checkSubgraphOptions: FilterOption[] = [
-  { value: 'all', label: 'All subgraphs' },
-  ...['inventory', 'orders', 'payments', 'products', 'reviews', 'users'].map(name => ({
-    value: name,
-    label: name,
-  })),
 ];
 
 const columns = {
@@ -701,26 +677,6 @@ export const checkMonolithScene: CheckScene = {
   ),
   contracts: undefined,
   contractFindings: undefined,
-};
-
-/** The scene a check's id opens. The rows Figma draws no page for open the one closest to them. */
-export const checkSceneOf = (id: string): CheckSceneName => {
-  const drawn = (Object.keys(checkScenes) as CheckSceneName[]).find(
-    name => checkScenes[name].id === id,
-  );
-  if (drawn) {
-    return drawn;
-  }
-  const found = [...checkRows, ...checkOlderRows].find(entry => entry.id === id);
-  return found?.result === approved
-    ? 'approved'
-    : found?.result === failed
-      ? String(found.found).startsWith('Composition')
-        ? 'composition failed'
-        : 'failed'
-      : found?.changed === false
-        ? 'no changes'
-        : 'passed';
 };
 
 const usersSdl = (after: boolean, federation: boolean) => `${

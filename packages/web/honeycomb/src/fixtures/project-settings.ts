@@ -61,6 +61,3 @@ export const projectSettingsFor = (project: string, org: string, targets = 3) =>
     action: 'All projects',
   },
 });
-
-/** The wording of Figma's Project settings page and its dialogs. */
-export const projectSettings = projectSettingsFor('storefront-api', settingsOrganization);

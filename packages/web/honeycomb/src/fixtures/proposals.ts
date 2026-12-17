@@ -85,29 +85,10 @@ export const proposalRows: Row[] = [
   row('1036', 'Invitation expiry', 'implemented', ['users'], 'Nadia', true, '12 Nov'),
 ];
 
-/** Older proposals, for Load more. */
-export const proposalOlderRows: Row[] = [
-  row('1033', 'Order.estimatedDelivery', 'implemented', ['orders'], 'Alex', true, '9 Nov'),
-  row('1031', 'Wishlist sharing', 'canceled', ['wishlist'], 'Kim', true, '7 Nov'),
-  row('1029', 'Search suggestions', 'implemented', ['search'], 'Mira', true, '4 Nov'),
-];
-
-export const proposalStageStats: StatGroupEntry[] = [
-  { label: 'Draft', value: '2', caption: 'not shared yet' },
-  { label: 'Ready for review', value: '3', caption: 'oldest opened 4 days ago' },
-  { label: 'Awaiting implementation', value: '1', caption: 'approved 2 days ago' },
-  { label: 'Implemented', value: '14', caption: 'latest yesterday' },
-  { label: 'Canceled', value: '3' },
-];
-
 export const proposalStageOptions: FilterOption[] = proposalStages.map(stage => ({
   value: stage,
   label: stageStatus[stage].label,
 }));
-
-export const proposalAuthorOptions: FilterOption[] = ['Alex', 'Kim', 'Mira', 'Nadia', 'Tomas'].map(
-  name => ({ value: name, label: name }),
-);
 
 const unit = (project: SchemaProject) => (project === 'stitching' ? 'service' : 'subgraph');
 
@@ -378,19 +359,6 @@ export const proposalScenes = {
 } satisfies Record<string, ProposalScene>;
 
 export type ProposalSceneName = keyof typeof proposalScenes;
-
-/** The page each proposal in the list opens. One Figma doesn't draw opens the nearest stage's page. */
-export const proposalSceneOf = (id: string): ProposalSceneName | undefined => {
-  const names = Object.keys(proposalScenes) as ProposalSceneName[];
-  const drawn = names.find(name => proposalScenes[name].id === id);
-  if (drawn) {
-    return drawn;
-  }
-  const listed = [...proposalRows, ...proposalOlderRows].find(entry => entry.id === id);
-  return listed
-    ? (names.find(name => proposalScenes[name].stage === listed.stage) ?? 'ready for review')
-    : undefined;
-};
 
 export const proposalStats = (scene: ProposalScene, project: SchemaProject) =>
   counts(scene.breaking ?? none, scene.safe, String(scene.subgraphs.length), project);

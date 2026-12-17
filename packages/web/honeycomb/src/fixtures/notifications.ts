@@ -9,7 +9,6 @@ import type {
   DeliveryRow,
 } from '../components/blocks/notifications/deliveries-block';
 import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group';
-import type { TimeSeriesProps } from '../components/data/time-series/time-series';
 import { plural } from './labels';
 import { settingsOrganization as org } from './settings';
 
@@ -246,11 +245,6 @@ export const channelRows: readonly ChannelRow[] = [
   ),
 ];
 
-/** What someone limited to storefront-api sees: other projects are counted, not named. */
-export const channelRowsForSomeProjects: readonly ChannelRow[] = channelRows
-  .slice(0, 3)
-  .map(row => (row.id === 'mobile' ? { ...row, projects: 'storefront-api, 1 more' } : row));
-
 type ChannelPage = {
   title: string;
   lede: string;
@@ -423,85 +417,6 @@ export const failingDeliveries: readonly DeliveryRow[] = [
   call('7', times[6]![0], false, ok('212ms').result, '212ms'),
   call('8', times[7]![0], true, ok('190ms').result, '190ms'),
 ];
-
-export const healthyDeliveries: readonly DeliveryRow[] = times.map(([time, alert], index) =>
-  call(String(index + 1), time, alert, ok('204ms').result, '204ms'),
-);
-
-const zeros = (length: number) => Array.from({ length }, () => 0);
-const at = (length: number, points: Record<number, number>) =>
-  zeros(length).map((_, index) => points[index + 1] ?? 0);
-
-const chart = (
-  label: string,
-  names: readonly [string, string],
-  delivered: readonly number[],
-  failed: readonly number[],
-  xTicks: readonly { at: number; label: string }[],
-  point: (index: number) => string,
-): TimeSeriesProps => ({
-  label,
-  kind: 'bars',
-  stacked: true,
-  series: [
-    { label: names[0], color: 'accent', values: delivered },
-    { label: names[1], color: 'danger', values: failed },
-  ],
-  yMax: 8,
-  yTicks: [0, 2, 4, 6, 8].map(value => ({ at: value / 8, label: String(value) })),
-  xTicks,
-  formatPoint: point,
-  formatValue: value => String(value),
-  height: 272,
-  legend: true,
-});
-
-const callTicks = [
-  { at: 0.07, label: '15 Nov' },
-  { at: 0.36, label: '16 Nov' },
-  { at: 0.79, label: '17 Nov' },
-];
-const day = (index: number) =>
-  `${15 + Math.floor(index / 8)} Nov, ${String((index % 8) * 3).padStart(2, '0')}:00`;
-
-export const callsCharts = {
-  failing: chart(
-    'Calls over time',
-    ['Delivered', 'Failed'],
-    at(24, { 4: 1, 6: 2, 7: 1, 10: 1, 13: 2, 14: 1, 15: 1 }),
-    at(24, { 16: 1, 21: 2, 24: 6 }),
-    callTicks,
-    day,
-  ),
-  healthy: chart(
-    'Calls over time',
-    ['Delivered', 'Failed'],
-    at(24, { 2: 1, 4: 1, 6: 2, 7: 1, 10: 1, 13: 2, 14: 1, 15: 1, 16: 1, 19: 2, 21: 2, 24: 3 }),
-    zeros(24),
-    callTicks,
-    day,
-  ),
-};
-
-const emailTickLabels = [
-  '21 Nov 18:00',
-  '22 Nov 06:00',
-  '22 Nov 18:00',
-  '23 Nov 06:00',
-  '23 Nov 18:00',
-  '24 Nov 06:00',
-  '24 Nov 14:00',
-];
-
-export const emailsChart = chart(
-  'Emails over time',
-  ['Emails sent', 'Failed'],
-  at(24, { 4: 1, 6: 2, 7: 1, 10: 1, 13: 2, 14: 1, 15: 1 }),
-  at(24, { 16: 1, 21: 2, 24: 6 }),
-  emailTickLabels.map((label, index) => ({ at: (index + 0.5) / 7, label })),
-  index =>
-    `${21 + Math.floor((index * 3 + 18) / 24)} Nov, ${String((index * 3 + 18) % 24).padStart(2, '0')}:00`,
-);
 
 /** The wording of the Email deliveries page. */
 export const emailsText = {

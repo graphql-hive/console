@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LinkProps } from '@graphql-hive/honeycomb-primitives';
 import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group';
-import type { BarEntry } from '../components/data/bars/bars';
 import { plural } from './labels';
 import { settingsOrganization as org } from './settings';
 
@@ -31,22 +30,6 @@ export const targetOverviewWords = {
 
 const project = 'storefront-api';
 const docs = 'https://the-guild.dev/graphql/hive/docs';
-const trend = [3, 3.4, 3.1, 4.2, 3.8, 4.9, 4.6, 5.6, 5.9];
-
-/** Figma's Clients block on Target overview: the share of requests each client sent. */
-export const targetClients: BarEntry[] = [
-  { label: 'ios-app', value: '41%', share: 0.41 },
-  { label: 'web', value: '32%', share: 0.32 },
-  { label: 'admin-app', value: '18%', share: 0.18 },
-  { label: 'unknown', value: '8%', share: 0.08 },
-];
-
-export const targetWeek: StatGroupEntry[] = [
-  { label: 'Requests', value: '3.4M', change: '↑ 5.8%', tone: 'success', trend },
-  { label: 'Error rate', value: '0.28%', change: '↓ 0.03 pts', tone: 'success', trend },
-  { label: 'p95 latency', value: '186ms', change: '↓ 9ms', tone: 'success', trend },
-  { label: 'Clients', value: '38', change: '2 new', trend },
-];
 
 /** A target nothing has reported to yet. */
 export const targetWeekNone: StatGroupEntry[] = [

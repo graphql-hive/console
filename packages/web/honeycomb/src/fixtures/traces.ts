@@ -21,7 +21,6 @@ export type TraceRow = {
 };
 
 const day = 24 * 60 * 60 * 1000;
-const last = Date.UTC(2026, 10, 17, 14, 2, 31);
 const whenFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
   month: 'short',
@@ -30,167 +29,10 @@ const whenFormat = new Intl.DateTimeFormat('en-GB', {
   second: '2-digit',
   timeZone: 'UTC',
 });
-const when = (secondsAgo: number) => whenFormat.format(last - secondsAgo * 1000).replace(',', '');
 
 /** A duration as the pages write it: "212ms", "1.84s". */
 export const traceDuration = (ms: number): string =>
   ms >= 1000 ? `${(ms / 1000).toFixed(2)}s` : `${Math.round(ms)}ms`;
-
-type Drawn = [
-  id: string,
-  ok: boolean,
-  type: TraceRow['type'],
-  operation: string,
-  client: string,
-  subgraphs: string,
-  http: string,
-  duration: number,
-  secondsAgo: number,
-];
-
-// The fifteen rows Figma draws. Only the first subgraph of each is drawn: the rest are invented.
-const drawn: Drawn[] = [
-  [
-    '3f9c2a71d04e8b6655c1a0b37e92f41d',
-    false,
-    'mutation',
-    'checkout',
-    'web',
-    'payments users products inventory',
-    'POST 200',
-    1840,
-    0,
-  ],
-  [
-    'a817e0d2b94c4f13aa0276c5d8e1b309',
-    true,
-    'query',
-    'productPage',
-    'web',
-    'products reviews inventory',
-    'POST 200',
-    212,
-    1,
-  ],
-  [
-    '5bd2096f17e34c8890ee41a7c20fd65b',
-    true,
-    'query',
-    'productPage',
-    'ios',
-    'products reviews inventory',
-    'POST 200',
-    198,
-    1,
-  ],
-  ['c01e77a4', true, 'query', 'accountMenu', 'web', 'users', 'POST 200', 41, 2],
-  [
-    '92fd3b18',
-    false,
-    'query',
-    'orderHistory',
-    'web',
-    'users products reviews payments',
-    'POST 200',
-    5010,
-    3,
-  ],
-  ['0ae64c5d', true, 'query', 'search', 'web', 'products reviews', 'GET 200', 166, 4],
-  ['e7730b9f', true, 'mutation', 'addToCart', 'ios', 'inventory products', 'POST 200', 129, 6],
-  ['b4c8d210', true, 'query', 'accountMenu', 'android', 'users', 'POST 200', 38, 6],
-  ['6d19fa03', false, 'unknown', '', 'unknown', '', 'POST 400', 3, 7],
-  ['17c5e88b', true, 'query', 'reviewList', 'web', 'reviews products', 'POST 200', 94, 9],
-  [
-    'fa02b6d7',
-    true,
-    'query',
-    'productPage',
-    'android',
-    'products reviews inventory',
-    'POST 200',
-    204,
-    10,
-  ],
-  ['8e4a1c90', true, 'mutation', 'writeReview', 'ios', 'reviews users', 'POST 200', 151, 11],
-  [
-    '2c7fd5e1',
-    false,
-    'mutation',
-    'checkout',
-    'ios',
-    'payments users products inventory',
-    'POST 200',
-    1710,
-    13,
-  ],
-  ['d35b90f6', true, 'query', 'search', 'web', 'products reviews', 'GET 200', 172, 14],
-  [
-    '49e1a27c',
-    true,
-    'query',
-    'orderHistory',
-    'web',
-    'users products reviews payments',
-    'POST 200',
-    310,
-    16,
-  ],
-];
-
-const hex = '0123456789abcdef';
-// A made-up ID that is the same on every load.
-const madeUp = (seed: number) =>
-  Array.from({ length: 32 }, (_, at) => hex[(seed * 7 + at * 13 + ((seed * at) % 11)) % 16]).join(
-    '',
-  );
-
-const row = ([
-  id,
-  ok,
-  type,
-  operation,
-  client,
-  subgraphs,
-  http,
-  duration,
-  ago,
-]: Drawn): TraceRow => {
-  const [method = 'POST', status = '200'] = http.split(' ');
-  return {
-    id: id.length === 32 ? id : `${id}${madeUp(id.charCodeAt(0)).slice(8)}`,
-    ok,
-    type,
-    operation,
-    client,
-    subgraphs: subgraphs ? subgraphs.split(' ') : [],
-    method,
-    status: Number(status),
-    duration,
-    when: when(ago),
-    errorCode: ok ? undefined : status === '400' ? 'BAD_REQUEST' : 'DOWNSTREAM',
-  };
-};
-
-// Older traces than Figma draws: the same fifteen again and again, a little apart.
-const older = Array.from({ length: 185 }, (_, index): TraceRow => {
-  const [, ...rest] = drawn[index % drawn.length]!;
-  const turn = Math.floor(index / drawn.length) + 1;
-  const [ok, type, operation, client, subgraphs, http, duration, ago] = rest;
-  return row([
-    madeUp(index + 17),
-    ok,
-    type,
-    operation,
-    client,
-    subgraphs,
-    http,
-    Math.round(duration * (0.9 + ((index * 7) % 20) / 100)),
-    ago + turn * 17,
-  ]);
-});
-
-/** Every trace the fixtures hold, newest first. */
-export const traceRows: TraceRow[] = [...drawn.map(row), ...older];
 
 export type TracesFilters = {
   range: DateRangeText;
@@ -245,31 +87,11 @@ export type TracesListFilter = (typeof tracesListFilters)[number];
 export const tracesTextFilters = ['host', 'route', 'url'] as const;
 export type TracesTextFilter = (typeof tracesTextFilters)[number];
 
-// Every trace in the fixtures went to the same place.
-const sent = { host: 'api.example.com', route: '/graphql', url: 'https://api.example.com/graphql' };
-
-const read: Record<TracesListFilter, (trace: TraceRow) => readonly string[]> = {
-  operation: trace => [trace.operation],
-  client: trace => [trace.client],
-  subgraph: trace => trace.subgraphs,
-  status: trace => [trace.ok ? 'ok' : 'error'],
-  type: trace => [trace.type],
-  errorCode: trace => (trace.errorCode ? [trace.errorCode] : []),
-  httpStatus: trace => [String(trace.status)],
-  httpMethod: trace => [trace.method],
-};
-
 const names: Partial<Record<TracesListFilter, Record<string, string>>> = {
   status: { ok: 'Ok', error: 'Error' },
   type: { query: 'Query', mutation: 'Mutation', unknown: 'Unknown' },
   operation: { '': 'No name' },
 };
-
-/** A list filter's options: every value the fixtures' traces have. */
-export const tracesOptions = (key: TracesListFilter) =>
-  [...new Set(traceRows.flatMap(read[key]))]
-    .sort()
-    .map(value => ({ value, label: names[key]?.[value] ?? value }));
 
 export const tracesFiltered = (filters: TracesFilters): boolean =>
   tracesListFilters.some(key => filters[key].length > 0) ||
@@ -277,20 +99,6 @@ export const tracesFiltered = (filters: TracesFilters): boolean =>
   filters.min !== undefined ||
   filters.max !== undefined ||
   filters.ids.length > 0;
-
-/** The traces the filters leave, newest first. The range changes nothing: the fixtures hold a week. */
-export const tracesMatching = (filters: TracesFilters): TraceRow[] =>
-  traceRows.filter(
-    trace =>
-      tracesListFilters.every(
-        key =>
-          filters[key].length === 0 || read[key](trace).some(value => filters[key].includes(value)),
-      ) &&
-      tracesTextFilters.every(key => sent[key].includes(filters[key].trim())) &&
-      (filters.min === undefined || trace.duration >= filters.min) &&
-      (filters.max === undefined || trace.duration <= filters.max) &&
-      (filters.ids.length === 0 || filters.ids.some(id => trace.id.startsWith(id.trim()))),
-  );
 
 /** The longest duration the Duration filter reaches, in ms. */
 export const tracesDurationMax = 30_000;

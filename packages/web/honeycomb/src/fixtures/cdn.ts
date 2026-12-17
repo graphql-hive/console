@@ -6,8 +6,6 @@ const key = '<hive_cdn_access_key>';
 /** The default graph, in the address and the picker. */
 export const defaultGraph = 'default';
 
-export const cdnGraphs = ['public-api', 'partner', 'internal'];
-
 export const cdnUrl = (graph: string) =>
   graph === defaultGraph ? base : `${base}/contracts/${graph}`;
 

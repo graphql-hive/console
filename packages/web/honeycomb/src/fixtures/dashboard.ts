@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { CardProps, MenuItems } from '@graphql-hive/honeycomb-primitives';
 import type { DashboardSize } from '../components/blocks/editing/dashboard/dashboard';
-import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group';
 import {
   blockLabels,
   capital,
@@ -31,26 +30,6 @@ export type DashboardPlacement = {
   /** Which block of the catalogue it is, when it was added from the picker. */
   kind?: string;
 };
-
-/** Figma's This week block: the organization's traffic from 11 to 17 Nov. */
-export const weekStats: StatGroupEntry[] = [
-  { label: 'Requests', value: '1.8M', change: '↑ 4.2%', tone: 'success', caption: 'total served' },
-  { label: 'Operations', value: '311', change: '6 new', caption: 'distinct, by hash' },
-  {
-    label: 'Success rate',
-    value: '99.46%',
-    change: '↓ 0.02 pts',
-    tone: 'danger',
-    caption: 'no GraphQL errors',
-  },
-  {
-    label: 'p95 latency',
-    value: '2.47s',
-    change: '↑ 120ms',
-    tone: 'danger',
-    caption: '19 in 20 are faster',
-  },
-];
 
 /** The row a block is in, counted from 1, when the blocks fill rows of four quarters in order. */
 export function rowOf(layout: readonly DashboardPlacement[], id: string): number {

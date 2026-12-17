@@ -8,7 +8,6 @@ import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group'
 import type { CompositionError } from '../components/data/composition-errors/composition-errors';
 import type { SchemaChange } from '../components/data/schema-changes/schema-changes';
 import type { TableLabel, TableStatus } from '../components/data/table/table';
-import type { FilterOption } from '../components/filters/filter-panel/filter-panel';
 import type { CheckGraph } from '../components/navigation/check-graph-menu/check-graph-menu';
 import { plural } from './labels';
 import type { SchemaProject } from './schema';
@@ -17,8 +16,6 @@ const live: TableStatus = { tone: 'success', label: 'Live' };
 const composes: TableStatus = { tone: 'neutral', label: 'Composes' };
 const notComposed: TableStatus = { tone: 'danger', label: 'Didn’t compose' };
 const contractFailed: TableStatus = { tone: 'warning', label: 'Contract failed' };
-const valid: TableStatus = { tone: 'neutral', label: 'Valid' };
-const notValid: TableStatus = { tone: 'danger', label: 'Not valid' };
 
 const subgraph = (label: string): TableLabel => ({ label, icon: 'package' });
 const published = (...names: string[]) => ({ kind: 'Published', labels: names.map(subgraph) });
@@ -122,64 +119,6 @@ export const historyRows: Row[] = [
     '2e6a0bd',
     '12 Nov',
   ),
-];
-
-/** The publish that didn't compose, on top of the list while 8f3a2c1 stays live. */
-export const historyFailedRow: Row = row(
-  '6e5c0b8',
-  notComposed,
-  '3 errors',
-  published('inventory'),
-  'Tomas',
-  'a7740e2',
-  '6 min ago',
-);
-
-/** Older versions, for Load more. */
-export const historyOlderRows: Row[] = [
-  row('a3c7d10', composes, '2 safe changes', published('orders'), 'Mira', '6b0e2f4', '11 Nov'),
-  row('7e19b42', composes, '5 safe changes', published('products'), 'Alex', 'd27a9c1', '10 Nov'),
-  row('2d6f0c9', notComposed, '1 error', published('users'), 'Nadia', '94c1e7a', '10 Nov'),
-];
-
-/** A Monolith target's versions: no subgraphs, and a version is valid or not. */
-export const historyMonolithRows: Row[] = [
-  row('2c7b914', live, '3 safe changes', { kind: 'Published' }, 'Nadia', '5f02ad9', 'Yesterday'),
-  row('a90e1d6', valid, '1 dangerous change', { kind: 'Published' }, 'Mira', 'e1b64c0', '21 Nov'),
-  row('4d35fb2', notValid, '1 error', { kind: 'Published' }, 'Mira', '77a09d3', '21 Nov'),
-  row(
-    'c18e07a',
-    valid,
-    '2 safe changes',
-    promoted('staging@90bd3e1'),
-    'Nadia',
-    undefined,
-    '19 Nov',
-  ),
-  row('08f6b3d', valid, 'First valid version', { kind: 'Published' }, 'Nadia', '1c5e8f4', '12 Nov'),
-];
-
-export const historyLiveStats: Record<'federation' | 'monolith', StatGroupEntry[]> = {
-  federation: [
-    { label: 'Version', value: '8f3a2c1', caption: '4 safe changes' },
-    { label: 'Since', value: 'Today 14:02', caption: 'published by Nadia' },
-    { label: 'Subgraphs', value: '14', caption: '1 updated' },
-    { label: 'Contracts', value: '3', caption: 'all compose' },
-    { label: 'Composed with', value: 'Composition 1', caption: '0.27.1' },
-  ],
-  monolith: [
-    { label: 'Version', value: '2c7b914', caption: '3 safe changes' },
-    { label: 'Since', value: 'Yesterday 16:20', caption: 'published by Nadia' },
-    { label: 'Commit', value: '5f02ad9', caption: 'acme/storefront' },
-  ],
-};
-
-export const historySubgraphOptions: FilterOption[] = [
-  { value: 'all', label: 'All subgraphs' },
-  ...['inventory', 'orders', 'payments', 'products', 'reviews', 'users'].map(name => ({
-    value: name,
-    label: name,
-  })),
 ];
 
 export const versionsBlockLabels: VersionsBlockLabels = {
@@ -692,11 +631,6 @@ export const versionMonolithScene: VersionScene = {
   ],
   fileChanges: userChanges.slice(0, 4),
 };
-
-/** The page each version in the list opens. One Figma doesn't draw opens the live version's page. */
-export const versionSceneOf = (id: string): VersionSceneName =>
-  (Object.keys(versionScenes) as VersionSceneName[]).find(name => versionScenes[name].id === id) ??
-  (id === '3b9e0d2' ? 'didn’t compose' : 'live');
 
 const allSubgraphs = [
   'cart',

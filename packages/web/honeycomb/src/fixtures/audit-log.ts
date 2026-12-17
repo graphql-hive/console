@@ -169,13 +169,6 @@ export const auditLogEvents: AuditLogEvent[] = rows.map(
   }),
 );
 
-/** Older events, for Load more. */
-export const auditLogOlder: AuditLogEvent[] = auditLogEvents.slice(4).map(event => ({
-  ...event,
-  id: `older-${event.id}`,
-  when: event.when.replace(/^(Yesterday|\d+ Dec)/, '2 Dec'),
-}));
-
 /** The words of the events nectar answers: how an event type is spelled and what its facts are called. */
 export const auditLogWords = {
   none: '-',

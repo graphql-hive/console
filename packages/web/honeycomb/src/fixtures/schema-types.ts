@@ -624,16 +624,6 @@ export const typePages: Record<string, TypePage> = Object.fromEntries([
 /** The types Figma draws in full, for the preview's control. */
 export const drawnTypes = drawn.map(page => page.name);
 
-/** The row Figma selects on each drawn type. */
-export const drawnSelection: Record<string, { field?: string; argument?: string }> = {
-  User: { field: 'fullName', argument: 'reviews.after' },
-  Actor: { field: 'avatarUrl' },
-  CheckResult: { field: 'FailedCheck' },
-  ProjectType: { field: 'STITCHING' },
-  TargetReferenceInput: { field: 'byId' },
-  Money: {},
-};
-
 const rowWords = {
   fields: { title: 'Fields', one: 'Field', this: 'field' },
   members: { title: 'Members', one: 'Member', this: 'member' },
