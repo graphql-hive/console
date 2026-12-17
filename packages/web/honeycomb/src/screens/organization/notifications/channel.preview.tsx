@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { MenuEmptyState, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { FactsBlock } from '../../../components/blocks/facts-block/facts-block';
@@ -10,18 +10,30 @@ import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { statsBlockLabels, toastLabels } from '../../../fixtures/labels';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
-  callsCharts,
-  channelFacts,
   channelManageLabels,
-  channelPages,
   channelsText,
   deliveriesBlockLabels,
-  failingDeliveries,
-  healthyDeliveries,
   type ChannelHealth,
 } from '../../../fixtures/notifications';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import {
+  DeleteNotificationChannelDocument,
+  destinationInput,
+  NotificationChannelDocument,
+  NotificationChannelsDocument,
+  NotificationsAccessDocument,
+  PauseChannelDocument,
+  recently,
+  ResumeChannelDocument,
+  TestChannelDocument,
+  toChannelHealths,
+  toChannelPage,
+  toProjectOptions,
+  UpdateChannelDocument,
+  UpdateChannelProjectsDocument,
+} from '../../../fixtures/queries/notifications';
+import { FixtureShell, useScreenOrganization, type FixtureLink } from '../../fixture-shell';
 import { ChannelSheet, ChartBlock } from './notifications-state';
 
 export const nav: NavPath = 'Screens/Organization/Notifications/Channel';
@@ -61,26 +73,59 @@ export function Channel({
   dialog,
   test,
   deliveryOpen,
+  channelId,
   backLink,
-}: Values & { backLink?: FixtureLink }): ReactElement {
+  onDeleted,
+}: Values & {
+  /** The channel to open. Without it, the first one that is where `state` says: failing, paused. */
+  channelId?: string;
+  backLink?: FixtureLink;
+  onDeleted?: () => void;
+}): ReactElement {
   const back = { ...backHere, ...backLink };
   const toasts = useToast();
+  const { organization, shell } = useScreenOrganization();
+  const recent = recently(nectar.now);
+  const access = useAnswer(NotificationsAccessDocument, { organizationSlug: organization });
+  const listed = toChannelHealths(
+    useAnswer(NotificationChannelsDocument, {
+      organizationSlug: organization,
+      period: recent.period,
+    }),
+  );
+  const wanted: ChannelHealth = healthOf[state] ?? 'failing';
+  // Held, so the page stays on its channel when pausing it moves it to another state.
+  const id = useRef(
+    channelId ?? (listed.find(entry => entry.health === wanted) ?? listed[0])?.id ?? '',
+  ).current;
   const [retried, setRetried] = useState(false);
-  const [health, setHealth] = useState<ChannelHealth>(healthOf[state] ?? 'failing');
   const [openId, setOpenId] = useState<string | undefined>(deliveryOpen ? '1' : undefined);
   const [testing, setTesting] = useState<TestState>(test);
+  const [answered, setAnswered] = useState<string>();
   const [editing, setEditing] = useState(dialog === 'edit');
   const [deleting, setDeleting] = useState(dialog === 'delete');
 
-  const page = channelPages[health];
-  const readOnly = state === 'read only';
+  const page = toChannelPage(
+    useAnswer(NotificationChannelDocument, {
+      organizationSlug: organization,
+      channelId: id,
+      ...recent,
+    }),
+    access?.organizationBySlug?.projects,
+    nectar.now,
+    state === 'read only',
+  );
+  const readOnly = state === 'read only' || page?.canModify === false;
   const loading = state === 'loading';
-  const failed = state === 'couldn’t load' && !retried;
-  const none = health === 'none';
+  const failed = (state === 'couldn’t load' && !retried) || !page;
 
   if (failed) {
     return (
-      <FixtureShell scope="organization" startOn={{ section: 'Notifications', page: 'Channels' }}>
+      <FixtureShell
+        scope="organization"
+        {...shell}
+        startOn={{ section: 'Notifications', page: 'Channels' }}
+      >
         {({ toolbar }) => (
           <PageWide
             toolbar={toolbar}
@@ -106,9 +151,14 @@ export function Channel({
     );
   }
 
+  const { name } = page;
+  const said = (title: string, refused?: string) =>
+    toasts.add(refused ? { tone: 'danger', title: refused } : { tone: 'success', title });
+
   return (
     <FixtureShell
       scope="organization"
+      {...shell}
       startOn={{ section: 'Notifications', page: 'Channels' }}
       // Edit waits for the channel, like Manage.
       action={
@@ -131,7 +181,7 @@ export function Channel({
             <PageHead
               titleKind="statement"
               back={back}
-              overline={loading ? text.failed.overline : text.overline}
+              overline={loading ? text.failed.overline : page.overline}
               title={page.title}
               lede={page.lede}
               loading={loading}
@@ -141,17 +191,20 @@ export function Channel({
             <Stack gap={4}>
               <FactsBlock
                 state={loading ? 'loading' : 'default'}
-                facts={channelFacts(page.status, readOnly)}
+                facts={page.facts}
                 labels={{ title: text.about }}
               />
               {loading || readOnly ? null : (
                 <ChannelManage
                   sending={page.sending}
-                  onSendingChange={on => {
-                    // Turning it back on puts it where its deliveries say it is.
-                    setHealth(on ? (page.failing ? 'failing' : 'healthy') : 'paused');
-                    toasts.add({ tone: 'success', title: on ? text.resumed : text.paused });
-                  }}
+                  onSendingChange={on =>
+                    said(
+                      on ? `${name} is sending again` : `${name} paused`,
+                      on
+                        ? send(ResumeChannelDocument, { input: { channelId: id } })
+                        : send(PauseChannelDocument, { input: { channelId: id } }),
+                    )
+                  }
                   description={page.sendingDescription}
                   test={{
                     state: testing,
@@ -159,14 +212,21 @@ export function Channel({
                       testing === 'delivered'
                         ? text.tested.delivered
                         : testing === 'failed'
-                          ? text.tested.failed
+                          ? (answered ?? text.tested.failed)
                           : undefined,
+                    // The test goes where the channel sends, and nectar answers as that place does.
                     onTest: () => {
                       setTesting('sending');
-                      window.setTimeout(
-                        () => setTesting(page.failing ? 'failed' : 'delivered'),
-                        900,
-                      );
+                      window.setTimeout(() => {
+                        const refused = send(TestChannelDocument, {
+                          input: {
+                            channelId: id,
+                            destination: destinationInput(page.type, page.destination),
+                          },
+                        });
+                        setAnswered(refused ? `Failed, ${refused}` : undefined);
+                        setTesting(refused ? 'failed' : 'delivered');
+                      }, 900);
                     },
                   }}
                   onDelete={() => setDeleting(true)}
@@ -184,18 +244,14 @@ export function Channel({
                 items={page.stats}
                 labels={statsBlockLabels(text.stats)}
               />
-              {none ? null : (
-                <ChartBlock
-                  title={text.chart}
-                  loading={loading}
-                  chart={page.failing ? callsCharts.failing : callsCharts.healthy}
-                />
-              )}
+              {page.chart ? (
+                <ChartBlock title={text.chart} loading={loading} chart={page.chart} />
+              ) : null}
             </Stack>
             <DeliveriesBlock
               kind="channel"
               state={loading ? 'loading' : 'populated'}
-              deliveries={none ? [] : page.failing ? failingDeliveries : healthyDeliveries}
+              deliveries={page.deliveries}
               empty={{ message: text.none }}
               openId={openId}
               onOpenChange={setOpenId}
@@ -206,22 +262,55 @@ export function Channel({
             open={editing}
             onOpenChange={setEditing}
             preset="edit"
-            onSaved={() => {
+            start={{
+              type: page.type,
+              name,
+              destination: page.destination,
+              projects: page.projectIds,
+            }}
+            projects={toProjectOptions(access)}
+            // The API changes a channel's name and destination through one of its projects.
+            onSaved={(newName, channel) => {
+              const refused =
+                send(UpdateChannelDocument, {
+                  input: {
+                    channelId: id,
+                    organizationSlug: organization,
+                    projectSlug: page.projectSlug ?? '',
+                    name: newName,
+                    ...destinationInput(page.type, channel.destination),
+                  },
+                }) ??
+                send(UpdateChannelProjectsDocument, {
+                  input: {
+                    channelId: id,
+                    projectIds: channel.projects.length > 0 ? [...channel.projects] : null,
+                  },
+                });
+              if (refused) {
+                return refused;
+              }
               setEditing(false);
               toasts.add({ tone: 'success', title: channelsText.form.save.done });
             }}
           />
           <ConfirmDialog
             open={deleting}
-            title={text.delete.title}
+            title={`Delete ${name}?`}
             labels={{ cancel: channelsText.form.cancel, confirm: text.delete.submit }}
             onCancel={() => setDeleting(false)}
             onConfirm={() => {
+              const refused = send(DeleteNotificationChannelDocument, {
+                input: { channelId: id },
+              });
               setDeleting(false);
-              toasts.add({ tone: 'success', title: text.delete.done });
+              said(`${name} deleted`, refused);
+              if (!refused) {
+                onDeleted?.();
+              }
             }}
           >
-            {text.delete.body}
+            {`This permanently deletes the channel. ${page.uses} stop reaching it.`}
           </ConfirmDialog>
         </PageWide>
       )}
@@ -231,8 +320,9 @@ export function Channel({
 
 /**
  * Figma's Screen / Notification channel, on Page / Wide with About this channel and Manage in the
- * aside. The Sending switch pauses and resumes, Send a test shows what the channel answered, a
- * delivery opens what Hive sent, Edit opens the sheet and Delete asks first.
+ * aside: one of nectar's channels, the first that is where `state` says. The Sending switch pauses
+ * and resumes, Send a test shows what the channel answered, a delivery opens what Hive sent, Edit
+ * opens the sheet and Delete asks first, and each is sent to nectar.
  */
 export const ChannelScreen = createPreview({
   layout: 'fullscreen',
@@ -241,13 +331,16 @@ export const ChannelScreen = createPreview({
     dialog: { type: 'radio', options: dialogs, default: 'none' },
     test: { type: 'radio', options: tests, default: 'idle' },
     deliveryOpen: { type: 'boolean', default: false },
+    ...sessionControls,
   }),
-  render: values => (
-    <ToastProvider labels={toastLabels}>
-      <Channel
-        key={`${values.state} ${values.dialog} ${values.test} ${values.deliveryOpen}`}
-        {...values}
-      />
-    </ToastProvider>
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <ToastProvider labels={toastLabels}>
+        <Channel
+          key={`${values.state} ${values.dialog} ${values.test} ${values.deliveryOpen} ${viewAs}`}
+          {...values}
+        />
+      </ToastProvider>
+    </Session>
   ),
 });

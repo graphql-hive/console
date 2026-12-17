@@ -9,12 +9,16 @@ import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confi
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';
+import { invitationsBlockLabels, membership } from '../../../fixtures/membership';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
-  invitationsBlockLabels,
-  membership,
-  membershipInvitations,
-} from '../../../fixtures/membership';
-import { FixtureShell } from '../../fixture-shell';
+  DeleteInvitationDocument,
+  invite,
+  OrganizationMembershipDocument,
+  toInvitations,
+  toRoleOptions,
+} from '../../../fixtures/queries/membership';
+import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 import { InviteSheet, MembershipNoAccess } from './membership-state';
 
 export const nav: NavPath = 'Screens/Organization/Membership/Invitations';
@@ -27,9 +31,14 @@ type Values = { state: (typeof states)[number]; dialog: (typeof dialogs)[number]
 const text = membership.invitations;
 
 export function Invitations({ state, dialog }: Values): ReactElement {
-  const [waiting, setWaiting] = useState(state === 'none' ? [] : membershipInvitations);
+  const { organization, shell } = useScreenOrganization();
+  const data = useAnswer(OrganizationMembershipDocument, {
+    organizationSlug: organization,
+  })?.organizationBySlug;
+  const noAccess = state === 'no access' || data?.viewerCanManageInvitations === false;
+  const waiting = state === 'none' ? [] : toInvitations(data, nectar.now);
   const [inviting, setInviting] = useState(dialog === 'invite');
-  const [deleting, setDeleting] = useState(dialog === 'delete' ? 'tomas' : undefined);
+  const [deleting, setDeleting] = useState(dialog === 'delete' ? waiting[0]?.id : undefined);
   const [retried, setRetried] = useState(false);
   const toasts = useToast();
 
@@ -55,12 +64,9 @@ export function Invitations({ state, dialog }: Values): ReactElement {
   return (
     <FixtureShell
       scope="organization"
+      {...shell}
       startOn={{ section: 'Membership', page: 'Invitations' }}
-      action={
-        state === 'no access'
-          ? undefined
-          : { label: membership.invite, onClick: () => setInviting(true) }
-      }
+      action={noAccess ? undefined : { label: membership.invite, onClick: () => setInviting(true) }}
     >
       {({ toolbar }) => (
         <PageWide
@@ -74,7 +80,7 @@ export function Invitations({ state, dialog }: Values): ReactElement {
             />
           }
         >
-          {state === 'no access' ? (
+          {noAccess ? (
             <MembershipNoAccess page={text.title} />
           ) : (
             <InvitationsBlock
@@ -98,18 +104,13 @@ export function Invitations({ state, dialog }: Values): ReactElement {
           <InviteSheet
             open={inviting}
             onOpenChange={setInviting}
-            onSent={email => {
+            roles={toRoleOptions(data)}
+            onSend={(email, role) => {
+              const refused = invite(organization, email, role);
+              if (refused) {
+                return refused;
+              }
               setInviting(false);
-              setWaiting(now => [
-                {
-                  id: email,
-                  email,
-                  role: 'Viewer',
-                  emailStatus: { tone: 'success', label: 'Sent' },
-                  expires: '16 Dec 2026',
-                },
-                ...now.filter(other => other.email !== email),
-              ]);
               toasts.add({ tone: 'success', title: text.form.sent(email) });
             }}
           />
@@ -120,9 +121,18 @@ export function Invitations({ state, dialog }: Values): ReactElement {
               labels={{ cancel: membership.roleFields.cancel, confirm: text.delete.submit }}
               onCancel={() => setDeleting(undefined)}
               onConfirm={() => {
-                setWaiting(now => now.filter(other => other.id !== target.id));
+                const refused = send(DeleteInvitationDocument, {
+                  input: {
+                    organization: { bySelector: { organizationSlug: organization } },
+                    email: target.email,
+                  },
+                });
                 setDeleting(undefined);
-                toasts.add({ tone: 'success', title: text.delete.done(target.email) });
+                toasts.add(
+                  refused
+                    ? { tone: 'danger', title: refused }
+                    : { tone: 'success', title: text.delete.done(target.email) },
+                );
               }}
             >
               {text.delete.body}
@@ -135,18 +145,22 @@ export function Invitations({ state, dialog }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Org invitations, on Page / Wide. Invite member opens the sheet, and a sent
- * invitation joins the list. A newer invitation to the same address replaces the old one.
+ * Figma's Screen / Org invitations, on Page / Wide, with nectar's invitations. Invite member opens
+ * the sheet, and a sent invitation joins the list, there and on every other screen. A newer
+ * invitation to the same address replaces the old one.
  */
 export const InvitationsScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'default' },
     dialog: { type: 'radio', options: dialogs, default: 'none' },
+    ...sessionControls,
   }),
-  render: values => (
-    <ToastProvider labels={toastLabels}>
-      <Invitations key={`${values.state} ${values.dialog}`} {...values} />
-    </ToastProvider>
+  render: ({ state, dialog, ...session }) => (
+    <Session {...session}>
+      <ToastProvider labels={toastLabels}>
+        <Invitations key={`${state} ${dialog}`} state={state} dialog={dialog} />
+      </ToastProvider>
+    </Session>
   ),
 });

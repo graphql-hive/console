@@ -8,12 +8,7 @@ import { FilterRow } from '../../../../components/filters/filter-row/filter-row'
 import { ControlsRow } from '../../../../components/layouts/controls-row/controls-row';
 import { PageHead } from '../../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../../components/layouts/page/page';
-import {
-  auditLogBlockLabels,
-  auditLogEvents,
-  auditLogOlder,
-  auditLogPage,
-} from '../../../../fixtures/audit-log';
+import { auditLogBlockLabels, auditLogPage } from '../../../../fixtures/audit-log';
 import { fromShortDateText, toShortDateText } from '../../../../fixtures/dates';
 import {
   auditExportLabels,
@@ -21,7 +16,15 @@ import {
   filterRowLabels,
   toastLabels,
 } from '../../../../fixtures/labels';
-import { FixtureShell } from '../../../fixture-shell';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
+import {
+  AuditLogAccessDocument,
+  AuditLogDocument,
+  ExportAuditLogDocument,
+  toAuditEvents,
+} from '../../../../fixtures/queries/audit-log';
+import { lastWeek } from '../../../../fixtures/queries/format';
+import { FixtureShell, useScreenOrganization } from '../../../fixture-shell';
 import { auditLogPreviewStyles as styles } from './audit-log.preview.css';
 
 export const nav: NavPath = 'Screens/Organization/Activity/AuditLog';
@@ -45,12 +48,20 @@ const calendar = {
   toText: toShortDateText,
 };
 
-type ExportProps = { onCancel: () => void; onExported: () => void };
+const day = 24 * 3_600_000;
 
-function Export({ onCancel, onExported }: ExportProps): ReactElement {
+type ExportProps = {
+  organization: string;
+  onCancel: () => void;
+  /** Given the days to export, first and last. */
+  onExport: (from: Date, to: Date) => void;
+};
+
+function Export({ organization, onCancel, onExport }: ExportProps): ReactElement {
+  const today = nectar.now;
   const [range, setRange] = useState('7d');
-  const [from, setFrom] = useState('1 Dec 2026');
-  const [to, setTo] = useState('9 Dec 2026');
+  const [from, setFrom] = useState(toShortDateText(new Date(today.getTime() - 7 * day)));
+  const [to, setTo] = useState(toShortDateText(today));
   const custom = range === 'custom';
   const missing = (value: string) =>
     value.trim() === '' ? auditExportLabels.dateMissing : undefined;
@@ -58,7 +69,7 @@ function Export({ onCancel, onExported }: ExportProps): ReactElement {
   return (
     <AuditLogExport
       title={auditExportLabels.title}
-      subtitle={auditExportLabels.subtitle('acme')}
+      subtitle={auditExportLabels.subtitle(organization)}
       range={{
         label: auditExportLabels.range,
         value: range,
@@ -88,23 +99,52 @@ function Export({ onCancel, onExported }: ExportProps): ReactElement {
       labels={auditExportLabels.labels}
       disabled={custom && (from.trim() === '' || to.trim() === '')}
       onCancel={onCancel}
-      onSubmit={onExported}
+      onSubmit={() =>
+        onExport(
+          range === 'custom'
+            ? (fromShortDateText(from) ?? today)
+            : range === 'month'
+              ? new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1))
+              : new Date(today.getTime() - (range === '30d' ? 30 : 7) * day),
+          range === 'custom' ? (fromShortDateText(to) ?? today) : today,
+        )
+      }
     />
   );
 }
 
 export function AuditLog({ state }: { state: State }): ReactElement {
-  const [openId, setOpenId] = useState(state === 'event open' ? auditLogEvents[0]?.id : undefined);
+  const { organization, shell } = useScreenOrganization();
+  const access = useAnswer(AuditLogAccessDocument, {
+    organizationSlug: organization,
+  })?.organizationBySlug;
+  const noAccess = state === 'no access' || access?.viewerCanExportAuditLogs === false;
   const [exporting, setExporting] = useState(state === 'export open');
   const [eventFilter, setEventFilter] = useState(state === 'nothing matches');
-  const [older, setOlder] = useState(false);
+  const [shown, setShown] = useState(10);
   const [retried, setRetried] = useState(false);
   const toasts = useToast();
-  const events = eventFilter ? [] : older ? [...auditLogEvents, ...auditLogOlder] : auditLogEvents;
-  const noAccess = state === 'no access';
+  const week = lastWeek(nectar.now);
+  const asked = useAnswer(AuditLogDocument, {
+    organizationSlug: organization,
+    first: shown,
+    filter: {
+      startDate: week.from,
+      endDate: week.to,
+      // The one event filter Figma draws.
+      eventTypes: eventFilter ? ['ROLE_DELETED'] : undefined,
+    },
+  });
+  const events = toAuditEvents(asked, nectar.now);
+  const more = asked?.organizationBySlug?.auditLog.pageInfo.hasNextPage === true;
+  const [openId, setOpenId] = useState(state === 'event open' ? events[0]?.id : undefined);
 
   return (
-    <FixtureShell scope="organization" startOn={{ section: 'Activity', page: 'Audit Log' }}>
+    <FixtureShell
+      scope="organization"
+      {...shell}
+      startOn={{ section: 'Activity', page: 'Audit Log' }}
+    >
       {({ toolbar }) => (
         <PageWide
           toolbar={toolbar}
@@ -113,7 +153,7 @@ export function AuditLog({ state }: { state: State }): ReactElement {
               titleKind="name"
               overline={auditLogPage.overline}
               title={auditLogPage.title}
-              lede={auditLogPage.lede('acme')}
+              lede={auditLogPage.lede(organization)}
               loading={state === 'loading'}
             />
           }
@@ -162,10 +202,21 @@ export function AuditLog({ state }: { state: State }): ReactElement {
                     }
                   >
                     <Export
+                      organization={organization}
                       onCancel={() => setExporting(false)}
-                      onExported={() => {
+                      onExport={(from, to) => {
+                        const refused = send(ExportAuditLogDocument, {
+                          input: {
+                            selector: { organizationSlug: organization },
+                            filter: { startDate: from.toISOString(), endDate: to.toISOString() },
+                          },
+                        });
                         setExporting(false);
-                        toasts.add({ tone: 'success', title: auditLogPage.exported });
+                        toasts.add(
+                          refused
+                            ? { tone: 'danger', title: refused }
+                            : { tone: 'success', title: auditLogPage.exported },
+                        );
                       }}
                     />
                   </Popover>
@@ -183,7 +234,7 @@ export function AuditLog({ state }: { state: State }): ReactElement {
                 openId={openId}
                 onOpenChange={setOpenId}
                 count={events.length > 0 ? auditLogPage.count(events.length) : undefined}
-                onLoadMore={events.length > 0 && !older ? () => setOlder(true) : undefined}
+                onLoadMore={more ? () => setShown(count => count + 10) : undefined}
                 onRetry={() => setRetried(true)}
                 labels={auditLogBlockLabels}
               />
@@ -196,17 +247,21 @@ export function AuditLog({ state }: { state: State }): ReactElement {
 }
 
 /**
- * Figma's Screen / Audit log, on Page / Wide. A row opens its event's details under it, and
+ * Figma's Screen / Audit log, on Page / Wide, with the last seven days of what nectar recorded,
+ * including what was changed on other screens. A row opens its event's details under it, and
  * Export opens the export panel under the button.
  */
 export const AuditLogScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'default' },
+    ...sessionControls,
   }),
-  render: values => (
-    <ToastProvider labels={toastLabels}>
-      <AuditLog key={values.state} state={values.state} />
-    </ToastProvider>
+  render: ({ state, ...session }) => (
+    <Session {...session}>
+      <ToastProvider labels={toastLabels}>
+        <AuditLog key={state} state={state} />
+      </ToastProvider>
+    </Session>
   ),
 });

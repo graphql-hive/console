@@ -8,14 +8,15 @@ import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { statsBlockLabels } from '../../../fixtures/labels';
+import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { deliveriesBlockLabels, emailStatItems, emailsText } from '../../../fixtures/notifications';
 import {
-  deliveriesBlockLabels,
-  emailDeliveries,
-  emailsChart,
-  emailStatItems,
-  emailsText,
-} from '../../../fixtures/notifications';
-import { FixtureShell } from '../../fixture-shell';
+  EmailDeliveriesDocument,
+  NotificationsAccessDocument,
+  recently,
+  toEmailsPage,
+} from '../../../fixtures/queries/notifications';
+import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 import { ChartBlock } from './notifications-state';
 
 export const nav: NavPath = 'Screens/Organization/Notifications/EmailDeliveries';
@@ -36,23 +37,41 @@ const text = emailsText;
 const labels = deliveriesBlockLabels('email');
 
 export function EmailDeliveries({ state }: Values): ReactElement {
+  const { organization, shell } = useScreenOrganization();
+  const may = useAnswer(NotificationsAccessDocument, {
+    organizationSlug: organization,
+  })?.organizationBySlug;
+  const [limit, setLimit] = useState(50);
+  const page = toEmailsPage(
+    useAnswer(EmailDeliveriesDocument, {
+      organizationSlug: organization,
+      ...recently(nectar.now),
+      limit,
+    }),
+    nectar.now,
+  );
   const [openId, setOpenId] = useState<string | undefined>(
-    state === 'details open' ? '3' : undefined,
+    state === 'details open' ? '1' : undefined,
   );
   const [loadingMore, setLoadingMore] = useState(false);
-  const limited = state === 'limited';
+  const noAccess = state === 'no access' || may?.viewerCanSeeEmailDeliveries === false;
+  // Nectar already leaves out what the viewer may not see. The state narrows it to invitations.
+  const limited = state === 'limited' || may?.viewerEmailDeliveryVisibility.isLimited === true;
   const loading = state === 'loading';
   const unavailable = state === 'unavailable';
-  const none = state === 'none';
-  const rows = limited
-    ? emailDeliveries.filter(row => row.event === 'Invitation')
-    : none || unavailable
-      ? []
-      : emailDeliveries;
+  const none = state === 'none' || (!unavailable && page.deliveries.length === 0);
+  const rows =
+    state === 'limited'
+      ? page.deliveries.filter(row => row.event === 'Invitation')
+      : none || unavailable
+        ? []
+        : page.deliveries;
+  const total = state === 'limited' ? rows.length : page.total;
 
   return (
     <FixtureShell
       scope="organization"
+      {...shell}
       startOn={{ section: 'Notifications', page: 'Email Deliveries' }}
     >
       {({ toolbar }) => (
@@ -67,7 +86,7 @@ export function EmailDeliveries({ state }: Values): ReactElement {
             />
           }
         >
-          {state === 'no access' ? (
+          {noAccess ? (
             <NoAccessBlock labels={{ title: labels.title, message: text.noAccess }} />
           ) : (
             <>
@@ -78,14 +97,16 @@ export function EmailDeliveries({ state }: Values): ReactElement {
                 <StatsBlock
                   state={loading ? 'loading' : 'populated'}
                   items={
-                    emailStatItems[
-                      limited ? 'limited' : none ? 'none' : unavailable ? 'unavailable' : 'all'
-                    ]
+                    unavailable
+                      ? emailStatItems.unavailable
+                      : state === 'none'
+                        ? emailStatItems.none
+                        : page.stats
                   }
                   labels={statsBlockLabels(text.stats)}
                 />
-                {none || unavailable ? null : (
-                  <ChartBlock title={text.chart} loading={loading} chart={emailsChart} />
+                {none || unavailable || !page.chart ? null : (
+                  <ChartBlock title={text.chart} loading={loading} chart={page.chart} />
                 )}
               </Stack>
               <DeliveriesBlock
@@ -95,12 +116,19 @@ export function EmailDeliveries({ state }: Values): ReactElement {
                 empty={unavailable ? { message: text.unavailableLog } : text.none}
                 openId={openId}
                 onOpenChange={setOpenId}
-                showing={text.showing(rows.length, limited ? 31 : 46)}
+                showing={rows.length > 0 ? text.showing(rows.length, total) : undefined}
                 loadingMore={loadingMore}
-                onLoadMore={() => {
-                  setLoadingMore(true);
-                  window.setTimeout(() => setLoadingMore(false), 900);
-                }}
+                onLoadMore={
+                  rows.length < total
+                    ? () => {
+                        setLoadingMore(true);
+                        window.setTimeout(() => {
+                          setLimit(limit + 50);
+                          setLoadingMore(false);
+                        }, 900);
+                      }
+                    : undefined
+                }
                 labels={labels}
               />
             </>
@@ -112,13 +140,19 @@ export function EmailDeliveries({ state }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Email deliveries, on Page / Wide: the emails Hive sent in the last 72 hours. A
- * row opens what Hive sent. `limited` shows only the kinds of email this person may see.
+ * Figma's Screen / Email deliveries, on Page / Wide: the emails nectar says Hive sent in the last
+ * 72 hours. A row opens what Hive sent. `limited` shows only the kinds of email this person may
+ * see, as nectar does by itself for a member who may see only some.
  */
 export const EmailDeliveriesScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'default' },
+    ...sessionControls,
   }),
-  render: values => <EmailDeliveries key={values.state} {...values} />,
+  render: ({ state, ...session }) => (
+    <Session {...session}>
+      <EmailDeliveries key={state} state={state} />
+    </Session>
+  ),
 });

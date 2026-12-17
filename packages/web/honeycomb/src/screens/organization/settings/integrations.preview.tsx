@@ -6,9 +6,15 @@ import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confi
 import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { toastLabels } from '../../../fixtures/labels';
+import { send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import { organizationSettings } from '../../../fixtures/organization-settings';
+import {
+  DisconnectGitHubDocument,
+  DisconnectSlackDocument,
+  OrganizationSettingsDocument,
+} from '../../../fixtures/queries/organization-settings';
 import { settingsActionBlocks } from '../../../fixtures/settings';
-import { FixtureShell } from '../../fixture-shell';
+import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 import { SettingsFailed, SettingsHead } from './settings-state';
 
 export const nav: NavPath = 'Screens/Organization/Settings/Integrations';
@@ -24,9 +30,22 @@ const text = organizationSettings.integrations;
 
 export function Integrations({ state, dialog }: Values): ReactElement {
   const toasts = useToast();
-  const [connected, setConnected] = useState<readonly Service[]>(
-    state === 'connected' ? services : [],
-  );
+  const { organization, shell } = useScreenOrganization();
+  const data = useAnswer(OrganizationSettingsDocument, {
+    organizationSlug: organization,
+  })?.organizationBySlug;
+  // The API has no mutation that connects: the app sends the person to the service and back.
+  const [connectedHere, setConnectedHere] = useState<readonly Service[]>([]);
+  const asked: readonly Service[] = [
+    ...(data?.hasGitHubIntegration ? (['GitHub'] as const) : []),
+    ...(data?.hasSlackIntegration ? (['Slack'] as const) : []),
+  ];
+  const connected = state === 'nothing connected' ? connectedHere : [...asked, ...connectedHere];
+  const may = {
+    GitHub: data?.viewerCanModifyGitHubIntegration !== false,
+    Slack: data?.viewerCanModifySlackIntegration !== false,
+  };
+  const repositories = data?.gitHubIntegration?.repositories.length;
   const [leaving, setLeaving] = useState<Service | undefined>(
     dialog === 'disconnect GitHub' ? 'GitHub' : dialog === 'disconnect Slack' ? 'Slack' : undefined,
   );
@@ -37,7 +56,7 @@ export function Integrations({ state, dialog }: Values): ReactElement {
     if (state === 'loading') {
       return settingsActionBlocks[`${key} · loading`];
     }
-    if (state === 'view only') {
+    if (state === 'view only' || !may[service]) {
       return settingsActionBlocks[`${key} · view only`];
     }
     if (!connected.includes(service)) {
@@ -48,7 +67,7 @@ export function Integrations({ state, dialog }: Values): ReactElement {
           ...action,
           // The app sends the person to the service and back.
           onClick: () => {
-            setConnected(now => [...now, service]);
+            setConnectedHere(now => [...now, service]);
             toasts.add({ tone: 'success', title: text.connected(service) });
           },
         })),
@@ -57,6 +76,9 @@ export function Integrations({ state, dialog }: Values): ReactElement {
     const shown = settingsActionBlocks[`${key} · connected`];
     return {
       ...shown,
+      ...(service === 'GitHub' && repositories !== undefined && asked.includes(service)
+        ? { description: text.gitHub(repositories) }
+        : {}),
       actions: shown.actions.map(action =>
         'variant' in action && action.variant === 'danger'
           ? { ...action, onClick: () => setLeaving(service) }
@@ -66,7 +88,11 @@ export function Integrations({ state, dialog }: Values): ReactElement {
   };
 
   return (
-    <FixtureShell scope="organization" startOn={{ section: 'Settings', page: 'Integrations' }}>
+    <FixtureShell
+      scope="organization"
+      {...shell}
+      startOn={{ section: 'Settings', page: 'Integrations' }}
+    >
       {({ toolbar }) => (
         <PageArticle toolbar={toolbar} head={<SettingsHead page="integrations" />}>
           {state === 'couldn’t load' && !retried ? (
@@ -87,9 +113,20 @@ export function Integrations({ state, dialog }: Values): ReactElement {
             }}
             onCancel={() => setLeaving(undefined)}
             onConfirm={() => {
-              setConnected(now => now.filter(service => service !== leaving));
+              const input = { organizationSlug: organization };
+              const refused =
+                leaving && asked.includes(leaving)
+                  ? leaving === 'GitHub'
+                    ? send(DisconnectGitHubDocument, { input })
+                    : send(DisconnectSlackDocument, { input })
+                  : undefined;
+              setConnectedHere(now => now.filter(service => service !== leaving));
               setLeaving(undefined);
-              toasts.add({ tone: 'success', title: text.disconnect.done(leaving ?? '') });
+              toasts.add(
+                refused
+                  ? { tone: 'danger', title: refused }
+                  : { tone: 'success', title: text.disconnect.done(leaving ?? '') },
+              );
             }}
           >
             {leaving ? text.disconnect.body[leaving] : ''}
@@ -102,18 +139,22 @@ export function Integrations({ state, dialog }: Values): ReactElement {
 
 /**
  * Figma's Screen / Org settings, Integrations, on Page / Article: the GitHub and Slack connections,
- * one each for the whole organization. Someone without the permission sees the state and why the
- * button is off.
+ * one each for the whole organization, as nectar has them. Disconnecting is sent to nectar;
+ * connecting is only kept here, since the app does it at the service. Someone without the
+ * permission sees the state and why the button is off.
  */
 export const IntegrationsScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'connected' },
     dialog: { type: 'radio', options: dialogs, default: 'none' },
+    ...sessionControls,
   }),
-  render: values => (
-    <ToastProvider labels={toastLabels}>
-      <Integrations key={`${values.state} ${values.dialog}`} {...values} />
-    </ToastProvider>
+  render: ({ state, dialog, ...session }) => (
+    <Session {...session}>
+      <ToastProvider labels={toastLabels}>
+        <Integrations key={`${state} ${dialog}`} state={state} dialog={dialog} />
+      </ToastProvider>
+    </Session>
   ),
 });

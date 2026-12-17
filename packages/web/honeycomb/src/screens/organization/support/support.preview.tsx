@@ -8,16 +8,21 @@ import { NewTicketForm } from '../../../components/forms/new-ticket-form/new-tic
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { filterRowLabels, sheetLabels, toastLabels } from '../../../fixtures/labels';
+import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import {
+  CreateSupportTicketDocument,
+  SupportAccessDocument,
+  SupportTicketsDocument,
+  toTickets,
+} from '../../../fixtures/queries/support';
 import {
   support,
-  supportTickets,
   ticketRow,
   ticketsBlockLabels,
-  type SupportTicket,
   type TicketPriority,
 } from '../../../fixtures/support';
 import { useNewTicketForm } from '../../../fixtures/use-new-ticket-form';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenOrganization, type FixtureLink } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Organization/Support/Support';
 
@@ -43,7 +48,7 @@ const priorityOrder = ['urgent', 'high', 'normal'] as const;
 
 type FormName = (typeof forms)[number];
 type Values = { state: (typeof states)[number]; newTicket: FormName; more: boolean };
-type Sent = { subject: string; priority: TicketPriority };
+type Sent = { subject: string; body: string; priority: TicketPriority };
 
 const text = support;
 
@@ -54,7 +59,7 @@ function NewTicketFields({
 }: {
   form: FormName;
   onCancel: () => void;
-  onSent: (ticket: Sent) => void;
+  onSent: (ticket: Sent) => string | void;
 }): ReactElement {
   const props = useNewTicketForm({
     filled: form === 'filled' || form === 'couldn’t send' || form === 'sending',
@@ -75,11 +80,18 @@ export function Support({
   rowLink,
 }: Values & { rowLink?: (id: string) => FixtureLink }): ReactElement {
   const toasts = useToast();
+  const { organization, shell } = useScreenOrganization();
+  const variables = { organizationSlug: organization };
+  const allowed =
+    useAnswer(SupportAccessDocument, variables)?.organizationBySlug
+      ?.viewerCanManageSupportTickets !== false;
+  const asked = toTickets(useAnswer(SupportTicketsDocument, variables), nectar.now);
   const [retried, setRetried] = useState(false);
   const [writing, setWriting] = useState(newTicket !== 'closed');
   // The control only places the sheet it opens with.
   const [form, setForm] = useState<FormName>(newTicket);
-  const [added, setAdded] = useState<readonly SupportTicket[]>([]);
+  // The tickets sent from here, which is all an organization drawn without any has.
+  const [added, setAdded] = useState<readonly string[]>([]);
   const [status, setStatus] = useState<(typeof statusOrder)[number] | undefined>();
   const [priority, setPriority] = useState<TicketPriority | undefined>();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -90,19 +102,22 @@ export function Support({
     setWriting(true);
   };
   const failed = state === 'couldn’t load' && !retried;
-  const locked = state === 'no access' || state === 'no ticket support';
-  const tickets = [...added, ...supportTickets]
+  const noAccess = state === 'no access' || !allowed;
+  const locked = noAccess || state === 'no ticket support';
+  const tickets = asked
+    .filter(ticket => state !== 'none yet' || added.includes(ticket.id))
     .filter(ticket => !status || ticket.status === status)
     .filter(ticket => !priority || ticket.priority === priority);
 
   return (
     <FixtureShell
       scope="organization"
+      {...shell}
       startOn={{ section: 'Support' }}
       action={
         state === 'no ticket support'
           ? undefined
-          : state === 'no access'
+          : noAccess
             ? {
                 label: text.newTicket,
                 disabled: true,
@@ -126,23 +141,23 @@ export function Support({
         >
           <TicketsBlock
             state={
-              state === 'none yet' && added.length === 0
-                ? 'empty'
-                : state === 'loading'
-                  ? 'loading'
-                  : failed
-                    ? 'error'
-                    : state === 'no access'
-                      ? 'no-access'
-                      : state === 'no ticket support'
-                        ? 'unavailable'
+              state === 'no ticket support'
+                ? 'unavailable'
+                : noAccess
+                  ? 'no-access'
+                  : state !== 'loading' && !failed && tickets.length === 0 && !status && !priority
+                    ? 'empty'
+                    : state === 'loading'
+                      ? 'loading'
+                      : failed
+                        ? 'error'
                         : 'list'
             }
-            tickets={(state === 'none yet' ? added : tickets).map(ticket => ({
+            tickets={tickets.map(ticket => ({
               ...ticketRow(ticket),
               ...rowLink?.(ticket.id),
             }))}
-            count={state === 'none yet' ? added.length : tickets.length}
+            count={tickets.length}
             showing={more && !status && !priority ? text.showing : undefined}
             // Figma draws the Filter button closed only: this menu is a stand-in.
             filter={{
@@ -229,19 +244,20 @@ export function Support({
                 form={form}
                 onCancel={() => setWriting(false)}
                 onSent={ticket => {
-                  setWriting(false);
-                  setAdded(now => [
-                    {
-                      id: `new-${now.length}`,
-                      number: `#${4822 + now.length}`,
+                  const answer = nectar.mutate(CreateSupportTicketDocument, {
+                    input: {
+                      organizationSlug: organization,
                       subject: ticket.subject,
-                      openedBy: 'Sam',
-                      status: 'open',
-                      priority: ticket.priority,
-                      updated: text.ticket.now,
+                      description: ticket.body,
+                      priority: ticket.priority.toUpperCase() as Uppercase<TicketPriority>,
                     },
-                    ...now,
-                  ]);
+                  });
+                  const made = answer.data?.supportTicketCreate;
+                  if (!made?.ok) {
+                    return made?.error?.message ?? answer.errors?.[0]?.message ?? text.form.failed;
+                  }
+                  setWriting(false);
+                  setAdded(now => [...now, made.ok!.supportTicketId]);
                   toasts.add({ tone: 'success', title: text.sent });
                 }}
               />
@@ -254,9 +270,9 @@ export function Support({
 }
 
 /**
- * Figma's Screen / Support, on Page / Wide. New ticket opens the sheet (`newTicket` places it);
- * sending adds the ticket to the list with a toast. A role without the permission keeps the page
- * and the action, with the reason on both.
+ * Figma's Screen / Support, on Page / Wide, with nectar's tickets. New ticket opens the sheet
+ * (`newTicket` places it); sending makes the ticket in nectar, so it is in the list and has its
+ * own page. A role without the permission keeps the page and the action, with the reason on both.
  */
 export const SupportScreen = createPreview({
   layout: 'fullscreen',
@@ -265,10 +281,13 @@ export const SupportScreen = createPreview({
     newTicket: { type: 'radio', options: forms, default: 'closed' },
     /** The table's footer, which Figma keeps hidden on this page. */
     more: { type: 'boolean', default: false },
+    ...sessionControls,
   }),
-  render: values => (
-    <ToastProvider labels={toastLabels}>
-      <Support key={`${values.state} ${values.newTicket} ${values.more}`} {...values} />
-    </ToastProvider>
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <ToastProvider labels={toastLabels}>
+        <Support key={`${values.state} ${values.newTicket} ${values.more}`} {...values} />
+      </ToastProvider>
+    </Session>
   ),
 });

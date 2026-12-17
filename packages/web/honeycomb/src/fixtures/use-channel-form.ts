@@ -24,14 +24,14 @@ export const channelFormPresets = [
 
 export type ChannelFormPreset = (typeof channelFormPresets)[number];
 
-type Start = {
+export type ChannelFormStart = {
   type?: ChannelType;
   name?: string;
   destination?: string;
   projects?: readonly string[];
 };
 
-const starts: Record<ChannelFormPreset, Start> = {
+const starts: Record<ChannelFormPreset, ChannelFormStart> = {
   empty: {},
   webhook: { type: 'webhook', name: 'On-call', destination: 'https://hooks.acme.dev/hive' },
   testing: { type: 'webhook', name: 'On-call', destination: 'https://hooks.acme.dev/hive' },
@@ -57,8 +57,16 @@ type Options = {
   preset?: ChannelFormPreset;
   /** The organization is connected to Slack. */
   slackConnected?: boolean;
+  /** What the form opens with, in place of the preset's, for a channel a screen asked for. */
+  start?: ChannelFormStart;
+  /** The projects to offer, when a screen has its organization's. */
+  projectOptions?: readonly { value: string; label: string }[];
   onCancel: () => void;
-  onSaved: (name: string) => void;
+  /** Given the channel as filled in. Answers with why it wasn't saved, if it wasn't. */
+  onSaved: (
+    name: string,
+    channel: { type: ChannelType; destination: string; projects: readonly string[] },
+  ) => string | void;
 };
 
 type TestState = NonNullable<NonNullable<ChannelFormProps['test']>['state']>;
@@ -66,7 +74,8 @@ type TestState = NonNullable<NonNullable<ChannelFormProps['test']>['state']>;
 /** Holds a channel being made or edited, checks it and saves it after a moment, as the app would. */
 export function useChannelForm(options: Options): ChannelFormProps {
   const preset = options.preset ?? 'empty';
-  const start = starts[preset];
+  const start = options.start ?? starts[preset];
+  const offered = options.projectOptions ?? channelProjects;
   const edit = preset === 'edit';
   const connected = (options.slackConnected ?? true) && preset !== 'slack not connected';
 
@@ -85,14 +94,14 @@ export function useChannelForm(options: Options): ChannelFormProps {
           : 'idle',
   );
   const [busy, setBusy] = useState(preset === 'saving');
-  const [failed, setFailed] = useState(preset === 'save failed');
+  const [failed, setFailed] = useState<string | boolean>(preset === 'save failed');
 
   const slack = type === 'slack';
   const valid = slack ? /^[#@]./.test(destination) : /^https?:\/\/./.test(destination);
   const usable = type !== undefined && (!slack || connected);
   const wrong = left && destination !== '' && !valid;
   const labels = projects.map(
-    value => channelProjects.find(project => project.value === value)?.label ?? value,
+    value => offered.find(project => project.value === value)?.label ?? value,
   );
   const wording = edit ? text.save : text.create;
 
@@ -160,7 +169,7 @@ export function useChannelForm(options: Options): ChannelFormProps {
           help: text.projectsHelp,
           value: projects,
           onValueChange: setProjects,
-          options: channelProjects,
+          options: offered,
           allLabel: text.allProjects,
           display:
             labels.length === 0
@@ -170,7 +179,14 @@ export function useChannelForm(options: Options): ChannelFormProps {
                 : labels.join(', '),
         }
       : undefined,
-    error: failed ? (edit ? text.saveFailed : text.failed) : undefined,
+    error:
+      typeof failed === 'string'
+        ? failed
+        : failed
+          ? edit
+            ? text.saveFailed
+            : text.failed
+          : undefined,
     busy,
     submitDisabled: !usable || name.trim() === '' || !valid,
     labels: { cancel: text.cancel, submit: wording.submit, saving: wording.saving },
@@ -182,8 +198,11 @@ export function useChannelForm(options: Options): ChannelFormProps {
         setBusy(false);
         if (preset === 'save failed') {
           setFailed(true);
-        } else {
-          options.onSaved(name.trim());
+        } else if (type) {
+          const refused = options.onSaved(name.trim(), { type, destination, projects });
+          if (refused) {
+            setFailed(refused);
+          }
         }
       }, 900);
     },

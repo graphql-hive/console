@@ -11,12 +11,12 @@ import {
   activityFeedLabels,
   activityPage,
   activityPageFilters,
-  activityPageFor,
   type ActivityPageFilter,
 } from '../../../fixtures/activity-page';
-import { attentionRows } from '../../../fixtures/attention';
 import { filterRowLabels } from '../../../fixtures/labels';
-import { FixtureShell } from '../../fixture-shell';
+import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { ShellActivityDocument, toActivityPage } from '../../../fixtures/queries/activity';
+import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Organization/Activity/Activity';
 
@@ -43,6 +43,8 @@ const chipIcons = {
 } as const;
 
 export function Activity({ state, filter: startFilter }: Values): ReactElement {
+  const { organization, shell } = useScreenOrganization();
+  const asked = useAnswer(ShellActivityDocument, { organizationSlug: organization });
   const [filter, setFilter] = useState<ActivityPageFilter>(
     state === 'nothing needs attention'
       ? 'needs attention'
@@ -54,18 +56,22 @@ export function Activity({ state, filter: startFilter }: Values): ReactElement {
   const [retried, setRetried] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const quiet = state === 'nothing needs attention';
-  const { attention, groups } = activityPageFor(filter);
+  const { attention, groups, needing } = toActivityPage(asked, filter, nectar.now);
   const off = alertsOff && filter === 'alerts';
 
   return (
-    <FixtureShell scope="organization" startOn={{ section: 'Activity', page: 'Activity' }}>
+    <FixtureShell
+      scope="organization"
+      {...shell}
+      startOn={{ section: 'Activity', page: 'Activity' }}
+    >
       {({ toolbar }) => (
         <PageArticle
           toolbar={toolbar}
           head={
             <PageHead
               titleKind="name"
-              overline={activityPage.overline}
+              overline={organization}
               title={activityPage.title}
               lede={activityPage.lede}
               loading={state === 'loading'}
@@ -77,7 +83,7 @@ export function Activity({ state, filter: startFilter }: Values): ReactElement {
                 <FilterRow
                   labels={filterRowLabels}
                   // The count beside Filter is how many things need attention, as Figma draws it.
-                  count={quiet || state === 'nothing yet' ? undefined : attentionRows.length}
+                  count={quiet || state === 'nothing yet' || needing === 0 ? undefined : needing}
                   filters={
                     filter === 'all'
                       ? []
@@ -125,7 +131,8 @@ export function Activity({ state, filter: startFilter }: Values): ReactElement {
             state={
               state === 'loading'
                 ? 'loading'
-                : state === 'nothing yet'
+                : state === 'nothing yet' ||
+                    (filter === 'all' && attention.length === 0 && groups.length === 0)
                   ? 'empty'
                   : state === 'couldn’t load' && !retried
                     ? 'error'
@@ -151,14 +158,20 @@ export function Activity({ state, filter: startFilter }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Org activity, on Page / Article. The Filter button narrows the feed to one kind
- * of entry, and Turn Alerts on brings the alerts back from the off state.
+ * Figma's Screen / Org activity, on Page / Article, with what nectar says happened in the
+ * organization. The Filter button narrows the feed to one kind of entry, and Turn Alerts on brings
+ * the alerts back from the off state.
  */
 export const ActivityScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'default' },
     filter: { type: 'radio', options: activityPageFilters, default: 'all' },
+    ...sessionControls,
   }),
-  render: values => <Activity key={`${values.state} ${values.filter}`} {...values} />,
+  render: ({ state, filter, ...session }) => (
+    <Session {...session}>
+      <Activity key={`${state} ${filter}`} state={state} filter={filter} />
+    </Session>
+  ),
 });

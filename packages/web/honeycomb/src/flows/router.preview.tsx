@@ -566,16 +566,26 @@ const supportPath = '/support';
 
 function ChannelLeaf({ at }: { at: At }): ReactElement {
   const { channelId } = useParams({ strict: false });
-  // The fixtures hold one channel's page. The failing channel opens as failing, the rest as healthy.
-  const ready = channelId === 'on-call' ? 'failing' : 'healthy';
+  const navigate = useNavigate();
+  // The channel's own state comes with it from nectar, so the ready state only names the page.
   return (
     <Channel
-      state={state(at, ready, 'loading', 'couldn’t load')}
+      key={channelId}
+      channelId={channelId}
+      onDeleted={() => void navigate({ to: channelsPath })}
+      state={state(at, 'failing', 'loading', 'couldn’t load')}
       dialog="none"
       test="idle"
       deliveryOpen={false}
       backLink={link(channelsPath)}
     />
+  );
+}
+
+function TicketLeaf({ loading }: { loading: boolean }): ReactElement {
+  const { ticketId } = useParams({ strict: false });
+  return (
+    <Ticket state={loading ? 'loading' : 'open'} ticketId={ticketId} backLink={link(supportPath)} />
   );
 }
 
@@ -1525,9 +1535,7 @@ const shellTree = shellRoute.addChildren([
       rowLink={() => link(inProject({ section: 'Overview' }))}
     />
   )),
-  leaf('/membership/members', ({ at }) => (
-    <Members state={failedOrLoading(at)} dialog="none" owner />
-  )),
+  leaf('/membership/members', ({ at }) => <Members state={failedOrLoading(at)} dialog="none" />),
   leaf('/membership/roles', ({ at }) => (
     <Roles state={failedOrLoading(at)} dialog="none" step="details" saveFails={false} />
   )),
@@ -1579,11 +1587,7 @@ const shellTree = shellRoute.addChildren([
   leaf(managePath, ManageLeaf),
   // A ticket has no couldn't-load state of its own, so a failed load is the page-level one.
   leaf(`${supportPath}/$ticketId`, ({ at }) =>
-    at === 'failed' ? (
-      <Failed />
-    ) : (
-      <Ticket state={at === 'loading' ? 'loading' : 'open'} backLink={link(supportPath)} />
-    ),
+    at === 'failed' ? <Failed /> : <TicketLeaf loading={at === 'loading'} />,
   ),
 ]);
 

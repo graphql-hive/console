@@ -166,8 +166,18 @@ A host uses a honeycomb component by passing props. It never assembles one from 
       for the shell; `useAsked` answers as a server does, so a screen's loading and failed states
       are real and a `network` control can slow them down.
     - What a preview changes is kept in the browser (`browserStore`), so it is there after a reload.
-      A screen on nectar spreads `sessionControls` into its controls and calls `useSession`:
-      `viewAs` answers as another named member, and flipping `reset` forgets every change.
+      A screen on nectar spreads `sessionControls` into its controls and wraps what it renders in
+      `Session`: `viewAs` answers as another named member, and flipping `reset` forgets every
+      change. The screen component itself never applies the session, since the routed preview
+      renders it too.
+    - A screen takes its organization from `useScreenOrganization()` and spreads the `shell` it
+      returns onto `FixtureShell`. Someone viewed as who is not in that organization lands in one of
+      theirs, which is how northwind's members show single sign-on, SCIM and groups.
+    - A mutation goes through `send(document, variables)`, which gives back why nectar refused it,
+      or nothing. Say the refusal in a danger toast or on the form's field.
+    - A state option that the organization and the member already produce is real: "view only" and
+      "no access" also follow the `viewerCan*` answers. Loading, couldn't load and a state matched
+      to one Figma frame stay hand-written.
     - `queries/queries.spec.ts` runs every query in that folder and fails if one reads a field
       nectar only answers with a placeholder. Write the answer in nectar when it does.
     - New preview data goes into nectar's world, not into a new fixture file. The older files in

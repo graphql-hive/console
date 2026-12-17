@@ -30,8 +30,16 @@ test.each(documents)('%s reads nothing nectar makes up', (_, document) => {
   const nectar = createNectar();
   const answer = nectar.request(document, variablesFor(document));
 
+  const mutation = document.definitions.some(
+    definition =>
+      definition.kind === Kind.OPERATION_DEFINITION && definition.operation === 'mutation',
+  );
+
   return answer.then(({ errors }) => {
-    expect(errors).toBeUndefined();
+    // A mutation with made-up variables may be refused, as the API would refuse it.
+    if (!mutation) {
+      expect(errors).toBeUndefined();
+    }
     expect(nectar.placeholders().filter(field => !(field in allowed))).toEqual([]);
   });
 });

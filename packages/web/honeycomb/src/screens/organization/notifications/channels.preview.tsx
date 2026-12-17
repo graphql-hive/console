@@ -7,14 +7,21 @@ import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confi
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { channelsBlockLabels, channelsText } from '../../../fixtures/notifications';
 import {
-  channelRows,
-  channelRowsForSomeProjects,
-  channelsBlockLabels,
-  channelsText,
-} from '../../../fixtures/notifications';
+  channelsHead,
+  CreateNotificationChannelDocument,
+  DisconnectChannelsSlackDocument,
+  newChannelInput,
+  NotificationChannelsDocument,
+  NotificationsAccessDocument,
+  recently,
+  toChannelRows,
+  toProjectOptions,
+} from '../../../fixtures/queries/notifications';
 import { channelFormPresets, type ChannelFormPreset } from '../../../fixtures/use-channel-form';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenOrganization, type FixtureLink } from '../../fixture-shell';
 import { ChannelSheet } from './notifications-state';
 
 export const nav: NavPath = 'Screens/Organization/Notifications/Channels';
@@ -54,28 +61,45 @@ export function Channels({
   rowLink,
 }: Values & { rowLink?: (id: string) => FixtureLink }): ReactElement {
   const toasts = useToast();
+  const { organization, shell } = useScreenOrganization();
+  const access = useAnswer(NotificationsAccessDocument, { organizationSlug: organization });
+  const may = access?.organizationBySlug;
+  const asked = toChannelRows(
+    useAnswer(NotificationChannelsDocument, {
+      organizationSlug: organization,
+      period: recently(nectar.now).period,
+    }),
+    nectar.now,
+  );
   const [retried, setRetried] = useState(false);
   const [creating, setCreating] = useState(dialog === 'new channel');
   // The form control only places the sheet it opens with.
   const [preset, setPreset] = useState<ChannelFormPreset>(form);
-  const [connected, setConnected] = useState(slackConnected && state !== 'none yet');
+  // Connecting goes through Slack, which nectar has none of, so it is kept here. Disconnecting is sent.
+  const [connected, setConnected] = useState(
+    slackConnected && state !== 'none yet' && may?.hasSlackIntegration !== false,
+  );
   const [disconnecting, setDisconnecting] = useState(dialog === 'disconnect slack');
 
   const limited = state === 'some projects';
-  const locked = limited || state === 'no access';
+  const noAccess = state === 'no access' || may?.viewerCanCreateNotificationChannels === false;
+  const locked = limited || noAccess;
   const failed = state === 'couldn’t load' && !retried;
   const loading = state === 'loading';
-  const empty = state === 'none yet';
+  // Someone limited to some projects sees fewer channels: the first three stand in for theirs.
+  const rows = limited ? asked.slice(0, 3) : asked;
+  const empty = state === 'none yet' || (!noAccess && !loading && !failed && rows.length === 0);
   const start = () => {
     setPreset('empty');
     setCreating(true);
   };
   const slack = text.slack[connected ? 'connected' : 'notConnected'];
-  const head = failed ? text.list.failed : limited ? text.list.some : text.list;
+  const head = failed ? text.list.failed : { title: channelsHead(rows), lede: text.list.lede };
 
   return (
     <FixtureShell
       scope="organization"
+      {...shell}
       startOn={{ section: 'Notifications', page: 'Channels' }}
       action={
         locked
@@ -111,11 +135,11 @@ export function Channels({
                   ? 'loading'
                   : failed
                     ? 'error'
-                    : state === 'no access'
+                    : noAccess
                       ? 'no-access'
                       : 'list'
             }
-            channels={(limited ? channelRowsForSomeProjects : channelRows).map(row => ({
+            channels={rows.map(row => ({
               ...row,
               ...rowLink?.(row.id),
             }))}
@@ -125,7 +149,7 @@ export function Channels({
             labels={channelsBlockLabels}
           />
           {/* The Slack tray comes with the data, and only for someone who may change the connection. */}
-          {locked || loading || failed ? null : (
+          {locked || loading || failed || may?.viewerCanModifySlackIntegration === false ? null : (
             <SlackConnection
               connected={connected}
               description={slack.description}
@@ -146,7 +170,14 @@ export function Channels({
             onOpenChange={setCreating}
             preset={preset}
             slackConnected={connected}
-            onSaved={() => {
+            projects={toProjectOptions(access)}
+            onSaved={(name, channel) => {
+              const refused = send(CreateNotificationChannelDocument, {
+                input: newChannelInput(organization, name, channel),
+              });
+              if (refused) {
+                return refused;
+              }
               setCreating(false);
               toasts.add({ tone: 'success', title: text.form.create.done });
             }}
@@ -157,7 +188,14 @@ export function Channels({
             labels={{ cancel: text.form.cancel, confirm: text.slack.disconnect.submit }}
             onCancel={() => setDisconnecting(false)}
             onConfirm={() => {
+              const refused = send(DisconnectChannelsSlackDocument, {
+                input: { organizationSlug: organization },
+              });
               setDisconnecting(false);
+              if (refused) {
+                toasts.add({ tone: 'danger', title: refused });
+                return;
+              }
               setConnected(false);
               toasts.add({ tone: 'success', title: text.slack.disconnect.done });
             }}
@@ -171,9 +209,10 @@ export function Channels({
 }
 
 /**
- * Figma's Screen / Notification channels, on Page / Wide. New channel opens the sheet (`form`
- * places it), a row goes to the channel, and the Slack tray connects and disconnects. Someone
- * limited to some projects sees their channels read only, without the Slack tray.
+ * Figma's Screen / Notification channels, on Page / Wide, with nectar's channels. New channel
+ * opens the sheet (`form` places it) and makes the channel in nectar, a row goes to the channel,
+ * and the Slack tray connects and disconnects. Someone limited to some projects sees their
+ * channels read only, without the Slack tray.
  */
 export const ChannelsScreen = createPreview({
   layout: 'fullscreen',
@@ -182,13 +221,16 @@ export const ChannelsScreen = createPreview({
     dialog: { type: 'radio', options: dialogs, default: 'none' },
     form: { type: 'radio', options: forms, default: 'empty' },
     slackConnected: { type: 'boolean', default: true },
+    ...sessionControls,
   }),
-  render: values => (
-    <ToastProvider labels={toastLabels}>
-      <Channels
-        key={`${values.state} ${values.dialog} ${values.form} ${values.slackConnected}`}
-        {...values}
-      />
-    </ToastProvider>
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <ToastProvider labels={toastLabels}>
+        <Channels
+          key={`${values.state} ${values.dialog} ${values.form} ${values.slackConnected}`}
+          {...values}
+        />
+      </ToastProvider>
+    </Session>
   ),
 });

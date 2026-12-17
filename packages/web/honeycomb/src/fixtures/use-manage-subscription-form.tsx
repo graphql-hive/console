@@ -68,7 +68,8 @@ const starts: Record<
 type Options = {
   preset: ManageSubscriptionPreset;
   onCancel: () => void;
-  onUpgraded: () => void;
+  /** Given the volume reserved, in millions. */
+  onUpgraded: (millions: number) => void;
   onUpgradeFailed: () => void;
   onVolumeUpdated: (millions: number) => void;
   onDowngraded: () => void;
@@ -278,7 +279,7 @@ export function useManageSubscriptionForm(options: Options): {
           send(options.onUpgradeFailed);
           return;
         }
-        send(options.onUpgraded);
+        send(() => options.onUpgraded(volume));
       } else if (onPro && changed && !typedWrong) {
         send(() => options.onVolumeUpdated(volume));
       } else if (downgrading) {

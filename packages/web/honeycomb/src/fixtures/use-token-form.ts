@@ -35,7 +35,17 @@ type Options = {
   /** The project line's pencil was chosen. */
   onNarrow?: () => void;
   onCancel: () => void;
-  onCreated: (name: string) => void;
+  /** Given the token as it was filled in. Answers with why it wasn't created, if it wasn't. */
+  onCreated: (name: string, token: TokenFormFilled) => string | void;
+};
+
+export type TokenFormFilled = {
+  name: string;
+  about: string;
+  expires: string;
+  access: AccessScope;
+  grants: readonly AccessGrant[];
+  allowed: readonly string[];
 };
 
 /** Holds a token being made, checks its name and creates it after a moment, as the app would. */
@@ -67,7 +77,7 @@ export function useTokenForm(options: Options): TokenFormEditProps {
   const [open, setOpen] = useState<readonly string[]>(['usage-reporting']);
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | boolean>(false);
   const finder = useAccessFinder(grant =>
     setGrants(now => [...now.filter(other => other.id !== grant.id), grant]),
   );
@@ -168,7 +178,7 @@ export function useTokenForm(options: Options): TokenFormEditProps {
             .join(', '),
         })),
     ],
-    error: failed ? text.failed : undefined,
+    error: typeof failed === 'string' ? failed : failed ? text.failed : undefined,
     busy,
     labels: {
       progress: text.progress,
@@ -198,7 +208,18 @@ export function useTokenForm(options: Options): TokenFormEditProps {
           setFailed(true);
           return;
         }
-        options.onCreated(trimmed);
+        const refused = options.onCreated(trimmed, {
+          name: trimmed,
+          about: about.trim(),
+          expires,
+          access: inProject ? 'selected' : access,
+          grants,
+          allowed,
+        });
+        if (refused) {
+          setBusy(false);
+          setFailed(refused);
+        }
       }, 800);
     },
   };

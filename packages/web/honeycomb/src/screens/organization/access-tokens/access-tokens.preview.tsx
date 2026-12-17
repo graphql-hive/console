@@ -12,13 +12,20 @@ import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import {
   accessTokens,
-  organizationTokens,
   tokensBlockLabels,
   whichTokenLabels,
   whichTokenRows,
 } from '../../../fixtures/access-tokens';
 import { filterRowLabels, toastLabels } from '../../../fixtures/labels';
-import { FixtureShell } from '../../fixture-shell';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import {
+  AccessTokensAccessDocument,
+  createToken,
+  DeleteAccessTokenDocument,
+  OrganizationAccessTokensDocument,
+  toTokens,
+} from '../../../fixtures/queries/access-tokens';
+import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 import { TokenCreatedDialog, TokenDetailsSheet, TokenSheet } from './access-tokens-state';
 
 export const nav: NavPath = 'Screens/Organization/AccessTokens';
@@ -48,56 +55,76 @@ const text = accessTokens;
 
 export function AccessTokens({ state, dialog, step, createFails }: Values): ReactElement {
   const toasts = useToast();
+  const { organization, shell } = useScreenOrganization();
+  const access = useAnswer(AccessTokensAccessDocument, {
+    organizationSlug: organization,
+  })?.organizationBySlug;
+  // The API lists tokens only for someone who may manage them, so without that there is no page.
+  const noAccess = state === 'no access' || access?.viewerCanManageAccessTokens === false;
+  const asked = toTokens(
+    useAnswer(OrganizationAccessTokensDocument, { organizationSlug: organization }),
+    nectar.now,
+  );
   const viewOnly = state === 'view only';
-  const [gone, setGone] = useState<readonly string[]>([]);
   const [retried, setRetried] = useState(false);
   const [scope, setScope] = useState<Scope | undefined>();
   const [menuOpen, setMenuOpen] = useState(false);
   const [creating, setCreating] = useState(dialog === 'new token');
   // The step control only places the sheet it opens with.
   const [startStep, setStartStep] = useState<TokenFormStep | undefined>(step);
-  const [created, setCreated] = useState<string | undefined>(
-    dialog === 'token created' || dialog === 'token created, copied' ? 'CI publish' : undefined,
+  const [created, setCreated] = useState<{ name: string; key?: string } | undefined>(
+    dialog === 'token created' || dialog === 'token created, copied'
+      ? { name: 'CI publish' }
+      : undefined,
   );
+  // The dialogs open on a token that still works.
+  const working = asked.find(token => !token.expired)?.id;
   const [details, setDetails] = useState<string | undefined>(
-    dialog === 'token details' ? 'gateway' : undefined,
+    dialog === 'token details' ? working : undefined,
   );
   const [revoking, setRevoking] = useState<string | undefined>(
-    dialog === 'revoke' ? 'ci' : undefined,
+    dialog === 'revoke' ? working : undefined,
   );
+  // Revokes or deletes: the title when it went through, or why nectar refused it.
+  const remove = (id: string, title: string) => {
+    const refused = send(DeleteAccessTokenDocument, { input: { accessToken: { byId: id } } });
+    toasts.add(refused ? { tone: 'danger', title: refused } : { tone: 'success', title });
+  };
 
   const start = () => {
     setStartStep(undefined);
     setCreating(true);
   };
 
-  const tokens: TokenRow[] = organizationTokens
-    .filter(token => !gone.includes(token.id))
+  const tokens: TokenRow[] = asked
     .filter(token => !scope || token.scope?.label.startsWith(text.filter[scope]))
     .map(token => ({
-      ...token,
+      id: token.id,
+      title: token.title,
+      scope: token.scope,
+      token: token.token,
+      expires: token.expires,
+      expired: token.expired,
       action: viewOnly
         ? undefined
         : token.expired
           ? {
-              label: token.action?.label,
+              label: text.delete,
               // An expired token does nothing, so it goes without a confirmation.
-              onClick: () => {
-                setGone(now => [...now, token.id]);
-                toasts.add({ tone: 'success', title: text.deleted(token.title) });
-              },
+              onClick: () => remove(token.id, text.deleted(token.title)),
             }
-          : { label: token.action?.label, onClick: () => setRevoking(token.id) },
+          : { label: text.revoke.action, onClick: () => setRevoking(token.id) },
     }));
-  const named = (id: string | undefined) => organizationTokens.find(token => token.id === id);
+  const named = (id: string | undefined) => asked.find(token => token.id === id);
   const failed = state === 'couldn’t load' && !retried;
 
   return (
     <FixtureShell
       scope="organization"
+      {...shell}
       startOn={{ section: 'Access Tokens' }}
       action={
-        state === 'no access'
+        noAccess
           ? undefined
           : viewOnly
             ? {
@@ -121,7 +148,7 @@ export function AccessTokens({ state, dialog, step, createFails }: Values): Reac
             />
           }
         >
-          {state === 'no access' ? (
+          {noAccess ? (
             <NoAccessBlock labels={{ title: text.title, message: text.noAccess }} />
           ) : (
             // Figma sets this page's blocks 24px apart, inside the layout's 48px rhythm.
@@ -130,7 +157,7 @@ export function AccessTokens({ state, dialog, step, createFails }: Values): Reac
               <TokensBlock
                 scope="organization"
                 state={
-                  state === 'empty'
+                  state === 'empty' || (asked.length === 0 && state === 'default')
                     ? 'empty'
                     : state === 'loading'
                       ? 'loading'
@@ -185,14 +212,20 @@ export function AccessTokens({ state, dialog, step, createFails }: Values): Reac
             onOpenChange={setCreating}
             step={startStep}
             fails={createFails}
-            onCreated={name => {
+            onCreated={(name, filled) => {
+              const projects = (access?.projects.edges ?? []).map(edge => edge.node);
+              const { key, refused } = createToken(organization, projects, filled);
+              if (refused) {
+                return refused;
+              }
               setCreating(false);
-              setCreated(name);
+              setCreated({ name, key });
             }}
           />
           <TokenCreatedDialog
             open={created !== undefined}
-            name={created ?? ''}
+            name={created?.name ?? ''}
+            token={created?.key}
             copied={dialog === 'token created, copied'}
             onCopy={() => toasts.add({ title: text.created.copied })}
             onDone={() => setCreated(undefined)}
@@ -217,9 +250,10 @@ export function AccessTokens({ state, dialog, step, createFails }: Values): Reac
             onCancel={() => setRevoking(undefined)}
             onConfirm={() => {
               const token = named(revoking);
-              setGone(now => (revoking ? [...now, revoking] : now));
               setRevoking(undefined);
-              toasts.add({ tone: 'success', title: text.revoke.done(token?.title ?? '') });
+              if (token) {
+                remove(token.id, text.revoke.done(token.title));
+              }
             }}
           >
             {text.revoke.body}
@@ -231,9 +265,10 @@ export function AccessTokens({ state, dialog, step, createFails }: Values): Reac
 }
 
 /**
- * Figma's Screen / Org access tokens, on Page / Article, with the Access token management flow:
- * New token opens the four-step sheet (`step` places it), creating shows the token once, a
- * token's title opens its details, and Revoke asks first. An expired token is deleted at once.
+ * Figma's Screen / Org access tokens, on Page / Article, with nectar's tokens and the Access token
+ * management flow: New token opens the four-step sheet (`step` places it), creating shows the
+ * token once, a token's title opens its details, and Revoke asks first. An expired token is
+ * deleted at once. Creating, revoking and deleting are sent to nectar.
  */
 export const AccessTokensScreen = createPreview({
   layout: 'fullscreen',
@@ -242,10 +277,13 @@ export const AccessTokensScreen = createPreview({
     dialog: { type: 'radio', options: dialogs, default: 'none' },
     step: { type: 'radio', options: steps, default: 'details' },
     createFails: { type: 'boolean', default: false },
+    ...sessionControls,
   }),
-  render: values => (
-    <ToastProvider labels={toastLabels}>
-      <AccessTokens key={`${values.state} ${values.dialog} ${values.step}`} {...values} />
-    </ToastProvider>
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <ToastProvider labels={toastLabels}>
+        <AccessTokens key={`${values.state} ${values.dialog} ${values.step}`} {...values} />
+      </ToastProvider>
+    </Session>
   ),
 });

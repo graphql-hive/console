@@ -16,6 +16,11 @@ import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { noAccessBlockLabels, toastLabels } from '../../../fixtures/labels';
+import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import {
+  OrganizationSubscriptionDocument,
+  toSubscription,
+} from '../../../fixtures/queries/subscription';
 import {
   allInvoices,
   invoices,
@@ -34,7 +39,7 @@ import {
 } from '../../../fixtures/subscription';
 import { usageChart, usageHeadline, type UsageStateName } from '../../../fixtures/usage';
 import { useCardField } from '../../../fixtures/use-manage-subscription-form';
-import { FixtureShell } from '../../fixture-shell';
+import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Organization/Subscription/Subscription';
 
@@ -120,27 +125,55 @@ export function Subscription({
   onManage,
 }: Values & { onManage?: () => void }): ReactElement {
   const toasts = useToast();
+  const { organization, shell } = useScreenOrganization();
+  const asked = toSubscription(
+    useAnswer(OrganizationSubscriptionDocument, { organizationSlug: organization }),
+    nectar.now,
+  );
   const [retried, setRetried] = useState(false);
   const [view, setView] = useState<UsageBlockView>(usage === 'this month' ? 'month' : 'months');
   const [changing, setChanging] = useState(dialog !== 'none');
+  // A new card goes to the payment provider, which nectar has none of, so the change is kept here.
   const [card, setCard] = useState<keyof typeof pay.cards>('visa');
+  const [changed, setChanged] = useState(false);
   const [shown, setShown] = useState(invoices.length);
   const paged = moreInvoices && state !== 'payment rejected';
 
+  // `pro` and `view only` show the organization's own subscription from nectar, whatever its plan.
+  // The other states are Figma's frames, drawn as they are.
+  const live =
+    state === 'pro' || state === 'view only' || state === 'loading' || state === 'no access'
+      ? asked
+      : undefined;
   const failed = state === 'couldn’t load' && !retried;
   const loading = state === 'loading';
-  const hidden = state === 'no access';
-  const viewOnly = state === 'view only';
-  const plan = state in plans ? plans[state as keyof typeof plans] : 'pro';
-  const paid = plan === 'pro' || plan === 'pro trial';
+  const hidden = state === 'no access' || live?.canSee === false;
+  const viewOnly = state === 'view only' || live?.canManage === false;
+  const plan = live?.plan ?? (state in plans ? plans[state as keyof typeof plans] : 'pro');
+  const paid = live ? live.card !== undefined : plan === 'pro' || plan === 'pro trial';
   const known = !loading && !failed && !hidden;
   const block = loading ? 'loading' : 'populated';
   const usageState = usageOf[state] ?? 'populated';
-  const lede = state === 'limit reached' ? text.ledes['limit reached'] : text.ledes[plan];
+  const lede =
+    live?.lede ??
+    (state === 'limit reached' ? text.ledes['limit reached'] : text.ledes[plan as 'pro']);
+  const listed = live
+    ? paged
+      ? live.invoices.slice(0, shown)
+      : live.invoices.slice(0, invoices.length)
+    : plan !== 'pro'
+      ? []
+      : state === 'payment rejected'
+        ? invoicesPaymentFailed
+        : paged
+          ? allInvoices.slice(0, shown)
+          : invoices;
+  const every = live ? live.invoices.length : allInvoices.length;
 
   return (
     <FixtureShell
       scope="organization"
+      {...shell}
       startOn={{ section: 'Subscription' }}
       action={
         loading || failed
@@ -186,22 +219,30 @@ export function Subscription({
             />
           ) : (
             <Stack gap={6}>
-              <StatsBlock state={block} items={planStats[plan]} labels={planBlockLabels} />
+              <StatsBlock
+                state={block}
+                items={live?.stats ?? planStats[plan as keyof typeof planStats]}
+                labels={planBlockLabels}
+              />
               <UsageBlock
                 state={block}
                 view={view}
                 onViewChange={setView}
-                range={usageRangeText[view]}
-                headline={usageHeadline(usageState)}
+                range={live ? live.usage.range[view] : usageRangeText[view]}
+                headline={live?.usage.headline ?? usageHeadline(usageState)}
                 chart={
                   view === 'month'
-                    ? usageChart(usageState)
+                    ? (live?.usage.month ?? usageChart(usageState))
                     : usage === 'first month'
                       ? undefined
-                      : usageByMonth
+                      : live
+                        ? live.usage.months
+                        : usageByMonth
                 }
                 note={
-                  view === 'months' && usage === 'first month' ? text.usage.firstMonth : undefined
+                  view === 'months' && (usage === 'first month' || (live && !live.usage.months))
+                    ? text.usage.firstMonth
+                    : undefined
                 }
                 labels={usageBlockLabels}
               />
@@ -209,14 +250,16 @@ export function Subscription({
                 <PriceBlock
                   state={block}
                   rows={
-                    plan === 'hobby'
+                    live?.price?.rows ??
+                    (plan === 'hobby'
                       ? priceRows.hobby()
-                      : priceRows[plan === 'pro' ? 'pro' : 'trial'](reservedVolume)
+                      : priceRows[plan === 'pro' ? 'pro' : 'trial'](reservedVolume))
                   }
                   total={
-                    plan === 'hobby'
+                    live?.price?.total ??
+                    (plan === 'hobby'
                       ? priceTotals.hobby()
-                      : priceTotals[plan === 'pro' ? 'pro' : 'trial'](reservedVolume)
+                      : priceTotals[plan === 'pro' ? 'pro' : 'trial'](reservedVolume))
                   }
                   labels={priceBlockLabels}
                 />
@@ -224,7 +267,7 @@ export function Subscription({
               {paid ? (
                 <PaymentMethodBlock
                   state={loading ? 'loading' : 'card'}
-                  card={pay.cards[card]}
+                  card={changed ? pay.cards[card] : (live?.card ?? pay.cards[card])}
                   billingLink={
                     viewOnly
                       ? undefined
@@ -241,32 +284,23 @@ export function Subscription({
                     onClick: () => setChanging(true),
                   }}
                   why={viewOnly ? pay.cantChange : undefined}
-                  rejected={state === 'payment rejected' ? pay.rejected : undefined}
+                  rejected={
+                    state === 'payment rejected' || live?.rejected ? pay.rejected : undefined
+                  }
                   labels={{ title: pay.title }}
                 />
               ) : null}
               {plan === 'enterprise' ? null : (
                 <InvoicesBlock
                   state={block}
-                  invoices={
-                    plan !== 'pro'
-                      ? []
-                      : state === 'payment rejected'
-                        ? invoicesPaymentFailed
-                        : paged
-                          ? allInvoices.slice(0, shown)
-                          : invoices
-                  }
-                  count={plan === 'pro' && paged ? allInvoices.length : undefined}
+                  invoices={listed}
+                  count={plan === 'pro' && paged ? every : undefined}
                   footer={
                     plan === 'pro' && paged
                       ? {
-                          text: text.invoices.showing(
-                            Math.min(shown, allInvoices.length),
-                            allInvoices.length,
-                          ),
+                          text: text.invoices.showing(Math.min(shown, every), every),
                           action:
-                            shown < allInvoices.length
+                            shown < every
                               ? {
                                   label: text.invoices.loadMore,
                                   onClick: () => setShown(shown + invoices.length),
@@ -291,6 +325,7 @@ export function Subscription({
                 onClose={() => setChanging(false)}
                 onSaved={() => {
                   setChanging(false);
+                  setChanged(true);
                   setCard('mastercard');
                   toasts.add({ tone: 'success', ...pay.dialog.done });
                 }}
@@ -307,8 +342,10 @@ export function Subscription({
 
 /**
  * Figma's Screen / Subscription, on Page / Article: the plan, this month's usage, what it costs,
- * the card and the invoices. Manage subscription goes to its own page; Change payment method opens
- * the dialog (`dialog` places it). A plan shows only the blocks it has.
+ * the card and the invoices. `pro` and `view only` show the organization's own subscription from
+ * nectar, so another organization shows its own plan; the other states are Figma's frames.
+ * Manage subscription goes to its own page; Change payment method opens the dialog (`dialog`
+ * places it). A plan shows only the blocks it has.
  */
 export const SubscriptionScreen = createPreview({
   layout: 'fullscreen',
@@ -317,13 +354,16 @@ export const SubscriptionScreen = createPreview({
     usage: { type: 'radio', options: views, default: 'this month' },
     dialog: { type: 'radio', options: dialogs, default: 'none' },
     moreInvoices: { type: 'boolean', default: false },
+    ...sessionControls,
   }),
-  render: values => (
-    <ToastProvider labels={toastLabels}>
-      <Subscription
-        key={`${values.state} ${values.usage} ${values.dialog} ${values.moreInvoices}`}
-        {...values}
-      />
-    </ToastProvider>
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <ToastProvider labels={toastLabels}>
+        <Subscription
+          key={`${values.state} ${values.usage} ${values.dialog} ${values.moreInvoices}`}
+          {...values}
+        />
+      </ToastProvider>
+    </Session>
   ),
 });

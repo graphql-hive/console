@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { SelectOption } from '@graphql-hive/honeycomb-primitives';
 import type { AccessGrant } from '../components/forms/access-list/access-list';
 import type {
   AccessScope,
@@ -15,12 +16,23 @@ import { useAccessFinder } from './use-access-finder';
 
 const text = membership.roleFields;
 
-export type RoleAccessStart = { startRole?: string; access?: AccessScope };
+export type RoleAccessStart = {
+  startRole?: string;
+  access?: AccessScope;
+  /** The roles to offer, when a screen has its organization's. */
+  roles?: readonly SelectOption[];
+};
+
+const described = (roles: readonly SelectOption[], id: string | undefined) => {
+  const about = roles.find(option => option.value === id)?.description;
+  return typeof about === 'string' ? `${about}.` : undefined;
+};
 
 /** Holds a role, where it applies and the access finder, as the app would. */
 export function useRoleAccess({
   startRole,
   access: startAccess = 'all',
+  roles,
 }: RoleAccessStart): RoleAccessProps {
   const [role, setRole] = useState(startRole);
   const [access, setAccess] = useState<AccessScope>(startAccess);
@@ -36,8 +48,8 @@ export function useRoleAccess({
       label: text.role,
       value: role,
       onValueChange: setRole,
-      options: roleOptions,
-      help: roleDescription(role),
+      options: roles ? [...roles] : roleOptions,
+      help: roles ? described(roles, role) : roleDescription(role),
     },
     access: {
       label: text.access,

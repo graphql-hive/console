@@ -214,9 +214,24 @@ const available: [name: string, description: string][] = [
   ['unique-enum-value-names', 'No enum value shares its name with a type.'],
 ];
 
-/** The rest of the rules an organization can turn on. None has options. */
-export function organizationPolicyAvailable(values: PolicyValues): PolicyRule[] {
-  return available.map(([name, description]) => ({
+// The first sentence of the API's description of a rule, for one Figma has no wording for.
+const firstSentence = (text: string) => `${text.split(/\.\s|\n/)[0]!.replace(/\.$/, '')}.`;
+
+/**
+ * The rest of the rules an organization can turn on. None has options. A screen that asked the
+ * API passes the rules it offers, which keep Figma's wording where it has some.
+ */
+export function organizationPolicyAvailable(
+  values: PolicyValues,
+  offered?: ReadonlyArray<{ name: string; description: string }>,
+): PolicyRule[] {
+  const rules: ReadonlyArray<readonly [string, string]> = offered
+    ? offered.map(rule => [
+        rule.name,
+        available.find(([name]) => name === rule.name)?.[1] ?? firstSentence(rule.description),
+      ])
+    : available;
+  return rules.map(([name, description]) => ({
     id: name,
     name,
     description,

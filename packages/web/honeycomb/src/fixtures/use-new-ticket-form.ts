@@ -17,7 +17,8 @@ type Options = {
   /** Opened from an error page: the place and error ID come along. */
   fromError?: boolean;
   onCancel: () => void;
-  onSent: (ticket: { subject: string; priority: TicketPriority }) => void;
+  /** Given the ticket as written. Answers with why it wasn't sent, if it wasn't. */
+  onSent: (ticket: { subject: string; body: string; priority: TicketPriority }) => string | void;
 };
 
 /** Holds a ticket being written, checks it and sends it after a moment, as the app would. */
@@ -28,7 +29,7 @@ export function useNewTicketForm(options: Options): NewTicketFormProps {
   const [where, setWhere] = useState<string>(text.whereValue);
   const [checked, setChecked] = useState(options.checked ?? false);
   const [busy, setBusy] = useState(options.busy ?? false);
-  const [failed, setFailed] = useState(options.fails ?? false);
+  const [failed, setFailed] = useState<string | boolean>(options.fails ?? false);
 
   const subjectShort = subject.trim().length < 2;
   const bodyShort = body.trim().length < 5;
@@ -58,7 +59,7 @@ export function useNewTicketForm(options: Options): NewTicketFormProps {
     where: options.fromError
       ? { label: text.where, value: where, onValueChange: setWhere, help: text.whereHelp }
       : undefined,
-    error: failed ? text.failed : undefined,
+    error: typeof failed === 'string' ? failed : failed ? text.failed : undefined,
     busy,
     labels: text.labels,
     onCancel: options.onCancel,
@@ -74,7 +75,10 @@ export function useNewTicketForm(options: Options): NewTicketFormProps {
         if (options.fails) {
           setFailed(true);
         } else {
-          options.onSent({ subject: subject.trim(), priority });
+          const refused = options.onSent({ subject: subject.trim(), body: body.trim(), priority });
+          if (refused) {
+            setFailed(refused);
+          }
         }
       }, 900);
     },

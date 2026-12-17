@@ -21,7 +21,8 @@ type Options = {
   /** The save fails, to show the form's error. */
   fails?: boolean;
   onCancel: () => void;
-  onSaved: (name: string) => void;
+  /** Given the role as it was filled in. Answers with why it wasn't saved, if it wasn't. */
+  onSaved: (name: string, role: { about: string; allowed: readonly string[] }) => string | void;
 };
 
 /** Holds a role being made or changed, checks its name and saves it after a moment, as the app would. */
@@ -33,7 +34,7 @@ export function useRoleForm(start: RoleFormStart, options: Options): RoleFormEdi
   const [open, setOpen] = useState<readonly string[]>(['organization', 'members']);
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | boolean>(false);
 
   const trimmed = name.trim();
   const reserved = reservedRoleNames.includes(trimmed) && trimmed !== start.name;
@@ -82,7 +83,7 @@ export function useRoleForm(start: RoleFormStart, options: Options): RoleFormEdi
         value: text.groupCount(group.on, group.permissions.length),
       })),
     ],
-    error: failed ? text.failed : undefined,
+    error: typeof failed === 'string' ? failed : failed ? text.failed : undefined,
     busy,
     labels: {
       progress: text.progress,
@@ -112,7 +113,11 @@ export function useRoleForm(start: RoleFormStart, options: Options): RoleFormEdi
           setFailed(true);
           return;
         }
-        options.onSaved(trimmed);
+        const refused = options.onSaved(trimmed, { about: about.trim(), allowed });
+        if (refused) {
+          setBusy(false);
+          setFailed(refused);
+        }
       }, 800);
     },
   };

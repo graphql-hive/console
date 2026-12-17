@@ -5,9 +5,16 @@ import { TokenCreatedForm } from '../../../components/forms/token-form/token-cre
 import { TokenForm, type TokenFormStep } from '../../../components/forms/token-form/token-form';
 import { accessTokens } from '../../../fixtures/access-tokens';
 import { sheetLabels } from '../../../fixtures/labels';
-import { usageOnlyGroups, useTokenForm, type TokenKind } from '../../../fixtures/use-token-form';
+import { permissionGroupsFor } from '../../../fixtures/permission-groups';
+import { tokenPermissionGroups } from '../../../fixtures/token-permissions';
+import {
+  usageOnlyGroups,
+  useTokenForm,
+  type TokenFormFilled,
+  type TokenKind,
+} from '../../../fixtures/use-token-form';
 
-// Figma's Access token management flow on fixture data, for the screens. Not components to ship.
+// Figma's Access token management flow for the screens. Not components to ship.
 
 const text = accessTokens;
 
@@ -18,7 +25,8 @@ type TokenSheetProps = {
   step?: TokenFormStep;
   fails?: boolean;
   onNarrow?: () => void;
-  onCreated: (name: string) => void;
+  /** Given the token as filled in. Answers with why it wasn't created, if it wasn't. */
+  onCreated: (name: string, token: TokenFormFilled) => string | void;
 };
 
 function TokenSteps({
@@ -107,9 +115,24 @@ export function TokenCreatedDialog(props: TokenCreatedProps): ReactElement {
 type TokenDetailsProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  token?: { title: string; token: string; expires: string };
+  /** `created`, `about`, `access` and `permissions` are the token's own, when a screen has them. */
+  token?: {
+    title: string;
+    token: string;
+    expires: string;
+    created?: string;
+    about?: string;
+    access?: string;
+    permissions?: readonly string[];
+  };
   onRevoke?: () => void;
 };
+
+// Only the groups a token has permissions in, each with what it was given.
+const grantedGroups = (permissions: readonly string[]) =>
+  permissionGroupsFor(tokenPermissionGroups, permissions, text.form)
+    .filter(group => group.on > 0)
+    .map(group => ({ ...group, permissions: group.permissions.filter(entry => entry.allowed) }));
 
 /** Figma's Token details: a token as it was made, read only, in the sheet New token uses. */
 export function TokenDetailsSheet({
@@ -118,26 +141,37 @@ export function TokenDetailsSheet({
   token,
   onRevoke,
 }: TokenDetailsProps): ReactElement {
-  const [groups, setGroups] = useState<readonly string[]>(usageOnlyGroups.map(group => group.id));
+  const granted = token?.permissions ? grantedGroups(token.permissions) : usageOnlyGroups;
+  const [closed, setClosed] = useState<readonly string[]>([]);
+  const groups = granted.map(group => group.id).filter(id => !closed.includes(id));
+  const setGroups = (open: readonly string[]) =>
+    setClosed(granted.map(group => group.id).filter(id => !open.includes(id)));
   return (
     <Sheet
       fill
       open={open}
       onOpenChange={onOpenChange}
       title={token?.title}
-      description={token ? text.details.description(token.token, text.details.created) : undefined}
+      description={
+        token
+          ? text.details.description(token.token, token.created ?? text.details.created)
+          : undefined
+      }
       labels={sheetLabels}
     >
       {token ? (
         <TokenForm
           mode="view"
           name={{ label: text.form.name, value: token.title }}
-          about={{ label: text.form.about, value: text.details.about }}
+          about={{
+            label: text.form.about,
+            value: token.permissions ? (token.about ?? text.form.none) : text.details.about,
+          }}
           expires={{ label: text.form.expires, value: token.expires }}
-          access={{ label: text.form.access, value: text.details.access }}
+          access={{ label: text.form.access, value: token.access ?? text.details.access }}
           permissions={{
             label: text.form.permissions,
-            groups: usageOnlyGroups,
+            groups: granted,
             open: groups,
             onOpenChange: setGroups,
             help: text.details.help,

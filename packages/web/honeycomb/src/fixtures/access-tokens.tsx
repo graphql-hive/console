@@ -247,7 +247,9 @@ export const accessTokens = {
     close: 'Close',
     revoke: 'Revoke token',
   },
+  delete: 'Delete',
   revoke: {
+    action: 'Revoke',
     title: (name: string) => `Revoke ${name}?`,
     body: 'Anything using this token stops working at once. This can’t be undone; create a new token to replace it.',
     cancel: 'Cancel',

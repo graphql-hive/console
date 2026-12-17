@@ -13,6 +13,7 @@ import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { sheetLabels, toastLabels } from '../../../fixtures/labels';
 import { roleOptions } from '../../../fixtures/membership';
+import { send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
   defaultRoleField,
   joiningLabels,
@@ -25,8 +26,22 @@ import {
   verifiedDomains,
   verifiedDomainsLabels,
 } from '../../../fixtures/organization-settings';
+import {
+  ConnectProviderDocument,
+  DisconnectProviderDocument,
+  OrganizationSingleSignOnDocument,
+  ruleField,
+  toDefaultRoleOptions,
+  toDomains,
+  toJoiningRules,
+  toScimDecisions,
+  UpdateDefaultRoleDocument,
+  UpdateProviderDocument,
+  UpdateSignInRulesDocument,
+  VerifyDomainDocument,
+} from '../../../fixtures/queries/sso';
 import { settingsActionBlocks } from '../../../fixtures/settings';
-import { FixtureShell } from '../../fixture-shell';
+import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 import { SettingsFailed, SettingsHead } from './settings-state';
 
 export const nav: NavPath = 'Screens/Organization/Settings/SingleSignOn';
@@ -47,23 +62,31 @@ type Values = { state: (typeof states)[number]; dialog: DialogName; saveFails: b
 const text = organizationSettings.singleSignOn;
 const form = text.form;
 
+type ProviderValues = typeof providerValues & { clientSecret: string };
+
 type ProviderSheetProps = {
   mode?: 'connect' | 'edit';
+  /** The provider's own values to edit, when nectar has one. */
+  start?: Omit<ProviderValues, 'clientSecret'>;
   fails: boolean;
   onClose: () => void;
+  /** Saves the provider as filled in. Answers with why it wasn't saved, if it wasn't. */
+  onSave: (values: ProviderValues) => string | void;
   onDone: (title: string) => void;
 };
 
 function ProviderFields({
   mode = 'connect',
+  start,
   fails,
   onClose,
+  onSave,
   onDone,
 }: ProviderSheetProps): ReactElement {
   const editing = mode === 'edit';
-  const [values, setValues] = useState(
+  const [values, setValues] = useState<ProviderValues>(
     editing
-      ? { ...providerValues, clientSecret: '' }
+      ? { ...(start ?? providerValues), clientSecret: '' }
       : {
           metadata: '',
           authorization: '',
@@ -73,7 +96,7 @@ function ProviderFields({
           clientSecret: '',
         },
   );
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | boolean>(false);
   const field = (key: keyof typeof values, placeholder?: string) => ({
     label: form[key],
     value: values[key],
@@ -96,10 +119,17 @@ function ProviderFields({
       clientId={field('clientId', form.clientId)}
       clientSecret={field('clientSecret', form.clientSecret)}
       // Figma draws no failed request: the Form's error line is a stand-in.
-      error={failed ? form.failed : undefined}
+      error={typeof failed === 'string' ? failed : failed ? form.failed : undefined}
       labels={{ cancel: organizationSettings.cancel, submit: text.form[mode].submit }}
       onCancel={onClose}
-      onSubmit={() => (fails ? setFailed(true) : onDone(text.form[mode].done))}
+      onSubmit={() => {
+        const refused = fails ? true : onSave(values);
+        if (refused) {
+          setFailed(refused);
+        } else {
+          onDone(text.form[mode].done);
+        }
+      }}
     />
   );
 }
@@ -107,14 +137,49 @@ function ProviderFields({
 export function SingleSignOn({ state, dialog: startDialog, saveFails }: Values): ReactElement {
   const toasts = useToast();
   const [dialog, setDialog] = useState<DialogName>(startDialog);
+  const { organization, shell } = useScreenOrganization();
+  const data = useAnswer(OrganizationSingleSignOnDocument, {
+    organizationSlug: organization,
+  })?.organizationBySlug;
+  const noAccess = state === 'no access' || data?.viewerCanManageOIDCIntegration === false;
   const [connected, setConnected] = useState(state === 'connected' || state === 'with SCIM');
+  // Nectar's provider when the organization has one. Without one, the connected states are drawn.
+  const real = connected ? (data?.oidcIntegration ?? undefined) : undefined;
+  const host = real ? new URL(real.authorizationEndpoint).host : undefined;
   const [retried, setRetried] = useState(false);
-  const [requireSso, setRequireSso] = useState(true);
-  const [rules, setRules] = useState(joiningRules);
-  const [role, setRole] = useState<string | undefined>('viewer');
-  const [requireScim, setRequireScim] = useState(true);
+  const [drawnRequireSso, setDrawnRequireSso] = useState(true);
+  const [drawnRules, setDrawnRules] = useState(joiningRules);
+  const [drawnRole, setDrawnRole] = useState<string | undefined>('viewer');
+  const [drawnRequireScim, setDrawnRequireScim] = useState(true);
   const close = () => setDialog('none');
-  const saved = () => toasts.add({ tone: 'success', title: text.saved });
+  // Says a setting was saved, or why nectar refused it.
+  const saved = (refused?: string) =>
+    toasts.add(
+      refused ? { tone: 'danger', title: refused } : { tone: 'success', title: text.saved },
+    );
+  const restrict = (change: {
+    oidcUserJoinOnly?: boolean;
+    oidcUserAccessOnly?: boolean;
+    requireInvitation?: boolean;
+    userProvisioningRequired?: boolean;
+    oidcForVerifiedDomainsRequired?: boolean;
+  }) =>
+    real
+      ? send(UpdateSignInRulesDocument, { input: { oidcIntegrationId: real.id, ...change } })
+      : undefined;
+  const domains = real
+    ? toDomains(real).map(({ pending, ...domain }) => ({
+        ...domain,
+        action: pending
+          ? {
+              label: 'Verify',
+              onClick: () =>
+                saved(send(VerifyDomainDocument, { input: { oidcDomainId: domain.id } })),
+            }
+          : { label: 'Manage', onClick: () => {} },
+      }))
+    : verifiedDomains;
+  const withScim = state === 'with SCIM' || (real !== undefined && data?.viewerCanManageSCIM);
   const mode = dialog === 'edit provider' ? 'edit' : 'connect';
   const open = dialog === 'connect a provider' || dialog === 'edit provider';
 
@@ -124,6 +189,7 @@ export function SingleSignOn({ state, dialog: startDialog, saveFails }: Values):
       : connected
         ? {
             ...settingsActionBlocks['provider · connected'],
+            ...(host ? { description: text.through(host) } : {}),
             actions: [
               {
                 ...settingsActionBlocks['provider · connected'].actions[0],
@@ -144,10 +210,14 @@ export function SingleSignOn({ state, dialog: startDialog, saveFails }: Values):
           };
 
   return (
-    <FixtureShell scope="organization" startOn={{ section: 'Settings', page: 'Single sign-on' }}>
+    <FixtureShell
+      scope="organization"
+      {...shell}
+      startOn={{ section: 'Settings', page: 'Single sign-on' }}
+    >
       {({ toolbar }) => (
         <PageArticle toolbar={toolbar} head={<SettingsHead page="singleSignOn" />}>
-          {state === 'no access' ? (
+          {noAccess ? (
             <NoAccessBlock labels={{ title: text.title, message: text.noAccess }} />
           ) : state === 'couldn’t load' && !retried ? (
             <SettingsFailed onRetry={() => setRetried(true)} />
@@ -157,43 +227,56 @@ export function SingleSignOn({ state, dialog: startDialog, saveFails }: Values):
               {connected && state !== 'loading' ? (
                 <>
                   <VerifiedDomainsBlock
-                    domains={verifiedDomains}
+                    domains={domains}
+                    // Figma draws the Add domain button and not what it opens.
                     onAdd={() => {}}
-                    required={requireSso}
+                    required={real ? real.oidcForVerifiedDomainsRequired : drawnRequireSso}
                     onRequiredChange={next => {
-                      setRequireSso(next);
-                      saved();
+                      setDrawnRequireSso(next);
+                      saved(restrict({ oidcForVerifiedDomainsRequired: next }));
                     }}
                     labels={verifiedDomainsLabels}
                   />
-                  {state === 'with SCIM' ? (
+                  {withScim ? (
                     <ScimBlock
-                      status={scimBlock.status}
+                      status={
+                        host
+                          ? { ...scimBlock.status, label: text.receiving(host) }
+                          : scimBlock.status
+                      }
                       baseUrl={scimBlock.baseUrl}
-                      required={requireScim}
+                      required={real ? real.userProvisioningRequired : drawnRequireScim}
                       onRequiredChange={next => {
-                        setRequireScim(next);
-                        saved();
+                        setDrawnRequireScim(next);
+                        saved(restrict({ userProvisioningRequired: next }));
                       }}
-                      decisions={scimDecisions}
+                      decisions={real ? toScimDecisions(data) : scimDecisions}
                       link={{ label: scimBlock.link, href: '#' }}
                       labels={scimLabels}
                     />
                   ) : (
                     <JoiningBlock
-                      rules={rules}
+                      rules={real ? toJoiningRules(real) : drawnRules}
                       onRuleChange={(id, on) => {
-                        setRules(now => now.map(rule => (rule.id === id ? { ...rule, on } : rule)));
-                        saved();
+                        setDrawnRules(now =>
+                          now.map(rule => (rule.id === id ? { ...rule, on } : rule)),
+                        );
+                        saved(restrict({ [ruleField(id)]: on }));
                       }}
                       defaultRole={{
                         ...defaultRoleField,
-                        value: role,
+                        value: real ? real.defaultMemberRole.id : drawnRole,
                         onValueChange: next => {
-                          setRole(next);
-                          saved();
+                          setDrawnRole(next);
+                          saved(
+                            real && next
+                              ? send(UpdateDefaultRoleDocument, {
+                                  input: { oidcIntegrationId: real.id, defaultMemberRoleId: next },
+                                })
+                              : undefined,
+                          );
                         },
-                        options: roleOptions,
+                        options: real ? toDefaultRoleOptions(data) : roleOptions,
                       }}
                       labels={joiningLabels}
                     />
@@ -213,8 +296,47 @@ export function SingleSignOn({ state, dialog: startDialog, saveFails }: Values):
             {open ? (
               <ProviderFields
                 mode={mode}
+                start={
+                  real
+                    ? {
+                        metadata: '',
+                        authorization: real.authorizationEndpoint,
+                        token: real.tokenEndpoint,
+                        userinfo: real.userinfoEndpoint,
+                        clientId: real.clientId,
+                      }
+                    : undefined
+                }
                 fails={saveFails}
                 onClose={close}
+                // A provider goes to nectar when it is new there, or when nectar's own is edited.
+                onSave={values => {
+                  const endpoints = {
+                    authorizationEndpoint: values.authorization,
+                    tokenEndpoint: values.token,
+                    userinfoEndpoint: values.userinfo,
+                    clientId: values.clientId,
+                  };
+                  if (real) {
+                    return send(UpdateProviderDocument, {
+                      input: {
+                        oidcIntegrationId: real.id,
+                        ...endpoints,
+                        clientSecret: values.clientSecret || undefined,
+                      },
+                    });
+                  }
+                  if (mode === 'connect' && data && !data.oidcIntegration) {
+                    return send(ConnectProviderDocument, {
+                      input: {
+                        organizationId: data.id,
+                        ...endpoints,
+                        clientSecret: values.clientSecret,
+                        additionalScopes: [],
+                      },
+                    });
+                  }
+                }}
                 onDone={title => {
                   setConnected(true);
                   close();
@@ -229,9 +351,16 @@ export function SingleSignOn({ state, dialog: startDialog, saveFails }: Values):
             labels={{ cancel: organizationSettings.cancel, confirm: text.disconnect.submit }}
             onCancel={close}
             onConfirm={() => {
-              setConnected(false);
+              const refused = real
+                ? send(DisconnectProviderDocument, { input: { oidcIntegrationId: real.id } })
+                : undefined;
+              setConnected(refused !== undefined);
               close();
-              toasts.add({ tone: 'success', title: text.disconnect.done });
+              toasts.add(
+                refused
+                  ? { tone: 'danger', title: refused }
+                  : { tone: 'success', title: text.disconnect.done },
+              );
             }}
           >
             {text.disconnect.body}
@@ -245,7 +374,10 @@ export function SingleSignOn({ state, dialog: startDialog, saveFails }: Values):
 /**
  * Figma's Screen / Org settings, Single sign-on, on Page / Article: the OpenID Connect provider,
  * and once it is connected the verified domains and who may join. With SCIM on, the identity
- * provider decides who has an account and the joining rules give way to what it enforces.
+ * provider decides who has an account and the joining rules give way to what it enforces. Only
+ * northwind has a provider and SCIM in nectar: view as Ines, its owner, and every switch, the
+ * default role, Verify, Edit provider and Disconnect are sent to nectar. In acme the connected
+ * states are the drawn frames, and Connect a provider from `not connected` makes a real one.
  */
 export const SingleSignOnScreen = createPreview({
   layout: 'fullscreen',
@@ -253,10 +385,13 @@ export const SingleSignOnScreen = createPreview({
     state: { type: 'radio', options: states, default: 'connected' },
     dialog: { type: 'radio', options: dialogs, default: 'none' },
     saveFails: { type: 'boolean', default: false },
+    ...sessionControls,
   }),
-  render: values => (
-    <ToastProvider labels={toastLabels}>
-      <SingleSignOn key={`${values.state} ${values.dialog}`} {...values} />
-    </ToastProvider>
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <ToastProvider labels={toastLabels}>
+        <SingleSignOn key={`${values.state} ${values.dialog}`} {...values} />
+      </ToastProvider>
+    </Session>
   ),
 });

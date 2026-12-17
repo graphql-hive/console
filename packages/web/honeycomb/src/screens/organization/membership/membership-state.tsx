@@ -1,26 +1,28 @@
 import { useState, type ReactElement } from 'react';
-import { Dialog } from '@graphql-hive/honeycomb-primitives';
+import { Dialog, type SelectOption } from '@graphql-hive/honeycomb-primitives';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
 import { Sheet } from '../../../components/floating/sheet/sheet';
 import { InviteForm, MemberRoleForm } from '../../../components/forms/role-access/member-role-form';
 import { RoleForm, type RoleFormStep } from '../../../components/forms/role-form/role-form';
 import { sheetLabels } from '../../../fixtures/labels';
-import { membership, roleOptions } from '../../../fixtures/membership';
-import { schemaReviewerAllowed } from '../../../fixtures/role-permissions';
+import { membership } from '../../../fixtures/membership';
 import { useRoleAccess, type RoleAccessStart } from '../../../fixtures/use-role-access';
 import { useRoleForm } from '../../../fixtures/use-role-form';
 
-// Figma's Membership dialogs on fixture data, for the screens. Not components to ship.
+// Figma's Membership dialogs for the screens, on the roles the screen asked nectar for. Not
+// components to ship.
 
 const text = membership.roleFields;
 const roleText = membership.roles.form;
 
 type RoleDialogProps = RoleAccessStart & {
+  roles: readonly SelectOption[];
   title: string;
   description?: string;
   submit: string;
   onClose: () => void;
-  onDone: (role: string) => void;
+  /** Given the role's name, its id and where it applies. */
+  onDone: (role: string, id: string, access: 'all' | 'selected') => void;
 };
 
 /** Change role on a member, and Add or change a role on a group. */
@@ -33,7 +35,7 @@ export function RoleDialog({
   ...start
 }: RoleDialogProps): ReactElement {
   const fields = useRoleAccess(start);
-  const picked = roleOptions.find(option => option.value === fields.role.value);
+  const picked = start.roles.find(option => option.value === fields.role.value);
 
   return (
     <Dialog
@@ -47,7 +49,9 @@ export function RoleDialog({
           description={description}
           labels={{ cancel: text.cancel, submit }}
           onCancel={onClose}
-          onSubmit={() => onDone(picked?.label ?? '')}
+          onSubmit={() =>
+            picked ? onDone(picked.label, picked.value, fields.access.value) : undefined
+          }
         />
       }
     >
@@ -59,13 +63,23 @@ export function RoleDialog({
 type InviteSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSent: (email: string) => void;
+  roles: readonly SelectOption[];
+  /** Sends the invitation. Answers with why the address was refused, if it was. */
+  onSend: (email: string, role: string | undefined) => string | void;
 };
 
-function InviteFields({ onOpenChange, onSent }: Omit<InviteSheetProps, 'open'>): ReactElement {
-  const fields = useRoleAccess({ startRole: 'viewer' });
+function InviteFields({
+  onOpenChange,
+  roles,
+  onSend,
+}: Omit<InviteSheetProps, 'open'>): ReactElement {
+  const fields = useRoleAccess({
+    startRole: roles.find(role => role.label === 'Viewer')?.value,
+    roles,
+  });
   const [email, setEmail] = useState('');
   const [missing, setMissing] = useState(false);
+  const [refused, setRefused] = useState<string>();
   const form = membership.invitations.form;
 
   return (
@@ -77,8 +91,9 @@ function InviteFields({ onOpenChange, onSent }: Omit<InviteSheetProps, 'open'>):
         onValueChange: value => {
           setEmail(value);
           setMissing(false);
+          setRefused(undefined);
         },
-        error: missing ? form.emailMissing : undefined,
+        error: missing ? form.emailMissing : refused,
       }}
       labels={{ cancel: text.cancel, submit: form.submit }}
       onCancel={() => onOpenChange(false)}
@@ -86,7 +101,7 @@ function InviteFields({ onOpenChange, onSent }: Omit<InviteSheetProps, 'open'>):
         if (email.trim() === '') {
           setMissing(true);
         } else {
-          onSent(email.trim());
+          setRefused(onSend(email.trim(), fields.role.value) ?? undefined);
         }
       }}
     />
@@ -94,7 +109,7 @@ function InviteFields({ onOpenChange, onSent }: Omit<InviteSheetProps, 'open'>):
 }
 
 /** Figma's Invite member sheet, opened by the PageToolbar's action. */
-export function InviteSheet({ open, onOpenChange, onSent }: InviteSheetProps): ReactElement {
+export function InviteSheet({ open, onOpenChange, roles, onSend }: InviteSheetProps): ReactElement {
   const form = membership.invitations.form;
   return (
     <Sheet
@@ -104,7 +119,7 @@ export function InviteSheet({ open, onOpenChange, onSent }: InviteSheetProps): R
       description={form.description}
       labels={sheetLabels}
     >
-      {open ? <InviteFields onOpenChange={onOpenChange} onSent={onSent} /> : null}
+      {open ? <InviteFields onOpenChange={onOpenChange} roles={roles} onSend={onSend} /> : null}
     </Sheet>
   );
 }
@@ -113,19 +128,34 @@ type RoleSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The role to change. Without one the sheet makes a new role. */
-  role?: { name: string; about: string };
+  role?: { name: string; about: string; allowed: readonly string[] };
   step?: RoleFormStep;
   fails?: boolean;
+  /** Saves the role as filled in. Answers with why it wasn't saved, if it wasn't. */
+  onSave?: (role: { name: string; about: string; allowed: readonly string[] }) => string | void;
   onSaved: (message: string) => void;
 };
 
-function RoleSteps({ onOpenChange, role, step, fails, onSaved }: RoleSheetProps): ReactElement {
+function RoleSteps({
+  onOpenChange,
+  role,
+  step,
+  fails,
+  onSave,
+  onSaved,
+}: RoleSheetProps): ReactElement {
   const wording = role ? roleText.edit : roleText.new;
-  const form = useRoleForm(role ? { ...role, allowed: schemaReviewerAllowed, step } : { step }, {
+  const form = useRoleForm(role ? { ...role, step } : { step }, {
     submit: wording.submit,
     fails,
     onCancel: () => onOpenChange(false),
-    onSaved: name => onSaved(wording.saved(name)),
+    onSaved: (name, filled) => {
+      const refused = onSave?.({ name, ...filled });
+      if (refused) {
+        return refused;
+      }
+      onSaved(wording.saved(name));
+    },
   });
   return <RoleForm {...form} />;
 }

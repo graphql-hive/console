@@ -18,7 +18,7 @@ const organization = 'acme';
 
 type Member = Omit<MemberEntry, 'actions'> & { owner?: boolean };
 
-const scim = (name: string, externalId: string) => ({
+export const scimMark = (name: string, externalId: string) => ({
   label: 'SCIM',
   tip: `Managed by your identity provider. ${name}’s status and groups come from SCIM, and the groups set the role and access. External ID ${externalId}.`,
 });
@@ -26,6 +26,16 @@ const scim = (name: string, externalId: string) => ({
 const google = { icon: 'google-logo', label: 'Signs in with Google' } as const;
 const openid = { icon: 'openid-logo', label: 'Signs in with single sign-on' } as const;
 const github = { icon: 'github-logo', label: 'Signs in with GitHub' } as const;
+
+/** How a member signs in, by the API's provider. A password has no mark. */
+export const signIns: Record<
+  string,
+  { icon: 'google-logo' | 'openid-logo' | 'github-logo'; label: string } | undefined
+> = {
+  GOOGLE: google,
+  GITHUB: github,
+  OIDC: openid,
+};
 
 export const membershipMembers: Member[] = [
   {
@@ -58,7 +68,7 @@ export const membershipMembers: Member[] = [
     name: 'Alex Chen',
     email: 'alex@example.com',
     signIn: openid,
-    scim: scim('Alex Chen', '00u1a2b3c4'),
+    scim: scimMark('Alex Chen', '00u1a2b3c4'),
     role: 'Set by groups',
     access: 'platform-team, api-team',
   },
@@ -67,7 +77,7 @@ export const membershipMembers: Member[] = [
     name: 'Tomas Novak',
     email: 'tomas@example.com',
     signIn: openid,
-    scim: scim('Tomas Novak', '00u5d6e7f8'),
+    scim: scimMark('Tomas Novak', '00u5d6e7f8'),
     role: 'Set by groups',
     access: 'No groups yet',
   },
@@ -76,7 +86,7 @@ export const membershipMembers: Member[] = [
     name: 'Kim Larsen',
     email: 'kim@example.com',
     signIn: openid,
-    scim: scim('Kim Larsen', '00u9g0h1i2'),
+    scim: scimMark('Kim Larsen', '00u9g0h1i2'),
     off: { label: 'Disabled' },
     role: 'Disabled',
     access: 'Turned off in your identity provider',

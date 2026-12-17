@@ -158,6 +158,25 @@ const start = (scope: Scope): Partial<NavigatorPlace> =>
  */
 export const useShellOrganization = () => useContext(OutletContext)?.organization;
 
+// The person viewed as may not be in the organization asked for, so they land in one of theirs.
+function useTheirs(wanted: string): string {
+  const theirs = toMemberships(useAnswer(ShellDocument)).map(membership => membership.name);
+  return theirs.length === 0 || theirs.includes(wanted) ? wanted : theirs[0]!;
+}
+
+/**
+ * The organization a screen asks nectar about: the shell's when the screen is inside one, or its
+ * own, which starts as `start`. `shell` goes on the screen's `FixtureShell`, so the Navigator
+ * moves it.
+ */
+export function useScreenOrganization(start = 'acme') {
+  const outer = useShellOrganization();
+  const [own, setOwn] = useState(start);
+  const theirs = useTheirs(own);
+  const organization = outer ?? theirs;
+  return { organization, shell: { organization, onOrganizationChange: setOwn } };
+}
+
 /**
  * The `Shell` with its Header and Sidebar on fixture data, and the PageToolbar for the page inside:
  * what a layout route is in the app. For screen and flow previews. Not a component to ship.
@@ -197,7 +216,7 @@ function FixtureFrame({
   entry,
 }: FixtureShellProps): ReactElement {
   const [ownOrganization, setOwnOrganization] = useState<string>(contexts.organization.project);
-  const organization = heldOrganization ?? ownOrganization;
+  const organization = useTheirs(heldOrganization ?? ownOrganization);
   const setOrganization = (name: string) => {
     setOwnOrganization(name);
     onOrganizationChange?.(name);

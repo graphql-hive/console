@@ -35,6 +35,16 @@ export const timeOf = (moment: string) => clock.format(new Date(moment));
 /** "23 Nov": the day of a moment. */
 export const dateOf = (moment: string) => date.format(new Date(moment));
 
+const longDate = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** "16 Dec 2026": the day of a moment, with its year. */
+export const longDateOf = (moment: string) => longDate.format(new Date(moment));
+
 /** "Today", "Yesterday" or the date: the day a moment was on, seen from now. */
 export function dayLabel(moment: string, now: Date): string {
   const days = dayOf(now.getTime()) - dayOf(new Date(moment).getTime());

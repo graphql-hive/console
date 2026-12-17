@@ -15,11 +15,22 @@ import { dataBlockLabels, filterRowLabels, toastLabels } from '../../../fixtures
 import {
   membersBlockLabels,
   membership,
-  membershipMembers,
   membershipScimMatches,
-  membershipStats,
 } from '../../../fixtures/membership';
-import { FixtureShell } from '../../fixture-shell';
+import { send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import {
+  AssignMemberRoleDocument,
+  ConfirmScimManagementDocument,
+  invite,
+  OrganizationMembershipDocument,
+  RemoveMemberDocument,
+  RequestOwnershipTransferDocument,
+  toMembers,
+  toMembershipStats,
+  toRoleOptions,
+  type MembershipMember,
+} from '../../../fixtures/queries/membership';
+import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 import { InviteSheet, RoleDialog } from './membership-state';
 import { membershipPreviewStyles as styles } from './membership.preview.css';
 
@@ -47,25 +58,37 @@ const dialogs = [
 
 type State = (typeof states)[number];
 type DialogName = (typeof dialogs)[number];
-type Values = { state: State; dialog: DialogName; owner: boolean };
+type Values = { state: State; dialog: DialogName };
 
 const text = membership.members;
 const fields = membership.roleFields;
 
 type Open = { dialog: DialogName; id: string };
 
+// Two accounts SCIM matched that nobody confirmed, drawn by Figma: stand-ins beside nectar's members.
+const matches: MembershipMember[] = membershipScimMatches.map(member => ({
+  ...member,
+  owner: false,
+  roleId: '',
+}));
+const standIn = (id: string) => matches.some(member => member.id === id);
+
 function TransferDialog({
   member,
+  members,
+  organization,
   onClose,
   onDone,
 }: {
   member: string;
+  members: readonly MembershipMember[];
+  organization: string;
   onClose: () => void;
-  onDone: (name: string) => void;
+  onDone: (member: MembershipMember) => void;
 }): ReactElement {
   const [owner, setOwner] = useState<string | undefined>(member);
   const [typed, setTyped] = useState('');
-  const options = membershipMembers
+  const options = members
     .filter(entry => !entry.owner && !entry.off)
     .map(entry => ({ value: entry.id, label: `${entry.name} · ${entry.email}` }));
 
@@ -88,11 +111,16 @@ function TransferDialog({
             label: text.transfer.confirm,
             value: typed,
             onValueChange: setTyped,
-            expected: membership.organization,
+            expected: organization,
           }}
           labels={{ cancel: fields.cancel, submit: text.transfer.submit }}
           onCancel={onClose}
-          onSubmit={() => onDone(membershipMembers.find(entry => entry.id === owner)?.name ?? '')}
+          onSubmit={() => {
+            const next = members.find(entry => entry.id === owner);
+            if (next) {
+              onDone(next);
+            }
+          }}
         />
       }
     >
@@ -101,9 +129,17 @@ function TransferDialog({
   );
 }
 
-export function Members({ state, dialog, owner }: Values): ReactElement {
+export function Members({ state, dialog }: Values): ReactElement {
+  const { organization, shell } = useScreenOrganization();
+  const data = useAnswer(OrganizationMembershipDocument, {
+    organizationSlug: organization,
+  })?.organizationBySlug;
+  const reference = { bySelector: { organizationSlug: organization } };
+  const roles = toRoleOptions(data);
+  const asked = toMembers(data);
   const scim = state === 'SCIM matches' || state === 'only SCIM matches';
-  const viewOnly = state === 'view only';
+  const viewOnly = state === 'view only' || data?.viewerCanAssignUserRoles === false;
+  const owner = data?.viewerCanTransferOwnership === true;
   const [removed, setRemoved] = useState<readonly string[]>([]);
   const [managed, setManaged] = useState<readonly string[]>([]);
   const [onlyMatches, setOnlyMatches] = useState(state === 'only SCIM matches');
@@ -112,20 +148,27 @@ export function Members({ state, dialog, owner }: Values): ReactElement {
   const [open, setOpen] = useState<Open | undefined>(
     dialog === 'none' || dialog === 'invite'
       ? undefined
-      : { dialog, id: dialog === 'let SCIM manage' ? 'kira' : 'mira' },
+      : {
+          dialog,
+          id:
+            dialog === 'let SCIM manage'
+              ? 'kira'
+              : (asked.find(member => !member.scim && !member.owner)?.id ?? ''),
+        },
   );
   const [inviting, setInviting] = useState(dialog === 'invite');
   const toasts = useToast();
   const close = () => setOpen(undefined);
-  const done = (title: string) => {
+  // Says what happened: the title when it went through, or why nectar refused it.
+  const done = (title: string, refused?: string) => {
     close();
-    toasts.add({ tone: 'success', title });
+    toasts.add(refused ? { tone: 'danger', title: refused } : { tone: 'success', title });
   };
 
   const everyone = [
-    ...membershipMembers.slice(0, 2),
-    ...(scim || dialog === 'let SCIM manage' ? membershipScimMatches : []),
-    ...membershipMembers.slice(2),
+    ...asked.slice(0, 2),
+    ...(scim || dialog === 'let SCIM manage' ? matches : []),
+    ...asked.slice(2),
   ].filter(member => !removed.includes(member.id));
   const waiting = everyone.filter(member => member.review && !managed.includes(member.id));
   const typed = search.trim().toLowerCase();
@@ -133,7 +176,7 @@ export function Members({ state, dialog, owner }: Values): ReactElement {
     .filter(member => !onlyMatches || waiting.includes(member))
     .filter(member => member.name.toLowerCase().includes(typed) || member.email.includes(typed));
 
-  const rows: MemberEntry[] = shown.map(({ owner: isOwner, ...member }) => {
+  const rows: MemberEntry[] = shown.map(({ owner: isOwner, roleId: _, ...member }) => {
     const review = managed.includes(member.id) ? undefined : member.review;
     const mine = !member.scim && !isOwner;
     return {
@@ -182,6 +225,7 @@ export function Members({ state, dialog, owner }: Values): ReactElement {
   return (
     <FixtureShell
       scope="organization"
+      {...shell}
       startOn={{ section: 'Membership', page: 'Members' }}
       action={
         viewOnly
@@ -215,7 +259,7 @@ export function Members({ state, dialog, owner }: Values): ReactElement {
             onRetry={() => setRetried(true)}
             labels={dataBlockLabels(membership.atAGlance)}
           >
-            <StatGroup items={membershipStats(everyone.length)} />
+            <StatGroup items={toMembershipStats(data)} />
           </DataBlock>
           <MembersBlock
             state={state === 'loading' ? 'loading' : failed ? 'error' : 'populated'}
@@ -247,10 +291,26 @@ export function Members({ state, dialog, owner }: Values): ReactElement {
               title={text.changeRole.title(member.name)}
               description={text.changeRole.description(member.email)}
               submit={text.changeRole.submit}
-              startRole="schema-reviewer"
+              roles={roles}
+              startRole={member.roleId || roles.find(role => role.label === member.role)?.value}
               access={open.dialog === 'change role' ? 'all' : 'selected'}
               onClose={close}
-              onDone={() => done(text.changeRole.saved(member.name))}
+              // Only a role on everything is sent: the access finder picks from drawn places.
+              onDone={(_, role, access) =>
+                done(
+                  text.changeRole.saved(member.name),
+                  standIn(member.id) || access === 'selected'
+                    ? undefined
+                    : send(AssignMemberRoleDocument, {
+                        input: {
+                          organization: reference,
+                          memberRole: { byId: role },
+                          member: { byId: member.id },
+                          resources: { mode: 'ALL' },
+                        },
+                      }),
+                )
+              }
             />
           ) : null}
           {member && open?.dialog === 'remove' ? (
@@ -260,8 +320,17 @@ export function Members({ state, dialog, owner }: Values): ReactElement {
               labels={{ cancel: membership.roleFields.cancel, confirm: text.remove.submit }}
               onCancel={close}
               onConfirm={() => {
-                setRemoved(now => [...now, member.id]);
-                done(text.remove.done(member.name));
+                if (standIn(member.id)) {
+                  setRemoved(now => [...now, member.id]);
+                }
+                done(
+                  text.remove.done(member.name),
+                  standIn(member.id)
+                    ? undefined
+                    : send(RemoveMemberDocument, {
+                        input: { organizationSlug: organization, userId: member.id },
+                      }),
+                );
               }}
             >
               {text.remove.body(member.email)}
@@ -289,8 +358,17 @@ export function Members({ state, dialog, owner }: Values): ReactElement {
                   label: text.letScim.submit,
                   variant: 'danger',
                   onClick: () => {
-                    setManaged(now => [...now, member.id]);
-                    done(text.letScim.done(member.name));
+                    if (standIn(member.id)) {
+                      setManaged(now => [...now, member.id]);
+                    }
+                    done(
+                      text.letScim.done(member.name),
+                      standIn(member.id)
+                        ? undefined
+                        : send(ConfirmScimManagementDocument, {
+                            input: { organization: reference, member: { byId: member.id } },
+                          }),
+                    );
                   },
                 },
               ]}
@@ -301,14 +379,30 @@ export function Members({ state, dialog, owner }: Values): ReactElement {
           {member && open?.dialog === 'transfer ownership' ? (
             <TransferDialog
               member={member.id}
+              members={everyone}
+              organization={organization}
               onClose={close}
-              onDone={name => done(text.transfer.done(name))}
+              onDone={next =>
+                done(
+                  text.transfer.done(next.name),
+                  standIn(next.id)
+                    ? undefined
+                    : send(RequestOwnershipTransferDocument, {
+                        input: { organizationSlug: organization, userId: next.id },
+                      }),
+                )
+              }
             />
           ) : null}
           <InviteSheet
             open={inviting}
             onOpenChange={setInviting}
-            onSent={email => {
+            roles={roles}
+            onSend={(email, role) => {
+              const refused = invite(organization, email, role);
+              if (refused) {
+                return refused;
+              }
               setInviting(false);
               toasts.add({ tone: 'success', title: membership.invitations.form.sent(email) });
             }}
@@ -320,19 +414,22 @@ export function Members({ state, dialog, owner }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Org members, on Page / Wide. A row's "more" button opens its dialogs, and
- * `owner` shows the page as the organization's owner, who can also transfer ownership.
+ * Figma's Screen / Org members, on Page / Wide, with nectar's members. A row's "more" button opens
+ * its dialogs, and what they change is sent to nectar. The owner can also transfer ownership;
+ * `viewAs` shows the page as someone else, and Ines of northwind has SCIM's members to manage.
  */
 export const MembersScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'default' },
     dialog: { type: 'radio', options: dialogs, default: 'none' },
-    owner: { type: 'boolean', default: false },
+    ...sessionControls,
   }),
-  render: values => (
-    <ToastProvider labels={toastLabels}>
-      <Members key={`${values.state} ${values.dialog}`} {...values} />
-    </ToastProvider>
+  render: ({ state, dialog, ...session }) => (
+    <Session {...session}>
+      <ToastProvider labels={toastLabels}>
+        <Members key={`${state} ${dialog}`} state={state} dialog={dialog} />
+      </ToastProvider>
+    </Session>
   ),
 });

@@ -257,6 +257,36 @@ const shows = (entry: Entry, filter: ActivityFilter) =>
       ? entry.kind === 'ORGANIZATION'
       : entry.kind !== 'ORGANIZATION');
 
+// The log by day, newest first, noting where each entry goes.
+function groupsOf(
+  organization: string,
+  entries: readonly Entry[],
+  now: Date,
+  destinations: Record<string, PinnedPage> = {},
+): ActivityGroup[] {
+  const groups: ActivityGroup[] = [];
+  for (const entry of entries) {
+    const { to, ...told } = entryOf(entry, organization);
+    destinations[entry.id] = to;
+    const label = dayLabel(entry.at, now);
+    const group = groups.at(-1)?.label === label ? groups.at(-1)! : { label, entries: [] };
+    if (group !== groups.at(-1)) {
+      groups.push(group);
+    }
+    const who = entry.actors.map(actor => actor.name).join(', ');
+    (group.entries as ActivityEntry[]).push({
+      ...told,
+      id: entry.id,
+      subtitle: [placeOf(entry), who].filter(Boolean).join(' · ') || undefined,
+      time: timeOf(entry.at),
+      status: entry.needsAttention ? failing : undefined,
+      unseen: !entry.seen,
+      href: hrefOf(organization, to),
+    });
+  }
+  return groups;
+}
+
 export type ShellActivity = {
   /** How many things need attention: what is wrong right now, and what went wrong and still is. */
   attention: number;
@@ -291,26 +321,12 @@ export function toShellActivity(
       href: hrefOf(organization.slug, to),
     };
   });
-  const groups: ActivityGroup[] = [];
-  for (const entry of entries.filter(one => shows(one, filter))) {
-    const { to, ...told } = entryOf(entry, organization.slug);
-    destinations[entry.id] = to;
-    const label = dayLabel(entry.at, now);
-    const group = groups.at(-1)?.label === label ? groups.at(-1)! : { label, entries: [] };
-    if (group !== groups.at(-1)) {
-      groups.push(group);
-    }
-    const who = entry.actors.map(actor => actor.name).join(', ');
-    (group.entries as ActivityEntry[]).push({
-      ...told,
-      id: entry.id,
-      subtitle: [placeOf(entry), who].filter(Boolean).join(' · ') || undefined,
-      time: timeOf(entry.at),
-      status: entry.needsAttention ? failing : undefined,
-      unseen: !entry.seen,
-      href: hrefOf(organization.slug, to),
-    });
-  }
+  const groups = groupsOf(
+    organization.slug,
+    entries.filter(one => shows(one, filter)),
+    now,
+    destinations,
+  );
   return {
     attention: rightNow.length + entries.filter(entry => entry.needsAttention).length,
     unseen: organization.viewerUnseenActivityCount > 0,
@@ -338,4 +354,40 @@ export function toAttentionRows(data: ShellActivityQuery | undefined, now: Date)
       href: hrefOf(organization?.slug ?? '', told.to),
     };
   });
+}
+
+const pageKinds = { SCHEMA: 'schema', ALERTS: 'alerts', ORGANIZATION: 'org' } as const;
+
+const attentionKind = (type: Attention['type']) =>
+  type === 'ALERT_FIRING' || type === 'CHANNEL_FAILING'
+    ? 'alerts'
+    : type.startsWith('SCHEMA')
+      ? 'schema'
+      : 'org';
+
+/**
+ * The Activity page's content for a filter: what needs someone, then the log by day. One kind
+ * keeps only what needs attention of that kind. `needing` counts everything that needs someone.
+ */
+export function toActivityPage(
+  data: ShellActivityQuery | undefined,
+  filter: 'all' | 'needs attention' | 'schema' | 'alerts' | 'org',
+  now: Date,
+): { attention: ActionEntry[]; groups: ActivityGroup[]; needing: number } {
+  const organization = data?.organizationBySlug;
+  if (!organization) {
+    return { attention: [], groups: [], needing: 0 };
+  }
+  const kind = filter === 'all' || filter === 'needs attention' ? undefined : filter;
+  const rows = toAttentionRows(data, now);
+  const entries = organization.activity.edges
+    .map(edge => edge.node)
+    .filter(entry => !kind || pageKinds[entry.kind] === kind);
+  return {
+    attention: rows.filter(
+      (_, index) => !kind || attentionKind(organization.attention[index]!.type) === kind,
+    ),
+    groups: filter === 'needs attention' ? [] : groupsOf(organization.slug, entries, now),
+    needing: rows.length,
+  };
 }

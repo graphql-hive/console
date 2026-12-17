@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactElement,
+} from 'react';
 import { browserStore, createNectar, type Network, type Operation } from '@graphql-hive/nectar';
 
 // `?now=2026-11-17T09:30:00Z` fixes the clock, for a screenshot that has to look the same tomorrow.
@@ -96,13 +103,35 @@ export function useAsked<Data, Vars>(
     : { status: 'loading', retry };
 }
 
+type Refusal = { error?: { message?: string | null } | null } | null;
+
+/**
+ * Sends a mutation to the one nectar. Gives back why it was refused, and nothing when it went
+ * through.
+ */
+export function send<Data, Vars>(document: Operation<Data, Vars>, variables: Vars) {
+  const answer = nectar.mutate(document, variables);
+  const failed = answer.errors?.[0]?.message;
+  const refused = Object.values(answer.data ?? {})
+    .map(result => (result as Refusal)?.error?.message)
+    .find(message => message != null);
+  return failed ?? refused ?? undefined;
+}
+
 const owner = nectar.viewer();
-const named = nectar.viewers('acme');
+const acme = nectar.viewers('acme');
+// Northwind's members show what acme has none of: single sign-on, SCIM and groups.
+const northwind = nectar
+  .viewers('northwind')
+  .filter(viewer => !acme.some(other => other.person === viewer.person))
+  .map(viewer => ({ ...viewer, shows: `${viewer.shows}, in northwind` }));
+const named = [...acme, ...northwind];
 const optionOf = (viewer: (typeof named)[number]) => `${viewer.name} · ${viewer.shows}`;
 
 /**
  * The secondary controls of a screen on nectar: who to view the organization as, one named member
  * per case worth seeing, and a switch that forgets everything changed so far when it is flipped.
+ * Someone from northwind opens the screen there, since they are not in acme.
  */
 export const sessionControls = {
   viewAs: {
@@ -130,4 +159,13 @@ export function useSession({ viewAs, reset = false }: SessionValues): void {
       nectar.reset();
     }
   }, [reset]);
+}
+
+/** A screen under its preview's session controls. A screen in a router leaves them to the router. */
+export function Session({
+  children,
+  ...session
+}: SessionValues & { children: ReactElement }): ReactElement {
+  useSession(session);
+  return children;
 }
