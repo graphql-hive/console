@@ -87,6 +87,24 @@ to see what a screen still needs.
 `src/nectar.spec.ts` runs every operation today's app sends and fails if one errors. It must keep
 passing as resolvers are added.
 
+## What the API does not have yet
+
+The redesign draws things the API cannot answer. Nectar adds them to the schema in
+`src/schema/extensions.graphql.ts`, one block per feature, and `src/features.ts` names each feature
+as `in-flight`. A block is also the proposal for the backend, so it is written as the API would
+write it: the same connections, result shapes and permissions.
+
+- Every field a block adds to a type the API has, `Query` and `Mutation` included, is marked
+  `@inFlight(feature: "...")`. Types a block adds need no mark; they are only reached through one.
+- `createNectar({ features })` says which in-flight features are on. Every one by default, which is
+  what foundry wants. The public demo gives an empty list, and a marked field is then refused the
+  way the API refuses a field it does not know.
+- A marked field must have a written answer; nectar does not start without one.
+- When the API ships a feature, delete its block, move nectar's answers onto the API's own fields
+  and set the feature to `shipped`.
+- `codegen.mts` adds the extensions to nectar's and honeycomb's outputs only. Nothing else in the
+  repo sees them.
+
 ## Keeping up with the API
 
 The schema and the resolver types are generated from the API, so a field the API drops or retypes
@@ -150,6 +168,21 @@ fails nectar's typecheck. Three specs cover what types cannot:
   `can` and `allowed` take the project or target the question is about, never its organization. A
   project the viewer lacks `project:describe` on is not listed and not found; its targets are not
   filtered further, as in the API.
+- **The audit log is mostly read off the world** (`world/events.ts`). Publishes, check approvals,
+  invitations and new projects are in it because the world already says they happened; an
+  organization writes only what nothing else tells of (`audit`), such as a role that was edited. A
+  mutation that the API records calls `record`, so a change made in the session is in the log. The
+  event types are the API's, held in step by `parity.spec.ts`, and the log goes back a year as the
+  API's does. Reading it a page at a time is in flight (`auditLog`); the export is the API's and
+  mails a link.
+- **Activity and attention are derived, never written** (`world/activity.ts`, in flight as
+  `activity`). The feed tells an organization's last 30 days from its history, its alert rules and
+  its audit log: publishes that follow one another on a day are told as one, a failed check or
+  publish needs attention while it is still the newest for its service, and an alert while it is
+  firing. Attention is what is wrong right now: those, plus failing channels, the usage limit,
+  tokens about to run out and members SCIM is waiting on. Both show only what the viewer may see.
+  What a person has seen is kept for the session; a session starts three hours after the last look.
+  The 30 days, the 7 days of warning for a token and the three hours are nectar's own numbers.
 - **Access tokens are an organization's, a project's or a member's own** (`tokens` on each). A token
   says what it may do and where; a personal token is held to what its member's role may do and
   reach, and a member whose role lacks `personalAccessToken:modify` has none that work. A key is

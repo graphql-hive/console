@@ -39,6 +39,17 @@ export const northwind: Organization = {
   tracing: true,
   scim: true,
   roles: [admin, viewer, member, platformEngineer, auditor],
+  audit: [
+    // The identity provider made the group, so nobody is named.
+    { ago: { days: 9 }, type: 'SCIM_GROUP_CREATED', metadata: { externalId: 'interns' } },
+    {
+      ago: { weeks: 8 },
+      type: 'OIDC_INTEGRATION_UPDATED',
+      by: 'ines',
+      metadata: { updatedFields: '{"additionalScopes":["groups"]}' },
+    },
+    { ago: { weeks: 12 }, type: 'ROLE_CREATED', by: 'ines', metadata: { roleName: 'Auditor' } },
+  ],
   viewAs: [
     { person: 'ines', shows: 'Owner' },
     { person: 'sam', shows: 'One project only' },

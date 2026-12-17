@@ -3,6 +3,7 @@ import type { Resolvers } from '../__generated__/types';
 import { allowed, can } from '../answer/can';
 import { projectBy, targetBy } from '../answer/find';
 import { reservedSlugs, slugProblem } from '../answer/slug';
+import { record } from '../world/events';
 import { approve, historyOf } from '../world/history';
 import { idOf } from '../world/ids';
 import type { Permission } from '../world/roles';
@@ -168,7 +169,7 @@ export const settingsResolvers: Resolvers = {
       can(world, contract.target, 'target:modifySettings'),
   },
   Mutation: {
-    createTarget: (_, { input }, { world }) => {
+    createTarget: (_, { input }, { world, now }) => {
       const project = projectToChange(world, input.project, 'target:create');
       const { slug } = input;
       if (reservedSlugs.includes(slug)) {
@@ -191,11 +192,26 @@ export const settingsResolvers: Resolvers = {
         };
       }
       const createdTarget = world.addTarget(project, { slug });
+      record(world, project.organization, now, {
+        type: 'TARGET_CREATED',
+        project,
+        target: createdTarget,
+        metadata: { projectId: project.id, targetId: createdTarget.id, targetSlug: slug },
+      });
       return { ok: { selector: selectorOf(createdTarget), createdTarget }, error: null };
     },
-    deleteTarget: (_, { input }, { world }) => {
+    deleteTarget: (_, { input }, { world, now }) => {
       const target = targetToChange(world, input.target, 'target:delete');
       world.removeTarget(target);
+      record(world, target.project.organization, now, {
+        type: 'TARGET_DELETED',
+        project: target.project,
+        metadata: {
+          projectId: target.project.id,
+          targetId: target.id,
+          targetSlug: slugOf(target),
+        },
+      });
       return { ok: { deletedTargetId: target.id }, error: null };
     },
     updateTargetSlug: (_, { input }, { world }) => {
@@ -455,9 +471,13 @@ export const settingsResolvers: Resolvers = {
       rename(project, slug);
       return { ok: { updatedProject: project }, error: null };
     },
-    deleteProject: (_, { input }, { world }) => {
+    deleteProject: (_, { input }, { world, now }) => {
       const project = projectToChange(world, input.project, 'project:delete');
       world.removeProject(project);
+      record(world, project.organization, now, {
+        type: 'PROJECT_DELETED',
+        metadata: { projectId: project.id, projectSlug: slugOf(project) },
+      });
       return { ok: { deletedProjectId: project.id }, error: null };
     },
     updateSchemaComposition: (_, { input }, { world }) => {

@@ -11,6 +11,7 @@ import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
 import type { Context } from './answer/context';
 import { delay, type Network } from './answer/network';
 import { answerByDefault } from './answer/placeholder';
+import { inFlight, type Feature } from './features';
 import { apiSchema } from './schema/schema';
 import { demoWorld } from './world/index';
 import { slugOf } from './world/slugs';
@@ -22,6 +23,11 @@ export type NectarOptions = {
   now?: Date;
   /** The organizations and people to answer from. The demo world unless a spec brings its own. */
   world?: WorldInput;
+  /**
+   * Which features the API does not have yet are answered. Every one unless a list is given; the
+   * public demo gives an empty list, so it shows only what the product does.
+   */
+  features?: readonly Feature[];
   /** The person to answer as, by the key the world gives them. The world's own viewer when left out. */
   viewer?: string;
   /** How long `request` takes. `instant` unless a preview wants to show loading. */
@@ -95,6 +101,7 @@ export function createNectar(options: NectarOptions = {}): Nectar {
   const context: Context = {
     world: createWorld(options.world ?? demoWorld),
     now,
+    features: new Set(options.features ?? inFlight),
     placeholders: new Set(),
   };
   if (options.viewer !== undefined) {

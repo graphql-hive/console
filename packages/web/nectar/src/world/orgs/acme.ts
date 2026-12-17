@@ -57,6 +57,53 @@ export const acme: Organization = {
   operations: 50_000_000,
   tracing: true,
   roles: [admin, viewer, schemaReviewer, releaseManager, billing],
+  audit: [
+    {
+      ago: { hours: 5 },
+      type: 'USER_JOINED',
+      by: 'kim',
+      metadata: { inviteeEmail: 'kim@example.com' },
+    },
+    {
+      ago: { days: 1, hours: 3 },
+      type: 'ROLE_UPDATED',
+      by: 'sam',
+      metadata: {
+        roleName: 'Schema reviewer',
+        updatedFields: '{"permissions":["schemaProposal:modify"]}',
+      },
+    },
+    {
+      ago: { weeks: 2 },
+      type: 'USER_JOINED',
+      by: 'tomas',
+      metadata: { inviteeEmail: 'tomas@example.com' },
+    },
+    {
+      ago: { weeks: 3 },
+      type: 'ROLE_ASSIGNED',
+      by: 'sam',
+      metadata: { updatedMember: 'kai@example.com', previousMemberRole: 'Viewer' },
+    },
+    {
+      ago: { weeks: 7 },
+      type: 'ORGANIZATION_POLICY_UPDATED',
+      by: 'nadia',
+      metadata: { allowOverrides: true },
+    },
+    {
+      ago: { weeks: 20 },
+      type: 'ROLE_CREATED',
+      by: 'sam',
+      metadata: { roleName: 'Release manager' },
+    },
+    {
+      ago: { weeks: 30 },
+      type: 'ORGANIZATION_PLAN_UPDATED',
+      by: 'lena',
+      metadata: { previousPlan: 'HOBBY', newPlan: 'PRO' },
+    },
+  ],
   viewAs: [
     { person: 'sam', shows: 'Owner' },
     { person: 'alex', shows: 'View only' },

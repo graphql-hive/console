@@ -1,3 +1,5 @@
+import type { AuditType } from './events';
+
 /** How long before now something happened. Every date in the world is written this way. */
 export type Duration = { minutes?: number; hours?: number; days?: number; weeks?: number };
 
@@ -508,6 +510,11 @@ export type Organization = {
   groups?: readonly Group[];
   /** Only there to try layouts against, so the public demo leaves it out. */
   previewOnly?: boolean;
+  /**
+   * Recorded changes that nothing else in the world tells of, such as a role that was edited.
+   * Publishes, approvals, invitations and new projects are in the audit log without being written.
+   */
+  audit?: readonly Audit[];
   /** Members worth seeing the organization as, one for each case of what a member may do. */
   viewAs?: ReadonlyArray<{
     /** A `Person.key` of a member. */
@@ -520,6 +527,20 @@ export type Organization = {
   /** Its owner asked a member (a `Person.key`) to take it over, and they have not answered. */
   transfer?: { to: string; code: string };
   projects: readonly Project[];
+};
+
+/** One event in an organization's audit log. */
+export type Audit = {
+  ago: Duration;
+  /** One of the API's audit event types, such as `ROLE_UPDATED`. */
+  type: AuditType;
+  /** A `Person.key`. Left out for what the identity provider did. */
+  by?: string;
+  /** A `Project.slug`, and a `Target.slug` in it. */
+  project?: string;
+  target?: string;
+  /** What the API stores with an event of this type, without the ids nobody can write by hand. */
+  metadata?: Record<string, unknown>;
 };
 
 /** What belongs to the person using nectar, whichever organization they are in. */

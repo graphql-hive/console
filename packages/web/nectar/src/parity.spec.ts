@@ -1,5 +1,6 @@
 import { parse } from 'graphql';
 import { createNectar } from './nectar';
+import { auditTypes } from './world/events';
 import {
   accessTokenPermissionGroups,
   levelOf,
@@ -155,4 +156,14 @@ test("the earliest moment a usage read may start from is the API's", async () =>
       theirs.retentionBoundary({ now, retentionInDays: 90 }).getTime(),
     );
   }
+});
+
+test("the audit event types are the API's", async () => {
+  const theirs = await api<{
+    AuditLogModel: { options: ReadonlyArray<{ shape: { eventType: { value: string } } }> };
+  }>('modules/audit-logs/providers/audit-logs-types.ts');
+
+  expect([...auditTypes].sort()).toEqual(
+    theirs.AuditLogModel.options.map(option => option.shape.eventType.value).sort(),
+  );
 });

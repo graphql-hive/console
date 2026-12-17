@@ -3,6 +3,8 @@ import { type CodegenConfig } from '@graphql-codegen/cli';
 import { addTypenameSelectionDocumentTransform } from '@graphql-codegen/client-preset';
 import { addIdSelectionDocumentTransform } from './scripts/codegen-add-id-selection';
 
+const nectarExtensions = './packages/web/nectar/src/schema/extensions.graphql.ts';
+
 const config: CodegenConfig = {
   schema: './packages/services/api/src/modules/*/module.graphql.ts',
   emitLegacyCommonJSImports: true,
@@ -92,12 +94,15 @@ const config: CodegenConfig = {
         module: 'es2015',
       },
     },
-    // Nectar: the schema it answers in the browser, and the types its answers are held to.
+    // Nectar: the schema it answers in the browser, and the types its answers are held to. It is
+    // the API's schema plus what the redesign draws and the API does not have yet.
     './packages/web/nectar/src/__generated__/schema.graphql': {
+      schema: nectarExtensions,
       plugins: ['schema-ast'],
       config: { includeDirectives: true },
     },
     './packages/web/nectar/src/__generated__/types.ts': {
+      schema: nectarExtensions,
       plugins: ['typescript', 'typescript-resolvers'],
       config: {
         useTypeImports: true,
@@ -146,6 +151,9 @@ const config: CodegenConfig = {
           MetricAlertRule: '../world/alerts#RuleNode',
           MetricAlertRuleIncident: '../world/alerts#IncidentNode',
           MetricAlertRuleStateChange: '../world/alerts#StateChangeNode',
+          ActivityEntry: '../world/activity#ActivityNode',
+          AttentionItem: '../world/activity#AttentionNode',
+          AuditLogEvent: '../world/events#EventNode',
           SchemaExplorer: '../world/explorer#ExplorerNode',
           UnusedSchemaExplorer: '../world/explorer#ExplorerNode',
           DeprecatedSchemaExplorer: '../world/explorer#ExplorerNode',
@@ -188,6 +196,7 @@ const config: CodegenConfig = {
     },
     // Honeycomb: the queries its foundry previews send to nectar.
     './packages/web/honeycomb/src/fixtures/__generated__/': {
+      schema: nectarExtensions,
       documents: ['./packages/web/honeycomb/src/fixtures/queries/*.ts'],
       preset: 'client',
       config: {

@@ -1,0 +1,171 @@
+import { parse } from 'graphql';
+import { createNectar } from '../nectar';
+
+const now = new Date('2026-12-16T15:20:00Z');
+const acme = { bySelector: { organizationSlug: 'acme' } };
+
+const Feed = parse(/* GraphQL */ `
+  query Feed($organization: OrganizationReferenceInput!, $filter: ActivityFilterInput) {
+    organization(reference: $organization) {
+      viewerUnseenActivityCount
+      attention {
+        type
+        severity
+        subject
+        target {
+          slug
+        }
+      }
+      activity(first: 200, filter: $filter) {
+        edges {
+          node {
+            type
+            kind
+            at
+            count
+            subject
+            needsAttention
+            seen
+            actors {
+              name
+            }
+            project {
+              slug
+            }
+          }
+        }
+      }
+    }
+  }
+`);
+const AuditLog = parse(/* GraphQL */ `
+  query AuditLog($organization: OrganizationReferenceInput!, $filter: AuditLogListFilterInput) {
+    organization(reference: $organization) {
+      auditLog(first: 500, filter: $filter) {
+        edges {
+          node {
+            eventType
+            eventTime
+            userEmail
+            ipAddress
+            metadata
+          }
+        }
+      }
+    }
+  }
+`);
+const Seen = parse(/* GraphQL */ `
+  mutation Seen($input: MarkActivitySeenInput!) {
+    markActivitySeen(input: $input) {
+      ok {
+        organization {
+          viewerUnseenActivityCount
+        }
+      }
+    }
+  }
+`);
+
+const feedOf = (nectar: ReturnType<typeof createNectar>, filter?: unknown) => {
+  const result = nectar.query(Feed, { organization: acme, filter });
+  expect(result.errors).toBeUndefined();
+  const organization = (result.data as any).organization;
+  return {
+    organization,
+    entries: organization.activity.edges.map((edge: any) => edge.node) as any[],
+  };
+};
+
+test('the feed is newest first, tells of every kind, and marks what the viewer has not seen', () => {
+  const nectar = createNectar({ now });
+  const { organization, entries } = feedOf(nectar);
+
+  const times = entries.map(entry => entry.at);
+  expect(times).toEqual([...times].sort().reverse());
+  expect(new Set(entries.map(entry => entry.kind))).toEqual(
+    new Set(['SCHEMA', 'ALERTS', 'ORGANIZATION']),
+  );
+  const unseen = entries.filter(entry => !entry.seen).length;
+  expect(organization.viewerUnseenActivityCount).toBe(unseen);
+
+  const marked = nectar.mutate(Seen, { input: { organization: acme } });
+  expect((marked.data as any).markActivitySeen.ok.organization.viewerUnseenActivityCount).toBe(0);
+});
+
+test('what needs attention in the feed is what the attention list holds', () => {
+  const nectar = createNectar({ now });
+  const { organization, entries } = feedOf(nectar, { needsAttention: true });
+
+  expect(entries.length).toBeGreaterThan(0);
+  expect(entries.every(entry => entry.needsAttention)).toBe(true);
+  const fromFeed = organization.attention.filter((item: any) =>
+    ['ALERT_FIRING', 'SCHEMA_CHECK_FAILING', 'SCHEMA_NOT_COMPOSING'].includes(item.type),
+  );
+  expect(fromFeed).toHaveLength(entries.length);
+  // The channel that answers 503 and the token that runs out this week are not in the feed.
+  expect(organization.attention.map((item: any) => item.type)).toEqual(
+    expect.arrayContaining(['CHANNEL_FAILING', 'ACCESS_TOKEN_EXPIRING']),
+  );
+  const severities = organization.attention.map((item: any) => item.severity);
+  expect(severities).toEqual(
+    [...severities].sort(
+      (a, b) => ['DANGER', 'WARNING', 'INFO'].indexOf(a) - ['DANGER', 'WARNING', 'INFO'].indexOf(b),
+    ),
+  );
+});
+
+test('a member sees the feed of their own projects only', () => {
+  const kai = feedOf(createNectar({ now, viewer: 'kai' }));
+  const projects = new Set(kai.entries.map(entry => entry.project?.slug).filter(Boolean));
+  expect([...projects]).toEqual(['storefront-api']);
+  expect(kai.entries.some(entry => entry.type === 'MEMBER_JOINED')).toBe(false);
+});
+
+test('the audit log records a change made in the session, and is closed to who may not export it', () => {
+  const nectar = createNectar({ now });
+  const before = (nectar.query(AuditLog, { organization: acme }).data as any).organization.auditLog
+    .edges.length;
+  nectar.mutate(
+    parse(/* GraphQL */ `
+      mutation NewTarget($input: CreateTargetInput!) {
+        createTarget(input: $input) {
+          ok {
+            createdTarget {
+              slug
+            }
+          }
+        }
+      }
+    `),
+    {
+      input: {
+        project: { bySelector: { organizationSlug: 'acme', projectSlug: 'inventory' } },
+        slug: 'canary',
+      },
+    },
+  );
+  const after = (
+    nectar.query(AuditLog, { organization: acme, filter: { eventTypes: ['TARGET_CREATED'] } })
+      .data as any
+  ).organization.auditLog.edges;
+  expect(before).toBeGreaterThan(20);
+  expect(after[0].node).toMatchObject({
+    eventType: 'TARGET_CREATED',
+    userEmail: 'sam@example.com',
+    metadata: { targetSlug: 'canary' },
+  });
+
+  const refused = createNectar({ now, viewer: 'alex' }).query(AuditLog, { organization: acme });
+  expect(refused.errors?.[0]?.message).toBe(
+    "Missing permission for performing 'auditLog:export' on resource",
+  );
+});
+
+test('a field of a feature that is off is refused', () => {
+  const nectar = createNectar({ now, features: ['auditLog'] });
+  expect(nectar.query(AuditLog, { organization: acme }).errors).toBeUndefined();
+  expect(nectar.query(Feed, { organization: acme }).errors?.[0]?.message).toContain(
+    '"activity" is not in the API yet',
+  );
+});

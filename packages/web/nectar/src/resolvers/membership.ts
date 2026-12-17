@@ -3,6 +3,7 @@ import { resources, written } from '../answer/assignment';
 import { allowed, can } from '../answer/can';
 import { connection } from '../answer/connection';
 import { permissionGroupsFor } from '../answer/permissions';
+import { record } from '../world/events';
 import { idOf } from '../world/ids';
 import {
   invitationDays,
@@ -253,7 +254,7 @@ export const membershipResolvers: Resolvers = {
       invitations.splice(invitations.indexOf(invitation), 1);
       return { ok: { deletedOrganizationInvitationId: invitation.id }, error: null };
     },
-    createMemberRole: (_, { input }, { world }) => {
+    createMemberRole: (_, { input }, { world, now }) => {
       const organization = organizationBy(world, input.organization);
       if (!organization) {
         throw new Error('Organization not found.');
@@ -273,9 +274,13 @@ export const membershipResolvers: Resolvers = {
         description: input.description.trim(),
         permissions: held(input.selectedPermissions),
       });
+      record(world, organization, now, {
+        type: 'ROLE_CREATED',
+        metadata: { roleId: createdMemberRole.id, roleName: name },
+      });
       return { ok: { createdMemberRole, updatedOrganization: organization }, error: null };
     },
-    updateMemberRole: (_, { input }, { world }) => {
+    updateMemberRole: (_, { input }, { world, now }) => {
       const updatedRole = roleBy(world, input.memberRole.byId);
       if (!updatedRole) {
         return { ok: null, error: { message: 'Role not found', inputErrors: null } };
@@ -308,9 +313,21 @@ export const membershipResolvers: Resolvers = {
         description: input.description.trim(),
         permissions: held(input.selectedPermissions),
       };
+      record(world, updatedRole.organization, now, {
+        type: 'ROLE_UPDATED',
+        metadata: {
+          roleId: updatedRole.id,
+          roleName: name,
+          updatedFields: JSON.stringify({
+            name,
+            description: updatedRole.data.description,
+            permissions: updatedRole.data.permissions,
+          }),
+        },
+      });
       return { ok: { updatedRole }, error: null };
     },
-    deleteMemberRole: (_, { input }, { world }) => {
+    deleteMemberRole: (_, { input }, { world, now }) => {
       const role = roleBy(world, input.memberRole.byId);
       if (!role || role.data.locked) {
         return { ok: null, error: { message: 'Role not found' } };
@@ -320,12 +337,16 @@ export const membershipResolvers: Resolvers = {
         return { ok: null, error: { message: 'Cannot delete a role with members' } };
       }
       world.removeRole(role);
+      record(world, role.organization, now, {
+        type: 'ROLE_DELETED',
+        metadata: { roleId: role.id, roleName: role.data.name },
+      });
       return {
         ok: { deletedMemberRoleId: role.id, updatedOrganization: role.organization },
         error: null,
       };
     },
-    assignMemberRole: (_, { input }, { world }) => {
+    assignMemberRole: (_, { input }, { world, now }) => {
       const organization = organizationBy(world, input.organization);
       if (!organization) {
         throw new Error('Organization not found.');
@@ -344,6 +365,15 @@ export const membershipResolvers: Resolvers = {
       const previousMemberRole = updatedMember.role;
       updatedMember.role = role;
       updatedMember.assigned = written(world, input.resources);
+      record(world, organization, now, {
+        type: 'ROLE_ASSIGNED',
+        metadata: {
+          roleId: role.id,
+          updatedMember: updatedMember.person.email,
+          previousMemberRole: previousMemberRole.data.name,
+          userIdAssigned: idOf('user', updatedMember.person.key),
+        },
+      });
       return { ok: { updatedMember, previousMemberRole }, error: null };
     },
     deleteOrganizationMember: (_, { input }, { world }) => {
