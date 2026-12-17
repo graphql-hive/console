@@ -1,4 +1,4 @@
-import { evaluate, notifyingOf, rulesOf } from './alerts';
+import { channelsOf, evaluate, reaches, rulesOf } from './alerts';
 import { eventsOf, type AuditType, type EventNode } from './events';
 import { historyOf, proposalsOf } from './history';
 import { idOf } from './ids';
@@ -336,8 +336,9 @@ export function attentionOf(
     items.push({ count: 1, ...item, id: idOf('attention', organization.id, item.type, item.key) });
 
   if (reach.channels) {
-    for (const project of projects) {
-      for (const channel of notifyingOf(project).channels) {
+    for (const channel of channelsOf(organization)) {
+      const project = projects.find(one => reaches(channel, one));
+      if (project) {
         if (channel.data.failing && !channel.data.disabled) {
           add({
             key: channel.id,

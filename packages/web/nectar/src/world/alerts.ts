@@ -3,7 +3,7 @@ import { idOf } from './ids';
 import { ago } from './time';
 import { operationHash, trafficOf, type Atom, type Durations } from './traffic';
 import type { AlertRule, Channel, Plan, SavedFilter } from './types';
-import type { ProjectNode, TargetNode } from './world';
+import type { OrganizationNode, ProjectNode, TargetNode } from './world';
 
 const minute = 60_000;
 const day = 24 * 60 * minute;
@@ -24,11 +24,20 @@ const typeNames = {
   DISCORD: 'DiscordWebhookChannel',
 } as const;
 
+/**
+ * A notification channel. The redesign keeps channels on the organization, each for every project
+ * or for chosen ones; today's API reads them a project at a time, which is the same list asked
+ * from the project's side.
+ */
 export type ChannelNode = {
   __typename: (typeof typeNames)[Channel['type']];
   id: string;
-  project: ProjectNode;
+  organization: OrganizationNode;
   data: Channel;
+  /** Every project of the organization may use it, the ones made later too. */
+  all: boolean;
+  /** The ids of the projects that may use it, when not all. */
+  projects: Set<string>;
 };
 
 export type FilterNode = { id: string; project: ProjectNode; data: SavedFilter; views: number };
@@ -41,23 +50,63 @@ export type RuleNode = {
   filter?: FilterNode;
 };
 
-export const channelNode = (project: ProjectNode, data: Channel, key: string): ChannelNode => ({
+/** A channel made for one project, as today's API makes them. `under` is what its id is made from. */
+export const channelNode = (
+  organization: OrganizationNode,
+  under: string,
+  data: Channel,
+  key: string,
+  projects: readonly string[],
+): ChannelNode => ({
   __typename: typeNames[data.type],
-  id: idOf('channel', project.id, key),
-  project,
+  id: idOf('channel', under, key),
+  organization,
   data,
+  all: data.projects === 'all',
+  projects: new Set(projects),
 });
 
-type Held = { channels: ChannelNode[]; filters: FilterNode[] };
+const organizations = new WeakMap<OrganizationNode, ChannelNode[]>();
+
+/** An organization's channels, as a list a mutation can change. */
+export function channelsOf(organization: OrganizationNode): ChannelNode[] {
+  let channels = organizations.get(organization);
+  if (!channels) {
+    const idOfProject = (slug: string) => idOf('project', organization.data.slug, slug);
+    channels = organization.data.projects.flatMap(project =>
+      (project.channels ?? []).map(data =>
+        channelNode(organization, idOfProject(project.slug), data, data.name, [
+          idOfProject(project.slug),
+          ...(Array.isArray(data.projects) ? data.projects.map(idOfProject) : []),
+        ]),
+      ),
+    );
+    organizations.set(organization, channels);
+  }
+  return channels;
+}
+
+export const reaches = (channel: ChannelNode, project: ProjectNode) =>
+  channel.all || channel.projects.has(project.id);
+
+/** The channels a project may use. */
+export const channelsFor = (project: ProjectNode): ChannelNode[] =>
+  channelsOf(project.organization).filter(channel => reaches(channel, project));
+
+export const removeChannel = (channel: ChannelNode): void => {
+  const channels = channelsOf(channel.organization);
+  channels.splice(channels.indexOf(channel), 1);
+};
+
+type Held = { filters: FilterNode[] };
 
 const projects = new WeakMap<ProjectNode, Held>();
 
-/** A project's channels and saved filters, as lists a mutation can change. */
+/** A project's saved filters, as a list a mutation can change. */
 export function notifyingOf(project: ProjectNode): Held {
   let held = projects.get(project);
   if (!held) {
     held = {
-      channels: (project.data.channels ?? []).map(data => channelNode(project, data, data.name)),
       filters: (project.data.filters ?? []).map(data => ({
         id: idOf('filter', project.id, data.name),
         project,
@@ -82,7 +131,7 @@ export function schemaAlertsOf(
 ): AlertNode[] {
   let alerts = notified.get(project);
   if (!alerts) {
-    const { channels } = notifyingOf(project);
+    const channels = channelsFor(project);
     alerts = inProject.flatMap(target =>
       (target.data.notify ?? []).flatMap(name => {
         const channel = channels.find(one => one.data.name === name);
@@ -100,7 +149,8 @@ const targets = new WeakMap<TargetNode, RuleNode[]>();
 export function rulesOf(target: TargetNode): RuleNode[] {
   let rules = targets.get(target);
   if (!rules) {
-    const { channels, filters } = notifyingOf(target.project);
+    const channels = channelsFor(target.project);
+    const { filters } = notifyingOf(target.project);
     rules = (target.data.alerts ?? []).map(data => ({
       id: idOf('rule', target.id, data.name),
       target,

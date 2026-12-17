@@ -317,6 +317,11 @@ export type Channel = {
   type: 'SLACK' | 'WEBHOOK' | 'MSTEAMS_WEBHOOK' | 'DISCORD';
   /** A Slack channel's name, or the URL the other kinds post to. */
   to: string;
+  /**
+   * Who else in the organization may use it: every project, or these `Project.slug`s beside the
+   * project it is written in. Only that project when left out.
+   */
+  projects?: 'all' | readonly string[];
   /** Without a person, the API turned it off after it had been failing for two days. */
   disabled?: { ago: Duration; by?: string };
   /** It has answered every notification this way since then. */

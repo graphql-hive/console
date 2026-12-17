@@ -24,6 +24,11 @@ export const features = {
     about:
       "The organization's home: each member's own layout of blocks over a default, and the organization-wide usage its blocks show.",
   },
+  organizationChannels: {
+    state: 'in-flight',
+    about:
+      'Notification channels kept on the organization, each for every project or for chosen ones. The API keeps them on a project.',
+  },
 } as const satisfies Record<string, { state: 'shipped' | 'in-flight'; about: string }>;
 
 export type Feature = keyof typeof features;

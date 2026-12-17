@@ -154,6 +154,7 @@ const config: CodegenConfig = {
           ActivityEntry: '../world/activity#ActivityNode',
           AttentionItem: '../world/activity#AttentionNode',
           AuditLogEvent: '../world/events#EventNode',
+          NotificationChannel: '../world/alerts#ChannelNode',
           ViewerPins: '../world/pins#PinsNode',
           PinGroup: '../world/pins#PinGroupNode',
           Pin: '../world/pins#PinNode',

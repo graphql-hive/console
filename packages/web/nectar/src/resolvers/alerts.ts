@@ -8,8 +8,12 @@ import { connection } from '../answer/connection';
 import { projectBy, targetBy } from '../answer/find';
 import {
   channelNode,
+  channelsFor,
+  channelsOf,
   evaluate,
   notifyingOf,
+  reaches,
+  removeChannel,
   rulesLimit,
   rulesOf,
   schemaAlertsOf,
@@ -59,14 +63,42 @@ const posting = { ...channel, endpoint: (node: ChannelNode) => node.data.to };
 const projectOf = (world: World, input: { organizationSlug: string; projectSlug: string }) =>
   projectBy(world, { bySelector: input });
 
+/** The projects that may use a channel. */
+export const projectsUsing = (world: World, channel: ChannelNode) =>
+  world.projectsOf(channel.organization).filter(project => reaches(channel, project));
+
+export const canChange = (world: World, channel: ChannelNode) =>
+  projectsUsing(world, channel).some(project => can(world, project, 'alert:modify'));
+
+// A channel is changed by whoever may change alerts in one of the projects that use it.
+export function changeable(world: World, channel: ChannelNode): void {
+  if (!canChange(world, channel)) {
+    throw new Error("Missing permission for performing 'alert:modify' on resource");
+  }
+}
+
+/** Takes a channel away from one project: its rules and schema notifications stop reaching it. */
+export function leave(world: World, channel: ChannelNode, project: ProjectNode): void {
+  if (channel.all) {
+    channel.all = false;
+    channel.projects = new Set(world.projectsOf(channel.organization).map(one => one.id));
+  }
+  channel.projects.delete(project.id);
+  if (channel.projects.size === 0) {
+    removeChannel(channel);
+  }
+  for (const rule of world.targetsOf(project).flatMap(target => rulesOf(target))) {
+    rule.channels = rule.channels.filter(one => one !== channel);
+  }
+  const alerts = schemaAlertsOf(project, world.targetsOf(project));
+  alerts.splice(0, alerts.length, ...alerts.filter(one => one.channel !== channel));
+}
+
 export const channelBy = (world: World, id: string) =>
-  world.organizations
-    .flatMap(organization => world.projectsOf(organization))
-    .flatMap(project => notifyingOf(project).channels)
-    .find(one => one.id === id);
+  world.organizations.flatMap(organization => channelsOf(organization)).find(one => one.id === id);
 
 // The API's limits and wording for a channel's name and where it sends.
-const nameProblem = (name: string) =>
+export const nameProblem = (name: string) =>
   name.length === 0
     ? 'Name is required'
     : name.length > 100
@@ -139,9 +171,8 @@ function ruleFrom(
   if (thresholdType === 'PERCENTAGE_CHANGE' && windowMinutes * 2 > retention * minutesPerDay) {
     return `A PERCENTAGE_CHANGE rule reads twice its time window (${windowMinutes * 2} minutes), more than the organization's retention of ${retention} days.`;
   }
-  const held = notifyingOf(target.project);
   const channels = input.channelIds
-    ? held.channels.filter(one => input.channelIds!.includes(one.id))
+    ? channelsFor(target.project).filter(one => input.channelIds!.includes(one.id))
     : (standing?.channels ?? []);
   if (input.channelIds && channels.length !== input.channelIds.length) {
     return 'All notification channels must belong to the same project as the target.';
@@ -150,7 +181,7 @@ function ruleFrom(
   const filter =
     input.savedFilterId == null
       ? standing?.filter
-      : held.filters.find(one => one.id === input.savedFilterId);
+      : notifyingOf(target.project).filters.find(one => one.id === input.savedFilterId);
   if (input.savedFilterId != null && !filter) {
     return 'Saved filter must belong to the same project as the target.';
   }
@@ -190,9 +221,8 @@ const ruleBy = (world: World, project: ProjectNode | undefined, id: string) =>
 
 export const alertResolvers: Resolvers = {
   Project: {
-    alertChannels: project => notifyingOf(project).channels,
-    alertChannel: (project, { id }) =>
-      notifyingOf(project).channels.find(one => one.id === id) ?? null,
+    alertChannels: project => channelsFor(project),
+    alertChannel: (project, { id }) => channelsFor(project).find(one => one.id === id) ?? null,
     viewerCanModifyAlerts: (project, _args, { world }) => can(world, project, 'alert:modify'),
   },
   AlertSlackChannel: { ...channel, channel: node => node.data.to },
@@ -295,11 +325,13 @@ export const alertResolvers: Resolvers = {
       if (wrong) {
         return wrong;
       }
-      const { channels } = notifyingOf(project);
+      const channels = channelsOf(project.organization);
       const addedAlertChannel = channelNode(
-        project,
+        project.organization,
+        project.id,
         { name: input.name, type: input.type, to },
         `made ${channels.length + 1}`,
+        [project.id],
       );
       channels.unshift(addedAlertChannel);
       silence(addedAlertChannel, Number.NEGATIVE_INFINITY, now.getTime());
@@ -309,7 +341,7 @@ export const alertResolvers: Resolvers = {
     updateAlertChannel: (_, { input }, { world, now }) => {
       const project = projectOf(world, input);
       const updatedAlertChannel =
-        project && notifyingOf(project).channels.find(one => one.id === input.channelId);
+        project && channelsFor(project).find(one => one.id === input.channelId);
       if (!project || !updatedAlertChannel) {
         return {
           ok: null,
@@ -354,15 +386,12 @@ export const alertResolvers: Resolvers = {
         throw new Error('Project not found.');
       }
       allowed(world, project, 'alert:modify');
-      const held = notifyingOf(project);
-      const gone = held.channels.filter(one => input.channelIds.includes(one.id));
-      held.channels = held.channels.filter(one => !gone.includes(one));
-      // A rule stops sending to a channel that is gone.
-      for (const rule of world.targetsOf(project).flatMap(target => rulesOf(target))) {
-        rule.channels = rule.channels.filter(one => !gone.includes(one));
+      // Today's API deletes a project's channel. One that other projects use only leaves this one.
+      for (const channel of channelsFor(project)) {
+        if (input.channelIds.includes(channel.id)) {
+          leave(world, channel, project);
+        }
       }
-      const alerts = schemaAlertsOf(project, world.targetsOf(project));
-      alerts.splice(0, alerts.length, ...alerts.filter(one => !gone.includes(one.channel)));
       return { ok: { updatedProject: project }, error: null };
     },
     disableAlertChannel: (_, { input }, { world }) => {
@@ -370,7 +399,7 @@ export const alertResolvers: Resolvers = {
       if (!disabledAlertChannel) {
         return refused('Alert channel not found.');
       }
-      allowed(world, disabledAlertChannel.project, 'alert:modify');
+      changeable(world, disabledAlertChannel);
       disabledAlertChannel.data = {
         ...disabledAlertChannel.data,
         disabled: disabledAlertChannel.data.disabled ?? { ago: {}, by: world.viewer.key },
@@ -382,7 +411,7 @@ export const alertResolvers: Resolvers = {
       if (!enabledAlertChannel) {
         return refused('Alert channel not found.');
       }
-      allowed(world, enabledAlertChannel.project, 'alert:modify');
+      changeable(world, enabledAlertChannel);
       const { disabled } = enabledAlertChannel.data;
       if (disabled) {
         // Nothing was sent while it was off, and its health starts over.

@@ -183,6 +183,15 @@ fails nectar's typecheck. Three specs cover what types cannot:
   tokens about to run out and members SCIM is waiting on. Both show only what the viewer may see.
   What a person has seen is kept for the session; a session starts three hours after the last look.
   The 30 days, the 7 days of warning for a token and the three hours are nectar's own numbers.
+- **Notification channels are the organization's** (`channelsOf` in `world/alerts.ts`). Each is for
+  every project or for chosen ones. A channel is still written under a project, which may say who
+  else uses it (`projects`). Today's API reads channels a project at a time, and nectar answers that
+  from the same list: `Project.alertChannels` is the organization's channels that reach the project,
+  and deleting a project's channel only takes it from that project while others use it. The
+  organization's own view of them is in flight (`organizationChannels`): it wraps the API's channel,
+  so name, endpoint, pausing, testing and deliveries stay the API's fields and mutations. A channel
+  is changed by whoever may change alerts in one of its projects, and taken from a project only by
+  someone who may change alerts there.
 - **Pins are a person's, kept per organization** (`world/pins.ts`, in flight as `pins`). A pin is an
   address, a type and a label, loose or in one named group, in the order its owner left it. The
   world's viewer writes theirs by naming what each points at (`viewer.pins`), and nectar works out

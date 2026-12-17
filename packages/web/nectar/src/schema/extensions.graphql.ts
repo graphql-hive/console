@@ -458,4 +458,105 @@ export const extensions = /* GraphQL */ `
     totalOperations: Int!
     duration: DurationValues!
   }
+
+  # organizationChannels
+
+  extend type Organization {
+    """
+    The organization's notification channels that reach a project the viewer can see. Needs the
+    permission to change alerts in at least one project.
+    """
+    notificationChannels: [NotificationChannel!]! @inFlight(feature: "organizationChannels")
+    notificationChannel(id: ID!): NotificationChannel @inFlight(feature: "organizationChannels")
+    viewerCanCreateNotificationChannels: Boolean! @inFlight(feature: "organizationChannels")
+  }
+
+  extend type Mutation {
+    createNotificationChannel(input: CreateNotificationChannelInput!): NotificationChannelResult!
+      @inFlight(feature: "organizationChannels")
+    """
+    Changes which projects may use a channel. A project that loses it stops sending to it.
+    """
+    updateNotificationChannelProjects(
+      input: UpdateNotificationChannelProjectsInput!
+    ): NotificationChannelResult! @inFlight(feature: "organizationChannels")
+    deleteNotificationChannel(
+      input: DeleteNotificationChannelInput!
+    ): DeleteNotificationChannelResult! @inFlight(feature: "organizationChannels")
+  }
+
+  type NotificationChannel {
+    id: ID!
+    """
+    The channel as the API has it today: its name, where it posts, whether it is on, and its
+    deliveries.
+    """
+    channel: AlertChannel!
+    """
+    Where it posts, without what could be a secret: a Slack channel's name, or a URL's host.
+    """
+    sendsTo: String!
+    """
+    Every project may use it, the ones made later too.
+    """
+    allProjects: Boolean!
+    """
+    The projects that may use it, of those the viewer can see.
+    """
+    projects: [Project!]!
+    """
+    How many more projects use it that the viewer cannot see. Zero when allProjects.
+    """
+    hiddenProjectsCount: Int!
+    metricAlertRulesCount: Int!
+    schemaNotificationsCount: Int!
+    viewerCanModify: Boolean!
+  }
+
+  input CreateNotificationChannelInput {
+    organization: OrganizationReferenceInput!
+    name: String!
+    type: AlertChannelType!
+    slack: SlackChannelInput
+    webhook: WebhookChannelInput
+    """
+    Left out, every project may use it.
+    """
+    projectIds: [ID!]
+  }
+
+  input UpdateNotificationChannelProjectsInput {
+    channelId: ID!
+    """
+    Left out, every project may use it.
+    """
+    projectIds: [ID!]
+  }
+
+  input DeleteNotificationChannelInput {
+    channelId: ID!
+  }
+
+  type NotificationChannelResult {
+    ok: NotificationChannelResultOk
+    error: NotificationChannelResultError
+  }
+
+  type NotificationChannelResultOk {
+    notificationChannel: NotificationChannel!
+  }
+
+  type NotificationChannelResultError implements Error {
+    message: String!
+    inputErrors: AddAlertChannelInputErrors
+  }
+
+  type DeleteNotificationChannelResult {
+    ok: DeleteNotificationChannelResultOk
+    error: NotificationChannelResultError
+  }
+
+  type DeleteNotificationChannelResultOk {
+    deletedNotificationChannelId: ID!
+  }
 `;

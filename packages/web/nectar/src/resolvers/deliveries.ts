@@ -1,7 +1,7 @@
 import type { Resolvers } from '../__generated__/types';
 import { allowed, can } from '../answer/can';
 import { projectBy, targetBy } from '../answer/find';
-import { notifyingOf, schemaAlertsOf, type AlertNode, type ChannelNode } from '../world/alerts';
+import { channelsFor, schemaAlertsOf, type AlertNode, type ChannelNode } from '../world/alerts';
 import {
   channelDeliveries,
   emailDeliveries,
@@ -18,7 +18,7 @@ import { integrationsOf } from '../world/integrations';
 import { overTime } from '../world/traffic';
 import type { Channel } from '../world/types';
 import type { OrganizationNode, ProjectNode, World } from '../world/world';
-import { channelBy, endpointProblem, slackProblem } from './alerts';
+import { changeable, channelBy, endpointProblem, projectsUsing, slackProblem } from './alerts';
 
 type Period = { from: string; to: string };
 
@@ -37,8 +37,8 @@ const alertsOf = (world: World, project: ProjectNode) =>
 const sentTo = (world: World, channel: ChannelNode, now: Date) =>
   channelDeliveries(
     channel,
-    world.targetsOf(channel.project),
-    alertsOf(world, channel.project),
+    projectsUsing(world, channel).flatMap(project => world.targetsOf(project)),
+    projectsUsing(world, channel).flatMap(project => alertsOf(world, project)),
     now,
   );
 
@@ -192,7 +192,7 @@ export const deliveryResolvers: Resolvers = {
         throw new Error('Target not found');
       }
       allowed(world, target, 'alert:modify');
-      const found = notifyingOf(target.project).channels.find(one => one.id === input.channelId);
+      const found = channelsFor(target.project).find(one => one.id === input.channelId);
       if (!found) {
         return { ok: null, error: { message: 'Alert channel not found.' } };
       }
@@ -220,15 +220,8 @@ export const deliveryResolvers: Resolvers = {
       if (!found) {
         return notSent('Alert channel not found.');
       }
-      allowed(world, found.project, 'alert:modify');
-      return test(
-        world,
-        found.project.organization,
-        found.data.type,
-        found.id,
-        input.destination,
-        found,
-      );
+      changeable(world, found);
+      return test(world, found.organization, found.data.type, found.id, input.destination, found);
     },
     testNewDeliveryChannel: (_, { input }, { world }) => {
       const project = projectBy(world, input.project);

@@ -1,14 +1,20 @@
 import type { AlertRule, Channel, SavedFilter } from '../types';
 
 export const storefrontChannels: readonly Channel[] = [
-  { name: 'Storefront alerts', type: 'SLACK', to: '#storefront-alerts' },
+  // The organization's one Slack channel for alerts, which every project may use.
+  { name: 'Storefront alerts', type: 'SLACK', to: '#storefront-alerts', projects: 'all' },
   { name: 'On-call pager', type: 'WEBHOOK', to: 'https://hooks.example.com/on-call/storefront' },
   {
     name: 'Platform team',
     type: 'MSTEAMS_WEBHOOK',
     to: 'https://teams.example.com/webhook/platform',
   },
-  { name: 'Mobile guild', type: 'DISCORD', to: 'https://discord.example.com/api/webhooks/mobile' },
+  {
+    name: 'Mobile guild',
+    type: 'DISCORD',
+    to: 'https://discord.example.com/api/webhooks/mobile',
+    projects: ['inventory'],
+  },
   {
     name: 'Old status page',
     type: 'WEBHOOK',
