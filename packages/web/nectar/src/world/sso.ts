@@ -1,4 +1,4 @@
-import { hash, idOf } from './ids';
+import { hash, idOf, nextOf } from './ids';
 import type { Assignment, Domain, Duration, Group, Person, Provisioned } from './types';
 import type { OrganizationNode, RoleNode, World } from './world';
 
@@ -17,7 +17,6 @@ export type GroupNode = {
 };
 
 const groups = new WeakMap<OrganizationNode, GroupNode[]>();
-let mapped = 0;
 
 /** A new mapping of a group to a role. The caller puts it in the group. */
 export const mappingNode = (
@@ -25,7 +24,7 @@ export const mappingNode = (
   role: RoleNode,
   assigned: readonly Assignment[] | undefined,
 ): MappingNode => ({
-  id: idOf('group-mapping', group.id, role.id, String(++mapped)),
+  id: idOf('group-mapping', group.id, role.id, String(nextOf('sso-mapped'))),
   group,
   role,
   assigned,
@@ -118,15 +117,18 @@ export type IntegrationNode = {
 const challengeFor = (key: string) =>
   [1, 2, 3, 4, 5, 6, 7, 8].map(seed => hash(key, seed).toString(16).padStart(8, '0')).join('');
 
-let registered = 0;
-
 /** A domain that still has to be proven, with the record that proves it. */
 export const domainNode = (
   integration: IntegrationNode,
   data: Domain,
   fresh = false,
 ): DomainNode => {
-  const id = idOf('oidc-domain', integration.id, data.name, fresh ? String(++registered) : '');
+  const id = idOf(
+    'oidc-domain',
+    integration.id,
+    data.name,
+    fresh ? String(nextOf('sso-registered')) : '',
+  );
   return {
     id,
     integration,
@@ -138,7 +140,6 @@ export const domainNode = (
 };
 
 const integrations = new WeakMap<OrganizationNode, IntegrationNode | null>();
-let connected = 0;
 
 /** An organization's connection to its identity provider, as a mutation left it. */
 export function integrationOf(organization: OrganizationNode): IntegrationNode | null {
@@ -189,7 +190,7 @@ export type IntegrationInput = Pick<
 export function connect(organization: OrganizationNode, input: IntegrationInput): IntegrationNode {
   const integration: IntegrationNode = {
     ...input,
-    id: idOf('oidc', organization.data.slug, String(++connected)),
+    id: idOf('oidc', organization.data.slug, String(nextOf('sso-connected'))),
     organization,
     // What the API starts a new integration with.
     accessOnly: false,

@@ -1,4 +1,4 @@
-import { hash, idOf } from './ids';
+import { hash, idOf, nextOf } from './ids';
 import type { CdnToken, Collection, Duration } from './types';
 import type { TargetNode } from './world';
 
@@ -24,13 +24,12 @@ export type CollectionNode = {
 };
 
 const collections = new WeakMap<TargetNode, CollectionNode[]>();
-let made = 0;
 
 export const operationNode = (
   collection: CollectionNode,
   data: Collection['operations'][number],
   created: Duration,
-  key = String(++made),
+  key = String(nextOf('lab-made')),
 ): CollectionOperationNode => ({
   id: idOf('collection-operation', collection.id, data.name, key),
   collection,
@@ -45,7 +44,7 @@ export const operationNode = (
 export function collectionNode(
   target: TargetNode,
   data: Collection,
-  key = String(++made),
+  key = String(nextOf('lab-made')),
 ): CollectionNode {
   const collection: CollectionNode = {
     id: idOf('collection', target.id, data.name, key),
@@ -113,7 +112,6 @@ export function setPreflight(target: TargetNode, sourceCode: string): PreflightN
 export type CdnTokenNode = { id: string; target: TargetNode; data: CdnToken };
 
 const cdnTokens = new WeakMap<TargetNode, CdnTokenNode[]>();
-let issued = 0;
 
 /** The key a CDN token is used by, in the API's format. Only shown when the token is made. */
 export function cdnKeyOf(token: CdnTokenNode): string {
@@ -137,7 +135,7 @@ export function cdnTokensOf(target: TargetNode): CdnTokenNode[] {
 
 export function addCdnToken(target: TargetNode, alias: string): CdnTokenNode {
   const token: CdnTokenNode = {
-    id: idOf('cdn-token', target.id, alias, String(++issued)),
+    id: idOf('cdn-token', target.id, alias, String(nextOf('lab-issued'))),
     target,
     data: { alias, created: {} },
   };

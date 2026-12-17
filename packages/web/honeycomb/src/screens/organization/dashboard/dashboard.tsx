@@ -22,19 +22,10 @@ import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu'
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { exportRows, settingRows } from '../../../fixtures/actions';
-import { attentionRows } from '../../../fixtures/attention';
 import { catalogueBlock, type CatalogueBlock } from '../../../fixtures/block-picker';
 import { checkRows } from '../../../fixtures/checks';
-import {
-  dashboardBlockMenu,
-  defaultDashboard,
-  rowOf,
-  useDashboardLayout,
-  weekStats,
-  type DashboardPlacement,
-} from '../../../fixtures/dashboard';
+import { dashboardBlockMenu, rowOf, type DashboardPlacement } from '../../../fixtures/dashboard';
 import { FixtureBlockEditor, FixtureBlockPicker } from '../../../fixtures/dashboard-panels';
-import { clientShares } from '../../../fixtures/insights';
 import { savedFilterChart } from '../../../fixtures/insights-charts';
 import {
   blockEditorText,
@@ -45,9 +36,22 @@ import {
   dashboardText,
   orgDashboardText as text,
 } from '../../../fixtures/labels';
-import { invitationRows, memberRoles } from '../../../fixtures/members';
+import { nectar, useAnswer } from '../../../fixtures/nectar';
+import { ShellActivityDocument, toAttentionRows } from '../../../fixtures/queries/activity';
+import {
+  DashboardClientsDocument,
+  dashboardLede,
+  DashboardPreviousWeekDocument,
+  OrganizationDashboardDocument,
+  periodLabel,
+  toClientShares,
+  toMembers,
+  toWeekStats,
+  useDashboardLayout,
+} from '../../../fixtures/queries/dashboard';
+import { lastWeek, weekBefore } from '../../../fixtures/queries/format';
 import { usageChart, usageHeadline, usageRanges } from '../../../fixtures/usage';
-import { FixtureShell } from '../../fixture-shell';
+import { FixtureShell, useShellOrganization } from '../../fixture-shell';
 import { orgDashboardStyles as styles } from './dashboard.css';
 
 const noop = () => undefined;
@@ -92,22 +96,49 @@ const usageRange = {
 
 type Drawn = Pick<BlockProps, 'count' | 'meta' | 'footer' | 'control'> & { content: ReactNode };
 
-/** What each block of the dashboard shows, on fixture data. A block without a drawing says its name. */
-function draw(block: DashboardPlacement): Drawn {
+type Placed = DashboardPlacement & { target?: { id: string; slug: string } | null };
+
+/** Who sent the requests of the block's target this week. */
+function ClientBars({ target }: { target: string }): ReactElement {
+  const { items } = toClientShares(
+    useAnswer(DashboardClientsDocument, {
+      target: { byId: target },
+      period: lastWeek(nectar.now),
+    }),
+  );
+  return <Bars items={items} />;
+}
+
+/** What the organization-wide blocks show, from nectar. */
+type Shown = {
+  organization: string;
+  attention: ReturnType<typeof toAttentionRows>;
+  week: ReturnType<typeof toWeekStats>;
+  weekLabel: string;
+  members: ReturnType<typeof toMembers>;
+};
+
+/**
+ * What each block of the dashboard shows. The lists and numbers are nectar's; the charts, Usage,
+ * Exports and Settings are still fixture data. A block without a drawing says its name.
+ */
+function draw(block: Placed, shown: Shown): Drawn {
   const narrow = block.size === 's';
+  const { organization } = shown;
   switch (block.kind ?? block.id) {
     case 'attention':
       return {
-        count: attentionRows.length,
+        count: shown.attention.length,
         meta: 'All targets · now',
-        footer: { href: '#/acme/attention', children: 'Open all' },
-        content: <ActionList items={attentionRows} />,
+        footer: { href: `#/${organization}/attention`, children: 'Open all' },
+        // As many as the block has room for; the count and Open all cover the rest.
+        content: <ActionList items={shown.attention.slice(0, block.size === 'l' ? 5 : 3)} />,
       };
     case 'week':
     case 'stat-group':
       return {
-        meta: '11–17 Nov',
-        content: <StatGroup layout={narrow ? 'grid' : 'row'} items={weekStats} />,
+        meta: shown.weekLabel,
+        content: <StatGroup layout={narrow ? 'grid' : 'row'} items={shown.week} />,
       };
     case 'requests':
       return {
@@ -125,22 +156,21 @@ function draw(block: DashboardPlacement): Drawn {
     case 'clients':
       return {
         meta: 'last 7 days',
-        footer: {
-          href: '#/acme/storefront-api/production/insights/clients',
-          children: 'All 21 clients',
-        },
-        content: <Bars items={clientShares} />,
+        footer: { href: `#/${organization}/insights/clients`, children: 'All clients' },
+        content: block.target ? <ClientBars target={block.target.id} /> : null,
       };
     case 'members':
       return {
-        meta: '2 waiting',
-        footer: { href: '#/acme/members/invite', children: 'Invite member' },
+        meta: shown.members.waiting > 0 ? `${shown.members.waiting} waiting` : undefined,
+        footer: { href: `#/${organization}/members/invite`, children: 'Invite member' },
         content: (
           <Members
-            count="12"
-            roles={memberRoles}
+            count={shown.members.count}
+            roles={shown.members.roles}
             invitationsLabel="Pending invitations"
-            invitations={invitationRows}
+            invitations={shown.members.invitations}
+            empty="No invitations waiting."
+            more={shown.members.more}
           />
         ),
       };
@@ -183,11 +213,36 @@ export type OrgDashboardProps = {
 
 /**
  * The organization's dashboard on the working shell, with Edit layout: move, resize, swap, edit,
- * add and remove blocks, and undo. On fixture data. Not a component to ship.
+ * add and remove blocks, and undo. The layout is the viewer's in nectar, so it is kept, and every
+ * change to it is a mutation. Not a component to ship.
  */
 export function OrgDashboard({ startEditing = false }: OrgDashboardProps): ReactElement {
-  const { layout, setLayout, replace, canUndo, undo, forget } =
-    useDashboardLayout(defaultDashboard);
+  const [own, setOwn] = useState('acme');
+  const organization = useShellOrganization() ?? own;
+  const week = lastWeek(nectar.now);
+  const data = useAnswer(OrganizationDashboardDocument, {
+    organizationSlug: organization,
+    week,
+  })?.organizationBySlug;
+  const before = useAnswer(DashboardPreviousWeekDocument, {
+    organizationSlug: organization,
+    before: weekBefore(nectar.now),
+  });
+  const happening = useAnswer(ShellActivityDocument, { organizationSlug: organization });
+  const needing = new Set(
+    (happening?.organizationBySlug?.attention ?? []).flatMap(item => item.project?.id ?? []),
+  ).size;
+  const shown: Shown = {
+    organization,
+    attention: toAttentionRows(happening, nectar.now),
+    week: toWeekStats(data ?? undefined, before),
+    weekLabel: periodLabel(week),
+    members: toMembers(data ?? undefined, nectar.now),
+  };
+  const { layout, setLayout, replace, reset, canUndo, undo, forget } = useDashboardLayout(
+    organization,
+    data ?? undefined,
+  );
   const [editing, setEditing] = useState(startEditing);
   const [panel, setPanel] = useState<Panel>();
   const [side, setSide] = useState<'top' | 'bottom'>('bottom');
@@ -249,7 +304,12 @@ export function OrgDashboard({ startEditing = false }: OrgDashboardProps): React
     panel && panel.kind !== 'add' ? layout.find(block => block.id === panel.id) : undefined;
 
   const head = (
-    <PageHead titleKind="name" overline={text.overline} title={text.title} lede={text.lede} />
+    <PageHead
+      titleKind="name"
+      overline={text.overline}
+      title={text.title}
+      lede={dashboardLede(data ?? undefined, needing) ?? text.lede}
+    />
   );
 
   const cardStyle = (block: DashboardPlacement): MenuItems => [
@@ -270,13 +330,15 @@ export function OrgDashboard({ startEditing = false }: OrgDashboardProps): React
   return (
     <FixtureShell
       scope="organization"
+      organization={organization}
+      onOrganizationChange={setOwn}
       action={{ label: text.newProject, icon: 'plus', onClick: noop }}
       secondaryAction={{ label: dashboardText.edit, onClick: () => setEditing(true) }}
       modeActions={
         editing
           ? [
               { label: dashboardText.undo, disabled: !canUndo, onClick: undo },
-              { label: dashboardText.reset, onClick: () => setLayout(defaultDashboard) },
+              { label: dashboardText.reset, onClick: reset },
               {
                 label: dashboardText.add,
                 variant: 'secondary',
@@ -308,7 +370,7 @@ export function OrgDashboard({ startEditing = false }: OrgDashboardProps): React
               onClick: () => open({ kind: 'add' }, tile.current, 'top'),
             }}
             blocks={layout.map(block => {
-              const { content, ...drawn } = draw(block);
+              const { content, ...drawn } = draw(block, shown);
               return {
                 id: block.id,
                 name: block.name,

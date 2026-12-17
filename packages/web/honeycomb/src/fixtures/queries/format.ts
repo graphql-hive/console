@@ -19,3 +19,34 @@ export const lastWeek = (now: Date) => ({
   from: new Date(now.getTime() - 7 * 24 * 3_600_000).toISOString(),
   to: now.toISOString(),
 });
+
+const clock = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'UTC',
+});
+const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const dayLength = 24 * 3_600_000;
+const dayOf = (moment: number) => Math.floor(moment / dayLength);
+
+/** "14:10": the time of a moment, in UTC as every date in the previews is. */
+export const timeOf = (moment: string) => clock.format(new Date(moment));
+
+/** "23 Nov": the day of a moment. */
+export const dateOf = (moment: string) => date.format(new Date(moment));
+
+/** "Today", "Yesterday" or the date: the day a moment was on, seen from now. */
+export function dayLabel(moment: string, now: Date): string {
+  const days = dayOf(now.getTime()) - dayOf(new Date(moment).getTime());
+  return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : dateOf(moment);
+}
+
+/** The time for a moment today, the date and time for one before. */
+export const momentOf = (moment: string, now: Date) =>
+  dayLabel(moment, now) === 'Today' ? timeOf(moment) : `${dateOf(moment)}, ${timeOf(moment)}`;
+
+/** The seven days before the last seven, to compare a week with. */
+export const weekBefore = (now: Date) => ({
+  from: new Date(now.getTime() - 14 * dayLength).toISOString(),
+  to: new Date(now.getTime() - 7 * dayLength).toISOString(),
+});

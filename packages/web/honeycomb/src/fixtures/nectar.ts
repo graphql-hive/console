@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { createNectar, type Network, type Operation } from '@graphql-hive/nectar';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { browserStore, createNectar, type Network, type Operation } from '@graphql-hive/nectar';
 
 // `?now=2026-11-17T09:30:00Z` fixes the clock, for a screenshot that has to look the same tomorrow.
 const fixedNow = () => {
@@ -8,8 +8,14 @@ const fixedNow = () => {
   return moment && !Number.isNaN(moment.getTime()) ? moment : undefined;
 };
 
-/** The one nectar every preview on the page asks, so what one changes the others see. */
-export const nectar = createNectar({ now: fixedNow() });
+/**
+ * The one nectar every preview on the page asks, so what one changes the others see. What is
+ * changed is kept in the browser, so it is still there after a reload, until Reset.
+ */
+export const nectar = createNectar({
+  now: fixedNow(),
+  store: browserStore('honeycomb-foundry:nectar'),
+});
 
 let changes = 0;
 nectar.subscribe(() => {
@@ -88,4 +94,40 @@ export function useAsked<Data, Vars>(
   return held.for === asking
     ? { status: held.status, data: held.data, retry }
     : { status: 'loading', retry };
+}
+
+const owner = nectar.viewer();
+const named = nectar.viewers('acme');
+const optionOf = (viewer: (typeof named)[number]) => `${viewer.name} · ${viewer.shows}`;
+
+/**
+ * The secondary controls of a screen on nectar: who to view the organization as, one named member
+ * per case worth seeing, and a switch that forgets everything changed so far when it is flipped.
+ */
+export const sessionControls = {
+  viewAs: {
+    type: 'select',
+    options: named.map(optionOf),
+    default: optionOf(named.find(viewer => viewer.person === owner) ?? named[0]!),
+  },
+  reset: { type: 'boolean', default: false },
+} as const;
+
+export type SessionValues = { viewAs?: string; reset?: boolean };
+
+/** Applies the session controls to the one nectar. */
+export function useSession({ viewAs, reset = false }: SessionValues): void {
+  const before = useRef(reset);
+  useEffect(() => {
+    const person = named.find(viewer => optionOf(viewer) === viewAs)?.person ?? owner;
+    if (nectar.viewer() !== person) {
+      nectar.viewAs(person);
+    }
+  }, [viewAs]);
+  useEffect(() => {
+    if (before.current !== reset) {
+      before.current = reset;
+      nectar.reset();
+    }
+  }, [reset]);
 }

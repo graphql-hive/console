@@ -4,7 +4,13 @@ import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';
-import { nectar, useAsked } from '../../../fixtures/nectar';
+import {
+  nectar,
+  sessionControls,
+  useAsked,
+  useSession,
+  type SessionValues,
+} from '../../../fixtures/nectar';
 import {
   createProjectErrors,
   createProjectLabels,
@@ -39,7 +45,7 @@ type Values = {
   form: 'closed' | 'open';
   formState: CreateProjectStateName;
   network?: (typeof networks)[number];
-};
+} & SessionValues;
 
 const startIn = (state: ProjectsStateName) => (state === 'none yet' ? 'acme-labs' : 'acme');
 
@@ -50,7 +56,10 @@ export function Projects({
   formState,
   network = 'instant',
   rowLink,
+  viewAs,
+  reset,
 }: Values & { rowLink?: (id: string) => FixtureLink }): ReactElement {
+  useSession({ viewAs, reset });
   const [held, setHeld] = useState({ startView, form, view: startView, open: form === 'open' });
   if (held.startView !== startView || held.form !== form) {
     setHeld({ startView, form, view: startView, open: form === 'open' });
@@ -196,6 +205,7 @@ export const ProjectsScreen = createPreview({
     form: { type: 'radio', options: ['closed', 'open'], default: 'closed' },
     formState: { type: 'radio', options: createProjectStates, default: 'empty' },
     network: { type: 'radio', options: networks, default: 'instant' },
+    ...sessionControls,
   }),
   render: values => (
     <ToastProvider labels={toastLabels}>

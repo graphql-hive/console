@@ -47,8 +47,9 @@ const projectsPage = (organization: string): SearchResult => ({
  */
 export function everything(
   organization: string,
-  projects: readonly NavigatorProject[] = projectsOf[organization] ?? [],
+  asked?: readonly NavigatorProject[],
 ): SearchResult[] {
+  const projects = asked ?? projectsOf[organization] ?? [];
   const places = projects.flatMap(project => [
     {
       id: project.name,
@@ -84,10 +85,17 @@ export function everything(
     return [projectsPage(organization), ...places];
   }
 
+  // A caller with its own places has its own saved things too: they come in as its pins.
+  const stoodIn = asked
+    ? []
+    : [
+        saved('insights:ios', 'chart-line-up', 'Insights · iOS clients, last 7 days', 'Insights'),
+        saved('alert:p95', 'bell-ringing', 'Alert · p95 latency over 800ms', 'Alert rule'),
+        saved('check:users', 'check-circle', 'Check · users subgraph', 'Check'),
+      ];
+
   return [
-    saved('insights:ios', 'chart-line-up', 'Insights · iOS clients, last 7 days', 'Insights'),
-    saved('alert:p95', 'bell-ringing', 'Alert · p95 latency over 800ms', 'Alert rule'),
-    saved('check:users', 'check-circle', 'Check · users subgraph', 'Check'),
+    ...stoodIn,
     projectsPage(organization),
     {
       id: 'page:cdn',

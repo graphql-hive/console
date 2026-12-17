@@ -1,4 +1,4 @@
-import { hash, idOf } from './ids';
+import { hash, idOf, nextOf } from './ids';
 import type { Duration, Invitation } from './types';
 import type { MemberNode, OrganizationNode } from './world';
 
@@ -51,11 +51,13 @@ export function transferOf(
   return held.asked;
 }
 
-let asked = 0;
-
 /** Asks a member to take the organization over, in place of whoever was asked before. */
 export function askTransfer(organization: OrganizationNode, to: MemberNode): TransferNode {
-  const transfer = { to, code: transferCode(organization, to, ++asked), asked: {} };
+  const transfer = {
+    to,
+    code: transferCode(organization, to, nextOf('membership-asked')),
+    asked: {},
+  };
   transfers.set(organization, { asked: transfer });
   return transfer;
 }

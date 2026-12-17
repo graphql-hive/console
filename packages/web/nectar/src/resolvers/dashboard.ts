@@ -2,7 +2,7 @@ import type { DashboardBlockInput, Resolvers } from '../__generated__/types';
 import { visibleProjects } from '../answer/can';
 import { withinRetention } from '../answer/retention';
 import { defaultBlocks, layoutOf, setLayout, systemKind, type BlockNode } from '../world/dashboard';
-import { idOf } from '../world/ids';
+import { idOf, nextOf } from '../world/ids';
 import { bucketCount, durationsFrom, operationHash, trafficOf } from '../world/traffic';
 import type { OrganizationNode, TargetNode, World } from '../world/world';
 
@@ -28,7 +28,6 @@ function dashboardOf(world: World, organization: OrganizationNode) {
 
 const refused = (message: string) => ({ ok: null, error: { message } });
 const everything = () => true;
-let added = 0;
 
 function blockFrom(
   world: World,
@@ -41,7 +40,9 @@ function blockFrom(
     (input.projectId == null ? undefined : world.project({ id: input.projectId }));
   const here = project?.organization === organization;
   return {
-    id: input.id ?? idOf('dashboard-block', organization.id, world.viewer.key, String(++added)),
+    id:
+      input.id ??
+      idOf('dashboard-block', organization.id, world.viewer.key, String(nextOf('dashboard-added'))),
     kind: input.kind,
     size: input.size,
     style: input.style,

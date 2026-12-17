@@ -3,6 +3,7 @@ import {
   getOperationAST,
   GraphQLError,
   parse,
+  print,
   validate,
   type DocumentNode,
   type ExecutionResult,
@@ -11,8 +12,10 @@ import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
 import type { Context } from './answer/context';
 import { delay, type Network } from './answer/network';
 import { answerByDefault } from './answer/placeholder';
+import { readChanges, writeChanges, type Change, type Store } from './answer/store';
 import { inFlight, type Feature } from './features';
 import { apiSchema } from './schema/schema';
+import { hash, restartRuns } from './world/ids';
 import { demoWorld } from './world/index';
 import { slugOf } from './world/slugs';
 import { startOfMinute } from './world/time';
@@ -30,6 +33,12 @@ export type NectarOptions = {
   features?: readonly Feature[];
   /** The person to answer as, by the key the world gives them. The world's own viewer when left out. */
   viewer?: string;
+  /**
+   * Where the mutations the visitor made are kept, to be made again on the next visit. Nothing is
+   * kept when left out. Changes are for the world they were made in: when the world is another one,
+   * or the last change is a week old, they are dropped.
+   */
+  store?: Store;
   /** How long `request` takes. `instant` unless a preview wants to show loading. */
   network?: Network;
   /** The dice for `realistic` and `slow` waits. `Math.random` unless a spec loads them. */
@@ -74,6 +83,8 @@ export type Nectar = {
   viewAs(person: string): void;
   /** The members an organization names as worth viewing it as, one for each case. */
   viewers(organizationSlug: string): Array<{ person: string; name: string; shows: string }>;
+  /** Forgets everything the visitor changed, here and in the store. Tells whoever subscribed. */
+  reset(): void;
   /** The moment every date in an answer is counted back from. */
   now: Date;
 };
@@ -93,13 +104,32 @@ function read(document: string | DocumentNode): DocumentNode {
   return node;
 }
 
+const texts = new WeakMap<DocumentNode, string>();
+
+function textOf(document: string | DocumentNode): string {
+  if (typeof document === 'string') {
+    return document;
+  }
+  let text = texts.get(document);
+  if (text === undefined) {
+    text = print(document);
+    texts.set(document, text);
+  }
+  return text;
+}
+
 const refuse = <Data>(message: string): Answer<Data> => ({ errors: [new GraphQLError(message)] });
 
 export function createNectar(options: NectarOptions = {}): Nectar {
   const schema = apiSchema();
   const now = startOfMinute(options.now ?? new Date());
+  const input = options.world ?? demoWorld;
+  const { store } = options;
+  // What the world is made of, so changes kept for another world are not made in this one.
+  const base = store ? hash(JSON.stringify(input)).toString(36) : '';
+  let changes: Change[] = [];
   const context: Context = {
-    world: createWorld(options.world ?? demoWorld),
+    world: createWorld(input),
     now,
     features: new Set(options.features ?? inFlight),
     placeholders: new Set(),
@@ -145,12 +175,38 @@ export function createNectar(options: NectarOptions = {}): Nectar {
     }) as Answer<Data>;
   }
 
-  function mutate<Data>(document: string | DocumentNode, variables?: unknown): Answer<Data> {
-    const result = answer<Data>('mutation', document, variables);
+  const tell = () => {
     for (const listener of listeners) {
       listener();
     }
+  };
+
+  function mutate<Data>(document: string | DocumentNode, variables?: unknown): Answer<Data> {
+    const result = answer<Data>('mutation', document, variables);
+    if (store && !result.errors) {
+      changes.push({ as: context.world.viewer.key, document: textOf(document), variables });
+      writeChanges(store, base, now, changes);
+    }
+    tell();
     return result;
+  }
+
+  // Changes are made again in the order they were made, each as the person who made it. One that
+  // no longer fits the world (its target is gone, its permission was taken away) is passed over.
+  if (store) {
+    restartRuns();
+    changes = readChanges(store, base, now);
+    const viewer = context.world.viewer.key;
+    for (const change of changes) {
+      try {
+        context.world.viewAs(change.as);
+        answer('mutation', change.document, change.variables);
+      } catch {
+        // Passed over.
+      }
+    }
+    context.world.viewAs(viewer);
+    context.placeholders.clear();
   }
 
   return {
@@ -193,9 +249,16 @@ export function createNectar(options: NectarOptions = {}): Nectar {
     viewer: () => context.world.viewer.key,
     viewAs(person) {
       context.world.viewAs(person);
-      for (const listener of listeners) {
-        listener();
-      }
+      tell();
+    },
+    reset() {
+      const viewer = context.world.viewer.key;
+      changes = [];
+      store?.write(null);
+      restartRuns();
+      context.world = createWorld(input);
+      context.world.viewAs(viewer);
+      tell();
     },
     viewers: organizationSlug =>
       (

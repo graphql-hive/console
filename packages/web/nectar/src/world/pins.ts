@@ -1,6 +1,6 @@
 import { notifyingOf, rulesOf } from './alerts';
 import { historyOf } from './history';
-import { idOf } from './ids';
+import { idOf, nextOf } from './ids';
 import { slugOf } from './slugs';
 import type { Person, Pin, PinType } from './types';
 import type { OrganizationNode, ProjectNode, TargetNode, World } from './world';
@@ -26,11 +26,10 @@ export type PinsNode = {
 };
 
 const held = new WeakMap<Person, WeakMap<OrganizationNode, PinsNode>>();
-let made = 0;
 
 /** A fresh id for a pin or a group made in the session. */
 export const pinId = (organization: OrganizationNode, person: Person, kind: 'pin' | 'group') =>
-  idOf(kind, organization.id, person.key, 'session', String(++made));
+  idOf(kind, organization.id, person.key, 'session', String(nextOf('pins-made')));
 
 // The addresses are the ones today's app gives these pages. A graph has no page of its own yet.
 function written(world: World, organization: OrganizationNode, pin: Pin, key: string): PinNode[] {

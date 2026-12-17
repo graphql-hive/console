@@ -165,6 +165,9 @@ A host uses a honeycomb component by passing props. It never assembles one from 
     - `src/fixtures/nectar.ts` has the one nectar and its hooks: `useAnswer` answers straight away,
       for the shell; `useAsked` answers as a server does, so a screen's loading and failed states
       are real and a `network` control can slow them down.
+    - What a preview changes is kept in the browser (`browserStore`), so it is there after a reload.
+      A screen on nectar spreads `sessionControls` into its controls and calls `useSession`:
+      `viewAs` answers as another named member, and flipping `reset` forgets every change.
     - `queries/queries.spec.ts` runs every query in that folder and fails if one reads a field
       nectar only answers with a placeholder. Write the answer in nectar when it does.
     - New preview data goes into nectar's world, not into a new fixture file. The older files in

@@ -70,6 +70,24 @@ every `viewerCan` field follow. `viewAs` tells subscribers. `nectar.viewers(orga
 the members an organization names as worth viewing it as (`viewAs` on the organization), one for
 each case: the owner, view only, no project, some projects, managed by SCIM.
 
+## What the visitor changed
+
+`createNectar({ store })` keeps the mutations the visitor made and makes them again on the next
+visit. `browserStore()` is localStorage; `memoryStore()` is for specs. Nothing is kept without one.
+
+- What is kept is the list of mutations that went through, each with who the session was viewing as.
+  A world is never written back: on a visit the world is built from what is written in `src/world`,
+  and the list is replayed over it in order.
+- A mutation that no longer fits (its target is gone, its field was removed) is passed over and the
+  rest are still made.
+- The list is for the world it was made in. A hash of the written world is kept with it, and a list
+  for another world is dropped. So is one whose last change is a week old (`keptDays`).
+- `nectar.reset()` forgets the list and starts from the written world again.
+- Ids of things made in a session count up in runs (`nextOf` in `world/ids.ts`) that start over
+  before a replay, so a thing gets the same id on every visit and later changes still find it. Give
+  a new kind of session-made thing its own run, never a module-level counter.
+- A replayed change is dated at the moment of the visit, not when it was first made.
+
 ## How an answer is made
 
 1. **The schema** is the API's, written by the root `codegen.mts` into `src/__generated__/`

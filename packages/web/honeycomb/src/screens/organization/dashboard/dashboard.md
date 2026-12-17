@@ -1,7 +1,11 @@
-The organization's home page, built from honeycomb components on fixture data: a `Dashboard` of
-`Block`s inside `PageWide`, with the `BlockPicker` and `BlockEditor` in a `Popover`. Nothing here is
-a new component. The layout is held by the screen and passed to the `Dashboard` as a prop, as the
-app will pass a member's saved layout.
+The organization's home page, built from honeycomb components: a `Dashboard` of `Block`s inside
+`PageWide`, with the `BlockPicker` and `BlockEditor` in a `Popover`. Nothing here is a new
+component. The layout is the viewer's saved layout in nectar, passed to the `Dashboard` as a prop,
+and every change to it is sent as a mutation, so it is still there after a reload.
+
+Needs attention, This week, Clients and Members show nectar's answers for the organization the shell
+is in. The charts, Usage, Exports and Settings are still fixture data until their own pages move.
+`viewAs` answers as another member of acme; flipping `reset` forgets everything changed.
 
 ## Dashboard
 

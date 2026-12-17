@@ -26,6 +26,7 @@ import { toDateText } from '../fixtures/dates';
 import { versionSceneOf, type VersionTab } from '../fixtures/history';
 import { notHereText, toastLabels } from '../fixtures/labels';
 import { sidebars, withCurrent } from '../fixtures/navigation';
+import { sessionControls, useSession, type SessionValues } from '../fixtures/nectar';
 import { projectTargets } from '../fixtures/project-overview';
 import { proposalSceneOf, proposalScenes, type ProposalTab } from '../fixtures/proposals';
 import { checkSceneOf, type CheckTab } from '../fixtures/schema-checks';
@@ -1610,11 +1611,13 @@ export function Routed({
   load,
   admin = true,
   startAt,
+  ...session
 }: {
   load: Load;
   admin?: boolean;
   startAt: string;
-}): ReactElement {
+} & SessionValues): ReactElement {
+  useSession(session);
   const router = useMemo(() => routerAt(startAt), [startAt]);
   return (
     <ToastProvider labels={toastLabels}>
@@ -1628,6 +1631,7 @@ export function Routed({
  * with layout routes for a project's and a target's screens, and Profile settings and Manage
  * instance outside the shell. `load` makes every route wait or
  * fail, `admin` is whether the person is an instance admin, and `startAt` is the address it opens on.
+ * `viewAs` answers as another member of acme, and flipping `reset` forgets what was changed.
  */
 export const Routes = createPreview({
   layout: 'fullscreen',
@@ -1635,6 +1639,7 @@ export const Routes = createPreview({
     load: { type: 'radio', options: loads, default: 'instant' },
     admin: { type: 'boolean', default: true },
     startAt: { type: 'text', default: '/dashboard' },
+    ...sessionControls,
   }),
   render: values => <Routed key={values.startAt} {...values} />,
 });

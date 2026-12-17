@@ -1,5 +1,5 @@
 import type { ActivityKind } from './activity';
-import { idOf } from './ids';
+import { idOf, nextOf } from './ids';
 import type { Duration, Person } from './types';
 import type { OrganizationNode, TargetNode, World } from './world';
 
@@ -21,9 +21,9 @@ export type PreferencesNode = {
 };
 
 const held = new WeakMap<Person, PreferencesNode>();
-let hid = 0;
 
-export const hiddenId = (person: Person) => idOf('hidden', person.key, 'session', String(++hid));
+export const hiddenId = (person: Person) =>
+  idOf('hidden', person.key, 'session', String(nextOf('preferences-hid')));
 
 /** A person's preferences, as something a mutation can change. Everyone starts with the defaults. */
 export function preferencesOf(world: World, person: Person): PreferencesNode {

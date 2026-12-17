@@ -1,4 +1,4 @@
-import { hash, idOf } from './ids';
+import { hash, idOf, nextOf } from './ids';
 import { length } from './time';
 import type { AccessToken } from './types';
 import type { MemberNode, OrganizationNode, ProjectNode, World } from './world';
@@ -80,8 +80,6 @@ export function tokensOf(world: World, organization: OrganizationNode): TokenNod
   return tokens;
 }
 
-let made = 0;
-
 /** Puts a new token first in its organization. */
 export function addToken(
   world: World,
@@ -89,7 +87,12 @@ export function addToken(
 ): TokenNode {
   const node: TokenNode = {
     ...token,
-    id: idOf('token', token.organization.data.slug, token.data.title, String(++made)),
+    id: idOf(
+      'token',
+      token.organization.data.slug,
+      token.data.title,
+      String(nextOf('tokens-made')),
+    ),
   };
   tokensOf(world, token.organization).unshift(node);
   return node;

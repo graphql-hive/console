@@ -32,7 +32,6 @@ import { Sidebar, type SidebarEntry } from '../components/navigation/sidebar/sid
 import { UserMenu, type UserMenuTheme } from '../components/navigation/user-menu/user-menu';
 import { AvatarButton } from '../components/patterns/avatar/avatar';
 import { contexts, links } from '../fixtures/account';
-import { activityFor, attentionCount, destinations } from '../fixtures/activity';
 import {
   activityPanelLabels,
   chooseOrganizationLabel,
@@ -47,8 +46,14 @@ import {
 } from '../fixtures/labels';
 import type { Scope } from '../fixtures/navigation';
 import { nectar, useAnswer } from '../fixtures/nectar';
-import { pageId, pageOf, scopeOf, usePins, type PinnedPage } from '../fixtures/pins';
+import { pageId, pageOf, scopeOf, type PinnedPage } from '../fixtures/pins';
 import { docs } from '../fixtures/places';
+import {
+  MarkActivitySeenDocument,
+  ShellActivityDocument,
+  toShellActivity,
+} from '../fixtures/queries/activity';
+import { useShellPins } from '../fixtures/queries/pins';
 import {
   ShellDocument,
   ShellPlacesDocument,
@@ -218,10 +223,8 @@ function FixtureFrame({
   const account = useAnswer(ShellDocument);
   const user = toUser(account);
   const memberships = toMemberships(account);
-  const projects = toNavigatorProjects(
-    useAnswer(ShellPlacesDocument, { organizationSlug: organization }),
-    nectar.now,
-  );
+  const places = useAnswer(ShellPlacesDocument, { organizationSlug: organization });
+  const projects = toNavigatorProjects(places, nectar.now);
   const graphs =
     projects
       .find(project => project.name === place.project)
@@ -230,22 +233,24 @@ function FixtureFrame({
     setOrganization(name);
     setPlace({});
   };
-  const [dot, setDot] = useState(unseen);
-  const [wasUnseen, setWasUnseen] = useState(unseen);
-  if (wasUnseen !== unseen) {
-    setWasUnseen(unseen);
-    setDot(unseen);
-  }
   const [filter, setFilter] = useState<ActivityFilter>('all');
   const [feedback, setFeedback] = useState<FeedbackFormProps['status']>('idle');
-  const [seen, setSeen] = useState(false);
-  const activity = activityFor(filter, seen);
-  // Only the first organization has a log; the others show the empty state.
-  const quiet = organization !== contexts.organization.project;
+  const activity = toShellActivity(
+    useAnswer(ShellActivityDocument, { organizationSlug: organization }),
+    filter,
+    nectar.now,
+  );
+  // The dot goes when the panel is opened, and comes back with the next thing nobody has seen.
+  const [looked, setLooked] = useState({ unseen, organization, yes: false });
+  if (looked.unseen !== unseen || looked.organization !== organization) {
+    setLooked({ unseen, organization, yes: false });
+  }
+  const dot = !looked.yes && (unseen || activity.unseen);
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('all');
-  const pins = usePins(organization);
+  const listed = everything(organization, projects);
+  const pins = useShellPins(organization, places, listed);
   const page = pageId({ project: place.project, target: place.target, location });
   const goTo = (to: PinnedPage) => {
     setPlace({ project: to.project, target: to.target });
@@ -254,7 +259,7 @@ function FixtureFrame({
   // Where a pin or a search result goes: a page to that page, a place to the page the person is on.
   const openItem = (id: string) => {
     const pinned = pageOf(id);
-    const found = everything(organization, projects).find(at => at.id === id);
+    const found = [...listed, ...pins.pages].find(at => at.id === id);
     if (pinned) {
       goTo(pinned);
     } else if (found?.location) {
@@ -400,22 +405,26 @@ function FixtureFrame({
           alignOffset={-(space[7] + space[3])}
           onOpenChange={open => {
             if (open) {
-              setDot(false);
+              setLooked(now => ({ ...now, yes: true }));
             }
           }}
           organization={organization}
           filter={filter}
           onFilterChange={setFilter}
-          attention={quiet ? undefined : attentionCount}
-          now={quiet ? [] : activity.now}
-          groups={quiet ? [] : activity.groups}
+          attention={activity.attention || undefined}
+          now={activity.now}
+          groups={activity.groups}
           onOpenEntry={entry => {
-            const to = destinations[entry.id];
+            const to = activity.destinations[entry.id];
             if (to) {
               goTo(to);
             }
           }}
-          onMarkAllSeen={() => setSeen(true)}
+          onMarkAllSeen={() =>
+            nectar.mutate(MarkActivitySeenDocument, {
+              input: { organization: { bySelector: { organizationSlug: organization } } },
+            })
+          }
           onSettings={noop}
           whatsNew={{ href: '#whats-new' }}
         />

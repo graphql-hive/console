@@ -25,3 +25,15 @@ export function idOf(...path: string[]): string {
     digits.slice(20, 32),
   ].join('-');
 }
+
+const runs = new Map<string, number>();
+
+/** The next number in a run, for the id of something made in the session. */
+export function nextOf(run: string): number {
+  const next = (runs.get(run) ?? 0) + 1;
+  runs.set(run, next);
+  return next;
+}
+
+/** Starts every run over, so the same changes made again in the same order get the same ids. */
+export const restartRuns = () => runs.clear();
