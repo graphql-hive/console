@@ -1,5 +1,24 @@
 # @graphql-hive/cli
 
+## 0.70.2
+
+### Patch Changes
+
+- [#9094](https://github.com/graphql-hive/console/pull/9094)
+  [`e0f2062`](https://github.com/graphql-hive/console/commit/e0f20621ec1a84f491937040ac99d43779a4a57c)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update federation composition
+  (`@theguild/federation-composition` 0.29.3, `@graphql-hive/federation-composition-wasm` 0.1.10)
+  with fixes for `@interfaceObject`:
+
+  - `INTERFACE_KEY_MISSING_IMPLEMENTATION_TYPE` is reported for every subgraph that has a resolvable
+    `@key` on an interface but does not define all of the interface's implementation types.
+    Previously the check was skipped when any subgraph used `@interfaceObject`, and it could report
+    subgraphs that were not missing any implementation types or whose only interface `@key` is
+    `resolvable: false`.
+  - `INTERFACE_FIELD_NO_IMPLEM` is reported when an interface implements another interface but lacks
+    a field that an `@interfaceObject` added to the implemented interface. Previously composition
+    succeeded and produced an invalid supergraph.
+
 ## 0.70.1
 
 ### Patch Changes
