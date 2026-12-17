@@ -156,6 +156,14 @@ fails nectar's typecheck. Three specs cover what types cannot:
   Retiring is held back by the target's protection settings, by the API's rules.
 - **The Lab's collections, its preflight script and CDN tokens are a target's.** A CDN token's key
   is shown only by the mutation that makes it, and the CDN address is one nothing answers at.
+- **No delivery is written.** `world/deliveries.ts` works out what the API would have recorded: a
+  channel gets one attempt for each schema change of a target that names it in `notify` and each
+  time one of its rules starts or stops firing; an organization's emails are its waiting invitations
+  and the notices at nine tenths and all of its monthly limit. A channel written as `failing`
+  refuses everything from then on and is retried on the worker's backoff, so its health reads as
+  failing by the API's own rule. Write `failing.since` at a publish it is told about, and a channel
+  the API turned off as `disabled` two days after that. A test notification is never recorded.
+  Attempts older than 75 days are gone, as in the API.
 - **The explorer reads a version's composed schema**, and counts a field's usage from the operations
   that ask for it, over the same usage Insights reads. An operation also uses the scalars and enums
   its fields return, the unions its types are in, and the whole of every input type and enum it

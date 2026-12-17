@@ -115,6 +115,8 @@ export type Invitation = {
   role: string;
   sent: Duration;
   assigned?: readonly Assignment[];
+  /** The address refuses mail, so the invitation never arrived. */
+  bounced?: boolean;
 };
 
 /** A piece of SDL and what stands in its place: `[from, to]`. The first must be there exactly once. */
@@ -278,6 +280,8 @@ export type Target = {
   collections?: readonly Collection[];
   /** The script the Lab runs before each request. */
   preflight?: { source: string; created: Duration; updated?: Duration };
+  /** Names of the project's channels that are told when its schema changes. */
+  notify?: readonly string[];
 };
 
 /** Where a project's notifications are sent. */
@@ -288,6 +292,8 @@ export type Channel = {
   to: string;
   /** Without a person, the API turned it off after it had been failing for two days. */
   disabled?: { ago: Duration; by?: string };
+  /** It has answered every notification this way since then. */
+  failing?: { since: Duration; code: number; text: string };
 };
 
 /** A saved Insights filter. A private one is only its maker's. */

@@ -15,6 +15,21 @@ export const storefrontChannels: readonly Channel[] = [
     to: 'https://status.example.com/hooks/graphql',
     disabled: { ago: { weeks: 3 }, by: 'kai' },
   },
+  // Its endpoint started refusing with the billing publish a day ago.
+  {
+    name: 'Release notes bot',
+    type: 'WEBHOOK',
+    to: 'https://ci.example.com/hooks/schema-changes',
+    failing: { since: { days: 1, hours: 2 }, code: 503, text: 'Service Unavailable' },
+  },
+  // Gone since the loyalty service was removed six days ago, so it was turned off two days later.
+  {
+    name: 'Loyalty sync',
+    type: 'WEBHOOK',
+    to: 'https://loyalty.example.com/hooks/graphql',
+    failing: { since: { days: 6, hours: 1 }, code: 410, text: 'Gone' },
+    disabled: { ago: { days: 4 } },
+  },
 ];
 
 export const storefrontFilters: readonly SavedFilter[] = [

@@ -6,6 +6,7 @@ import { answerByDefault, isPlaceholder } from '../answer/placeholder';
 import { alertResolvers } from '../resolvers/alerts';
 import { appResolvers } from '../resolvers/apps';
 import { billingResolvers } from '../resolvers/billing';
+import { deliveryResolvers } from '../resolvers/deliveries';
 import { explorerResolvers } from '../resolvers/explorer';
 import { labResolvers } from '../resolvers/lab';
 import { membershipResolvers } from '../resolvers/membership';
@@ -24,6 +25,7 @@ import { usageResolvers } from '../resolvers/usage';
 
 const resolvers: readonly Resolvers[] = [
   alertResolvers,
+  deliveryResolvers,
   appResolvers,
   labResolvers,
   explorerResolvers,

@@ -57,11 +57,16 @@ const sends = (project: Project) =>
   project.traffic != null && !!project.operations?.length && !!project.clients?.length;
 const bornOf = (project: Project, now: Date) => new Date(ago(now, project.created)).getTime();
 
+// The share of its limit at which the API warns an organization (`rate-limit/limiter.ts`).
+const warningShare = 0.9;
+
 export type Month = {
   start: number;
   end: number;
   /** The operations ingested in it so far. */
   total: number;
+  /** When it passed nine tenths of its limit, and what it had used by then. */
+  warned?: { at: number; total: number };
   /** When the organization passed its limit, after which nothing is ingested until the month ends. */
   pausedAt?: number;
 };
@@ -95,6 +100,9 @@ export function monthOf(organization: Organization, now: Date, year: number, mon
     const part = Math.min(1, (now.getTime() - at) / hour);
     for (const [project, born] of projects) {
       counted.total += usual(project, at, today, born) * part;
+    }
+    if (limit > 0 && !counted.warned && counted.total >= limit * warningShare) {
+      counted.warned = { at: at + hour, total: Math.round(counted.total) };
     }
     if (limit > 0 && counted.total >= limit) {
       counted.pausedAt = at + hour;

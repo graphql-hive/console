@@ -196,8 +196,6 @@ export const membershipResolvers: Resolvers = {
       }
       return role;
     },
-    // Whether the email arrived is answered with the other deliveries.
-    delivery: () => null,
   },
   Mutation: {
     inviteToOrganizationByEmail: (_, { input }, { world }) => {

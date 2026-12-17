@@ -12,12 +12,14 @@ import {
   notifyingOf,
   rulesLimit,
   rulesOf,
+  schemaAlertsOf,
   stateLogDays,
   type ChannelNode,
   type IncidentNode,
   type RuleNode,
   type StateChangeNode,
 } from '../world/alerts';
+import { confirm, silence } from '../world/deliveries';
 import { idOf } from '../world/ids';
 import { ago } from '../world/time';
 import { retentionDays } from '../world/traffic';
@@ -57,7 +59,7 @@ const posting = { ...channel, endpoint: (node: ChannelNode) => node.data.to };
 const projectOf = (world: World, input: { organizationSlug: string; projectSlug: string }) =>
   projectBy(world, { bySelector: input });
 
-const channelBy = (world: World, id: string) =>
+export const channelBy = (world: World, id: string) =>
   world.organizations
     .flatMap(organization => world.projectsOf(organization))
     .flatMap(project => notifyingOf(project).channels)
@@ -70,13 +72,13 @@ const nameProblem = (name: string) =>
     : name.length > 100
       ? 'Name must be at most 100 characters long'
       : null;
-const slackProblem = (name: string) =>
+export const slackProblem = (name: string) =>
   name.length === 0
     ? 'Slack channel is required, e.g. #alerts'
     : name.length > 80
       ? 'Slack channel must be at most 80 characters long'
       : null;
-const endpointProblem = (endpoint: string) =>
+export const endpointProblem = (endpoint: string) =>
   !/^https?:\/\/[^\s/]+/.test(endpoint)
     ? 'Must be a valid URL, e.g. https://example.com/webhook'
     : endpoint.length > 500
@@ -278,7 +280,7 @@ export const alertResolvers: Resolvers = {
     rule: change => change.rule,
   },
   Mutation: {
-    addAlertChannel: (_, { input }, { world }) => {
+    addAlertChannel: (_, { input }, { world, now }) => {
       const project = projectOf(world, input);
       if (!project) {
         throw new Error('Project not found.');
@@ -301,9 +303,11 @@ export const alertResolvers: Resolvers = {
         `made ${channels.length + 1}`,
       );
       channels.unshift(addedAlertChannel);
+      silence(addedAlertChannel, Number.NEGATIVE_INFINITY, now.getTime());
+      confirm(addedAlertChannel, 'created', now);
       return { ok: { addedAlertChannel, updatedProject: project }, error: null };
     },
-    updateAlertChannel: (_, { input }, { world }) => {
+    updateAlertChannel: (_, { input }, { world, now }) => {
       const project = projectOf(world, input);
       const updatedAlertChannel =
         project && notifyingOf(project).channels.find(one => one.id === input.channelId);
@@ -328,11 +332,15 @@ export const alertResolvers: Resolvers = {
       if (wrong) {
         return wrong;
       }
+      const before = updatedAlertChannel.data.to;
       updatedAlertChannel.data = {
         ...updatedAlertChannel.data,
         name: input.name ?? updatedAlertChannel.data.name,
-        to: input.slack?.channel ?? input.webhook?.endpoint ?? updatedAlertChannel.data.to,
+        to: input.slack?.channel ?? input.webhook?.endpoint ?? before,
       };
+      if (updatedAlertChannel.data.to !== before) {
+        confirm(updatedAlertChannel, 'updated', now);
+      }
       return { ok: { updatedAlertChannel }, error: null };
     },
     deleteAlertChannels: (_, { input }, { world }) => {
@@ -348,6 +356,8 @@ export const alertResolvers: Resolvers = {
       for (const rule of world.targetsOf(project).flatMap(target => rulesOf(target))) {
         rule.channels = rule.channels.filter(one => !gone.includes(one));
       }
+      const alerts = schemaAlertsOf(project, world.targetsOf(project));
+      alerts.splice(0, alerts.length, ...alerts.filter(one => !gone.includes(one.channel)));
       return { ok: { updatedProject: project }, error: null };
     },
     disableAlertChannel: (_, { input }, { world }) => {
@@ -362,12 +372,17 @@ export const alertResolvers: Resolvers = {
       };
       return { ok: { disabledAlertChannel }, error: null };
     },
-    enableAlertChannel: (_, { input }, { world }) => {
+    enableAlertChannel: (_, { input }, { world, now }) => {
       const enabledAlertChannel = channelBy(world, input.channelId);
       if (!enabledAlertChannel) {
         return refused('Alert channel not found.');
       }
       allowed(world, enabledAlertChannel.project.organization, 'alert:modify');
+      const { disabled } = enabledAlertChannel.data;
+      if (disabled) {
+        // Nothing was sent while it was off, and its health starts over.
+        silence(enabledAlertChannel, new Date(ago(now, disabled.ago)).getTime(), now.getTime());
+      }
       enabledAlertChannel.data = { ...enabledAlertChannel.data, disabled: undefined };
       return { ok: { enabledAlertChannel }, error: null };
     },

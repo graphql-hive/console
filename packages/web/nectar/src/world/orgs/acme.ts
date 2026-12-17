@@ -133,6 +133,7 @@ export const acme: Organization = {
     { person: 'kim', role: 'Viewer' },
   ],
   invitations: [
+    { email: 'devon@acme.example', role: 'Viewer', sent: { hours: 5 }, bounced: true },
     { email: 'priya@acme.example', role: 'Admin', sent: { days: 1 } },
     {
       email: 'jordan@acme.example',
@@ -362,6 +363,7 @@ export const acme: Organization = {
               contracts: storefrontContracts,
               proposals: storefrontProposals,
               alerts: storefrontAlerts,
+              notify: ['Storefront alerts', 'Platform team', 'Release notes bot', 'Loyalty sync'],
               apps: storefrontApps,
               // The newest release goes out to everyone at once, so retiring is held back.
               appProtection: { enabled: true },
@@ -370,7 +372,7 @@ export const acme: Organization = {
               preflight: storefrontPreflight,
             }
           : target.slug === 'development'
-            ? { ...target, history: storefrontDevelopmentHistory }
+            ? { ...target, history: storefrontDevelopmentHistory, notify: ['Mobile guild'] }
             : target,
       ),
     },

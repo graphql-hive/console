@@ -70,6 +70,30 @@ export function notifyingOf(project: ProjectNode): Held {
   return held;
 }
 
+/** One channel told when one target's schema changes. */
+export type AlertNode = { id: string; channel: ChannelNode; target: TargetNode };
+
+const notified = new WeakMap<ProjectNode, AlertNode[]>();
+
+/** A project's schema notifications, as a list a mutation can change. */
+export function schemaAlertsOf(
+  project: ProjectNode,
+  inProject: readonly TargetNode[],
+): AlertNode[] {
+  let alerts = notified.get(project);
+  if (!alerts) {
+    const { channels } = notifyingOf(project);
+    alerts = inProject.flatMap(target =>
+      (target.data.notify ?? []).flatMap(name => {
+        const channel = channels.find(one => one.data.name === name);
+        return channel ? [{ id: idOf('alert', target.id, name), channel, target }] : [];
+      }),
+    );
+    notified.set(project, alerts);
+  }
+  return alerts;
+}
+
 const targets = new WeakMap<TargetNode, RuleNode[]>();
 
 /** A target's alert rules, newest first, as a list a mutation can change. */
