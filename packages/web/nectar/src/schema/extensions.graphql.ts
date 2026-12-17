@@ -876,4 +876,227 @@ export const extensions = /* GraphQL */ `
     currentTrafficPercentage: Float
     maxTrafficPercentage: Float
   }
+
+  # compositionVersions
+  """
+  A version of Hive's composition library. A new version is the only place where a graph that
+  composes can start to fail, or its output can change. They are Hive's, the same for everyone.
+  """
+  type CompositionVersion {
+    id: ID!
+    """
+    What people call it, such as "Composition 2".
+    """
+    name: String!
+    """
+    The release of the library it stands for.
+    """
+    build: String!
+    releasedAt: DateTime!
+    """
+    When every project still on an older version moves to it. Null once it is the default.
+    """
+    defaultFrom: DateTime
+    """
+    Until when a project or target can be set to it. Null while nothing replaces it.
+    """
+    selectableUntil: DateTime
+    """
+    When targets set to it are moved off.
+    """
+    removedAt: DateTime
+    """
+    The first CLI release that composes with it locally.
+    """
+    cliVersion: String
+    """
+    What it does differently from the version before.
+    """
+    changes: [String!]!
+  }
+
+  enum CompositionUpgradeStatus {
+    READY
+    FAILS
+    """
+    The default graph composes and a contract does not.
+    """
+    CONTRACT_FAILS
+    NO_SCHEMA
+    NOT_TRIED
+  }
+
+  enum ContractUpgradeStatus {
+    SAME
+    CHANGED
+    FAILS
+    """
+    The default graph does not compose, so the contract was not tried.
+    """
+    SKIPPED
+  }
+
+  type ContractUpgradeChange {
+    coordinate: String!
+    change: String!
+  }
+
+  type ContractUpgradeResult {
+    contract: Contract!
+    status: ContractUpgradeStatus!
+    errors: [SchemaError!]!
+    changes: [ContractUpgradeChange!]!
+  }
+
+  """
+  A target's newest composable schema version, composed on the newest composition version and
+  compared with the same schema on the version before it.
+  """
+  type CompositionUpgradeReport {
+    id: ID!
+    target: Target!
+    from: CompositionVersion!
+    to: CompositionVersion!
+    status: CompositionUpgradeStatus!
+    """
+    The schema version that was recomposed.
+    """
+    schemaVersion: SchemaVersion
+    ranAt: DateTime
+    durationMs: Int
+    """
+    The target was published to after the report ran.
+    """
+    isOutOfDate: Boolean!
+    errors: [SchemaError!]!
+    """
+    Null when it does not compose, or was not tried.
+    """
+    apiSchemaChanged: Boolean
+    supergraphChanged: Boolean
+    supergraphBefore: String
+    supergraphAfter: String
+    contracts: [ContractUpgradeResult!]!
+  }
+
+  type TargetComposition {
+    target: Target!
+    """
+    What the target composes on.
+    """
+    version: CompositionVersion!
+    """
+    The version the target is set to. Null when it follows its project.
+    """
+    pinnedVersion: CompositionVersion
+    """
+    When the version it is set to is removed, and it moves.
+    """
+    pinnedUntil: DateTime
+    """
+    When it moves to the newest version with its project. Null when it is on it, or is set to a version.
+    """
+    movesAt: DateTime
+    lastComposedAt: DateTime
+    """
+    Null when there is only one version.
+    """
+    upgradeReport: CompositionUpgradeReport
+  }
+
+  extend type Query {
+    """
+    Oldest first.
+    """
+    compositionVersions: [CompositionVersion!]! @inFlight(feature: "compositionVersions")
+  }
+
+  extend type Project {
+    """
+    What its targets compose on unless they are set to a version. Null unless it is a federation
+    project composed by Hive.
+    """
+    compositionVersion: CompositionVersion @inFlight(feature: "compositionVersions")
+    """
+    The newest version, while the project is not on it.
+    """
+    nextCompositionVersion: CompositionVersion @inFlight(feature: "compositionVersions")
+  }
+
+  extend type Target {
+    """
+    Null unless its project is a federation project composed by Hive.
+    """
+    composition: TargetComposition @inFlight(feature: "compositionVersions")
+  }
+
+  input UpdateProjectCompositionVersionInput {
+    project: ProjectReferenceInput!
+    versionId: ID!
+  }
+
+  type UpdateProjectCompositionVersionResult {
+    ok: UpdateProjectCompositionVersionResultOk
+    error: CompositionVersionError
+  }
+
+  type UpdateProjectCompositionVersionResultOk {
+    updatedProject: Project!
+  }
+
+  input UpdateTargetCompositionVersionInput {
+    target: TargetReferenceInput!
+    """
+    Null to follow the project.
+    """
+    versionId: ID
+  }
+
+  type UpdateTargetCompositionVersionResult {
+    ok: UpdateTargetCompositionVersionResultOk
+    error: CompositionVersionError
+  }
+
+  type UpdateTargetCompositionVersionResultOk {
+    updatedTarget: Target!
+  }
+
+  input RunCompositionUpgradeReportInput {
+    target: TargetReferenceInput!
+  }
+
+  type RunCompositionUpgradeReportResult {
+    ok: RunCompositionUpgradeReportResultOk
+    error: CompositionVersionError
+  }
+
+  type RunCompositionUpgradeReportResultOk {
+    report: CompositionUpgradeReport!
+  }
+
+  type CompositionVersionError implements Error {
+    message: String!
+  }
+
+  extend type Mutation {
+    """
+    Needs project:modifySettings. Every target that follows the project is recomposed at once.
+    """
+    updateProjectCompositionVersion(
+      input: UpdateProjectCompositionVersionInput!
+    ): UpdateProjectCompositionVersionResult! @inFlight(feature: "compositionVersions")
+    """
+    Needs target:modifySettings. The target is recomposed at once, and a schema version is added
+    when it composes.
+    """
+    updateTargetCompositionVersion(
+      input: UpdateTargetCompositionVersionInput!
+    ): UpdateTargetCompositionVersionResult! @inFlight(feature: "compositionVersions")
+    """
+    Needs target:modifySettings.
+    """
+    runCompositionUpgradeReport(
+      input: RunCompositionUpgradeReportInput!
+    ): RunCompositionUpgradeReportResult! @inFlight(feature: "compositionVersions")
+  }
 `;

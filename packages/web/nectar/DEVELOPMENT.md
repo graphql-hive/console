@@ -209,6 +209,19 @@ fails nectar's typecheck. Three specs cover what types cannot:
   that off, and a kind of activity they turned off leaves their feed, except for what needs
   attention. A hidden item is Getting started for one organization or a named banner for one target;
   the world's viewer writes theirs as `viewer.hidden`.
+- **Composition versions are Hive's, and every organization is at the same point**
+  (`world/composition.ts`, in flight as `compositionVersions`): Composition 2 is out and Composition
+  1 is still Hive's default, with dates a whole number of days ahead of now. A project writes the
+  version its targets follow (`compositionVersion`, Hive's default when left out) and a target the
+  one it is set to. Only federation projects Hive composes have them, and choosing another method
+  forgets what was chosen.
+  - What the newest version finds on a target is written, not composed: `upgrade` on the target
+    holds its errors, the pieces of the supergraph that come out differently and what happens to
+    each contract. Left out, the target is ready with the same output. Nectar has one composition
+    library, so it cannot work these out; a spec checks they name real supergraph text and real
+    contracts.
+  - Moving a target, or the project default under it, recomposes it at once: a new version in its
+    history when it goes together on the version it lands on, and none when it does not.
 - **The small in-flight fields are answered in `resolvers/extensions.ts`**, each from data the world
   already holds: the pending ownership transfer (the owner's to see and cancel, for `transferDays`),
   latency as bands and as a heatmap (the buckets percentiles are read from, scaled so the bands add

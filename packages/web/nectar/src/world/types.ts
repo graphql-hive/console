@@ -257,8 +257,35 @@ export type Collection = {
   }>;
 };
 
+/** What composing a target on the newest composition version finds. */
+export type Upgrade = {
+  /** Nobody has tried it yet. */
+  untried?: true;
+  /** When it was last tried. */
+  ran?: Duration;
+  /** Why it does not go together on the newest version. */
+  errors?: readonly string[];
+  /**
+   * Pieces of the supergraph that come out differently: each as it is served, then as the newest
+   * version writes it.
+   */
+  supergraph?: ReadonlyArray<readonly [string, string]>;
+  /** Contracts, by name, that fail on the newest version or serve something else on it. */
+  contracts?: Readonly<
+    Record<
+      string,
+      | { errors: readonly string[] }
+      | { changes: ReadonlyArray<{ coordinate: string; change: string }> }
+    >
+  >;
+};
+
 export type Target = {
   slug: string;
+  /** The number of the composition version it is set to. Its project's when left out. */
+  compositionVersion?: number;
+  /** Ready, with the same output, when left out. */
+  upgrade?: Upgrade;
   /** When it was made. With its project when left out. */
   created?: Duration;
   /** When its schema was last published. Left out for a target nothing was published to. */
@@ -439,6 +466,11 @@ export type Project = {
   baseSchema?: string;
   /** How a federation project is composed: by Hive when left out. */
   composition?: 'legacy' | { endpoint: string };
+  /**
+   * The number of the composition version its targets compose on unless they say otherwise.
+   * Hive's default when left out.
+   */
+  compositionVersion?: number;
   channels?: readonly Channel[];
   /** Saved Insights filters, newest first. */
   filters?: readonly SavedFilter[];

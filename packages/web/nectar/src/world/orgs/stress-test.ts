@@ -62,19 +62,34 @@ export const stressTest: Organization = {
     invoiced: Array.from({ length: 36 }, () => 20_000_000_000),
   },
   projects: [
-    small(
-      project(
-        'the-project-with-the-longest-slug-a-project-may-be',
-        'FEDERATION',
-        { weeks: 310 },
-        3_200_000_000,
-        'up',
-        240,
-        everywhere,
-      ),
-      'reconciliationLedgerEntry',
-      ['amountInMinorUnits: Int!', 'counterpartyLegalEntityName: String!', 'settled: Boolean!'],
-    ),
+    // Many targets wait for the newest composition version, and three do not go together on it.
+    (() => {
+      const about = small(
+        project(
+          'the-project-with-the-longest-slug-a-project-may-be',
+          'FEDERATION',
+          { weeks: 310 },
+          3_200_000_000,
+          'up',
+          240,
+          everywhere,
+        ),
+        'reconciliationLedgerEntry',
+        ['amountInMinorUnits: Int!', 'counterpartyLegalEntityName: String!', 'settled: Boolean!'],
+      );
+      const shared =
+        'Non-shareable field ReconciliationLedgerEntry.settled is resolved from multiple subgraphs: it is resolved from subgraphs reconciliationledgerentrys and settlements.';
+      return {
+        ...about,
+        targets: about.targets.map((target, index) =>
+          target.slug.startsWith('production-') && index < 12
+            ? { ...target, upgrade: { errors: [shared] } }
+            : index % 3 === 1
+              ? { ...target, compositionVersion: 2 }
+              : target,
+        ),
+      };
+    })(),
     // Still put together the old way, which the Composition page asks to move off.
     {
       ...small(

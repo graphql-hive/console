@@ -64,6 +64,11 @@ export const features = {
     state: 'in-flight',
     about: 'What an invitation is for, and why one cannot be accepted.',
   },
+  compositionVersions: {
+    state: 'in-flight',
+    about:
+      'Named versions of Hive’s composition library: what a project and each target compose on, when they move, and a report of what the newest version changes.',
+  },
   retirementVerdict: {
     state: 'in-flight',
     about:

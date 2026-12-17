@@ -383,10 +383,18 @@ export const acme: Organization = {
       baseSchema: storefrontBaseSchema,
       channels: storefrontChannels,
       filters: storefrontFilters,
+      // Staging and development were moved to the newest composition version to try it. Production
+      // follows the project, and does not go together on it yet.
       targets: storefront.targets.map(target =>
         target.slug === 'production'
           ? {
               ...target,
+              upgrade: {
+                ran: { hours: 1, minutes: 18 },
+                errors: [
+                  'Interface field Actor.avatarUrl is not deprecated, so implementation field User.avatarUrl must not be deprecated.',
+                ],
+              },
               history: storefrontHistory,
               checks: storefrontChecks,
               contracts: storefrontContracts,
@@ -403,15 +411,40 @@ export const acme: Organization = {
               registryTokens: storefrontRegistryTokens,
             }
           : target.slug === 'development'
-            ? { ...target, history: storefrontDevelopmentHistory, notify: ['Mobile guild'] }
-            : target,
+            ? {
+                ...target,
+                compositionVersion: 2,
+                history: storefrontDevelopmentHistory,
+                notify: ['Mobile guild'],
+              }
+            : target.slug === 'staging'
+              ? {
+                  ...target,
+                  compositionVersion: 2,
+                  upgrade: {
+                    ran: { days: 1, hours: 6 },
+                    supergraph: [
+                      [
+                        '@join__field(graph: USERS, override: "accounts")',
+                        '@join__field(graph: USERS, override: "accounts", usedOverridden: false)',
+                      ],
+                    ],
+                  },
+                }
+              : target.slug === 'load-test'
+                ? { ...target, upgrade: { untried: true } }
+                : target,
       ),
     },
-    small(project('checkout-gateway', 'FEDERATION', { weeks: 112 }, 3_400_000, 'up', 41), 'cart', [
-      'items: Int!',
-      'total: Int!',
-      'currency: String!',
-    ]),
+    // Already on the newest composition version, so nothing is due here.
+    small(
+      {
+        ...project('checkout-gateway', 'FEDERATION', { weeks: 112 }, 3_400_000, 'up', 41),
+        compositionVersion: 2,
+      },
+      'cart',
+      ['items: Int!', 'total: Int!', 'currency: String!'],
+    ),
     small(project('checkout', 'SINGLE', { weeks: 104 }, 884_000, 'steady', 6), 'checkoutSession', [
       'status: String!',
       'expiresAt: String!',
@@ -446,10 +479,29 @@ export const acme: Organization = {
       operations: searchOperations,
       clients: searchClients,
     },
-    small(project('partner-api', 'FEDERATION', { weeks: 40 }, 18_400, 'down', 1), 'partner', [
-      'name: String!',
-      'tier: String!',
-    ]),
+    // Ready for the newest composition version, which changes what its one contract serves.
+    {
+      ...small(project('partner-api', 'FEDERATION', { weeks: 40 }, 18_400, 'down', 1), 'partner', [
+        'name: String!',
+        'tier: String!',
+      ]),
+      targets: project('partner-api', 'FEDERATION', { weeks: 40 }, 18_400, 'down', 1).targets.map(
+        target =>
+          target.slug === 'production'
+            ? {
+                ...target,
+                contracts: [{ name: 'resellers', created: { weeks: 31 }, exclude: ['internal'] }],
+                upgrade: {
+                  contracts: {
+                    resellers: {
+                      changes: [{ coordinate: 'Query.partners(first:)', change: 'Argument added' }],
+                    },
+                  },
+                },
+              }
+            : target,
+      ),
+    },
     small(
       project('notifications', 'SINGLE', { weeks: 37 }, 9_200, 'steady', 1, [
         'production',

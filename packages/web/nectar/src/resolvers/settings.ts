@@ -3,6 +3,7 @@ import type { Resolvers } from '../__generated__/types';
 import { allowed, can } from '../answer/can';
 import { projectBy, targetBy } from '../answer/find';
 import { reservedSlugs, slugProblem } from '../answer/slug';
+import { forgetVersions } from '../world/composition';
 import { record } from '../world/events';
 import { approve, historyOf } from '../world/history';
 import { idOf } from '../world/ids';
@@ -495,6 +496,7 @@ export const settingsResolvers: Resolvers = {
         };
       }
       const held = projectSettingsOf(project);
+      const wasNative = held.composition === 'native';
       if (method.native) {
         held.composition = 'native';
       } else if (method.legacy) {
@@ -519,6 +521,9 @@ export const settingsResolvers: Resolvers = {
         held.composition = { endpoint: method.external.endpoint.trim() };
       } else {
         throw new Error('Unexpected input');
+      }
+      if (wasNative && held.composition !== 'native') {
+        forgetVersions(world, project);
       }
       return { ok: { updatedProject: project }, error: null };
     },
