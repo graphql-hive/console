@@ -20,6 +20,7 @@ import { PageHead } from '../../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../../components/layouts/page/page';
 import { version, versionSubgraphLists } from '../../../../fixtures/history';
 import { toastLabels } from '../../../../fixtures/labels';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
 import {
   newSubgraphDraft,
   proposal,
@@ -28,8 +29,20 @@ import {
   proposalSdl,
   type ProposalSceneName,
 } from '../../../../fixtures/proposals';
+import { proposalIdFor, toLiveProposal } from '../../../../fixtures/queries/proposal-scene';
+import {
+  CreateSchemaProposalDocument,
+  SchemaProposalDocument,
+  SchemaProposalsDocument,
+} from '../../../../fixtures/queries/proposals';
+import {
+  SchemaVersionDocument,
+  SchemaVersionsDocument,
+} from '../../../../fixtures/queries/schema-history';
+import { ShellDocument } from '../../../../fixtures/queries/shell';
+import { toLiveVersion } from '../../../../fixtures/queries/version-scene';
 import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
-import { FixtureShell, type FixtureLink } from '../../../fixture-shell';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Schema/Proposals/Edit';
 
@@ -53,14 +66,16 @@ type Props = {
   project: SchemaProject;
   /** What the editor opens on. */
   view?: SchemaEditorView;
-  /** The proposal `edit` opens. */
+  /** The proposal `edit` opens, where `proposalId` names none: the first at this scene's stage. */
   proposal?: ProposalSceneName;
+  /** The proposal `edit` opens, as a router has it in the address. */
+  proposalId?: string;
   /** Where the link above the head goes. */
   backLink?: FixtureLink;
   /** Discard: the app leaves the page. Without it the page starts over. */
   onDiscard?: () => void;
-  /** After the save: the app opens the proposal. */
-  onSaved?: () => void;
+  /** After the save: the app opens the proposal. A proposal nectar made comes with its id. */
+  onSaved?: (proposalId?: string) => void;
 };
 
 type Added = { id: string; name: string; url: string };
@@ -90,28 +105,70 @@ function lineChanges(before: string, after: string): { added: number; removed: n
 function Editing({
   mode,
   state,
-  project,
+  project: givenProject,
   view: givenView = 'edit',
   proposal: sceneName = 'draft',
+  proposalId,
   backLink,
   onDiscard,
   onSaved,
 }: Props & { onDiscard: () => void }): ReactElement {
   const toasts = useToast();
-  const monolith = project === 'monolith';
-  const scene = proposalScenes[sceneName];
+  const at = useScreenPlace('target');
+  const reference = {
+    bySelector: {
+      organizationSlug: at.organization,
+      projectSlug: at.project,
+      targetSlug: at.target,
+    },
+  };
+  const listVariables = { input: { target: reference }, first: 200 };
+  const listed = useAnswer(SchemaProposalsDocument, listVariables);
+  const me = useAnswer(ShellDocument)?.me?.displayName ?? '';
+  const serving = useAnswer(SchemaVersionsDocument, { target: reference, first: 1 })?.target
+    ?.latestValidSchemaVersion?.id;
+  // What the target serves now is what a proposal changes.
+  const served = toLiveVersion(
+    useAnswer(SchemaVersionDocument, { target: reference, id: serving ?? '' })?.target,
+    nectar.now,
+  );
+  const editing = toLiveProposal(
+    useAnswer(SchemaProposalDocument, {
+      id: mode === 'edit' ? (proposalId ?? proposalIdFor(listed, sceneName) ?? '') : '',
+    })?.schemaProposal,
+    nectar.now,
+  );
+  // Without a served schema, or a proposal of nectar's to edit, the page is Figma's frame.
+  const live = served !== undefined && (mode === 'new' || editing !== undefined);
+  const monolith = live ? served.monolith : givenProject === 'monolith';
+  const project: SchemaProject = !live
+    ? givenProject
+    : monolith
+      ? 'monolith'
+      : givenProject === 'monolith'
+        ? 'federation'
+        : givenProject;
+  const scene = (live ? editing?.scene : undefined) ?? proposalScenes[sceneName];
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
-  const failed = state === 'couldn’t load' && !retried;
+  const missing = mode === 'edit' && proposalId !== undefined && !editing;
+  const failed = (state === 'couldn’t load' && !retried) || missing;
   const adding = state === 'new subgraph' && mode === 'new' && !monolith;
 
   const sdl = monolith ? proposalSdl.schema : proposalSdl.subgraph;
-  const names = monolith ? ['schema'] : everySubgraph;
-  const startsEdited = monolith
-    ? ['schema']
-    : mode === 'edit'
-      ? scene.subgraphs.map(entry => entry.name)
-      : ['users'];
+  const names = live
+    ? Object.keys(served.subgraphSdl).filter(name => served.subgraphSdl[name]!.after !== '')
+    : monolith
+      ? ['schema']
+      : everySubgraph;
+  const beforeOf = (name: string) => (live ? (served.subgraphSdl[name]?.after ?? '') : sdl.before);
+  const startsEdited = live
+    ? Object.keys(editing?.sdl ?? {})
+    : monolith
+      ? ['schema']
+      : mode === 'edit'
+        ? scene.subgraphs.map(entry => entry.name)
+        : ['users'];
 
   const [title, setTitle] = useState(
     mode === 'edit' ? scene.title : adding ? newSubgraphDraft.title : '',
@@ -122,7 +179,9 @@ function Editing({
   const [drafts, setDrafts] = useState<Record<string, string>>(() => ({
     ...(state === 'nothing changed' && mode === 'new'
       ? {}
-      : Object.fromEntries(startsEdited.map(name => [name, sdl.after]))),
+      : Object.fromEntries(
+          startsEdited.map(name => [name, live ? (editing?.sdl[name]?.after ?? '') : sdl.after]),
+        )),
     ...(adding ? { 'new-0': newSubgraphDraft.sdl } : {}),
   }));
   const [added, setAdded] = useState<Added[]>(
@@ -136,7 +195,7 @@ function Editing({
   const [asked, setAsked] = useState(false);
   const [busy, setBusy] = useState(state === 'saving');
 
-  const isEdited = (name: string) => (drafts[name] ?? sdl.before) !== sdl.before;
+  const isEdited = (name: string) => (drafts[name] ?? beforeOf(name)) !== beforeOf(name);
   const matches = <T extends { name: string }>(entries: readonly T[]) =>
     entries.filter(entry => entry.name.toLowerCase().includes(query.trim().toLowerCase()));
   const newName = text.newSubgraph(project);
@@ -148,7 +207,7 @@ function Editing({
   const pickedNew = added.find(entry => entry.id === picked);
   const pickedChanged = changed.some(entry => entry.id === picked);
 
-  const before = pickedNew ? '' : sdl.before;
+  const before = pickedNew ? '' : beforeOf(picked);
   const value = drafts[picked] ?? before;
   const write = (next: string) => {
     setTouched(true);
@@ -174,8 +233,32 @@ function Editing({
     if (off || nameTaken) {
       return;
     }
+    if (live && mode === 'new' && state !== 'couldn’t save') {
+      const had = new Set((listed?.schemaProposals?.edges ?? []).map(edge => edge.node.id));
+      // The API takes a proposal's schemas as checks, which nectar doesn't run: the draft is made
+      // with its title and description.
+      const refused = send(CreateSchemaProposalDocument, {
+        input: {
+          target: reference,
+          title: title.trim(),
+          description: description.trim(),
+          isDraft: true,
+          author: me,
+        },
+      });
+      if (refused) {
+        toasts.add({ tone: 'danger', title: refused });
+        return;
+      }
+      const made = (
+        nectar.query(SchemaProposalsDocument, listVariables).data?.schemaProposals?.edges ?? []
+      ).find(edge => !had.has(edge.node.id))?.node.id;
+      toasts.add({ tone: 'success', title: text.done[mode] });
+      onSaved?.(made);
+      return;
+    }
     setBusy(true);
-    // Nothing is sent: the save ends after a moment.
+    // An edit has no mutation to send: the save ends after a moment.
     window.setTimeout(() => {
       setBusy(false);
       if (state === 'couldn’t save') {
@@ -188,7 +271,11 @@ function Editing({
   };
 
   const back = { children: text.back[mode], href: '#', ...backLink };
-  const shell = { scope: 'target', startOn: { section: 'Schema', page: 'Proposals' } } as const;
+  const shell = {
+    ...at.shell,
+    scope: 'target',
+    startOn: { section: 'Schema', page: 'Proposals' },
+  } as const;
   const head = (
     <PageHead
       titleKind="name"
@@ -381,9 +468,10 @@ export function TargetEditProposal(props: Props): ReactElement {
 
 /**
  * Figma's Screen / New proposal and Screen / Edit proposal, on Page / Wide: one editor for both,
- * with the proposal's details and its subgraph list beside it. Edit and Changes switch between
- * Apiary's editor and the diff of what has been written so far. Nothing is sent: a save ends
- * after a moment, and Discard starts the page over.
+ * on the schema nectar's target serves, with the proposal's details and its subgraph list beside
+ * it. Edit and Changes switch between Apiary's editor and the diff of what has been written so
+ * far. Create draft sends the title and description, saving an edit ends after a moment without
+ * sending anything, and Discard starts the page over.
  */
 export const EditProposalScreen = createPreview({
   layout: 'fullscreen',
@@ -392,6 +480,11 @@ export const EditProposalScreen = createPreview({
     state: { type: 'select', options: states, default: 'default' },
     project: { type: 'radio', options: schemaProjects, default: 'federation' },
     view: { type: 'radio', options: views, default: 'edit' },
+    ...sessionControls,
   }),
-  render: values => <TargetEditProposal key={Object.values(values).join('-')} {...values} />,
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <TargetEditProposal key={Object.values(values).join('-')} {...values} />
+    </Session>
+  ),
 });

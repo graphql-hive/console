@@ -8,7 +8,12 @@ import { PageHead } from '../../../../components/layouts/page-head/page-head';
 import { PageArticle } from '../../../../components/layouts/page/page';
 import { baseSchema, baseSchemaSdl } from '../../../../fixtures/base-schema';
 import { toastLabels } from '../../../../fixtures/labels';
-import { FixtureShell } from '../../../fixture-shell';
+import { send, Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
+import {
+  BaseSchemaDocument,
+  UpdateBaseSchemaDocument,
+} from '../../../../fixtures/queries/base-schema';
+import { FixtureShell, useScreenPlace } from '../../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Schema/BaseSchema';
 
@@ -29,7 +34,8 @@ type Props = { state: (typeof states)[number] };
 
 const text = baseSchema;
 
-const startText = (state: Props['state']): string =>
+// The states that open on text nobody saved: theirs is drawn, and sits over the drawn saved text.
+const drawnText = (state: Props['state']): string | undefined =>
   state === 'empty'
     ? ''
     : state === 'syntax error'
@@ -38,17 +44,24 @@ const startText = (state: Props['state']): string =>
         ? baseSchemaSdl.unknownType
         : state === 'unsaved' || state === 'saving' || state === 'couldn’t save'
           ? baseSchemaSdl.unsaved
-          : baseSchemaSdl.saved;
+          : undefined;
 
 export function BaseSchema({ state }: Props): ReactElement {
   const toasts = useToast();
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
-  const failed = state === 'couldn’t load' && !retried;
-  const viewOnly = state === 'view only';
+  const { organization, project, target: placed, shell } = useScreenPlace('target');
+  const selector = { organizationSlug: organization, projectSlug: project, targetSlug: placed };
+  const target = useAnswer(BaseSchemaDocument, selector)?.organizationBySlug?.projectBySlug
+    ?.targetBySlug;
+  const failed = (state === 'couldn’t load' && !retried) || !target;
+  const viewOnly = state === 'view only' || target?.viewerCanModifySettings === false;
 
-  const [saved, setSaved] = useState(state === 'empty' ? '' : baseSchemaSdl.saved);
-  const [value, setValue] = useState(() => startText(state));
+  const drawn = drawnText(state);
+  const [saved, setSaved] = useState(
+    drawn === undefined ? (target?.baseSchema ?? '') : state === 'empty' ? '' : baseSchemaSdl.saved,
+  );
+  const [value, setValue] = useState(() => drawn ?? saved);
   const [checked, setChecked] = useState<{
     text: string;
     diagnostics: readonly EditorDiagnostic[];
@@ -63,11 +76,15 @@ export function BaseSchema({ state }: Props): ReactElement {
 
   const save = () => {
     setBusy(true);
-    // Nothing is sent: the save ends after a moment.
     window.setTimeout(() => {
       setBusy(false);
       if (state === 'couldn’t save') {
         toasts.add({ tone: 'danger', title: text.failedSave });
+        return;
+      }
+      const refused = send(UpdateBaseSchemaDocument, { input: { ...selector, newBase: value } });
+      if (refused) {
+        toasts.add({ tone: 'danger', title: refused });
         return;
       }
       setSaved(value);
@@ -76,7 +93,7 @@ export function BaseSchema({ state }: Props): ReactElement {
   };
 
   return (
-    <FixtureShell scope="target" startOn={{ section: 'Schema' }}>
+    <FixtureShell scope="target" startOn={{ section: 'Schema' }} {...shell}>
       {({ toolbar }) => (
         <PageArticle
           toolbar={toolbar}
@@ -159,13 +176,18 @@ export function TargetBaseSchema(props: Props): ReactElement {
 /**
  * Figma's Screen / Base schema, on Page / Article: the SDL a Monolith or Stitching target merges
  * into what is published, in Apiary's editor. The problems under the lines are the editor's own,
- * and Save follows them: off for an error, on for a warning. Nothing is sent: a save ends after a
- * moment.
+ * and Save follows them: off for an error, on for a warning. The saved text is the target's in
+ * nectar, and Save sends it there. The states that open on unsaved or broken text draw their own.
  */
 export const BaseSchemaScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'select', options: states, default: 'default' },
+    ...sessionControls,
   }),
-  render: values => <TargetBaseSchema key={values.state} {...values} />,
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <TargetBaseSchema key={`${values.state} ${viewAs} ${reset}`} {...values} />
+    </Session>
+  ),
 });

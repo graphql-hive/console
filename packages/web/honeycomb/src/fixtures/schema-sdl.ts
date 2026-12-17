@@ -95,6 +95,63 @@ export function sdlSchema(
   };
 }
 
+/** A target's schema as the SDL view reads it: the composed SDL, each service's own, and its types. */
+export type SdlSource = {
+  api: string;
+  supergraph?: string;
+  services: readonly { name: string; sdl: string; url?: string }[];
+  /** "version 8f3a2c1, published today 14:02". */
+  version: string;
+  pages: readonly TypePage[];
+};
+
+/** The Schema filter's choices for a schema with these subgraphs. */
+export const sdlOptionsOf = (project: SchemaProject, subgraphs: readonly string[]) =>
+  project === 'monolith'
+    ? []
+    : [
+        { value: apiSchema, label: 'API schema' },
+        ...(project === 'federation' ? [{ value: supergraph, label: 'Supergraph' }] : []),
+        ...subgraphs.map(name => ({ value: name, label: name })),
+      ];
+
+const count = (amount: number, word: string) =>
+  `${formatCount(amount)} ${amount === 1 ? word : `${word}s`}`;
+
+/** The SDL the Schema filter picks, from a target's own schema. */
+export function sdlSchemaOf(
+  schema: string,
+  project: SchemaProject,
+  source: SdlSource,
+  composed = true,
+): SdlSchema {
+  const service = source.services.find(other => other.name === schema);
+  if (!service) {
+    const sdl = (schema === supergraph ? source.supergraph : undefined) ?? source.api;
+    const version = composed
+      ? source.version
+      : source.version.replace(', published', ', the last to compose, published');
+    return {
+      types: source.pages,
+      sdl,
+      status: `${count(sdl.split('\n').length, 'line')} · ${count(source.pages.length, 'type')} · ${version}`,
+    };
+  }
+  const own = source.pages.filter(page => page.subgraphs.includes(schema));
+  const published = source.version.slice(source.version.indexOf('published'));
+  return {
+    types: own,
+    sdl: service.sdl,
+    status: [
+      `${schema} ${project === 'stitching' ? 'service' : 'subgraph'}`,
+      count(service.sdl.split('\n').length, 'line'),
+      count(own.length, 'type'),
+      ...(service.url ? [service.url] : []),
+      published,
+    ].join(' · '),
+  };
+}
+
 const coordinateOf = (page: TypePage, field: TypeField) => `${page.name}.${field.name}`;
 const listed = (page: TypePage) =>
   page.kind === 'union' || page.kind === 'scalar' ? [] : page.fields.filter(field => !field.hidden);

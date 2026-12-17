@@ -23,12 +23,12 @@ import type { AppsFilters } from '../fixtures/apps';
 import { defaultGraph, type CdnGateway } from '../fixtures/cdn';
 import { checkRulesPage } from '../fixtures/check-rules';
 import { toDateText } from '../fixtures/dates';
-import { versionSceneOf, type VersionTab } from '../fixtures/history';
+import type { VersionTab } from '../fixtures/history';
 import { notHereText, toastLabels } from '../fixtures/labels';
 import { sidebars, withCurrent } from '../fixtures/navigation';
 import { sessionControls, useSession, type SessionValues } from '../fixtures/nectar';
-import { proposalSceneOf, proposalScenes, type ProposalTab } from '../fixtures/proposals';
-import { checkSceneOf, type CheckTab } from '../fixtures/schema-checks';
+import type { ProposalTab } from '../fixtures/proposals';
+import type { CheckTab } from '../fixtures/schema-checks';
 import { targetOverview } from '../fixtures/target-overview';
 import { noTracesFilters, type TracesFilters } from '../fixtures/traces';
 import type { Location } from '../fixtures/use-place';
@@ -835,7 +835,8 @@ function HistoryVersionLeaf({ at }: { at: At }): ReactElement {
   return (
     <HistoryVersion
       key={versionId}
-      state={state(at, versionSceneOf(versionId), 'loading', 'couldn’t load')}
+      state={state(at, 'live', 'loading', 'couldn’t load')}
+      versionId={versionId}
       project="federation"
       tab={tab}
       onTabChange={next => go(next === 'changes' ? {} : { tab: next })}
@@ -1284,7 +1285,8 @@ function CheckLeaf({ at }: { at: At }): ReactElement {
   return (
     <Check
       key={checkId}
-      state={state(at, checkSceneOf(checkId), 'loading', 'couldn’t load')}
+      state={state(at, 'failed', 'loading', 'couldn’t load')}
+      checkId={checkId}
       project="federation"
       tab={search.tab}
       onTabChange={tab => go({ tab })}
@@ -1328,7 +1330,8 @@ function ProposalLeaf({ at }: { at: At }): ReactElement {
   return (
     <Proposal
       key={proposalId}
-      state={state(at, proposalSceneOf(proposalId) ?? 'not found', 'loading', 'couldn’t load')}
+      state={state(at, 'ready for review', 'loading', 'couldn’t load')}
+      proposalId={proposalId}
       project="federation"
       tab={tab}
       onTabChange={next => go(next === 'changes' ? {} : { tab: next })}
@@ -1352,8 +1355,7 @@ function NewProposalLeaf({ at }: { at: At }): ReactElement {
       project="federation"
       backLink={link(list)}
       onDiscard={() => void navigate({ to: list })}
-      // The fixtures can't keep a new proposal, so a save lands on the draft they hold.
-      onSaved={() => void navigate({ to: proposalPath(targetId, proposalScenes.draft.id) })}
+      onSaved={id => void navigate({ to: id ? proposalPath(targetId, id) : list })}
     />
   );
 }
@@ -1361,18 +1363,12 @@ function NewProposalLeaf({ at }: { at: At }): ReactElement {
 function EditProposalLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
   const { targetId = '', proposalId = '' } = useParams({ strict: false });
-  const scene = proposalSceneOf(proposalId);
   const path = proposalPath(targetId, proposalId);
-  if (!scene) {
-    return (
-      <Proposal state="not found" project="federation" backLink={link(proposalsPath(targetId))} />
-    );
-  }
   return (
     <EditProposal
       key={proposalId}
       mode="edit"
-      proposal={scene}
+      proposalId={proposalId}
       state={state(at, 'default', 'loading', 'couldn’t load')}
       project="federation"
       backLink={link(path)}

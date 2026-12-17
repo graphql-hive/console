@@ -11,20 +11,23 @@ import { EmptyState } from '../../../../components/layouts/empty-state/empty-sta
 import { PageHead } from '../../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../../components/layouts/page/page';
 import { filterRowLabels } from '../../../../fixtures/labels';
+import { nectar, Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
 import {
   activeStages,
-  proposalAuthorOptions,
-  proposalOlderRows,
-  proposalRows,
   proposals,
   proposalsBlockLabels,
   proposalStageOptions,
   proposalStages,
-  proposalStageStats,
   stageStatus,
 } from '../../../../fixtures/proposals';
+import {
+  proposalsHead,
+  SchemaProposalsDocument,
+  toProposalRows,
+  toStageStats,
+} from '../../../../fixtures/queries/proposals';
 import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
-import { FixtureShell, type FixtureLink } from '../../../fixture-shell';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Schema/Proposals/Proposals';
 
@@ -51,7 +54,26 @@ type Props = {
 const text = proposals;
 const docsLink = { kind: 'external', target: '_blank', rel: 'noreferrer', ...text.docs } as const;
 
+const page = 10;
+
 export function Proposals({ state, project, proposalLink, onPropose }: Props): ReactElement {
+  const place = useScreenPlace('target');
+  // Every proposal at once: the stage counts are of all of them.
+  const everything = toProposalRows(
+    useAnswer(SchemaProposalsDocument, {
+      input: {
+        target: {
+          bySelector: {
+            organizationSlug: place.organization,
+            projectSlug: place.project,
+            targetSlug: place.target,
+          },
+        },
+      },
+      first: 200,
+    }),
+    nectar.now,
+  );
   const [stages, setStages] = useState<string[]>(
     state === 'all stages'
       ? [...proposalStages]
@@ -61,9 +83,16 @@ export function Proposals({ state, project, proposalLink, onPropose }: Props): R
           ? ['canceled']
           : [],
   );
-  const [authors, setAuthors] = useState<string[]>(state === 'nothing matches' ? ['Laura'] : []);
+  const names = [...new Set(everything.map(row => row.author))].sort();
+  // Nothing matches: someone with no canceled proposal, as Figma draws.
+  const [authors, setAuthors] = useState<string[]>(() => {
+    const none = names.find(
+      name => !everything.some(row => row.author === name && row.stage === 'canceled'),
+    );
+    return state === 'nothing matches' && none ? [none] : [];
+  });
   const [menuOpen, setMenuOpen] = useState(false);
-  const [older, setOlder] = useState(false);
+  const [first, setFirst] = useState(page);
   const [retried, setRetried] = useState(false);
 
   const loading = state === 'loading';
@@ -71,12 +100,14 @@ export function Proposals({ state, project, proposalLink, onPropose }: Props): R
   const viewOnly = state === 'view only';
   const propose = () => onPropose?.();
 
-  const active = proposalRows.filter(row => activeStages.includes(row.stage));
-  const all = [...proposalRows, ...(older ? proposalOlderRows : [])];
+  const active = everything.filter(row => activeStages.includes(row.stage));
   // Without a Stage filter the list is the active stages only.
-  const staged = stages.length === 0 ? active : all.filter(row => stages.includes(row.stage));
-  const shown = staged.filter(row => authors.length === 0 || authors.includes(row.author));
+  const staged =
+    stages.length === 0 ? active : everything.filter(row => stages.includes(row.stage));
+  const matching = staged.filter(row => authors.length === 0 || authors.includes(row.author));
   const closed = stages.some(stage => !activeStages.includes(stage as never));
+  const older = !closed || matching.length <= first;
+  const shown = closed ? matching.slice(0, first) : matching;
   const clear = () => {
     setStages([]);
     setAuthors([]);
@@ -97,7 +128,7 @@ export function Proposals({ state, project, proposalLink, onPropose }: Props): R
     <FilterPanel
       kind="items"
       label={text.filters.author}
-      options={proposalAuthorOptions}
+      options={names.map(name => ({ value: name, label: name }))}
       empty={text.filters.empty}
       value={authors}
       onValueChange={setAuthors}
@@ -144,6 +175,7 @@ export function Proposals({ state, project, proposalLink, onPropose }: Props): R
   return (
     <FixtureShell
       scope="target"
+      {...place.shell}
       startOn={{ section: 'Schema', page: 'Proposals' }}
       action={
         failed
@@ -159,7 +191,7 @@ export function Proposals({ state, project, proposalLink, onPropose }: Props): R
       }
     >
       {({ toolbar }) =>
-        state === 'no proposals yet' ? (
+        state === 'no proposals yet' || everything.length === 0 ? (
           <PageWide toolbar={toolbar}>
             <EmptyState
               size="page"
@@ -199,7 +231,7 @@ export function Proposals({ state, project, proposalLink, onPropose }: Props): R
               <>
                 <PageHead
                   titleKind="statement"
-                  title={loading ? text.loadingTitle : text.head.title}
+                  title={loading ? text.loadingTitle : proposalsHead(everything)}
                   lede={text.head.lede}
                   docsLink={docsLink}
                 />
@@ -208,7 +240,7 @@ export function Proposals({ state, project, proposalLink, onPropose }: Props): R
             }
           >
             <Block variant="panel" label={text.byStage} loading={loading} skeleton="stat">
-              <StatGroup items={proposalStageStats} />
+              <StatGroup items={toStageStats(everything)} />
             </Block>
             <ProposalsBlock
               state={loading ? 'loading' : 'list'}
@@ -238,7 +270,7 @@ export function Proposals({ state, project, proposalLink, onPropose }: Props): R
                 filters: chips,
               }}
               showing={showing}
-              onLoadMore={closed && !older ? () => setOlder(true) : undefined}
+              onLoadMore={older ? undefined : () => setFirst(count => count + page)}
               empty={{
                 message: text.nothingMatches.message,
                 action: { label: text.nothingMatches.action, onClick: clear },
@@ -253,15 +285,20 @@ export function Proposals({ state, project, proposalLink, onPropose }: Props): R
 }
 
 /**
- * Figma's Screen / Proposals, on Page / Wide: the stage counts, then the proposals. Without a
- * Stage filter the list is the active stages; the filter adds Implemented and Canceled, and Load
- * more shows the older ones.
+ * Figma's Screen / Proposals, on Page / Wide, with nectar's proposals for the target the shell is
+ * in: the stage counts, then the proposals. Without a Stage filter the list is the active stages;
+ * the filter adds Implemented and Canceled, and Load more shows the older ones.
  */
 export const ProposalsScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'select', options: states, default: 'default' },
     project: { type: 'radio', options: schemaProjects, default: 'federation' },
+    ...sessionControls,
   }),
-  render: values => <Proposals key={`${values.state}-${values.project}`} {...values} />,
+  render: ({ state, project, ...session }) => (
+    <Session {...session}>
+      <Proposals key={`${state}-${project}`} state={state} project={project} />
+    </Session>
+  ),
 });

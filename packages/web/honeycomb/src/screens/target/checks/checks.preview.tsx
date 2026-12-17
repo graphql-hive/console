@@ -11,16 +11,15 @@ import { EmptyState } from '../../../components/layouts/empty-state/empty-state'
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { clearLabel, filterRowLabels } from '../../../fixtures/labels';
+import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
-  checkMonolithRows,
-  checkOlderRows,
-  checkRows,
-  checks,
-  checksBlockLabels,
-  checkSubgraphOptions,
-} from '../../../fixtures/schema-checks';
-import { checkRules, checkRulesNoContracts } from '../../../fixtures/stats';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+  checksHead,
+  SchemaChecksDocument,
+  toCheckRows,
+  toCheckRuleStats,
+} from '../../../fixtures/queries/checks';
+import { checks, checksBlockLabels } from '../../../fixtures/schema-checks';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Checks/Checks';
 
@@ -57,6 +56,7 @@ type Props = {
 const text = checks;
 const docsLink = { kind: 'external', target: '_blank', rel: 'noreferrer', ...text.docs } as const;
 const noFilters: ChecksFilters = { result: 'all', subgraph: 'all', onlyChanges: false };
+const page = 20;
 
 export function Checks({
   state,
@@ -66,34 +66,50 @@ export function Checks({
   checkLink,
   rulesLink,
 }: Props): ReactElement {
-  const monolith = project === 'monolith';
-  const [ownFilters, setOwnFilters] = useState<ChecksFilters>(
-    state === 'filtered'
-      ? { ...noFilters, subgraph: 'users' }
+  const place = useScreenPlace('target');
+  const [first, setFirst] = useState(page);
+  const target = useAnswer(SchemaChecksDocument, {
+    target: {
+      bySelector: {
+        organizationSlug: place.organization,
+        projectSlug: place.project,
+        targetSlug: place.target,
+      },
+    },
+    first,
+  })?.target;
+  // The project control only says what kind of project it is where nectar has no such target.
+  const monolith = target ? target.project.type === 'SINGLE' : project === 'monolith';
+  const all = toCheckRows(target, nectar.now);
+  const subgraphs = target?.schemaCheckServiceNames ?? [];
+  const [ownFilters, setOwnFilters] = useState<ChecksFilters>(() => {
+    // Nothing matches: failed checks of a subgraph that has none, as Figma draws for reviews.
+    const quiet = subgraphs.find(name => !all.some(row => row.failed && row.subgraph === name));
+    return state === 'filtered'
+      ? { ...noFilters, subgraph: all[0]?.subgraph ?? 'all' }
       : state === 'nothing matches'
-        ? // Figma's nothing-matches frame: no check on reviews failed.
-          { ...noFilters, result: 'failed', subgraph: 'reviews' }
-        : noFilters,
-  );
+        ? { ...noFilters, result: 'failed', subgraph: quiet ?? 'all', onlyChanges: !quiet }
+        : noFilters;
+  });
   const filters = onFiltersChange ? (givenFilters ?? noFilters) : ownFilters;
   const setFilters = (next: Partial<ChecksFilters>) =>
     (onFiltersChange ?? setOwnFilters)({ ...filters, ...next });
   const [menuOpen, setMenuOpen] = useState(false);
   const [chipOpen, setChipOpen] = useState(false);
-  const [older, setOlder] = useState(false);
   const [retried, setRetried] = useState(false);
   const [copied, markCopied] = useCopied(1500);
 
   const loading = state === 'loading';
-  const failed = state === 'couldn’t load' && !retried;
+  const missing = target === null;
+  const failed = (state === 'couldn’t load' && !retried) || missing;
   const kind = monolith ? 'monolith' : 'federation';
+  const more = target?.schemaChecks.pageInfo.hasNextPage === true;
 
-  const all = monolith ? checkMonolithRows : [...checkRows, ...(older ? checkOlderRows : [])];
   const { result, subgraph, onlyChanges } = filters;
   const filtered = result !== 'all' || subgraph !== 'all' || onlyChanges;
   const shown = all.filter(
     row =>
-      (result === 'all' || row.result.label === 'Failed') &&
+      (result === 'all' || row.failed) &&
       (subgraph === 'all' || row.subgraph === subgraph) &&
       (!onlyChanges || row.changed),
   );
@@ -109,7 +125,7 @@ export function Checks({
             ),
             lede: text.heads.list.lede,
           }
-        : text.heads[monolith ? 'monolith' : 'list'];
+        : { title: checksHead(all), lede: text.heads.list.lede };
 
   const rules = (
     <Block
@@ -119,7 +135,7 @@ export function Checks({
       loading={loading}
       skeleton="stat"
     >
-      <StatGroup items={monolith ? checkRulesNoContracts : checkRules.populated!} />
+      <StatGroup items={toCheckRuleStats(target)} />
     </Block>
   );
 
@@ -127,7 +143,10 @@ export function Checks({
     <FilterPanel
       kind="single"
       label={text.filters.subgraph}
-      options={checkSubgraphOptions}
+      options={[
+        { value: 'all', label: 'All subgraphs' },
+        ...subgraphs.map(name => ({ value: name, label: name })),
+      ]}
       search={{
         label: text.filters.search,
         placeholder: text.filters.search,
@@ -156,12 +175,15 @@ export function Checks({
           },
         ];
 
-  const command = text.empty.command[kind];
+  const command = text.empty.commandFor(
+    kind,
+    `${place.organization}/${place.project}/${place.target}`,
+  );
 
   return (
-    <FixtureShell scope="target" startOn={{ section: 'Checks', page: 'Checks' }}>
+    <FixtureShell scope="target" {...place.shell} startOn={{ section: 'Checks', page: 'Checks' }}>
       {({ toolbar }) =>
-        state === 'no checks yet' ? (
+        state === 'no checks yet' || (target != null && all.length === 0) ? (
           <PageWide toolbar={toolbar}>
             <EmptyState
               size="page"
@@ -246,11 +268,11 @@ export function Checks({
               showing={
                 filtered
                   ? undefined
-                  : monolith || older
-                    ? text.showing.all(shown.length)
-                    : text.showing.latest(shown.length)
+                  : more
+                    ? text.showing.latest(shown.length)
+                    : text.showing.all(shown.length)
               }
-              onLoadMore={filtered || monolith || older ? undefined : () => setOlder(true)}
+              onLoadMore={filtered || !more ? undefined : () => setFirst(count => count + page)}
               empty={{
                 message: text.nothingMatches.message,
                 action: {
@@ -269,15 +291,21 @@ export function Checks({
 }
 
 /**
- * Figma's Screen / Checks, on Page / Wide: the rules every check is judged by in a tray, then the
- * latest checks. The Subgraph filter, Only with changes and All or Failed narrow the list, Load
- * more adds the older checks, and a Monolith target has no Subgraph filter or column.
+ * Figma's Screen / Checks, on Page / Wide, with nectar's checks of the target the shell is in: the
+ * rules every check is judged by in a tray, then the latest checks. The Subgraph filter, Only
+ * with changes and All or Failed narrow the list, Load more asks for older checks, and a Monolith
+ * target has no Subgraph filter or column.
  */
 export const ChecksScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'select', options: states, default: 'default' },
     project: { type: 'radio', options: projects, default: 'federation' },
+    ...sessionControls,
   }),
-  render: values => <Checks key={`${values.state}-${values.project}`} {...values} />,
+  render: ({ state, project, ...session }) => (
+    <Session {...session}>
+      <Checks key={`${state}-${project}`} state={state} project={project} />
+    </Session>
+  ),
 });

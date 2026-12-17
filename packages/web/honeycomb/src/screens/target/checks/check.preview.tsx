@@ -22,6 +22,13 @@ import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { CheckGraphMenu } from '../../../components/navigation/check-graph-menu/check-graph-menu';
 import { checkGraphMenuLabels, toastLabels } from '../../../fixtures/labels';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { checkIdFor, toLiveCheck } from '../../../fixtures/queries/check-scene';
+import {
+  ApproveFailedSchemaCheckDocument,
+  SchemaCheckDocument,
+  SchemaChecksDocument,
+} from '../../../fixtures/queries/checks';
 import {
   check,
   checkMonolithScene,
@@ -36,7 +43,7 @@ import {
   type CheckSceneName,
   type CheckTab,
 } from '../../../fixtures/schema-checks';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Checks/Check';
 
@@ -50,6 +57,8 @@ const approves = ['closed', 'open'] as const;
 type Props = {
   state: (typeof states)[number];
   project: (typeof projects)[number];
+  /** The check to show, as a router has it in the address. Without it, the newest in `state`. */
+  checkId?: string;
   /** The tab that shows. With `onTabChange` the host holds it, as a router does in the address. */
   tab?: CheckTab;
   onTabChange?: (tab: CheckTab) => void;
@@ -110,6 +119,7 @@ const approvedScene = (scene: CheckScene, { comment }: Approved): CheckScene => 
 export function Check({
   state,
   project,
+  checkId,
   tab: givenTab,
   onTabChange,
   graph: givenGraph,
@@ -121,13 +131,37 @@ export function Check({
   deploymentLink,
 }: Props): ReactElement {
   const toasts = useToast();
-  const monolith = project === 'monolith';
+  const place = useScreenPlace('target');
+  const reference = {
+    bySelector: {
+      organizationSlug: place.organization,
+      projectSlug: place.project,
+      targetSlug: place.target,
+    },
+  };
+  const listed = useAnswer(SchemaChecksDocument, { target: reference, first: 50 })?.target;
+  // An approved check stays the one on the page, though it is no longer the newest that failed.
+  const [held, setHeld] = useState<{ for: string; id: string }>();
+  const wanted = state === 'can’t approve' ? 'failed' : state;
+  // The monolith control asks for Figma's Monolith frame where the place is a federation.
+  const drawnMonolith = project === 'monolith' && listed?.project.type !== 'SINGLE';
+  const id =
+    checkId ??
+    (held?.for === listed?.id ? held?.id : undefined) ??
+    (drawnMonolith ? undefined : checkIdFor(listed, wanted));
+  const live = toLiveCheck(
+    useAnswer(SchemaCheckDocument, { target: reference, id: id ?? '' })?.target,
+    nectar.now,
+  );
+  const monolith = live ? live.monolith : project === 'monolith';
   const named = sceneNames.includes(state as CheckSceneName)
     ? checkScenes[state as CheckSceneName]
     : checkScenes.failed;
   const [approved, setApproved] = useState<Approved>();
-  const base: CheckScene = monolith ? checkMonolithScene : named;
-  const shown = approved ? approvedScene(base, approved) : base;
+  // A scene nectar has no check for at this place stays Figma's frame.
+  const base: CheckScene = live ? live.scene : monolith ? checkMonolithScene : named;
+  const shown = approved && !live ? approvedScene(base, approved) : base;
+  const missing = checkId !== undefined && !live;
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
@@ -153,8 +187,27 @@ export function Check({
   const [comment, setComment] = useState('');
   const [busy, setBusy] = useState(false);
   const submit = () => {
+    if (live && listed) {
+      setHeld({ for: listed.id, id: live.checkId });
+      const refused = send(ApproveFailedSchemaCheckDocument, {
+        input: {
+          organizationSlug: place.organization,
+          projectSlug: place.project,
+          targetSlug: place.target,
+          schemaCheckId: live.checkId,
+          comment: comment.trim() || undefined,
+        },
+      });
+      setFormOpen(false);
+      toasts.add(
+        refused
+          ? { tone: 'danger', title: refused }
+          : { tone: 'success', title: shown.approve?.done },
+      );
+      return;
+    }
     setBusy(true);
-    // Nothing is sent: the check reads approved after a moment.
+    // A drawn scene sends nothing: the check reads approved after a moment.
     window.setTimeout(() => {
       setBusy(false);
       setFormOpen(false);
@@ -190,10 +243,13 @@ export function Check({
     );
 
   const name = monolith ? 'schema' : shown.subgraph;
-  const sdl =
-    tab === 'supergraph' ? checkSdl.supergraph : tab === 'api' ? checkSdl.api : checkSdl.subgraph;
+  const sdls = live?.sdl ?? checkSdl;
+  const compared = live ? live.compared : '8f3a2c1';
+  const sdl = tab === 'supergraph' ? sdls.supergraph : tab === 'api' ? sdls.api : sdls.subgraph;
   const file = tab === 'supergraph' ? 'supergraph' : tab === 'api' ? 'schema' : name;
-  const messages = checkPolicyMessages(shown, (monolith ? checkSdl.api : checkSdl.subgraph).after);
+  // Policy is checked on what was sent: the subgraph, or a Monolith's one schema.
+  const checked = (monolith && !live ? sdls.api : sdls.subgraph).after;
+  const messages = live ? live.messages : checkPolicyMessages(shown, checked);
 
   const body =
     tab === 'changes' ? (
@@ -241,7 +297,7 @@ export function Check({
       <BlockMessage kind="unavailable">{text.notComposed}</BlockMessage>
     ) : tab === 'policy' ? (
       <SchemaDiff
-        after={(monolith ? checkSdl.api : checkSdl.subgraph).after}
+        after={checked}
         view="full"
         onViewChange={setView}
         title={`${name}@${shown.id}`}
@@ -258,9 +314,9 @@ export function Check({
         view={view}
         onViewChange={setView}
         title={
-          !shown.changed || view === 'full'
+          !shown.changed || view === 'full' || !compared
             ? `${file}@${shown.id}`
-            : `${file}@8f3a2c1 → ${file}@${shown.id}`
+            : `${file}@${compared} → ${file}@${shown.id}`
         }
         summary={view === 'full' && shown.changed ? undefined : text.diff.summary}
         download={{ label: text.diff.download, onClick: () => {} }}
@@ -316,9 +372,9 @@ export function Check({
   const back = { children: text.back, href: '#', ...backLink };
   const startOn = { section: 'Checks', page: 'Checks' };
 
-  if (state === 'not found') {
+  if (state === 'not found' || missing) {
     return (
-      <FixtureShell scope="target" startOn={startOn}>
+      <FixtureShell {...place.shell} scope="target" startOn={startOn}>
         {({ toolbar }) => (
           <PageWide
             toolbar={toolbar}
@@ -344,12 +400,13 @@ export function Check({
 
   return (
     <FixtureShell
+      {...place.shell}
       scope="target"
       startOn={startOn}
       action={
         !approvable
           ? undefined
-          : state === 'can’t approve'
+          : state === 'can’t approve' || (live && !live.canApprove)
             ? {
                 label: text.approve,
                 disabled: true,
@@ -456,9 +513,10 @@ export function TargetCheck(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Check, on Page / Wide: what a check found, with what it is in the aside. The
- * tabs move to the subgraph, API schema, supergraph and policy views, the graph picker moves to a
- * contract's graph, and Approve takes an optional comment and turns the check into an approved one.
+ * Figma's Screen / Check, on Page / Wide, with a check of nectar's for the target the shell is in:
+ * the newest one in the state the `state` control names, or Figma's frame where there is none.
+ * The tabs move to the subgraph, API schema, supergraph and policy views, the graph picker moves
+ * to a contract's graph, and Approve takes an optional comment and sends the approval.
  */
 export const CheckScreen = createPreview({
   layout: 'fullscreen',
@@ -468,6 +526,11 @@ export const CheckScreen = createPreview({
     tab: { type: 'radio', options: tabs, default: 'changes' },
     graph: { type: 'select', options: graphs, default: 'default' },
     approve: { type: 'radio', options: approves, default: 'closed' },
+    ...sessionControls,
   }),
-  render: values => <TargetCheck key={Object.values(values).join('-')} {...values} />,
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <TargetCheck key={Object.values(values).join('-')} {...values} />
+    </Session>
+  ),
 });

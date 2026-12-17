@@ -23,7 +23,21 @@ import {
   dangerousChangeTypes,
 } from '../../../fixtures/check-rules';
 import { toastLabels } from '../../../fixtures/labels';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import {
+  CheckRulesDocument,
+  toFailingTypes,
+  toListedKinds,
+  toRuleInput,
+  toRuleOptions,
+  toRuleValue,
+  UpdateBreakingChangeRuleDocument,
+  UpdateDangerousChangeRuleDocument,
+  UpdateFailingDangerousChangesDocument,
+  UpdateSelfApprovalDocument,
+} from '../../../fixtures/queries/check-rules';
+import { lastWeek } from '../../../fixtures/queries/format';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Checks/Rules';
 
@@ -47,7 +61,6 @@ type Props = {
 };
 
 const text = checkRulesPage;
-type Saving = 'saved' | 'saving';
 
 const whole = (value: string) => /^\d+$/.test(value.trim());
 
@@ -69,37 +82,70 @@ function errorsOf(value: BreakingChangeRuleValue) {
 
 export function CheckRules({ state, project, linkTo, onOpenReport }: Props): ReactElement {
   const toasts = useToast();
-  const monolith = project === 'monolith';
+  const place = useScreenPlace('target');
+  const reference = {
+    bySelector: {
+      organizationSlug: place.organization,
+      projectSlug: place.project,
+      targetSlug: place.target,
+    },
+  };
+  const target = useAnswer(CheckRulesDocument, {
+    target: reference,
+    week: lastWeek(nectar.now),
+  })?.target;
+  // The project control only says what kind of project it is where nectar has no such target.
+  const monolith = target ? target.project.type === 'SINGLE' : project === 'monolith';
   const pinned = state === 'dangerous changes on';
-  const readOnly = state === 'view only';
+  const readOnly = state === 'view only' || target?.viewerCanModifySettings === false;
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
-  const failed = state === 'couldn’t load' && !retried;
+  const failed = (state === 'couldn’t load' && !retried) || target === null;
 
-  const [conditional, setConditional] = useState(true);
-  const [savedRule, setSavedRule] = useState(checkRulesValue);
-  const [rule, setRule] = useState(checkRulesValue);
-  const [ruleSaving, setRuleSaving] = useState<Saving>('saved');
+  // What nectar holds, or the drawn rule where it has no such target.
+  const asked = target ? toRuleValue(target) : checkRulesValue;
+  const options = target
+    ? toRuleOptions(target)
+    : {
+        targets: checkRulesTargets,
+        clients: checkRulesClients,
+        deployments: checkRulesDeployments,
+      };
+  const conditional = target?.conditionalBreakingChangeConfiguration.isEnabled ?? true;
+  const [rule, setRule] = useState(asked);
   const [tried, setTried] = useState(false);
 
-  const [dangerous, setDangerous] = useState(pinned);
+  // The dangerous changes frame turns the rule on with Figma's three kinds, one not saved yet.
+  const dangerous = pinned || target?.failDiffOnDangerousChange === true;
   type Kinds = { all: boolean; selected: readonly string[] };
-  const [savedKinds, setSavedKinds] = useState<Kinds>({
-    all: false,
-    selected: dangerousChangeSelected,
-  });
-  // Figma's frame: FIELD_ARGUMENT_ADDED was just ticked and not saved yet.
-  const [kinds, setKinds] = useState<Kinds>({
-    all: false,
-    selected: pinned ? dangerousChangeSelected : dangerousChangeSelected.slice(1),
-  });
-  const [kindsSaving, setKindsSaving] = useState<Saving>('saved');
-  const [selfApproval, setSelfApproval] = useState(false);
+  const savedKinds: Kinds = pinned
+    ? { all: false, selected: dangerousChangeSelected.slice(1) }
+    : target
+      ? {
+          all: target.failAllDangerousChanges,
+          selected: toListedKinds(target.failDangerousChangeTypes),
+        }
+      : { all: false, selected: dangerousChangeSelected };
+  const [kinds, setKinds] = useState<Kinds>(
+    pinned ? { all: false, selected: dangerousChangeSelected } : savedKinds,
+  );
+  const selfApproval = target?.allowSchemaCheckSelfApproval ?? false;
 
-  const flip = (name: string, set: (on: boolean) => void) => (on: boolean) => {
-    set(on);
-    toasts.add({ tone: 'success', title: on ? text.toasts.on(name) : text.toasts.off(name) });
-  };
+  // The page starts over from nectar's answer when the shell moves to another target.
+  const [heldFor, setHeldFor] = useState(target?.id);
+  if (heldFor !== target?.id) {
+    setHeldFor(target?.id);
+    setRule(asked);
+    setKinds(savedKinds);
+    setTried(false);
+  }
+  const savedRule = asked;
+
+  // Says what happened: the title when it went through, or why nectar refused it.
+  const told = (title: string, refused?: string) =>
+    toasts.add(refused ? { tone: 'danger', title: refused } : { tone: 'success', title });
+  const flip = (name: string, change: (on: boolean) => string | undefined) => (on: boolean) =>
+    told(on ? text.toasts.on(name) : text.toasts.off(name), change(on));
 
   const errors = errorsOf(rule);
   const invalid = Object.values(errors).some(Boolean);
@@ -107,16 +153,8 @@ export function CheckRules({ state, project, linkTo, onOpenReport }: Props): Rea
   const kindsDirty =
     kinds.all !== savedKinds.all ||
     [...kinds.selected].sort().join() !== [...savedKinds.selected].sort().join();
-  const status = (dirty: boolean, saving: Saving, wrong = false) =>
-    saving === 'saving'
-      ? text.status.saving
-      : wrong
-        ? text.status.invalid
-        : dirty
-          ? text.status.unsaved
-          : text.status.saved;
-  // Nothing is sent: the fields read saved after a moment.
-  const later = (done: () => void) => window.setTimeout(done, 700);
+  const status = (dirty: boolean, wrong = false) =>
+    wrong ? text.status.invalid : dirty ? text.status.unsaved : text.status.saved;
 
   const link = (label: string) => ({ children: label, href: '#', ...linkTo?.(label) });
   const elsewhere = [
@@ -129,7 +167,7 @@ export function CheckRules({ state, project, linkTo, onOpenReport }: Props): Rea
   ];
 
   return (
-    <FixtureShell scope="target" startOn={{ section: 'Checks', page: 'Rules' }}>
+    <FixtureShell scope="target" {...place.shell} startOn={{ section: 'Checks', page: 'Rules' }}>
       {({ toolbar }) => (
         <PageArticle
           toolbar={toolbar}
@@ -192,29 +230,39 @@ export function CheckRules({ state, project, linkTo, onOpenReport }: Props): Rea
               <BreakingChangeRule
                 loading={loading}
                 enabled={conditional}
-                onEnabledChange={flip(text.breaking.enabled, setConditional)}
+                onEnabledChange={flip(text.breaking.enabled, on =>
+                  send(UpdateBreakingChangeRuleDocument, {
+                    input: {
+                      target: reference,
+                      conditionalBreakingChangeConfiguration: { isEnabled: on },
+                    },
+                  }),
+                )}
                 value={rule}
                 onValueChange={setRule}
-                targets={checkRulesTargets}
-                clients={checkRulesClients}
-                deployments={checkRulesDeployments}
+                targets={options.targets}
+                clients={options.clients}
+                deployments={options.deployments}
                 errors={tried || ruleDirty ? errors : undefined}
                 readOnly={readOnly}
                 save={{
                   label: text.save,
-                  disabled: !ruleDirty || ruleSaving === 'saving',
-                  status: status(ruleDirty, ruleSaving, ruleDirty && invalid),
+                  disabled: !ruleDirty,
+                  status: status(ruleDirty, ruleDirty && invalid),
                   onClick: () => {
                     setTried(true);
-                    if (invalid) {
+                    if (invalid || !target) {
                       return;
                     }
-                    setRuleSaving('saving');
-                    later(() => {
-                      setSavedRule(rule);
-                      setRuleSaving('saved');
-                      toasts.add({ tone: 'success', title: text.toasts.saved });
-                    });
+                    told(
+                      text.toasts.saved,
+                      send(UpdateBreakingChangeRuleDocument, {
+                        input: {
+                          target: reference,
+                          conditionalBreakingChangeConfiguration: toRuleInput(target, rule),
+                        },
+                      }),
+                    );
                   },
                 }}
                 labels={text.breaking}
@@ -222,7 +270,11 @@ export function CheckRules({ state, project, linkTo, onOpenReport }: Props): Rea
               <DangerousChangeRule
                 loading={loading}
                 enabled={dangerous}
-                onEnabledChange={flip(text.dangerous.enabled, setDangerous)}
+                onEnabledChange={flip(text.dangerous.enabled, on =>
+                  send(UpdateDangerousChangeRuleDocument, {
+                    input: { target: reference, failDiffOnDangerousChange: on },
+                  }),
+                )}
                 failAll={kinds.all}
                 onFailAllChange={all => setKinds({ ...kinds, all })}
                 types={dangerousChangeTypes}
@@ -232,16 +284,19 @@ export function CheckRules({ state, project, linkTo, onOpenReport }: Props): Rea
                 readOnly={readOnly}
                 save={{
                   label: text.save,
-                  disabled: !kindsDirty || kindsSaving === 'saving',
-                  status: status(kindsDirty, kindsSaving),
-                  onClick: () => {
-                    setKindsSaving('saving');
-                    later(() => {
-                      setSavedKinds(kinds);
-                      setKindsSaving('saved');
-                      toasts.add({ tone: 'success', title: text.toasts.saved });
-                    });
-                  },
+                  disabled: !kindsDirty,
+                  status: status(kindsDirty),
+                  onClick: () =>
+                    told(
+                      text.toasts.saved,
+                      send(UpdateFailingDangerousChangesDocument, {
+                        input: {
+                          target: reference,
+                          all: kinds.all,
+                          failingTypes: toFailingTypes(kinds.selected),
+                        },
+                      }),
+                    ),
                 }}
                 labels={text.dangerous}
               />
@@ -250,7 +305,11 @@ export function CheckRules({ state, project, linkTo, onOpenReport }: Props): Rea
                   title={text.approval.enabled}
                   description={text.approval.enabledHelp}
                   checked={selfApproval}
-                  onCheckedChange={flip(text.approval.enabled, setSelfApproval)}
+                  onCheckedChange={flip(text.approval.enabled, on =>
+                    send(UpdateSelfApprovalDocument, {
+                      input: { target: reference, allowSchemaCheckSelfApproval: on },
+                    }),
+                  )}
                   disabled={readOnly}
                 />
               </Block>
@@ -272,16 +331,22 @@ export function TargetCheckRules(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Check rules, on Page / Article: everything that decides a check. The three
- * switches take effect at once, the fields under Breaking changes and Dangerous changes are saved
- * with their block's Save, and composition, policy and contracts link to where they are set. A
- * Monolith has no composition or contracts, and lists the base schema.
+ * Figma's Screen / Check rules, on Page / Article, with the rules nectar holds for the target the
+ * shell is in: everything that decides a check. The three switches are sent at once, the fields
+ * under Breaking changes and Dangerous changes are sent with their block's Save, and composition,
+ * policy and contracts link to where they are set. A Monolith has no composition or contracts,
+ * and lists the base schema.
  */
 export const CheckRulesScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'select', options: states, default: 'default' },
     project: { type: 'radio', options: projects, default: 'federation' },
+    ...sessionControls,
   }),
-  render: values => <TargetCheckRules key={`${values.state}-${values.project}`} {...values} />,
+  render: ({ state, project, ...session }) => (
+    <Session {...session}>
+      <TargetCheckRules key={`${state}-${project}`} state={state} project={project} />
+    </Session>
+  ),
 });

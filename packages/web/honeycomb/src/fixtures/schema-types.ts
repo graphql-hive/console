@@ -106,6 +106,32 @@ const verdicts = {
   },
 } satisfies Record<string, TypeField['verdict']>;
 
+const clientWord = (count: number) => (count === 1 ? '1 client' : `${count} clients`);
+
+/** What removing a deprecated field would do, from who asked for it in a date range. */
+export const typeVerdict = (
+  requests: number,
+  clients: readonly string[],
+  range: string,
+): NonNullable<TypeField['verdict']> =>
+  requests > 0
+    ? {
+        tone: 'danger',
+        label: 'still called',
+        tip: {
+          title: 'Still called',
+          body: `${formatCount(requests)} requests from ${clientWord(clients.length)} in ${range}. Removing it would break ${clients.join(', ') || 'whoever sent them'}.`,
+        },
+      }
+    : {
+        tone: 'success',
+        label: 'safe to remove',
+        tip: {
+          title: 'Safe to remove',
+          body: `No requests in ${range}. A schema check would pass, and no client Hive has seen would break.`,
+        },
+      };
+
 const user: TypePage = {
   name: 'User',
   kind: 'object',
@@ -493,7 +519,7 @@ const invented: Record<string, string[]> = {
   UpdateMeInput: ['displayName: String', 'email: String', 'avatarUrl: String'],
 };
 
-const overlines: Record<SchemaKind, string> = {
+export const typeOverlines: Record<SchemaKind, string> = {
   root: 'Root type · Defined in',
   object: 'Object type · Defined in',
   interface: 'Interface · Defined in',
@@ -574,7 +600,7 @@ function invent(type: SchemaType): TypePage {
     name: type.name,
     kind: type.kind,
     keyword,
-    overline: overlines[type.kind],
+    overline: typeOverlines[type.kind],
     subgraphs: type.subgraphs,
     title,
     titleRuleOff: title,

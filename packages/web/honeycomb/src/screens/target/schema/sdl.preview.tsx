@@ -7,6 +7,11 @@ import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { rangeLabel } from '../../../fixtures/dates';
 import { toastLabels } from '../../../fixtures/labels';
+import { Session, sessionControls, useAnswer, type SessionValues } from '../../../fixtures/nectar';
+import {
+  SchemaCoordinateDocument,
+  toCoordinateUsage,
+} from '../../../fixtures/queries/schema-explorer';
 import { runResults, type RunResult } from '../../../fixtures/run-sheet';
 import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
 import {
@@ -15,8 +20,9 @@ import {
   sdlField,
   sdlFields,
   sdlHoverCard,
+  sdlOptionsOf,
   sdlSchema,
-  sdlSchemaOptions,
+  sdlSchemaOf,
   sdlTags,
   sdlText,
   sdlUsage,
@@ -29,7 +35,12 @@ import {
   type TypePage,
 } from '../../../fixtures/schema-types';
 import type { FixtureLink } from '../../fixture-shell';
-import { fieldPasses, SchemaFrame, type SchemaFrameState } from './schema-frame';
+import {
+  fieldPasses,
+  SchemaFrame,
+  useSchemaSubgraphs,
+  type SchemaFrameState,
+} from './schema-frame';
 import { useSchemaRun } from './schema-run';
 
 export const nav: NavPath = 'Screens/Target/Schema/SDL';
@@ -94,9 +105,22 @@ function Content({
   const [retried, setRetried] = useState(false);
   const runs = useSchemaRun(run);
   const composed = state !== 'latest publish did not compose';
+  const source = frame.schema;
+  // The large schema is invented to try the scrolling; every other SDL is the target's own.
   const shown = useMemo(
-    () => sdlSchema(schema, project, composed, large),
-    [schema, project, composed, large],
+    () =>
+      large
+        ? sdlSchema(schema, project, composed, large)
+        : sdlSchemaOf(
+            schema,
+            project,
+            { ...source.sdl, pages: Object.values(source.pages) },
+            composed,
+          ),
+    [schema, project, composed, large, source],
+  );
+  const real = toCoordinateUsage(
+    useAnswer(SchemaCoordinateDocument, { ...frame.asked, coordinate: selected ?? 'Query' }),
   );
   const own = schema !== apiSchema && schema !== supergraph;
   const annotations = useMemo(() => sdlAnnotations(shown.types), [shown]);
@@ -119,9 +143,12 @@ function Content({
   const picked = sdlField(shown.types, selected);
 
   const fieldTray = (page: TypePage, field: TypeField, coordinate: string) => {
-    const { rows, tryable, ...usage } = sdlUsage(page, field, project);
+    const { rows: drawn, tryable, ...usage } = sdlUsage(page, field, project);
+    // Who asked for the field is nectar's answer; the chart keeps the page's shape.
+    const rows = drawn && real ? real.operations : drawn;
     return {
       ...usage,
+      clients: usage.clients && real ? { items: real.clients } : usage.clients,
       action: tryable
         ? { label: typePageText.tryField, onClick: () => runs.tryField(coordinate) }
         : undefined,
@@ -130,7 +157,7 @@ function Content({
     };
   };
 
-  if (state === 'couldn’t load' && !retried) {
+  if ((state === 'couldn’t load' && !retried) || source.absent) {
     return (
       <SchemaSdl
         sdl=""
@@ -145,7 +172,7 @@ function Content({
     );
   }
   // Nothing composed, but each subgraph's own SDL is still there to read.
-  if (state === 'no composed schema yet' && !own) {
+  if ((state === 'no composed schema yet' || source.unpublished) && !own) {
     return (
       <SchemaSdl
         sdl=""
@@ -214,7 +241,7 @@ function Content({
 
 export function Sdl({ schema: start, onViewPick, ...content }: Props): ReactElement {
   const { project, state } = content;
-  const options = sdlSchemaOptions(project);
+  const options = sdlOptionsOf(project, useSchemaSubgraphs());
   const [picked, setPicked] = useState(start ?? apiSchema);
   const schema = options.some(option => option.value === picked) ? picked : apiSchema;
   const own = schema !== apiSchema && schema !== supergraph;
@@ -291,7 +318,7 @@ export function SchemaSdlView({ schema, selected: start, size, ...values }: Valu
  * requests beside every field and the selected field's usage in the tray. Select a line to fill the
  * tray, and hover a field for its card. The viewer is as tall as the schema and scrolls with the
  * page; the tray stays at the top and scrolls inside itself when it is taller than the window. `schema` is the Schema filter the page opens with: a
- * subgraph shows its own SDL, and the supergraph is invented. A filter from the Filter menu dims
+ * subgraph shows its own SDL, all from nectar's storefront schema. A filter from the Filter menu dims
  * the lines it would hide. `project` is the kind of project: Monolith has no Schema filter, and
  * Stitching has services and no supergraph. Loading isn't drawn: it is the viewer's own. `size`
  * set to large makes the composed schema a few thousand lines, invented, to try the scrolling.
@@ -309,11 +336,14 @@ export const SchemaSdlScreen = createPreview({
     selected: { type: 'radio', options: ['none', 'field'], default: 'field' },
     run: { type: 'radio', options: runResults, default: 'data' },
     size: { type: 'radio', options: ['drawn', 'large'], default: 'drawn' },
+    ...sessionControls,
   }),
-  render: values => (
-    <SchemaSdlView
-      key={`${values.state} ${values.project} ${values.schema} ${values.selected} ${values.size}`}
-      {...values}
-    />
+  render: ({ viewAs, reset, ...values }: Values & SessionValues) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <SchemaSdlView
+        key={`${values.state} ${values.project} ${values.schema} ${values.selected} ${values.size}`}
+        {...values}
+      />
+    </Session>
   ),
 });

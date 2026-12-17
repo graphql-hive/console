@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react';
+import { useMemo, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Banner, ToastProvider, useCopied, useToast } from '@graphql-hive/honeycomb-primitives';
 import { BlockSkeleton } from '../../../../components/blocks/block/block-skeleton';
@@ -17,15 +17,15 @@ import {
   cdnDocs,
   cdnExample,
   cdnGateways,
-  cdnGraphs,
-  cdnUrl,
   defaultGraph,
   manifestExample,
   type CdnGateway,
 } from '../../../../fixtures/cdn';
 import { toastLabels } from '../../../../fixtures/labels';
+import { Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
+import { TargetCdnDocument, toCdnPlace } from '../../../../fixtures/queries/cdn';
 import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
-import { FixtureShell, type FixtureLink } from '../../../fixture-shell';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Schema/CDN';
 
@@ -36,7 +36,8 @@ const states = [
   'loading',
   'couldn’t load',
 ] as const;
-const graphs = [defaultGraph, ...cdnGraphs] as const;
+// The contracts nectar's storefront has.
+const graphs = [defaultGraph, 'public-api', 'partner-api'] as const;
 const gateways = cdnGateways.map(gateway => gateway.value);
 const examples = ['closed', 'open'] as const;
 
@@ -75,9 +76,17 @@ export function Cdn({
   const toasts = useToast();
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
-  const failed = state === 'couldn’t load' && !retried;
+  const { organization, project: placedProject, target, shell } = useScreenPlace('target');
+  const answer = useAnswer(TargetCdnDocument, {
+    organizationSlug: organization,
+    projectSlug: placedProject,
+    targetSlug: target,
+  });
+  const place = useMemo(() => toCdnPlace(answer), [answer]);
+  const failed = (state === 'couldn’t load' && !retried) || place.absent;
+  const nothingYet = state === 'nothing published yet' || place.nothingYet;
   const federation = project === 'federation';
-  const contracts = federation && state !== 'no contracts' ? cdnGraphs : [];
+  const contracts = federation && state !== 'no contracts' ? place.contracts : [];
 
   const [ownGraph, setOwnGraph] = useState(givenGraph ?? defaultGraph);
   const asked = (onGraphChange ? givenGraph : ownGraph) ?? defaultGraph;
@@ -89,7 +98,8 @@ export function Cdn({
   const [exampleOpen, setExampleOpen] = useState(example === 'open');
   const [copied, markCopied] = useCopied<string>(1500);
 
-  const url = cdnUrl(graph);
+  const url = place.urlOf(graph);
+  const mirror = place.urlOf(defaultGraph).replace('//cdn.', '//cdn-mirror.');
   const copy = (name: string, value: string) => ({
     label: copied === name ? text.copied : text.copy,
     onClick: () => {
@@ -110,7 +120,7 @@ export function Cdn({
   const showExample = exampleOpen && !onContract && artifacts.some(artifact => artifact.example);
 
   return (
-    <FixtureShell scope="target" startOn={{ section: 'Schema', page: 'CDN' }}>
+    <FixtureShell scope="target" startOn={{ section: 'Schema', page: 'CDN' }} {...shell}>
       {({ toolbar }) => (
         <PageWide
           toolbar={toolbar}
@@ -132,9 +142,7 @@ export function Cdn({
                   {text.failed}
                 </Banner>
               ) : null}
-              {state === 'nothing published yet' ? (
-                <Banner tone="info">{text.nothingYet}</Banner>
-              ) : null}
+              {nothingYet && !failed ? <Banner tone="info">{text.nothingYet}</Banner> : null}
             </>
           }
           bar={
@@ -167,7 +175,7 @@ export function Cdn({
           aside={
             failed ? undefined : (
               <>
-                {loading || state === 'nothing published yet' ? null : (
+                {loading || nothingYet ? null : (
                   <CdnNote
                     title={text.serving.title}
                     link={{ label: text.serving.link, href: '#', ...versionLink }}
@@ -183,8 +191,8 @@ export function Cdn({
                 </CdnNote>
                 <CdnNote
                   title={text.mirror.title}
-                  code={text.mirror.url}
-                  copy={{ label: text.copy, onClick: copyUrl(text.mirror.url) }}
+                  code={mirror}
+                  copy={{ label: text.copy, onClick: copyUrl(mirror) }}
                 >
                   {text.mirror.text}
                 </CdnNote>
@@ -261,7 +269,7 @@ export function TargetCdn(props: Props): ReactElement {
 /**
  * Figma's Screen / CDN, on Page / Wide: how to point a gateway at a graph on the CDN, and every
  * file the graph has there. A contract's graph has its own URL and fewer files; a Monolith or
- * Stitching target has files only.
+ * Stitching target has files only. The addresses and the contracts are the target's in nectar.
  */
 export const CdnScreen = createPreview({
   layout: 'fullscreen',
@@ -271,6 +279,11 @@ export const CdnScreen = createPreview({
     graph: { type: 'select', options: graphs, default: defaultGraph },
     gateway: { type: 'select', options: gateways, default: 'hive-gateway' },
     example: { type: 'radio', options: examples, default: 'closed' },
+    ...sessionControls,
   }),
-  render: values => <TargetCdn key={Object.values(values).join('-')} {...values} />,
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <TargetCdn key={`${Object.values(values).join('-')} ${viewAs} ${reset}`} {...values} />
+    </Session>
+  ),
 });

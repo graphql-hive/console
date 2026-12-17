@@ -211,6 +211,10 @@ export const checks = {
     fileName: 'Terminal',
     copy: 'Copy',
     copied: 'Copied',
+    commandFor: (kind: 'federation' | 'monolith', place: string) =>
+      kind === 'federation'
+        ? `hive schema:check --service <service-name> --url <url> --target "${place}" <path/schema.graphql>`
+        : `hive schema:check --target "${place}" <path/schema.graphql>`,
     command: {
       federation:
         'hive schema:check --service <service-name> --url <url> --target "acme/graphql-hive/production" <path/schema.graphql>',

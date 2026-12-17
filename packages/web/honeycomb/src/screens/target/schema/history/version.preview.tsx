@@ -34,8 +34,14 @@ import {
   type VersionTab,
 } from '../../../../fixtures/history';
 import { checkGraphMenuLabels } from '../../../../fixtures/labels';
+import { nectar, Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
+import {
+  SchemaVersionDocument,
+  SchemaVersionsDocument,
+} from '../../../../fixtures/queries/schema-history';
+import { toLiveVersion, versionIdFor } from '../../../../fixtures/queries/version-scene';
 import { schemaProjects, type SchemaProject } from '../../../../fixtures/schema';
-import { FixtureShell, type FixtureLink } from '../../../fixture-shell';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Schema/History/Version';
 
@@ -47,6 +53,8 @@ const promotes = ['closed', 'open', 'different composition', 'roll back'] as con
 type Props = {
   state: (typeof states)[number];
   project: SchemaProject;
+  /** The version to show, as a router has it in the address. Without it, the newest in `state`. */
+  versionId?: string;
   /** The tab that shows. With `onTabChange` the host holds it, as a router does in the address. */
   tab?: VersionTab;
   onTabChange?: (tab: VersionTab) => void;
@@ -70,7 +78,8 @@ const ours = '0.27.1';
 
 export function Version({
   state,
-  project,
+  project: givenProject,
+  versionId,
   tab: givenTab,
   onTabChange,
   subgraph: givenSubgraph,
@@ -79,12 +88,42 @@ export function Version({
   backLink,
   checkLink,
 }: Props): ReactElement {
+  const place = useScreenPlace('target');
+  const reference = {
+    bySelector: {
+      organizationSlug: place.organization,
+      projectSlug: place.project,
+      targetSlug: place.target,
+    },
+  };
+  const listed = useAnswer(SchemaVersionsDocument, { target: reference, first: 50 })?.target;
+  const placeProject: SchemaProject | undefined = !listed
+    ? undefined
+    : listed.project.type === 'SINGLE'
+      ? 'monolith'
+      : listed.project.type === 'STITCHING'
+        ? 'stitching'
+        : 'federation';
+  const named = sceneNames.includes(state as VersionSceneName);
+  // The project control asks for Figma's frame of another kind of project than the place's.
+  const id =
+    versionId ??
+    (givenProject === placeProject ? versionIdFor(listed, named ? state : 'live') : undefined);
+  const live = toLiveVersion(
+    useAnswer(SchemaVersionDocument, { target: reference, id: id ?? '' })?.target,
+    nectar.now,
+  );
+  const project = live && placeProject ? placeProject : givenProject;
   const monolith = project === 'monolith';
-  const scene: VersionScene | undefined = sceneNames.includes(state as VersionSceneName)
-    ? monolith
-      ? versionMonolithScene
-      : versionScenes[state as VersionSceneName]
-    : undefined;
+  // A scene nectar has no version for at this place stays Figma's frame.
+  const scene: VersionScene | undefined = live
+    ? live.scene
+    : named
+      ? monolith
+        ? versionMonolithScene
+        : versionScenes[state as VersionSceneName]
+      : undefined;
+  const missing = versionId !== undefined && !live;
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
@@ -102,7 +141,17 @@ export function Version({
   const [query, setQuery] = useState('');
   const [unchangedOpen, setUnchangedOpen] = useState(false);
 
-  const lists = versionSubgraphLists(shown);
+  const lists = live
+    ? {
+        changed: shown.subgraphs.map(row => ({
+          id: row.name,
+          name: row.name,
+          tag: row.change.label,
+        })),
+        unchanged: live.unchanged.map(name => ({ id: name, name })),
+      }
+    : versionSubgraphLists(shown);
+  const sdls = live?.sdl ?? versionSdl;
   // A version with nothing before it shows every subgraph in full, so none is set apart.
   const first = shown.compared === undefined;
   const changed = first ? [...lists.changed, ...lists.unchanged] : lists.changed;
@@ -202,10 +251,10 @@ export function Version({
     ) : tab === 'subgraphs' ? (
       diff(
         picked,
-        versionSdl.subgraph,
+        live ? (live.subgraphSdl[picked] ?? { before: '', after: '' }) : versionSdl.subgraph,
         pickedRow
           ? { before: after ? before : undefined, after: after ?? before! }
-          : { after: subgraphVersion(picked) },
+          : { after: live ? (live.subgraphVersions[picked] ?? shown.id) : subgraphVersion(picked) },
         !pickedRow,
       )
     ) : !shown.composed ? (
@@ -214,7 +263,7 @@ export function Version({
     ) : (
       diff(
         tab === 'supergraph' ? 'supergraph' : 'schema',
-        tab === 'supergraph' ? versionSdl.supergraph : versionSdl.api,
+        tab === 'supergraph' ? sdls.supergraph : sdls.api,
         { before: shown.compared, after: shown.id },
         !schemaChanged,
       )
@@ -272,9 +321,13 @@ export function Version({
 
   const back = { children: text.back, href: '#', ...backLink };
 
-  if (state === 'not found') {
+  if (state === 'not found' || missing) {
     return (
-      <FixtureShell scope="target" startOn={{ section: 'Schema', page: 'History' }}>
+      <FixtureShell
+        {...place.shell}
+        scope="target"
+        startOn={{ section: 'Schema', page: 'History' }}
+      >
         {({ toolbar }) => (
           <PageWide
             toolbar={toolbar}
@@ -297,6 +350,7 @@ export function Version({
 
   return (
     <FixtureShell
+      {...place.shell}
       scope="target"
       startOn={{ section: 'Schema', page: 'History' }}
       action={
@@ -428,8 +482,9 @@ export function Version({
 }
 
 /**
- * Figma's Screen / Version, on Page / Wide: what a version changed, with what it is in the aside.
- * The tabs move to the subgraph, API schema and supergraph diffs, the graph picker moves to a
+ * Figma's Screen / Version, on Page / Wide, with a version of nectar's for the target the shell is
+ * in: the newest one the `state` control names, or Figma's frame where there is none. What it
+ * changed is in the body, with what it is in the aside. The tabs move to the subgraph, API schema and supergraph diffs, the graph picker moves to a
  * contract's graph, and Promote opens the command for another target.
  */
 export const HistoryVersionScreen = createPreview({
@@ -439,6 +494,11 @@ export const HistoryVersionScreen = createPreview({
     project: { type: 'radio', options: schemaProjects, default: 'federation' },
     tab: { type: 'radio', options: tabs, default: 'changes' },
     promote: { type: 'select', options: promotes, default: 'closed' },
+    ...sessionControls,
   }),
-  render: values => <Version key={Object.values(values).join('-')} {...values} />,
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <Version key={Object.values(values).join('-')} {...values} />
+    </Session>
+  ),
 });

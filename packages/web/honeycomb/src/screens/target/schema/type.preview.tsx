@@ -12,19 +12,21 @@ import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
 import type { TableSort } from '../../../components/data/table/table';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { toastLabels } from '../../../fixtures/labels';
+import { Session, sessionControls, useAnswer, type SessionValues } from '../../../fixtures/nectar';
 import { projectOverview } from '../../../fixtures/project-overview';
+import {
+  SchemaCoordinateDocument,
+  toCoordinateUsage,
+} from '../../../fixtures/queries/schema-explorer';
 import { runResults, type RunResult } from '../../../fixtures/run-sheet';
 import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
 import {
   coordinateUsageLabels,
-  drawnSelection,
-  drawnTypes,
   federationTableLabels,
   fieldUsage,
   typeFieldEntry,
   typeFieldsLabels,
   typeNumbers,
-  typePages,
   typePageText,
   typeUsage,
   type TypeField,
@@ -91,6 +93,7 @@ type Props = {
 };
 
 const text = typePageText;
+const dash = '–';
 
 const sortValue = (field: TypeField, key: string): number | string =>
   key === 'name'
@@ -132,8 +135,15 @@ function Content({
   const [ruleNotice, setRuleNotice] = useState(true);
   const [shownOperations, setShownOperations] = useState(5);
   const [shownClients, setShownClients] = useState(4);
+  // An argument has no usage of its own to ask for, so its field's is shown.
+  const asked = useAnswer(SchemaCoordinateDocument, {
+    ...frame.asked,
+    coordinate: selected ? `${typeName}.${selected.split('.')[0]}` : typeName,
+  });
+  const real = toCoordinateUsage(asked);
 
-  const page: TypePage | undefined = state === 'type not found' ? undefined : typePages[typeName];
+  const page: TypePage | undefined =
+    state === 'type not found' ? undefined : frame.schema.pages[typeName];
   if (!page) {
     return (
       <MenuEmptyState
@@ -214,8 +224,32 @@ function Content({
         }
       : undefined;
 
-  const fieldReport = selected && usage ? fieldUsage(page, selected, metrics) : undefined;
-  const whole = typeUsage(page);
+  // The numbers and the charts' shape come from the page; who asked is nectar's answer.
+  const drawnReport = selected && usage ? fieldUsage(page, selected, metrics) : undefined;
+  const fieldReport =
+    drawnReport && real && drawnReport.stats
+      ? {
+          ...drawnReport,
+          operations: real.operations,
+          clients: real.clients,
+          stats: drawnReport.stats.map(entry =>
+            entry.label === 'Requests'
+              ? { ...entry, change: dash }
+              : entry.label === 'Clients'
+                ? {
+                    ...entry,
+                    change: real.clients
+                      .slice(0, 2)
+                      .map(client => client.label)
+                      .join(', '),
+                  }
+                : entry.label === 'Operations'
+                  ? { ...entry, value: String(real.operations.length) }
+                  : entry,
+          ),
+        }
+      : drawnReport;
+  const whole = { ...typeUsage(page), ...real };
   const blocked =
     state === 'no endpoint'
       ? {
@@ -279,7 +313,14 @@ function Content({
       </Stack>
       <Stack gap={7}>
         <Block label={text.numbers(page.name)} loading={loading} skeleton="stat">
-          <StatGroup items={typeNumbers(page, usage)} />
+          <StatGroup
+            // Nectar is asked for one period, so nothing says how the numbers moved.
+            items={typeNumbers(page, usage).map(entry =>
+              usage && (entry.label === 'Requests' || entry.label === 'Clients')
+                ? { ...entry, change: dash, tone: undefined }
+                : entry,
+            )}
+          />
         </Block>
         {page.kind === 'scalar' ? null : (
           <TypeFields
@@ -470,6 +511,17 @@ function SelectAnchor({ onSelect, children, ...props }: SelectAnchorProps): Reac
 
 const selections = ['none', 'field', 'argument'] as const;
 
+// One type of each kind in nectar's storefront schema, and the row each opens on.
+const sceneTypes = ['User', 'Actor', 'PaymentResult', 'OrderStatus', 'PlaceOrderInput', 'DateTime'];
+const selection: Record<string, { field?: string; argument?: string }> = {
+  User: { field: 'fullName', argument: 'reviews.after' },
+  Actor: { field: 'avatarUrl' },
+  PaymentResult: { field: 'PaymentDeclined' },
+  OrderStatus: { field: 'SHIPPED' },
+  PlaceOrderInput: { field: 'items' },
+  DateTime: {},
+};
+
 type Values = {
   type: string;
   selected: (typeof selections)[number];
@@ -483,7 +535,7 @@ type Values = {
 
 /** The screen outside a router: it holds the type and the selected row itself. */
 export function SchemaType({ type, selected: start, sheet, ...values }: Values): ReactElement {
-  const drawn = drawnSelection[type] ?? {};
+  const drawn = selection[type] ?? {};
   const [typeName, setTypeName] = useState(type);
   const [selected, setSelected] = useState(
     start === 'none'
@@ -513,8 +565,8 @@ export function SchemaType({ type, selected: start, sheet, ...values }: Values):
 }
 
 /**
- * Figma's Screen / Schema / Type page, on Page / Rail, for every kind of type. `type` is one of the
- * six Figma draws in full; the rest of the rail opens the same page on a short invented list.
+ * Figma's Screen / Schema / Type page, on Page / Rail, for every kind of type, on nectar's
+ * storefront schema. `type` is one type of each kind; the rail opens the page of any other.
  * `selected` is the row the usage report is about: none shows the whole type's usage. The filters
  * hide rows of the fields table, and the footer says how many. Nothing is sent when an operation
  * runs: Run shows `run` under the button after a moment, Run… and Try this field open the sheet,
@@ -524,7 +576,7 @@ export function SchemaType({ type, selected: start, sheet, ...values }: Values):
 export const SchemaTypeScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
-    type: { type: 'radio', options: drawnTypes, default: 'User' },
+    type: { type: 'radio', options: sceneTypes, default: 'User' },
     selected: { type: 'radio', options: selections, default: 'field' },
     state: { type: 'radio', options: states, default: 'default' },
     status: { type: 'radio', options: schemaStatuses, default: 'all' },
@@ -532,11 +584,14 @@ export const SchemaTypeScreen = createPreview({
     project: { type: 'radio', options: schemaProjects, default: 'federation' },
     run: { type: 'radio', options: runResults, default: 'data' },
     sheet: { type: 'radio', options: ['none', ...runSheetKinds], default: 'none' },
+    ...sessionControls,
   }),
-  render: values => (
-    <SchemaType
-      key={`${values.type} ${values.selected} ${values.state} ${values.status} ${values.view} ${values.project} ${values.sheet}`}
-      {...values}
-    />
+  render: ({ viewAs, reset, ...values }: Values & SessionValues) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <SchemaType
+        key={`${values.type} ${values.selected} ${values.state} ${values.status} ${values.view} ${values.project} ${values.sheet}`}
+        {...values}
+      />
+    </Session>
   ),
 });

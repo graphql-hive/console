@@ -40,6 +40,37 @@ export const usableChannels: readonly NotifiedChannel[] = [
 
 export const chosenChannels = ['prod-alerts', 'on-call'];
 
+export const channelTypeNames: Record<string, string> = {
+  SLACK: 'Slack',
+  WEBHOOK: 'Webhook',
+  DISCORD: 'Discord',
+  MSTEAMS_WEBHOOK: 'MS Teams',
+};
+
+export type ChannelStanding = 'healthy' | 'failing' | 'paused' | 'off' | 'none';
+
+/** A channel's status in the table. `hours` is how long a failing one has been failing. */
+export const channelStatus = (
+  standing: ChannelStanding,
+  hours?: number,
+): NotifiedChannel['status'] =>
+  standing === 'failing'
+    ? { tone: 'danger', label: hours ? `Failing for ${hours} hr` : 'Failing' }
+    : standing === 'healthy'
+      ? { tone: 'success', label: 'Healthy' }
+      : {
+          tone: 'neutral',
+          label: standing === 'paused' ? 'Paused' : standing === 'off' ? 'Off' : 'No recent calls',
+        };
+
+/** What the Choose channels form says after a channel's name. `since` is a day: "16 Nov". */
+export const channelNote = (type: string, standing: ChannelStanding, since?: string) =>
+  standing === 'failing'
+    ? `${type}, failing${since ? ` since ${since}` : ''}`
+    : standing === 'paused' || standing === 'off'
+      ? `${type}, ${standing}`
+      : type;
+
 const numbers = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 const spelled = (n: number) => numbers[n] ?? String(n);
 

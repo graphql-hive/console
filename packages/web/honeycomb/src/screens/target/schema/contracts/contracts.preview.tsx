@@ -11,14 +11,20 @@ import { Sheet } from '../../../../components/floating/sheet/sheet';
 import { ContractForm } from '../../../../components/forms/contract-form/contract-form';
 import { PageHead } from '../../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../../components/layouts/page/page';
-import {
-  contractRows,
-  contracts,
-  schemaTags,
-  type ContractData,
-} from '../../../../fixtures/contracts';
+import { contracts, schemaTags } from '../../../../fixtures/contracts';
 import { sheetLabels, toastLabels } from '../../../../fixtures/labels';
-import { FixtureShell } from '../../../fixture-shell';
+import { send, Session, sessionControls, useAnswer } from '../../../../fixtures/nectar';
+import {
+  contractsTarget,
+  createContract,
+  DeleteContractDocument,
+  TargetContractsDocument,
+  toContractRows,
+  updateContract,
+  type ContractEntry,
+  type ContractRefusal,
+} from '../../../../fixtures/queries/contracts';
+import { FixtureShell, useScreenPlace } from '../../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Schema/Contracts';
 
@@ -47,7 +53,7 @@ type Editing = {
 };
 
 const blank: Editing = { name: '', included: [], excluded: [], remove: true };
-const editingOf = (row: ContractData): Editing => ({
+const editingOf = (row: ContractEntry): Editing => ({
   id: row.id,
   name: row.name,
   included: [...row.includedTags],
@@ -64,25 +70,31 @@ export function Contracts({
   const toasts = useToast();
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
-  const failed = state === 'couldn’t load' && !retried;
-  const viewOnly = state === 'view only';
-  const partner = contractRows[1]!;
+  const { organization, project, target: placed, shell } = useScreenPlace('target');
+  const selector = { organizationSlug: organization, projectSlug: project, targetSlug: placed };
+  const target = contractsTarget(useAnswer(TargetContractsDocument, selector));
+  const failed = (state === 'couldn’t load' && !retried) || !target;
+  const viewOnly = state === 'view only' || target?.viewerCanModifySettings === false;
+  const rows = state === 'none yet' ? [] : toContractRows(target);
+  const tags = target?.latestValidSchemaVersion?.tags ?? schemaTags;
+  // The contract the Edit sheet and the Delete dialog open on.
+  const second = rows[1] ?? rows[0];
 
-  const [rows, setRows] = useState<ContractData[]>(state === 'none yet' ? [] : contractRows);
   const [editing, setEditing] = useState<Editing | undefined>(
     sheet === 'closed'
       ? undefined
       : sheet === 'edit'
-        ? editingOf(partner)
+        ? second && editingOf(second)
         : sheet === 'new, errors'
-          ? { ...blank, name: 'partner' }
-          : { ...blank, name: 'mobile', included: ['public', 'mobile'] },
+          ? { ...blank, name: second?.name ?? '' }
+          : { ...blank, name: 'mobile', included: tags.slice(0, 1) },
   );
+  const [refusal, setRefusal] = useState<ContractRefusal>();
   const [asked, setAsked] = useState(sheet === 'new, errors');
   const [busy, setBusy] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
-  const [deleting, setDeleting] = useState<ContractData | undefined>(
-    dialog === 'delete' ? partner : undefined,
+  const [deleting, setDeleting] = useState<ContractEntry | undefined>(
+    dialog === 'delete' ? second : undefined,
   );
   const [removing, setRemoving] = useState(false);
 
@@ -95,6 +107,7 @@ export function Contracts({
     setEditing(next);
     setAsked(false);
     setSaveFailed(false);
+    setRefusal(undefined);
   };
 
   const submit = () => {
@@ -104,7 +117,7 @@ export function Contracts({
     }
     setBusy(true);
     setSaveFailed(false);
-    // Nothing is sent: the save ends after a moment.
+    setRefusal(undefined);
     window.setTimeout(() => {
       setBusy(false);
       if (sheet === 'couldn’t save') {
@@ -112,16 +125,19 @@ export function Contracts({
         return;
       }
       const name = editing.name.trim();
-      const saved = {
-        includedTags: editing.included,
-        excludedTags: editing.excluded,
-        removeUnreachable: editing.remove,
-      };
-      setRows(now =>
-        editing.id
-          ? now.map(row => (row.id === editing.id ? { ...row, ...saved } : row))
-          : [...now, { id: name, name, created: text.today, ...saved }],
-      );
+      const refused = editing.id
+        ? updateContract(editing.id, editing)
+        : createContract({
+            target: { bySelector: selector },
+            contractName: name,
+            includeTags: editing.included,
+            excludeTags: editing.excluded,
+            removeUnreachableTypesFromPublicApiSchema: editing.remove,
+          });
+      if (refused) {
+        setRefusal(refused);
+        return;
+      }
       setEditing(undefined);
       toasts.add({ tone: 'success', title: words[isNew ? 'new' : 'edit'].done(name) });
     }, 700);
@@ -134,18 +150,24 @@ export function Contracts({
     setRemoving(true);
     window.setTimeout(() => {
       setRemoving(false);
-      setRows(now => now.filter(row => row.id !== deleting.id));
+      const refused = send(DeleteContractDocument, { input: { contract: { byId: deleting.id } } });
       setDeleting(undefined);
-      toasts.add({ tone: 'success', title: text.delete.done(deleting.name) });
+      toasts.add(
+        refused
+          ? { tone: 'danger', title: refused }
+          : { tone: 'success', title: text.delete.done(deleting.name) },
+      );
     }, 700);
   };
 
-  const menuOf = (row: ContractData): MenuItems => [
+  const menuOf = (row: ContractEntry): MenuItems => [
     { label: text.menu.connect, onSelect: () => onConnect?.(row.name) },
     ...(viewOnly
       ? []
+      : ([{ label: text.menu.edit, onSelect: () => open(editingOf(row)) }] satisfies MenuItems)),
+    ...(viewOnly || !row.canDelete
+      ? []
       : ([
-          { label: text.menu.edit, onSelect: () => open(editingOf(row)) },
           { label: text.menu.delete, tone: 'danger', onSelect: () => setDeleting(row) },
         ] satisfies MenuItems)),
   ];
@@ -156,6 +178,7 @@ export function Contracts({
     <FixtureShell
       scope="target"
       startOn={{ section: 'Schema', page: 'Contracts' }}
+      {...shell}
       action={
         failed
           ? undefined
@@ -183,10 +206,10 @@ export function Contracts({
         >
           <ContractsBlock
             state={failed ? 'error' : loading ? 'loading' : rows.length === 0 ? 'empty' : 'list'}
-            contracts={rows.map(row => ({
+            contracts={rows.map(({ canDelete, ...row }) => ({
               ...row,
               unreachable: row.removeUnreachable ? text.unreachable.removed : text.unreachable.kept,
-              menu: menuOf(row),
+              menu: menuOf({ ...row, canDelete }),
             }))}
             onCreate={viewOnly ? undefined : () => open(blank)}
             onRetry={() => setRetried(true)}
@@ -212,7 +235,7 @@ export function Contracts({
                     : nameTaken
                       ? words.nameTaken
                       : typedName
-                        ? undefined
+                        ? refusal?.name
                         : words.noName,
                   readOnly: !isNew,
                 }}
@@ -222,7 +245,7 @@ export function Contracts({
                   onValueChange: included => change({ included }),
                   placeholder: words.placeholder,
                   help: words.tagsHelp,
-                  error: asked && noTags ? words.noTags : undefined,
+                  error: asked && noTags ? words.noTags : refusal?.tags,
                 }}
                 excluded={{
                   label: words.excluded,
@@ -230,13 +253,13 @@ export function Contracts({
                   onValueChange: excluded => change({ excluded }),
                   placeholder: words.placeholder,
                 }}
-                tags={schemaTags}
+                tags={[...tags]}
                 removeUnreachable={{
                   label: words.removeUnreachable,
                   checked: editing.remove,
                   onCheckedChange: remove => change({ remove }),
                 }}
-                error={saveFailed ? words.failed : undefined}
+                error={saveFailed ? words.failed : refusal?.message}
                 busy={busy}
                 labels={{
                   cancel: words.cancel,
@@ -282,8 +305,8 @@ export function TargetContracts(props: Props): ReactElement {
 
 /**
  * Figma's Screen / Contracts, on Page / Wide: a Federation target's contracts. New contract and a
- * row's Edit open the same sheet; Delete confirms first. Nothing is sent: a save or a delete ends
- * after a moment, and the list follows it.
+ * row's Edit open the same sheet; Delete confirms first. The contracts and the tags on offer are
+ * the target's in nectar, and a save or a delete is sent there.
  */
 export const ContractsScreen = createPreview({
   layout: 'fullscreen',
@@ -291,6 +314,11 @@ export const ContractsScreen = createPreview({
     state: { type: 'radio', options: states, default: 'default' },
     sheet: { type: 'radio', options: sheets, default: 'closed' },
     dialog: { type: 'radio', options: dialogs, default: 'closed' },
+    ...sessionControls,
   }),
-  render: values => <TargetContracts key={Object.values(values).join('-')} {...values} />,
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <TargetContracts key={`${Object.values(values).join('-')} ${viewAs} ${reset}`} {...values} />
+    </Session>
+  ),
 });

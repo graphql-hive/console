@@ -1,4 +1,4 @@
-import { useState, type MouseEvent, type ReactElement, type ReactNode } from 'react';
+import { useMemo, useState, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 import { SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import {
   TypeIndex,
@@ -16,19 +16,19 @@ import { ControlsRow } from '../../../components/layouts/controls-row/controls-r
 import { PageRail, PageWide } from '../../../components/layouts/page/page';
 import { rangeLabel } from '../../../fixtures/dates';
 import { clearLabel, filterRowLabels } from '../../../fixtures/labels';
+import { nectar, useAnswer } from '../../../fixtures/nectar';
 import { formatCount } from '../../../fixtures/operations';
 import {
-  schemaDeprecatedFields,
-  schemaKindGroups,
+  periodOf,
+  SchemaExplorerDocument,
+  toSchemaIndex,
+  type SchemaIndex,
+} from '../../../fixtures/queries/schema-explorer';
+import {
   schemaKindWord,
-  schemaMetadata,
   schemaOverview,
   schemaSortOptions,
   schemaStatusOptions,
-  schemaSubgraphOptions,
-  schemaTypeCount,
-  schemaTypes,
-  schemaUnusedFields,
   typeIndexLabels,
   type SchemaProject,
   type SchemaType,
@@ -36,7 +36,7 @@ import {
 import type { TypeField } from '../../../fixtures/schema-types';
 import type { FieldRow } from '../../../fixtures/tables';
 import { FixtureDateMenu } from '../../date-chip';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 
 export const schemaStatuses = ['all', 'unused', 'deprecated'] as const;
 
@@ -60,6 +60,15 @@ export type SchemaFrameState = {
   filtered: boolean;
   /** The types the filters keep. */
   types: readonly SchemaType[];
+  /** The target's latest composed schema, with usage in the date range, from nectar. */
+  schema: SchemaIndex;
+  /** The date range in words, for a headline: "the last 7 days". */
+  rangeWords: string;
+  /** What a page under the frame asks nectar with: the target and the date range. */
+  asked: {
+    target: { bySelector: { organizationSlug: string; projectSlug: string; targetSlug: string } };
+    period: { from: string; to: string };
+  };
 };
 
 export type SchemaFrameProps = {
@@ -113,7 +122,22 @@ export const noSchemaFilters: SchemaFilters = {
   status: 'all',
   range: week,
 };
-const mostRequests = 1_850_000;
+
+/** The subgraphs of the schema of the place the screen is in, for a page that needs them outside the frame. */
+export function useSchemaSubgraphs(): string[] {
+  const place = useScreenPlace('target');
+  const asked = useAnswer(SchemaExplorerDocument, {
+    target: {
+      bySelector: {
+        organizationSlug: place.organization,
+        projectSlug: place.project,
+        targetSlug: place.target,
+      },
+    },
+    period: periodOf(week, nectar.now),
+  });
+  return asked?.target?.latestValidSchemaVersion?.explorer?.subgraphNames ?? [];
+}
 
 /** Whether a field or an argument passes the filters on its own. */
 export function fieldPasses(
@@ -136,9 +160,7 @@ export function fieldPasses(
   );
 }
 
-export const fieldTypeOf = (field: FieldRow) => field.name.split('.')[0]!;
-export const flaggedFields = { unused: schemaUnusedFields, deprecated: schemaDeprecatedFields };
-const knownFields = [...schemaUnusedFields, ...schemaDeprecatedFields];
+const fieldTypeOf = (field: FieldRow) => field.name.split('.')[0]!;
 
 const summary = (picked: readonly string[], many: string) =>
   picked.length === 1 ? picked[0]! : `${picked.length} ${many}`;
@@ -146,23 +168,17 @@ const summary = (picked: readonly string[], many: string) =>
 const search = (placeholder: string) => ({ label: placeholder, placeholder, clearLabel });
 
 /** How many of a type's fields the Status filter keeps. */
-export const matchingFields = (type: SchemaType, status: SchemaStatus) =>
-  status === 'all'
-    ? 0
-    : flaggedFields[status].filter(field => fieldTypeOf(field) === type.name).length;
+const matchingFields = (schema: SchemaIndex, type: SchemaType, status: SchemaStatus) =>
+  status === 'all' ? 0 : schema[status].filter(field => fieldTypeOf(field) === type.name).length;
 
-function narrow(filters: SchemaFilters): SchemaType[] {
+function narrow(schema: SchemaIndex, filters: SchemaFilters): SchemaType[] {
   const metadata = Object.entries(filters.metadata).filter(([, values]) => values.length > 0);
-  return schemaTypes.filter(
+  return schema.types.filter(
     type =>
-      (filters.status === 'all' || matchingFields(type, filters.status) > 0) &&
+      (filters.status === 'all' || matchingFields(schema, type, filters.status) > 0) &&
       (filters.fields.length === 0 ||
-        knownFields.some(
-          field =>
-            fieldTypeOf(field) === type.name &&
-            filters.fields.some(entry =>
-              field.name.split('.')[1]!.toLowerCase().includes(entry.toLowerCase()),
-            ),
+        (schema.pages[type.name]?.fields ?? []).some(field =>
+          filters.fields.some(entry => field.name.toLowerCase().includes(entry.toLowerCase())),
         )) &&
       (filters.subgraphs.length === 0 ||
         type.subgraphs.some(subgraph => filters.subgraphs.includes(subgraph))) &&
@@ -218,10 +234,24 @@ export function SchemaFrame({
     filters.status !== 'all' ||
     filters.fields.length + filters.subgraphs.length + metadataValues.length > 0;
 
-  const types = noSchema ? [] : narrow(filters);
+  const place = useScreenPlace('target');
+  const target = {
+    bySelector: {
+      organizationSlug: place.organization,
+      projectSlug: place.project,
+      targetSlug: place.target,
+    },
+  };
+  const period = periodOf(filters.range, nectar.now);
+  const asked = useAnswer(SchemaExplorerDocument, { target, period });
+  const label = rangeLabel(filters.range);
+  const rangeWords = label.startsWith('Last ') ? `the ${label.toLowerCase()}` : label;
+  const schema = useMemo(() => toSchemaIndex(asked, nectar.now, rangeWords), [asked, rangeWords]);
+
+  const types = noSchema ? [] : narrow(schema, filters);
   const byStatus = filters.status !== 'all';
   const amount = (type: SchemaType) =>
-    byStatus ? matchingFields(type, filters.status) : type.requests;
+    byStatus ? matchingFields(schema, type, filters.status) : type.requests;
   const sorted = [...types].sort((a, b) =>
     sort === 'alphabetical' ? a.name.localeCompare(b.name) : amount(b) - amount(a),
   );
@@ -233,7 +263,7 @@ export function SchemaFrame({
     pick(name);
   };
   const entry = (type: SchemaType): TypeIndexEntry => {
-    const kept = matchingFields(type, filters.status);
+    const kept = matchingFields(schema, type, filters.status);
     return {
       name: type.name,
       kind: schemaKindWord[type.kind],
@@ -243,14 +273,14 @@ export function SchemaFrame({
           ? {}
           : {
               value: formatCount(type.requests),
-              share: Math.max(0.03, type.requests / mostRequests),
+              share: Math.max(0.03, type.requests / schema.mostRequests),
             }),
       current: reading === type.name,
       ...(typeLink?.(type.name) ?? { href: `#${type.name}`, onClick: open(type.name) }),
     };
   };
   const items = sorted.map(entry);
-  const groups = schemaKindGroups
+  const groups = schema.kindGroups
     .map(group => {
       const inGroup = sorted.filter(type => type.kind === group.id);
       return {
@@ -266,7 +296,7 @@ export function SchemaFrame({
     <FilterPanel
       kind="single"
       label={text.filters.type.list}
-      options={[...schemaTypes]
+      options={[...schema.types]
         .sort((a, b) => b.requests - a.requests)
         .map(type => ({ value: type.name, label: type.name }))}
       search={search(text.filters.type.search)}
@@ -293,7 +323,7 @@ export function SchemaFrame({
     <FilterPanel
       kind="items"
       label={group.list}
-      options={schemaSubgraphOptions}
+      options={schema.subgraphOptions}
       search={search(group.search)}
       note={group.note}
       empty={group.empty}
@@ -327,6 +357,7 @@ export function SchemaFrame({
     />
   );
 
+  const metadataOptions: Record<string, { value: string; label: string }[]> = {};
   const menu: FilterMenuEntry[] = [
     {
       id: 'date',
@@ -341,14 +372,15 @@ export function SchemaFrame({
     ...(project === 'monolith'
       ? []
       : [{ id: 'subgraph', label: group.label, icon: 'package' as const, panel: subgraphPanel }]),
-    ...(project === 'federation'
+    // Nectar's subgraphs carry no metadata, so the Metadata filter has nothing to offer yet.
+    ...(project === 'federation' && Object.keys(metadataOptions).length > 0
       ? [
           {
             type: 'nested' as const,
             id: 'metadata',
             label: text.filters.metadata.label,
             icon: 'bookmark-simple' as const,
-            items: Object.entries(schemaMetadata).map(([name, options]) => ({
+            items: Object.entries(metadataOptions).map(([name, options]) => ({
               id: name,
               label: name,
               panel: (
@@ -462,6 +494,9 @@ export function SchemaFrame({
     clear: () => setFilters({ ...noSchemaFilters, range: filters.range }),
     filtered,
     types,
+    schema,
+    rangeWords,
+    asked: { target, period },
   };
 
   const bar = (
@@ -493,7 +528,7 @@ export function SchemaFrame({
   );
 
   return (
-    <FixtureShell scope="target" startOn={{ section: 'Schema', page: 'Schema' }}>
+    <FixtureShell scope="target" {...place.shell} startOn={{ section: 'Schema', page: 'Schema' }}>
       {({ toolbar }) =>
         sdl ? (
           <PageWide toolbar={toolbar} head={sdl.head(frame)} bar={bar}>
@@ -509,7 +544,7 @@ export function SchemaFrame({
                 count={
                   loading || (byStatus && types.length > 0)
                     ? undefined
-                    : text.count(filtered || noSchema ? types.length : schemaTypeCount)
+                    : text.count(filtered || noSchema ? types.length : schema.counts.types)
                 }
                 summary={
                   byStatus && types.length > 0

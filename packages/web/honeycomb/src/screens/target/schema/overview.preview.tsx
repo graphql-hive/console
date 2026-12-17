@@ -9,16 +9,14 @@ import { EmptyState } from '../../../components/layouts/empty-state/empty-state'
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { toastLabels } from '../../../fixtures/labels';
+import { Session, sessionControls, type SessionValues } from '../../../fixtures/nectar';
 import { projectOverview } from '../../../fixtures/project-overview';
 import {
-  schemaDeprecatedFields,
-  schemaNumbers,
+  schemaHeadsFor,
   schemaNumbersClean,
   schemaNumbersNoUsage,
   schemaOverview,
   schemaProjects,
-  schemaUnusedFields,
-  schemaUnusedPreview,
   type SchemaProject,
 } from '../../../fixtures/schema';
 import { typePageText } from '../../../fixtures/schema-types';
@@ -72,14 +70,22 @@ type ContentProps = Pick<Props, 'state' | 'onOpenComposition'> & { frame: Schema
 
 function Content({ state, frame, onOpenComposition }: ContentProps): ReactElement {
   const [retried, setRetried] = useState(false);
-  const { filters, set } = frame;
-  const noSchema = state === 'no schema published' || state === 'no composed schema';
+  const { filters, set, schema } = frame;
+  const unpublished = state === 'no schema published' || schema.unpublished;
+  const noSchema = unpublished || state === 'no composed schema' || schema.missing;
   const loading = state === 'loading';
-  const failed = state === 'couldn’t load' && !retried;
-  const clean = state === 'nothing to flag';
+  const failed = (state === 'couldn’t load' || schema.absent) && !retried;
+  // A schema with nothing to flag, and a target nothing reports to, are also what nectar may say.
+  const clean =
+    state === 'nothing to flag' || (schema.counts.unused === 0 && schema.counts.deprecated === 0);
   const noUsage = state === 'no usage data';
   const types = frame.types;
-  const head = text.heads[noUsage ? 'noUsage' : clean ? 'clean' : filters.status];
+  const head = schemaHeadsFor(schema.counts, frame.rangeWords)[
+    noUsage ? 'noUsage' : clean ? 'clean' : filters.status
+  ];
+  const schemaUnusedFields = schema.unused;
+  const schemaDeprecatedFields = schema.deprecated;
+  const numbers = schema.numbers;
   const noMatch = !noSchema && !loading && types.length === 0;
   const fieldsTable = (label: string, kind: 'unused' | 'deprecated', rows: readonly FieldRow[]) => (
     <Table
@@ -94,13 +100,7 @@ function Content({ state, frame, onOpenComposition }: ContentProps): ReactElemen
 
   return (
     <>
-      {state === 'no schema published' ? (
-        <EmptyState title={text.noSchema.title} docsLink={text.noSchema.docsLink}>
-          {text.noSchema.text}
-        </EmptyState>
-      ) : state === 'no composed schema' ? (
-        <EmptyState title={text.notComposed.title}>{text.notComposed.text}</EmptyState>
-      ) : failed ? (
+      {failed ? (
         <MenuEmptyState
           icon="warning"
           title={text.failed.title}
@@ -108,6 +108,12 @@ function Content({ state, frame, onOpenComposition }: ContentProps): ReactElemen
         >
           {text.failed.text}
         </MenuEmptyState>
+      ) : unpublished ? (
+        <EmptyState title={text.noSchema.title} docsLink={text.noSchema.docsLink}>
+          {text.noSchema.text}
+        </EmptyState>
+      ) : noSchema ? (
+        <EmptyState title={text.notComposed.title}>{text.notComposed.text}</EmptyState>
       ) : noMatch ? (
         <MenuEmptyState
           icon="funnel-simple"
@@ -143,7 +149,13 @@ function Content({ state, frame, onOpenComposition }: ContentProps): ReactElemen
           <Stack gap={6}>
             <Block variant="tray" label={text.numbers} loading={loading} skeleton="stat">
               <StatGroup
-                items={noUsage ? schemaNumbersNoUsage : clean ? schemaNumbersClean : schemaNumbers}
+                items={
+                  noUsage
+                    ? schemaNumbersNoUsage
+                    : state === 'nothing to flag'
+                      ? schemaNumbersClean
+                      : numbers
+                }
               />
             </Block>
             {noUsage ? (
@@ -192,7 +204,7 @@ function Content({ state, frame, onOpenComposition }: ContentProps): ReactElemen
                   }
                   loading={loading}
                 >
-                  {fieldsTable(text.unused.title, 'unused', schemaUnusedPreview)}
+                  {fieldsTable(text.unused.title, 'unused', schemaUnusedFields.slice(0, 4))}
                 </Block>
                 <Block
                   variant="panel"
@@ -267,7 +279,8 @@ export function SchemaOverview(props: Props): ReactElement {
  * draw. `nothing to flag` and `loading` aren't drawn either. `no usage data` is a target nothing has
  * reported to: no usage numbers anywhere, and Status: Unused is off with the reason under the list. `project` is the kind of project the
  * target is in, which Figma draws for the type page and the SDL view only: here it changes the
- * Filter menu alone. Rows, the Type filter and SDL go to their pages in the Router flow.
+ * Filter menu alone. Rows, the Type filter and SDL go to their pages in the Router flow. The
+ * schema is nectar's: the target's latest composed version, with usage in the date range.
  */
 export const SchemaOverviewScreen = createPreview({
   layout: 'fullscreen',
@@ -276,11 +289,14 @@ export const SchemaOverviewScreen = createPreview({
     status: { type: 'radio', options: schemaStatuses, default: 'all' },
     view: { type: 'radio', options: ['list', 'grouped'], default: 'list' },
     project: { type: 'radio', options: schemaProjects, default: 'federation' },
+    ...sessionControls,
   }),
-  render: values => (
-    <SchemaOverview
-      key={`${values.state} ${values.status} ${values.view} ${values.project}`}
-      {...values}
-    />
+  render: ({ viewAs, reset, ...values }: Values & { project: SchemaProject } & SessionValues) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <SchemaOverview
+        key={`${values.state} ${values.status} ${values.view} ${values.project}`}
+        {...values}
+      />
+    </Session>
   ),
 });

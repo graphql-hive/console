@@ -219,7 +219,16 @@ export const history = {
     },
     // Figma draws no failed load: the headline is made from the versions that didn't arrive.
     couldntLoad: { title: 'History', lede: undefined },
+    liveSince: (version: string, since: string) => `${version} has been live since ${since}.`,
+    stillLive: (version: string) => `${version} is still live.`,
+    noneLive: 'No version composes yet.',
   },
+  latestFailedFor: (author: string, what: string, when: string, errors: string, live?: string) =>
+    `${author} published ${what} ${when}, with ${errors}.${live ? ` Gateways still get ${live}.` : ''}`,
+  commandFor: (kind: 'federation' | 'monolith', place: string) =>
+    kind === 'federation'
+      ? `hive schema:publish --service <service-name> --url <url> --target "${place}" <path/schema.graphql>`
+      : `hive schema:publish --target "${place}" <path/schema.graphql>`,
   latestFailed: {
     lead: 'The latest publish didn’t compose.',
     text: 'Tomas published inventory 6 min ago, with 3 errors. Gateways still get 8f3a2c1.',

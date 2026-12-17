@@ -407,3 +407,52 @@ export const schemaOverview = {
     text: 'None of the published versions composed. Open SDL to read a subgraph’s own schema.',
   },
 };
+
+type SchemaCounts = {
+  fields: number;
+  subgraphs: number;
+  unused: number;
+  deprecated: number;
+  stillCalled: number;
+};
+
+const counted = (count: number, one: string, many = `${one}s`) =>
+  `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`;
+
+/** The overview's headlines for a schema's own counts. `range` is "the last 7 days". */
+export function schemaHeadsFor(
+  { fields, subgraphs, unused, deprecated, stillCalled }: SchemaCounts,
+  range: string,
+): typeof schemaOverview.heads {
+  const drawn = schemaOverview.heads;
+  const size =
+    subgraphs > 0
+      ? `${counted(fields, 'field')} across ${counted(subgraphs, 'subgraph')}.`
+      : `${counted(fields, 'field')}.`;
+  const traffic =
+    stillCalled === 0
+      ? 'no deprecated field gets traffic'
+      : `${counted(stillCalled, 'deprecated field')} still ${stillCalled === 1 ? 'gets' : 'get'} traffic`;
+  return {
+    all: {
+      title: `${size} ${unused.toLocaleString('en-US')} ${unused === 1 ? 'hasn’t' : 'haven’t'} been queried in ${range}, and ${traffic}.`,
+      lede: drawn.all.lede,
+    },
+    unused: {
+      title: `${counted(unused, 'field')} ${unused === 1 ? 'hasn’t' : 'haven’t'} been queried in ${range}.`,
+      lede: 'Pick a type to see them beside its other fields.',
+    },
+    deprecated: {
+      title: `${counted(deprecated, 'field')} ${deprecated === 1 ? 'is' : 'are'} deprecated. ${stillCalled} of them still ${stillCalled === 1 ? 'gets' : 'get'} traffic.`,
+      lede: drawn.deprecated.lede,
+    },
+    clean: {
+      title: `${size} Every one was queried in ${range}, and none is deprecated.`,
+      lede: drawn.clean.lede,
+    },
+    noUsage: {
+      title: `${size} Usage will show here once this target reports traffic.`,
+      lede: drawn.noUsage.lede,
+    },
+  };
+}
