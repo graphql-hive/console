@@ -1,5 +1,6 @@
 import { hash } from './ids';
-import type { Client, Operation, Plan } from './types';
+import { ago } from './time';
+import type { Client, Operation, Organization, Plan, Project } from './types';
 import type { TargetNode } from './world';
 
 const hour = 3_600_000;
@@ -9,13 +10,108 @@ const week = 7 * day;
 /** How many days of usage each plan keeps (`commerce/constants.ts` in the API). */
 export const retentionDays: Record<Plan, number> = { HOBBY: 7, PRO: 90, ENTERPRISE: 365 };
 
+/** The operations a month a plan comes with (`commerce/constants.ts` in the API). 0 is no limit. */
+export const includedOperations: Record<Plan, number> = { HOBBY: 1_000_000, PRO: 0, ENTERPRISE: 0 };
+
+/** The operations a month the organization may send before ingestion pauses. 0 is no limit. */
+export const operationsLimit = (organization: Organization) =>
+  organization.plan === 'ENTERPRISE'
+    ? 0
+    : (organization.operations ?? includedOperations[organization.plan]);
+
+/**
+ * The earliest moment a usage read may start from: the UTC day one past the retention, as in the
+ * API's `usage-retention.ts`.
+ */
+export const retentionBoundary = (now: Date, plan: Plan) =>
+  Math.floor((now.getTime() - (retentionDays[plan] + 1) * day) / day) * day;
+
 /** Change a week, for a trend that is going up. */
 const slope = 0.12;
+// A trend levels off: months back, a project had at most this much more or less than now.
+const reach = 0.6;
 
 // More in the working day than at night, more on weekdays than at the weekend. Both average 1.
 const byHour = (at: number) =>
   1 + 0.45 * Math.sin(((new Date(at).getUTCHours() - 9) / 24) * 2 * Math.PI);
 const byWeekday = (at: number) => ([0, 6].includes(new Date(at).getUTCDay()) ? 0.75 : 1.1);
+
+const tiltOf = (project: Project) =>
+  project.traffic?.trend === 'up' ? slope : project.traffic?.trend === 'down' ? -slope : 0;
+
+/**
+ * A project's requests in the hour from `start` when nothing unusual happens. The trend is counted
+ * from the start of today, so the last week comes to the project's `weekly`.
+ */
+function usual(project: Project, start: number, today: number, born: number): number {
+  if (!project.traffic || start < born) {
+    return 0;
+  }
+  const weeks = (start - today) / week + 0.5;
+  const trend = 1 + reach * Math.tanh((tiltOf(project) * weeks) / reach);
+  return (project.traffic.weekly / 168) * trend * byHour(start) * byWeekday(start);
+}
+
+// A project sends usage once it has operations and clients, from the day it was made.
+const sends = (project: Project) =>
+  project.traffic != null && !!project.operations?.length && !!project.clients?.length;
+const bornOf = (project: Project, now: Date) => new Date(ago(now, project.created)).getTime();
+
+export type Month = {
+  start: number;
+  end: number;
+  /** The operations ingested in it so far. */
+  total: number;
+  /** When the organization passed its limit, after which nothing is ingested until the month ends. */
+  pausedAt?: number;
+};
+
+const months = new WeakMap<Organization, Map<string, Month>>();
+
+/**
+ * One calendar month (UTC) of an organization's usage, as the plan counts it. It is not bound by
+ * retention, so it is summed from the projects' usual hours and not from the hourly counts.
+ */
+export function monthOf(organization: Organization, now: Date, year: number, month: number): Month {
+  let held = months.get(organization);
+  if (!held) {
+    held = new Map();
+    months.set(organization, held);
+  }
+  const key = `${now.getTime()}|${year}|${month}`;
+  const made = held.get(key);
+  if (made) {
+    return made;
+  }
+  const start = Date.UTC(year, month, 1);
+  const end = Date.UTC(year, month + 1, 1);
+  const today = Math.floor(now.getTime() / day) * day;
+  const limit = operationsLimit(organization);
+  const projects = organization.projects
+    .filter(sends)
+    .map(project => [project, bornOf(project, now)] as const);
+  const counted: Month = { start, end, total: 0 };
+  for (let at = start; at < Math.min(end, now.getTime()); at += hour) {
+    const part = Math.min(1, (now.getTime() - at) / hour);
+    for (const [project, born] of projects) {
+      counted.total += usual(project, at, today, born) * part;
+    }
+    if (limit > 0 && counted.total >= limit) {
+      counted.pausedAt = at + hour;
+      break;
+    }
+  }
+  counted.total = Math.round(counted.total);
+  held.set(key, counted);
+  return counted;
+}
+
+/** Whether ingestion is paused at a moment, because the month's limit was passed before it. */
+export function pausedAt(organization: Organization, now: Date, moment: number): boolean {
+  const date = new Date(moment);
+  const paused = monthOf(organization, now, date.getUTCFullYear(), date.getUTCMonth()).pausedAt;
+  return paused != null && moment >= paused;
+}
 
 /** A number from `low` to `high` that is the same for the same key on every load. */
 const noise = (key: string, low: number, high: number) =>
@@ -153,8 +249,9 @@ const models = new WeakMap<TargetNode, Map<number, Traffic>>();
  */
 export function trafficOf(target: TargetNode, now: Date): Traffic {
   const project = target.project.data;
+  const organization = target.project.organization.data;
   const { traffic, operations = [], clients = [] } = project;
-  if (!traffic || operations.length === 0 || clients.length === 0) {
+  if (!traffic || !sends(project)) {
     return empty;
   }
   let held = models.get(target);
@@ -169,11 +266,11 @@ export function trafficOf(target: TargetNode, now: Date): Traffic {
 
   const key = `${target.project.organization.data.slug}/${project.slug}/${target.data.slug}`;
   const end = now.getTime();
-  const days = retentionDays[target.project.organization.data.plan] + 2;
+  const days = retentionDays[organization.plan] + 2;
   const first = Math.floor((end - days * day) / hour) * hour;
   const hours = Math.floor((end - first) / hour) + 1;
   const today = Math.floor(end / day) * day;
-  const tilt = traffic.trend === 'up' ? slope : traffic.trend === 'down' ? -slope : 0;
+  const born = bornOf(project, now);
   const incident = traffic.incident;
   const incidentStart = incident
     ? today - incident.daysAgo * day + incident.atHour * hour
@@ -185,9 +282,11 @@ export function trafficOf(target: TargetNode, now: Date): Traffic {
   const level = new Uint8Array(hours);
   for (let index = 0; index < hours; index++) {
     const start = first + index * hour;
-    const trend = Math.max(0.1, 1 + tilt * ((start - today) / week + 0.5));
     const load = byHour(start);
-    rate[index] = ((traffic.weekly * shareOf(target)) / 168) * trend * load * byWeekday(start);
+    // Nothing is counted while ingestion is paused, which leaves a hole to the end of the month.
+    rate[index] = pausedAt(organization, now, start)
+      ? 0
+      : usual(project, start, today, born) * shareOf(target);
     level[index] = inIncident(start)
       ? incidentLevel
       : Math.max(0, Math.min(4, Math.round(((load - 0.55) / 0.9) * 4)));

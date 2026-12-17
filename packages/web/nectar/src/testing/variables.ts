@@ -52,7 +52,8 @@ function valueFor(type: GraphQLInputType, required = false, name = ''): unknown 
       return false;
     case 'DateTime':
     case 'DateTime64':
-      return '2026-01-01T00:00:00.000Z';
+      // Yesterday, which every plan's retention reaches.
+      return new Date(Date.now() - 86_400_000).toISOString();
     case 'Date':
       return '2026-01-01';
     case 'JSON':

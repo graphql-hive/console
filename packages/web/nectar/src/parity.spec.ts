@@ -1,7 +1,13 @@
 import { parse } from 'graphql';
 import { createNectar } from './nectar';
 import { permissions } from './world/roles';
-import { formatCount, formatPercentage, retentionDays } from './world/traffic';
+import {
+  formatCount,
+  formatPercentage,
+  includedOperations,
+  retentionBoundary,
+  retentionDays,
+} from './world/traffic';
 
 // Nectar copies a few of the API's rules by hand. These specs read the API's own source and fail
 // when a copy has fallen behind. The API is loaded by path at run time, so nectar's typecheck does
@@ -68,14 +74,28 @@ test('counts and percentages are written for people the way the API writes them'
   }
 });
 
-test('each plan keeps usage for as many days as the API says', async () => {
+test('each plan keeps usage, and includes operations, as the API says', async () => {
   const { USAGE_DEFAULT_LIMITATIONS } = await api<{
-    USAGE_DEFAULT_LIMITATIONS: Record<string, { retention: number }>;
+    USAGE_DEFAULT_LIMITATIONS: Record<string, { retention: number; operations: number }>;
   }>('modules/commerce/constants.ts');
-
-  expect(retentionDays).toEqual(
+  const theirs = (key: 'retention' | 'operations') =>
     Object.fromEntries(
-      Object.entries(USAGE_DEFAULT_LIMITATIONS).map(([plan, limits]) => [plan, limits.retention]),
-    ),
-  );
+      Object.entries(USAGE_DEFAULT_LIMITATIONS).map(([plan, limits]) => [plan, limits[key]]),
+    );
+
+  expect(retentionDays).toEqual(theirs('retention'));
+  expect(includedOperations).toEqual(theirs('operations'));
+});
+
+test("the earliest moment a usage read may start from is the API's", async () => {
+  const theirs = await api<{
+    retentionBoundary(args: { now: Date; retentionInDays: number }): Date;
+  }>('modules/operations/lib/usage-retention.ts');
+
+  for (const moment of ['2026-12-01T00:05:00Z', '2026-11-30T23:59:00Z', '2026-03-09T12:00:00Z']) {
+    const now = new Date(moment);
+    expect(retentionBoundary(now, 'PRO'), moment).toBe(
+      theirs.retentionBoundary({ now, retentionInDays: 90 }).getTime(),
+    );
+  }
 });

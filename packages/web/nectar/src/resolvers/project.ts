@@ -1,6 +1,7 @@
 import type { Resolvers } from '../__generated__/types';
 import { can } from '../answer/can';
 import { connection } from '../answer/connection';
+import { withinRetention } from '../answer/retention';
 import { idOf } from '../world/ids';
 import { ago } from '../world/time';
 import { overTime, projectRequests } from '../world/traffic';
@@ -24,12 +25,16 @@ export const projectResolvers: Resolvers = {
       can(world, organization, 'project:create'),
   },
   Project: {
-    totalRequests: (project, { period }, { now, world }) =>
-      projectRequests(world.targetsOf(project), now, ...span(period)),
-    requestsOverTime: (project, { period, resolution }, { now, world }) =>
-      overTime(...span(period), resolution, (start, end) =>
+    totalRequests: (project, { period }, { now, world }) => {
+      withinRetention(project.organization, span(period)[0], now);
+      return projectRequests(world.targetsOf(project), now, ...span(period));
+    },
+    requestsOverTime: (project, { period, resolution }, { now, world }) => {
+      withinRetention(project.organization, span(period)[0], now);
+      return overTime(...span(period), resolution, (start, end) =>
         projectRequests(world.targetsOf(project), now, start, end),
-      ),
+      );
+    },
     schemaVersionsCount: (project, { period }, { now }) => {
       const [from, to] = period
         ? span(period)

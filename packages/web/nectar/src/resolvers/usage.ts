@@ -1,5 +1,6 @@
 import { getOperationAST, parse } from 'graphql';
 import type { Resolvers } from '../__generated__/types';
+import { withinRetention } from '../answer/retention';
 import { touches } from '../world/history';
 import { hash } from '../world/ids';
 import { operationHash, overTime, trafficOf, type Atom, type StatsNode } from '../world/traffic';
@@ -43,6 +44,7 @@ const slice = (
   pick: (atom: Atom) => boolean = everything,
 ): StatsNode => {
   const [from, to] = span(period);
+  withinRetention(target.project.organization, from, now);
   return { target, traffic: trafficOf(target, now), pick, from, to };
 };
 

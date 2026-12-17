@@ -121,6 +121,11 @@ fails nectar's typecheck. Three specs cover what types cannot:
   operation, client and version. Every total, chart, percentage and percentile is summed from those
   counts, so the parts always add up, and an hour that has passed reads the same later that day.
   Percentiles come from response-time buckets, merged over whatever is asked for.
+- **Retention and the monthly limit follow the plan.** A usage read that starts before the plan's
+  retention gets the API's `PERIOD_OUTSIDE_RETENTION` error. An organization's month is counted from
+  its projects' usual hours, not bound by retention; a Pro organization writes the operations it has
+  bought (`operations`). Once a month passes the limit, nothing is counted until the month ends,
+  which shows as a hole in every chart.
 - **Traces are a sample of that usage.** An organization has tracing on or off (`tracing`), and a
   project traces a share of its requests (`traffic.traced`); without one it has no traces yet.
   `world/traces.ts` samples each hour's counts, so the traces' operations, clients, failures and

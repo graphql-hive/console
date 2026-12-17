@@ -77,6 +77,7 @@ const storefront = project('storefront-api', 'FEDERATION', { weeks: 86 }, 1_200_
 export const acme: Organization = {
   slug: 'acme',
   plan: 'PRO',
+  operations: 50_000_000,
   tracing: true,
   roles: [admin, viewer, schemaReviewer, releaseManager, billing],
   members: [

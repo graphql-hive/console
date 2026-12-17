@@ -200,6 +200,8 @@ export type Plan = 'HOBBY' | 'PRO' | 'ENTERPRISE';
 export type Organization = {
   slug: string;
   plan: Plan;
+  /** The operations a month a Pro organization has bought. Hobby has its plan's, Enterprise no limit. */
+  operations?: number;
   /** Tracing is turned on for the organization by support. Off when left out. */
   tracing?: boolean;
   roles: readonly Role[];

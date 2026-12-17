@@ -3,10 +3,7 @@ import { connection } from '../answer/connection';
 import { targetBy } from '../answer/find';
 import { idOf } from '../world/ids';
 import { ago } from '../world/time';
-import type { Plan } from '../world/types';
-
-/** Days of usage the API keeps for each plan (`USAGE_DEFAULT_LIMITATIONS` in the commerce module). */
-const retentionDays: Record<Plan, number> = { HOBBY: 7, PRO: 90, ENTERPRISE: 365 };
+import { retentionDays } from '../world/traffic';
 
 export const organizationResolvers: Resolvers = {
   Query: {

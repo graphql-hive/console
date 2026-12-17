@@ -159,7 +159,7 @@ describe('fields nobody has written an answer for', () => {
       query {
         organizationBySlug(organizationSlug: "acme") {
           slug
-          monthlyOperationsLimit
+          hasSlackIntegration
           getStarted {
             creatingProject
           }
@@ -178,7 +178,7 @@ describe('fields nobody has written an answer for', () => {
       data: {
         organizationBySlug: {
           slug: 'acme',
-          monthlyOperationsLimit: 0,
+          hasSlackIntegration: false,
           getStarted: { creatingProject: false },
           supportTickets: { edges: [] },
         },
@@ -186,7 +186,7 @@ describe('fields nobody has written an answer for', () => {
     });
     expect(nectar.placeholders()).toEqual([
       'Organization.getStarted',
-      'Organization.monthlyOperationsLimit',
+      'Organization.hasSlackIntegration',
       'Organization.supportTickets',
       'OrganizationGetStarted.creatingProject',
       'SupportTicketConnection.edges',
