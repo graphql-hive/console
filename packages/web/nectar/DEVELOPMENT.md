@@ -150,6 +150,12 @@ fails nectar's typecheck. Three specs cover what types cannot:
   had bought in each invoiced month (`billing`); invoices and the upcoming one are worked out from
   that and `proPrice`. Changing plan changes the retention and the limit everything else reads.
 - **Support tickets are an organization's**, with what was said in each. Nobody answers a new one.
+- **App deployments are a target's**, and follow the project's clients: a deployment whose name and
+  version a client reports was used a moment ago and has that version's share of the requests; any
+  other says when it last was. Its documents are the project's operations that name its app.
+  Retiring is held back by the target's protection settings, by the API's rules.
+- **The Lab's collections, its preflight script and CDN tokens are a target's.** A CDN token's key
+  is shown only by the mutation that makes it, and the CDN address is one nothing answers at.
 - **The explorer reads a version's composed schema**, and counts a field's usage from the operations
   that ask for it, over the same usage Insights reads. An operation also uses the scalars and enums
   its fields return, the unions its types are in, and the whole of every input type and enum it

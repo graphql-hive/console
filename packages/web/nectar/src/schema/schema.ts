@@ -4,8 +4,10 @@ import type { Resolvers } from '../__generated__/types';
 import type { Context } from '../answer/context';
 import { answerByDefault, isPlaceholder } from '../answer/placeholder';
 import { alertResolvers } from '../resolvers/alerts';
+import { appResolvers } from '../resolvers/apps';
 import { billingResolvers } from '../resolvers/billing';
 import { explorerResolvers } from '../resolvers/explorer';
+import { labResolvers } from '../resolvers/lab';
 import { membershipResolvers } from '../resolvers/membership';
 import { organizationResolvers } from '../resolvers/organization';
 import { planUsageResolvers } from '../resolvers/plan-usage';
@@ -22,6 +24,8 @@ import { usageResolvers } from '../resolvers/usage';
 
 const resolvers: readonly Resolvers[] = [
   alertResolvers,
+  appResolvers,
+  labResolvers,
   explorerResolvers,
   membershipResolvers,
   savedFilterResolvers,

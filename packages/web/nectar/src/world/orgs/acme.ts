@@ -22,6 +22,12 @@ import {
   storefrontHistory,
   storefrontProposals,
 } from '../schemas/storefront-history';
+import {
+  storefrontApps,
+  storefrontCdnTokens,
+  storefrontCollections,
+  storefrontPreflight,
+} from '../schemas/storefront-target';
 import type { Duration, Organization, Project, ProjectType, Target, Trend } from '../types';
 
 const published: Record<string, Duration> = {
@@ -356,6 +362,12 @@ export const acme: Organization = {
               contracts: storefrontContracts,
               proposals: storefrontProposals,
               alerts: storefrontAlerts,
+              apps: storefrontApps,
+              // The newest release goes out to everyone at once, so retiring is held back.
+              appProtection: { enabled: true },
+              cdnTokens: storefrontCdnTokens,
+              collections: storefrontCollections,
+              preflight: storefrontPreflight,
             }
           : target.slug === 'development'
             ? { ...target, history: storefrontDevelopmentHistory }

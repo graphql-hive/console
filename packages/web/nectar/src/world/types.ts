@@ -209,6 +209,50 @@ export type Contract = {
   keepUnreachable?: boolean;
 };
 
+/** One version of a client app, with the operations it may send (its persisted documents). */
+export type AppDeployment = {
+  /** The name and version the app reports as its client name and version. */
+  name: string;
+  version: string;
+  created: Duration;
+  /** Left out while it is still pending. */
+  activated?: Duration;
+  retired?: Duration;
+  /**
+   * When it last sent something, for one that is not among the project's clients any more. One
+   * that is among them was used a moment ago; any other was never used.
+   */
+  lastUsed?: Duration;
+};
+
+/** When an app deployment may be retired. What is left out is what the API starts a target with. */
+export type AppProtection = {
+  enabled?: boolean;
+  minDaysInactive?: number;
+  minDaysSinceCreation?: number;
+  maxTrafficPercentage?: number;
+  trafficPeriodDays?: number;
+  ruleLogic?: 'AND' | 'OR';
+};
+
+/** A key that reads a target's schema from the CDN. */
+export type CdnToken = { alias: string; created: Duration };
+
+/** Operations saved in the Lab for everyone who can open the target. */
+export type Collection = {
+  name: string;
+  description?: string;
+  created: Duration;
+  updated?: Duration;
+  operations: ReadonlyArray<{
+    name: string;
+    query: string;
+    /** JSON, as text. */
+    variables?: string;
+    headers?: string;
+  }>;
+};
+
 export type Target = {
   slug: string;
   /** When its schema was last published. Left out for a target nothing was published to. */
@@ -226,6 +270,14 @@ export type Target = {
   schema?: Schema;
   /** Its metric alert rules, newest first. Their incidents come from running them over its usage. */
   alerts?: readonly AlertRule[];
+  /** Its app deployments, newest first. */
+  apps?: readonly AppDeployment[];
+  appProtection?: AppProtection;
+  cdnTokens?: readonly CdnToken[];
+  /** The Lab's saved operations, in the order they were made. */
+  collections?: readonly Collection[];
+  /** The script the Lab runs before each request. */
+  preflight?: { source: string; created: Duration; updated?: Duration };
 };
 
 /** Where a project's notifications are sent. */
