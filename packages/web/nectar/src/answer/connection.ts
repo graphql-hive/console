@@ -9,6 +9,7 @@ export function connection<Node extends { id: string }>(nodes: readonly Node[], 
   const end = page.first == null ? nodes.length : start + Math.max(0, page.first);
   const shown = nodes.slice(start, end);
   return {
+    total: nodes.length,
     edges: shown.map(node => ({ cursor: node.id, node })),
     pageInfo: {
       hasNextPage: end < nodes.length,

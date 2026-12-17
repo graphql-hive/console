@@ -2,7 +2,14 @@ import { length } from './time';
 import type { Duration, Ticket } from './types';
 import type { OrganizationNode } from './world';
 
-export type CommentNode = { id: string; ago: Duration; body: string; fromSupport: boolean };
+export type CommentNode = {
+  id: string;
+  ago: Duration;
+  body: string;
+  fromSupport: boolean;
+  /** A `Person.key`. Left out for support. */
+  by?: string;
+};
 
 export type TicketNode = {
   /** The help desk's number for the ticket, as a text. */
@@ -25,8 +32,15 @@ export const ticketNode = (organization: OrganizationNode, data: Ticket): Ticket
       ago: reply.ago,
       body: reply.body,
       fromSupport: reply.fromSupport === true,
+      by: reply.fromSupport ? undefined : (reply.by ?? data.by),
     })),
-    { id: `${data.number}01`, ago: data.opened, body: data.description, fromSupport: false },
+    {
+      id: `${data.number}01`,
+      ago: data.opened,
+      body: data.description,
+      fromSupport: false,
+      by: data.by,
+    },
   ].sort((a, b) => length(a.ago) - length(b.ago)),
 });
 

@@ -82,6 +82,26 @@ function blocked(app: AppNode, now: Date) {
       };
 }
 
+/** Whether a deployment could be retired now, with the numbers the answer rests on. */
+export function verdictOf(app: AppNode, now: Date) {
+  const protection = protectionOf(app.target);
+  const used = lastUsedOf(app);
+  const created = now.getTime() - length(app.data.created);
+  const refusal = blocked(app, now);
+  return {
+    allowed: refusal === null,
+    blockedBy: refusal?.message ?? null,
+    daysSinceCreation: Math.floor(now.getTime() / day) - Math.floor(created / day),
+    requiredMinDaysSinceCreation: protection.enabled ? protection.minDaysSinceCreation : null,
+    daysSinceLastUsed: used ? Math.floor(length(used) / day) : null,
+    requiredMinDaysInactive: protection.enabled ? protection.minDaysInactive : null,
+    currentTrafficPercentage: protection.enabled
+      ? trafficShareOf(app, now, protection.trafficPeriodDays)
+      : null,
+    maxTrafficPercentage: protection.enabled ? protection.maxTrafficPercentage : null,
+  };
+}
+
 const least = (value: number | null | undefined, floor: number, message: string) =>
   value != null && value < floor ? message : null;
 

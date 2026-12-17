@@ -209,6 +209,7 @@ export const acme: Organization = {
   tickets: [
     {
       number: 4821,
+      by: 'sam',
       subject: 'Usage reports rejected with 429 since this morning',
       description:
         'Since about 08:40 UTC our gateways get 429 from the usage endpoint for storefront-api / production. Nothing changed on our side overnight.',
@@ -229,6 +230,7 @@ export const acme: Organization = {
     },
     {
       number: 4807,
+      by: 'nadia',
       subject: 'Check passes locally but fails in CI with the same SDL',
       description:
         'The inventory check passes with the CLI on a laptop and fails in the pipeline, with the same schema file and the same target.',
@@ -244,6 +246,7 @@ export const acme: Organization = {
     },
     {
       number: 4790,
+      by: 'mira',
       subject: 'Can we raise the operations limit before the sale?',
       description:
         'We expect about three times the usual traffic for a week at the end of the month. What is the best way to raise the limit for that time?',
@@ -252,6 +255,7 @@ export const acme: Organization = {
     },
     {
       number: 4712,
+      by: 'sam',
       subject: 'Review links in emails open the wrong target',
       description:
         'The link in a schema proposal email opens staging, and the proposal is on production.',
@@ -268,6 +272,7 @@ export const acme: Organization = {
     },
     {
       number: 4655,
+      by: 'sam',
       subject: 'Invoice shows the wrong billing address',
       description: 'Our last invoice still has the old office address on it.',
       priority: 'NORMAL',
@@ -283,6 +288,7 @@ export const acme: Organization = {
     },
     {
       number: 4601,
+      by: 'sam',
       subject: 'How do contracts treat tags on interfaces?',
       description:
         'If an interface is tagged and a type that implements it is not, is the type kept in the contract?',

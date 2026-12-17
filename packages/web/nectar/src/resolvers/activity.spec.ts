@@ -55,6 +55,18 @@ const AuditLog = parse(/* GraphQL */ `
     }
   }
 `);
+const Preferences = parse(/* GraphQL */ `
+  mutation Preferences($input: UpdateViewerPreferencesInput!) {
+    updateViewerPreferences(input: $input) {
+      ok {
+        preferences {
+          bellOnlyForAttention
+          activityKinds
+        }
+      }
+    }
+  }
+`);
 const Seen = parse(/* GraphQL */ `
   mutation Seen($input: MarkActivitySeenInput!) {
     markActivitySeen(input: $input) {
@@ -86,8 +98,19 @@ test('the feed is newest first, tells of every kind, and marks what the viewer h
   expect(new Set(entries.map(entry => entry.kind))).toEqual(
     new Set(['SCHEMA', 'ALERTS', 'ORGANIZATION']),
   );
-  const unseen = entries.filter(entry => !entry.seen).length;
-  expect(organization.viewerUnseenActivityCount).toBe(unseen);
+  // The bell counts only what needs attention until the viewer asks for everything.
+  const unseen = entries.filter(entry => !entry.seen);
+  expect(organization.viewerUnseenActivityCount).toBe(
+    unseen.filter(entry => entry.needsAttention).length,
+  );
+  nectar.mutate(Preferences, { input: { bellOnlyForAttention: false } });
+  expect(feedOf(nectar).organization.viewerUnseenActivityCount).toBe(unseen.length);
+
+  nectar.mutate(Preferences, { input: { activityKinds: ['ALERTS'] } });
+  const narrowed = feedOf(nectar).entries;
+  expect(narrowed.length).toBeLessThan(entries.length);
+  expect(narrowed.every(entry => entry.kind === 'ALERTS' || entry.needsAttention)).toBe(true);
+  nectar.mutate(Preferences, { input: { activityKinds: ['SCHEMA', 'ALERTS', 'ORGANIZATION'] } });
 
   const marked = nectar.mutate(Seen, { input: { organization: acme } });
   expect((marked.data as any).markActivitySeen.ok.organization.viewerUnseenActivityCount).toBe(0);

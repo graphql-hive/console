@@ -17,6 +17,7 @@ import { billingResolvers } from '../resolvers/billing';
 import { dashboardResolvers } from '../resolvers/dashboard';
 import { deliveryResolvers } from '../resolvers/deliveries';
 import { explorerResolvers } from '../resolvers/explorer';
+import { extensionResolvers } from '../resolvers/extensions';
 import { labResolvers } from '../resolvers/lab';
 import { membershipResolvers } from '../resolvers/membership';
 import { organizationResolvers } from '../resolvers/organization';
@@ -38,6 +39,7 @@ import { usageResolvers } from '../resolvers/usage';
 
 const resolvers: readonly Resolvers[] = [
   activityResolvers,
+  extensionResolvers,
   organizationChannelResolvers,
   dashboardResolvers,
   pinResolvers,

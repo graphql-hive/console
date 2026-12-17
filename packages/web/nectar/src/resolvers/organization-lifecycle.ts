@@ -18,6 +18,7 @@ import { rename, slugOf } from '../world/slugs';
 import { ago } from '../world/time';
 import { trafficOf } from '../world/traffic';
 import type { OrganizationNode, World } from '../world/world';
+import { invitationFor } from './extensions';
 
 const day = 86_400_000;
 
@@ -123,13 +124,21 @@ const nameProblem = (kind: 'Display' | 'Full', name: string) =>
 export const organizationLifecycleResolvers: Resolvers = {
   Query: {
     organizationByInviteCode: (_, { code }, { world, now }) => {
-      const invitation = invitationBy(world, code, now);
-      return invitation
-        ? {
-            __typename: 'OrganizationInvitationPayload',
-            name: slugOf(invitation.organization),
-          }
-        : invalid;
+      const found = invitationFor(world, code, now);
+      if ('problem' in found) {
+        return { ...invalid, ...found.problem };
+      }
+      const { invitation } = found;
+      const role = world
+        .rolesOf(invitation.organization)
+        .find(one => one.data.name === invitation.data.role);
+      return {
+        __typename: 'OrganizationInvitationPayload',
+        name: slugOf(invitation.organization),
+        email: invitation.data.email,
+        role,
+        expiresAt: found.expiresAt,
+      };
     },
     organizationTransferRequest: (_, { selector }, { world }) => {
       const organization = bySlug(world, selector.organizationSlug);

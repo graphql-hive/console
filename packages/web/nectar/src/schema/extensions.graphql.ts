@@ -66,6 +66,11 @@ export const extensions = /* GraphQL */ `
     Only what went wrong and has not been put right since.
     """
     needsAttention: Boolean
+    """
+    Only what happened in one project, or in one target.
+    """
+    projectId: ID
+    targetId: ID
   }
 
   type ActivityEntryConnection {
@@ -558,5 +563,317 @@ export const extensions = /* GraphQL */ `
 
   type DeleteNotificationChannelResultOk {
     deletedNotificationChannelId: ID!
+  }
+
+  # ownershipTransfer
+
+  extend type Organization {
+    """
+    The owner's standing request that a member take the organization over. Null for everyone but
+    the owner, and once it was answered or ran out.
+    """
+    pendingOwnershipTransfer: PendingOwnershipTransfer @inFlight(feature: "ownershipTransfer")
+  }
+
+  extend type Mutation {
+    cancelOrganizationTransfer(
+      input: CancelOrganizationTransferInput!
+    ): CancelOrganizationTransferResult! @inFlight(feature: "ownershipTransfer")
+  }
+
+  type PendingOwnershipTransfer {
+    recipient: Member!
+    requestedAt: DateTime!
+    expiresAt: DateTime!
+  }
+
+  input CancelOrganizationTransferInput {
+    organization: OrganizationReferenceInput!
+  }
+
+  type CancelOrganizationTransferResult {
+    ok: CancelOrganizationTransferResultOk
+    error: CancelOrganizationTransferResultError
+  }
+
+  type CancelOrganizationTransferResultOk {
+    organization: Organization!
+  }
+
+  type CancelOrganizationTransferResultError implements Error {
+    message: String!
+  }
+
+  # latencyDistribution
+
+  extend type OperationsStats {
+    """
+    The requests of the period by response time, in bands that widen as they go up.
+    """
+    durationHistogram: [LatencyBand!]! @inFlight(feature: "latencyDistribution")
+    """
+    The same bands over time, for a heatmap.
+    """
+    durationHeatmap(resolution: Int!): LatencyHeatmap! @inFlight(feature: "latencyDistribution")
+  }
+
+  type LatencyBand {
+    """
+    In milliseconds, from and up to but not including.
+    """
+    from: Float!
+    """
+    Null for the last band, which has no upper end.
+    """
+    to: Float
+    count: SafeInt!
+  }
+
+  type LatencyHeatmap {
+    """
+    Where each band starts, in milliseconds, lowest first.
+    """
+    bands: [Float!]!
+    columns: [LatencyHeatmapColumn!]!
+  }
+
+  type LatencyHeatmapColumn {
+    date: DateTime!
+    """
+    The requests in each band, in the order of bands.
+    """
+    counts: [SafeInt!]!
+  }
+
+  # supportTicketAuthors
+
+  extend type SupportTicket {
+    """
+    The member who opened it. Null when they are no longer one.
+    """
+    requester: User @inFlight(feature: "supportTicketAuthors")
+  }
+
+  extend type SupportTicketComment {
+    """
+    The member who wrote it. Null for a message from support.
+    """
+    author: User @inFlight(feature: "supportTicketAuthors")
+  }
+
+  # contractEditing
+
+  extend type Mutation {
+    """
+    Changes a contract's tags. Its name stays, since gateways fetch the contract by it. The change
+    takes effect with the next version of the schema.
+    """
+    updateContract(input: UpdateContractInput!): UpdateContractResult!
+      @inFlight(feature: "contractEditing")
+  }
+
+  input UpdateContractInput {
+    contractId: ID!
+    includeTags: [String!]
+    excludeTags: [String!]
+    removeUnreachableTypesFromPublicApiSchema: Boolean!
+  }
+
+  type UpdateContractResult {
+    ok: UpdateContractResultOk
+    error: UpdateContractResultError
+  }
+
+  type UpdateContractResultOk {
+    updatedContract: Contract!
+  }
+
+  type UpdateContractResultError implements Error {
+    message: String!
+    details: CreateContractInputErrors
+  }
+
+  # listTotals
+
+  extend type MemberConnection {
+    """
+    How many match, on every page together.
+    """
+    total: Int! @inFlight(feature: "listTotals")
+  }
+
+  extend type GroupConnection {
+    total: Int! @inFlight(feature: "listTotals")
+  }
+
+  extend type OrganizationInvitationConnection {
+    total: Int! @inFlight(feature: "listTotals")
+  }
+
+  extend type SupportTicketConnection {
+    total: Int! @inFlight(feature: "listTotals")
+  }
+
+  extend type SchemaProposalConnection {
+    total: Int! @inFlight(feature: "listTotals")
+  }
+
+  # targetCreatedAt
+
+  extend type Target {
+    createdAt: DateTime! @inFlight(feature: "targetCreatedAt")
+  }
+
+  # projectCheckSummary
+
+  extend type Project {
+    """
+    The schema checks that ran in the period, on every target of the project.
+    """
+    schemaChecksSummary(period: DateRangeInput!): SchemaChecksSummary!
+      @inFlight(feature: "projectCheckSummary")
+  }
+
+  type SchemaChecksSummary {
+    total: Int!
+    successful: Int!
+    failed: Int!
+    """
+    Failed, and waiting for someone to approve their breaking changes.
+    """
+    awaitingApproval: Int!
+  }
+
+  # viewerPreferences
+
+  extend type Query {
+    viewerPreferences: ViewerPreferences! @inFlight(feature: "viewerPreferences")
+  }
+
+  extend type Mutation {
+    updateViewerPreferences(input: UpdateViewerPreferencesInput!): ViewerPreferencesResult!
+      @inFlight(feature: "viewerPreferences")
+    """
+    Hides a banner for one target, or Getting started for one organization, for the viewer only.
+    """
+    hideItem(input: HideItemInput!): ViewerPreferencesResult!
+      @inFlight(feature: "viewerPreferences")
+    showHiddenItem(input: ShowHiddenItemInput!): ViewerPreferencesResult!
+      @inFlight(feature: "viewerPreferences")
+  }
+
+  type ViewerPreferences {
+    """
+    The bell shows its dot only for what needs attention, not for every new entry.
+    """
+    bellOnlyForAttention: Boolean!
+    """
+    The kinds of activity the viewer sees, in every organization. What needs attention is shown
+    whatever its kind.
+    """
+    activityKinds: [ActivityKind!]!
+    hiddenItems: [HiddenItem!]!
+  }
+
+  enum HiddenItemType {
+    GETTING_STARTED
+    BANNER
+  }
+
+  type HiddenItem {
+    id: ID!
+    type: HiddenItemType!
+    """
+    Which banner, by the name the app gives it. Null for Getting started.
+    """
+    banner: String
+    organization: Organization!
+    target: Target
+    hiddenAt: DateTime!
+  }
+
+  input UpdateViewerPreferencesInput {
+    bellOnlyForAttention: Boolean
+    activityKinds: [ActivityKind!]
+  }
+
+  input HideItemInput {
+    type: HiddenItemType!
+    banner: String
+    organizationId: ID!
+    targetId: ID
+  }
+
+  input ShowHiddenItemInput {
+    id: ID!
+  }
+
+  type ViewerPreferencesResult {
+    ok: ViewerPreferencesResultOk
+    error: ViewerPreferencesResultError
+  }
+
+  type ViewerPreferencesResultOk {
+    preferences: ViewerPreferences!
+  }
+
+  type ViewerPreferencesResultError implements Error {
+    message: String!
+  }
+
+  # invitationDetails
+
+  extend type OrganizationInvitationPayload {
+    """
+    The address the invitation was sent to, which is the viewer's.
+    """
+    email: String! @inFlight(feature: "invitationDetails")
+    role: MemberRole! @inFlight(feature: "invitationDetails")
+    expiresAt: DateTime! @inFlight(feature: "invitationDetails")
+  }
+
+  enum OrganizationInvitationErrorCode {
+    NOT_FOUND
+    EXPIRED
+    WRONG_ACCOUNT
+    ALREADY_MEMBER
+    SSO_REQUIRED
+    PROVISIONED_ACCOUNT
+  }
+
+  extend type OrganizationInvitationError {
+    code: OrganizationInvitationErrorCode! @inFlight(feature: "invitationDetails")
+    """
+    The organization, for every code but NOT_FOUND and WRONG_ACCOUNT.
+    """
+    organizationName: String @inFlight(feature: "invitationDetails")
+    """
+    When it ran out, for EXPIRED.
+    """
+    expiredAt: DateTime @inFlight(feature: "invitationDetails")
+  }
+
+  # retirementVerdict
+
+  extend type AppDeployment {
+    """
+    Whether the target's protection settings would let it be retired now. Null for a deployment
+    that is not active.
+    """
+    retirement: AppDeploymentRetirement @inFlight(feature: "retirementVerdict")
+  }
+
+  type AppDeploymentRetirement {
+    allowed: Boolean!
+    """
+    Why not, in the words the retire mutation refuses with.
+    """
+    blockedBy: String
+    daysSinceCreation: Int!
+    requiredMinDaysSinceCreation: Int
+    daysSinceLastUsed: Int
+    requiredMinDaysInactive: Int
+    currentTrafficPercentage: Float
+    maxTrafficPercentage: Float
   }
 `;

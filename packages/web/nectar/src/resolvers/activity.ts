@@ -4,6 +4,7 @@ import { connection } from '../answer/connection';
 import { activityOf, attentionOf, markSeen, seenAt, type ActivityNode } from '../world/activity';
 import { mail } from '../world/deliveries';
 import { clientOf, eventsOf } from '../world/events';
+import { preferencesOf } from '../world/preferences';
 import type { OrganizationNode, World } from '../world/world';
 
 const organizationOnly: ReadonlySet<ActivityNode['type']> = new Set([
@@ -17,9 +18,13 @@ const organizationOnly: ReadonlySet<ActivityNode['type']> = new Set([
 function feed(world: World, organization: OrganizationNode, now: Date): ActivityNode[] {
   const members = can(world, organization, 'member:describe');
   const billing = can(world, organization, 'billing:describe');
+  const { activityKinds } = preferencesOf(world, world.viewer);
   return activityOf(world, organization, visibleProjects(world, organization), now).filter(
     entry =>
-      (members || !organizationOnly.has(entry.type)) && (billing || entry.type !== 'PLAN_CHANGED'),
+      (members || !organizationOnly.has(entry.type)) &&
+      (billing || entry.type !== 'PLAN_CHANGED') &&
+      // What needs attention is shown whatever kinds the viewer turned off.
+      (entry.needsAttention || activityKinds.includes(entry.kind)),
   );
 }
 
@@ -32,6 +37,8 @@ export const activityResolvers: Resolvers = {
         feed(world, organization, now).filter(
           entry =>
             (!filter?.kinds || filter.kinds.includes(entry.kind)) &&
+            (filter?.projectId == null || entry.project?.id === filter.projectId) &&
+            (filter?.targetId == null || entry.target?.id === filter.targetId) &&
             (filter?.needsAttention !== true || entry.needsAttention),
         ),
         { first, after },
@@ -55,7 +62,10 @@ export const activityResolvers: Resolvers = {
       ),
     viewerUnseenActivityCount: (organization, _args, { world, now }) => {
       const seen = seenAt(world.viewer, organization, now);
-      return feed(world, organization, now).filter(entry => entry.at > seen).length;
+      const { bellOnlyForAttention } = preferencesOf(world, world.viewer);
+      return feed(world, organization, now).filter(
+        entry => entry.at > seen && (!bellOnlyForAttention || entry.needsAttention),
+      ).length;
     },
     auditLog: (organization, { first, after, filter }, { world, now }) => {
       allowed(world, organization, 'auditLog:export');

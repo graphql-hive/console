@@ -302,7 +302,7 @@ export const schemaHistoryResolvers: Resolvers = {
 };
 
 /** Only unapproved breaking changes can be let through. Errors have to be fixed. */
-function canBeApproved(node: CheckNode) {
+export function canBeApproved(node: CheckNode) {
   return (
     node.composed.sdl != null &&
     node.unapproved.length > 0 &&

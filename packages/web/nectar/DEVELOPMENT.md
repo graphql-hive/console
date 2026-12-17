@@ -204,6 +204,18 @@ fails nectar's typecheck. Three specs cover what types cannot:
   layout and insists Needs attention stays. `Organization.usageSummary` adds up the usage of every
   project the viewer can see, from the same hourly counts Insights reads, so its numbers agree with
   the projects' own.
+- **Preferences are a person's, whichever organization they are in** (`world/preferences.ts`, in
+  flight as `viewerPreferences`). The bell counts only what needs attention until the person turns
+  that off, and a kind of activity they turned off leaves their feed, except for what needs
+  attention. A hidden item is Getting started for one organization or a named banner for one target;
+  the world's viewer writes theirs as `viewer.hidden`.
+- **The small in-flight fields are answered in `resolvers/extensions.ts`**, each from data the world
+  already holds: the pending ownership transfer (the owner's to see and cancel, for `transferDays`),
+  latency as bands and as a heatmap (the buckets percentiles are read from, scaled so the bands add
+  up to the requests), who opened a ticket and wrote a reply (`by`; nobody for Hive's support),
+  editing a contract, `total` on the lists the redesign counts, a target's creation date, a
+  project's check summary, why an invitation code is refused, and the retire verdict of an active
+  app deployment.
 - **Access tokens are an organization's, a project's or a member's own** (`tokens` on each). A token
   says what it may do and where; a personal token is held to what its member's role may do and
   reach, and a member whose role lacks `personalAccessToken:modify` has none that work. A key is

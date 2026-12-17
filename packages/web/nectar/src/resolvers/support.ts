@@ -52,6 +52,7 @@ export const supportResolvers: Resolvers = {
         description,
         priority: input.priority,
         opened: {},
+        by: world.viewer.key,
       });
       tickets.unshift(ticket);
       return { ok: { supportTicketId: ticket.id }, error: null };
@@ -74,6 +75,7 @@ export const supportResolvers: Resolvers = {
         ago: {},
         body: input.body,
         fromSupport: false,
+        by: world.viewer.key,
       });
       return { ok: { supportTicketId: ticket.id }, error: null };
     },

@@ -149,7 +149,8 @@ export const operationHash = (operation: Operation) =>
 
 // Response times fall into buckets that grow by a quarter each, from 1 ms to about 45 s.
 export const bucketCount = 49;
-const boundOf = (index: number) => 1.25 ** index;
+/** Where a latency bucket starts, in milliseconds. */
+export const boundOf = (index: number) => 1.25 ** index;
 
 // How much slower answers get as load rises through the day, and during an incident.
 const slowdowns = [0.9, 0.95, 1, 1.1, 1.25, 2.6];

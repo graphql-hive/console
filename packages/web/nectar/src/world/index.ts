@@ -11,6 +11,23 @@ export const demoWorld: WorldInput = {
   people,
   viewer: {
     person: 'sam',
+    hidden: [
+      { ago: { days: 26 }, organization: 'acme' },
+      {
+        ago: { days: 27 },
+        banner: 'conditional-breaking-changes-off',
+        organization: 'acme',
+        project: 'inventory',
+        target: 'production',
+      },
+      {
+        ago: { days: 29 },
+        banner: 'conditional-breaking-changes-off',
+        organization: 'acme',
+        project: 'inventory',
+        target: 'staging',
+      },
+    ],
     pins: {
       acme: {
         ungrouped: [

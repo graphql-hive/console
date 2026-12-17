@@ -191,7 +191,7 @@ export const settingsResolvers: Resolvers = {
           error: { message: 'Target slug is already taken', inputErrors: { slug: null } },
         };
       }
-      const createdTarget = world.addTarget(project, { slug });
+      const createdTarget = world.addTarget(project, { slug, created: {} });
       record(world, project.organization, now, {
         type: 'TARGET_CREATED',
         project,

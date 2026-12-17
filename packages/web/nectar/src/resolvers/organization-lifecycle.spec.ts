@@ -117,9 +117,15 @@ const Invited = parse(/* GraphQL */ `
       __typename
       ... on OrganizationInvitationPayload {
         name
+        email
+        expiresAt
+        role {
+          name
+        }
       }
       ... on OrganizationInvitationError {
         message
+        code
       }
     }
   }
@@ -234,13 +240,17 @@ describe('organizations', () => {
     expect(mine(nectar).map((one: any) => one.slug)).toEqual(['quay']);
 
     const late = nectar.query(Invited, { code: codeOf('harbor', 'late@harbor.example') });
-    expect((late.data as any).organizationByInviteCode.message).toBe(
-      'Invitation is invalid or expired',
-    );
+    expect((late.data as any).organizationByInviteCode).toMatchObject({
+      message: 'Invitation is invalid or expired',
+      code: 'WRONG_ACCOUNT',
+    });
     const code = codeOf('harbor', 'ada@harbor.example');
     expect((nectar.query(Invited, { code }).data as any).organizationByInviteCode).toEqual({
       __typename: 'OrganizationInvitationPayload',
       name: 'harbor',
+      email: 'ada@harbor.example',
+      expiresAt: '2026-12-21T15:20:00.000Z',
+      role: { name: 'Viewer' },
     });
 
     const joined = nectar.mutate(Join, { code });

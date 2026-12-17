@@ -1,5 +1,5 @@
 import { hash, idOf } from './ids';
-import type { Invitation } from './types';
+import type { Duration, Invitation } from './types';
 import type { MemberNode, OrganizationNode } from './world';
 
 export type InvitationNode = {
@@ -27,7 +27,10 @@ export const invitationNode = (
 };
 
 /** An owner's standing request that a member take the organization over. */
-export type TransferNode = { to: MemberNode; code: string };
+/** The API lets a member answer for a day. */
+export const transferDays = 1;
+
+export type TransferNode = { to: MemberNode; code: string; asked: Duration };
 
 const transfers = new WeakMap<OrganizationNode, { asked?: TransferNode }>();
 
@@ -42,7 +45,7 @@ export function transferOf(
   if (!held) {
     const written = organization.data.transfer;
     const to = written && members.find(member => member.data.person === written.to);
-    held = { asked: to && { to, code: written.code } };
+    held = { asked: to && { to, code: written.code, asked: written.asked ?? {} } };
     transfers.set(organization, held);
   }
   return held.asked;
@@ -52,7 +55,7 @@ let asked = 0;
 
 /** Asks a member to take the organization over, in place of whoever was asked before. */
 export function askTransfer(organization: OrganizationNode, to: MemberNode): TransferNode {
-  const transfer = { to, code: transferCode(organization, to, ++asked) };
+  const transfer = { to, code: transferCode(organization, to, ++asked), asked: {} };
   transfers.set(organization, { asked: transfer });
   return transfer;
 }

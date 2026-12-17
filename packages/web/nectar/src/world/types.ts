@@ -259,6 +259,8 @@ export type Collection = {
 
 export type Target = {
   slug: string;
+  /** When it was made. With its project when left out. */
+  created?: Duration;
   /** When its schema was last published. Left out for a target nothing was published to. */
   published?: Duration;
   /**
@@ -472,7 +474,15 @@ export type Ticket = {
   solved?: boolean;
   opened: Duration;
   /** What was said after the description, oldest first. */
-  replies?: ReadonlyArray<{ ago: Duration; body: string; fromSupport?: boolean }>;
+  replies?: ReadonlyArray<{
+    ago: Duration;
+    body: string;
+    fromSupport?: boolean;
+    /** A `Person.key`, for a reply that is not from support. The one who opened it when left out. */
+    by?: string;
+  }>;
+  /** A `Person.key`: the member who opened it. */
+  by?: string;
 };
 
 /** How a Pro organization pays. Without one it has no subscription. */
@@ -530,7 +540,7 @@ export type Organization = {
   /** What it has connected: Slack, and the GitHub repositories the app was given. */
   integrations?: { slack?: boolean; github?: readonly string[] };
   /** Its owner asked a member (a `Person.key`) to take it over, and they have not answered. */
-  transfer?: { to: string; code: string };
+  transfer?: { to: string; code: string; asked?: Duration };
   projects: readonly Project[];
 };
 
@@ -554,6 +564,18 @@ export type Viewer = {
   person: string;
   /** What they pinned, by `Organization.slug`. Pins are never shown outside their organization. */
   pins?: Record<string, Pins>;
+  /** What they chose not to see: Getting started for an organization, or a banner for a target. */
+  hidden?: readonly Hidden[];
+};
+
+export type Hidden = {
+  ago: Duration;
+  /** The banner's name in the app. Getting started when left out. */
+  banner?: string;
+  /** An `Organization.slug`, and for a banner a project's and a target's slug in it. */
+  organization: string;
+  project?: string;
+  target?: string;
 };
 
 export type PinType =

@@ -126,6 +126,7 @@ export const northwind: Organization = {
   tickets: [
     {
       number: 5102,
+      by: 'ines',
       subject: 'Add a second verified domain',
       description:
         'We bought northwind-freight.example and want its addresses to sign in through our provider too. The DNS record is in, but the domain still shows as waiting.',
