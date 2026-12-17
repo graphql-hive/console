@@ -1,5 +1,64 @@
 # hive
 
+## 15.11.2
+
+### Patch Changes
+
+- [#9064](https://github.com/graphql-hive/console/pull/9064)
+  [`132451f`](https://github.com/graphql-hive/console/commit/132451f666ec867936ab9cf52acdf60e8b60f06a)
+  Thanks [@jdolle](https://github.com/jdolle)! - App deployment documents uploaded from now on also
+  record the types they use, as reported usage already does. Changes measured on a type, such as
+  removing a type or adding a required input field, now flag the active app deployments whose
+  documents use that type, and filtering an app deployment's documents by schema coordinate also
+  matches these types. Documents uploaded earlier keep their recorded coordinates.
+
+- [#9065](https://github.com/graphql-hive/console/pull/9065)
+  [`58643a9`](https://github.com/graphql-hive/console/commit/58643a9b9e6942fe1e6e11ec1155deba7b681fcd)
+  Thanks [@jdolle](https://github.com/jdolle)! - When an argument or input field becomes required,
+  an active app deployment is flagged only if one of its documents passes the input type (for an
+  input field) or selects the field (for an argument) without setting the argument or input field to
+  a literal. When the argument or input field has a default value, a document is flagged only if it
+  passes the argument or input field as `null` or through a variable, because the default applies
+  when it is omitted. A document that passes a variable is flagged because uploaded documents carry
+  no variable values, whereas reported usage counts a variable that was not null as set for an
+  argument or for a field inside an input object literal; an input object passed whole in a variable
+  counts as not setting its fields unless `processVariables` is enabled. A document uploaded before
+  app deployments recorded the types their documents use carries the input field but not its input
+  type; it is still flagged when it passes the input field as `null` or through a variable, or at
+  all when the new type does not accept every value the old one did (such as `String` → `Int!`), and
+  never when it leaves the input field out. Previously a document was flagged when it contained the
+  argument or input field, and missed when it left the argument or input field out.
+
+- [#9094](https://github.com/graphql-hive/console/pull/9094)
+  [`e0f2062`](https://github.com/graphql-hive/console/commit/e0f20621ec1a84f491937040ac99d43779a4a57c)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update federation composition
+  (`@theguild/federation-composition` 0.29.3, `@graphql-hive/federation-composition-wasm` 0.1.10)
+  with fixes for `@interfaceObject`:
+
+  - `INTERFACE_KEY_MISSING_IMPLEMENTATION_TYPE` is reported for every subgraph that has a resolvable
+    `@key` on an interface but does not define all of the interface's implementation types.
+    Previously the check was skipped when any subgraph used `@interfaceObject`, and it could report
+    subgraphs that were not missing any implementation types or whose only interface `@key` is
+    `resolvable: false`.
+  - `INTERFACE_FIELD_NO_IMPLEM` is reported when an interface implements another interface but lacks
+    a field that an `@interfaceObject` added to the implemented interface. Previously composition
+    succeeded and produced an invalid supergraph.
+
+- [#9066](https://github.com/graphql-hive/console/pull/9066)
+  [`fb80fde`](https://github.com/graphql-hive/console/commit/fb80fde925e5c27bef0cd436a5828b13d65b265c)
+  Thanks [@jdolle](https://github.com/jdolle)! - An input field added with a default, which is a
+  dangerous change, is now measured by the usage of its input type when the target fails on
+  `INPUT_FIELD_ADDED`, as an added argument is. The check passes when no operation and no active app
+  deployment uses the input type; previously the check always failed. An added required input field
+  that is safe based on usage now shows "No usage" instead of "Usage not tracked". For every added
+  input field, the change's `breakingChangeSchemaCoordinate` is now the input type.
+
+- [#9099](https://github.com/graphql-hive/console/pull/9099)
+  [`e52daba`](https://github.com/graphql-hive/console/commit/e52daba0c4a1e4bd5dec66d9bcbc7f03c5a285d3)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Fix Redis Cluster with AWS IAM authentication
+  (`REDIS_CLUSTER_MODE_ENABLED=1` and `REDIS_AWS_IAM_AUTH_ENABLED=1`) not reconnecting after losing
+  Redis more than 15 minutes after startup.
+
 ## 15.11.1
 
 ### Patch Changes
