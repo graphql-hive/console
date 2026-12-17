@@ -45,7 +45,7 @@ export const policyResolvers: Resolvers = {
     schemaPolicy: project => policyOf(project),
     parentSchemaPolicy: project => policyOf(project.organization),
     viewerCanModifySchemaPolicy: (project, _args, { world }) =>
-      can(world, project.organization, 'schemaLinting:modifyProjectRules'),
+      can(world, project, 'schemaLinting:modifyProjectRules'),
   },
   SchemaPolicy: {
     updatedAt: (policy, _args, { now }) => ago(now, policy.updated),
@@ -101,7 +101,7 @@ export const policyResolvers: Resolvers = {
       if (typeof rules === 'string') {
         return refused(rules, 'VALIDATION_ERROR');
       }
-      if (!can(world, organization, 'schemaLinting:modifyProjectRules')) {
+      if (!can(world, project, 'schemaLinting:modifyProjectRules')) {
         return missing('schemaLinting:modifyProjectRules');
       }
       return {

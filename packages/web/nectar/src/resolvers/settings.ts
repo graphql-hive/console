@@ -44,7 +44,7 @@ function targetToChange(
   if (!target) {
     throw missing(permission);
   }
-  allowed(world, target.project.organization, permission);
+  allowed(world, target, permission);
   return target;
 }
 
@@ -57,7 +57,7 @@ function projectToChange(
   if (!project) {
     throw missing(permission);
   }
-  allowed(world, project.organization, permission);
+  allowed(world, project, permission);
   return project;
 }
 
@@ -100,12 +100,10 @@ export const settingsResolvers: Resolvers = {
     },
   },
   Project: {
-    viewerCanCreateTarget: (project, _args, { world }) =>
-      can(world, project.organization, 'target:create'),
-    viewerCanDelete: (project, _args, { world }) =>
-      can(world, project.organization, 'project:delete'),
+    viewerCanCreateTarget: (project, _args, { world }) => can(world, project, 'target:create'),
+    viewerCanDelete: (project, _args, { world }) => can(world, project, 'project:delete'),
     viewerCanModifySettings: (project, _args, { world }) =>
-      can(world, project.organization, 'project:modifySettings'),
+      can(world, project, 'project:modifySettings'),
     isNativeFederationEnabled: project =>
       project.data.type === 'FEDERATION' && projectSettingsOf(project).composition === 'native',
     externalSchemaComposition: project => {
@@ -158,17 +156,16 @@ export const settingsResolvers: Resolvers = {
     viewerCanAccessSettings: (target, _args, { world }) =>
       (
         ['target:modifySettings', 'cdnAccessToken:modify', 'targetAccessToken:modify'] as const
-      ).some(permission => can(world, target.project.organization, permission)),
+      ).some(permission => can(world, target, permission)),
     viewerCanModifySettings: (target, _args, { world }) =>
-      can(world, target.project.organization, 'target:modifySettings'),
+      can(world, target, 'target:modifySettings'),
     viewerCanModifyTargetAccessToken: (target, _args, { world }) =>
-      can(world, target.project.organization, 'targetAccessToken:modify'),
-    viewerCanDelete: (target, _args, { world }) =>
-      can(world, target.project.organization, 'target:delete'),
+      can(world, target, 'targetAccessToken:modify'),
+    viewerCanDelete: (target, _args, { world }) => can(world, target, 'target:delete'),
   },
   Contract: {
     viewerCanDeleteContract: (contract, _args, { world }) =>
-      can(world, contract.target.project.organization, 'target:modifySettings'),
+      can(world, contract.target, 'target:modifySettings'),
   },
   Mutation: {
     createTarget: (_, { input }, { world }) => {
@@ -403,7 +400,7 @@ export const settingsResolvers: Resolvers = {
             const contracts = contractsOf(target, now);
             const found = contracts.find(one => one.id === id);
             if (found) {
-              allowed(world, organization, 'target:modifySettings');
+              allowed(world, target, 'target:modifySettings');
               contracts.splice(contracts.indexOf(found), 1);
               return { ok: { deletedContractId: found.id }, error: null };
             }
@@ -419,7 +416,7 @@ export const settingsResolvers: Resolvers = {
       if (!target || !schemaCheck) {
         return refused("Schema check doesn't exist.");
       }
-      allowed(world, target.project.organization, 'schemaCheck:approve');
+      allowed(world, target, 'schemaCheck:approve');
       if (schemaCheck.__typename === 'SuccessfulSchemaCheck') {
         return refused('Schema check is not failed.');
       }

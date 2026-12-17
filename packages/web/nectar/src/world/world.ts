@@ -28,7 +28,10 @@ export type TargetNode = { id: string; data: Target; project: ProjectNode };
 
 /** The organizations as written, with ids and the ways to find each thing in them. */
 export type World = {
-  viewer: Person;
+  /** The person the session is signed in as. */
+  readonly viewer: Person;
+  /** Signs the session in as another person, by `Person.key`. */
+  viewAs(person: string): void;
   /** One of the people, by the short name the world refers to them by. */
   person(key: string): Person | undefined;
   /** The organizations the viewer is a member of, in the order written. */
@@ -82,10 +85,14 @@ const unique = (kind: string, names: readonly string[]) => {
 export function createWorld(input: WorldInput): World {
   // Copies, so what a session changes about a person stays in its own world.
   const people = new Map(input.people.map(person => [person.key, { ...person }]));
-  const viewer = people.get(input.viewer.person);
-  if (!viewer) {
-    throw new Error(`Nectar world: the viewer "${input.viewer.person}" is not one of the people.`);
-  }
+  const called = (key: string): Person => {
+    const person = people.get(key);
+    if (!person) {
+      throw new Error(`Nectar world: the viewer "${key}" is not one of the people.`);
+    }
+    return person;
+  };
+  let viewer = called(input.viewer.person);
   unique(
     'organization',
     input.organizations.map(organization => organization.slug),
@@ -174,6 +181,13 @@ export function createWorld(input: WorldInput): World {
     if (data.members.filter(member => member.owner).length !== 1) {
       throw new Error(`Nectar world: ${data.slug} needs exactly one owner.`);
     }
+    for (const one of data.viewAs ?? []) {
+      if (!data.members.some(member => member.person === one.person)) {
+        throw new Error(
+          `Nectar world: ${data.slug} can be viewed as "${one.person}", who is not a member of it.`,
+        );
+      }
+    }
 
     unique(
       `project in ${data.slug}`,
@@ -193,7 +207,12 @@ export function createWorld(input: WorldInput): World {
   const membersOf = (organization: OrganizationNode) => members.get(organization) ?? [];
 
   return {
-    viewer,
+    get viewer() {
+      return viewer;
+    },
+    viewAs(key) {
+      viewer = called(key);
+    },
     person: key => people.get(key),
     // Read each time, since the viewer can leave one.
     get organizations() {

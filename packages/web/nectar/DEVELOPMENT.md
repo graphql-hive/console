@@ -64,6 +64,12 @@ The waits are picked to feel like a hosted API. They are not measured from one.
 `createNectar({ now })` fixes the clock. Only specs and screenshot runs do that; everywhere else
 dates are counted back from the real now.
 
+`createNectar({ viewer })` and `nectar.viewAs(person)` answer as another person, by the key the
+world gives them, as if they had signed in: `me`, the organizations listed, the projects shown and
+every `viewerCan` field follow. `viewAs` tells subscribers. `nectar.viewers(organizationSlug)` lists
+the members an organization names as worth viewing it as (`viewAs` on the organization), one for
+each case: the owner, view only, no project, some projects, managed by SCIM.
+
 ## How an answer is made
 
 1. **The schema** is the API's, written by the root `codegen.mts` into `src/__generated__/`
@@ -135,6 +141,15 @@ fails nectar's typecheck. Three specs cover what types cannot:
   to some projects and targets; without an assignment the role reaches everything. The permission
   groups a role is built from are a copy of the API's (`world/permission-groups.ts`), held in step
   by `parity.spec.ts`.
+- **What the viewer may do is worked out the way the API's session does it** (`answer/can.ts`). The
+  owner may do everything. A member SCIM manages gets the roles their groups are mapped to, each on
+  what its mapping was given, and their own role counts for nothing; one still awaiting confirmation
+  keeps their own role, and one the identity provider turned off gets nothing. Everyone else gets
+  their role on what they were assigned. An organization permission needs no assignment; a project
+  permission needs the project; a target, service or app deployment permission needs the target. So
+  `can` and `allowed` take the project or target the question is about, never its organization. A
+  project the viewer lacks `project:describe` on is not listed and not found; its targets are not
+  filtered further, as in the API.
 - **Access tokens are an organization's, a project's or a member's own** (`tokens` on each). A token
   says what it may do and where; a personal token is held to what its member's role may do and
   reach, and a member whose role lacks `personalAccessToken:modify` has none that work. A key is
@@ -203,7 +218,9 @@ Demo data names no real person, customer or Hive product.
 3. If the type is one the world holds as its own object, map it in `codegen.mts` (`mappers`), so its
    resolvers get that object as their parent. Every other type takes any part of its fields, and
    placeholders fill in the rest.
-4. Add a case to a spec when the answer has logic that can break. Reading a field off the world does
+4. Ask `allowed(world, place, permission)` before a change and `can(...)` for a `viewerCan` field,
+   with the permission the API's resolver asks for and the narrowest place it is about.
+5. Add a case to a spec when the answer has logic that can break. Reading a field off the world does
    not need one.
 
 A resolver returns its value, never a promise. The generated types hold it to that.

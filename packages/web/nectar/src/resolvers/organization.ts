@@ -1,6 +1,7 @@
 import type { Resolvers } from '../__generated__/types';
+import { visibleProjects } from '../answer/can';
 import { connection } from '../answer/connection';
-import { targetBy } from '../answer/find';
+import { projectBy, targetBy } from '../answer/find';
 import { idOf } from '../world/ids';
 import { slugOf } from '../world/slugs';
 import { ago } from '../world/time';
@@ -29,27 +30,13 @@ export const organizationResolvers: Resolvers = {
         ? { organization, selector: { organizationSlug: slugOf(organization) } }
         : null;
     },
-    project: (_, { reference }, { world }) => {
-      if (reference.byId != null) {
-        return world.project({ id: reference.byId }) ?? null;
-      }
-      const organization = world.organization({
-        slug: reference.bySelector?.organizationSlug ?? '',
-      });
-      return (
-        (organization &&
-          world
-            .projectsOf(organization)
-            .find(project => slugOf(project) === reference.bySelector?.projectSlug)) ??
-        null
-      );
-    },
+    project: (_, { reference }, { world }) => projectBy(world, reference) ?? null,
     target: (_, { reference }, { world }) => targetBy(world, reference) ?? null,
     targets: (_, { selector }, { world }) => {
       const organization = world.organization({ slug: selector.organizationSlug });
       const project =
         organization &&
-        world.projectsOf(organization).find(found => slugOf(found) === selector.projectSlug);
+        visibleProjects(world, organization).find(found => slugOf(found) === selector.projectSlug);
       return connection(project ? world.targetsOf(project) : []);
     },
   },
@@ -78,9 +65,9 @@ export const organizationResolvers: Resolvers = {
       return owner;
     },
     memberRoles: (organization, page, { world }) => connection(world.rolesOf(organization), page),
-    projects: (organization, _args, { world }) => connection(world.projectsOf(organization)),
+    projects: (organization, _args, { world }) => connection(visibleProjects(world, organization)),
     projectBySlug: (organization, { projectSlug }, { world }) =>
-      world.projectsOf(organization).find(project => slugOf(project) === projectSlug) ?? null,
+      visibleProjects(world, organization).find(project => slugOf(project) === projectSlug) ?? null,
   },
   Member: {
     isOwner: member => member.data.owner === true,

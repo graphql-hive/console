@@ -17,7 +17,7 @@ const visible = (world: World, filter: FilterNode) =>
 
 const changeable = (world: World, filter: FilterNode) =>
   filter.data.visibility === 'SHARED'
-    ? can(world, filter.project.organization, 'sharedSavedFilter:modify')
+    ? can(world, filter.project, 'sharedSavedFilter:modify')
     : filter.data.by === world.viewer.key;
 
 const found = (world: World, target: TargetNode | undefined, id: string) =>
@@ -64,7 +64,7 @@ export const savedFilterResolvers: Resolvers = {
   Target: {
     viewerCanCreateSavedFilter: () => true,
     viewerCanShareSavedFilter: (target, _args, { world }) =>
-      can(world, target.project.organization, 'sharedSavedFilter:modify'),
+      can(world, target, 'sharedSavedFilter:modify'),
     savedFilter: (target, { id }, { world }) => found(world, target, id) ?? null,
     savedFilters: (target, { first, after, search, visibility }, { world }) => {
       const wanted = search?.trim().toLowerCase();
@@ -115,7 +115,7 @@ export const savedFilterResolvers: Resolvers = {
         return refused(problem);
       }
       if (input.visibility === 'SHARED') {
-        allowed(world, target.project.organization, 'sharedSavedFilter:modify');
+        allowed(world, target, 'sharedSavedFilter:modify');
       }
       const { filters } = notifyingOf(target.project);
       const savedFilter: FilterNode = {
@@ -152,7 +152,7 @@ export const savedFilterResolvers: Resolvers = {
       }
       const visibility = input.visibility ?? savedFilter.data.visibility;
       if (visibility === 'SHARED' || savedFilter.data.visibility === 'SHARED') {
-        allowed(world, target.project.organization, 'sharedSavedFilter:modify');
+        allowed(world, target, 'sharedSavedFilter:modify');
       }
       savedFilter.data = {
         ...savedFilter.data,
@@ -178,7 +178,7 @@ export const savedFilterResolvers: Resolvers = {
         return refused('Saved filter not found');
       }
       if (savedFilter.data.visibility === 'SHARED') {
-        allowed(world, target.project.organization, 'sharedSavedFilter:modify');
+        allowed(world, target, 'sharedSavedFilter:modify');
       } else if (savedFilter.data.by !== world.viewer.key) {
         return refused('You do not have permission to delete this filter');
       }

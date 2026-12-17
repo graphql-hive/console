@@ -161,7 +161,7 @@ export const appResolvers: Resolvers = {
       if (!target) {
         throw new Error("Missing permission for performing 'appDeployment:retire' on resource");
       }
-      allowed(world, target.project.organization, 'appDeployment:retire');
+      allowed(world, target, 'appDeployment:retire');
       const refused = (message: string) => ({
         ok: null,
         error: { message, protectionDetails: null },
@@ -190,7 +190,7 @@ export const appResolvers: Resolvers = {
       if (!target) {
         throw new Error("Missing permission for performing 'target:modifySettings' on resource");
       }
-      allowed(world, target.project.organization, 'target:modifySettings');
+      allowed(world, target, 'target:modifySettings');
       const given = input.appDeploymentProtectionConfiguration;
       const inputErrors = {
         minDaysInactive: least(

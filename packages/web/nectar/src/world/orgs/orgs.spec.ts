@@ -98,7 +98,7 @@ describe('the demo organizations', () => {
 
   test('northwind keeps a year, and shows a member only what a member may see', () => {
     expect(places.northwind.rateLimit.retentionInDays).toBe(365);
-    expect(projects('northwind').map((one: any) => one.slug)).toEqual(['orders', 'shipping']);
+    expect(projects('northwind').map((one: any) => one.slug)).toEqual(['orders']);
 
     const far = { from: '2026-01-10T00:00:00Z', to: '2026-02-10T00:00:00Z' };
     const { data, errors } = nectar.query(Northwind, { far });

@@ -47,7 +47,8 @@ describe('every operation the app sends', () => {
 
     expect(failed).toEqual([]);
     expect(answered).toBeGreaterThan(100);
-  });
+    // A world is built for each operation, which is seconds of work beside other specs.
+  }, 30_000);
 });
 
 describe('answers from the world', () => {

@@ -508,6 +508,13 @@ export type Organization = {
   groups?: readonly Group[];
   /** Only there to try layouts against, so the public demo leaves it out. */
   previewOnly?: boolean;
+  /** Members worth seeing the organization as, one for each case of what a member may do. */
+  viewAs?: ReadonlyArray<{
+    /** A `Person.key` of a member. */
+    person: string;
+    /** The case, in a few words a preview can show beside the name. */
+    shows: string;
+  }>;
   /** What it has connected: Slack, and the GitHub repositories the app was given. */
   integrations?: { slack?: boolean; github?: readonly string[] };
   /** Its owner asked a member (a `Person.key`) to take it over, and they have not answered. */

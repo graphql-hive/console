@@ -13,6 +13,7 @@ import { delay, type Network } from './answer/network';
 import { answerByDefault } from './answer/placeholder';
 import { apiSchema } from './schema/schema';
 import { demoWorld } from './world/index';
+import { slugOf } from './world/slugs';
 import { startOfMinute } from './world/time';
 import { createWorld, type WorldInput } from './world/world';
 
@@ -21,6 +22,8 @@ export type NectarOptions = {
   now?: Date;
   /** The organizations and people to answer from. The demo world unless a spec brings its own. */
   world?: WorldInput;
+  /** The person to answer as, by the key the world gives them. The world's own viewer when left out. */
+  viewer?: string;
   /** How long `request` takes. `instant` unless a preview wants to show loading. */
   network?: Network;
   /** The dice for `realistic` and `slow` waits. `Math.random` unless a spec loads them. */
@@ -56,6 +59,15 @@ export type Nectar = {
   subscribe(listener: () => void): () => void;
   /** The fields answered with a placeholder so far, as `Type.field`, sorted. */
   placeholders(): string[];
+  /** The key of the person every answer is for. */
+  viewer(): string;
+  /**
+   * Answers as another person from here on, as if they had signed in: `me`, the organizations
+   * listed and what each `viewerCan` field says all follow. Tells whoever subscribed.
+   */
+  viewAs(person: string): void;
+  /** The members an organization names as worth viewing it as, one for each case. */
+  viewers(organizationSlug: string): Array<{ person: string; name: string; shows: string }>;
   /** The moment every date in an answer is counted back from. */
   now: Date;
 };
@@ -85,6 +97,9 @@ export function createNectar(options: NectarOptions = {}): Nectar {
     now,
     placeholders: new Set(),
   };
+  if (options.viewer !== undefined) {
+    context.world.viewAs(options.viewer);
+  }
   const listeners = new Set<() => void>();
   const network = options.network ?? 'instant';
   const random = options.random ?? Math.random;
@@ -168,6 +183,21 @@ export function createNectar(options: NectarOptions = {}): Nectar {
       return () => listeners.delete(listener);
     },
     placeholders: () => [...context.placeholders].sort(),
+    viewer: () => context.world.viewer.key,
+    viewAs(person) {
+      context.world.viewAs(person);
+      for (const listener of listeners) {
+        listener();
+      }
+    },
+    viewers: organizationSlug =>
+      (
+        context.world.everyOrganization.find(one => slugOf(one) === organizationSlug)?.data
+          .viewAs ?? []
+      ).flatMap(one => {
+        const person = context.world.person(one.person);
+        return person ? [{ person: person.key, name: person.displayName, shows: one.shows }] : [];
+      }),
     now,
   };
 }

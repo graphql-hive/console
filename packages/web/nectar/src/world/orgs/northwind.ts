@@ -39,6 +39,15 @@ export const northwind: Organization = {
   tracing: true,
   scim: true,
   roles: [admin, viewer, member, platformEngineer, auditor],
+  viewAs: [
+    { person: 'ines', shows: 'Owner' },
+    { person: 'sam', shows: 'One project only' },
+    { person: 'rafael', shows: 'Managed by SCIM, through the Platform group' },
+    { person: 'omar', shows: 'Managed by SCIM, one project through a group' },
+    { person: 'greta', shows: 'Managed by SCIM, two roles through a group' },
+    { person: 'chidi', shows: 'Not yet confirmed for SCIM, so on their own role' },
+    { person: 'petra', shows: 'Turned off by the identity provider' },
+  ],
   members: [
     { person: 'ines', role: 'Admin', owner: true, providers: ['OIDC'] },
     { person: 'sam', role: 'Member', assigned: [{ project: 'orders' }] },

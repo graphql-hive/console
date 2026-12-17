@@ -231,7 +231,7 @@ function remove(world: World, id: string, onlyOrganization = false) {
   }
   if (!can(world, found.organization, 'accessToken:modify')) {
     if (found.project) {
-      allowed(world, found.organization, 'projectAccessToken:modify');
+      allowed(world, found.project, 'projectAccessToken:modify');
     } else if (found.member) {
       allowed(world, found.organization, 'personalAccessToken:modify');
       if (found.member.person !== world.viewer) {
@@ -270,19 +270,19 @@ export const tokenResolvers: Resolvers = {
   },
   Project: {
     availableProjectAccessTokenPermissionGroups: (project, _args, { world }) => {
-      allowed(world, project.organization, 'projectAccessToken:modify');
+      allowed(world, project, 'projectAccessToken:modify');
       return permissionGroupsFor(project.organization, accessTokenPermissionGroups, inProject);
     },
     accessTokens: (project, args, { world }) => {
-      allowed(world, project.organization, 'projectAccessToken:modify');
+      allowed(world, project, 'projectAccessToken:modify');
       return connection(ofProject(world, project), page(args));
     },
     accessToken: (project, { id }, { world }) => {
-      allowed(world, project.organization, 'projectAccessToken:modify');
+      allowed(world, project, 'projectAccessToken:modify');
       return ofProject(world, project).find(one => one.id === id) ?? null;
     },
     viewerCanManageProjectAccessTokens: (project, _args, { world }) =>
-      can(world, project.organization, 'projectAccessToken:modify'),
+      can(world, project, 'projectAccessToken:modify'),
   },
   Member: {
     availablePersonalAccessTokenPermissionGroups: member =>
@@ -338,7 +338,7 @@ export const tokenResolvers: Resolvers = {
         return invalid;
       }
       const project = projectBy(world, input.project) ?? refuse('projectAccessToken:modify');
-      allowed(world, project.organization, 'projectAccessToken:modify');
+      allowed(world, project, 'projectAccessToken:modify');
       const reached = written(world, {
         mode: 'GRANULAR',
         projects: [{ projectId: project.id, targets: input.resources }],

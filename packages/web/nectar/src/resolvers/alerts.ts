@@ -193,8 +193,7 @@ export const alertResolvers: Resolvers = {
     alertChannels: project => notifyingOf(project).channels,
     alertChannel: (project, { id }) =>
       notifyingOf(project).channels.find(one => one.id === id) ?? null,
-    viewerCanModifyAlerts: (project, _args, { world }) =>
-      can(world, project.organization, 'alert:modify'),
+    viewerCanModifyAlerts: (project, _args, { world }) => can(world, project, 'alert:modify'),
   },
   AlertSlackChannel: { ...channel, channel: node => node.data.to },
   AlertWebhookChannel: posting,
@@ -285,7 +284,7 @@ export const alertResolvers: Resolvers = {
       if (!project) {
         throw new Error('Project not found.');
       }
-      allowed(world, project.organization, 'alert:modify');
+      allowed(world, project, 'alert:modify');
       const slack = input.type === 'SLACK';
       const to = (slack ? input.slack?.channel : input.webhook?.endpoint) ?? '';
       const wrong = checkInput({
@@ -320,7 +319,7 @@ export const alertResolvers: Resolvers = {
           },
         };
       }
-      allowed(world, project.organization, 'alert:modify');
+      allowed(world, project, 'alert:modify');
       const slack = updatedAlertChannel.data.type === 'SLACK';
       const wrong = checkInput({
         name: input.name == null ? null : nameProblem(input.name),
@@ -354,7 +353,7 @@ export const alertResolvers: Resolvers = {
       if (!project) {
         throw new Error('Project not found.');
       }
-      allowed(world, project.organization, 'alert:modify');
+      allowed(world, project, 'alert:modify');
       const held = notifyingOf(project);
       const gone = held.channels.filter(one => input.channelIds.includes(one.id));
       held.channels = held.channels.filter(one => !gone.includes(one));
@@ -371,7 +370,7 @@ export const alertResolvers: Resolvers = {
       if (!disabledAlertChannel) {
         return refused('Alert channel not found.');
       }
-      allowed(world, disabledAlertChannel.project.organization, 'alert:modify');
+      allowed(world, disabledAlertChannel.project, 'alert:modify');
       disabledAlertChannel.data = {
         ...disabledAlertChannel.data,
         disabled: disabledAlertChannel.data.disabled ?? { ago: {}, by: world.viewer.key },
@@ -383,7 +382,7 @@ export const alertResolvers: Resolvers = {
       if (!enabledAlertChannel) {
         return refused('Alert channel not found.');
       }
-      allowed(world, enabledAlertChannel.project.organization, 'alert:modify');
+      allowed(world, enabledAlertChannel.project, 'alert:modify');
       const { disabled } = enabledAlertChannel.data;
       if (disabled) {
         // Nothing was sent while it was off, and its health starts over.
@@ -397,7 +396,7 @@ export const alertResolvers: Resolvers = {
       if (!target) {
         return refused('Target not found');
       }
-      allowed(world, target.project.organization, 'alert:modify');
+      allowed(world, target, 'alert:modify');
       const rules = rulesOf(target);
       const made = ruleFrom(world, target, input);
       if (typeof made === 'string') {
@@ -420,7 +419,7 @@ export const alertResolvers: Resolvers = {
       if (!project || !updatedMetricAlertRule) {
         return refused('Metric alert rule not found.');
       }
-      allowed(world, project.organization, 'alert:modify');
+      allowed(world, project, 'alert:modify');
       const made = ruleFrom(world, updatedMetricAlertRule.target, input, updatedMetricAlertRule);
       if (typeof made === 'string') {
         return refused(made);
@@ -433,7 +432,7 @@ export const alertResolvers: Resolvers = {
       if (!project) {
         return refused('Project not found.');
       }
-      allowed(world, project.organization, 'alert:modify');
+      allowed(world, project, 'alert:modify');
       const deletedMetricAlertRuleIds: string[] = [];
       for (const target of world.targetsOf(project)) {
         const rules = rulesOf(target);

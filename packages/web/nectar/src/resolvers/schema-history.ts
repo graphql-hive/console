@@ -297,7 +297,7 @@ export const schemaHistoryResolvers: Resolvers = {
     compositionErrors: node => errorsOrNone(node.id, node.composed.errors),
     canBeApproved: node => canBeApproved(node),
     canBeApprovedByViewer: (node, _args, { world }) =>
-      canBeApproved(node) && can(world, node.target.project.organization, 'schemaCheck:approve'),
+      canBeApproved(node) && can(world, node.target, 'schemaCheck:approve'),
   },
 };
 

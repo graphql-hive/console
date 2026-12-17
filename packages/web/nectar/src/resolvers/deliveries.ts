@@ -191,7 +191,7 @@ export const deliveryResolvers: Resolvers = {
       if (!target) {
         throw new Error('Target not found');
       }
-      allowed(world, target.project.organization, 'alert:modify');
+      allowed(world, target, 'alert:modify');
       const found = notifyingOf(target.project).channels.find(one => one.id === input.channelId);
       if (!found) {
         return { ok: null, error: { message: 'Alert channel not found.' } };
@@ -210,7 +210,7 @@ export const deliveryResolvers: Resolvers = {
       if (!project) {
         throw new Error('Project not found.');
       }
-      allowed(world, project.organization, 'alert:modify');
+      allowed(world, project, 'alert:modify');
       const alerts = alertsOf(world, project);
       alerts.splice(0, alerts.length, ...alerts.filter(one => !input.alertIds.includes(one.id)));
       return { ok: { updatedProject: project }, error: null };
@@ -220,7 +220,7 @@ export const deliveryResolvers: Resolvers = {
       if (!found) {
         return notSent('Alert channel not found.');
       }
-      allowed(world, found.project.organization, 'alert:modify');
+      allowed(world, found.project, 'alert:modify');
       return test(
         world,
         found.project.organization,
@@ -235,7 +235,7 @@ export const deliveryResolvers: Resolvers = {
       if (!project) {
         throw new Error('Project not found.');
       }
-      allowed(world, project.organization, 'alert:modify');
+      allowed(world, project, 'alert:modify');
       return test(world, project.organization, input.type, project.id, input.destination);
     },
   },

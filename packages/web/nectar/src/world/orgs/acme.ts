@@ -57,6 +57,14 @@ export const acme: Organization = {
   operations: 50_000_000,
   tracing: true,
   roles: [admin, viewer, schemaReviewer, releaseManager, billing],
+  viewAs: [
+    { person: 'sam', shows: 'Owner' },
+    { person: 'alex', shows: 'View only' },
+    { person: 'kim', shows: 'No access to any project' },
+    { person: 'mira', shows: 'Two projects only' },
+    { person: 'kai', shows: 'Two targets of one project' },
+    { person: 'lena', shows: 'Billing only' },
+  ],
   members: [
     {
       person: 'sam',
@@ -96,7 +104,8 @@ export const acme: Organization = {
     { person: 'lena', role: 'Billing' },
     { person: 'alex', role: 'Viewer' },
     { person: 'tomas', role: 'Viewer', providers: ['GOOGLE', 'USERNAME_PASSWORD'] },
-    { person: 'kim', role: 'Viewer' },
+    // Given no project, so the organization shows and nothing in it does.
+    { person: 'kim', role: 'Viewer', assigned: [] },
   ],
   integrations: { slack: true, github: ['acme/api', 'acme/inventory', 'acme/platform'] },
   invitations: [

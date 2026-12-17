@@ -26,7 +26,7 @@ function targetFor(world: World, selector: Selector, permission: Parameters<type
   if (!target) {
     throw new Error(`Missing permission for performing '${permission}' on resource`);
   }
-  allowed(world, target.project.organization, permission);
+  allowed(world, target, permission);
   return target;
 }
 
@@ -77,7 +77,7 @@ const operationIn = (target: TargetNode, id: string) =>
     .find(operation => operation.id === id);
 
 const lab = (world: World, target: TargetNode, permission: Parameters<typeof can>[2]) =>
-  can(world, target.project.organization, permission);
+  can(world, target, permission);
 
 export const labResolvers: Resolvers = {
   Query: {
@@ -99,21 +99,21 @@ export const labResolvers: Resolvers = {
     viewerCanModifyCDNAccessToken: (target, _args, { world }) =>
       lab(world, target, 'cdnAccessToken:modify'),
     documentCollections: (target, page, { world }) => {
-      allowed(world, target.project.organization, 'laboratory:describe');
+      allowed(world, target, 'laboratory:describe');
       return connection(collectionsOf(target), page);
     },
     documentCollection: (target, { id }, { world }) => {
-      allowed(world, target.project.organization, 'laboratory:describe');
+      allowed(world, target, 'laboratory:describe');
       return collectionIn(target, id) ?? null;
     },
     documentCollectionOperation: (target, { id }, { world }) => {
-      allowed(world, target.project.organization, 'laboratory:describe');
+      allowed(world, target, 'laboratory:describe');
       return operationIn(target, id) ?? null;
     },
     preflightScript: target => preflightOf(target),
     cdnUrl: cdnUrlOf,
     cdnAccessTokens: (target, page, { world }) => {
-      allowed(world, target.project.organization, 'cdnAccessToken:modify');
+      allowed(world, target, 'cdnAccessToken:modify');
       return connection(cdnTokensOf(target), page);
     },
   },
@@ -254,7 +254,7 @@ export const labResolvers: Resolvers = {
       if (input.alias.length > 100) {
         return refused('Can not be longer than 100 characters');
       }
-      allowed(world, target.project.organization, 'cdnAccessToken:modify');
+      allowed(world, target, 'cdnAccessToken:modify');
       const token = addCdnToken(target, input.alias);
       return {
         ok: {
@@ -270,7 +270,7 @@ export const labResolvers: Resolvers = {
       if (!target) {
         throw new Error("Missing permission for performing 'cdnAccessToken:modify' on resource");
       }
-      allowed(world, target.project.organization, 'cdnAccessToken:modify');
+      allowed(world, target, 'cdnAccessToken:modify');
       const tokens = cdnTokensOf(target);
       const token = tokens.find(one => one.id === input.cdnAccessTokenId);
       if (!token) {
