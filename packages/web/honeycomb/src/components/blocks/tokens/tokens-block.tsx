@@ -10,7 +10,7 @@ export type TokenRow = {
   id: string;
   /** What the token is for: "CI publish". */
   title: string;
-  /** What it can reach, on the organization's list: "Organization", "Project · graphql-hive". */
+  /** What it can reach, on the organization's list: "Organization", "Project · storefront-api". */
   scope?: { label: string; tone?: TagProps['tone'] };
   /** The start of the token, the rest hidden: "hvo1/8fK2aQ••••". */
   token: string;

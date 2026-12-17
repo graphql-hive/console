@@ -14,7 +14,7 @@ export type VersionEntry = RowLink & {
   version: string;
   /** What changed, in words: "+3 fields on User, 1 description changed". */
   summary: string;
-  /** When, which subgraph and who: "Today 14:02 · users subgraph · Laura". Not shown at `s`. */
+  /** When, which subgraph and who: "Today 14:02 · users subgraph · Nadia". Not shown at `s`. */
   meta?: ReactNode;
   /** The verdict on the change. At `s` only the dot shows; the label is still read out. */
   status?: { tone: StatusProps['tone']; label: string };

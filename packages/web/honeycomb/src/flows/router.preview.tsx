@@ -1,4 +1,11 @@
-import { useMemo, type ReactElement } from 'react';
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+  type MouseEvent,
+  type ReactElement,
+} from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Button, ToastProvider } from '@graphql-hive/honeycomb-primitives';
 // oxlint-disable-next-line no-restricted-imports -- the one preview that runs a router; components never import it
@@ -19,6 +26,7 @@ import {
 import { NotHere } from '../components/layouts/not-here/not-here';
 import { PageWide } from '../components/layouts/page/page';
 import type { SidebarEntry } from '../components/navigation/sidebar/sidebar';
+import { addressAt } from '../fixtures/address';
 import type { AppsFilters } from '../fixtures/apps';
 import { defaultGraph, type CdnGateway } from '../fixtures/cdn';
 import { checkRulesPage } from '../fixtures/check-rules';
@@ -94,6 +102,49 @@ import { Trace } from '../screens/target/traces/trace.preview';
 import { Traces } from '../screens/target/traces/traces.preview';
 import { ManageInstance } from '../screens/user/manage-instance/manage-instance.preview';
 import { ProfileSettings } from '../screens/user/profile-settings/profile-settings.preview';
+import {
+  alertPath,
+  alertsPages,
+  alertsPath,
+  appsPages,
+  appsPath,
+  cdnPath,
+  channelsPath,
+  checkPath,
+  checkRulesPath,
+  checksPath,
+  compositionPath,
+  contractsPath,
+  historyPath,
+  inProject,
+  insightsPages,
+  insightsPath,
+  instancePath,
+  labPath,
+  managePath,
+  organizationPlaces,
+  pathTo,
+  placeAt,
+  profilePath,
+  projectPath,
+  projectPlaces,
+  proposalPath,
+  proposalsPath,
+  reportPath,
+  routeOf,
+  schemaPath,
+  sdlPath,
+  subscriptionPath,
+  supportPath,
+  targetAt,
+  targetLocation,
+  targetPages,
+  targetPath,
+  targetSettingsPath,
+  tracesPath,
+  typePath,
+  versionPath,
+} from './router-paths';
 import { routerPreviewStyles as styles } from './router.preview.css';
 
 export const nav: NavPath = 'Flows/Router';
@@ -102,10 +153,39 @@ const loads = ['instant', 'slow', 'fails'] as const;
 
 type Load = (typeof loads)[number];
 
-const slug = (label: string) => label.toLowerCase().replaceAll(' ', '-');
+/** The project the address is in. */
+const useProject = () => useParams({ strict: false }).projectId ?? '';
 
-const pathTo = ({ section, page }: Location) =>
-  `/${[section, ...(page ? [page] : [])].map(slug).join('/')}`;
+/** The target the address is in, as the path helpers take it. */
+function useHere(): string {
+  const { projectId = '', targetId = '' } = useParams({ strict: false });
+  return targetAt(projectId, targetId);
+}
+
+// The organization is not in the address, so the three layout routes share the one the person is in.
+const OrganizationContext = createContext<{
+  organization: string;
+  setOrganization: (organization: string) => void;
+}>({ organization: 'acme', setOrganization: () => {} });
+
+/** What every layout route gives the shell so it follows the address and moves by it. */
+function useShellAddress() {
+  const navigate = useNavigate();
+  const { organization, setOrganization } = useContext(OrganizationContext);
+  const { projectId, targetId } = useParams({ strict: false });
+  return {
+    organization,
+    onOrganizationChange: setOrganization,
+    project: projectId,
+    target: targetId,
+    onOpenPlace: (to: { project?: string; target?: string; location?: Location }) => {
+      const path = routeOf(to);
+      if (path) {
+        void navigate({ to: path });
+      }
+    },
+  };
+}
 
 const link = (path: string): FixtureLink => ({ href: path, render: <Link to={path} /> });
 
@@ -119,124 +199,8 @@ const wire = (entry: SidebarEntry): SidebarEntry => ({
   })),
 });
 
-const placesOf = (scope: 'organization' | 'project'): Location[] =>
-  [...sidebars[scope].items, ...sidebars[scope].footerItems].flatMap(entry =>
-    entry.pages
-      ? entry.pages.map(page => ({ section: entry.label, page: page.label }))
-      : [{ section: entry.label }],
-  );
-
-// A page under a Sidebar page, such as one channel, is at that page.
-const placeAt = (pathname: string, places: Location[]): Location =>
-  places
-    .filter(place => pathname === pathTo(place) || pathname.startsWith(`${pathTo(place)}/`))
-    .sort((a, b) => pathTo(b).length - pathTo(a).length)[0] ?? { section: '' };
-
-const organizationPlaces = placesOf('organization');
-const projectPlaces = placesOf('project');
-
-// The fixtures hold one project, so every project row opens it.
-const projectPath = '/projects/graphql-hive';
-const inProject = (place: Location) => `${projectPath}${pathTo(place)}`;
-const compositionPath = inProject({ section: 'Composition' });
-const reportPath = `${compositionPath}/upgrade-report`;
-const targetPath = (target: string) => `${projectPath}/targets/${target}/overview`;
-const schemaPath = (target: string) => `${projectPath}/targets/${target}/schema`;
-const typePath = (target: string, type: string) => `${schemaPath(target)}/${type}`;
-const sdlPath = (target: string) => `${schemaPath(target)}/sdl`;
-const historyPath = (target: string) => `${projectPath}/targets/${target}/history`;
-const versionPath = (target: string, version: string) => `${historyPath(target)}/${version}`;
-const proposalsPath = (target: string) => `${projectPath}/targets/${target}/proposals`;
-const proposalPath = (target: string, id: string) => `${proposalsPath(target)}/${id}`;
-const contractsPath = (target: string) => `${projectPath}/targets/${target}/contracts`;
-const schemaNotificationsPath = (target: string) =>
-  `${projectPath}/targets/${target}/notifications`;
-const cdnPath = (target: string) => `${projectPath}/targets/${target}/cdn`;
-const checksPath = (target: string) => `${projectPath}/targets/${target}/checks`;
-const checkPath = (target: string, id: string) => `${checksPath(target)}/${id}`;
-const checkRulesPath = (target: string) => `${checksPath(target)}/rules`;
-
-// The pages under the target Sidebar's Schema item that have a screen so far.
-const schemaPages: Record<string, (target: string) => string> = {
-  Schema: schemaPath,
-  Proposals: proposalsPath,
-  History: historyPath,
-  Contracts: contractsPath,
-  Notifications: schemaNotificationsPath,
-  CDN: cdnPath,
-};
-
-// The same for the Checks item.
-const checksPages: Record<string, (target: string) => string> = {
-  Checks: checksPath,
-  Rules: checkRulesPath,
-};
-
-const insightsPath = (target: string) => `${projectPath}/targets/${target}/insights`;
-
-// The same for the Insights item.
-const insightsPages: Record<string, (target: string) => string> = {
-  Overview: insightsPath,
-  Operations: target => `${insightsPath(target)}/operations`,
-  Clients: target => `${insightsPath(target)}/clients`,
-  'Saved filters': target => `${insightsPath(target)}/saved-filters`,
-};
-
-const alertsPath = (target: string) => `${projectPath}/targets/${target}/alerts`;
-
-// The same for the Metric Alerts item.
-const alertPath = (target: string, id: string) => `${alertsPath(target)}/${id}`;
-const alertsPages: Record<string, (target: string) => string> = {
-  History: alertsPath,
-  Rules: target => `${alertsPath(target)}/rules`,
-};
-
-const tracesPath = (target: string) => `${projectPath}/targets/${target}/traces`;
-
-const labPath = (target: string) => `${projectPath}/targets/${target}/lab`;
-
-const appsPath = (target: string) => `${projectPath}/targets/${target}/apps`;
-
-// The same for the Apps item.
-const appsPages: Record<string, (target: string) => string> = {
-  Apps: appsPath,
-  Rules: target => `${appsPath(target)}/rules`,
-};
-
-const targetSettingsPath = (target: string) => `${projectPath}/targets/${target}/settings`;
-
-const targetPages: Record<string, Record<string, (target: string) => string>> = {
-  Apps: appsPages,
-  Schema: schemaPages,
-  Checks: checksPages,
-  Insights: insightsPages,
-  'Metric Alerts': alertsPages,
-};
-
-// A page under a Sidebar page, such as one check, is at that page: the longest path that fits.
-const targetLocation = (pathname: string, target: string): Location =>
-  Object.entries(targetPages)
-    .flatMap(([section, pages]) =>
-      Object.entries(pages).map(([page, path]) => ({ section, page, path: path(target) })),
-    )
-    .filter(at => pathname === at.path || pathname.startsWith(`${at.path}/`))
-    .sort((a, b) => b.path.length - a.path.length)
-    // An alert and its form are under Rules, though their addresses sit beside it.
-    .map(({ section, page, path }) =>
-      section === 'Metric Alerts' && pathname !== path
-        ? { section, page: 'Rules' }
-        : { section, page },
-    )[0] ??
-  (pathname.startsWith(tracesPath(target))
-    ? { section: 'Traces' }
-    : pathname.startsWith(labPath(target))
-      ? { section: 'Lab' }
-      : pathname.startsWith(targetSettingsPath(target))
-        ? { section: 'Settings' }
-        : { section: 'Overview' });
-
 // The Insights range and filters are part of the address:
-// `?from=now-7d&to=now&client=hive-app&operation=AddToCart,CartSummary&field=User.fullName`.
+// `?from=now-7d&to=now&client=storefront-web&operation=AddToCart,CartSummary&field=User.fullName`.
 type Search = Record<string, unknown>;
 
 const listOf = (value: unknown): string[] =>
@@ -327,9 +291,28 @@ async function arrive(load: Load): Promise<void> {
 function Frame(): ReactElement {
   const router = useRouter();
   const pathname = useRouterState({ select: state => state.location.pathname });
+  const { setOrganization } = useContext(OrganizationContext);
+  // A row or a link fed by nectar carries its address as a hash: go where it says.
+  const follow = (event: MouseEvent<HTMLElement>) => {
+    const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (event.defaultPrevented || event.button !== 0 || modified) {
+      return;
+    }
+    const anchor = (event.target as HTMLElement).closest('a[href^="#/"]');
+    const address = addressAt(anchor?.getAttribute('href') ?? '');
+    if (!address) {
+      return;
+    }
+    event.preventDefault();
+    const path = routeOf(address);
+    if (path) {
+      setOrganization(address.organization);
+      void router.navigate({ to: path });
+    }
+  };
 
   return (
-    <div className={styles.frame}>
+    <div className={styles.frame} onClick={follow}>
       <div className={styles.bar}>
         <Button
           iconOnly
@@ -354,13 +337,11 @@ function Frame(): ReactElement {
   );
 }
 
-const profilePath = '/profile-settings';
-const instancePath = '/manage-instance';
-
 /** The layout route: the shell, mounted once, around the Outlet. */
 function Layout(): ReactElement {
   const navigate = useNavigate();
   const { admin } = rootRoute.useRouteContext();
+  const address = useShellAddress();
   const pathname = useRouterState({ select: state => state.location.pathname });
   const location = placeAt(pathname, organizationPlaces);
   const here = withCurrent(sidebars.organization, location.section, location.page);
@@ -368,6 +349,7 @@ function Layout(): ReactElement {
   return (
     <FixtureShell
       scope="organization"
+      {...address}
       onProfileSettings={() => void navigate({ to: profilePath })}
       onManageInstance={admin ? () => void navigate({ to: instancePath }) : undefined}
       place={{
@@ -386,24 +368,27 @@ function Layout(): ReactElement {
 function ProjectLayout(): ReactElement {
   const navigate = useNavigate();
   const { admin } = rootRoute.useRouteContext();
+  const address = useShellAddress();
+  const project = useProject();
   const pathname = useRouterState({ select: state => state.location.pathname });
-  const location = placeAt(pathname.slice(projectPath.length), projectPlaces);
+  const location = placeAt(pathname.slice(projectPath(project).length), projectPlaces);
   const here = withCurrent(sidebars.project, location.section);
   const wireProject = (entry: SidebarEntry): SidebarEntry => ({
     ...entry,
-    ...link(inProject({ section: entry.label })),
+    ...link(inProject(project, { section: entry.label })),
   });
 
   return (
     <FixtureShell
       scope="project"
+      {...address}
       onProfileSettings={() => void navigate({ to: profilePath })}
       onManageInstance={admin ? () => void navigate({ to: instancePath }) : undefined}
       place={{
         location,
         items: here.items.map(wireProject),
         footerItems: here.footerItems.map(wireProject),
-        open: to => void navigate({ to: inProject(to) }),
+        open: to => void navigate({ to: inProject(project, to) }),
       }}
     >
       {() => <Outlet />}
@@ -415,24 +400,25 @@ function ProjectLayout(): ReactElement {
 function TargetLayout(): ReactElement {
   const navigate = useNavigate();
   const { admin } = rootRoute.useRouteContext();
-  const { targetId = '' } = useParams({ strict: false });
+  const address = useShellAddress();
+  const here = useHere();
   const pathname = useRouterState({ select: state => state.location.pathname });
   const search = useRouterState({ select: state => state.location.search as Search });
-  const location = targetLocation(pathname, targetId);
-  const here = withCurrent(sidebars.target, location.section, location.page);
+  const location = targetLocation(pathname, here);
+  const entries = withCurrent(sidebars.target, location.section, location.page);
   const nowhere: Pick<SidebarEntry, 'onClick'> = { onClick: event => event.preventDefault() };
   const wireTarget = (entry: SidebarEntry): SidebarEntry => {
     if (entry.label === 'Overview') {
-      return { ...entry, ...link(targetPath(targetId)) };
+      return { ...entry, ...link(targetPath(here)) };
     }
     if (entry.label === 'Traces') {
-      return { ...entry, ...link(tracesPath(targetId)) };
+      return { ...entry, ...link(tracesPath(here)) };
     }
     if (entry.label === 'Lab') {
-      return { ...entry, ...link(labPath(targetId)) };
+      return { ...entry, ...link(labPath(here)) };
     }
     if (entry.label === 'Settings') {
-      return { ...entry, ...link(targetSettingsPath(targetId)) };
+      return { ...entry, ...link(targetSettingsPath(here)) };
     }
     const pages = targetPages[entry.label];
     const first = pages?.[entry.pages?.[0]?.label ?? ''];
@@ -444,10 +430,10 @@ function TargetLayout(): ReactElement {
     return pages && first
       ? {
           ...entry,
-          ...go(first(targetId)),
+          ...go(first(here)),
           pages: entry.pages?.map(page => {
             const path = pages[page.label];
-            return path ? { ...page, ...go(path(targetId)) } : { ...page, ...nowhere };
+            return path ? { ...page, ...go(path(here)) } : { ...page, ...nowhere };
           }),
         }
       : { ...entry, ...nowhere };
@@ -456,12 +442,13 @@ function TargetLayout(): ReactElement {
   return (
     <FixtureShell
       scope="target"
+      {...address}
       onProfileSettings={() => void navigate({ to: profilePath })}
       onManageInstance={admin ? () => void navigate({ to: instancePath }) : undefined}
       place={{
         location,
-        items: here.items.map(wireTarget),
-        footerItems: here.footerItems.map(wireTarget),
+        items: entries.items.map(wireTarget),
+        footerItems: entries.footerItems.map(wireTarget),
         open: to =>
           void navigate({
             to: (
@@ -474,7 +461,7 @@ function TargetLayout(): ReactElement {
                   : to.section === 'Settings'
                     ? targetSettingsPath
                     : targetPath)
-            )(targetId),
+            )(here),
           }),
       }}
     >
@@ -527,12 +514,12 @@ const rootRoute = createRootRouteWithContext<{ load: Load; admin: boolean }>()({
 const shellRoute = createRoute({ getParentRoute: () => rootRoute, id: 'shell', component: Layout });
 const projectRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: projectPath,
+  path: '/projects/$projectId',
   component: ProjectLayout,
 });
 const targetRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: `${projectPath}/targets/$targetId`,
+  path: '/projects/$projectId/targets/$targetId',
   component: TargetLayout,
 });
 
@@ -560,9 +547,6 @@ const leaf = (
 
 const failedOrLoading = (at: At) => state(at, 'default', 'loading', 'couldn’t load');
 
-const channelsPath = '/notifications/channels';
-const supportPath = '/support';
-
 function ChannelLeaf({ at }: { at: At }): ReactElement {
   const { channelId } = useParams({ strict: false });
   const navigate = useNavigate();
@@ -587,9 +571,6 @@ function TicketLeaf({ loading }: { loading: boolean }): ReactElement {
     <Ticket state={loading ? 'loading' : 'open'} ticketId={ticketId} backLink={link(supportPath)} />
   );
 }
-
-const subscriptionPath = '/subscription';
-const managePath = `${subscriptionPath}/manage`;
 
 function SubscriptionLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
@@ -641,20 +622,22 @@ function InstanceLeaf({ at }: { at: At }): ReactElement {
 }
 
 function CompositionLeaf({ at }: { at: At }): ReactElement {
+  const project = useProject();
   const navigate = useNavigate();
   return (
     <Composition
       state={state(at, 'from nectar', 'loading', 'couldn’t load')}
       check="compatible"
       test="available"
-      reportLink={link(reportPath)}
-      onOpenReport={() => void navigate({ to: reportPath })}
-      onOpenOverview={() => void navigate({ to: inProject({ section: 'Overview' }) })}
+      reportLink={link(reportPath(project))}
+      onOpenReport={() => void navigate({ to: reportPath(project) })}
+      onOpenOverview={() => void navigate({ to: inProject(project, { section: 'Overview' }) })}
     />
   );
 }
 
 function ProjectSettingsLeaf({ at }: { at: At }): ReactElement {
+  const project = useProject();
   const navigate = useNavigate();
   const toProjects = () => void navigate({ to: '/projects' });
   return (
@@ -662,7 +645,7 @@ function ProjectSettingsLeaf({ at }: { at: At }): ReactElement {
       state={failedOrLoading(at)}
       dialog="none"
       organizationSettingsLink={link('/settings/integrations')}
-      onOpenComposition={() => void navigate({ to: compositionPath })}
+      onOpenComposition={() => void navigate({ to: compositionPath(project) })}
       onOpenProjects={toProjects}
       onDeleted={toProjects}
     />
@@ -672,7 +655,13 @@ function ProjectSettingsLeaf({ at }: { at: At }): ReactElement {
 /** Open Composition on the Legacy v1 warning, for the project screens that show it. */
 function useOpenComposition(): () => void {
   const navigate = useNavigate();
-  return () => void navigate({ to: compositionPath });
+  const project = useProject();
+  return () => void navigate({ to: compositionPath(project) });
+}
+
+// The report has no loading or couldn't-load state of its own: it opens on a report.
+function ReportLeaf(): ReactElement {
+  return <Report state="from nectar" backLink={link(compositionPath(useProject()))} />;
 }
 
 const projectLeaf = (path: string, Screen: (props: { at: At }) => ReactElement) =>
@@ -680,61 +669,64 @@ const projectLeaf = (path: string, Screen: (props: { at: At }) => ReactElement) 
 
 function ProjectOverviewLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
+  const project = useProject();
   return (
     <ProjectOverview
       state={failedOrLoading(at)}
       view="list"
-      rowLink={id => link(targetPath(id))}
-      onCreated={slug => void navigate({ to: targetPath(slug) })}
+      rowLink={id => link(targetPath(targetAt(project, id)))}
+      onCreated={slug => void navigate({ to: targetPath(targetAt(project, slug)) })}
       onOpenComposition={useOpenComposition()}
     />
   );
 }
 
 function TargetOverviewLeaf({ at }: { at: At }): ReactElement {
+  const project = useProject();
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   return (
     <TargetOverview
       state={failedOrLoading(at)}
-      target={targetId}
+      target={useParams({ strict: false }).targetId ?? ''}
       linkTo={label =>
         label === targetOverview.history.link
-          ? link(historyPath(targetId))
+          ? link(historyPath(here))
           : label === 'Connect a gateway'
-            ? link(cdnPath(targetId))
+            ? link(cdnPath(here))
             : undefined
       }
       onOpenComposition={useOpenComposition()}
-      onOpenProject={() => void navigate({ to: inProject({ section: 'Overview' }) })}
+      onOpenProject={() => void navigate({ to: inProject(project, { section: 'Overview' }) })}
     />
   );
 }
 
 function SchemaOverviewLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   return (
     <SchemaOverview
       state={failedOrLoading(at)}
       status="all"
       view="list"
-      typeLink={name => link(typePath(targetId, name))}
-      onTypePick={name => void navigate({ to: typePath(targetId, name) })}
+      typeLink={name => link(typePath(here, name))}
+      onTypePick={name => void navigate({ to: typePath(here, name) })}
       onOpenComposition={useOpenComposition()}
-      onViewPick={view => (view === 'sdl' ? void navigate({ to: sdlPath(targetId) }) : undefined)}
+      onViewPick={view => (view === 'sdl' ? void navigate({ to: sdlPath(here) }) : undefined)}
     />
   );
 }
 
 function SchemaTypeLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '', typeName = '' } = useParams({ strict: false });
+  const here = useHere();
+  const { typeName = '' } = useParams({ strict: false });
   // The selected field or argument is part of the address: `?selected=reviews.after`.
   const selected = useRouterState({
     select: state => (state.location.search as { selected?: string }).selected,
   });
-  const path = typePath(targetId, typeName);
+  const path = typePath(here, typeName);
   return (
     <SchemaType
       typeName={typeName}
@@ -742,26 +734,26 @@ function SchemaTypeLeaf({ at }: { at: At }): ReactElement {
       state={failedOrLoading(at)}
       status="all"
       view="list"
-      typeLink={name => link(typePath(targetId, name))}
-      onTypePick={name => void navigate({ to: typePath(targetId, name) })}
+      typeLink={name => link(typePath(here, name))}
+      onTypePick={name => void navigate({ to: typePath(here, name) })}
       selectLink={id => ({
         href: id ? `${path}?selected=${encodeURIComponent(id)}` : path,
         render: <Link to={path} search={id ? { selected: id } : {}} resetScroll={false} />,
       })}
-      onBrowse={() => void navigate({ to: schemaPath(targetId) })}
+      onBrowse={() => void navigate({ to: schemaPath(here) })}
       onOpenComposition={useOpenComposition()}
       sdlLink={coordinate => {
         const search: Record<string, string> = coordinate.includes('.')
           ? { selected: coordinate }
           : { reveal: coordinate };
         return {
-          href: `${sdlPath(targetId)}?${new URLSearchParams(search)}`,
-          render: <Link to={sdlPath(targetId)} search={search} />,
+          href: `${sdlPath(here)}?${new URLSearchParams(search)}`,
+          render: <Link to={sdlPath(here)} search={search} />,
         };
       }}
       onViewPick={view =>
         view === 'sdl'
-          ? void navigate({ to: sdlPath(targetId), search: { reveal: typeName } })
+          ? void navigate({ to: sdlPath(here), search: { reveal: typeName } })
           : undefined
       }
     />
@@ -770,13 +762,13 @@ function SchemaTypeLeaf({ at }: { at: At }): ReactElement {
 
 function SchemaSdlLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   // The selected field is part of the address, as a schema coordinate: `?selected=User.fullName`.
   // `reveal` is the definition to scroll to on arriving from a type's page.
   const { selected, reveal } = useRouterState({
     select: state => state.location.search as { selected?: string; reveal?: string },
   });
-  const path = sdlPath(targetId);
+  const path = sdlPath(here);
   return (
     <SchemaSdl
       state={failedOrLoading(at)}
@@ -791,7 +783,7 @@ function SchemaSdlLeaf({ at }: { at: At }): ReactElement {
           resetScroll: false,
         })
       }
-      typeLink={name => link(typePath(targetId, name))}
+      typeLink={name => link(typePath(here, name))}
       onViewPick={view => {
         if (view === 'sdl') {
           return;
@@ -800,8 +792,8 @@ function SchemaSdlLeaf({ at }: { at: At }): ReactElement {
         const [type, field] = (selected ?? reveal ?? '').split('.');
         void navigate(
           type
-            ? { to: typePath(targetId, type), search: field ? { selected: field } : {} }
-            : { to: schemaPath(targetId) },
+            ? { to: typePath(here, type), search: field ? { selected: field } : {} }
+            : { to: schemaPath(here) },
         );
       }}
       onOpenComposition={useOpenComposition()}
@@ -811,25 +803,26 @@ function SchemaSdlLeaf({ at }: { at: At }): ReactElement {
 
 function HistoryVersionsLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   return (
     <HistoryVersions
       state={failedOrLoading(at)}
       project="federation"
-      versionLink={id => link(versionPath(targetId, id))}
-      onVersionOpen={id => void navigate({ to: versionPath(targetId, id) })}
+      versionLink={id => link(versionPath(here, id))}
+      onVersionOpen={id => void navigate({ to: versionPath(here, id) })}
     />
   );
 }
 
 function HistoryVersionLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '', versionId = '' } = useParams({ strict: false });
+  const here = useHere();
+  const { versionId = '' } = useParams({ strict: false });
   // The tab and the subgraph it shows are part of the address: `?tab=subgraphs&subgraph=users`.
   const { tab, subgraph } = useRouterState({
     select: state => state.location.search as { tab?: VersionTab; subgraph?: string },
   });
-  const path = versionPath(targetId, versionId);
+  const path = versionPath(here, versionId);
   const go = (search: Record<string, string>) =>
     void navigate({ to: path, search, replace: true, resetScroll: false });
   return (
@@ -842,8 +835,8 @@ function HistoryVersionLeaf({ at }: { at: At }): ReactElement {
       onTabChange={next => go(next === 'changes' ? {} : { tab: next })}
       subgraph={subgraph}
       onSubgraphChange={next => go({ tab: 'subgraphs', subgraph: next })}
-      backLink={link(historyPath(targetId))}
-      checkLink={link(checkPath(targetId, '90fe12a'))}
+      backLink={link(historyPath(here))}
+      checkLink={link(checkPath(here, '90fe12a'))}
     />
   );
 }
@@ -853,23 +846,23 @@ const insightsState = (at: At) => state(at, 'default', 'loading', 'couldn’t lo
 /** What an Insights page takes from the address: its filters, and links that keep the range. */
 function useInsights(page: keyof typeof insightsPages, under = ''): InsightsHostProps {
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   const search = useRouterState({ select: state => state.location.search as Search });
   const carried = insightsCarried(search);
-  const operations = insightsPages.Operations!(targetId);
-  const clients = insightsPages.Clients!(targetId);
+  const operations = insightsPages.Operations!(here);
+  const clients = insightsPages.Clients!(here);
   return {
     filters: insightsFiltersOf(search),
     onFiltersChange: next =>
       void navigate({
-        to: `${insightsPages[page]!(targetId)}${under}`,
+        to: `${insightsPages[page]!(here)}${under}`,
         search: insightsSearchOf(next),
         replace: true,
         resetScroll: false,
       }),
     links: {
-      overview: linkWith(insightsPath(targetId), carried),
-      savedFilters: link(insightsPages['Saved filters']!(targetId)),
+      overview: linkWith(insightsPath(here), carried),
+      savedFilters: link(insightsPages['Saved filters']!(here)),
       operations: linkWith(operations, carried),
       clients: linkWith(clients, carried),
       operation: key => linkWith(`${operations}/${key}`, carried),
@@ -880,7 +873,7 @@ function useInsights(page: keyof typeof insightsPages, under = ''): InsightsHost
 
 function InsightsOverviewLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   return (
     <InsightsOverview
       {...useInsights('Overview')}
@@ -890,7 +883,7 @@ function InsightsOverviewLeaf({ at }: { at: At }): ReactElement {
       traces
       onTracesOpen={({ from, min, max }) =>
         void navigate({
-          to: tracesPath(targetId),
+          to: tracesPath(here),
           search: tracesSearchOf({
             ...noTracesFilters,
             range: { from: toDateText(new Date(from)), to: toDateText(new Date(from)) },
@@ -912,7 +905,7 @@ const appsFiltersOf = (search: Search): AppsFilters => ({
 
 function AppsLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   const search = useRouterState({ select: state => state.location.search as Search });
   return (
     <Apps
@@ -920,7 +913,7 @@ function AppsLeaf({ at }: { at: At }): ReactElement {
       filters={appsFiltersOf(search)}
       onFiltersChange={next =>
         void navigate({
-          to: appsPath(targetId),
+          to: appsPath(here),
           search: {
             ...(next.app === '' ? {} : { app: next.app }),
             ...(next.status.length === 0 ? {} : { status: next.status.join(',') }),
@@ -930,15 +923,16 @@ function AppsLeaf({ at }: { at: At }): ReactElement {
           resetScroll: false,
         })
       }
-      deploymentLink={(app, version) => link(`${appsPath(targetId)}/${app}/${version}`)}
-      onPublishSchema={() => void navigate({ to: schemaPath(targetId) })}
+      deploymentLink={(app, version) => link(`${appsPath(here)}/${app}/${version}`)}
+      onPublishSchema={() => void navigate({ to: schemaPath(here) })}
     />
   );
 }
 
 function AppDeploymentLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '', appName = '', version = '' } = useParams({ strict: false });
+  const here = useHere();
+  const { appName = '', version = '' } = useParams({ strict: false });
   // The operation filters are part of the address: `?field=User.fullName&q=wishlist`.
   const search = useRouterState({ select: state => state.location.search as Search });
   return (
@@ -949,7 +943,7 @@ function AppDeploymentLeaf({ at }: { at: At }): ReactElement {
       filters={{ field: String(search.field ?? ''), operation: String(search.q ?? '') }}
       onFiltersChange={next =>
         void navigate({
-          to: `${appsPath(targetId)}/${appName}/${version}`,
+          to: `${appsPath(here)}/${appName}/${version}`,
           search: {
             ...(next.field === '' ? {} : { field: next.field }),
             ...(next.operation === '' ? {} : { q: next.operation }),
@@ -958,9 +952,9 @@ function AppDeploymentLeaf({ at }: { at: At }): ReactElement {
           resetScroll: false,
         })
       }
-      backLink={link(appsPath(targetId))}
-      rulesLink={link(appsPages.Rules!(targetId))}
-      insightsLink={operation => link(`${insightsPages.Operations!(targetId)}/${operation}`)}
+      backLink={link(appsPath(here))}
+      rulesLink={link(appsPages.Rules!(here))}
+      insightsLink={operation => link(`${insightsPages.Operations!(here)}/${operation}`)}
     />
   );
 }
@@ -970,13 +964,14 @@ function AppRulesLeaf({ at }: { at: At }): ReactElement {
 }
 
 function TargetSettingsLeaf({ at }: { at: At }): ReactElement {
+  const project = useProject();
   const navigate = useNavigate();
   return (
     <TargetSettings
       state={failedOrLoading(at)}
       dialog="none"
-      onNewToken={() => void navigate({ to: `${projectPath}/access-tokens` })}
-      onDeleted={() => void navigate({ to: inProject({ section: 'Overview' }) })}
+      onNewToken={() => void navigate({ to: `${projectPath(project)}/access-tokens` })}
+      onDeleted={() => void navigate({ to: inProject(project, { section: 'Overview' }) })}
     />
   );
 }
@@ -987,8 +982,9 @@ function LabLeaf(): ReactElement {
 }
 
 function TracesLeaf({ at }: { at: At }): ReactElement {
+  const project = useProject();
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   const search = useRouterState({ select: state => state.location.search as Search });
   return (
     <Traces
@@ -996,14 +992,14 @@ function TracesLeaf({ at }: { at: At }): ReactElement {
       filters={tracesFiltersOf(search)}
       onFiltersChange={next =>
         void navigate({
-          to: tracesPath(targetId),
+          to: tracesPath(here),
           search: tracesSearchOf(next),
           replace: true,
           resetScroll: false,
         })
       }
-      traceLink={id => link(`${tracesPath(targetId)}/${id}`)}
-      onCreateToken={() => void navigate({ to: `${projectPath}/access-tokens` })}
+      traceLink={id => link(`${tracesPath(here)}/${id}`)}
+      onCreateToken={() => void navigate({ to: `${projectPath(project)}/access-tokens` })}
       supportLink={link(supportPath)}
     />
   );
@@ -1011,7 +1007,8 @@ function TracesLeaf({ at }: { at: At }): ReactElement {
 
 function TraceLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '', traceId = '' } = useParams({ strict: false });
+  const here = useHere();
+  const { traceId = '' } = useParams({ strict: false });
   // The selected span is part of the address: `?span=0.0.3.3`.
   const span = useRouterState({ select: state => (state.location.search as Search).span });
   return (
@@ -1021,16 +1018,16 @@ function TraceLeaf({ at }: { at: At }): ReactElement {
       span={span === undefined ? undefined : String(span)}
       onSpanChange={next =>
         void navigate({
-          to: `${tracesPath(targetId)}/${traceId}`,
+          to: `${tracesPath(here)}/${traceId}`,
           search: next ? { span: next } : {},
           replace: true,
           resetScroll: false,
         })
       }
-      backLink={link(tracesPath(targetId))}
-      insightsLink={operation => link(`${insightsPages.Operations!(targetId)}/${operation}`)}
+      backLink={link(tracesPath(here))}
+      insightsLink={operation => link(`${insightsPages.Operations!(here)}/${operation}`)}
       tracesLink={(operation, errors) =>
-        linkWith(tracesPath(targetId), { operation, ...(errors ? { status: 'error' } : {}) })
+        linkWith(tracesPath(here), { operation, ...(errors ? { status: 'error' } : {}) })
       }
     />
   );
@@ -1046,14 +1043,14 @@ function InsightsClientsLeaf({ at }: { at: At }): ReactElement {
 
 function AlertHistoryLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   // The range and the filters are part of the address: `?from=now-7d&to=now&severity=Critical`.
   const search = useRouterState({ select: state => state.location.search as Search });
   return (
     <AlertHistory
       state={failedOrLoading(at)}
-      alertLink={id => link(alertPath(targetId, id))}
-      onNewAlert={() => void navigate({ to: alertPath(targetId, 'new') })}
+      alertLink={id => link(alertPath(here, id))}
+      onNewAlert={() => void navigate({ to: alertPath(here, 'new') })}
       filters={{
         severity: String(search.severity ?? 'all'),
         type: String(search.type ?? 'all'),
@@ -1061,7 +1058,7 @@ function AlertHistoryLeaf({ at }: { at: At }): ReactElement {
       }}
       onFiltersChange={next =>
         void navigate({
-          to: alertsPath(targetId),
+          to: alertsPath(here),
           search: {
             from: next.range.from,
             to: next.range.to,
@@ -1078,46 +1075,47 @@ function AlertHistoryLeaf({ at }: { at: At }): ReactElement {
 
 function AlertRulesLeaf({ at, sheet = false }: { at: At; sheet?: boolean }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   // Create alert on a saved filter opens the sheet with it picked: `?filter=checkout`.
   const filter = useRouterState({
     select: state => (state.location.search as Search).filter,
   });
-  const rules = alertsPages.Rules!(targetId);
+  const rules = alertsPages.Rules!(here);
   return (
     <AlertRules
       state={failedOrLoading(at)}
-      alertLink={id => link(alertPath(targetId, id))}
+      alertLink={id => link(alertPath(here, id))}
       sheet={sheet}
       onSheetClose={() => void navigate({ to: rules })}
       filter={filter === undefined ? undefined : String(filter)}
       channelsLink={link(channelsPath)}
-      onNewAlert={() => void navigate({ to: alertPath(targetId, 'new') })}
-      onCreated={(_name, id) => void navigate({ to: alertPath(targetId, id) })}
+      onNewAlert={() => void navigate({ to: alertPath(here, 'new') })}
+      onCreated={(_name, id) => void navigate({ to: alertPath(here, id) })}
     />
   );
 }
 
 function AlertLeaf({ at, editing = false }: { at: At; editing?: boolean }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '', alertId = '' } = useParams({ strict: false });
+  const here = useHere();
+  const { alertId = '' } = useParams({ strict: false });
   // The range is part of the address: `?range=24h`.
   const range = useRouterState({
     select: state => (state.location.search as Search).range,
   });
-  const rules = alertsPages.Rules!(targetId);
+  const rules = alertsPages.Rules!(here);
   return (
     <Alert
       state={state(at, 'firing', 'loading', 'couldn’t load')}
       kind="latency"
       alert={alertId}
-      editLink={link(`${alertPath(targetId, alertId)}/edit`)}
+      editLink={link(`${alertPath(here, alertId)}/edit`)}
       editing={editing}
-      onEditClose={() => void navigate({ to: alertPath(targetId, alertId) })}
+      onEditClose={() => void navigate({ to: alertPath(here, alertId) })}
       range={range === undefined ? undefined : String(range)}
       onRangeChange={next =>
         void navigate({
-          to: alertPath(targetId, alertId),
+          to: alertPath(here, alertId),
           search: { range: next },
           replace: true,
           resetScroll: false,
@@ -1125,13 +1123,10 @@ function AlertLeaf({ at, editing = false }: { at: At; editing?: boolean }): Reac
       }
       backLink={link(rules)}
       channelsLink={link(channelsPath)}
-      insightsLink={filter =>
-        linkWith(
-          insightsPath(targetId),
-          insightsSearchOf(filter ? savedFilterFilters(filter) : savedFilterFilters('')),
-        )
+      insightsLink={(filter, filters) =>
+        linkWith(insightsPath(here), insightsSearchOf(filters ?? savedFilterFilters(filter ?? '')))
       }
-      tracesLink={min => linkWith(tracesPath(targetId), { min: String(min) })}
+      tracesLink={min => linkWith(tracesPath(here), { min: String(min) })}
       onDeleted={() => void navigate({ to: rules })}
     />
   );
@@ -1148,13 +1143,13 @@ function EditAlertLeaf({ at }: { at: At }): ReactElement {
 
 function SavedFiltersLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   return (
     <SavedFilters
       state={failedOrLoading(at)}
-      onOpenInsights={() => void navigate({ to: insightsPath(targetId) })}
-      viewLink={(_id, filters) => linkWith(insightsPath(targetId), insightsSearchOf(filters))}
-      alertLink={id => linkWith(alertPath(targetId, 'new'), { filter: id })}
+      onOpenInsights={() => void navigate({ to: insightsPath(here) })}
+      viewLink={(_id, filters) => linkWith(insightsPath(here), insightsSearchOf(filters))}
+      alertLink={id => linkWith(alertPath(here, 'new'), { filter: id })}
     />
   );
 }
@@ -1193,7 +1188,7 @@ function InsightsClientLeaf({ at }: { at: At }): ReactElement {
 
 function ChecksLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   // The filters are part of the address: `?result=failed&subgraph=reviews&changes=1`.
   const search = useRouterState({
     select: state =>
@@ -1210,7 +1205,7 @@ function ChecksLeaf({ at }: { at: At }): ReactElement {
       }}
       onFiltersChange={next =>
         void navigate({
-          to: checksPath(targetId),
+          to: checksPath(here),
           search: {
             ...(next.result === 'failed' ? { result: 'failed' } : {}),
             ...(next.subgraph === 'all' ? {} : { subgraph: next.subgraph }),
@@ -1220,33 +1215,35 @@ function ChecksLeaf({ at }: { at: At }): ReactElement {
           resetScroll: false,
         })
       }
-      checkLink={id => link(checkPath(targetId, id))}
-      rulesLink={link(checkRulesPath(targetId))}
+      checkLink={id => link(checkPath(here, id))}
+      rulesLink={link(checkRulesPath(here))}
     />
   );
 }
 
 function CheckRulesLeaf({ at }: { at: At }): ReactElement {
+  const project = useProject();
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   const pages: Record<string, string> = {
-    [checkRulesPage.composition.link]: compositionPath,
-    [checkRulesPage.elsewhere.policy.link]: inProject({ section: 'Policy' }),
-    [checkRulesPage.elsewhere.contracts.link]: contractsPath(targetId),
+    [checkRulesPage.composition.link]: compositionPath(project),
+    [checkRulesPage.elsewhere.policy.link]: inProject(project, { section: 'Policy' }),
+    [checkRulesPage.elsewhere.contracts.link]: contractsPath(here),
   };
   return (
     <CheckRules
       state={failedOrLoading(at)}
       project="federation"
       linkTo={label => (pages[label] ? link(pages[label]) : undefined)}
-      onOpenReport={() => void navigate({ to: reportPath })}
+      onOpenReport={() => void navigate({ to: reportPath(project) })}
     />
   );
 }
 
 function CheckLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '', checkId = '' } = useParams({ strict: false });
+  const here = useHere();
+  const { checkId = '' } = useParams({ strict: false });
   // The graph and the tab are part of the address: `?graph=public-api&tab=subgraph`.
   const search = useRouterState({
     select: state => state.location.search as { graph?: string; tab?: CheckTab },
@@ -1254,7 +1251,7 @@ function CheckLeaf({ at }: { at: At }): ReactElement {
   const go = (next: { graph?: string; tab?: CheckTab }) => {
     const { graph, tab } = { ...search, ...next };
     void navigate({
-      to: checkPath(targetId, checkId),
+      to: checkPath(here, checkId),
       search: {
         ...(graph && graph !== 'default' ? { graph } : {}),
         ...(tab && tab !== 'changes' ? { tab } : {}),
@@ -1273,13 +1270,13 @@ function CheckLeaf({ at }: { at: At }): ReactElement {
       onTabChange={tab => go({ tab })}
       graph={search.graph}
       onGraphChange={graph => go({ graph })}
-      backLink={link(checksPath(targetId))}
-      rulesLink={link(checkRulesPath(targetId))}
+      backLink={link(checksPath(here))}
+      rulesLink={link(checkRulesPath(here))}
       schemaLink={coordinate => ({
-        ...link(typePath(targetId, coordinate.split('.')[0]!)),
+        ...link(typePath(here, coordinate.split('.')[0]!)),
       })}
       deploymentLink={(app, version, field) =>
-        linkWith(`${appsPath(targetId)}/${app}/${version}`, { field })
+        linkWith(`${appsPath(here)}/${app}/${version}`, { field })
       }
     />
   );
@@ -1287,25 +1284,26 @@ function CheckLeaf({ at }: { at: At }): ReactElement {
 
 function ProposalsLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   return (
     <Proposals
       state={failedOrLoading(at)}
       project="federation"
-      proposalLink={id => link(proposalPath(targetId, id))}
-      onPropose={() => void navigate({ to: `${proposalsPath(targetId)}/new` })}
+      proposalLink={id => link(proposalPath(here, id))}
+      onPropose={() => void navigate({ to: `${proposalsPath(here)}/new` })}
     />
   );
 }
 
 function ProposalLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '', proposalId = '' } = useParams({ strict: false });
+  const here = useHere();
+  const { proposalId = '' } = useParams({ strict: false });
   // The tab and the subgraph it shows are part of the address: `?tab=schema&subgraph=users`.
   const { tab, subgraph } = useRouterState({
     select: state => state.location.search as { tab?: ProposalTab; subgraph?: string },
   });
-  const path = proposalPath(targetId, proposalId);
+  const path = proposalPath(here, proposalId);
   const go = (search: Record<string, string>) =>
     void navigate({ to: path, search, replace: true, resetScroll: false });
   return (
@@ -1318,8 +1316,8 @@ function ProposalLeaf({ at }: { at: At }): ReactElement {
       onTabChange={next => go(next === 'changes' ? {} : { tab: next })}
       subgraph={subgraph}
       onSubgraphChange={next => go({ tab: 'schema', subgraph: next })}
-      backLink={link(proposalsPath(targetId))}
-      checkLink={id => link(checkPath(targetId, id))}
+      backLink={link(proposalsPath(here))}
+      checkLink={id => link(checkPath(here, id))}
       onEdit={() => void navigate({ to: `${path}/edit` })}
     />
   );
@@ -1327,8 +1325,8 @@ function ProposalLeaf({ at }: { at: At }): ReactElement {
 
 function NewProposalLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
-  const list = proposalsPath(targetId);
+  const here = useHere();
+  const list = proposalsPath(here);
   return (
     <EditProposal
       mode="new"
@@ -1336,15 +1334,16 @@ function NewProposalLeaf({ at }: { at: At }): ReactElement {
       project="federation"
       backLink={link(list)}
       onDiscard={() => void navigate({ to: list })}
-      onSaved={id => void navigate({ to: id ? proposalPath(targetId, id) : list })}
+      onSaved={id => void navigate({ to: id ? proposalPath(here, id) : list })}
     />
   );
 }
 
 function EditProposalLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '', proposalId = '' } = useParams({ strict: false });
-  const path = proposalPath(targetId, proposalId);
+  const here = useHere();
+  const { proposalId = '' } = useParams({ strict: false });
+  const path = proposalPath(here, proposalId);
   return (
     <EditProposal
       key={proposalId}
@@ -1361,11 +1360,11 @@ function EditProposalLeaf({ at }: { at: At }): ReactElement {
 
 function ContractsLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   return (
     <Contracts
       state={failedOrLoading(at)}
-      onConnect={graph => void navigate({ to: cdnPath(targetId), search: { graph } })}
+      onConnect={graph => void navigate({ to: cdnPath(here), search: { graph } })}
     />
   );
 }
@@ -1382,7 +1381,7 @@ function SchemaNotificationsLeaf({ at }: { at: At }): ReactElement {
 
 function CdnLeaf({ at }: { at: At }): ReactElement {
   const navigate = useNavigate();
-  const { targetId = '' } = useParams({ strict: false });
+  const here = useHere();
   // The graph and the gateway are part of the address: `?graph=public-api&gateway=apollo-router`.
   const search = useRouterState({
     select: state => state.location.search as { graph?: string; gateway?: CdnGateway },
@@ -1390,7 +1389,7 @@ function CdnLeaf({ at }: { at: At }): ReactElement {
   const go = (next: { graph?: string; gateway?: CdnGateway }) => {
     const { graph, gateway } = { ...search, ...next };
     void navigate({
-      to: cdnPath(targetId),
+      to: cdnPath(here),
       search: {
         ...(graph && graph !== defaultGraph ? { graph } : {}),
         ...(gateway && gateway !== 'hive-gateway' ? { gateway } : {}),
@@ -1407,7 +1406,7 @@ function CdnLeaf({ at }: { at: At }): ReactElement {
       onGraphChange={graph => go({ graph })}
       gateway={search.gateway}
       onGatewayChange={gateway => go({ gateway })}
-      versionLink={link(versionPath(targetId, '8f3a2c1'))}
+      versionLink={link(versionPath(here, '8f3a2c1'))}
     />
   );
 }
@@ -1468,10 +1467,7 @@ function ProjectTokensLeaf({ at }: { at: At }): ReactElement {
 const projectTree = projectRoute.addChildren([
   projectLeaf('/overview', ProjectOverviewLeaf),
   projectLeaf('/composition', CompositionLeaf),
-  // The report has no loading or couldn't-load state of its own: it opens on a report.
-  projectLeaf('/composition/upgrade-report', () => (
-    <Report state="from nectar" backLink={link(compositionPath)} />
-  )),
+  projectLeaf('/composition/upgrade-report', ReportLeaf),
   projectLeaf('/policy', ProjectPolicyLeaf),
   projectLeaf('/access-tokens', ProjectTokensLeaf),
   projectLeaf('/settings', ProjectSettingsLeaf),
@@ -1506,7 +1502,7 @@ const shellTree = shellRoute.addChildren([
       view="list"
       form="closed"
       formState="empty"
-      rowLink={() => link(inProject({ section: 'Overview' }))}
+      rowLink={id => link(inProject(id, { section: 'Overview' }))}
     />
   )),
   leaf('/membership/members', ({ at }) => <Members state={failedOrLoading(at)} dialog="none" />),
@@ -1597,9 +1593,13 @@ export function Routed({
 } & SessionValues): ReactElement {
   useSession(session);
   const router = useMemo(() => routerAt(startAt), [startAt]);
+  const [organization, setOrganization] = useState('acme');
+  const held = useMemo(() => ({ organization, setOrganization }), [organization]);
   return (
     <ToastProvider labels={toastLabels}>
-      <RouterProvider router={router} context={{ load, admin }} />
+      <OrganizationContext.Provider value={held}>
+        <RouterProvider router={router} context={{ load, admin }} />
+      </OrganizationContext.Provider>
     </ToastProvider>
   );
 }

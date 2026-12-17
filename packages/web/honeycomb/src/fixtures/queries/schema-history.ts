@@ -3,6 +3,7 @@ import type { SchemaVersionsQuery } from '../__generated__/graphql';
 import type { VersionRow } from '../../components/blocks/history/versions-block';
 import type { StatGroupEntry } from '../../components/blocks/stat-group/stat-group';
 import type { TableStatus } from '../../components/data/table/table';
+import { historyWords as words } from '../history';
 import { dayLabel, timeOf } from './format';
 
 /** A target's versions, newest first, and which one is live. */
@@ -99,7 +100,7 @@ export const SchemaVersionsDocument = graphql(`
 export type SchemaVersionsTarget = NonNullable<SchemaVersionsQuery['target']>;
 type Version = SchemaVersionsTarget['schemaVersions']['edges'][number]['node'];
 
-export const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
+export { plural } from '../labels';
 
 /** A version's or a check's short id, as the lists show it. */
 export const shortId = (id: string) => id.slice(0, 7);
@@ -116,27 +117,23 @@ export function changesInWords(levels: readonly Level[]): string {
   const safe = levels.filter(level => level.severityLevel === 'SAFE').length;
   const used = breaking.filter(level => !level.isSafeBasedOnUsage).length;
   const parts = [
-    breaking.length > 0
-      ? `${plural(breaking.length, 'breaking change')}${
-          used === 0 ? ' with no usage' : used < breaking.length ? `, ${used} in use` : ''
-        }`
-      : undefined,
-    dangerous > 0 ? plural(dangerous, 'dangerous change') : undefined,
-    safe > 0 ? plural(safe, 'safe change') : undefined,
+    breaking.length > 0 ? words.changes.breaking(breaking.length, used) : undefined,
+    dangerous > 0 ? words.changes.dangerous(dangerous) : undefined,
+    safe > 0 ? words.changes.safe(safe) : undefined,
   ].filter((part): part is string => part !== undefined);
   // After the first part the kind alone is enough: "2 breaking changes, 6 safe".
   return parts.length === 0
-    ? 'No schema changes'
+    ? words.changes.none
     : [parts[0]!, ...parts.slice(1).map(part => part.replace(/ changes?$/, ''))].join(', ');
 }
 
 const statuses = {
-  live: { tone: 'success', label: 'Live' },
-  composes: { tone: 'neutral', label: 'Composes' },
-  valid: { tone: 'neutral', label: 'Valid' },
-  notComposed: { tone: 'danger', label: 'Didn’t compose' },
-  notValid: { tone: 'danger', label: 'Not valid' },
-  contractFailed: { tone: 'warning', label: 'Contract failed' },
+  live: { tone: 'success', label: words.statuses.live },
+  composes: { tone: 'neutral', label: words.statuses.composes },
+  valid: { tone: 'neutral', label: words.statuses.valid },
+  notComposed: { tone: 'danger', label: words.statuses.notComposed },
+  notValid: { tone: 'danger', label: words.statuses.notValid },
+  contractFailed: { tone: 'warning', label: words.statuses.contractFailed },
 } satisfies Record<string, TableStatus>;
 
 export type HistoryRow = Omit<VersionRow, 'href' | 'render'> & {
@@ -151,8 +148,8 @@ const originOf = (version: Version): HistoryRow['origin'] & { subgraphs: string[
   const { origin } = version;
   if (origin.__typename === 'SchemaVersionPromoteOrigin') {
     return {
-      kind: 'Promoted from',
-      labels: [{ label: `${origin.targetSlug}@${shortId(origin.schemaVersionId)}` }],
+      kind: words.origins.promoted,
+      labels: [{ label: words.origins.from(origin.targetSlug, shortId(origin.schemaVersionId)) }],
       subgraphs: [],
     };
   }
@@ -161,7 +158,10 @@ const originOf = (version: Version): HistoryRow['origin'] & { subgraphs: string[
       ? (origin.publishedSubgraphs ?? []).map(subgraph => subgraph.name)
       : origin.removedSubgraphs.map(subgraph => subgraph.name);
   return {
-    kind: origin.__typename === 'SchemaVersionPublishOrigin' ? 'Published' : 'Removed',
+    kind:
+      origin.__typename === 'SchemaVersionPublishOrigin'
+        ? words.origins.published
+        : words.origins.removed,
     labels:
       subgraphs.length > 0
         ? subgraphs.map(label => ({ label, icon: 'package' as const }))
@@ -196,9 +196,9 @@ export function toHistoryRows(
               ? statuses.contractFailed
               : statuses[monolith ? 'valid' : 'composes'],
       changes: !version.isComposable
-        ? plural(Math.max(errors, 1), 'error')
+        ? words.changes.errors(Math.max(errors, 1))
         : version.isFirstComposableVersion
-          ? `First ${monolith ? 'valid version' : 'version that composes'}`
+          ? words.changes.first(monolith)
           : changesInWords(levels),
       origin,
       author: version.meta?.author ?? '',
@@ -225,27 +225,27 @@ export function toLiveStats(
   const contracts = target.contracts.edges.length;
   return [
     {
-      label: 'Version',
+      label: words.stats.version,
       value: shortId(live.id),
       caption: typeof row?.changes === 'string' ? row.changes : undefined,
     },
     {
-      label: 'Since',
+      label: words.stats.since,
       value: whenOf(live.date, now),
-      caption: live.meta?.author ? `published by ${live.meta.author}` : undefined,
+      caption: live.meta?.author ? words.stats.publishedBy(live.meta.author) : undefined,
     },
     ...(target.project.type === 'SINGLE'
       ? []
       : [
           {
-            label: 'Subgraphs',
+            label: words.stats.subgraphs,
             value: String(live.schemas.edges.length),
-            caption: row ? `${row.subgraphs.length} updated` : undefined,
+            caption: row ? words.stats.updated(row.subgraphs.length) : undefined,
           },
           {
-            label: 'Contracts',
+            label: words.stats.contracts,
             value: String(contracts),
-            caption: contracts ? 'on this target' : 'none',
+            caption: contracts ? words.stats.onTarget : words.stats.none,
           },
         ]),
   ];

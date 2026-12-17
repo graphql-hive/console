@@ -12,7 +12,7 @@ export const activityEvents: ActivityListEntry[] = [
   event(
     'x-circle',
     'users subgraph didn’t compose on staging',
-    'storefront-api · Kamil · 14:10',
+    'storefront-api · Kai · 14:10',
     'storefront-api/staging/history',
   ),
   event(
@@ -24,13 +24,13 @@ export const activityEvents: ActivityListEntry[] = [
   event(
     'upload-simple',
     '4 versions published to staging',
-    'storefront-api · Kamil, Mira · 12:48',
+    'storefront-api · Kai, Mira · 12:48',
     'storefront-api/staging/history',
   ),
   event(
     'check-circle',
     'Proposal approved: Product.reviews',
-    'storefront-api / production · Laura · 10:15',
+    'storefront-api / production · Nadia · 10:15',
     'storefront-api/production/proposals',
   ),
   event(

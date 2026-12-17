@@ -54,6 +54,7 @@
     "zustand": "5.0.14"
   },
   "devDependencies": {
+    "@graphql-hive/nectar": "workspace:*",
     "@graphql-yoga/plugin-defer-stream": "4.1.1",
     "@testing-library/dom": "catalog:",
     "@testing-library/react": "catalog:",

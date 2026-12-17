@@ -137,8 +137,8 @@ export const errorCodeShares = [
 export const clientShares = [
   { label: 'Hive CLI', value: '41%', share: 0.41 },
   { label: 'graphql-federation-migration', value: '26%', share: 0.26 },
-  { label: 'hive-public-api', value: '10%', share: 0.1 },
-  { label: 'hive-app', value: '8%', share: 0.08 },
+  { label: 'partner-portal', value: '10%', share: 0.1 },
+  { label: 'storefront-web', value: '8%', share: 0.08 },
   { label: '16 others', value: '10%', share: 0.1, muted: true },
   { label: 'unknown', value: '5%', share: 0.05, muted: true },
 ];
@@ -152,9 +152,9 @@ export const clientVersionShares = [
     value: '26%',
     share: 0.26,
   },
-  { label: 'hive-public-api', detail: '2.1.3', value: '10%', share: 0.1 },
+  { label: 'partner-portal', detail: '2.1.3', value: '10%', share: 0.1 },
   {
-    label: 'hive-app',
+    label: 'storefront-web',
     detail: '3.0.0-beta.4',
     sub: '5 older versions',
     value: '8%',
@@ -195,8 +195,8 @@ export const insightsClients: InsightsClient[] = (
   [
     ['Hive CLI', '0.44.2', 3, 0.41],
     ['graphql-federation-migration', '1.8.0', 1, 0.26],
-    ['hive-public-api', '2.1.3', 0, 0.1],
-    ['hive-app', '3.0.0-beta.4', 5, 0.08],
+    ['partner-portal', '2.1.3', 0, 0.1],
+    ['storefront-web', '3.0.0-beta.4', 5, 0.08],
     ['admin-app', '2.14.0', 2, 0.032],
     ['web', '8.3.1', 4, 0.026],
     ['partner-gateway', '1.2.0', 0, 0.021],

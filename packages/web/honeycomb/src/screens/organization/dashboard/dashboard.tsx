@@ -22,6 +22,7 @@ import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu'
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { exportRows, settingRows } from '../../../fixtures/actions';
+import { addressOf } from '../../../fixtures/address';
 import { catalogueBlock, type CatalogueBlock } from '../../../fixtures/block-picker';
 import { checkRows } from '../../../fixtures/checks';
 import { dashboardBlockMenu, rowOf, type DashboardPlacement } from '../../../fixtures/dashboard';
@@ -96,7 +97,24 @@ const usageRange = {
 
 type Drawn = Pick<BlockProps, 'count' | 'meta' | 'footer' | 'control'> & { content: ReactNode };
 
-type Placed = DashboardPlacement & { target?: { id: string; slug: string } | null };
+type Placed = DashboardPlacement & {
+  project?: { slug: string } | null;
+  target?: { id: string; slug: string } | null;
+};
+
+// The Insights page of the block's target. A block with no target has nowhere to go.
+const insightsOf = (block: Placed, organization: string, page: string, children: string) =>
+  block.project && block.target
+    ? {
+        href: addressOf({
+          organization,
+          project: block.project.slug,
+          target: block.target.slug,
+          location: { section: 'Insights', page },
+        }),
+        children,
+      }
+    : undefined;
 
 /** Who sent the requests of the block's target this week. */
 function ClientBars({ target }: { target: string }): ReactElement {
@@ -130,7 +148,10 @@ function draw(block: Placed, shown: Shown): Drawn {
       return {
         count: shown.attention.length,
         meta: 'All targets · now',
-        footer: { href: `#/${organization}/attention`, children: 'Open all' },
+        footer: {
+          href: addressOf({ organization, location: { section: 'Activity', page: 'Activity' } }),
+          children: 'Open all',
+        },
         // As many as the block has room for; the count and Open all cover the rest.
         content: <ActionList items={shown.attention.slice(0, block.size === 'l' ? 5 : 3)} />,
       };
@@ -150,19 +171,25 @@ function draw(block: Placed, shown: Shown): Drawn {
     case 'chart':
       return {
         meta: 'last 7 days',
-        footer: { href: '#/acme/storefront-api/production/insights', children: 'Open in Insights' },
+        footer: insightsOf(block, organization, 'Overview', 'Open in Insights'),
         content: <SavedChart state="populated" height={194} />,
       };
     case 'clients':
       return {
         meta: 'last 7 days',
-        footer: { href: `#/${organization}/insights/clients`, children: 'All clients' },
+        footer: insightsOf(block, organization, 'Clients', 'All clients'),
         content: block.target ? <ClientBars target={block.target.id} /> : null,
       };
     case 'members':
       return {
         meta: shown.members.waiting > 0 ? `${shown.members.waiting} waiting` : undefined,
-        footer: { href: `#/${organization}/members/invite`, children: 'Invite member' },
+        footer: {
+          href: addressOf({
+            organization,
+            location: { section: 'Membership', page: 'Invitations' },
+          }),
+          children: 'Invite member',
+        },
         content: (
           <Members
             count={shown.members.count}
@@ -177,7 +204,10 @@ function draw(block: Placed, shown: Shown): Drawn {
     case 'usage':
       return {
         meta: 'Pro plan',
-        footer: { href: '#/acme/subscription', children: 'Billing & plan' },
+        footer: {
+          href: addressOf({ organization, location: { section: 'Subscription' } }),
+          children: 'Billing & plan',
+        },
         content: (
           <PlanUsage {...usageHeadline('populated')} size={narrow ? 's' : 'm'} range={usageRange}>
             <TimeSeries {...usageChart('populated')} />
@@ -188,7 +218,10 @@ function draw(block: Placed, shown: Shown): Drawn {
       return { content: <ActionList items={exportRows.populated!} /> };
     case 'settings':
       return {
-        footer: { href: '#/acme/settings', children: 'All settings' },
+        footer: {
+          href: addressOf({ organization, location: { section: 'Settings', page: 'General' } }),
+          children: 'All settings',
+        },
         content: <ActionList items={settingRows.populated!} />,
       };
     case 'checks':

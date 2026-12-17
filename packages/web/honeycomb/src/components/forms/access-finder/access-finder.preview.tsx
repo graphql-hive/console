@@ -136,7 +136,7 @@ function Finder({ inProject }: { inProject?: string }): ReactElement {
 
 /**
  * Add access from the organization: pick a project, then a target, then its subgraphs.
- * storefront-api lists services, and docs-site is a monolith that stops at its targets.
+ * search lists services, and docs-site is a monolith that stops at its targets.
  */
 export const AddAccess = createPreview(() => (
   <div className={foundationsStyles.page}>
@@ -147,6 +147,6 @@ export const AddAccess = createPreview(() => (
 /** Inside one project the finder starts at its targets, with no way back to projects. */
 export const InsideAProject = createPreview(() => (
   <div className={foundationsStyles.page}>
-    <Finder inProject="graphql-hive" />
+    <Finder inProject="storefront-api" />
   </div>
 ));

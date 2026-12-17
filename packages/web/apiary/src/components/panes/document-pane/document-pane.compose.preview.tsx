@@ -1,19 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
-import { graphiqlTestSchema } from '../../../shared';
 import { ApiaryProvider, type ApiaryData } from '../../../state';
 import { createApiaryStore, LOCAL_ENDPOINT } from '../../../store';
+import { demoAnnotations, demoOperation, demoSchema, demoTags } from '../../../testing/demo';
 import { DocumentPane } from './document-pane';
 
 export const nav: NavPath = 'Panes/Document Pane/Compose View';
 
-const query = `query ExampleQuery($first: Int = 3) {
-  isTest
-  test {
-    id
-  }
-}
-`;
+const { query, variables } = demoOperation;
 
 const Framed = ({
   endpoint,
@@ -26,8 +20,8 @@ const Framed = ({
 }) => (
   <div style={{ width: 506, height: 520 }}>
     <ApiaryProvider
-      connection={{ endpoint, schema: graphiqlTestSchema }}
-      defaults={{ query, variables: '{\n  "first": 2\n}' }}
+      connection={{ endpoint, schema: demoSchema }}
+      defaults={{ query, variables }}
       data={data}
     >
       {children}
@@ -44,10 +38,10 @@ export const Fields = createPreview({
   ),
 });
 
-const withArguments = `query ExampleQuery {
-  hasArgs(string: "a")
-  test {
-    id
+const withArguments = `query Products {
+  products(inStock: true) {
+    upc
+    name
   }
 }
 `;
@@ -58,7 +52,7 @@ export const Arguments = createPreview({
   render: () => (
     <div style={{ width: 506, height: 520 }}>
       <ApiaryProvider
-        connection={{ endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema }}
+        connection={{ endpoint: LOCAL_ENDPOINT, schema: demoSchema }}
         defaults={{ query: withArguments }}
       >
         <DocumentPane compose />
@@ -67,23 +61,12 @@ export const Arguments = createPreview({
   ),
 });
 
-// What a host says about each field, here how often it is requested, ends the unused field's row.
+// What a host says about each field, here how often it was requested in the last 30 days and the
+// subgraph that owns it, ends the unused field's row.
 export const WithFieldNotes = createPreview({
   label: 'With field notes',
   render: () => (
-    <Framed
-      endpoint={LOCAL_ENDPOINT}
-      data={{
-        annotations: new Map([
-          ['Test.person', { value: '4.1k requests' }],
-          ['Test.image', { value: '18.6k requests' }],
-          ['Test.union', { value: '1 request' }],
-          ['Test.deprecatedField', { value: 'no requests in 30d' }],
-          ['Test.longDescriptionType', { value: '2.2k requests' }],
-        ]),
-        tags: new Map([['Test.person', { label: 'Accounts' }]]),
-      }}
-    >
+    <Framed endpoint={LOCAL_ENDPOINT} data={{ annotations: demoAnnotations, tags: demoTags }}>
       <DocumentPane compose />
     </Framed>
   ),

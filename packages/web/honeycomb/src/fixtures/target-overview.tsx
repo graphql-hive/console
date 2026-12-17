@@ -4,7 +4,7 @@ import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group'
 import type { BarEntry } from '../components/data/bars/bars';
 import { settingsOrganization as org } from './settings';
 
-const project = 'graphql-hive';
+const project = 'storefront-api';
 const docs = 'https://the-guild.dev/graphql/hive/docs';
 const trend = [3, 3.4, 3.1, 4.2, 3.8, 4.9, 4.6, 5.6, 5.9];
 

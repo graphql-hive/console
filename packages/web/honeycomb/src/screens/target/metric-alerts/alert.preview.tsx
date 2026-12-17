@@ -35,6 +35,7 @@ import {
 } from '../../../fixtures/metric-alert-pages';
 import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import { lastWeek } from '../../../fixtures/queries/format';
+import { toInsightsFilters } from '../../../fixtures/queries/insights-saved-filters';
 import {
   AlertFormOptionsDocument,
   AlertMetricDocument,
@@ -53,6 +54,7 @@ import {
   UpdateMetricAlertRuleDocument,
 } from '../../../fixtures/queries/metric-alerts';
 import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
+import type { InsightsFilters } from '../insights/insights-bar';
 import { AlertSheet, alertSheetStates } from './alert-sheet';
 
 export const nav: NavPath = 'Screens/Target/MetricAlerts/Alert';
@@ -89,8 +91,11 @@ type Props = {
   backLink?: FixtureLink;
   editLink?: FixtureLink;
   channelsLink?: FixtureLink;
-  /** Where the saved filter's numbers are in Insights. */
-  insightsLink?: (filter: string | undefined) => FixtureLink;
+  /**
+   * Where the saved filter's numbers are in Insights: the filter's id, and what nectar's filter
+   * narrows Insights to when the rule is nectar's.
+   */
+  insightsLink?: (filter: string | undefined, filters?: InsightsFilters) => FixtureLink;
   /** Where the traces over the threshold are, by the threshold in milliseconds. */
   tracesLink?: (min: number) => FixtureLink;
   onEdit?: () => void;
@@ -330,7 +335,10 @@ export function Alert({
       id: 'insights',
       children: page.links.insights,
       href: '#',
-      ...insightsLink?.(page.filter),
+      ...insightsLink?.(
+        page.filter,
+        rule?.savedFilter ? toInsightsFilters(rule.savedFilter.filters) : undefined,
+      ),
     },
     ...(page.links.traces
       ? [{ id: 'traces', children: page.links.traces, href: '#', ...tracesLink?.(threshold) }]

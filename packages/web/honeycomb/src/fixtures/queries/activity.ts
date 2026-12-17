@@ -6,6 +6,8 @@ import type {
   ActivityFilter,
   ActivityGroup,
 } from '../../components/navigation/activity-panel/activity-panel';
+import { activityWords as words } from '../activity';
+import { addressOf } from '../address';
 import type { PinnedPage } from '../pins';
 import { dateOf, dayLabel, momentOf, timeAgo, timeOf } from './format';
 
@@ -85,12 +87,8 @@ type Place = { project?: { slug: string } | null; target?: { slug: string } | nu
 const placeOf = ({ project, target }: Place) =>
   [project?.slug, target?.slug].filter(Boolean).join(' / ');
 const at = ({ project, target }: Place) => ({ project: project?.slug, target: target?.slug });
-const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
 
-const hrefOf = (organization: string, to: PinnedPage) =>
-  `#/${[organization, to.project, to.target, to.location.page ?? to.location.section]
-    .filter(Boolean)
-    .join('/')}`;
+const hrefOf = (organization: string, to: PinnedPage) => addressOf({ organization, ...to });
 
 type Told = Pick<ActivityEntry, 'icon' | 'title'> & { to: PinnedPage };
 
@@ -102,57 +100,57 @@ function attentionOf(item: Attention): Told & { dashboardTitle: string } {
     case 'ALERT_FIRING':
       return {
         icon: 'bell-ringing',
-        title: `${subject} alert is firing`,
-        dashboardTitle: `Alert firing · ${subject}`,
+        title: words.attention.alertFiring(subject),
+        dashboardTitle: words.attention.alertFiringShort(subject),
         to: { ...here, location: { section: 'Metric Alerts', page: 'History' } },
       };
     case 'SCHEMA_CHECK_FAILING':
       return {
         icon: 'x-circle',
-        title: 'Schema check failing',
-        dashboardTitle: 'Schema check failing',
+        title: words.attention.checkFailing,
+        dashboardTitle: words.attention.checkFailing,
         to: { ...here, location: { section: 'Checks', page: 'Checks' } },
       };
     case 'SCHEMA_NOT_COMPOSING':
       return {
         icon: 'x-circle',
-        title: subject ? `${subject} subgraph doesn’t compose` : 'Schema doesn’t compose',
-        dashboardTitle: 'Schema doesn’t compose',
+        title: words.attention.notComposing(subject),
+        dashboardTitle: words.attention.notComposingShort,
         to: { ...here, location: { section: 'Schema', page: 'History' } },
       };
     case 'CHANNEL_FAILING':
       return {
         icon: 'broadcast',
-        title: `${subject} isn’t receiving alerts`,
-        dashboardTitle: `Channel failing · ${subject}`,
+        title: words.attention.channelFailing(subject),
+        dashboardTitle: words.attention.channelFailingShort(subject),
         to: { location: { section: 'Notifications', page: 'Channels' } },
       };
     case 'USAGE_LIMIT_EXCEEDED':
       return {
         icon: 'warning',
-        title: 'Monthly operations limit reached',
-        dashboardTitle: 'Monthly operations limit reached',
+        title: words.attention.limitReached,
+        dashboardTitle: words.attention.limitReached,
         to: { location: { section: 'Subscription' } },
       };
     case 'USAGE_LIMIT_NEAR':
       return {
         icon: 'warning',
-        title: 'Close to the monthly operations limit',
-        dashboardTitle: 'Close to the monthly operations limit',
+        title: words.attention.limitNear,
+        dashboardTitle: words.attention.limitNear,
         to: { location: { section: 'Subscription' } },
       };
     case 'ACCESS_TOKEN_EXPIRING':
       return {
         icon: 'warning',
-        title: `${subject} token expires ${dateOf(item.at)}`,
-        dashboardTitle: `${subject} token`,
+        title: words.attention.tokenExpiring(subject, dateOf(item.at)),
+        dashboardTitle: words.attention.tokenExpiringShort(subject),
         to: { ...here, location: { section: 'Access Tokens' } },
       };
     case 'MEMBERS_AWAITING_CONFIRMATION':
       return {
         icon: 'users',
-        title: `${plural(item.count, 'member')} waiting to be confirmed`,
-        dashboardTitle: `${plural(item.count, 'member')} waiting to be confirmed`,
+        title: words.attention.awaitingConfirmation(item.count),
+        dashboardTitle: words.attention.awaitingConfirmation(item.count),
         to: { location: { section: 'Membership', page: 'Members' } },
       };
   }
@@ -173,81 +171,87 @@ function entryOf(entry: Entry, organization: string): Told {
     case 'SCHEMA_PUBLISHED':
       return {
         icon: 'upload-simple',
-        title:
-          entry.count > 1
-            ? `${entry.count} versions published to ${target}`
-            : `${subject ? `${subject} subgraph` : 'Schema'} published to ${target}`,
+        title: words.entries.published(subject, target, entry.count),
         to: history,
       };
     case 'SCHEMA_COMPOSITION_FAILED':
       return {
         icon: 'x-circle',
-        title: `${subject ? `${subject} subgraph` : 'Schema'} didn’t compose on ${target}`,
+        title: words.entries.didntCompose(subject, target),
         to: history,
       };
     case 'SCHEMA_CHECK_FAILED':
       return {
         icon: 'warning',
-        title:
-          entry.count > 0
-            ? `Schema check found ${plural(entry.count, 'breaking change')}`
-            : 'Schema check failed',
+        title: words.entries.checkFailed(entry.count),
         to: checks,
       };
     case 'SCHEMA_CHECK_APPROVED':
-      return { icon: 'check-circle', title: 'Failed schema check approved', to: checks };
+      return { icon: 'check-circle', title: words.entries.checkApproved, to: checks };
     case 'PROPOSAL_OPENED':
-      return { icon: 'tree-structure', title: `Proposal opened: ${subject}`, to: proposals };
+      return {
+        icon: 'tree-structure',
+        title: words.entries.proposalOpened(subject),
+        to: proposals,
+      };
     case 'PROPOSAL_APPROVED':
-      return { icon: 'check-circle', title: `Proposal approved: ${subject}`, to: proposals };
+      return {
+        icon: 'check-circle',
+        title: words.entries.proposalApproved(subject),
+        to: proposals,
+      };
     case 'PROPOSAL_IMPLEMENTED':
-      return { icon: 'check-circle', title: `Proposal implemented: ${subject}`, to: proposals };
+      return {
+        icon: 'check-circle',
+        title: words.entries.proposalImplemented(subject),
+        to: proposals,
+      };
     case 'PROPOSAL_CLOSED':
-      return { icon: 'x-circle', title: `Proposal closed: ${subject}`, to: proposals };
+      return { icon: 'x-circle', title: words.entries.proposalClosed(subject), to: proposals };
     case 'ALERT_FIRING':
-      return { icon: 'bell', title: `${subject} alert fired`, to: alerts };
+      return { icon: 'bell', title: words.entries.alertFired(subject), to: alerts };
     case 'ALERT_RECOVERED':
-      return { icon: 'check-circle', title: `${subject} alert recovered`, to: alerts };
+      return { icon: 'check-circle', title: words.entries.alertRecovered(subject), to: alerts };
     case 'MEMBER_INVITED':
       return {
         icon: 'users',
-        title: `${subject} was invited`,
+        title: words.entries.invited(subject),
         to: { location: { section: 'Membership', page: 'Invitations' } },
       };
     case 'MEMBER_JOINED':
-      return { icon: 'users', title: `${subject} joined ${organization}`, to: members };
+      return { icon: 'users', title: words.entries.joined(subject, organization), to: members };
     case 'MEMBER_REMOVED':
-      return { icon: 'users', title: `${subject} was removed`, to: members };
+      return { icon: 'users', title: words.entries.removed(subject), to: members };
     case 'PROJECT_CREATED':
       return {
         icon: 'cube',
-        title: `Project ${entry.project?.slug ?? subject} created`,
+        title: words.entries.projectCreated(entry.project?.slug ?? subject),
         to: projects,
       };
     case 'PROJECT_DELETED':
-      return { icon: 'cube', title: `Project ${subject} deleted`, to: projects };
+      return { icon: 'cube', title: words.entries.projectDeleted(subject), to: projects };
     case 'TARGET_CREATED':
       return {
         icon: 'target',
-        title: `Target ${entry.target?.slug ?? subject} created`,
+        title: words.entries.targetCreated(entry.target?.slug ?? subject),
         to: { project: here.project, location: { section: 'Overview' } },
       };
     case 'TARGET_DELETED':
       return {
         icon: 'target',
-        title: `Target ${subject} deleted`,
+        title: words.entries.targetDeleted(subject),
         to: { project: here.project, location: { section: 'Overview' } },
       };
     case 'PLAN_CHANGED':
       return {
         icon: 'credit-card',
-        title: `Plan changed to ${subject}`,
+        title: words.entries.planChanged(subject),
         to: { location: { section: 'Subscription' } },
       };
   }
 }
 
-const failing = { tone: 'danger', label: 'Failing' } as const;
+const failing = { tone: 'danger', label: words.failing } as const;
 
 const shows = (entry: Entry, filter: ActivityFilter) =>
   filter === 'all' ||
@@ -316,7 +320,8 @@ export function toShellActivity(
       ...told,
       id: item.id,
       subtitle: placeOf(item) || organization.slug,
-      time: item.type === 'ACCESS_TOKEN_EXPIRING' ? '' : `since ${momentOf(item.at, now)}`,
+      time:
+        item.type === 'ACCESS_TOKEN_EXPIRING' ? '' : words.attention.since(momentOf(item.at, now)),
       status: item.severity === 'DANGER' ? failing : undefined,
       href: hrefOf(organization.slug, to),
     };
@@ -349,7 +354,7 @@ export function toAttentionRows(data: ShellActivityQuery | undefined, now: Date)
       subtitle: placeOf(item) || organization?.slug,
       type:
         item.type === 'ACCESS_TOKEN_EXPIRING'
-          ? `expires ${dateOf(item.at)}`
+          ? words.attention.expires(dateOf(item.at))
           : timeAgo(item.at, now),
       href: hrefOf(organization?.slug ?? '', told.to),
     };

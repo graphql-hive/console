@@ -2,8 +2,9 @@ import { graphql } from '../__generated__';
 import type { SchemaChecksQuery } from '../__generated__/graphql';
 import type { CheckRow } from '../../components/blocks/checks/checks-block';
 import type { StatGroupEntry } from '../../components/blocks/stat-group/stat-group';
+import { checksWords as words } from '../schema-checks';
 import { timeAgo } from './format';
-import { changesInWords, plural, shortId } from './schema-history';
+import { changesInWords, shortId } from './schema-history';
 
 /** A target's schema checks, newest first, and the rules they are judged by. */
 export const SchemaChecksDocument = graphql(`
@@ -96,9 +97,9 @@ export type SchemaChecksTarget = NonNullable<SchemaChecksQuery['target']>;
 type Check = SchemaChecksTarget['schemaChecks']['edges'][number]['node'];
 
 const results = {
-  failed: { tone: 'danger', label: 'Failed' },
-  approved: { tone: 'info', label: 'Approved' },
-  passed: { tone: 'success', label: 'Passed' },
+  failed: { tone: 'danger', label: words.results.failed },
+  approved: { tone: 'info', label: words.results.approved },
+  passed: { tone: 'success', label: words.results.passed },
 } as const;
 
 export type ChecksRow = Omit<CheckRow, 'href' | 'render'> & {
@@ -111,23 +112,21 @@ export type ChecksRow = Omit<CheckRow, 'href' | 'render'> & {
 function foundBy(check: Check): string {
   const levels = (check.schemaChanges?.edges ?? []).map(edge => edge.node);
   if (check.__typename === 'FailedSchemaCheck' && check.hasSchemaCompositionErrors) {
-    return `Composition failed, ${plural(Math.max(check.compositionErrors?.edges.length ?? 0, 1), 'error')}`;
+    return words.found.didnt(Math.max(check.compositionErrors?.edges.length ?? 0, 1));
   }
   const policy = check.schemaPolicyErrors?.edges.length ?? 0;
   const safe = levels.filter(level => level.severityLevel !== 'BREAKING');
   const unapproved = check.unapprovedBreakingSchemaChangeCount;
   if (check.__typename === 'SuccessfulSchemaCheck' && check.isApproved) {
     const breaking = levels.length - safe.length;
-    return `${plural(breaking, 'breaking change')}, approved${
-      check.approvedBy ? ` by ${check.approvedBy.displayName.split(' ')[0]}` : ''
-    }`;
+    return words.found.approved(breaking, check.approvedBy?.displayName.split(' ')[0]);
   }
   const parts = [
-    policy > 0 ? plural(policy, 'policy error') : undefined,
-    unapproved > 0 ? plural(unapproved, 'unapproved breaking change') : undefined,
+    policy > 0 ? words.found.policy(policy) : undefined,
+    unapproved > 0 ? words.found.unapproved(unapproved) : undefined,
   ].filter((part): part is string => part !== undefined);
   if (parts.length === 0) {
-    return levels.length === 0 ? 'No changes' : changesInWords(levels);
+    return levels.length === 0 ? words.found.none : changesInWords(levels);
   }
   return [...parts, safe.length > 0 ? changesInWords(safe).replace(/ changes?$/, '') : undefined]
     .filter(Boolean)
@@ -163,25 +162,17 @@ export const toCheckRows = (
       author: check.meta?.author ?? '',
       context: contextOf(check),
       when: timeAgo(check.createdAt, now),
-      changed: found !== 'No changes',
+      changed: found !== words.found.none,
       failed,
       awaiting: failed && check.unapprovedBreakingSchemaChangeCount > 0,
     };
   });
 
-const numbers = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-
 /** "5 of the last 20 checks failed. Two await approval." */
 export function checksHead(rows: readonly ChecksRow[]): string {
   const failed = rows.filter(row => row.failed).length;
   const awaiting = rows.filter(row => row.awaiting).length;
-  const said =
-    failed === 0
-      ? `The last ${plural(rows.length, 'check')} passed.`
-      : `${failed} of the last ${plural(rows.length, 'check')} failed.`;
-  return awaiting === 0
-    ? said
-    : `${said} ${numbers[awaiting] ?? awaiting} ${awaiting === 1 ? 'awaits' : 'await'} approval.`;
+  return words.head(rows.length, failed, awaiting);
 }
 
 const rule = (label: string, value: string, caption: string): StatGroupEntry => ({
@@ -199,29 +190,26 @@ export function toCheckRuleStats(target: SchemaChecksTarget | null | undefined):
   const rules = target.project.schemaPolicy?.rules ?? [];
   const failing = rules.filter(one => one.severity === 'ERROR').length;
   const contracts = target.contracts.edges.length;
+  const said = words.rules;
   return [
     usage.isEnabled
-      ? rule(
-          'Breaking changes',
-          'Safe when unused',
-          `no requests in ${plural(usage.period, 'day')}`,
-        )
-      : rule('Breaking changes', 'Always fail', 'the usage rule is off'),
+      ? rule(said.breaking.label, said.breaking.unused, said.breaking.window(usage.period))
+      : rule(said.breaking.label, said.breaking.always, said.breaking.off),
     target.failDiffOnDangerousChange
-      ? rule('Dangerous changes', 'Fail', 'treated as breaking')
-      : rule('Dangerous changes', 'Pass', 'not treated as breaking'),
+      ? rule(said.dangerous.label, said.dangerous.fail, said.dangerous.treated)
+      : rule(said.dangerous.label, said.dangerous.pass, said.dangerous.notTreated),
     target.allowSchemaCheckSelfApproval
-      ? rule('Self-approval', 'On', 'authors can approve')
-      : rule('Self-approval', 'Off', 'someone else approves'),
+      ? rule(said.selfApproval.label, said.selfApproval.on, said.selfApproval.authors)
+      : rule(said.selfApproval.label, said.selfApproval.off, said.selfApproval.others),
     rules.length > 0
-      ? rule('Schema policy', plural(rules.length, 'rule'), `${failing} fail the check`)
-      : rule('Schema policy', 'No rules', 'nothing is linted'),
+      ? rule(said.policy.label, said.policy.rules(rules.length), said.policy.failing(failing))
+      : rule(said.policy.label, said.policy.none, said.policy.notLinted),
     ...(target.project.type === 'SINGLE'
       ? []
       : [
           contracts > 0
-            ? rule('Contracts', String(contracts), 'checked every time')
-            : rule('Contracts', 'None', 'default graph only'),
+            ? rule(said.contracts.label, String(contracts), said.contracts.always)
+            : rule(said.contracts.label, said.contracts.none, said.contracts.defaultOnly),
         ]),
   ];
 }

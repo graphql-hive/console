@@ -1,6 +1,7 @@
 import { graphql } from '../__generated__';
 import type { AuditLogQuery } from '../__generated__/graphql';
 import type { AuditLogEvent } from '../../components/blocks/audit-log/audit-log-block';
+import { auditLogWords as said } from '../audit-log';
 import { dayLabel, longDateOf, timeOf } from './format';
 
 /** Whether the viewer may read the audit log at all. Asking for it without that is refused. */
@@ -61,20 +62,14 @@ export const ExportAuditLogDocument = graphql(`
 
 type Event = NonNullable<AuditLogQuery['organizationBySlug']>['auditLog']['edges'][number]['node'];
 
-const dash = '-';
-const spelled: Record<string, string> = {
-  oidc: 'OIDC',
-  scim: 'SCIM',
-  cdn: 'CDN',
-  graphql: 'GraphQL',
-};
+const dash = said.none;
 
 /** "ROLE_UPDATED" as "Role updated". */
 const eventName = (type: string) => {
   const words = type
     .toLowerCase()
     .split('_')
-    .map(word => spelled[word] ?? word);
+    .map(word => said.spelled[word] ?? word);
   return words.join(' ').replace(/^[a-z]/, letter => letter.toUpperCase());
 };
 
@@ -105,19 +100,23 @@ export const toAuditEvents = (data: AuditLogQuery | undefined, now: Date): Audit
       ip: event.ipAddress ?? undefined,
       facts: [
         [
-          { label: 'Project', value: event.project?.slug ?? dash },
-          { label: 'Target', value: event.target?.slug ?? dash },
-          { label: 'From', value: valueOf(metadata, 'previous') },
-          { label: 'To', value: valueOf(metadata, 'new') },
+          { label: said.facts.project, value: event.project?.slug ?? dash },
+          { label: said.facts.target, value: event.target?.slug ?? dash },
+          { label: said.facts.from, value: valueOf(metadata, 'previous') },
+          { label: said.facts.to, value: valueOf(metadata, 'new') },
         ],
         [
           {
-            label: 'Time',
-            value: `${longDateOf(event.eventTime)}, ${timeOf(event.eventTime)}:${seconds} UTC`,
+            label: said.facts.time,
+            value: said.facts.fullTime(
+              longDateOf(event.eventTime),
+              timeOf(event.eventTime),
+              seconds,
+            ),
           },
-          { label: 'Event type', value: event.eventType, kind: 'code' },
-          { label: 'Event ID', value: event.id, kind: 'code' },
-          { label: 'Browser', value: event.userAgent ?? dash },
+          { label: said.facts.eventType, value: event.eventType, kind: 'code' },
+          { label: said.facts.eventId, value: event.id, kind: 'code' },
+          { label: said.facts.browser, value: event.userAgent ?? dash },
         ],
       ],
     };

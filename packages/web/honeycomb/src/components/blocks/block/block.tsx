@@ -16,7 +16,7 @@ export type BlockContentProps = Pick<
   SectionHeadProps,
   'label' | 'labelRender' | 'count' | 'meta' | 'link' | 'control' | 'menu'
 > & {
-  /** Where the block reads from when that isn't the page it is on: "graphql-hive / production". */
+  /** Where the block reads from when that isn't the page it is on: "storefront-api / production". */
   scope?: ReactNode;
   /** The filters or the time window the block reads: "2 filters · last 7 days". */
   filters?: ReactNode;

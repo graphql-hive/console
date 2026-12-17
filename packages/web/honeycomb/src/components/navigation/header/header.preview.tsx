@@ -13,9 +13,9 @@ import { headerPreviewStyles } from './header.preview.css';
 export const nav: NavPath = 'Navigation/Header';
 
 const places = {
-  project: { project: 'graphql-hive' },
-  target: { project: 'graphql-hive', target: 'production' },
-  'target with a graph': { project: 'graphql-hive', target: 'production', graph: 'default' },
+  project: { project: 'storefront-api' },
+  target: { project: 'storefront-api', target: 'production' },
+  'target with a graph': { project: 'storefront-api', target: 'production', graph: 'default' },
 } as const;
 
 type Place = keyof typeof places;

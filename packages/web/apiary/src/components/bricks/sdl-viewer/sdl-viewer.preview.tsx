@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { Button } from '@graphql-hive/honeycomb-primitives';
+import {
+  demoAnnotations,
+  demoSdl,
+  demoSubgraphSdl,
+  demoTags,
+  demoUnused,
+} from '../../../testing/demo';
 import { typography, vars } from '../../../theme';
 import type { SdlMessage } from '../sdl-shared/message-rows';
 import { makeLineData, makeSupergraph, subgraphSdl } from './__fixtures__/sdl';
@@ -18,7 +25,7 @@ export const Subgraph = createPreview({
   controls: { format: { type: 'boolean', default: false } },
   render: values => (
     <Frame>
-      <SdlViewer sdl={subgraphSdl} format={values.format} frame="bordered" />
+      <SdlViewer sdl={demoSubgraphSdl} format={values.format} frame="bordered" />
     </Frame>
   ),
 });
@@ -54,8 +61,8 @@ const HoverContent = ({
       <span style={mono}>{coordinate}</span>
       <span>
         {annotation?.ratio
-          ? `In ${annotation.value} requests in the last 7 days.`
-          : 'Not requested in the last 7 days.'}
+          ? `In ${annotation.value} requests in the last 30 days.`
+          : 'Not requested in the last 30 days.'}
         {annotation?.error &&
           ` ${annotation.error.replace(' errors', '')} of resolutions returned an error.`}
       </span>
@@ -65,9 +72,20 @@ const HoverContent = ({
 };
 
 // Selection is the host's: the line below echoes what onSelect reported.
-const Annotated = ({ sdl, dim, revealTo }: { sdl: string; dim: boolean; revealTo: string }) => {
+const Annotated = ({
+  sdl,
+  dim,
+  revealTo,
+  lineData,
+}: {
+  sdl: string;
+  dim: boolean;
+  revealTo: string;
+  /** What to say about each line. Made up from the SDL when left out. */
+  lineData?: ReturnType<typeof makeLineData>;
+}) => {
   // eslint-disable-next-line react/hook-use-state
-  const [data] = useState(() => makeLineData(sdl));
+  const [data] = useState(() => lineData ?? makeLineData(sdl));
   const [selected, setSelected] = useState<string>();
   const [reveal, setReveal] = useState<{ coordinate: string; nonce: number }>();
   return (
@@ -113,10 +131,25 @@ const Annotated = ({ sdl, dim, revealTo }: { sdl: string; dim: boolean; revealTo
   );
 };
 
+// The demo project's API schema with what its traffic says: requests in the last 30 days, the
+// subgraph that owns a field, and the unused fields dimmed.
+const demoLineData = {
+  annotations: new Map(
+    [...demoAnnotations].map(([coordinate, { value, ratio }]) => [
+      coordinate,
+      { value: ratio === 0 ? 'unused' : value.replace(' requests', ''), ratio },
+    ]),
+  ),
+  tags: demoTags,
+  dimmed: demoUnused,
+};
+
 export const Annotations = createPreview({
   label: 'Annotations and tags',
   controls: { dim: { type: 'boolean', default: false } },
-  render: values => <Annotated sdl={subgraphSdl} dim={values.dim} revealTo="Role" />,
+  render: values => (
+    <Annotated sdl={demoSdl} dim={values.dim} revealTo="Product" lineData={demoLineData} />
+  ),
 });
 
 const subgraphAnnotations = makeLineData(subgraphSdl).annotations;

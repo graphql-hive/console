@@ -71,11 +71,11 @@ export type InsightsBarProps = {
 
 // What each saved filter in the fixtures narrows the page to, for the links drawn on fixture ids.
 const savedAs: Record<string, Partial<Filters>> = {
-  mobile: { clients: ['hive-app'] },
+  mobile: { clients: ['storefront-web'] },
   checkout: { operations: ['AddToCart', 'CartSummary', 'CheckoutSubmit'] },
   'admin-errors': { clients: ['admin-app'], range: { from: 'now-24h', to: 'now' } },
   slow: { range: { from: 'now-24h', to: 'now' } },
-  deprecated: { clients: ['hive-app'], field: 'User.fullName' },
+  deprecated: { clients: ['storefront-web'], field: 'User.fullName' },
   'no-cli': {
     clients: clientOptions.map(option => option.value).filter(name => name !== 'Hive CLI'),
   },

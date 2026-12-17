@@ -245,7 +245,7 @@ export const Submenus = createPreview(() => (
 export const PanelParts = createPreview(() => (
   <div className={foundationsStyles.page}>
     <div className={menuPreviewStyles.panel}>
-      <MenuPanelHead tag="the-guild" action={{ icon: 'dots-three', label: 'More' }}>
+      <MenuPanelHead tag="acme" action={{ icon: 'dots-three', label: 'More' }}>
         Projects
       </MenuPanelHead>
       <div className={menuPreviewStyles.body}>

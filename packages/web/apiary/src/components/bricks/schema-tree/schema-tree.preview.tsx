@@ -8,6 +8,7 @@ import {
   veterinaryOfficeSchema,
 } from '../../../shared';
 import { ApiaryProvider } from '../../../state';
+import { demoSchema } from '../../../testing/demo';
 import { SchemaTree } from './schema-tree';
 
 export const nav: NavPath = 'Bricks/Schema Tree';
@@ -19,6 +20,12 @@ const withSchema = (schema: GraphQLSchema) => () => (
     <SchemaTree />
   </ApiaryProvider>
 );
+
+// The demo project's schema. The ones after it are test schemas, each for a case of its own.
+export const Storefront = createPreview({
+  label: 'Storefront',
+  render: withSchema(demoSchema),
+});
 
 export const EnterpriseTestSchema = createPreview({
   label: 'Enterprise Test Schema',

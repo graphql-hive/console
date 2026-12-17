@@ -24,7 +24,8 @@ would get, then Name and review.
 
 - Couldn't load and no access aren't drawn: each block shows its own error, and no access names the
   permission.
-- The range changes nothing: the fixtures hold one week.
+- The pages show the target's rules and state log from nectar. A state the target doesn't have, such
+  as `all normal`, `limit reached` or a firing rule when none fires, is Figma's frame.
 - The chart's own tip stands in for Figma's hover, which also names the alert's state at that time.
 - Delete's confirmation and the toasts for pausing aren't drawn.
 - In the sheet, loading, the busy buttons, the toasts, "Enter a number." and the review rows'
@@ -37,5 +38,3 @@ would get, then Name and review.
   the fixtures is not in Figma's list.
 - The sheet's range changes nothing, the menus' options past the drawn values come from today's app,
   and the message's number is the value plus 8%.
-- Only the twelve changes Figma draws are its own. The values of eight of them and every older
-  change are invented.

@@ -385,7 +385,7 @@ export function projectPolicyRules(
 export const projectPolicyPage = {
   overline: 'Project',
   title: 'Policy',
-  lede: 'Rules for how schemas are written, checked in every target of graphql-hive.',
+  lede: 'Rules for how schemas are written, checked in every target of storefront-api.',
   ledeFor: (project: string) =>
     `Rules for how schemas are written, checked in every target of ${project}.`,
   inherited: 'From acme',

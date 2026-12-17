@@ -5,10 +5,10 @@ import { foundationsStyles } from '../../../foundations/foundations.css';
 export const nav: NavPath = 'Primitives/CodeBlock';
 
 const samples = {
-  command: ['hive schema:publish --target "acme/graphql-hive/staging" schema.graphql'],
+  command: ['hive schema:publish --target "acme/storefront-api/staging" schema.graphql'],
   'several lines': [
     'hive schema:check \\',
-    '  --target "acme/graphql-hive/staging" \\',
+    '  --target "acme/storefront-api/staging" \\',
     '  --github \\',
     '  schema.graphql',
   ],

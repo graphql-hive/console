@@ -7,9 +7,12 @@ import { filterPanelPreviewStyles } from '../filter-panel/filter-panel.preview.c
 
 export const nav: NavPath = 'Filters/DateRangeCalendar';
 
+const daysAgo = (count: number) =>
+  new Date(today.getFullYear(), today.getMonth(), today.getDate() - count);
+
 function Calendar({ limits, empty }: { limits: boolean; empty: boolean }): ReactElement {
   const [value, setValue] = useState<DateRangeDays>(
-    empty ? {} : { from: new Date(2026, 10, 10), to: new Date(2026, 10, 16) },
+    empty ? {} : { from: daysAgo(7), to: daysAgo(1) },
   );
   return (
     <div className={filterPanelPreviewStyles.surface}>

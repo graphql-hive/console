@@ -2,11 +2,16 @@ import type {
   DateRangeOption,
   DateRangeText,
 } from '../components/filters/date-range-menu/date-range-menu';
+import { nectar } from './nectar';
 
 const day = 24 * 60 * 60 * 1000;
 
-/** The day the previews treat as today: 17 Nov 2026, the last day Figma's calendar allows. */
-export const today = new Date(2026, 10, 17);
+/** The day the previews treat as today: nectar's, which is the real one unless `?now=` fixes it. */
+export const today = new Date(
+  nectar.now.getFullYear(),
+  nectar.now.getMonth(),
+  nectar.now.getDate(),
+);
 
 /** How far back the plan in the previews keeps data. */
 export const retentionDays = 90;

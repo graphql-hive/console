@@ -81,6 +81,14 @@ type FixtureShellProps = {
   onOrganizationChange?: (organization: string) => void;
   /** Told the project and target the person is in, whenever the Navigator moves them. */
   onPlaceChange?: (place: { project?: string; target?: string }) => void;
+  /**
+   * The project and target the person is in, held outside with `onOpenPlace`: a router's address.
+   * The shell then asks to be moved and keeps no place of its own.
+   */
+  project?: string;
+  target?: string;
+  /** Asked to go to a place, and to a page in it when the move names one. */
+  onOpenPlace?: (to: { project?: string; target?: string; location?: Location }) => void;
   /** Marks unseen activity on the bell. */
   unseen?: boolean;
   /**
@@ -227,6 +235,9 @@ function FixtureFrame({
   organization: heldOrganization,
   onOrganizationChange,
   onPlaceChange,
+  project: heldProject,
+  target: heldTarget,
+  onOpenPlace,
   unseen = false,
   noOrganization = false,
   action,
@@ -246,12 +257,22 @@ function FixtureFrame({
     setOwnOrganization(name);
     onOrganizationChange?.(name);
   };
-  const [place, setPlace] = useState(() => start(scope));
+  const [ownPlace, setOwnPlace] = useState(() => start(scope));
+  const place: Partial<NavigatorPlace> = onOpenPlace
+    ? { project: heldProject, target: heldTarget, graph: ownPlace.graph }
+    : ownPlace;
+  // Held outside, a move is asked for; the graph is the shell's own either way.
+  const setPlace = (next: Partial<NavigatorPlace>, location?: Location) => {
+    setOwnPlace(next);
+    if (location || next.project !== heldProject || next.target !== heldTarget) {
+      onOpenPlace?.({ project: next.project, target: next.target, location });
+    }
+  };
   const [started, setStarted] = useState(scope);
   if (started !== scope) {
     setStarted(scope);
     setOwnOrganization(contexts.organization.project);
-    setPlace(start(scope));
+    setOwnPlace(start(scope));
   }
   const here: Scope = place.target ? 'target' : place.project ? 'project' : 'organization';
   const told = useRef(onPlaceChange);
@@ -302,8 +323,10 @@ function FixtureFrame({
   const pins = useShellPins(organization, places, listed);
   const page = pageId({ project: place.project, target: place.target, location });
   const goTo = (to: PinnedPage) => {
-    setPlace({ project: to.project, target: to.target });
-    openLocation(scopeOf(to), to.location);
+    setPlace({ project: to.project, target: to.target }, to.location);
+    if (!onOpenPlace) {
+      openLocation(scopeOf(to), to.location);
+    }
   };
   // Where a pin or a search result goes: a page to that page, a place to the page the person is on.
   const openItem = (id: string) => {
@@ -375,8 +398,10 @@ function FixtureFrame({
           onOpen={setPlace}
           onOpenOverview={next => {
             const scope = next.target ? 'target' : 'project';
-            setPlace(next);
-            openLocation(scope, home(scope));
+            setPlace(next, home(scope));
+            if (!onOpenPlace) {
+              openLocation(scope, home(scope));
+            }
           }}
           onPin={noop}
           onCreateProject={noop}
@@ -384,7 +409,7 @@ function FixtureFrame({
             href: '#projects',
             onClick: event => {
               event.preventDefault();
-              setPlace({});
+              setPlace({}, { section: 'Projects' });
             },
           }}
           docs={docs}

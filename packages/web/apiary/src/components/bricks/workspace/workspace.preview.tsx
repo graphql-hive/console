@@ -1,30 +1,22 @@
 import type { ReactNode } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
-import { graphiqlTestSchema } from '../../../shared';
 import { ApiaryProvider, type ApiaryData } from '../../../state';
 import { LOCAL_ENDPOINT } from '../../../store';
+import { demoOperation, demoSchema, demoSearch } from '../../../testing/demo';
 import { Workspace } from './workspace';
 
 export const nav: NavPath = 'Bricks/Workspace';
 
-const query = `query ExampleQuery {
-  isTest
-  test {
-    id
-  }
-}
+// Two operations in one document, with a value for each one's variables.
+const query = `${demoOperation.query}\n${demoSearch.query}`;
+const variables = '{\n  "upc": "top-1",\n  "term": "lamp"\n}';
 
-query SecondQuery {
-  isTest
-}
-`;
-
-// Runs in-process against the bundled schema, so Run works with no server.
+// Runs in-process against the demo schema, so Run works with no server.
 const Framed = ({ children, data }: { children: ReactNode; data?: ApiaryData }) => (
   <div style={{ height: 640, width: '100%' }}>
     <ApiaryProvider
-      connection={{ endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema }}
-      defaults={{ query }}
+      connection={{ endpoint: LOCAL_ENDPOINT, schema: demoSchema }}
+      defaults={{ query, variables }}
       data={data}
     >
       {children}

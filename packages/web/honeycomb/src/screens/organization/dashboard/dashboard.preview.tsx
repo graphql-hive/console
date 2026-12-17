@@ -15,7 +15,7 @@ function Screen({
 
 /**
  * Figma's Screen / Org dashboard: the organization's home. `viewAs` answers as another member of
- * acme, and flipping `reset` forgets everything changed so far.
+ * acme or of northwind, and flipping `reset` forgets everything changed so far.
  */
 export const Dashboard = createPreview({
   layout: 'fullscreen',

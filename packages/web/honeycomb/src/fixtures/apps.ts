@@ -156,7 +156,7 @@ export const appsText = {
       'hive app:create \\',
       '  --name "web-app" \\',
       '  --version "1.0.0" \\',
-      '  --target "acme/graphql-hive/production" \\',
+      '  --target "acme/storefront-api/production" \\',
       '  persisted-documents.json',
     ],
     commandFor: (target: string) => [

@@ -44,8 +44,8 @@ export const insightsOperationPages = {
     clients: [
       share('Hive CLI', 48),
       share('graphql-federation-migration', 29),
-      share('hive-public-api', 15),
-      share('hive-app', 8),
+      share('partner-portal', 15),
+      share('storefront-web', 8),
     ],
   },
   mutation: {
@@ -56,7 +56,7 @@ export const insightsOperationPages = {
     traffic: traffic(['8.2K', '0.8', '0.5%', '98.6%'], '115 had GraphQL errors'),
     latency: latency(['194ms', '653ms', '2.10s', '1.4%'], '115 failed requests'),
     // Invented: Figma's mutation frame keeps the query's clients.
-    clients: [share('hive-app', 71), share('admin-app', 29)],
+    clients: [share('storefront-web', 71), share('admin-app', 29)],
   },
   subscription: {
     hash: '91ae',

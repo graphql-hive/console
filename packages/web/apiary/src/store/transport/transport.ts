@@ -134,14 +134,19 @@ const mockValue = (type: GraphQLOutputType, name: string, turn: number): unknown
   return turn === 0 ? name : `${name} ${turn + 1}`;
 };
 
-const mockFieldResolver: GraphQLFieldResolver<unknown, unknown> = (source, args, context, info) => {
+export const mockFieldResolver: GraphQLFieldResolver<unknown, unknown> = (
+  source,
+  args,
+  context,
+  info,
+) => {
   const own: unknown = defaultFieldResolver(source, args, context, info);
   if (own !== undefined) return own;
   const turn = (source as Turned | null | undefined)?.[TURN] ?? 0;
   return mockValue(info.returnType, info.fieldName, turn);
 };
 
-const mockTypeResolver: GraphQLTypeResolver<unknown, unknown> = (
+export const mockTypeResolver: GraphQLTypeResolver<unknown, unknown> = (
   _value,
   _context,
   info,

@@ -5,7 +5,8 @@ and every change to it is sent as a mutation, so it is still there after a reloa
 
 Needs attention, This week, Clients and Members show nectar's answers for the organization the shell
 is in. The charts, Usage, Exports and Settings are still fixture data until their own pages move.
-`viewAs` answers as another member of acme; flipping `reset` forgets everything changed.
+`viewAs` answers as another member of acme or northwind; flipping `reset` forgets everything
+changed.
 
 ## Dashboard
 

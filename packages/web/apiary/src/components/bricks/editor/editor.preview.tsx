@@ -1,5 +1,6 @@
 import { createPreview, type NavPath } from 'react-foundry';
 import { graphiqlTestSchema, performanceTestSchema } from '../../../shared';
+import { demoOperation, demoSchema } from '../../../testing/demo';
 import { makeLargeDocument } from './codemirror/__fixtures__/large-doc';
 import { Editor } from './editor';
 
@@ -11,16 +12,7 @@ const EditorFrame = ({ children }: React.PropsWithChildren) => (
 );
 
 const graphqlDoc = `# Schema-aware: try Ctrl-Space, hover fields, or type an unknown field.
-query ExampleQuery {
-  person {
-    name
-    friends {
-      name
-      age
-    }
-  }
-}
-`;
+${demoOperation.query}`;
 
 const json5Doc = `{
   // JSON5 supports comments and trailing commas
@@ -50,7 +42,7 @@ export const Graphql = createPreview({
   label: 'GraphQL (schema-aware)',
   render: () => (
     <EditorFrame key="graphql">
-      <Editor language="graphql" schema={graphiqlTestSchema} defaultValue={graphqlDoc} />
+      <Editor language="graphql" schema={demoSchema} defaultValue={graphqlDoc} />
     </EditorFrame>
   ),
 });

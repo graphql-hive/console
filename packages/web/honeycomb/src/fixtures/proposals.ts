@@ -10,6 +10,7 @@ import type { SchemaChange } from '../components/data/schema-changes/schema-chan
 import type { TableStatus } from '../components/data/table/table';
 import type { FilterOption } from '../components/filters/filter-panel/filter-panel';
 import type { ReviewThreadComment } from '../components/patterns/review-comment/review-thread';
+import { capital, numberWord, plural } from './labels';
 import type { SchemaProject } from './schema';
 
 export const proposalStages = ['draft', 'review', 'awaiting', 'implemented', 'canceled'] as const;
@@ -46,9 +47,9 @@ const row = (
   updated,
 });
 
-/** The proposals on `graphql-hive / production`, most recently updated first. */
+/** The proposals on `storefront-api / production`, most recently updated first. */
 export const proposalRows: Row[] = [
-  row('1048', 'Add pronouns and avatar to User', 'review', ['users'], 'Laura', true, '2 hr ago'),
+  row('1048', 'Add pronouns and avatar to User', 'review', ['users'], 'Nadia', true, '2 hr ago'),
   row(
     '1047',
     'Split Order.total into net and tax',
@@ -68,7 +69,7 @@ export const proposalRows: Row[] = [
     true,
     '2 days ago',
   ),
-  row('1046', 'Cursor pagination for reviews', 'draft', ['reviews'], 'Laura', true, '3 days ago'),
+  row('1046', 'Cursor pagination for reviews', 'draft', ['reviews'], 'Nadia', true, '3 days ago'),
   row('1043', 'Inventory reservations', 'draft', ['inventory'], 'Alex', true, '19 Nov'),
   row(
     '1041',
@@ -81,7 +82,7 @@ export const proposalRows: Row[] = [
   ),
   row('1040', 'Remove legacy coupon fields', 'canceled', ['orders'], 'Mira', false, '17 Nov'),
   row('1038', 'Payment method on Order', 'implemented', ['payments'], 'Tomas', true, '14 Nov'),
-  row('1036', 'Invitation expiry', 'implemented', ['users'], 'Laura', true, '12 Nov'),
+  row('1036', 'Invitation expiry', 'implemented', ['users'], 'Nadia', true, '12 Nov'),
 ];
 
 /** Older proposals, for Load more. */
@@ -104,12 +105,11 @@ export const proposalStageOptions: FilterOption[] = proposalStages.map(stage => 
   label: stageStatus[stage].label,
 }));
 
-export const proposalAuthorOptions: FilterOption[] = ['Alex', 'Kim', 'Laura', 'Mira', 'Tomas'].map(
+export const proposalAuthorOptions: FilterOption[] = ['Alex', 'Kim', 'Mira', 'Nadia', 'Tomas'].map(
   name => ({ value: name, label: name }),
 );
 
 const unit = (project: SchemaProject) => (project === 'stitching' ? 'service' : 'subgraph');
-const capital = (word: string) => word[0]!.toUpperCase() + word.slice(1);
 
 export const proposalsBlockLabels = (project: SchemaProject) => ({
   title: 'Proposals',
@@ -225,7 +225,7 @@ export const proposalScenes = {
     id: '1048',
     title: 'Add pronouns and avatar to User',
     stage: 'review',
-    lede: 'Laura proposed this on 24 Nov and edited it today at 14:02. It composes, and all four changes are safe.',
+    lede: 'Nadia proposed this on 24 Nov and edited it today at 14:02. It composes, and all four changes are safe.',
     description:
       'Clients want to show how a person likes to be addressed, and the web app needs an avatar next to every name. This adds three optional fields to User and rewrites its description. Nothing is removed.',
     composes: true,
@@ -233,7 +233,7 @@ export const proposalScenes = {
     groups: [safeGroup],
     subgraphs: [changedRow('users')],
     subgraphsNote: '13 subgraphs didn’t change.',
-    author: 'Laura',
+    author: 'Nadia',
     proposed: '24 Nov',
     edited: 'Today 14:02',
     compared: '8f3a2c1',
@@ -304,7 +304,7 @@ export const proposalScenes = {
     id: '1046',
     title: 'Cursor pagination for reviews',
     stage: 'draft',
-    lede: 'Laura started this draft on 23 Nov. Mark it ready for review when you want other people to look.',
+    lede: 'Nadia started this draft on 23 Nov. Mark it ready for review when you want other people to look.',
     description:
       'Offset pagination times out on products with many reviews. This moves Product.reviews to a cursor connection.',
     composes: true,
@@ -312,7 +312,7 @@ export const proposalScenes = {
     groups: [safeGroup],
     subgraphs: [changedRow('reviews')],
     subgraphsNote: '13 subgraphs didn’t change.',
-    author: 'Laura',
+    author: 'Nadia',
     proposed: '23 Nov',
     edited: '23 Nov',
     compared: '8f3a2c1',
@@ -494,7 +494,7 @@ export const proposalThreads: Record<ProposalScene['thread'], Thread[]> = {
       comments: [
         {
           id: 'c1',
-          author: 'Laura',
+          author: 'Nadia',
           time: '2 hr ago',
           body: 'Should this be nullable? Older clients send no pronouns and we would rather return null than an empty string.',
         },
@@ -519,7 +519,7 @@ export const proposalThreads: Record<ProposalScene['thread'], Thread[]> = {
         },
         {
           id: 'c4',
-          author: 'Laura',
+          author: 'Nadia',
           time: 'Yesterday',
           body: 'Free text. People write their own.',
         },
@@ -849,5 +849,97 @@ export const proposalEditor = {
   noAccess: {
     title: 'Proposals',
     message: 'Writing a proposal needs the Modify schema proposals permission.',
+  },
+};
+
+/** The sentences of a proposal nectar answers, made from its names and counts. */
+export const proposalWords = {
+  ledes: {
+    proposed: (author: string, date: string, edited?: string) =>
+      `${author} proposed this on ${date}${edited ? ` and edited it ${edited}` : ''}.`,
+    draft: (author: string, date: string) =>
+      `${author} started this draft on ${date}. Mark it ready for review when you want other people to look.`,
+    awaiting: (who: string, date: string) =>
+      `${who} approved this on ${date}. Hive marks it implemented when this target’s schema contains every change.`,
+    implemented: (date: string) =>
+      `Hive found every change in this target’s schema on ${date}. The proposal is closed and can’t be edited.`,
+    canceled: (who: string, date: string) =>
+      `${who} canceled this on ${date}. Reopen it to pick the work up again.`,
+    composes: (did: string, changes: number, breaking: number) =>
+      `${did} It composes${
+        changes === 0
+          ? '.'
+          : breaking === 0
+            ? `, and ${
+                changes === 1
+                  ? 'the one change is'
+                  : changes === 2
+                    ? 'both changes are'
+                    : `all ${numberWord(changes)} changes are`
+              } safe.`
+            : `, with ${numberWord(breaking)} breaking ${breaking === 1 ? 'change' : 'changes'}.`
+      }`,
+    doesnt: (did: string, names: readonly string[]) =>
+      `${did} ${names.join(' and ')} no longer ${
+        names.length === 1 ? 'composes' : 'compose'
+      } with the rest.`,
+  },
+  checks: (ran: number, failed: number) =>
+    ran === 0
+      ? 'No checks have run on this proposal yet.'
+      : `${capital(numberWord(ran))} ${ran === 1 ? 'check' : 'checks'} ran on the latest edit${
+          ran > 1 ? ', one for each changed subgraph' : ''
+        }. ${
+          failed === 0
+            ? ran === 1
+              ? 'It passed.'
+              : ran === 2
+                ? 'Both passed.'
+                : 'All passed.'
+            : ran === 1
+              ? 'It failed.'
+              : failed === ran
+                ? `${ran === 2 ? 'Both' : 'All'} failed.`
+                : `${capital(numberWord(failed))} failed.`
+        }`,
+  stats: {
+    breaking: 'Breaking changes',
+    dangerous: 'Dangerous changes',
+    safe: 'Safe changes',
+    subgraphs: 'Subgraphs',
+    none: 'none',
+    kinds: (count: number) => plural(count, 'kind'),
+    inUse: (count: number) => `${count} in use`,
+    noUsage: 'no usage',
+    of: (total: number) => `of ${total}`,
+  },
+  subgraph: {
+    added: 'Added',
+    updated: 'Updated',
+    proposed: (commit?: string) => (commit ? `${commit} → proposed` : 'proposed'),
+    doesnt: 'doesn’t compose',
+    changes: (count: number) => plural(count, 'change'),
+    unchanged: (count: number) => `${plural(count, 'subgraph')} didn’t change.`,
+  },
+  wholeProposal: 'Whole proposal',
+  check: {
+    failed: 'Failed',
+    passed: 'Passed',
+    ran: (id: string, when: string) => `${id} · ${when}`,
+    didnt: (errors: number) => `Composition failed, ${plural(errors, 'error')}`,
+    noChanges: 'No changes',
+  },
+};
+
+/** The words of the proposals nectar lists. */
+export const proposalsWords = {
+  composition: { doesnt: 'Doesn’t compose', composes: 'Composes', notYet: 'Not composed yet' },
+  head: (ready: number) =>
+    `${capital(numberWord(ready))} ${ready === 1 ? 'proposal is' : 'proposals are'} ready for review.`,
+  stats: {
+    draft: 'not shared yet',
+    review: (opened: string) => `oldest opened ${opened}`,
+    awaiting: (moved: string) => `approved ${moved}`,
+    implemented: (moved: string) => `latest ${moved}`,
   },
 };

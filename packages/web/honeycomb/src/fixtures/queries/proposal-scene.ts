@@ -2,22 +2,25 @@ import type { SchemaProposalQuery, SchemaProposalsQuery } from '../__generated__
 import type { FileChange } from '../../components/blocks/history/file-changes';
 import type { ProposalCheckRow } from '../../components/blocks/proposals/proposal-checks';
 import type { StatGroupEntry } from '../../components/blocks/stat-group/stat-group';
-import type { ProposalScene, ProposalStage, ProposalThreadData } from '../proposals';
+import {
+  proposalWords as words,
+  type ProposalScene,
+  type ProposalStage,
+  type ProposalThreadData,
+} from '../proposals';
 import { dateOf, timeAgo } from './format';
 import { stageOf } from './proposals';
 import {
   byKind,
-  capital,
   coordinateOf,
   dedent,
   firstName,
   kindCount,
   kindWords,
-  numberWord,
   sourcesOf,
   toFileChanges,
 } from './schema-changes';
-import { changesInWords, plural, shortId, whenOf } from './schema-history';
+import { changesInWords, shortId, whenOf } from './schema-history';
 
 type Proposal = NonNullable<SchemaProposalQuery['schemaProposal']>;
 type Sides = { before: string; after: string };
@@ -115,62 +118,31 @@ export function toLiveProposal(
   const edited = proposal.updatedAt !== proposal.createdAt;
   const decided = [...reviews].reverse().find(review => review.stageTransition === proposal.stage);
   const whose = decided ? firstName(decided.author) : author;
-  const did = `${author} proposed this on ${dateOf(proposal.createdAt)}${
-    edited ? ` and edited it ${timeAgo(proposal.updatedAt, now)}` : ''
-  }.`;
+  const did = words.ledes.proposed(
+    author,
+    dateOf(proposal.createdAt),
+    edited ? timeAgo(proposal.updatedAt, now) : undefined,
+  );
   const lede =
     stage === 'draft'
-      ? `${author} started this draft on ${dateOf(proposal.createdAt)}. Mark it ready for review when you want other people to look.`
+      ? words.ledes.draft(author, dateOf(proposal.createdAt))
       : stage === 'awaiting'
-        ? `${whose} approved this on ${dateOf(proposal.updatedAt)}. Hive marks it implemented when this target’s schema contains every change.`
+        ? words.ledes.awaiting(whose, dateOf(proposal.updatedAt))
         : stage === 'implemented'
-          ? `Hive found every change in this target’s schema on ${dateOf(proposal.updatedAt)}. The proposal is closed and can’t be edited.`
+          ? words.ledes.implemented(dateOf(proposal.updatedAt))
           : stage === 'canceled'
-            ? `${whose} canceled this on ${dateOf(proposal.updatedAt)}. Reopen it to pick the work up again.`
+            ? words.ledes.canceled(whose, dateOf(proposal.updatedAt))
             : composes
-              ? `${did} It composes${
-                  changes.length === 0
-                    ? '.'
-                    : breaking.length === 0
-                      ? `, and ${
-                          changes.length === 1
-                            ? 'the one change is'
-                            : changes.length === 2
-                              ? 'both changes are'
-                              : `all ${numberWord(changes.length)} changes are`
-                        } safe.`
-                      : `, with ${numberWord(breaking.length)} breaking ${
-                          breaking.length === 1 ? 'change' : 'changes'
-                        }.`
-                }`
-              : `${did} ${names.join(' and ')} no longer ${
-                  names.length === 1 ? 'composes' : 'compose'
-                } with the rest.`;
+              ? words.ledes.composes(did, changes.length, breaking.length)
+              : words.ledes.doesnt(did, names);
 
   const ran = checks.length;
   const failed = checks.filter(check => check.__typename === 'FailedSchemaCheck').length;
-  const checksLine =
-    ran === 0
-      ? 'No checks have run on this proposal yet.'
-      : `${capital(numberWord(ran))} ${ran === 1 ? 'check' : 'checks'} ran on the latest edit${
-          ran > 1 ? ', one for each changed subgraph' : ''
-        }. ${
-          failed === 0
-            ? ran === 1
-              ? 'It passed.'
-              : ran === 2
-                ? 'Both passed.'
-                : 'All passed.'
-            : ran === 1
-              ? 'It failed.'
-              : failed === ran
-                ? `${ran === 2 ? 'Both' : 'All'} failed.`
-                : `${capital(numberWord(failed))} failed.`
-        }`;
+  const checksLine = words.checks(ran, failed);
 
   const count = (list: readonly { kind: string }[]) => ({
     value: String(list.length),
-    caption: list.length === 0 ? 'none' : plural(kindCount(list), 'kind'),
+    caption: list.length === 0 ? words.stats.none : words.stats.kinds(kindCount(list)),
   });
   const inUse = breaking.filter(change => !change.isSafeBasedOnUsage).length;
   const total = Object.keys(before).length;
@@ -184,19 +156,19 @@ export function toLiveProposal(
     errors: errors.length > 0 ? errors : undefined,
     breaking:
       breaking.length > 0
-        ? [String(breaking.length), inUse > 0 ? `${inUse} in use` : 'no usage']
+        ? [String(breaking.length), inUse > 0 ? words.stats.inUse(inUse) : words.stats.noUsage]
         : undefined,
     safe: [String(safe.length), count(safe).caption],
     groups: [
       ...(breaking.length > 0
         ? [
             {
-              label: 'Breaking changes',
+              label: words.stats.breaking,
               count: breaking.length,
               changes: breaking.map(change => ({
                 coordinate: coordinateOf(change.path),
                 change: kindWords(change.kind),
-                usage: change.isSafeBasedOnUsage ? 'no usage' : undefined,
+                usage: change.isSafeBasedOnUsage ? words.stats.noUsage : undefined,
               })),
             },
           ]
@@ -204,7 +176,7 @@ export function toLiveProposal(
       ...(dangerous.length > 0
         ? [
             {
-              label: 'Dangerous changes',
+              label: words.stats.dangerous,
               count: dangerous.length,
               changes: dangerous.map(change => ({
                 coordinate: coordinateOf(change.path),
@@ -214,7 +186,7 @@ export function toLiveProposal(
           ]
         : []),
       ...(safe.length > 0
-        ? [{ label: 'Safe changes', count: safe.length, changes: byKind(safe) }]
+        ? [{ label: words.stats.safe, count: safe.length, changes: byKind(safe) }]
         : []),
     ],
     subgraphs: checks
@@ -226,13 +198,15 @@ export function toLiveProposal(
           name,
           change:
             before[name] === undefined && base
-              ? { tone: 'success', label: 'Added' }
-              : { tone: 'info', label: 'Updated' },
-          version: commits[name] ? `${commits[name]} → proposed` : 'proposed',
-          changes: check.hasSchemaCompositionErrors ? 'doesn’t compose' : plural(theirs, 'change'),
+              ? { tone: 'success', label: words.subgraph.added }
+              : { tone: 'info', label: words.subgraph.updated },
+          version: words.subgraph.proposed(commits[name]),
+          changes: check.hasSchemaCompositionErrors
+            ? words.subgraph.doesnt
+            : words.subgraph.changes(theirs),
         };
       }),
-    subgraphsNote: `${plural(Object.keys(unchanged).length, 'subgraph')} didn’t change.`,
+    subgraphsNote: words.subgraph.unchanged(Object.keys(unchanged).length),
     author,
     proposed: dateOf(proposal.createdAt),
     edited: whenOf(proposal.updatedAt, now),
@@ -246,21 +220,27 @@ export function toLiveProposal(
     scene,
     stats: [
       {
-        label: 'Breaking changes',
+        label: words.stats.breaking,
         value: String(breaking.length),
-        caption: scene.breaking?.[1] ?? 'none',
+        caption: scene.breaking?.[1] ?? words.stats.none,
       },
-      { label: 'Dangerous changes', ...count(dangerous) },
-      { label: 'Safe changes', ...count(safe) },
+      { label: words.stats.dangerous, ...count(dangerous) },
+      { label: words.stats.safe, ...count(safe) },
       ...(checks.some(check => check.serviceName)
-        ? [{ label: 'Subgraphs', value: String(names.length), caption: `of ${total}` }]
+        ? [
+            {
+              label: words.stats.subgraphs,
+              value: String(names.length),
+              caption: words.stats.of(total),
+            },
+          ]
         : []),
     ],
     threads: reviews
       .filter(review => (review.comments?.edges?.length ?? 0) > 0)
       .map(review => ({
         id: review.id,
-        coordinate: review.schemaCoordinate ?? 'Whole proposal',
+        coordinate: review.schemaCoordinate ?? words.wholeProposal,
         subgraph: review.serviceName || undefined,
         comments: (review.comments?.edges ?? []).map(({ node }) => ({
           id: node.id,
@@ -278,13 +258,13 @@ export function toLiveProposal(
         subgraph: check.serviceName ?? undefined,
         result:
           check.__typename === 'FailedSchemaCheck'
-            ? { tone: 'danger', label: 'Failed' }
-            : { tone: 'success', label: 'Passed' },
-        check: `${shortId(check.id)} · ${whenOf(check.createdAt, now)}`,
+            ? { tone: 'danger', label: words.check.failed }
+            : { tone: 'success', label: words.check.passed },
+        check: words.check.ran(shortId(check.id), whenOf(check.createdAt, now)),
         found: check.hasSchemaCompositionErrors
-          ? `Composition failed, ${plural(Math.max(broken, 1), 'error')}`
+          ? words.check.didnt(Math.max(broken, 1))
           : theirs.length === 0
-            ? 'No changes'
+            ? words.check.noChanges
             : changesInWords(theirs),
       };
     }),

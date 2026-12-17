@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import type { ApiaryLabelsOverride } from '../../../labels/labels';
-import { graphiqlTestSchema } from '../../../shared';
 import {
   ApiaryProvider,
   type ApiaryConnection,
@@ -15,18 +14,24 @@ import {
   LOCAL_ENDPOINT,
   type TransportFactory,
 } from '../../../store';
+import {
+  demoAnnotations,
+  demoCollections,
+  demoOperation,
+  demoSchema,
+  demoTags,
+} from '../../../testing/demo';
 import { cartPlan } from '../../panes/response-pane/query-plan/__fixtures__/plans';
 import { Lab } from './lab';
 
 export const nav: NavPath = 'Bricks/Lab';
 
-const query = `query ExampleQuery {
-  isTest
-  test {
-    id
-  }
-}
-`;
+// The demo project: nectar's storefront schema, its saved operations and what its traffic says
+// about each field. A Live run is answered in the page, since nothing is behind the schema.
+const { query, variables } = demoOperation;
+const collections = demoCollections;
+const annotations = demoAnnotations;
+const tags = demoTags;
 
 type FramedProps = {
   children: ReactNode;
@@ -40,8 +45,8 @@ type FramedProps = {
 const Framed = ({ children, connection, defaults, data, setup, labels }: FramedProps) => (
   <div style={{ width: 1280, height: 720 }}>
     <ApiaryProvider
-      connection={{ endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema, ...connection }}
-      defaults={{ query, ...defaults }}
+      connection={{ endpoint: LOCAL_ENDPOINT, schema: demoSchema, ...connection }}
+      defaults={{ query, variables, ...defaults }}
       data={data}
       labels={labels}
       setup={{ ...setup }}
@@ -74,13 +79,6 @@ const withPlan: TransportFactory = options => {
   };
 };
 
-const annotations = new Map([
-  ['Query.isTest', { value: '48.2k requests' }],
-  ['Query.test', { value: 'no requests in 30d' }],
-]);
-
-const tags = new Map([['Query.isTest', { label: 'Payments' }]]);
-
 type PlaygroundProps = {
   view: 'browse' | 'compose' | 'classic';
   schema: 'loaded' | 'none';
@@ -103,7 +101,7 @@ const PlaygroundLab = (props: PlaygroundProps) => {
     <Framed
       connection={{
         endpoint: mockOnly ? '' : LOCAL_ENDPOINT,
-        schema: props.schema === 'loaded' ? graphiqlTestSchema : undefined,
+        schema: props.schema === 'loaded' ? demoSchema : undefined,
         headers: props.providedHeaders
           ? { 'x-client-name': 'lab', 'x-client-version': '1.4.0' }
           : undefined,
@@ -207,18 +205,6 @@ token.trim();
   ),
 });
 
-const collections = [
-  {
-    id: 'storefront',
-    name: 'Storefront',
-    operations: [
-      { id: 'a', name: 'isTest', query: 'query isTest {\n  isTest\n}\n' },
-      { id: 'b', name: 'testId', query: 'query testId {\n  test {\n    id\n  }\n}\n' },
-    ],
-  },
-  { id: 'checkout', name: 'Checkout flow', operations: [] },
-];
-
 // The Operations panel lists the collections; the response has a query plan, and the last button
 // on its diagram is full screen. Browse shows what the host says about each field.
 export const WithCollectionsAndQueryPlan = createPreview({
@@ -227,7 +213,10 @@ export const WithCollectionsAndQueryPlan = createPreview({
     <Framed
       defaults={{
         run: {
-          response: JSON.stringify({ data: { isTest: true }, extensions: { queryPlan: cartPlan } }),
+          response: JSON.stringify({
+            data: { product: { upc: 'top-1', name: 'Oak side table', inStock: true } },
+            extensions: { queryPlan: cartPlan },
+          }),
           durationMs: 142,
           exchange: {
             status: 200,
@@ -239,11 +228,8 @@ export const WithCollectionsAndQueryPlan = createPreview({
       data={{
         collections,
         queryPlan: { help: { label: 'How to send query plans', href: '#' } },
-        annotations: new Map([
-          ['Query.isTest', { value: '48.2k requests' }],
-          ['Query.test', { value: 'no requests in 30d' }],
-        ]),
-        tags: new Map([['Query.isTest', { label: 'Payments' }]]),
+        annotations,
+        tags,
       }}
     >
       <Lab mode />
@@ -258,7 +244,7 @@ const Saved = ({ viewOnly = false }: { viewOnly?: boolean }) => {
   // eslint-disable-next-line react/hook-use-state
   const [store] = useState(() => {
     const created = createApiaryStore({
-      initialState: { endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema },
+      initialState: { endpoint: LOCAL_ENDPOINT, schema: demoSchema },
       data: {
         collections,
         save: viewOnly

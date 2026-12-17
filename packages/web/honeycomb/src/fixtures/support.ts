@@ -38,12 +38,12 @@ export const support = {
       'What happened, where, and since when. Add a target, an operation or an error ID if you have one.',
     bodyError: 'Description must be at least 5 characters.',
     where: 'Where you were',
-    whereValue: `/${org}/graphql-hive/production/checks · Error ID 8f2c41ab`,
+    whereValue: `/${org}/storefront-api/production/checks · Error ID 8f2c41ab`,
     whereHelp: 'Sent with the ticket. Clear it to leave it out.',
     failed: 'Couldn’t send your ticket. Nothing was sent. Try again in a moment.',
     filled: {
       subject: 'Usage reports rejected with 429 since this morning',
-      body: 'Since about 08:40 UTC our gateways get 429 from the usage endpoint for graphql-hive / production. Nothing changed on our side overnight.',
+      body: 'Since about 08:40 UTC our gateways get 429 from the usage endpoint for storefront-api / production. Nothing changed on our side overnight.',
     },
     labels: { cancel: 'Cancel', submit: 'Send ticket', sending: 'Sending…' },
   },
@@ -121,7 +121,7 @@ export const supportTickets: readonly SupportTicket[] = [
   ticket(
     '4821',
     'Usage reports rejected with 429 since this morning',
-    'Laura',
+    'Nadia',
     'open',
     'urgent',
     '12 min ago',
@@ -230,9 +230,9 @@ export const openTicket: TicketPage = {
   messages: [
     fromMember(
       '1',
-      'Laura',
+      'Nadia',
       'Today, 09:02',
-      'Since about 08:40 UTC our gateways get 429 from the usage endpoint for graphql-hive / production. Nothing changed on our side overnight. Schema checks and publishes still work.',
+      'Since about 08:40 UTC our gateways get 429 from the usage endpoint for storefront-api / production. Nothing changed on our side overnight. Schema checks and publishes still work.',
     ),
     fromHive(
       '2',
@@ -245,7 +245,7 @@ export const openTicket: TicketPage = {
       'We found the cause and rolled back a change from 08:38 UTC. Reports should be accepted again. Can you confirm from your side?',
     ),
   ],
-  facts: facts('open', 'urgent', '#4821', 'Laura', 'Today, 09:02', '12 min ago'),
+  facts: facts('open', 'urgent', '#4821', 'Nadia', 'Today, 09:02', '12 min ago'),
   note: 'Urgent is for problems that halt essential functionality, with no workaround available.',
 };
 

@@ -1,6 +1,6 @@
 Rearranging the organization dashboard, doable with the pointer or without it. Nothing here is a new
 component: the page is the organization dashboard screen, and the `Dashboard` does the moving. The
-layout lives for as long as the preview is open.
+layout is the viewer's saved layout in nectar, so it is still there after a reload.
 
 ## With the keyboard
 

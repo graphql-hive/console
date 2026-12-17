@@ -395,7 +395,7 @@ export const traceSpan = (
 };
 
 export const traceResourceAttributes: SpanAttribute[] = [
-  { name: 'service.name', value: 'hive-gateway' },
+  { name: 'service.name', value: 'gateway' },
   { name: 'service.version', value: '2.1.4' },
   { name: 'deployment.environment', value: 'production' },
 ];

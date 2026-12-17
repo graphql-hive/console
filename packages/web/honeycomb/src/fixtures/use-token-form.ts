@@ -34,12 +34,16 @@ type Options = {
   fails?: boolean;
   /** The project line's pencil was chosen. */
   onNarrow?: () => void;
+  /** The organizations a personal token can be made in, when a screen has the person's own. */
+  organizations?: readonly string[];
   onCancel: () => void;
   /** Given the token as it was filled in. Answers with why it wasn't created, if it wasn't. */
   onCreated: (name: string, token: TokenFormFilled) => string | void;
 };
 
 export type TokenFormFilled = {
+  /** The organization picked for a personal token. */
+  organization: string;
   name: string;
   about: string;
   expires: string;
@@ -67,7 +71,7 @@ export function useTokenForm(options: Options): TokenFormEditProps {
   const total = offered.flatMap(group => group.permissions).length;
 
   const [step, setStep] = useState<TokenFormStep>(options.step ?? 'details');
-  const [organization, setOrganization] = useState('acme');
+  const [organization, setOrganization] = useState(options.organizations?.[0] ?? 'acme');
   const [name, setName] = useState(options.step && options.step !== 'details' ? 'CI publish' : '');
   const [about, setAbout] = useState('');
   const [expires, setExpires] = useState('never');
@@ -95,9 +99,9 @@ export function useTokenForm(options: Options): TokenFormEditProps {
             label: text.organization,
             value: organization,
             onValueChange: setOrganization,
-            options: [
+            options: options.organizations?.map(name => ({ value: name, label: name })) ?? [
               { value: 'acme', label: 'acme' },
-              { value: 'hive-demo', label: 'hive-demo' },
+              { value: 'demo-federation', label: 'demo-federation' },
             ],
             help: text.organizationHelp,
           }
@@ -128,7 +132,7 @@ export function useTokenForm(options: Options): TokenFormEditProps {
           onValueChange: () => {},
           help: text.accessHelp.project,
           list: {
-            items: [{ id: 'graphql-hive', path: 'graphql-hive', scope: 'All targets' }],
+            items: [{ id: 'storefront-api', path: 'storefront-api', scope: 'All targets' }],
             onEdit: options.onNarrow,
             labels: accessListLabels,
           },
@@ -164,7 +168,7 @@ export function useTokenForm(options: Options): TokenFormEditProps {
       },
       {
         label: text.access,
-        value: inProject ? 'graphql-hive, all targets' : text.accessOptions[access],
+        value: inProject ? 'storefront-api, all targets' : text.accessOptions[access],
       },
       { label: text.permissions, value: text.allowed(allowed.length, total) },
       // One line per group with something allowed, naming what.
@@ -209,6 +213,7 @@ export function useTokenForm(options: Options): TokenFormEditProps {
           return;
         }
         const refused = options.onCreated(trimmed, {
+          organization,
           name: trimmed,
           about: about.trim(),
           expires,

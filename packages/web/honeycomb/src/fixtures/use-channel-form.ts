@@ -49,7 +49,7 @@ const starts: Record<ChannelFormPreset, ChannelFormStart> = {
     type: 'webhook',
     name: 'On-call',
     destination: 'https://hooks.acme.dev/hive',
-    projects: ['graphql-hive'],
+    projects: ['storefront-api'],
   },
 };
 

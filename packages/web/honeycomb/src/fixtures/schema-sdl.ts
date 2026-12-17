@@ -25,7 +25,7 @@ const supergraphHead = `enum join__Graph {
 ${schemaSubgraphOptions
   .map(
     option =>
-      `  ${option.value.toUpperCase()} @join__graph(name: "${option.value}", url: "https://${option.value}.the-guild.dev/graphql")`,
+      `  ${option.value.toUpperCase()} @join__graph(name: "${option.value}", url: "https://${option.value}.acme.example/graphql")`,
   )
   .join('\n')}
 }`;
@@ -91,7 +91,7 @@ export function sdlSchema(
   return {
     types: own,
     sdl,
-    status: `${schema} ${project === 'stitching' ? 'service' : 'subgraph'} · ${sdl.split('\n').length} lines · ${own.length} ${own.length === 1 ? 'type' : 'types'} · https://${schema}.the-guild.dev/graphql · published today 14:02`,
+    status: `${schema} ${project === 'stitching' ? 'service' : 'subgraph'} · ${sdl.split('\n').length} lines · ${own.length} ${own.length === 1 ? 'type' : 'types'} · https://${schema}.acme.example/graphql · published today 14:02`,
   };
 }
 
@@ -211,6 +211,8 @@ export function sdlUsage(
   page: TypePage,
   field: TypeField,
   project: SchemaProject,
+  /** The date range in words: "the last 7 days". */
+  period = 'the last 7 days',
 ): Pick<
   CoordinateUsageProps,
   'labels' | 'headline' | 'summary' | 'stats' | 'requestsChart' | 'clients' | 'publishedBy'
@@ -222,7 +224,7 @@ export function sdlUsage(
   return {
     labels: coordinateUsageLabels(coordinateOf(page, field)),
     headline: !used
-      ? 'Not queried in the last 7 days.'
+      ? `Not queried in ${period}.`
       : field.deprecated
         ? `Deprecated, but ${clientsWord(field.clients)} still ${field.clients === 1 ? 'calls' : 'call'} it.`
         : `In ${formatCount(field.requests)} requests from ${clientsWord(field.clients)}.`,
@@ -249,6 +251,7 @@ export function sdlHoverCard(
   page: TypePage,
   field: TypeField,
   project: SchemaProject,
+  period = 'the last 7 days',
 ): Omit<CoordinateHoverCardProps, 'links'> {
   const usage = fieldUsage(page, field.name);
   const errors =
@@ -261,8 +264,8 @@ export function sdlHoverCard(
     coordinate: coordinateOf(page, field),
     body:
       field.requests === 0
-        ? 'Not queried in the last 7 days.'
-        : `In ${formatCount(field.requests)} requests from ${clientsWord(field.clients)} in the last 7 days.${errors}`,
+        ? `Not queried in ${period}.`
+        : `In ${formatCount(field.requests)} requests from ${clientsWord(field.clients)} in ${period}.${errors}`,
     metadata: project === 'federation' ? field.metadata : undefined,
     operations: usage?.operations
       ?.slice(0, 2)

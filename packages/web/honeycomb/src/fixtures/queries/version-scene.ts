@@ -3,7 +3,7 @@ import type { SchemaVersionQuery } from '../__generated__/graphql';
 import type { VersionSubgraphRow } from '../../components/blocks/history/version-subgraphs';
 import type { StatGroupEntry } from '../../components/blocks/stat-group/stat-group';
 import type { CheckGraph } from '../../components/navigation/check-graph-menu/check-graph-menu';
-import type { VersionChangeGroup, VersionScene } from '../history';
+import { versionWords as words, type VersionChangeGroup, type VersionScene } from '../history';
 import { dateOf, dayLabel, timeOf } from './format';
 import {
   byKind,
@@ -15,13 +15,7 @@ import {
   sourcesOf,
   toFileChanges,
 } from './schema-changes';
-import {
-  changesInWords,
-  plural,
-  shortId,
-  whenOf,
-  type SchemaVersionsTarget,
-} from './schema-history';
+import { changesInWords, shortId, whenOf, type SchemaVersionsTarget } from './schema-history';
 
 type Target = NonNullable<SchemaVersionQuery['target']>;
 type Sides = { before: string; after: string };
@@ -39,15 +33,15 @@ export type LiveVersion = {
   subgraphVersions: Record<string, string>;
 };
 
-const composes = { tone: 'neutral', label: 'Composes' } as const;
-const didnt = { tone: 'danger', label: 'Didn’t compose' } as const;
+const composes = { tone: 'neutral', label: words.statuses.composes } as const;
+const didnt = { tone: 'danger', label: words.statuses.didnt } as const;
 
 /** "today at 14:02", "yesterday at 09:15" or "on 19 Nov": when something happened, in a sentence. */
 const saidWhen = (date: string, now: Date) => {
   const day = dayLabel(date, now);
   return day === 'Today' || day === 'Yesterday'
-    ? `${day.toLowerCase()} at ${timeOf(date)}`
-    : `on ${dateOf(date)}`;
+    ? words.when.at(day, timeOf(date))
+    : words.when.on(dateOf(date));
 };
 
 const commitsOf = (
@@ -117,79 +111,81 @@ export function toLiveVersion(
     return {
       name,
       change: gone
-        ? { tone: 'danger', label: 'Removed' }
+        ? { tone: 'danger', label: words.subgraph.removed }
         : added
-          ? { tone: 'success', label: 'Added' }
-          : { tone: 'info', label: 'Updated' },
+          ? { tone: 'success', label: words.subgraph.added }
+          : { tone: 'info', label: words.subgraph.updated },
       version: gone
         ? (commitsBefore[name] ?? '')
         : commitsBefore[name] && commitsBefore[name] !== commits[name]
-          ? `${commitsBefore[name]} → ${commits[name]}`
+          ? words.subgraph.moved(commitsBefore[name], commits[name] ?? '')
           : (commits[name] ?? ''),
       changes: gone
-        ? 'all types removed'
+        ? words.subgraph.allRemoved
         : added
-          ? 'new subgraph'
+          ? words.subgraph.isNew
           : same
-            ? 'no schema changes'
+            ? words.subgraph.same
             : touched.length === 1 && changes.length > 0
-              ? plural(changes.length, 'change')
-              : 'schema changed',
+              ? words.subgraph.changes(changes.length)
+              : words.subgraph.changed,
     };
   });
   const unchanged = monolith ? [] : names.filter(name => !touched.includes(name));
 
-  const what = monolith ? 'schema' : `${published.join(' and ') || 'a'} subgraph`;
+  const what = words.ledes.what(monolith, published);
   const title = !version.isComposable
-    ? serving
-      ? `Didn’t compose. ${serving} is still live.`
-      : 'Didn’t compose.'
+    ? words.titles.didnt(serving)
     : first
-      ? `The first version that ${monolith ? 'is valid' : 'composes'}.`
+      ? words.titles.first(monolith)
       : removed.length > 0
-        ? `Removed ${removed.join(' and ')}. ${changesInWords(changes)}.`
+        ? words.titles.removed(removed, changesInWords(changes))
         : changes.length === 0
-          ? 'No schema changes.'
-          : `${live ? 'Live. ' : ''}${changesInWords(changes)}${
-              published.length > 0 ? ` from ${published.join(' and ')}` : ''
-            }.`;
+          ? words.titles.none
+          : words.titles.changed(changesInWords(changes), live, published);
+  const when = saidWhen(version.date, now);
   const did =
     removed.length > 0
-      ? `${author} removed the ${removed.join(' and ')} subgraph ${saidWhen(version.date, now)}.`
+      ? words.ledes.removed(author, removed, when)
       : version.origin.__typename === 'SchemaVersionPromoteOrigin'
-        ? `${author} promoted ${version.origin.targetSlug}’s ${shortId(version.origin.schemaVersionId)} ${saidWhen(version.date, now)}.`
-        : `${author} published the ${what} ${saidWhen(version.date, now)}.`;
+        ? words.ledes.promoted(
+            author,
+            version.origin.targetSlug,
+            shortId(version.origin.schemaVersionId),
+            when,
+          )
+        : words.ledes.published(author, what, when);
   const then = !version.isComposable
-    ? 'It isn’t served, and publishing a fix makes a new version.'
+    ? words.ledes.notServed
     : first
-      ? 'There was nothing to compare it with.'
+      ? words.ledes.nothingBefore
       : live
-        ? `${monolith ? 'Clients' : 'Gateways'} have had this version since.`
+        ? words.ledes.since(monolith)
         : changes.length === 0 && compared
-          ? `What clients see is the same as in ${compared}.`
+          ? words.ledes.same(compared)
           : undefined;
 
   const count = (list: readonly { kind: string }[]): Pick<StatGroupEntry, 'value' | 'caption'> => ({
     value: String(list.length),
-    caption: list.length === 0 ? 'none' : plural(kindCount(list), 'kind'),
+    caption: list.length === 0 ? words.stats.none : words.stats.kinds(kindCount(list)),
   });
-  const updated = subgraphs.filter(row => row.change.label === 'Updated').length;
+  const updated = subgraphs.filter(row => row.change.label === words.subgraph.updated).length;
   const stats: StatGroupEntry[] = [
-    { label: 'Breaking changes', ...count(breaking) },
-    { label: 'Dangerous changes', ...count(dangerous) },
-    { label: 'Safe changes', ...count(safe) },
+    { label: words.stats.breaking, ...count(breaking) },
+    { label: words.stats.dangerous, ...count(dangerous) },
+    { label: words.stats.safe, ...count(safe) },
     ...(monolith
       ? []
       : [
           {
-            label: 'Subgraphs',
+            label: words.stats.subgraphs,
             value: String(names.filter(name => now_[name] !== undefined).length),
             caption:
               removed.length > 0
-                ? `${removed.length} removed`
+                ? words.stats.removed(removed.length)
                 : updated > 0
-                  ? `${updated} updated`
-                  : plural(subgraphs.length, 'change'),
+                  ? words.stats.updated(updated)
+                  : words.stats.changes(subgraphs.length),
           },
         ]),
   ];
@@ -199,54 +195,65 @@ export function toLiveVersion(
     ...(breaking.length > 0
       ? [
           {
-            label: 'Breaking changes',
+            label: words.stats.breaking,
             count: breaking.length,
             changes: breaking.map(change => ({
               coordinate: coordinateOf(change.path),
               change: kindWords(change.kind),
-              usage: change.isSafeBasedOnUsage ? 'no usage' : undefined,
+              usage: change.isSafeBasedOnUsage ? words.noUsage : undefined,
             })),
           },
         ]
       : []),
     ...(dangerous.length > 0
-      ? [{ label: 'Dangerous changes', count: dangerous.length, changes: named(dangerous) }]
+      ? [{ label: words.stats.dangerous, count: dangerous.length, changes: named(dangerous) }]
       : []),
     ...(safe.length > 0
-      ? [{ label: 'Safe changes', count: safe.length, changes: byKind(safe) }]
+      ? [{ label: words.stats.safe, count: safe.length, changes: byKind(safe) }]
       : []),
   ];
 
   const graph = (name: string, reason: string, result: CheckGraph['result']): CheckGraph => ({
     id: name,
-    name: name === 'default' ? 'Default graph' : name,
+    name: name === 'default' ? words.graphs.defaultGraph : name,
     reason,
     result,
   });
   const status: FactEntry = !version.isComposable
-    ? { label: 'Status', value: didnt.label, kind: 'status', tone: 'danger' }
+    ? { label: words.facts.status, value: didnt.label, kind: 'status', tone: 'danger' }
     : live
-      ? { label: 'Status', value: 'Live', kind: 'status', tone: 'success' }
-      : { label: 'Status', value: composes.label, kind: 'status', tone: 'neutral' };
+      ? { label: words.facts.status, value: words.statuses.live, kind: 'status', tone: 'success' }
+      : { label: words.facts.status, value: composes.label, kind: 'status', tone: 'neutral' };
   const origin = removed[0] ?? published[0];
   const facts: FactEntry[] = [
     status,
     ...(origin && !monolith
       ? [
           {
-            label: 'Origin',
-            value: commits[origin] ? `${origin}@${commits[origin]}` : origin,
+            label: words.facts.origin,
+            value: words.facts.originOf(origin, commits[origin]),
             kind: 'label',
             icon: 'package',
           } as FactEntry,
         ]
       : []),
-    { label: 'Author', value: author },
+    { label: words.facts.author, value: author },
     ...(version.meta?.commit
-      ? [{ label: 'Commit', value: shortId(version.meta.commit), kind: 'code' } as FactEntry]
+      ? [
+          {
+            label: words.facts.commit,
+            value: shortId(version.meta.commit),
+            kind: 'code',
+          } as FactEntry,
+        ]
       : []),
-    ...(compared ? [{ label: 'Compared with', value: compared, kind: 'code' } as FactEntry] : []),
-    { label: removed.length > 0 ? 'Removed' : 'Published', value: whenOf(version.date, now) },
+    ...(compared
+      ? [{ label: words.facts.compared, value: compared, kind: 'code' } as FactEntry]
+      : []),
+    {
+      label: removed.length > 0 ? words.facts.removed : words.facts.published,
+      value: whenOf(version.date, now),
+    },
   ];
 
   const scene: VersionScene = {
@@ -260,46 +267,39 @@ export function toLiveVersion(
         'default',
         version.isComposable
           ? changes.length === 0
-            ? 'No changes'
+            ? words.graphs.noChanges
             : changesInWords(changes)
-          : plural(Math.max(errors.length, 1), 'error'),
+          : words.graphs.errors(Math.max(errors.length, 1)),
         version.isComposable ? composes : didnt,
       ),
       contracts: contracts.map(contract =>
         graph(
           contract.contractName,
           !contract.isComposable
-            ? 'Didn’t compose'
+            ? words.statuses.didnt
             : contract.hasSchemaChanges
-              ? plural(contract.schemaChanges?.edges.length ?? 0, 'change')
-              : 'No changes',
+              ? words.graphs.changes(contract.schemaChanges?.edges.length ?? 0)
+              : words.graphs.noChanges,
           contract.isComposable ? composes : didnt,
         ),
       ),
     },
     stats: version.isComposable && !first ? stats : undefined,
-    message: first
-      ? `Changes show from the next version on. ${
-          monolith ? 'Schema shows' : 'Subgraphs, API schema and Supergraph show'
-        } this one in full.`
-      : undefined,
+    message: first ? words.firstMessage(monolith) : undefined,
     groups: version.isComposable && !first ? groups : [],
     errors: errors.length > 0 ? errors : undefined,
     subgraphs: first ? [] : subgraphs,
-    subgraphsNote:
-      first || unchanged.length === 0
-        ? undefined
-        : `${plural(unchanged.length, 'subgraph')} didn’t change.`,
+    subgraphsNote: first || unchanged.length === 0 ? undefined : words.unchanged(unchanged.length),
     facts,
     contracts:
       contracts.length > 0
         ? contracts.map(contract => ({
             label: contract.contractName,
             value: !contract.isComposable
-              ? 'Didn’t compose'
+              ? words.statuses.didnt
               : contract.hasSchemaChanges
-                ? 'Changed'
-                : 'No changes',
+                ? words.graphs.changed
+                : words.graphs.noChanges,
             kind: 'status',
             tone: !contract.isComposable
               ? 'danger'

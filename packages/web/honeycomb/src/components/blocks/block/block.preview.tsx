@@ -55,9 +55,9 @@ export const Playground = createPreview({
       meta: values.control ? undefined : 'last 7 days',
       loading: values.loading,
       skeleton: values.skeleton,
-      scope: values.scope ? 'graphql-hive / production' : undefined,
+      scope: values.scope ? 'storefront-api / production' : undefined,
       filters: values.filters ? '2 filters · last 7 days' : undefined,
-      subLine: values.subLine ? 'graphql-hive / production' : undefined,
+      subLine: values.subLine ? 'storefront-api / production' : undefined,
       description: values.description
         ? 'Share of requests by client name. Send a name and version with each request to tell them apart.'
         : undefined,
@@ -131,7 +131,7 @@ export const EdgeContent = createPreview(() => (
       <Block
         variant="tray"
         label="Traffic"
-        scope="graphql-hive / production"
+        scope="storefront-api / production"
         filters="2 filters · last 7 days"
         description="How much the graph was used, and how much of that went well."
         footer={{ href: '#', children: 'Open Insights' }}
@@ -141,7 +141,7 @@ export const EdgeContent = createPreview(() => (
       <Block
         label="Clients of the storefront-api project in production"
         count={21}
-        subLine="graphql-hive / production"
+        subLine="storefront-api / production"
         description="Share of requests by client name. Send a name and version with each request to tell them apart, or every request is counted as unknown and the list stays short."
         menu={{
           label: blockLabels.more('Clients'),

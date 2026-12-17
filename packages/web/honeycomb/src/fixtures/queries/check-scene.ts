@@ -5,22 +5,25 @@ import type { FileChange } from '../../components/blocks/history/file-changes';
 import type { StatGroupEntry } from '../../components/blocks/stat-group/stat-group';
 import type { SchemaChange } from '../../components/data/schema-changes/schema-changes';
 import type { CheckGraph } from '../../components/navigation/check-graph-menu/check-graph-menu';
-import type { CheckChangeGroup, CheckFindings, CheckScene } from '../schema-checks';
+import {
+  checkWords as words,
+  type CheckChangeGroup,
+  type CheckFindings,
+  type CheckScene,
+} from '../schema-checks';
 import { contextOf, type SchemaChecksTarget } from './checks';
 import { dayLabel, timeAgo, timeOf } from './format';
 import {
   byKind,
-  capital,
   coordinateOf,
   dedent,
   firstName,
   kindCount,
   kindWords,
-  numberWord,
   sourcesOf,
   toFileChanges,
 } from './schema-changes';
-import { plural, shortId } from './schema-history';
+import { shortId } from './schema-history';
 
 type Target = NonNullable<SchemaCheckQuery['target']>;
 type Check = NonNullable<Target['schemaCheck']>;
@@ -43,21 +46,19 @@ export type LiveCheck = {
 };
 
 const results = {
-  failed: { tone: 'danger', label: 'Failed' },
-  approved: { tone: 'info', label: 'Approved' },
-  passed: { tone: 'success', label: 'Passed' },
+  failed: { tone: 'danger', label: words.results.failed },
+  approved: { tone: 'info', label: words.results.approved },
+  passed: { tone: 'success', label: words.results.passed },
 } as const;
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
-const breakingWords = (count: number) =>
-  `${numberWord(count)} breaking ${count === 1 ? 'change' : 'changes'}`;
 
 function toBreaking(change: Breaking, days: number, seenIn: string): SchemaChange {
   const coordinate = coordinateOf(change.path);
   const what = kindWords(change.kind);
   const approver = change.approval?.approvedBy?.displayName;
   if (approver) {
-    return { coordinate, change: what, usage: `approved by ${firstName(approver)}` };
+    return { coordinate, change: what, usage: words.usage.approvedBy(firstName(approver)) };
   }
   const operations = change.usageStatistics?.topAffectedOperations ?? [];
   const clients = change.usageStatistics?.topAffectedClients ?? [];
@@ -66,10 +67,8 @@ function toBreaking(change: Breaking, days: number, seenIn: string): SchemaChang
     return {
       coordinate,
       change: what,
-      usage: 'no usage',
-      details: {
-        why: `No operation used this in the last ${days} days, so the change breaks nothing that is live.`,
-      },
+      usage: words.usage.none,
+      details: { why: words.usage.unused(days) },
     };
   }
   const requests = operations.reduce((sum, operation) => sum + operation.count, 0);
@@ -77,14 +76,10 @@ function toBreaking(change: Breaking, days: number, seenIn: string): SchemaChang
   return {
     coordinate,
     change: what,
-    usage: `${compact.format(requests)} requests`,
+    usage: words.usage.requests(compact.format(requests)),
     usageTone: 'danger',
     details: {
-      why: `${capital(numberWord(operations.length))} ${
-        operations.length === 1 ? 'operation' : 'operations'
-      } from ${plural(clients.length, 'client')} used this in the last ${days} days. ${
-        operations.length === 1 ? 'It' : 'They'
-      } will fail once the change is live.`,
+      why: words.usage.used(operations.length, clients.length, days),
       operations: operations.map(operation => ({
         hash: operation.hash.slice(0, 4),
         name: operation.name,
@@ -100,8 +95,8 @@ function toBreaking(change: Breaking, days: number, seenIn: string): SchemaChang
       deployments:
         deployments.length > 0
           ? deployments.map(one => ({
-              label: `${one.name} ${one.version}`,
-              value: plural(one.totalAffectedOperations, 'operation'),
+              label: words.usage.deployment(one.name, one.version),
+              value: words.usage.operations(one.totalAffectedOperations),
               share: one.totalAffectedOperations / most,
             }))
           : undefined,
@@ -116,19 +111,19 @@ type Found = {
 
 const reasonOf = (found: Found, unapproved: number, approved: boolean, errors: number) =>
   errors > 0
-    ? plural(errors, 'composition error')
+    ? words.reasons.errors(errors)
     : unapproved > 0
-      ? plural(unapproved, 'unapproved breaking change')
+      ? words.reasons.unapproved(unapproved)
       : approved
-        ? plural(found.breaking.length, 'approved breaking change')
+        ? words.reasons.approved(found.breaking.length)
         : found.breaking.length + found.safe.length === 0
-          ? 'No changes'
-          : plural(found.breaking.length + found.safe.length, 'safe change');
+          ? words.reasons.none
+          : words.reasons.safe(found.breaking.length + found.safe.length);
 
 /** The coordinate a policy message is about, read from the names it quotes. */
 const policyCoordinate = (message: string, line: number | undefined) => {
   const names = [...message.matchAll(/"(\w+)"/g)].map(match => match[1]!);
-  return names.length > 0 ? names.reverse().join('.') : `line ${line ?? 1}`;
+  return names.length > 0 ? names.reverse().join('.') : words.line(line ?? 1);
 };
 
 /** A check of a target as the Check page's scene, with the SDL its tabs compare. */
@@ -171,28 +166,24 @@ export function toLiveCheck(target: Target | null | undefined, now: Date): LiveC
   const outcome = failed ? 'failed' : approved ? 'approved' : 'passed';
 
   const title = !composed
-    ? `Failed. The ${monolith ? 'schema' : 'supergraph'} doesn’t compose.`
+    ? words.titles.didnt(monolith)
     : failed
       ? unapproved > 0
-        ? `Failed. ${capital(breakingWords(unapproved))} would reach live clients.`
-        : `Failed. ${capital(plural(policyErrors.length, 'policy error'))} to fix.`
+        ? words.titles.breaking(unapproved)
+        : words.titles.policy(policyErrors.length)
       : approved
-        ? `Approved. ${approver} accepted ${breakingWords(accepted)}.`
-        : total === 0
-          ? 'Passed. Nothing changed.'
-          : total === 1
-            ? 'Passed. The one change is safe.'
-            : `Passed. ${total === 2 ? 'Both' : `All ${numberWord(total)}`} changes are safe.`;
+        ? words.titles.approved(approver, accepted)
+        : words.titles.passed(total);
   const others = failed || approved ? safe.length : 0;
   const lede = [
-    `${author} checked the ${monolith ? 'schema' : `${subgraph} subgraph`} ${timeAgo(check.createdAt, now)}${
-      compared && composed ? ` against version ${compared}` : ''
-    }.`,
-    !composed
-      ? 'Changes can’t be compared until it composes.'
-      : others > 0
-        ? `${capital(numberWord(others))} other ${others === 1 ? 'change is' : 'changes are'} safe.`
-        : undefined,
+    words.ledes.checked(
+      author,
+      monolith,
+      subgraph,
+      timeAgo(check.createdAt, now),
+      composed ? compared : undefined,
+    ),
+    !composed ? words.ledes.cantCompare : others > 0 ? words.ledes.others(others) : undefined,
   ]
     .filter(Boolean)
     .join(' ');
@@ -202,51 +193,53 @@ export function toLiveCheck(target: Target | null | undefined, now: Date): LiveC
   const failedContracts = contracts.filter(contract => !contract.isSuccess);
   const stats: StatGroupEntry[] = [
     {
-      label: 'Breaking changes',
+      label: words.stats.breaking,
       value: String(breaking.length),
       change:
         breaking.length === 0
-          ? 'none'
+          ? words.stats.none
           : approved
-            ? `${accepted} approved`
-            : `${unapproved} unapproved`,
+            ? words.stats.approved(accepted)
+            : words.stats.unapproved(unapproved),
       caption:
         approved && approver
-          ? `by ${approver}`
+          ? words.stats.by(approver)
           : unused > 0
-            ? `${unused} ${unused === 1 ? 'has' : 'have'} no usage`
+            ? words.stats.unused(unused)
             : undefined,
     },
     {
-      label: 'Safe changes',
+      label: words.stats.safe,
       value: String(safe.length),
-      change: safe.length === 0 ? 'none' : plural(kindCount(safe), 'kind'),
+      change: safe.length === 0 ? words.stats.none : words.stats.kinds(kindCount(safe)),
     },
     {
-      label: 'Policy',
+      label: words.stats.policy,
       value: String(policyCount),
       change:
         policyCount === 0
-          ? 'no messages'
+          ? words.stats.noMessages
           : warnings.length > 0
-            ? plural(warnings.length, 'warning')
-            : plural(policyErrors.length, 'error'),
+            ? words.stats.warnings(warnings.length)
+            : words.stats.errors(policyErrors.length),
       caption:
         policyCount === 0
           ? undefined
           : warnings.length > 0 && policyErrors.length > 0
-            ? plural(policyErrors.length, 'error')
+            ? words.stats.errors(policyErrors.length)
             : policyErrors.length === 0
-              ? 'no errors'
+              ? words.stats.noErrors
               : undefined,
     },
     ...(contracts.length > 0
       ? [
           {
-            label: 'Contracts',
+            label: words.stats.contracts,
             value: String(contracts.length),
             change:
-              failedContracts.length === 0 ? 'all passed' : `${failedContracts.length} failed`,
+              failedContracts.length === 0
+                ? words.stats.allPassed
+                : words.stats.failed(failedContracts.length),
             caption: failedContracts.map(contract => contract.contractName).join(', ') || undefined,
           },
         ]
@@ -259,9 +252,9 @@ export function toLiveCheck(target: Target | null | undefined, now: Date): LiveC
     ...(breaking.length > 0
       ? [
           {
-            label: 'Breaking changes',
+            label: words.stats.breaking,
             count: breaking.length,
-            meta: usage.isEnabled ? `usage from the last ${days} days` : undefined,
+            meta: usage.isEnabled ? words.usage.window(days) : undefined,
             panel: unapproved > 0,
             changes: breakingRows,
             open: unapproved > 0 && firstUsed ? [firstUsed.coordinate] : undefined,
@@ -269,12 +262,12 @@ export function toLiveCheck(target: Target | null | undefined, now: Date): LiveC
         ]
       : []),
     ...(safe.length > 0
-      ? [{ label: 'Safe changes', count: safe.length, changes: byKind(safe) }]
+      ? [{ label: words.stats.safe, count: safe.length, changes: byKind(safe) }]
       : []),
     ...(policyCount > 0
       ? [
           {
-            label: policyErrors.length > 0 ? 'Policy errors and warnings' : 'Policy warnings',
+            label: words.groups.policy(policyErrors.length > 0),
             count: policyCount,
             changes: [...policyErrors, ...warnings].map(message => ({
               coordinate: policyCoordinate(message.message, message.start?.line),
@@ -290,10 +283,10 @@ export function toLiveCheck(target: Target | null | undefined, now: Date): LiveC
     ...breaking.map((change, index) => ({
       coordinate: coordinateOf(change.path),
       status: change.approval?.approvedBy
-        ? { tone: 'info' as const, label: 'Approved' }
+        ? { tone: 'info' as const, label: words.fileStatuses.approved }
         : change.isSafeBasedOnUsage
-          ? { tone: 'success' as const, label: 'No usage' }
-          : { tone: 'danger' as const, label: 'Breaking' },
+          ? { tone: 'success' as const, label: words.fileStatuses.unused }
+          : { tone: 'danger' as const, label: words.fileStatuses.breaking },
       usage: breakingRows[index]?.usageTone === 'danger' ? breakingRows[index]?.usage : undefined,
     })),
     ...toFileChanges(safe),
@@ -301,7 +294,7 @@ export function toLiveCheck(target: Target | null | undefined, now: Date): LiveC
 
   const graph = (name: string, reason: string, result: CheckGraph['result']): CheckGraph => ({
     id: name,
-    name: name === 'default' ? 'Default graph' : name,
+    name: name === 'default' ? words.defaultGraph : name,
     reason,
     result,
   });
@@ -318,25 +311,31 @@ export function toLiveCheck(target: Target | null | undefined, now: Date): LiveC
             ...(theirs.breaking.length > 0
               ? [
                   {
-                    label: 'Breaking changes',
+                    label: words.stats.breaking,
                     count: theirs.breaking.length,
                     panel: contract.unapprovedBreakingSchemaChangeCount > 0,
                     changes: theirs.breaking.map(change => ({
                       coordinate: coordinateOf(change.path),
                       change: kindWords(change.kind),
-                      usage: change.isSafeBasedOnUsage ? 'no usage' : undefined,
+                      usage: change.isSafeBasedOnUsage ? words.usage.none : undefined,
                     })),
                   },
                 ]
               : []),
             ...(theirs.safe.length > 0
-              ? [{ label: 'Safe changes', count: theirs.safe.length, changes: byKind(theirs.safe) }]
+              ? [
+                  {
+                    label: words.stats.safe,
+                    count: theirs.safe.length,
+                    changes: byKind(theirs.safe),
+                  },
+                ]
               : []),
           ],
           fileChanges: [
             ...theirs.breaking.map(change => ({
               coordinate: coordinateOf(change.path),
-              status: { tone: 'danger' as const, label: 'Breaking' },
+              status: { tone: 'danger' as const, label: words.fileStatuses.breaking },
             })),
             ...toFileChanges(theirs.safe),
           ],
@@ -357,15 +356,24 @@ export function toLiveCheck(target: Target | null | undefined, now: Date): LiveC
 
   const when = `${dayLabel(check.createdAt, now)} ${timeOf(check.createdAt)}`;
   const facts: FactEntry[] = [
-    { label: 'Result', value: results[outcome].label, kind: 'status', tone: results[outcome].tone },
-    ...(monolith ? [] : [{ label: 'Subgraph', value: subgraph, kind: 'label' } as FactEntry]),
-    { label: 'Author', value: author },
-    ...(context ? [{ label: 'PR or branch', value: context }] : []),
+    {
+      label: words.facts.result,
+      value: results[outcome].label,
+      kind: 'status',
+      tone: results[outcome].tone,
+    },
+    ...(monolith
+      ? []
+      : [{ label: words.facts.subgraph, value: subgraph, kind: 'label' } as FactEntry]),
+    { label: words.facts.author, value: author },
+    ...(context ? [{ label: words.facts.context, value: context }] : []),
     ...(check.meta?.commit
-      ? [{ label: 'Commit', value: check.meta.commit, kind: 'code' } as FactEntry]
+      ? [{ label: words.facts.commit, value: check.meta.commit, kind: 'code' } as FactEntry]
       : []),
-    ...(compared ? [{ label: 'Compared with', value: compared, kind: 'code' } as FactEntry] : []),
-    { label: 'Checked', value: when },
+    ...(compared
+      ? [{ label: words.facts.compared, value: compared, kind: 'code' } as FactEntry]
+      : []),
+    { label: words.facts.checked, value: when },
   ];
 
   const before = sourcesOf(check.schemaVersion?.schemas);
@@ -384,16 +392,10 @@ export function toLiveCheck(target: Target | null | undefined, now: Date): LiveC
     approve:
       failed && composed && unapproved > 0 && check.canBeApproved
         ? {
-            title: `Approve ${breakingWords(unapproved)}?`,
-            description: `This check will pass.${
-              context
-                ? ` Later checks on ${context} will also pass with ${
-                    unapproved === 1 ? 'this change' : 'these changes'
-                  }.`
-                : ''
-            }`,
-            done: 'Check approved',
-            approved: `Approved. You accepted ${breakingWords(unapproved)}.`,
+            title: words.approve.title(unapproved),
+            description: words.approve.description(unapproved, context),
+            done: words.approve.done,
+            approved: words.approve.approved(unapproved),
           }
         : undefined,
     approval:
@@ -401,9 +403,9 @@ export function toLiveCheck(target: Target | null | undefined, now: Date): LiveC
         ? {
             comment:
               check.__typename === 'SuccessfulSchemaCheck' && check.approvalComment
-                ? `“${check.approvalComment}”`
+                ? words.approval.comment(check.approvalComment)
                 : undefined,
-            by: context ? `${approver}, for this check and later checks on ${context}` : approver,
+            by: words.approval.by(approver, context),
           }
         : undefined,
     graphs: {
@@ -427,10 +429,7 @@ export function toLiveCheck(target: Target | null | undefined, now: Date): LiveC
     },
     stats: composed && total + policyCount > 0 ? stats : undefined,
     groups: composed ? groups : [],
-    message:
-      composed && total + policyCount === 0
-        ? `This schema matches the one in ${target.slug}.`
-        : undefined,
+    message: composed && total + policyCount === 0 ? words.matches(target.slug) : undefined,
     errors: errors.length > 0 ? errors : undefined,
     facts,
     contracts:
@@ -438,8 +437,8 @@ export function toLiveCheck(target: Target | null | undefined, now: Date): LiveC
         ? contracts.map(contract => ({
             label: contract.contractName,
             value: contract.isSuccess
-              ? 'Passed'
-              : plural(contract.unapprovedBreakingSchemaChangeCount, 'breaking change'),
+              ? words.results.passed
+              : words.contractBreaking(contract.unapprovedBreakingSchemaChangeCount),
             kind: 'status',
             tone: contract.isSuccess ? 'success' : 'danger',
           }))
@@ -448,8 +447,8 @@ export function toLiveCheck(target: Target | null | undefined, now: Date): LiveC
       !composed || total === 0
         ? undefined
         : usage.isEnabled
-          ? `Requests to ${seenIn} in the ${days} days before the check. A breaking change is safe when nothing used what it changes.`
-          : 'The usage rule is off, so every breaking change fails the check.',
+          ? words.rules.usage(seenIn, days)
+          : words.rules.off,
     fileChanges: composed ? fileChanges : [],
     policy: [...policyErrors, ...warnings].map(message => ({
       coordinate: policyCoordinate(message.message, message.start?.line),

@@ -1,15 +1,15 @@
 Filtering the Insights page of a target, doable from start to finish without the pointer. Nothing
 here is a new component: the `FilterRow` in the Controls row opens a `FilterMenu`, a
-`DateRangeMenu`, a `SaveFilterPanel` and the `SavedFilterList`s. The filters work on fixture data,
-so the numbers and charts under them stay as they are.
+`DateRangeMenu`, a `SaveFilterPanel` and the `SavedFilterList`s. The page is the Insights screen on
+nectar, so the numbers and charts follow the filters and the range, and a saved filter is kept.
 
 ## Filter, set a range, save and reopen
 
 <kbd>Tab</kbd> to the Filter button.
 
-- Press <kbd>↵</kbd>, <kbd>↓</kbd> to Client and <kbd>→</kbd>. Type `hive`, <kbd>↓</kbd> to a client
-  and press <kbd>↵</kbd> to check it. <kbd>esc</kbd> closes the panel, <kbd>esc</kbd> again closes
-  the menu. The row has a Client chip, the Filter button counts 1, and Save filter appears.
+- Press <kbd>↵</kbd>, <kbd>↓</kbd> to Client and <kbd>→</kbd>. Type `store`, <kbd>↓</kbd> to a
+  client and press <kbd>↵</kbd> to check it. <kbd>esc</kbd> closes the panel, <kbd>esc</kbd> again
+  closes the menu. The row has a Client chip, the Filter button counts 1, and Save filter appears.
 - <kbd>Tab</kbd> to Last 7 days and press <kbd>↵</kbd>. Type `now-14d` over From and press
   <kbd>↵</kbd>: the chip says Last 14 days. Or <kbd>Tab</kbd> on to the ranges and pick one with
   <kbd>↓</kbd> and <kbd>↵</kbd>.

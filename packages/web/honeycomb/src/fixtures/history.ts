@@ -10,6 +10,7 @@ import type { SchemaChange } from '../components/data/schema-changes/schema-chan
 import type { TableLabel, TableStatus } from '../components/data/table/table';
 import type { FilterOption } from '../components/filters/filter-panel/filter-panel';
 import type { CheckGraph } from '../components/navigation/check-graph-menu/check-graph-menu';
+import { plural } from './labels';
 import type { SchemaProject } from './schema';
 
 const live: TableStatus = { tone: 'success', label: 'Live' };
@@ -52,9 +53,9 @@ const row = (
   subgraphs: origin.kind === 'Promoted from' ? [] : (origin.labels ?? []).map(label => label.label),
 });
 
-/** The versions of `graphql-hive / production`, newest first. */
+/** The versions of `storefront-api / production`, newest first. */
 export const historyRows: Row[] = [
-  row('8f3a2c1', live, '4 safe changes', published('users'), 'Laura', 'd91b7c4', 'Today 14:02'),
+  row('8f3a2c1', live, '4 safe changes', published('users'), 'Nadia', 'd91b7c4', 'Today 14:02'),
   row(
     'c40de71',
     composes,
@@ -117,7 +118,7 @@ export const historyRows: Row[] = [
     composes,
     'First version that composes',
     published('users'),
-    'Laura',
+    'Nadia',
     '2e6a0bd',
     '12 Nov',
   ),
@@ -138,12 +139,12 @@ export const historyFailedRow: Row = row(
 export const historyOlderRows: Row[] = [
   row('a3c7d10', composes, '2 safe changes', published('orders'), 'Mira', '6b0e2f4', '11 Nov'),
   row('7e19b42', composes, '5 safe changes', published('products'), 'Alex', 'd27a9c1', '10 Nov'),
-  row('2d6f0c9', notComposed, '1 error', published('users'), 'Laura', '94c1e7a', '10 Nov'),
+  row('2d6f0c9', notComposed, '1 error', published('users'), 'Nadia', '94c1e7a', '10 Nov'),
 ];
 
 /** A Monolith target's versions: no subgraphs, and a version is valid or not. */
 export const historyMonolithRows: Row[] = [
-  row('2c7b914', live, '3 safe changes', { kind: 'Published' }, 'Laura', '5f02ad9', 'Yesterday'),
+  row('2c7b914', live, '3 safe changes', { kind: 'Published' }, 'Nadia', '5f02ad9', 'Yesterday'),
   row('a90e1d6', valid, '1 dangerous change', { kind: 'Published' }, 'Mira', 'e1b64c0', '21 Nov'),
   row('4d35fb2', notValid, '1 error', { kind: 'Published' }, 'Mira', '77a09d3', '21 Nov'),
   row(
@@ -151,24 +152,24 @@ export const historyMonolithRows: Row[] = [
     valid,
     '2 safe changes',
     promoted('staging@90bd3e1'),
-    'Laura',
+    'Nadia',
     undefined,
     '19 Nov',
   ),
-  row('08f6b3d', valid, 'First valid version', { kind: 'Published' }, 'Laura', '1c5e8f4', '12 Nov'),
+  row('08f6b3d', valid, 'First valid version', { kind: 'Published' }, 'Nadia', '1c5e8f4', '12 Nov'),
 ];
 
 export const historyLiveStats: Record<'federation' | 'monolith', StatGroupEntry[]> = {
   federation: [
     { label: 'Version', value: '8f3a2c1', caption: '4 safe changes' },
-    { label: 'Since', value: 'Today 14:02', caption: 'published by Laura' },
+    { label: 'Since', value: 'Today 14:02', caption: 'published by Nadia' },
     { label: 'Subgraphs', value: '14', caption: '1 updated' },
     { label: 'Contracts', value: '3', caption: 'all compose' },
     { label: 'Composed with', value: 'Composition 1', caption: '0.27.1' },
   ],
   monolith: [
     { label: 'Version', value: '2c7b914', caption: '3 safe changes' },
-    { label: 'Since', value: 'Yesterday 16:20', caption: 'published by Laura' },
+    { label: 'Since', value: 'Yesterday 16:20', caption: 'published by Nadia' },
     { label: 'Commit', value: '5f02ad9', caption: 'acme/storefront' },
   ],
 };
@@ -257,8 +258,9 @@ export const history = {
     copied: 'Copied',
     command: {
       federation:
-        'hive schema:publish --service <service-name> --url <url> --target "acme/graphql-hive/production" <path/schema.graphql>',
-      monolith: 'hive schema:publish --target "acme/graphql-hive/production" <path/schema.graphql>',
+        'hive schema:publish --service <service-name> --url <url> --target "acme/storefront-api/production" <path/schema.graphql>',
+      monolith:
+        'hive schema:publish --target "acme/storefront-api/production" <path/schema.graphql>',
     },
   },
 };
@@ -358,7 +360,7 @@ export const versionScenes = {
     id: '8f3a2c1',
     head: {
       title: 'Live. Four safe changes from users.',
-      lede: 'Laura published the users subgraph today at 14:02. Gateways have had this version since.',
+      lede: 'Nadia published the users subgraph today at 14:02. Gateways have had this version since.',
     },
     composed: true,
     live: true,
@@ -389,7 +391,7 @@ export const versionScenes = {
     facts: [
       { label: 'Status', value: 'Live', kind: 'status', tone: 'success' },
       origin('users@8b0f2a7'),
-      { label: 'Author', value: 'Laura' },
+      { label: 'Author', value: 'Nadia' },
       code('Commit', 'd91b7c4'),
       { label: 'Repository', value: 'acme/api' },
       code('Compared with', 'c40de71'),
@@ -604,7 +606,7 @@ export const versionScenes = {
     id: 'f41b9c7',
     head: {
       title: 'The first version that composes.',
-      lede: 'Laura published the users subgraph on 12 Nov. There was nothing to compare it with.',
+      lede: 'Nadia published the users subgraph on 12 Nov. There was nothing to compare it with.',
     },
     composed: true,
     graphs: {
@@ -618,7 +620,7 @@ export const versionScenes = {
     facts: [
       { label: 'Status', value: 'Composes', kind: 'status', tone: 'neutral' },
       origin('users@2f60b9d'),
-      { label: 'Author', value: 'Laura' },
+      { label: 'Author', value: 'Nadia' },
       code('Commit', '2e6a0bd'),
       composition,
       { label: 'Published', value: '12 Nov 10:05' },
@@ -669,7 +671,7 @@ export const versionMonolithScene: VersionScene = {
   id: '2c7b914',
   head: {
     title: 'Live. Three safe changes.',
-    lede: 'Laura published the schema yesterday at 16:20. Clients have had this version since.',
+    lede: 'Nadia published the schema yesterday at 16:20. Clients have had this version since.',
   },
   composed: true,
   live: true,
@@ -682,7 +684,7 @@ export const versionMonolithScene: VersionScene = {
   subgraphs: [],
   facts: [
     { label: 'Status', value: 'Live', kind: 'status', tone: 'success' },
-    { label: 'Author', value: 'Laura' },
+    { label: 'Author', value: 'Nadia' },
     code('Commit', '5f02ad9'),
     { label: 'Repository', value: 'acme/storefront' },
     code('Compared with', 'a90e1d6'),
@@ -918,7 +920,127 @@ export const version = {
     lines: (id: string, target: string) => [
       'hive schema:promote \\',
       `  --version ${id}e-5b7d-4c0a-9e21-6d4f0b8a7c35 \\`,
-      `  --to "acme/graphql-hive/${target}"`,
+      `  --to "acme/storefront-api/${target}"`,
     ],
+  },
+};
+
+/** The sentences of a version nectar answers, made from its names and counts. */
+export const versionWords = {
+  statuses: { live: 'Live', composes: 'Composes', didnt: 'Didn’t compose' },
+  when: {
+    at: (day: string, time: string) => `${day.toLowerCase()} at ${time}`,
+    on: (date: string) => `on ${date}`,
+  },
+  subgraph: {
+    removed: 'Removed',
+    added: 'Added',
+    updated: 'Updated',
+    allRemoved: 'all types removed',
+    isNew: 'new subgraph',
+    same: 'no schema changes',
+    changed: 'schema changed',
+    changes: (count: number) => plural(count, 'change'),
+    moved: (before: string, after: string) => `${before} → ${after}`,
+  },
+  titles: {
+    didnt: (serving?: string) =>
+      serving ? `Didn’t compose. ${serving} is still live.` : 'Didn’t compose.',
+    first: (monolith: boolean) => `The first version that ${monolith ? 'is valid' : 'composes'}.`,
+    removed: (names: readonly string[], changes: string) =>
+      `Removed ${names.join(' and ')}. ${changes}.`,
+    none: 'No schema changes.',
+    changed: (changes: string, live: boolean, published: readonly string[]) =>
+      `${live ? 'Live. ' : ''}${changes}${
+        published.length > 0 ? ` from ${published.join(' and ')}` : ''
+      }.`,
+  },
+  ledes: {
+    what: (monolith: boolean, published: readonly string[]) =>
+      monolith ? 'schema' : `${published.join(' and ') || 'a'} subgraph`,
+    removed: (author: string, names: readonly string[], when: string) =>
+      `${author} removed the ${names.join(' and ')} subgraph ${when}.`,
+    promoted: (author: string, target: string, id: string, when: string) =>
+      `${author} promoted ${target}’s ${id} ${when}.`,
+    published: (author: string, what: string, when: string) =>
+      `${author} published the ${what} ${when}.`,
+    notServed: 'It isn’t served, and publishing a fix makes a new version.',
+    nothingBefore: 'There was nothing to compare it with.',
+    since: (monolith: boolean) =>
+      `${monolith ? 'Clients' : 'Gateways'} have had this version since.`,
+    same: (compared: string) => `What clients see is the same as in ${compared}.`,
+  },
+  stats: {
+    breaking: 'Breaking changes',
+    dangerous: 'Dangerous changes',
+    safe: 'Safe changes',
+    subgraphs: 'Subgraphs',
+    none: 'none',
+    kinds: (count: number) => plural(count, 'kind'),
+    removed: (count: number) => `${count} removed`,
+    updated: (count: number) => `${count} updated`,
+    changes: (count: number) => plural(count, 'change'),
+  },
+  noUsage: 'no usage',
+  graphs: {
+    defaultGraph: 'Default graph',
+    noChanges: 'No changes',
+    changed: 'Changed',
+    errors: (count: number) => plural(count, 'error'),
+    changes: (count: number) => plural(count, 'change'),
+  },
+  facts: {
+    status: 'Status',
+    origin: 'Origin',
+    originOf: (subgraph: string, commit?: string) => (commit ? `${subgraph}@${commit}` : subgraph),
+    author: 'Author',
+    commit: 'Commit',
+    compared: 'Compared with',
+    removed: 'Removed',
+    published: 'Published',
+  },
+  firstMessage: (monolith: boolean) =>
+    `Changes show from the next version on. ${
+      monolith ? 'Schema shows' : 'Subgraphs, API schema and Supergraph show'
+    } this one in full.`,
+  unchanged: (count: number) => `${plural(count, 'subgraph')} didn’t change.`,
+};
+
+/** The words of the versions nectar lists, made from their names and counts. */
+export const historyWords = {
+  changes: {
+    breaking: (count: number, used: number) =>
+      `${plural(count, 'breaking change')}${
+        used === 0 ? ' with no usage' : used < count ? `, ${used} in use` : ''
+      }`,
+    dangerous: (count: number) => plural(count, 'dangerous change'),
+    safe: (count: number) => plural(count, 'safe change'),
+    none: 'No schema changes',
+    errors: (count: number) => plural(count, 'error'),
+    first: (monolith: boolean) => `First ${monolith ? 'valid version' : 'version that composes'}`,
+  },
+  statuses: {
+    live: 'Live',
+    composes: 'Composes',
+    valid: 'Valid',
+    notComposed: 'Didn’t compose',
+    notValid: 'Not valid',
+    contractFailed: 'Contract failed',
+  },
+  origins: {
+    promoted: 'Promoted from',
+    published: 'Published',
+    removed: 'Removed',
+    from: (target: string, id: string) => `${target}@${id}`,
+  },
+  stats: {
+    version: 'Version',
+    since: 'Since',
+    publishedBy: (author: string) => `published by ${author}`,
+    subgraphs: 'Subgraphs',
+    updated: (count: number) => `${count} updated`,
+    contracts: 'Contracts',
+    onTarget: 'on this target',
+    none: 'none',
   },
 };

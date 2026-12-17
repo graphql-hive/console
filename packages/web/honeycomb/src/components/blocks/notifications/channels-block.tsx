@@ -15,7 +15,7 @@ export type ChannelRow = {
   type: string;
   /** An endpoint's host or a Slack channel. Never a full URL, which can be a secret. */
   sendsTo: string;
-  /** "All projects", "graphql-hive", "graphql-hive, 1 more". */
+  /** "All projects", "storefront-api", "storefront-api, 1 more". */
   projects: string;
   /** "27 hr ago", "Never". */
   lastDelivered: string;

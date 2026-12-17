@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { OperationsList } from '../components/bricks/operations-list/operations-list';
 import { DocumentPane } from '../components/panes/document-pane/document-pane';
-import { graphiqlTestSchema } from '../shared';
 import { createApiaryStore, LOCAL_ENDPOINT, type ApiaryOnChange } from '../store';
+import { demoSchema } from '../testing/demo';
 import { ApiaryProvider } from './apiary-provider';
 
 export const nav: NavPath = 'Provider';
 
-const connection = { endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema };
-const query = 'query First {\n  isTest\n}\n\nquery Second {\n  test {\n    id\n  }\n}\n';
+const connection = { endpoint: LOCAL_ENDPOINT, schema: demoSchema };
+const query =
+  'query Me {\n  me {\n    displayName\n  }\n}\n\nquery Products {\n  products {\n    upc\n    name\n  }\n}\n';
 const row = { display: 'flex', gap: 24, width: 960, height: 420, padding: 24 } as const;
 const cell = { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' } as const;
 

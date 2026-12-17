@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { Button, Link } from '@graphql-hive/honeycomb-primitives';
-import { graphiqlTestSchema } from '../../../shared';
 import { ApiaryProvider } from '../../../state';
 import type { ExecutionResult, TransportFactory } from '../../../store';
+import { demoSchema, demoSubscription } from '../../../testing/demo';
 import { RunResult } from './run-result';
 import { Runner } from './runner';
 
@@ -34,8 +34,10 @@ const answering =
       if (outcome === 'no response') throw new TypeError('Failed to fetch');
       options?.onExchange?.(exchange);
       if (outcome === 'events') {
-        for (const id of [7, 8, 9]) {
-          yield { data: { memberAdded: { id: `usr_0${id}`, fullName: 'User' } } };
+        for (const [minute, status] of ['PAID', 'SHIPPED', 'DELIVERED'].entries()) {
+          yield {
+            data: { orderUpdated: { status, updatedAt: `2026-11-17T09:3${minute}:00Z` } },
+          };
           await wait(1200, options?.signal);
         }
         await wait(60_000, options?.signal);
@@ -43,7 +45,7 @@ const answering =
       }
       yield outcome === 'errors'
         ? { data: { me: null }, errors: [{ message: 'Not signed in', path: ['me'] }] }
-        : { data: { me: { id: 'usr_01', fullName: 'User' } } };
+        : { data: { me: { id: 'usr_01', displayName: 'Sam Rivera' } } };
     },
   });
 
@@ -62,7 +64,7 @@ const Framed = ({
 }) => (
   <div style={{ width }}>
     <ApiaryProvider
-      connection={{ endpoint, schema: graphiqlTestSchema }}
+      connection={{ endpoint, schema: demoSchema }}
       defaults={{ query, variables }}
       setup={{ transport: answering(outcome) }}
     >
@@ -77,7 +79,7 @@ const openInLab = (
   </Button>
 );
 
-const tryField = 'query TryUserFullName {\n  me {\n    id\n    fullName\n  }\n}';
+const tryField = 'query TryUserDisplayName {\n  me {\n    id\n    displayName\n  }\n}';
 
 // Run sends the operation as it stands in the editor, with the variables under it.
 export const Query = createPreview(() => (
@@ -98,9 +100,11 @@ export const NoResponse = createPreview({
 export const Mutation = createPreview(() => (
   <Framed
     query={
-      'mutation UpdateProfile($input: ProfileInput!) {\n  updateProfile(input: $input) {\n    id\n  }\n}'
+      'mutation WriteReview($upc: ID!, $rating: Int!, $body: String!) {\n  writeReview(upc: $upc, rating: $rating, body: $body) {\n    id\n  }\n}'
     }
-    variables={'{\n  "input": {}\n}'}
+    variables={
+      '{\n  "upc": "top-1",\n  "rating": 5,\n  "body": "Sturdy and easy to put together."\n}'
+    }
   >
     <Runner end={openInLab} />
   </Framed>
@@ -108,15 +112,12 @@ export const Mutation = createPreview(() => (
 
 // Run becomes Stop while it listens, and the events come in under it.
 export const Subscription = createPreview(() => (
-  <Framed
-    query={'subscription MemberAdded {\n  memberAdded {\n    id\n    fullName\n  }\n}'}
-    outcome="events"
-  >
+  <Framed query={demoSubscription.query} variables={demoSubscription.variables} outcome="events">
     <Runner end={openInLab} />
   </Framed>
 ));
 
-const oneClick = 'query MemberList {\n  me {\n    id\n    fullName\n  }\n}';
+const oneClick = 'query Me {\n  me {\n    id\n    displayName\n  }\n}';
 const lab = (
   <Link kind="internal" href="#lab">
     Open in Lab

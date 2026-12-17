@@ -17,7 +17,7 @@ export type OrganizationRequestProps =
       state: 'ask';
       title: ReactNode;
       description: ReactNode;
-      /** The answer couldn't be recorded: "Couldn't join the-guild. Try again in a moment." */
+      /** The answer couldn't be recorded: "Couldn't join acme. Try again in a moment." */
       error?: ReactNode;
       organization: {
         name: string;

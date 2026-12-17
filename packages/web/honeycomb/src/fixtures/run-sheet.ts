@@ -2,7 +2,7 @@ import type { ExecutionResult, TransportFactory } from '@graphql-hive/apiary/sta
 import type { RunApiary } from '../components/patterns/run-sheet/run-apiary';
 import { operationBodies } from './insights';
 
-const endpoint = 'https://api.the-guild.dev/graphql';
+const endpoint = 'https://api.acme.example/graphql';
 
 /** Figma's four kinds of RunSheet: what each opens with. */
 export const runSheets = {
@@ -30,7 +30,7 @@ export const runSheets = {
     title: 'Run MemberAdded',
     description: 'Subscriptions stay open and stream events until you stop them. Nothing is saved.',
     query: operationBodies.subscription,
-    variables: '{\n  "organizationSlug": "the-guild"\n}',
+    variables: '{\n  "organizationSlug": "acme"\n}',
   },
 } satisfies Record<
   string,

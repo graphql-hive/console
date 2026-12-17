@@ -3,6 +3,7 @@ import type {
   ActivityFilter,
   ActivityGroup,
 } from '../components/navigation/activity-panel/activity-panel';
+import { plural } from './labels';
 import type { PinnedPage } from './pins';
 
 type Logged = ActivityEntry & { kind: 'schema' | 'org'; attention?: boolean };
@@ -146,3 +147,52 @@ function hrefOf(id: string): string | undefined {
     `#/${['acme', to.project, to.target, to.location.page ?? to.location.section].filter(Boolean).join('/')}`
   );
 }
+
+/** What nectar's attention items and log entries say, made from their names and counts. */
+export const activityWords = {
+  attention: {
+    alertFiring: (alert: string) => `${alert} alert is firing`,
+    alertFiringShort: (alert: string) => `Alert firing · ${alert}`,
+    checkFailing: 'Schema check failing',
+    notComposing: (subgraph: string) =>
+      subgraph ? `${subgraph} subgraph doesn’t compose` : 'Schema doesn’t compose',
+    notComposingShort: 'Schema doesn’t compose',
+    channelFailing: (channel: string) => `${channel} isn’t receiving alerts`,
+    channelFailingShort: (channel: string) => `Channel failing · ${channel}`,
+    limitReached: 'Monthly operations limit reached',
+    limitNear: 'Close to the monthly operations limit',
+    tokenExpiring: (token: string, date: string) => `${token} token expires ${date}`,
+    tokenExpiringShort: (token: string) => `${token} token`,
+    awaitingConfirmation: (count: number) => `${plural(count, 'member')} waiting to be confirmed`,
+    since: (moment: string) => `since ${moment}`,
+    expires: (date: string) => `expires ${date}`,
+  },
+  entries: {
+    published: (subgraph: string, target: string, count: number) =>
+      count > 1
+        ? `${count} versions published to ${target}`
+        : `${subgraph ? `${subgraph} subgraph` : 'Schema'} published to ${target}`,
+    didntCompose: (subgraph: string, target: string) =>
+      `${subgraph ? `${subgraph} subgraph` : 'Schema'} didn’t compose on ${target}`,
+    checkFailed: (breaking: number) =>
+      breaking > 0
+        ? `Schema check found ${plural(breaking, 'breaking change')}`
+        : 'Schema check failed',
+    checkApproved: 'Failed schema check approved',
+    proposalOpened: (title: string) => `Proposal opened: ${title}`,
+    proposalApproved: (title: string) => `Proposal approved: ${title}`,
+    proposalImplemented: (title: string) => `Proposal implemented: ${title}`,
+    proposalClosed: (title: string) => `Proposal closed: ${title}`,
+    alertFired: (alert: string) => `${alert} alert fired`,
+    alertRecovered: (alert: string) => `${alert} alert recovered`,
+    invited: (who: string) => `${who} was invited`,
+    joined: (who: string, organization: string) => `${who} joined ${organization}`,
+    removed: (who: string) => `${who} was removed`,
+    projectCreated: (project: string) => `Project ${project} created`,
+    projectDeleted: (project: string) => `Project ${project} deleted`,
+    targetCreated: (target: string) => `Target ${target} created`,
+    targetDeleted: (target: string) => `Target ${target} deleted`,
+    planChanged: (plan: string) => `Plan changed to ${plan}`,
+  },
+  failing: 'Failing',
+};

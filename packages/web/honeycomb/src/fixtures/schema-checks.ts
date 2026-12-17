@@ -13,6 +13,7 @@ import type {
 import type { TableStatus } from '../components/data/table/table';
 import type { FilterOption } from '../components/filters/filter-panel/filter-panel';
 import type { CheckGraph } from '../components/navigation/check-graph-menu/check-graph-menu';
+import { capital, numberWord, plural } from './labels';
 
 const failed = { tone: 'danger', label: 'Failed' } as const;
 const approved = { tone: 'info', label: 'Approved' } as const;
@@ -43,14 +44,14 @@ const row = (
   changed: found !== 'No changes',
 });
 
-/** The latest checks on `graphql-hive / production`, newest first. */
+/** The latest checks on `storefront-api / production`, newest first. */
 export const checkRows: Row[] = [
   row(
     'e7b40d2',
     failed,
     '2 unapproved breaking changes, 6 safe',
     'users',
-    'Laura',
+    'Nadia',
     'acme/api#412',
     '4 min ago',
   ),
@@ -72,7 +73,7 @@ export const checkRows: Row[] = [
     'acme/api#408',
     '42 min ago',
   ),
-  row('90fe12a', passed, '5 safe changes', 'users', 'Laura', 'acme/api#412', '1 hr ago'),
+  row('90fe12a', passed, '5 safe changes', 'users', 'Nadia', 'acme/api#412', '1 hr ago'),
   row('77c0b3d', passed, 'No changes', 'orders', 'renovate', 'acme/api#407', '1 hr ago'),
   row(
     'c52d8e0',
@@ -114,12 +115,12 @@ export const checkRows: Row[] = [
     'release/2026-11',
     'Yesterday',
   ),
-  row('0c9b742', passed, '4 safe changes', 'reviews', 'Laura', 'acme/api#398', 'Yesterday'),
-  row('e1d56a3', passed, '1 safe change', 'users', 'Laura', 'acme/api#396', 'Yesterday'),
+  row('0c9b742', passed, '4 safe changes', 'reviews', 'Nadia', 'acme/api#398', 'Yesterday'),
+  row('e1d56a3', passed, '1 safe change', 'users', 'Nadia', 'acme/api#396', 'Yesterday'),
   row(
     '92a7f0e',
     approved,
-    '3 breaking changes, approved by Laura',
+    '3 breaking changes, approved by Nadia',
     'orders',
     'Tomas',
     'acme/api#394',
@@ -136,7 +137,7 @@ export const checkOlderRows: Row[] = [
   row('5a0c3b9', passed, '3 safe changes', 'orders', 'Tomas', 'acme/api#386', '3 days ago'),
   row('c7e24d1', failed, '1 policy error', 'reviews', 'Kim', 'acme/api#385', '3 days ago'),
   row('19f8a60', passed, 'No changes', 'payments', 'renovate', 'acme/api#383', '3 days ago'),
-  row('8d35e7c', passed, '6 safe changes', 'users', 'Laura', 'acme/api#381', '4 days ago'),
+  row('8d35e7c', passed, '6 safe changes', 'users', 'Nadia', 'acme/api#381', '4 days ago'),
   row('f2b90a4', passed, '2 safe changes', 'inventory', 'Alex', 'acme/api#380', '4 days ago'),
 ];
 
@@ -217,8 +218,8 @@ export const checks = {
         : `hive schema:check --target "${place}" <path/schema.graphql>`,
     command: {
       federation:
-        'hive schema:check --service <service-name> --url <url> --target "acme/graphql-hive/production" <path/schema.graphql>',
-      monolith: 'hive schema:check --target "acme/graphql-hive/production" <path/schema.graphql>',
+        'hive schema:check --service <service-name> --url <url> --target "acme/storefront-api/production" <path/schema.graphql>',
+      monolith: 'hive schema:check --target "acme/storefront-api/production" <path/schema.graphql>',
     },
   },
 };
@@ -419,7 +420,7 @@ export const checkScenes = {
     id: 'e7b40d2',
     head: {
       title: 'Failed. Two breaking changes would reach live clients.',
-      lede: 'Laura checked the users subgraph 4 min ago against version 8f3a2c1. Six other changes are safe.',
+      lede: 'Nadia checked the users subgraph 4 min ago against version 8f3a2c1. Six other changes are safe.',
     },
     outcome: 'failed',
     subgraph: 'users',
@@ -465,7 +466,7 @@ export const checkScenes = {
     facts: facts(
       result('Failed', 'danger'),
       'users',
-      'Laura',
+      'Nadia',
       'acme/api#412',
       'e7b40d2',
       'Today 14:02',
@@ -525,7 +526,7 @@ export const checkScenes = {
     id: '90fe12a',
     head: {
       title: 'Passed. All five changes are safe.',
-      lede: 'Laura checked the users subgraph 1 hr ago against version 8f3a2c1.',
+      lede: 'Nadia checked the users subgraph 1 hr ago against version 8f3a2c1.',
     },
     outcome: 'passed',
     subgraph: 'users',
@@ -551,7 +552,7 @@ export const checkScenes = {
     facts: facts(
       result('Passed', 'success'),
       'users',
-      'Laura',
+      'Nadia',
       'acme/api#412',
       '90fe12a',
       'Today 13:06',
@@ -691,7 +692,7 @@ export const checkMonolithScene: CheckScene = {
   ...checkScenes.failed,
   head: {
     title: checkScenes.failed.head.title,
-    lede: 'Laura checked the schema 4 min ago against version 8f3a2c1. Six other changes are safe.',
+    lede: 'Nadia checked the schema 4 min ago against version 8f3a2c1. Six other changes are safe.',
   },
   graphs: { defaultGraph: checkScenes.failed.graphs.defaultGraph, contracts: [] },
   stats: checkScenes.failed.stats.slice(0, 3),
@@ -919,5 +920,190 @@ export const check = {
   notFound: {
     title: 'This check can’t be found.',
     lede: 'The link may be for another target, or the check may be older than your plan keeps.',
+  },
+};
+
+/** The words every list of schema changes shares. */
+export const changeWords = {
+  levels: { BREAKING: 'Breaking', DANGEROUS: 'Dangerous', SAFE: 'Safe' },
+  someone: 'Someone',
+  schema: 'schema',
+};
+
+const breakingWords = (count: number) =>
+  `${numberWord(count)} breaking ${count === 1 ? 'change' : 'changes'}`;
+
+/** The sentences of a check nectar answers, made from its names and counts. */
+export const checkWords = {
+  results: { failed: 'Failed', approved: 'Approved', passed: 'Passed' },
+  breakingWords,
+  usage: {
+    approvedBy: (name: string) => `approved by ${name}`,
+    none: 'no usage',
+    requests: (compact: string) => `${compact} requests`,
+    unused: (days: number) =>
+      `No operation used this in the last ${days} days, so the change breaks nothing that is live.`,
+    used: (operations: number, clients: number, days: number) =>
+      `${capital(numberWord(operations))} ${
+        operations === 1 ? 'operation' : 'operations'
+      } from ${plural(clients, 'client')} used this in the last ${days} days. ${
+        operations === 1 ? 'It' : 'They'
+      } will fail once the change is live.`,
+    deployment: (name: string, version: string) => `${name} ${version}`,
+    operations: (count: number) => plural(count, 'operation'),
+    window: (days: number) => `usage from the last ${days} days`,
+  },
+  reasons: {
+    errors: (count: number) => plural(count, 'composition error'),
+    unapproved: (count: number) => plural(count, 'unapproved breaking change'),
+    approved: (count: number) => plural(count, 'approved breaking change'),
+    none: 'No changes',
+    safe: (count: number) => plural(count, 'safe change'),
+  },
+  line: (line: number) => `line ${line}`,
+  titles: {
+    didnt: (monolith: boolean) =>
+      `Failed. The ${monolith ? 'schema' : 'supergraph'} doesn’t compose.`,
+    breaking: (unapproved: number) =>
+      `Failed. ${capital(breakingWords(unapproved))} would reach live clients.`,
+    policy: (errors: number) => `Failed. ${capital(plural(errors, 'policy error'))} to fix.`,
+    approved: (approver: string | undefined, accepted: number) =>
+      `Approved. ${approver} accepted ${breakingWords(accepted)}.`,
+    passed: (total: number) =>
+      total === 0
+        ? 'Passed. Nothing changed.'
+        : total === 1
+          ? 'Passed. The one change is safe.'
+          : `Passed. ${total === 2 ? 'Both' : `All ${numberWord(total)}`} changes are safe.`,
+  },
+  ledes: {
+    checked: (
+      author: string,
+      monolith: boolean,
+      subgraph: string,
+      ago: string,
+      compared?: string,
+    ) =>
+      `${author} checked the ${monolith ? 'schema' : `${subgraph} subgraph`} ${ago}${
+        compared ? ` against version ${compared}` : ''
+      }.`,
+    cantCompare: 'Changes can’t be compared until it composes.',
+    others: (count: number) =>
+      `${capital(numberWord(count))} other ${count === 1 ? 'change is' : 'changes are'} safe.`,
+  },
+  stats: {
+    breaking: 'Breaking changes',
+    safe: 'Safe changes',
+    policy: 'Policy',
+    contracts: 'Contracts',
+    none: 'none',
+    approved: (count: number) => `${count} approved`,
+    unapproved: (count: number) => `${count} unapproved`,
+    by: (approver: string) => `by ${approver}`,
+    unused: (count: number) => `${count} ${count === 1 ? 'has' : 'have'} no usage`,
+    kinds: (count: number) => plural(count, 'kind'),
+    noMessages: 'no messages',
+    warnings: (count: number) => plural(count, 'warning'),
+    errors: (count: number) => plural(count, 'error'),
+    noErrors: 'no errors',
+    allPassed: 'all passed',
+    failed: (count: number) => `${count} failed`,
+  },
+  groups: {
+    policy: (errors: boolean) => (errors ? 'Policy errors and warnings' : 'Policy warnings'),
+  },
+  fileStatuses: { approved: 'Approved', unused: 'No usage', breaking: 'Breaking' },
+  defaultGraph: 'Default graph',
+  facts: {
+    result: 'Result',
+    subgraph: 'Subgraph',
+    author: 'Author',
+    context: 'PR or branch',
+    commit: 'Commit',
+    compared: 'Compared with',
+    checked: 'Checked',
+  },
+  approve: {
+    title: (unapproved: number) => `Approve ${breakingWords(unapproved)}?`,
+    description: (unapproved: number, context?: string | null) =>
+      `This check will pass.${
+        context
+          ? ` Later checks on ${context} will also pass with ${
+              unapproved === 1 ? 'this change' : 'these changes'
+            }.`
+          : ''
+      }`,
+    done: 'Check approved',
+    approved: (unapproved: number) => `Approved. You accepted ${breakingWords(unapproved)}.`,
+  },
+  approval: {
+    comment: (comment: string) => `“${comment}”`,
+    by: (approver: string, context?: string | null) =>
+      context ? `${approver}, for this check and later checks on ${context}` : approver,
+  },
+  matches: (target: string) => `This schema matches the one in ${target}.`,
+  contractBreaking: (count: number) => plural(count, 'breaking change'),
+  rules: {
+    usage: (seenIn: string, days: number) =>
+      `Requests to ${seenIn} in the ${days} days before the check. A breaking change is safe when nothing used what it changes.`,
+    off: 'The usage rule is off, so every breaking change fails the check.',
+  },
+};
+
+/** The words of the checks nectar lists and of the rules they are judged by. */
+export const checksWords = {
+  results: checkWords.results,
+  found: {
+    didnt: (errors: number) => `Composition failed, ${plural(errors, 'error')}`,
+    approved: (breaking: number, approver?: string) =>
+      `${plural(breaking, 'breaking change')}, approved${approver ? ` by ${approver}` : ''}`,
+    policy: (count: number) => plural(count, 'policy error'),
+    unapproved: (count: number) => plural(count, 'unapproved breaking change'),
+    none: 'No changes',
+  },
+  head: (checks: number, failed: number, awaiting: number) => {
+    const said =
+      failed === 0
+        ? `The last ${plural(checks, 'check')} passed.`
+        : `${failed} of the last ${plural(checks, 'check')} failed.`;
+    return awaiting === 0
+      ? said
+      : `${said} ${capital(numberWord(awaiting))} ${awaiting === 1 ? 'awaits' : 'await'} approval.`;
+  },
+  rules: {
+    breaking: {
+      label: 'Breaking changes',
+      unused: 'Safe when unused',
+      window: (days: number) => `no requests in ${plural(days, 'day')}`,
+      always: 'Always fail',
+      off: 'the usage rule is off',
+    },
+    dangerous: {
+      label: 'Dangerous changes',
+      fail: 'Fail',
+      treated: 'treated as breaking',
+      pass: 'Pass',
+      notTreated: 'not treated as breaking',
+    },
+    selfApproval: {
+      label: 'Self-approval',
+      on: 'On',
+      authors: 'authors can approve',
+      off: 'Off',
+      others: 'someone else approves',
+    },
+    policy: {
+      label: 'Schema policy',
+      rules: (count: number) => plural(count, 'rule'),
+      failing: (count: number) => `${count} fail the check`,
+      none: 'No rules',
+      notLinted: 'nothing is linted',
+    },
+    contracts: {
+      label: 'Contracts',
+      always: 'checked every time',
+      none: 'None',
+      defaultOnly: 'default graph only',
+    },
   },
 };

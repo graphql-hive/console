@@ -24,7 +24,7 @@ function Finder() {
       back={project ? { crumb: project, label: 'Back', onClick: () => setProject('') } : undefined}
       list={{
         title: project ? 'Targets' : 'Projects',
-        rows: (project ? ['production'] : ['graphql-hive', 'docs-site']).map(id => ({
+        rows: (project ? ['production'] : ['storefront-api', 'docs-site']).map(id => ({
           id,
           label: id,
           opens: true,

@@ -8,7 +8,7 @@ export type CreateOrganizationFormProps = {
   /** The slug typed so far. The button is off while it is empty. */
   value: string;
   onValueChange: (value: string) => void;
-  /** What is wrong with the slug, under the field: "An organization already uses the-guild." */
+  /** What is wrong with the slug, under the field: "An organization already uses acme." */
   slugError?: ReactNode;
   /** The request failed for another reason, over the field. */
   error?: ReactNode;

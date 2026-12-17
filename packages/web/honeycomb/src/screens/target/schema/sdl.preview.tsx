@@ -143,7 +143,7 @@ function Content({
   const picked = sdlField(shown.types, selected);
 
   const fieldTray = (page: TypePage, field: TypeField, coordinate: string) => {
-    const { rows: drawn, tryable, ...usage } = sdlUsage(page, field, project);
+    const { rows: drawn, tryable, ...usage } = sdlUsage(page, field, project, frame.rangeWords);
     // Who asked for the field is nectar's answer; the chart keeps the page's shape.
     const rows = drawn && real ? real.operations : drawn;
     return {
@@ -216,7 +216,7 @@ function Content({
           const found = sdlField(shown.types, coordinate);
           return found ? (
             <CoordinateHoverCard
-              {...sdlHoverCard(found.page, found.field, project)}
+              {...sdlHoverCard(found.page, found.field, project, frame.rangeWords)}
               links={[
                 { ...(typeLink?.(found.page.name) ?? stay), children: text.openType },
                 {

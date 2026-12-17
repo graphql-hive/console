@@ -109,9 +109,9 @@ const restOfId = () => `-${hex(4)}-${hex(4)}-${hex(4)}-${hex(12)}`;
 
 // The rows Figma draws.
 const drawn: InstanceOrganizationFixture[] = [
-  ['3f2a9c1e', 'the-guild', 'user@the-guild.dev', 48, 18, 61, 4210, 31_200, 612_000_000],
+  ['3f2a9c1e', 'tidewater', 'sam@example.com', 48, 18, 61, 4210, 31_200, 612_000_000],
   ['9b7d04a2', 'acme', 'ada@example.com', 212, 37, 104, 6902, 44_000, 401_000_000],
-  ['c41e88f0', 'hive-labs', 'lin@example.com', 9, 4, 11, 388, 2140, 96_400_000],
+  ['c41e88f0', 'northwind', 'lin@example.com', 9, 4, 11, 388, 2140, 96_400_000],
   ['7a05d3bc', 'acme-labs', 'sam@example.com', 3, 1, 2, 27, 0, 1_800_000],
   ['e6f19c57', 'bea-waggle', 'kit@example.com', 1, 1, 1, 4, 0, 0],
 ].map(([start, name, owner, ...counts]) => {

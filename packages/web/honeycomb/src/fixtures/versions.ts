@@ -5,7 +5,7 @@ export const versionRows: VersionEntry[] = [
   {
     version: '8f3a2c1',
     summary: '+3 fields on User, 1 description changed',
-    meta: 'Today 14:02 · users subgraph · Laura',
+    meta: 'Today 14:02 · users subgraph · Nadia',
     status: { tone: 'success', label: 'Safe' },
     live: 'Live',
     href: '#/acme/storefront-api/production/history/8f3a2c1',

@@ -7,7 +7,7 @@ export type AccessProject = {
 
 export const accessProjects: readonly AccessProject[] = [
   {
-    name: 'graphql-hive',
+    name: 'storefront-api',
     parts: 'subgraphs',
     targets: [
       { name: 'production', parts: ['users', 'products', 'reviews', 'inventory'] },
@@ -16,7 +16,7 @@ export const accessProjects: readonly AccessProject[] = [
     ],
   },
   {
-    name: 'storefront-api',
+    name: 'search',
     parts: 'services',
     targets: [
       { name: 'production', parts: ['accounts', 'billing', 'search'] },

@@ -176,7 +176,7 @@ export const alertFormText = {
     title: 'Who hears about it',
     note: 'With none ticked, the alert only shows in Hive.',
     empty:
-      'graphql-hive has no notification channels to use yet. You can create the alert now and add one later. Until then it only shows in Hive.',
+      'storefront-api has no notification channels to use yet. You can create the alert now and add one later. Until then it only shows in Hive.',
     link: 'Notification channels',
   },
   naming: { title: 'Name and severity', name: 'Name', severity: 'Severity' },
@@ -374,7 +374,7 @@ export const alertFormMessage = (
         : ` — Threshold: ${direction} ${number}${unit}`,
     },
     targetSlug: 'production',
-    projectSlug: 'graphql-hive',
+    projectSlug: 'storefront-api',
     labels: { ...text.message.labels, summary: `Metric alert triggered: "${name}"` },
   };
 };
@@ -408,9 +408,9 @@ export const alertFormPayload = (values: AlertFormValues): string[] => {
         direction: falls ? 'BELOW' : 'ABOVE',
       },
       target: { slug: 'production' },
-      project: { slug: 'graphql-hive' },
+      project: { slug: 'storefront-api' },
       organization: { slug: 'acme' },
-      url: 'https://console.example.com/acme/graphql-hive/production/alerts',
+      url: 'https://console.example.com/acme/storefront-api/production/alerts',
     },
     null,
     2,

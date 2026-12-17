@@ -3,7 +3,7 @@ import { type IconName, type ToastOptions } from '@graphql-hive/honeycomb-primit
 
 // The wording on these pages is today's, kept as Figma draws it.
 
-export const entryAccount = { email: 'user@the-guild.dev', organization: 'the-guild' };
+export const entryAccount = { email: 'sam@example.com', organization: 'acme' };
 
 const noop = () => {};
 
@@ -119,7 +119,7 @@ type Notice = {
 export const providerSignIn: Record<string, Notice> = {
   starting: {
     title: 'Starting OIDC Login Flow',
-    description: 'You are being redirected to the identity provider for the-guild.',
+    description: 'You are being redirected to the identity provider for acme.',
   },
   'starting without slug': {
     title: 'Starting OIDC Login Flow',
@@ -268,27 +268,27 @@ export const entryToasts = {
   createOrganization: {
     created: {
       tone: 'success',
-      title: 'the-guild created',
+      title: 'acme created',
       description: 'You’re its owner, with the Admin role.',
     },
   },
   joinOrganization: {
     joined: {
       tone: 'success',
-      title: 'You joined the-guild',
+      title: 'You joined acme',
       description: 'Your role is Viewer.',
     },
   },
   ownershipTransfer: {
     accepted: {
       tone: 'success',
-      title: 'You now own the-guild',
+      title: 'You now own acme',
       description: 'Owner User is still a member.',
     },
     declined: {
       tone: 'neutral',
       title: 'Transfer declined',
-      description: 'Owner User still owns the-guild.',
+      description: 'Owner User still owns acme.',
     },
   },
 } satisfies Record<string, Record<string, ToastOptions>>;
@@ -320,7 +320,12 @@ export const createOrganization = {
     },
     cancel: 'Cancel',
   },
-  slugTaken: 'An organization already uses the-guild. Try another slug.',
+  slugTaken: 'An organization already uses acme. Try another slug.',
+  created: (slug: string): ToastOptions => ({
+    tone: 'success',
+    title: `${slug} created`,
+    description: 'You’re its owner, with the Admin role.',
+  }),
   failed: 'Couldn’t create the organization. Try again in a moment.',
 };
 
@@ -328,19 +333,19 @@ type Message = { title: string; text: string; action: string; secondaryAction?: 
 
 export const joinOrganization = {
   ask: {
-    title: 'Join the-guild',
+    title: 'Join acme',
     description:
-      'You’ve been invited to the-guild. Accepting adds this account to the organization with the role below.',
+      'You’ve been invited to acme. Accepting adds this account to the organization with the role below.',
     organization: {
-      name: 'the-guild',
-      initials: 'TG',
-      detail: 'Role: Viewer · Invitation for user@the-guild.dev',
+      name: 'acme',
+      initials: 'AC',
+      detail: 'Role: Viewer · Invitation for sam@example.com',
     },
     decline: 'Not now',
     accept: 'Accept invitation',
     busy: 'Joining…',
     note: 'Not now keeps the invitation. It works until 11 Dec 2026.',
-    failed: 'Couldn’t join the-guild. Try again in a moment.',
+    failed: 'Couldn’t join acme. Try again in a moment.',
   },
   messages: {
     'signed-out': {
@@ -351,7 +356,7 @@ export const joinOrganization = {
     },
     expired: {
       title: 'This invitation has expired',
-      text: 'Invitations to the-guild work for 7 days and this one ended on 27 Nov 2026. Ask an admin of the-guild to send a new one.',
+      text: 'Invitations to acme work for 7 days and this one ended on 27 Nov 2026. Ask an admin of acme to send a new one.',
       action: 'Back to Hive',
     },
     'not-found': {
@@ -361,24 +366,24 @@ export const joinOrganization = {
     },
     'wrong-account': {
       title: 'This invitation is for another account',
-      text: 'You’re signed in as user@the-guild.dev and this invitation was sent to a different email address. Sign out, then sign in with the address that received it.',
+      text: 'You’re signed in as sam@example.com and this invitation was sent to a different email address. Sign out, then sign in with the address that received it.',
       action: 'Sign out',
       secondaryAction: 'Back to Hive',
     },
     'already-member': {
-      title: 'You’re already in the-guild',
-      text: 'This account is a member of the-guild, so there’s nothing to accept.',
-      action: 'Go to the-guild',
+      title: 'You’re already in acme',
+      text: 'This account is a member of acme, so there’s nothing to accept.',
+      action: 'Go to acme',
     },
     'sso-required': {
-      title: 'the-guild requires single sign-on',
-      text: 'Members of the-guild sign in through its identity provider. Sign in with SSO and the invitation will be waiting for you.',
+      title: 'acme requires single sign-on',
+      text: 'Members of acme sign in through its identity provider. Sign in with SSO and the invitation will be waiting for you.',
       action: 'Sign in with SSO',
       secondaryAction: 'Back to Hive',
     },
     provisioned: {
       title: 'This account can’t join other organizations',
-      text: 'user@the-guild.dev is managed by an organization’s identity provider, so it belongs to that organization only. Use a personal account to accept this invitation.',
+      text: 'sam@example.com is managed by an organization’s identity provider, so it belongs to that organization only. Use a personal account to accept this invitation.',
       action: 'Sign out',
       secondaryAction: 'Back to Hive',
     },
@@ -392,13 +397,13 @@ export const joinOrganization = {
 
 export const ownershipTransfer = {
   ask: {
-    title: 'Take ownership of the-guild?',
+    title: 'Take ownership of acme?',
     description:
-      'Owner User wants to make you the owner of the-guild. Your role becomes Admin, and only the owner can transfer or delete the organization. Owner User stays a member with their current role.',
+      'Owner User wants to make you the owner of acme. Your role becomes Admin, and only the owner can transfer or delete the organization. Owner User stays a member with their current role.',
     organization: {
-      name: 'the-guild',
-      initials: 'TG',
-      detail: 'Owner now: Owner User · Sent to user@the-guild.dev',
+      name: 'acme',
+      initials: 'AC',
+      detail: 'Owner now: Owner User · Sent to sam@example.com',
     },
     decline: 'Decline',
     accept: 'Accept ownership',
@@ -409,12 +414,12 @@ export const ownershipTransfer = {
   messages: {
     'not-found': {
       title: 'This transfer request is no longer open',
-      text: 'Requests work for 24 hours, and end when they’re answered or when the owner sends a newer one. Nothing has changed in the-guild. Ask its owner to send a new request from the organization’s settings.',
-      action: 'Go to the-guild',
+      text: 'Requests work for 24 hours, and end when they’re answered or when the owner sends a newer one. Nothing has changed in acme. Ask its owner to send a new request from the organization’s settings.',
+      action: 'Go to acme',
     },
     'wrong-account': {
       title: 'This request is for another account',
-      text: 'You’re signed in as user@the-guild.dev, which isn’t a member of this organization. Ownership requests go to one member. Sign out, then sign in with the account that received the email.',
+      text: 'You’re signed in as sam@example.com, which isn’t a member of this organization. Ownership requests go to one member. Sign out, then sign in with the account that received the email.',
       action: 'Sign out',
       secondaryAction: 'Back to Hive',
     },

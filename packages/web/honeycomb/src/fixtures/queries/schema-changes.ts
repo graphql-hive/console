@@ -1,10 +1,13 @@
 import type { FileChange } from '../../components/blocks/history/file-changes';
 import type { SchemaChange } from '../../components/data/schema-changes/schema-changes';
+import { changeWords } from '../schema-checks';
+
+export { capital, numberWord } from '../labels';
 
 /** "User.reviews(first:)": a change's path as a schema coordinate. */
 export const coordinateOf = (path: readonly string[] | null | undefined) =>
   !path || path.length === 0
-    ? 'schema'
+    ? changeWords.schema
     : path.length < 3
       ? path.join('.')
       : `${path[0]}.${path[1]}(${path[2]}:)`;
@@ -24,15 +27,9 @@ export function kindWords(kind: string, count = 1): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-const numbers = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
-
-/** "two" for 2, and the digits from ten on. */
-export const numberWord = (count: number) => numbers[count] ?? String(count);
-
-export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
 /** "Nadia" for "Nadia Okafor": how the pages name a person in a sentence. */
-export const firstName = (name: string | null | undefined) => name?.split(' ')[0] ?? 'Someone';
+export const firstName = (name: string | null | undefined) =>
+  name?.split(' ')[0] ?? changeWords.someone;
 
 type Change = { kind: string; path?: readonly string[] | null; severityLevel?: string };
 
@@ -51,9 +48,9 @@ export function byKind(changes: readonly Change[]): SchemaChange[] {
 }
 
 const statuses = {
-  BREAKING: { tone: 'danger', label: 'Breaking' },
-  DANGEROUS: { tone: 'warning', label: 'Dangerous' },
-  SAFE: { tone: 'success', label: 'Safe' },
+  BREAKING: { tone: 'danger', label: changeWords.levels.BREAKING },
+  DANGEROUS: { tone: 'warning', label: changeWords.levels.DANGEROUS },
+  SAFE: { tone: 'success', label: changeWords.levels.SAFE },
 } as const;
 
 /** One row per changed coordinate, for the list beside a schema diff. */

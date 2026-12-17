@@ -418,9 +418,9 @@ export const operationsBlockLabels = tableBlockLabels('Operations', {
 });
 
 export const clientOperationsBlockLabels = tableBlockLabels('Operations', {
-  table: 'Operations hive-app sent',
+  table: 'Operations storefront-web sent',
   description:
-    'Every operation hive-app sent in this range. Open one to see its latency and who else sends it.',
+    'Every operation storefront-web sent in this range. Open one to see its latency and who else sends it.',
 });
 
 export const savedFiltersBlockLabels = tableBlockLabels('Filters', {
@@ -453,12 +453,12 @@ export const notHereText = {
   },
   project: {
     title: 'This project isn’t here.',
-    lede: 'the-guild has no project called checkout, or your role can’t see it. An organization admin can tell you which.',
+    lede: 'acme has no project called checkout, or your role can’t see it. An organization admin can tell you which.',
     actions: ['All projects'],
   },
   target: {
     title: 'This target isn’t here.',
-    lede: 'graphql-hive has no target called canary, or your role can’t see it. An organization admin can tell you which.',
+    lede: 'storefront-api has no target called canary, or your role can’t see it. An organization admin can tell you which.',
     actions: ['Project overview'],
   },
   error: {
@@ -648,7 +648,7 @@ export const slugBlockLabels = {
 
 export const slugBlockValues = {
   organization: 'acme',
-  project: 'graphql-hive',
+  project: 'storefront-api',
   target: 'production',
 };
 
@@ -657,3 +657,12 @@ export const idBlockLabels = {
   copy: 'Copy organization ID',
   copied: 'Copied',
 };
+
+export const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
+
+const numbers = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+
+/** "two" for 2, and the digits from ten on. */
+export const numberWord = (count: number) => numbers[count] ?? String(count);
+
+export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

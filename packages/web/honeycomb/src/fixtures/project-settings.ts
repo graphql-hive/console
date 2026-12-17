@@ -25,7 +25,7 @@ export const githubChecksFor = (project: string, org: string) => ({
   } satisfies GitHubChecksBlockLabels,
 });
 
-export const githubChecks = githubChecksFor('graphql-hive', settingsOrganization);
+export const githubChecks = githubChecksFor('storefront-api', settingsOrganization);
 
 /** The wording of the Project settings page and its dialogs, for a project with so many targets. */
 export const projectSettingsFor = (project: string, org: string, targets = 3) => ({
@@ -63,4 +63,4 @@ export const projectSettingsFor = (project: string, org: string, targets = 3) =>
 });
 
 /** The wording of Figma's Project settings page and its dialogs. */
-export const projectSettings = projectSettingsFor('graphql-hive', settingsOrganization);
+export const projectSettings = projectSettingsFor('storefront-api', settingsOrganization);

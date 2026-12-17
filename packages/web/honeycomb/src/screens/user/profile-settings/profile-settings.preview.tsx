@@ -6,10 +6,7 @@ import {
   PersonalTokensBlock,
   type PersonalTokenOrganization,
 } from '../../../components/blocks/profile/personal-tokens-block';
-import {
-  PreferencesBlock,
-  type Preference,
-} from '../../../components/blocks/profile/preferences-block';
+import { PreferencesBlock } from '../../../components/blocks/profile/preferences-block';
 import { ProfileBlock } from '../../../components/blocks/profile/profile-block';
 import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
@@ -17,15 +14,27 @@ import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { accessTokens } from '../../../fixtures/access-tokens';
 import { toastLabels } from '../../../fixtures/labels';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
   activityPreferences,
   bellPreferences,
-  hiddenItems,
   personalTokenOrganizations,
   personalTokensBlockLabels,
   profileSettings,
   type PersonalTokenFixture,
 } from '../../../fixtures/profile-settings';
+import { DeleteAccessTokenDocument } from '../../../fixtures/queries/access-tokens';
+import {
+  createPersonalToken,
+  preferenceInput,
+  ProfileDocument,
+  saveProfile,
+  ShowHiddenItemDocument,
+  toHiddenItems,
+  toPreferences,
+  toTokenOrganizations,
+  UpdatePreferencesDocument,
+} from '../../../fixtures/queries/profile';
 import {
   TokenCreatedDialog,
   TokenSheet,
@@ -53,13 +62,11 @@ type Values = { state: State; dialog: DialogName; saveFails: boolean };
 
 const text = profileSettings;
 
-function organizationsFor(state: State) {
-  return personalTokenOrganizations[
-    state === 'role lost the permission' || state === 'expired token' || state === 'long names'
-      ? state
-      : 'list'
-  ];
-}
+// The states Figma draws that the person's own tokens don't show.
+const drawnFor = (state: State) =>
+  state === 'role lost the permission' || state === 'expired token' || state === 'long names'
+    ? personalTokenOrganizations[state]
+    : undefined;
 
 type SettingsProps = Values & { onClose?: () => void };
 
@@ -71,22 +78,31 @@ export function ProfileSettings({
 }: SettingsProps): ReactElement {
   const toasts = useToast();
   const loading = state === 'loading';
-  const organizations = organizationsFor(state);
-  const first = organizations[0]?.tokens[0];
+  const asked = useAnswer(ProfileDocument);
+  const drawn = drawnFor(state);
+  const organizations = drawn ?? toTokenOrganizations(asked, nectar.now);
+  const first = organizations.flatMap(organization => organization.tokens)[0];
+  const organizationOf = (token: PersonalTokenFixture | undefined) =>
+    organizations.find(organization => organization.tokens.some(one => one.id === token?.id))
+      ?.name ?? '';
 
   const [retried, setRetried] = useState(false);
   const [tokensRetried, setTokensRetried] = useState(false);
-  const [saved, setSaved] = useState({ fullName: 'User', displayName: 'User' });
-  const [names, setNames] = useState(saved);
+  const saved = {
+    fullName: asked?.me.fullName ?? '',
+    displayName: asked?.me.displayName ?? '',
+  };
+  const [edited, setEdited] = useState<typeof saved>();
+  const names = edited ?? saved;
+  const setNames = (change: (now: typeof saved) => typeof saved) => setEdited(change(names));
   const [checked, setChecked] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [bell, setBell] = useState(bellPreferences);
-  const [activity, setActivity] = useState(activityPreferences);
-  const [shown, setShown] = useState<readonly string[]>([]);
+  const [refusedNames, setRefusedNames] = useState<{ fullName?: string; displayName?: string }>({});
+  const { bell, activity } = toPreferences(asked);
   const [gone, setGone] = useState<readonly string[]>([]);
   const [creating, setCreating] = useState(dialog === 'new token');
-  const [created, setCreated] = useState<string | undefined>(
-    dialog === 'token created' ? 'Local development' : undefined,
+  const [created, setCreated] = useState<{ name: string; key?: string } | undefined>(
+    dialog === 'token created' ? { name: 'Local development' } : undefined,
   );
   const [details, setDetails] = useState<PersonalTokenFixture | undefined>(
     dialog === 'token details' ? first : undefined,
@@ -96,8 +112,8 @@ export function ProfileSettings({
   );
 
   const changed = names.fullName !== saved.fullName || names.displayName !== saved.displayName;
-  const missing = (value: string, message: string) =>
-    checked && !value.trim() ? message : undefined;
+  const missing = (value: string, message: string, refused?: string) =>
+    checked && !value.trim() ? message : refused;
 
   const save = () => {
     setChecked(true);
@@ -111,27 +127,43 @@ export function ProfileSettings({
         toasts.add({ tone: 'danger', title: text.profile.saveFailed });
         return;
       }
-      setSaved(names);
+      const answer = saveProfile({
+        fullName: names.fullName.trim(),
+        displayName: names.displayName.trim(),
+      });
+      setRefusedNames({ fullName: answer.fullName, displayName: answer.displayName });
+      if (answer.refused) {
+        toasts.add({ tone: 'danger', title: answer.refused });
+        return;
+      }
+      setEdited(undefined);
       toasts.add({ tone: 'success', title: text.profile.saved });
     }, 600);
   };
 
-  // A switch takes effect at once, and goes back if the save fails.
-  const toggle =
-    (set: (update: (now: Preference[]) => Preference[]) => void) => (id: string, on: boolean) => {
-      const flip = (to: boolean) =>
-        set(now => now.map(entry => (entry.id === id ? { ...entry, on: to } : entry)));
-      flip(on);
-      if (saveFails) {
-        setTimeout(() => {
-          flip(!on);
-          const title = [...bellPreferences, ...activityPreferences].find(
-            entry => entry.id === id,
-          )?.title;
-          toasts.add({ tone: 'danger', title: text.preferenceFailed(title ?? '') });
-        }, 600);
-      }
-    };
+  // A switch is sent at once. One that isn't saved stays as it was.
+  const toggle = (id: string, on: boolean) => {
+    const refused = saveFails
+      ? true
+      : send(UpdatePreferencesDocument, { input: preferenceInput(asked, id, on) });
+    if (refused) {
+      const title = [...bellPreferences, ...activityPreferences].find(
+        entry => entry.id === id,
+      )?.title;
+      toasts.add({ tone: 'danger', title: text.preferenceFailed(title ?? '') });
+    }
+  };
+
+  // Revokes or deletes: one of the person's own in nectar, a drawn one only on the page.
+  const remove = (token: PersonalTokenFixture, title: string) => {
+    const refused = drawn
+      ? undefined
+      : send(DeleteAccessTokenDocument, { input: { accessToken: { byId: token.id } } });
+    if (drawn) {
+      setGone(now => [...now, token.id]);
+    }
+    toasts.add(refused ? { tone: 'danger', title: refused } : { tone: 'success', title });
+  };
 
   const tokenOrganizations: PersonalTokenOrganization[] = organizations.map(organization => {
     const tokens = organization.tokens.filter(token => !gone.includes(token.id));
@@ -158,10 +190,7 @@ export function ProfileSettings({
                   label: text.tokens.remove,
                   tone: 'danger',
                   // An expired token does nothing, so it goes without a confirmation.
-                  onSelect: () => {
-                    setGone(now => [...now, token.id]);
-                    toasts.add({ tone: 'success', title: accessTokens.deleted(token.title) });
-                  },
+                  onSelect: () => remove(token, accessTokens.deleted(token.title)),
                 }
               : { label: text.tokens.revoke, tone: 'danger', onSelect: () => setRevoking(token) },
           ],
@@ -170,18 +199,20 @@ export function ProfileSettings({
     };
   });
 
-  const hidden = hiddenItems
-    .filter(item => !shown.includes(item.id))
-    .map(item => ({
-      ...item,
-      action: {
-        label: text.hidden.showAgain,
-        onClick: () => {
-          setShown(now => [...now, item.id]);
-          toasts.add({ tone: 'success', title: text.hidden.shown(item.title) });
-        },
+  const hidden = toHiddenItems(asked).map(item => ({
+    ...item,
+    action: {
+      label: text.hidden.showAgain,
+      onClick: () => {
+        const refused = send(ShowHiddenItemDocument, { input: { id: item.id } });
+        toasts.add(
+          refused
+            ? { tone: 'danger', title: refused }
+            : { tone: 'success', title: text.hidden.shown(item.title) },
+        );
       },
-    }));
+    },
+  }));
 
   return (
     <PageArticle
@@ -206,13 +237,17 @@ export function ProfileSettings({
               label: text.profile.fullName,
               value: names.fullName,
               onValueChange: fullName => setNames(now => ({ ...now, fullName })),
-              error: missing(names.fullName, text.profile.fullNameMissing),
+              error: missing(names.fullName, text.profile.fullNameMissing, refusedNames.fullName),
             }}
             displayName={{
               label: text.profile.displayName,
               value: names.displayName,
               onValueChange: displayName => setNames(now => ({ ...now, displayName })),
-              error: missing(names.displayName, text.profile.displayNameMissing),
+              error: missing(
+                names.displayName,
+                text.profile.displayNameMissing,
+                refusedNames.displayName,
+              ),
             }}
             onSave={save}
             saveDisabled={!changed || saving}
@@ -221,13 +256,13 @@ export function ProfileSettings({
           <PreferencesBlock
             state={loading ? 'loading' : 'default'}
             preferences={bell}
-            onPreferenceChange={toggle(setBell)}
+            onPreferenceChange={toggle}
             labels={text.bell}
           />
           <PreferencesBlock
             state={loading ? 'loading' : 'default'}
             preferences={activity}
-            onPreferenceChange={toggle(setActivity)}
+            onPreferenceChange={toggle}
             labels={text.activity}
           />
           <PersonalTokensBlock
@@ -259,21 +294,32 @@ export function ProfileSettings({
         kind="personal"
         open={creating}
         onOpenChange={setCreating}
-        onCreated={name => {
+        organizations={
+          drawn
+            ? undefined
+            : organizations
+                .filter(organization => organization.canCreate)
+                .map(organization => organization.name)
+        }
+        onCreated={(name, filled) => {
+          const answer = drawn ? {} : createPersonalToken(filled);
+          if (answer.refused) {
+            return answer.refused;
+          }
           setCreating(false);
-          setCreated(name);
+          setCreated({ name, key: answer.key });
         }}
       />
       <TokenCreatedDialog
         open={created !== undefined}
-        name={created ?? ''}
-        token={profileSettings.tokens.created}
+        name={created?.name ?? ''}
+        token={created?.key ?? profileSettings.tokens.created}
         onCopy={() => toasts.add({ title: accessTokens.created.copied })}
         onDone={() => setCreated(undefined)}
       />
       <PersonalTokenDetailsSheet
         token={details}
-        organization={organizations[0]?.name ?? ''}
+        organization={organizationOf(details)}
         onClose={() => setDetails(undefined)}
         onRevoke={
           details?.expired
@@ -291,8 +337,7 @@ export function ProfileSettings({
         onCancel={() => setRevoking(undefined)}
         onConfirm={() => {
           if (revoking) {
-            setGone(now => [...now, revoking.id]);
-            toasts.add({ tone: 'success', title: accessTokens.revoke.done(revoking.title) });
+            remove(revoking, accessTokens.revoke.done(revoking.title));
           }
           setRevoking(undefined);
         }}
@@ -305,8 +350,10 @@ export function ProfileSettings({
 
 /**
  * Figma's Screen / Profile settings, on Page / Article with no Header or Sidebar: Close and Escape
- * go back to where the person was. A token's row has a menu for its details and Revoke, Create
- * token opens the four-step sheet with Organization on its first step, and every result is a toast.
+ * go back to where the person was. The names, the switches, the hidden items and the tokens are
+ * the person's own in nectar, and every change is sent there. A token's row has a menu for its
+ * details and Revoke, Create token opens the four-step sheet with Organization on its first step,
+ * and every result is a toast.
  */
 export const ProfileSettingsScreen = createPreview({
   layout: 'fullscreen',
@@ -315,10 +362,13 @@ export const ProfileSettingsScreen = createPreview({
     dialog: { type: 'radio', options: dialogs, default: 'none' },
     /** Not drawn in Figma: saving the names or a switch fails. */
     saveFails: { type: 'boolean', default: false },
+    ...sessionControls,
   }),
-  render: values => (
-    <ToastProvider labels={toastLabels}>
-      <ProfileSettings key={`${values.state} ${values.dialog}`} {...values} />
-    </ToastProvider>
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <ToastProvider labels={toastLabels}>
+        <ProfileSettings key={`${values.state} ${values.dialog}`} {...values} />
+      </ToastProvider>
+    </Session>
   ),
 });

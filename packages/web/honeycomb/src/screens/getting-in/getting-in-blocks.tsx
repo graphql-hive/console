@@ -60,7 +60,7 @@ export const signInStates = [
 export function SignInState({ state }: { state: (typeof signInStates)[number] }): ReactElement {
   const filled = state === 'signing in' || state === 'filled';
   const [values, setValues] = useStateValue(state, {
-    email: filled ? entryAccount.email : state === 'invalid email' ? 'user@the-guild' : '',
+    email: filled ? entryAccount.email : state === 'invalid email' ? 'sam@example' : '',
     password: filled ? password : '',
   });
   const providers = entryProviders('Login').map((provider, index) => ({
@@ -100,7 +100,7 @@ export function SignUpState({ state }: { state: (typeof signUpStates)[number] })
   const [values, setValues] = useStateValue(state, {
     firstName: empty ? '' : 'User',
     lastName: empty ? '' : 'Example',
-    email: empty ? '' : state === 'field errors' ? 'user@the-guild' : entryAccount.email,
+    email: empty ? '' : state === 'field errors' ? 'sam@example' : entryAccount.email,
     password: empty ? '' : state === 'field errors' ? 'secret' : password,
   });
   return (
@@ -229,22 +229,31 @@ export const createOrganizationStates = [
 export function CreateOrganizationState({
   run,
   state,
+  onCreate,
 }: {
   run: 'first' | 'extra';
   state: (typeof createOrganizationStates)[number];
+  /** Creates the organization. Answers with what was wrong with the slug, or why it was refused. */
+  onCreate?: (slug: string) => { slug?: string; refused?: string };
 }): ReactElement {
   const [value, setValue] = useStateValue(
     state,
     state === 'empty' ? '' : entryAccount.organization,
   );
+  const [answer, setAnswer] = useStateValue<{ slug?: string; refused?: string }>(state, {});
   return (
     <CreateOrganizationForm
       value={value}
-      onValueChange={setValue}
-      slugError={state === 'slug-taken' ? createOrganization.slugTaken : undefined}
-      error={state === 'failed' ? createOrganization.failed : undefined}
+      onValueChange={next => {
+        setValue(next);
+        setAnswer({});
+      }}
+      slugError={state === 'slug-taken' ? createOrganization.slugTaken : answer.slug}
+      error={state === 'failed' ? createOrganization.failed : answer.refused}
       busy={state === 'creating'}
-      onSubmit={noop}
+      onSubmit={() => {
+        setAnswer(onCreate?.(value.trim()) ?? {});
+      }}
       cancel={
         run === 'extra' ? { label: createOrganization.extra.cancel, onClick: noop } : undefined
       }

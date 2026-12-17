@@ -303,7 +303,7 @@ export const appDeploymentPageFor = (
 const command = (
   verb: 'publish' | 'retire',
   row: AppDeploymentRow,
-  target = 'acme/graphql-hive/production',
+  target = 'acme/storefront-api/production',
 ) => [
   `hive app:${verb} \\`,
   `  --name "${row.app}" \\`,

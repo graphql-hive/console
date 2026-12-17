@@ -5,7 +5,7 @@ import { accessListStyles as styles } from './access-list.css';
 
 export type AccessGrant = {
   id: string;
-  /** Where the role applies: "graphql-hive › production". */
+  /** Where the role applies: "storefront-api › production". */
   path: string;
   /** What of it: "users, products", "All subgraphs", "All targets". */
   scope: ReactNode;
@@ -18,9 +18,9 @@ export type AccessListLabels = {
   empty: ReactNode;
   /** The button that opens the finder: "Add access". */
   add: string;
-  /** Names a line's pencil: `path => "Change graphql-hive › production"`. */
+  /** Names a line's pencil: `path => "Change storefront-api › production"`. */
   edit: (path: string) => string;
-  /** Names a line's x: `path => "Remove graphql-hive › production"`. */
+  /** Names a line's x: `path => "Remove storefront-api › production"`. */
   remove: (path: string) => string;
 };
 

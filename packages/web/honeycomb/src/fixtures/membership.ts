@@ -12,7 +12,7 @@ import type { RoleEntry, RolesBlockLabels } from '../components/blocks/membershi
 import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group';
 import type { AccessGrant, AccessListLabels } from '../components/forms/access-list/access-list';
 import type { RolePermissionGroup } from '../components/forms/role-form/role-form';
-import { dataBlockLabels } from './labels';
+import { dataBlockLabels, plural } from './labels';
 
 const organization = 'acme';
 
@@ -39,18 +39,18 @@ export const signIns: Record<
 
 export const membershipMembers: Member[] = [
   {
-    id: 'laura',
-    name: 'Laura Kent',
-    email: 'laura@example.com',
+    id: 'sam',
+    name: 'Sam Rivera',
+    email: 'sam@example.com',
     signIn: google,
     role: 'Owner',
     access: 'All resources',
     owner: true,
   },
   {
-    id: 'sam',
-    name: 'Sam Rivera',
-    email: 'sam@example.com',
+    id: 'nadia',
+    name: 'Nadia Okafor',
+    email: 'nadia@example.com',
     signIn: github,
     role: 'Admin',
     access: 'All resources',
@@ -285,8 +285,8 @@ export const membershipInvitations: Omit<InvitationRow, 'actions'>[] = [
 ];
 
 export const selectedAccess: AccessGrant[] = [
-  { id: 'production', path: 'graphql-hive › production', scope: 'users, products' },
-  { id: 'staging', path: 'graphql-hive › staging', scope: 'All subgraphs' },
+  { id: 'production', path: 'inventory › production', scope: 'users, products' },
+  { id: 'staging', path: 'inventory › staging', scope: 'All subgraphs' },
   { id: 'storefront', path: 'storefront-api', scope: 'All targets' },
 ];
 
@@ -529,5 +529,45 @@ export const membership = {
       submit: 'Delete invitation',
       done: (email: string) => `Invitation for ${email} deleted`,
     },
+  },
+};
+
+/** The words of the members, roles, groups and invitations nectar answers. */
+export const membershipWords = {
+  member: {
+    disabled: 'Disabled',
+    turnedOff: 'Turned off in your identity provider',
+    byGroups: 'Set by groups',
+    noGroups: 'No groups yet',
+    review: 'SCIM match to review',
+    owner: 'Owner',
+    everywhere: 'All resources',
+    projects: (count: number) => (count === 0 ? 'No projects' : plural(count, 'project')),
+  },
+  stats: {
+    members: 'Members',
+    managed: (count: number) => `${count} managed by SCIM`,
+    rolesInUse: 'Roles in use',
+    ofRoles: (count: number) => `of ${plural(count, 'role')}`,
+    groups: 'Groups',
+    noneSynced: 'none synced',
+    synced: 'synced by SCIM',
+    invitations: 'Invitations',
+    waiting: 'waiting to be accepted',
+  },
+  roleTags: { system: 'System', ssoDefault: 'SSO default' },
+  scope: {
+    everywhere: 'on all resources',
+    projects: (count: number) => `on ${plural(count, 'project')}`,
+  },
+  groupRoles: {
+    none: 'No role yet',
+    one: (role: string, scope: string) => `${role} ${scope}`,
+    many: (count: number) => `${count} roles`,
+  },
+  delivery: {
+    none: 'No delivery record',
+    sent: 'Sent',
+    failed: (attempt: number, of: number) => `Failed, attempt ${attempt} of ${of}`,
   },
 };

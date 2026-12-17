@@ -26,8 +26,8 @@ const row = (
 
 /** The projects of `acme`, by requests, as Figma's Projects list draws them. */
 export const organizationProjects: OrganizationProject[] = [
-  row('graphql-hive', 'Federation', 3, '3.4M', 41, trendUp),
-  row('storefront-api', 'Federation', 4, '1.2M', 18, trendUp),
+  row('storefront-api', 'Federation', 3, '3.4M', 41, trendUp),
+  row('checkout-gateway', 'Federation', 4, '1.2M', 18, trendUp),
   row('checkout', 'Monolith', 3, '884K', 6, trendSteady),
   row('identity', 'Federation', 3, '412K', 9, trendUp),
   row('catalog', 'Schema stitching', 2, '240K', 3, trendDown),
@@ -48,9 +48,14 @@ export const organizationProjects: OrganizationProject[] = [
 
 /** The six a member without access to the rest can open. */
 export const organizationProjectsViewOnly = organizationProjects.filter(project =>
-  ['graphql-hive', 'storefront-api', 'checkout', 'mobile-gateway', 'search', 'sandbox'].includes(
-    project.name,
-  ),
+  [
+    'storefront-api',
+    'checkout-gateway',
+    'checkout',
+    'mobile-gateway',
+    'search',
+    'sandbox',
+  ].includes(project.name),
 );
 
 export const organizationProjectsSort = [

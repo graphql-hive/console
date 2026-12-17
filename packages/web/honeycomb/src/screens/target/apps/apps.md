@@ -24,23 +24,19 @@ is and whether the app rules would let it be retired. Rules, on `PageArticle`, i
 
 ## Stand-ins
 
-- Figma draws twelve of the 47 deployments. The other 35 are invented, all retired.
+- The deployments, their documents and the rules are nectar's for the target.
 - Figma draws the Filter button and three chips, but no menu or panels. App is a typed text, Status
   is ticks, and Not used is a switch in the menu. The icons on the Not used and Status chips are
   guesses.
 - Couldn't load isn't drawn on either page: the Apps block shows its own error with Retry, and Rules
   shows a danger Banner with Retry.
 - Created is drawn as sorted, newest first. No other sort is drawn, so the heading does nothing.
-- The headline counts the drawn deployments and doesn't follow the filters.
-- On Deployment, Figma draws ten operations and only checkout's whole document. The other documents,
-  the fields each one reads and every operation past the tenth are invented.
+- On Deployment, the operations, their documents and the fields each one reads are nectar's.
 - Figma draws the Filter button and one chip of each kind, but no menu or panels. Field and
   Operation are typed texts.
-- Figma draws five deployments. Any other one gets its headline, facts and answer from its row in
-  the list, without times of day or a Created fact under Can it be retired.
-- The Retire note is drawn for a deployment the rules refuse. What it says for Maybe is invented,
-  and for Yes it leaves the sentence out.
-- Loading and couldn't load aren't drawn. Open in Lab goes nowhere until the Lab is built.
+- The Retire note is drawn for a deployment the rules refuse, with the API's reason. The API only
+  answers allowed or not, so there is no Maybe, and for Yes the note leaves the sentence out.
+- Loading and couldn't load aren't drawn. Open in Lab has no address yet, so it goes nowhere.
 - On Rules, the rules hide while the switch is off, as the fields on Check rules do. Figma draws the
   switch on only. Loading, the field errors, Saving and the saved toast aren't drawn.
 - The docs links are placeholders.

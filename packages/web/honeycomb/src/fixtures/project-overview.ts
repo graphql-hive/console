@@ -13,7 +13,7 @@ const approved: Check = { tone: 'success', label: 'Approved' };
 const quiet: Check = { tone: 'neutral', label: 'None in 30 days' };
 const never: Check = { tone: 'neutral', label: 'None yet' };
 
-const project = 'graphql-hive';
+const project = 'storefront-api';
 
 const row = (
   name: string,
@@ -38,8 +38,8 @@ const row = (
 /** The three targets of Figma's main screen, by the latest publish. */
 export const projectTargets: ProjectTarget[] = [
   row('development', 'a91c0e4', '12 min ago · Mira', 15, '1.2K', passed),
-  row('staging', '7d22b9f', '2 h ago · Kamil', 15, '36.0K', passed),
-  row('production', '8f3a2c1', 'Today 14:02 · Laura', 14, '3.4M', passed),
+  row('staging', '7d22b9f', '2 h ago · Kai', 15, '36.0K', passed),
+  row('production', '8f3a2c1', 'Today 14:02 · Nadia', 14, '3.4M', passed),
 ];
 
 /** A project with 24 targets: Figma's first twelve, then older ones for Load more. */
@@ -48,25 +48,25 @@ export const projectTargetsMany: ProjectTarget[] = [
   row('preview-412', 'c52d8e0', '40 min ago · Tomas', 15, '48', failed, trendSteady),
   projectTargets[1]!,
   projectTargets[2]!,
-  row('canary', '8f3a2c1', 'Yesterday · Laura', 14, '71.1K', passed),
+  row('canary', '8f3a2c1', 'Yesterday · Nadia', 14, '71.1K', passed),
   row('qa', '4d0a91c', '2 days ago · Priya', 14, '2.5K', approved, trendSteady),
   row('preview-409', '90fe12a', '3 days ago · Marco', 14, '0', passed),
-  row('perf', '1ab7f44', '1 week ago · Kamil', 13, '212', quiet, trendDown),
+  row('perf', '1ab7f44', '1 week ago · Kai', 13, '212', quiet, trendDown),
   row('preview-407', 'b07e1d3', '2 weeks ago · Tomas', 13, '12', quiet, trendDown),
   row('sandbox', 'e4410aa', '3 weeks ago · Mira', 13, '0', quiet),
-  row('load-test', '19c7f52', '1 month ago · Kamil', 13, '0', quiet),
+  row('load-test', '19c7f52', '1 month ago · Kai', 13, '0', quiet),
   row('demo', undefined, undefined, undefined, '0', never),
   row('preview-402', '5c1e9d7', '1 month ago · Tomas', 13, '0', quiet),
   row('preview-398', '2f8b6a0', '1 month ago · Marco', 13, '0', quiet),
   row('partner-sandbox', 'd93c4e1', '2 months ago · Priya', 12, '96', quiet, trendSteady),
   row('preview-391', '7a0f3c2', '2 months ago · Tomas', 12, '0', quiet),
-  row('staging-eu', '63be8d4', '2 months ago · Kamil', 12, '860', quiet, trendDown),
+  row('staging-eu', '63be8d4', '2 months ago · Kai', 12, '860', quiet, trendDown),
   row('preview-384', 'c18a7f9', '3 months ago · Mira', 12, '0', quiet),
-  row('migration-test', '0e5d2b6', '3 months ago · Laura', 11, '0', quiet),
+  row('migration-test', '0e5d2b6', '3 months ago · Nadia', 11, '0', quiet),
   row('preview-377', '9b4c1a3', '4 months ago · Marco', 11, '0', quiet),
   row('training', 'f27e8c5', '5 months ago · Priya', 11, '0', quiet),
   row('preview-365', '4a6d0e8', '6 months ago · Tomas', 10, '0', quiet),
-  row('archive-2025', 'be31f7a', '11 months ago · Kamil', 9, '0', quiet),
+  row('archive-2025', 'be31f7a', '11 months ago · Kai', 9, '0', quiet),
   row('scratch', undefined, undefined, undefined, '0', never),
 ];
 
@@ -216,7 +216,7 @@ export const projectOverview = {
       lede: (targets: number) => `A stitched graph running in ${targets} targets. ${pick}`,
     },
     new: {
-      title: 'storefront-api',
+      title: 'warehouse',
       lede: () =>
         'A monolith with one target, production. Publish a schema to it and its history, checks and traffic show up here.',
     },

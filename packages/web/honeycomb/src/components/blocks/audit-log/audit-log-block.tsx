@@ -10,7 +10,7 @@ export type AuditLogEvent = {
   when: string;
   /** What happened, in words: "Composition version changed". */
   event: string;
-  /** Where, and what changed: "graphql-hive / staging, Composition 1 to 2". */
+  /** Where, and what changed: "storefront-api / staging, Composition 1 to 2". */
   details?: ReactNode;
   /** Who did it. */
   who: string;

@@ -811,6 +811,60 @@
           }
         ]
       }
+    },
+    {
+      "files": ["packages/web/apiary/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["FC", "FunctionComponent"],
+                "message": "Just type props and `ReactElement` as return type"
+              },
+              {
+                "name": "react",
+                "importNames": ["PropsWithChildren"],
+                "message": "`PropsWithChildren` set `children` as optional, explicitly define `children` field in your type"
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@graphql-hive/nectar", "@graphql-hive/nectar/**"],
+                "message": "Apiary's components take plain props. Demo data from nectar comes in through previews, specs and `src/testing`."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/web/apiary/**/*.preview.tsx",
+        "packages/web/apiary/**/*.spec.{ts,tsx}",
+        "packages/web/apiary/src/testing/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["FC", "FunctionComponent"],
+                "message": "Just type props and `ReactElement` as return type"
+              },
+              {
+                "name": "react",
+                "importNames": ["PropsWithChildren"],
+                "message": "`PropsWithChildren` set `children` as optional, explicitly define `children` field in your type"
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

@@ -2,7 +2,15 @@ import { useState } from 'react';
 import type { CardProps, MenuItems } from '@graphql-hive/honeycomb-primitives';
 import type { DashboardSize } from '../components/blocks/editing/dashboard/dashboard';
 import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group';
-import { blockLabels, cardStyleOptions, dashboardSizeOptions, dashboardText } from './labels';
+import {
+  blockLabels,
+  capital,
+  cardStyleOptions,
+  dashboardSizeOptions,
+  dashboardText,
+  numberWord,
+  plural,
+} from './labels';
 
 type Variant = NonNullable<CardProps['variant']>;
 
@@ -203,3 +211,42 @@ export function useDashboardLayout(start: DashboardPlacement[]) {
     forget: () => setChanges([]),
   };
 }
+
+/** What the dashboard says of what nectar answers, made from its names and counts. */
+export const dashboardWords = {
+  lede: {
+    noProjects: 'No projects yet. Create one to start publishing schemas.',
+    quiet: 'Nothing needs you. Every project is quiet.',
+    need: (needing: number) =>
+      `${capital(numberWord(needing))} ${needing === 1 ? 'project needs' : 'projects need'} you.`,
+    others: (need: string, quiet: number) =>
+      `${need} The other ${numberWord(quiet)} ${quiet === 1 ? 'is' : 'are'} quiet.`,
+  },
+  week: {
+    requests: 'Requests',
+    served: 'total served',
+    operations: 'Operations',
+    byHash: 'distinct, by hash',
+    success: 'Success rate',
+    noErrors: 'no GraphQL errors',
+    points: (points: string) => `${points} pts`,
+    latency: 'p95 latency',
+    faster: '19 in 20 are faster',
+  },
+  members: {
+    resend: 'Resend',
+    admins: (count: number) => plural(count, 'admin'),
+    viewers: (count: number) => plural(count, 'viewer'),
+    custom: (count: number) => `${count} in custom roles`,
+    expires: (days: number) =>
+      days > 1
+        ? `expires in ${days} days`
+        : days === 1
+          ? 'expires tomorrow'
+          : days === 0
+            ? 'expires today'
+            : `expired ${plural(-days, 'day')} ago`,
+    more: (count: number) => `+ ${count} more in Members`,
+  },
+  otherClients: (count: number) => plural(count, 'other'),
+};

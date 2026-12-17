@@ -1,32 +1,23 @@
 import type { ReactNode } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
-import { graphiqlTestSchema } from '../../../shared';
 import { ApiaryProvider } from '../../../state';
 import { LOCAL_ENDPOINT } from '../../../store';
+import { demoCollections, demoOperation, demoSchema } from '../../../testing/demo';
 import { DocumentPane } from './document-pane';
 
 export const nav: NavPath = 'Panes/Document Pane';
 
-const query = `query ExampleQuery($first: Int = 3) {
-  isTest
-  test {
-    id
-  }
-}
-`;
+const { query, variables } = demoOperation;
 
 const Framed = ({ endpoint, children }: { endpoint: string; children: ReactNode }) => (
   <div style={{ width: 506, height: 520 }}>
-    <ApiaryProvider
-      connection={{ endpoint, schema: graphiqlTestSchema }}
-      defaults={{ query, variables: '{\n  "first": 2\n}' }}
-    >
+    <ApiaryProvider connection={{ endpoint, schema: demoSchema }} defaults={{ query, variables }}>
       {children}
     </ApiaryProvider>
   </div>
 );
 
-// Runs in-process against the bundled schema, so Run works with no server.
+// Runs in-process against the demo schema, so Run works with no server.
 export const LocalExecution = createPreview({
   label: 'In-process execution',
   render: () => (
@@ -46,12 +37,7 @@ export const WithAnEndpoint = createPreview({
   ),
 });
 
-const needsVariable = `query ProductPage($id: ID!, $first: Int = 3) {
-  hasArgs(id: $id, int: $first)
-}
-`;
-
-// Run with no value for $id opens Variables on its input. Hover a closed chip to see what it holds.
+// Run with no value for $upc opens Variables on its input. Hover a closed chip to see what it holds.
 export const RequiredVariable = createPreview({
   label: 'A required variable with no value',
   render: () => (
@@ -59,10 +45,10 @@ export const RequiredVariable = createPreview({
       <ApiaryProvider
         connection={{
           endpoint: LOCAL_ENDPOINT,
-          schema: graphiqlTestSchema,
+          schema: demoSchema,
           headers: { authorization: 'Bearer token', 'x-client': 'lab' },
         }}
-        defaults={{ query: needsVariable, variables: '{\n  "first": 2\n}' }}
+        defaults={{ query, variables: '{\n  "reviews": 2\n}' }}
       >
         <DocumentPane />
       </ApiaryProvider>
@@ -70,10 +56,7 @@ export const RequiredVariable = createPreview({
   ),
 });
 
-const collections = [
-  { id: 'storefront', name: 'Storefront' },
-  { id: 'checkout', name: 'Checkout' },
-];
+const collections = demoCollections.map(({ id, name }) => ({ id, name }));
 
 // The host does the saving. Where a document is saved, and whether it has changed since, is kept
 // with the document: save it once, then edit it to get Save back.
@@ -91,8 +74,8 @@ const later = <T,>(answer: () => T) =>
 const Saving = ({ width, fails = false }: { width: number; fails?: boolean }) => (
   <div style={{ width, height: 520 }}>
     <ApiaryProvider
-      connection={{ endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema }}
-      defaults={{ query }}
+      connection={{ endpoint: LOCAL_ENDPOINT, schema: demoSchema }}
+      defaults={{ query, variables }}
       data={{
         save: {
           collections,
@@ -131,8 +114,8 @@ export const ViewOnly = createPreview({
   render: () => (
     <div style={{ width: 506, height: 520 }}>
       <ApiaryProvider
-        connection={{ endpoint: LOCAL_ENDPOINT, schema: graphiqlTestSchema }}
-        defaults={{ query }}
+        connection={{ endpoint: LOCAL_ENDPOINT, schema: demoSchema }}
+        defaults={{ query, variables }}
         data={{
           permissions: { note: 'You can run this operation. Your role cannot save changes to it.' },
         }}

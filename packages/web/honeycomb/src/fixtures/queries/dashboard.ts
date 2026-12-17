@@ -11,7 +11,7 @@ import type { StatGroupEntry } from '../../components/blocks/stat-group/stat-gro
 import type { BarEntry } from '../../components/data/bars/bars';
 import { catalogueBlock } from '../block-picker';
 import { formatCompact } from '../charts';
-import { defaultDashboard, type DashboardPlacement } from '../dashboard';
+import { defaultDashboard, dashboardWords as said, type DashboardPlacement } from '../dashboard';
 import { nectar } from '../nectar';
 import { dateOf } from './format';
 
@@ -160,7 +160,10 @@ const upper = <Key extends string>(names: Record<Key, string>, value: string) =>
   (Object.keys(names) as Key[]).find(key => names[key] === value)!;
 
 /** A block as the dashboard places it, with what the catalogue says its kind may become. */
-function placementOf(block: Block): DashboardPlacement & { target?: Block['target'] } {
+function placementOf(block: Block): DashboardPlacement & {
+  project?: Block['project'];
+  target?: Block['target'];
+} {
   const drawn = defaultDashboard.find(one => one.id === block.kind);
   const listed = catalogueBlock(block.kind);
   const scoped = listed?.group.scoped ?? false;
@@ -175,6 +178,7 @@ function placementOf(block: Block): DashboardPlacement & { target?: Block['targe
     system: drawn?.system ?? listed?.block.system,
     filter: drawn?.filter ?? scoped,
     insights: drawn?.insights ?? scoped,
+    project: block.project,
     target: block.target,
   };
 }
@@ -232,9 +236,6 @@ export function useDashboardLayout(organization: string, data: Organization | un
   };
 }
 
-const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-const counted = (count: number) => words[count] ?? String(count);
-
 /** The page's lede: how many of the organization's projects have something that needs someone. */
 export function dashboardLede(data: Organization | undefined, needing: number): string | undefined {
   if (!data) {
@@ -242,15 +243,13 @@ export function dashboardLede(data: Organization | undefined, needing: number): 
   }
   const quiet = data.projects.edges.length - needing;
   if (data.projects.edges.length === 0) {
-    return 'No projects yet. Create one to start publishing schemas.';
+    return said.lede.noProjects;
   }
   if (needing === 0) {
-    return 'Nothing needs you. Every project is quiet.';
+    return said.lede.quiet;
   }
-  const need = `${counted(needing)} ${needing === 1 ? 'project needs' : 'projects need'} you.`;
-  return quiet <= 0
-    ? need
-    : `${need} The other ${counted(quiet).toLowerCase()} ${quiet === 1 ? 'is' : 'are'} quiet.`;
+  const need = said.lede.need(needing);
+  return quiet <= 0 ? need : said.lede.others(need, quiet);
 }
 
 const percent = (share: number, digits: number) => `${(share * 100).toFixed(digits)}%`;
@@ -278,44 +277,43 @@ export function toWeekStats(
   const slower = compared && week.duration.p95 - compared.duration.p95;
   return [
     {
-      label: 'Requests',
+      label: said.week.requests,
       value: formatCompact(week.totalRequests),
       change:
         moved === undefined ? undefined : `${moved < 0 ? '↓' : '↑'} ${percent(Math.abs(moved), 1)}`,
       tone: moved === undefined ? undefined : moved < 0 ? 'danger' : 'success',
-      caption: 'total served',
+      caption: said.week.served,
     },
     {
-      label: 'Operations',
+      label: said.week.operations,
       value: String(week.totalOperations),
-      caption: 'distinct, by hash',
+      caption: said.week.byHash,
     },
     {
-      label: 'Success rate',
+      label: said.week.success,
       value: percent(success(week), 2),
       change:
         points === undefined
           ? undefined
-          : `${points < 0 ? '↓' : '↑'} ${Math.abs(points).toFixed(2)} pts`,
+          : said.week.points(`${points < 0 ? '↓' : '↑'} ${Math.abs(points).toFixed(2)}`),
       tone: points === undefined ? undefined : points < 0 ? 'danger' : 'success',
-      caption: 'no GraphQL errors',
+      caption: said.week.noErrors,
     },
     {
-      label: 'p95 latency',
+      label: said.week.latency,
       value: latency(week.duration.p95),
       change:
         slower === undefined
           ? undefined
           : `${slower > 0 ? '↑' : '↓'} ${Math.abs(Math.round(slower))}ms`,
       tone: slower === undefined ? undefined : slower > 0 ? 'danger' : 'success',
-      caption: '19 in 20 are faster',
+      caption: said.week.faster,
     },
   ];
 }
 
 const day = 24 * 3_600_000;
-const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
-const resend = { label: 'Resend', onClick: () => undefined };
+const resend = { label: said.members.resend, onClick: () => undefined };
 
 /** The Members block: how many, what they may do in a sentence, and who is still invited. */
 export function toMembers(data: Organization | undefined, now: Date, shown = 2) {
@@ -325,9 +323,9 @@ export function toMembers(data: Organization | undefined, now: Date, shown = 2) 
   const viewers = named('Viewer');
   const custom = members.length - admins - viewers;
   const roles = [
-    admins > 0 && plural(admins, 'admin'),
-    viewers > 0 && plural(viewers, 'viewer'),
-    custom > 0 && `${custom} in custom roles`,
+    admins > 0 && said.members.admins(admins),
+    viewers > 0 && said.members.viewers(viewers),
+    custom > 0 && said.members.custom(custom),
   ].filter(Boolean);
   const invited = data?.invitations?.edges.map(edge => edge.node) ?? [];
   const invitations = invited.slice(0, shown).map((invitation): InvitationEntry => {
@@ -335,14 +333,7 @@ export function toMembers(data: Organization | undefined, now: Date, shown = 2) 
     return {
       email: invitation.email,
       role: invitation.role.name,
-      status:
-        left > 1
-          ? `expires in ${left} days`
-          : left === 1
-            ? 'expires tomorrow'
-            : left === 0
-              ? 'expires today'
-              : `expired ${plural(-left, 'day')} ago`,
+      status: said.members.expires(left),
       tone: left < 0 ? 'warning' : undefined,
       action: resend,
     };
@@ -352,7 +343,7 @@ export function toMembers(data: Organization | undefined, now: Date, shown = 2) 
     roles: roles.length > 0 ? `${roles.join(', ')}.` : undefined,
     invitations,
     waiting: invited.length,
-    more: invited.length > shown ? `+ ${invited.length - shown} more in Members` : undefined,
+    more: invited.length > shown ? said.members.more(invited.length - shown) : undefined,
   };
 }
 
@@ -377,7 +368,7 @@ export function toClientShares(data: DashboardClientsQuery | undefined, shown = 
       ...(rest.length > 0
         ? [
             bar(
-              plural(rest.length, 'other'),
+              said.otherClients(rest.length),
               rest.reduce((sum, client) => sum + client.count, 0),
               true,
             ),

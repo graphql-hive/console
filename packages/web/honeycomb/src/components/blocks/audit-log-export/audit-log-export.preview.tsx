@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Button, Popover } from '@graphql-hive/honeycomb-primitives';
-import { fromShortDateText, toShortDateText } from '../../../fixtures/dates';
+import { fromShortDateText, today, toShortDateText } from '../../../fixtures/dates';
 import { auditExportLabels, dateRangeCalendarLabels } from '../../../fixtures/labels';
 import { AuditLogExport } from './audit-log-export';
 import { filterPanelPreviewStyles } from '../../filters/filter-panel/filter-panel.preview.css';
@@ -32,8 +32,10 @@ function AuditExport({
   onExported = noop,
 }: AuditExportProps): ReactElement {
   const [range, setRange] = useState(start);
-  const [from, setFrom] = useState('1 Nov 2026');
-  const [to, setTo] = useState('19 Nov 2026');
+  const [from, setFrom] = useState(
+    toShortDateText(new Date(today.getFullYear(), today.getMonth(), 1)),
+  );
+  const [to, setTo] = useState(toShortDateText(today));
   const custom = range === 'custom';
   const missing = (value: string) => (value.trim() === '' ? text.dateMissing : undefined);
 
@@ -123,7 +125,7 @@ export const EdgeContent = createPreview(() => (
           from: { label: text.from, value: '', onValueChange: noop, error: text.dateMissing },
           to: {
             label: text.to,
-            value: '19 Nov 2026',
+            value: toShortDateText(today),
             onValueChange: noop,
             error: 'This is before the From date, so the range is empty.',
           },

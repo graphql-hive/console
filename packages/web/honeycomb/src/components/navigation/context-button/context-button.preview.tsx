@@ -14,7 +14,7 @@ function Toggling(props: { project: string; target?: string; graph?: string }) {
 
 export const Playground = createPreview({
   controls: defineControls({
-    project: { type: 'text', default: 'graphql-hive' },
+    project: { type: 'text', default: 'storefront-api' },
     target: { type: 'text', default: 'production' },
     graph: { type: 'text', default: 'default' },
   }),
@@ -35,16 +35,16 @@ export const Places = createPreview(() => (
   <div className={foundationsStyles.page}>
     <Stack gap={3}>
       <div>
-        <ContextButton project="graphql-hive" />
+        <ContextButton project="storefront-api" />
       </div>
       <div>
-        <ContextButton project="graphql-hive" target="production" />
+        <ContextButton project="storefront-api" target="production" />
       </div>
       <div>
-        <ContextButton project="graphql-hive" target="production" graph="default" />
+        <ContextButton project="storefront-api" target="production" graph="default" />
       </div>
       <div>
-        <ContextButton project="graphql-hive" target="production" graph="default" aria-expanded />
+        <ContextButton project="storefront-api" target="production" graph="default" aria-expanded />
       </div>
       <div className={contextButtonPreviewStyles.narrow}>
         <ContextButton

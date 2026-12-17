@@ -2,7 +2,7 @@ import { graphql } from '../__generated__';
 import type { SchemaProposalsQuery, SchemaProposalStage } from '../__generated__/graphql';
 import type { ProposalRow } from '../../components/blocks/proposals/proposals-block';
 import type { StatGroupEntry } from '../../components/blocks/stat-group/stat-group';
-import { stageStatus, type ProposalStage } from '../proposals';
+import { stageStatus, proposalsWords as words, type ProposalStage } from '../proposals';
 import { timeAgo } from './format';
 
 /** Every proposal on a target, most recently updated first. */
@@ -71,22 +71,20 @@ export const toProposalRows = (
     composition: {
       label:
         proposal.compositionStatus === 'ERROR'
-          ? 'Doesn’t compose'
+          ? words.composition.doesnt
           : proposal.compositionStatus === 'SUCCESS'
-            ? 'Composes'
-            : 'Not composed yet',
+            ? words.composition.composes
+            : words.composition.notYet,
     },
     updated: timeAgo(proposal.updatedAt, now),
     created: timeAgo(proposal.createdAt, now),
     moved: timeAgo(proposal.updatedAt, now),
   }));
 
-const numbers = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-
 /** "Three proposals are ready for review." */
 export function proposalsHead(rows: readonly ProposalListRow[]): string {
   const ready = rows.filter(row => row.stage === 'review').length;
-  return `${numbers[ready] ?? ready} ${ready === 1 ? 'proposal is' : 'proposals are'} ready for review.`;
+  return words.head(ready);
 }
 
 /** How many proposals are at each stage, with the oldest or latest where it says something. */
@@ -104,10 +102,10 @@ export function toStageStats(rows: readonly ProposalListRow[]): StatGroupEntry[]
     };
   };
   return [
-    stat('draft', () => 'not shared yet'),
-    stat('review', found => `oldest opened ${found.at(-1)!.created}`),
-    stat('awaiting', found => `approved ${found[0]!.moved}`),
-    stat('implemented', found => `latest ${found[0]!.moved}`),
+    stat('draft', () => words.stats.draft),
+    stat('review', found => words.stats.review(found.at(-1)!.created)),
+    stat('awaiting', found => words.stats.awaiting(found[0]!.moved)),
+    stat('implemented', found => words.stats.implemented(found[0]!.moved)),
     stat('canceled', () => undefined),
   ];
 }

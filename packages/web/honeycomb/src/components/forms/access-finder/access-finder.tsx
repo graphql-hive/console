@@ -21,7 +21,7 @@ export type AccessFinderProps = {
     onValueChange: (value: string) => void;
   };
   /**
-   * The way back a step, with where the person is: "graphql-hive › production". Leave it out on the
+   * The way back a step, with where the person is: "storefront-api › production". Leave it out on the
    * first step, and where there is no step to go back to.
    */
   back?: { crumb: ReactNode; label: string; onClick: () => void };

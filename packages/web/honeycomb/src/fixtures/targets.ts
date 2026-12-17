@@ -13,7 +13,7 @@ export const targetRows: TargetEntry[] = [
   {
     name: 'staging',
     version: '7d22b9f',
-    meta: '2 h ago · Kamil',
+    meta: '2 h ago · Kai',
     subgraphs: '15 subgraphs',
     graphs: { count: '1 graph', names: 'default' },
     href: '#/acme/storefront-api/staging',
@@ -21,7 +21,7 @@ export const targetRows: TargetEntry[] = [
   {
     name: 'production',
     version: '8f3a2c1',
-    meta: 'Today 14:02 · Laura',
+    meta: 'Today 14:02 · Nadia',
     subgraphs: '14 subgraphs',
     graphs: { count: '2 graphs', names: 'default · public-api' },
     filled: true,
@@ -58,7 +58,7 @@ export const targetRowsEdge: TargetEntry[] = [
   {
     name: 'production',
     version: '8f3a2c1',
-    meta: 'Today 14:02 · Laura',
+    meta: 'Today 14:02 · Nadia',
     subgraphs: '1 subgraph',
     filled: true,
     href: '#/acme/storefront-api/production',

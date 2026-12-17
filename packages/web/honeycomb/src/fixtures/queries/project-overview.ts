@@ -1,6 +1,7 @@
 import { graphql } from '../__generated__';
 import type { ProjectOverviewQuery } from '../__generated__/graphql';
 import type { ProjectTarget } from '../../components/blocks/project-targets/project-targets';
+import { addressOf } from '../address';
 import { formatCompact } from '../charts';
 import { nectar } from '../nectar';
 import { timeAgo } from './format';
@@ -139,7 +140,11 @@ export function toProjectTargets(
       return {
         id: target.slug,
         name: target.slug,
-        href: `#/${organization.slug}/${project.slug}/${target.slug}`,
+        href: addressOf({
+          organization: organization.slug,
+          project: project.slug,
+          target: target.slug,
+        }),
         version: version ? (version.meta?.commit ?? version.id).slice(0, 7) : undefined,
         published: version
           ? [timeAgo(version.date, now), author].filter(Boolean).join(' · ')

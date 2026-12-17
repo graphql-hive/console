@@ -7,7 +7,7 @@ export const nav: NavPath = 'Patterns/ReviewComment';
 
 export const Playground = createPreview({
   controls: defineControls({
-    author: { type: 'text', default: 'Laura' },
+    author: { type: 'text', default: 'Nadia' },
     time: { type: 'text', default: '2 hr ago' },
     children: {
       type: 'text',
@@ -31,7 +31,7 @@ export const Thread = createPreview(() => (
   <div className={foundationsStyles.page}>
     <div className={foundationsStyles.narrow}>
       <Stack gap={4}>
-        <ReviewComment author="Laura" time="2 hr ago">
+        <ReviewComment author="Nadia" time="2 hr ago">
           Should this be nullable? Older clients send no pronouns and we would rather return null
           than an empty string.
         </ReviewComment>

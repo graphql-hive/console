@@ -28,7 +28,12 @@ const mayChangeAlerts = (world: World, project: ProjectNode) => can(world, proje
 // The channels of an organization the viewer has a reason to see: the ones their projects can use.
 const seen = (world: World, organization: OrganizationNode): ChannelNode[] => {
   const projects = visibleProjects(world, organization);
-  if (!projects.some(project => mayChangeAlerts(world, project))) {
+  // Before there is a project, the role alone decides, so a new organization lists none.
+  const may =
+    projects.length === 0
+      ? can(world, organization, 'alert:modify')
+      : projects.some(project => mayChangeAlerts(world, project));
+  if (!may) {
     throw new Error(missing);
   }
   return channelsOf(organization).filter(channel =>

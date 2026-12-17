@@ -45,7 +45,7 @@ export type PolicyTableLabels = PolicyRuleOptionsLabels & {
   off: string;
   options: string;
   override: string;
-  /** Goes back to the organization's severity: "Use the-guild's". */
+  /** Goes back to the organization's severity: "Use acme's". */
   useInherited: string;
   /** Names a rule's checkbox: `name => "Turn on require-description"`. */
   enable: (name: string) => string;

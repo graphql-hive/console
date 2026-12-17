@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { createPreview, type NavPath } from 'react-foundry';
 import { vars } from '@graphql-hive/design-tokens';
-import { makeSupergraph, subgraphSdl } from '../sdl-viewer/__fixtures__/sdl';
+import { demoPreviousSdl, demoSdl } from '../../../testing/demo';
+import { makeSupergraph } from '../sdl-viewer/__fixtures__/sdl';
 import { editFields, reorderDefinitions } from './__fixtures__/edits';
 import { SdlDiff, type SdlDiffProps, type SdlDiffResult } from './sdl-diff';
 
@@ -32,15 +33,12 @@ const Framed = (props: SdlDiffProps) => {
   );
 };
 
-const subgraphAfter = subgraphSdl
-  .replace('A customer account.', 'A person who can sign in.')
-  .replace('email: String @deprecated(reason: "Use contact.email")\n  ', '')
-  .replace('orders(first: Int = 10', 'orders(first: Int! = 20')
-  .replace('  GUEST\n', '  GUEST\n  SUPPORT\n')
-  .replace('  search: String\n', '  search: String\n  active: Boolean = true\n');
+// The demo project's API schema as it was published last, and the version before it.
+const before = demoPreviousSdl;
+const after = demoSdl;
 
 export const Subgraph = createPreview({
-  label: 'Subgraph SDL',
+  label: 'Two published versions',
   controls: {
     full: { type: 'boolean', default: false },
     context: { type: 'number', default: 3 },
@@ -48,8 +46,8 @@ export const Subgraph = createPreview({
   },
   render: values => (
     <Framed
-      before={subgraphSdl}
-      after={subgraphAfter}
+      before={before}
+      after={after}
       view={values.full ? 'full' : 'diff'}
       context={values.context}
       loading={values.loading}
@@ -87,24 +85,24 @@ const Interactive = ({ before, after }: { before: string; after: string }) => {
 
 export const SelectingAndLinks = createPreview({
   label: 'Selecting and links',
-  render: () => <Interactive before={subgraphSdl} after={subgraphAfter} />,
+  render: () => <Interactive before={before} after={after} />,
 });
 
 export const Unchanged = createPreview({
   label: 'Unchanged',
-  render: () => <Framed before={subgraphSdl} after={subgraphSdl} />,
+  render: () => <Framed before={after} after={after} />,
 });
 
 export const Added = createPreview({
   label: 'New schema',
-  render: () => <Framed before="" after={subgraphSdl} />,
+  render: () => <Framed before="" after={after} />,
 });
 
-const moved = reorderDefinitions(subgraphAfter);
+const moved = reorderDefinitions(after);
 
 export const Moved = createPreview({
   label: 'Types moved',
-  render: () => <Framed before={subgraphSdl} after={moved} />,
+  render: () => <Framed before={before} after={moved} />,
 });
 
 // About 4,000 types, with 3,000 edits spread over them.

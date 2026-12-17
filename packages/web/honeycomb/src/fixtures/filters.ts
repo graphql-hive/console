@@ -27,8 +27,8 @@ const option = (value: string) => ({ value, label: value });
 export const clientOptions = [
   'admin-app',
   'web',
-  'hive-app',
-  'hive-public-api',
+  'storefront-web',
+  'partner-portal',
   'Hive CLI',
   'graphql-federation-migration',
 ].map(option);

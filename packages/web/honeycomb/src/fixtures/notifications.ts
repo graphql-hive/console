@@ -31,7 +31,7 @@ export const channelsText = {
     lede,
     some: {
       title: 'One of 3 channels is failing.',
-      lede: 'Where Hive sends alerts and schema notifications. These are the channels graphql-hive can use.',
+      lede: 'Where Hive sends alerts and schema notifications. These are the channels storefront-api can use.',
     },
     failed: { title: 'Notification channels', lede },
   },
@@ -73,7 +73,7 @@ export const channelsText = {
     none: 'Nothing has been sent to this channel lately.',
     delete: {
       title: 'Delete On-call?',
-      body: 'This permanently deletes the channel. 3 alerts and 1 schema notification in graphql-hive stop reaching it.',
+      body: 'This permanently deletes the channel. 3 alerts and 1 schema notification in storefront-api stop reaching it.',
       submit: 'Delete channel',
       done: 'On-call deleted',
     },
@@ -132,9 +132,9 @@ export const channelsText = {
 } as const;
 
 export const channelProjects = [
-  { value: 'graphql-hive', label: 'graphql-hive' },
-  { value: 'stellate-api', label: 'stellate-api' },
-  { value: 'hive-gateway', label: 'hive-gateway' },
+  { value: 'storefront-api', label: 'storefront-api' },
+  { value: 'inventory', label: 'inventory' },
+  { value: 'search', label: 'search' },
 ] as const;
 
 export const channelsBlockLabels: ChannelsBlockLabels = {
@@ -194,7 +194,7 @@ export const channelRows: readonly ChannelRow[] = [
     'On-call',
     'Webhook',
     'hooks.acme.dev',
-    'graphql-hive',
+    'storefront-api',
     '27 hr ago',
     '18',
     '9',
@@ -216,7 +216,7 @@ export const channelRows: readonly ChannelRow[] = [
     'Mobile team',
     'Discord',
     'discord.com',
-    'graphql-hive, stellate-api',
+    'storefront-api, inventory',
     '2 days ago',
     '6',
     '0',
@@ -227,7 +227,7 @@ export const channelRows: readonly ChannelRow[] = [
     'Platform',
     'MS Teams',
     'acme.webhook.office.com',
-    'stellate-api',
+    'inventory',
     '9 Nov',
     '0',
     '0',
@@ -238,17 +238,17 @@ export const channelRows: readonly ChannelRow[] = [
     'Releases',
     'Discord',
     'discord.com',
-    'graphql-hive',
+    'storefront-api',
     'Never',
     '0',
     '0',
   ),
 ];
 
-/** What someone limited to graphql-hive sees: other projects are counted, not named. */
+/** What someone limited to storefront-api sees: other projects are counted, not named. */
 export const channelRowsForSomeProjects: readonly ChannelRow[] = channelRows
   .slice(0, 3)
-  .map(row => (row.id === 'mobile' ? { ...row, projects: 'graphql-hive, 1 more' } : row));
+  .map(row => (row.id === 'mobile' ? { ...row, projects: 'storefront-api, 1 more' } : row));
 
 type ChannelPage = {
   title: string;
@@ -299,7 +299,7 @@ export const channelPages: Record<ChannelHealth, ChannelPage> = {
   },
   paused: {
     title: 'On-call is paused.',
-    lede: 'Laura paused it on 17 Nov. Nothing is sent until it’s turned back on.',
+    lede: 'Nadia paused it on 17 Nov. Nothing is sent until it’s turned back on.',
     status: { tone: 'neutral', label: 'Paused' },
     stats: stats('18', '0', '0%', '5 hr ago', 'Never'),
     sending: false,
@@ -335,7 +335,7 @@ export const channelFacts = (
   // Someone who can't change the channel sees only the host: the full URL can be a secret.
   { label: 'Endpoint', value: readOnly ? 'hooks.acme.dev' : 'hooks.acme.dev/hive' },
   { label: 'ID', value: '9f2c…41ab' },
-  { label: 'Projects', value: 'graphql-hive' },
+  { label: 'Projects', value: 'storefront-api' },
 ];
 
 export const channelManageLabels: ChannelManageProps['labels'] = {
@@ -376,7 +376,7 @@ const webhookFacts = (event: 'metric_alert' | 'schema_change'): DeliveryRow['fac
   ],
 ];
 
-const target = 'graphql-hive / production';
+const target = 'storefront-api / production';
 const unavailable = { tone: 'danger', label: '503 Service Unavailable' } as const;
 const ok = (ms: string) => ({
   result: { tone: 'success', label: '200 OK' } as const,
@@ -611,7 +611,7 @@ export const emailDeliveries: readonly DeliveryRow[] = [
     '6',
     '23 Nov 09:15:33',
     'Ownership transfer',
-    'laura',
+    'nadia',
     false,
     '397 ms',
     undefined,

@@ -25,6 +25,8 @@ type TokenSheetProps = {
   step?: TokenFormStep;
   fails?: boolean;
   onNarrow?: () => void;
+  /** The organizations a personal token can be made in. */
+  organizations?: readonly string[];
   /** Given the token as filled in. Answers with why it wasn't created, if it wasn't. */
   onCreated: (name: string, token: TokenFormFilled) => string | void;
 };
@@ -35,6 +37,7 @@ function TokenSteps({
   step,
   fails,
   onNarrow,
+  organizations,
   onCreated,
 }: TokenSheetProps): ReactElement {
   const form = useTokenForm({
@@ -42,6 +45,7 @@ function TokenSteps({
     step,
     fails,
     onNarrow,
+    organizations,
     onCancel: () => onOpenChange(false),
     onCreated,
   });

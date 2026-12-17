@@ -175,3 +175,20 @@ export const auditLogOlder: AuditLogEvent[] = auditLogEvents.slice(4).map(event 
   id: `older-${event.id}`,
   when: event.when.replace(/^(Yesterday|\d+ Dec)/, '2 Dec'),
 }));
+
+/** The words of the events nectar answers: how an event type is spelled and what its facts are called. */
+export const auditLogWords = {
+  none: '-',
+  spelled: { oidc: 'OIDC', scim: 'SCIM', cdn: 'CDN', graphql: 'GraphQL' } as Record<string, string>,
+  facts: {
+    project: 'Project',
+    target: 'Target',
+    from: 'From',
+    to: 'To',
+    time: 'Time',
+    fullTime: (date: string, time: string, seconds: string) => `${date}, ${time}:${seconds} UTC`,
+    eventType: 'Event type',
+    eventId: 'Event ID',
+    browser: 'Browser',
+  },
+};

@@ -177,10 +177,16 @@ the strings it wants to change, and the rest stay as they are.
 
 ## Preview data
 
-New preview data (schemas, operations, collections, usage) goes into `@graphql-hive/nectar`'s world,
-not into a new fixture file here, so Apiary's previews show the same demo project as honeycomb's.
-Apiary's previews move onto nectar after honeycomb's; until then the existing fixtures stay. The
-spec and stress schemas stay in Apiary.
+The previews show the same demo project as honeycomb's: `@graphql-hive/nectar`'s storefront-api /
+production. `src/testing/demo.ts` asks nectar for it once and exports the pieces a preview needs:
+the API schema as SDL and built, the supergraph, each subgraph's SDL, the version before for a diff,
+the saved collections and their operations, and what the last 30 days say about each field.
+
+- Only previews and specs import `src/testing/demo.ts` or nectar. Components never do.
+- New demo data goes into nectar's world, not into a new fixture file here.
+- Nothing is behind the demo schema, so a local run on it is answered the way a Mock run is.
+- A preview about a stress case, a broken schema or one exact line keeps a schema from
+  `src/shared/test-schemas` or its brick's `__fixtures__`, as the specs do.
 
 ## Folders
 

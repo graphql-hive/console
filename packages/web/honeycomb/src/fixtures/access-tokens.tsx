@@ -25,7 +25,7 @@ export const organizationTokens: TokenRow[] = [
   {
     id: 'deploy',
     title: 'Deploy from main',
-    scope: { label: 'Project · graphql-hive', tone: 'borage' },
+    scope: { label: 'Project · storefront-api', tone: 'borage' },
     token: 'hvp1/Qm7xLd••••',
     expires: '30 Jan 2027',
     action: revoke,
@@ -41,7 +41,7 @@ export const organizationTokens: TokenRow[] = [
   {
     id: 'storefront',
     title: 'Storefront checks',
-    scope: { label: 'Project · storefront-api', tone: 'borage' },
+    scope: { label: 'Project · inventory', tone: 'borage' },
     token: 'hvp1/Jb05sT••••',
     expires: 'Expired 12 Nov',
     expired: true,
@@ -93,7 +93,7 @@ export const tokensBlockLabels: Record<'organization' | 'project', TokensBlockLa
   project: {
     ...shared,
     empty: {
-      title: 'No tokens for graphql-hive yet',
+      title: 'No tokens for storefront-api yet',
       body: 'Create one for CI or a gateway that only needs this project.',
       action: 'New token',
     },
@@ -157,7 +157,7 @@ const shownOnce = 'It is shown once, right after you create it.';
 export const projectAccessTokens = {
   overline: 'Project',
   title: 'Access Tokens',
-  lede: 'Tokens that can reach graphql-hive and nothing else.',
+  lede: 'Tokens that can reach storefront-api and nothing else.',
   ledeFor: (project: string) => `Tokens that can reach ${project} and nothing else.`,
   // The permission's title is the API's: organization-member-permissions.ts. The API needs it to
   // list the tokens as well as to change them.
@@ -184,7 +184,7 @@ export const accessTokens = {
     },
     description: {
       organization: `A token can do only what is allowed here, and only where it has access. ${shownOnce}`,
-      project: `For graphql-hive. A project token offers only the permissions that apply inside a project. ${shownOnce}`,
+      project: `For storefront-api. A project token offers only the permissions that apply inside a project. ${shownOnce}`,
       personal: `The token acts as you in one organization and can never do more than your role there. ${shownOnce}`,
     },
     progress: 'Progress',
@@ -212,7 +212,7 @@ export const accessTokens = {
       selected:
         'The permissions apply only to what is listed. A project line covers all of its targets, including ones created later.',
       project:
-        'A project token reaches graphql-hive only. Edit the line to narrow it to single targets.',
+        'A project token reaches storefront-api only. Edit the line to narrow it to single targets.',
     },
     permissions: 'Permissions',
     permissionsHelp: {

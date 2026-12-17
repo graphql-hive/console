@@ -583,8 +583,6 @@ export function toAlertPage(rule: Opened, period: AlertPeriod, now: Date) {
   };
 }
 
-export type AlertPage = ReturnType<typeof toAlertPage>;
-
 type Channel = { id: string; name: string; type: string; disabledAt?: string | null };
 
 const toChannel = (channel: Channel): AlertChannel => ({

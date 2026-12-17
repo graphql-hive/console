@@ -72,6 +72,22 @@ export const profileSettings = {
   },
 };
 
+/** The lines of a token's row and a hidden item's row, from what the API says about them. */
+export const profileWords = {
+  tokenSubtitle: (start: string, created: string) => `${start}… · created ${created}`,
+  expires: (day: string) => `expires ${day}`,
+  expired: (day: string) => `expired ${day}`,
+  noExpiry: 'no expiry',
+  never: 'Never',
+  expiredOn: (day: string) => `Expired ${day}`,
+  gettingStarted: 'Getting started',
+  banners: {
+    'conditional-breaking-changes-off': 'Conditional Breaking Changes is off',
+  } as Record<string, string>,
+  hidden: (place: string, day: string) => `${place} · hidden ${day}`,
+  dismissed: (place: string, day: string) => `${place} · dismissed ${day}`,
+};
+
 export const personalTokensBlockLabels: PersonalTokensBlockLabels = {
   title: 'Personal access tokens',
   description: [
@@ -121,12 +137,12 @@ export const hiddenItems: HiddenItemFixture[] = [
   {
     id: 'banner-production',
     title: 'Conditional Breaking Changes is off',
-    description: 'acme / graphql-hive / production · dismissed 20 Nov 2026',
+    description: 'acme / storefront-api / production · dismissed 20 Nov 2026',
   },
   {
     id: 'banner-staging',
     title: 'Conditional Breaking Changes is off',
-    description: 'acme / graphql-hive / staging · dismissed 18 Nov 2026',
+    description: 'acme / storefront-api / staging · dismissed 18 Nov 2026',
   },
 ];
 
@@ -165,7 +181,7 @@ const laptop: PersonalTokenFixture = {
 };
 
 const others: PersonalTokenOrganizationFixture[] = [
-  { id: 'hive-demo', name: 'hive-demo', canCreate: true, tokens: [] },
+  { id: 'demo-federation', name: 'demo-federation', canCreate: true, tokens: [] },
   { id: 'beta', name: 'beta', canCreate: false, tokens: [] },
 ];
 
