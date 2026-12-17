@@ -611,3 +611,195 @@ export const alertMetricChart = (id: AlertPageId): TimeSeriesSeriesProps => {
     ],
   };
 };
+
+/** What a rule watches and when it fires, as the API holds it. */
+export type AlertCondition = {
+  type: 'ERROR_RATE' | 'LATENCY' | 'TRAFFIC';
+  metric?: string | null;
+  /** A rise or a fall against the window before, in percent. */
+  change: boolean;
+  direction: 'ABOVE' | 'BELOW';
+  value: number;
+  windowMinutes: number;
+};
+
+export const alertSeverityNames: Record<'CRITICAL' | 'WARNING' | 'INFO', AlertSeverity> = {
+  CRITICAL: 'Critical',
+  WARNING: 'Warning',
+  INFO: 'Info',
+};
+
+export const alertTypeNames: Record<AlertCondition['type'], AlertType> = {
+  ERROR_RATE: 'Error rate',
+  LATENCY: 'Latency',
+  TRAFFIC: 'Traffic',
+};
+
+export const alertChannelKindNames: Record<string, string> = {
+  SLACK: 'Slack',
+  WEBHOOK: 'Webhook',
+  DISCORD: 'Discord',
+  MSTEAMS_WEBHOOK: 'Microsoft Teams',
+};
+
+const rounded = (value: number) => String(Math.round(value * 10) / 10);
+const counted = (value: number) =>
+  value >= 1_000_000
+    ? `${rounded(value / 1_000_000)}M`
+    : value >= 1000
+      ? `${rounded(value / 1000)}K`
+      : String(Math.round(value));
+const many = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
+const numbers = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+const spelled = (count: number) => numbers[count] ?? String(count);
+
+/** A number a rule read or compares with, in its unit: "5s", "2%", "29.8K". */
+export const alertAmount = (rule: Pick<AlertCondition, 'type' | 'change'>, value: number) =>
+  rule.change
+    ? `${rounded(Math.abs(value))}%`
+    : rule.type === 'LATENCY'
+      ? value >= 1000
+        ? `${rounded(value / 1000)}s`
+        : `${Math.round(value)}ms`
+      : rule.type === 'ERROR_RATE'
+        ? `${rounded(value)}%`
+        : counted(value);
+
+/** What a rule read when it changed state. A change says which way: "+38%". */
+export const alertReading = (rule: Pick<AlertCondition, 'type' | 'change'>, value: number) =>
+  rule.change ? `${value < 0 ? '−' : '+'}${rounded(Math.abs(value))}%` : alertAmount(rule, value);
+
+/** "5 min", "1 hr", "3 days": a rule's window or how long something lasted, to the nearest unit. */
+export const alertMinutes = (minutes: number) =>
+  minutes >= 2880
+    ? many(Math.round(minutes / 1440), 'day')
+    : minutes >= 60 && minutes % 60 === 0
+      ? `${minutes / 60} hr`
+      : minutes >= 60
+        ? `${Math.floor(minutes / 60)} hr ${minutes % 60} min`
+        : `${Math.max(0, Math.round(minutes))} min`;
+
+const subject = (rule: AlertCondition) =>
+  rule.type === 'LATENCY'
+    ? `${(rule.metric ?? 'avg').toLowerCase()} latency`
+    : rule.type === 'ERROR_RATE'
+      ? 'Error rate'
+      : 'Requests';
+
+/** A rule's condition in words: "p95 latency is above 5s over 15 min". */
+export const alertFiresWhen = (rule: AlertCondition) => {
+  const several = rule.type === 'TRAFFIC';
+  const amount = alertAmount(rule, rule.value);
+  const window = alertMinutes(rule.windowMinutes);
+  return rule.change
+    ? `${subject(rule)} ${rule.direction === 'ABOVE' ? 'rise' : 'fall'}${several ? '' : 's'} by ${amount} in ${window}`
+    : `${subject(rule)} ${several ? 'are' : 'is'} ${rule.direction === 'ABOVE' ? 'above' : 'below'} ${amount} over ${window}`;
+};
+
+/** A rule's threshold in words: "above 5s", "fall of 50%". */
+export const alertThreshold = (rule: AlertCondition) =>
+  rule.change
+    ? `${rule.direction === 'ABOVE' ? 'rise' : 'fall'} of ${alertAmount(rule, rule.value)}`
+    : `${rule.direction === 'ABOVE' ? 'above' : 'below'} ${alertAmount(rule, rule.value)}`;
+
+/** The head of Alert rules for what the rules are doing now. */
+export const alertRulesHead = (firing: number, total: number, paused: number) =>
+  total === 0
+    ? 'No alerts yet.'
+    : firing > 0
+      ? `${spelled(firing)} of ${many(total, 'alert')} ${firing === 1 ? 'is' : 'are'} firing.`
+      : paused > 0
+        ? `All ${many(total - paused, 'running alert')} are normal. ${spelled(paused)} ${paused === 1 ? 'is' : 'are'} paused.`
+        : `All ${many(total, 'alert')} are normal.`;
+
+/** The head of Alert history for the range. */
+export const alertHistoryHead = (fired: number, firing: number) =>
+  fired === 0
+    ? 'No alert fired in this range.'
+    : `Alerts fired ${many(fired, 'time')} in this range. ${
+        firing === 0
+          ? 'None is firing now.'
+          : `${spelled(firing)} ${firing === 1 ? 'is' : 'are'} firing now.`
+      }`;
+
+/** Under the Alerts fired chart: how long each bar covers. */
+export const alertChartMeta = (hours: number) =>
+  hours >= 1
+    ? `${many(Math.round(hours), 'hour')} per bar`
+    : `${Math.round(hours * 60)} min per bar`;
+
+/** The head of an alert's page for its state now, and how long it has been in it. */
+export const alertHead = (name: string, state: AlertState, since?: string) =>
+  state === 'normal' || state === 'paused'
+    ? alertPageText.heads[state](name)
+    : `${name} has been ${alertStateNames[state].toLowerCase()}${since ? ` for ${since}` : ''}.`;
+
+/** The lede's first sentence on an alert's page: "It fires when ..., for the saved filter Checkout." */
+export const alertFires = (rule: AlertCondition, filter?: string) => {
+  const when = alertFiresWhen(rule);
+  return `It fires when ${when.charAt(0).toLowerCase()}${when.slice(1)}, ${
+    filter ? `for the saved filter ${filter}` : 'on every operation'
+  }.`;
+};
+
+export const alertLastFired = (ago?: string) =>
+  ago ? `It last fired ${ago}.` : 'It hasn’t fired yet.';
+
+export const alertOn = (filter?: string) => filter ?? 'Every operation';
+export const alertMetricMeta = (filter?: string) =>
+  filter ? `for the saved filter ${filter}` : 'on every operation';
+export const alertMetricTitle = (rule: AlertCondition) => subject(rule);
+export const alertMore = (filter?: string) => (filter ? `More from ${filter}` : 'More');
+export const alertInsightsLink = (rule: AlertCondition, filter?: string) =>
+  filter ? `${filter} in Insights` : `${subject(rule)} in Insights`;
+export const alertTracesLink = (rule: AlertCondition) =>
+  rule.type === 'LATENCY' && !rule.change && rule.direction === 'ABOVE'
+    ? `Traces over ${alertAmount(rule, rule.value)}`
+    : undefined;
+
+/** What an incident went through: "Pending for 5 min, firing for 2 hr 47 min, recovering for 5 min". */
+export const alertHappened = (
+  parts: readonly { state: AlertState; minutes: number }[],
+  ongoing: boolean,
+) => {
+  const told = parts.map((part, index) =>
+    ongoing && index === parts.length - 1
+      ? `${index === 0 ? '' : 'then '}${alertStateNames[part.state].toLowerCase()}`
+      : `${alertStateNames[part.state].toLowerCase()} for ${alertMinutes(part.minutes)}`,
+  );
+  const text = told.join(', ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+export const alertLasted = (minutes: number, ongoing: boolean) =>
+  ongoing ? `${alertMinutes(minutes)}, ongoing` : alertMinutes(minutes);
+
+/** Who made or changed an alert, and when: "Mira, 3 Oct". */
+export const alertBy = (who: string | undefined, day: string) => (who ? `${who}, ${day}` : day);
+
+export const alertStaysOver = (minutes: number) => `${minutes} min`;
+
+/** The chart's name for assistive technology, over the range. */
+export const alertChartLabel = (what: string, from: string, to: string) =>
+  `${what}, ${from} to ${to}`;
+
+/** The facts in About this alert, from the rule itself. */
+export const alertFacts = (
+  rule: AlertCondition,
+  severity: AlertSeverity,
+  staysOverMinutes: number,
+  filter?: string,
+) => [
+  { label: 'Watches', value: subject(rule) },
+  { label: 'On', value: alertOn(filter) },
+  { label: 'Window', value: alertMinutes(rule.windowMinutes) },
+  { label: 'Fires when', value: alertThreshold(rule) },
+  { label: 'Stays over for', value: alertStaysOver(staysOverMinutes) },
+  { label: 'Severity', value: severity },
+];
+
+/** When something happened, as the tables of Metric alerts write it: "17 Nov 20:30". */
+export const alertWhen = (day: string, time: string) => `${day} ${time}`;
+
+export const alertNeverFired = 'Never';
+export const alertSendsNothing = 'Nothing';

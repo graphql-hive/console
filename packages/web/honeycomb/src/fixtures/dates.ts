@@ -23,14 +23,14 @@ const units: Record<string, { name: string; days: number }> = {
 };
 
 /** Reads "now", "now-7d" or "2026-11-10" as a moment. A stand-in for the app's date math. */
-export const toMoment = (text: string): Date | undefined => {
+export const toMoment = (text: string, now = today): Date | undefined => {
   const typed = text.trim();
   if (typed === 'now') {
-    return today;
+    return now;
   }
   const math = /^now-(\d+)([mhdwMy])$/.exec(typed);
   if (math) {
-    return new Date(today.getTime() - Number(math[1]) * units[math[2]!]!.days * day);
+    return new Date(now.getTime() - Number(math[1]) * units[math[2]!]!.days * day);
   }
   const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typed);
   if (date) {
@@ -40,8 +40,8 @@ export const toMoment = (text: string): Date | undefined => {
   return undefined;
 };
 
-export const toDay = (text: string): Date | undefined => {
-  const moment = toMoment(text);
+export const toDay = (text: string, now = today): Date | undefined => {
+  const moment = toMoment(text, now);
   return moment && new Date(moment.getFullYear(), moment.getMonth(), moment.getDate());
 };
 
@@ -50,13 +50,13 @@ const two = (value: number) => String(value).padStart(2, '0');
 export const toDateText = (date: Date): string =>
   `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 
-const last = (count: number, unit: string): DateRangeOption => {
+const last = (count: number, unit: string, kept = retentionDays): DateRangeOption => {
   const { name, days } = units[unit]!;
   return {
     label: `Last ${count} ${name}${count === 1 ? '' : 's'}`,
     from: `now-${count}${unit}`,
     to: 'now',
-    disabled: count * days > retentionDays,
+    disabled: count * days > kept,
   };
 };
 
@@ -72,22 +72,24 @@ export const rangeOptions: DateRangeOption[] = [
 ];
 
 /** The ranges for what is typed: a number offers every unit, anything else narrows the list. */
-export const rangesFor = (query: string): DateRangeOption[] => {
+export const rangesFor = (query: string, kept = retentionDays): DateRangeOption[] => {
   const typed = query.trim();
   if (/^\d+$/.test(typed) && Number(typed) > 0) {
-    return Object.keys(units).map(unit => last(Number(typed), unit));
+    return Object.keys(units).map(unit => last(Number(typed), unit, kept));
   }
-  return rangeOptions.filter(option => option.label.toLowerCase().includes(typed.toLowerCase()));
+  return rangeOptions
+    .filter(option => option.label.toLowerCase().includes(typed.toLowerCase()))
+    .map(option => last(Number(/\d+/.exec(option.from)![0]), option.from.slice(-1), kept));
 };
 
 /** What is wrong with a typed range, in words. */
-export const rangeErrors = (range: DateRangeText) => {
-  const from = toMoment(range.from);
-  const to = toMoment(range.to);
+export const rangeErrors = (range: DateRangeText, oldest = oldestDay, now = today) => {
+  const from = toMoment(range.from, now);
+  const to = toMoment(range.to, now);
   return {
     from: !from
       ? 'Use a date such as 2026-11-10, or now-7d.'
-      : from < oldestDay
+      : from < oldest
         ? 'Older than your plan keeps.'
         : undefined,
     to: !to

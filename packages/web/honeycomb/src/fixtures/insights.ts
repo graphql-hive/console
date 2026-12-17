@@ -323,3 +323,50 @@ export const operationBodies = {
   }
 }`,
 };
+
+/** The same wording as above, made from a target's numbers. */
+export const insightsWords = {
+  /** "in the last 7 days", or "from 2026-11-10 to 2026-11-16" for typed days. */
+  inRange: (label: string) =>
+    label.startsWith('Last') ? `in the ${label.toLowerCase()}` : `from ${label}`,
+  title: (requests: string, success: string, p99: string, range: string) =>
+    `${requests} requests ${range}, ${success} of them successful. The slowest 1% take ${p99} or more.`,
+  lede: (target: string) =>
+    `Insights shows every operation clients sent to the default graph in ${target}: how often, how fast, and who sent it. Data comes from usage reporting in your gateway or server.`,
+  compared: (period: string) => `Compared with ${period}`,
+  notCompared: 'Nothing earlier to compare with',
+  operationsTitle: (count: number, range: string) =>
+    `${count} ${count === 1 ? 'operation' : 'operations'} ran ${range}.`,
+  operationsLede: (target: string) =>
+    `Every operation clients sent to the default graph in ${target}, with how often it ran, how fast it was and how much it matters. Open one to see its text, its clients and its latency.`,
+  clientsTitle: (count: number, range: string, top?: { name: string; share: string }) =>
+    `${count} ${count === 1 ? 'client' : 'clients'} sent requests ${range}.${top ? ` ${top.name} sent ${top.share} of them.` : ''}`,
+  clientsLede: (target: string) =>
+    `Every client that sent an operation to the default graph in ${target}, by share of requests. A client is named by the name and version it sends with each request. Open one to see its operations and versions.`,
+  nothing: (range: string) => `No requests matched this filter ${range}.`,
+  allClients: (count: number) => `All ${count} ${count === 1 ? 'client' : 'clients'}`,
+  others: (count: number) => `${count} ${count === 1 ? 'other' : 'others'}`,
+  olderVersions: (count: number) => `${count} older ${count === 1 ? 'version' : 'versions'}`,
+  mostFrequent: (count: number) => `Showing the ${count} most frequent in the selected date range.`,
+  before: (count: number) => `${count} before`,
+  failed: (count: string) => `${count} failed requests`,
+  retention: (plan: string, days: number) =>
+    `Your ${plan} plan keeps the last ${days} days of usage data.`,
+  chart: {
+    requests: (period: string) => `Requests over time, ${period}`,
+    percentiles: (period: string) => `Latency by percentile, ${period}`,
+    histogram: (period: string) => `Requests by how long they took, ${period}`,
+    heatmap: (period: string) => `Latency against time, ${period}`,
+    peak: (when: string) => `Peak · ${when}`,
+    peakDetail: (count: string, span: string) => `${count} requests ${span}`,
+    perMinute: 'a minute',
+    inSpan: (span: string) => `in ${span}`,
+    eachBar: (span: string) => `Each bar is ${span}.`,
+    cell: (when: string, span: string, latency: string, count: string) =>
+      `${when}, ${span} · ${latency} · ${count} requests`,
+    histogramNote:
+      'Requests per latency range. Ranges widen to the right so the tail stays readable.',
+    heatmapNote: 'Stronger cells hold more requests. Each row is a latency range.',
+    noTraces: 'This target doesn’t send traces, so a cell can’t be opened.',
+  },
+};

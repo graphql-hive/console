@@ -1,22 +1,34 @@
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { ToastProvider } from '@graphql-hive/honeycomb-primitives';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
 import { TableBlock } from '../../../components/blocks/table-block/table-block';
 import { AlertStateBar } from '../../../components/data/alert-state-bar/alert-state-bar';
 import type { TableColumn } from '../../../components/data/table/table';
+import type { AlertFormValues } from '../../../components/forms/alert-form/alert-form';
 import { EmptyState } from '../../../components/layouts/empty-state/empty-state';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
+import { alertFormText } from '../../../fixtures/alert-form';
 import { tableBlockLabels, toastLabels } from '../../../fixtures/labels';
 import {
-  alertRules,
   alertRulesAllNormal,
   alertRulesAtLimit,
+  alertRulesHead,
   metricAlertsText,
   type AlertRule,
 } from '../../../fixtures/metric-alert-pages';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { lastWeek } from '../../../fixtures/queries/format';
+import {
+  AddMetricAlertRuleDocument,
+  AlertFormOptionsDocument,
+  AlertRulesDocument,
+  toAlertFormOptions,
+  toAlertInput,
+  toAlertRules,
+} from '../../../fixtures/queries/metric-alerts';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 import { AlertSheet, alertSheetStates } from './alert-sheet';
 import { alertStatus, newAlertAction } from './alerts';
 
@@ -45,8 +57,8 @@ type Props = {
   filter?: string;
   channelsLink?: FixtureLink;
   onNewAlert?: () => void;
-  /** An alert was created, under this name. */
-  onCreated?: (name: string) => void;
+  /** An alert was created, under this name and with this id. */
+  onCreated?: (name: string, id: string) => void;
 };
 
 const text = metricAlertsText;
@@ -99,28 +111,61 @@ const columns: TableColumn<AlertRule>[] = [
 
 export function AlertRules(props: Props): ReactElement {
   const { state, alertLink, sheet = false, onSheetClose } = props;
+  const { organization, project, target, shell } = useScreenPlace('target');
+  const reference = {
+    bySelector: { organizationSlug: organization, projectSlug: project, targetSlug: target },
+  };
+  const data = useAnswer(AlertRulesDocument, { target: reference, ...lastWeek(nectar.now) });
+  const options = toAlertFormOptions(useAnswer(AlertFormOptionsDocument, { target: reference }));
+  const asked = toAlertRules(data, nectar.now);
+  const limit = data?.target?.metricAlertRulesLimit;
   const [retried, setRetried] = useState(false);
   const [opened, setOpened] = useState(sheet);
   const open = onSheetClose ? sheet : opened;
   const onNewAlert = props.onNewAlert ?? (() => setOpened(true));
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
+  // All normal and Limit reached are Figma's frames. Every other state is the target's own rules.
   const rows =
     state === 'all normal'
       ? alertRulesAllNormal
       : state === 'limit reached'
         ? alertRulesAtLimit
-        : alertRules;
+        : asked;
+  const viewOnly = state === 'view only' || data?.target?.project.viewerCanModifyAlerts === false;
+  const atLimit =
+    state === 'limit reached' ||
+    (limit !== undefined && asked.length >= limit && state !== 'all normal');
   const action = newAlertAction(
-    state === 'view only' || state === 'limit reached' ? state : undefined,
+    viewOnly ? 'view only' : atLimit ? 'limit reached' : undefined,
     onNewAlert,
   );
   const title =
-    state === 'all normal' || state === 'limit reached' ? words.heads[state] : words.heads.default;
+    state === 'all normal' || state === 'limit reached'
+      ? words.heads[state]
+      : alertRulesHead(
+          rows.filter(row => row.state === 'firing').length,
+          rows.length,
+          rows.filter(row => row.state === 'paused').length,
+        );
+  const none = state === 'none yet' || (rows.length === 0 && !loading && !failed);
+  // The new rule's id comes back with the answer, so the page it opens is its own.
+  const made = useRef<string | undefined>(undefined);
+  const create = (values: AlertFormValues) => {
+    const answer = nectar.mutate(AddMetricAlertRuleDocument, {
+      input: { ...toAlertInput(values), target: reference },
+    });
+    made.current = answer.data?.addMetricAlertRule.ok?.addedMetricAlertRule.id;
+    return made.current
+      ? undefined
+      : (answer.errors?.[0]?.message ??
+          answer.data?.addMetricAlertRule.error?.message ??
+          alertFormText.new.failed(values.name));
+  };
 
   if (state === 'no access') {
     return (
-      <FixtureShell scope="target" startOn={{ section: 'Metric Alerts', page: 'Rules' }}>
+      <FixtureShell scope="target" {...shell} startOn={{ section: 'Metric Alerts', page: 'Rules' }}>
         {({ toolbar }) => (
           <PageWide toolbar={toolbar} head={<PageHead titleKind="name" title={text.name} />}>
             <NoAccessBlock labels={{ title: text.name, message: text.noAccess }} />
@@ -139,20 +184,23 @@ export function AlertRules(props: Props): ReactElement {
         state={props.sheetState}
         filter={props.filter}
         channelsLink={props.channelsLink}
-        onSaved={props.onCreated}
+        options={options}
+        onSend={create}
+        onSaved={name => (made.current ? props.onCreated?.(name, made.current) : undefined)}
       />
       <FixtureShell
         scope="target"
+        {...shell}
         startOn={{ section: 'Metric Alerts', page: 'Rules' }}
         action={action}
       >
         {({ toolbar }) =>
-          state === 'none yet' ? (
+          none ? (
             <PageWide toolbar={toolbar}>
               <EmptyState
                 size="page"
                 title={words.empty.title}
-                action={{ label: text.newAlert, onClick: onNewAlert }}
+                action={viewOnly ? undefined : { label: text.newAlert, onClick: onNewAlert }}
                 docsLink={{ label: text.docs, href: '#' }}
               >
                 {words.empty.text}
@@ -206,9 +254,10 @@ export function TargetAlertRules(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Alert rules, on Page / Wide: every alert on a target with its state now, what
- * it watches and when it fired over the last 7 days. A row opens the alert. New alert opens the
- * three-step sheet, and is off, with the reason, at the limit of 10 and for someone who can't change alerts.
+ * Figma's Screen / Alert rules, on Page / Wide, with the target's rules from nectar: every alert
+ * with its state now, what it watches and when it fired over the last 7 days. A row opens the alert.
+ * New alert opens the three-step sheet and sends the rule to nectar. It is off, with the reason, at
+ * the limit of 10 and for someone who can't change alerts. `all normal` and `limit reached` are Figma's frames.
  */
 export const Rules = createPreview({
   layout: 'fullscreen',
@@ -216,6 +265,16 @@ export const Rules = createPreview({
     state: { type: 'select', options: states, default: 'default' },
     sheet: { type: 'boolean', default: false },
     sheetState: { type: 'radio', options: alertSheetStates, default: 'default' },
+    ...sessionControls,
   }),
-  render: values => <TargetAlertRules key={Object.values(values).join('-')} {...values} />,
+  render: ({ state, sheet, sheetState, ...session }) => (
+    <Session {...session}>
+      <TargetAlertRules
+        key={`${state} ${sheet} ${sheetState}`}
+        state={state}
+        sheet={sheet}
+        sheetState={sheetState}
+      />
+    </Session>
+  ),
 });

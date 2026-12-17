@@ -3,8 +3,10 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { TableBlock } from '../../../components/blocks/table-block/table-block';
 import type { TableSort } from '../../../components/data/table/table';
 import { PageWide } from '../../../components/layouts/page/page';
-import { insightsListHeads, insightsOperations } from '../../../fixtures/insights';
+import { insightsListHeads, insightsWords } from '../../../fixtures/insights';
 import { clearLabel, operationsBlockLabels, showMore } from '../../../fixtures/labels';
+import { Session, sessionControls } from '../../../fixtures/nectar';
+import { toOperationRows } from '../../../fixtures/queries/insights';
 import { operationColumns, operationKey } from '../../../fixtures/tables';
 import { FixtureShell } from '../../fixture-shell';
 import {
@@ -12,7 +14,7 @@ import {
   InsightsHead,
   insightsStates,
   useBlockStyle,
-  useInsightsBar,
+  useInsights,
   type InsightsHostProps,
   type InsightsState,
 } from './insights';
@@ -26,33 +28,37 @@ const text = insightsListHeads;
 const step = 25;
 const noop = () => undefined;
 
-export function InsightsOperations({ state, links, ...host }: Props): ReactElement {
-  const { bar } = useInsightsBar({ ...host, links });
+export function InsightsOperations({ state: forced, links, ...host }: Props): ReactElement {
+  const { place, bar, range, stats, state, retry } = useInsights({ ...host, links, state: forced });
   const style = useBlockStyle('tray');
-  const [retried, setRetried] = useState(false);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<TableSort>({ key: 'requests', direction: 'desc' });
   const [shown, setShown] = useState(step);
 
   const nothing = state === 'nothing matches';
   const found = query.trim().toLowerCase();
+  const operations = toOperationRows(stats);
   const rows = sortOperations(
-    insightsOperations.filter(row => operationKey(row).toLowerCase().includes(found)),
+    operations.filter(row => operationKey(row).toLowerCase().includes(found)),
     sort,
   );
   const more = Math.min(step, rows.length - shown);
 
   return (
-    <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Operations' }}>
+    <FixtureShell
+      scope="target"
+      {...place.shell}
+      startOn={{ section: 'Insights', page: 'Operations' }}
+    >
       {({ toolbar }) => (
         <PageWide
           toolbar={toolbar}
           head={
             <InsightsHead
-              state={state === 'couldn’t load' && retried ? 'default' : state}
-              title={text.operations.title}
-              lede={text.operations.lede}
-              nothing={text.nothing}
+              state={state}
+              title={insightsWords.operationsTitle(operations.length, range)}
+              lede={insightsWords.operationsLede(place.target)}
+              nothing={insightsWords.nothing(range)}
               couldntLoad={text.couldntLoad}
             />
           }
@@ -60,7 +66,7 @@ export function InsightsOperations({ state, links, ...host }: Props): ReactEleme
         >
           <TableBlock
             {...style}
-            state={nothing ? 'none' : blockState(state, retried)}
+            state={nothing ? 'none' : blockState(state)}
             density="comfortable"
             search={{
               value: query,
@@ -92,7 +98,7 @@ export function InsightsOperations({ state, links, ...host }: Props): ReactEleme
                 : undefined
             }
             labels={operationsBlockLabels}
-            onRetry={() => setRetried(true)}
+            onRetry={retry}
             onEditFilter={noop}
           />
         </PageWide>
@@ -102,14 +108,19 @@ export function InsightsOperations({ state, links, ...host }: Props): ReactEleme
 }
 
 /**
- * Figma's Screen / Insights / Operations, on Page / Wide: every operation the target's clients
- * sent in the range, 25 at a time. The field narrows them by name or hash, a heading sorts them,
+ * Figma's Screen / Insights / Operations, on Page / Wide, from nectar: every operation the
+ * target's clients sent in the bar's range and filters, 25 at a time. The field narrows them by name or hash, a heading sorts them,
  * and a row opens the operation.
  */
 export const Operations = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'select', options: insightsStates, default: 'default' },
+    ...sessionControls,
   }),
-  render: values => <InsightsOperations key={values.state} {...values} />,
+  render: ({ state, ...session }) => (
+    <Session {...session}>
+      <InsightsOperations key={state} state={state} />
+    </Session>
+  ),
 });

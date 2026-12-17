@@ -172,3 +172,48 @@ export const savedFiltersText = {
     done: (name: string) => `Deleted “${name}”`,
   },
 };
+
+/** The same wording as above, made from an operation's, a client's or the saved filters' numbers. */
+export const insightsPageWords = {
+  operationSummary: (
+    requests: string,
+    range: string,
+    clients: number,
+    share: string,
+    p99: string,
+  ) =>
+    `${requests} requests ${range} from ${clients} ${clients === 1 ? 'client' : 'clients'}, ${share} of this target’s traffic. Its slowest 1% take ${p99} or more.`,
+  operationNoRequests: (range: string) => `No requests for this operation ${range}.`,
+  noClients: (range: string) => `No clients reported operations ${range}.`,
+  clientSummary: (requests: string, range: string, operations: number, versions: number) =>
+    `${requests} requests ${range}, across ${operations} ${operations === 1 ? 'operation' : 'operations'} and ${versions} ${versions === 1 ? 'version' : 'versions'}.`,
+  allOperations: (count: number) => `All ${count} ${count === 1 ? 'operation' : 'operations'}`,
+  newest: 'newest',
+  oldest: 'oldest still calling',
+  savedLede: (count: number, shared: number, alerts: number) =>
+    `${count} ${count === 1 ? 'filter' : 'filters'} on this target. ${shared} ${shared === 1 ? 'is' : 'are'} shared with everyone who can see it, and ${alerts} of those feed alert rules.`,
+  savedStats: (count: number, shared: number, views: number, top: number, alerts: number) => [
+    { label: 'Filters', value: String(count), caption: 'yours and shared' },
+    {
+      label: 'Shared',
+      value: String(shared),
+      change: `${count - shared} private`,
+      caption: 'visible to everyone here',
+    },
+    {
+      label: 'Views',
+      value: String(views),
+      change: `${top} on the top filter`,
+      caption: 'times a filter was opened',
+    },
+    { label: 'Used by alerts', value: String(alerts), caption: 'can’t be deleted while in use' },
+  ],
+  usedBy: (count: number) => `${count} ${count === 1 ? 'alert' : 'alerts'}`,
+  filterParts: {
+    operations: (count: number) => `${count} ${count === 1 ? 'operation' : 'operations'}`,
+    clients: (count: number) => `${count} ${count === 1 ? 'client' : 'clients'}`,
+    operationsExcept: (count: number) => `all operations except ${count}`,
+    clientsExcept: (count: number) => `all clients except ${count}`,
+    everything: 'Every operation',
+  },
+};

@@ -455,3 +455,40 @@ export const tracesDurationLabel = (min: number | undefined, max: number | undef
     : min !== undefined
       ? `≥ ${number.format(min)} ms`
       : `≤ ${number.format(max ?? 0)} ms`;
+
+/** When a trace started, as the table writes it: "17 Nov 14:02:31". */
+export const traceWhen = (moment: string) => whenFormat.format(new Date(moment)).replace(',', '');
+
+/** The values Status and Operation type pick from, whatever the traces hold. */
+export const tracesFixedOptions = {
+  status: ['error', 'ok'],
+  type: ['mutation', 'query', 'unknown'],
+} as const;
+
+/** A list filter's options, from the values a target's traces have. */
+export const tracesOptionsOf = (key: TracesListFilter, values: readonly string[]) =>
+  values.map(value => ({ value, label: names[key]?.[value] ?? value }));
+
+/** The head of Traces for the range: how many, and how many of them with errors. */
+export const tracesHead = (total: number, failed: number) =>
+  total === 0
+    ? 'No traces in this range.'
+    : `${compact(total)} trace${total === 1 ? '' : 's'} in this range, ${
+        failed === 0
+          ? 'none of them with errors'
+          : `${Math.round((failed / total) * 1000) / 10}% of them with errors`
+      }.`;
+
+export const tracesSeriesNames = { ok: 'Ok', error: 'Error', out: 'Filtered out' };
+
+export const tracesChartLabel = (from: string, to: string) => `Traces over time, ${from} to ${to}`;
+
+/** Under the chart: how long each bar covers. */
+export const tracesChartMeta = (minutes: number) =>
+  minutes >= 1440
+    ? `${minutes / 1440 === 1 ? '1 day' : `${Math.round(minutes / 1440)} days`} per bar`
+    : minutes >= 60
+      ? `${minutes / 60 === 1 ? '1 hour' : `${Math.round(minutes / 60)} hours`} per bar`
+      : `${Math.round(minutes)} min per bar`;
+
+export const tracesCount = compact;

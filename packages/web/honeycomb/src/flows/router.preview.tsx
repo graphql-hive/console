@@ -1002,7 +1002,7 @@ function TracesLeaf({ at }: { at: At }): ReactElement {
           resetScroll: false,
         })
       }
-      traceLink={id => link(`${tracesPath(targetId)}/${id.slice(0, 8)}`)}
+      traceLink={id => link(`${tracesPath(targetId)}/${id}`)}
       onCreateToken={() => void navigate({ to: `${projectPath}/access-tokens` })}
       supportLink={link(supportPath)}
     />
@@ -1093,23 +1093,10 @@ function AlertRulesLeaf({ at, sheet = false }: { at: At; sheet?: boolean }): Rea
       filter={filter === undefined ? undefined : String(filter)}
       channelsLink={link(channelsPath)}
       onNewAlert={() => void navigate({ to: alertPath(targetId, 'new') })}
-      onCreated={name => {
-        created.name = name;
-        void navigate({ to: alertPath(targetId, 'created') });
-      }}
+      onCreated={(_name, id) => void navigate({ to: alertPath(targetId, id) })}
     />
   );
 }
-
-// What each rule's page opens as: its state in the Rules list.
-const alertStateOf: Record<string, 'firing' | 'normal' | 'paused'> = {
-  'error-rate': 'firing',
-  'checkout-p95': 'firing',
-  'login-errors': 'paused',
-};
-
-// The alert the form last created. Its page is at `/alerts/created`.
-const created = { name: '' };
 
 function AlertLeaf({ at, editing = false }: { at: At; editing?: boolean }): ReactElement {
   const navigate = useNavigate();
@@ -1121,15 +1108,9 @@ function AlertLeaf({ at, editing = false }: { at: At; editing?: boolean }): Reac
   const rules = alertsPages.Rules!(targetId);
   return (
     <Alert
-      state={state(
-        at,
-        alertId === 'created' ? 'new' : (alertStateOf[alertId] ?? 'normal'),
-        'loading',
-        'couldn’t load',
-      )}
-      kind={alertId.startsWith('traffic') ? 'percent change' : 'latency'}
+      state={state(at, 'firing', 'loading', 'couldn’t load')}
+      kind="latency"
       alert={alertId}
-      name={alertId === 'created' && created.name ? created.name : undefined}
       editLink={link(`${alertPath(targetId, alertId)}/edit`)}
       editing={editing}
       onEditClose={() => void navigate({ to: alertPath(targetId, alertId) })}
@@ -1150,7 +1131,7 @@ function AlertLeaf({ at, editing = false }: { at: At; editing?: boolean }): Reac
           insightsSearchOf(filter ? savedFilterFilters(filter) : savedFilterFilters('')),
         )
       }
-      tracesLink={linkWith(tracesPath(targetId), { operation: 'checkout', min: '5000' })}
+      tracesLink={min => linkWith(tracesPath(targetId), { min: String(min) })}
       onDeleted={() => void navigate({ to: rules })}
     />
   );
@@ -1172,7 +1153,7 @@ function SavedFiltersLeaf({ at }: { at: At }): ReactElement {
     <SavedFilters
       state={failedOrLoading(at)}
       onOpenInsights={() => void navigate({ to: insightsPath(targetId) })}
-      viewLink={id => linkWith(insightsPath(targetId), insightsSearchOf(savedFilterFilters(id)))}
+      viewLink={(_id, filters) => linkWith(insightsPath(targetId), insightsSearchOf(filters))}
       alertLink={id => linkWith(alertPath(targetId, 'new'), { filter: id })}
     />
   );

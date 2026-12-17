@@ -1,21 +1,18 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { BarsBlock } from '../../../components/blocks/bars-block/bars-block';
-import type { BarEntry } from '../../../components/data/bars/bars';
 import { PageWide } from '../../../components/layouts/page/page';
-import {
-  insightsClients,
-  insightsListHeads,
-  type InsightsClient,
-} from '../../../fixtures/insights';
+import { insightsListHeads, insightsWords } from '../../../fixtures/insights';
 import { clientsBlockLabels, clientsGrouping, showMore } from '../../../fixtures/labels';
+import { Session, sessionControls } from '../../../fixtures/nectar';
+import { toClientBars } from '../../../fixtures/queries/insights';
 import { FixtureShell } from '../../fixture-shell';
 import {
   blockState,
   InsightsHead,
   insightsStates,
   useBlockStyle,
-  useInsightsBar,
+  useInsights,
   type InsightsHostProps,
   type InsightsState,
 } from './insights';
@@ -33,47 +30,40 @@ type Props = InsightsHostProps & {
 const text = insightsListHeads;
 const first = 12;
 
-const percent = (share: number) =>
-  `${share < 0.02 ? (share * 100).toFixed(1) : Math.round(share * 100)}%`;
-
-const older = (count: number) =>
-  count === 0 ? '' : ` · ${count} older ${count === 1 ? 'version' : 'versions'}`;
-
-// The newest version's part of a client's requests is made up: the fixtures only hold the client's.
-const newest = ({ older: count, share }: InsightsClient) => share / (1 + count * 0.25);
-
-export function InsightsClients({ state, view, links, ...host }: Props): ReactElement {
-  const { bar } = useInsightsBar({ ...host, links });
+export function InsightsClients({ state: forced, view, links, ...host }: Props): ReactElement {
+  const { place, bar, range, stats, state, retry } = useInsights({ ...host, links, state: forced });
   const style = useBlockStyle('open');
-  const [retried, setRetried] = useState(false);
   const [grouping, setGrouping] = useState<string>(view);
   const [all, setAll] = useState(false);
 
-  const rest = insightsClients.length - first;
-  const items: BarEntry[] = insightsClients.slice(0, all ? undefined : first).map(client => ({
-    label: client.name,
-    ...(grouping === 'versions'
-      ? { detail: client.version, value: percent(newest(client)), share: newest(client) }
-      : {
-          sub: `${client.version}${older(client.older)}`,
-          value: percent(client.share),
-          share: client.share,
-        }),
+  const bars = toClientBars(stats, grouping);
+  const rest = bars.length - first;
+  const top = toClientBars(stats, 'clients')[0];
+  const items = bars.slice(0, all ? undefined : first).map(client => ({
+    ...client,
     href: '#',
-    ...links?.client?.(client.name),
+    ...links?.client?.(client.label),
   }));
 
   return (
-    <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Clients' }}>
+    <FixtureShell
+      scope="target"
+      {...place.shell}
+      startOn={{ section: 'Insights', page: 'Clients' }}
+    >
       {({ toolbar }) => (
         <PageWide
           toolbar={toolbar}
           head={
             <InsightsHead
-              state={state === 'couldn’t load' && retried ? 'default' : state}
-              title={text.clients.title}
-              lede={text.clients.lede}
-              nothing={text.nothing}
+              state={state}
+              title={insightsWords.clientsTitle(
+                bars.length,
+                range,
+                top && bars.length > 1 ? { name: top.label, share: String(top.value) } : undefined,
+              )}
+              lede={insightsWords.clientsLede(place.target)}
+              nothing={insightsWords.nothing(range)}
               couldntLoad={text.couldntLoad}
             />
           }
@@ -81,7 +71,7 @@ export function InsightsClients({ state, view, links, ...host }: Props): ReactEl
         >
           <BarsBlock
             {...style}
-            state={state === 'nothing matches' ? 'empty' : blockState(state, retried)}
+            state={state === 'nothing matches' ? 'empty' : blockState(state)}
             items={items}
             grouping={{
               'aria-label': clientsGrouping.label,
@@ -89,9 +79,13 @@ export function InsightsClients({ state, view, links, ...host }: Props): ReactEl
               onValueChange: setGrouping,
               options: clientsGrouping.options,
             }}
-            more={all ? undefined : { label: showMore.more(rest), onClick: () => setAll(true) }}
+            more={
+              all || rest <= 0
+                ? undefined
+                : { label: showMore.more(rest), onClick: () => setAll(true) }
+            }
             labels={clientsBlockLabels}
-            onRetry={() => setRetried(true)}
+            onRetry={retry}
           />
         </PageWide>
       )}
@@ -100,8 +94,8 @@ export function InsightsClients({ state, view, links, ...host }: Props): ReactEl
 }
 
 /**
- * Figma's Screen / Insights / Clients, on Page / Wide: every client that sent a request in the
- * range, by its share. The switch groups the bars by client or by version, Show more adds the
+ * Figma's Screen / Insights / Clients, on Page / Wide, from nectar: every client that sent a
+ * request in the bar's range and filters, by its share. The switch groups the bars by client or by version, Show more adds the
  * rest, and a client's name opens its page.
  */
 export const Clients = createPreview({
@@ -109,6 +103,11 @@ export const Clients = createPreview({
   controls: defineControls({
     state: { type: 'select', options: insightsStates, default: 'default' },
     view: { type: 'radio', options: groupings, default: 'clients' },
+    ...sessionControls,
   }),
-  render: values => <InsightsClients key={`${values.state}-${values.view}`} {...values} />,
+  render: ({ state, view, ...session }) => (
+    <Session {...session}>
+      <InsightsClients key={`${state}-${view}`} state={state} view={view} />
+    </Session>
+  ),
 });

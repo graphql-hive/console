@@ -15,13 +15,12 @@ import { Grid } from '../../../components/layouts/grid/grid';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
-import { insightsHead, insightsOperations, operationBodies } from '../../../fixtures/insights';
-import { latencyChart, requestsChart } from '../../../fixtures/insights-charts';
+import { insightsHead, operationBodies } from '../../../fixtures/insights';
 import {
-  insightsOperationForClient,
   insightsOperationNoRequests,
   insightsOperationPages,
   insightsPageText,
+  insightsPageWords,
   type InsightsOperationKind,
 } from '../../../fixtures/insights-pages';
 import {
@@ -33,9 +32,28 @@ import {
   statsBlockLabels,
   toastLabels,
 } from '../../../fixtures/labels';
-import { FixtureShell } from '../../fixture-shell';
+import {
+  nectar,
+  Session,
+  sessionControls,
+  useAnswer,
+  type SessionValues,
+} from '../../../fixtures/nectar';
+import {
+  emptyChart,
+  InsightsBarDocument,
+  InsightsOperationDocument,
+  periodOf,
+  toClientShares,
+  toLatencyChart,
+  toLatencyStats,
+  toOperationSummary,
+  toOperationTraffic,
+  toRequestsChart,
+} from '../../../fixtures/queries/insights';
+import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 import { SchemaRunSheet, type RunSheetKind } from '../schema/schema-run';
-import { blockState, useBlockStyle, useInsightsBar, type InsightsHostProps } from './insights';
+import { blockState, useBlockStyle, useInsights, type InsightsHostProps } from './insights';
 import { noInsightsFilters, type InsightsFilters } from './insights-bar';
 
 export const nav: NavPath = 'Screens/Target/Insights/Operation';
@@ -52,9 +70,9 @@ const kinds = ['query', 'mutation', 'subscription'] as const;
 
 type Props = InsightsHostProps & {
   state: (typeof states)[number];
-  /** The operation Figma draws for this kind. */
+  /** Without `operation`, the kind whose most sent operation the page opens on. */
   kind: InsightsOperationKind;
-  /** Another operation, by its hash and name: `be42_LatestSchemaVersion`. It shows its kind's numbers. */
+  /** The operation, by its hash and name as the link holds them: `be42_LatestSchemaVersion`. */
   operation?: string;
   /** Opens on the run sheet. */
   sheet?: boolean;
@@ -63,37 +81,21 @@ type Props = InsightsHostProps & {
 const text = insightsPageText;
 const words = text.operation;
 const noop = () => undefined;
-const keyOf = ({ hash, name }: { hash: string; name: string }) => `${hash}_${name}`;
 const sheetOf: Record<InsightsOperationKind, RunSheetKind> = {
   query: 'variables',
   mutation: 'mutation',
   subscription: 'subscription',
 };
 
-// The name and hash come from the link. The kind is what the fixtures know of that operation.
-const read = (key: string | undefined, kind: InsightsOperationKind) => {
-  const drawn = Object.entries(insightsOperationPages).find(
-    ([, page]) => key === undefined || key === keyOf(page),
-  );
-  if (key === undefined || drawn) {
-    const found = key === undefined ? kind : (drawn![0] as InsightsOperationKind);
-    return { kind: found, ...insightsOperationPages[found], body: operationBodies[found] };
-  }
-  const [hash = '', ...rest] = key.split('_');
-  const name = rest.join('_');
-  const listed = insightsOperations.find(row => keyOf(row) === key)?.kind ?? 'query';
-  const page = insightsOperationPages[listed];
-  return {
-    ...page,
-    kind: listed,
-    hash,
-    name,
-    body: operationBodies[listed].replace(page.name, name),
-  };
-};
+const numbersOf = (state: (typeof states)[number]) =>
+  state === 'no requests'
+    ? 'nothing matches'
+    : state === 'loading' || state === 'couldn’t load'
+      ? state
+      : 'default';
 
 export function InsightsOperation({
-  state,
+  state: forced,
   kind: givenKind,
   operation,
   sheet = false,
@@ -101,14 +103,44 @@ export function InsightsOperation({
   ...host
 }: Props): ReactElement {
   const toasts = useToast();
-  const { bar, filters } = useInsightsBar({ ...host, links, operationFilter: false });
-  const found = read(operation, givenKind);
-  const { kind, hash, name, body } = found;
-  const client = filters.clients.length === 1 ? filters.clients[0] : undefined;
-  const page =
-    client && kind === 'query' ? { ...found, ...insightsOperationForClient(client) } : found;
+  const hashOf = (offered: { firstOf: (kind?: string) => string | undefined }) =>
+    operation?.split('_')[0] ?? offered.firstOf(givenKind) ?? '';
+  const insights = useInsights({
+    ...host,
+    links,
+    operationFilter: false,
+    state: numbersOf(forced),
+    narrow: offered => ({ operations: [hashOf(offered)] }),
+  });
+  const { place, bar, filters, period, range, stats, before, offered, retry } = insights;
+  const asked = hashOf(offered);
+  const read = useAnswer(InsightsOperationDocument, { target: insights.target, hash: asked })
+    ?.target?.operation;
+  // nectar's world has no subscription to open, so the preview's subscription is the drawn one.
+  const drawn =
+    operation === undefined && givenKind === 'subscription' && !read
+      ? { ...insightsOperationPages.subscription, body: operationBodies.subscription }
+      : undefined;
+  const kind: InsightsOperationKind = drawn
+    ? 'subscription'
+    : ((read?.type.toLowerCase() as InsightsOperationKind | undefined) ?? givenKind);
+  const hash = drawn?.hash ?? read?.hash ?? asked;
+  const name = drawn?.name ?? read?.name ?? operation?.split('_').slice(1).join('_') ?? '';
+  const body = drawn?.body ?? read?.body ?? '';
+  const portion = offered.shareOf(asked);
+  const state =
+    forced === 'not found' || forced === 'no operations yet'
+      ? forced
+      : drawn
+        ? forced
+        : offered.there && offered.total === 0 && operation === undefined
+          ? 'no operations yet'
+          : offered.there && !read
+            ? 'not found'
+            : insights.state === 'nothing matches'
+              ? 'no requests'
+              : insights.state;
 
-  const [retried, setRetried] = useState(false);
   const [running, setRunning] = useState(sheet);
   const [unit, setUnit] = useState<RequestsUnit>('requests');
   const [requestsView, setRequestsView] = useState<RequestsView>('line');
@@ -127,7 +159,11 @@ export function InsightsOperation({
 
   if (state === 'no operations yet' || state === 'not found') {
     return (
-      <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Operations' }}>
+      <FixtureShell
+        scope="target"
+        {...place.shell}
+        startOn={{ section: 'Insights', page: 'Operations' }}
+      >
         {({ toolbar }) =>
           state === 'not found' ? (
             <PageWide
@@ -160,12 +196,12 @@ export function InsightsOperation({
   }
 
   const loading = state === 'loading';
-  const failed = state === 'couldn’t load' && !retried;
+  const failed = state === 'couldn’t load';
   const none = state === 'no requests';
   const subscription = kind === 'subscription';
-  const at = blockState(none ? 'default' : state, retried);
-  const retry = () => setRetried(true);
-  const noData = { noData: words.noRequests, editFilter: words.changeRange };
+  const at = blockState(none ? 'default' : state);
+  const noRequests = insightsPageWords.operationNoRequests(range);
+  const noData = { noData: noRequests, editFilter: words.changeRange };
 
   const copy = () => {
     void navigator.clipboard?.writeText(body);
@@ -186,6 +222,7 @@ export function InsightsOperation({
   return (
     <FixtureShell
       scope="target"
+      {...place.shell}
       startOn={{ section: 'Insights', page: 'Operations' }}
       action={
         loading
@@ -210,11 +247,13 @@ export function InsightsOperation({
               lede={
                 loading
                   ? undefined
-                  : failed
-                    ? words.couldntLoad
-                    : none
-                      ? words.noRequests
-                      : page.summary
+                  : drawn
+                    ? drawn.summary
+                    : failed || !stats
+                      ? words.couldntLoad
+                      : none
+                        ? noRequests
+                        : toOperationSummary(stats, filters.range, portion)
               }
             />
           }
@@ -241,14 +280,28 @@ export function InsightsOperation({
                   <StatsBlock
                     {...styles.traffic}
                     state={at}
-                    items={none ? insightsOperationNoRequests.traffic : page.traffic}
+                    items={
+                      none || !stats
+                        ? insightsOperationNoRequests.traffic
+                        : toOperationTraffic(
+                            stats,
+                            before,
+                            period,
+                            portion,
+                            insightsOperationPages.query.traffic,
+                          )
+                    }
                     labels={statsBlockLabels('Traffic')}
                     onRetry={retry}
                   />
                   <StatsBlock
                     {...styles.latencyStats}
                     state={at}
-                    items={none ? insightsOperationNoRequests.latency : page.latency}
+                    items={
+                      none || !stats
+                        ? insightsOperationNoRequests.latency
+                        : toLatencyStats(stats, before)
+                    }
                     labels={statsBlockLabels('Latency & errors')}
                     onRetry={retry}
                   />
@@ -261,7 +314,9 @@ export function InsightsOperation({
                 onUnitChange={setUnit}
                 view={requestsView}
                 onViewChange={setRequestsView}
-                chart={requestsChart({ unit, view: requestsView })}
+                chart={
+                  stats ? toRequestsChart(stats, period, { unit, view: requestsView }) : emptyChart
+                }
                 labels={{ ...requestsBlockLabels(), ...noData }}
                 onRetry={retry}
                 onEditFilter={noop}
@@ -272,7 +327,11 @@ export function InsightsOperation({
                   state={none ? 'no-data' : at}
                   view={latencyView}
                   onViewChange={setLatencyView}
-                  chart={latencyChart({ view: latencyView })}
+                  chart={
+                    stats
+                      ? toLatencyChart(stats, period, { view: latencyView, traces: false })
+                      : emptyChart
+                  }
                   labels={{ ...latencyBlockLabels(), ...noData, descriptions: words.latency }}
                   onRetry={retry}
                   onEditFilter={noop}
@@ -280,11 +339,11 @@ export function InsightsOperation({
                 <BarsBlock
                   {...styles.clients}
                   state={none ? 'empty' : at}
-                  items={page.clients.map(entry => ({
-                    ...entry,
-                    href: '#',
-                    ...links?.client?.(entry.label),
-                  }))}
+                  items={toClientShares(stats, grouping, 12).map(entry =>
+                    'muted' in entry
+                      ? entry
+                      : { ...entry, href: '#', ...links?.client?.(entry.label) },
+                  )}
                   grouping={{
                     'aria-label': clientsGrouping.label,
                     value: grouping,
@@ -293,7 +352,7 @@ export function InsightsOperation({
                   }}
                   labels={barsBlockLabels('Clients', {
                     description: words.clients,
-                    empty: 'No clients reported operations in the last 7 days.',
+                    empty: insightsPageWords.noClients(range),
                   })}
                   onRetry={retry}
                 />
@@ -314,22 +373,46 @@ export function InsightsOperation({
 
 type Values = Pick<Props, 'state' | 'kind'> & { client: boolean; sheet: boolean };
 
-/** The screen outside a router: `client` is the page opened from admin-app's, its filter carried. */
-export function TargetInsightsOperation({ client, ...values }: Values): ReactElement {
-  const [filters, setFilters] = useState<InsightsFilters>({
-    ...noInsightsFilters,
-    clients: client ? ['admin-app'] : [],
-  });
+// The page opened from a client's: the filter that client's page carries over.
+function FromClient({ client, ...values }: Values): ReactElement {
+  const place = useScreenPlace('target');
+  const first = useAnswer(InsightsBarDocument, {
+    organizationSlug: place.organization,
+    target: {
+      bySelector: {
+        organizationSlug: place.organization,
+        projectSlug: place.project,
+        targetSlug: place.target,
+      },
+    },
+    period: periodOf(noInsightsFilters.range, nectar.now),
+  })?.target?.operationsStats.clients.edges[0]?.node.name;
+  const [filters, setFilters] = useState<InsightsFilters>(noInsightsFilters);
+  const [carried, setCarried] = useState(client);
+  return (
+    <InsightsOperation
+      {...values}
+      filters={carried && first ? { ...filters, clients: [first] } : filters}
+      onFiltersChange={next => {
+        setCarried(false);
+        setFilters(next);
+      }}
+    />
+  );
+}
+
+/** The screen outside a router: `client` is the page opened from a client's, its filter carried. */
+export function TargetInsightsOperation(values: Values): ReactElement {
   return (
     <ToastProvider labels={toastLabels}>
-      <InsightsOperation {...values} filters={filters} onFiltersChange={setFilters} />
+      <FromClient {...values} />
     </ToastProvider>
   );
 }
 
 /**
- * Figma's Screen / Insights / Operation, on Page / Wide: one operation's text, numbers, charts and
- * clients. Run opens the run sheet, and nothing is sent. A subscription has its text and a note,
+ * Figma's Screen / Insights / Operation, on Page / Wide, from nectar: one operation's text, and
+ * its numbers, charts and clients for the bar's range and filters. Run opens the run sheet, and nothing is sent. A subscription has its text and a note,
  * and nothing else yet. Opened from a client's page, the client stays as a filter and the numbers
  * are that client's.
  */
@@ -340,6 +423,11 @@ export const Operation = createPreview({
     kind: { type: 'radio', options: kinds, default: 'query' },
     client: { type: 'boolean', default: false },
     sheet: { type: 'boolean', default: false },
+    ...sessionControls,
   }),
-  render: values => <TargetInsightsOperation key={Object.values(values).join('-')} {...values} />,
+  render: ({ viewAs, reset, ...values }: Values & SessionValues) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <TargetInsightsOperation key={Object.values(values).join('-')} {...values} />
+    </Session>
+  ),
 });

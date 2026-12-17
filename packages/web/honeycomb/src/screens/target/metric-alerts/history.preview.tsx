@@ -15,16 +15,25 @@ import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { dataBlockLabels, filterRowLabels, tableBlockLabels } from '../../../fixtures/labels';
 import {
-  alertChanges,
+  alertChartMeta,
   alertFiringsChart,
+  alertHistoryHead,
   alertSeverities,
   alertStateNames,
   alertTypes,
   metricAlertsText,
   type AlertChange,
 } from '../../../fixtures/metric-alert-pages';
+import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { periodOf } from '../../../fixtures/queries/insights';
+import {
+  AlertHistoryDocument,
+  toAlertChanges,
+  toAlertFiringsChart,
+  toAlertHistoryCounts,
+} from '../../../fixtures/queries/metric-alerts';
 import { useDateChip } from '../../date-chip';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 import { alertStatus, newAlertAction } from './alerts';
 
 export const nav: NavPath = 'Screens/Target/MetricAlerts/History';
@@ -145,10 +154,23 @@ export function AlertHistory({
   const [shown, setShown] = useState(step);
   const [retried, setRetried] = useState(false);
   const dateChip = useDateChip(filters.range, range => set({ range }));
+  const { organization, project, target, shell: place } = useScreenPlace('target');
+  const period = periodOf(filters.range, nectar.now);
+  const data = useAnswer(AlertHistoryDocument, {
+    target: {
+      bySelector: { organizationSlug: organization, projectSlug: project, targetSlug: target },
+    },
+    ...period,
+  });
+  const counts = toAlertHistoryCounts(data);
+  const asked = toAlertChanges(data);
+  const firings = toAlertFiringsChart(data, period);
 
-  const action = newAlertAction(state === 'view only' ? state : undefined, onNewAlert);
+  const viewOnly = state === 'view only' || data?.target?.project.viewerCanModifyAlerts === false;
+  const action = newAlertAction(viewOnly ? 'view only' : undefined, onNewAlert);
   const shell = {
     scope: 'target',
+    ...place,
     startOn: { section: 'Metric Alerts', page: 'History' },
   } as const;
 
@@ -163,7 +185,10 @@ export function AlertHistory({
       </FixtureShell>
     );
   }
-  if (state === 'no rules yet') {
+  if (
+    state === 'no rules yet' ||
+    (counts.rules === 0 && state !== 'loading' && state !== 'couldn’t load')
+  ) {
     return (
       <FixtureShell {...shell} action={action}>
         {({ toolbar }) => (
@@ -171,7 +196,11 @@ export function AlertHistory({
             <EmptyState
               size="page"
               title={words.empty.title}
-              action={{ label: text.newAlert, onClick: onNewAlert ?? (() => undefined) }}
+              action={
+                viewOnly
+                  ? undefined
+                  : { label: text.newAlert, onClick: onNewAlert ?? (() => undefined) }
+              }
               docsLink={{ label: text.docs, href: '#' }}
             >
               {words.empty.text}
@@ -189,7 +218,7 @@ export function AlertHistory({
   const filtered = severity !== 'all' || type !== 'all';
   const rows = quietWeek
     ? []
-    : alertChanges.filter(
+    : asked.filter(
         row =>
           (severity === 'all' || row.severity === severity) &&
           (type === 'all' || row.type === type),
@@ -235,7 +264,7 @@ export function AlertHistory({
             ) : (
               <PageHead
                 overline={text.name}
-                title={quietWeek ? words.heads['nothing fired'] : words.heads.default}
+                title={alertHistoryHead(quietWeek ? 0 : counts.fired, counts.firing)}
                 lede={words.lede}
                 docsLink={docsLink}
                 loading={loading}
@@ -282,13 +311,13 @@ export function AlertHistory({
           <DataBlock
             variant="open"
             label={words.chart}
-            meta={words.chartMeta}
+            meta={alertChartMeta(firings.hoursPerBar)}
             state={at}
             labels={dataBlockLabels(words.chart)}
             skeleton="chart"
             onRetry={() => setRetried(true)}
           >
-            <TimeSeries {...alertFiringsChart(quietWeek ? 'none' : 'firings')} />
+            <TimeSeries {...(quietWeek ? alertFiringsChart('none') : firings.chart)} />
           </DataBlock>
           <TableBlock
             variant="panel"
@@ -332,14 +361,19 @@ export function AlertHistory({
 }
 
 /**
- * Figma's Screen / Alert history, on Page / Wide: every time an alert on a target changed state.
- * The chart counts what fired in each six hours by severity, and the table lists the changes,
- * newest first. Severity and Type narrow the table, and a row opens its alert.
+ * Figma's Screen / Alert history, on Page / Wide, with the target's state log from nectar: every
+ * time an alert changed state in the range. The chart counts what fired in each bar by severity,
+ * and the table lists the changes, newest first. Severity and Type narrow the table, and a row opens its alert.
  */
 export const History = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'select', options: states, default: 'default' },
+    ...sessionControls,
   }),
-  render: values => <AlertHistory key={values.state} {...values} />,
+  render: ({ state, ...session }) => (
+    <Session {...session}>
+      <AlertHistory key={state} state={state} />
+    </Session>
+  ),
 });

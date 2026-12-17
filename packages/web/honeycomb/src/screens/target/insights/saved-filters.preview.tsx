@@ -16,11 +16,24 @@ import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { savedFiltersText } from '../../../fixtures/insights-pages';
 import { savedFiltersBlockLabels, statsBlockLabels, toastLabels } from '../../../fixtures/labels';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { lastWeek } from '../../../fixtures/queries/format';
+import { InsightsBarDocument, toBarOptions } from '../../../fixtures/queries/insights';
+import {
+  DeleteSavedFilterDocument,
+  SavedFiltersDocument,
+  savedFiltersOf,
+  toInsightsFilters,
+  toSavedFilterRows,
+  toSavedFiltersLede,
+  toSavedFilterStats,
+  UpdateSavedFilterDocument,
+} from '../../../fixtures/queries/insights-saved-filters';
 import { useSavedFiltersTable } from '../../../fixtures/saved-filters-table';
-import { statGroups } from '../../../fixtures/stats';
-import { savedFilterRows, type SavedFilterRow } from '../../../fixtures/tables';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import type { SavedFilterRow } from '../../../fixtures/tables';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 import { useBlockStyle } from './insights';
+import type { InsightsFilters } from './insights-bar';
 
 export const nav: NavPath = 'Screens/Target/Insights/SavedFilters';
 
@@ -40,41 +53,70 @@ type Props = {
   dialog?: (typeof dialogs)[number];
   /** Opens the main Insights page, from the empty state. */
   onOpenInsights?: () => void;
-  /** Where View in Insights goes: the main page with that filter on. */
-  viewLink?: (id: string) => FixtureLink;
+  /** Where View in Insights goes: the main page narrowed to what that filter keeps. */
+  viewLink?: (id: string, filters: InsightsFilters) => FixtureLink;
   /** Where Create alert goes: a new alert rule on that filter. */
   alertLink?: (id: string) => FixtureLink;
 };
 
 const text = savedFiltersText;
-// Stands in for the request.
-const wait = 700;
 
 export function SavedFilters({
-  state,
+  state: forced,
   dialog = 'none',
   onOpenInsights,
   viewLink,
   alertLink,
 }: Props): ReactElement {
   const toasts = useToast();
-  const [rows, setRows] = useState(savedFilterRows);
+  const place = useScreenPlace('target');
+  const reference = {
+    bySelector: {
+      organizationSlug: place.organization,
+      projectSlug: place.project,
+      targetSlug: place.target,
+    },
+  };
+  const target = useAnswer(SavedFiltersDocument, { target: reference })?.target;
+  const saved = savedFiltersOf(target);
+  // What the last 7 days hold, for a filter that leaves some clients or operations out.
+  const offered = toBarOptions(
+    useAnswer(InsightsBarDocument, {
+      organizationSlug: place.organization,
+      target: reference,
+      period: lastWeek(nectar.now),
+    })?.target,
+  );
+  const rows = toSavedFilterRows(target);
   const [retried, setRetried] = useState(false);
   const [renaming, setRenaming] = useState<SavedFilterRow | undefined>(
-    dialog === 'rename' ? savedFilterRows[0] : undefined,
+    dialog === 'rename' ? rows[0] : undefined,
   );
   const [name, setName] = useState(renaming?.name ?? '');
   const [deleting, setDeleting] = useState<SavedFilterRow | undefined>(
-    dialog === 'delete' ? savedFilterRows.find(row => !row.usedBy) : undefined,
+    dialog === 'delete' ? rows.find(row => !row.usedBy) : undefined,
   );
-  const [busy, setBusy] = useState(false);
+  // Someone who may not share a filter may not change the shared ones either.
+  const viewOnly = forced === 'view only' || target?.viewerCanShareSavedFilter === false;
+  const state =
+    forced === 'default' || (forced === 'couldn’t load' && retried)
+      ? !target
+        ? 'couldn’t load'
+        : 'default'
+      : forced;
   const styles = { summary: useBlockStyle('tray'), filters: useBlockStyle('tray') };
 
   const table = useSavedFiltersTable({
     rows,
-    open: state === 'a filter open' ? 'checkout' : undefined,
-    viewOnly: state === 'view only',
-    viewLink: row => ({ href: '#', ...viewLink?.(row.id) }),
+    open: state === 'a filter open' ? rows[0]?.id : undefined,
+    viewOnly,
+    viewLink: row => {
+      const kept = saved.find(filter => filter.id === row.id);
+      return {
+        href: '#',
+        ...(kept ? viewLink?.(row.id, toInsightsFilters(kept.filters, offered)) : {}),
+      };
+    },
     alertLink: row => ({ href: '#', ...alertLink?.(row.id) }),
     onRename: row => {
       setName(row.name);
@@ -84,34 +126,43 @@ export function SavedFilters({
     onSave: row => toasts.add({ tone: 'success', title: text.saved(row.name) }),
   });
 
-  const later = (done: () => void) => {
-    setBusy(true);
-    window.setTimeout(() => {
-      setBusy(false);
-      done();
-    }, wait);
-  };
   const trimmed = name.trim();
   const taken = rows.some(row => row.id !== renaming?.id && row.name === trimmed);
-  const rename = () =>
-    later(() => {
-      setRows(rows.map(row => (row.id === renaming?.id ? { ...row, name: trimmed } : row)));
-      setRenaming(undefined);
-      toasts.add({ tone: 'success', title: text.rename.done(trimmed) });
-    });
-  const remove = () =>
-    later(() => {
-      setRows(rows.filter(row => row.id !== deleting?.id));
-      toasts.add({ tone: 'success', title: text.delete.done(deleting?.name ?? '') });
-      setDeleting(undefined);
-    });
+  const rename = () => {
+    const refused = renaming
+      ? send(UpdateSavedFilterDocument, {
+          input: { target: reference, id: renaming.id, name: trimmed },
+        })
+      : undefined;
+    setRenaming(undefined);
+    toasts.add(
+      refused
+        ? { tone: 'danger', title: refused }
+        : { tone: 'success', title: text.rename.done(trimmed) },
+    );
+  };
+  const remove = () => {
+    const refused = deleting
+      ? send(DeleteSavedFilterDocument, { input: { target: reference, id: deleting.id } })
+      : undefined;
+    toasts.add(
+      refused
+        ? { tone: 'danger', title: refused }
+        : { tone: 'success', title: text.delete.done(deleting?.name ?? '') },
+    );
+    setDeleting(undefined);
+  };
 
   const loading = state === 'loading';
-  const failed = state === 'couldn’t load' && !retried;
-  const none = state === 'none yet' || rows.length === 0;
+  const failed = state === 'couldn’t load';
+  const none = state === 'none yet' || (target != null && rows.length === 0);
 
   return (
-    <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Saved filters' }}>
+    <FixtureShell
+      scope="target"
+      {...place.shell}
+      startOn={{ section: 'Insights', page: 'Saved filters' }}
+    >
       {({ toolbar }) =>
         none ? (
           <PageWide toolbar={toolbar}>
@@ -130,7 +181,9 @@ export function SavedFilters({
               <PageHead
                 titleKind="name"
                 title={text.title}
-                lede={failed ? text.couldntLoad.lede : loading ? undefined : text.lede}
+                lede={
+                  failed ? text.couldntLoad.lede : loading ? undefined : toSavedFiltersLede(target)
+                }
               />
             }
           >
@@ -144,11 +197,11 @@ export function SavedFilters({
               </Banner>
             ) : (
               <>
-                {state === 'view only' ? <Banner tone="info">{text.viewOnly}</Banner> : null}
+                {viewOnly ? <Banner tone="info">{text.viewOnly}</Banner> : null}
                 <StatsBlock
                   {...styles.summary}
                   state={loading ? 'loading' : 'populated'}
-                  items={statGroups['saved-filters']!}
+                  items={toSavedFilterStats(target)}
                   labels={statsBlockLabels(text.summary)}
                 />
                 <TableBlock
@@ -163,19 +216,18 @@ export function SavedFilters({
             )}
             <Dialog
               open={renaming !== undefined}
-              onOpenChange={next => (next || busy ? undefined : setRenaming(undefined))}
+              onOpenChange={next => (next ? undefined : setRenaming(undefined))}
               title={text.rename.title(renaming?.name ?? '')}
               actions={[
                 {
                   label: text.rename.cancel,
                   variant: 'secondary',
-                  disabled: busy,
                   onClick: () => setRenaming(undefined),
                 },
                 {
                   label: text.rename.submit,
                   variant: 'primary',
-                  disabled: busy || trimmed === '' || taken || trimmed === renaming?.name,
+                  disabled: trimmed === '' || taken || trimmed === renaming?.name,
                   onClick: rename,
                 },
               ]}
@@ -192,16 +244,15 @@ export function SavedFilters({
             <Dialog
               open={deleting !== undefined}
               alert
-              onOpenChange={next => (next || busy ? undefined : setDeleting(undefined))}
+              onOpenChange={next => (next ? undefined : setDeleting(undefined))}
               title={text.delete.title(deleting?.name ?? '')}
               actions={[
                 {
                   label: text.delete.cancel,
                   variant: 'secondary',
-                  disabled: busy,
                   onClick: () => setDeleting(undefined),
                 },
-                { label: text.delete.submit, variant: 'danger', disabled: busy, onClick: remove },
+                { label: text.delete.submit, variant: 'danger', onClick: remove },
               ]}
             >
               <Text variant="body-dense" tone="secondary">
@@ -224,7 +275,8 @@ export function TargetSavedFilters(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Insights / Saved filters, on Page / Wide: the filters saved on a target. A row
+ * Figma's Screen / Insights / Saved filters, on Page / Wide, with nectar's saved filters of the
+ * target the shell is in. A row
  * opens its editor under it, and its menu views it in Insights, starts an alert on it, renames it
  * or deletes it. A filter an alert uses can't be deleted, and someone without the permission can't
  * change the shared ones.
@@ -234,6 +286,11 @@ export const SavedFiltersScreen = createPreview({
   controls: defineControls({
     state: { type: 'select', options: states, default: 'default' },
     dialog: { type: 'radio', options: dialogs, default: 'none' },
+    ...sessionControls,
   }),
-  render: values => <TargetSavedFilters key={`${values.state}-${values.dialog}`} {...values} />,
+  render: ({ state, dialog, ...session }) => (
+    <Session {...session}>
+      <TargetSavedFilters key={`${state}-${dialog}`} state={state} dialog={dialog} />
+    </Session>
+  ),
 });

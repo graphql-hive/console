@@ -18,17 +18,27 @@ import {
   filterRowLabels,
   tableBlockLabels,
 } from '../../../fixtures/labels';
+import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { periodOf } from '../../../fixtures/queries/insights';
+import {
+  toTraceRows,
+  toTracesChart,
+  toTracesCounts,
+  toTracesFilter,
+  toTracesOptions,
+  TracesAccessDocument,
+  TracesDocument,
+} from '../../../fixtures/queries/traces';
 import {
   noTracesFilters,
   traceDuration,
-  traceRows,
   tracesChart,
+  tracesChartMeta,
   tracesDurationLabel,
   tracesDurationMax,
   tracesFiltered,
+  tracesHead,
   tracesListFilters,
-  tracesMatching,
-  tracesOptions,
   tracesText,
   tracesTextFilters,
   type TraceRow,
@@ -37,7 +47,7 @@ import {
   type TracesTextFilter,
 } from '../../../fixtures/traces';
 import { useDateChip } from '../../date-chip';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Traces/Traces';
 
@@ -63,7 +73,7 @@ type Props = {
 };
 
 const text = tracesText;
-const shell = { scope: 'target', startOn: { section: 'Traces' } } as const;
+const frame = { scope: 'target', startOn: { section: 'Traces' } } as const;
 const step = 50;
 
 const columns: TableColumn<TraceRow>[] = [
@@ -160,8 +170,23 @@ export function Traces({
     setShown(step);
   };
   const dateChip = useDateChip(filters.range, range => set({ range }));
+  const { organization, project, target, shell: place } = useScreenPlace('target');
+  const shell = { ...frame, ...place };
+  const reference = {
+    bySelector: { organizationSlug: organization, projectSlug: project, targetSlug: target },
+  };
+  const period = periodOf(filters.range, nectar.now);
+  const access = useAnswer(TracesAccessDocument, { target: reference })?.target;
+  const asked = useAnswer(TracesDocument, {
+    target: reference,
+    filter: toTracesFilter(filters, period),
+    period,
+    first: shown,
+  })?.target;
+  const counts = toTracesCounts(asked);
+  const options = toTracesOptions(asked);
 
-  if (state === 'tracing off') {
+  if (state === 'tracing off' || access?.viewerCanAccessTraces === false) {
     return (
       <FixtureShell {...shell}>
         {({ toolbar }) => (
@@ -181,7 +206,7 @@ export function Traces({
       </FixtureShell>
     );
   }
-  if (state === 'no traces yet') {
+  if (state === 'no traces yet' || (asked != null && !counts.ever && state === 'default')) {
     const config = text.empty.config.join('\n');
     return (
       <FixtureShell {...shell}>
@@ -218,14 +243,18 @@ export function Traces({
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
   const filtered = tracesFiltered(filters);
-  const rows = tracesMatching(filters);
+  // Nothing matches is Figma's frame of it until a filter changes, whatever the target's traces hold.
+  const frozen = state === 'nothing matches' && filters === nothingMatches;
+  const rows = frozen ? [] : toTraceRows(asked);
+  const more = !frozen && asked?.traces.pageInfo.hasNextPage === true;
+  const drawn = toTracesChart(asked, filtered);
   const at = loading ? 'loading' : failed ? 'error' : 'populated';
 
   const listPanel = (key: TracesListFilter) => (
     <FilterPanel
       kind="items"
       label={text.filters[key]}
-      options={tracesOptions(key)}
+      options={options[key]}
       empty={text.nothingListed}
       value={filters[key]}
       onValueChange={value => set({ [key]: value })}
@@ -271,7 +300,6 @@ export function Traces({
 
   const listChip = (key: TracesListFilter): FilterChipProps[] => {
     const picked = filters[key];
-    const options = tracesOptions(key);
     return picked.length === 0
       ? []
       : [
@@ -280,7 +308,7 @@ export function Traces({
             name: text.filters[key],
             value:
               picked.length === 1
-                ? (options.find(option => option.value === picked[0])?.label ?? picked[0]!)
+                ? (options[key].find(option => option.value === picked[0])?.label ?? picked[0]!)
                 : `${picked.length} ${text.many[key]}`,
             onRemove: () => set({ [key]: [] }),
             panel: { content: listPanel(key) },
@@ -344,7 +372,9 @@ export function Traces({
             ) : (
               <PageHead
                 title={
-                  filtered && rows.length === 0 && !loading ? text.nothingMatchesHead : text.head
+                  filtered && rows.length === 0 && !loading
+                    ? text.nothingMatchesHead
+                    : tracesHead(counts.total, counts.failed)
                 }
                 lede={text.lede}
                 docsLink={{ href: '#', children: text.docs }}
@@ -399,13 +429,13 @@ export function Traces({
           <DataBlock
             variant="open"
             label={text.chart}
-            meta={text.chartMeta}
+            meta={drawn ? tracesChartMeta(drawn.minutesPerBar) : text.chartMeta}
             state={at}
             labels={dataBlockLabels(text.chart)}
             skeleton="chart"
             onRetry={() => setRetried(true)}
           >
-            <TimeSeries {...tracesChart(filtered ? rows.length / traceRows.length : undefined)} />
+            <TimeSeries {...(drawn?.chart ?? tracesChart(filtered ? 0 : undefined))} />
           </DataBlock>
           <TableBlock
             variant="panel"
@@ -414,7 +444,7 @@ export function Traces({
             density="comfortable"
             columns={columns}
             sort={{ key: 'when', direction: 'desc' }}
-            rows={rows.slice(0, shown)}
+            rows={rows}
             rowKey={row => row.id}
             rowHref={row => traceLink?.(row.id).href ?? '#'}
             rowRender={row => traceLink?.(row.id).render}
@@ -429,11 +459,10 @@ export function Traces({
               loading || rows.length === 0
                 ? undefined
                 : {
-                    text: rows.length > shown ? text.showing(shown) : text.showingAll(rows.length),
-                    action:
-                      rows.length > shown
-                        ? { label: text.loadMore, onClick: () => setShown(shown + step) }
-                        : undefined,
+                    text: more ? text.showing(rows.length) : text.showingAll(rows.length),
+                    action: more
+                      ? { label: text.loadMore, onClick: () => setShown(shown + step) }
+                      : undefined,
                   }
             }
             labels={tableBlockLabels(text.block)}
@@ -446,14 +475,19 @@ export function Traces({
 }
 
 /**
- * Figma's Screen / Traces, on Page / Wide: the traces a target's gateway sent. The chart counts
- * them in each four hours, the ones with errors on top, and the table lists the latest. The
- * Filter menu narrows both, and a row opens its trace.
+ * Figma's Screen / Traces, on Page / Wide, with the target's traces from nectar: the chart counts
+ * them over the range, the ones with errors on top, and the table lists the latest. The Filter menu
+ * narrows both, and a row opens its trace. An organization without tracing gets `tracing off`.
  */
 export const TracesScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'select', options: states, default: 'default' },
+    ...sessionControls,
   }),
-  render: values => <Traces key={values.state} {...values} />,
+  render: ({ state, ...session }) => (
+    <Session {...session}>
+      <Traces key={state} state={state} />
+    </Session>
+  ),
 });

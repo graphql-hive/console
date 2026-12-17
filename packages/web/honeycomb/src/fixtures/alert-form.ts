@@ -306,8 +306,13 @@ const subject = (values: AlertFormValues) =>
       ? 'error rate'
       : values.metric;
 
+type Options = readonly { value: string; label: string }[];
+
 /** The name the form suggests until one is typed: "Checkout p95 over 5s". */
-export const alertFormName = (values: AlertFormValues): string => {
+export const alertFormName = (
+  values: AlertFormValues,
+  filters: Options = alertFormFilters,
+): string => {
   const number = Number(values.value) || 0;
   const what = subject(values);
   const half = values.metric === 'requests' && number === 50;
@@ -321,7 +326,7 @@ export const alertFormName = (values: AlertFormValues): string => {
           ? `${what} halved`
           : `${what} fell by ${trim(number)}%`
         : `${what} ${values.direction === 'above' ? 'over' : 'under'} ${amount(values, number)}`;
-  const name = values.on === 'all' ? rest : `${labelOf(alertFormFilters, values.on)} ${rest}`;
+  const name = values.on === 'all' ? rest : `${labelOf(filters, values.on)} ${rest}`;
   return name.startsWith('p') && values.on === 'all'
     ? name
     : name.charAt(0).toUpperCase() + name.slice(1);
@@ -462,10 +467,11 @@ export const alertWebhookSchema = {
 /** The chart beside the form: the number the alert would watch, with its value as a line. */
 export const alertFormChart = (
   values: AlertFormValues,
+  filters: Options = alertFormFilters,
 ): { title: string; chart: TimeSeriesSeriesProps } => {
   const number = Number(values.value) || 0;
   const title = `${labelOf(alertFormMetrics, values.metric)} on ${
-    values.on === 'all' ? 'all operations' : labelOf(alertFormFilters, values.on)
+    values.on === 'all' ? 'all operations' : labelOf(filters, values.on)
   }`;
   if (!values.metric.startsWith('p')) {
     // An error rate has no chart of its own in the fixtures: it shows the requests and the failed.
@@ -511,7 +517,11 @@ export const alertFormChart = (
 };
 
 /** The last step's summary of the first two. */
-export const alertFormReview = (values: AlertFormValues): ReviewRowEntry[] => {
+export const alertFormReview = (
+  values: AlertFormValues,
+  filters: Options = alertFormFilters,
+  channels: readonly AlertChannel[] = alertFormChannels,
+): ReviewRowEntry[] => {
   const unit = changes(values)
     ? '%'
     : values.metric.startsWith('p')
@@ -519,14 +529,14 @@ export const alertFormReview = (values: AlertFormValues): ReviewRowEntry[] => {
       : values.metric === 'error-rate'
         ? '%'
         : ' requests';
-  const names = alertFormChannels
+  const names = channels
     .filter(channel => values.channels.includes(channel.id))
     .map(channel => channel.name);
   return [
     {
       label: text.review.watches,
       value: `${labelOf(alertFormMetrics, values.metric)} on ${
-        values.on === 'all' ? 'all operations' : labelOf(alertFormFilters, values.on)
+        values.on === 'all' ? 'all operations' : labelOf(filters, values.on)
       }`,
     },
     {

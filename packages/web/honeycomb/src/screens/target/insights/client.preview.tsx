@@ -11,24 +11,28 @@ import { EmptyState } from '../../../components/layouts/empty-state/empty-state'
 import { Grid } from '../../../components/layouts/grid/grid';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
-import { insightsHead, versionShares } from '../../../fixtures/insights';
-import { requestsChart } from '../../../fixtures/insights-charts';
-import { insightsPageText } from '../../../fixtures/insights-pages';
+import { insightsHead } from '../../../fixtures/insights';
+import { insightsPageText, insightsPageWords } from '../../../fixtures/insights-pages';
 import {
   requestsBlockLabels,
   statsBlockLabels,
   tableBlockLabels,
   versionsBlockLabels,
 } from '../../../fixtures/labels';
-import { statGroups } from '../../../fixtures/stats';
+import { Session, sessionControls } from '../../../fixtures/nectar';
 import {
-  clientOperations,
-  fieldOperationColumns,
-  type FieldOperation,
-} from '../../../fixtures/tables';
+  emptyChart,
+  toClientOperations,
+  toClientStats,
+  toClientSummary,
+  toRequestsChart,
+  toVersionShares,
+} from '../../../fixtures/queries/insights';
+import { statGroups } from '../../../fixtures/stats';
+import { fieldOperationColumns, type FieldOperation } from '../../../fixtures/tables';
 import { FixtureShell } from '../../fixture-shell';
 import { SchemaRunSheet } from '../schema/schema-run';
-import { blockState, useBlockStyle, useInsightsBar, type InsightsHostProps } from './insights';
+import { blockState, useBlockStyle, useInsights, type InsightsHostProps } from './insights';
 
 export const nav: NavPath = 'Screens/Target/Insights/Client';
 
@@ -36,17 +40,34 @@ const states = ['default', 'loading', 'couldn’t load', 'no operations yet'] as
 
 type Props = InsightsHostProps & {
   state: (typeof states)[number];
-  /** The client's name, from the link. */
-  client: string;
+  /** The client's name, from the link. Without one it is the client that sent the most. */
+  client?: string;
 };
 
 const text = insightsPageText;
 const words = text.client;
 const key = (row: FieldOperation) => `${row.hash}_${row.name}`;
 
-export function InsightsClient({ state, client, links, ...host }: Props): ReactElement {
-  const { bar } = useInsightsBar({ ...host, links, clientFilter: false });
-  const [retried, setRetried] = useState(false);
+export function InsightsClient({
+  state: forced,
+  client: given,
+  links,
+  ...host
+}: Props): ReactElement {
+  const nameOf = (offered: { clients: readonly { value: string }[] }) =>
+    given ?? offered.clients[0]?.value ?? '';
+  const insights = useInsights({
+    ...host,
+    links,
+    clientFilter: false,
+    state: forced === 'no operations yet' ? 'default' : forced,
+    narrow: offered => ({ clients: [nameOf(offered)] }),
+  });
+  const { place, bar, filters, period, stats, before, offered, retry } = insights;
+  const client = nameOf(offered);
+  // A target that answered with no traffic at all, in a period its plan keeps.
+  const unused = offered.there && offered.total === 0 && given === undefined;
+  const state = forced === 'no operations yet' || unused ? 'no operations yet' : insights.state;
   const [unit, setUnit] = useState<RequestsUnit>('requests');
   const [running, setRunning] = useState<FieldOperation>();
   const styles = {
@@ -58,7 +79,11 @@ export function InsightsClient({ state, client, links, ...host }: Props): ReactE
 
   if (state === 'no operations yet') {
     return (
-      <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Clients' }}>
+      <FixtureShell
+        scope="target"
+        {...place.shell}
+        startOn={{ section: 'Insights', page: 'Clients' }}
+      >
         {({ toolbar }) => (
           <PageWide toolbar={toolbar}>
             <EmptyState
@@ -75,9 +100,10 @@ export function InsightsClient({ state, client, links, ...host }: Props): ReactE
   }
 
   const loading = state === 'loading';
-  const failed = state === 'couldn’t load' && !retried;
-  const at = blockState(state, retried);
-  const retry = () => setRetried(true);
+  const failed = state === 'couldn’t load';
+  const at = blockState(state);
+  const operations = toClientOperations(stats, offered.total);
+  const versions = toVersionShares(stats);
   // Run on a row opens the run sheet, whether or not the operation takes variables.
   const columns = fieldOperationColumns().map(column =>
     column.kind === 'action'
@@ -92,7 +118,11 @@ export function InsightsClient({ state, client, links, ...host }: Props): ReactE
   );
 
   return (
-    <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Clients' }}>
+    <FixtureShell
+      scope="target"
+      {...place.shell}
+      startOn={{ section: 'Insights', page: 'Clients' }}
+    >
       {({ toolbar }) => (
         <PageWide
           toolbar={toolbar}
@@ -102,7 +132,13 @@ export function InsightsClient({ state, client, links, ...host }: Props): ReactE
               back={{ children: text.back, href: '#', ...links?.overview }}
               overline={words.overline}
               title={client}
-              lede={loading ? undefined : failed ? words.couldntLoad : words.summary}
+              lede={
+                loading
+                  ? undefined
+                  : failed || !stats
+                    ? words.couldntLoad
+                    : toClientSummary(stats, filters.range)
+              }
             />
           }
           bar={bar}
@@ -110,7 +146,7 @@ export function InsightsClient({ state, client, links, ...host }: Props): ReactE
           <StatsBlock
             {...styles.stats}
             state={at}
-            items={statGroups.client!}
+            items={toClientStats(stats, before, period, statGroups.client!)}
             labels={statsBlockLabels('This client')}
             onRetry={retry}
           />
@@ -120,7 +156,7 @@ export function InsightsClient({ state, client, links, ...host }: Props): ReactE
             unit={unit}
             onUnitChange={setUnit}
             view="line"
-            chart={requestsChart({ unit, view: 'line' })}
+            chart={stats ? toRequestsChart(stats, period, { unit, view: 'line' }) : emptyChart}
             labels={requestsBlockLabels('Activity')}
             onRetry={retry}
           />
@@ -129,20 +165,24 @@ export function InsightsClient({ state, client, links, ...host }: Props): ReactE
               {...styles.operations}
               state={at}
               columns={columns}
-              rows={clientOperations}
+              rows={operations}
               rowKey={row => row.hash}
               rowHref={row => links?.operation?.(key(row)).href ?? '#'}
               rowRender={row => links?.operation?.(key(row)).render}
-              count={words.operations}
-              link={{ href: '#', children: words.allOperations, ...links?.operations }}
+              count={operations.length}
+              link={{
+                href: '#',
+                children: insightsPageWords.allOperations(operations.length),
+                ...links?.operations,
+              }}
               labels={tableBlockLabels('Operations', words.operationsOf(client))}
               onRetry={retry}
             />
             <BarsBlock
               {...styles.versions}
               state={at}
-              items={versionShares}
-              count={words.versions}
+              items={versions}
+              count={versions.length}
               labels={versionsBlockLabels}
               onRetry={retry}
             />
@@ -160,14 +200,20 @@ export function InsightsClient({ state, client, links, ...host }: Props): ReactE
 }
 
 /**
- * Figma's Screen / Insights / Client, on Page / Wide: one client's numbers, its activity, the
- * operations it sent and the versions that sent them. An operation opens its page with this client
+ * Figma's Screen / Insights / Client, on Page / Wide, from nectar: one client's numbers, its
+ * activity, the operations it sent and the versions that sent them, for the bar's range and
+ * filters. Outside a router it is the client that sent the most. An operation opens its page with this client
  * as a filter, and Run on a row opens the run sheet.
  */
 export const Client = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
     state: { type: 'select', options: states, default: 'default' },
+    ...sessionControls,
   }),
-  render: values => <InsightsClient key={values.state} {...values} client="hive-app" />,
+  render: ({ state, ...session }) => (
+    <Session {...session}>
+      <InsightsClient key={state} state={state} />
+    </Session>
+  ),
 });

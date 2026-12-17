@@ -429,3 +429,114 @@ export const tracePageText = {
   },
   couldntLoad: 'This trace couldn’t load.',
 };
+
+/** The head of a trace's page: "checkout failed in payments after 1.84s." */
+export const traceTitle = (
+  operation: string,
+  duration: string,
+  failed: boolean,
+  subgraph?: string,
+) =>
+  failed
+    ? `${operation} failed${subgraph ? ` in ${subgraph}` : ''} after ${duration}.`
+    : `${operation} took ${duration}.`;
+
+export const traceNoName = 'An unnamed operation';
+
+const spelled = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const kinds: Record<string, string> = {
+  query: 'A query',
+  mutation: 'A mutation',
+  subscription: 'A subscription',
+};
+
+/** The lede of a trace's page: what was sent, by whom and when, and where the time went. */
+export const traceLede = (trace: {
+  type?: string;
+  client?: string;
+  day: string;
+  time: string;
+  subgraphs: number;
+  slowest?: { name: string; duration: string };
+}) =>
+  `${kinds[trace.type ?? ''] ?? 'A request'}${trace.client ? ` from ${trace.client}` : ''} on ${trace.day} at ${trace.time}. ${
+    trace.subgraphs === 0 || !trace.slowest
+      ? 'It called no subgraph.'
+      : trace.subgraphs === 1
+        ? `It called one subgraph, ${trace.slowest.name}, which took ${trace.slowest.duration}.`
+        : `It called ${spelled[trace.subgraphs] ?? trace.subgraphs} subgraphs; ${trace.slowest.name} took the longest, at ${trace.slowest.duration}.`
+  }`;
+
+/** The facts in About this trace. */
+export const traceFacts = (trace: {
+  ok: boolean;
+  duration: string;
+  errorCodes: readonly string[];
+  type?: string;
+  client?: string;
+  hash?: string;
+  started: string;
+  http?: string;
+  route?: string;
+  id: string;
+}): FactEntry[] => [
+  {
+    label: 'Result',
+    value: trace.ok ? 'Ok' : 'Error',
+    kind: 'status',
+    tone: trace.ok ? 'success' : 'danger',
+  },
+  { label: 'Duration', value: trace.duration, kind: 'code' },
+  ...trace.errorCodes.map(code => ({ label: 'Error code', value: code, kind: 'code' as const })),
+  ...(trace.type ? [{ label: 'Type', value: trace.type }] : []),
+  ...(trace.client ? [{ label: 'Client', value: trace.client }] : []),
+  ...(trace.hash ? [{ label: 'Operation hash', value: trace.hash, kind: 'code' as const }] : []),
+  { label: 'Started', value: trace.started },
+  ...(trace.http ? [{ label: 'HTTP', value: trace.http, kind: 'code' as const }] : []),
+  ...(trace.route ? [{ label: 'Route', value: trace.route, kind: 'code' as const }] : []),
+  {
+    label: 'Trace ID',
+    value: trace.id.length > 16 ? `${trace.id.slice(0, 8)}…${trace.id.slice(-7)}` : trace.id,
+    kind: 'code',
+  },
+];
+
+/** The facts the aside gives about one span. */
+export const traceSpanFacts = (span: {
+  failed: boolean;
+  duration: string;
+  subgraph?: string;
+  startsAt: string;
+  ofTrace: number;
+  ofParent?: number;
+  id: string;
+}): FactEntry[] => [
+  {
+    label: 'Result',
+    value: span.failed ? 'Error' : 'Ok',
+    kind: 'status',
+    tone: span.failed ? 'danger' : 'success',
+  },
+  { label: 'Duration', value: span.duration, kind: 'code' },
+  ...(span.subgraph
+    ? [
+        {
+          label: 'Subgraph',
+          value: span.subgraph,
+          kind: 'label' as const,
+          icon: 'package' as const,
+        },
+      ]
+    : []),
+  { label: 'Starts at', value: span.startsAt, kind: 'code' },
+  { label: 'Share of trace', value: percent(span.ofTrace), kind: 'code' },
+  ...(span.ofParent === undefined
+    ? []
+    : [{ label: 'Share of parent', value: percent(span.ofParent), kind: 'code' as const }]),
+  { label: 'Span ID', value: span.id, kind: 'code' },
+];
+
+/** When in the trace an error happened: "at 1.82s". */
+export const traceErrorAt = (at: string) => `at ${at}`;
+
+export const traceGateway = 'Gateway';

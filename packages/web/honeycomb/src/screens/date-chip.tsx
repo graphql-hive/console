@@ -16,22 +16,30 @@ import {
 import { clearLabel, dateRangeCalendarLabels, dateRangeMenuLabels } from '../fixtures/labels';
 
 const filterRanges = 'Filter ranges';
+const dayLength = 24 * 60 * 60 * 1000;
+
+/** How far back a plan keeps data, when it isn't the 90 days the fixtures draw. */
+export type DateRetention = { days: number; note: string; now: Date };
 
 /** The date menu on fixtures, for a FilterRow chip or a FilterMenu entry. */
 export function FixtureDateMenu({
   value,
   onValueChange,
+  retention,
 }: {
   value: DateRangeText;
   onValueChange: (value: DateRangeText) => void;
+  retention?: DateRetention;
 }): ReactElement {
   const [query, setQuery] = useState('');
+  const now = retention?.now ?? today;
+  const oldest = retention ? new Date(now.getTime() - retention.days * dayLength) : oldestDay;
   return (
     <DateRangeMenu
       labels={dateRangeMenuLabels}
       value={value}
       onValueChange={onValueChange}
-      options={rangesFor(query)}
+      options={rangesFor(query, retention?.days)}
       search={{
         label: filterRanges,
         placeholder: filterRanges,
@@ -40,13 +48,13 @@ export function FixtureDateMenu({
         onValueChange: setQuery,
       }}
       empty="No range matches. Type a number to pick your own."
-      note="Your Pro plan keeps the last 90 days of usage data."
-      validate={rangeErrors}
+      note={retention?.note ?? 'Your Pro plan keeps the last 90 days of usage data.'}
+      validate={range => rangeErrors(range, oldest, now)}
       calendar={{
         labels: dateRangeCalendarLabels,
-        min: oldestDay,
-        max: today,
-        toDay,
+        min: oldest,
+        max: now,
+        toDay: text => toDay(text, now),
         toText: toDateText,
       }}
     />
@@ -57,6 +65,7 @@ export function FixtureDateMenu({
 export function useDateChip(
   range: DateRangeText,
   onRangeChange: (range: DateRangeText) => void,
+  retention?: DateRetention,
 ): FilterChipProps {
   const [open, setOpen] = useState(false);
   return {
@@ -70,6 +79,7 @@ export function useDateChip(
       content: (
         <FixtureDateMenu
           value={range}
+          retention={retention}
           onValueChange={next => {
             onRangeChange(next);
             setOpen(false);

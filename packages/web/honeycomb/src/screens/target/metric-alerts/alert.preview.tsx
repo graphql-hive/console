@@ -21,6 +21,7 @@ import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { dataBlockLabels, tableBlockLabels, toastLabels } from '../../../fixtures/labels';
 import {
+  alertHead,
   alertMetricChart,
   alertPages,
   alertPageText,
@@ -32,7 +33,26 @@ import {
   type AlertIncident,
   type AlertPageId,
 } from '../../../fixtures/metric-alert-pages';
-import { FixtureShell, type FixtureLink } from '../../fixture-shell';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { lastWeek } from '../../../fixtures/queries/format';
+import {
+  AlertFormOptionsDocument,
+  AlertMetricDocument,
+  alertPeriod,
+  alertResolution,
+  AlertRuleDocument,
+  AlertRulesDocument,
+  alertStateOf,
+  alertStatsFilter,
+  DeleteMetricAlertRulesDocument,
+  toAlertChart,
+  toAlertFormOptions,
+  toAlertFormValues,
+  toAlertInput,
+  toAlertPage,
+  UpdateMetricAlertRuleDocument,
+} from '../../../fixtures/queries/metric-alerts';
+import { FixtureShell, useScreenPlace, type FixtureLink } from '../../fixture-shell';
 import { AlertSheet, alertSheetStates } from './alert-sheet';
 
 export const nav: NavPath = 'Screens/Target/MetricAlerts/Alert';
@@ -52,9 +72,12 @@ const kinds = ['latency', 'percent change'] as const;
 
 type Props = {
   state: (typeof states)[number];
-  /** The alert Figma draws: p95 latency on a saved filter, or requests against the hour before. */
+  /**
+   * Which alert opens when none is named: one on a fixed threshold, or one on a change against the
+   * window before. Where the target has none in the state asked for, it is the one Figma draws.
+   */
   kind: (typeof kinds)[number];
-  /** Another alert, by its id. It shows the drawn alert's numbers under its own name. */
+  /** The alert, by its id. Left out, it is the target's first alert in the state asked for. */
   alert?: string;
   /** The name of an alert that was just created. */
   name?: string;
@@ -68,8 +91,8 @@ type Props = {
   channelsLink?: FixtureLink;
   /** Where the saved filter's numbers are in Insights. */
   insightsLink?: (filter: string | undefined) => FixtureLink;
-  /** Where the traces over the threshold are. */
-  tracesLink?: FixtureLink;
+  /** Where the traces over the threshold are, by the threshold in milliseconds. */
+  tracesLink?: (min: number) => FixtureLink;
   onEdit?: () => void;
   /** Opens on the Edit sheet. With `onEditClose` the host holds it. */
   editing?: boolean;
@@ -80,7 +103,7 @@ type Props = {
 };
 
 const text = alertPageText;
-const shell = { scope: 'target', startOn: { section: 'Metric Alerts', page: 'Rules' } } as const;
+const frame = { scope: 'target', startOn: { section: 'Metric Alerts', page: 'Rules' } } as const;
 // Stands in for the request.
 const wait = 700;
 
@@ -128,15 +151,51 @@ export function Alert({
       : kind === 'percent change'
         ? 'traffic-halved'
         : 'checkout-p95';
-  const page = alertPages[id];
-  const name = givenName ?? alertRulesAtLimit.find(row => row.id === alert)?.name ?? page.name;
+  const drawn = alertPages[id];
 
   const [ownRange, setOwnRange] = useState('7d');
   const range = onRangeChange ? (givenRange ?? '7d') : ownRange;
+
+  const { organization, project, target, shell: place } = useScreenPlace('target');
+  const shell = { ...frame, ...place };
+  const projectReference = { bySelector: { organizationSlug: organization, projectSlug: project } };
+  const reference = { bySelector: { ...projectReference.bySelector, targetSlug: target } };
+  const period = alertPeriod(range, nectar.now);
+  const rules =
+    useAnswer(AlertRulesDocument, { target: reference, ...lastWeek(nectar.now) })?.target
+      ?.metricAlertRules ?? [];
+  // The scene's alert: the first one in the state asked for, of the kind asked for if there is one.
+  const wanted = state === 'paused' || state === 'normal' ? state : 'firing';
+  const fitting = rules.filter(rule => alertStateOf(rule) === wanted);
+  const scene =
+    state === 'new'
+      ? undefined
+      : (fitting.find(
+          rule => (rule.thresholdType === 'PERCENTAGE_CHANGE') === (kind === 'percent change'),
+        ) ?? fitting[0]);
+  const asked = useAnswer(AlertRuleDocument, {
+    target: reference,
+    id: alert ?? scene?.id ?? '',
+    ...period,
+  })?.target;
+  const rule = asked?.metricAlertRule ?? undefined;
+  const live = rule ? toAlertPage(rule, period, nectar.now) : undefined;
+  const metric = useAnswer(AlertMetricDocument, {
+    target: reference,
+    period,
+    filter: alertStatsFilter(rule),
+    resolution: alertResolution,
+  });
+  const options = toAlertFormOptions(useAnswer(AlertFormOptionsDocument, { target: reference }));
+  const page = live ?? drawn;
+  const figma = alert === undefined || alertRulesAtLimit.some(row => row.id === alert);
+  const name =
+    live?.name ?? givenName ?? alertRulesAtLimit.find(row => row.id === alert)?.name ?? drawn.name;
   const [retried, setRetried] = useState(false);
   // A percent-change alert is drawn normal. The latency alert is the one that fires.
   const firing = state === 'firing' || state === 'view only' || state === 'couldn’t load';
-  const [checking, setChecking] = useState(state !== 'paused');
+  const [paused, setPaused] = useState(state === 'paused');
+  const checking = live ? live.state !== 'paused' : !paused;
   const [deleting, setDeleting] = useState(startDeleting);
   const [editingOwn, setEditingOwn] = useState(editing);
   const editOpen = onEditClose ? editing : editingOwn;
@@ -144,14 +203,15 @@ export function Alert({
 
   const back = { children: text.back, href: '#', ...backLink };
 
-  if (state === 'not found' || state === 'no access') {
+  const missing = state === 'not found' || (!live && !figma);
+  if (missing || state === 'no access') {
     return (
       <FixtureShell {...shell}>
         {({ toolbar }) => (
           <PageWide
             toolbar={toolbar}
             head={
-              state === 'not found' ? (
+              missing ? (
                 <PageHead
                   back={back}
                   overline={text.overline()}
@@ -176,17 +236,20 @@ export function Alert({
 
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
-  const fresh = state === 'new';
-  const now: AlertState = !checking
-    ? 'paused'
-    : firing && id === 'checkout-p95'
-      ? 'firing'
-      : 'normal';
+  const fresh = state === 'new' && !live;
+  const now: AlertState = live
+    ? live.state
+    : !checking
+      ? 'paused'
+      : firing && id === 'checkout-p95'
+        ? 'firing'
+        : 'normal';
   const at = loading ? 'loading' : failed ? 'error' : 'populated';
   const retry = () => setRetried(true);
 
-  const title =
-    now === 'paused'
+  const title = live
+    ? alertHead(name, now, live.since)
+    : now === 'paused'
       ? text.heads.paused(name)
       : fresh
         ? text.heads.new(name)
@@ -199,29 +262,58 @@ export function Alert({
       ? `${text.paused} ${page.fires}`
       : fresh
         ? `${text.created} ${page.fires}`
-        : `${page.fires} ${now === 'firing' ? text.checked : page.lastFired}`;
+        : `${page.fires} ${now === 'normal' ? page.lastFired : text.checked}`;
 
-  const incidents = fresh
-    ? []
-    : [...(now === 'firing' && page.ongoing ? [page.ongoing] : []), ...page.earlier];
-  const segments = fresh
-    ? [{ state: 'normal' as const, share: 1 }]
-    : now === 'firing'
-      ? page.week
-      : [
-          ...page.weekNormal,
-          ...(now === 'paused' ? [{ state: 'paused' as const, share: 12 }] : []),
-        ];
-  const chart = alertMetricChart(id);
+  const incidents: AlertIncident[] = live
+    ? live.incidents
+    : fresh
+      ? []
+      : [...(now === 'firing' && drawn.ongoing ? [drawn.ongoing] : []), ...drawn.earlier];
+  const segments = live
+    ? live.segments
+    : fresh
+      ? [{ state: 'normal' as const, share: 1 }]
+      : now === 'firing'
+        ? drawn.week
+        : [
+            ...drawn.weekNormal,
+            ...(now === 'paused' ? [{ state: 'paused' as const, share: 12 }] : []),
+          ];
+  const liveChart = rule ? toAlertChart(rule, metric, period) : undefined;
+  const chart = liveChart ?? alertMetricChart(id);
+  // A range past what the plan keeps has no numbers to draw.
+  const chartAt = rule && !liveChart && at === 'populated' ? 'error' : at;
 
   const setCheckingNow = (next: boolean) => {
-    setChecking(next);
+    const refused = rule
+      ? send(UpdateMetricAlertRuleDocument, {
+          input: { project: projectReference, ruleId: rule.id, enabled: next },
+        })
+      : undefined;
+    if (refused) {
+      toasts.add({ tone: 'danger', title: refused });
+      return;
+    }
+    setPaused(!next);
     toasts.add({
       tone: 'success',
       title: next ? text.manage.resumedToast(name) : text.manage.pausedToast(name),
     });
   };
   const remove = () => {
+    if (rule) {
+      const refused = send(DeleteMetricAlertRulesDocument, {
+        input: { project: projectReference, ruleIds: [rule.id] },
+      });
+      setDeleting(false);
+      if (refused) {
+        toasts.add({ tone: 'danger', title: refused });
+        return;
+      }
+      toasts.add({ tone: 'success', title: text.delete.done(name) });
+      onDeleted?.();
+      return;
+    }
     setBusy(true);
     window.setTimeout(() => {
       setBusy(false);
@@ -231,7 +323,8 @@ export function Alert({
     }, wait);
   };
 
-  const viewOnly = state === 'view only';
+  const viewOnly = state === 'view only' || asked?.project.viewerCanModifyAlerts === false;
+  const threshold = rule?.thresholdValue ?? 5000;
   const links = [
     {
       id: 'insights',
@@ -240,7 +333,7 @@ export function Alert({
       ...insightsLink?.(page.filter),
     },
     ...(page.links.traces
-      ? [{ id: 'traces', children: page.links.traces, href: '#', ...tracesLink }]
+      ? [{ id: 'traces', children: page.links.traces, href: '#', ...tracesLink?.(threshold) }]
       : []),
   ];
 
@@ -341,7 +434,7 @@ export function Alert({
             variant="panel"
             label={loading ? 'Metric' : page.metric.title}
             meta={loading ? undefined : page.metric.meta}
-            state={at}
+            state={chartAt}
             labels={dataBlockLabels(page.metric.title)}
             skeleton="chart"
             onRetry={retry}
@@ -369,6 +462,20 @@ export function Alert({
             state={editState}
             alert={alert ?? (kind === 'latency' ? 'checkout-p95' : 'traffic-halved')}
             channelsLink={channelsLink}
+            options={rule ? options : undefined}
+            values={rule ? toAlertFormValues(rule) : undefined}
+            onSend={
+              rule
+                ? values =>
+                    send(UpdateMetricAlertRuleDocument, {
+                      input: {
+                        ...toAlertInput(values),
+                        project: projectReference,
+                        ruleId: rule.id,
+                      },
+                    })
+                : undefined
+            }
           />
           <Dialog
             open={deleting}
@@ -395,7 +502,7 @@ export function Alert({
   );
 }
 
-type Values = Pick<Props, 'state' | 'kind'> & { deleting: boolean };
+type Values = Pick<Props, 'state' | 'kind' | 'editing' | 'editState'> & { deleting: boolean };
 
 export function TargetAlert(values: Values): ReactElement {
   return (
@@ -406,8 +513,10 @@ export function TargetAlert(values: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Alert, on Page / Wide with the 301 aside: one alert's state over the range, the
- * number it watches with its threshold, and its incidents. The aside says what the alert is, where
+ * Figma's Screen / Alert, on Page / Wide with the 301 aside, with one of the target's rules from
+ * nectar: its state over the range, the number it watches with its threshold, and its incidents.
+ * `state` picks the target's first rule in that state, and Figma's frame where it has none. Pausing,
+ * deleting and Edit are sent to nectar. The aside says what the alert is, where
  * it sends and where to read more, and Manage pauses it. Edit opens the three-step sheet and
  * Delete confirms, both from the toolbar.
  */
@@ -419,6 +528,18 @@ export const AlertScreen = createPreview({
     deleting: { type: 'boolean', default: false },
     editing: { type: 'boolean', default: false },
     editState: { type: 'radio', options: alertSheetStates, default: 'default' },
+    ...sessionControls,
   }),
-  render: values => <TargetAlert key={Object.values(values).join('-')} {...values} />,
+  render: ({ state, kind, deleting, editing, editState, ...session }) => (
+    <Session {...session}>
+      <TargetAlert
+        key={`${state} ${kind} ${deleting} ${editing} ${editState}`}
+        state={state}
+        kind={kind}
+        deleting={deleting}
+        editing={editing}
+        editState={editState}
+      />
+    </Session>
+  ),
 });

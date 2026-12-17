@@ -3,12 +3,26 @@ import type { BlockVariant } from '../../../components/blocks/block/block';
 import type { DataBlockState } from '../../../components/blocks/block/data-block';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { insightsHead } from '../../../fixtures/insights';
-import type { FixtureLink } from '../../fixture-shell';
+import { nectar, useAnswer } from '../../../fixtures/nectar';
+import {
+  filterOf,
+  InsightsBarDocument,
+  InsightsDocument,
+  InsightsPreviousDocument,
+  periodBefore,
+  periodOf,
+  rangeWords,
+  resolutionOf,
+  toBarOptions,
+  toCompared,
+} from '../../../fixtures/queries/insights';
+import { useScreenPlace, type FixtureLink } from '../../fixture-shell';
 import {
   InsightsBar,
   noInsightsFilters,
   type InsightsBarProps,
   type InsightsFilters,
+  type InsightsPlace,
 } from './insights-bar';
 
 export const insightsStates = ['default', 'nothing matches', 'loading', 'couldn’t load'] as const;
@@ -47,7 +61,8 @@ export const useBlockStyle = (first: BlockVariant) => {
 };
 
 type BarOptions = InsightsHostProps &
-  Pick<InsightsBarProps, 'operationFilter' | 'clientFilter'> & {
+  Pick<InsightsBarProps, 'operationFilter' | 'clientFilter' | 'compared'> & {
+    place: InsightsPlace;
     /** The filters a preview opens with, when the host holds none. */
     start?: Partial<InsightsFilters>;
   };
@@ -72,6 +87,76 @@ export function useInsightsBar({
         manageLink={links?.savedFilters}
       />
     ),
+  };
+}
+
+type InsightsOptions = Omit<BarOptions, 'place' | 'compared'> & {
+  /** The state the preview forces. `default` is whatever nectar answers. */
+  state: InsightsState;
+  /** What the page is already narrowed to, over the bar's filters: one operation or one client. */
+  narrow?: (
+    offered: ReturnType<typeof toBarOptions>,
+  ) => Partial<Pick<InsightsFilters, 'operations' | 'clients'>>;
+};
+
+/**
+ * An Insights page on nectar: the target the screen is in, its bar, and the traffic of the bar's
+ * period and filters, with the period before for the change figures. A period the plan's retention
+ * refuses has no answer, which is the page's couldn't load.
+ */
+export function useInsights({ state: forced, narrow, ...options }: InsightsOptions) {
+  const place = useScreenPlace('target');
+  const [own, setOwn] = useState({ ...noInsightsFilters, ...options.start });
+  const held = options.onFiltersChange ? (options.filters ?? noInsightsFilters) : own;
+  const target = {
+    bySelector: {
+      organizationSlug: place.organization,
+      projectSlug: place.project,
+      targetSlug: place.target,
+    },
+  };
+  const period = periodOf(held.range, nectar.now);
+  const offered = toBarOptions(
+    useAnswer(InsightsBarDocument, { organizationSlug: place.organization, target, period })
+      ?.target,
+  );
+  const filter = filterOf({ ...held, ...narrow?.(offered) });
+  const stats = useAnswer(InsightsDocument, { target, period, filter, ...resolutionOf(period) })
+    ?.target?.operationsStats;
+  const before = useAnswer(InsightsPreviousDocument, {
+    target,
+    period: periodBefore(period),
+    filter,
+  })?.target?.operationsStats;
+  const { bar, filters } = useInsightsBar({
+    ...options,
+    filters: held,
+    onFiltersChange: options.onFiltersChange ?? setOwn,
+    place,
+    compared: toCompared(period, before),
+  });
+  const [retried, setRetried] = useState(false);
+  const answered: InsightsState = !stats
+    ? 'couldn’t load'
+    : stats.totalRequests === 0
+      ? 'nothing matches'
+      : 'default';
+  // Try again clears a forced failure. One nectar answered with stays, as asking again changes nothing.
+  const state = forced === 'default' || (forced === 'couldn’t load' && retried) ? answered : forced;
+  return {
+    place,
+    target,
+    bar,
+    filters,
+    period,
+    /** The range in a sentence: "in the last 7 days". */
+    range: rangeWords(filters.range),
+    /** The period's operations and clients before any filter, and the target's whole traffic. */
+    offered,
+    stats,
+    before,
+    state,
+    retry: () => setRetried(true),
   };
 }
 

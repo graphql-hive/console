@@ -13,16 +13,7 @@ import type { TableSort } from '../../../components/data/table/table';
 import type { TimeSeriesCell } from '../../../components/data/time-series/time-series';
 import { Grid } from '../../../components/layouts/grid/grid';
 import { PageWide } from '../../../components/layouts/page/page';
-import {
-  clientShares,
-  clientVersionShares,
-  insightsHead,
-  insightsListHeads,
-  insightsOperations,
-  latencyStats,
-  trafficStats,
-} from '../../../fixtures/insights';
-import { heatCellBucket, latencyChart, requestsChart } from '../../../fixtures/insights-charts';
+import { insightsListHeads, insightsWords, latencyStats } from '../../../fixtures/insights';
 import {
   clientsBlockLabels,
   clientsGrouping,
@@ -32,6 +23,18 @@ import {
   showMore,
   statsBlockLabels,
 } from '../../../fixtures/labels';
+import { Session, sessionControls } from '../../../fixtures/nectar';
+import {
+  emptyChart,
+  heatmapBucket,
+  toClientShares,
+  toInsightsTitle,
+  toLatencyChart,
+  toLatencyStats,
+  toOperationRows,
+  toRequestsChart,
+  toTrafficStats,
+} from '../../../fixtures/queries/insights';
 import { statsNoData } from '../../../fixtures/stats';
 import { operationColumns, operationKey } from '../../../fixtures/tables';
 import { FixtureShell } from '../../fixture-shell';
@@ -40,7 +43,7 @@ import {
   InsightsHead,
   insightsStates,
   useBlockStyle,
-  useInsightsBar,
+  useInsights,
   type InsightsHostProps,
   type InsightsState,
 } from './insights';
@@ -59,7 +62,7 @@ type Props = InsightsHostProps & {
   latency: LatencyView;
   /** Off is a target that sends no traces: the heatmap's cells open nothing. */
   traces: boolean;
-  /** A heatmap cell was opened: the traces of its six hours and its latency range, in ms. */
+  /** A heatmap cell was opened: where its time starts and its latency range, in ms. */
   onTracesOpen?: (bucket: { from: number; min: number; max: number }) => void;
 };
 
@@ -67,7 +70,7 @@ const noop = () => undefined;
 const noLatency = latencyStats.map(({ label }) => ({ label, value: '–', change: 'no requests' }));
 
 export function InsightsOverview({
-  state,
+  state: forced,
   requests,
   latency,
   traces,
@@ -75,12 +78,21 @@ export function InsightsOverview({
   links,
   ...host
 }: Props): ReactElement {
-  const { bar } = useInsightsBar({ ...host, links });
-  const [retried, setRetried] = useState(false);
+  const { place, bar, filters, period, range, stats, before, state, retry } = useInsights({
+    ...host,
+    links,
+    state: forced,
+  });
   const latencyOf = (view: LatencyView) => {
-    const chart = latencyChart({ view, traces });
+    if (!stats) {
+      return undefined;
+    }
+    const chart = toLatencyChart(stats, period, { view, traces });
     return chart.kind === 'heatmap' && traces && onTracesOpen
-      ? { ...chart, onCellOpen: (cell: TimeSeriesCell) => onTracesOpen(heatCellBucket(cell)) }
+      ? {
+          ...chart,
+          onCellOpen: (cell: TimeSeriesCell) => onTracesOpen(heatmapBucket(stats, period, cell)),
+        }
       : chart;
   };
   const [unit, setUnit] = useState<RequestsUnit>('requests');
@@ -98,26 +110,34 @@ export function InsightsOverview({
     operations: useBlockStyle('tray'),
   };
 
-  const at = blockState(state, retried);
+  const at = blockState(state);
   const nothing = state === 'nothing matches';
-  const retry = () => setRetried(true);
-  const total = insightsOperations.length;
+  const operations = toOperationRows(stats);
+  const total = operations.length;
   const more = Math.min(25, total - shown);
-  const clients = (grouping === 'versions' ? clientVersionShares : clientShares).map(entry =>
-    entry.muted ? entry : { ...entry, ...links?.client?.(entry.label) },
+  const clients = toClientShares(stats, grouping).map(entry =>
+    'muted' in entry ? entry : { ...entry, ...links?.client?.(entry.label) },
   );
+  const requestsOf = stats
+    ? toRequestsChart(stats, period, { unit, view: requestsView })
+    : undefined;
+  const latencyOn = latencyOf(latencyView);
 
   return (
-    <FixtureShell scope="target" startOn={{ section: 'Insights', page: 'Overview' }}>
+    <FixtureShell
+      scope="target"
+      {...place.shell}
+      startOn={{ section: 'Insights', page: 'Overview' }}
+    >
       {({ toolbar }) => (
         <PageWide
           toolbar={toolbar}
           head={
             <InsightsHead
-              state={state === 'couldn’t load' && retried ? 'default' : state}
-              title={insightsHead.title}
-              lede={insightsHead.lede}
-              nothing={insightsListHeads.nothing}
+              state={state}
+              title={toInsightsTitle(stats, filters.range)}
+              lede={insightsWords.lede(place.target)}
+              nothing={insightsWords.nothing(range)}
               couldntLoad={insightsListHeads.couldntLoad}
             />
           }
@@ -127,26 +147,26 @@ export function InsightsOverview({
             <StatsBlock
               {...styles.traffic}
               state={at}
-              items={nothing ? statsNoData : trafficStats}
+              items={nothing ? statsNoData : toTrafficStats(stats, before, period)}
               labels={statsBlockLabels('Traffic')}
               onRetry={retry}
             />
             <StatsBlock
               {...styles.latencyStats}
               state={at}
-              items={nothing ? noLatency : latencyStats}
+              items={nothing ? noLatency : toLatencyStats(stats, before)}
               labels={statsBlockLabels('Latency & errors')}
               onRetry={retry}
             />
           </Grid>
           <RequestsBlock
             {...styles.requests}
-            state={nothing ? 'no-data' : at}
+            state={nothing ? 'no-data' : requestsOf ? at : 'loading'}
             unit={unit}
             onUnitChange={setUnit}
             view={requestsView}
             onViewChange={setRequestsView}
-            chart={requestsChart({ unit, view: requestsView })}
+            chart={requestsOf ?? emptyChart}
             labels={requestsBlockLabels()}
             onRetry={retry}
             onEditFilter={noop}
@@ -154,10 +174,10 @@ export function InsightsOverview({
           <Grid columns={2} gap={8}>
             <LatencyBlock
               {...styles.latency}
-              state={nothing ? 'no-data' : at}
+              state={nothing ? 'no-data' : latencyOn ? at : 'loading'}
               view={latencyView}
               onViewChange={setLatencyView}
-              chart={latencyOf(latencyView)}
+              chart={latencyOn ?? emptyChart}
               labels={latencyBlockLabels()}
               onRetry={retry}
               onEditFilter={noop}
@@ -172,7 +192,11 @@ export function InsightsOverview({
                 onValueChange: setGrouping,
                 options: clientsGrouping.options,
               }}
-              link={{ href: '#', children: 'All 21 clients', ...links?.clients }}
+              link={{
+                href: '#',
+                children: insightsWords.allClients(stats?.clients.edges.length ?? 0),
+                ...links?.clients,
+              }}
               labels={clientsBlockLabels}
               onRetry={retry}
             />
@@ -182,14 +206,14 @@ export function InsightsOverview({
             state={nothing ? 'none' : at}
             density="comfortable"
             columns={operationColumns()}
-            rows={sortOperations(insightsOperations, sort).slice(0, shown)}
+            rows={sortOperations(operations, sort).slice(0, shown)}
             rowKey={operationKey}
             rowHref={row => links?.operation?.(operationKey(row)).href ?? '#'}
             rowRender={row => links?.operation?.(operationKey(row)).render}
             sort={sort}
             onSortChange={setSort}
             tableFooter={{
-              text: showMore.showing(shown, total),
+              text: showMore.showing(Math.min(shown, total), total),
               action:
                 more > 0
                   ? { label: showMore.more(more), onClick: () => setShown(shown + more) }
@@ -206,7 +230,8 @@ export function InsightsOverview({
 }
 
 /**
- * Figma's Screen / Insights, on Page / Wide: a target's traffic over the range in the bar. Two
+ * Figma's Screen / Insights, on Page / Wide, with nectar's traffic of the target the shell is in,
+ * for the range and filters in the bar. Two
  * trays of stats, Requests over time, Latency beside Clients, then the operations. Each chart's
  * switch changes how it is drawn, a client and an operation open their own pages, and the links
  * under Clients and Operations open the whole lists.
@@ -218,6 +243,11 @@ export const Overview = createPreview({
     requests: { type: 'radio', options: requestViews, default: 'line' },
     latency: { type: 'radio', options: latencyViews, default: 'line' },
     traces: { type: 'boolean', default: true },
+    ...sessionControls,
   }),
-  render: values => <InsightsOverview key={Object.values(values).join('-')} {...values} />,
+  render: ({ viewAs, reset, ...values }) => (
+    <Session viewAs={viewAs} reset={reset}>
+      <InsightsOverview key={Object.values(values).join('-')} {...values} />
+    </Session>
+  ),
 });
