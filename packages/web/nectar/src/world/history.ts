@@ -121,7 +121,8 @@ function before(target: TargetNode, schema: Schema, publish: Publish): Schema {
 
 const built = new Map<string, GraphQLSchema>();
 
-const schemaOf = (sdl: string) => {
+/** An SDL as a schema, built once. */
+export const schemaOf = (sdl: string) => {
   let schema = built.get(sdl);
   if (!schema) {
     schema = buildSchema(sdl);

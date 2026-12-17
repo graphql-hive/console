@@ -131,6 +131,10 @@ fails nectar's typecheck. Three specs cover what types cannot:
   `world/traces.ts` samples each hour's counts, so the traces' operations, clients, failures and
   durations follow the usage. A federation trace calls the subgraphs that own the fields its
   operation asks for. A trace ID carries its hour, so one trace is found without sampling the rest.
+- **The explorer reads a version's composed schema**, and counts a field's usage from the operations
+  that ask for it, over the same usage Insights reads. An operation also uses the scalars and enums
+  its fields return, the unions its types are in, and the whole of every input type and enum it
+  takes. The unused and deprecated views follow the API's rules for what to list.
 - **Saved filters and channels are a project's; alert rules are a target's.** A rule names the
   channels it sends to and may name one shared filter. No incident is written: `world/alerts.ts`
   runs each rule over the target's usage with the API evaluator's state machine, so a rule fires
