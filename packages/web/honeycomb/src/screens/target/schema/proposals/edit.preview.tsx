@@ -229,14 +229,35 @@ function Editing({
     (names.includes(pickedNew.name.trim()) ||
       added.some(other => other.id !== pickedNew.id && other.name === pickedNew.name));
 
+  // The API takes a proposal's schemas as checks, one for each subgraph that isn't as the
+  // proposal last had it. An edit's title and description have no mutation to go in.
+  const proposed = (name: string) => editing?.sdl[name]?.after ?? beforeOf(name);
+  const schemas = [
+    ...names
+      .filter(name => drafts[name] !== undefined && drafts[name] !== proposed(name))
+      .map(name => ({ service: monolith ? '' : name, sdl: drafts[name]!, url: undefined })),
+    ...added
+      .filter(entry => drafts[entry.id] !== editing?.sdl[entry.id]?.after)
+      .map(entry => ({
+        service: entry.name.trim(),
+        sdl: drafts[entry.id] ?? '',
+        url: entry.url.trim() || undefined,
+      })),
+  ];
+  const unnamed = added.find(entry => !entry.name.trim());
+
   const off = !title.trim()
     ? text.needsTitle
-    : (mode === 'new' ? changed.length === 0 : !touched)
+    : (mode === 'new' ? changed.length === 0 : live ? schemas.length === 0 : !touched)
       ? text.needsChange[mode]
       : undefined;
   const save = () => {
     setAsked(true);
     if (off || nameTaken) {
+      return;
+    }
+    if (unnamed) {
+      setPicked(unnamed.id);
       return;
     }
     if (live && state !== 'couldn’t save') {
@@ -260,21 +281,6 @@ function Editing({
           nectar.query(SchemaProposalsDocument, listVariables).data?.schemaProposals?.edges ?? []
         ).find(edge => !had.has(edge.node.id))?.node.id;
       }
-      // The API takes a proposal's schemas as checks, one for each subgraph that isn't as the
-      // proposal last had it. An edit's title and description have no mutation to go in.
-      const proposed = (name: string) => editing?.sdl[name]?.after ?? beforeOf(name);
-      const schemas = [
-        ...names
-          .filter(name => drafts[name] !== undefined && drafts[name] !== proposed(name))
-          .map(name => ({ service: monolith ? '' : name, sdl: drafts[name]!, url: undefined })),
-        ...added
-          .filter(entry => drafts[entry.id] !== editing?.sdl[entry.id]?.after)
-          .map(entry => ({
-            service: entry.name.trim(),
-            sdl: drafts[entry.id] ?? '',
-            url: entry.url.trim() || undefined,
-          })),
-      ];
       for (const schema of proposalId ? schemas : []) {
         const answer = nectar.mutate(ProposeSchemaDocument, {
           input: {
@@ -450,7 +456,13 @@ function Editing({
                       onNameChange={next => setField('name', next)}
                       url={pickedNew.url}
                       onUrlChange={next => setField('url', next)}
-                      nameError={nameTaken ? text.nameTaken(project) : undefined}
+                      nameError={
+                        nameTaken
+                          ? text.nameTaken(project)
+                          : asked && !pickedNew.name.trim()
+                            ? text.needsName(project)
+                            : undefined
+                      }
                       readOnly={busy}
                       labels={text.fields(project)}
                     />

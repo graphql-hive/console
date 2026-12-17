@@ -843,6 +843,7 @@ export const proposalEditor = {
   // Figma draws none of what follows: why the action is off, and how a save ends.
   needsTitle: 'Give the proposal a title first.',
   needsChange: { new: 'Change a schema first.', edit: 'Nothing to save yet.' },
+  needsName: (project: SchemaProject) => `Give the new ${unit(project)} a name.`,
   nameTaken: (project: SchemaProject) => `A ${unit(project)} already has this name.`,
   done: { new: 'Draft created', edit: 'Saved. New checks are running.' },
   failedSave: 'The proposal couldn’t be saved. Try again.',
