@@ -2,7 +2,32 @@ import type { ReactNode } from 'react';
 import type { LinkProps } from '@graphql-hive/honeycomb-primitives';
 import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group';
 import type { BarEntry } from '../components/data/bars/bars';
+import { plural } from './labels';
 import { settingsOrganization as org } from './settings';
+
+/** What the page says around a target's versions and its week of numbers. */
+export const targetOverviewWords = {
+  verdicts: {
+    BREAKING: { tone: 'danger', label: 'Breaking' },
+    DANGEROUS: { tone: 'warning', label: 'Dangerous' },
+    SAFE: { tone: 'success', label: 'Safe' },
+  },
+  removed: (service: string | null | undefined) => `Removed the ${service} subgraph`,
+  noChanges: 'No schema changes',
+  andMore: (first: string | undefined, more: number) =>
+    `${first}, and ${plural(more, 'more change')}`,
+  subgraph: (service: string) => `${service} subgraph`,
+  live: 'Live',
+  when: (day: string, time: string) => `${day} ${time}`,
+  week: {
+    requests: 'Requests',
+    errorRate: 'Error rate',
+    latency: 'p95 latency',
+    clients: 'Clients',
+  },
+  milliseconds: (ms: number) => `${ms}ms`,
+  newClients: (count: number) => (count > 0 ? `${count} new` : 'none new'),
+} as const;
 
 const project = 'storefront-api';
 const docs = 'https://the-guild.dev/graphql/hive/docs';

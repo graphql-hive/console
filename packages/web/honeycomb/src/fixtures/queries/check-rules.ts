@@ -104,7 +104,7 @@ export const UpdateSelfApprovalDocument = graphql(`
   }
 `);
 
-export type CheckRulesTarget = NonNullable<CheckRulesQuery['target']>;
+type CheckRulesTarget = NonNullable<CheckRulesQuery['target']>;
 
 const option = (value: string) => ({ value, label: value });
 

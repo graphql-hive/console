@@ -666,3 +666,21 @@ const numbers = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 export const numberWord = (count: number) => numbers[count] ?? String(count);
 
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** The words the date formatters and the mappers put around a moment. */
+export const timeWords = {
+  today: 'Today',
+  yesterday: 'Yesterday',
+  never: 'Never',
+  ago: (count: number, unit: 'year' | 'month' | 'day' | 'hour' | 'minute') =>
+    `${plural(count, unit)} ago`,
+  todayAt: (time: string) => `Today ${time}`,
+};
+
+export const planNames = { HOBBY: 'Hobby', PRO: 'Pro', ENTERPRISE: 'Enterprise' };
+
+/** "↑ 13.1%": which way a number moved, and by how much. */
+export const movedWords = {
+  by: (rose: boolean, amount: string) => `${rose ? '↑' : '↓'} ${amount}`,
+  points: (amount: string) => `${amount} pts`,
+};

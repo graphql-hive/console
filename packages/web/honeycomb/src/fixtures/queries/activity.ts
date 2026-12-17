@@ -24,6 +24,7 @@ export const ShellActivityDocument = graphql(`
         severity
         at
         subject
+        entityId
         count
         project {
           id
@@ -43,6 +44,7 @@ export const ShellActivityDocument = graphql(`
             at
             count
             subject
+            entityId
             needsAttention
             seen
             actors {
@@ -88,42 +90,46 @@ const placeOf = ({ project, target }: Place) =>
   [project?.slug, target?.slug].filter(Boolean).join(' / ');
 const at = ({ project, target }: Place) => ({ project: project?.slug, target: target?.slug });
 
-const hrefOf = (organization: string, to: PinnedPage) => addressOf({ organization, ...to });
+/** Where an entry goes: a page, and the one thing on it the entry is about. */
+export type Destination = PinnedPage & { entity?: string };
 
-type Told = Pick<ActivityEntry, 'icon' | 'title'> & { to: PinnedPage };
+const hrefOf = (organization: string, to: Destination) => addressOf({ organization, ...to });
+
+type Told = Pick<ActivityEntry, 'icon' | 'title'> & { to: Destination };
 
 // What each thing that needs someone says, and the page that deals with it.
 function attentionOf(item: Attention): Told & { dashboardTitle: string } {
   const subject = item.subject ?? '';
   const here = at(item);
+  const entity = item.entityId ?? undefined;
   switch (item.type) {
     case 'ALERT_FIRING':
       return {
         icon: 'bell-ringing',
         title: words.attention.alertFiring(subject),
         dashboardTitle: words.attention.alertFiringShort(subject),
-        to: { ...here, location: { section: 'Metric Alerts', page: 'History' } },
+        to: { ...here, location: { section: 'Metric Alerts', page: 'History' }, entity },
       };
     case 'SCHEMA_CHECK_FAILING':
       return {
         icon: 'x-circle',
         title: words.attention.checkFailing,
         dashboardTitle: words.attention.checkFailing,
-        to: { ...here, location: { section: 'Checks', page: 'Checks' } },
+        to: { ...here, location: { section: 'Checks', page: 'Checks' }, entity },
       };
     case 'SCHEMA_NOT_COMPOSING':
       return {
         icon: 'x-circle',
         title: words.attention.notComposing(subject),
         dashboardTitle: words.attention.notComposingShort,
-        to: { ...here, location: { section: 'Schema', page: 'History' } },
+        to: { ...here, location: { section: 'Schema', page: 'History' }, entity },
       };
     case 'CHANNEL_FAILING':
       return {
         icon: 'broadcast',
         title: words.attention.channelFailing(subject),
         dashboardTitle: words.attention.channelFailingShort(subject),
-        to: { location: { section: 'Notifications', page: 'Channels' } },
+        to: { location: { section: 'Notifications', page: 'Channels' }, entity },
       };
     case 'USAGE_LIMIT_EXCEEDED':
       return {
@@ -161,10 +167,11 @@ function entryOf(entry: Entry, organization: string): Told {
   const subject = entry.subject ?? '';
   const here = at(entry);
   const target = entry.target?.slug ?? '';
-  const history = { ...here, location: { section: 'Schema', page: 'History' } };
-  const checks = { ...here, location: { section: 'Checks', page: 'Checks' } };
-  const proposals = { ...here, location: { section: 'Schema', page: 'Proposals' } };
-  const alerts = { ...here, location: { section: 'Metric Alerts', page: 'History' } };
+  const entity = entry.entityId ?? undefined;
+  const history = { ...here, location: { section: 'Schema', page: 'History' }, entity };
+  const checks = { ...here, location: { section: 'Checks', page: 'Checks' }, entity };
+  const proposals = { ...here, location: { section: 'Schema', page: 'Proposals' }, entity };
+  const alerts = { ...here, location: { section: 'Metric Alerts', page: 'History' }, entity };
   const members = { location: { section: 'Membership', page: 'Members' } };
   const projects = { location: { section: 'Projects' } };
   switch (entry.type) {
@@ -266,7 +273,7 @@ function groupsOf(
   organization: string,
   entries: readonly Entry[],
   now: Date,
-  destinations: Record<string, PinnedPage> = {},
+  destinations: Record<string, Destination> = {},
 ): ActivityGroup[] {
   const groups: ActivityGroup[] = [];
   for (const entry of entries) {
@@ -298,7 +305,7 @@ export type ShellActivity = {
   now: ActivityEntry[];
   groups: ActivityGroup[];
   /** The page opening an entry goes to, by the entry's id. */
-  destinations: Record<string, PinnedPage>;
+  destinations: Record<string, Destination>;
 };
 
 /** The Activity panel's content for a filter: what is still true, then the log by day. */
@@ -311,7 +318,7 @@ export function toShellActivity(
   if (!organization) {
     return { attention: 0, unseen: false, now: [], groups: [], destinations: {} };
   }
-  const destinations: Record<string, PinnedPage> = {};
+  const destinations: Record<string, Destination> = {};
   const entries = organization.activity.edges.map(edge => edge.node);
   const rightNow = organization.attention.map((item): ActivityEntry => {
     const { to, dashboardTitle: _, ...told } = attentionOf(item);

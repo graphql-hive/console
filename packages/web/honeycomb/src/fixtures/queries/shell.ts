@@ -4,6 +4,8 @@ import type {
   NavigatorOrganization,
   NavigatorProject,
 } from '../../components/navigation/navigator/navigator';
+import { planNames } from '../labels';
+import { placeWords } from '../places';
 import { timeAgo } from './format';
 
 /** Who is signed in and the organizations they belong to. */
@@ -70,8 +72,6 @@ export const ShellPlacesDocument = graphql(`
   }
 `);
 
-const plans = { HOBBY: 'Hobby', PRO: 'Pro', ENTERPRISE: 'Enterprise' };
-
 export const toUser = (data: ShellQuery | undefined) => ({
   name: data?.me.displayName ?? '',
   email: data?.me.email ?? '',
@@ -81,8 +81,8 @@ export const toUser = (data: ShellQuery | undefined) => ({
 export const toMemberships = (data: ShellQuery | undefined): NavigatorOrganization[] =>
   (data?.organizations.nodes ?? []).map(organization => ({
     name: organization.slug,
-    plan: plans[organization.plan],
-    role: organization.me?.isOwner ? 'Owner' : organization.me?.role.name,
+    plan: planNames[organization.plan],
+    role: organization.me?.isOwner ? placeWords.owner : organization.me?.role.name,
   }));
 
 /** An organization's projects as the Navigator's columns take them, each row with its address. */
@@ -113,7 +113,7 @@ export function toNavigatorProjects(
             ...target.contracts.edges.map(({ node: contract }) => ({
               name: contract.contractName,
               contract: true,
-              note: 'Contract',
+              note: placeWords.contract,
               href: `${href}?graph=${contract.contractName}`,
             })),
           ],

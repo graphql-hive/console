@@ -4,6 +4,7 @@ import type { ProjectTarget } from '../../components/blocks/project-targets/proj
 import { addressOf } from '../address';
 import { formatCompact } from '../charts';
 import { nectar } from '../nectar';
+import { projectOverviewWords } from '../project-overview';
 import { timeAgo } from './format';
 
 /** A project's targets with what each serves, a period's requests and its latest check. */
@@ -108,14 +109,14 @@ const month = 30 * 24 * 3_600_000;
 
 const checkOf = (check: Check | undefined, now: Date): ProjectTarget['check'] =>
   !check
-    ? { tone: 'neutral', label: 'None yet' }
+    ? projectOverviewWords.checks.never
     : now.getTime() - new Date(check.createdAt).getTime() > month
-      ? { tone: 'neutral', label: 'None in 30 days' }
+      ? projectOverviewWords.checks.quiet
       : check.__typename === 'FailedSchemaCheck'
-        ? { tone: 'danger', label: 'Failed' }
+        ? projectOverviewWords.checks.failed
         : check.isApproved
-          ? { tone: 'success', label: 'Approved' }
-          : { tone: 'success', label: 'Passed' };
+          ? projectOverviewWords.checks.approved
+          : projectOverviewWords.checks.passed;
 
 /** The targets as the Targets block lists them, by the latest publish, unpublished ones last. */
 export function toProjectTargets(
@@ -147,7 +148,7 @@ export function toProjectTargets(
         }),
         version: version ? (version.meta?.commit ?? version.id).slice(0, 7) : undefined,
         published: version
-          ? [timeAgo(version.date, now), author].filter(Boolean).join(' · ')
+          ? projectOverviewWords.published(timeAgo(version.date, now), author)
           : undefined,
         units: version && project.type !== 'SINGLE' ? version.schemas.edges.length : undefined,
         requests: formatCompact(target.totalRequests),

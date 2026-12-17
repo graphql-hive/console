@@ -1,6 +1,7 @@
 import { graphql } from '../__generated__';
 import type { TargetRegistryTokensQuery } from '../__generated__/graphql';
 import type { RegistryToken } from '../../components/blocks/settings/registry-tokens-block';
+import { registryTokenWords } from '../target-settings';
 import { timeAgo } from './format';
 
 /** What a target's Settings page shows and what the viewer may change there. */
@@ -73,6 +74,6 @@ export const toRegistryTokens = (
     id: token.id,
     name: token.name,
     token: token.alias,
-    access: '-',
-    lastUsed: token.lastUsedAt ? timeAgo(token.lastUsedAt, now) : 'Not used yet',
+    access: registryTokenWords.noAccess,
+    lastUsed: token.lastUsedAt ? timeAgo(token.lastUsedAt, now) : registryTokenWords.notUsed,
   }));

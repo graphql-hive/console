@@ -11,12 +11,15 @@ export const memberships: NavigatorOrganization[] = [
   { name: 'northwind', plan: 'Enterprise', role: 'Member' },
 ];
 
+/** What the Navigator says about a place besides its name. */
+export const placeWords = { owner: 'Owner', contract: 'Contract' };
+
 const target = (name: string, note: string, contracts: string[] = []): NavigatorTarget => ({
   name,
   note,
   graphs: [
     { name: 'default', note },
-    ...contracts.map(contract => ({ name: contract, contract: true, note: 'Contract' })),
+    ...contracts.map(contract => ({ name: contract, contract: true, note: placeWords.contract })),
   ],
 });
 

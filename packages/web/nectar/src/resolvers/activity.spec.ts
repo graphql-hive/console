@@ -192,3 +192,87 @@ test('a field of a feature that is off is refused', () => {
     '"activity" is not in the API yet',
   );
 });
+
+test('what an entry or an item is about is named by its id, to open its page', async () => {
+  const nectar = createNectar({ now });
+  const { data } = await nectar.request(
+    parse(/* GraphQL */ `
+      query ($organization: OrganizationReferenceInput!) {
+        organization(reference: $organization) {
+          attention {
+            type
+            entityId
+            project {
+              slug
+            }
+            target {
+              slug
+            }
+          }
+          activity(first: 200) {
+            edges {
+              node {
+                type
+                kind
+                entityId
+              }
+            }
+          }
+        }
+      }
+    `) as never,
+    { organization: acme } as never,
+  );
+  const { attention, activity } = (data as any).organization;
+  const named = (type: string) => attention.find((item: any) => item.type === type);
+  for (const { node } of activity.edges) {
+    expect(node.entityId === null, node.type).toBe(node.kind === 'ORGANIZATION');
+  }
+  for (const item of attention) {
+    expect(item.entityId === null, item.type).toBe(
+      ['USAGE_LIMIT_EXCEEDED', 'USAGE_LIMIT_NEAR', 'MEMBERS_AWAITING_CONFIRMATION'].includes(
+        item.type,
+      ),
+    );
+  }
+
+  const check = named('SCHEMA_CHECK_FAILING');
+  const alert = named('ALERT_FIRING');
+  const found = await nectar.request(
+    parse(/* GraphQL */ `
+      query (
+        $check: TargetSelectorInput!
+        $checkId: ID!
+        $alert: TargetSelectorInput!
+        $ruleId: ID!
+      ) {
+        checked: target(reference: { bySelector: $check }) {
+          schemaCheck(id: $checkId) {
+            __typename
+          }
+        }
+        alerting: target(reference: { bySelector: $alert }) {
+          metricAlertRule(id: $ruleId) {
+            id
+          }
+        }
+      }
+    `) as never,
+    {
+      check: {
+        organizationSlug: 'acme',
+        projectSlug: check.project.slug,
+        targetSlug: check.target.slug,
+      },
+      checkId: check.entityId,
+      alert: {
+        organizationSlug: 'acme',
+        projectSlug: alert.project.slug,
+        targetSlug: alert.target.slug,
+      },
+      ruleId: alert.entityId,
+    } as never,
+  );
+  expect((found.data as any).checked.schemaCheck.__typename).toBe('FailedSchemaCheck');
+  expect((found.data as any).alerting.metricAlertRule.id).toBe(alert.entityId);
+});

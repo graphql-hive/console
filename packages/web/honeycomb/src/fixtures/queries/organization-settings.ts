@@ -1,5 +1,6 @@
 import { graphql } from '../__generated__';
 import type { OrganizationSettingsQuery } from '../__generated__/graphql';
+import { transferWords } from '../organization-settings';
 import { longDateOf, timeOf } from './format';
 
 /** What the General and Integrations settings pages show, and what the viewer may change. */
@@ -127,7 +128,7 @@ export const toTransferOptions = (data: Settings | null | undefined) =>
     .filter(({ node }) => !node.isOwner && !node.user.provisionInfo?.isDisabled)
     .map(({ node }) => ({
       value: node.id,
-      label: `${node.user.displayName} · ${node.user.email}`,
+      label: transferWords.option(node.user.displayName, node.user.email),
       name: node.user.displayName,
     }));
 
@@ -138,7 +139,7 @@ export function toPendingTransfer(data: Settings | null | undefined) {
     ? {
         name: pending.recipient.user.displayName,
         email: pending.recipient.user.email,
-        expires: `${longDateOf(pending.expiresAt)} at ${timeOf(pending.expiresAt)}`,
+        expires: transferWords.expires(longDateOf(pending.expiresAt), timeOf(pending.expiresAt)),
       }
     : undefined;
 }

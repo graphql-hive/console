@@ -3,7 +3,9 @@ import { connection } from '../answer/connection';
 import { everyTarget, targetBy } from '../answer/find';
 import {
   historyOf,
+  latestChecksOf,
   proposalsOf,
+  proposedOf,
   publish,
   type ChangeNode,
   type ProposalNode,
@@ -27,18 +29,7 @@ const reviewBy = (world: World, id: string) =>
     .flatMap(proposal => proposal.reviews)
     .find(review => review.id === id);
 
-/** A proposal's newest check for each service: what it asks for as it stands. */
-const latestChecks = (proposal: ProposalNode) => {
-  const seen = new Set<string>();
-  return historyOf(proposal.target)
-    .checksOf(proposal)
-    .filter(check => {
-      const service = check.check.service ?? '';
-      const first = !seen.has(service);
-      seen.add(service);
-      return first;
-    });
-};
+const latestChecks = latestChecksOf;
 
 const servicesOf = (schema: Schema) =>
   'sdl' in schema ? [{ name: null, sdl: schema.sdl }] : schema.services;
@@ -100,17 +91,10 @@ export const proposalResolvers: Resolvers = {
         { first, after },
       ),
     compositionStatus: proposal => {
-      const checks = latestChecks(proposal);
-      return checks.length === 0
-        ? null
-        : checks.every(check => check.composed.sdl)
-          ? 'SUCCESS'
-          : 'ERROR';
+      const proposed = proposedOf(proposal);
+      return proposed ? (proposed.composed.sdl ? 'SUCCESS' : 'ERROR') : null;
     },
-    compositionStatusReason: proposal =>
-      latestChecks(proposal)
-        .flatMap(check => check.composed.errors)
-        .join('\n') || null,
+    compositionStatusReason: proposal => proposedOf(proposal)?.composed.errors.join('\n') || null,
     compositionTimestamp: (proposal, _args, { now }) => {
       const [latest] = latestChecks(proposal);
       return latest ? ago(now, latest.check.ago) : null;
@@ -119,7 +103,7 @@ export const proposalResolvers: Resolvers = {
       const [latest] = latestChecks(proposal);
       return latest
         ? listed(
-            servicesOf(latest.schema).map(service => ({
+            servicesOf(proposedOf(proposal)!.schema).map(service => ({
               __typename: 'CompositeSchema' as const,
               id: idOf('schema', latest.id, service.name ?? ''),
               service: service.name,
@@ -131,7 +115,7 @@ export const proposalResolvers: Resolvers = {
           )
         : null;
     },
-    rebasedSupergraphSDL: proposal => latestChecks(proposal)[0]?.composed.supergraph ?? null,
+    rebasedSupergraphSDL: proposal => proposedOf(proposal)?.composed.supergraph ?? null,
   },
   SchemaProposalReview: {
     author: (review, _args, { world }) => authorOf(world, review.data.by),
@@ -236,6 +220,101 @@ export const proposalResolvers: Resolvers = {
           },
         },
         error: null,
+      };
+    },
+    schemaCheck: (_, { input }, { world }) => {
+      const target = input.target ? targetBy(world, input.target) : undefined;
+      const refused = (message: string) => ({
+        __typename: 'SchemaCheckError' as const,
+        valid: false,
+        changes: null,
+        schemaProposalChanges: null,
+        warnings: null,
+        schemaCheck: null,
+        errors: listed([{ id: idOf('error', message), message, path: null }]),
+      });
+      // The CLI's token names the target. Nectar has no token to read one from.
+      if (!target) {
+        return refused('A check needs a target.');
+      }
+      const proposal = input.schemaProposalId
+        ? proposalBy(world, input.schemaProposalId)
+        : undefined;
+      if (input.schemaProposalId && proposal?.target !== target) {
+        return refused(
+          'Invalid schema proposal reference. No proposal found with that ID for the target.',
+        );
+      }
+      const federated = target.project.data.type !== 'SINGLE';
+      // The API lowers a service's name, and the app sends an empty one for a monolith.
+      const service = input.service?.toLowerCase() || undefined;
+      if (federated && !service) {
+        return refused('Missing service name');
+      }
+      if (!federated && input.url != null) {
+        return refused('url is only supported by distributed projects');
+      }
+      const standing = target.data.schema ?? target.project.data.schema;
+      const known =
+        standing && 'services' in standing && standing.services.some(one => one.name === service);
+      if (federated && !known && !/^[a-zA-Z][\w_-]{0,63}$/.test(service!)) {
+        return refused(
+          'Invalid service name. Service name must be 64 characters or less, must start with a letter, and can only contain alphanumeric characters, dash (-), or underscore (_).',
+        );
+      }
+      const history = historyOf(target);
+      const initial = history.versions.length === 0;
+      const node = history.run(
+        {
+          ago: {},
+          by: input.meta?.author ?? world.viewer.key,
+          commit: input.meta?.commit ?? '',
+          service: federated ? service : undefined,
+          context: input.contextId ?? undefined,
+          sdl: input.sdl,
+        },
+        proposal,
+      );
+      const changes = node.changes.length > 0 ? listed(node.changes) : null;
+      const warnings = node.policy.filter(finding => finding.severity === 'warning');
+      const about = {
+        changes,
+        schemaProposalChanges: proposal ? changes : null,
+        warnings:
+          warnings.length > 0
+            ? listed(
+                warnings.map((finding, index) => ({
+                  id: idOf('warning', node.id, String(index)),
+                  message: finding.message,
+                  source: finding.rule,
+                  line: null,
+                  column: null,
+                })),
+              )
+            : null,
+        schemaCheck: node,
+      };
+      if (node.__typename === 'SuccessfulSchemaCheck') {
+        return { __typename: 'SchemaCheckSuccess', valid: true, initial, ...about };
+      }
+      const errors = [
+        ...node.composed.errors,
+        ...node.unapproved.map(change => change.change.message),
+        ...node.policy
+          .filter(finding => finding.severity === 'error')
+          .map(finding => finding.message),
+      ];
+      return {
+        __typename: 'SchemaCheckError',
+        valid: false,
+        ...about,
+        errors: listed(
+          errors.map((message, index) => ({
+            id: idOf('error', node.id, String(index)),
+            message,
+            path: null,
+          })),
+        ),
       };
     },
     schemaPublish: (_, { input }, { world }) => {

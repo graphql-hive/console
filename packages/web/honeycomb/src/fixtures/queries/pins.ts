@@ -13,7 +13,7 @@ import type {
 import { navigatorPinsLabels } from '../labels';
 import { sidebars } from '../navigation';
 import { nectar, useAnswer } from '../nectar';
-import { pageId, pageOf, scopeOf, type PinnedPage } from '../pins';
+import { pageId, pageOf, pinWords, scopeOf, type PinnedPage } from '../pins';
 import type { SearchResult } from '../search';
 
 /** What the signed-in person pinned in one organization. */
@@ -166,17 +166,17 @@ const typeOf = (item: SearchResult): PinType =>
 const saved = {
   ALERT_RULE: {
     icon: 'bell-ringing',
-    type: 'Alert rule',
+    type: pinWords.kinds.ALERT_RULE,
     location: { section: 'Metric Alerts', page: 'Rules' },
   },
   SAVED_FILTER: {
     icon: 'chart-line-up',
-    type: 'Saved filter',
+    type: pinWords.kinds.SAVED_FILTER,
     location: { section: 'Insights', page: 'Overview' },
   },
   SCHEMA_CHECK: {
     icon: 'check-circle',
-    type: 'Check',
+    type: pinWords.kinds.SCHEMA_CHECK,
     location: { section: 'Checks', page: 'Checks' },
   },
 } as const;
@@ -197,9 +197,9 @@ function pageResult(organization: string, id: string): SearchResult | undefined 
   return {
     id,
     icon: [...items, ...footerItems].find(item => item.label === section)?.icon ?? 'push-pin',
-    title: name ? `${section} · ${name}` : section,
+    title: pinWords.title(section, name),
     subtitle: [page.project, page.target].filter(Boolean).join(' / ') || organization,
-    type: 'Page',
+    type: pinWords.page,
     place: page.project === undefined ? undefined : { project: page.project, target: page.target },
     location: page.location,
   };
@@ -251,7 +251,7 @@ export function useShellPins(
         icon: kind?.icon ?? 'push-pin',
         title: pin.label,
         subtitle: [pin.project?.slug, pin.target?.slug].filter(Boolean).join(' / ') || organization,
-        type: kind?.type ?? 'Page',
+        type: kind?.type ?? pinWords.page,
         place,
         location: kind?.location,
       };

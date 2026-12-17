@@ -126,7 +126,7 @@ export const UpdatePreflightScriptDocument = graphql(`
   }
 `);
 
-export type LabSelector = { organizationSlug: string; projectSlug: string; targetSlug: string };
+type LabSelector = { organizationSlug: string; projectSlug: string; targetSlug: string };
 
 /** The thirty days field usage is counted over, as the API takes a period. */
 export const labPeriod = (now: Date) => ({

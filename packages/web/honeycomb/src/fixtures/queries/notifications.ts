@@ -10,7 +10,14 @@ import type { ChannelRow } from '../../components/blocks/notifications/channels-
 import type { DeliveryRow } from '../../components/blocks/notifications/deliveries-block';
 import type { StatGroupEntry } from '../../components/blocks/stat-group/stat-group';
 import type { TimeSeriesProps } from '../../components/data/time-series/time-series';
-import { channelsText, type ChannelHealth, type ChannelType } from '../notifications';
+import { timeWords } from '../labels';
+import {
+  channelsText,
+  emailsText,
+  channelWords as words,
+  type ChannelHealth,
+  type ChannelType,
+} from '../notifications';
 import { dateOf, timeAgo, timeOf } from './format';
 
 /** What the viewer may do with notifications, asked apart because the lists refuse who may not. */
@@ -313,8 +320,7 @@ const types: Record<string, ChannelType> = {
 };
 const typeLabel = (type: string) => channelsText.form.types[types[type] ?? 'webhook'];
 const ago = (moment: string | null | undefined, now: Date) =>
-  moment ? timeAgo(moment, now) : 'Never';
-const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
+  moment ? timeAgo(moment, now) : timeWords.never;
 const hoursSince = (moment: string, now: Date) =>
   Math.max(1, Math.round((now.getTime() - new Date(moment).getTime()) / hour));
 
@@ -348,15 +354,8 @@ const projectsOf = (channel: Projects) =>
     ? channelsText.form.allProjects
     : [
         ...channel.projects.map(project => project.slug),
-        ...(channel.hiddenProjectsCount > 0 ? [`${channel.hiddenProjectsCount} more`] : []),
+        ...(channel.hiddenProjectsCount > 0 ? [words.more(channel.hiddenProjectsCount)] : []),
       ].join(', ');
-
-const rowStatus = {
-  healthy: { tone: 'success', label: 'Healthy' },
-  paused: { tone: 'neutral', label: 'Paused' },
-  off: { tone: 'neutral', label: 'Off' },
-  none: { tone: 'neutral', label: 'No recent calls' },
-} as const;
 
 /** The channels as the Channels block lists them. */
 export const toChannelRows = (
@@ -373,9 +372,9 @@ export const toChannelRows = (
         health === 'failing'
           ? {
               tone: 'danger',
-              label: since ? `Failing for ${hoursSince(since, now)} hr` : 'Failing',
+              label: since ? words.failingFor(hoursSince(since, now)) : words.status.failing.label,
             }
-          : rowStatus[health],
+          : words.status[health],
       name: channel.name,
       type: typeLabel(channel.type),
       sendsTo: entry.sendsTo,
@@ -427,18 +426,10 @@ export const newChannelInput = (
 
 /** The head of the Channels page: how many channels there are and how many of them are failing. */
 export function channelsHead(rows: readonly ChannelRow[]): string {
-  const failing = rows.filter(row => row.status.tone === 'danger').length;
-  const all = plural(rows.length, 'channel');
-  return failing === 0
-    ? rows.length === 1
-      ? 'The one channel is healthy.'
-      : `None of ${all} is failing.`
-    : failing === 1
-      ? `One of ${all} is failing.`
-      : `${failing} of ${all} are failing.`;
+  return words.head(rows.length, rows.filter(row => row.status.tone === 'danger').length);
 }
 
-const blank = ' ';
+const { blank } = words;
 const share = (failed: number, all: number) =>
   `${all === 0 ? 0 : Math.round((failed / all) * 100)}%`;
 
@@ -485,16 +476,7 @@ type Attempt = NonNullable<
   NonNullable<EmailDeliveriesQuery['organizationBySlug']>['emailDeliveryLog']
 >[number];
 
-const events: Record<string, string> = {
-  METRIC_ALERT: 'Metric alert',
-  SCHEMA_CHANGE: 'Schema change',
-  CHANNEL_CONFIRMATION: 'Channel confirmation',
-  ORGANIZATION_INVITATION: 'Invitation',
-  ORGANIZATION_OWNERSHIP_TRANSFER: 'Ownership transfer',
-  AUDIT_LOG_EXPORT: 'Audit log export',
-  USAGE_RATE_LIMIT_WARNING: 'Usage limit warning',
-  USAGE_RATE_LIMIT_EXCEEDED: 'Usage limit reached',
-};
+const { events } = words;
 
 const seconds = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit',
@@ -548,7 +530,7 @@ const attemptOf = (attempt: Attempt, of: boolean) =>
     : attempt.attempt <= 1 && !of
       ? undefined
       : of
-        ? `${attempt.attempt} of ${attempt.maxAttempts}`
+        ? words.attemptOf(attempt.attempt, attempt.maxAttempts)
         : String(attempt.attempt);
 
 type ChannelNode = NonNullable<
@@ -579,15 +561,6 @@ export type ChannelPage = {
   projectSlug?: string;
 };
 
-const pauseHelp = 'Turn off to pause. A paused channel receives nothing.';
-const statusFact = {
-  failing: { tone: 'danger', label: 'Failing' },
-  healthy: rowStatus.healthy,
-  paused: rowStatus.paused,
-  off: rowStatus.off,
-  none: rowStatus.none,
-} as const;
-
 /** One channel as its page draws it. `readOnly` shows it to someone who can't change it. */
 export function toChannelPage(
   data: NotificationChannelQuery | undefined,
@@ -607,7 +580,7 @@ export function toChannelPage(
   const failed = stats?.totalFailures ?? 0;
   const last = channel.deliveryHealth;
   const answered = [last?.lastStatusCode, last?.lastStatusText].filter(part => part != null);
-  const lastResponse = answered.length > 0 ? ` The last response was ${answered.join(' ')}.` : '';
+  const lastResponse = answered.length > 0 ? words.page.lastResponse(answered.join(' ')) : '';
   const since = last?.failingSince;
   const off = channel.disabledAt ? `${dateOf(channel.disabledAt)}` : '';
   const canModify = entry.viewerCanModify && !readOnly;
@@ -619,75 +592,57 @@ export function toChannelPage(
         : '';
   const targets = targetNames(places);
   const wording = {
-    failing: {
-      title: `${name} has been failing for ${plural(since ? hoursSince(since, now) : 1, 'hour')}.`,
-      lede: `Hive turns a channel off once it has been failing for 48 hours.${lastResponse}`,
-    },
-    healthy: {
-      title: `${name} is healthy.`,
-      lede:
-        failed === 0
-          ? `${plural(calls, 'call')} in the last 72 hours, all delivered.`
-          : `${plural(calls, 'call')} in the last 72 hours, ${failed} failed.`,
-    },
-    paused: {
-      title: `${name} is paused.`,
-      lede: `${channel.disabledBy?.displayName.split(' ')[0] ?? 'A member'} paused it on ${off}. Nothing is sent until it’s turned back on.`,
-    },
-    off: {
-      title: `Hive turned ${name} off.`,
-      lede: `It had been failing for 48 hours. Nothing is sent until it’s turned back on.${lastResponse}`,
-    },
-    none: {
-      title: `${name} has no recent calls.`,
-      lede: 'Hive hasn’t sent it anything lately, so there is nothing to judge it by. Send a test to check that it works.',
-    },
-  }[health];
+    failing: () => words.page.failing(name, since ? hoursSince(since, now) : 1, lastResponse),
+    healthy: () => words.page.healthy(name, calls, failed),
+    paused: () => words.page.paused(name, channel.disabledBy?.displayName.split(' ')[0], off),
+    off: () => words.page.off(name, lastResponse),
+    none: () => words.page.none(name),
+  }[health]();
   const log = channel.deliveryLog ?? [];
   return {
     id: entry.id,
     name,
     health,
-    overline: `Channel · ${typeLabel(channel.type)}`,
+    overline: words.page.overline(typeLabel(channel.type)),
     ...wording,
     stats: [
-      { label: 'Calls', value: String(calls), caption: 'in 72 hours' },
+      { label: words.stats.calls, value: String(calls), caption: words.stats.period },
       {
-        label: 'Failed',
+        label: words.stats.failed,
         value: String(failed),
         change: share(failed, calls),
         tone: failed === 0 ? undefined : 'danger',
       },
-      { label: 'Last success', value: ago(last?.lastSuccessAt, now), caption: blank },
-      { label: 'Last failure', value: ago(last?.lastFailureAt, now), caption: blank },
+      { label: words.stats.lastSuccess, value: ago(last?.lastSuccessAt, now), caption: blank },
+      { label: words.stats.lastFailure, value: ago(last?.lastFailureAt, now), caption: blank },
     ],
     facts: [
       {
-        label: 'Status',
+        label: words.facts.status,
         kind: 'status',
-        tone: statusFact[health].tone,
-        value: statusFact[health].label,
+        tone: words.status[health].tone,
+        value: words.status[health].label,
       },
-      { label: 'Type', value: typeLabel(channel.type) },
+      { label: words.facts.type, value: typeLabel(channel.type) },
       // Someone who can't change the channel sees only the host: the full URL can be a secret.
       {
-        label: channel.type === 'SLACK' ? 'Slack channel' : 'Endpoint',
+        label: channel.type === 'SLACK' ? words.facts.slack : words.facts.endpoint,
         value: canModify ? full.replace(/^https?:\/\//, '') : entry.sendsTo,
       },
-      { label: 'ID', value: `${entry.id.slice(0, 4)}…${entry.id.slice(-4)}` },
-      { label: 'Projects', value: projectsOf(entry) },
+      { label: words.facts.id, value: `${entry.id.slice(0, 4)}…${entry.id.slice(-4)}` },
+      { label: words.facts.projects, value: projectsOf(entry) },
     ],
     sending: !channel.disabledAt,
     sendingDescription: channel.disabledAt
       ? health === 'off'
-        ? `Off since ${off} ${timeOf(channel.disabledAt)}. Turn on to send again.`
-        : 'Off. Turn on to send again.'
-      : pauseHelp,
+        ? words.sending.offSince(off, timeOf(channel.disabledAt))
+        : words.sending.off
+      : words.sending.on,
     chart:
       stats && calls > 0
         ? overTime(
             channelsText.channel.chart,
-            ['Delivered', 'Failed'],
+            [words.series.delivered, words.series.failed],
             stats.deliveriesOverTime,
             stats.failuresOverTime,
           )
@@ -711,11 +666,11 @@ export function toChannelPage(
     destination: canModify ? full : '',
     projectIds: entry.allProjects ? [] : entry.projects.map(project => project.id),
     projectSlug: entry.projects[0]?.slug,
-    uses: `${plural(entry.metricAlertRulesCount, 'alert')} and ${plural(entry.schemaNotificationsCount, 'schema notification')}`,
+    uses: words.uses(entry.metricAlertRulesCount, entry.schemaNotificationsCount),
   };
 }
 
-export type EmailsPage = {
+type EmailsPage = {
   stats: StatGroupEntry[];
   chart?: TimeSeriesProps;
   deliveries: DeliveryRow[];
@@ -732,25 +687,25 @@ export function toEmailsPage(data: EmailDeliveriesQuery | undefined, now: Date):
   return {
     stats: [
       {
-        label: 'Emails sent',
+        label: words.stats.emails,
         value: String(sent),
-        caption: failed === 0 ? 'none refused' : 'accepted or refused',
+        caption: failed === 0 ? words.emailCaptions.none : words.emailCaptions.some,
       },
       {
-        label: 'Failed',
+        label: words.stats.failed,
         value: String(failed),
         change: failed === 0 ? undefined : share(failed, sent),
         caption: failed === 0 ? blank : undefined,
         tone: failed === 0 ? undefined : 'danger',
       },
-      { label: 'Last success', value: ago(health?.lastSuccessAt, now), caption: blank },
-      { label: 'Last failure', value: ago(health?.lastFailureAt, now), caption: blank },
+      { label: words.stats.lastSuccess, value: ago(health?.lastSuccessAt, now), caption: blank },
+      { label: words.stats.lastFailure, value: ago(health?.lastFailureAt, now), caption: blank },
     ],
     chart:
       stats && sent > 0
         ? overTime(
-            'Emails over time',
-            ['Emails sent', 'Failed'],
+            emailsText.chart,
+            [words.series.emails, words.series.failed],
             stats.deliveriesOverTime,
             stats.failuresOverTime,
           )
@@ -768,12 +723,16 @@ export function toEmailsPage(data: EmailDeliveriesQuery | undefined, now: Date):
         attempt: attemptOf(attempt, true),
         facts: [
           [
-            { label: 'Subject', value: text(metadata.subject) },
-            { label: 'Event', value: event },
+            { label: words.emailFacts.subject, value: text(metadata.subject) },
+            { label: words.emailFacts.event, value: event },
           ],
           [
-            { label: 'Request ID', kind: 'code', value: text(metadata.hive_request_id) },
-            { label: 'Job ID', kind: 'code', value: text(metadata.job_id) },
+            {
+              label: words.emailFacts.requestId,
+              kind: 'code',
+              value: text(metadata.hive_request_id),
+            },
+            { label: words.emailFacts.jobId, kind: 'code', value: text(metadata.job_id) },
           ],
         ],
       };

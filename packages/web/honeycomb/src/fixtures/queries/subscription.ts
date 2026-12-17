@@ -6,7 +6,15 @@ import type { InvoiceRow } from '../../components/blocks/subscription/invoices-b
 import type { PriceRow } from '../../components/blocks/subscription/price-table';
 import type { TimeSeriesSeriesProps } from '../../components/data/time-series/time-series';
 import { formatCompact, formatDay, valueTicks } from '../charts';
-import { formatMoney, formatVolume, priceRows, priceTotals, type Plan } from '../subscription';
+import { capital } from '../labels';
+import {
+  formatMoney,
+  formatVolume,
+  priceRows,
+  priceTotals,
+  subscriptionWords as words,
+  type Plan,
+} from '../subscription';
 import { dateOf, longDateOf } from './format';
 
 /** An organization's plan, how it pays, its invoices and what it has used, month by month. */
@@ -84,12 +92,11 @@ const million = 1_000_000;
 const day = 24 * 3_600_000;
 const month = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' });
 const monthOf = (moment: number | string) => month.format(new Date(moment));
-const capital = (word: string) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
 const volume = (operations: number) => formatVolume(operations / million);
 
 type Headline = Pick<PlanUsageProps, 'value' | 'caption' | 'change' | 'tone'>;
 
-export type SubscriptionPage = {
+type SubscriptionPage = {
   plan: Plan;
   canSee: boolean;
   canManage: boolean;
@@ -107,14 +114,6 @@ export type SubscriptionPage = {
   rejected: boolean;
   invoices: InvoiceRow[];
 };
-
-const invoiceStatus = {
-  PAID: { tone: 'success', label: 'Paid' },
-  OPEN: { tone: 'danger', label: 'Payment failed' },
-  UNCOLLECTIBLE: { tone: 'danger', label: 'Payment failed' },
-  DRAFT: { tone: 'neutral', label: 'Draft' },
-  VOID: { tone: 'neutral', label: 'Void' },
-} as const;
 
 /**
  * The month so far, day by day. The API counts a month as one number, so the days climb to it on
@@ -143,38 +142,45 @@ function monthChart(used: number, limit: number, exceeded: boolean, now: Date, p
   const top = Math.max(limit, pace ?? 0, used, 4);
   const step = 10 ** Math.floor(Math.log10(top)) / 2;
   const yMax = Math.ceil((top * 1.15) / (step * 4)) * step * 4;
-  const next = `1 ${monthOf(start + days * day)}`;
+  const next = words.firstOf(monthOf(start + days * day));
   const headline: Headline =
     limit > 0
       ? {
           value: `${Math.min(100, Math.round((used / limit) * 100))}%`,
-          caption: `${formatCompact(used)} of ${volume(limit)}`,
+          caption: words.headline.of(formatCompact(used), volume(limit)),
           change: exceeded
-            ? `paused, resumes ${next}`
+            ? words.headline.paused(next)
             : used === 0
-              ? 'no operations yet this month'
+              ? words.headline.nothingYet
               : reaches === -1
-                ? `on pace for ${formatCompact(pace ?? used)}`
-                : `reaches the limit around ${formatDay(start + reaches * day)}`,
+                ? words.headline.onPace(formatCompact(pace ?? used))
+                : words.headline.reaches(formatDay(start + reaches * day)),
           tone: used === 0 ? undefined : exceeded || reaches !== -1 ? 'danger' : 'success',
         }
       : {
           value: formatCompact(used),
-          caption: 'operations so far',
-          change: pace === undefined ? undefined : `on pace for ${formatCompact(pace)}`,
+          caption: words.headline.soFar,
+          change: pace === undefined ? undefined : words.headline.onPace(formatCompact(pace)),
         };
   const chart: TimeSeriesSeriesProps = {
-    label: 'Operations used this month against the plan’s limit',
+    label: words.month.label,
     series: [
       {
-        label: 'Used',
+        label: words.month.used,
         color: 'accent',
         area: true,
         values: Array.from({ length: days }, (_, index) => climbed[index] ?? null),
       },
       ...(pace === undefined
         ? []
-        : [{ label: 'Projected', color: 'accent', dashed: true, values: projected } as const]),
+        : [
+            {
+              label: words.month.projected,
+              color: 'accent',
+              dashed: true,
+              values: projected,
+            } as const,
+          ]),
     ],
     yMax,
     yTicks: valueTicks(yMax, yMax / 4, formatCompact),
@@ -188,7 +194,7 @@ function monthChart(used: number, limit: number, exceeded: boolean, now: Date, p
       limit > 0
         ? {
             value: limit,
-            label: `${plan} plan limit · ${volume(limit)}`,
+            label: words.month.limit(plan, volume(limit)),
             tone: 'neutral',
             labelIn: 'legend',
           }
@@ -201,7 +207,7 @@ function monthChart(used: number, limit: number, exceeded: boolean, now: Date, p
               from: exceeded ? today : reaches,
               to: days - 1,
               tone: 'danger',
-              label: 'Collection paused',
+              label: words.month.paused,
               labelIn: 'legend',
             },
           ]
@@ -210,10 +216,10 @@ function monthChart(used: number, limit: number, exceeded: boolean, now: Date, p
       ...(used > 0 ? [{ at: today, value: used, color: 'accent' } as const] : []),
       ...(reaches === -1 ? [] : [{ at: reaches, value: limit, color: 'danger' } as const]),
     ],
-    legendNote: exceeded ? 'Your API traffic isn’t affected.' : undefined,
+    legendNote: exceeded ? words.month.unaffected : undefined,
     height: 123,
   };
-  return { headline, chart, range: `1 to ${days} ${monthOf(start)} ${now.getUTCFullYear()}` };
+  return { headline, chart, range: words.month.range(days, monthOf(start), now.getUTCFullYear()) };
 }
 
 type Months = OrganizationSubscriptionQuery['monthlyUsage'];
@@ -224,18 +230,18 @@ function monthsChart(usage: Months): { chart?: TimeSeriesSeriesProps; range: str
   const shown = first === -1 ? [] : usage.slice(Math.max(first, usage.length - 7));
   const last = shown.at(-1);
   if (shown.length < 2 || !last) {
-    return { range: last ? `${monthOf(last.date)} ${last.date.slice(0, 4)}` : '' };
+    return { range: last ? words.months.of(monthOf(last.date), last.date.slice(0, 4)) : '' };
   }
   const top = Math.max(...shown.map(entry => entry.total));
   const step = 10 ** Math.floor(Math.log10(top)) / 2;
   const yMax = Math.ceil((top * 1.1) / (step * 4)) * step * 4;
   return {
-    range: `${monthOf(shown[0]!.date)} to ${monthOf(last.date)} ${last.date.slice(0, 4)}`,
+    range: words.months.range(monthOf(shown[0]!.date), monthOf(last.date), last.date.slice(0, 4)),
     chart: {
-      label: 'Operations collected each month',
+      label: words.months.label,
       kind: 'bars',
       series: [
-        { label: 'Operations collected', color: 'accent', values: shown.map(entry => entry.total) },
+        { label: words.months.series, color: 'accent', values: shown.map(entry => entry.total) },
       ],
       yMax,
       yTicks: valueTicks(yMax, yMax / 4, formatCompact),
@@ -245,21 +251,18 @@ function monthsChart(usage: Months): { chart?: TimeSeriesSeriesProps; range: str
       })),
       formatPoint: index => {
         const entry = shown[index];
-        return entry ? `${monthOf(entry.date)} ${entry.date.slice(0, 4)}` : '';
+        return entry ? words.months.of(monthOf(entry.date), entry.date.slice(0, 4)) : '';
       },
       formatValue: formatCompact,
-      legendNote: `${new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(last.date))} is still in progress`,
+      legendNote: words.months.inProgress(
+        new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(
+          new Date(last.date),
+        ),
+      ),
       height: 193,
     },
   };
 }
-
-const stat = (label: string, value: string, change: string, caption: string): StatGroupEntry => ({
-  label,
-  value,
-  change,
-  caption,
-});
 
 /** An organization's subscription as its page draws it, each plan with the blocks it has. */
 export function toSubscription(
@@ -280,16 +283,14 @@ export function toSubscription(
   const method = billing.paymentMethod;
   const card = method
     ? {
-        name: `${capital(method.brand)} ending ${method.last4}`,
-        expires: `Expires ${String(method.expMonth).padStart(2, '0')}/${method.expYear}`,
+        name: words.card(capital(method.brand), method.last4),
+        expires: words.cardExpires(String(method.expMonth).padStart(2, '0'), method.expYear),
       }
     : undefined;
   const millions = limit / million;
-  const retention = `${organization.usageRetentionInDays} days`;
-  const kept = stat('Retention', retention, 'of usage data', 'set by the plan');
-  const invoice = next
-    ? ` The next invoice is ${formatMoney(next.amount)}, on ${dateOf(next.date)}.`
-    : '';
+  const retention = words.days(organization.usageRetentionInDays);
+  const kept = words.stats.retention(retention);
+  const invoice = next ? words.nextInvoice(formatMoney(next.amount), dateOf(next.date)) : '';
   const month = monthChart(used, limit, exceeded, now, capital(plan));
   const months = monthsChart(data.monthlyUsage);
   return {
@@ -298,41 +299,34 @@ export function toSubscription(
     canManage: organization.viewerCanModifyBilling,
     lede:
       plan === 'enterprise'
-        ? `${org} is on an Enterprise contract. The Guild invoices it directly, so there are no invoices here.`
+        ? words.lede.enterprise(org)
         : exceeded
-          ? `${org} is on ${capital(plan)} and has used all ${volume(limit)} of this month’s operations.${invoice}`
+          ? words.lede.exceeded(org, capital(plan), volume(limit), invoice)
           : plan === 'pro'
-            ? `${org} is on Pro.${invoice}`
-            : `${org} is on Hobby, which is free: ${volume(limit)} operations a month and ${retention} of usage data.`,
+            ? words.lede.pro(org, invoice)
+            : words.lede.hobby(org, volume(limit), retention),
     stats:
       plan === 'pro'
         ? [
-            stat(
-              'Plan',
-              'Pro',
-              `${formatMoney(next?.amount ?? 0)} a month`,
-              `base price, ${volume(limit)} operations`,
+            words.stats.pro.plan(formatMoney(next?.amount ?? 0), volume(limit)),
+            words.stats.pro.invoice(
+              next ? { amount: formatMoney(next.amount), day: longDateOf(next.date) } : undefined,
+              card?.name,
             ),
-            stat(
-              'Next invoice',
-              next ? formatMoney(next.amount) : 'None',
-              next ? longDateOf(next.date) : 'not issued yet',
-              card ? `charged to ${card.name}` : 'no card on file',
-            ),
-            stat('Operations limit', volume(limit), 'a month', 'the reserved volume'),
+            words.stats.pro.limit(volume(limit)),
             kept,
           ]
         : plan === 'hobby'
           ? [
-              stat('Plan', 'Hobby', 'free', 'no card needed'),
-              stat('Next invoice', 'None', 'Hobby is never invoiced', 'upgrade to Pro for more'),
-              stat('Operations limit', volume(limit), 'a month', 'fixed on Hobby'),
+              words.stats.hobby.plan,
+              words.stats.hobby.invoice,
+              words.stats.hobby.limit(volume(limit)),
               kept,
             ]
           : [
-              stat('Plan', 'Enterprise', 'a contract with The Guild', 'changed by The Guild'),
-              stat('Invoices', 'By contract', 'sent by The Guild', 'not listed here'),
-              stat('Operations limit', 'Unlimited', 'a month', 'set in the contract'),
+              words.stats.enterprise.plan,
+              words.stats.enterprise.invoices,
+              words.stats.enterprise.limit,
               kept,
             ],
     usage: {
@@ -353,11 +347,12 @@ export function toSubscription(
       id: entry.id,
       date: longDateOf(entry.date),
       // A period ends where the next one starts, so its last day is the day before.
-      period: `${new Date(entry.periodStart).getUTCDate()} to ${longDateOf(
-        new Date(new Date(entry.periodEnd).getTime() - day).toISOString(),
-      )}`,
+      period: words.period(
+        new Date(entry.periodStart).getUTCDate(),
+        longDateOf(new Date(new Date(entry.periodEnd).getTime() - day).toISOString()),
+      ),
       amount: formatMoney(entry.amount),
-      status: invoiceStatus[entry.status],
+      status: words.invoiceStatus[entry.status],
       href: entry.pdfLink ?? '#',
     })),
   };

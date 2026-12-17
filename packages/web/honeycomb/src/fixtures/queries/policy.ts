@@ -92,7 +92,7 @@ const options: Record<
 };
 
 /** The names of the rules with drawn options, which the page lists first. */
-export const rulesWithOptions = Object.keys(options);
+const rulesWithOptions = Object.keys(options);
 
 /** Every rule the API has besides those, as the page's Available block offers them. */
 export const toOfferedRules = (data: OrganizationPolicyQuery | undefined) =>

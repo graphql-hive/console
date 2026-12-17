@@ -108,6 +108,11 @@ export const extensions = /* GraphQL */ `
     """
     subject: String
     """
+    The id of what it is about, where that has a page: a schema version (the latest of several
+    publishes told as one), a schema check, a proposal, an alert rule.
+    """
+    entityId: ID
+    """
     How many: publishes told as one, or the breaking changes a check found.
     """
     count: Int!
@@ -146,6 +151,11 @@ export const extensions = /* GraphQL */ `
     What it is about: an alert rule's name, a service, a channel's name, a token's title.
     """
     subject: String
+    """
+    The id of what it is about, where that has a page: an alert rule, a schema check, a schema
+    version, a notification channel, an access token.
+    """
+    entityId: ID
     count: Int!
   }
 

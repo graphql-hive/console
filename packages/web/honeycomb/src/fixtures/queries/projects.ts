@@ -3,6 +3,7 @@ import type { OrganizationProjectsQuery } from '../__generated__/graphql';
 import type { OrganizationProject } from '../../components/blocks/organization-projects/organization-projects';
 import { addressOf } from '../address';
 import { formatCompact } from '../charts';
+import { projectTypeNames } from '../organization-projects';
 
 /** An organization's projects with a period's requests and schema versions, for the Projects page. */
 export const OrganizationProjectsDocument = graphql(`
@@ -56,8 +57,6 @@ export const CreateProjectDocument = graphql(`
   }
 `);
 
-const types = { FEDERATION: 'Federation', SINGLE: 'Monolith', STITCHING: 'Schema stitching' };
-
 /** The form's project types as the API names them. */
 export const projectTypeOf = {
   federation: 'FEDERATION',
@@ -76,7 +75,7 @@ export const toOrganizationProjects = (
       organization: data?.organizationBySlug?.slug ?? '',
       project: project.slug,
     }),
-    type: types[project.type],
+    type: projectTypeNames[project.type],
     targets: project.targets.edges.length,
     requests: formatCompact(project.totalRequests),
     trend: project.totalRequests > 0 ? project.requestsOverTime.map(point => point.value) : [],

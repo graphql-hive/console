@@ -4,7 +4,7 @@ import type { OrganizationSingleSignOnQuery } from '../__generated__/graphql';
 import type { JoiningRule } from '../../components/blocks/single-sign-on/joining-block';
 import type { ScimDecision } from '../../components/blocks/single-sign-on/scim-block';
 import type { VerifiedDomain } from '../../components/blocks/single-sign-on/verified-domains-block';
-import { joiningRules } from '../organization-settings';
+import { joiningRules, ssoWords } from '../organization-settings';
 
 /** An organization's OpenID Connect provider, its domains and rules, and what SCIM has synced. */
 export const OrganizationSingleSignOnDocument = graphql(`
@@ -152,9 +152,7 @@ export const toDomains = (
   (provider?.registeredDomains ?? []).map(domain => ({
     id: domain.id,
     domain: domain.domainName,
-    status: domain.verifiedAt
-      ? { tone: 'success', label: 'Verified' }
-      : { tone: 'warning', label: 'Pending' },
+    status: domain.verifiedAt ? ssoWords.verified : ssoWords.pending,
     pending: !domain.verifiedAt,
   }));
 
@@ -180,20 +178,18 @@ export const toDefaultRoleOptions = (data: SingleSignOn | null | undefined): Sel
     description: node.description.replace(/\.$/, ''),
   }));
 
-const count = (many: number, one: string) => `${many} ${one}${many === 1 ? '' : 's'}`;
-
 /** What SCIM decides, with how much of it the identity provider has synced. */
 export function toScimDecisions(data: SingleSignOn | null | undefined): ScimDecision[] {
   const users = (data?.members.edges ?? []).filter(
     ({ node }) => node.user.provisionInfo != null,
   ).length;
   return [
-    { id: 'accounts', what: 'Who has an account', now: `Synced, ${count(users, 'user')}` },
+    { id: 'accounts', what: ssoWords.scim.accounts, now: ssoWords.scim.users(users) },
     {
       id: 'groups',
-      what: 'Groups',
-      now: `Synced, ${count(data?.groups.edges.length ?? 0, 'group')}`,
+      what: ssoWords.scim.groups,
+      now: ssoWords.scim.groupsSynced(data?.groups.edges.length ?? 0),
     },
-    { id: 'roles', what: 'Roles and resources', now: 'Assigned through groups' },
+    { id: 'roles', what: ssoWords.scim.roles, now: ssoWords.scim.assigned },
   ];
 }

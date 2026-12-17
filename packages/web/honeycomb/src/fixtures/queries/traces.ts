@@ -468,7 +468,7 @@ export function toTracePage(trace: Asked) {
   };
 }
 
-export type TracePage = ReturnType<typeof toTracePage>;
+type TracePage = ReturnType<typeof toTracePage>;
 
 const colors = [1, 2, 3, 4, 5, 6] as const;
 const colorOf = (page: TracePage, subgraph: string | undefined): TraceSpanColor => {

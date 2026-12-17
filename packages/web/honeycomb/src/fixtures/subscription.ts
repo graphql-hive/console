@@ -140,6 +140,81 @@ export const planStats = {
   ],
 } satisfies Record<string, StatGroupEntry[]>;
 
+/** What the Subscription page says around an organization's own plan, usage and invoices. */
+export const subscriptionWords = {
+  card: (brand: string, last4: string) => `${brand} ending ${last4}`,
+  cardExpires: (month: string, year: number) => `Expires ${month}/${year}`,
+  days: (count: number) => `${count} days`,
+  nextInvoice: (amount: string, day: string) => ` The next invoice is ${amount}, on ${day}.`,
+  lede: {
+    enterprise: (organization: string) =>
+      `${organization} is on an Enterprise contract. The Guild invoices it directly, so there are no invoices here.`,
+    exceeded: (organization: string, plan: string, volume: string, invoice: string) =>
+      `${organization} is on ${plan} and has used all ${volume} of this month’s operations.${invoice}`,
+    pro: (organization: string, invoice: string) => `${organization} is on Pro.${invoice}`,
+    hobby: (organization: string, volume: string, retention: string) =>
+      `${organization} is on Hobby, which is free: ${volume} operations a month and ${retention} of usage data.`,
+  },
+  stats: {
+    retention: (kept: string) => stat('Retention', kept, 'of usage data', 'set by the plan'),
+    pro: {
+      plan: (monthly: string, volume: string) =>
+        stat('Plan', 'Pro', `${monthly} a month`, `base price, ${volume} operations`),
+      invoice: (next: { amount: string; day: string } | undefined, card: string | undefined) =>
+        stat(
+          'Next invoice',
+          next ? next.amount : 'None',
+          next ? next.day : 'not issued yet',
+          card ? `charged to ${card}` : 'no card on file',
+        ),
+      limit: (volume: string) => stat('Operations limit', volume, 'a month', 'the reserved volume'),
+    },
+    hobby: {
+      plan: planStats.hobby[0]!,
+      invoice: planStats.hobby[1]!,
+      limit: (volume: string) => stat('Operations limit', volume, 'a month', 'fixed on Hobby'),
+    },
+    enterprise: {
+      plan: planStats.enterprise[0]!,
+      invoices: planStats.enterprise[1]!,
+      limit: planStats.enterprise[2]!,
+    },
+  },
+  headline: {
+    of: (used: string, limit: string) => `${used} of ${limit}`,
+    paused: (resumes: string) => `paused, resumes ${resumes}`,
+    nothingYet: 'no operations yet this month',
+    onPace: (amount: string) => `on pace for ${amount}`,
+    reaches: (day: string) => `reaches the limit around ${day}`,
+    soFar: 'operations so far',
+  },
+  firstOf: (month: string) => `1 ${month}`,
+  month: {
+    label: 'Operations used this month against the plan’s limit',
+    used: 'Used',
+    projected: 'Projected',
+    limit: (plan: string, volume: string) => `${plan} plan limit · ${volume}`,
+    paused: 'Collection paused',
+    unaffected: 'Your API traffic isn’t affected.',
+    range: (days: number, month: string, year: number) => `1 to ${days} ${month} ${year}`,
+  },
+  months: {
+    label: 'Operations collected each month',
+    series: 'Operations collected',
+    of: (month: string, year: string) => `${month} ${year}`,
+    range: (from: string, to: string, year: string) => `${from} to ${to} ${year}`,
+    inProgress: (month: string) => `${month} is still in progress`,
+  },
+  invoiceStatus: {
+    PAID: { tone: 'success', label: 'Paid' },
+    OPEN: { tone: 'danger', label: 'Payment failed' },
+    UNCOLLECTIBLE: { tone: 'danger', label: 'Payment failed' },
+    DRAFT: { tone: 'neutral', label: 'Draft' },
+    VOID: { tone: 'neutral', label: 'Void' },
+  },
+  period: (firstDay: number, lastDay: string) => `${firstDay} to ${lastDay}`,
+} as const;
+
 export const planBlockLabels = {
   ...statsBlockLabels('Plan'),
   error: 'Couldn’t load the subscription. Nothing has changed on your plan.',

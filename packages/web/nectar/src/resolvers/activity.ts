@@ -87,6 +87,7 @@ export const activityResolvers: Resolvers = {
     project: entry => entry.project ?? null,
     target: entry => entry.target ?? null,
     subject: entry => entry.subject ?? null,
+    entityId: entry => entry.entityId ?? null,
     seen: (entry, _args, { world, now }) =>
       entry.at <= seenAt(world.viewer, entry.organization, now),
   },
@@ -95,6 +96,7 @@ export const activityResolvers: Resolvers = {
     project: item => item.project ?? null,
     target: item => item.target ?? null,
     subject: item => item.subject ?? null,
+    entityId: item => item.entityId ?? null,
   },
   AuditLogEvent: {
     eventType: event => event.type,

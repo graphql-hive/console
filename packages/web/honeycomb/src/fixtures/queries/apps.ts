@@ -7,7 +7,8 @@ import type {
 } from '../__generated__/graphql';
 import type { AppRetireRuleValue } from '../../components/blocks/apps/app-retire-rule';
 import type { AppDeploymentTimes, AppOperation } from '../app-deployment';
-import type { AppDeploymentRow } from '../apps';
+import { appWords, type AppDeploymentRow } from '../apps';
+import { timeWords } from '../labels';
 import { nectar, useAnswer } from '../nectar';
 import { dateOf, dayLabel, timeAgo, timeOf } from './format';
 
@@ -158,7 +159,7 @@ type Document = NonNullable<Deployment['documents']>['edges'][number]['node'];
 
 const day = 86_400_000;
 const shortDay = (moment: string, now: Date) =>
-  dayLabel(moment, now) === 'Today' ? 'Today' : dateOf(moment);
+  dayLabel(moment, now) === timeWords.today ? timeWords.today : dateOf(moment);
 
 const toRow = (deployment: Omit<Listed, 'id'>, now: Date): AppDeploymentRow => {
   const used = deployment.lastUsed;
@@ -170,8 +171,12 @@ const toRow = (deployment: Omit<Listed, 'id'>, now: Date): AppDeploymentRow => {
     status: deployment.status,
     retired: deployment.retiredAt ? dateOf(deployment.retiredAt) : undefined,
     created: shortDay(deployment.createdAt, now),
-    published: deployment.activatedAt ? shortDay(deployment.activatedAt, now) : 'Not yet',
-    lastUsed: !used ? 'Never' : deployment.status === 'retired' ? dateOf(used) : timeAgo(used, now),
+    published: deployment.activatedAt ? shortDay(deployment.activatedAt, now) : appWords.notYet,
+    lastUsed: !used
+      ? appWords.never
+      : deployment.status === 'retired'
+        ? dateOf(used)
+        : timeAgo(used, now),
     unused: deployment.status === 'active' && idle > 30 * day,
     operations: deployment.totalDocumentCount,
   };
@@ -210,34 +215,39 @@ const kindOf = (body: string): AppOperation['kind'] =>
 const toOperation = (document: Document): AppOperation => ({
   hash: document.hash,
   kind: kindOf(document.body),
-  name: document.operationName ?? 'anonymous',
+  name: document.operationName ?? appWords.anonymous,
   document: document.body,
   fields: [],
 });
 
 const stamp = (moment: string) => `${dateOf(moment)} ${timeOf(moment)}`;
-const daysAgo = (days: number) =>
-  days === 0 ? 'today' : days === 1 ? '1 day ago' : `${days} days ago`;
+const { daysAgo } = appWords;
 
 function toTimes(deployment: Deployment): AppDeploymentTimes {
   const verdict = deployment.retirement;
   return {
     created: stamp(deployment.createdAt),
-    published: deployment.activatedAt ? stamp(deployment.activatedAt) : 'Not yet',
-    lastUsed: deployment.lastUsed ? stamp(deployment.lastUsed) : 'Never',
+    published: deployment.activatedAt ? stamp(deployment.activatedAt) : appWords.notYet,
+    lastUsed: deployment.lastUsed ? stamp(deployment.lastUsed) : appWords.never,
     retire: verdict
       ? {
           answer: verdict.allowed ? 'yes' : 'no',
           created:
             verdict.requiredMinDaysSinceCreation == null
               ? daysAgo(verdict.daysSinceCreation)
-              : `${daysAgo(verdict.daysSinceCreation)}, needs ${verdict.requiredMinDaysSinceCreation}`,
+              : appWords.needs(
+                  daysAgo(verdict.daysSinceCreation),
+                  verdict.requiredMinDaysSinceCreation,
+                ),
           lastUsed:
             verdict.daysSinceLastUsed == null
-              ? 'never'
+              ? appWords.neverUsed
               : verdict.requiredMinDaysInactive == null
                 ? daysAgo(verdict.daysSinceLastUsed)
-                : `${daysAgo(verdict.daysSinceLastUsed)}, needs ${verdict.requiredMinDaysInactive} days`,
+                : appWords.needsDays(
+                    daysAgo(verdict.daysSinceLastUsed),
+                    verdict.requiredMinDaysInactive,
+                  ),
           // The API's sentence, after its lead-in, as the reason the page gives.
           refused: verdict.blockedBy
             ?.replace(/^App deployment retirement blocked by protection settings\. /, '')

@@ -2,6 +2,26 @@ import { Link } from '@graphql-hive/honeycomb-primitives';
 import type { TokenRow, TokensBlockLabels } from '../components/blocks/tokens/tokens-block';
 import type { TokenKindRow } from '../components/blocks/tokens/which-token-block';
 
+/** What a token's row and its details sheet say about it. */
+export const tokenWords = {
+  kinds: {
+    OrganizationAccessToken: 'Organization',
+    ProjectAccessToken: 'Project',
+    PersonalAccessToken: 'Personal',
+  },
+  inProject: (kind: string, project: string) => `${kind} · ${project}`,
+  start: (firstCharacters: string) => `${firstCharacters}••••`,
+  never: 'Never',
+  expired: (day: string) => `Expired ${day}`,
+  access: {
+    all: 'All resources: every project and target, including ones created later.',
+    selected: (projects: readonly string[]) => `Selected resources: ${projects.join(', ')}.`,
+    none: 'No resources.',
+    targets: (targets: readonly string[]) => `Targets of this project: ${targets.join(', ')}.`,
+    everyTarget: 'Every target of this project, including ones created later.',
+  },
+} as const;
+
 const revoke = { label: 'Revoke', onClick: () => {} };
 
 /** Figma's Tokens block, organization scope: every token with what it can reach. */

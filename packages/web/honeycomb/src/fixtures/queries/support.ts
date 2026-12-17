@@ -2,7 +2,8 @@ import type { FactEntry } from '@graphql-hive/honeycomb-primitives';
 import { graphql } from '../__generated__';
 import type { SupportTicketQuery, SupportTicketsQuery } from '../__generated__/graphql';
 import type { TicketMessage } from '../../components/blocks/support/ticket-thread';
-import { support, type SupportTicket, type TicketPriority } from '../support';
+import { timeWords } from '../labels';
+import { support, supportWords, type SupportTicket, type TicketPriority } from '../support';
 import { dayLabel, momentOf, timeAgo, timeOf } from './format';
 
 /** Whether the viewer may open and read the organization's support tickets. */
@@ -99,23 +100,25 @@ export const ReplyToSupportTicketDocument = graphql(`
 
 const priorityOf = (priority: string) => priority.toLowerCase() as TicketPriority;
 const statusOf = (status: string) => (status === 'SOLVED' ? 'solved' : 'open');
-const firstName = (name: string | undefined) => name?.split(' ')[0] ?? 'A member';
+const firstName = (name: string | undefined) => name?.split(' ')[0] ?? supportWords.member;
 
 /** "12 min ago" today, "Yesterday", then the date. */
 const updatedOf = (moment: string, now: Date) => {
   const day = dayLabel(moment, now);
-  return day === 'Today' ? timeAgo(moment, now) : day;
+  return day === timeWords.today ? timeAgo(moment, now) : day;
 };
 
 /** "Today, 09:02", "12 Nov, 10:20". */
 const messageTime = (moment: string, now: Date) =>
-  dayLabel(moment, now) === 'Today' ? `Today, ${timeOf(moment)}` : momentOf(moment, now);
+  dayLabel(moment, now) === timeWords.today
+    ? supportWords.todayAt(timeOf(moment))
+    : momentOf(moment, now);
 
 /** The tickets as the Tickets block lists them, newest first as the API answers. */
 export const toTickets = (data: SupportTicketsQuery | undefined, now: Date): SupportTicket[] =>
   (data?.organizationBySlug?.supportTickets?.edges ?? []).map(({ node: ticket }) => ({
     id: ticket.id,
-    number: `#${ticket.id}`,
+    number: supportWords.number(ticket.id),
     subject: ticket.subject,
     openedBy: firstName(ticket.requester?.displayName),
     status: statusOf(ticket.status),
@@ -134,13 +137,8 @@ export type TicketPage = {
   note: string;
 };
 
-const solvedOn = (day: string) =>
-  day === 'Today' || day === 'Yesterday' ? `Solved ${day.toLowerCase()}.` : `Solved on ${day}.`;
-
 const noteOf = (priority: TicketPriority) =>
-  `${support.priorities[priority]} is for ${support.form.priorityHelp[priority]
-    .charAt(0)
-    .toLowerCase()}${support.form.priorityHelp[priority].slice(1)}`;
+  supportWords.note(support.priorities[priority], support.form.priorityHelp[priority]);
 
 /** One ticket as its page draws it: the head, the conversation oldest first, and About. */
 export function toTicketPage(
@@ -169,22 +167,22 @@ export function toTicketPage(
   });
   return {
     id: ticket.id,
-    overline: `Ticket #${ticket.id} · ${support.priorities[priority]}`,
+    overline: supportWords.overline(ticket.id, support.priorities[priority]),
     title: ticket.subject,
     lede:
       status === 'solved'
-        ? solvedOn(dayLabel(ticket.updatedAt, now))
+        ? supportWords.solved(dayLabel(ticket.updatedAt, now))
         : last?.fromSupport
-          ? `Open. Hive support replied ${timeAgo(last.createdAt, now)}.`
-          : `Open. Waiting for Hive support since ${timeAgo(ticket.updatedAt, now)}.`,
+          ? supportWords.replied(timeAgo(last.createdAt, now))
+          : supportWords.waiting(timeAgo(ticket.updatedAt, now)),
     // The first comment is the ticket's own description.
     messages: replies.map(reply =>
       reply.fromSupport
         ? {
             id: reply.id,
             from: 'hive' as const,
-            author: 'Hive support',
-            initials: 'H',
+            author: supportWords.hive.author,
+            initials: supportWords.hive.initials,
             time: messageTime(reply.createdAt, now),
             body: reply.body,
           }
@@ -192,16 +190,16 @@ export function toTicketPage(
     ),
     facts: [
       {
-        label: 'Status',
+        label: supportWords.facts.status,
         kind: 'status',
         tone: status === 'open' ? 'info' : 'success',
         value: support.statuses[status],
       },
-      { label: 'Priority', value: support.priorities[priority] },
-      { label: 'Ticket ID', value: `#${ticket.id}` },
-      { label: 'Opened by', value: opener },
-      { label: 'Opened', value: messageTime(ticket.createdAt, now) },
-      { label: 'Last updated', value: updatedOf(ticket.updatedAt, now) },
+      { label: supportWords.facts.priority, value: support.priorities[priority] },
+      { label: supportWords.facts.id, value: supportWords.number(ticket.id) },
+      { label: supportWords.facts.openedBy, value: opener },
+      { label: supportWords.facts.opened, value: messageTime(ticket.createdAt, now) },
+      { label: supportWords.facts.updated, value: updatedOf(ticket.updatedAt, now) },
     ],
     note: noteOf(priority),
   };

@@ -93,7 +93,7 @@ export const DeleteSavedFilterDocument = graphql(`
 `);
 
 type Target = NonNullable<SavedFiltersQuery['target']>;
-export type SavedFilterNode = Target['savedFilters']['edges'][number]['node'];
+type SavedFilterNode = Target['savedFilters']['edges'][number]['node'];
 type Configuration = {
   operationHashes: readonly string[];
   schemaCoordinates: readonly string[];

@@ -258,3 +258,29 @@ export const CreateSchemaProposalDocument = graphql(`
     }
   }
 `);
+
+/** A proposal takes its schemas as checks: one is sent for each subgraph it changes. */
+export const ProposeSchemaDocument = graphql(`
+  mutation ProposeSchema($input: SchemaCheckInput!) {
+    schemaCheck(input: $input) {
+      __typename
+      ... on SchemaCheckSuccess {
+        schemaCheck {
+          id
+        }
+      }
+      ... on SchemaCheckError {
+        schemaCheck {
+          id
+        }
+        errors {
+          edges {
+            node {
+              message
+            }
+          }
+        }
+      }
+    }
+  }
+`);

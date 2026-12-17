@@ -315,7 +315,7 @@ const minute = 60_000;
 const hour = 60 * minute;
 const day = 24 * hour;
 
-export type AlertPeriod = { from: string; to: string };
+type AlertPeriod = { from: string; to: string };
 
 const rangeLengths: Record<string, number> = {
   '1h': hour,

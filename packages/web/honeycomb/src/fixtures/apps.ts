@@ -1,6 +1,17 @@
 import type { StatusProps } from '@graphql-hive/honeycomb-primitives';
 import type { AppRetireRuleValue } from '../components/blocks/apps/app-retire-rule';
 
+/** What a deployment's row and its page say where there is no date, and about retiring it. */
+export const appWords = {
+  notYet: 'Not yet',
+  never: 'Never',
+  anonymous: 'anonymous',
+  daysAgo: (days: number) => (days === 0 ? 'today' : days === 1 ? '1 day ago' : `${days} days ago`),
+  needs: (ago: string, days: number) => `${ago}, needs ${days}`,
+  needsDays: (ago: string, days: number) => `${ago}, needs ${days} days`,
+  neverUsed: 'never',
+};
+
 export type AppDeploymentRow = {
   /** `app@version`. */
   id: string;

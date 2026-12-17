@@ -10,6 +10,13 @@ import { sidebars, type Scope } from './navigation';
 import { everything, type SearchResult } from './search';
 import type { Location } from './use-place';
 
+/** What a pin is called by its kind, and a pinned page by its section. */
+export const pinWords = {
+  page: 'Page',
+  kinds: { ALERT_RULE: 'Alert rule', SAVED_FILTER: 'Saved filter', SCHEMA_CHECK: 'Check' },
+  title: (section: string, page: string | undefined) => (page ? `${section} · ${page}` : section),
+};
+
 export type PinnedPage = { project?: string; target?: string; location: Location };
 
 export const scopeOf = (page: Pick<PinnedPage, 'project' | 'target'>): Scope =>

@@ -116,6 +116,13 @@ export const projectsPage = {
   total: (count: number) => plural(count, 'project', 'projects'),
 };
 
+/** A project's type as the Projects list names it. */
+export const projectTypeNames = {
+  FEDERATION: 'Federation',
+  SINGLE: 'Monolith',
+  STITCHING: 'Schema stitching',
+};
+
 export const projectTypes: ProjectTypeOption[] = [
   {
     value: 'monolith',

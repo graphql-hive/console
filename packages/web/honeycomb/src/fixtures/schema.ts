@@ -4,6 +4,32 @@ import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group'
 import type { FilterOption } from '../components/filters/filter-panel/filter-panel';
 import type { FieldRow } from './tables';
 
+/** What the Schema pages say around a schema's own names and counts. */
+export const schemaWords = {
+  lastWeek: 'the last 7 days',
+  noRequests: (type: string, range: string) => `Nothing asked for ${type} in ${range}.`,
+  inRequests: (type: string, share: number, range: string) =>
+    `${type} is in ${share < 1 ? 'under 1' : share}% of requests in ${range}.`,
+  noUsage: (type: string) => `Usage of ${type} will show here once this target reports traffic.`,
+  unused: 'unused',
+  none: '–',
+  numbers: {
+    types: 'Types',
+    acrossSubgraphs: (count: number) => `across ${count} ${count === 1 ? 'subgraph' : 'subgraphs'}`,
+    inApiSchema: 'in the API schema',
+    fields: 'Fields',
+    queried: (count: string) => `${count} queried`,
+    unused: 'Unused fields',
+    notQueried: (range: string) => `not queried in ${range}`,
+    deprecated: 'Deprecated fields',
+    noneDeprecated: 'none in the schema',
+    noneCalled: 'none gets traffic',
+    stillCalled: (count: number) => `${count} still ${count === 1 ? 'gets' : 'get'} traffic`,
+  },
+  version: (hash: string, day: string, time: string) =>
+    `version ${hash}, published ${day.toLowerCase()} ${time}`,
+};
+
 /** What kind of project the target is in. Only Federation has subgraphs and metadata. */
 export const schemaProjects = ['federation', 'monolith', 'stitching'] as const;
 

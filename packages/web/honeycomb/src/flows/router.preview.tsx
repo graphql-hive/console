@@ -178,7 +178,12 @@ function useShellAddress() {
     onOrganizationChange: setOrganization,
     project: projectId,
     target: targetId,
-    onOpenPlace: (to: { project?: string; target?: string; location?: Location }) => {
+    onOpenPlace: (to: {
+      project?: string;
+      target?: string;
+      location?: Location;
+      entity?: string;
+    }) => {
       const path = routeOf(to);
       if (path) {
         void navigate({ to: path });

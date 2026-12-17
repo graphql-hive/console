@@ -16,6 +16,7 @@ import type {
   Edit,
   Operation,
   PolicyFinding,
+  ProjectType,
   Proposal,
   ProposalStage,
   Publish,
@@ -220,7 +221,23 @@ export type History = {
   checks: readonly CheckNode[];
   /** The checks that ran for a proposal, newest first. */
   checksOf(proposal: ProposalNode): readonly CheckNode[];
+  /** Runs a check now, for the target or for one of its proposals. */
+  run(check: Check, proposal?: ProposalNode): CheckNode;
 };
+
+/** A schema with one service's SDL put in its place, or the monolith's replaced. */
+function put(type: ProjectType, schema: Schema, service: string | undefined, sdl: string): Schema {
+  if (type === 'SINGLE') {
+    return { sdl };
+  }
+  const services = 'services' in schema ? schema.services : [];
+  const name = service ?? '';
+  return {
+    services: services.some(one => one.name === name)
+      ? services.map(one => (one.name === name ? { ...one, sdl } : one))
+      : [...services, { name, sdl }],
+  };
+}
 
 const proposals = new WeakMap<TargetNode, ProposalNode[]>();
 
@@ -317,6 +334,9 @@ export function historyOf(target: TargetNode): History {
     lazy(node, 'against', latestValid);
     lazy(node, 'schema', () => {
       const base = node.against?.schema ?? schemaNow(target) ?? { sdl: '' };
+      if (check.sdl != null) {
+        return put(project.type, base, check.service, check.sdl);
+      }
       return check.change ? edit(target, base, check.service, check.change) : base;
     });
     lazy(node, 'composed', () => compose(project.type, node.schema));
@@ -347,6 +367,21 @@ export function historyOf(target: TargetNode): History {
   const history: History = {
     versions,
     checks,
+    run(check, proposal) {
+      // Written down as well, for the history a publish works out again.
+      if (proposal) {
+        const held = [...history.checksOf(proposal)];
+        const node = checkOf(check, `${proposal.id}/${held.length + 1}`);
+        proposal.data = { ...proposal.data, checks: [check, ...held.map(one => one.check)] };
+        proposal.updated = {};
+        proposed.set(proposal, [node, ...held]);
+        return node;
+      }
+      const node = checkOf(check, String(checks.length + 1));
+      target.data = { ...target.data, checks: [check, ...(target.data.checks ?? [])] };
+      checks.unshift(node);
+      return node;
+    },
     checksOf(proposal) {
       let held = proposed.get(proposal);
       if (!held) {
@@ -451,4 +486,164 @@ export function touches(target: TargetNode, coordinate: string): (operation: Ope
     }
     return touched;
   };
+}
+
+/** A check of a target by its id, one of its own or one that ran for a proposal. */
+export function checkBy(target: TargetNode, id: string): CheckNode | undefined {
+  const history = historyOf(target);
+  return (
+    history.checks.find(one => one.id === id) ??
+    proposalsOf(target)
+      .flatMap(proposal => history.checksOf(proposal))
+      .find(one => one.id === id)
+  );
+}
+
+const serviceSdl = (schema: Schema, service: string | undefined) =>
+  'sdl' in schema ? schema.sdl : schema.services.find(one => one.name === service)?.sdl;
+
+/** A proposal's newest check for each service: what it asks for as it stands. */
+export function latestChecksOf(proposal: ProposalNode): CheckNode[] {
+  const seen = new Set<string>();
+  return historyOf(proposal.target)
+    .checksOf(proposal)
+    .filter(check => {
+      const service = check.check.service ?? '';
+      const first = !seen.has(service);
+      seen.add(service);
+      return first;
+    });
+}
+
+const asked = new WeakMap<CheckNode, { schema: Schema; composed: Composed }>();
+
+/**
+ * The target's schema with everything a proposal asks for put in, and whether that goes together.
+ * Each check only has its own service's change. Undefined for a proposal without checks.
+ */
+export function proposedOf(
+  proposal: ProposalNode,
+): { schema: Schema; composed: Composed } | undefined {
+  const checks = latestChecksOf(proposal);
+  const [latest] = checks;
+  if (!latest) {
+    return undefined;
+  }
+  let held = asked.get(latest);
+  if (!held) {
+    const type = proposal.target.project.data.type;
+    const schema = checks.reduceRight((standing, check) => {
+      const sdl = serviceSdl(check.schema, check.check.service);
+      return sdl == null ? standing : put(type, standing, check.check.service, sdl);
+    }, latest.against?.schema ?? latest.schema);
+    held = { schema, composed: checks.length === 1 ? latest.composed : compose(type, schema) };
+    asked.set(latest, held);
+  }
+  return held;
+}
+
+/** One service as a version has it, and the publish that made it so. */
+export type SubgraphNode = {
+  id: string;
+  serviceName: string;
+  sdl: string;
+  revision: string | null;
+  version: VersionNode;
+};
+
+export type SubgraphDiffNode =
+  | { __typename: 'SubgraphDiffAdded' | 'SubgraphDiffUnchanged'; subgraphVersion: SubgraphNode }
+  | { __typename: 'SubgraphDiffRemoved'; removedSubgraphVersion: SubgraphNode }
+  | {
+      __typename: 'SubgraphDiffChanged';
+      subgraphVersion: SubgraphNode;
+      previousSubgraphVersion: SubgraphNode;
+      changes: readonly ChangeNode[];
+    };
+
+/** The commit a service of a version was last published with. */
+export function revisionOf(version: VersionNode, service: string): string | null {
+  for (let at: VersionNode | undefined = version; at; at = at.previous) {
+    if (at.publish.service === service && at.publish.removed == null) {
+      return at.publish.commit;
+    }
+  }
+  return null;
+}
+
+const subgraphOf = (version: VersionNode, service: { name: string; sdl: string }): SubgraphNode => {
+  const revision = revisionOf(version, service.name);
+  return {
+    id: idOf('subgraph', version.target.id, service.name, revision ?? version.id),
+    serviceName: service.name,
+    sdl: service.sdl,
+    revision,
+    version,
+  };
+};
+
+/**
+ * What a version did to each service since the version before it, by service name. A changed
+ * service comes with what its change alone does to the API, against the last version that went
+ * together. Nothing for a monolith.
+ */
+export function subgraphDiffsOf(version: VersionNode): SubgraphDiffNode[] | null {
+  if ('sdl' in version.schema) {
+    return null;
+  }
+  const { target, previous, diffable } = version;
+  const type = target.project.data.type;
+  const now = version.schema.services;
+  const before = previous && 'services' in previous.schema ? previous.schema.services : [];
+  const differing = diffable
+    ? now.filter(one => serviceSdl(diffable.schema, one.name) !== one.sdl)
+    : [];
+  const changesOf = (service: { name: string; sdl: string }): readonly ChangeNode[] => {
+    if (!diffable) {
+      return [];
+    }
+    // The one service that differs is the whole of what the version changed.
+    if (
+      differing.length === 1 &&
+      differing[0]!.name === service.name &&
+      now.length >= before.length
+    ) {
+      return version.changes;
+    }
+    return changesBetween(
+      target,
+      `${version.id}/${service.name}`,
+      diffable.composed,
+      compose(type, put(type, diffable.schema, service.name, service.sdl)),
+    );
+  };
+  const diffs = [
+    ...now.map((service): SubgraphDiffNode => {
+      const was = before.find(one => one.name === service.name);
+      const subgraphVersion = subgraphOf(version, service);
+      if (!previous || !was) {
+        return { __typename: 'SubgraphDiffAdded', subgraphVersion };
+      }
+      return was.sdl === service.sdl
+        ? { __typename: 'SubgraphDiffUnchanged', subgraphVersion }
+        : {
+            __typename: 'SubgraphDiffChanged',
+            subgraphVersion,
+            previousSubgraphVersion: subgraphOf(previous, was),
+            changes: changesOf(service),
+          };
+    }),
+    ...before
+      .filter(was => !now.some(one => one.name === was.name))
+      .map(
+        (was): SubgraphDiffNode => ({
+          __typename: 'SubgraphDiffRemoved',
+          removedSubgraphVersion: subgraphOf(previous!, was),
+        }),
+      ),
+  ];
+  const nameOf = (diff: SubgraphDiffNode) =>
+    (diff.__typename === 'SubgraphDiffRemoved' ? diff.removedSubgraphVersion : diff.subgraphVersion)
+      .serviceName;
+  return diffs.sort((a, b) => (nameOf(a) < nameOf(b) ? -1 : nameOf(a) > nameOf(b) ? 1 : 0));
 }

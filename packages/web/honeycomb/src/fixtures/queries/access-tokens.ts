@@ -4,6 +4,7 @@ import type {
   TokenExpirationPeriod,
 } from '../__generated__/graphql';
 import type { TokenRow } from '../../components/blocks/tokens/tokens-block';
+import { tokenWords } from '../access-tokens';
 import { nectar } from '../nectar';
 import type { TokenFormFilled } from '../use-token-form';
 import { dateOf, longDateOf } from './format';
@@ -105,19 +106,13 @@ type Organization = NonNullable<OrganizationAccessTokensQuery['organizationBySlu
 type Token = Organization['allAccessTokens']['edges'][number]['node'];
 
 /** A token as the Tokens block lists it, with what its details sheet shows. */
-export type AccessTokenRow = Omit<TokenRow, 'action'> & {
+type AccessTokenRow = Omit<TokenRow, 'action'> & {
   kind: 'Organization' | 'Project' | 'Personal';
   created: string;
   about?: string;
   access: string;
   permissions: readonly string[];
 };
-
-const kinds = {
-  OrganizationAccessToken: 'Organization',
-  ProjectAccessToken: 'Project',
-  PersonalAccessToken: 'Personal',
-} as const;
 
 // "acme/storefront-api" is the project a token reaches, as the API resolves it.
 const projectsOf = (token: Token) => [
@@ -131,10 +126,10 @@ const projectsOf = (token: Token) => [
 
 function accessOf(token: Token): string {
   if (token.__typename === 'OrganizationAccessToken' && token.resources.mode === 'ALL') {
-    return 'All resources: every project and target, including ones created later.';
+    return tokenWords.access.all;
   }
   const projects = projectsOf(token);
-  return projects.length > 0 ? `Selected resources: ${projects.join(', ')}.` : 'No resources.';
+  return projects.length > 0 ? tokenWords.access.selected(projects) : tokenWords.access.none;
 }
 
 export const toTokens = (
@@ -142,7 +137,7 @@ export const toTokens = (
   now: Date,
 ): AccessTokenRow[] =>
   (data?.organizationBySlug?.allAccessTokens.edges ?? []).map(({ node: token }) => {
-    const kind = kinds[token.__typename];
+    const kind = tokenWords.kinds[token.__typename];
     const expired = token.expiresAt != null && new Date(token.expiresAt).getTime() <= now.getTime();
     const project = projectsOf(token)[0];
     return {
@@ -150,18 +145,21 @@ export const toTokens = (
       title: token.title,
       kind,
       scope:
-        kind === 'Organization'
+        token.__typename === 'OrganizationAccessToken'
           ? { label: kind }
           : {
-              label: kind === 'Project' && project ? `${kind} · ${project}` : kind,
+              label:
+                token.__typename === 'ProjectAccessToken' && project
+                  ? tokenWords.inProject(kind, project)
+                  : kind,
               tone: 'borage',
             },
-      token: `${token.firstCharacters}••••`,
+      token: tokenWords.start(token.firstCharacters),
       expires:
         token.expiresAt == null
-          ? 'Never'
+          ? tokenWords.never
           : expired
-            ? `Expired ${dateOf(token.expiresAt)}`
+            ? tokenWords.expired(dateOf(token.expiresAt))
             : longDateOf(token.expiresAt),
       expired,
       created: longDateOf(token.createdAt),

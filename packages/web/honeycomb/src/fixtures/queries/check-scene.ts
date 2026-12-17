@@ -83,7 +83,8 @@ function toBreaking(change: Breaking, days: number, seenIn: string): SchemaChang
       operations: operations.map(operation => ({
         hash: operation.hash.slice(0, 4),
         name: operation.name,
-        seenIn,
+        // Without the targets it was seen in, the ones the rule looks at.
+        seenIn: (operation.affectedTargets ?? []).map(one => one.target.slug).join(', ') || seenIn,
         requests: operation.countFormatted,
         share: operation.percentageFormatted,
       })),

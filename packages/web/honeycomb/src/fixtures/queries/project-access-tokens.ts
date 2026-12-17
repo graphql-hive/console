@@ -1,6 +1,7 @@
 import { graphql } from '../__generated__';
 import type { ProjectAccessTokensQuery } from '../__generated__/graphql';
 import type { TokenRow } from '../../components/blocks/tokens/tokens-block';
+import { tokenWords } from '../access-tokens';
 import { nectar } from '../nectar';
 import type { TokenFormFilled } from '../use-token-form';
 import { periods } from './access-tokens';
@@ -90,7 +91,7 @@ type Project = NonNullable<
 type Token = Project['accessTokens']['edges'][number]['node'];
 
 /** A project token as the Tokens block lists it, with what its details sheet shows. */
-export type ProjectTokenRow = Omit<TokenRow, 'action'> & {
+type ProjectTokenRow = Omit<TokenRow, 'action'> & {
   created: string;
   about?: string;
   access: string;
@@ -117,20 +118,18 @@ export const toProjectTokens = (
     return {
       id: token.id,
       title: token.title,
-      token: `${token.firstCharacters}••••`,
+      token: tokenWords.start(token.firstCharacters),
       expires:
         token.expiresAt == null
-          ? 'Never'
+          ? tokenWords.never
           : expired
-            ? `Expired ${dateOf(token.expiresAt)}`
+            ? tokenWords.expired(dateOf(token.expiresAt))
             : longDateOf(token.expiresAt),
       expired,
       created: longDateOf(token.createdAt),
       about: token.description ?? undefined,
       access:
-        targets.length > 0
-          ? `Targets of this project: ${targets.join(', ')}.`
-          : 'Every target of this project, including ones created later.',
+        targets.length > 0 ? tokenWords.access.targets(targets) : tokenWords.access.everyTarget,
       permissions: [
         ...new Set(
           token.resolvedResourcePermissionGroups.flatMap(group =>

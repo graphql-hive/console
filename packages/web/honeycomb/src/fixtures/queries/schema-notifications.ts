@@ -1,5 +1,6 @@
 import { graphql } from '../__generated__';
 import type { SchemaNotificationsQuery } from '../__generated__/graphql';
+import { timeWords } from '../labels';
 import {
   channelNote,
   channelStatus,
@@ -90,7 +91,7 @@ const hostOf = (endpoint: string) => {
   }
 };
 
-export type SchemaNotificationsPlace = {
+type SchemaNotificationsPlace = {
   /** Nectar has no such project. */
   absent: boolean;
   canModify: boolean;
@@ -140,7 +141,7 @@ export function toSchemaNotifications(
           : 'endpoint' in channel
             ? hostOf(channel.endpoint)
             : '',
-      lastDelivered: health?.lastSuccessAt ? timeAgo(health.lastSuccessAt, now) : 'Never',
+      lastDelivered: health?.lastSuccessAt ? timeAgo(health.lastSuccessAt, now) : timeWords.never,
       note: channelNote(type, standing, since ? dateOf(since) : undefined),
       failing: standing === 'failing',
     };

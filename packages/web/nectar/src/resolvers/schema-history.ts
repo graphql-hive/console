@@ -5,7 +5,16 @@ import type {
 } from '../__generated__/types';
 import { can } from '../answer/can';
 import { connection } from '../answer/connection';
-import { historyOf, type ChangeNode, type CheckNode, type VersionNode } from '../world/history';
+import {
+  checkBy,
+  historyOf,
+  revisionOf,
+  subgraphDiffsOf,
+  type ChangeNode,
+  type CheckNode,
+  type SubgraphNode,
+  type VersionNode,
+} from '../world/history';
 import { idOf } from '../world/ids';
 import { settingsOf } from '../world/settings';
 import { ago } from '../world/time';
@@ -17,7 +26,7 @@ import {
   type Atom,
 } from '../world/traffic';
 import type { Schema } from '../world/types';
-import type { World } from '../world/world';
+import type { TargetNode, World } from '../world/world';
 
 const authorOf = (world: World, by: string) => world.person(by)?.displayName ?? by;
 
@@ -48,6 +57,45 @@ const lineOf = (text: string, piece: string) => {
   return at < 0 ? 1 : text.slice(0, at).split('\n').length;
 };
 
+const hour = 3_600_000;
+
+/**
+ * The usage a breaking change is weighed against: the targets and days of the target's check rule,
+ * or the target's own last seven days while the rule is off.
+ */
+function usageOf(world: World, target: TargetNode, now: Date) {
+  const { conditional } = settingsOf(target, world.targetsOf(target.project));
+  const ruled = conditional.isEnabled && conditional.targets.length > 0;
+  const targets = ruled ? conditional.targets : [target];
+  const excluded = ruled ? conditional.excludedClients : [];
+  const to = now.getTime();
+  const from = to - (ruled ? conditional.period : 7) * 24 * hour;
+  const traffics = targets.map(one => ({ target: one, traffic: trafficOf(one, now) }));
+  const inTarget = (traffic: (typeof traffics)[number]['traffic'], pick: (atom: Atom) => boolean) =>
+    traffic.requests(atom => !excluded.includes(atom.client) && pick(atom), from, to);
+  return {
+    ruled,
+    conditional,
+    targets,
+    from,
+    to,
+    atoms: traffics.flatMap(({ traffic }) =>
+      traffic.atoms.filter(atom => !excluded.includes(atom.client)),
+    ),
+    requests: (pick: (atom: Atom) => boolean) =>
+      traffics.reduce((sum, { traffic }) => sum + inTarget(traffic, pick), 0),
+    inTarget: (one: TargetNode, operation: Atom['operation']) =>
+      inTarget(
+        traffics.find(held => held.target === one)!.traffic,
+        atom => atom.operation === operation,
+      ),
+    byTarget: (pick: (atom: Atom) => boolean) =>
+      traffics.map(one => ({ target: one.target, count: inTarget(one.traffic, pick) })),
+  };
+}
+
+const metadataTarget = (target: TargetNode) => ({ id: target.id, slug: target.data.slug, target });
+
 const check: SuccessfulSchemaCheckResolvers & FailedSchemaCheckResolvers = {
   createdAt: (node, _args, { now }) => ago(now, node.check.ago),
   serviceName: node => node.check.service ?? null,
@@ -77,6 +125,40 @@ const check: SuccessfulSchemaCheckResolvers & FailedSchemaCheckResolvers = {
   },
   schemaPolicyWarnings: node => policy(node, 'warning'),
   schemaPolicyErrors: node => policy(node, 'error'),
+  baseline: node => {
+    const { against } = node;
+    const service = node.check.service;
+    return {
+      sdl: against ? sourceOf(against.schema, service) : null,
+      publicSdl: against?.composed.sdl ?? null,
+      supergraphSdl: against?.composed.supergraph ?? null,
+      compositionErrors:
+        against && against.composed.errors.length > 0
+          ? against.composed.errors.map(message => ({ message, path: null }))
+          : null,
+      meta: { commit: against && service ? revisionOf(against, service) : null },
+    };
+  },
+  conditionalBreakingChangeMetadata: (node, _args, { world, now }) => {
+    const usage = usageOf(world, node.target, now);
+    if (!usage.ruled) {
+      return null;
+    }
+    const total = usage.requests(() => true);
+    return {
+      period: { from: new Date(usage.from).toISOString(), to: new Date(usage.to).toISOString() },
+      settings: {
+        retentionInDays: usage.conditional.period,
+        percentage: usage.conditional.percentage,
+        requestCount: usage.conditional.requestCount,
+        breakingChangeFormula: usage.conditional.breakingChangeFormula,
+        excludedClientNames: usage.conditional.excludedClients,
+        excludedAppDeploymentNames: usage.conditional.excludedAppDeployments,
+        targets: usage.targets.map(metadataTarget),
+      },
+      usage: { totalRequestCount: total, totalRequestCountFormatted: formatCount(total) },
+    };
+  },
   contractChecks: () => null,
   githubRepository: () => null,
   webUrl: () => null,
@@ -101,6 +183,14 @@ function policy(node: CheckNode, severity: 'warning' | 'error') {
 const serviceUrl = (version: VersionNode, service: string) =>
   `https://${service}.${version.target.project.organization.data.slug}.example/graphql`;
 
+const subgraphVersion = (subgraph: SubgraphNode) => ({
+  id: subgraph.id,
+  serviceName: subgraph.serviceName,
+  sdl: subgraph.sdl,
+  revision: subgraph.revision,
+  url: serviceUrl(subgraph.version, subgraph.serviceName),
+});
+
 export const schemaHistoryResolvers: Resolvers = {
   Target: {
     hasSchema: target => historyOf(target).versions.length > 0,
@@ -111,7 +201,7 @@ export const schemaHistoryResolvers: Resolvers = {
     schemaVersion: (target, { id }) =>
       historyOf(target).versions.find(version => version.id === id) ?? null,
     schemaChecks: (target, page) => connection(historyOf(target).checks, page),
-    schemaCheck: (target, { id }) => historyOf(target).checks.find(one => one.id === id) ?? null,
+    schemaCheck: (target, { id }) => checkBy(target, id) ?? null,
     schemaCheckServiceNames: target => {
       const schema = target.project.data.schema;
       return schema && 'services' in schema ? schema.services.map(service => service.name) : null;
@@ -177,6 +267,25 @@ export const schemaHistoryResolvers: Resolvers = {
             })),
           );
     },
+    subgraphDiffs: version =>
+      subgraphDiffsOf(version)?.map(diff =>
+        diff.__typename === 'SubgraphDiffRemoved'
+          ? {
+              __typename: diff.__typename,
+              removedSubgraphVersion: subgraphVersion(diff.removedSubgraphVersion),
+            }
+          : diff.__typename === 'SubgraphDiffChanged'
+            ? {
+                __typename: diff.__typename,
+                subgraphVersion: subgraphVersion(diff.subgraphVersion),
+                previousSubgraphVersion: subgraphVersion(diff.previousSubgraphVersion),
+                changes: changesOrNone(diff.changes),
+              }
+            : {
+                __typename: diff.__typename,
+                subgraphVersion: subgraphVersion(diff.subgraphVersion),
+              },
+      ) ?? null,
     origin: version => {
       const { publish } = version;
       const subgraphs = publish.service
@@ -243,15 +352,12 @@ export const schemaHistoryResolvers: Resolvers = {
             schemaCheckId: node.approval.check.id,
           }
         : null,
-    usageStatistics: (node, _args, { now }) => {
+    usageStatistics: (node, _args, { world, now }) => {
       if (node.usedBy.length === 0) {
         return null;
       }
-      // The API looks at the last seven days unless the target's check rules say otherwise.
-      const to = now.getTime();
-      const from = to - 7 * 24 * 3_600_000;
-      const traffic = trafficOf(node.target, now);
-      const total = traffic.requests(() => true, from, to);
+      const usage = usageOf(world, node.target, now);
+      const total = usage.requests(() => true);
       const counted = (count: number) => {
         const percentage = total === 0 ? 0 : (count / total) * 100;
         return {
@@ -262,21 +368,39 @@ export const schemaHistoryResolvers: Resolvers = {
         };
       };
       const affected = (atom: Atom) => node.usedBy.includes(atom.operation);
-      const clients = [...new Set(traffic.atoms.filter(affected).map(atom => atom.client))];
+      // Where it was seen, for a rule that looks at usage: only the targets with requests.
+      const seenIn = (pick: (atom: Atom) => boolean, operations: boolean) =>
+        usage.ruled
+          ? usage
+              .byTarget(pick)
+              .filter(one => one.count > 0)
+              .sort((a, b) => b.count - a.count)
+              .map(one => ({
+                target: metadataTarget(one.target),
+                ...counted(one.count),
+                operationCount: operations
+                  ? node.usedBy.filter(operation => usage.inTarget(one.target, operation) > 0)
+                      .length
+                  : null,
+              }))
+          : null;
+      const clients = [...new Set(usage.atoms.filter(affected).map(atom => atom.client))];
       const byCount = (a: { count: number }, b: { count: number }) => b.count - a.count;
       return {
         schemaCoordinate: node.change.path ?? null,
+        affectedTargets: seenIn(affected, true),
         topAffectedOperations: node.usedBy
           .map(operation => ({
             name: operation.name,
             hash: operationHash(operation),
-            ...counted(traffic.requests(atom => atom.operation === operation, from, to)),
+            ...counted(usage.requests(atom => atom.operation === operation)),
+            affectedTargets: seenIn(atom => atom.operation === operation, false),
           }))
           .sort(byCount),
         topAffectedClients: clients
           .map(name => ({
             name,
-            ...counted(traffic.requests(atom => affected(atom) && atom.client === name, from, to)),
+            ...counted(usage.requests(atom => affected(atom) && atom.client === name)),
           }))
           .sort(byCount),
       };

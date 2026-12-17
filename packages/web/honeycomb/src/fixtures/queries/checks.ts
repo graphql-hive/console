@@ -289,6 +289,11 @@ export const SchemaCheckDocument = graphql(`
                   count
                   countFormatted
                   percentageFormatted
+                  affectedTargets {
+                    target {
+                      slug
+                    }
+                  }
                 }
                 topAffectedClients {
                   name

@@ -168,6 +168,8 @@ export type Check = {
   context?: string;
   /** From the target's schema to the one checked. Left out when they are the same. */
   change?: readonly Edit[];
+  /** The whole SDL checked, as a check sent in the session has it. Instead of `change`. */
+  sdl?: string;
   /** Somebody let its breaking changes through. `by` is a `Person.key`. */
   approved?: { by: string; ago: Duration; comment?: string };
   policy?: readonly PolicyFinding[];

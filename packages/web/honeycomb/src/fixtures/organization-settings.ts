@@ -4,7 +4,28 @@ import type {
   VerifiedDomain,
   VerifiedDomainsBlockLabels,
 } from '../components/blocks/single-sign-on/verified-domains-block';
+import { plural } from './labels';
 import { settingsOrganization as org } from './settings';
+
+/** What the transfer form says about a member and about a transfer that waits. */
+export const transferWords = {
+  option: (name: string, email: string) => `${name} · ${email}`,
+  expires: (day: string, time: string) => `${day} at ${time}`,
+};
+
+/** What Single sign-on says about a domain and about what SCIM has synced. */
+export const ssoWords = {
+  verified: { tone: 'success', label: 'Verified' },
+  pending: { tone: 'warning', label: 'Pending' },
+  scim: {
+    accounts: 'Who has an account',
+    groups: 'Groups',
+    roles: 'Roles and resources',
+    users: (count: number) => `Synced, ${plural(count, 'user')}`,
+    groupsSynced: (count: number) => `Synced, ${plural(count, 'group')}`,
+    assigned: 'Assigned through groups',
+  },
+} as const;
 
 const failed = 'Couldn’t load organization settings. Nothing was changed.';
 

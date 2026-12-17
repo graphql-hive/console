@@ -155,8 +155,11 @@ fails nectar's typecheck. Three specs cover what types cannot:
   the API's own diff, so validity, composition errors and change lists are never typed in. A
   breaking change counts as in use when one of the project's operations touches what it changes.
 - **Proposals** are written on a target with their checks and reviews. A review mutation can comment
-  and move the stage. `schemaPublish` puts a new version on top of a target, and an approved
-  proposal whose change it is becomes implemented, the only way to that stage.
+  and move the stage. `schemaCheck` runs a check of a whole SDL in the session: with a
+  `schemaProposalId` it is the proposal's newest check for that service, which is how a proposal
+  gets and changes its schemas, and without one it joins the target's checks. `schemaPublish` puts a
+  new version on top of a target, and an approved proposal whose change it is becomes implemented,
+  the only way to that stage.
 - **No usage numbers are written.** A project has a weekly request total and a trend (`traffic`);
   its operations and clients have a share of it, and each operation a usual response time and
   failure rate. `world/traffic.ts` works out a target's usage once a session, as hourly counts per

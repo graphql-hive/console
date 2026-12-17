@@ -1,7 +1,33 @@
 import type { FactEntry } from '@graphql-hive/honeycomb-primitives';
 import type { TicketMessage, TicketThreadLabels } from '../components/blocks/support/ticket-thread';
 import type { TicketRow, TicketsBlockLabels } from '../components/blocks/support/tickets-block';
+import { timeWords } from './labels';
 import { settingsOrganization as org } from './settings';
+
+/** What a ticket's row and its page say around the ticket's own text. */
+export const supportWords = {
+  member: 'A member',
+  hive: { author: 'Hive support', initials: 'H' },
+  number: (id: string) => `#${id}`,
+  todayAt: (time: string) => `Today, ${time}`,
+  solved: (day: string) =>
+    day === timeWords.today || day === timeWords.yesterday
+      ? `Solved ${day.toLowerCase()}.`
+      : `Solved on ${day}.`,
+  replied: (ago: string) => `Open. Hive support replied ${ago}.`,
+  waiting: (ago: string) => `Open. Waiting for Hive support since ${ago}.`,
+  overline: (id: string, priority: string) => `Ticket #${id} · ${priority}`,
+  facts: {
+    status: 'Status',
+    priority: 'Priority',
+    id: 'Ticket ID',
+    openedBy: 'Opened by',
+    opened: 'Opened',
+    updated: 'Last updated',
+  },
+  note: (priority: string, help: string) =>
+    `${priority} is for ${help.charAt(0).toLowerCase()}${help.slice(1)}`,
+};
 
 export type TicketPriority = 'normal' | 'high' | 'urgent';
 

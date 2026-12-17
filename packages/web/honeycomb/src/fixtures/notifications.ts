@@ -10,6 +10,7 @@ import type {
 } from '../components/blocks/notifications/deliveries-block';
 import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group';
 import type { TimeSeriesProps } from '../components/data/time-series/time-series';
+import { plural } from './labels';
 import { settingsOrganization as org } from './settings';
 
 export type ChannelType = 'webhook' | 'slack' | 'discord' | 'teams';
@@ -549,6 +550,94 @@ export const emailStatItems = {
   none: emailStats('0', 'none refused', '0', undefined, '9 days ago', 'Never'),
   unavailable: emailStats('-', blank, '-', undefined, '-', '-'),
 };
+
+/** What the channel and email pages say around a channel's own names and numbers. */
+export const channelWords = {
+  blank,
+  more: (count: number) => `${count} more`,
+  status: {
+    failing: { tone: 'danger', label: 'Failing' },
+    healthy: { tone: 'success', label: 'Healthy' },
+    paused: { tone: 'neutral', label: 'Paused' },
+    off: { tone: 'neutral', label: 'Off' },
+    none: { tone: 'neutral', label: 'No recent calls' },
+  },
+  failingFor: (hours: number) => `Failing for ${hours} hr`,
+  head: (channels: number, failing: number) => {
+    const all = plural(channels, 'channel');
+    return failing === 0
+      ? channels === 1
+        ? 'The one channel is healthy.'
+        : `None of ${all} is failing.`
+      : failing === 1
+        ? `One of ${all} is failing.`
+        : `${failing} of ${all} are failing.`;
+  },
+  page: {
+    overline: (type: string) => `Channel · ${type}`,
+    lastResponse: (answer: string) => ` The last response was ${answer}.`,
+    failing: (name: string, hours: number, lastResponse: string) => ({
+      title: `${name} has been failing for ${plural(hours, 'hour')}.`,
+      lede: `Hive turns a channel off once it has been failing for 48 hours.${lastResponse}`,
+    }),
+    healthy: (name: string, calls: number, failed: number) => ({
+      title: `${name} is healthy.`,
+      lede:
+        failed === 0
+          ? `${plural(calls, 'call')} in the last 72 hours, all delivered.`
+          : `${plural(calls, 'call')} in the last 72 hours, ${failed} failed.`,
+    }),
+    paused: (name: string, by: string | undefined, day: string) => ({
+      title: `${name} is paused.`,
+      lede: `${by ?? 'A member'} paused it on ${day}. Nothing is sent until it’s turned back on.`,
+    }),
+    off: (name: string, lastResponse: string) => ({
+      title: `Hive turned ${name} off.`,
+      lede: `It had been failing for 48 hours. Nothing is sent until it’s turned back on.${lastResponse}`,
+    }),
+    none: (name: string) => ({
+      title: `${name} has no recent calls.`,
+      lede: channelPages.none.lede,
+    }),
+  },
+  stats: {
+    calls: 'Calls',
+    period: 'in 72 hours',
+    failed: 'Failed',
+    lastSuccess: 'Last success',
+    lastFailure: 'Last failure',
+    emails: 'Emails sent',
+  },
+  facts: {
+    status: 'Status',
+    type: 'Type',
+    slack: 'Slack channel',
+    endpoint: 'Endpoint',
+    id: 'ID',
+    projects: 'Projects',
+  },
+  sending: {
+    on: pauseHelp,
+    off: channelPages.paused.sendingDescription,
+    offSince: (day: string, time: string) => `Off since ${day} ${time}. Turn on to send again.`,
+  },
+  series: { delivered: 'Delivered', failed: 'Failed', emails: 'Emails sent' },
+  uses: (alerts: number, notifications: number) =>
+    `${plural(alerts, 'alert')} and ${plural(notifications, 'schema notification')}`,
+  events: {
+    METRIC_ALERT: 'Metric alert',
+    SCHEMA_CHANGE: 'Schema change',
+    CHANNEL_CONFIRMATION: 'Channel confirmation',
+    ORGANIZATION_INVITATION: 'Invitation',
+    ORGANIZATION_OWNERSHIP_TRANSFER: 'Ownership transfer',
+    AUDIT_LOG_EXPORT: 'Audit log export',
+    USAGE_RATE_LIMIT_WARNING: 'Usage limit warning',
+    USAGE_RATE_LIMIT_EXCEEDED: 'Usage limit reached',
+  } as Record<string, string>,
+  attemptOf: (attempt: number, most: number) => `${attempt} of ${most}`,
+  emailCaptions: { none: 'none refused', some: 'accepted or refused' },
+  emailFacts: { subject: 'Subject', event: 'Event', requestId: 'Request ID', jobId: 'Job ID' },
+} as const;
 
 const email = (
   id: string,

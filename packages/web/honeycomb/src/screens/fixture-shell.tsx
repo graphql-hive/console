@@ -88,7 +88,13 @@ type FixtureShellProps = {
   project?: string;
   target?: string;
   /** Asked to go to a place, and to a page in it when the move names one. */
-  onOpenPlace?: (to: { project?: string; target?: string; location?: Location }) => void;
+  onOpenPlace?: (to: {
+    project?: string;
+    target?: string;
+    location?: Location;
+    /** The one thing on the page to open, by its id. */
+    entity?: string;
+  }) => void;
   /** Marks unseen activity on the bell. */
   unseen?: boolean;
   /**
@@ -262,10 +268,10 @@ function FixtureFrame({
     ? { project: heldProject, target: heldTarget, graph: ownPlace.graph }
     : ownPlace;
   // Held outside, a move is asked for; the graph is the shell's own either way.
-  const setPlace = (next: Partial<NavigatorPlace>, location?: Location) => {
+  const setPlace = (next: Partial<NavigatorPlace>, location?: Location, entity?: string) => {
     setOwnPlace(next);
     if (location || next.project !== heldProject || next.target !== heldTarget) {
-      onOpenPlace?.({ project: next.project, target: next.target, location });
+      onOpenPlace?.({ project: next.project, target: next.target, location, entity });
     }
   };
   const [started, setStarted] = useState(scope);
@@ -322,8 +328,8 @@ function FixtureFrame({
   const listed = everything(organization, projects);
   const pins = useShellPins(organization, places, listed);
   const page = pageId({ project: place.project, target: place.target, location });
-  const goTo = (to: PinnedPage) => {
-    setPlace({ project: to.project, target: to.target }, to.location);
+  const goTo = (to: PinnedPage & { entity?: string }) => {
+    setPlace({ project: to.project, target: to.target }, to.location, to.entity);
     if (!onOpenPlace) {
       openLocation(scopeOf(to), to.location);
     }

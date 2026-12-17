@@ -13,6 +13,13 @@ const approved: Check = { tone: 'success', label: 'Approved' };
 const quiet: Check = { tone: 'neutral', label: 'None in 30 days' };
 const never: Check = { tone: 'neutral', label: 'None yet' };
 
+/** What a target's latest check came to, and who published it when. */
+export const projectOverviewWords = {
+  checks: { passed, failed, approved, quiet, never },
+  published: (when: string, author: string | undefined) =>
+    [when, author].filter(Boolean).join(' · '),
+};
+
 const project = 'storefront-api';
 
 const row = (

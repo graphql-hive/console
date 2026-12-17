@@ -50,6 +50,8 @@ export type ActivityNode = {
   project?: ProjectNode;
   target?: TargetNode;
   subject?: string;
+  /** The id of what it is about, where that has a page of its own. */
+  entityId?: string;
   count: number;
   needsAttention: boolean;
 };
@@ -99,6 +101,7 @@ function schemaActivity(world: World, target: TargetNode, now: Date): ActivityNo
     by: readonly string[],
     rest: Partial<Pick<ActivityNode, 'subject' | 'count' | 'needsAttention'>> = {},
   ): ActivityNode => ({
+    entityId: key,
     id: idOf('activity', target.id, type, key),
     organization,
     type,
@@ -207,6 +210,7 @@ function alertActivity(target: TargetNode, now: Date): ActivityNode[] {
         project: target.project,
         target,
         subject: rule.data.name,
+        entityId: rule.id,
         count: 1,
         needsAttention: type === 'ALERT_FIRING' && incident.resolvedAt === undefined,
       });
@@ -295,6 +299,8 @@ export type AttentionNode = {
   project?: ProjectNode;
   target?: TargetNode;
   subject?: string;
+  /** The id of what it is about, where that has a page of its own. */
+  entityId?: string;
   count: number;
 };
 
@@ -330,6 +336,7 @@ export function attentionOf(
       project: entry.project,
       target: entry.target,
       subject: entry.subject,
+      entityId: entry.entityId,
       count: entry.count,
     }));
   const add = (item: Omit<AttentionNode, 'id' | 'count'> & { key: string; count?: number }) =>
@@ -347,6 +354,7 @@ export function attentionOf(
             at: new Date(ago(now, channel.data.failing.since)).getTime(),
             project,
             subject: channel.data.name,
+            entityId: channel.id,
           });
         }
       }
@@ -378,6 +386,7 @@ export function attentionOf(
           at,
           project: token.project,
           subject: token.data.title,
+          entityId: token.id,
         });
       }
     }

@@ -32,6 +32,7 @@ import {
 import { proposalIdFor, toLiveProposal } from '../../../../fixtures/queries/proposal-scene';
 import {
   CreateSchemaProposalDocument,
+  ProposeSchemaDocument,
   SchemaProposalDocument,
   SchemaProposalsDocument,
 } from '../../../../fixtures/queries/proposals';
@@ -185,7 +186,12 @@ function Editing({
     ...(adding ? { 'new-0': newSubgraphDraft.sdl } : {}),
   }));
   const [added, setAdded] = useState<Added[]>(
-    adding ? [{ id: 'new-0', name: newSubgraphDraft.name, url: newSubgraphDraft.url }] : [],
+    adding
+      ? [{ id: 'new-0', name: newSubgraphDraft.name, url: newSubgraphDraft.url }]
+      : // A subgraph the proposal brings in is not in what the target serves.
+        startsEdited
+          .filter(name => live && !names.includes(name))
+          .map(name => ({ id: name, name, url: '' })),
   );
   const [picked, setPicked] = useState(adding ? 'new-0' : (startsEdited[0] ?? names[0]!));
   const [view, setView] = useState<SchemaEditorView>(givenView);
@@ -233,32 +239,72 @@ function Editing({
     if (off || nameTaken) {
       return;
     }
-    if (live && mode === 'new' && state !== 'couldn’t save') {
-      const had = new Set((listed?.schemaProposals?.edges ?? []).map(edge => edge.node.id));
-      // The API takes a proposal's schemas as checks, which nectar doesn't run: the draft is made
-      // with its title and description.
-      const refused = send(CreateSchemaProposalDocument, {
-        input: {
-          target: reference,
-          title: title.trim(),
-          description: description.trim(),
-          isDraft: true,
-          author: me,
-        },
-      });
-      if (refused) {
-        toasts.add({ tone: 'danger', title: refused });
-        return;
+    if (live && state !== 'couldn’t save') {
+      let proposalId = editing?.proposalId;
+      if (mode === 'new') {
+        const had = new Set((listed?.schemaProposals?.edges ?? []).map(edge => edge.node.id));
+        const refused = send(CreateSchemaProposalDocument, {
+          input: {
+            target: reference,
+            title: title.trim(),
+            description: description.trim(),
+            isDraft: true,
+            author: me,
+          },
+        });
+        if (refused) {
+          toasts.add({ tone: 'danger', title: refused });
+          return;
+        }
+        proposalId = (
+          nectar.query(SchemaProposalsDocument, listVariables).data?.schemaProposals?.edges ?? []
+        ).find(edge => !had.has(edge.node.id))?.node.id;
       }
-      const made = (
-        nectar.query(SchemaProposalsDocument, listVariables).data?.schemaProposals?.edges ?? []
-      ).find(edge => !had.has(edge.node.id))?.node.id;
+      // The API takes a proposal's schemas as checks, one for each subgraph that isn't as the
+      // proposal last had it. An edit's title and description have no mutation to go in.
+      const proposed = (name: string) => editing?.sdl[name]?.after ?? beforeOf(name);
+      const schemas = [
+        ...names
+          .filter(name => drafts[name] !== undefined && drafts[name] !== proposed(name))
+          .map(name => ({ service: monolith ? '' : name, sdl: drafts[name]!, url: undefined })),
+        ...added
+          .filter(entry => drafts[entry.id] !== editing?.sdl[entry.id]?.after)
+          .map(entry => ({
+            service: entry.name.trim(),
+            sdl: drafts[entry.id] ?? '',
+            url: entry.url.trim() || undefined,
+          })),
+      ];
+      for (const schema of proposalId ? schemas : []) {
+        const answer = nectar.mutate(ProposeSchemaDocument, {
+          input: {
+            target: reference,
+            schemaProposalId: proposalId,
+            meta: { author: me, commit: '' },
+            ...schema,
+          },
+        });
+        const check = answer.data?.schemaCheck;
+        // A check that ran and failed is the proposal's to show. One that never ran is refused.
+        const refused =
+          answer.errors?.[0]?.message ??
+          (check?.__typename === 'SchemaCheckError' && !check.schemaCheck
+            ? (check.errors.edges[0]?.node.message ?? text.failedSave)
+            : undefined);
+        if (refused) {
+          toasts.add({ tone: 'danger', title: refused });
+          if (mode === 'new') {
+            onSaved?.(proposalId);
+          }
+          return;
+        }
+      }
       toasts.add({ tone: 'success', title: text.done[mode] });
-      onSaved?.(made);
+      onSaved?.(proposalId);
       return;
     }
     setBusy(true);
-    // An edit has no mutation to send: the save ends after a moment.
+    // Figma's frame has nothing to send to: the save ends after a moment.
     window.setTimeout(() => {
       setBusy(false);
       if (state === 'couldn’t save') {
@@ -470,8 +516,8 @@ export function TargetEditProposal(props: Props): ReactElement {
  * Figma's Screen / New proposal and Screen / Edit proposal, on Page / Wide: one editor for both,
  * on the schema nectar's target serves, with the proposal's details and its subgraph list beside
  * it. Edit and Changes switch between Apiary's editor and the diff of what has been written so
- * far. Create draft sends the title and description, saving an edit ends after a moment without
- * sending anything, and Discard starts the page over.
+ * far. Create draft makes the proposal and sends each changed subgraph as a check of it, saving an
+ * edit sends the subgraphs that changed since as new checks, and Discard starts the page over.
  */
 export const EditProposalScreen = createPreview({
   layout: 'fullscreen',

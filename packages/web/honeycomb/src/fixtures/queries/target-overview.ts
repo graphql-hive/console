@@ -4,6 +4,8 @@ import type { StatGroupEntry } from '../../components/blocks/stat-group/stat-gro
 import type { VersionEntry } from '../../components/blocks/version-list/version-list';
 import { addressOf } from '../address';
 import { formatCompact } from '../charts';
+import { movedWords, timeWords } from '../labels';
+import { targetOverviewWords as words } from '../target-overview';
 import { dayLabel, timeOf } from './format';
 
 /** One target's latest versions, a week of usage and what nobody queried in a month. */
@@ -139,28 +141,18 @@ export const TargetPreviousWeekDocument = graphql(`
   }
 `);
 
-export type TargetOverviewData = NonNullable<TargetOverviewQuery['target']>;
+type TargetOverviewData = NonNullable<TargetOverviewQuery['target']>;
 type Version = TargetOverviewData['schemaVersions']['edges'][number]['node'];
 
-const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
 const hashOf = (version: { id: string; meta?: { commit?: string | null } | null }) =>
   (version.meta?.commit ?? version.id).slice(0, 7);
-const when = (date: string, now: Date) =>
-  dayLabel(date, now) === 'Today'
-    ? `Today ${timeOf(date)}`
-    : `${dayLabel(date, now)} ${timeOf(date)}`;
-
-const verdicts = {
-  BREAKING: { tone: 'danger', label: 'Breaking' },
-  DANGEROUS: { tone: 'warning', label: 'Dangerous' },
-  SAFE: { tone: 'success', label: 'Safe' },
-} as const;
+const when = (date: string, now: Date) => words.when(dayLabel(date, now), timeOf(date));
 
 function verdictOf(version: Version): VersionEntry['status'] {
   const levels = (version.schemaChanges?.edges ?? []).map(edge => edge.node.severityLevel);
   return levels.length === 0
     ? undefined
-    : verdicts[
+    : words.verdicts[
         levels.includes('BREAKING')
           ? 'BREAKING'
           : levels.includes('DANGEROUS')
@@ -172,13 +164,13 @@ function verdictOf(version: Version): VersionEntry['status'] {
 function summaryOf(version: Version): string {
   const changes = (version.schemaChanges?.edges ?? []).map(edge => edge.node.message);
   if (version.log.__typename === 'DeletedSchemaLog') {
-    return `Removed the ${version.log.deletedService} subgraph`;
+    return words.removed(version.log.deletedService);
   }
   return changes.length === 0
-    ? 'No schema changes'
+    ? words.noChanges
     : changes.length === 1
       ? changes[0]!
-      : `${changes[0]}, and ${plural(changes.length - 1, 'more change')}`;
+      : words.andMore(changes[0], changes.length - 1);
 }
 
 /** The latest versions as the Schema history block lists them, newest first. */
@@ -194,13 +186,13 @@ export const toVersionRows = (
       summary: summaryOf(version),
       meta: [
         when(version.date, now),
-        service ? `${service} subgraph` : undefined,
+        service ? words.subgraph(service) : undefined,
         version.meta?.author?.split(' ')[0],
       ]
         .filter(Boolean)
         .join(' · '),
       status: verdictOf(version),
-      live: index === 0 ? 'Live' : undefined,
+      live: index === 0 ? words.live : undefined,
       href: addressOf({
         organization,
         project: target?.project.slug,
@@ -240,39 +232,39 @@ export function toTargetWeek(
   const requests = week.requestsOverTime.map(point => point.value);
   return [
     {
-      label: 'Requests',
+      label: words.week.requests,
       value: formatCompact(week.totalRequests),
       change:
-        moved === undefined ? undefined : `${moved < 0 ? '↓' : '↑'} ${percent(Math.abs(moved), 1)}`,
+        moved === undefined ? undefined : movedWords.by(moved >= 0, percent(Math.abs(moved), 1)),
       tone: moved === undefined ? undefined : moved < 0 ? 'danger' : 'success',
       trend: requests,
     },
     {
-      label: 'Error rate',
+      label: words.week.errorRate,
       value: percent(errorRate(week), 2),
       change:
         points === undefined
           ? undefined
-          : `${points > 0 ? '↑' : '↓'} ${Math.abs(points).toFixed(2)} pts`,
+          : movedWords.by(points > 0, movedWords.points(Math.abs(points).toFixed(2))),
       tone: points === undefined ? undefined : points > 0 ? 'danger' : 'success',
       trend: week.failuresOverTime.map((point, index) =>
         requests[index] ? point.value / requests[index]! : 0,
       ),
     },
     {
-      label: 'p95 latency',
-      value: `${Math.round(week.duration.p95)}ms`,
+      label: words.week.latency,
+      value: words.milliseconds(Math.round(week.duration.p95)),
       change:
         slower === undefined
           ? undefined
-          : `${slower > 0 ? '↑' : '↓'} ${Math.abs(Math.round(slower))}ms`,
+          : movedWords.by(slower > 0, words.milliseconds(Math.abs(Math.round(slower)))),
       tone: slower === undefined ? undefined : slower > 0 ? 'danger' : 'success',
       trend: week.durationOverTime.map(point => point.duration.p95),
     },
     {
-      label: 'Clients',
+      label: words.week.clients,
       value: String(week.clients.edges.length),
-      change: previous ? (fresh > 0 ? `${fresh} new` : 'none new') : undefined,
+      change: previous ? words.newClients(fresh) : undefined,
       trend: requests,
     },
   ];
@@ -284,7 +276,11 @@ export function toTargetWeekWords(target: TargetOverviewData | null | undefined,
   const week = target?.operationsStats;
   return {
     version: latest ? hashOf(latest) : undefined,
-    since: latest ? when(latest.date, now).replace(/^Today /, '') : undefined,
+    since: latest
+      ? dayLabel(latest.date, now) === timeWords.today
+        ? timeOf(latest.date)
+        : when(latest.date, now)
+      : undefined,
     publishes: target?.schemaVersionsCount ?? 0,
     clients: week?.clients.edges.length ?? 0,
     requests: formatCompact(week?.totalRequests ?? 0),

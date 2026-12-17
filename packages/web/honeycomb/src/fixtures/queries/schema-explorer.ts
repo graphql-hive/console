@@ -10,6 +10,7 @@ import { formatCount } from '../operations';
 import {
   schemaKindGroups,
   schemaKindWord,
+  schemaWords,
   type SchemaKind,
   type SchemaProject,
   type SchemaType,
@@ -367,7 +368,7 @@ const nothing: SchemaIndex = {
   sdl: { api: '', services: [], version: '' },
 };
 
-const dash = '–';
+const dash = schemaWords.none;
 const number = (value: number) => value.toLocaleString('en-US');
 
 // Each definition of an SDL as its own text, by the name it defines.
@@ -401,7 +402,7 @@ function definitionsOf(sdl: string): Map<string, string> {
 export function toSchemaIndex(
   data: SchemaExplorerQuery | undefined,
   now: Date,
-  range = 'the last 7 days',
+  range = schemaWords.lastWeek,
 ): SchemaIndex {
   const target = data?.target;
   const version = target?.latestValidSchemaVersion;
@@ -448,8 +449,8 @@ export function toSchemaIndex(
     const share = Math.round((type.usage.total / everyRequest) * 100);
     const title =
       type.usage.total === 0
-        ? `Nothing asked for ${type.name} in ${range}.`
-        : `${type.name} is in ${share < 1 ? 'under 1' : share}% of requests in ${range}.`;
+        ? schemaWords.noRequests(type.name, range)
+        : schemaWords.inRequests(type.name, share, range);
     pages[type.name] = {
       name: type.name,
       kind,
@@ -463,7 +464,7 @@ export function toSchemaIndex(
       description: type.description ?? undefined,
       title,
       titleRuleOff: title,
-      titleNoUsage: `Usage of ${type.name} will show here once this target reports traffic.`,
+      titleNoUsage: schemaWords.noUsage(type.name),
       rows: kind === 'union' ? 'members' : kind === 'enum' ? 'values' : 'fields',
       resolves,
       requests: type.usage.total,
@@ -491,7 +492,7 @@ export function toSchemaIndex(
         deprecated.push({
           ...row,
           total: field.requests,
-          requests: called ? formatCount(field.requests) : 'unused',
+          requests: called ? formatCount(field.requests) : schemaWords.unused,
           clients: called ? String(field.clients) : dash,
           topOperation: parts[index]?.usage.topOperations?.[0]?.name ?? dash,
         });
@@ -535,35 +536,43 @@ export function toSchemaIndex(
     counts,
     numbers: [
       {
-        label: 'Types',
+        label: schemaWords.numbers.types,
         value: number(types.length),
         change:
           subgraphs > 0
-            ? `across ${subgraphs} ${subgraphs === 1 ? 'subgraph' : 'subgraphs'}`
-            : 'in the API schema',
+            ? schemaWords.numbers.acrossSubgraphs(subgraphs)
+            : schemaWords.numbers.inApiSchema,
       },
       {
-        label: 'Fields',
+        label: schemaWords.numbers.fields,
         value: number(fieldCount),
-        change: `${number(fieldCount - unused.length)} queried`,
+        change: schemaWords.numbers.queried(number(fieldCount - unused.length)),
       },
-      { label: 'Unused fields', value: number(unused.length), change: `not queried in ${range}` },
       {
-        label: 'Deprecated fields',
+        label: schemaWords.numbers.unused,
+        value: number(unused.length),
+        change: schemaWords.numbers.notQueried(range),
+      },
+      {
+        label: schemaWords.numbers.deprecated,
         value: number(deprecated.length),
         change:
           deprecated.length === 0
-            ? 'none in the schema'
+            ? schemaWords.numbers.noneDeprecated
             : stillCalled === 0
-              ? 'none gets traffic'
-              : `${stillCalled} still ${stillCalled === 1 ? 'gets' : 'get'} traffic`,
+              ? schemaWords.numbers.noneCalled
+              : schemaWords.numbers.stillCalled(stillCalled),
       },
     ],
     sdl: {
       api: version.sdl ?? '',
       supergraph: version.supergraph ?? undefined,
       services,
-      version: `version ${version.id.slice(0, 7)}, published ${dayLabel(version.date, now).toLowerCase()} ${timeOf(version.date)}`,
+      version: schemaWords.version(
+        version.id.slice(0, 7),
+        dayLabel(version.date, now),
+        timeOf(version.date),
+      ),
     },
   };
 }

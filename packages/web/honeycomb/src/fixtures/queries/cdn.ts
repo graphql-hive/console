@@ -38,7 +38,7 @@ const projects: Record<string, SchemaProject> = {
   SINGLE: 'monolith',
 };
 
-export type CdnPlace = {
+type CdnPlace = {
   /** Nectar has no such target. */
   absent: boolean;
   project: SchemaProject;

@@ -1,4 +1,6 @@
-const units: Array<[Intl.RelativeTimeFormatUnit, number]> = [
+import { timeWords } from '../labels';
+
+const units: Array<[Parameters<typeof timeWords.ago>[1], number]> = [
   ['year', 365 * 24 * 3_600_000],
   ['month', 30 * 24 * 3_600_000],
   ['day', 24 * 3_600_000],
@@ -11,7 +13,7 @@ export function timeAgo(date: string, now: Date): string {
   const passed = now.getTime() - new Date(date).getTime();
   const [unit, length] = units.find(([, size]) => passed >= size) ?? ['minute', 60_000];
   const count = Math.max(1, Math.floor(passed / length));
-  return `${count} ${unit}${count === 1 ? '' : 's'} ago`;
+  return timeWords.ago(count, unit);
 }
 
 /** The seven days up to a moment, as the API takes a period. */
@@ -48,12 +50,14 @@ export const longDateOf = (moment: string) => longDate.format(new Date(moment));
 /** "Today", "Yesterday" or the date: the day a moment was on, seen from now. */
 export function dayLabel(moment: string, now: Date): string {
   const days = dayOf(now.getTime()) - dayOf(new Date(moment).getTime());
-  return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : dateOf(moment);
+  return days <= 0 ? timeWords.today : days === 1 ? timeWords.yesterday : dateOf(moment);
 }
 
 /** The time for a moment today, the date and time for one before. */
 export const momentOf = (moment: string, now: Date) =>
-  dayLabel(moment, now) === 'Today' ? timeOf(moment) : `${dateOf(moment)}, ${timeOf(moment)}`;
+  dayLabel(moment, now) === timeWords.today
+    ? timeOf(moment)
+    : `${dateOf(moment)}, ${timeOf(moment)}`;
 
 /** The seven days before the last seven, to compare a week with. */
 export const weekBefore = (now: Date) => ({

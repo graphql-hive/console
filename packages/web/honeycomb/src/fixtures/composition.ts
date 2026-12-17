@@ -1,7 +1,16 @@
 import type { CompositionTargetsLabels } from '../components/blocks/composition/composition-targets';
 import type { LocalCompositionRow } from '../components/blocks/composition/local-composition';
 import type { CompositionError } from '../components/data/composition-errors/composition-errors';
-import { dataBlockLabels } from './labels';
+import { dataBlockLabels, plural } from './labels';
+
+/** Where a target stands on a composition version, as the Targets block says it. */
+export const compositionStatusWords = {
+  noSchema: 'No schema yet',
+  ready: 'Ready',
+  notTried: 'Not tried',
+  fails: (errors: number) => `Fails, ${plural(errors, 'error')}`,
+  contractsFail: (count: number) => `${plural(count, 'contract')} fail${count === 1 ? 's' : ''}`,
+};
 
 const v1 = 'Composition 1';
 const v2 = 'Composition 2';

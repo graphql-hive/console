@@ -24,6 +24,7 @@ import {
   type InsightsOperation,
 } from '../insights';
 import { insightsPageWords } from '../insights-pages';
+import { movedWords, planNames } from '../labels';
 import type { FieldOperation } from '../tables';
 import { periodLabel } from './dashboard';
 import { timeOf } from './format';
@@ -294,7 +295,6 @@ const share = (percentage: number) =>
   `${percentage > 0 && percentage < 2 ? percentage.toFixed(1) : Math.round(percentage)}%`;
 const failureRate = (totals: { totalRequests: number; totalFailures: number }) =>
   totals.totalRequests > 0 ? totals.totalFailures / totals.totalRequests : 0;
-const arrow = (moved: number) => (moved < 0 ? '↓' : '↑');
 const perMinute = (requests: number, period: Period) => {
   const rate = requests / (length(period) / minute);
   return rate >= 100 ? String(Math.round(rate)) : rate.toFixed(1);
@@ -304,7 +304,7 @@ const moved = (now: number, before: number | undefined) =>
   before === undefined || before === 0
     ? undefined
     : {
-        change: `${arrow(now / before - 1)} ${percent(Math.abs(now / before - 1), 1)}`,
+        change: movedWords.by(now / before - 1 >= 0, percent(Math.abs(now / before - 1), 1)),
         tone: now < before ? ('danger' as const) : ('success' as const),
       };
 
@@ -312,7 +312,7 @@ const slower = (now: number, before: number | undefined) =>
   before === undefined
     ? undefined
     : {
-        change: `${arrow(now - before)} ${formatLatency(Math.abs(now - before))}`,
+        change: movedWords.by(now - before >= 0, formatLatency(Math.abs(now - before))),
         tone: now > before ? ('danger' as const) : ('success' as const),
       };
 
@@ -343,7 +343,9 @@ export function toTrafficStats(
       ...trafficStats[3],
       value: percent(1 - failureRate(now), 2),
       change:
-        points === undefined ? undefined : `${arrow(points)} ${Math.abs(points).toFixed(2)} pts`,
+        points === undefined
+          ? undefined
+          : movedWords.by(points >= 0, movedWords.points(Math.abs(points).toFixed(2))),
       tone: points === undefined ? undefined : points < 0 ? 'danger' : 'success',
     },
   ];
@@ -371,7 +373,9 @@ export function toLatencyStats(now: Stats | undefined, before: Totals | undefine
       ...latencyStats[3],
       value: percent(failureRate(now), 2),
       change:
-        points === undefined ? undefined : `${arrow(points)} ${Math.abs(points).toFixed(2)} pts`,
+        points === undefined
+          ? undefined
+          : movedWords.by(points >= 0, movedWords.points(Math.abs(points).toFixed(2))),
       tone: points === undefined ? undefined : points > 0 ? 'danger' : 'success',
       caption: insightsWords.failed(formatCompact(now.totalFailures)),
     } satisfies StatGroupEntry,
@@ -481,9 +485,13 @@ const ceiling = (max: number): { yMax: number; step: number } => {
 };
 
 const spanWords = (ms: number) => {
-  const [size, name] = ms >= day ? [day, 'day'] : ms >= hour ? [hour, 'hour'] : [minute, 'minute'];
-  const count = Math.max(1, Math.round(ms / size));
-  return `${count} ${name}${count === 1 ? '' : 's'}`;
+  const [size, name] =
+    ms >= day
+      ? ([day, 'day'] as const)
+      : ms >= hour
+        ? ([hour, 'hour'] as const)
+        : ([minute, 'minute'] as const);
+  return insightsWords.chart.span(Math.max(1, Math.round(ms / size)), name);
 };
 
 const stepOf = (points: readonly { date: string }[], period: Period) =>
@@ -500,7 +508,7 @@ export const emptyChart: TimeSeriesSeriesProps = {
   formatValue: formatCompact,
 };
 
-export type RequestsOptions = { unit: 'requests' | 'minute'; view: 'line' | 'bars' };
+type RequestsOptions = { unit: 'requests' | 'minute'; view: 'line' | 'bars' };
 
 /** Requests over time: the period's requests and failed requests, as a line or as bars. */
 export function toRequestsChart(
@@ -527,8 +535,8 @@ export function toRequestsChart(
     label: words.requests(periodLabel(period)),
     kind: bars ? 'bars' : 'area',
     series: [
-      { label: 'Requests', color: 'accent', values: requests },
-      { label: 'Failed', color: 'danger', area: false, values: failed },
+      { label: words.series.requests, color: 'accent', values: requests },
+      { label: words.series.failed, color: 'danger', area: false, values: failed },
     ],
     yMax,
     yTicks: valueTicks(yMax, tick, formatCompact),
@@ -555,7 +563,7 @@ export function toRequestsChart(
 }
 
 const bandWords = (from: number, to: number | null | undefined) =>
-  to == null ? `${formatLatency(from)} or more` : `${formatLatency(from)} to ${formatLatency(to)}`;
+  insightsWords.chart.band(formatLatency(from), to == null ? undefined : formatLatency(to));
 
 const axisLatency = (ms: number) =>
   ms < 1000 ? `${Math.round(ms)}ms` : `${Number((ms / 1000).toFixed(ms < 10_000 ? 1 : 0))}s`;
@@ -591,7 +599,7 @@ const heatRows = (heat: Stats['durationHeatmap']) => {
   };
 };
 
-export type LatencyOptions = {
+type LatencyOptions = {
   view: 'line' | 'histogram' | 'heatmap';
   /** Off is a target that sends no traces: the heatmap's cells open nothing. */
   traces: boolean;
@@ -671,7 +679,9 @@ export function toLatencyChart(
     return {
       label: words.histogram(label),
       kind: 'histogram',
-      series: [{ label: 'Requests', color: 'accent', values: bands.map(band => band.count) }],
+      series: [
+        { label: words.series.requests, color: 'accent', values: bands.map(band => band.count) },
+      ],
       yMax,
       yTicks: valueTicks(yMax, step, formatCompact),
       xTicks: bands.flatMap((band, index) =>
@@ -758,8 +768,6 @@ export function toBarOptions(target: Bar | null | undefined) {
   };
 }
 
-const plans = { HOBBY: 'Hobby', PRO: 'Pro', ENTERPRISE: 'Enterprise' };
-
 /** How far back the date menu goes: the days the organization's plan keeps, and the note saying so. */
 export function toRetention(data: InsightsBarQuery | undefined, now: Date) {
   const organization = data?.organizationBySlug;
@@ -767,7 +775,7 @@ export function toRetention(data: InsightsBarQuery | undefined, now: Date) {
     return undefined;
   }
   const days = organization.usageRetentionInDays;
-  return { days, now, note: insightsWords.retention(plans[organization.plan], days) };
+  return { days, now, note: insightsWords.retention(planNames[organization.plan], days) };
 }
 
 /** One client's four numbers, from the traffic narrowed to it. */

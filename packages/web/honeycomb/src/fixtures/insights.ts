@@ -1,4 +1,5 @@
 import { chartStart, requestsHourly } from './charts';
+import { plural } from './labels';
 
 // A small seeded generator, so every load draws the same numbers.
 const seeded = (seed: number) => () => {
@@ -368,5 +369,9 @@ export const insightsWords = {
       'Requests per latency range. Ranges widen to the right so the tail stays readable.',
     heatmapNote: 'Stronger cells hold more requests. Each row is a latency range.',
     noTraces: 'This target doesn’t send traces, so a cell can’t be opened.',
+    series: { requests: 'Requests', failed: 'Failed' },
+    span: (count: number, unit: 'day' | 'hour' | 'minute') => plural(count, unit),
+    band: (from: string, to: string | undefined) =>
+      to === undefined ? `${from} or more` : `${from} to ${to}`,
   },
 };

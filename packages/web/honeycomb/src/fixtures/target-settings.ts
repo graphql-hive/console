@@ -11,6 +11,9 @@ export const registryTokens: RegistryToken[] = [
   },
 ];
 
+/** What a registry token's row says where the API has nothing to say. */
+export const registryTokenWords = { noAccess: '-', notUsed: 'Not used yet' };
+
 /** The wording of the Target settings page and its dialogs, for a target. */
 export const targetSettingsFor = (target: string) => ({
   target,

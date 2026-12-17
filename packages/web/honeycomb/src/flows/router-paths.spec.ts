@@ -43,6 +43,16 @@ test('an entity opens its own page', () => {
   expect(to(`${place}?section=Metric+Alerts&page=Rules&id=rule-2`)).toBe(
     '/projects/inventory/targets/production/alerts/rule-2',
   );
+  // What the activity feed names: a version, a proposal, and the rule behind an alert.
+  expect(to(`${place}?section=Schema&page=History&id=version-3`)).toBe(
+    '/projects/inventory/targets/production/history/version-3',
+  );
+  expect(to(`${place}?section=Schema&page=Proposals&id=proposal-7`)).toBe(
+    '/projects/inventory/targets/production/proposals/proposal-7',
+  );
+  expect(to(`${place}?section=Metric+Alerts&page=History&id=rule-2`)).toBe(
+    '/projects/inventory/targets/production/alerts/rule-2',
+  );
   expect(to(`${place}?section=Traces&id=abc`)).toBe(
     '/projects/inventory/targets/production/traces/abc',
   );

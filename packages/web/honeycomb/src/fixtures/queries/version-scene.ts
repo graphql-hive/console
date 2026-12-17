@@ -104,6 +104,14 @@ export function toLiveVersion(
           published.includes(name) ||
           (previous !== null && now_[name] !== before[name]),
       );
+  // What each changed subgraph's own change does to the API.
+  const counts: Record<string, number> = Object.fromEntries(
+    (version.subgraphDiffs ?? []).flatMap(diff =>
+      diff.__typename === 'SubgraphDiffChanged'
+        ? [[diff.subgraphVersion.serviceName, diff.changes?.edges.length ?? 0]]
+        : [],
+    ),
+  );
   const subgraphs: VersionSubgraphRow[] = touched.map(name => {
     const gone = removed.includes(name) || now_[name] === undefined;
     const added = !gone && previous !== null && before[name] === undefined;
@@ -126,8 +134,8 @@ export function toLiveVersion(
           ? words.subgraph.isNew
           : same
             ? words.subgraph.same
-            : touched.length === 1 && changes.length > 0
-              ? words.subgraph.changes(changes.length)
+            : (counts[name] ?? 0) > 0
+              ? words.subgraph.changes(counts[name]!)
               : words.subgraph.changed,
     };
   });

@@ -293,6 +293,21 @@ export const SchemaVersionDocument = graphql(`
             schemaVersionId
           }
         }
+        subgraphDiffs {
+          __typename
+          ... on SubgraphDiffChanged {
+            subgraphVersion {
+              serviceName
+            }
+            changes {
+              edges {
+                node {
+                  severityLevel
+                }
+              }
+            }
+          }
+        }
         previousDiffableSchemaVersion {
           id
           sdl

@@ -5,7 +5,7 @@ import { projectBy, targetBy } from '../answer/find';
 import { reservedSlugs, slugProblem } from '../answer/slug';
 import { forgetVersions } from '../world/composition';
 import { record } from '../world/events';
-import { approve, historyOf } from '../world/history';
+import { approve, checkBy, historyOf } from '../world/history';
 import { idOf } from '../world/ids';
 import type { Permission } from '../world/roles';
 import {
@@ -428,8 +428,7 @@ export const settingsResolvers: Resolvers = {
     },
     approveFailedSchemaCheck: (_, { input }, { world }) => {
       const target = targetBy(world, { bySelector: input });
-      const schemaCheck =
-        target && historyOf(target).checks.find(one => one.id === input.schemaCheckId);
+      const schemaCheck = target && checkBy(target, input.schemaCheckId);
       if (!target || !schemaCheck) {
         return refused("Schema check doesn't exist.");
       }

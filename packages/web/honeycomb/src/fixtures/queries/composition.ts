@@ -1,6 +1,7 @@
 import { graphql } from '../__generated__';
 import type { ProjectCompositionQuery } from '../__generated__/graphql';
-import type { CompositionTargetSeed } from '../composition';
+import { compositionStatusWords as words, type CompositionTargetSeed } from '../composition';
+import { timeWords } from '../labels';
 import { dayLabel, timeOf } from './format';
 
 /** How a project composes: its method, the versions on offer, and where each target stands. */
@@ -103,10 +104,8 @@ export type ProjectComposition = NonNullable<
   NonNullable<ProjectCompositionQuery['organizationBySlug']>['projectBySlug']
 >;
 
-const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
-
 /** A target as the Targets block lists it, with what the screen needs to act on it. */
-export type LiveCompositionTarget = CompositionTargetSeed & {
+type LiveCompositionTarget = CompositionTargetSeed & {
   /** The version it is set to, when it doesn't follow the project. */
   pinnedId?: string;
   mayChange: boolean;
@@ -133,29 +132,29 @@ export function toCompositionTargets(
       waiting?.contracts.filter(contract => contract.status === 'FAILS').length ?? 0;
     const composed = composition.lastComposedAt;
     const status: CompositionTargetSeed['status'] = !composed
-      ? { tone: 'neutral', label: 'No schema yet' }
+      ? { tone: 'neutral', label: words.noSchema }
       : !waiting
         ? next
-          ? { tone: 'success', label: 'Ready' }
+          ? { tone: 'success', label: words.ready }
           : {
               tone: 'success',
               label:
-                dayLabel(composed, now) === 'Today'
-                  ? `Today ${timeOf(composed)}`
+                dayLabel(composed, now) === timeWords.today
+                  ? timeWords.todayAt(timeOf(composed))
                   : dayLabel(composed, now),
             }
         : waiting.status === 'FAILS'
-          ? { tone: 'danger', label: `Fails, ${plural(waiting.errors.length, 'error')}` }
+          ? { tone: 'danger', label: words.fails(waiting.errors.length) }
           : waiting.status === 'CONTRACT_FAILS'
             ? {
                 tone: 'warning',
-                label: `${plural(failingContracts, 'contract')} fail${failingContracts === 1 ? 's' : ''}`,
+                label: words.contractsFail(failingContracts),
               }
             : waiting.status === 'READY'
-              ? { tone: 'success', label: 'Ready' }
+              ? { tone: 'success', label: words.ready }
               : waiting.status === 'NO_SCHEMA'
-                ? { tone: 'neutral', label: 'No schema yet' }
-                : { tone: 'neutral', label: 'Not tried' };
+                ? { tone: 'neutral', label: words.noSchema }
+                : { tone: 'neutral', label: words.notTried };
     return [
       {
         id: target.slug,
