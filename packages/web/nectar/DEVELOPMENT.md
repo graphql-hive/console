@@ -131,6 +131,10 @@ fails nectar's typecheck. Three specs cover what types cannot:
   `world/traces.ts` samples each hour's counts, so the traces' operations, clients, failures and
   durations follow the usage. A federation trace calls the subgraphs that own the fields its
   operation asks for. A trace ID carries its hour, so one trace is found without sampling the rest.
+- **Members, roles and invitations are an organization's.** A member has a role and may be assigned
+  to some projects and targets; without an assignment the role reaches everything. The permission
+  groups a role is built from are a copy of the API's (`world/permission-groups.ts`), held in step
+  by `parity.spec.ts`.
 - **The explorer reads a version's composed schema**, and counts a field's usage from the operations
   that ask for it, over the same usage Insights reads. An operation also uses the scalars and enums
   its fields return, the unions its types are in, and the whole of every input type and enum it

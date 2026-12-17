@@ -1,5 +1,14 @@
 import { idOf } from './ids';
-import type { Member, Organization, Person, Project, Role, Target, Viewer } from './types';
+import type {
+  Assignment,
+  Member,
+  Organization,
+  Person,
+  Project,
+  Role,
+  Target,
+  Viewer,
+} from './types';
 
 export type OrganizationNode = { id: string; data: Organization };
 export type RoleNode = { id: string; data: Role; organization: OrganizationNode };
@@ -9,6 +18,8 @@ export type MemberNode = {
   organization: OrganizationNode;
   person: Person;
   role: RoleNode;
+  /** The projects the role reaches, as an edit left them. The whole organization when left out. */
+  assigned?: readonly Assignment[];
 };
 export type ProjectNode = { id: string; data: Project; organization: OrganizationNode };
 export type TargetNode = { id: string; data: Target; project: ProjectNode };
@@ -29,6 +40,10 @@ export type World = {
   rolesOf(organization: OrganizationNode): readonly RoleNode[];
   /** Puts a new project first in an organization, as the API lists the newest first. */
   addProject(organization: OrganizationNode, project: Project): ProjectNode;
+  /** Puts a new role last in an organization. */
+  addRole(organization: OrganizationNode, role: Role): RoleNode;
+  removeRole(role: RoleNode): void;
+  removeMember(member: MemberNode): void;
 };
 
 export type WorldInput = {
@@ -131,6 +146,7 @@ export function createWorld(input: WorldInput): World {
           organization,
           person,
           role,
+          assigned: member.assigned,
         };
       }),
     );
@@ -153,9 +169,12 @@ export function createWorld(input: WorldInput): World {
   return {
     viewer,
     person: key => people.get(key),
-    organizations: organizations.filter(organization =>
-      membersOf(organization).some(member => member.person === viewer),
-    ),
+    // Read each time, since the viewer can leave one.
+    get organizations() {
+      return organizations.filter(organization =>
+        membersOf(organization).some(member => member.person === viewer),
+      );
+    },
     organization: reference =>
       'id' in reference
         ? byId.organization.get(reference.id)
@@ -170,6 +189,28 @@ export function createWorld(input: WorldInput): World {
       const project = placeProject(organization, data);
       projects.set(organization, [project, ...(projects.get(organization) ?? [])]);
       return project;
+    },
+    addRole(organization, data) {
+      const list = roles.get(organization) ?? [];
+      const role: RoleNode = {
+        id: idOf('role', organization.data.slug, data.name, String(list.length)),
+        data,
+        organization,
+      };
+      roles.set(organization, [...list, role]);
+      return role;
+    },
+    removeRole(role) {
+      roles.set(
+        role.organization,
+        (roles.get(role.organization) ?? []).filter(one => one !== role),
+      );
+    },
+    removeMember(member) {
+      members.set(
+        member.organization,
+        membersOf(member.organization).filter(one => one !== member),
+      );
     },
   };
 }

@@ -18,12 +18,28 @@ export type Role = {
   permissions: readonly string[];
 };
 
+/** One project a member's role reaches, and which of its targets. Every target when left out. */
+export type Assignment = { project: string; targets?: readonly string[] };
+
 export type Member = {
   /** A `Person.key`. */
   person: string;
   /** A `Role.name` of the same organization. */
   role: string;
   owner?: boolean;
+  /** The projects the role reaches. The whole organization when left out. */
+  assigned?: readonly Assignment[];
+  /** How they sign in. Email and password when left out. */
+  providers?: ReadonlyArray<'GITHUB' | 'GOOGLE' | 'OIDC' | 'USERNAME_PASSWORD'>;
+};
+
+/** An invitation that is still waiting. It runs out a week after it was sent. */
+export type Invitation = {
+  email: string;
+  /** A `Role.name` of the same organization. */
+  role: string;
+  sent: Duration;
+  assigned?: readonly Assignment[];
 };
 
 /** A piece of SDL and what stands in its place: `[from, to]`. The first must be there exactly once. */
@@ -270,6 +286,7 @@ export type Organization = {
   tracing?: boolean;
   roles: readonly Role[];
   members: readonly Member[];
+  invitations?: readonly Invitation[];
   projects: readonly Project[];
 };
 

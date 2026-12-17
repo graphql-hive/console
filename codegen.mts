@@ -156,6 +156,7 @@ const config: CodegenConfig = {
           GraphQLEnumValue: '../world/explorer#PartNode',
           GraphQLUnionTypeMember: '../world/explorer#PartNode',
           SchemaCoordinateUsage: '../world/explorer#UsageNode',
+          OrganizationInvitation: '../world/membership#InvitationNode',
           Trace: '../world/traces#TraceNode',
           TracesFilterOptions: '../world/traces#TraceList',
         },

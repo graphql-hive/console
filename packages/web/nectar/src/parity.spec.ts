@@ -1,5 +1,6 @@
 import { parse } from 'graphql';
 import { createNectar } from './nectar';
+import { levelOf, memberPermissionGroups, permissionLevels } from './world/permission-groups';
 import { permissions } from './world/roles';
 import {
   formatCount,
@@ -25,6 +26,27 @@ test("the permissions a role can hold are the API's", async () => {
   expect([...permissions].sort()).toEqual(
     [...theirs.permissions.assignable, ...theirs.permissions.default].sort(),
   );
+});
+
+test("the permission groups of a member role, and each permission's level, are the API's", async () => {
+  const theirs = await api<{ permissionGroups: unknown }>(
+    'modules/organization/lib/organization-member-permissions.ts',
+  );
+  const authz = await api<{
+    allPermissions: readonly string[];
+    getPermissionGroup(permission: string): string;
+  }>('modules/auth/lib/authz.ts');
+  const level = { organization: 'ORGANIZATION', project: 'PROJECT', target: 'TARGET' };
+
+  expect(memberPermissionGroups).toEqual(theirs.permissionGroups);
+  expect(Object.values(permissionLevels).flat().sort()).toEqual([...authz.allPermissions].sort());
+  for (const permission of authz.allPermissions) {
+    const expected =
+      { ...level, service: 'SERVICE', appDeployment: 'APP_DEPLOYMENT' }[
+        authz.getPermissionGroup(permission)
+      ] ?? '';
+    expect(levelOf(permission), permission).toBe(expected);
+  }
 });
 
 test('a project slug is refused for the same reasons, in the same words', async () => {

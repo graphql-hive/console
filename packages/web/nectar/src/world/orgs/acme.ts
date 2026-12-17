@@ -87,13 +87,30 @@ export const acme: Organization = {
   roles: [admin, viewer, schemaReviewer, releaseManager, billing],
   members: [
     { person: 'sam', role: 'Admin', owner: true },
-    { person: 'nadia', role: 'Admin' },
-    { person: 'mira', role: 'Schema reviewer' },
-    { person: 'kai', role: 'Schema reviewer' },
+    { person: 'nadia', role: 'Admin', providers: ['GITHUB'] },
+    {
+      person: 'mira',
+      role: 'Schema reviewer',
+      assigned: [{ project: 'storefront-api' }, { project: 'checkout-gateway' }],
+    },
+    {
+      person: 'kai',
+      role: 'Schema reviewer',
+      assigned: [{ project: 'storefront-api', targets: ['production', 'staging'] }],
+    },
     { person: 'lena', role: 'Billing' },
     { person: 'alex', role: 'Viewer' },
-    { person: 'tomas', role: 'Viewer' },
+    { person: 'tomas', role: 'Viewer', providers: ['GOOGLE', 'USERNAME_PASSWORD'] },
     { person: 'kim', role: 'Viewer' },
+  ],
+  invitations: [
+    { email: 'priya@acme.example', role: 'Admin', sent: { days: 1 } },
+    {
+      email: 'jordan@acme.example',
+      role: 'Viewer',
+      sent: { days: 3 },
+      assigned: [{ project: 'storefront-api' }],
+    },
   ],
   projects: [
     {

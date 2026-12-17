@@ -78,7 +78,6 @@ export const organizationResolvers: Resolvers = {
       }
       return owner;
     },
-    members: (organization, page, { world }) => connection(world.membersOf(organization), page),
     memberRoles: (organization, page, { world }) => connection(world.rolesOf(organization), page),
     projects: (organization, _args, { world }) => connection(world.projectsOf(organization)),
     projectBySlug: (organization, { projectSlug }, { world }) =>
