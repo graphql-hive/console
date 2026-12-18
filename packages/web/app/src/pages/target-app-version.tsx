@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { format } from 'date-fns';
 import { useClient, useQuery } from 'urql';
 import { AppFilter } from '@/components/apps/app-filter';
@@ -130,7 +131,7 @@ export function appVersionVariables(
     first: 20,
     documentsFilter: {
       operationName: filter.search,
-      schemaCoordinates: filter.coordinates ? [filter.coordinates] : null,
+      schemaCoordinates: filter.coordinates ? filter.coordinates.split(',') : null,
     },
   };
 }
@@ -142,7 +143,7 @@ function TargetAppVersionContent(props: {
   coordinates?: string;
 }) {
   const { organizationSlug, projectSlug, targetSlug } = useSlugs('target');
-  const coordinates = props.coordinates ?? null;
+  const coordinates = props.coordinates?.split(',') ?? null;
   const variables = appVersionVariables(
     { organizationSlug, projectSlug, targetSlug },
     props.appName,
@@ -307,9 +308,14 @@ function TargetAppVersionContent(props: {
           <div className="mt-4 flex items-center justify-between rounded-md border border-warning-line bg-warning-tint px-4 py-2 text-sm">
             <span>
               Showing operations affected by{' '}
-              <code className="rounded-sm bg-surface-code px-1 py-0.5 font-mono text-warning">
-                {coordinates}
-              </code>
+              {coordinates.map((coordinate, index) => (
+                <Fragment key={coordinate}>
+                  {index > 0 ? ' or ' : null}
+                  <code className="rounded-sm bg-surface-code px-1 py-0.5 font-mono text-warning">
+                    {coordinate}
+                  </code>
+                </Fragment>
+              ))}
             </span>
             <Link
               to="/$organizationSlug/$projectSlug/$targetSlug/apps/$appName/$appVersion"
@@ -333,14 +339,16 @@ function TargetAppVersionContent(props: {
           <EmptyList
             title={
               coordinates
-                ? `No operations found using ${coordinates}`
+                ? `No operations found using ${coordinates.join(' or ')}`
                 : props.search
                   ? 'No documents found matching that operation name'
                   : 'No documents have been uploaded for this app deployment'
             }
             description={
               coordinates
-                ? 'No operations in this deployment use this schema coordinate'
+                ? coordinates.length > 1
+                  ? 'No operations in this deployment use these schema coordinates'
+                  : 'No operations in this deployment use this schema coordinate'
                 : 'You can upload documents via the Hive CLI'
             }
             docsUrl="/schema-registry/app-deployments"

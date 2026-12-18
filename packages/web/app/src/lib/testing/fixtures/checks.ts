@@ -197,6 +197,7 @@ export function breakingSchemaCheck(
                 node: {
                   __typename: 'SchemaChange' as const,
                   path: ['Query', 'products'],
+                  usageCoordinate: 'Query.products',
                   message: "Object field 'Query.products' was removed",
                   severityLevel: 'BREAKING',
                   severityReason: null,
@@ -307,6 +308,7 @@ function removedFieldAt(index: number) {
   return {
     __typename: 'SchemaChange' as const,
     path: [`StressType_${index}`, 'value7'],
+    usageCoordinate: `StressType_${index}.value7`,
     message: `Object field 'StressType_${index}.value7' was removed`,
     severityLevel: 'BREAKING',
     severityReason: FIELD_REMOVED_REASON,
@@ -469,6 +471,7 @@ export function checkSdl(variables: { schemaCheckId: string }) {
 
 function breakingChange(change: {
   path: string[];
+  usageCoordinate?: string;
   message: string;
   severityReason: string | null;
   isSafeBasedOnUsage: boolean;
@@ -480,6 +483,7 @@ function breakingChange(change: {
     node: {
       __typename: 'SchemaChange' as const,
       ...change,
+      usageCoordinate: change.usageCoordinate ?? change.path.join('.'),
       severityLevel: 'BREAKING',
       approval: null,
       usageStatistics: null,
@@ -488,7 +492,7 @@ function breakingChange(change: {
   };
 }
 
-/** A check whose breaking changes found no usage, some because usage is never recorded for them. */
+/** A check whose breaking changes found no usage, one because usage is never recorded for it. */
 export function untrackedUsageSchemaCheck(variables: { schemaCheckId: string }) {
   const active = activeSchemaCheck(variables);
   return {
@@ -512,15 +516,6 @@ export function untrackedUsageSchemaCheck(variables: { schemaCheckId: string }) 
                 isUsageTracked: false,
                 kind: 'TYPE_REMOVED',
               }),
-              breakingChange({
-                path: ['SearchResult'],
-                message: "Member 'Movie' was removed from Union type 'SearchResult'",
-                severityReason:
-                  'Removing a union member from a union can cause existing queries that use this union member in a fragment spread to error.',
-                isSafeBasedOnUsage: true,
-                isUsageTracked: false,
-                kind: 'UNION_MEMBER_REMOVED',
-              }),
               // Tracked, but with no reason and no usage to show.
               breakingChange({
                 path: ['ConversionRate', 'fromCurrency'],
@@ -531,8 +526,74 @@ export function untrackedUsageSchemaCheck(variables: { schemaCheckId: string }) 
                 isUsageTracked: true,
                 kind: 'FIELD_TYPE_CHANGED',
               }),
+              // Measured on the removed member type, which usage records.
+              breakingChange({
+                path: ['SearchResult'],
+                usageCoordinate: 'Movie',
+                message: "Member 'Movie' was removed from Union type 'SearchResult'",
+                severityReason:
+                  'Removing a union member from a union can cause existing queries that use this union member in a fragment spread to error.',
+                isSafeBasedOnUsage: true,
+                isUsageTracked: true,
+                kind: 'UNION_MEMBER_REMOVED',
+              }),
             ],
           },
+        },
+      },
+    },
+  };
+}
+
+/** `AffectedDeploymentsQuery`: an input field made required, with one deployment matched on it. */
+export function affectedDeploymentsSchemaCheck(variables: { schemaCheckId: string }) {
+  return {
+    __typename: 'Query' as const,
+    target: {
+      __typename: 'Target' as const,
+      id: TARGET_ID,
+      schemaCheck: {
+        __typename: 'FailedSchemaCheck' as const,
+        id: variables.schemaCheckId,
+        breakingSchemaChanges: {
+          __typename: 'SchemaChangeConnection' as const,
+          edges: [
+            {
+              __typename: 'SchemaChangeEdge' as const,
+              node: {
+                __typename: 'SchemaChange' as const,
+                path: ['CreateOrderInput', 'note'],
+                usageCoordinate: 'CreateOrderInput',
+                message:
+                  "Input field 'CreateOrderInput.note' changed type from 'String' to 'String!'",
+                affectedAppDeployments: {
+                  __typename: 'SchemaChangeAffectedAppDeploymentsConnection' as const,
+                  edges: [
+                    {
+                      __typename: 'SchemaChangeAffectedAppDeploymentEdge' as const,
+                      cursor: 'deployment-1',
+                      node: {
+                        __typename: 'SchemaChangeAffectedAppDeployment' as const,
+                        id: 'deployment-1',
+                        name: 'webapp',
+                        version: '1.0.0',
+                        totalAffectedOperations: 1,
+                        activatedAt: '2026-09-20T10:00:00.000Z',
+                        retiredAt: null,
+                        lastUsed: '2026-09-27T09:00:00.000Z',
+                      },
+                    },
+                  ],
+                  totalCount: 1,
+                  pageInfo: {
+                    __typename: 'PageInfo' as const,
+                    hasNextPage: false,
+                    endCursor: 'deployment-1',
+                  },
+                },
+              },
+            },
+          ],
         },
       },
     },

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {
   activeSchemaCheck,
+  affectedDeploymentsSchemaCheck,
   BREAKING_PERIOD,
   breakingChangesPage,
   breakingSchemaCheck,
@@ -264,15 +265,20 @@ describe('checks route loaders', () => {
     { timeout: 30_000 },
     async () => {
       const testClient = client();
-      const router = createAppRouter({
-        history: createMemoryHistory({
-          initialEntries: [`${CHECKS_PAGE}/check-1/affected-deployments?coordinate=Query.me`],
-        }),
-        urqlClient: testClient,
-      });
-      await router.load();
+      testClient.fixtures.set('AffectedDeploymentsQuery', (variables: Record<string, unknown>) =>
+        affectedDeploymentsSchemaCheck(variables as { schemaCheckId: string }),
+      );
+      const { router } = renderAtUrl(
+        `${CHECKS_PAGE}/check-1/affected-deployments?coordinate=CreateOrderInput.note`,
+        { client: testClient },
+      );
+      // A deployment links to its operations by the coordinates it was looked up by, not the path.
+      const link = await screen.findByRole('link', { name: 'webapp' }, { timeout: 10_000 });
+      expect(new URL(link.getAttribute('href')!, 'http://x').searchParams.get('coordinates')).toBe(
+        'CreateOrderInput,CreateOrderInput.note',
+      );
 
-      expect(router.state.location.search).toEqual({ coordinate: 'Query.me' });
+      expect(router.state.location.search).toEqual({ coordinate: 'CreateOrderInput.note' });
       const affected = testClient.requests('AffectedDeploymentsQuery');
       expect(affected.map(operation => operation.variables)).toEqual([
         { ...SLUGS, schemaCheckId: 'check-1', first: 20, after: null },
@@ -715,19 +721,19 @@ describe('breaking changes without recorded usage', () => {
     { timeout: 30_000 },
     async () => {
       renderCheck();
-      // The type removal and the union member change; the type removal comes first.
+      // Only the type removal; the union member removal is measured on the member type.
       const labels = await screen.findAllByText('Usage not tracked', {}, { timeout: 10_000 });
-      expect(labels).toHaveLength(2);
+      expect(labels).toHaveLength(1);
       expect(labels[0].closest('button')).toBeNull();
       expect(screen.queryByRole('button', { name: /Currency was removed/ })).toBeNull();
-      // Only the tracked field change still says safe based on usage.
-      expect(screen.getAllByText('No usage')).toHaveLength(1);
+      // The tracked field change and the union member removal say safe based on usage.
+      expect(screen.getAllByText('No usage')).toHaveLength(2);
       expect(screen.queryByText(/No details available/)).toBeNull();
     },
   );
 
   it(
-    'labels an untracked change that has a reason, and still opens to it',
+    'opens a change that has a reason to it, labelled by its tracked usage',
     { timeout: 30_000 },
     async () => {
       renderCheck();
@@ -736,7 +742,7 @@ describe('breaking changes without recorded usage', () => {
         { name: /Movie was removed from Union type SearchResult/ },
         { timeout: 10_000 },
       );
-      expect(union.textContent).toContain('Usage not tracked');
+      expect(union.textContent).toContain('No usage');
       await act(async () => {
         fireEvent.click(union);
       });
@@ -776,8 +782,8 @@ describe('Explorer links', () => {
       await screen.findByText(/changed type from/, {}, { timeout: 10_000 });
       expect(changeLinks().map(link => link.getAttribute('href'))).toEqual([
         `${TARGET}/explorer/Currency`,
-        `${TARGET}/explorer/SearchResult`,
         `${TARGET}/explorer/ConversionRate?search=fromCurrency`,
+        `${TARGET}/explorer/SearchResult`,
       ]);
       for (const link of changeLinks()) {
         expect(link.closest('button')).toBeNull();
