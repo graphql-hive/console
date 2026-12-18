@@ -686,7 +686,10 @@ export function PinsView({
           // Set here too: a row that kept the focus through a drag gets no focus event.
           if (highlight !== pin.id && !session.current?.ghost) {
             setHighlight(pin.id);
-            event.currentTarget.focus({ preventScroll: true });
+            // A name being typed keeps the focus: taking it would end the rename.
+            if (naming === undefined) {
+              event.currentTarget.focus({ preventScroll: true });
+            }
           }
         },
         onPointerLeave: () => setHighlight(now => (now === pin.id ? undefined : now)),
