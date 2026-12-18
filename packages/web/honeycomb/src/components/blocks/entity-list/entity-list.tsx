@@ -62,8 +62,11 @@ export type EntityListProps<Item extends EntityListItem> = {
   /** The height of a card standing in while loading, so the grid doesn't jump. */
   cardClassName?: string;
   loadingCardClassName: string;
-  /** Hides the block's head in the grid view, where it belongs to no table. */
-  headInGrid: boolean;
+  /**
+   * When the block has its head, with the title and the period. `list` leaves it out of the grid
+   * view, where it belongs to no table. `none` is for a page whose own head already says both.
+   */
+  head: 'always' | 'list' | 'none';
   search: string;
   onSearchChange: (search: string) => void;
   /** The value of the picked option. */
@@ -110,7 +113,7 @@ export function EntityList<Item extends EntityListItem>({
   gridColumns,
   cardClassName,
   loadingCardClassName,
-  headInGrid,
+  head,
   search,
   onSearchChange,
   sort,
@@ -205,7 +208,7 @@ export function EntityList<Item extends EntityListItem>({
         <DataBlock
           variant="panel"
           label={labels.title}
-          showHead={headInGrid || !grid}
+          showHead={head === 'always' || (head === 'list' && !grid)}
           meta={state === 'populated' ? labels.period : undefined}
           state={state}
           onRetry={onRetry}

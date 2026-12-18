@@ -154,7 +154,7 @@ export function OrganizationProjects({
       density="comfortable"
       gridColumns={4}
       loadingCardClassName={styles.cardLoading}
-      headInGrid
+      head="none"
       loadingMore={loadingMore}
       labels={labels}
       card={project => (

@@ -101,7 +101,7 @@ export const organizationProjectsLabels: OrganizationProjectsLabels = {
 const about = 'A project is one GraphQL API, with its own targets, access and settings.';
 
 export const projectsPage = {
-  overline: 'Organization',
+  overline: 'Organization · Last 7 days',
   title: 'Projects',
   lede: {
     list: (count: number, organization: string) =>

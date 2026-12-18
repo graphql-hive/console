@@ -174,7 +174,7 @@ export function ProjectTargets({
       cardClassName={styles.cardContent}
       loadingCardClassName={styles.cardLoading}
       // The head belongs to the table: the grid view never shows it.
-      headInGrid={false}
+      head="list"
       loadingMore={loadingMore}
       labels={labels}
       card={target => (
