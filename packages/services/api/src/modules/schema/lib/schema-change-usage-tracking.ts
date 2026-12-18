@@ -34,8 +34,10 @@ const TRACKED = new Set<InspectorChangeType>([
  * or interface only when an operation selects on it directly, not through fragments on its members,
  * a scalar only in input positions, never as a field's type, and an object type dropping an
  * interface is measured on the object type, which the operations it breaks (a fragment on the
- * interface inside its selection) never record. Only meaningful for breaking changes and for
- * dangerous changes the target fails on.
+ * interface inside its selection) never record. A removed union, interface or scalar can read "No
+ * usage" for the same reason, but stays tracked: every field, argument and input field that
+ * referenced it changes in the same diff and carries the usage. Only meaningful for breaking
+ * changes and for dangerous changes the target fails on.
  */
 export function isSchemaChangeUsageTracked(
   change: Pick<SchemaChangeMapper, 'type' | 'path' | 'breakingChangeSchemaCoordinate' | 'meta'>,

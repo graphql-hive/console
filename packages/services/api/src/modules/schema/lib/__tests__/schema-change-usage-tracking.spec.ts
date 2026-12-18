@@ -48,6 +48,7 @@ describe('isSchemaChangeUsageTracked', () => {
       change(ChangeType.TypeKindChanged, 'Status', 'Status', { oldTypeKind });
     expect(isSchemaChangeUsageTracked(kindChange(Kind.ENUM_TYPE_DEFINITION))).toBe(true);
     expect(isSchemaChangeUsageTracked(kindChange(Kind.UNION_TYPE_DEFINITION))).toBe(false);
+    expect(isSchemaChangeUsageTracked(kindChange(Kind.INTERFACE_TYPE_DEFINITION))).toBe(false);
     // A scalar used only as a field's type is never recorded.
     expect(isSchemaChangeUsageTracked(kindChange(Kind.SCALAR_TYPE_DEFINITION))).toBe(false);
   });
