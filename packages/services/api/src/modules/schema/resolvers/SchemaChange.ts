@@ -1,8 +1,7 @@
 import { CriticalityLevel as CriticalityLevelEnum } from '@graphql-inspector/core';
 import type { Change } from '@hive/storage';
-import { isSchemaChangeUsageTracked } from '../lib/schema-change-usage-tracking';
+import { isSchemaChangeUsageTracked, usageCoordinate } from '../lib/schema-change-usage-tracking';
 import { BreakingSchemaChangeUsageHelper } from '../providers/breaking-schema-changes-helper';
-import { usageCoordinate } from '../providers/registry-checks';
 import type {
   CriticalityLevel,
   SchemaChangeResolvers,

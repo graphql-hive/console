@@ -3,7 +3,7 @@ import { Kind, parseType, type TypeNode } from 'graphql';
 import { Injectable, Scope } from 'graphql-modules';
 import hashObject from 'object-hash';
 import promClient from 'prom-client';
-import { ChangeType, CriticalityLevel, TypeOfChangeType } from '@graphql-inspector/core';
+import { CriticalityLevel } from '@graphql-inspector/core';
 import type { DangerousChangeType } from '@hive/api/__generated__/types';
 import type { CheckPolicyResponse } from '@hive/policy';
 import type { CompositionFailureError, ContractsInputType } from '@hive/schema';
@@ -20,7 +20,11 @@ import type {
 } from '../../app-deployments/providers/app-deployments';
 import { OperationsReader } from '../../operations/providers/operations-reader';
 import { SchemaPolicyProvider } from '../../policy/providers/schema-policy.provider';
-import { isSchemaChangeUsageTracked } from '../lib/schema-change-usage-tracking';
+import {
+  argumentOrInputFieldTypes,
+  isSchemaChangeUsageTracked,
+  usageCoordinate,
+} from '../lib/schema-change-usage-tracking';
 import type {
   ComposeAndValidateResult,
   DateRange,
@@ -1125,37 +1129,6 @@ function appDeploymentLookup(change: SchemaChangeType) {
   };
 }
 
-export function usageCoordinate(change: SchemaChangeType, coordinate: string) {
-  if (isNullToRequiredArgumentChange(change) && breaksOperationsThatOmitIt(change)) {
-    /**
-     * It's necessary to check the parent field in this case because an argument is included in the
-     * usage report's list of coordinates _only if it's in the operation_. E.g. For a schema:
-     *
-     * ```
-     * type Query {
-     *   foo(a: String): String
-     * }
-     * ```
-     *
-     * Operation `query Foo { foo(a: "b") }`
-     * Reports: `Query.foo, Query.foo.a, Query.foo.a!`
-     *
-     * Operation: `query Foo2 { foo }`
-     * Only reports: `Query.foo`.
-     *
-     * And so when changing an argument from nullable to non-nullable, we need to check the parent field
-     * could rather than the argument count. Otherwise, the second example wouldn't trigger the change as "breaking".
-     */
-    return coordinate.split('.').slice(0, 2).join('.');
-  }
-  if (isNullToRequiredInputFieldChange(change) && breaksOperationsThatOmitIt(change)) {
-    // The input type is recorded for every operation that uses one of its fields (preprocessOperation), and with
-    // processVariables also for a null or absent input-object variable, which then counts as omitting the field.
-    return coordinate.split('.')[0];
-  }
-  return coordinate;
-}
-
 function requiresAdvancedNullabilityCheck(change: SchemaChangeType) {
   const types = argumentOrInputFieldTypes(change);
   if (!types?.oldType || !types.newType) {
@@ -1181,44 +1154,4 @@ function acceptsEveryValueOf(from: TypeNode, to: TypeNode): boolean {
     return to.kind === Kind.LIST_TYPE && acceptsEveryValueOf(from.type, to.type);
   }
   return to.kind === Kind.NAMED_TYPE && from.name.value === to.name.value;
-}
-
-function breaksOperationsThatOmitIt(change: SchemaChangeType) {
-  return change.meta.newDefaultValue === undefined;
-}
-
-function isNullToRequiredInputFieldChange(change: SchemaChangeType) {
-  return (
-    ChangeType.InputFieldTypeChanged === (change.type as TypeOfChangeType) &&
-    isNullToRequired(change)
-  );
-}
-
-function isNullToRequiredArgumentChange(change: SchemaChangeType) {
-  return (
-    ChangeType.FieldArgumentTypeChanged === (change.type as TypeOfChangeType) &&
-    isNullToRequired(change)
-  );
-}
-
-function isNullToRequired(change: SchemaChangeType) {
-  const types = argumentOrInputFieldTypes(change);
-  return types !== null && !types.oldType.endsWith('!') && types.newType.endsWith('!');
-}
-
-function argumentOrInputFieldTypes(change: SchemaChangeType) {
-  switch (change.type as TypeOfChangeType) {
-    case ChangeType.InputFieldTypeChanged:
-      return {
-        oldType: String(change.meta.oldInputFieldType),
-        newType: String(change.meta.newInputFieldType),
-      };
-    case ChangeType.FieldArgumentTypeChanged:
-      return {
-        oldType: String(change.meta.oldArgumentType),
-        newType: String(change.meta.newArgumentType),
-      };
-    default:
-      return null;
-  }
 }

@@ -594,7 +594,8 @@ export default gql`
     The schema coordinate whose usage decides whether the change is safe based on usage. It can
     differ from 'path': an added argument is measured on its field, an added input field on its
     input type, an argument or input field made required without a default on its field or input
-    type, and a removed union member on the member type. Null for safe changes.
+    type, and a removed union member on the member type. Null when 'severityLevel' is SAFE, and for
+    changes without a 'path', such as a changed root type.
     """
     usageCoordinate: String
     """
