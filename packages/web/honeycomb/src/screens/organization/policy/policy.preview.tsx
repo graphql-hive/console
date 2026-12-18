@@ -80,6 +80,7 @@ function Policy({ state }: { state: State }): ReactElement {
   const [values, setValues] = useState(start);
   const [saved, setSaved] = useState(() => settings(start));
   const latest = useRef(values);
+  const [savedRule, setSavedRule] = useState({ id: '', at: 0 });
   const [from, setFrom] = useState(asked);
   // Another organization, a reset or a policy saved elsewhere: start again from nectar's answer.
   if (from !== asked) {
@@ -112,6 +113,7 @@ function Policy({ state }: { state: State }): ReactElement {
       toasts.add({ tone: 'danger', title: refused });
     } else {
       setSaved(settings(next));
+      setSavedRule(last => ({ id: key.split('.')[0], at: last.at + 1 }));
     }
   };
   const viewOnly =
@@ -125,6 +127,7 @@ function Policy({ state }: { state: State }): ReactElement {
   const table = {
     columns: 'checkbox',
     severities: policySeverities,
+    saved: savedRule,
     viewOnly,
     onEnabledChange: (id: string, enabled: boolean) => set(`${id}.state`, enabled ? 'on' : 'off'),
     onSeverityChange: (id: string, severity: string) => set(`${id}.severity`, severity),
@@ -193,6 +196,10 @@ function Policy({ state }: { state: State }): ReactElement {
               checked={values['projects-override'] === true}
               onCheckedChange={checked => set('projects-override', checked)}
               disabled={viewOnly}
+              saved={{
+                label: policyTableLabels.saved,
+                at: savedRule.id === 'projects-override' ? savedRule.at : 0,
+              }}
             />
             <div className={styles.blocks}>
               <Block variant="panel" label={policyPage.on} count={on.length}>

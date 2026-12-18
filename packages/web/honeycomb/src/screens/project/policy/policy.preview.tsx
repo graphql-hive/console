@@ -70,6 +70,7 @@ function Policy({ state }: { state: State }): ReactElement {
   // Figma's overriding frame is one change away from what is saved.
   const [saved, setSaved] = useState(() => settings(policy.values));
   const latest = useRef(values);
+  const [savedRule, setSavedRule] = useState({ id: '', at: 0 });
   const [from, setFrom] = useState(asked);
   // Another project, a reset or a policy saved elsewhere: start again from nectar's answer.
   if (from !== asked) {
@@ -99,6 +100,7 @@ function Policy({ state }: { state: State }): ReactElement {
       toasts.add({ tone: 'danger', title: refused });
     } else {
       setSaved(settings(next));
+      setSavedRule(last => ({ id: key.split('.')[0], at: last.at + 1 }));
     }
   };
   const viewOnly = state === 'view only' || policy.viewOnly;
@@ -116,6 +118,7 @@ function Policy({ state }: { state: State }): ReactElement {
     rule.state === 'inherited' ? inheritedSeverity[rule.id] : rule.severity;
   const table = {
     severities: policySeverities,
+    saved: savedRule,
     viewOnly: viewOnly || locked,
     onEnabledChange: (id: string, enabled: boolean) => set(`${id}.state`, enabled ? 'on' : 'off'),
     onSeverityChange: (id: string, severity: string) => set(`${id}.severity`, severity),

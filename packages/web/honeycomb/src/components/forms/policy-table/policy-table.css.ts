@@ -1,6 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
+import { savedNote } from '@graphql-hive/honeycomb-primitives/styles/saved-note.css';
 import { style } from '@vanilla-extract/css';
 
 const box = (rule: Parameters<typeof layered>[0]) => style([resetStyles.box, layered(rule)]);
@@ -12,6 +13,9 @@ export const policyTableStyles = {
   ruleNote: box({ ...typography.bodyDense, color: vars.text.tertiary }),
 
   off: box({ ...typography.bodyDense, color: vars.text.tertiary }),
+
+  severity: box({ display: 'flex', alignItems: 'center', gap: vars.space[2] }),
+  saved: savedNote,
 
   // Lines up under the Rule column: past the checkbox and its gap, on top of the row's own inset.
   options: box({

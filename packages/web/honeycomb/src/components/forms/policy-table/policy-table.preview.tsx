@@ -15,11 +15,16 @@ export const nav: NavPath = 'Forms/PolicyTable';
 // Holds every rule's state and options, as the app would.
 function Held({ columns, viewOnly }: Pick<PolicyTableProps, 'columns' | 'viewOnly'>): ReactElement {
   const [values, setValues] = useState(policyDefaults);
-  const set = (key: string, value: unknown) => setValues(all => ({ ...all, [key]: value }));
+  const [saved, setSaved] = useState({ id: '', at: 0 });
+  const set = (key: string, value: unknown) => {
+    setValues(all => ({ ...all, [key]: value }));
+    if (!key.endsWith('.open')) setSaved(last => ({ id: key.split('.')[0], at: last.at + 1 }));
+  };
   return (
     <PolicyTable
       columns={columns}
       viewOnly={viewOnly}
+      saved={saved}
       rules={
         columns === 'checkbox'
           ? organizationPolicyRules(values, set)

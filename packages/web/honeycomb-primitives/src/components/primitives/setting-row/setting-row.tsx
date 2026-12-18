@@ -2,6 +2,7 @@ import { useId, type ReactElement, type ReactNode } from 'react';
 import { Switch } from '@base-ui/react/switch';
 import { Button, type ButtonAction } from '../button/button';
 import { toggleStyles } from '../toggle/toggle.css';
+import { savedNote } from '../../../styles/saved-note.css';
 import { settingRowStyles } from './setting-row.css';
 
 type SettingRowBase = {
@@ -17,6 +18,11 @@ export type SettingRowProps = SettingRowBase &
         onCheckedChange: (checked: boolean) => void;
         /** For a setting the viewer cannot change. The whole row dims. */
         disabled?: boolean;
+        /**
+         * For a setting that is saved as it changes: a note such as "Saved!" just before the
+         * switch, for a moment each time `at` changes. `at: 0` shows nothing yet.
+         */
+        saved?: { label: ReactNode; at: number };
         action?: never;
       }
     | {
@@ -25,6 +31,7 @@ export type SettingRowProps = SettingRowBase &
         checked?: never;
         onCheckedChange?: never;
         disabled?: never;
+        saved?: never;
       }
   );
 
@@ -74,10 +81,15 @@ export function SettingRow(props: SettingRowProps): ReactElement {
     );
   }
 
-  const { checked, onCheckedChange, disabled = false } = props;
+  const { checked, onCheckedChange, disabled = false, saved } = props;
   return (
     <label className={settingRowStyles.row} {...(disabled ? { 'data-disabled': '' } : {})}>
       {text}
+      {saved && saved.at > 0 ? (
+        <span key={saved.at} className={savedNote} role="status">
+          {saved.label}
+        </span>
+      ) : null}
       <Switch.Root
         checked={checked}
         onCheckedChange={next => onCheckedChange(next)}

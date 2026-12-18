@@ -12,6 +12,7 @@ export const policyTableLabels: PolicyTableLabels = {
     action: 'Actions',
   },
   off: 'Off',
+  saved: 'Saved',
   options: 'Options',
   override: 'Override',
   useInherited: 'Use acme’s',

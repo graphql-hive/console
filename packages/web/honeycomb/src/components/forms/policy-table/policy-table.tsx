@@ -43,6 +43,8 @@ export type PolicyTableLabels = PolicyRuleOptionsLabels & {
   columns: { enabled: string; rule: string; options: string; severity: string; action: string };
   /** The severity cell of a rule that is off: "Off". */
   off: string;
+  /** Shown for a moment in the row whose change was just saved: "Saved". */
+  saved: string;
   options: string;
   override: string;
   /** Goes back to the organization's severity: "Use acme's". */
@@ -61,6 +63,11 @@ export type PolicyTableProps = {
   severities: readonly SegmentedControlOption[];
   /** Shows everything and lets nothing change. */
   viewOnly?: boolean;
+  /**
+   * The rule whose change was saved last. Its row says so for a moment, beside the severity, each
+   * time `at` changes.
+   */
+  saved?: { id: string; at: number };
   onEnabledChange?: (id: string, enabled: boolean) => void;
   onSeverityChange?: (id: string, severity: string) => void;
   onOptionsOpenChange?: (id: string, open: boolean) => void;
@@ -90,6 +97,7 @@ export function PolicyTable({
   rules,
   severities,
   viewOnly = false,
+  saved,
   onEnabledChange,
   onSeverityChange,
   onOptionsOpenChange,
@@ -97,7 +105,7 @@ export function PolicyTable({
   onUseInherited,
   labels,
 }: PolicyTableProps): ReactElement {
-  const severity = (rule: PolicyRule): ReactNode => {
+  const severityControl = (rule: PolicyRule): ReactNode => {
     if (rule.state === 'off') return <span className={styles.off}>{labels.off}</span>;
     if (rule.state === 'inherited') {
       return rule.inherited ? (
@@ -117,6 +125,17 @@ export function PolicyTable({
       />
     );
   };
+
+  const severity = (rule: PolicyRule): ReactNode => (
+    <span className={styles.severity}>
+      {severityControl(rule)}
+      {saved?.id === rule.id ? (
+        <span key={saved.at} className={styles.saved} role="status">
+          {labels.saved}
+        </span>
+      ) : null}
+    </span>
+  );
 
   const rule: TableColumn<PolicyRule> = {
     key: 'rule',
@@ -173,7 +192,7 @@ export function PolicyTable({
           {
             key: 'severity',
             header: labels.columns.severity,
-            width: 210,
+            width: 240,
             kind: 'custom',
             render: severity,
           },

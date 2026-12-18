@@ -10,6 +10,7 @@ const controls = defineControls({
   title: { type: 'text', default: 'Slack alerts' },
   description: { type: 'text', default: 'Post schema changes to #graph-changes.' },
   disabled: { type: 'boolean', default: false },
+  saves: { type: 'boolean', default: false },
 });
 
 function Setting(props: {
@@ -17,18 +18,36 @@ function Setting(props: {
   description?: ReactNode;
   disabled?: boolean;
   on?: boolean;
+  saves?: boolean;
 }) {
-  const { on = false, ...rest } = props;
+  const { on = false, saves: _saves, ...rest } = props;
   const [checked, setChecked] = useState(on);
-  return <SettingRow {...rest} checked={checked} onCheckedChange={setChecked} />;
+  const [saves, setSaves] = useState(0);
+  return (
+    <SettingRow
+      {...rest}
+      checked={checked}
+      onCheckedChange={next => {
+        setChecked(next);
+        setSaves(count => count + 1);
+      }}
+      saved={props.saves ? { label: 'Saved', at: saves } : undefined}
+    />
+  );
 }
 
 export const Playground = createPreview({
   controls,
-  render: ({ title, description, disabled }) => (
+  render: ({ title, description, disabled, saves }) => (
     <div className={foundationsStyles.page}>
       <div className={foundationsStyles.reading}>
-        <Setting on title={title} description={description || undefined} disabled={disabled} />
+        <Setting
+          on
+          title={title}
+          description={description || undefined}
+          disabled={disabled}
+          saves={saves}
+        />
       </div>
     </div>
   ),
