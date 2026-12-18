@@ -34,7 +34,13 @@ export const settingRowStyles = {
 
   text: style([
     resetStyles.box,
-    layered({ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }),
+    layered({
+      display: 'flex',
+      flexDirection: 'column',
+      gap: vars.space[1],
+      flex: 1,
+      minWidth: 0,
+    }),
   ]),
 
   title: style([resetStyles.box, layered({ ...typography.bodyStrong, color: vars.text.primary })]),
