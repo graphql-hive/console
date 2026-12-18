@@ -69,7 +69,7 @@ export function NewTicketForm({
         { label: busy ? labels.sending : labels.submit, submit: true, disabled: busy },
       ]}
     >
-      <Scroller className={styles.scroll} focusable={false}>
+      <Scroller className={styles.scroll} focusable={false} ringRoom>
         <div className={styles.fields}>
           <ChoiceField
             label={priority.label}

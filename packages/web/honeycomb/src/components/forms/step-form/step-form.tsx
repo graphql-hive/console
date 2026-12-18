@@ -86,7 +86,7 @@ export function StepForm({
       ]}
     >
       <Steps label={labels.progress} steps={steps.map(label => ({ label }))} current={current} />
-      <Scroller className={styles.scroll} focusable={false}>
+      <Scroller className={styles.scroll} focusable={false} ringRoom>
         <div ref={content} tabIndex={-1} className={styles.step}>
           {children}
         </div>

@@ -78,7 +78,7 @@ export function ProviderForm({
         { label: labels.submit, submit: true, disabled: busy },
       ]}
     >
-      <Scroller className={styles.scroll} focusable={false}>
+      <Scroller className={styles.scroll} focusable={false} ringRoom>
         <div className={styles.fields}>
           <ProviderFormItem field={metadata} />
           <ProviderFormItem field={authorization} />

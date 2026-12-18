@@ -12,6 +12,8 @@ type ScrollerProps = {
   fill?: boolean;
   /** Off when what is inside takes focus itself, so the area adds no stop of its own. */
   focusable?: boolean;
+  /** Keeps the focus ring of a control flush with the area's edge from being clipped. */
+  ringRoom?: boolean;
   maxHeight?: number;
   label?: string;
   viewportRef?: Ref<HTMLDivElement>;
@@ -31,6 +33,7 @@ export function Scroller({
   viewportClassName,
   fill = false,
   focusable = true,
+  ringRoom = false,
   maxHeight,
   label,
   viewportRef,
@@ -40,7 +43,9 @@ export function Scroller({
   return (
     <Base.Root
       data-hc-page={pageLayout}
-      className={className ? `${scrollAreaStyles.root} ${className}` : scrollAreaStyles.root}
+      className={[scrollAreaStyles.root, ringRoom && scrollAreaStyles.ringRoom.root, className]
+        .filter(Boolean)
+        .join(' ')}
       style={maxHeight === undefined ? undefined : { maxHeight: `${maxHeight / 16}rem` }}
     >
       <Base.Viewport
@@ -48,11 +53,13 @@ export function Scroller({
         aria-label={label}
         role={label ? 'region' : undefined}
         data-scroll-restoration-id={scrollId}
-        className={
-          viewportClassName
-            ? `${scrollAreaStyles.viewport} ${viewportClassName}`
-            : scrollAreaStyles.viewport
-        }
+        className={[
+          scrollAreaStyles.viewport,
+          ringRoom && scrollAreaStyles.ringRoom.viewport,
+          viewportClassName,
+        ]
+          .filter(Boolean)
+          .join(' ')}
         {...(focusable ? {} : { tabIndex: -1 })}
       >
         {/* Base UI sets a fit-content minimum, which stops rows inside from truncating. */}

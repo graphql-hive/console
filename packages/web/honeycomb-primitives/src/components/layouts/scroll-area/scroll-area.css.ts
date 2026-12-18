@@ -29,6 +29,13 @@ const viewport = style([
   }),
 ]);
 
+// The focus ring reaches 4px past a control, and a scrolling element clips it. The viewport
+// pads by that much and the root gives it back, so fields flush with the edge keep their ring.
+const ringRoom = {
+  root: style(layered({ margin: `calc(${vars.space[1]} * -1)` })),
+  viewport: style(layered({ padding: vars.space[1] })),
+};
+
 const fill = style(layered({ display: 'flex', flexDirection: 'column', minHeight: '100%' }));
 
 const scrollbar = style([
@@ -74,4 +81,4 @@ const thumb = style([
   }),
 ]);
 
-export const scrollAreaStyles = { root, fillParent, viewport, fill, scrollbar, thumb };
+export const scrollAreaStyles = { root, fillParent, viewport, ringRoom, fill, scrollbar, thumb };

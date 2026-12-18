@@ -81,7 +81,7 @@ export function ContractForm({
         { label: labels.submit, submit: true, disabled: busy },
       ]}
     >
-      <Scroller className={styles.scroll} focusable={false}>
+      <Scroller className={styles.scroll} focusable={false} ringRoom>
         <div className={styles.fields}>
           <Field label={name.label} help={name.help} error={name.error}>
             <Input
