@@ -69,8 +69,6 @@ export const pinButtonLabels: PinButtonLabels = {
 };
 
 export const userMenuLabels: UserMenuLabels = {
-  switchOrganization: 'Switch organization',
-  createOrganization: 'Create organization',
   scheduleMeeting: 'Schedule a meeting',
   profileSettings: 'Profile settings',
   theme: 'Theme',

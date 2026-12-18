@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Button } from '@graphql-hive/honeycomb-primitives';
-import { links, organizations, user } from '../../../fixtures/account';
+import { links, user } from '../../../fixtures/account';
 import { userMenuLabels } from '../../../fixtures/labels';
 import { AvatarButton } from '../../patterns/avatar/avatar';
 import { ContextButton } from '../context-button/context-button';
@@ -22,7 +22,6 @@ type Place = keyof typeof places;
 
 function Bar({ place, unseen }: { place: Place; unseen: boolean }) {
   const [theme, setTheme] = useState<UserMenuTheme>('system');
-  const [organization, setOrganization] = useState(organizations[0]);
   const noop = () => {};
 
   return (
@@ -49,12 +48,6 @@ function Bar({ place, unseen }: { place: Place; unseen: boolean }) {
           sideOffset={headerOffset.sm}
           name={user.name}
           email={user.email}
-          organizations={organizations.map(name => ({
-            name,
-            current: name === organization,
-            onSelect: () => setOrganization(name),
-          }))}
-          onCreateOrganization={noop}
           onProfileSettings={noop}
           theme={theme}
           onThemeChange={setTheme}

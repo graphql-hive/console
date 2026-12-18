@@ -432,12 +432,6 @@ export function FixtureShell({
         sideOffset={headerOffset.sm}
         name={user.name}
         email={user.email}
-        organizations={memberships.map(({ name }) => ({
-          name,
-          current: name === organization,
-          onSelect: () => switchOrganization(name),
-        }))}
-        onCreateOrganization={noop}
         onProfileSettings={noop}
         theme={theme}
         onThemeChange={next => {

@@ -1137,7 +1137,6 @@ export {
 } from './components/blocks/subscription/usage-block';
 export {
   UserMenu,
-  type UserMenuOrganization,
   type UserMenuLabels,
   type UserMenuProps,
   type UserMenuTheme,

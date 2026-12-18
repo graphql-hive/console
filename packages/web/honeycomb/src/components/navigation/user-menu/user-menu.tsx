@@ -1,18 +1,9 @@
 import type { ReactElement } from 'react';
-import { Menu, type MenuEntry } from '@graphql-hive/honeycomb-primitives';
+import { Menu } from '@graphql-hive/honeycomb-primitives';
 
 export type UserMenuTheme = 'light' | 'dark' | 'system';
 
-export type UserMenuOrganization = {
-  name: string;
-  /** The organization the person is in now. */
-  current?: boolean;
-  onSelect: () => void;
-};
-
 export type UserMenuLabels = {
-  switchOrganization: string;
-  createOrganization: string;
   scheduleMeeting: string;
   profileSettings: string;
   theme: string;
@@ -35,9 +26,6 @@ export type UserMenuProps = {
   sideOffset?: number;
   name: string;
   email: string;
-  /** The organizations the person can switch to. Leave it out when the account cannot switch. */
-  organizations?: readonly UserMenuOrganization[];
-  onCreateOrganization?: () => void;
   /** Leave it out for an account that is managed elsewhere. */
   onProfileSettings?: () => void;
   theme: UserMenuTheme;
@@ -62,8 +50,6 @@ export function UserMenu({
   sideOffset,
   name,
   email,
-  organizations,
-  onCreateOrganization,
   onProfileSettings,
   theme,
   onThemeChange,
@@ -84,26 +70,6 @@ export function UserMenu({
       items={[
         { type: 'info', label: name, subtitle: email },
         { type: 'divider' },
-        organizations && {
-          type: 'submenu',
-          icon: 'squares-four',
-          label: labels.switchOrganization,
-          items: [
-            ...organizations.map(
-              (organization): MenuEntry => ({
-                label: organization.name,
-                selected: organization.current,
-                onSelect: organization.onSelect,
-              }),
-            ),
-            onCreateOrganization && { type: 'divider' },
-            onCreateOrganization && {
-              label: labels.createOrganization,
-              trailingIcon: 'plus',
-              onSelect: onCreateOrganization,
-            },
-          ],
-        },
         {
           label: labels.scheduleMeeting,
           icon: 'calendar-blank',
