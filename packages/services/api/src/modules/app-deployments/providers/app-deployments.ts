@@ -1616,6 +1616,9 @@ export class AppDeployments {
               ...merged[index].affectedOperations,
               ...deployment.affectedOperations,
             ],
+            totalAffectedOperations:
+              (merged[index].totalAffectedOperations ?? 0) +
+              (deployment.totalAffectedOperations ?? 0),
           };
         }
       }
