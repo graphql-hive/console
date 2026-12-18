@@ -658,6 +658,7 @@ function AffectedAppDeploymentsPanel(props: {
   connection: AffectedDeploymentConnection;
 }) {
   const { organizationSlug, projectSlug, targetSlug } = useSlugs('target');
+  const linkCoordinates = appDeploymentCoordinates(props.coordinate, props.usageCoordinate);
   const appVersionLink = (deployment: AffectedDeployment) => ({
     to: '/$organizationSlug/$projectSlug/$targetSlug/apps/$appName/$appVersion' as const,
     params: {
@@ -667,9 +668,7 @@ function AffectedAppDeploymentsPanel(props: {
       appName: deployment.name,
       appVersion: deployment.version,
     },
-    search: {
-      coordinates: appDeploymentCoordinates(props.coordinate, props.usageCoordinate)?.join(','),
-    },
+    search: { coordinates: linkCoordinates?.join(',') },
   });
 
   const columns: ColumnDef<AffectedDeployment, unknown>[] = [
@@ -744,7 +743,7 @@ function AffectedAppDeploymentsPanel(props: {
                       {...appVersionLink(deployment)}
                       className="block pt-2 text-sm text-accent hover:underline"
                     >
-                      Show all ({deployment.totalAffectedOperations}) affected operations
+                      Show all operations using {linkCoordinates?.join(' or ')}
                     </Link>
                   </div>
                 }
