@@ -1616,6 +1616,9 @@ export class AppDeployments {
               ...merged[index].affectedOperations,
               ...deployment.affectedOperations,
             ],
+            totalAffectedOperations:
+              (merged[index].totalAffectedOperations ?? 0) +
+              (deployment.totalAffectedOperations ?? 0),
           };
         }
       }
@@ -1700,6 +1703,7 @@ export class AppDeployments {
         activatedAt: meta.activatedAt,
         affectedOperations:
           affectedDocumentsSample.get(`${row.coordinate}|${row.appDeploymentId}`) ?? [],
+        totalAffectedOperations: row.affectedDocumentCount,
       });
     });
 
@@ -1730,6 +1734,7 @@ export class AppDeployments {
           , "app_deployment_id" AS "appDeploymentId"
           , "document_hash" AS "hash"
           , any("operation_name") AS "name"
+          , count() OVER (PARTITION BY "withoutCoordinate", "appDeploymentId") AS "totalDocuments"
         FROM
           "app_deployment_document_coordinates"
         ARRAY JOIN
@@ -1761,6 +1766,7 @@ export class AppDeployments {
           appDeploymentId: z.string(),
           hash: z.string(),
           name: z.string().transform(value => (value === '' ? null : value)),
+          totalDocuments: z.coerce.number(),
         }),
       )
       .parse(result.data);
@@ -1775,7 +1781,10 @@ export class AppDeployments {
 
     const operationsByLookup = new Map<
       string,
-      Map<string, Array<{ hash: string; name: string | null }>>
+      Map<
+        string,
+        { affectedOperations: Array<{ hash: string; name: string | null }>; total: number }
+      >
     >();
     for (const document of documents) {
       let operationsByAppDeployment = operationsByLookup.get(document.withoutCoordinate);
@@ -1783,22 +1792,27 @@ export class AppDeployments {
         operationsByAppDeployment = new Map();
         operationsByLookup.set(document.withoutCoordinate, operationsByAppDeployment);
       }
-      let affectedOperations = operationsByAppDeployment.get(document.appDeploymentId);
-      if (!affectedOperations) {
-        affectedOperations = [];
-        operationsByAppDeployment.set(document.appDeploymentId, affectedOperations);
+      let affected = operationsByAppDeployment.get(document.appDeploymentId);
+      if (!affected) {
+        affected = { affectedOperations: [], total: document.totalDocuments };
+        operationsByAppDeployment.set(document.appDeploymentId, affected);
       }
-      affectedOperations.push({ hash: document.hash, name: document.name });
+      affected.affectedOperations.push({ hash: document.hash, name: document.name });
     }
 
     for (const [withoutCoordinate, operationsByAppDeployment] of operationsByLookup) {
       const affectedAppDeployments: AffectedAppDeployments = [];
-      for (const [appDeploymentId, affectedOperations] of operationsByAppDeployment) {
+      for (const [appDeploymentId, affected] of operationsByAppDeployment) {
         const meta = this.activeAppDeploymentMetadata(metadata, appDeploymentId);
         if (!meta) {
           continue;
         }
-        affectedAppDeployments.push({ ...meta, activatedAt: meta.activatedAt, affectedOperations });
+        affectedAppDeployments.push({
+          ...meta,
+          activatedAt: meta.activatedAt,
+          affectedOperations: affected.affectedOperations,
+          totalAffectedOperations: affected.total,
+        });
       }
       if (affectedAppDeployments.length) {
         affectedAppDeploymentsByWithoutCoordinate.set(withoutCoordinate, affectedAppDeployments);
