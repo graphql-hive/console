@@ -7,12 +7,11 @@ type InspectorChangeType = (typeof ChangeType)[keyof typeof ChangeType];
 
 /**
  * Changes whose coordinate usage is recorded for: a field, an argument, an input field or an enum
- * value (packages/libraries/core/src/client/collect-schema-coordinates.ts). An added argument is
- * counted on its field, an added input field on its input type, an added enum value on its enum
- * type and a removed union member on the member type, which usage ingestion records for every
- * coordinate under it (`preprocessOperation`). Every change has a coordinate; for the others, usage
- * is either never recorded under it (a union or interface used only through fragments on its
- * members, a directive) or not measured on it (a removed or re-kinded type).
+ * value (packages/libraries/core/src/client/collect-schema-coordinates.ts), or a type, which usage
+ * ingestion adds for every coordinate under it (`preprocessOperation`). An added argument is counted
+ * on its field, an added input field on its input type, an added enum value on its enum type and a
+ * removed union member on the member type. Every change has a coordinate; for the others, usage is
+ * never recorded under it.
  */
 const TRACKED = new Set<InspectorChangeType>([
   ChangeType.FieldRemoved,
@@ -26,18 +25,32 @@ const TRACKED = new Set<InspectorChangeType>([
   ChangeType.EnumValueAdded,
   ChangeType.EnumValueRemoved,
   ChangeType.UnionMemberRemoved,
+  ChangeType.TypeKindChanged,
+  ChangeType.TypeRemoved,
 ]);
 
 /**
  * Whether a change's "safe based on usage" can be trusted. Directives are never recorded, a union
  * or interface only when an operation selects on it directly, not through fragments on its members,
- * and a change to a type is not measured on the type. Only meaningful for breaking changes and for
- * dangerous changes the target fails on.
+ * a scalar only in input positions, never as a field's type, and an object type dropping an
+ * interface is measured on the object type, which the operations it breaks (a fragment on the
+ * interface inside its selection) never record. A removed union, interface or scalar can read "No
+ * usage" for the same reason, but stays tracked: every field, argument and input field that
+ * referenced it changes in the same diff and carries the usage. Only meaningful for breaking
+ * changes and for dangerous changes the target fails on.
  */
 export function isSchemaChangeUsageTracked(
-  change: Pick<SchemaChangeMapper, 'type' | 'path' | 'breakingChangeSchemaCoordinate'>,
+  change: Pick<SchemaChangeMapper, 'type' | 'path' | 'breakingChangeSchemaCoordinate' | 'meta'>,
 ): boolean {
   if ((change.breakingChangeSchemaCoordinate ?? change.path) == null) {
+    return false;
+  }
+  if (
+    change.type === ChangeType.TypeKindChanged &&
+    (change.meta.oldTypeKind === Kind.UNION_TYPE_DEFINITION ||
+      change.meta.oldTypeKind === Kind.INTERFACE_TYPE_DEFINITION ||
+      change.meta.oldTypeKind === Kind.SCALAR_TYPE_DEFINITION)
+  ) {
     return false;
   }
   return TRACKED.has(change.type as InspectorChangeType);
