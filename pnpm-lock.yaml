@@ -293,7 +293,7 @@ overrides:
   uuid@<14.x.x: ^14.0.0
   tmp@<0.2.7: 0.2.7
   '@babel/core': 7.29.7
-  '@theguild/federation-composition': 0.29.3
+  '@theguild/federation-composition': 0.30.0
   sha.js@<=2.4.11: '>=2.4.12'
   js-yaml@<3.15.2: 3.15.2
   fast-uri@<4.0.0: 3.1.9
@@ -411,8 +411,8 @@ importers:
         specifier: 'catalog:'
         version: 1.16.0
       '@theguild/federation-composition':
-        specifier: 0.29.3
-        version: 0.29.3(graphql@17.1.0)
+        specifier: 0.30.0
+        version: 0.30.0(graphql@17.1.0)
       '@theguild/prettier-config':
         specifier: 2.0.7
         version: 2.0.7(prettier@3.4.2)
@@ -610,8 +610,8 @@ importers:
         specifier: workspace:*
         version: link:../packages/services/workflows
       '@theguild/federation-composition':
-        specifier: 0.29.3
-        version: 0.29.3(graphql@17.1.0)
+        specifier: 0.30.0
+        version: 0.30.0(graphql@17.1.0)
       '@trpc/client':
         specifier: 'catalog:'
         version: 10.45.3(@trpc/server@10.45.3)
@@ -715,8 +715,8 @@ importers:
         specifier: 'catalog:'
         version: 10.0.10(graphql@17.1.0)
       '@theguild/federation-composition':
-        specifier: 0.29.3
-        version: 0.29.3(graphql@17.1.0)
+        specifier: 0.30.0
+        version: 0.30.0(graphql@17.1.0)
       graphql:
         specifier: 17.1.0
         version: 17.1.0
@@ -769,8 +769,8 @@ importers:
         specifier: 'workspace:'
         version: link:../core/dist
       '@graphql-hive/federation-composition-wasm':
-        specifier: 0.1.10
-        version: 0.1.10
+        specifier: 0.1.11
+        version: 0.1.11
       '@graphql-inspector/core':
         specifier: ^9.1.0
         version: 9.1.0(graphql@17.1.0)
@@ -1378,8 +1378,8 @@ importers:
         specifier: 'catalog:'
         version: 7.10.0
       '@theguild/federation-composition':
-        specifier: 0.29.3
-        version: 0.29.3(graphql@17.1.0)
+        specifier: 0.30.0
+        version: 0.30.0(graphql@17.1.0)
       '@trpc/client':
         specifier: 'catalog:'
         version: 10.45.3(@trpc/server@10.45.3)
@@ -1612,8 +1612,8 @@ importers:
         specifier: 2.17.0
         version: 2.17.0(graphql@17.1.0)
       '@theguild/federation-composition':
-        specifier: 0.29.3
-        version: 0.29.3(graphql@17.1.0)
+        specifier: 0.30.0
+        version: 0.30.0(graphql@17.1.0)
       graphql:
         specifier: 17.1.0
         version: 17.1.0
@@ -1712,8 +1712,8 @@ importers:
         specifier: 'workspace:'
         version: link:../../libraries/core/dist
       '@graphql-hive/federation-composition-wasm':
-        specifier: 0.1.10
-        version: 0.1.10
+        specifier: 0.1.11
+        version: 0.1.11
       '@graphql-tools/merge':
         specifier: 'catalog:'
         version: 10.0.10(graphql@17.1.0)
@@ -1721,8 +1721,8 @@ importers:
         specifier: 12.0.7
         version: 12.0.7(graphql@17.1.0)
       '@graphql-tools/stitching-directives':
-        specifier: 5.0.4
-        version: 5.0.4(graphql@17.1.0)
+        specifier: 5.0.6
+        version: 5.0.6(graphql@17.1.0)
       '@graphql-tools/utils':
         specifier: 'catalog:'
         version: 13.2.3(graphql@17.1.0)
@@ -1733,8 +1733,8 @@ importers:
         specifier: 'catalog:'
         version: 11.27.0(rollup@4.59.0)
       '@theguild/federation-composition':
-        specifier: 0.29.3
-        version: 0.29.3(graphql@17.1.0)
+        specifier: 0.30.0
+        version: 0.30.0(graphql@17.1.0)
       '@trpc/server':
         specifier: 'catalog:'
         version: 10.45.3
@@ -1853,8 +1853,8 @@ importers:
         specifier: 'catalog:'
         version: 1.16.0
       '@theguild/federation-composition':
-        specifier: 0.29.3
-        version: 0.29.3(graphql@17.1.0)
+        specifier: 0.30.0
+        version: 0.30.0(graphql@17.1.0)
       '@whatwg-node/server':
         specifier: 'catalog:'
         version: 0.13.3
@@ -3760,8 +3760,8 @@ packages:
     peerDependencies:
       graphql: 17.1.0
 
-  '@graphql-hive/federation-composition-wasm@0.1.10':
-    resolution: {integrity: sha512-lTzUiodEF4jOpWfUzEojvrI0CTWLDQT3c7uU9++GGI/8ho08NUDadds25eovUUmEwy53IYfbYnTKXuYTjFAiCA==}
+  '@graphql-hive/federation-composition-wasm@0.1.11':
+    resolution: {integrity: sha512-12NHCWH+r3/l2u7n6IrDWqnHauRAk22rrNgnPl/bqQ6/BOiQ7DXUno8RQinhYxZ1aKvJ68KbNTfzrzcqEIZFCw==}
     engines: {node: '>=22.12.0'}
 
   '@graphql-hive/gateway-runtime@3.1.0':
@@ -4172,6 +4172,12 @@ packages:
     peerDependencies:
       graphql: 17.1.0
 
+  '@graphql-tools/batch-execute@11.0.4':
+    resolution: {integrity: sha512-aiYG+hJFjX2N5S2bh4jDeTcI5iMM9Ra60D/B7W302zpQgizJ/lV3FJXGtCcem/FtjCEO1LzE6BkQN1Ulsad6+A==}
+    engines: {node: '>=22.18.0'}
+    peerDependencies:
+      graphql: 17.1.0
+
   '@graphql-tools/code-file-loader@9.1.3':
     resolution: {integrity: sha512-4ourNjMmoPRnyo25THwbfEJuqcY/YXD6T/xlw4Vmq5OfN0zn+ijZdmeYJ09o55XxXDIj5M8/1P6uHTJtHIS2jg==}
     engines: {node: '>=22.18.0'}
@@ -4180,6 +4186,12 @@ packages:
 
   '@graphql-tools/delegate@14.0.3':
     resolution: {integrity: sha512-I9xjCIayXMnqPzRaMHBhgvwTrTCiynBIlnlDdY/C8mfFz65FXzDrtNAl7MbVSkmblPhv9XXuUeylYRrlcSc+oQ==}
+    engines: {node: '>=22.18.0'}
+    peerDependencies:
+      graphql: 17.1.0
+
+  '@graphql-tools/delegate@14.0.5':
+    resolution: {integrity: sha512-rUdvSFmSdKH+6sZ2z1dOXJweEA+U9jXzewfvYNWYrDycQGUcTknuELb8RWywImtkRv/XCgfd0jC0u/MWtsnZjw==}
     engines: {node: '>=22.18.0'}
     peerDependencies:
       graphql: 17.1.0
@@ -4328,8 +4340,8 @@ packages:
     peerDependencies:
       graphql: 17.1.0
 
-  '@graphql-tools/stitching-directives@5.0.4':
-    resolution: {integrity: sha512-Nkm+/vQ/qTcsc/5sUwiQehmrxtU9Abu6xgfZa4gtMAxMXm8pwSQ2dbdTr2guzW+cYP2rfCubOLu4ByIEni6eVQ==}
+  '@graphql-tools/stitching-directives@5.0.6':
+    resolution: {integrity: sha512-SvCQBr8IsciI6XdIzwwuXgYZ0hV7jWQdsFZpdfOEETwZaSD35JXbLNDHWvx/KpkYKMQdJxD0LjyK+M9FBmrsZg==}
     engines: {node: '>=22.18.0'}
     peerDependencies:
       graphql: 17.1.0
@@ -8272,8 +8284,8 @@ packages:
     resolution: {integrity: sha512-kUiFyUQDiVdpeeL/qwOZAdDZrYFTwqppwNZDxOXcPSKeqGCZe8ajbbN64OAS7VlGMnXWxEEHcjhyFzB9gtHn5w==}
     hasBin: true
 
-  '@theguild/federation-composition@0.29.3':
-    resolution: {integrity: sha512-ZnwoC2PVMXw+7Ip5QJ5g/glFGbMFhQieYcj4xFuDhOfExN4vmofAsr2nvjLTLvldvKSjYq/vXyzhZv/gsPw9ug==}
+  '@theguild/federation-composition@0.30.0':
+    resolution: {integrity: sha512-NfRqiM5atxHw6m4Q1DGxjKCRqvEqtuSM/9k/YTwgzzivBb+RQ5mA9Ls96tQiIKOs/uuyT4zigM5x9zDRYr3uwA==}
     engines: {node: '>=18'}
     peerDependencies:
       graphql: 17.1.0
@@ -16127,7 +16139,7 @@ snapshots:
       parse-filepath: 1.0.2
       tslib: 2.8.1
 
-  '@graphql-hive/federation-composition-wasm@0.1.10': {}
+  '@graphql-hive/federation-composition-wasm@0.1.11': {}
 
   '@graphql-hive/gateway-runtime@3.1.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)':
     dependencies:
@@ -16161,7 +16173,7 @@ snapshots:
       '@graphql-yoga/plugin-csrf-prevention': 4.2.0(graphql-yoga@6.2.0(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)
       '@graphql-yoga/plugin-defer-stream': 4.2.0(graphql-yoga@6.2.0(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)
       '@graphql-yoga/plugin-persisted-operations': 4.2.0(graphql-yoga@6.2.0(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)
-      '@theguild/federation-composition': 0.29.3(graphql@17.1.0)
+      '@theguild/federation-composition': 0.30.0(graphql@17.1.0)
       '@types/node': 26.6.6
       '@whatwg-node/disposablestack': 0.1.0
       '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
@@ -16710,7 +16722,7 @@ snapshots:
       '@graphql-tools/federation': 6.0.8(@types/node@26.6.6)(graphql@17.1.0)
       '@graphql-tools/merge': 10.0.10(graphql@17.1.0)
       '@graphql-tools/stitch': 12.0.7(graphql@17.1.0)
-      '@graphql-tools/stitching-directives': 5.0.4(graphql@17.1.0)
+      '@graphql-tools/stitching-directives': 5.0.6(graphql@17.1.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
       '@graphql-tools/wrap': 12.0.4(graphql@17.1.0)
       '@whatwg-node/disposablestack': 0.1.0
@@ -17112,6 +17124,15 @@ snapshots:
       graphql: 17.1.0
       tslib: 2.9.1
 
+  '@graphql-tools/batch-execute@11.0.4(graphql@17.1.0)':
+    dependencies:
+      '@graphql-hive/signal': 3.1.0
+      '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
+      '@whatwg-node/promise-helpers': 2.0.2
+      dataloader: 2.2.3
+      graphql: 17.1.0
+      tslib: 2.9.1
+
   '@graphql-tools/code-file-loader@9.1.3(graphql@17.1.0)':
     dependencies:
       '@graphql-tools/graphql-tag-pluck': 9.0.11(graphql@17.1.0)
@@ -17126,6 +17147,17 @@ snapshots:
   '@graphql-tools/delegate@14.0.3(graphql@17.1.0)':
     dependencies:
       '@graphql-tools/batch-execute': 11.0.3(graphql@17.1.0)
+      '@graphql-tools/executor': 4.1.10(graphql@17.1.0)
+      '@graphql-tools/schema': 11.0.10(graphql@17.1.0)
+      '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
+      '@whatwg-node/promise-helpers': 2.0.2
+      dataloader: 2.2.3
+      graphql: 17.1.0
+      tslib: 2.9.1
+
+  '@graphql-tools/delegate@14.0.5(graphql@17.1.0)':
+    dependencies:
+      '@graphql-tools/batch-execute': 11.0.4(graphql@17.1.0)
       '@graphql-tools/executor': 4.1.10(graphql@17.1.0)
       '@graphql-tools/schema': 11.0.10(graphql@17.1.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
@@ -17365,9 +17397,9 @@ snapshots:
       graphql: 17.1.0
       tslib: 2.9.1
 
-  '@graphql-tools/stitching-directives@5.0.4(graphql@17.1.0)':
+  '@graphql-tools/stitching-directives@5.0.6(graphql@17.1.0)':
     dependencies:
-      '@graphql-tools/delegate': 14.0.3(graphql@17.1.0)
+      '@graphql-tools/delegate': 14.0.5(graphql@17.1.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
       graphql: 17.1.0
       tslib: 2.9.1
@@ -21434,7 +21466,7 @@ snapshots:
       typescript: '@typescript/typescript6@6.0.2'
       yargs: 16.2.0
 
-  '@theguild/federation-composition@0.29.3(graphql@17.1.0)':
+  '@theguild/federation-composition@0.30.0(graphql@17.1.0)':
     dependencies:
       constant-case: 3.0.4
       debug: 4.4.3(supports-color@8.1.1)

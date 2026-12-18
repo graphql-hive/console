@@ -15,6 +15,12 @@ interface ClusterWithInternalSubscriber {
   };
 }
 
+interface ClusterWithInternalConnectionPool {
+  connectionPool?: {
+    redisOptions?: { password?: string };
+  };
+}
+
 /**
  * ElastiCache Redis IAM authentication.
  *
@@ -52,6 +58,29 @@ export function getClusterSubscriberInstance(
   }
 
   return null;
+}
+
+/**
+ * Extract the `redisOptions` the Cluster's internal ConnectionPool creates node connections from.
+ *
+ * Since ioredis 6 the {@link https://github.com/redis/ioredis/blob/main/lib/cluster/ConnectionPool.ts | ConnectionPool}
+ * holds its own shallow copy of the cluster's `redisOptions`, so updating
+ * `cluster.options.redisOptions` no longer reaches node connections created
+ * after startup (e.g. after a reconnect, failover or slot refresh). Without
+ * updating this copy, every new node connection uses the startup IAM token,
+ * which expires after 15 minutes.
+ *
+ * Accessed via runtime duck-typing; returns `null` if ioredis internals change.
+ *
+ * @param cluster - An ioredis Cluster instance.
+ * @returns The pool's `redisOptions` object, or `null` if not present.
+ */
+export function getClusterConnectionPoolOptions(
+  cluster: RedisCluster,
+): { password?: string } | null {
+  const internal = cluster as unknown as ClusterWithInternalConnectionPool;
+  const redisOptions = internal.connectionPool?.redisOptions;
+  return redisOptions != null && typeof redisOptions === 'object' ? redisOptions : null;
 }
 
 /**
@@ -121,13 +150,13 @@ export async function generateIamAuthToken(
 /**
  * Re-authenticate active Redis connections with a fresh IAM token.
  *
- * In **cluster mode**, the cluster-level `options.redisOptions.password` is
- * updated first, then each node returned by `nodes('all')` gets its per-node
- * password set and an `AUTH` issued. Individual node `AUTH` failures are
+ * In **cluster mode**, every password source is updated first: the cluster-level
+ * `options.redisOptions`, the ConnectionPool's own copy of it (used for new node
+ * connections since ioredis 6), the ClusterSubscriber and each node returned by
+ * `nodes('all')`. Then an `AUTH` is issued on each node. Individual node `AUTH` failures are
  * collected and logged as warnings but do not abort the loop, all remaining
  * nodes are still attempted. If any nodes failed, the function throws an
- * aggregate error summarising how many nodes failed. Also refreshes the ClusterSubscriber
- * password as it isn't reachable with `nodes('all')` and must be updated separately.
+ * aggregate error summarising how many nodes failed.
  *
  * In **standalone mode**, `options.password` is updated first, then a single
  * `AUTH` command is issued.
@@ -151,24 +180,38 @@ export async function refreshIamAuth(
       nodes.length,
     );
 
-    const errors: Array<{ node: string; error: unknown }> = [];
+    // Update every place new connections take their password from before any AUTH,
+    // so a hanging AUTH on a node cannot hold back the fresh token.
+    if (redis.options?.redisOptions) {
+      redis.options.redisOptions.password = token;
+    }
+    // Since ioredis 6 the connection pool keeps its own copy of redisOptions,
+    // which is what new node connections (reconnects, failovers) are created from.
+    const poolOptions = getClusterConnectionPoolOptions(redis);
+    if (poolOptions) {
+      poolOptions.password = token;
+    } else {
+      logger.warn(
+        'Could not find ioredis cluster connection pool options; new node connections may use a stale IAM token (service=elasticache)',
+      );
+    }
+    const subscriberInstance = getClusterSubscriberInstance(redis);
+    if (subscriberInstance) {
+      subscriberInstance.options.password = token;
+      logger.debug('Updated ClusterSubscriber internal connection password (service=elasticache)');
+    }
     for (const node of nodes) {
       node.options.password = token;
+    }
+
+    const errors: Array<{ node: string; error: unknown }> = [];
+    for (const node of nodes) {
       try {
         await node.call('AUTH', username, token);
       } catch (err) {
         errors.push({ node: node.options.host ?? 'unknown', error: err });
         logger.warn('Failed to re-AUTH cluster node (service=elasticache, error=%s)', err);
       }
-    }
-    // Update cluster-level redisOptions for new node connections.
-    if (redis.options?.redisOptions) {
-      redis.options.redisOptions.password = token;
-    }
-    const subscriberInstance = getClusterSubscriberInstance(redis);
-    if (subscriberInstance) {
-      subscriberInstance.options.password = token;
-      logger.debug('Updated ClusterSubscriber internal connection password (service=elasticache)');
     }
     if (errors.length > 0) {
       throw new Error(`Failed to re-AUTH ${errors.length}/${nodes.length} cluster node(s)`);
