@@ -94,6 +94,7 @@ export const AlertHistoryDocument = graphql(`
   query AlertHistory($target: TargetReferenceInput!, $from: DateTime!, $to: DateTime!) {
     target(reference: $target) {
       id
+      metricAlertRulesLimit
       project {
         id
         viewerCanModifyAlerts

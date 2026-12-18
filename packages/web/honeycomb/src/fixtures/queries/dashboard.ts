@@ -51,11 +51,18 @@ export const OrganizationDashboardDocument = graphql(`
         edges {
           node {
             id
+            targets {
+              edges {
+                node {
+                  id
+                }
+              }
+            }
           }
         }
       }
       members(first: 500) {
-        total
+        totalCount
         edges {
           node {
             id
@@ -68,7 +75,7 @@ export const OrganizationDashboardDocument = graphql(`
         }
       }
       invitations(first: 50) {
-        total
+        totalCount
         edges {
           node {
             id
@@ -339,7 +346,7 @@ export function toMembers(data: Organization | undefined, now: Date, shown = 2) 
     };
   });
   return {
-    count: String(data?.members.total ?? members.length),
+    count: String(data?.members.totalCount ?? members.length),
     roles: roles.length > 0 ? `${roles.join(', ')}.` : undefined,
     invitations,
     waiting: invited.length,

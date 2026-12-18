@@ -152,11 +152,11 @@ export const extensionResolvers: Resolvers = {
       return (by !== undefined && world.person(by)) || null;
     },
   },
-  MemberConnection: { total },
-  GroupConnection: { total },
-  OrganizationInvitationConnection: { total },
-  SupportTicketConnection: { total },
-  SchemaProposalConnection: { total },
+  MemberConnection: { totalCount: total },
+  GroupConnection: { totalCount: total },
+  OrganizationInvitationConnection: { totalCount: total },
+  SupportTicketConnection: { totalCount: total },
+  SchemaProposalConnection: { totalCount: total },
   Target: {
     createdAt: (target, _args, { now }) =>
       ago(now, target.data.created ?? target.project.data.created),

@@ -36,7 +36,11 @@ import {
   SchemaVersionDocument,
   SchemaVersionsDocument,
 } from '../../../fixtures/queries/schema-history';
-import { toLiveVersion, versionIdFor } from '../../../fixtures/queries/version-scene';
+import {
+  toLiveVersion,
+  versionIdFor,
+  type PromoteTarget,
+} from '../../../fixtures/queries/version-scene';
 import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
 import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
@@ -145,19 +149,30 @@ function Version({
 
   const [formOpen, setFormOpen] = useState(promote !== 'closed');
   const [copied, markCopied] = useCopied(1500);
-  const targets = promoteTargets.map(target => ({
-    ...target,
-    composition:
-      target.value === 'staging' && promote === 'different composition'
-        ? '0.27.3'
-        : target.composition,
-  }));
-  const [target, setTarget] = useState(
-    promote === 'roll back' && !shown.live ? 'production' : 'staging',
-  );
-  const to = targets.find(entry => entry.value === target)!;
-  const here = to.value === 'production';
-  const differs = to.composition !== ours;
+  // Nectar's version is promoted among its project's targets; Figma's frames keep their own three.
+  const targets: PromoteTarget[] = live
+    ? live.promoteTargets
+    : promoteTargets.map(target => ({
+        ...target,
+        composition:
+          target.value === 'staging' && promote === 'different composition'
+            ? '0.27.3'
+            : target.composition,
+      }));
+  const thisTarget = live ? live.target : 'production';
+  const composedOn = live ? live.composition : ours;
+  const [chosen, setChosen] = useState<string>();
+  const to =
+    targets.find(entry => entry.value === chosen) ??
+    (promote === 'roll back' && !shown.live
+      ? targets.find(entry => entry.value === thisTarget)
+      : undefined) ??
+    targets.find(entry => entry.value !== thisTarget) ??
+    targets[0]!;
+  const target = to.value;
+  const here = to.value === thisTarget;
+  const differs =
+    to.composition !== undefined && composedOn !== undefined && to.composition !== composedOn;
   const form = text.promoteForm;
   const lines = form.lines(shown.id, to.value);
 
@@ -340,20 +355,32 @@ function Version({
                   content: (
                     <PromoteForm
                       targets={targets.map(entry => {
-                        const live = shown.live && entry.value === 'production';
+                        const live = shown.live && entry.value === thisTarget;
                         return {
                           value: entry.value,
                           label: entry.value,
-                          description: live ? form.alreadyLive : form.serves(entry.serves),
+                          description: live
+                            ? form.alreadyLive
+                            : entry.serves
+                              ? form.serves(entry.serves)
+                              : form.servesNothing,
                           disabled: live,
                         };
                       })}
                       target={target}
-                      onTargetChange={setTarget}
+                      onTargetChange={setChosen}
                       targetHelp={
-                        here ? form.rollsBack(to.serves) : form.help(to.serves, to.composition)
+                        !to.serves
+                          ? form.servesNothing
+                          : here
+                            ? form.rollsBack(to.serves)
+                            : to.composition
+                              ? form.help(to.serves, to.composition)
+                              : form.serves(to.serves)
                       }
-                      notice={differs ? form.notice(to.value, to.composition, ours) : undefined}
+                      notice={
+                        differs ? form.notice(to.value, to.composition!, composedOn!) : undefined
+                      }
                       command={lines}
                       copy={{
                         label: copied ? form.copied : form.copy,

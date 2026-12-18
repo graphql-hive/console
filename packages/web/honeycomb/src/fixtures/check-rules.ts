@@ -50,6 +50,8 @@ export const checkRulesPage = {
   upgrade: {
     text: 'production doesn’t compose on Composition 2 yet. It moves to the new version on 15 Jan 2027.',
     action: 'See report',
+    fails: (target: string, version: string, moves?: string) =>
+      `${target} doesn’t compose on ${version} yet.${moves ? ` It moves to the new version on ${moves}.` : ''}`,
   },
   viewOnly:
     'You can see these rules but not change them. Ask someone who can modify this target’s settings.',
@@ -66,6 +68,12 @@ export const checkRulesPage = {
       },
       { label: 'Next version', version: '0.27.3', text: 'Composition 2, warns on every check' },
     ],
+    composesOn: 'Composes on',
+    nextVersion: 'Next version',
+    followsProject: (version: string) => `${version}, the project default`,
+    pinnedTo: (version: string, until?: string) =>
+      until ? `${version}, pinned until ${until}` : `${version}, pinned`,
+    nextWarns: (version: string) => `${version}, warns on every check`,
   },
   breaking: {
     title: 'Breaking changes',

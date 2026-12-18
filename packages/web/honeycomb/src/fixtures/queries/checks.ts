@@ -1,5 +1,6 @@
 import { graphql } from '../__generated__';
 import type { SchemaChecksQuery } from '../__generated__/graphql';
+import type { CheckEntry } from '../../components/blocks/checks-list/checks-list';
 import type { CheckRow } from '../../components/blocks/checks/checks-block';
 import type { StatGroupEntry } from '../../components/blocks/stat-group/stat-group';
 import { checksWords as words } from '../schema-checks';
@@ -167,6 +168,23 @@ export const toCheckRows = (
       awaiting: failed && check.unapprovedBreakingSchemaChangeCount > 0,
     };
   });
+
+/** The same checks as the dashboard's Checks block lists them: what each found, where and when. */
+export const toCheckEntries = (
+  target: SchemaChecksTarget | null | undefined,
+  now: Date,
+): CheckEntry[] =>
+  (target?.schemaChecks.edges ?? []).map(({ node: check }) => ({
+    title: foundBy(check),
+    meta: [contextOf(check), timeAgo(check.createdAt, now)].filter(Boolean).join(' · '),
+    status:
+      check.__typename === 'FailedSchemaCheck'
+        ? results.failed
+        : check.__typename === 'SuccessfulSchemaCheck' && check.isApproved
+          ? results.approved
+          : results.passed,
+    href: '#',
+  }));
 
 /** "5 of the last 20 checks failed. Two await approval." */
 export function checksHead(rows: readonly ChecksRow[]): string {

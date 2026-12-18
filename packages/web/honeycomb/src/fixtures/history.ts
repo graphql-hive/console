@@ -844,6 +844,7 @@ export const version = {
     copied: 'Copied',
     alreadyLive: 'Already live',
     serves: (id: string) => `Serves ${id}`,
+    servesNothing: 'Nothing published yet',
     help: (id: string, composition: string) => `Serves ${id}, composed with ${composition}.`,
     rollsBack: (id: string) => `This target. Promoting here rolls it back from ${id}.`,
     notice: (target: string, theirs: string, ours: string) =>

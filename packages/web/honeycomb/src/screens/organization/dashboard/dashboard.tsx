@@ -23,7 +23,6 @@ import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { exportRows, settingRows } from '../../../fixtures/actions';
 import { catalogueBlock, type CatalogueBlock } from '../../../fixtures/block-picker';
-import { checkRows } from '../../../fixtures/checks';
 import { dashboardBlockMenu, rowOf, type DashboardPlacement } from '../../../fixtures/dashboard';
 import { FixtureBlockEditor, FixtureBlockPicker } from '../../../fixtures/dashboard-panels';
 import { savedFilterChart } from '../../../fixtures/insights-charts';
@@ -38,6 +37,7 @@ import {
 } from '../../../fixtures/labels';
 import { nectar, useAnswer } from '../../../fixtures/nectar';
 import { ShellActivityDocument, toAttentionRows } from '../../../fixtures/queries/activity';
+import { SchemaChecksDocument, toCheckEntries } from '../../../fixtures/queries/checks';
 import {
   DashboardClientsDocument,
   dashboardLede,
@@ -116,12 +116,19 @@ function ClientBars({ target }: { target: string }): ReactElement {
   return <Bars items={items} />;
 }
 
+/** The latest schema checks of the block's target. */
+function LatestChecks({ target }: { target: string }): ReactElement {
+  const asked = useAnswer(SchemaChecksDocument, { target: { byId: target }, first: 3 });
+  return <ChecksList items={toCheckEntries(asked?.target, nectar.now)} />;
+}
+
 /** What the organization-wide blocks show, from nectar. */
 type Shown = {
   attention: ReturnType<typeof toAttentionRows>;
   week: ReturnType<typeof toWeekStats>;
   weekLabel: string;
   members: ReturnType<typeof toMembers>;
+  firstTarget?: string;
 };
 
 /**
@@ -130,6 +137,7 @@ type Shown = {
  */
 function draw(block: Placed, shown: Shown): Drawn {
   const narrow = block.size === 's';
+  const checked = block.target?.id ?? shown.firstTarget;
   switch (block.kind ?? block.id) {
     case 'attention':
       return {
@@ -209,7 +217,10 @@ function draw(block: Placed, shown: Shown): Drawn {
         content: <ActionList items={settingRows.populated!} />,
       };
     case 'checks':
-      return { meta: 'last 7 days', content: <ChecksList items={checkRows} /> };
+      // A block that was not given a target shows the organization's first.
+      return {
+        content: checked ? <LatestChecks target={checked} /> : <ChecksList items={[]} />,
+      };
     default:
       return {
         content: (
@@ -253,6 +264,7 @@ export function OrgDashboard({ startEditing = false }: OrgDashboardProps): React
     week: toWeekStats(data ?? undefined, before),
     weekLabel: periodLabel(week),
     members: toMembers(data ?? undefined, nectar.now),
+    firstTarget: data?.projects.edges.flatMap(edge => edge.node.targets.edges)[0]?.node.id,
   };
   const { layout, setLayout, replace, reset, canUndo, undo, forget } = useDashboardLayout(
     organization,

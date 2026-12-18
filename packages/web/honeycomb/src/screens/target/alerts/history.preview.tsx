@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { ToastProvider } from '@graphql-hive/honeycomb-primitives';
 import { DataBlock } from '../../../components/blocks/block/data-block';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
 import { TableBlock } from '../../../components/blocks/table-block/table-block';
@@ -9,11 +10,17 @@ import type { DateRangeText } from '../../../components/filters/date-range-menu/
 import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
 import { FilterPanel } from '../../../components/filters/filter-panel/filter-panel';
 import { FilterRow, type FilterChipProps } from '../../../components/filters/filter-row/filter-row';
+import type { AlertFormValues } from '../../../components/forms/alert-form/alert-form';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import { EmptyState } from '../../../components/layouts/empty-state/empty-state';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
-import { dataBlockLabels, filterRowLabels, tableBlockLabels } from '../../../fixtures/labels';
+import {
+  dataBlockLabels,
+  filterRowLabels,
+  tableBlockLabels,
+  toastLabels,
+} from '../../../fixtures/labels';
 import {
   alertChartMeta,
   alertFiringsChart,
@@ -24,16 +31,21 @@ import {
   metricAlertsText,
   type AlertChange,
 } from '../../../fixtures/metric-alert-pages';
-import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import { periodOf } from '../../../fixtures/queries/insights';
 import {
+  AddMetricAlertRuleDocument,
+  AlertFormOptionsDocument,
   AlertHistoryDocument,
   toAlertChanges,
   toAlertFiringsChart,
+  toAlertFormOptions,
   toAlertHistoryCounts,
+  toAlertInput,
 } from '../../../fixtures/queries/metric-alerts';
 import { useDateChip } from '../../date-chip';
 import { FixtureShell, useScreenPlace } from '../../fixture-shell';
+import { AlertSheet } from './alert-sheet';
 import { alertStatus, newAlertAction } from './alerts';
 
 export const nav: NavPath = 'Screens/Target/Alerts/History';
@@ -142,18 +154,39 @@ function AlertHistory({ state }: Props): ReactElement {
   const dateChip = useDateChip(filters.range, range => set({ range }));
   const { organization, project, target, shell: place } = useScreenPlace('target');
   const period = periodOf(filters.range, nectar.now);
-  const data = useAnswer(AlertHistoryDocument, {
-    target: {
-      bySelector: { organizationSlug: organization, projectSlug: project, targetSlug: target },
-    },
-    ...period,
-  });
+  const reference = {
+    bySelector: { organizationSlug: organization, projectSlug: project, targetSlug: target },
+  };
+  const data = useAnswer(AlertHistoryDocument, { target: reference, ...period });
+  const formOptions = toAlertFormOptions(
+    useAnswer(AlertFormOptionsDocument, { target: reference }),
+  );
+  const [open, setOpen] = useState(false);
   const counts = toAlertHistoryCounts(data);
   const asked = toAlertChanges(data);
   const firings = toAlertFiringsChart(data, period);
 
   const viewOnly = state === 'view only' || data?.target?.project.viewerCanModifyAlerts === false;
-  const action = newAlertAction(viewOnly ? 'view only' : undefined);
+  const limit = data?.target?.metricAlertRulesLimit;
+  const atLimit = limit != null && counts.rules >= limit;
+  const action = newAlertAction(
+    viewOnly ? 'view only' : atLimit ? 'limit reached' : undefined,
+    () => setOpen(true),
+  );
+  // The same sheet and the same mutation as New alert on Rules.
+  const sheet = (
+    <AlertSheet
+      mode="new"
+      open={open}
+      onOpenChange={next => (next ? undefined : setOpen(false))}
+      options={formOptions}
+      onSend={(values: AlertFormValues) =>
+        send(AddMetricAlertRuleDocument, {
+          input: { ...toAlertInput(values), target: reference },
+        })
+      }
+    />
+  );
   const shell = {
     scope: 'target',
     ...place,
@@ -176,20 +209,25 @@ function AlertHistory({ state }: Props): ReactElement {
     (counts.rules === 0 && state !== 'loading' && state !== 'couldn’t load')
   ) {
     return (
-      <FixtureShell {...shell} action={action}>
-        {({ toolbar }) => (
-          <PageWide toolbar={toolbar}>
-            <EmptyState
-              size="page"
-              title={words.empty.title}
-              action={viewOnly ? undefined : { label: text.newAlert, onClick: () => undefined }}
-              docsLink={{ label: text.docs, href: '#' }}
-            >
-              {words.empty.text}
-            </EmptyState>
-          </PageWide>
-        )}
-      </FixtureShell>
+      <>
+        {sheet}
+        <FixtureShell {...shell} action={action}>
+          {({ toolbar }) => (
+            <PageWide toolbar={toolbar}>
+              <EmptyState
+                size="page"
+                title={words.empty.title}
+                action={
+                  viewOnly ? undefined : { label: text.newAlert, onClick: () => setOpen(true) }
+                }
+                docsLink={{ label: text.docs, href: '#' }}
+              >
+                {words.empty.text}
+              </EmptyState>
+            </PageWide>
+          )}
+        </FixtureShell>
+      </>
     );
   }
 
@@ -236,108 +274,112 @@ function AlertHistory({ state }: Props): ReactElement {
         ];
 
   return (
-    <FixtureShell {...shell} action={action}>
-      {({ toolbar }) => (
-        <PageWide
-          toolbar={toolbar}
-          head={
-            failed ? (
-              <PageHead titleKind="name" title={text.name} lede={words.couldntLoad} />
-            ) : (
-              <PageHead
-                overline={text.name}
-                title={alertHistoryHead(quietWeek ? 0 : counts.fired, counts.firing)}
-                lede={words.lede}
-                docsLink={docsLink}
-                loading={loading}
-              />
-            )
-          }
-          bar={
-            <ControlsRow
-              leading={
-                <FilterRow
-                  labels={filterRowLabels}
-                  menu={{
-                    kind: 'menu',
-                    open: menuOpen,
-                    onOpenChange: setMenuOpen,
-                    content: (
-                      <FilterMenu
-                        label={filterRowLabels.row}
-                        items={[
-                          {
-                            id: 'severity',
-                            label: words.filters.severity,
-                            panel: panel('severity', alertSeverities),
-                          },
-                          {
-                            id: 'type',
-                            label: words.filters.type,
-                            panel: panel('type', alertTypes),
-                          },
-                        ]}
-                      />
-                    ),
-                  }}
-                  filters={[
-                    dateChip,
-                    ...chip('severity', alertSeverities),
-                    ...chip('type', alertTypes),
-                  ]}
+    <>
+      {sheet}
+      <FixtureShell {...shell} action={action}>
+        {({ toolbar }) => (
+          <PageWide
+            toolbar={toolbar}
+            head={
+              failed ? (
+                <PageHead titleKind="name" title={text.name} lede={words.couldntLoad} />
+              ) : (
+                <PageHead
+                  overline={text.name}
+                  title={alertHistoryHead(quietWeek ? 0 : counts.fired, counts.firing)}
+                  lede={words.lede}
+                  docsLink={docsLink}
+                  loading={loading}
                 />
-              }
-            />
-          }
-        >
-          <DataBlock
-            variant="open"
-            label={words.chart}
-            meta={alertChartMeta(firings.hoursPerBar)}
-            state={at}
-            labels={dataBlockLabels(words.chart)}
-            skeleton="chart"
-            onRetry={() => setRetried(true)}
+              )
+            }
+            bar={
+              <ControlsRow
+                leading={
+                  <FilterRow
+                    labels={filterRowLabels}
+                    menu={{
+                      kind: 'menu',
+                      open: menuOpen,
+                      onOpenChange: setMenuOpen,
+                      content: (
+                        <FilterMenu
+                          label={filterRowLabels.row}
+                          items={[
+                            {
+                              id: 'severity',
+                              label: words.filters.severity,
+                              panel: panel('severity', alertSeverities),
+                            },
+                            {
+                              id: 'type',
+                              label: words.filters.type,
+                              panel: panel('type', alertTypes),
+                            },
+                          ]}
+                        />
+                      ),
+                    }}
+                    filters={[
+                      dateChip,
+                      ...chip('severity', alertSeverities),
+                      ...chip('type', alertTypes),
+                    ]}
+                  />
+                }
+              />
+            }
           >
-            <TimeSeries {...(quietWeek ? alertFiringsChart('none') : firings.chart)} />
-          </DataBlock>
-          <TableBlock
-            variant="panel"
-            state={at}
-            loadingRows={8}
-            density="comfortable"
-            columns={columns}
-            rows={rows.slice(0, shown)}
-            rowKey={row => row.id}
-            rowHref={() => '#'}
-            empty={
-              filtered
-                ? {
-                    message: words.nothingMatches,
-                    action: {
-                      label: words.clear,
-                      onClick: () => setFilters({ ...noAlertHistoryFilters, range: filters.range }),
-                    },
-                  }
-                : { message: words.nothingFired }
-            }
-            tableFooter={
-              loading || rows.length === 0
-                ? undefined
-                : {
-                    text: words.showing(Math.min(shown, rows.length), rows.length),
-                    action:
-                      more > 0
-                        ? { label: words.loadMore, onClick: () => setShown(shown + more) }
-                        : undefined,
-                  }
-            }
-            labels={tableBlockLabels(words.block)}
-            onRetry={() => setRetried(true)}
-          />
-        </PageWide>
-      )}
-    </FixtureShell>
+            <DataBlock
+              variant="open"
+              label={words.chart}
+              meta={alertChartMeta(firings.hoursPerBar)}
+              state={at}
+              labels={dataBlockLabels(words.chart)}
+              skeleton="chart"
+              onRetry={() => setRetried(true)}
+            >
+              <TimeSeries {...(quietWeek ? alertFiringsChart('none') : firings.chart)} />
+            </DataBlock>
+            <TableBlock
+              variant="panel"
+              state={at}
+              loadingRows={8}
+              density="comfortable"
+              columns={columns}
+              rows={rows.slice(0, shown)}
+              rowKey={row => row.id}
+              rowHref={() => '#'}
+              empty={
+                filtered
+                  ? {
+                      message: words.nothingMatches,
+                      action: {
+                        label: words.clear,
+                        onClick: () =>
+                          setFilters({ ...noAlertHistoryFilters, range: filters.range }),
+                      },
+                    }
+                  : { message: words.nothingFired }
+              }
+              tableFooter={
+                loading || rows.length === 0
+                  ? undefined
+                  : {
+                      text: words.showing(Math.min(shown, rows.length), rows.length),
+                      action:
+                        more > 0
+                          ? { label: words.loadMore, onClick: () => setShown(shown + more) }
+                          : undefined,
+                    }
+              }
+              labels={tableBlockLabels(words.block)}
+              onRetry={() => setRetried(true)}
+            />
+          </PageWide>
+        )}
+      </FixtureShell>
+    </>
   );
 }
 
@@ -354,7 +396,9 @@ export const History = createPreview({
   }),
   render: ({ state, ...session }) => (
     <Session {...session}>
-      <AlertHistory key={state} state={state} />
+      <ToastProvider labels={toastLabels}>
+        <AlertHistory key={state} state={state} />
+      </ToastProvider>
     </Session>
   ),
 });

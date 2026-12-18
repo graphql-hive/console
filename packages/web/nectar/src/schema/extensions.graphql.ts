@@ -709,23 +709,23 @@ export const extensions = /* GraphQL */ `
     """
     How many match, on every page together.
     """
-    total: Int! @inFlight(feature: "listTotals")
+    totalCount: Int! @inFlight(feature: "listTotals")
   }
 
   extend type GroupConnection {
-    total: Int! @inFlight(feature: "listTotals")
+    totalCount: Int! @inFlight(feature: "listTotals")
   }
 
   extend type OrganizationInvitationConnection {
-    total: Int! @inFlight(feature: "listTotals")
+    totalCount: Int! @inFlight(feature: "listTotals")
   }
 
   extend type SupportTicketConnection {
-    total: Int! @inFlight(feature: "listTotals")
+    totalCount: Int! @inFlight(feature: "listTotals")
   }
 
   extend type SchemaProposalConnection {
-    total: Int! @inFlight(feature: "listTotals")
+    totalCount: Int! @inFlight(feature: "listTotals")
   }
 
   # targetCreatedAt

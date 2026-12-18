@@ -135,11 +135,16 @@ function Subscription({ state, usage, dialog, moreInvoices }: Values): ReactElem
 
   // `pro` and `view only` show the organization's own subscription from nectar, whatever its plan.
   // The other states are Figma's frames, drawn as they are.
+  const failed = state === 'couldn’t load' && !retried;
+  // After Retry the page is the organization's own, as it would be had it loaded.
   const live =
-    state === 'pro' || state === 'view only' || state === 'loading' || state === 'no access'
+    state === 'pro' ||
+    state === 'view only' ||
+    state === 'loading' ||
+    state === 'no access' ||
+    state === 'couldn’t load'
       ? asked
       : undefined;
-  const failed = state === 'couldn’t load' && !retried;
   const loading = state === 'loading';
   const hidden = state === 'no access' || live?.canSee === false;
   const viewOnly = state === 'view only' || live?.canManage === false;

@@ -31,7 +31,16 @@ export type LiveVersion = {
   unchanged: string[];
   /** Each subgraph's own version in this one, by its name. */
   subgraphVersions: Record<string, string>;
+  /** The target the version is in, by its slug. */
+  target: string;
+  /** What the target composes on. None unless Hive composes the project. */
+  composition?: string;
+  /** The project's targets, this one included, with what each serves and composes on now. */
+  promoteTargets: PromoteTarget[];
 };
+
+/** A target a version can be promoted to. One that serves nothing has no valid version yet. */
+export type PromoteTarget = { value: string; serves?: string; composition?: string };
 
 const composes = { tone: 'neutral', label: words.statuses.composes } as const;
 const didnt = { tone: 'danger', label: words.statuses.didnt } as const;
@@ -336,6 +345,13 @@ export function toLiveVersion(
     ),
     unchanged,
     subgraphVersions: { ...commitsBefore, ...commits },
+    target: target.slug,
+    composition: target.composition?.version.build,
+    promoteTargets: target.project.targets.edges.map(({ node }) => ({
+      value: node.slug,
+      serves: node.latestValidSchemaVersion ? shortId(node.latestValidSchemaVersion.id) : undefined,
+      composition: node.composition?.version.build,
+    })),
   };
 }
 

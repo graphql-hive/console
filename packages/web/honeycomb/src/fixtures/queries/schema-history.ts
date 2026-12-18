@@ -257,9 +257,32 @@ export const SchemaVersionDocument = graphql(`
     target(reference: $target) {
       id
       slug
+      composition {
+        version {
+          id
+          build
+        }
+      }
       project {
         id
         type
+        targets {
+          edges {
+            node {
+              id
+              slug
+              latestValidSchemaVersion {
+                id
+              }
+              composition {
+                version {
+                  id
+                  build
+                }
+              }
+            }
+          }
+        }
       }
       latestValidSchemaVersion {
         id

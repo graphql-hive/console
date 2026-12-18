@@ -1,7 +1,8 @@
 import { graphql } from '../__generated__';
 import type { CheckRulesQuery, DangerousChangeType } from '../__generated__/graphql';
 import type { BreakingChangeRuleValue } from '../../components/blocks/check-rules/breaking-change-rule';
-import { dangerousChangeTypes } from '../check-rules';
+import { dangerousChangeTypes, checkRulesPage as words } from '../check-rules';
+import { longDateOf } from './format';
 
 /** Everything that decides a check on one target, and what its fields offer. */
 export const CheckRulesDocument = graphql(`
@@ -27,10 +28,31 @@ export const CheckRulesDocument = graphql(`
           slug
         }
       }
+      composition {
+        version {
+          id
+          name
+          build
+        }
+        pinnedVersion {
+          id
+        }
+        pinnedUntil
+        movesAt
+        upgradeReport {
+          id
+          status
+        }
+      }
       project {
         id
         slug
         type
+        nextCompositionVersion {
+          id
+          name
+          build
+        }
         targets {
           edges {
             node {
@@ -183,3 +205,49 @@ export const toFailingTypes = (selected: readonly string[]): DangerousChangeType
   ...directiveKinds.filter(type => selected.includes(listed(type))),
   ...(selected.filter(type => !type.includes('<')) as DangerousChangeType[]),
 ];
+
+type Target = NonNullable<CheckRulesQuery['target']>;
+
+const failsOn = (target: Target) =>
+  target.composition?.upgradeReport?.status === 'FAILS' ||
+  target.composition?.upgradeReport?.status === 'CONTRACT_FAILS';
+
+/** What the target composes on and what comes next. None unless Hive composes the project. */
+export function toCompositionRows(target: Target) {
+  const composition = target.composition;
+  if (!composition) {
+    return undefined;
+  }
+  const { version } = composition;
+  const next = target.project.nextCompositionVersion;
+  return [
+    {
+      label: words.composition.composesOn,
+      version: version.build,
+      text: composition.pinnedVersion
+        ? words.composition.pinnedTo(
+            version.name,
+            composition.pinnedUntil ? longDateOf(composition.pinnedUntil) : undefined,
+          )
+        : words.composition.followsProject(version.name),
+    },
+    ...(next && next.id !== version.id
+      ? [
+          {
+            label: words.composition.nextVersion,
+            version: next.build,
+            text: failsOn(target) ? words.composition.nextWarns(next.name) : next.name,
+          },
+        ]
+      : []),
+  ];
+}
+
+/** The warning that the target does not compose on the next version, while that is so. */
+export function toUpgradeWarning(target: Target): string | undefined {
+  const next = target.project.nextCompositionVersion;
+  const moves = target.composition?.movesAt ?? target.composition?.pinnedUntil;
+  return next && failsOn(target)
+    ? words.upgrade.fails(target.slug, next.name, moves ? longDateOf(moves) : undefined)
+    : undefined;
+}

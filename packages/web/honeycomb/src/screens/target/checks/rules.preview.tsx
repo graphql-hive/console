@@ -26,11 +26,13 @@ import { toastLabels } from '../../../fixtures/labels';
 import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
   CheckRulesDocument,
+  toCompositionRows,
   toFailingTypes,
   toListedKinds,
   toRuleInput,
   toRuleOptions,
   toRuleValue,
+  toUpgradeWarning,
   UpdateBreakingChangeRuleDocument,
   UpdateDangerousChangeRuleDocument,
   UpdateFailingDangerousChangesDocument,
@@ -98,6 +100,9 @@ function CheckRules({ state, project }: Props): ReactElement {
     setLeft(undefined);
   }
   const pinned = state === 'dangerous changes on' && left !== state;
+  // Nectar's composition where it has the target; Figma's rows there and in the pinned frame.
+  const composition = target && !pinned ? toCompositionRows(target) : text.composition.rows(pinned);
+  const upgrade = target ? toUpgradeWarning(target) : text.upgrade.text;
   const readOnly = state === 'view only' || target?.viewerCanModifySettings === false;
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
@@ -189,9 +194,9 @@ function CheckRules({ state, project }: Props): ReactElement {
                 </Banner>
               ) : null}
               {readOnly ? <Banner tone="info">{text.viewOnly}</Banner> : null}
-              {state === 'default' && !monolith ? (
+              {state === 'default' && !monolith && upgrade ? (
                 <Banner tone="warning" action={{ label: text.upgrade.action, onClick: () => {} }}>
-                  {text.upgrade.text}
+                  {upgrade}
                 </Banner>
               ) : null}
             </>
@@ -217,10 +222,10 @@ function CheckRules({ state, project }: Props): ReactElement {
             <NoAccessBlock labels={text.noAccess} />
           ) : (
             <>
-              {monolith ? null : (
+              {monolith || !composition ? null : (
                 <CompositionRule
                   loading={loading}
-                  rows={text.composition.rows(pinned)}
+                  rows={composition}
                   link={link(text.composition.link)}
                   labels={text.composition}
                 />
