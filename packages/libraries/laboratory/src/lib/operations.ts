@@ -496,9 +496,17 @@ export const useOperations = (
         });
 
         if (isAsyncIterable(response)) {
+          // A subscription streams to `onResponse`. A query with @defer or @stream streams
+          // too, but the executor merges its parts into one result as they come, so the
+          // last item is the whole response.
+          let merged = null;
           try {
             for await (const item of untilAborted(response, abortController.signal)) {
-              options?.onResponse?.(JSON.stringify(item ?? {}));
+              if (options?.onResponse) {
+                options.onResponse(JSON.stringify(item ?? {}));
+              } else {
+                merged = item;
+              }
             }
           } finally {
             setStopOperationsFunctions(prev => {
@@ -508,7 +516,7 @@ export const useOperations = (
             });
           }
 
-          return null;
+          return merged;
         }
 
         if (response.extensions?.response?.body) {

@@ -5,7 +5,57 @@ const PLAN = {
   node: { kind: 'Fetch', serviceName: 'accounts', operation: '{ me { id } }' },
 };
 
+// Hive Router's plan for `query ($first: Int = 2) { topProducts(first: $first) { upc inStock } }`
+const FETCH_PLAN = {
+  kind: 'FetchPlan',
+  version: 1,
+  variables: [{ name: 'first', type: 'Int', default: '2' }],
+  fetches: [
+    {
+      id: 0,
+      kind: 'Root',
+      subgraph: 'products',
+      operationKind: 'query',
+      after: [],
+      variables: ['first'],
+      operation: 'query($first:Int = 2){topProducts(first:$first){upc __typename}}',
+    },
+    {
+      id: 1,
+      kind: 'Entities',
+      subgraph: 'inventory',
+      after: [0],
+      defer: 0,
+      calls: [
+        {
+          merge: ['topProducts.@'],
+          representations: '{...on Product{__typename upc}}',
+          selection: '{...on Product{inStock}}',
+        },
+      ],
+      variables: [],
+      operation:
+        'query($representations:[_Any!]!){_entities(representations:$representations){...on Product{inStock}}}',
+    },
+  ],
+  defers: [
+    {
+      id: 0,
+      label: 'stock',
+      path: 'topProducts.@',
+      selection: '{ inStock }',
+      fetches: [1],
+    },
+  ],
+};
+
 describe('parseQueryPlan', () => {
+  it("reads Hive Router's fetch plan", () => {
+    expect(
+      parseQueryPlan(JSON.stringify({ data: {}, extensions: { queryPlan: FETCH_PLAN } })),
+    ).toEqual(FETCH_PLAN);
+  });
+
   it('reads a plan out of extensions', () => {
     expect(parseQueryPlan(JSON.stringify({ data: {}, extensions: { queryPlan: PLAN } }))).toEqual(
       PLAN,
