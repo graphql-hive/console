@@ -127,7 +127,7 @@ function Overview({ state, created = false }: Values): ReactElement {
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
   const words = toTargetWeekWords(live, now);
-  const versions = toVersionRows(live, place.organization, now);
+  const versions = toVersionRows(live, now);
   const unused = toUnusedFields(live);
   const head = noSchema ? text.noSchema(target) : targetHeadFor(words, !noUsage);
   const notes =
@@ -164,7 +164,8 @@ function Overview({ state, created = false }: Values): ReactElement {
     // The API has no permission for seeing a target: one this member can't see isn't there.
     const missing = notHereText.target;
     return (
-      <FixtureShell scope="project" {...place.shell}>
+      // The drawn state is a project's page. A target lost by moving keeps the shell where it is.
+      <FixtureShell scope={state === 'not found' ? 'project' : 'target'} {...place.shell}>
         {({ toolbar }) => (
           <PageArticle toolbar={toolbar}>
             <NotHere

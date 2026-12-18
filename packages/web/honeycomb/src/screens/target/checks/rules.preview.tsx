@@ -92,7 +92,12 @@ function CheckRules({ state, project }: Props): ReactElement {
   })?.target;
   // The project control only says what kind of project it is where nectar has no such target.
   const monolith = target ? target.project.type === 'SINGLE' : project === 'monolith';
-  const pinned = state === 'dangerous changes on';
+  // The drawn frame holds until its rule is switched or saved; from then on nectar's answer shows.
+  const [left, setLeft] = useState<string>();
+  if (left !== undefined && left !== state) {
+    setLeft(undefined);
+  }
+  const pinned = state === 'dangerous changes on' && left !== state;
   const readOnly = state === 'view only' || target?.viewerCanModifySettings === false;
   const [retried, setRetried] = useState(false);
   const loading = state === 'loading';
@@ -263,11 +268,12 @@ function CheckRules({ state, project }: Props): ReactElement {
               <DangerousChangeRule
                 loading={loading}
                 enabled={dangerous}
-                onEnabledChange={flip(text.dangerous.enabled, on =>
-                  send(UpdateDangerousChangeRuleDocument, {
+                onEnabledChange={flip(text.dangerous.enabled, on => {
+                  setLeft(state);
+                  return send(UpdateDangerousChangeRuleDocument, {
                     input: { target: reference, failDiffOnDangerousChange: on },
-                  }),
-                )}
+                  });
+                })}
                 failAll={kinds.all}
                 onFailAllChange={all => setKinds({ ...kinds, all })}
                 types={dangerousChangeTypes}
@@ -279,17 +285,19 @@ function CheckRules({ state, project }: Props): ReactElement {
                   label: text.save,
                   disabled: !kindsDirty,
                   status: status(kindsDirty),
-                  onClick: () =>
-                    told(
-                      text.toasts.saved,
-                      send(UpdateFailingDangerousChangesDocument, {
-                        input: {
-                          target: reference,
-                          all: kinds.all,
-                          failingTypes: toFailingTypes(kinds.selected),
-                        },
-                      }),
-                    ),
+                  onClick: () => {
+                    const refused = send(UpdateFailingDangerousChangesDocument, {
+                      input: {
+                        target: reference,
+                        all: kinds.all,
+                        failingTypes: toFailingTypes(kinds.selected),
+                      },
+                    });
+                    if (!refused) {
+                      setLeft(state);
+                    }
+                    told(text.toasts.saved, refused);
+                  },
                 }}
                 labels={text.dangerous}
               />

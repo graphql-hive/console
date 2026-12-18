@@ -34,6 +34,7 @@ import {
   type TypeField,
   type TypePage,
 } from '../../../fixtures/schema-types';
+import { useScreenPlace } from '../../fixture-shell';
 import {
   fieldPasses,
   SchemaFrame,
@@ -228,12 +229,14 @@ function Content({
 
 function Sdl({ schema: start, ...content }: Props): ReactElement {
   const { project, state } = content;
-  const options = sdlOptionsOf(project, useSchemaSubgraphs());
+  const place = useScreenPlace('target');
+  const options = sdlOptionsOf(project, useSchemaSubgraphs(place));
   const [picked, setPicked] = useState(start ?? apiSchema);
   const schema = options.some(option => option.value === picked) ? picked : apiSchema;
   const own = schema !== apiSchema && schema !== supergraph;
   return (
     <SchemaFrame
+      place={place}
       status="all"
       view="list"
       project={project}

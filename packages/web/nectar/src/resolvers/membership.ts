@@ -1,3 +1,4 @@
+import { GraphQLError } from 'graphql';
 import type { Resolvers } from '../__generated__/types';
 import { resources, written } from '../answer/assignment';
 import { allowed, can } from '../answer/can';
@@ -6,6 +7,7 @@ import { permissionGroupsFor } from '../answer/permissions';
 import { record } from '../world/events';
 import { idOf } from '../world/ids';
 import {
+  dropTransferTo,
   invitationDays,
   invitationNode,
   invitationsOf,
@@ -13,7 +15,7 @@ import {
 } from '../world/membership';
 import { memberPermissionGroups } from '../world/permission-groups';
 import type { Permission } from '../world/roles';
-import { integrationOf } from '../world/sso';
+import { groupsOf, integrationOf, provisionOf } from '../world/sso';
 import { ago } from '../world/time';
 import type { MemberNode, OrganizationNode, RoleNode, World } from '../world/world';
 import { awaitingConfirmation } from './sso';
@@ -31,6 +33,12 @@ const organizationBy = (world: World, reference: OrganizationReference) =>
       ? { id: reference.byId }
       : { slug: reference.bySelector?.organizationSlug ?? '' },
   );
+
+// SCIM manages the member, which the API then lets nobody else change.
+const managed = (member: MemberNode) => {
+  const provisioned = provisionOf(member.person);
+  return provisioned !== undefined && !provisioned.pending;
+};
 
 // The API's id for a member is the person's.
 const memberId = (member: MemberNode) => idOf('user', member.person.key);
@@ -234,12 +242,16 @@ export const membershipResolvers: Resolvers = {
       if (again >= 0) {
         invitations.splice(again, 1);
       }
-      const createdOrganizationInvitation: InvitationNode = invitationNode(organization, {
-        email,
-        role: role.data.name,
-        sent: {},
-        assigned: written(world, input.resources),
-      });
+      const createdOrganizationInvitation: InvitationNode = invitationNode(
+        organization,
+        {
+          email,
+          role: role.data.name,
+          sent: {},
+          assigned: written(world, input.resources),
+        },
+        true,
+      );
       invitations.unshift(createdOrganizationInvitation);
       return { ok: { createdOrganizationInvitation }, error: null };
     },
@@ -301,7 +313,12 @@ export const membershipResolvers: Resolvers = {
       if (updatedRole.data.locked) {
         return { ok: null, error: { message: 'Role not found', inputErrors: null } };
       }
-      // Members and invitations name their role, so they follow a new name.
+      // Invitations, the groups and the default role name their role, so they follow a new name.
+      groupsOf(world, updatedRole.organization);
+      const integration = integrationOf(updatedRole.organization);
+      if (integration?.defaultRole === updatedRole.data.name) {
+        integration.defaultRole = name;
+      }
       for (const invitation of invitationsOf(updatedRole.organization)) {
         if (invitation.data.role === updatedRole.data.name) {
           invitation.data = { ...invitation.data, role: name };
@@ -336,6 +353,17 @@ export const membershipResolvers: Resolvers = {
       if (world.membersOf(role.organization).some(member => member.role === role)) {
         return { ok: null, error: { message: 'Cannot delete a role with members' } };
       }
+      // The API's database holds on to a role an invitation or the default role still names,
+      // which the API answers as an error of its own, and lets a group's mappings go with it.
+      const named =
+        invitationsOf(role.organization).some(one => one.data.role === role.data.name) ||
+        integrationOf(role.organization)?.defaultRole === role.data.name;
+      if (named) {
+        throw new GraphQLError('Unexpected error.');
+      }
+      for (const group of groupsOf(world, role.organization)) {
+        group.mappings = group.mappings.filter(mapping => mapping.role !== role);
+      }
       world.removeRole(role);
       record(world, role.organization, now, {
         type: 'ROLE_DELETED',
@@ -357,6 +385,9 @@ export const membershipResolvers: Resolvers = {
         .find(member => memberId(member) === input.member.byId);
       if (!updatedMember) {
         return { ok: null, error: { message: 'The user does not exist.' } };
+      }
+      if (managed(updatedMember)) {
+        return { ok: null, error: { message: 'Provisioned users can not be modified.' } };
       }
       const role = world.rolesOf(organization).find(one => one.id === input.memberRole.byId);
       if (!role) {
@@ -389,6 +420,10 @@ export const membershipResolvers: Resolvers = {
       if (member.data.owner) {
         throw new Error('Cannot remove the owner from the organization');
       }
+      if (managed(member)) {
+        throw new GraphQLError('Provisioned users can not be removed from organizations.');
+      }
+      dropTransferTo(member, world.membersOf(organization));
       world.removeMember(member);
       return { organization, selector: { organizationSlug: input.organizationSlug } };
     },
@@ -400,6 +435,7 @@ export const membershipResolvers: Resolvers = {
       if (!organization || !member || reason) {
         return { ok: null, error: { message: reason ?? 'Member not found' } };
       }
+      dropTransferTo(member, world.membersOf(organization));
       world.removeMember(member);
       return { ok: { organizationId: organization.id }, error: null };
     },

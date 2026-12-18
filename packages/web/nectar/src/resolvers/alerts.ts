@@ -3,7 +3,7 @@ import type {
   Resolvers,
   UpdateMetricAlertRuleInput,
 } from '../__generated__/types';
-import { allowed, can } from '../answer/can';
+import { allowed, can, noAccess } from '../answer/can';
 import { connection } from '../answer/connection';
 import { projectBy, targetBy } from '../answer/find';
 import {
@@ -24,7 +24,7 @@ import {
   type StateChangeNode,
 } from '../world/alerts';
 import { confirm, silence } from '../world/deliveries';
-import { idOf } from '../world/ids';
+import { idOf, nextOf } from '../world/ids';
 import { ago } from '../world/time';
 import { retentionDays } from '../world/traffic';
 import type { AlertRule } from '../world/types';
@@ -73,7 +73,7 @@ export const canChange = (world: World, channel: ChannelNode) =>
 // A channel is changed by whoever may change alerts in one of the projects that use it.
 export function changeable(world: World, channel: ChannelNode): void {
   if (!canChange(world, channel)) {
-    throw new Error("Missing permission for performing 'alert:modify' on resource");
+    throw noAccess('alert:modify');
   }
 }
 
@@ -330,7 +330,7 @@ export const alertResolvers: Resolvers = {
         project.organization,
         project.id,
         { name: input.name, type: input.type, to },
-        `made ${channels.length + 1}`,
+        `made ${nextOf('alerts-channel')}`,
         [project.id],
       );
       channels.unshift(addedAlertChannel);
@@ -435,7 +435,7 @@ export const alertResolvers: Resolvers = {
         return refused(`Limit of ${rulesLimit} metric alert rules per target reached.`);
       }
       const addedMetricAlertRule: RuleNode = {
-        id: idOf('rule', target.id, 'made', String(rules.length + 1), made.data.name),
+        id: idOf('rule', target.id, 'made', String(nextOf('alerts-rule'))),
         target,
         ...made,
       };

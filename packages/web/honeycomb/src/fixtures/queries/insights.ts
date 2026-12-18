@@ -427,12 +427,14 @@ export const toClientBars = (
   (now?.clients.edges ?? []).map(({ node: client }) => {
     const newest = newestOf(client);
     const older = client.versions.length - 1;
+    // A version's percentage is of its client's requests. The bar is its share of all traffic.
+    const ofAll = (client.percentage * (newest?.percentage ?? 0)) / 100;
     return grouping === 'versions'
       ? {
           label: client.name,
           detail: newest?.version,
-          value: share(newest?.percentage ?? 0),
-          share: (newest?.percentage ?? 0) / 100,
+          value: share(ofAll),
+          share: ofAll / 100,
         }
       : {
           label: client.name,

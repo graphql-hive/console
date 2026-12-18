@@ -66,6 +66,9 @@ export const TargetOverviewDocument = graphql(`
       latestValidSchemaVersion {
         id
         date
+        meta {
+          commit
+        }
         unusedSchema(period: { absoluteRange: $month }) {
           types {
             __typename
@@ -175,10 +178,9 @@ function summaryOf(version: Version): string {
 /** The latest versions as the Schema history block lists them, newest first. */
 export const toVersionRows = (
   target: TargetOverviewData | null | undefined,
-  organization: string,
   now: Date,
 ): VersionEntry[] =>
-  (target?.schemaVersions.edges ?? []).map(({ node: version }, index) => {
+  (target?.schemaVersions.edges ?? []).map(({ node: version }) => {
     const service = version.log.__typename === 'PushedSchemaLog' ? version.log.service : undefined;
     return {
       version: hashOf(version),
@@ -191,7 +193,7 @@ export const toVersionRows = (
         .filter(Boolean)
         .join(' · '),
       status: verdictOf(version),
-      live: index === 0 ? words.live : undefined,
+      live: version.id === target?.latestValidSchemaVersion?.id ? words.live : undefined,
       href: '#',
     };
   });
@@ -265,7 +267,12 @@ export function toTargetWeek(
 
 /** The week in the words the page's head is made from. */
 export function toTargetWeekWords(target: TargetOverviewData | null | undefined, now: Date) {
-  const latest = target?.schemaVersions.edges[0]?.node;
+  // The newest version that composed is the live one. A newer one that failed is not.
+  const valid = target?.latestValidSchemaVersion;
+  const latest =
+    target?.schemaVersions.edges.find(edge => edge.node.id === valid?.id)?.node ??
+    valid ??
+    undefined;
   const week = target?.operationsStats;
   return {
     version: latest ? hashOf(latest) : undefined,

@@ -1,12 +1,14 @@
 import { parse } from 'graphql';
 import type { Resolvers } from '../__generated__/types';
-import { allowed, can } from '../answer/can';
+import { allowed, can, noAccess } from '../answer/can';
 import { projectBy, targetBy } from '../answer/find';
 import { reservedSlugs, slugProblem } from '../answer/slug';
+import { schemaAlertsOf } from '../world/alerts';
 import { forgetVersions } from '../world/composition';
 import { record } from '../world/events';
 import { approve, checkBy, historyOf } from '../world/history';
-import { idOf } from '../world/ids';
+import { idOf, nextOf } from '../world/ids';
+import { dropPinsOf, renameWithPins } from '../world/pins';
 import type { Permission } from '../world/roles';
 import {
   addRegistryToken,
@@ -17,15 +19,13 @@ import {
 } from '../world/settings';
 import { rename, slugOf } from '../world/slugs';
 import { ago } from '../world/time';
+import { tokensOf } from '../world/tokens';
 import { retentionDays, trafficOf } from '../world/traffic';
 import type { ProjectNode, TargetNode, World } from '../world/world';
 
 const day = 86_400_000;
 
 const refused = (message: string) => ({ ok: null, error: { message } });
-
-const missing = (permission: Permission) =>
-  new Error(`Missing permission for performing '${permission}' on resource`);
 
 const settings = (world: World, target: TargetNode) =>
   settingsOf(target, world.targetsOf(target.project));
@@ -44,7 +44,7 @@ function targetToChange(
 ): TargetNode {
   const target = targetBy(world, reference);
   if (!target) {
-    throw missing(permission);
+    throw noAccess(permission);
   }
   allowed(world, target, permission);
   return target;
@@ -57,10 +57,30 @@ function projectToChange(
 ): ProjectNode {
   const project = projectBy(world, reference);
   if (!project) {
-    throw missing(permission);
+    throw noAccess(permission);
   }
   allowed(world, project, permission);
   return project;
+}
+
+function keepOnly<Item>(list: Item[], keep: (item: Item) => boolean): void {
+  for (let index = list.length - 1; index >= 0; index--) {
+    if (!keep(list[index] as Item)) {
+      list.splice(index, 1);
+    }
+  }
+}
+
+// What names a target is read before it goes, so a session that already looked ends up where one
+// that looks afterwards does.
+function forgetTarget(world: World, target: TargetNode): void {
+  const siblings = world.targetsOf(target.project);
+  dropPinsOf(world, target);
+  keepOnly(schemaAlertsOf(target.project, siblings), alert => alert.target !== target);
+  for (const sibling of siblings) {
+    const { conditional } = settingsOf(sibling, siblings);
+    conditional.targets = conditional.targets.filter(one => one !== target);
+  }
 }
 
 const isUrl = (text: string) => URL.canParse(text);
@@ -203,6 +223,7 @@ export const settingsResolvers: Resolvers = {
     },
     deleteTarget: (_, { input }, { world, now }) => {
       const target = targetToChange(world, input.target, 'target:delete');
+      forgetTarget(world, target);
       world.removeTarget(target);
       record(world, target.project.organization, now, {
         type: 'TARGET_DELETED',
@@ -231,7 +252,7 @@ export const settingsResolvers: Resolvers = {
       if (taken) {
         return refused('Target slug is already taken');
       }
-      rename(target, slug);
+      renameWithPins(world, target, () => rename(target, slug));
       return { ok: { selector: selectorOf(target), target }, error: null };
     },
     updateTargetConditionalBreakingChangeConfiguration: (_, { input }, { world }) => {
@@ -398,7 +419,7 @@ export const settingsResolvers: Resolvers = {
         };
       }
       const createdContract = {
-        id: idOf('contract', target.id, 'made', String(contracts.length), contractName),
+        id: idOf('contract', target.id, 'made', String(nextOf('settings-contract'))),
         contractName,
         createdAt: now.toISOString(),
         includeTags: input.includeTags ? [...input.includeTags] : null,
@@ -468,11 +489,16 @@ export const settingsResolvers: Resolvers = {
       if (taken) {
         return refused('Project slug is already taken');
       }
-      rename(project, slug);
+      renameWithPins(world, project, () => rename(project, slug));
       return { ok: { updatedProject: project }, error: null };
     },
     deleteProject: (_, { input }, { world, now }) => {
       const project = projectToChange(world, input.project, 'project:delete');
+      for (const target of world.targetsOf(project)) {
+        dropPinsOf(world, target);
+      }
+      dropPinsOf(world, project);
+      keepOnly(tokensOf(world, project.organization), token => token.project !== project);
       world.removeProject(project);
       record(world, project.organization, now, {
         type: 'PROJECT_DELETED',

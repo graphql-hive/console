@@ -19,7 +19,7 @@ export const alertStatus = (state: AlertState, since?: string) => (
 /** New alert in the PageToolbar: off, with the reason, for a viewer or a target at its limit. */
 export const newAlertAction = (
   off: 'view only' | 'limit reached' | undefined,
-  onNewAlert: (() => void) | undefined,
+  onNewAlert?: () => void,
 ): NonNullable<PageToolbarProps['action']> => {
   const why = off === 'view only' ? text.noPermission : off ? text.atLimit : undefined;
   return {

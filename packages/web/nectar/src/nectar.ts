@@ -4,6 +4,7 @@ import {
   GraphQLError,
   parse,
   print,
+  specifiedRules,
   validate,
   type DocumentNode,
   type ExecutionResult,
@@ -14,8 +15,8 @@ import { delay, type Network } from './answer/network';
 import { answerByDefault } from './answer/placeholder';
 import { readChanges, writeChanges, type Change, type Store } from './answer/store';
 import { inFlight, type Feature } from './features';
-import { apiSchema } from './schema/schema';
-import { hash, restartRuns } from './world/ids';
+import { apiSchema, knownFeatures } from './schema/schema';
+import { countOn, hash } from './world/ids';
 import { demoWorld } from './world/index';
 import { slugOf } from './world/slugs';
 import { startOfMinute } from './world/time';
@@ -90,7 +91,6 @@ export type Nectar = {
 };
 
 const parsed = new Map<string, DocumentNode>();
-const checked = new WeakMap<DocumentNode, readonly GraphQLError[]>();
 
 function read(document: string | DocumentNode): DocumentNode {
   if (typeof document !== 'string') {
@@ -123,6 +123,8 @@ const refuse = <Data>(message: string): Answer<Data> => ({ errors: [new GraphQLE
 export function createNectar(options: NectarOptions = {}): Nectar {
   const schema = apiSchema();
   const now = startOfMinute(options.now ?? new Date());
+  // When a change was kept is told by the real clock, which goes on while the session's now stays.
+  const clock = () => options.now ?? new Date();
   const input = options.world ?? demoWorld;
   const { store } = options;
   // What the world is made of, so changes kept for another world are not made in this one.
@@ -140,6 +142,12 @@ export function createNectar(options: NectarOptions = {}): Nectar {
   const listeners = new Set<() => void>();
   const network = options.network ?? 'instant';
   const random = options.random ?? Math.random;
+  const runs = new Map<string, number>();
+  const rules =
+    context.features.size === inFlight.length
+      ? specifiedRules
+      : [...specifiedRules, knownFeatures(context.features)];
+  const checked = new WeakMap<DocumentNode, readonly GraphQLError[]>();
 
   function answer<Data>(
     kind: 'query' | 'mutation',
@@ -154,7 +162,7 @@ export function createNectar(options: NectarOptions = {}): Nectar {
     }
     let errors = checked.get(document);
     if (!errors) {
-      errors = validate(schema, document);
+      errors = validate(schema, document, rules);
       checked.set(document, errors);
     }
     if (errors.length > 0) {
@@ -166,6 +174,7 @@ export function createNectar(options: NectarOptions = {}): Nectar {
         `Nectar was asked to run a ${operation?.operation ?? 'document with several operations'} as a ${kind}.`,
       );
     }
+    countOn(runs);
     return executeSync({
       schema,
       document,
@@ -175,17 +184,30 @@ export function createNectar(options: NectarOptions = {}): Nectar {
     }) as Answer<Data>;
   }
 
+  // Every listener hears, and one that throws does not stop the mutation's answer from arriving.
   const tell = () => {
     for (const listener of listeners) {
-      listener();
+      try {
+        listener();
+      } catch (error) {
+        setTimeout(() => {
+          throw error;
+        });
+      }
     }
   };
 
   function mutate<Data>(document: string | DocumentNode, variables?: unknown): Answer<Data> {
     const result = answer<Data>('mutation', document, variables);
-    if (store && !result.errors) {
-      changes.push({ as: context.world.viewer.key, document: textOf(document), variables });
-      writeChanges(store, base, now, changes);
+    // Kept whenever it ran, errors or not: one that failed halfway still changed the world and
+    // still took its ids, so the next visit has to make it again to end up in the same place.
+    if (store && 'data' in result) {
+      changes.push({
+        as: context.world.viewer.key,
+        document: textOf(document),
+        variables: variables === undefined ? undefined : JSON.parse(JSON.stringify(variables)),
+      });
+      writeChanges(store, base, clock(), changes);
     }
     tell();
     return result;
@@ -193,10 +215,10 @@ export function createNectar(options: NectarOptions = {}): Nectar {
 
   // Changes are made again in the order they were made, each as the person who made it. One that
   // no longer fits the world (its target is gone, its permission was taken away) is passed over.
-  if (store) {
-    restartRuns();
-    changes = readChanges(store, base, now);
+  function again(kept: Change[]) {
     const viewer = context.world.viewer.key;
+    changes = kept;
+    runs.clear();
     for (const change of changes) {
       try {
         context.world.viewAs(change.as);
@@ -207,6 +229,21 @@ export function createNectar(options: NectarOptions = {}): Nectar {
     }
     context.world.viewAs(viewer);
     context.placeholders.clear();
+  }
+
+  function startOver(kept: Change[]) {
+    const viewer = context.world.viewer.key;
+    context.world = createWorld(input);
+    context.world.viewAs(viewer);
+    again(kept);
+  }
+
+  if (store) {
+    again(readChanges(store, base, clock()));
+    store.watch?.(() => {
+      startOver(readChanges(store, base, clock()));
+      tell();
+    });
   }
 
   return {
@@ -252,12 +289,8 @@ export function createNectar(options: NectarOptions = {}): Nectar {
       tell();
     },
     reset() {
-      const viewer = context.world.viewer.key;
-      changes = [];
       store?.write(null);
-      restartRuns();
-      context.world = createWorld(input);
-      context.world.viewAs(viewer);
+      startOver([]);
       tell();
     },
     viewers: organizationSlug =>

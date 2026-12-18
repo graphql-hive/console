@@ -1,5 +1,5 @@
 import type { Resolvers } from '../__generated__/types';
-import { allowed, can } from '../answer/can';
+import { allowed, can, noAccess } from '../answer/can';
 import { connection } from '../answer/connection';
 import { targetBy } from '../answer/find';
 import { historyOf } from '../world/history';
@@ -24,7 +24,7 @@ type Selector = { organizationSlug: string; projectSlug: string; targetSlug: str
 function targetFor(world: World, selector: Selector, permission: Parameters<typeof allowed>[2]) {
   const target = targetBy(world, { bySelector: selector });
   if (!target) {
-    throw new Error(`Missing permission for performing '${permission}' on resource`);
+    throw noAccess(permission);
   }
   allowed(world, target, permission);
   return target;
@@ -246,7 +246,7 @@ export const labResolvers: Resolvers = {
     createCdnAccessToken: (_, { input }, { world }) => {
       const target = targetBy(world, input.target);
       if (!target) {
-        throw new Error("Missing permission for performing 'cdnAccessToken:modify' on resource");
+        throw noAccess('cdnAccessToken:modify');
       }
       if (input.alias.length < 3) {
         return refused('Must be at least 3 characters long');
@@ -268,7 +268,7 @@ export const labResolvers: Resolvers = {
     deleteCdnAccessToken: (_, { input }, { world }) => {
       const target = targetBy(world, input.target);
       if (!target) {
-        throw new Error("Missing permission for performing 'cdnAccessToken:modify' on resource");
+        throw noAccess('cdnAccessToken:modify');
       }
       allowed(world, target, 'cdnAccessToken:modify');
       const tokens = cdnTokensOf(target);

@@ -24,7 +24,7 @@ import {
   projectTypeOf,
   toOrganizationProjects,
 } from '../../../fixtures/queries/projects';
-import { FixtureShell } from '../../fixture-shell';
+import { FixtureShell, useTheirs } from '../../fixture-shell';
 import {
   CreateProjectState,
   createProjectStates,
@@ -68,7 +68,7 @@ function Projects({
   if (place.state !== state) {
     setPlace({ state, organization: startIn(state) });
   }
-  const { organization } = place;
+  const organization = useTheirs(place.organization);
   const [sent, setSent] = useState<SentProject>({});
   const toasts = useToast();
   const viewOnly = state === 'view only';

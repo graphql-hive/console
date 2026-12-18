@@ -13,7 +13,7 @@ import {
   type DeliveryStatsNode,
   type EmailEvent,
 } from '../world/deliveries';
-import { idOf } from '../world/ids';
+import { idOf, nextOf } from '../world/ids';
 import { integrationsOf } from '../world/integrations';
 import { overTime } from '../world/traffic';
 import type { Channel } from '../world/types';
@@ -198,7 +198,7 @@ export const deliveryResolvers: Resolvers = {
       }
       const alerts = alertsOf(world, target.project);
       const addedAlert: AlertNode = {
-        id: idOf('alert', target.id, 'made', String(alerts.length + 1), found.id),
+        id: idOf('alert', target.id, 'made', String(nextOf('deliveries-alert'))),
         channel: found,
         target,
       };

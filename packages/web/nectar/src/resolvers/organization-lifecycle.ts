@@ -12,6 +12,7 @@ import {
   transferOf,
   type InvitationNode,
 } from '../world/membership';
+import { renameWithPins } from '../world/pins';
 import { admin, viewer as viewerRole } from '../world/roles';
 import { settingsOf } from '../world/settings';
 import { rename, slugOf } from '../world/slugs';
@@ -214,7 +215,7 @@ export const organizationLifecycleResolvers: Resolvers = {
       if (world.everyOrganization.some(one => one !== organization && slugOf(one) === input.slug)) {
         return { ok: null, error: { message: 'Organization slug is already taken' } };
       }
-      rename(organization, input.slug);
+      renameWithPins(world, organization, () => rename(organization, input.slug));
       return { ok: { updatedOrganizationPayload: payloadOf(organization) }, error: null };
     },
     deleteOrganization: (_, { selector }, { world }) => {

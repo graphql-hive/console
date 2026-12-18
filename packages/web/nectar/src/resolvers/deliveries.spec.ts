@@ -152,7 +152,7 @@ describe('channel deliveries', () => {
 
     expect(alerts.every((alert: any) => alert.type === 'SCHEMA_CHANGE_NOTIFICATIONS')).toBe(true);
     expect(alerts.map((alert: any) => `${alert.target.slug}: ${alert.channel.name}`)).toContain(
-      'development: Mobile guild',
+      'development: Mobile team',
     );
 
     const slack = channel('Storefront alerts');

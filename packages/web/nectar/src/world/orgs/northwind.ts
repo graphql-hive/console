@@ -79,7 +79,7 @@ export const northwind: Organization = {
   invitations: [{ email: 'contractor@freight.example', role: 'Viewer', sent: { days: 6 } }],
   integrations: { slack: true },
   sso: {
-    clientId: 'northwind-hive',
+    clientId: 'northwind-registry',
     secretEnding: 'q7Lm',
     tokenEndpoint: 'https://id.northwind.example/oauth2/v1/token',
     userinfoEndpoint: 'https://id.northwind.example/oauth2/v1/userinfo',
@@ -148,7 +148,7 @@ export const northwind: Organization = {
         'total: Int!',
         'placedAt: String!',
       ]),
-      traffic: { weekly: 9_600_000, trend: 'up', traced: 0.01 },
+      traffic: { weekly: 9_600_000, trend: 'up', traced: 0.002 },
     },
     small(project('shipping', 'SINGLE', { weeks: 96 }, 2_100_000, 'steady', 4), 'shipment', [
       'carrier: String!',

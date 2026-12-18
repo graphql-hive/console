@@ -288,7 +288,7 @@ export const storefrontProposals: Proposal[] = [
   {
     title: 'Remove User.fullName',
     description:
-      'fullName has been deprecated in favour of displayName since the spring. This takes it out.',
+      'fullName has been deprecated in favor of displayName since the spring. This takes it out.',
     stage: 'OPEN',
     by: 'mira',
     created: { days: 6 },
@@ -341,7 +341,7 @@ export const storefrontProposals: Proposal[] = [
   },
   {
     title: 'Loyalty points on Product',
-    description: 'Shows how many points buying a product earns, for the new rewards programme.',
+    description: 'Shows how many points buying a product earns, for the new rewards program.',
     stage: 'APPROVED',
     by: 'kim',
     created: { weeks: 1 },
@@ -376,6 +376,21 @@ export const storefrontProposals: Proposal[] = [
     by: 'tomas',
     created: { weeks: 2 },
     updated: { days: 6, hours: 5 },
+    checks: [
+      {
+        ago: { weeks: 1, days: 3 },
+        by: 'tomas',
+        commit: '40b2c6a',
+        service: 'products',
+        change: [
+          [
+            '    inStock: Boolean! @tag(name: "public") @tag(name: "partner")\n  }',
+            '    inStock: Boolean! @tag(name: "public") @tag(name: "partner")\n    "Who makes it."\n    brand: Brand! @tag(name: "public")\n  }',
+          ],
+          ['  enum Sort {', '  type Brand {\n    id: ID!\n    name: String!\n  }\n\n  enum Sort {'],
+        ],
+      },
+    ],
     reviews: [{ ago: { weeks: 1 }, by: 'nadia', moved: 'APPROVED' }],
   },
   {

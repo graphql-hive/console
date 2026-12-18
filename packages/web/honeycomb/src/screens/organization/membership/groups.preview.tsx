@@ -52,18 +52,25 @@ function Groups({ state, dialog }: Values): ReactElement {
   const [retried, setRetried] = useState(false);
   // The states and dialogs open on a group that has a role.
   const first = groups.find(group => group.roles.length > 0);
-  const [shown, setShown] = useState<readonly string[]>(
-    first && (state === 'group open' || dialog !== 'none') ? [first.id] : [],
-  );
-  const [open, setOpen] = useState<Open | undefined>(
+  const shownFirst = (): readonly string[] =>
+    first && (state === 'group open' || dialog !== 'none') ? [first.id] : [];
+  const openFirst = (): Open | undefined =>
     !first
       ? undefined
       : dialog === 'add a role'
         ? { dialog: 'add', group: first }
         : dialog === 'remove a role'
           ? { dialog: 'remove', group: first, role: first.roles[0]! }
-          : undefined,
-  );
+          : undefined;
+  const [shown, setShown] = useState(shownFirst);
+  const [open, setOpen] = useState(openFirst);
+  // View as takes effect after the first render, so the scene opens again in the organization it lands in.
+  const [seeded, setSeeded] = useState(organization);
+  if (seeded !== organization) {
+    setSeeded(organization);
+    setShown(shownFirst());
+    setOpen(openFirst());
+  }
   const toasts = useToast();
   const close = () => setOpen(undefined);
   // Says what happened: the title when it went through, or why nectar refused it.

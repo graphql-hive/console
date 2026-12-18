@@ -235,7 +235,7 @@ function Bar({
       type: 'action',
       id: 'manage',
       label: 'Manage saved filters',
-      href: '#saved-filters',
+      href: '#',
     },
   ];
 

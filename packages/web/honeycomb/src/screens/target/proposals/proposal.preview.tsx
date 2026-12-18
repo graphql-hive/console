@@ -202,16 +202,18 @@ function Proposal({
                 label: words.submit,
                 onClick: () => {
                   if (live) {
-                    refusedToast(
-                      send(ReviewSchemaProposalDocument, {
-                        input: {
-                          schemaProposalId: live.proposalId,
-                          commentBody: starting.value.trim(),
-                          coordinate: starting.coordinate,
-                          serviceName: monolith ? '' : picked,
-                        },
-                      }),
-                    );
+                    const refused = send(ReviewSchemaProposalDocument, {
+                      input: {
+                        schemaProposalId: live.proposalId,
+                        commentBody: starting.value.trim(),
+                        coordinate: starting.coordinate,
+                        serviceName: monolith ? '' : picked,
+                      },
+                    });
+                    refusedToast(refused);
+                    if (refused) {
+                      return;
+                    }
                   } else {
                     setOwnThreads(now => [
                       {
@@ -259,11 +261,13 @@ function Proposal({
                   label: words.reply,
                   onClick: () => {
                     if (live) {
-                      refusedToast(
-                        send(ReplyToSchemaProposalReviewDocument, {
-                          input: { schemaProposalReviewId: thread.id, body: draft.trim() },
-                        }),
-                      );
+                      const refused = send(ReplyToSchemaProposalReviewDocument, {
+                        input: { schemaProposalReviewId: thread.id, body: draft.trim() },
+                      });
+                      refusedToast(refused);
+                      if (refused) {
+                        return;
+                      }
                     } else {
                       setOwnThreads(now =>
                         now.map(other =>
@@ -337,7 +341,9 @@ function Proposal({
           stageTransition: apiStage[step.to],
         },
       });
-      setFormOpen(false);
+      if (!refused) {
+        setFormOpen(false);
+      }
       toasts.add(
         refused
           ? { tone: 'danger', title: refused }

@@ -1,6 +1,6 @@
 import type { Resolvers } from '../__generated__/types';
 import { resources, written } from '../answer/assignment';
-import { allowed, can } from '../answer/can';
+import { allowed, can, noAccess } from '../answer/can';
 import { connection } from '../answer/connection';
 import { idOf } from '../world/ids';
 import {
@@ -207,7 +207,7 @@ export const ssoResolvers: Resolvers = {
           : { slug: reference.bySelector?.organizationSlug ?? '' },
       );
       if (!organization) {
-        throw new Error("Missing permission for performing 'member:modify' on resource");
+        throw noAccess('member:modify');
       }
       allowed(world, organization, 'member:modify');
       const member = world

@@ -154,7 +154,7 @@ const orders = /* GraphQL */ `
     PAID
     SHIPPED
     DELIVERED
-    CANCELLED
+    CANCELED
   }
 
   type Money @shareable {

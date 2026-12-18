@@ -2,6 +2,8 @@
 export type Store = {
   read(): string | null;
   write(text: string | null): void;
+  /** Calls back when someone else wrote, such as the same page open in another tab. Returns the way to stop. */
+  watch?(changed: () => void): () => void;
 };
 
 /** Keeps it for as long as the page lives. For specs, and for a preview that should forget. */
@@ -46,6 +48,19 @@ export function browserStore(key = 'nectar'): Store {
       } catch {
         // Nothing to do: the change still holds for this session.
       }
+    },
+    watch(changed) {
+      if (typeof window === 'undefined') {
+        return () => {};
+      }
+      // The browser tells every other page of the site, never the one that wrote.
+      const heard = (event: StorageEvent) => {
+        if (event.key === key || event.key === null) {
+          changed();
+        }
+      };
+      window.addEventListener('storage', heard);
+      return () => window.removeEventListener('storage', heard);
     },
   };
 }

@@ -29,12 +29,12 @@ test('the storefront has a proposal at every stage, and one that does not compos
   expect(
     schemaProposals.edges.map(({ node }: any) => [node.title, node.stage, node.compositionStatus]),
   ).toEqual([
+    ['Cursor pagination for product reviews', 'DRAFT', 'SUCCESS'],
     ['Add pronouns and last seen to User', 'OPEN', 'SUCCESS'],
     ['Resolve Order.total in billing', 'OPEN', 'ERROR'],
     ['Remove User.fullName', 'OPEN', 'SUCCESS'],
-    ['Cursor pagination for product reviews', 'DRAFT', 'SUCCESS'],
     ['Loyalty points on Product', 'APPROVED', 'SUCCESS'],
-    ['Brand on Product', 'IMPLEMENTED', null],
+    ['Brand on Product', 'IMPLEMENTED', 'SUCCESS'],
     ['Remove the legacy cart id', 'CLOSED', 'SUCCESS'],
   ]);
 });
@@ -78,6 +78,41 @@ test('publishing an approved proposal adds a version and implements the proposal
   expect(
     after.schemaProposals.edges.find(({ node }: any) => node.id === approved.id).node.stage,
   ).toBe('IMPLEMENTED');
+});
+
+test('a publish that removes what written checks edit leaves them as they were', async () => {
+  const nectar = createNectar();
+  const checks = `query ($at: TargetSelectorInput!) {
+    target(reference: { bySelector: $at }) {
+      latestValidSchemaVersion {
+        schemas { edges { node { ... on CompositeSchema { service source } } } }
+      }
+      schemaChecks(first: 30) {
+        edges { node { __typename schemaVersion { id } schemaChanges { edges { node { message } } } } }
+      }
+    }
+  }`;
+  const before = await ask(nectar, checks, { at });
+  const users = before.target.latestValidSchemaVersion.schemas.edges.find(
+    ({ node }: any) => node.service === 'users',
+  ).node.source;
+
+  await ask(
+    nectar,
+    `mutation ($input: SchemaPublishInput!) { schemaPublish(input: $input) { __typename } }`,
+    {
+      input: {
+        target: { bySelector: at },
+        service: 'users',
+        sdl: users.replace('    legacyId: String\n', ''),
+        author: 'sam',
+        commit: 'f00d124',
+      },
+    },
+  );
+
+  const after = await ask(nectar, checks, { at });
+  expect(after.target.schemaChecks).toEqual(before.target.schemaChecks);
 });
 
 test('a review can comment and move a proposal, but not to implemented', async () => {

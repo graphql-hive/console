@@ -51,7 +51,7 @@ import {
   toOperationTraffic,
   toRequestsChart,
 } from '../../../fixtures/queries/insights';
-import { FixtureShell, useScreenPlace } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace, type ScreenPlace } from '../../fixture-shell';
 import { SchemaRunSheet, type RunSheetKind } from '../schema/schema-run';
 import { blockState, useBlockStyle, useInsights, type InsightsHeldFilters } from './insights';
 import { noInsightsFilters, type InsightsFilters } from './insights-bar';
@@ -69,6 +69,7 @@ const states = [
 const kinds = ['query', 'mutation', 'subscription'] as const;
 
 type Props = InsightsHeldFilters & {
+  place?: ScreenPlace;
   state: (typeof states)[number];
   /** The kind whose most sent operation the page opens on. */
   kind: InsightsOperationKind;
@@ -385,6 +386,7 @@ function FromClient({ client, ...values }: Values): ReactElement {
   return (
     <InsightsOperation
       {...values}
+      place={place}
       filters={carried && first ? { ...filters, clients: [first] } : filters}
       onFiltersChange={next => {
         setCarried(false);

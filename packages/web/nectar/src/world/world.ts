@@ -1,4 +1,4 @@
-import { idOf } from './ids';
+import { idOf, nextOf } from './ids';
 import { slugOf } from './slugs';
 import type {
   Assignment,
@@ -111,8 +111,15 @@ export function createWorld(input: WorldInput): World {
     target: new Map<string, TargetNode>(),
   };
 
-  function placeProject(organization: OrganizationNode, data: Project): ProjectNode {
-    const at = [organization.data.slug, data.slug] as const;
+  // What an organization's ids are made from: its slug as written, which a rename leaves alone.
+  const keys = new WeakMap<OrganizationNode, string>();
+  const keyOf = (organization: OrganizationNode) => keys.get(organization) ?? organization.id;
+
+  // Something made in the session is numbered, so making a slug again never gives an id twice.
+  function placeProject(organization: OrganizationNode, data: Project, made = false): ProjectNode {
+    const at = made
+      ? ([organization.id, 'made', String(nextOf('world-project'))] as const)
+      : ([organization.data.slug, data.slug] as const);
     const project: ProjectNode = { id: idOf('project', ...at), data, organization };
     byId.project.set(project.id, project);
     unique(
@@ -136,6 +143,7 @@ export function createWorld(input: WorldInput): World {
 
   function placeMember(organization: OrganizationNode, member: Member): MemberNode {
     const { slug } = organization.data;
+    const key = keyOf(organization);
     const person = people.get(member.person);
     const role = (roles.get(organization) ?? []).find(node => node.data.name === member.role);
     if (!person) {
@@ -149,7 +157,7 @@ export function createWorld(input: WorldInput): World {
       );
     }
     return {
-      id: idOf('member', slug, member.person),
+      id: idOf('member', key, member.person),
       data: member,
       organization,
       person,
@@ -158,8 +166,15 @@ export function createWorld(input: WorldInput): World {
     };
   }
 
-  function placeOrganization(data: Organization): OrganizationNode {
-    const organization: OrganizationNode = { id: idOf('organization', data.slug), data };
+  function placeOrganization(data: Organization, made = false): OrganizationNode {
+    const organization: OrganizationNode = {
+      id: made
+        ? idOf('organization', 'made', String(nextOf('world-organization')))
+        : idOf('organization', data.slug),
+      data,
+    };
+    const key = made ? organization.id : data.slug;
+    keys.set(organization, key);
     organizations.push(organization);
     byId.organization.set(organization.id, organization);
 
@@ -168,7 +183,7 @@ export function createWorld(input: WorldInput): World {
       data.roles.map(role => role.name),
     );
     const organizationRoles = data.roles.map(
-      (role): RoleNode => ({ id: idOf('role', data.slug, role.name), data: role, organization }),
+      (role): RoleNode => ({ id: idOf('role', key, role.name), data: role, organization }),
     );
     roles.set(organization, organizationRoles);
 
@@ -197,7 +212,7 @@ export function createWorld(input: WorldInput): World {
     );
     projects.set(
       organization,
-      data.projects.map(project => placeProject(organization, project)),
+      data.projects.map(project => placeProject(organization, project, made)),
     );
     return organization;
   }
@@ -224,7 +239,7 @@ export function createWorld(input: WorldInput): World {
       );
     },
     everyOrganization: organizations,
-    addOrganization: placeOrganization,
+    addOrganization: data => placeOrganization(data, true),
     removeOrganization(organization) {
       organizations.splice(organizations.indexOf(organization), 1);
       byId.organization.delete(organization.id);
@@ -258,7 +273,7 @@ export function createWorld(input: WorldInput): World {
     membersOf,
     rolesOf: organization => roles.get(organization) ?? [],
     addProject(organization, data) {
-      const project = placeProject(organization, data);
+      const project = placeProject(organization, data, true);
       projects.set(organization, [project, ...(projects.get(organization) ?? [])]);
       return project;
     },
@@ -275,7 +290,7 @@ export function createWorld(input: WorldInput): World {
     addTarget(project, data) {
       const list = targets.get(project) ?? [];
       const target: TargetNode = {
-        id: idOf('target', project.id, 'made', String(list.length), data.slug),
+        id: idOf('target', project.id, 'made', String(nextOf('world-target'))),
         data,
         project,
       };
@@ -293,7 +308,7 @@ export function createWorld(input: WorldInput): World {
     addRole(organization, data) {
       const list = roles.get(organization) ?? [];
       const role: RoleNode = {
-        id: idOf('role', organization.data.slug, data.name, String(list.length)),
+        id: idOf('role', organization.id, 'made', String(nextOf('world-role'))),
         data,
         organization,
       };

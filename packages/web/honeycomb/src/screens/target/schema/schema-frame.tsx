@@ -36,7 +36,7 @@ import {
 import type { TypeField } from '../../../fixtures/schema-types';
 import type { FieldRow } from '../../../fixtures/tables';
 import { FixtureDateMenu } from '../../date-chip';
-import { FixtureShell, useScreenPlace } from '../../fixture-shell';
+import { FixtureShell, useScreenPlace, type ScreenPlace } from '../../fixture-shell';
 
 export const schemaStatuses = ['all', 'unused', 'deprecated'] as const;
 
@@ -106,6 +106,8 @@ export type SchemaFrameProps = {
       options: readonly { value: string; label: string }[];
     };
   };
+  /** The place, when the page already holds it. */
+  place?: ScreenPlace;
   children: (frame: SchemaFrameState) => ReactNode;
 };
 
@@ -120,8 +122,7 @@ export const noSchemaFilters: SchemaFilters = {
 };
 
 /** The subgraphs of the schema of the place the screen is in, for a page that needs them outside the frame. */
-export function useSchemaSubgraphs(): string[] {
-  const place = useScreenPlace('target');
+export function useSchemaSubgraphs(place: ScreenPlace): string[] {
   const asked = useAnswer(SchemaExplorerDocument, {
     target: {
       bySelector: {
@@ -202,6 +203,7 @@ export function SchemaFrame({
   onTypePick,
   project = 'federation',
   sdl,
+  place: given,
   children,
 }: SchemaFrameProps): ReactElement {
   const [filters, setFilters] = useState<SchemaFilters>({
@@ -228,7 +230,8 @@ export function SchemaFrame({
     filters.status !== 'all' ||
     filters.fields.length + filters.subgraphs.length + metadataValues.length > 0;
 
-  const place = useScreenPlace('target');
+  const own = useScreenPlace('target');
+  const place = given ?? own;
   const target = {
     bySelector: {
       organizationSlug: place.organization,

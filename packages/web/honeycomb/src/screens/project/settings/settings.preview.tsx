@@ -184,7 +184,7 @@ function Settings({ state, dialog: startDialog }: Values): ReactElement {
                   }
                   names={checks.names}
                   onUse={() => setDialog('use the project name')}
-                  link={{ label: checks.link, href: '#organization-settings' }}
+                  link={{ label: checks.link, href: '#' }}
                   labels={checks.labels}
                 />
                 <SettingsActionBlock

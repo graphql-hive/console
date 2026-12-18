@@ -201,10 +201,8 @@ export const acme: Organization = {
       postalCode: '97204',
       country: 'US',
     },
-    invoiced: [
-      50_000_000, 50_000_000, 40_000_000, 25_000_000, 25_000_000, 25_000_000, 10_000_000,
-      10_000_000, 10_000_000, 5_000_000, 5_000_000, 5_000_000,
-    ],
+    // Pro for thirty weeks, which is six months invoiced.
+    invoiced: [50_000_000, 50_000_000, 40_000_000, 25_000_000, 25_000_000, 25_000_000],
   },
   tickets: [
     {
@@ -415,7 +413,7 @@ export const acme: Organization = {
                 ...target,
                 compositionVersion: 2,
                 history: storefrontDevelopmentHistory,
-                notify: ['Mobile guild'],
+                notify: ['Mobile team'],
               }
             : target.slug === 'staging'
               ? {

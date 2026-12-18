@@ -30,11 +30,13 @@ export type TraceList = readonly TraceNode[];
 /** Every trace was sent the same way. */
 export const sent = { method: 'POST', route: '/graphql', status: '200' };
 
-/** Numbers from 0 to 1 that are the same on every load for the same seed. */
-function random(seed: number): () => number {
-  let state = seed;
+const stride = 0x6d2b79f5;
+
+/** Numbers from 0 to 1 that are the same on every load for the same seed, after some were drawn. */
+function random(seed: number, drawn = 0): () => number {
+  let state = (seed + Math.imul(drawn, stride)) | 0;
   return () => {
-    state = (state + 0x6d2b79f5) | 0;
+    state = (state + stride) | 0;
     let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
     mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
     return ((mixed ^ (mixed >>> 14)) >>> 0) / 4_294_967_296;
@@ -116,20 +118,58 @@ function errorCodeOf(atom: Atom, subgraphs: readonly string[], draw: number): st
   return subgraphs.length > 0 ? 'DOWNSTREAM_SERVICE_ERROR' : 'INTERNAL_SERVER_ERROR';
 }
 
+/** Which of an atom's traces a read wants: all of them, the ones that failed, or none. */
+export type Wanted = (atom: Atom) => 'all' | 'failed' | 'none';
+
 export type Traces = {
   /** The traces that started between two moments, in no order. */
-  between(from: number, to: number): TraceNode[];
+  between(from: number, to: number, wanted?: Wanted): TraceNode[];
+  /**
+   * The traces that started between two moments an hour at a time, the newest hour first or the
+   * oldest, each hour in that order too. Made as they are read, so a page costs a page.
+   */
+  inOrder(from: number, to: number, newestFirst: boolean, wanted?: Wanted): Iterable<TraceNode>;
+  /**
+   * How many traces each atom has in each hour between two moments, and how many of them failed,
+   * without making the traces.
+   */
+  count(
+    from: number,
+    to: number,
+    each: (atom: Atom, hour: number, traces: number, failed: number) => void,
+  ): void;
+  /** The slowest traces between two moments, the slowest first. */
+  slowest(
+    from: number,
+    to: number,
+    most: number,
+    keep: (trace: TraceNode) => boolean,
+    wanted?: Wanted,
+  ): TraceNode[];
   byId(id: string): TraceNode | undefined;
 };
 
 const sampled = new WeakMap<TargetNode, Map<number, Traces>>();
 
-// A month of hours is held at once, which is more than a page asks about.
-const hoursHeld = 24 * 31;
+const everyTrace: Wanted = () => 'all';
+
+// What one trace is made from, before it is given its ID.
+type Drawn = {
+  atom: Atom;
+  hourNumber: number;
+  at: number;
+  ms: number;
+  failed: boolean;
+  lead: number;
+  middle: number;
+  tail: number;
+  draw: number;
+};
 
 /**
  * A target's traces: a sample of the requests its usage counts, so the two always agree. An hour's
  * traces depend only on that hour's counts, so they are the same whenever they are worked out.
+ * Nothing is held but each hour's counts: a year of a busy target is millions of traces.
  */
 export function tracesOf(target: TargetNode, now: Date): Traces {
   let held = sampled.get(target);
@@ -144,77 +184,177 @@ export function tracesOf(target: TargetNode, now: Date): Traces {
   const project = target.project;
   const traced = project.organization.data.tracing ? (project.data.traffic?.traced ?? 0) : 0;
   const traffic = trafficOf(target, now);
+  const { atoms } = traffic;
   const key = `${project.organization.data.slug}/${project.data.slug}/${target.data.slug}`;
   const host = hostOf(target);
   const end = now.getTime();
-  const byHour = new Map<number, TraceNode[]>();
+  // For each hour, by atom: the seed its traces are drawn from, how many there are, how many failed.
+  const tallies = new Map<number, Uint32Array>();
 
-  function inHour(index: number): TraceNode[] {
-    const known = byHour.get(index);
-    if (known) {
-      return known;
-    }
-    const into: TraceNode[] = [];
-    const start = traffic.first + index * hour;
-    const hourNumber = start / hour;
-    for (const atom of traffic.atoms) {
-      const { requests, failures, usual } = traffic.inHour(atom, index);
-      if (requests === 0) {
-        continue;
-      }
-      const next = random(hash(`${key}|${atom.hash}|${atom.client}@${atom.version}|${start}`));
-      const count = Math.floor(requests * traced + next());
-      const failed = Math.min(count, Math.floor(failures * traced + next()));
-      const subgraphs = subgraphsOf(target, atom.operation);
-      for (let nth = 0; nth < count; nth++) {
-        const at = start + Math.floor(next() * hour);
-        const bell = Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(2 * Math.PI * next());
-        const lead = Math.floor(next() * 4_294_967_296);
-        const middle = Math.floor(next() * 4_294_967_296);
-        const tail = Math.floor(next() * 4_294_967_296);
-        const draw = next();
-        if (at > end) {
+  function tallyOf(index: number): Uint32Array {
+    let tally = tallies.get(index);
+    if (!tally) {
+      tally = new Uint32Array(atoms.length * 3);
+      const start = traffic.first + index * hour;
+      for (const [position, atom] of atoms.entries()) {
+        const { requests, failures } = traffic.inHour(atom, index);
+        if (requests === 0) {
           continue;
         }
-        into.push({
-          id:
-            hex(lead, 8) +
-            hex((hourNumber ^ scramble(lead)) & 0xffffff, 6) +
-            hex(middle, 8) +
-            hex(tail, 8) +
-            hex((middle ^ tail) & 0xff, 2),
-          target,
-          atom,
-          at,
-          ms: Math.max(0.2, Math.round(usual * Math.exp(scatter * bell) * 1000) / 1000),
-          errorCode: nth < failed ? errorCodeOf(atom, subgraphs, draw) : '',
-          subgraphs,
-          host,
-          seed: tail,
-        });
+        const seed = hash(`${key}|${atom.hash}|${atom.client}@${atom.version}|${start}`);
+        const next = random(seed);
+        const count = Math.floor(requests * traced + next());
+        tally[position * 3] = seed;
+        tally[position * 3 + 1] = count;
+        tally[position * 3 + 2] = Math.min(count, Math.floor(failures * traced + next()));
+      }
+      tallies.set(index, tally);
+    }
+    return tally;
+  }
+
+  const drawn = {} as Drawn;
+
+  // Draws an hour's traces one after the other into the same object, which `see` may not keep.
+  function draw(index: number, wanted: Wanted, see: (trace: Drawn) => void): void {
+    const tally = tallyOf(index);
+    const start = traffic.first + index * hour;
+    drawn.hourNumber = start / hour;
+    for (const [position, atom] of atoms.entries()) {
+      const count = tally[position * 3 + 1]!;
+      const failed = tally[position * 3 + 2]!;
+      const want = count === 0 ? 'none' : wanted(atom);
+      // The traces that failed are an atom's first ones.
+      const most = want === 'all' ? count : want === 'failed' ? failed : 0;
+      if (most === 0) {
+        continue;
+      }
+      const usual = traffic.inHour(atom, index).usual;
+      const next = random(tally[position * 3]!, 2);
+      drawn.atom = atom;
+      for (let nth = 0; nth < most; nth++) {
+        drawn.at = start + Math.floor(next() * hour);
+        const bell = Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(2 * Math.PI * next());
+        drawn.lead = Math.floor(next() * 4_294_967_296);
+        drawn.middle = Math.floor(next() * 4_294_967_296);
+        drawn.tail = Math.floor(next() * 4_294_967_296);
+        drawn.draw = next();
+        if (drawn.at > end) {
+          continue;
+        }
+        drawn.ms = Math.max(0.2, Math.round(usual * Math.exp(scatter * bell) * 1000) / 1000);
+        drawn.failed = nth < failed;
+        see(drawn);
       }
     }
-    if (byHour.size >= hoursHeld) {
-      byHour.clear();
-    }
-    byHour.set(index, into);
-    return into;
+  }
+
+  function make({ atom, hourNumber, at, ms, failed, lead, middle, tail, draw }: Drawn): TraceNode {
+    const subgraphs = subgraphsOf(target, atom.operation);
+    return {
+      id:
+        hex(lead, 8) +
+        hex((hourNumber ^ scramble(lead)) & 0xffffff, 6) +
+        hex(middle, 8) +
+        hex(tail, 8) +
+        hex((middle ^ tail) & 0xff, 2),
+      target,
+      atom,
+      at,
+      ms,
+      errorCode: failed ? errorCodeOf(atom, subgraphs, draw) : '',
+      subgraphs,
+      host,
+      seed: tail,
+    };
+  }
+
+  // The hours two moments reach into, when there is anything to find in them.
+  const hoursOf = (from: number, to: number): [first: number, last: number] =>
+    traced === 0 || to <= from
+      ? [0, -1]
+      : [
+          Math.max(0, Math.floor((from - traffic.first) / hour)),
+          Math.min(traffic.hours - 1, Math.floor((to - 1 - traffic.first) / hour)),
+        ];
+
+  function inHour(index: number, from: number, to: number, wanted: Wanted): TraceNode[] {
+    const found: TraceNode[] = [];
+    draw(index, wanted, trace => {
+      if (trace.at >= from && trace.at < to) {
+        found.push(make(trace));
+      }
+    });
+    return found;
   }
 
   const traces: Traces = {
-    between(from, to) {
+    between(from, to, wanted = everyTrace) {
+      const [first, last] = hoursOf(from, to);
       const found: TraceNode[] = [];
-      if (traced === 0 || to <= from) {
-        return found;
-      }
-      const first = Math.max(0, Math.floor((from - traffic.first) / hour));
-      const last = Math.min(traffic.hours - 1, Math.floor((to - traffic.first) / hour));
       for (let index = first; index <= last; index++) {
-        for (const trace of inHour(index)) {
-          if (trace.at >= from && trace.at < to) {
-            found.push(trace);
+        found.push(...inHour(index, from, to, wanted));
+      }
+      return found;
+    },
+    *inOrder(from, to, newestFirst, wanted = everyTrace) {
+      const [first, last] = hoursOf(from, to);
+      const up = newestFirst ? -1 : 1;
+      for (let index = newestFirst ? last : first; index >= first && index <= last; index += up) {
+        yield* inHour(index, from, to, wanted).sort(
+          (a, b) => up * (a.at - b.at) || a.id.localeCompare(b.id),
+        );
+      }
+    },
+    count(from, to, each) {
+      const [first, last] = hoursOf(from, to);
+      for (let index = first; index <= last; index++) {
+        const start = traffic.first + index * hour;
+        if (start >= from && start + hour <= Math.min(to, end)) {
+          const tally = tallyOf(index);
+          for (const [position, atom] of atoms.entries()) {
+            if (tally[position * 3 + 1]! > 0) {
+              each(atom, start, tally[position * 3 + 1]!, tally[position * 3 + 2]!);
+            }
           }
+          continue;
         }
+        // An hour the span or now cuts through is counted trace by trace.
+        const inside = new Map<Atom, [traces: number, failed: number]>();
+        draw(index, everyTrace, trace => {
+          if (trace.at >= from && trace.at < to) {
+            const counted = inside.get(trace.atom) ?? [0, 0];
+            counted[0]++;
+            counted[1] += trace.failed ? 1 : 0;
+            inside.set(trace.atom, counted);
+          }
+        });
+        for (const [atom, [count, failed]] of inside) {
+          each(atom, start, count, failed);
+        }
+      }
+    },
+    slowest(from, to, most, keep, wanted = everyTrace) {
+      const [first, last] = hoursOf(from, to);
+      const found: TraceNode[] = [];
+      const slower = (a: TraceNode, b: TraceNode) =>
+        b.ms - a.ms || b.at - a.at || a.id.localeCompare(b.id);
+      for (let index = last; index >= first; index--) {
+        draw(index, wanted, trace => {
+          if (
+            trace.at < from ||
+            trace.at >= to ||
+            (found.length >= most && trace.ms < found.at(-1)!.ms)
+          ) {
+            return;
+          }
+          const node = make(trace);
+          if (keep(node)) {
+            found.push(node);
+            found.sort(slower);
+            found.length = Math.min(found.length, most);
+          }
+        });
       }
       return found;
     },
@@ -225,9 +365,18 @@ export function tracesOf(target: TargetNode, now: Date): Traces {
         return undefined;
       }
       const index = ((code ^ scramble(lead)) & 0xffffff) - traffic.first / hour;
-      return index >= 0 && index < traffic.hours
-        ? inHour(index).find(trace => trace.id === id)
-        : undefined;
+      if (index < 0 || index >= traffic.hours) {
+        return undefined;
+      }
+      let found: TraceNode | undefined;
+      draw(index, everyTrace, trace => {
+        // The ID starts with the first number drawn for it.
+        if (!found && trace.lead === lead) {
+          const node = make(trace);
+          found = node.id === id ? node : undefined;
+        }
+      });
+      return found;
     },
   };
   held.set(now.getTime(), traces);

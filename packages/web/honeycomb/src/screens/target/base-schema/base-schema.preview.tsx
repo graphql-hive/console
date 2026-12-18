@@ -62,6 +62,16 @@ function BaseSchema({ state }: Props): ReactElement {
     drawn === undefined ? (target?.baseSchema ?? '') : state === 'empty' ? '' : baseSchemaSdl.saved,
   );
   const [value, setValue] = useState(() => drawn ?? saved);
+  // Also what nectar holds, so Reset and a save made elsewhere show.
+  const at = `${organization}/${project}/${placed}/${target?.baseSchema ?? ''}`;
+  const [shown, setShown] = useState(at);
+  if (shown !== at) {
+    setShown(at);
+    if (drawn === undefined) {
+      setSaved(target?.baseSchema ?? '');
+      setValue(target?.baseSchema ?? '');
+    }
+  }
   const [checked, setChecked] = useState<{
     text: string;
     diagnostics: readonly EditorDiagnostic[];

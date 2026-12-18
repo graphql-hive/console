@@ -153,7 +153,7 @@ function AlertHistory({ state }: Props): ReactElement {
   const firings = toAlertFiringsChart(data, period);
 
   const viewOnly = state === 'view only' || data?.target?.project.viewerCanModifyAlerts === false;
-  const action = newAlertAction(viewOnly ? 'view only' : undefined, undefined);
+  const action = newAlertAction(viewOnly ? 'view only' : undefined);
   const shell = {
     scope: 'target',
     ...place,

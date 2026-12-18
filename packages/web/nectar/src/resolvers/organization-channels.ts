@@ -1,5 +1,5 @@
 import type { Resolvers } from '../__generated__/types';
-import { can, visibleProjects } from '../answer/can';
+import { can, noAccess, visibleProjects } from '../answer/can';
 import {
   channelNode,
   channelsOf,
@@ -10,6 +10,7 @@ import {
   type ChannelNode,
 } from '../world/alerts';
 import { confirm, silence } from '../world/deliveries';
+import { nextOf } from '../world/ids';
 import type { OrganizationNode, ProjectNode, World } from '../world/world';
 import {
   canChange,
@@ -20,8 +21,6 @@ import {
   projectsUsing,
   slackProblem,
 } from './alerts';
-
-const missing = "Missing permission for performing 'alert:modify' on resource";
 
 const mayChangeAlerts = (world: World, project: ProjectNode) => can(world, project, 'alert:modify');
 
@@ -34,7 +33,7 @@ const seen = (world: World, organization: OrganizationNode): ChannelNode[] => {
       ? can(world, organization, 'alert:modify')
       : projects.some(project => mayChangeAlerts(world, project));
   if (!may) {
-    throw new Error(missing);
+    throw noAccess('alert:modify');
   }
   return channelsOf(organization).filter(channel =>
     projects.some(project => reaches(channel, project)),
@@ -71,7 +70,7 @@ function chosen(
     return 'A channel needs at least one project.';
   }
   if (!projects.every(project => mayChangeAlerts(world, project))) {
-    throw new Error(missing);
+    throw noAccess('alert:modify');
   }
   return projects;
 }
@@ -142,7 +141,7 @@ export const organizationChannelResolvers: Resolvers = {
           to,
           projects: input.projectIds == null ? 'all' : undefined,
         },
-        `made ${channels.length + 1}`,
+        `made ${nextOf('alerts-channel')}`,
         input.projectIds == null ? [] : projects.map(project => project.id),
       );
       channels.unshift(notificationChannel);
@@ -163,7 +162,7 @@ export const organizationChannelResolvers: Resolvers = {
       const leaving = before.filter(project => !after.includes(project));
       // Taking a channel from a project is a change to that project's alerts too.
       if (!leaving.every(project => mayChangeAlerts(world, project))) {
-        throw new Error(missing);
+        throw noAccess('alert:modify');
       }
       for (const project of leaving) {
         leave(world, notificationChannel, project);
@@ -185,7 +184,7 @@ export const organizationChannelResolvers: Resolvers = {
       }
       const using = projectsUsing(world, channel);
       if (!using.every(project => mayChangeAlerts(world, project))) {
-        throw new Error(missing);
+        throw noAccess('alert:modify');
       }
       for (const project of using) {
         leave(world, channel, project);

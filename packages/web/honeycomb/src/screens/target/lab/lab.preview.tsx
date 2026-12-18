@@ -81,73 +81,68 @@ function Lab({
     scriptRefused.current = refused;
   };
 
-  if (noAccess) {
-    return (
-      <FixtureShell scope="target" startOn={{ section: 'Lab' }} {...shell}>
-        {({ toolbar }) => (
+  // The shell stays mounted while the workspace under it starts over for another target.
+  return (
+    <FixtureShell scope="target" startOn={{ section: 'Lab' }} {...shell}>
+      {({ toolbar }) =>
+        noAccess ? (
           <PageWide toolbar={toolbar}>
             <NoAccessBlock labels={labText.noAccess} />
           </PageWide>
-        )}
-      </FixtureShell>
-    );
-  }
-
-  return (
-    <ApiaryProvider
-      key={`${organization}/${project}/${target}`}
-      // Nothing is sent from a preview: runs are answered in the browser from the schema.
-      connection={{
-        endpoint: endpoint === 'endpoint' ? LOCAL_ENDPOINT : '',
-        schema: published === 'loaded' ? labSchema : undefined,
-      }}
-      defaults={{
-        query: opensOn?.query,
-        variables: opensOn?.variables,
-        view,
-        preflightScript: preflight ? data?.target?.preflightScript?.sourceCode : undefined,
-      }}
-      onChange={{ preflightScript: preflight && !scriptViewOnly ? saveScript : undefined }}
-      data={{
-        annotations: labFieldNotes,
-        collections: labCollections,
-        save: viewOnly
-          ? undefined
-          : {
-              collections: labCollections.map(({ id, name }) => ({ id, name })),
-              note: labText.saveNote,
-              onSave: saved => {
-                const answer = saveLabOperation(selector, saved);
-                return answer.refused
-                  ? Promise.reject(new Error(answer.refused))
-                  : Promise.resolve({ operationId: answer.operationId });
+        ) : (
+          <ApiaryProvider
+            key={`${organization}/${project}/${target}`}
+            // Nothing is sent from a preview: runs are answered in the browser from the schema.
+            connection={{
+              endpoint: endpoint === 'endpoint' ? LOCAL_ENDPOINT : '',
+              schema: published === 'loaded' ? labSchema : undefined,
+            }}
+            defaults={{
+              query: opensOn?.query,
+              variables: opensOn?.variables,
+              view,
+              preflightScript: preflight ? data?.target?.preflightScript?.sourceCode : undefined,
+            }}
+            onChange={{ preflightScript: preflight && !scriptViewOnly ? saveScript : undefined }}
+            data={{
+              annotations: labFieldNotes,
+              collections: labCollections,
+              save: viewOnly
+                ? undefined
+                : {
+                    collections: labCollections.map(({ id, name }) => ({ id, name })),
+                    note: labText.saveNote,
+                    onSave: saved => {
+                      const answer = saveLabOperation(selector, saved);
+                      return answer.refused
+                        ? Promise.reject(new Error(answer.refused))
+                        : Promise.resolve({ operationId: answer.operationId });
+                    },
+                  },
+              preflight: preflight
+                ? {
+                    sharedWith: target,
+                    readOnly: scriptViewOnly ? labText.preflightViewOnly : undefined,
+                  }
+                : undefined,
+              queryPlan: queryPlan
+                ? { help: { label: 'How to send query plans', href: '#' } }
+                : undefined,
+              permissions: {
+                readOnly: viewOnly,
+                collectionsReadOnly: viewOnly,
+                liveDisabled: endpoint !== 'endpoint',
+                note: viewOnly ? labText.viewOnly : undefined,
               },
-            },
-        preflight: preflight
-          ? {
-              sharedWith: target,
-              readOnly: scriptViewOnly ? labText.preflightViewOnly : undefined,
-            }
-          : undefined,
-        queryPlan: queryPlan
-          ? { help: { label: 'How to send query plans', href: '#' } }
-          : undefined,
-        permissions: {
-          readOnly: viewOnly,
-          collectionsReadOnly: viewOnly,
-          liveDisabled: endpoint !== 'endpoint',
-          note: viewOnly ? labText.viewOnly : undefined,
-        },
-      }}
-    >
-      <FixtureShell scope="target" startOn={{ section: 'Lab' }} {...shell}>
-        {({ toolbar }) => (
-          <PageFull toolbar={toolbar} bar={<LabBar mode />}>
-            <Workspace />
-          </PageFull>
-        )}
-      </FixtureShell>
-    </ApiaryProvider>
+            }}
+          >
+            <PageFull toolbar={toolbar} bar={<LabBar mode />}>
+              <Workspace />
+            </PageFull>
+          </ApiaryProvider>
+        )
+      }
+    </FixtureShell>
   );
 }
 

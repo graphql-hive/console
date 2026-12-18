@@ -1,5 +1,5 @@
 import type { Resolvers } from '../__generated__/types';
-import { can } from '../answer/can';
+import { can, noAccess } from '../answer/can';
 import { statusOf } from '../world/apps';
 import { historyOf } from '../world/history';
 import {
@@ -182,7 +182,13 @@ export const extensionResolvers: Resolvers = {
     },
   },
   ViewerPreferences: {
-    hiddenItems: preferences => preferences.hidden,
+    // A banner hidden for a target or an organization that is gone has nothing left to hide.
+    hiddenItems: (preferences, _args, { world }) =>
+      preferences.hidden.filter(
+        item =>
+          world.everyOrganization.includes(item.organization) &&
+          (!item.target || world.target({ id: item.target.id }) === item.target),
+      ),
   },
   HiddenItem: {
     type: item => (item.banner === undefined ? 'GETTING_STARTED' : 'BANNER'),
@@ -233,9 +239,7 @@ export const extensionResolvers: Resolvers = {
               continue;
             }
             if (!can(world, target, 'target:modifySettings')) {
-              throw new Error(
-                "Missing permission for performing 'target:modifySettings' on resource",
-              );
+              throw noAccess('target:modifySettings');
             }
             const tags = tagProblem(input.includeTags ?? [], input.excludeTags ?? []);
             if (tags) {

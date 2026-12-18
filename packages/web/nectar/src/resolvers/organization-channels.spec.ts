@@ -74,7 +74,7 @@ test('an organization channel is the same channel each of its projects lists', (
     sendsTo: '#storefront-alerts',
   });
   expect(
-    named('Mobile guild')
+    named('Mobile team')
       .projects.map((one: any) => one.slug)
       .sort(),
   ).toEqual(['inventory', 'storefront-api']);
@@ -85,7 +85,7 @@ test('an organization channel is the same channel each of its projects lists', (
   ]);
   expect(project('inventory').alertChannels.map((one: any) => one.name)).toEqual([
     'Storefront alerts',
-    'Mobile guild',
+    'Mobile team',
   ]);
   expect(project('storefront-api').alertChannels).toHaveLength(7);
 });
@@ -110,6 +110,6 @@ test('a project that loses a channel stops sending to it', () => {
 test('the list is closed to a member who may change alerts in no project', () => {
   // Mira reviews schemas and may not change alerts anywhere, so the list is closed to her.
   expect(createNectar({ now, viewer: 'mira' }).query(Channels).errors?.[0]?.message).toBe(
-    "Missing permission for performing 'alert:modify' on resource",
+    `No access (reason: "Missing permission for performing 'alert:modify' on resource")`,
   );
 });

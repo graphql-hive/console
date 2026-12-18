@@ -69,7 +69,7 @@ src/
       <component>.md          its foundry docs page, when it needs one
   styles/                   shared style helpers (layers, reset, focus, motion, space, edge, truncate, dot)
   hooks/                    shared hooks (use-shortcut)
-  fixtures/                 the wording, the queries sent to nectar, and the data not moved there yet
+  fixtures/                 the wording, the queries sent to nectar, and the data of component previews and drawn states
   foundations/              previews of the tokens, and the styles previews share
   screens/<area>/<page>/    whole pages, as previews only (see "Screens")
   flows/                    tasks done from start to finish
@@ -163,8 +163,8 @@ A host uses a honeycomb component by passing props. It never assembles one from 
     - An area's queries and mutations are in `src/fixtures/queries/<area>.ts`, each beside the
       function that turns its answer into a component's props.
     - `src/fixtures/nectar.ts` has the one nectar and its hooks: `useAnswer` answers straight away,
-      for the shell; `useAsked` answers as a server does, so a screen's loading and failed states
-      are real and a `network` control can slow them down.
+      for the shell and for a screen whose loading and failed states are drawn; `useAsked` answers
+      as a server does, for a screen with a `network` control that can slow or fail the request.
     - What a preview changes is kept in the browser (`browserStore`), so it is there after a reload.
       A screen on nectar spreads `sessionControls` into its controls and wraps what it renders in
       `Session`: `viewAs` answers as another named member, and flipping `reset` forgets every
@@ -179,8 +179,8 @@ A host uses a honeycomb component by passing props. It never assembles one from 
       to one Figma frame stay hand-written.
     - `queries/queries.spec.ts` runs every query in that folder and fails if one reads a field
       nectar only answers with a placeholder. Write the answer in nectar when it does.
-    - New preview data goes into nectar's world, not into a new fixture file. The older files in
-      `src/fixtures` are being moved over one area at a time.
+    - New preview data goes into nectar's world, not into a new fixture file. What is left in
+      `src/fixtures` is wording, the props of component previews, and the drawn states of screens.
     - The types for the queries are written into `src/fixtures/__generated__/` (gitignored) by the
       root `codegen.mts`. The dev watcher and CI write them; do not run `pnpm graphql:generate` by
       hand.

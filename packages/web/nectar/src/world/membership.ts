@@ -16,8 +16,12 @@ export const invitationDays = 7;
 export const invitationNode = (
   organization: OrganizationNode,
   data: Invitation,
+  sent = false,
 ): InvitationNode => {
-  const key = `${organization.data.slug}/${data.email}`;
+  // One sent in the session is numbered, so inviting an address again gives a new id and code.
+  const key = sent
+    ? `${organization.id}/${data.email}/${nextOf('membership-invited')}`
+    : `${organization.data.slug}/${data.email}`;
   return {
     id: idOf('invitation', key),
     organization,
@@ -60,6 +64,13 @@ export function askTransfer(organization: OrganizationNode, to: MemberNode): Tra
   };
   transfers.set(organization, { asked: transfer });
   return transfer;
+}
+
+/** Takes back what was asked of a member who is leaving, so nobody outside can take over. */
+export function dropTransferTo(member: MemberNode, members: readonly MemberNode[]): void {
+  if (transferOf(member.organization, members)?.to === member) {
+    transfers.set(member.organization, {});
+  }
 }
 
 export const endTransfer = (organization: OrganizationNode): void => {

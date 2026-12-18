@@ -9,7 +9,6 @@ import type { AlertFormValues } from '../../../components/forms/alert-form/alert
 import { EmptyState } from '../../../components/layouts/empty-state/empty-state';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
-import { alertFormText } from '../../../fixtures/alert-form';
 import { tableBlockLabels, toastLabels } from '../../../fixtures/labels';
 import {
   alertRulesAllNormal,
@@ -18,7 +17,7 @@ import {
   metricAlertsText,
   type AlertRule,
 } from '../../../fixtures/metric-alert-pages';
-import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import { lastWeek } from '../../../fixtures/queries/format';
 import {
   AddMetricAlertRuleDocument,
@@ -137,16 +136,8 @@ function AlertRules({ state, sheet = false, sheetState }: Props): ReactElement {
           rows.filter(row => row.state === 'paused').length,
         );
   const none = state === 'none yet' || (rows.length === 0 && !loading && !failed);
-  const create = (values: AlertFormValues) => {
-    const answer = nectar.mutate(AddMetricAlertRuleDocument, {
-      input: { ...toAlertInput(values), target: reference },
-    });
-    return answer.data?.addMetricAlertRule.ok
-      ? undefined
-      : (answer.errors?.[0]?.message ??
-          answer.data?.addMetricAlertRule.error?.message ??
-          alertFormText.new.failed(values.name));
-  };
+  const create = (values: AlertFormValues) =>
+    send(AddMetricAlertRuleDocument, { input: { ...toAlertInput(values), target: reference } });
 
   if (state === 'no access') {
     return (

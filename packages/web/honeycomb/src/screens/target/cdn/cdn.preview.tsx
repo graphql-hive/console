@@ -22,7 +22,7 @@ import {
   type CdnGateway,
 } from '../../../fixtures/cdn';
 import { toastLabels } from '../../../fixtures/labels';
-import { Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import { TargetCdnDocument, toCdnPlace } from '../../../fixtures/queries/cdn';
 import { schemaProjects, type SchemaProject } from '../../../fixtures/schema';
 import { FixtureShell, useScreenPlace } from '../../fixture-shell';
@@ -58,7 +58,7 @@ const isGateway = (value: string): value is CdnGateway =>
 
 function Cdn({
   state,
-  project,
+  project: given,
   graph: givenGraph = defaultGraph,
   gateway: givenGateway = 'hive-gateway',
   example = 'closed',
@@ -72,9 +72,11 @@ function Cdn({
     projectSlug: placedProject,
     targetSlug: target,
   });
-  const place = useMemo(() => toCdnPlace(answer), [answer]);
+  const place = useMemo(() => toCdnPlace(answer, nectar.now), [answer]);
   const failed = (state === 'couldn’t load' && !retried) || place.absent;
   const nothingYet = state === 'nothing published yet' || place.nothingYet;
+  // The project control only says what kind of project it is where nectar has no such target.
+  const project = place.absent ? given : place.project;
   const federation = project === 'federation';
   const contracts = federation && state !== 'no contracts' ? place.contracts : [];
 
@@ -166,7 +168,7 @@ function Cdn({
                     title={text.serving.title}
                     link={{ label: text.serving.link, href: '#' }}
                   >
-                    {text.serving.text(project)}
+                    {place.serving ?? text.serving.text(project)}
                   </CdnNote>
                 )}
                 <CdnNote title={text.token.title} link={{ label: text.token.link, href: '#' }}>

@@ -1,5 +1,5 @@
 import type { Resolvers } from '../__generated__/types';
-import { allowed } from '../answer/can';
+import { allowed, noAccess } from '../answer/can';
 import { projectBy, targetBy } from '../answer/find';
 import {
   composesOn,
@@ -120,7 +120,7 @@ export const compositionResolvers: Resolvers = {
     updateProjectCompositionVersion: (_, { input }, { world }) => {
       const project = projectBy(world, input.project);
       if (!project) {
-        throw new Error("Missing permission for performing 'project:modifySettings' on resource");
+        throw noAccess('project:modifySettings');
       }
       allowed(world, project, 'project:modifySettings');
       const version = compositionVersions.find(one => one.id === input.versionId);
@@ -136,7 +136,7 @@ export const compositionResolvers: Resolvers = {
     updateTargetCompositionVersion: (_, { input }, { world }) => {
       const target = targetBy(world, input.target);
       if (!target) {
-        throw new Error("Missing permission for performing 'target:modifySettings' on resource");
+        throw noAccess('target:modifySettings');
       }
       allowed(world, target, 'target:modifySettings');
       const version =
@@ -155,7 +155,7 @@ export const compositionResolvers: Resolvers = {
     runCompositionUpgradeReport: (_, { input }, { world }) => {
       const target = targetBy(world, input.target);
       if (!target) {
-        throw new Error("Missing permission for performing 'target:modifySettings' on resource");
+        throw noAccess('target:modifySettings');
       }
       allowed(world, target, 'target:modifySettings');
       if (!targetHasVersions(world, target)) {

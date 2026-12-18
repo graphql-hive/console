@@ -1,5 +1,5 @@
 import type { AppDeploymentsSortInput, Resolvers } from '../__generated__/types';
-import { allowed } from '../answer/can';
+import { allowed, noAccess } from '../answer/can';
 import { connection } from '../answer/connection';
 import { targetBy } from '../answer/find';
 import {
@@ -179,7 +179,7 @@ export const appResolvers: Resolvers = {
     retireAppDeployment: (_, { input }, { world, now }) => {
       const target = input.target && targetBy(world, input.target);
       if (!target) {
-        throw new Error("Missing permission for performing 'appDeployment:retire' on resource");
+        throw noAccess('appDeployment:retire');
       }
       allowed(world, target, 'appDeployment:retire');
       const refused = (message: string) => ({
@@ -208,7 +208,7 @@ export const appResolvers: Resolvers = {
     updateTargetAppDeploymentProtectionConfiguration: (_, { input }, { world }) => {
       const target = targetBy(world, input.target);
       if (!target) {
-        throw new Error("Missing permission for performing 'target:modifySettings' on resource");
+        throw noAccess('target:modifySettings');
       }
       allowed(world, target, 'target:modifySettings');
       const given = input.appDeploymentProtectionConfiguration;

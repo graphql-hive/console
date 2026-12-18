@@ -3,7 +3,7 @@ import { allowed, can } from '../answer/can';
 import { connection } from '../answer/connection';
 import { targetBy } from '../answer/find';
 import { hashesOf, notifyingOf, rulesUsing, type FilterNode } from '../world/alerts';
-import { idOf } from '../world/ids';
+import { idOf, nextOf } from '../world/ids';
 import { ago } from '../world/time';
 import { operationHash } from '../world/traffic';
 import type { SavedFilter } from '../world/types';
@@ -119,7 +119,7 @@ export const savedFilterResolvers: Resolvers = {
       }
       const { filters } = notifyingOf(target.project);
       const savedFilter: FilterNode = {
-        id: idOf('filter', target.project.id, 'made', String(filters.length + 1)),
+        id: idOf('filter', target.project.id, 'made', String(nextOf('filters-made'))),
         project: target.project,
         data: {
           ...written(target.project, input.insightsFilter),

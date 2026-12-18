@@ -1,5 +1,5 @@
 import type { Resolvers } from '../__generated__/types';
-import { visibleProjects } from '../answer/can';
+import { noAccess, visibleProjects } from '../answer/can';
 import { connection } from '../answer/connection';
 import { projectBy, targetBy } from '../answer/find';
 import { idOf } from '../world/ids';
@@ -14,14 +14,20 @@ export const organizationResolvers: Resolvers = {
       nodes: [...world.organizations],
       total: world.organizations.length,
     }),
-    organization: (_, { reference }, { world }) =>
-      world.organization(
+    // One the viewer is not in is refused by reference and simply not there by slug, as in the API.
+    organization: (_, { reference }, { world }) => {
+      const organization = world.organizations.find(one =>
         reference.byId != null
-          ? { id: reference.byId }
-          : { slug: reference.bySelector?.organizationSlug ?? '' },
-      ) ?? null,
+          ? one.id === reference.byId
+          : slugOf(one) === reference.bySelector?.organizationSlug,
+      );
+      if (!organization) {
+        throw noAccess('organization:describe');
+      }
+      return organization;
+    },
     organizationBySlug: (_, { organizationSlug }, { world }) =>
-      world.organization({ slug: organizationSlug }) ?? null,
+      world.organizations.find(one => slugOf(one) === organizationSlug) ?? null,
     myDefaultOrganization: (_, { previouslyVisitedOrganizationId }, { world }) => {
       const organization =
         world.organizations.find(found => found.id === previouslyVisitedOrganizationId) ??

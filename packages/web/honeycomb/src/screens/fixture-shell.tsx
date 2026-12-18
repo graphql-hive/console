@@ -113,9 +113,28 @@ const start = (scope: Scope): Partial<NavigatorPlace> =>
   scope === 'organization' ? {} : contexts[scope];
 
 // The person viewed as may not be in the organization asked for, so they land in one of theirs.
-function useTheirs(wanted: string): string {
+export function useTheirs(wanted: string): string {
   const theirs = toMemberships(useAnswer(ShellDocument)).map(membership => membership.name);
   return theirs.length === 0 || theirs.includes(wanted) ? wanted : theirs[0]!;
+}
+
+/**
+ * The record a scene opened on, by id. It is held while the scene (`key`) is the same and the
+ * record is still listed, so a change that moves it to another state does not move the page.
+ */
+export function useHeldId(
+  key: string,
+  picked: string | undefined,
+  listed: readonly string[],
+): string | undefined {
+  const [held, setHeld] = useState({ key, id: picked });
+  if (held.key === key && held.id !== undefined && listed.includes(held.id)) {
+    return held.id;
+  }
+  if (held.key !== key || held.id !== picked) {
+    setHeld({ key, id: picked });
+  }
+  return picked;
 }
 
 /**
@@ -144,6 +163,9 @@ export function useScreenPlace(scope: 'project' | 'target') {
     shell: { ...shell, onPlaceChange: setPlace },
   };
 }
+
+/** A screen's place, to hand to a part of it that would otherwise hold a second one. */
+export type ScreenPlace = ReturnType<typeof useScreenPlace>;
 
 /**
  * The `Shell` with its Header and Sidebar on fixture data, and the PageToolbar for the page inside:

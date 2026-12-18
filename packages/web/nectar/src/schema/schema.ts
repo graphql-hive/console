@@ -1,10 +1,12 @@
 import typeDefs from '../__generated__/schema.graphql?raw';
 import {
   buildSchema,
+  GraphQLError,
   isObjectType,
   Kind,
   type GraphQLFieldResolver,
   type GraphQLSchema,
+  type ValidationRule,
 } from 'graphql';
 import type { Resolvers } from '../__generated__/types';
 import type { Context } from '../answer/context';
@@ -92,7 +94,9 @@ function attach(schema: GraphQLSchema, resolvers: Resolvers) {
   }
 }
 
-// A field marked `@inFlight` is refused when its feature is off, as the API would not know it.
+const marked = new Map<string, Feature>();
+
+// Notes each field marked `@inFlight`, which is refused when its feature is off.
 function gate(schema: GraphQLSchema) {
   for (const type of Object.values(schema.getTypeMap())) {
     if (!isObjectType(type)) {
@@ -110,21 +114,33 @@ function gate(schema: GraphQLSchema) {
           `Nectar: "${type.name}.${field.name}" is marked for "${feature}", which features.ts does not list.`,
         );
       }
-      const written = field.resolve as GraphQLFieldResolver<unknown, Context> | undefined;
-      if (!written) {
+      if (!field.resolve) {
         throw new Error(`Nectar: "${type.name}.${field.name}" is in flight and has no answer.`);
       }
-      field.resolve = (source, args, context, info) => {
-        if (!context.features.has(feature)) {
-          throw new Error(
-            `Cannot query field "${field.name}" on type "${type.name}": "${feature}" is not in the API yet.`,
-          );
-        }
-        return written(source, args, context, info);
-      };
+      marked.set(`${type.name}.${field.name}`, feature);
     }
   }
 }
+
+/**
+ * Refuses a document that asks for a field of a feature that is off, with the words the API has
+ * for a field it does not know, and before anything runs, as the API would.
+ */
+export const knownFeatures =
+  (on: ReadonlySet<Feature>): ValidationRule =>
+  context => ({
+    Field(node) {
+      const parent = context.getParentType();
+      const feature = parent && marked.get(`${parent.name}.${node.name.value}`);
+      if (feature && !on.has(feature)) {
+        context.reportError(
+          new GraphQLError(`Cannot query field "${node.name.value}" on type "${parent.name}".`, {
+            nodes: node,
+          }),
+        );
+      }
+    },
+  });
 
 let built: GraphQLSchema | undefined;
 

@@ -26,7 +26,7 @@ export function idOf(...path: string[]): string {
   ].join('-');
 }
 
-const runs = new Map<string, number>();
+let runs = new Map<string, number>();
 
 /** The next number in a run, for the id of something made in the session. */
 export function nextOf(run: string): number {
@@ -35,5 +35,10 @@ export function nextOf(run: string): number {
   return next;
 }
 
-/** Starts every run over, so the same changes made again in the same order get the same ids. */
-export const restartRuns = () => runs.clear();
+/**
+ * Counts on a session's own runs from here on. Answers are made one at a time, so each session
+ * names its runs before it answers, and two sessions on one page never share a number.
+ */
+export function countOn(own: Map<string, number>): void {
+  runs = own;
+}

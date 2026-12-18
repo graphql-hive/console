@@ -99,6 +99,62 @@ export function pinsOf(world: World, person: Person, organization: OrganizationN
   return pins;
 }
 
+const everyList = (world: World, organization: OrganizationNode): PinNode[][] =>
+  world.membersOf(organization).flatMap(member => {
+    const pins = pinsOf(world, member.person, organization);
+    return [pins.ungrouped, ...pins.groups.map(group => group.pins)];
+  });
+
+const addressOf = (place: OrganizationNode | ProjectNode | TargetNode): string =>
+  'project' in place
+    ? `${addressOf(place.project)}/${slugOf(place)}`
+    : 'organization' in place
+      ? `${addressOf(place.organization)}/${slugOf(place)}`
+      : `/${slugOf(place)}`;
+
+/**
+ * Renames a place and takes every member's pins along to its new address. Called in place of
+ * `rename`, since the pins have to be read while the old address still holds.
+ */
+export function renameWithPins(
+  world: World,
+  place: OrganizationNode | ProjectNode | TargetNode,
+  rename: () => void,
+): void {
+  const organization =
+    'project' in place
+      ? place.project.organization
+      : 'organization' in place
+        ? place.organization
+        : place;
+  const lists = everyList(world, organization);
+  const from = addressOf(place);
+  const was = slugOf(place);
+  rename();
+  const to = addressOf(place);
+  for (const pin of lists.flat()) {
+    if (pin.url === from || pin.url.startsWith(`${from}/`) || pin.url.startsWith(`${from}?`)) {
+      pin.url = to + pin.url.slice(from.length);
+      if (pin.label === was && pin.url === to) {
+        pin.label = slugOf(place);
+      }
+    }
+  }
+}
+
+/** Takes away every member's pins of a project or a target that is being deleted. */
+export function dropPinsOf(world: World, place: ProjectNode | TargetNode): void {
+  const organization = 'project' in place ? place.project.organization : place.organization;
+  for (const list of everyList(world, organization)) {
+    for (let index = list.length - 1; index >= 0; index--) {
+      const pin = list[index];
+      if (pin?.target === place || pin?.project === place) {
+        list.splice(index, 1);
+      }
+    }
+  }
+}
+
 /** Takes a pin out of wherever it is. */
 export function unpin(pins: PinsNode, id: string): PinNode | undefined {
   for (const list of [pins.ungrouped, ...pins.groups.map(group => group.pins)]) {

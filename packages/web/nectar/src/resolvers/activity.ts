@@ -1,10 +1,11 @@
 import type { Resolvers } from '../__generated__/types';
-import { allowed, can, visibleProjects } from '../answer/can';
+import { allowed, can, noAccess, visibleProjects } from '../answer/can';
 import { connection } from '../answer/connection';
 import { activityOf, attentionOf, markSeen, seenAt, type ActivityNode } from '../world/activity';
 import { mail } from '../world/deliveries';
 import { clientOf, eventsOf } from '../world/events';
 import { preferencesOf } from '../world/preferences';
+import { slugOf } from '../world/slugs';
 import type { OrganizationNode, World } from '../world/world';
 
 const organizationOnly: ReadonlySet<ActivityNode['type']> = new Set([
@@ -111,10 +112,10 @@ export const activityResolvers: Resolvers = {
   Mutation: {
     markActivitySeen: (_, { input }, { world, now }) => {
       const reference = input.organization;
-      const organization = world.organization(
+      const organization = world.organizations.find(one =>
         reference.byId != null
-          ? { id: reference.byId }
-          : { slug: reference.bySelector?.organizationSlug ?? '' },
+          ? one.id === reference.byId
+          : slugOf(one) === reference.bySelector?.organizationSlug,
       );
       if (!organization) {
         return { ok: null, error: { message: 'Organization not found.' } };
@@ -126,7 +127,7 @@ export const activityResolvers: Resolvers = {
     exportOrganizationAuditLog: (_, { input }, { world, now }) => {
       const organization = world.organization({ slug: input.selector.organizationSlug });
       if (!organization) {
-        throw new Error("Missing permission for performing 'auditLog:export' on resource");
+        throw noAccess('auditLog:export');
       }
       allowed(world, organization, 'auditLog:export');
       const from = new Date(input.filter.startDate).getTime();

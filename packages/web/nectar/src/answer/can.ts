@@ -1,3 +1,4 @@
+import { GraphQLError } from 'graphql';
 import { levelOf } from '../world/permission-groups';
 import type { Permission } from '../world/roles';
 import { groupsOf, provisionOf } from '../world/sso';
@@ -75,10 +76,17 @@ export function can(world: World, place: Place, permission: Permission): boolean
   return grants === 'everything' || grants.some(grant => reaches(grant, permission, place));
 }
 
-/** Refuses what the viewer may not do, as the API words it. */
+/** The error the API answers with when the viewer may not do something, worded and coded as it is there. */
+export const noAccess = (permission: string) =>
+  new GraphQLError(
+    `No access (reason: "Missing permission for performing '${permission}' on resource")`,
+    { extensions: { code: 'UNAUTHORISED' } },
+  );
+
+/** Refuses what the viewer may not do. */
 export function allowed(world: World, place: Place, permission: Permission): void {
   if (!can(world, place, permission)) {
-    throw new Error(`Missing permission for performing '${permission}' on resource`);
+    throw noAccess(permission);
   }
 }
 

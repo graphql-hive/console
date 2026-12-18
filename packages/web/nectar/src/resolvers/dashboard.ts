@@ -3,7 +3,7 @@ import { visibleProjects } from '../answer/can';
 import { withinRetention } from '../answer/retention';
 import { defaultBlocks, layoutOf, setLayout, systemKind, type BlockNode } from '../world/dashboard';
 import { idOf, nextOf } from '../world/ids';
-import { bucketCount, durationsFrom, operationHash, trafficOf } from '../world/traffic';
+import { bucketCount, durationsFrom, trafficOf } from '../world/traffic';
 import type { OrganizationNode, TargetNode, World } from '../world/world';
 
 type Reference = { byId?: string | null; bySelector?: { organizationSlug: string } | null };
@@ -61,20 +61,26 @@ export const dashboardResolvers: Resolvers = {
       withinRetention(organization, from, now);
       let totalRequests = 0;
       let totalFailures = 0;
-      let totalOperations = 0;
+      // An operation counts once for its project, when a target of it ran it in the period.
+      const operations = new Set<string>();
       let buckets = new Float64Array(bucketCount);
       for (const target of targetsOf(world, organization)) {
         const traffic = trafficOf(target, now);
         totalRequests += traffic.requests(everything, from, to);
         totalFailures += traffic.failures(everything, from, to);
-        totalOperations += new Set(traffic.atoms.map(atom => operationHash(atom.operation))).size;
+        for (const hash of new Set(traffic.atoms.map(atom => atom.hash))) {
+          const key = `${target.project.id}/${hash}`;
+          if (!operations.has(key) && traffic.requests(atom => atom.hash === hash, from, to) > 0) {
+            operations.add(key);
+          }
+        }
         const counted = traffic.buckets(everything, from, to);
         buckets = buckets.map((count, index) => count + (counted[index] ?? 0));
       }
       return {
         totalRequests: Math.round(totalRequests),
         totalFailures: Math.round(totalFailures),
-        totalOperations,
+        totalOperations: operations.size,
         duration: durationsFrom(buckets),
       };
     },

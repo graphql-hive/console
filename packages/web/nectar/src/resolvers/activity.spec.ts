@@ -181,15 +181,17 @@ test('the audit log records a change made in the session, and is closed to who m
 
   const refused = createNectar({ now, viewer: 'alex' }).query(AuditLog, { organization: acme });
   expect(refused.errors?.[0]?.message).toBe(
-    "Missing permission for performing 'auditLog:export' on resource",
+    `No access (reason: "Missing permission for performing 'auditLog:export' on resource")`,
   );
 });
 
 test('a field of a feature that is off is refused', () => {
   const nectar = createNectar({ now, features: ['auditLog'] });
   expect(nectar.query(AuditLog, { organization: acme }).errors).toBeUndefined();
-  expect(nectar.query(Feed, { organization: acme }).errors?.[0]?.message).toContain(
-    '"activity" is not in the API yet',
+  const refused = nectar.query(Feed, { organization: acme });
+  expect(refused.data).toBeUndefined();
+  expect(refused.errors?.map(error => error.message)).toContain(
+    'Cannot query field "activity" on type "Organization".',
   );
 });
 

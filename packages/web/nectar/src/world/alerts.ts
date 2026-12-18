@@ -1,7 +1,7 @@
 import { touches } from './history';
 import { idOf } from './ids';
 import { ago } from './time';
-import { operationHash, trafficOf, type Atom, type Durations } from './traffic';
+import { operationHash, trafficOf, type Atom, type Durations, type Traffic } from './traffic';
 import type { AlertRule, Channel, Plan, SavedFilter } from './types';
 import type { OrganizationNode, ProjectNode, TargetNode } from './world';
 
@@ -244,7 +244,14 @@ const everyMinutes = (windowMinutes: number) =>
 const metrics = { AVG: 'avg', P75: 'p75', P90: 'p90', P95: 'p95', P99: 'p99' } as const;
 
 // An edit puts a new object in `data`, so a rule is run again when it or its filter was edited.
-type Ran = { now: number; data: AlertRule; filter?: SavedFilter; evaluation: Evaluation };
+// A plan change makes the target's usage anew, which runs it again too.
+type Ran = {
+  now: number;
+  traffic: Traffic;
+  data: AlertRule;
+  filter?: SavedFilter;
+  evaluation: Evaluation;
+};
 
 const evaluations = new WeakMap<RuleNode, Ran>();
 
@@ -255,12 +262,17 @@ const evaluations = new WeakMap<RuleNode, Ran>();
 export function evaluate(rule: RuleNode, now: Date): Evaluation {
   const { data, target } = rule;
   const known = evaluations.get(rule);
-  if (known?.now === now.getTime() && known.data === data && known.filter === rule.filter?.data) {
+  const traffic = trafficOf(target, now);
+  if (
+    known?.now === now.getTime() &&
+    known.traffic === traffic &&
+    known.data === data &&
+    known.filter === rule.filter?.data
+  ) {
     return known.evaluation;
   }
   const evaluation: Evaluation = { state: 'NORMAL', changes: [], incidents: [] };
   if (data.enabled !== false) {
-    const traffic = trafficOf(target, now);
     const pick = pickOf(target, rule.filter);
     const step = everyMinutes(data.windowMinutes) * minute;
     const window = data.windowMinutes * minute;
@@ -358,6 +370,12 @@ export function evaluate(rule: RuleNode, now: Date): Evaluation {
       evaluation.lastEvaluatedAt = at;
     }
   }
-  evaluations.set(rule, { now: now.getTime(), data, filter: rule.filter?.data, evaluation });
+  evaluations.set(rule, {
+    now: now.getTime(),
+    traffic,
+    data,
+    filter: rule.filter?.data,
+    evaluation,
+  });
   return evaluation;
 }

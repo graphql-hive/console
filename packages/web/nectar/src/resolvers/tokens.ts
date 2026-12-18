@@ -1,6 +1,6 @@
 import type { Resolvers, TokenExpirationPeriod } from '../__generated__/types';
 import { intersect, resourceIds, resources, written } from '../answer/assignment';
-import { allowed, can } from '../answer/can';
+import { allowed, can, noAccess } from '../answer/can';
 import { connection } from '../answer/connection';
 import { projectBy } from '../answer/find';
 import { offered, permissionAnswer, permissionGroupsFor } from '../answer/permissions';
@@ -205,7 +205,7 @@ const organizationBy = (
   );
 
 const refuse = (permission: string): never => {
-  throw new Error(`Missing permission for performing '${permission}' on resource`);
+  throw noAccess(permission);
 };
 
 const token = {

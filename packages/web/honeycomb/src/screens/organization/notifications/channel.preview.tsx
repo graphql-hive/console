@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { MenuEmptyState, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { FactsBlock } from '../../../components/blocks/facts-block/facts-block';
@@ -33,7 +33,7 @@ import {
   UpdateChannelDocument,
   UpdateChannelProjectsDocument,
 } from '../../../fixtures/queries/notifications';
-import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
+import { FixtureShell, useHeldId, useScreenOrganization } from '../../fixture-shell';
 import { ChannelSheet, ChartBlock } from './notifications-state';
 
 export const nav: NavPath = 'Screens/Organization/Notifications/Channels/Channel';
@@ -81,7 +81,12 @@ function Channel({ state, dialog, test, deliveryOpen }: Values): ReactElement {
   );
   const wanted: ChannelHealth = healthOf[state] ?? 'failing';
   // Held, so the page stays on its channel when pausing it moves it to another state.
-  const id = useRef((listed.find(entry => entry.health === wanted) ?? listed[0])?.id ?? '').current;
+  const id =
+    useHeldId(
+      `${state}/${organization}`,
+      (listed.find(entry => entry.health === wanted) ?? listed[0])?.id,
+      listed.map(entry => entry.id),
+    ) ?? '';
   const [retried, setRetried] = useState(false);
   const [openId, setOpenId] = useState<string | undefined>(deliveryOpen ? '1' : undefined);
   const [testing, setTesting] = useState<TestState>(test);

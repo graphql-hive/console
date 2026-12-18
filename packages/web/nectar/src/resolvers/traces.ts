@@ -1,7 +1,16 @@
 import type { Resolvers, TracesFilterInput } from '../__generated__/types';
 import { connection } from '../answer/connection';
-import { sent, spansOf, tracesOf, type TraceList, type TraceNode } from '../world/traces';
-import { trafficOf } from '../world/traffic';
+import {
+  hostOf,
+  sent,
+  spansOf,
+  subgraphsOf,
+  tracesOf,
+  type TraceList,
+  type TraceNode,
+  type Wanted,
+} from '../world/traces';
+import { trafficOf, type Atom } from '../world/traffic';
 import type { TargetNode } from '../world/world';
 import { kindOf, typeOf } from './usage';
 
@@ -49,9 +58,46 @@ const spanOf = (
     ? ([new Date(period.from).getTime(), new Date(period.to).getTime()] as const)
     : ([trafficOf(target, now).first, now.getTime() + 1] as const);
 
+// What a filter asks of the operation, client and subgraphs a trace has, which its atom tells.
+function atomMatching(target: TargetNode, filter: TracesFilterInput | null | undefined) {
+  const url = `https://${hostOf(target)}${sent.route}`;
+  const everywhere =
+    within(filter?.httpMethods, sent.method) &&
+    within(filter?.httpStatusCodes, sent.status) &&
+    within(filter?.httpRoutes, sent.route) &&
+    within(filter?.httpHosts, hostOf(target)) &&
+    within(filter?.httpUrls, url);
+  return (atom: Atom) =>
+    everywhere &&
+    within(filter?.operationNames, atom.operation.name) &&
+    within(filter?.clientNames, atom.client) &&
+    within(filter?.operationTypes, typeOf[kindOf(atom.operation)]) &&
+    (!filter?.subgraphNames?.length ||
+      subgraphsOf(target, atom.operation).some(subgraph =>
+        filter.subgraphNames!.includes(subgraph),
+      ));
+}
+
+const failedOnly = (filter: TracesFilterInput | null | undefined) =>
+  filter?.success?.length ? !filter.success.includes(true) : !!filter?.errorCodes?.length;
+
+// Whether a filter asks something only the trace itself can tell.
+const perTrace = (filter: TracesFilterInput | null | undefined) =>
+  !!filter?.errorCodes?.length ||
+  !!filter?.traceIds?.length ||
+  filter?.duration?.min != null ||
+  filter?.duration?.max != null;
+
+/** The traces a filter can leave, so the rest are never made. */
+function wantedBy(target: TargetNode, filter: TracesFilterInput | null | undefined): Wanted {
+  const keep = atomMatching(target, filter);
+  const failed = failedOnly(filter);
+  return atom => (!keep(atom) ? 'none' : failed ? 'failed' : 'all');
+}
+
 function listed(target: TargetNode, now: Date, filter: TracesFilterInput | null | undefined) {
   const [from, to] = spanOf(target, now, filter?.period);
-  return tracesOf(target, now).between(from, to).filter(matching(filter));
+  return tracesOf(target, now).between(from, to, wantedBy(target, filter)).filter(matching(filter));
 }
 
 /** The values of one kind the traces have, the most frequent first. */
@@ -104,13 +150,43 @@ export const traceResolvers: Resolvers = {
     },
     traces: (target, { first, after, filter, sort }, { now }) => {
       guard(target);
-      const up = sort?.direction === 'ASC' ? 1 : -1;
-      const by =
-        sort?.sort === 'DURATION' ? (trace: TraceNode) => trace.ms : (trace: TraceNode) => trace.at;
-      const sorted = listed(target, now, filter).sort(
-        (a, b) => up * (by(a) - by(b)) || b.at - a.at || a.id.localeCompare(b.id),
-      );
-      return connection(sorted, { first: first ?? 50, after });
+      const size = first ?? 50;
+      const traces = tracesOf(target, now);
+      const wanted = wantedBy(target, filter);
+      const keep = matching(filter);
+      const [from, to] = spanOf(target, now, filter?.period);
+      const newestFirst = sort?.direction !== 'ASC';
+      if (sort?.sort === 'DURATION') {
+        if (newestFirst && !after) {
+          return connection(traces.slowest(from, to, size + 1, keep, wanted), { first: size });
+        }
+        const up = newestFirst ? -1 : 1;
+        const sorted = listed(target, now, filter).sort(
+          (a, b) => up * (a.ms - b.ms) || b.at - a.at || a.id.localeCompare(b.id),
+        );
+        return connection(sorted, { first: size, after });
+      }
+      // Read from the hour of the trace the page comes after, and only as far as the page goes.
+      const last = after ? traces.byId(after) : undefined;
+      const hourOf = (at: number) => Math.floor(at / 3_600_000) * 3_600_000;
+      const page: TraceNode[] = [];
+      let passed = !last;
+      for (const trace of traces.inOrder(
+        last && !newestFirst ? Math.max(from, hourOf(last.at)) : from,
+        last && newestFirst ? Math.min(to, hourOf(last.at) + 3_600_000) : to,
+        newestFirst,
+        wanted,
+      )) {
+        if (!passed) {
+          passed = trace.id === last!.id;
+        } else if (keep(trace)) {
+          page.push(trace);
+          if (page.length > size) {
+            break;
+          }
+        }
+      }
+      return connection(last ? [last, ...page] : page, { first: size, after });
     },
     tracesStatusBreakdown: (target, { filter }, { now }) => {
       guard(target);
@@ -126,6 +202,7 @@ export const traceResolvers: Resolvers = {
         );
       const count = Math.max(0, Math.floor((to - from) / step));
       const origin = Math.floor(from / step) * step + step;
+      const until = origin + count * step;
       const buckets = Array.from({ length: count }, (_, index) => ({
         timeBucketStart: new Date(origin + index * step).toISOString(),
         timeBucketEnd: new Date(origin + (index + 1) * step - 1000).toISOString(),
@@ -134,33 +211,78 @@ export const traceResolvers: Resolvers = {
         okCountFiltered: 0,
         errorCountFiltered: 0,
       }));
-      const keep = matching(filter);
-      for (const trace of tracesOf(target, now).between(origin, origin + count * step)) {
-        const bucket = buckets[Math.floor((trace.at - origin) / step)]!;
-        const left = keep(trace);
-        if (trace.errorCode) {
-          bucket.errorCountTotal++;
-          bucket.errorCountFiltered += left ? 1 : 0;
-        } else {
-          bucket.okCountTotal++;
-          bucket.okCountFiltered += left ? 1 : 0;
+      const traces = tracesOf(target, now);
+      const bucketAt = (at: number) => buckets[Math.floor((at - origin) / step)]!;
+      // Bars of whole hours are counted from each hour's counts, without making a trace.
+      const byHour = step >= 3_600_000;
+      const counted = byHour && !perTrace(filter);
+      if (byHour) {
+        const keep = atomMatching(target, filter);
+        const oks = within(filter?.success, true);
+        const errors = within(filter?.success, false);
+        traces.count(origin, until, (atom, hour, all, failed) => {
+          const bucket = bucketAt(hour);
+          bucket.okCountTotal += all - failed;
+          bucket.errorCountTotal += failed;
+          if (counted && keep(atom)) {
+            bucket.okCountFiltered += oks ? all - failed : 0;
+            bucket.errorCountFiltered += errors ? failed : 0;
+          }
+        });
+      }
+      if (!counted) {
+        const keep = matching(filter);
+        const wanted = byHour ? wantedBy(target, filter) : undefined;
+        for (const trace of traces.between(origin, until, wanted)) {
+          const bucket = bucketAt(trace.at);
+          const left = keep(trace);
+          if (trace.errorCode) {
+            bucket.errorCountTotal += byHour ? 0 : 1;
+            bucket.errorCountFiltered += left ? 1 : 0;
+          } else {
+            bucket.okCountTotal += byHour ? 0 : 1;
+            bucket.okCountFiltered += left ? 1 : 0;
+          }
         }
       }
       return buckets;
     },
     tracesFilterValues: (target, { period }, { now }) => {
       guard(target);
-      const traces = listed(target, now, { period });
+      const [from, to] = spanOf(target, now, period);
+      const traces = tracesOf(target, now);
+      // One stand-in for each atom carries how many traces it has, and only the failed are made.
+      const counts = new Map<Atom, number>();
+      traces.count(from, to, (atom, _hour, all) => counts.set(atom, (counts.get(atom) ?? 0) + all));
+      const host = hostOf(target);
+      const weighed = (read: (atom: Atom) => readonly string[]) => {
+        const sums = new Map<string, number>();
+        for (const [atom, count] of counts) {
+          for (const value of read(atom)) {
+            sums.set(value, (sums.get(value) ?? 0) + count);
+          }
+        }
+        return {
+          values: [...sums]
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+            .map(([value]) => value),
+          truncated: false,
+        };
+      };
+      const any = (value: string) => ({ values: counts.size > 0 ? [value] : [], truncated: false });
       return {
-        operationNames: values(traces, read.operation),
-        clientNames: values(traces, read.client),
-        subgraphNames: values(traces, read.subgraphs),
-        errorCodes: values(traces, read.errorCode),
-        httpHosts: values(traces, read.host),
-        httpMethods: values(traces, read.method),
-        httpRoutes: values(traces, read.route),
-        httpStatusCodes: values(traces, read.status),
-        httpUrls: values(traces, read.url),
+        operationNames: weighed(atom => [atom.operation.name]),
+        clientNames: weighed(atom => [atom.client]),
+        subgraphNames: weighed(atom => subgraphsOf(target, atom.operation)),
+        errorCodes: values(
+          traces.between(from, to, () => 'failed'),
+          read.errorCode,
+        ),
+        httpHosts: any(host),
+        httpMethods: any(sent.method),
+        httpRoutes: any(sent.route),
+        httpStatusCodes: any(sent.status),
+        httpUrls: any(`https://${host}${sent.route}`),
       };
     },
     tracesFilterOptions: (target, { filter }, { now }) => {

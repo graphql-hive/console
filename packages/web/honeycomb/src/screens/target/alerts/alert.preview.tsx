@@ -51,7 +51,7 @@ import {
   toAlertPage,
   UpdateMetricAlertRuleDocument,
 } from '../../../fixtures/queries/metric-alerts';
-import { FixtureShell, useScreenPlace } from '../../fixture-shell';
+import { FixtureShell, useHeldId, useScreenPlace } from '../../fixture-shell';
 import { AlertSheet, alertSheetStates } from './alert-sheet';
 
 export const nav: NavPath = 'Screens/Target/Alerts/Alert';
@@ -130,15 +130,20 @@ function Alert({
   // The scene's alert: the first one in the state asked for, of the kind asked for if there is one.
   const wanted = state === 'paused' || state === 'normal' ? state : 'firing';
   const fitting = rules.filter(rule => alertStateOf(rule) === wanted);
-  const scene =
+  const picked =
     state === 'new'
       ? undefined
       : (fitting.find(
           rule => (rule.thresholdType === 'PERCENTAGE_CHANGE') === (kind === 'percent change'),
         ) ?? fitting[0]);
+  const sceneId = useHeldId(
+    `${state}/${kind}/${organization}/${project}/${target}`,
+    picked?.id,
+    rules.map(rule => rule.id),
+  );
   const asked = useAnswer(AlertRuleDocument, {
     target: reference,
-    id: scene?.id ?? '',
+    id: sceneId ?? '',
     ...period,
   })?.target;
   const rule = asked?.metricAlertRule ?? undefined;
@@ -163,7 +168,8 @@ function Alert({
 
   const back = { children: text.back, href: '#' };
 
-  const missing = state === 'not found';
+  // Also a target nectar doesn't have, as when the shell is in another organization.
+  const missing = state === 'not found' || asked === null;
   if (missing || state === 'no access') {
     return (
       <FixtureShell {...shell}>

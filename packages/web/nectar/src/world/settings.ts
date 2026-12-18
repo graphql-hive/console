@@ -1,4 +1,4 @@
-import { hash, idOf } from './ids';
+import { hash, idOf, nextOf } from './ids';
 import type { ContractNode } from './lab';
 import { ago } from './time';
 import type { ProjectNode, TargetNode } from './world';
@@ -119,7 +119,7 @@ export function registryTokensOf(target: TargetNode, now: Date): RegistryTokenNo
 /** Makes a registry token. Its secret is only known here, to be shown once. */
 export function addRegistryToken(target: TargetNode, name: string, now: Date) {
   const tokens = registryTokensOf(target, now);
-  const secret = hex(`${target.id}/made/${tokens.length}/${name}`);
+  const secret = hex(`${target.id}/made/${nextOf('settings-registry-token')}`);
   const token: RegistryTokenNode = {
     id: idOf('registry token', secret),
     name,

@@ -6,6 +6,8 @@ on:
       - packages/web/design-tokens/**
       - packages/web/honeycomb/**
       - packages/web/honeycomb-primitives/**
+      - packages/web/nectar/**
+      - codegen.mts
       - pnpm-lock.yaml
       - .github/workflows/tests-browser.yaml
 
@@ -27,7 +29,6 @@ jobs:
       - name: setup environment
         uses: ./.github/actions/setup
         with:
-          codegen: false
           actor: test-browser
 
       - name: install playwright browsers

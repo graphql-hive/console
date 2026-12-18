@@ -120,7 +120,11 @@ const check: SuccessfulSchemaCheckResolvers & FailedSchemaCheckResolvers = {
     const breaking = node.changes.filter(isBreaking);
     const from = offset ?? 0;
     return breaking.length > 0
-      ? { ...listed(breaking.slice(from, first == null ? undefined : from + first)) }
+      ? {
+          ...listed(breaking.slice(from, first == null ? undefined : from + first)),
+          total: breaking.length,
+          totalCount: breaking.length,
+        }
       : null;
   },
   schemaPolicyWarnings: node => policy(node, 'warning'),
@@ -200,7 +204,16 @@ export const schemaHistoryResolvers: Resolvers = {
     schemaVersions: (target, page) => connection(historyOf(target).versions, page),
     schemaVersion: (target, { id }) =>
       historyOf(target).versions.find(version => version.id === id) ?? null,
-    schemaChecks: (target, page) => connection(historyOf(target).checks, page),
+    schemaChecks: (target, { filters, ...page }) =>
+      connection(
+        historyOf(target).checks.filter(
+          check =>
+            (!filters?.failed || check.__typename === 'FailedSchemaCheck') &&
+            (!filters?.changed || check.changes.length > 0) &&
+            (!filters?.serviceName || check.check.service === filters.serviceName),
+        ),
+        page,
+      ),
     schemaCheck: (target, { id }) => checkBy(target, id) ?? null,
     schemaCheckServiceNames: target => {
       const schema = target.project.data.schema;

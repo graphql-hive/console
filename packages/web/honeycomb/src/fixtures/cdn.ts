@@ -165,6 +165,7 @@ export const cdn = {
     title: 'Serving now',
     text: (project: SchemaProject) =>
       project === 'federation' ? '8f3a2c1, since today 14:02.' : '2c7b914, since yesterday 15:20.',
+    since: (version: string, day: string, time: string) => `${version}, since ${day} ${time}.`,
     link: 'Open version',
   },
   token: {

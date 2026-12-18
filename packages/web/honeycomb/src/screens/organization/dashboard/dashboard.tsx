@@ -51,7 +51,7 @@ import {
 } from '../../../fixtures/queries/dashboard';
 import { lastWeek, weekBefore } from '../../../fixtures/queries/format';
 import { usageChart, usageHeadline, usageRanges } from '../../../fixtures/usage';
-import { FixtureShell } from '../../fixture-shell';
+import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 import { orgDashboardStyles as styles } from './dashboard.css';
 
 const noop = () => undefined;
@@ -234,7 +234,7 @@ type OrgDashboardProps = {
  * change to it is a mutation. Not a component to ship.
  */
 export function OrgDashboard({ startEditing = false }: OrgDashboardProps): ReactElement {
-  const [organization, setOrganization] = useState('acme');
+  const { organization, shell } = useScreenOrganization();
   const week = lastWeek(nectar.now);
   const data = useAnswer(OrganizationDashboardDocument, {
     organizationSlug: organization,
@@ -345,8 +345,7 @@ export function OrgDashboard({ startEditing = false }: OrgDashboardProps): React
   return (
     <FixtureShell
       scope="organization"
-      organization={organization}
-      onOrganizationChange={setOrganization}
+      {...shell}
       action={{ label: text.newProject, icon: 'plus', onClick: noop }}
       secondaryAction={{ label: dashboardText.edit, onClick: () => setEditing(true) }}
       modeActions={
@@ -414,7 +413,7 @@ export function OrgDashboard({ startEditing = false }: OrgDashboardProps): React
                           : dashboardBlockMenu(block, {
                               onSwap: () => openFromMenu({ kind: 'swap', id: block.id }),
                               onEditFilter: () => openFromMenu({ kind: 'edit', id: block.id }),
-                              insightsHref: '#/acme/storefront-api/production/insights',
+                              insightsHref: '#',
                               onSizeChange: size => change(block.id, { size }),
                               onVariantChange: variant => change(block.id, { variant }),
                               onRemove: () =>

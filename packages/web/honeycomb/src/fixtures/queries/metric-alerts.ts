@@ -727,11 +727,18 @@ export const toAlertFormValues = (rule: Opened): AlertFormValues => {
         : 'below',
     value: String(Math.abs(rule.thresholdValue)),
     window: String(rule.timeWindowMinutes),
-    hold: alertMinutes(rule.confirmationMinutes),
+    hold: `${rule.confirmationMinutes} min`,
     channels: rule.channels.map(channel => channel.id),
     name: rule.name,
     severity: rule.severity.toLowerCase() as AlertFormValues['severity'],
   };
+};
+
+// "90", "90 min" and "1 hr 30 min" are all ninety minutes.
+const heldMinutes = (text: string): number => {
+  const hours = /(\d+)\s*h/i.exec(text);
+  const minutes = /(\d+)\s*(?:m|$)/i.exec(text);
+  return Number(hours?.[1] ?? 0) * 60 + Number(minutes?.[1] ?? 0);
 };
 
 /** The form as the API takes a rule. A fall is a change below a negative threshold. */
@@ -750,7 +757,7 @@ export const toAlertInput = (values: AlertFormValues): Omit<AddMetricAlertRuleIn
     thresholdValue: values.direction === 'falls' ? -number : number,
     direction: below ? 'BELOW' : 'ABOVE',
     timeWindowMinutes: Number(values.window),
-    confirmationMinutes: Number.parseInt(values.hold, 10) || 0,
+    confirmationMinutes: heldMinutes(values.hold),
     severity: values.severity.toUpperCase() as AddMetricAlertRuleInput['severity'],
     channelIds: [...values.channels],
     savedFilterId: values.on === 'all' ? undefined : values.on,

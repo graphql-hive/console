@@ -10,7 +10,7 @@ export const storefrontChannels: readonly Channel[] = [
     to: 'https://teams.example.com/webhook/platform',
   },
   {
-    name: 'Mobile guild',
+    name: 'Mobile team',
     type: 'DISCORD',
     to: 'https://discord.example.com/api/webhooks/mobile',
     projects: ['inventory'],
@@ -165,7 +165,7 @@ export const storefrontAlerts: readonly AlertRule[] = [
     threshold: 2000,
     windowMinutes: 60,
     severity: 'INFO',
-    channels: ['Mobile guild'],
+    channels: ['Mobile team'],
     filter: 'Mobile apps',
     by: 'kai',
     created: { weeks: 9 },

@@ -10,6 +10,7 @@ import type { Change } from '@graphql-inspector/core';
 import { diffSchema } from '@graphql-inspector/core/diff/schema';
 import { idOf } from './ids';
 import { compose, type Composed } from './schemas/compose';
+import { length } from './time';
 import type {
   Check,
   Duration,
@@ -245,7 +246,7 @@ const proposals = new WeakMap<TargetNode, ProposalNode[]>();
 export function proposalsOf(target: TargetNode): ProposalNode[] {
   let held = proposals.get(target);
   if (!held) {
-    held = (target.data.proposals ?? []).map((data, index, all): ProposalNode => {
+    const written = (target.data.proposals ?? []).map((data, index, all): ProposalNode => {
       const proposal: ProposalNode = {
         id: idOf('proposal', target.id, String(all.length - index)),
         target,
@@ -265,18 +266,29 @@ export function proposalsOf(target: TargetNode): ProposalNode[] {
       }));
       return proposal;
     });
+    held = written.sort((a, b) => length(a.data.created) - length(b.data.created));
     proposals.set(target, held);
   }
   return held;
 }
 
-const publishesOf = (target: TargetNode): readonly Publish[] =>
-  target.data.history ??
-  (target.data.published && target.project.data.schema
-    ? [{ ago: target.data.published, by: 'github-actions', commit: idOf(target.id).slice(0, 7) }]
-    : []);
-
 const schemaNow = (target: TargetNode) => target.data.schema ?? target.project.data.schema;
+
+function publishesOf(target: TargetNode): readonly Publish[] {
+  const schema = schemaNow(target);
+  if (target.data.history || !target.data.published || !schema) {
+    return target.data.history ?? [];
+  }
+  return [
+    {
+      ago: target.data.published,
+      by: 'github-actions',
+      commit: idOf(target.id).slice(0, 7),
+      // A publish to a project of services is always of one of them.
+      service: 'services' in schema ? schema.services.at(-1)?.name : undefined,
+    },
+  ];
+}
 
 const histories = new WeakMap<TargetNode, History>();
 
@@ -323,7 +335,11 @@ export function historyOf(target: TargetNode): History {
     lazy(version, 'diffable', () => versions.slice(index + 1).find(one => one.composed.sdl));
   }
 
-  const latestValid = () => versions.find(version => version.composed.sdl);
+  // The newest version that went together and was there when the check ran.
+  const standingAt = (check: Check) => {
+    const valid = versions.filter(version => version.composed.sdl);
+    return valid.find(version => length(version.publish.ago) >= length(check.ago)) ?? valid.at(-1);
+  };
   const checkOf = (check: Check, key: string): CheckNode => {
     const node = {
       id: idOf('check', target.id, check.commit, key),
@@ -331,7 +347,7 @@ export function historyOf(target: TargetNode): History {
       check,
       policy: check.policy ?? [],
     } as CheckNode;
-    lazy(node, 'against', latestValid);
+    lazy(node, 'against', () => standingAt(check));
     lazy(node, 'schema', () => {
       const base = node.against?.schema ?? schemaNow(target) ?? { sdl: '' };
       if (check.sdl != null) {
@@ -385,8 +401,7 @@ export function historyOf(target: TargetNode): History {
     checksOf(proposal) {
       let held = proposed.get(proposal);
       if (!held) {
-        // Once a proposal is in the schema its edits have nothing left to change.
-        const written = proposal.stage === 'IMPLEMENTED' ? [] : (proposal.data.checks ?? []);
+        const written = proposal.data.checks ?? [];
         held = written.map((check, index, all) =>
           checkOf(check, `${proposal.id}/${all.length - index}`),
         );

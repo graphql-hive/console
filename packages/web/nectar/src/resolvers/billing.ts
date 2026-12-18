@@ -133,6 +133,7 @@ export const billingResolvers: Resolvers = {
       if (organization.data.plan !== 'PRO') {
         throw new GraphQLError('Only PRO organizations can update rate limits via API');
       }
+      allowed(world, organization, 'billing:update');
       world.setPlan(organization, 'PRO', monthlyLimits.operations);
       return organization;
     },

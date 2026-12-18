@@ -1,5 +1,5 @@
 import type { Resolvers } from '../__generated__/types';
-import { can } from '../answer/can';
+import { can, noAccess } from '../answer/can';
 import { connection } from '../answer/connection';
 import { withinRetention } from '../answer/retention';
 import { reservedSlugs, slugProblem } from '../answer/slug';
@@ -56,7 +56,7 @@ export const projectResolvers: Resolvers = {
           : { slug: reference.bySelector?.organizationSlug ?? '' },
       );
       if (!organization || !can(world, organization, 'project:create')) {
-        throw new Error("Missing permission for performing 'project:create' on resource");
+        throw noAccess('project:create');
       }
       const slug = input.slug;
       const problem = slugProblem('Project', slug);

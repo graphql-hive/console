@@ -33,11 +33,12 @@ describe('every operation the app sends', () => {
           : nectar.mutate(document, variables);
       answered++;
       const message = answer.errors?.[0]?.message;
-      // The API throws for a member or organization id it doesn't know, and the spec invents its
-      // ids. It also throws when acme, on Pro already, asks to move to Pro.
+      // The API throws for a member or organization id it doesn't know and refuses an organization
+      // the viewer is not in, and the spec invents its ids. It also throws when acme, on Pro
+      // already, asks to move to Pro.
       if (
         message &&
-        !/^(Member not found|Failed to locate organization |Unable to upgrade to Pro )/.test(
+        !/^(Member not found|Failed to locate organization |Unable to upgrade to Pro |No access \(reason: "Missing permission for performing 'organization:describe')/.test(
           message,
         )
       ) {

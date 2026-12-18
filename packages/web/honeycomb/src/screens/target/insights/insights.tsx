@@ -16,7 +16,7 @@ import {
   toBarOptions,
   toCompared,
 } from '../../../fixtures/queries/insights';
-import { useScreenPlace } from '../../fixture-shell';
+import { useScreenPlace, type ScreenPlace } from '../../fixture-shell';
 import {
   InsightsBar,
   noInsightsFilters,
@@ -67,6 +67,8 @@ export function useInsightsBar({ filters: given, onFiltersChange, start, ...bar 
 }
 
 type InsightsOptions = Omit<BarOptions, 'place' | 'compared'> & {
+  /** The place, when the screen already holds it. */
+  place?: ScreenPlace;
   /** The state the preview forces. `default` is whatever nectar answers. */
   state: InsightsState;
   /** What the page is already narrowed to, over the bar's filters: one operation or one client. */
@@ -80,8 +82,9 @@ type InsightsOptions = Omit<BarOptions, 'place' | 'compared'> & {
  * period and filters, with the period before for the change figures. A period the plan's retention
  * refuses has no answer, which is the page's couldn't load.
  */
-export function useInsights({ state: forced, narrow, ...options }: InsightsOptions) {
-  const place = useScreenPlace('target');
+export function useInsights({ state: forced, narrow, place: given, ...options }: InsightsOptions) {
+  const ownPlace = useScreenPlace('target');
+  const place = given ?? ownPlace;
   const [own, setOwn] = useState({ ...noInsightsFilters, ...options.start });
   const held = options.onFiltersChange ? (options.filters ?? noInsightsFilters) : own;
   const target = {

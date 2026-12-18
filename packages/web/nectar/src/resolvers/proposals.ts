@@ -1,4 +1,5 @@
 import type { Resolvers } from '../__generated__/types';
+import { allowed } from '../answer/can';
 import { connection } from '../answer/connection';
 import { everyTarget, targetBy } from '../answer/find';
 import {
@@ -139,6 +140,7 @@ export const proposalResolvers: Resolvers = {
           },
         };
       }
+      allowed(world, target, 'schemaProposal:modify');
       const proposals = proposalsOf(target);
       const schemaProposal: ProposalNode = {
         id: idOf('proposal', target.id, String(proposals.length + 1)),
@@ -173,6 +175,7 @@ export const proposalResolvers: Resolvers = {
       if (!proposal || problem) {
         return { ok: null, error: { message: problem ?? '' } };
       }
+      allowed(world, proposal.target, 'schemaProposal:describe');
       const review: ReviewNode = {
         id: idOf('review', proposal.id, String(proposal.reviews.length)),
         proposal,
@@ -202,6 +205,7 @@ export const proposalResolvers: Resolvers = {
           error: { message: review ? 'A reply needs some text.' : 'Review not found.' },
         };
       }
+      allowed(world, review.proposal.target, 'schemaProposal:describe');
       const reply = {
         id: idOf('reply', review.id, String(review.replies.length)),
         ago: {},
@@ -237,6 +241,7 @@ export const proposalResolvers: Resolvers = {
       if (!target) {
         return refused('A check needs a target.');
       }
+      allowed(world, target, 'schemaCheck:create');
       const proposal = input.schemaProposalId
         ? proposalBy(world, input.schemaProposalId)
         : undefined;
@@ -323,6 +328,7 @@ export const proposalResolvers: Resolvers = {
       if (!target || !sdl) {
         throw new Error('A publish needs a target and an SDL.');
       }
+      allowed(world, target, 'schemaVersion:publish');
       const federated = target.project.data.type !== 'SINGLE';
       if (federated && !input.service) {
         return {

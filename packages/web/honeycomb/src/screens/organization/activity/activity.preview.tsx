@@ -120,7 +120,7 @@ function Activity({ state, filter: startFilter }: Values): ReactElement {
                 />
               }
               trailing={
-                <Link kind="internal" href="#/profile/activity">
+                <Link kind="internal" href="#">
                   {activityPage.settings}
                 </Link>
               }

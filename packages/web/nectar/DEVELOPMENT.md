@@ -7,8 +7,9 @@ It is there for two things:
 
 - **Foundry previews now.** Honeycomb's and Apiary's previews ask nectar for their data, so every
   screen shows the same organizations, projects and numbers.
-- **The demo app later.** The redesigned console runs unchanged with nectar answering in place of
-  the API.
+- **The demo app later.** The redesigned console runs with nectar answering its GraphQL in place of
+  the API. What is not GraphQL (sign-in, the payment and connect links, the Lab's mock endpoint) is
+  for the console to switch off in the demo.
 
 The console itself uses the real API in development. It does not read nectar.
 
@@ -75,17 +76,23 @@ each case: the owner, view only, no project, some projects, managed by SCIM.
 `createNectar({ store })` keeps the mutations the visitor made and makes them again on the next
 visit. `browserStore()` is localStorage; `memoryStore()` is for specs. Nothing is kept without one.
 
-- What is kept is the list of mutations that went through, each with who the session was viewing as.
-  A world is never written back: on a visit the world is built from what is written in `src/world`,
-  and the list is replayed over it in order.
+- What is kept is the list of mutations that ran, each with who the session was viewing as. One that
+  answered with an error is kept too, since it may have changed something before it failed. A world
+  is never written back: on a visit the world is built from what is written in `src/world`, and the
+  list is replayed over it in order.
 - A mutation that no longer fits (its target is gone, its field was removed) is passed over and the
   rest are still made.
 - The list is for the world it was made in. A hash of the written world is kept with it, and a list
-  for another world is dropped. So is one whose last change is a week old (`keptDays`).
+  for another world is dropped. So is one whose last change is a week old (`keptDays`) by the real
+  clock, whatever `now` the session was given.
 - `nectar.reset()` forgets the list and starts from the written world again.
-- Ids of things made in a session count up in runs (`nextOf` in `world/ids.ts`) that start over
-  before a replay, so a thing gets the same id on every visit and later changes still find it. Give
-  a new kind of session-made thing its own run, never a module-level counter.
+- Ids of things made in a session count up in runs (`nextOf` in `world/ids.ts`) that each nectar
+  holds for itself and starts over before a replay, so a thing gets the same id on every visit and
+  later changes still find it. Give a new kind of session-made thing its own run, never a
+  module-level counter and never its place in a list.
+- With `browserStore`, a change made in another tab is heard: the world is built again from the list
+  and subscribers are told, so two tabs never overwrite each other. `viewAs` is not kept; a host
+  that wants it to outlast a reload keeps it itself.
 - A replayed change is dated at the moment of the visit, not when it was first made.
 
 ## How an answer is made
@@ -103,7 +110,8 @@ visit. `browserStore()` is localStorage; `memoryStore()` is for specs. Nothing i
 to see what a screen still needs.
 
 `src/nectar.spec.ts` runs every operation today's app sends and fails if one errors. It must keep
-passing as resolvers are added.
+passing as resolvers are added. It invents its variables, so it does not show that an answer is
+real: many lookups find nothing and many mutations take their error branch.
 
 ## What the API does not have yet
 
@@ -115,11 +123,13 @@ write it: the same connections, result shapes and permissions.
 - Every field a block adds to a type the API has, `Query` and `Mutation` included, is marked
   `@inFlight(feature: "...")`. Types a block adds need no mark; they are only reached through one.
 - `createNectar({ features })` says which in-flight features are on. Every one by default, which is
-  what foundry wants. The public demo gives an empty list, and a marked field is then refused the
-  way the API refuses a field it does not know.
+  what foundry wants. The public demo gives an empty list, and a document that asks for a marked
+  field is then refused whole, before anything runs, in the API's words for a field it does not
+  know. So an operation the demo sends must not select an in-flight field.
 - A marked field must have a written answer; nectar does not start without one.
 - When the API ships a feature, delete its block, move nectar's answers onto the API's own fields
-  and set the feature to `shipped`.
+  and set the feature to `shipped`. `src/schema/extensions.spec.ts` fails as soon as the API has a
+  field or a type a block still adds, since codegen would otherwise merge the two without a word.
 - `codegen.mts` adds the extensions to nectar's and honeycomb's outputs only. Nothing else in the
   repo sees them.
 
@@ -303,8 +313,8 @@ fails nectar's typecheck. Three specs cover what types cannot:
   channels it sends to and may name one shared filter. No incident is written: `world/alerts.ts`
   runs each rule over the target's usage with the API evaluator's state machine, so a rule fires
   when the charts show why. Rules are run over the last 14 days, from when they were made.
-- **A mutation changes the world** the nectar holds, and its subscribers ask again. Nothing is
-  stored yet, so a reload starts over.
+- **A mutation changes the world** the nectar holds, and its subscribers ask again. With a store it
+  is kept for the next visit (see "What the visitor changed").
 - **Only resolvers read the world.** Nothing outside nectar imports it.
 
 Demo data names no real person, customer or Hive product.

@@ -234,9 +234,18 @@ function Editing({
   ];
   const unnamed = added.find(entry => !entry.name.trim());
 
+  // A draft made here is held, so saving again adds to it and never makes a second one.
+  const [made, setMade] = useState<{ id?: string; sent?: string }>({});
+  const sending = JSON.stringify([title, description, schemas]);
   const off = !title.trim()
     ? text.needsTitle
-    : (mode === 'new' ? changed.length === 0 : live ? schemas.length === 0 : !touched)
+    : (
+          mode === 'new'
+            ? changed.length === 0 || made.sent === sending
+            : live
+              ? schemas.length === 0
+              : !touched
+        )
       ? text.needsChange[mode]
       : undefined;
   const save = () => {
@@ -249,8 +258,8 @@ function Editing({
       return;
     }
     if (live && state !== 'couldn’t save') {
-      let proposalId = editing?.proposalId;
-      if (mode === 'new') {
+      let proposalId = editing?.proposalId ?? made.id;
+      if (mode === 'new' && !proposalId) {
         const had = new Set((listed?.schemaProposals?.edges ?? []).map(edge => edge.node.id));
         const refused = send(CreateSchemaProposalDocument, {
           input: {
@@ -268,8 +277,13 @@ function Editing({
         proposalId = (
           nectar.query(SchemaProposalsDocument, listVariables).data?.schemaProposals?.edges ?? []
         ).find(edge => !had.has(edge.node.id))?.node.id;
+        setMade({ id: proposalId });
       }
-      for (const schema of proposalId ? schemas : []) {
+      if (!proposalId) {
+        toasts.add({ tone: 'danger', title: text.failedSave });
+        return;
+      }
+      for (const schema of schemas) {
         const answer = nectar.mutate(ProposeSchemaDocument, {
           input: {
             target: reference,
@@ -290,6 +304,7 @@ function Editing({
           return;
         }
       }
+      setMade({ id: proposalId, sent: sending });
       toasts.add({ tone: 'success', title: text.done[mode] });
       return;
     }
