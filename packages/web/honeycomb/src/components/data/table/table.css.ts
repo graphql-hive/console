@@ -150,6 +150,19 @@ const header = recipe({
 
 const headerLabel = style([resetStyles.box, layered(truncate)]);
 
+// A column of row menus is one button wide: its heading is there only for assistive technology.
+const headerHidden = style([
+  resetStyles.box,
+  layered({
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    overflow: 'hidden',
+    clipPath: 'inset(50%)',
+    whiteSpace: 'nowrap',
+  }),
+]);
+
 const text = recipe({
   base: [resetStyles.box, layered({ ...truncate, minWidth: 0 })],
   variants: {
@@ -313,6 +326,7 @@ export const tableStyles = {
   bodyCell,
   header,
   headerLabel,
+  headerHidden,
   text,
   operation,
   hash,

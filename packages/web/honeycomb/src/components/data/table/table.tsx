@@ -98,6 +98,7 @@ export type TableColumn<Row> = ColumnBase &
          */
         kind: 'action';
         action?: (row: Row) => ButtonAction | undefined;
+        /** A row menu behind a ⋯ button. The column's heading is read out but not shown. */
         menu?: { label: (row: Row) => string; items: (row: Row) => MenuItems };
       }
     | {
@@ -654,7 +655,15 @@ export function Table<Row>({
           const text = (
             <>
               {align === 'end' ? icon : null}
-              <span className={tableStyles.headerLabel}>{column.header}</span>
+              <span
+                className={
+                  column.kind === 'action' && column.menu
+                    ? tableStyles.headerHidden
+                    : tableStyles.headerLabel
+                }
+              >
+                {column.header}
+              </span>
               {align === 'start' ? icon : null}
             </>
           );
