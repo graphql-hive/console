@@ -1,11 +1,10 @@
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Banner, Button, Card, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
+import { Banner, Card, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { BlockMessage } from '../../../components/blocks/block-message/block-message';
 import { Block } from '../../../components/blocks/block/block';
 import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
 import { PolicyTable } from '../../../components/forms/policy-table/policy-table';
-import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';
@@ -70,18 +69,38 @@ function Policy({ state }: { state: State }): ReactElement {
   const [values, setValues] = useState(() => startValues(state, policy.values));
   // Figma's overriding frame is one change away from what is saved.
   const [saved, setSaved] = useState(() => settings(policy.values));
+  const latest = useRef(values);
   const [from, setFrom] = useState(asked);
   // Another project, a reset or a policy saved elsewhere: start again from nectar's answer.
   if (from !== asked) {
     setFrom(asked);
     if (settings(policy.values) !== saved) {
-      setValues(startValues(state, policy.values));
+      const start = startValues(state, policy.values);
+      setValues(start);
+      latest.current = start;
       setSaved(settings(policy.values));
     }
   }
   const [retried, setRetried] = useState(false);
   const toasts = useToast();
-  const set = (key: string, value: unknown) => setValues(all => ({ ...all, [key]: value }));
+  // Every change is saved as it is made.
+  const set = (key: string, value: unknown) => {
+    const next = { ...latest.current, [key]: value };
+    latest.current = next;
+    setValues(next);
+    if (key.endsWith('.open')) {
+      return;
+    }
+    const refused = send(UpdateProjectPolicyDocument, {
+      selector: { organizationSlug: organization, projectSlug: project },
+      policy: toProjectPolicyInput(next, policy.given),
+    });
+    if (refused) {
+      toasts.add({ tone: 'danger', title: refused });
+    } else {
+      setSaved(settings(next));
+    }
+  };
   const viewOnly = state === 'view only' || policy.viewOnly;
   const locked = state === 'overrides not allowed' || policy.locked;
   const inheritedSeverity = policy.severities;
@@ -95,7 +114,6 @@ function Policy({ state }: { state: State }): ReactElement {
       ];
   const severityOf = (rule: (typeof on)[number]) =>
     rule.state === 'inherited' ? inheritedSeverity[rule.id] : rule.severity;
-  const dirty = settings(values) !== saved;
   const table = {
     severities: policySeverities,
     viewOnly: viewOnly || locked,
@@ -161,40 +179,6 @@ function Policy({ state }: { state: State }): ReactElement {
                 {notice}
               </>
             }
-            bar={
-              viewOnly || locked ? undefined : (
-                <ControlsRow
-                  trailing={
-                    <>
-                      <span className={styles.status} role="status">
-                        {dirty ? policyPage.unsaved : policyPage.saved}
-                      </span>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        disabled={!dirty}
-                        onClick={() => {
-                          const refused = send(UpdateProjectPolicyDocument, {
-                            selector: { organizationSlug: organization, projectSlug: project },
-                            policy: toProjectPolicyInput(values, policy.given),
-                          });
-                          if (!refused) {
-                            setSaved(settings(values));
-                          }
-                          toasts.add(
-                            refused
-                              ? { tone: 'danger', title: refused }
-                              : { tone: 'success', title: policyPage.savedToast },
-                          );
-                        }}
-                      >
-                        {policyPage.save}
-                      </Button>
-                    </>
-                  }
-                />
-              )
-            }
           >
             <Block variant="tray" showHead={false} label={policyPage.atAGlance}>
               <StatGroup
@@ -253,7 +237,7 @@ function ProjectPolicy(props: Parameters<typeof Policy>[0]): ReactElement {
 /**
  * Figma's four Screen / Project policy components as one screen, on Page / Wide, with the
  * project's policy and its organization's from nectar. Override gives a rule from the organization
- * this project's own severity, and Save comes alive once something changed and sends the policy.
+ * this project's own severity, and every change is sent to nectar as it is made.
  */
 export const ProjectPolicyScreen = createPreview({
   layout: 'fullscreen',

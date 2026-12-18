@@ -1,8 +1,7 @@
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import {
   Banner,
-  Button,
   Card,
   SettingRow,
   ToastProvider,
@@ -12,7 +11,6 @@ import { BlockMessage } from '../../../components/blocks/block-message/block-mes
 import { Block } from '../../../components/blocks/block/block';
 import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
 import { PolicyTable } from '../../../components/forms/policy-table/policy-table';
-import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { toastLabels } from '../../../fixtures/labels';
@@ -70,7 +68,7 @@ const startValues = (state: State, asked: PolicyValues): PolicyValues => ({
     : {}),
 });
 
-// What Save compares: everything but which rows have their options open.
+// What is saved: everything but which rows have their options open.
 const settings = (values: PolicyValues) =>
   JSON.stringify(Object.entries(values).filter(([key]) => !key.endsWith('.open')));
 
@@ -81,18 +79,41 @@ function Policy({ state }: { state: State }): ReactElement {
   const asked = `${organization} ${settings(start)}`;
   const [values, setValues] = useState(start);
   const [saved, setSaved] = useState(() => settings(start));
+  const latest = useRef(values);
   const [from, setFrom] = useState(asked);
   // Another organization, a reset or a policy saved elsewhere: start again from nectar's answer.
   if (from !== asked) {
     setFrom(asked);
     if (settings(start) !== saved) {
       setValues(start);
+      latest.current = start;
       setSaved(settings(start));
     }
   }
   const [retried, setRetried] = useState(false);
   const toasts = useToast();
-  const set = (key: string, value: unknown) => setValues(all => ({ ...all, [key]: value }));
+  // Every change is saved as it is made. A naming convention with errors waits until it is fixed.
+  const set = (key: string, value: unknown) => {
+    const next = { ...latest.current, [key]: value };
+    latest.current = next;
+    setValues(next);
+    if (
+      key.endsWith('.open') ||
+      namingConventionErrors(String(next['naming-convention.json'])) > 0
+    ) {
+      return;
+    }
+    const refused = send(UpdateOrganizationPolicyDocument, {
+      selector: { organizationSlug: organization },
+      policy: toPolicyInput(next),
+      allowOverrides: next['projects-override'] === true,
+    });
+    if (refused) {
+      toasts.add({ tone: 'danger', title: refused });
+    } else {
+      setSaved(settings(next));
+    }
+  };
   const viewOnly =
     state === 'view only' || data?.organizationBySlug?.viewerCanModifySchemaPolicy === false;
 
@@ -101,8 +122,6 @@ function Policy({ state }: { state: State }): ReactElement {
     ...organizationPolicyAvailable(values, toOfferedRules(data)),
   ];
   const on = rules.filter(rule => rule.state === 'on');
-  const errors = namingConventionErrors(String(values['naming-convention.json']));
-  const dirty = settings(values) !== saved;
   const table = {
     columns: 'checkbox',
     severities: policySeverities,
@@ -158,45 +177,6 @@ function Policy({ state }: { state: State }): ReactElement {
                 head
               )
             }
-            bar={
-              viewOnly ? undefined : (
-                <ControlsRow
-                  trailing={
-                    <>
-                      <span className={styles.status} role="status">
-                        {errors > 0
-                          ? policyPage.fix(errors)
-                          : dirty
-                            ? policyPage.unsaved
-                            : policyPage.saved}
-                      </span>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        disabled={errors > 0 || !dirty}
-                        onClick={() => {
-                          const refused = send(UpdateOrganizationPolicyDocument, {
-                            selector: { organizationSlug: organization },
-                            policy: toPolicyInput(values),
-                            allowOverrides: values['projects-override'] === true,
-                          });
-                          if (!refused) {
-                            setSaved(settings(values));
-                          }
-                          toasts.add(
-                            refused
-                              ? { tone: 'danger', title: refused }
-                              : { tone: 'success', title: policyPage.savedToast },
-                          );
-                        }}
-                      >
-                        {policyPage.save}
-                      </Button>
-                    </>
-                  }
-                />
-              )
-            }
           >
             <Block variant="tray" showHead={false} label={policyPage.atAGlance}>
               <StatGroup
@@ -231,8 +211,8 @@ function Policy({ state }: { state: State }): ReactElement {
 
 /**
  * Figma's Screen / Policy, on Page / Wide, with the organization's policy and the API's rules from
- * nectar. Turning a rule on moves it to the On block, and Save comes alive once something changed
- * and the naming convention has no errors. Save sends the policy to nectar.
+ * nectar. Turning a rule on moves it to the On block. Every change is sent to nectar as it is made,
+ * except while the naming convention has errors.
  */
 export const PolicyScreen = createPreview({
   layout: 'fullscreen',

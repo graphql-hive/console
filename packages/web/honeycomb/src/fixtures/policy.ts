@@ -241,7 +241,7 @@ export function organizationPolicyAvailable(
   }));
 }
 
-/** How many of the naming-convention styles are not styles, for the page's status line. */
+/** How many of the naming-convention styles are not styles, so a broken one is not saved. */
 export function namingConventionErrors(json: string): number {
   try {
     return Object.values(JSON.parse(json) as Record<string, unknown>).filter(
@@ -263,11 +263,6 @@ export const policyPage = {
     { label: 'Fail a check', value: fail },
     { label: 'Warn', value: warn },
   ],
-  saved: 'All changes saved',
-  unsaved: 'Unsaved changes',
-  fix: (errors: number) => `Fix ${errors} ${errors === 1 ? 'error' : 'errors'} to save`,
-  save: 'Save',
-  savedToast: 'Policy saved',
   viewOnly:
     'You can see this policy but not change it. Ask someone who can modify the organization’s policy.',
   override: {
