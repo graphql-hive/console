@@ -255,7 +255,11 @@ function Overview({ state, created = false }: Values): ReactElement {
                 {noUsage ? (
                   <BlockMessage icon={false}>{text.clients.none}</BlockMessage>
                 ) : (
-                  <Bars items={toClientShares(asked).items} />
+                  <Bars
+                    items={toClientShares(asked).items.map(entry =>
+                      entry.muted ? entry : { ...entry, href: '#' },
+                    )}
+                  />
                 )}
               </Block>
               <Block

@@ -148,6 +148,7 @@ export {
   type BlockPickerItem,
   type BlockPickerProps,
 } from './components/blocks/editing/block-picker/block-picker';
+export { BlockFooter, type BlockFooterProps } from './components/blocks/block/block-footer';
 export { type BlockSkeletonKind } from './components/blocks/block/block-skeleton';
 export {
   BreakingChangeRule,

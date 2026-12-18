@@ -105,7 +105,7 @@ type Placed = DashboardPlacement & {
 const insightsOf = (block: Placed, children: string) =>
   block.project && block.target ? { href: '#', children } : undefined;
 
-/** Who sent the requests of the block's target this week. */
+/** Who sent the requests of the block's target this week. Each client links to its Insights. */
 function ClientBars({ target }: { target: string }): ReactElement {
   const { items } = toClientShares(
     useAnswer(DashboardClientsDocument, {
@@ -113,7 +113,7 @@ function ClientBars({ target }: { target: string }): ReactElement {
       period: lastWeek(nectar.now),
     }),
   );
-  return <Bars items={items} />;
+  return <Bars items={items.map(entry => (entry.muted ? entry : { ...entry, href: '#' }))} />;
 }
 
 /** The latest schema checks of the block's target. */

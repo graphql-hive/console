@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
   Card,
-  Link,
   SectionHead,
   Tag,
   type CardProps,
@@ -9,6 +8,7 @@ import {
   type SectionHeadProps,
 } from '@graphql-hive/honeycomb-primitives';
 import { revealScope } from '@graphql-hive/honeycomb-primitives/components/primitives/section-head/section-head.css';
+import { BlockFooter } from './block-footer';
 import { BlockSkeleton, type BlockSkeletonKind } from './block-skeleton';
 import { blockStyles } from './block.css';
 
@@ -69,11 +69,7 @@ export function BlockContent({
       {subLine ? <div className={blockStyles.subLine}>{subLine}</div> : null}
       {description ? <p className={blockStyles.description}>{description}</p> : null}
       {loading ? <BlockSkeleton kind={skeleton} count={skeletonCount} /> : children}
-      {footer && !loading ? (
-        <div className={blockStyles.footer}>
-          <Link {...footer} />
-        </div>
-      ) : null}
+      {footer && !loading ? <BlockFooter {...footer} /> : null}
     </>
   );
 }

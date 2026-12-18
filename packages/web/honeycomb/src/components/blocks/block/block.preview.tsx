@@ -113,6 +113,34 @@ export const Variants = createPreview(() => (
   </div>
 ));
 
+/**
+ * The footer link of a block. Hover or Tab to one: the words darken, and the arrow of a link to
+ * another page moves along.
+ */
+export const Footer = createPreview(() => (
+  <div className={blockPreviewStyles.page}>
+    <Grid columns={3} gap={8}>
+      <Block variant="panel" label="Clients" footer={{ href: '#', children: 'All 21 clients' }}>
+        {clients}
+      </Block>
+      <Block
+        variant="panel"
+        label="Clients"
+        footer={{ href: '#', kind: 'external', children: 'Read the docs' }}
+      >
+        {clients}
+      </Block>
+      <Block
+        variant="panel"
+        label="Members"
+        footer={{ href: '#', kind: 'add', children: 'Invite member' }}
+      >
+        {clients}
+      </Block>
+    </Grid>
+  </div>
+));
+
 export const Loading = createPreview(() => (
   <div className={blockPreviewStyles.page}>
     <Grid columns={4} gap={8}>

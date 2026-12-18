@@ -27,7 +27,4 @@ export const blockStyles = {
     resetStyles.box,
     layered({ ...typography.voiceBodyDense, ...quiet, maxWidth: '47.5rem' }),
   ]),
-
-  // Under the content, or at the bottom of a block its grid has made taller.
-  footer: style([resetStyles.box, layered({ display: 'flex', marginBlockStart: 'auto' })]),
 };

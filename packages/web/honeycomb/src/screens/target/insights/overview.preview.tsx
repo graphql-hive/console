@@ -163,7 +163,7 @@ export function InsightsOverview({
             <BarsBlock
               {...styles.clients}
               state={nothing ? 'empty' : at}
-              items={clients}
+              items={clients.map(entry => ('muted' in entry ? entry : { ...entry, href: '#' }))}
               grouping={{
                 'aria-label': clientsGrouping.label,
                 value: grouping,
