@@ -10,7 +10,6 @@ const noop = () => {};
 const providerIcons: readonly (readonly [string, IconName])[] = [
   ['Google', 'google-logo'],
   ['GitHub', 'github-logo'],
-  ['Okta', 'key'],
   ['SSO', 'openid-logo'],
 ];
 
