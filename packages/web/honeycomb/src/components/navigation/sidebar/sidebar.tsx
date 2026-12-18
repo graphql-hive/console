@@ -72,13 +72,15 @@ export type SidebarProps = {
 type EntryProps = { entry: SidebarEntry; collapsed: boolean; footer?: boolean };
 
 /**
- * The pages of a section, beside its icon in the collapsed rail. The item stays a link, so the
- * flyout is opened by hover and by keyboard focus instead of by a trigger: Right arrow moves into
- * it, Left arrow and Escape move back.
+ * A section that has pages, with the pages beside its icon in the collapsed rail. The item stays a
+ * link, so the flyout is opened by hover and by keyboard focus instead of by a trigger: Right arrow
+ * moves into it, Left arrow and Escape move back. The same item is drawn when the sidebar is
+ * expanded, with the flyout off, so collapsing animates the row it already has.
  */
-function Flyout({ entry, footer = false }: EntryProps): ReactElement {
+function Flyout({ entry, collapsed, footer = false }: EntryProps): ReactElement {
   const { pages = [], label, current, ...item } = entry;
-  const [open, setOpen] = useState(false);
+  const [shown, setOpen] = useState(false);
+  const open = collapsed && shown;
   const anchor = useRef<HTMLElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const timer = useRef<number>(undefined);
@@ -86,7 +88,9 @@ function Flyout({ entry, footer = false }: EntryProps): ReactElement {
 
   const schedule = (next: boolean, delay: number) => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setOpen(next), delay);
+    if (collapsed || !next) {
+      timer.current = window.setTimeout(() => setOpen(next), delay);
+    }
   };
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -109,10 +113,9 @@ function Flyout({ entry, footer = false }: EntryProps): ReactElement {
       <SidebarItem
         {...item}
         ref={anchor}
-        collapsed
+        collapsed={collapsed}
         current={pageIsCurrent ? 'section' : current}
-        aria-haspopup="true"
-        aria-expanded={open}
+        {...(collapsed ? { 'aria-haspopup': 'true' as const, 'aria-expanded': open } : {})}
         onPointerEnter={() => schedule(true, 100)}
         onPointerLeave={() => schedule(false, 150)}
         onFocus={event => {
@@ -126,7 +129,7 @@ function Flyout({ entry, footer = false }: EntryProps): ReactElement {
           }
         }}
         onKeyDown={event => {
-          if (event.key === 'ArrowRight') {
+          if (collapsed && event.key === 'ArrowRight') {
             event.preventDefault();
             window.clearTimeout(timer.current);
             setOpen(true);
@@ -199,8 +202,8 @@ function Entry({ entry, collapsed, footer }: EntryProps): ReactElement {
 
   return (
     <li className={sidebarStyles.entry}>
-      {collapsed && hasPages ? (
-        <Flyout entry={entry} collapsed footer={footer} />
+      {hasPages ? (
+        <Flyout entry={entry} collapsed={collapsed} footer={footer} />
       ) : (
         <Tooltip
           content={label}
