@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
+  ActionLink,
   Button,
   Field,
   Input,
@@ -12,7 +13,7 @@ import { Form } from '../../forms/form/form';
 import { EntryCard, EntryFooterRow, type EntryFooter } from './entry-card';
 import { entryStyles } from './entry.css';
 
-export type EntryField = Pick<FieldProps, 'labelHelp' | 'labelLink'> & {
+export type EntryField = Pick<FieldProps, 'labelHelp'> & {
   /** The input's `name`, unique in the form. */
   name: string;
   label: string;
@@ -22,9 +23,11 @@ export type EntryField = Pick<FieldProps, 'labelHelp' | 'labelLink'> & {
   value: string;
   onValueChange: (value: string) => void;
   error?: ReactNode;
+  /** A link under the input, such as "Forgot your password?". */
+  link?: LinkAction;
 };
 
-/** Another way to sign in: Google, GitHub, Okta, single sign-on. */
+/** Another way to sign in: Google, GitHub, single sign-on. */
 export type EntryProvider = {
   icon: IconName;
   label: ReactNode;
@@ -51,13 +54,8 @@ export type EntryFormProps = {
 };
 
 function EntryFieldItem({ field, busy }: { field: EntryField; busy: boolean }): ReactElement {
-  return (
-    <Field
-      label={field.label}
-      labelHelp={field.labelHelp}
-      labelLink={field.labelLink}
-      error={field.error}
-    >
+  const control = (
+    <Field label={field.label} labelHelp={field.labelHelp} error={field.error}>
       <Input
         name={field.name}
         type={field.type ?? 'text'}
@@ -69,6 +67,16 @@ function EntryFieldItem({ field, busy }: { field: EntryField; busy: boolean }): 
         onChange={event => field.onValueChange(event.currentTarget.value)}
       />
     </Field>
+  );
+  return field.link ? (
+    <div className={entryStyles.withLink}>
+      {control}
+      <span className={entryStyles.linkRow.start}>
+        <ActionLink kind="inline" action={field.link} />
+      </span>
+    </div>
+  ) : (
+    control
   );
 }
 

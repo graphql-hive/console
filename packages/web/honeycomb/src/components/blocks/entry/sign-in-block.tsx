@@ -14,7 +14,7 @@ export type SignInBlockProps = {
   onSubmit: () => void;
   /** The other ways in, in order. Leave them out for email and password only. */
   providers?: readonly EntryProvider[];
-  /** The link at the end of the Password label: "Forgot your password?". */
+  /** The link under the Password field: "Forgot your password?". */
   forgotPassword: LinkAction;
   /** The link to the sign-up page: "Sign up". */
   signUp: LinkAction;
@@ -68,7 +68,7 @@ export function SignInBlock({
           value: values.password,
           onValueChange: password => onValuesChange({ ...values, password }),
           error: errors?.password,
-          labelLink: forgotPassword,
+          link: forgotPassword,
         },
       ]}
       submit={{ label: labels.submit, busyLabel: labels.submitting }}

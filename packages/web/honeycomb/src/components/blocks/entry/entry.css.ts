@@ -24,6 +24,8 @@ export const entryStyles = {
   }),
 
   fields: style([resetStyles.box, layered({ ...column, gap: vars.space[4] })]),
+  // A field and the link under it, set as close as the field's own help line.
+  withLink: style([resetStyles.box, layered({ ...column, gap: vars.space[1.5] })]),
   pair: style([
     resetStyles.box,
     layered({ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: vars.space[4] }),
