@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { AccessGrant } from '../components/forms/access-list/access-list';
 import type { AccessScope } from '../components/forms/role-access/role-access-fields';
 import type { TokenFormEditProps, TokenFormStep } from '../components/forms/token-form/token-form';
-import { accessTokens } from './access-tokens';
+import { accessTokens, type TokenPlaceNames } from './access-tokens';
 import { accessListLabels, selectedAccess } from './membership';
 import { permissionGroupsFor, withPermission } from './permission-groups';
 import {
@@ -24,11 +24,21 @@ export const usageOnlyGroups = permissionGroupsFor(
 
 const text = accessTokens.form;
 const order: readonly TokenFormStep[] = ['details', 'access', 'permissions', 'review'];
+const cdnOrder: readonly TokenFormStep[] = ['details', 'review'];
 
-export type TokenKind = 'organization' | 'project' | 'personal';
+export type TokenKind = 'organization' | 'project' | 'personal' | 'cdn';
+
+export const tokenKinds: readonly TokenKind[] = ['organization', 'project', 'personal', 'cdn'];
 
 type Options = {
+  /** The kind being made. The sheet holds it, so its title follows Change kind. */
   kind: TokenKind;
+  /** Change kind picked another. Without it the form has no Kind field. */
+  onKindChange?: (kind: TokenKind) => void;
+  /** The kinds this page can make. The others are offered turned off. */
+  makeable?: readonly TokenKind[];
+  /** Where the sheet was opened, for the preset kind and the wording. */
+  names?: TokenPlaceNames;
   step?: TokenFormStep;
   /** Creating fails, to show the form's error. */
   fails?: boolean;
@@ -42,6 +52,7 @@ type Options = {
 };
 
 export type TokenFormFilled = {
+  kind: TokenKind;
   /** The organization picked for a personal token. */
   organization: string;
   name: string;
@@ -55,6 +66,14 @@ export type TokenFormFilled = {
 /** Holds a token being made, checks its name and creates it after a moment, as the app would. */
 export function useTokenForm(options: Options): TokenFormEditProps {
   const { kind } = options;
+  const names = options.names ?? {
+    organization: 'acme',
+    project: 'storefront-api',
+    target: 'production',
+  };
+  const project = names.project ?? 'storefront-api';
+  const cdn = kind === 'cdn';
+  const steps = cdn ? cdnOrder : order;
   const offered = tokenPermissionGroups
     .filter(group => kind !== 'project' || !organizationLevelGroups.includes(group.id))
     .map(group =>
@@ -70,7 +89,10 @@ export function useTokenForm(options: Options): TokenFormEditProps {
     );
   const total = offered.flatMap(group => group.permissions).length;
 
-  const [step, setStep] = useState<TokenFormStep>(options.step ?? 'details');
+  const [step, setStep] = useState<TokenFormStep>(
+    options.step && steps.includes(options.step) ? options.step : 'details',
+  );
+  const [choosing, setChoosing] = useState(false);
   const [organization, setOrganization] = useState(options.organizations?.[0] ?? 'acme');
   const [name, setName] = useState(options.step && options.step !== 'details' ? 'CI publish' : '');
   const [about, setAbout] = useState('');
@@ -90,9 +112,42 @@ export function useTokenForm(options: Options): TokenFormEditProps {
   const groups = permissionGroupsFor(offered, allowed, text);
   const inProject = kind === 'project';
 
+  const words = text.kind;
+  const where = (entry: TokenKind) =>
+    entry === 'organization'
+      ? names.organization
+      : entry === 'project'
+        ? project
+        : entry === 'cdn'
+          ? names.target
+          : undefined;
+  const makeable = options.makeable ?? [kind];
+  const { onKindChange } = options;
+
   return {
     mode: 'edit',
+    steps,
     step,
+    kind: onKindChange
+      ? {
+          label: words.label,
+          mode: choosing ? 'choose' : 'preset',
+          value: kind,
+          onValueChange: next => onKindChange(next as TokenKind),
+          options: tokenKinds.map(entry => ({
+            value: entry,
+            label: words.names[entry],
+            description: makeable.includes(entry) ? words.uses[entry] : words.elsewhere[entry],
+            disabled: !makeable.includes(entry),
+          })),
+          presetLabel: where(kind)
+            ? words.inPlace(words.names[kind], where(kind) ?? '')
+            : undefined,
+          help: words.help,
+          onChange: () => setChoosing(true),
+          labels: { change: words.change },
+        }
+      : undefined,
     organization:
       kind === 'personal'
         ? {
@@ -113,75 +168,91 @@ export function useTokenForm(options: Options): TokenFormEditProps {
       placeholder: text.namePlaceholder[kind],
       error: checked && !trimmed ? text.nameMissing : undefined,
     },
-    about: {
-      label: text.about,
-      value: about,
-      onValueChange: setAbout,
-      placeholder: text.aboutPlaceholder,
-    },
-    expires: {
-      label: text.expires,
-      value: expires,
-      onValueChange: setExpires,
-      options: tokenExpiryOptions,
-    },
-    access: inProject
-      ? {
-          label: text.access,
-          value: 'selected',
-          onValueChange: () => {},
-          help: text.accessHelp.project,
-          list: {
-            items: [{ id: 'storefront-api', path: 'storefront-api', scope: 'All targets' }],
-            onEdit: options.onNarrow,
-            labels: accessListLabels,
-          },
-        }
+    about: cdn
+      ? undefined
       : {
-          label: text.access,
-          value: access,
-          onValueChange: setAccess,
-          options: text.accessOptions,
-          help: text.accessHelp[access],
-          list: {
-            items: grants,
-            onEdit: () => finder.onOpenChange(true),
-            onRemove: id => setGrants(now => now.filter(grant => grant.id !== id)),
-            finder,
-            labels: accessListLabels,
-          },
+          label: text.about,
+          value: about,
+          onValueChange: setAbout,
+          placeholder: text.aboutPlaceholder,
         },
-    permissions: {
-      label: text.permissions,
-      groups,
-      open,
-      onOpenChange: setOpen,
-      help: text.permissionsHelp[kind],
-      onPermissionChange: (id, on) => setAllowed(now => withPermission(offered, now, id, on)),
-    },
-    review: [
-      { label: text.name, value: trimmed },
-      { label: text.about, value: about.trim() || text.none },
-      {
-        label: text.expires,
-        value: tokenExpiryOptions.find(option => option.value === expires)?.label,
-      },
-      {
-        label: text.access,
-        value: inProject ? 'storefront-api, all targets' : text.accessOptions[access],
-      },
-      { label: text.permissions, value: text.allowed(allowed.length, total) },
-      // One line per group with something allowed, naming what.
-      ...groups
-        .filter(group => group.on > 0)
-        .map(group => ({
-          label: group.title,
-          value: group.permissions
-            .filter(entry => entry.allowed)
-            .map(entry => entry.title)
-            .join(', '),
-        })),
-    ],
+    expires: cdn
+      ? undefined
+      : {
+          label: text.expires,
+          value: expires,
+          onValueChange: setExpires,
+          options: tokenExpiryOptions,
+        },
+    access: cdn
+      ? undefined
+      : inProject
+        ? {
+            label: text.access,
+            value: 'selected',
+            onValueChange: () => {},
+            help: text.accessHelp.project(project),
+            list: {
+              items: [{ id: project, path: project, scope: 'All targets' }],
+              onEdit: options.onNarrow,
+              labels: accessListLabels,
+            },
+          }
+        : {
+            label: text.access,
+            value: access,
+            onValueChange: setAccess,
+            options: text.accessOptions,
+            help: text.accessHelp[access],
+            list: {
+              items: grants,
+              onEdit: () => finder.onOpenChange(true),
+              onRemove: id => setGrants(now => now.filter(grant => grant.id !== id)),
+              finder,
+              labels: accessListLabels,
+            },
+          },
+    permissions: cdn
+      ? undefined
+      : {
+          label: text.permissions,
+          groups,
+          open,
+          onOpenChange: setOpen,
+          help: text.permissionsHelp[kind],
+          onPermissionChange: (id, on) => setAllowed(now => withPermission(offered, now, id, on)),
+        },
+    review: cdn
+      ? [
+          { label: words.label, value: words.names.cdn },
+          { label: text.target, value: names.target },
+          { label: text.name, value: trimmed },
+          { label: text.access, value: text.cdnAccess },
+          { label: text.expires, value: text.neverExpires },
+        ]
+      : [
+          { label: text.name, value: trimmed },
+          { label: text.about, value: about.trim() || text.none },
+          {
+            label: text.expires,
+            value: tokenExpiryOptions.find(option => option.value === expires)?.label,
+          },
+          {
+            label: text.access,
+            value: inProject ? `${project}, all targets` : text.accessOptions[access],
+          },
+          { label: text.permissions, value: text.allowed(allowed.length, total) },
+          // One line per group with something allowed, naming what.
+          ...groups
+            .filter(group => group.on > 0)
+            .map(group => ({
+              label: group.title,
+              value: group.permissions
+                .filter(entry => entry.allowed)
+                .map(entry => entry.title)
+                .join(', '),
+            })),
+        ],
     error: typeof failed === 'string' ? failed : failed ? text.failed : undefined,
     busy,
     labels: {
@@ -190,10 +261,10 @@ export function useTokenForm(options: Options): TokenFormEditProps {
       cancel: text.cancel,
       back: text.back,
       next: text.next,
-      submit: text.submit,
+      submit: cdn ? text.submitCdn : text.submit,
     },
     onCancel: options.onCancel,
-    onBack: () => setStep(order[order.indexOf(step) - 1] ?? 'details'),
+    onBack: () => setStep(steps[steps.indexOf(step) - 1] ?? 'details'),
     onNext: () => {
       if (step === 'details') {
         setChecked(true);
@@ -201,7 +272,7 @@ export function useTokenForm(options: Options): TokenFormEditProps {
           return;
         }
       }
-      setStep(order[order.indexOf(step) + 1] ?? 'review');
+      setStep(steps[steps.indexOf(step) + 1] ?? 'review');
     },
     onSubmit: () => {
       setBusy(true);
@@ -213,6 +284,7 @@ export function useTokenForm(options: Options): TokenFormEditProps {
           return;
         }
         const refused = options.onCreated(trimmed, {
+          kind,
           organization,
           name: trimmed,
           about: about.trim(),

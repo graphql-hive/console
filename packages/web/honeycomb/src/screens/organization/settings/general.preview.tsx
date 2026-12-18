@@ -13,6 +13,7 @@ import { idBlockLabels, slugBlockLabels, toastLabels } from '../../../fixtures/l
 import { membership } from '../../../fixtures/membership';
 import { send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import { organizationSettings } from '../../../fixtures/organization-settings';
+import { PlaceNotes, settingsNotesFor } from '../../../fixtures/place-notes';
 import { RequestOwnershipTransferDocument } from '../../../fixtures/queries/membership';
 import {
   CancelOwnershipTransferDocument,
@@ -154,7 +155,11 @@ function General({ state, dialog: startDialog }: Values): ReactElement {
       startOn={{ section: 'Settings', page: 'General' }}
     >
       {({ toolbar }) => (
-        <PageArticle toolbar={toolbar} head={<SettingsHead page="general" />}>
+        <PageArticle
+          toolbar={toolbar}
+          head={<SettingsHead page="general" />}
+          notes={<PlaceNotes notes={settingsNotesFor('organization', { organization })} />}
+        >
           {state === 'couldn’t load' && !retried ? (
             <SettingsFailed onRetry={() => setRetried(true)} />
           ) : (

@@ -2,12 +2,11 @@ import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { TicketsBlock } from '../../../components/blocks/support/tickets-block';
-import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
 import { Sheet } from '../../../components/floating/sheet/sheet';
 import { NewTicketForm } from '../../../components/forms/new-ticket-form/new-ticket-form';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
-import { filterRowLabels, sheetLabels, toastLabels } from '../../../fixtures/labels';
+import { sheetLabels, toastLabels } from '../../../fixtures/labels';
 import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
   CreateSupportTicketDocument,
@@ -89,7 +88,6 @@ function Support({ state, newTicket, more }: Values): ReactElement {
   const [added, setAdded] = useState<readonly string[]>([]);
   const [status, setStatus] = useState<(typeof statusOrder)[number] | undefined>();
   const [priority, setPriority] = useState<TicketPriority | undefined>();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
 
   const start = () => {
@@ -151,65 +149,30 @@ function Support({ state, newTicket, more }: Values): ReactElement {
             tickets={tickets.map(ticketRow)}
             count={tickets.length}
             showing={more && !status && !priority ? text.showing : undefined}
-            // Figma draws the Filter button closed only: this menu is a stand-in.
-            filter={{
-              labels: filterRowLabels,
-              filters: [
-                ...(status
-                  ? [
-                      {
-                        id: 'status',
-                        name: text.filter.status,
-                        value: text.statuses[status],
-                        onRemove: () => setStatus(undefined),
-                      },
-                    ]
-                  : []),
-                ...(priority
-                  ? [
-                      {
-                        id: 'priority',
-                        name: text.filter.priority,
-                        value: text.priorities[priority],
-                        onRemove: () => setPriority(undefined),
-                      },
-                    ]
-                  : []),
-              ],
-              menu: {
-                kind: 'menu',
-                open: menuOpen,
-                onOpenChange: setMenuOpen,
-                content: (
-                  <FilterMenu
-                    label={filterRowLabels.row}
-                    items={[
-                      ...statusOrder.map(entry => ({
-                        type: 'action' as const,
-                        id: entry,
-                        label: text.statuses[entry],
-                        current: entry === status,
-                        onSelect: () => {
-                          setStatus(entry === status ? undefined : entry);
-                          setMenuOpen(false);
-                        },
-                      })),
-                      { type: 'divider' as const },
-                      ...priorityOrder.map(entry => ({
-                        type: 'action' as const,
-                        id: entry,
-                        label: text.priorities[entry],
-                        current: entry === priority,
-                        onSelect: () => {
-                          setPriority(entry === priority ? undefined : entry);
-                          setMenuOpen(false);
-                        },
-                      })),
-                    ]}
-                  />
-                ),
+            selects={[
+              {
+                id: 'status',
+                'aria-label': text.filter.status,
+                value: status ?? 'all',
+                onValueChange: value =>
+                  setStatus(value === 'all' ? undefined : (value as (typeof statusOrder)[number])),
+                options: [
+                  { value: 'all', label: text.filter.anyStatus },
+                  ...statusOrder.map(entry => ({ value: entry, label: text.statuses[entry] })),
+                ],
               },
-            }}
+              {
+                id: 'priority',
+                'aria-label': text.filter.priority,
+                value: priority ?? 'all',
+                onValueChange: value =>
+                  setPriority(value === 'all' ? undefined : (value as TicketPriority)),
+                options: [
+                  { value: 'all', label: text.filter.anyPriority },
+                  ...priorityOrder.map(entry => ({ value: entry, label: text.priorities[entry] })),
+                ],
+              },
+            ]}
             loadingMore={loadingMore}
             onLoadMore={
               more

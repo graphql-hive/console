@@ -38,7 +38,6 @@ export const targetSettingsFor = (target: string) => ({
       revoke: 'Revoke',
     },
     revoke: 'Revoke',
-    newToken: `New access token for ${target}`,
   },
   revoke: {
     title: (name: string) => `Revoke ${name}?`,

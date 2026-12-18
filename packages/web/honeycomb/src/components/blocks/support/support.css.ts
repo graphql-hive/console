@@ -6,7 +6,7 @@ import { style } from '@vanilla-extract/css';
 const column = { display: 'flex', flexDirection: 'column', minWidth: 0 } as const;
 
 export const supportStyles = {
-  // The Filter row over the panel.
+  // The Status and Priority selects over the panel.
   tickets: style([resetStyles.box, layered({ ...column, gap: vars.space[4] })]),
 
   message: style([resetStyles.box, layered({ maxWidth: '35rem', paddingBlock: vars.space[4] })]),

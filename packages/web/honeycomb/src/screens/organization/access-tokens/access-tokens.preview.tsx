@@ -3,8 +3,6 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
 import { TokensBlock, type TokenRow } from '../../../components/blocks/tokens/tokens-block';
-import { WhichTokenBlock } from '../../../components/blocks/tokens/which-token-block';
-import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
 import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import type { TokenFormStep } from '../../../components/forms/token-form/token-form';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
@@ -12,19 +10,19 @@ import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import {
   accessTokens,
-  tokensBlockLabels,
-  whichTokenLabels,
-  whichTokenRows,
+  elsewhereLabelsFor,
+  tokensBlockLabelsFor,
 } from '../../../fixtures/access-tokens';
-import { filterRowLabels, toastLabels } from '../../../fixtures/labels';
+import { toastLabels } from '../../../fixtures/labels';
 import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { PlaceNotes, tokenNotesFor } from '../../../fixtures/place-notes';
 import {
   AccessTokensAccessDocument,
-  createToken,
   DeleteAccessTokenDocument,
   OrganizationAccessTokensDocument,
   toTokens,
 } from '../../../fixtures/queries/access-tokens';
+import { createTokenOfKind } from '../../../fixtures/queries/target-access-tokens';
 import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 import { TokenCreatedDialog, TokenDetailsSheet, TokenSheet } from './access-tokens-state';
 
@@ -40,10 +38,8 @@ const dialogs = [
   'revoke',
 ] as const;
 const steps = ['details', 'access', 'permissions', 'review'] as const;
-const scopes = ['organization', 'project'] as const;
 
 type DialogName = (typeof dialogs)[number];
-type Scope = (typeof scopes)[number];
 type Values = {
   state: (typeof states)[number];
   dialog: DialogName;
@@ -67,8 +63,6 @@ function AccessTokens({ state, dialog, step, createFails }: Values): ReactElemen
   );
   const viewOnly = state === 'view only';
   const [retried, setRetried] = useState(false);
-  const [scope, setScope] = useState<Scope | undefined>();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [creating, setCreating] = useState(dialog === 'new token');
   // The step control only places the sheet it opens with.
   const [startStep, setStartStep] = useState<TokenFormStep | undefined>(step);
@@ -96,25 +90,26 @@ function AccessTokens({ state, dialog, step, createFails }: Values): ReactElemen
     setCreating(true);
   };
 
-  const tokens: TokenRow[] = asked
-    .filter(token => !scope || token.scope?.label.startsWith(text.filter[scope]))
-    .map(token => ({
-      id: token.id,
-      title: token.title,
-      scope: token.scope,
-      token: token.token,
-      expires: token.expires,
-      expired: token.expired,
-      action: viewOnly
-        ? undefined
-        : token.expired
-          ? {
-              label: text.delete,
-              // An expired token does nothing, so it goes without a confirmation.
-              onClick: () => remove(token.id, text.deleted(token.title)),
-            }
-          : { label: text.revoke.action, onClick: () => setRevoking(token.id) },
-    }));
+  const row = (token: (typeof asked)[number]): TokenRow => ({
+    id: token.id,
+    title: token.title,
+    scope: token.scope,
+    token: token.token,
+    expires: token.expires,
+    expired: token.expired,
+    action: viewOnly
+      ? undefined
+      : token.expired
+        ? {
+            label: text.delete,
+            // An expired token does nothing, so it goes without a confirmation.
+            onClick: () => remove(token.id, text.deleted(token.title)),
+          }
+        : { label: text.revoke.action, onClick: () => setRevoking(token.id) },
+  });
+  const tokens = asked.filter(token => token.kind === 'Organization').map(row);
+  const elsewhere = asked.filter(token => token.kind !== 'Organization').map(row);
+  const names = { organization };
   const named = (id: string | undefined) => asked.find(token => token.id === id);
   const failed = state === 'couldn’t load' && !retried;
 
@@ -139,6 +134,7 @@ function AccessTokens({ state, dialog, step, createFails }: Values): ReactElemen
       {({ toolbar }) => (
         <PageArticle
           toolbar={toolbar}
+          notes={noAccess ? undefined : <PlaceNotes notes={tokenNotesFor('organization', names)} />}
           head={
             <PageHead
               titleKind="name"
@@ -153,11 +149,10 @@ function AccessTokens({ state, dialog, step, createFails }: Values): ReactElemen
           ) : (
             // Figma sets this page's blocks 24px apart, inside the layout's 48px rhythm.
             <Stack gap={6}>
-              <WhichTokenBlock rows={whichTokenRows.organization} labels={whichTokenLabels} />
               <TokensBlock
                 scope="organization"
                 state={
-                  state === 'empty' || (asked.length === 0 && state === 'default')
+                  state === 'empty' || (tokens.length === 0 && state === 'default')
                     ? 'empty'
                     : state === 'loading'
                       ? 'loading'
@@ -167,54 +162,40 @@ function AccessTokens({ state, dialog, step, createFails }: Values): ReactElemen
                 }
                 tokens={tokens}
                 count={tokens.length}
-                filter={{
-                  labels: filterRowLabels,
-                  filters: scope
-                    ? [
-                        {
-                          id: 'scope',
-                          name: text.filter.name,
-                          value: text.filter[scope],
-                          onRemove: () => setScope(undefined),
-                        },
-                      ]
-                    : [],
-                  menu: {
-                    kind: 'menu',
-                    open: menuOpen,
-                    onOpenChange: setMenuOpen,
-                    content: (
-                      <FilterMenu
-                        label={filterRowLabels.row}
-                        items={scopes.map(entry => ({
-                          type: 'action',
-                          id: entry,
-                          label: text.filter[entry],
-                          current: entry === scope,
-                          onSelect: () => {
-                            setScope(entry === scope ? undefined : entry);
-                            setMenuOpen(false);
-                          },
-                        }))}
-                      />
-                    ),
-                  },
-                }}
                 onOpen={setDetails}
                 onCreate={start}
                 onRetry={() => setRetried(true)}
-                labels={tokensBlockLabels.organization}
+                labels={tokensBlockLabelsFor('organization', names)}
               />
+              {failed ||
+              state === 'empty' ||
+              (state !== 'loading' && elsewhere.length === 0) ? null : (
+                <TokensBlock
+                  scope="organization"
+                  state={state === 'loading' ? 'loading' : 'list'}
+                  tokens={elsewhere}
+                  count={elsewhere.length}
+                  onOpen={setDetails}
+                  onCreate={start}
+                  onRetry={() => setRetried(true)}
+                  labels={elsewhereLabelsFor('organization', names)}
+                />
+              )}
             </Stack>
           )}
           <TokenSheet
             open={creating}
             onOpenChange={setCreating}
+            makeable={['organization', 'personal']}
+            names={names}
             step={startStep}
             fails={createFails}
             onCreated={(name, filled) => {
               const projects = (access?.projects.edges ?? []).map(edge => edge.node);
-              const { key, refused } = createToken(organization, projects, filled);
+              const { key, refused } = createTokenOfKind(
+                { organizationSlug: organization, projects },
+                filled,
+              );
               if (refused) {
                 return refused;
               }
@@ -265,10 +246,12 @@ function AccessTokens({ state, dialog, step, createFails }: Values): ReactElemen
 }
 
 /**
- * Figma's Screen / Org access tokens, on Page / Article, with nectar's tokens and the Access token
- * management flow: New token opens the four-step sheet (`step` places it), creating shows the
- * token once, a token's title opens its details, and Revoke asks first. An expired token is
- * deleted at once. Creating, revoking and deleting are sent to nectar.
+ * Figma's Screen / Org access tokens, on Page / Article, with nectar's tokens: the organization's
+ * own, then the project and personal tokens made elsewhere, with notes on where the other kinds
+ * are made. New token opens the sheet on an organization token (`step` places it); Change kind
+ * can switch it to a personal one. Creating shows the token once, a token's title opens its
+ * details, and Revoke asks first. An expired token is deleted at once. Creating, revoking and
+ * deleting are sent to nectar.
  */
 export const AccessTokensScreen = createPreview({
   layout: 'fullscreen',

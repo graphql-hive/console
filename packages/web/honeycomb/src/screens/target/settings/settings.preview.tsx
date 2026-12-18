@@ -1,10 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Banner, Dialog, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
-import {
-  RegistryTokensBlock,
-  type RegistryToken,
-} from '../../../components/blocks/settings/registry-tokens-block';
 import { SettingsActionBlock } from '../../../components/blocks/settings/settings-action-block';
 import { SlugBlock } from '../../../components/blocks/settings/slug-block';
 import { ConfirmForm } from '../../../components/forms/confirm-form/confirm-form';
@@ -13,13 +9,11 @@ import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { slugBlockLabels, toastLabels } from '../../../fixtures/labels';
-import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { PlaceNotes, settingsNotesFor } from '../../../fixtures/place-notes';
 import {
   DeleteTargetDocument,
-  RevokeRegistryTokenDocument,
-  TargetRegistryTokensDocument,
   TargetSettingsDocument,
-  toRegistryTokens,
   UpdateTargetSlugDocument,
 } from '../../../fixtures/queries/target-settings';
 import { targetSettingsFor } from '../../../fixtures/target-settings';
@@ -27,15 +21,8 @@ import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Settings';
 
-const states = [
-  'default',
-  'no legacy tokens',
-  'view only',
-  'loading',
-  'couldn’t load',
-  'not found',
-] as const;
-const dialogs = ['none', 'delete target', 'revoke token'] as const;
+const states = ['default', 'view only', 'loading', 'couldn’t load', 'not found'] as const;
+const dialogs = ['none', 'delete target'] as const;
 
 type DialogName = (typeof dialogs)[number];
 type Values = { state: (typeof states)[number]; dialog: DialogName };
@@ -82,17 +69,12 @@ function Settings({ state, dialog: startDialog }: Values): ReactElement {
   const selector = { organizationSlug: organization, projectSlug: project, targetSlug: target };
   const data = useAnswer(TargetSettingsDocument, selector)?.organizationBySlug?.projectBySlug
     ?.targetBySlug;
-  const asked = toRegistryTokens(useAnswer(TargetRegistryTokensDocument, { selector }), nectar.now);
   const text = targetSettingsFor(target);
   const [dialog, setDialog] = useState<DialogName>(startDialog);
   const [retried, setRetried] = useState(false);
   const [typed, setTyped] = useState<{ for: string; slug: string }>();
   const slug = typed?.for === target ? typed.slug : target;
   const [slugError, setSlugError] = useState<string | undefined>();
-  const tokens = state === 'no legacy tokens' ? [] : asked;
-  const [revoking, setRevoking] = useState<RegistryToken | undefined>(
-    startDialog === 'revoke token' ? asked[0] : undefined,
-  );
   const loading = state === 'loading';
   const viewOnly = state === 'view only' || data?.viewerCanModifySettings === false;
   const canDelete = !viewOnly && data?.viewerCanDelete !== false;
@@ -120,6 +102,9 @@ function Settings({ state, dialog: startDialog }: Values): ReactElement {
         ) : (
           <PageArticle
             toolbar={toolbar}
+            notes={
+              <PlaceNotes notes={settingsNotesFor('target', { organization, project, target })} />
+            }
             head={
               <PageHead
                 titleKind="name"
@@ -146,21 +131,6 @@ function Settings({ state, dialog: startDialog }: Values): ReactElement {
                   error={slugError}
                   labels={slugBlockLabels.target}
                 />
-                {/* The list needs its own permission, so a viewer without it gets no block. */}
-                {tokens.length > 0 &&
-                !viewOnly &&
-                !loading &&
-                data?.viewerCanModifyTargetAccessToken !== false ? (
-                  <RegistryTokensBlock
-                    tokens={tokens}
-                    onRevoke={token => {
-                      setRevoking(token);
-                      setDialog('revoke token');
-                    }}
-                    action={{ label: text.tokens.newToken, onClick: () => {} }}
-                    labels={text.tokens}
-                  />
-                ) : null}
                 {loading ? null : (
                   <SettingsActionBlock
                     label={text.delete.label}
@@ -177,32 +147,6 @@ function Settings({ state, dialog: startDialog }: Values): ReactElement {
                 )}
               </Stack>
             )}
-            <Dialog
-              open={dialog === 'revoke token' && revoking !== undefined}
-              alert
-              onOpenChange={next => (next ? undefined : close())}
-              title={text.revoke.title(revoking?.name ?? '')}
-              actions={[
-                { label: text.cancel, variant: 'secondary', onClick: close },
-                {
-                  label: text.revoke.submit,
-                  variant: 'danger',
-                  onClick: () => {
-                    close();
-                    const refused = send(RevokeRegistryTokenDocument, {
-                      input: { ...selector, tokenIds: revoking ? [revoking.id] : [] },
-                    });
-                    toasts.add(
-                      refused
-                        ? { tone: 'danger', title: refused }
-                        : { tone: 'success', title: text.revoke.done(revoking?.name ?? '') },
-                    );
-                  },
-                },
-              ]}
-            >
-              {text.revoke.body}
-            </Dialog>
             <Dialog
               open={dialog === 'delete target'}
               alert
@@ -246,11 +190,11 @@ function TargetSettings(props: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Target settings, on Page / Article, with the target from nectar: the slug, the
- * legacy registry tokens a target still has, and Delete target. All three are sent to nectar and
- * stay until `reset`. `view only` can change nothing: the slug is read-only, the token list isn't
- * shown and Delete says which permission it needs. Revoke and Delete ask first. Saving the slug
- * `staging` shows the slug turned down.
+ * Figma's Screen / Target settings, on Page / Article, with the target from nectar: the slug and
+ * Delete target, with notes on where the project's and organization's settings and the legacy
+ * registry tokens are. Both are sent to nectar and stay until `reset`. `view only` can change
+ * nothing: the slug is read-only and Delete says which permission it needs. Delete asks first.
+ * Saving the slug `staging` shows the slug turned down.
  */
 export const TargetSettingsScreen = createPreview({
   layout: 'fullscreen',

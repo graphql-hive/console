@@ -19,7 +19,7 @@ export const nav: NavPath = 'Blocks/Support';
 
 const ticketStates = ['list', 'empty', 'loading', 'error', 'no-access', 'unavailable'] as const;
 
-/** Figma's Tickets block. Its Filter row is the screen's to pass, so it is left out here. */
+/** Figma's Tickets block. Its Status and Priority selects are the screen's to pass, so it is left out here. */
 export const Tickets = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: ticketStates, default: 'list' },

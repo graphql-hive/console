@@ -3,7 +3,7 @@ import { Dialog } from '@graphql-hive/honeycomb-primitives';
 import { Sheet } from '../../../components/floating/sheet/sheet';
 import { TokenCreatedForm } from '../../../components/forms/token-form/token-created-form';
 import { TokenForm, type TokenFormStep } from '../../../components/forms/token-form/token-form';
-import { accessTokens } from '../../../fixtures/access-tokens';
+import { accessTokens, type TokenPlaceNames } from '../../../fixtures/access-tokens';
 import { sheetLabels } from '../../../fixtures/labels';
 import { permissionGroupsFor } from '../../../fixtures/permission-groups';
 import { tokenPermissionGroups } from '../../../fixtures/token-permissions';
@@ -21,7 +21,12 @@ const text = accessTokens;
 type TokenSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The kind the page makes. Change kind can pick another of `makeable`. */
   kind?: TokenKind;
+  /** The kinds this page can make: only `kind` by default. */
+  makeable?: readonly TokenKind[];
+  /** Where the page is, for the Kind field and the wording. */
+  names?: TokenPlaceNames;
   step?: TokenFormStep;
   fails?: boolean;
   onNarrow?: () => void;
@@ -34,37 +39,53 @@ type TokenSheetProps = {
 function TokenSteps({
   onOpenChange,
   kind = 'organization',
+  onKindChange,
+  makeable,
+  names,
   step,
   fails,
   onNarrow,
   organizations,
   onCreated,
-}: TokenSheetProps): ReactElement {
+}: TokenSheetProps & { onKindChange: (kind: TokenKind) => void }): ReactElement {
   const form = useTokenForm({
     kind,
+    onKindChange,
+    makeable,
+    names,
     step,
     fails,
     onNarrow,
-    organizations,
+    // A personal token started on an organization's page is made in that organization.
+    organizations: organizations ?? (names ? [names.organization] : undefined),
     onCancel: () => onOpenChange(false),
     onCreated,
   });
   return <TokenForm {...form} />;
 }
 
-/** Figma's New token: one sheet, four steps, for an organization, a project or a person. */
+/**
+ * Figma's New token: one sheet for every kind, started on the page's own. Four steps, or two for
+ * a CDN token.
+ */
 export function TokenSheet(props: TokenSheetProps): ReactElement {
-  const kind = props.kind ?? 'organization';
+  const [chosen, setChosen] = useState<TokenKind | undefined>();
+  // A closed sheet opens again on the page's own kind.
+  if (!props.open && chosen) {
+    setChosen(undefined);
+  }
+  const kind = chosen ?? props.kind ?? 'organization';
+  const names = props.names ?? { organization: 'acme', project: 'storefront-api' };
   return (
     <Sheet
       fill
       open={props.open}
       onOpenChange={props.onOpenChange}
       title={text.form.title[kind]}
-      description={text.form.description[kind]}
+      description={text.form.description[kind](names)}
       labels={sheetLabels}
     >
-      {props.open ? <TokenSteps {...props} /> : null}
+      {props.open ? <TokenSteps {...props} kind={kind} onKindChange={setChosen} /> : null}
     </Sheet>
   );
 }
@@ -123,7 +144,7 @@ type TokenDetailsProps = {
   token?: {
     title: string;
     token: string;
-    expires: string;
+    expires?: string;
     created?: string;
     about?: string;
     access?: string;
@@ -171,7 +192,7 @@ export function TokenDetailsSheet({
             label: text.form.about,
             value: token.permissions ? (token.about ?? text.form.none) : text.details.about,
           }}
-          expires={{ label: text.form.expires, value: token.expires }}
+          expires={{ label: text.form.expires, value: token.expires ?? text.form.none }}
           access={{ label: text.form.access, value: token.access ?? text.details.access }}
           permissions={{
             label: text.form.permissions,

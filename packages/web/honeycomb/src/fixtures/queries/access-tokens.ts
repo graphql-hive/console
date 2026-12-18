@@ -112,6 +112,9 @@ type AccessTokenRow = Omit<TokenRow, 'action'> & {
   about?: string;
   access: string;
   permissions: readonly string[];
+  /** The projects it reaches by slug, and whether it reaches every one. */
+  projects: readonly string[];
+  everywhere: boolean;
 };
 
 // "acme/storefront-api" is the project a token reaches, as the API resolves it.
@@ -165,6 +168,8 @@ export const toTokens = (
       created: longDateOf(token.createdAt),
       about: token.description ?? undefined,
       access: accessOf(token),
+      projects: projectsOf(token),
+      everywhere: token.__typename === 'OrganizationAccessToken' && token.resources.mode === 'ALL',
       permissions: [
         ...new Set(
           token.resolvedResourcePermissionGroups.flatMap(group =>
@@ -178,6 +183,19 @@ export const toTokens = (
       ],
     };
   });
+
+/**
+ * The organization's tokens that can reach a project and weren't made on it, for Created
+ * elsewhere. The API can't list these yet without the organization's permission: a stand-in.
+ */
+export const reaching = (
+  tokens: readonly AccessTokenRow[],
+  project: string,
+  kinds: readonly AccessTokenRow['kind'][],
+) =>
+  tokens.filter(
+    token => kinds.includes(token.kind) && (token.everywhere || token.projects.includes(project)),
+  );
 
 /** The token form's expiry choices, as the API names them. */
 export const periods: Record<string, TokenExpirationPeriod> = {

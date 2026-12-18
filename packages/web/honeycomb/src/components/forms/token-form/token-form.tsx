@@ -13,6 +13,7 @@ import { ReviewRows, type ReviewRowEntry } from '../review-rows/review-rows';
 import { AccessField, type AccessFieldProps } from '../role-access/role-access-fields';
 import { PermissionsField, type PermissionsFieldProps } from '../role-form/permissions-field';
 import { StepForm, type StepFormLabels } from '../step-form/step-form';
+import { TokenKindField, type TokenKindFieldProps } from './token-kind-field';
 import { tokenFormStyles as styles } from './token-form.css';
 
 export type TokenFormStep = 'details' | 'access' | 'permissions' | 'review';
@@ -34,20 +35,24 @@ type TokenFormText = {
 };
 
 export type TokenFormEditProps = {
-  /** `edit` makes a token in four steps. A token can't be changed afterwards. */
+  /** `edit` makes a token in steps. A token can't be changed afterwards. */
   mode: 'edit';
+  /** The steps, in order: all four by default. A CDN token has only `details` and `review`. */
+  steps?: readonly TokenFormStep[];
   /** The step shown. The app moves it on `onNext` and `onBack`, after checking what was entered. */
   step: TokenFormStep;
+  /** What kind of token, first on the details step. */
+  kind?: TokenKindFieldProps;
   /** The organization a personal token works in. Leave it out for the other kinds. */
   organization?: TokenFormSelect;
   name: TokenFormText & { help?: ReactNode; error?: ReactNode };
-  /** What the token is for, in a sentence. */
-  about: TokenFormText;
-  /** When the token stops working. */
-  expires: TokenFormSelect;
+  /** What the token is for, in a sentence. A CDN token has none. */
+  about?: TokenFormText;
+  /** When the token stops working. A CDN token never does. */
+  expires?: TokenFormSelect;
   /** Where the token reaches. A project's token starts at the project. */
-  access: AccessFieldProps;
-  permissions: PermissionsFieldProps & {
+  access?: AccessFieldProps;
+  permissions?: PermissionsFieldProps & {
     onPermissionChange: (id: string, allowed: boolean) => void;
   };
   /** What the token will be, read back on the last step. */
@@ -59,7 +64,7 @@ export type TokenFormEditProps = {
   labels: StepFormLabels & { steps: Record<TokenFormStep, string> };
   onCancel: () => void;
   onBack: () => void;
-  /** Next was pressed, or Enter in a field, on the first three steps. */
+  /** Next was pressed, or Enter in a field, on any step before the last. */
   onNext: () => void;
   onSubmit: () => void;
 };
@@ -98,7 +103,9 @@ function TokenFormSelectField({ field }: { field: TokenFormSelect }): ReactEleme
 }
 
 function TokenFormEdit({
+  steps = order,
   step,
+  kind,
   organization,
   name,
   about,
@@ -112,12 +119,13 @@ function TokenFormEdit({
   return (
     <StepForm
       {...form}
-      steps={order.map(entry => labels.steps[entry])}
-      current={order.indexOf(step)}
+      steps={steps.map(entry => labels.steps[entry])}
+      current={steps.indexOf(step)}
       labels={labels}
     >
       {step === 'details' ? (
         <>
+          {kind ? <TokenKindField {...kind} /> : null}
           {organization ? <TokenFormSelectField field={organization} /> : null}
           <Field label={name.label} help={name.help} error={name.error}>
             <Input
@@ -126,19 +134,25 @@ function TokenFormEdit({
               onChange={event => name.onValueChange(event.target.value)}
             />
           </Field>
-          <Field label={about.label}>
-            <Textarea
-              value={about.value}
-              placeholder={about.placeholder}
-              onChange={event => about.onValueChange(event.target.value)}
-            />
-          </Field>
-          <TokenFormSelectField field={expires} />
+          {about ? (
+            <Field label={about.label}>
+              <Textarea
+                value={about.value}
+                placeholder={about.placeholder}
+                onChange={event => about.onValueChange(event.target.value)}
+              />
+            </Field>
+          ) : null}
+          {expires ? <TokenFormSelectField field={expires} /> : null}
         </>
       ) : step === 'access' ? (
-        <AccessField {...access} />
+        access ? (
+          <AccessField {...access} />
+        ) : null
       ) : step === 'permissions' ? (
-        <PermissionsField {...permissions} />
+        permissions ? (
+          <PermissionsField {...permissions} />
+        ) : null
       ) : (
         <ReviewRows items={review} />
       )}
@@ -192,9 +206,10 @@ function TokenFormView({
 }
 
 /**
- * An access token. `edit` is New token in four steps: what it is, where it reaches, what it may
- * do, then all of it read back. `view` is the same token afterwards, read only. Both fill the
- * sheet they sit in. Organization, project and personal tokens differ only in what is passed.
+ * An access token. `edit` is New token in four steps: what kind it is and what it is called,
+ * where it reaches, what it may do, then all of it read back. A CDN token skips to the read back.
+ * `view` is the same token afterwards, read only. Both fill the sheet they sit in. The kinds
+ * differ only in what is passed.
  */
 export function TokenForm(props: TokenFormProps): ReactElement {
   return props.mode === 'edit' ? <TokenFormEdit {...props} /> : <TokenFormView {...props} />;

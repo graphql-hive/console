@@ -269,8 +269,8 @@ function Targets({ state }: { state: TargetState }): ReactElement {
 }
 
 /**
- * Figma's CompositionTargets. A target that fails opens its errors under its row. The Filter
- * button of `many targets` is on the Composition screen, where it has a menu.
+ * Figma's CompositionTargets. A target that fails opens its errors under its row. The All or Fails
+ * switch of `many targets` is on the Composition screen.
  */
 export const TargetsTable = createPreview({
   controls: defineControls({

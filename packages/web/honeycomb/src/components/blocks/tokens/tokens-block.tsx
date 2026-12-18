@@ -1,9 +1,15 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Banner, Tag, type ButtonAction, type TagProps } from '@graphql-hive/honeycomb-primitives';
+import {
+  Banner,
+  SegmentedControl,
+  Tag,
+  type ButtonAction,
+  type TagProps,
+} from '@graphql-hive/honeycomb-primitives';
 import { Table, type TableColumn } from '../../data/table/table';
-import { FilterRow, type FilterRowProps } from '../../filters/filter-row/filter-row';
 import { EmptyState } from '../../layouts/empty-state/empty-state';
 import { Block, type BlockProps } from '../block/block';
+import type { PageTableQuickFilter } from '../page-table-block/page-table-block';
 import { tokensBlockStyles } from './tokens-block.css';
 
 export type TokenRow = {
@@ -14,8 +20,10 @@ export type TokenRow = {
   scope?: { label: string; tone?: TagProps['tone'] };
   /** The start of the token, the rest hidden: "hvo1/8fK2aQ••••". */
   token: string;
-  /** When it stops working: "Never", "1 Mar 2027", "Expired 12 Nov". */
-  expires: string;
+  /** When it stops working: "Never", "1 Mar 2027", "Expired 12 Nov". A CDN token never does. */
+  expires?: string;
+  /** When it was made, for a CDN token: "2 Dec 2026". */
+  created?: string;
   /** Draws `expires` as a problem. */
   expired?: boolean;
   /** Revoke, or Delete once it has expired. */
@@ -23,9 +31,18 @@ export type TokenRow = {
 };
 
 export type TokensBlockLabels = {
-  /** The block's name: "Tokens". */
+  /** The block's name: "Tokens", "CDN tokens", "Created elsewhere". */
   title: string;
-  columns: { title: string; scope: string; token: string; expires: string; action: string };
+  /** Under the name: what the list holds. */
+  description?: ReactNode;
+  columns: {
+    title: string;
+    scope: string;
+    token: string;
+    expires: string;
+    created: string;
+    action: string;
+  };
   empty: { title: string; body: ReactNode; action: string };
   /** Under the headings while the list loads: "Loading tokens…" */
   loading: string;
@@ -35,14 +52,18 @@ export type TokensBlockLabels = {
 };
 
 export type TokensBlockProps = Pick<BlockProps, 'variant' | 'onVariantChange' | 'styleLabels'> & {
-  /** `organization` lists every token with what it can reach; `project` lists the project's own. */
-  scope: 'organization' | 'project';
+  /**
+   * `organization` lists tokens with what they reach, as the organization's own list and every
+   * Created elsewhere list do; `project` lists a project's own; `target` lists a target's CDN
+   * tokens, with when each was made.
+   */
+  scope: 'organization' | 'project' | 'target';
   state?: 'list' | 'empty' | 'loading' | 'error';
   tokens: readonly TokenRow[];
   /** How many tokens there are, in a chip after the name. */
   count?: ReactNode;
-  /** The Filter button and its chips, over the organization's list. */
-  filter?: FilterRowProps;
+  /** An All, Organization or Project switch over the organization's list. */
+  quickFilter?: PageTableQuickFilter;
   /** A line under the list, such as where the organization's tokens are. */
   note?: ReactNode;
   /** A token's title was chosen: the app shows its details. Without it titles are plain text. */
@@ -58,7 +79,7 @@ function columns(
   labels: TokensBlockLabels['columns'],
   onOpen: TokensBlockProps['onOpen'],
 ): TableColumn<TokenRow>[] {
-  const wide = scope === 'project';
+  const wide = scope !== 'organization';
   return [
     {
       key: 'title',
@@ -93,19 +114,28 @@ function columns(
       tone: 'secondary',
       value: row => row.token,
     },
-    {
-      key: 'expires',
-      header: labels.expires,
-      width: wide ? 130 : 110,
-      tone: row => (row.expired ? 'danger' : 'secondary'),
-      value: row => row.expires,
-    },
+    scope === 'target'
+      ? {
+          key: 'created',
+          header: labels.created,
+          width: 130,
+          tone: 'secondary',
+          value: row => row.created ?? '',
+        }
+      : {
+          key: 'expires',
+          header: labels.expires,
+          width: wide ? 130 : 110,
+          tone: row => (row.expired ? 'danger' : 'secondary'),
+          value: row => row.expires ?? '',
+        },
     { key: 'action', header: labels.action, width: 84, kind: 'action', action: row => row.action },
   ];
 }
 
 /**
- * Figma's Tokens block: the access tokens of an organization or a project. A failed load takes
+ * Figma's Tokens block: the tokens made on one Access Tokens page, and, as Figma's Created
+ * elsewhere block, the ones made elsewhere that can reach it. A failed load takes
  * the whole block's place with a Banner, since nothing about the list can be trusted then.
  */
 export function TokensBlock({
@@ -113,7 +143,7 @@ export function TokensBlock({
   state = 'list',
   tokens,
   count,
-  filter,
+  quickFilter,
   note,
   onOpen,
   onCreate,
@@ -129,9 +159,23 @@ export function TokensBlock({
     );
   }
   return (
-    <Block {...style} label={labels.title} count={state === 'list' ? count : undefined}>
+    <Block
+      {...style}
+      label={labels.title}
+      description={labels.description}
+      count={state === 'list' ? count : undefined}
+    >
       <div className={tokensBlockStyles.content}>
-        {filter ? <FilterRow {...filter} /> : null}
+        {quickFilter ? (
+          <div>
+            <SegmentedControl
+              aria-label={quickFilter.label}
+              value={quickFilter.value}
+              onValueChange={quickFilter.onValueChange}
+              options={quickFilter.options}
+            />
+          </div>
+        ) : null}
         {state === 'empty' ? (
           <EmptyState
             size="block"

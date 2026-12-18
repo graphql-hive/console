@@ -1,9 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Button, type ButtonAction } from '@graphql-hive/honeycomb-primitives';
 import { Table, type TableColumn } from '../../data/table/table';
 import { type BlockProps } from '../block/block';
 import { SettingsBlock } from './settings-block';
-import { settingsBlockStyles } from './settings-block.css';
 
 export type RegistryToken = {
   id: string;
@@ -23,8 +21,6 @@ export type RegistryTokensBlockProps = Pick<
   tokens: readonly RegistryToken[];
   /** Revoke on a row. The host asks first. */
   onRevoke: (token: RegistryToken) => void;
-  /** Under the table: where a new token is made now. */
-  action?: ButtonAction;
   labels: {
     /** The block's name: "Legacy registry tokens". */
     title: string;
@@ -36,14 +32,12 @@ export type RegistryTokensBlockProps = Pick<
 };
 
 /**
- * Figma's Legacy registry tokens block on a target's Settings: the old, target-only tokens that
- * still work, each with Revoke. No token is made here, so the button under the table goes to
- * access tokens.
+ * Figma's Legacy registry tokens block on a target's Access Tokens page: the old, target-only
+ * tokens that still work, each with Revoke. None can be made any more.
  */
 export function RegistryTokensBlock({
   tokens,
   onRevoke,
-  action,
   labels,
   ...block
 }: RegistryTokensBlockProps): ReactElement {
@@ -84,19 +78,6 @@ export function RegistryTokensBlock({
         rows={tokens}
         rowKey={row => row.id}
       />
-      {action ? (
-        <div className={settingsBlockStyles.actions}>
-          <Button
-            size="sm"
-            variant={action.variant ?? 'secondary'}
-            icon={action.icon}
-            disabled={action.disabled}
-            onClick={action.onClick}
-          >
-            {action.label}
-          </Button>
-        </div>
-      ) : null}
     </SettingsBlock>
   );
 }

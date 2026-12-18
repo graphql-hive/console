@@ -3,7 +3,6 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Banner, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
 import { TokensBlock, type TokenRow } from '../../../components/blocks/tokens/tokens-block';
-import { WhichTokenBlock } from '../../../components/blocks/tokens/which-token-block';
 import { ConfirmDialog } from '../../../components/floating/confirm-dialog/confirm-dialog';
 import type { TokenFormStep } from '../../../components/forms/token-form/token-form';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
@@ -11,22 +10,27 @@ import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import {
   accessTokens,
+  elsewhereLabelsFor,
   projectAccessTokens,
-  projectTokensNote,
-  tokensBlockLabels,
-  whichTokenLabels,
-  whichTokenRows,
+  tokensBlockLabelsFor,
 } from '../../../fixtures/access-tokens';
 import { toastLabels } from '../../../fixtures/labels';
 import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { PlaceNotes, tokenNotesFor } from '../../../fixtures/place-notes';
 import { projectOverview } from '../../../fixtures/project-overview';
-import { DeleteAccessTokenDocument } from '../../../fixtures/queries/access-tokens';
 import {
-  createProjectToken,
+  AccessTokensAccessDocument,
+  DeleteAccessTokenDocument,
+  OrganizationAccessTokensDocument,
+  reaching,
+  toTokens,
+} from '../../../fixtures/queries/access-tokens';
+import {
   ProjectAccessTokensDocument,
   ProjectTokensAccessDocument,
   toProjectTokens,
 } from '../../../fixtures/queries/project-access-tokens';
+import { createTokenOfKind } from '../../../fixtures/queries/target-access-tokens';
 import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 import {
   TokenCreatedDialog,
@@ -57,6 +61,25 @@ function Tokens({ state, dialog, step, createFails }: Values): ReactElement {
   // The API lists tokens only for someone who may manage them, so without that there is no page.
   const noAccess = state === 'no access' || access?.viewerCanManageProjectAccessTokens === false;
   const asked = toProjectTokens(useAnswer(ProjectAccessTokensDocument, place), nectar.now);
+  const organizationSide = useAnswer(AccessTokensAccessDocument, {
+    organizationSlug: organization,
+  })?.organizationBySlug;
+  const elsewhere = reaching(
+    toTokens(
+      useAnswer(OrganizationAccessTokensDocument, { organizationSlug: organization }),
+      nectar.now,
+    ),
+    project,
+    ['Organization', 'Personal'],
+  ).map(({ id, title, scope, token, expires, expired }) => ({
+    id,
+    title,
+    scope,
+    token,
+    expires,
+    expired,
+  }));
+  const names = { organization, project };
   const [retried, setRetried] = useState(false);
   const [creating, setCreating] = useState(dialog === 'new token');
   const [startStep, setStartStep] = useState<TokenFormStep | undefined>(step);
@@ -99,6 +122,7 @@ function Tokens({ state, dialog, step, createFails }: Values): ReactElement {
       {({ toolbar }) => (
         <PageArticle
           toolbar={toolbar}
+          notes={noAccess ? undefined : <PlaceNotes notes={tokenNotesFor('project', names)} />}
           head={
             <>
               <PageHead
@@ -126,9 +150,6 @@ function Tokens({ state, dialog, step, createFails }: Values): ReactElement {
             <NoAccessBlock labels={{ title: text.title, message: text.noAccess }} />
           ) : (
             <Stack gap={6}>
-              {failed ? null : (
-                <WhichTokenBlock rows={whichTokenRows.project} labels={whichTokenLabels} />
-              )}
               <TokensBlock
                 scope="project"
                 state={
@@ -142,24 +163,46 @@ function Tokens({ state, dialog, step, createFails }: Values): ReactElement {
                 }
                 tokens={tokens}
                 count={tokens.length}
-                note={state === 'empty' || state === 'loading' ? undefined : projectTokensNote}
                 onOpen={setDetails}
                 onCreate={start}
                 onRetry={() => setRetried(true)}
-                labels={tokensBlockLabels.project}
+                labels={tokensBlockLabelsFor('project', names)}
               />
+              {failed ||
+              state === 'empty' ||
+              (state !== 'loading' && elsewhere.length === 0) ? null : (
+                <TokensBlock
+                  scope="organization"
+                  state={state === 'loading' ? 'loading' : 'list'}
+                  tokens={elsewhere}
+                  count={elsewhere.length}
+                  onCreate={start}
+                  onRetry={() => setRetried(true)}
+                  labels={elsewhereLabelsFor('project', names)}
+                />
+              )}
             </Stack>
           )}
-          {/* Figma draws these only for the organization: the same sheet and dialogs, for a project. */}
           <TokenSheet
             kind="project"
+            makeable={['project', 'organization', 'personal']}
+            names={names}
             open={creating}
             onOpenChange={setCreating}
             step={startStep}
             fails={createFails}
             onCreated={(name, filled) => {
-              const targets = (access?.targets.edges ?? []).map(edge => edge.node);
-              const { key, refused } = createProjectToken(access?.id ?? '', targets, filled);
+              const { key, refused } = createTokenOfKind(
+                {
+                  organizationSlug: organization,
+                  projects: (organizationSide?.projects.edges ?? []).map(edge => edge.node),
+                  project: {
+                    id: access?.id ?? '',
+                    targets: (access?.targets.edges ?? []).map(edge => edge.node),
+                  },
+                },
+                filled,
+              );
               if (refused) {
                 return refused;
               }
@@ -220,10 +263,12 @@ function ProjectAccessTokens(props: Parameters<typeof Tokens>[0]): ReactElement 
 }
 
 /**
- * Figma's Screen / Project access tokens, on Page / Article: the organization's list, narrowed to
- * one project, with the project's tokens from nectar. New token, Token created, Token details and
- * Revoke are the organization's, with the access fixed to this project; creating and revoking are
- * sent to nectar.
+ * Figma's Screen / Project access tokens, on Page / Article: the project's own tokens from nectar,
+ * then the organization and personal tokens made elsewhere that can reach it, with notes on where
+ * the other kinds are made. New token opens the sheet on a project token; Change kind can switch
+ * it to an organization or personal one. Token created, Token details and Revoke are the
+ * organization's; creating and revoking are sent to nectar. Created elsewhere is read from the
+ * organization's list, which the API keeps to its managers: the API can't answer it yet.
  */
 export const ProjectAccessTokensScreen = createPreview({
   layout: 'fullscreen',

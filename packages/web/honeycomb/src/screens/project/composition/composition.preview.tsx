@@ -15,7 +15,6 @@ import {
 import { CompositionVersion } from '../../../components/blocks/composition/composition-version';
 import { LocalComposition } from '../../../components/blocks/composition/local-composition';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
-import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
 import { MarginNote } from '../../../components/layouts/margin-note/margin-note';
 import { NotHere } from '../../../components/layouts/not-here/not-here';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
@@ -34,7 +33,7 @@ import {
   type CompositionMethodName,
   type CompositionTargetSeed,
 } from '../../../fixtures/composition';
-import { filterRowLabels, toastLabels } from '../../../fixtures/labels';
+import { toastLabels } from '../../../fixtures/labels';
 import { nectar, send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import {
   ProjectCompositionDocument,
@@ -192,7 +191,6 @@ function Composition({ state, check, test }: Values): ReactElement {
   const [testing, setTesting] = useState(false);
   const [search, setSearch] = useState('');
   const [failing, setFailing] = useState(false);
-  const [filterOpen, setFilterOpen] = useState(false);
   const [shown, setShown] = useState(page);
 
   useEffect(() => {
@@ -591,42 +589,16 @@ function Composition({ state, check, test }: Values): ReactElement {
                   openId={openId}
                   onOpenChange={setOpenId}
                   search={many ? { value: search, onValueChange: setSearch } : undefined}
-                  filter={
+                  quickFilter={
                     many
                       ? {
-                          labels: filterRowLabels,
-                          filters: failing
-                            ? [
-                                {
-                                  id: 'fails',
-                                  name: 'Status',
-                                  value: 'Fails',
-                                  onRemove: () => setFailing(false),
-                                },
-                              ]
-                            : [],
-                          menu: {
-                            kind: 'menu',
-                            open: filterOpen,
-                            onOpenChange: setFilterOpen,
-                            content: (
-                              <FilterMenu
-                                label={filterRowLabels.row}
-                                items={[
-                                  {
-                                    type: 'action',
-                                    id: 'fails',
-                                    label: 'Fails',
-                                    current: failing,
-                                    onSelect: () => {
-                                      setFailing(!failing);
-                                      setFilterOpen(false);
-                                    },
-                                  },
-                                ]}
-                              />
-                            ),
-                          },
+                          label: 'Show',
+                          value: failing ? 'fails' : 'all',
+                          onValueChange: value => setFailing(value === 'fails'),
+                          options: [
+                            { value: 'all', label: 'All' },
+                            { value: 'fails', label: 'Fails' },
+                          ],
                         }
                       : undefined
                   }

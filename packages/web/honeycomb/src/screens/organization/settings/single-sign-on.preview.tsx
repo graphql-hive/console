@@ -26,6 +26,7 @@ import {
   verifiedDomains,
   verifiedDomainsLabels,
 } from '../../../fixtures/organization-settings';
+import { PlaceNotes, settingsNotesFor } from '../../../fixtures/place-notes';
 import {
   ConnectProviderDocument,
   DisconnectProviderDocument,
@@ -216,7 +217,11 @@ function SingleSignOn({ state, dialog: startDialog, saveFails }: Values): ReactE
       startOn={{ section: 'Settings', page: 'Single sign-on' }}
     >
       {({ toolbar }) => (
-        <PageArticle toolbar={toolbar} head={<SettingsHead page="singleSignOn" />}>
+        <PageArticle
+          toolbar={toolbar}
+          head={<SettingsHead page="singleSignOn" />}
+          notes={<PlaceNotes notes={settingsNotesFor('organization', { organization })} />}
+        >
           {noAccess ? (
             <NoAccessBlock labels={{ title: text.title, message: text.noAccess }} />
           ) : state === 'couldn’t load' && !retried ? (

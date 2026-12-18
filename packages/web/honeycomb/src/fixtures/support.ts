@@ -46,7 +46,12 @@ export const support = {
   sent: 'Ticket sent',
   priorities,
   statuses,
-  filter: { status: 'Status', priority: 'Priority' },
+  filter: {
+    status: 'Status',
+    priority: 'Priority',
+    anyStatus: 'All statuses',
+    anyPriority: 'All priorities',
+  },
   form: {
     title: 'New ticket',
     description: 'Tell the Hive team what’s wrong or unclear. They answer in the ticket.',

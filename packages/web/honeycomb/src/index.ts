@@ -685,6 +685,7 @@ export {
   type PageTableBlockProps,
   type PageTableQuickFilter,
   type PageTableRow,
+  type PageTableSelect,
 } from './components/blocks/page-table-block/page-table-block';
 export {
   PageToolbar,
@@ -1082,6 +1083,11 @@ export {
   type TokenFormViewProps,
 } from './components/forms/token-form/token-form';
 export {
+  TokenKindField,
+  type TokenKindFieldProps,
+  type TokenKindOption,
+} from './components/forms/token-form/token-kind-field';
+export {
   TokensBlock,
   type TokenRow,
   type TokensBlockLabels,
@@ -1168,9 +1174,4 @@ export {
   VolumeSlider,
   type VolumeSliderProps,
 } from './components/forms/manage-subscription-form/volume-slider';
-export {
-  WhichTokenBlock,
-  type TokenKindRow,
-  type WhichTokenBlockProps,
-} from './components/blocks/tokens/which-token-block';
 export { useCopied, useInlineRename } from '@graphql-hive/honeycomb-primitives';

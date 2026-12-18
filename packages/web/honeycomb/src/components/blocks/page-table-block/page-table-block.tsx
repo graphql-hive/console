@@ -3,7 +3,9 @@ import type { useRender } from '@base-ui/react/use-render';
 import {
   Banner,
   SegmentedControl,
+  Select,
   type SegmentedControlProps,
+  type SelectProps,
 } from '@graphql-hive/honeycomb-primitives';
 import { Table, type TableColumn, type TableProps } from '../../data/table/table';
 import { FilterRow, type FilterRowProps } from '../../filters/filter-row/filter-row';
@@ -27,6 +29,12 @@ export type PageTableQuickFilter = Pick<
   label: string;
 };
 
+/** A pick of one value at the start of the controls row, such as a ticket's status. */
+export type PageTableSelect = Pick<
+  SelectProps,
+  'aria-label' | 'value' | 'onValueChange' | 'options'
+> & { id: string };
+
 export type PageTableBlockProps<Row extends PageTableRow> = Pick<
   BlockProps,
   'variant' | 'onVariantChange' | 'styleLabels' | 'count'
@@ -37,6 +45,8 @@ export type PageTableBlockProps<Row extends PageTableRow> = Pick<
   columns: readonly TableColumn<Row>[];
   rows: readonly Row[];
   filter?: FilterRowProps;
+  /** Selects in the Filter row's place, for a list narrowed by a value or two. */
+  selects?: readonly PageTableSelect[];
   quickFilter?: PageTableQuickFilter;
   /** How many rows are showing, at the end of the table: "Showing 20 of 148". */
   showing?: ReactNode;
@@ -53,8 +63,8 @@ export type PageTableBlockProps<Row extends PageTableRow> = Pick<
 };
 
 /**
- * A page's main table: the Filter row and a switch over it, the rows as links, and Load more under
- * them. A failed load takes the block's place with a Banner.
+ * A page's main table: the Filter row or selects and a switch over them, the rows as links, and
+ * Load more under them. A failed load takes the block's place with a Banner.
  */
 export function PageTableBlock<Row extends PageTableRow>({
   state = 'list',
@@ -62,6 +72,7 @@ export function PageTableBlock<Row extends PageTableRow>({
   columns,
   rows,
   filter,
+  selects,
   quickFilter,
   showing,
   onLoadMore,
@@ -86,9 +97,19 @@ export function PageTableBlock<Row extends PageTableRow>({
   const loading = state === 'loading';
   return (
     <div className={styles.root}>
-      {filter || quickFilter ? (
+      {filter || selects || quickFilter ? (
         <ControlsRow
-          leading={filter ? <FilterRow {...filter} /> : undefined}
+          leading={
+            filter ? (
+              <FilterRow {...filter} />
+            ) : selects ? (
+              selects.map(({ id, ...select }) => (
+                <div key={id} className={styles.select}>
+                  <Select {...select} />
+                </div>
+              ))
+            ) : undefined
+          }
           trailing={
             quickFilter ? (
               <SegmentedControl

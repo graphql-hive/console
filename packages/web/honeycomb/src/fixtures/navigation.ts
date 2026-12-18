@@ -57,7 +57,7 @@ export const sidebars: Record<Scope, Places> = {
       item('Apps', 'squares-four', ['Apps', 'Rules']),
       item('Lab', 'flask'),
     ],
-    footerItems: [item('Settings', 'gear')],
+    footerItems: [item('Access Tokens', 'key'), item('Settings', 'gear')],
   },
 };
 

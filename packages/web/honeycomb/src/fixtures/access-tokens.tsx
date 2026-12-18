@@ -1,6 +1,4 @@
-import { Link } from '@graphql-hive/honeycomb-primitives';
 import type { TokenRow, TokensBlockLabels } from '../components/blocks/tokens/tokens-block';
-import type { TokenKindRow } from '../components/blocks/tokens/which-token-block';
 
 /** What a token's row and its details sheet say about it. */
 export const tokenWords = {
@@ -24,7 +22,7 @@ export const tokenWords = {
 
 const revoke = { label: 'Revoke', onClick: () => {} };
 
-/** Figma's Tokens block, organization scope: every token with what it can reach. */
+/** Figma's Tokens block, organization scope: the organization's own tokens. */
 export const organizationTokens: TokenRow[] = [
   {
     id: 'ci',
@@ -43,29 +41,12 @@ export const organizationTokens: TokenRow[] = [
     action: revoke,
   },
   {
-    id: 'deploy',
-    title: 'Deploy from main',
-    scope: { label: 'Project · storefront-api', tone: 'borage' },
-    token: 'hvp1/Qm7xLd••••',
-    expires: '30 Jan 2027',
-    action: revoke,
-  },
-  {
     id: 'scim',
     title: 'SCIM provisioning',
     scope: { label: 'Organization' },
     token: 'hvo1/Rw93nC••••',
     expires: 'Never',
     action: revoke,
-  },
-  {
-    id: 'storefront',
-    title: 'Storefront checks',
-    scope: { label: 'Project · inventory', tone: 'borage' },
-    token: 'hvp1/Jb05sT••••',
-    expires: 'Expired 12 Nov',
-    expired: true,
-    action: { label: 'Delete', onClick: () => {} },
   },
 ];
 
@@ -87,87 +68,164 @@ export const projectTokens: TokenRow[] = [
   },
 ];
 
+/** Figma's Tokens block, target scope: the target's CDN tokens. */
+export const cdnTokens: TokenRow[] = [
+  {
+    id: 'gateway',
+    title: 'Gateway, production',
+    token: 'Qm7xLd••••',
+    created: '2 Dec 2026',
+    action: revoke,
+  },
+  {
+    id: 'edge',
+    title: 'Storefront edge cache',
+    token: 'Ty62wE••••',
+    created: '14 Nov 2026',
+    action: revoke,
+  },
+];
+
+const local: TokenRow = {
+  id: 'local',
+  title: 'Local CLI',
+  scope: { label: 'Personal · Sam Ortiz', tone: 'borage' },
+  token: 'hvu1/Hc4pWn••••',
+  expires: '1 Jun 2027',
+};
+
+/** Figma's Created elsewhere block: what was made elsewhere that can reach each page's place. */
+export const elsewhereTokens: Record<TokenPlace, TokenRow[]> = {
+  organization: [
+    {
+      id: 'deploy',
+      title: 'Deploy from main',
+      scope: { label: 'Project · storefront-api', tone: 'borage' },
+      token: 'hvp1/Qm7xLd••••',
+      expires: '30 Jan 2027',
+      action: revoke,
+    },
+    { ...local, action: revoke },
+    {
+      id: 'storefront',
+      title: 'Storefront checks',
+      scope: { label: 'Project · inventory', tone: 'borage' },
+      token: 'hvp1/Jb05sT••••',
+      expires: 'Expired 12 Nov',
+      expired: true,
+      action: { label: 'Delete', onClick: () => {} },
+    },
+  ],
+  project: [...organizationTokens.slice(0, 2).map(({ action: _, ...token }) => token), local],
+  target: [
+    ...organizationTokens.slice(0, 2).map(({ action: _, ...token }) => token),
+    {
+      id: 'deploy',
+      title: 'Deploy from main',
+      scope: { label: 'Project · storefront-api', tone: 'borage' },
+      token: 'hvp1/Qm7xLd••••',
+      expires: '30 Jan 2027',
+    },
+  ],
+};
+
+/** Where an Access Tokens page is. */
+export type TokenPlace = 'organization' | 'project' | 'target';
+
+/** The names a page's wording uses, as nectar or the shell has them. */
+export type TokenPlaceNames = { organization: string; project?: string; target?: string };
+
+const columns = {
+  title: 'Title',
+  scope: 'Scope',
+  token: 'Token',
+  expires: 'Expires',
+  created: 'Created',
+  action: 'Actions',
+};
+
 const shared = {
   title: 'Tokens',
-  columns: {
-    title: 'Title',
-    scope: 'Scope',
-    token: 'Token',
-    expires: 'Expires',
-    action: 'Actions',
-  },
+  columns,
   loading: 'Loading tokens…',
   error: 'Couldn’t load access tokens. No token was changed.',
   retry: 'Try again',
 };
 
-export const tokensBlockLabels: Record<'organization' | 'project', TokensBlockLabels> = {
-  organization: {
-    ...shared,
-    empty: {
-      title: 'No access tokens yet',
-      body: 'Create one for the CLI, CI or a gateway.',
-      action: 'New token',
-    },
-  },
-  project: {
-    ...shared,
-    empty: {
-      title: 'No tokens for storefront-api yet',
-      body: 'Create one for CI or a gateway that only needs this project.',
-      action: 'New token',
-    },
-  },
+/** The Tokens block's words on each Access Tokens page. */
+export const tokensBlockLabelsFor = (
+  place: TokenPlace,
+  names: TokenPlaceNames,
+): TokensBlockLabels =>
+  place === 'organization'
+    ? {
+        ...shared,
+        empty: {
+          title: 'No access tokens yet',
+          body: 'Create one for the CLI, CI or a gateway.',
+          action: 'New token',
+        },
+      }
+    : place === 'project'
+      ? {
+          ...shared,
+          empty: {
+            title: `No tokens for ${names.project} yet`,
+            body: 'Create one for CI or a gateway that only needs this project.',
+            action: 'New token',
+          },
+        }
+      : {
+          ...shared,
+          title: 'CDN tokens',
+          description: `Read-only, for fetching ${names.target}’s schema and supergraph from the CDN. They don’t expire.`,
+          empty: {
+            title: `No CDN tokens for ${names.target} yet`,
+            body: `Create one for a gateway that fetches ${names.target}’s schema from the CDN.`,
+            action: 'New token',
+          },
+          error: 'Couldn’t load CDN tokens. No token was changed.',
+        };
+
+/** The Created elsewhere block's words on each Access Tokens page. */
+export const elsewhereLabelsFor = (
+  place: TokenPlace,
+  names: TokenPlaceNames,
+): TokensBlockLabels => ({
+  ...shared,
+  title: 'Created elsewhere',
+  description:
+    place === 'organization'
+      ? `Project and personal tokens in ${names.organization}. Projects make theirs on their Access Tokens page, members in Profile settings.`
+      : place === 'project'
+        ? `Organization and personal tokens that can reach ${names.project}. They are managed where they were made.`
+        : `Organization and project tokens that can reach ${names.target}. They are managed where they were made.`,
+  // Figma draws no empty list: the block is left out.
+  empty: { title: '', body: '', action: '' },
+});
+
+/** The Tokens block's words, for its previews. */
+export const tokensBlockLabels: Record<TokenPlace, TokensBlockLabels> = {
+  organization: tokensBlockLabelsFor('organization', { organization: 'acme' }),
+  project: tokensBlockLabelsFor('project', { organization: 'acme', project: 'storefront-api' }),
+  target: tokensBlockLabelsFor('target', {
+    organization: 'acme',
+    project: 'storefront-api',
+    target: 'production',
+  }),
 };
 
-export const projectTokensNote = (
-  <>
-    Organization tokens can reach this project too. They are listed on the organization’s{' '}
-    <Link kind="inline" href="#">
-      Access Tokens page
-    </Link>
-    .
-  </>
-);
-
-export const whichTokenLabels = {
-  title: 'Which token?',
-  columns: { kind: 'Kind', use: 'Use it for', where: 'Where it lives' },
-};
-
-const kinds = [
-  ['Organization', 'CI across projects, gateway usage reporting, SCIM'],
-  ['Project', 'CI for one project'],
-  ['Personal', 'Local development and the CLI, acting as you'],
-  ['CDN', 'Gateways fetching the supergraph'],
-  ['Registry (legacy)', 'Older target tokens; revoke only'],
-] as const;
-
-const where = {
-  organization: [
-    'This page',
-    'This page, and the project’s Access Tokens',
-    'Profile settings',
-    'Target › Schema › CDN',
-    'Target › Settings',
-  ],
-  project: [
-    'Organization › Access Tokens',
-    'This page, and Organization › Access Tokens',
-    'Profile settings',
-    'Target › Schema › CDN',
-    'Target › Settings',
-  ],
-};
-
-/** Figma's Which token block: the same five kinds, with Where it lives worded for each page. */
-export const whichTokenRows: Record<'organization' | 'project', TokenKindRow[]> = {
-  organization: kinds.map(([kind, use], index) => ({
-    kind,
-    use,
-    where: where.organization[index],
-  })),
-  project: kinds.map(([kind, use], index) => ({ kind, use, where: where.project[index] })),
+/** The wording of Figma's Target access tokens page around the blocks. */
+export const targetAccessTokens = {
+  overline: 'Target',
+  title: 'Access Tokens',
+  ledeFor: (target: string) =>
+    `CDN tokens and legacy registry tokens for ${target}, and the tokens made elsewhere that can reach it.`,
+  // The permission's title is the API's: organization-member-permissions.ts.
+  noAccess:
+    'You need the Manage CDN access tokens permission to see this target’s access tokens. An organization admin can add it to your role.',
+  newToken: 'New token',
+  created: 'Token created',
 };
 
 const shownOnce = 'It is shown once, right after you create it.';
@@ -195,18 +253,46 @@ export const accessTokens = {
   noAccess:
     'You need the Manage organization access tokens permission to see access tokens. An organization admin can add it to your role.',
   noPermission: 'You need the Manage organization access tokens permission to do this.',
-  filter: { name: 'Scope', organization: 'Organization', project: 'Project' },
   form: {
     title: {
       organization: 'New access token',
       project: 'New access token',
       personal: 'New personal access token',
+      cdn: 'New access token',
     },
     description: {
-      organization: `A token can do only what is allowed here, and only where it has access. ${shownOnce}`,
-      project: `For storefront-api. A project token offers only the permissions that apply inside a project. ${shownOnce}`,
-      personal: `The token acts as you in one organization and can never do more than your role there. ${shownOnce}`,
+      organization: () =>
+        `A token can do only what is allowed here, and only where it has access. ${shownOnce}`,
+      project: (names: TokenPlaceNames) =>
+        `For ${names.project}. A project token offers only the permissions that apply inside a project. ${shownOnce}`,
+      personal: () =>
+        `The token acts as you in one organization and can never do more than your role there. ${shownOnce}`,
+      cdn: (names: TokenPlaceNames) =>
+        `For ${names.target}. A CDN token can only read ${names.target}’s schema and supergraph from the CDN, and it doesn’t expire.`,
     },
+    kind: {
+      label: 'Kind',
+      change: 'Change kind',
+      help: 'Legacy registry tokens can’t be made any more.',
+      names: { organization: 'Organization', project: 'Project', personal: 'Personal', cdn: 'CDN' },
+      uses: {
+        organization: 'CI across projects, gateway usage reporting, SCIM',
+        project: 'CI for one project',
+        personal: 'Acts as you, limited to your role here',
+        cdn: 'Read-only, fetches one target’s schema',
+      },
+      // Figma offers every kind and draws none turned off: where the others are made is a stand-in.
+      elsewhere: {
+        organization: 'Made on the organization’s Access Tokens page.',
+        project: 'Made on a project’s Access Tokens page.',
+        personal: 'Made in Profile settings.',
+        cdn: 'Made on a target’s Access Tokens page.',
+      },
+      inPlace: (kind: string, place: string) => `${kind} · ${place}`,
+    },
+    target: 'Target',
+    cdnAccess: 'Read schema and supergraph from the CDN',
+    neverExpires: 'Doesn’t expire',
     progress: 'Progress',
     steps: { details: 'Details', access: 'Access', permissions: 'Permissions', review: 'Review' },
     organization: 'Organization',
@@ -216,6 +302,7 @@ export const accessTokens = {
       organization: 'CI publish',
       project: 'CI publish',
       personal: 'Local development',
+      cdn: 'Gateway, production',
     },
     // Figma draws no errors, no dependent permission and no failed create: stand-ins.
     nameMissing: 'Give the token a name.',
@@ -231,8 +318,8 @@ export const accessTokens = {
       all: 'The permissions apply to every project and target, including ones created later.',
       selected:
         'The permissions apply only to what is listed. A project line covers all of its targets, including ones created later.',
-      project:
-        'A project token reaches storefront-api only. Edit the line to narrow it to single targets.',
+      project: (project: string) =>
+        `A project token reaches ${project} only. Edit the line to narrow it to single targets.`,
     },
     permissions: 'Permissions',
     permissionsHelp: {
@@ -240,6 +327,7 @@ export const accessTokens = {
       project: 'A permission that depends on another stays off until that one is allowed.',
       personal:
         'A permission that depends on another stays off until that one is allowed. Greyed-out permissions are ones your role in acme doesn’t have.',
+      cdn: '',
     },
     locked: 'Your role in acme doesn’t have this permission.',
     allowed: (on: number, of: number) => `${on} of ${of} allowed`,
@@ -248,6 +336,8 @@ export const accessTokens = {
     back: 'Back',
     next: 'Next',
     submit: 'Create token',
+    // Figma's CDN review says Create.
+    submitCdn: 'Create',
   },
   created: {
     title: 'Token created',

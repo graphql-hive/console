@@ -3,6 +3,7 @@ import {
   Button,
   Link,
   SearchField,
+  SegmentedControl,
   Tooltip,
   type ButtonAction,
   type LinkProps,
@@ -14,9 +15,9 @@ import {
   type CompositionError,
 } from '../../data/composition-errors/composition-errors';
 import { Table, type TableColumn } from '../../data/table/table';
-import { FilterRow, type FilterRowProps } from '../../filters/filter-row/filter-row';
 import { DropdownButton } from '../../navigation/dropdown-button/dropdown-button';
 import { DataBlock, type DataBlockLabels } from '../block/data-block';
+import type { PageTableQuickFilter } from '../page-table-block/page-table-block';
 import { compositionStyles as styles } from './composition.css';
 
 export type CompositionTarget = {
@@ -70,9 +71,9 @@ export type CompositionTargetsProps = {
   /** The target whose errors are open. */
   openId?: string;
   onOpenChange?: (id: string | undefined) => void;
-  /** Search and Filter show for a project with many targets. */
+  /** Search and the All or Fails switch show for a project with many targets. */
   search?: { value: string; onValueChange: (value: string) => void };
-  filter?: FilterRowProps;
+  quickFilter?: PageTableQuickFilter;
   /** Under the targets: "Showing 8 of 24". */
   count?: ReactNode;
   /** Shows Load more beside `count`. */
@@ -142,7 +143,7 @@ export function CompositionTargets({
   openId,
   onOpenChange,
   search,
-  filter,
+  quickFilter,
   count,
   onLoadMore,
   onRetry,
@@ -191,7 +192,7 @@ export function CompositionTargets({
       labels={labels.block}
     >
       <div className={styles.targets}>
-        {search || filter ? (
+        {search || quickFilter ? (
           <div className={styles.filters}>
             {search ? (
               <div className={styles.search}>
@@ -205,7 +206,14 @@ export function CompositionTargets({
                 />
               </div>
             ) : null}
-            {filter ? <FilterRow {...filter} /> : null}
+            {quickFilter ? (
+              <SegmentedControl
+                aria-label={quickFilter.label}
+                value={quickFilter.value}
+                onValueChange={quickFilter.onValueChange}
+                options={quickFilter.options}
+              />
+            ) : null}
           </div>
         ) : null}
         <Table

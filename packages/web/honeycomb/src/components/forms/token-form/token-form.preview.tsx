@@ -1,7 +1,12 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { accessTokens } from '../../../fixtures/access-tokens';
-import { usageOnlyGroups, useTokenForm, type TokenKind } from '../../../fixtures/use-token-form';
+import {
+  tokenKinds,
+  usageOnlyGroups,
+  useTokenForm,
+  type TokenKind,
+} from '../../../fixtures/use-token-form';
 import { TokenCreatedForm } from './token-created-form';
 import { TokenForm, type TokenFormStep } from './token-form';
 import { foundationsStyles } from '../../../foundations/foundations.css';
@@ -10,7 +15,6 @@ export const nav: NavPath = 'Forms/TokenForm';
 
 const text = accessTokens;
 const steps = ['details', 'access', 'permissions', 'review'] as const;
-const kinds = ['organization', 'project', 'personal'] as const;
 const sheet = {
   display: 'flex',
   flexDirection: 'column',
@@ -20,9 +24,12 @@ const sheet = {
 
 type StepValues = { step: TokenFormStep; kind: TokenKind; createFails: boolean };
 
-function HeldSteps({ step, kind, createFails }: StepValues): ReactElement {
+function HeldSteps({ step, kind: started, createFails }: StepValues): ReactElement {
+  const [kind, setKind] = useState(started);
   const form = useTokenForm({
     kind,
+    onKindChange: setKind,
+    makeable: tokenKinds,
     step,
     fails: createFails,
     onNarrow: () => {},
@@ -34,13 +41,14 @@ function HeldSteps({ step, kind, createFails }: StepValues): ReactElement {
 
 /**
  * `mode = edit`: New token in four steps, at the size of Figma's sheet. `kind` is where it was
- * started: a project's token has one line of access and no organization-level permissions, and a
- * personal token asks for its organization and greys out what your role lacks.
+ * started: a project's token has one line of access and no organization-level permissions, a
+ * personal token asks for its organization and grays out what your role lacks, and a CDN token
+ * has only a name and goes straight to the read back. Change kind switches it.
  */
 export const FourSteps = createPreview({
   controls: defineControls({
     step: { type: 'radio', options: steps, default: 'details' },
-    kind: { type: 'radio', options: kinds, default: 'organization' },
+    kind: { type: 'radio', options: tokenKinds, default: 'organization' },
     createFails: { type: 'boolean', default: false },
   }),
   render: values => (

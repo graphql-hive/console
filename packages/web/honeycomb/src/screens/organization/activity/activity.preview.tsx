@@ -1,9 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Link } from '@graphql-hive/honeycomb-primitives';
+import { Link, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
 import { ActivityFeed } from '../../../components/blocks/activity-feed/activity-feed';
-import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
-import { FilterRow } from '../../../components/filters/filter-row/filter-row';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageArticle } from '../../../components/layouts/page/page';
@@ -13,7 +11,6 @@ import {
   activityPageFilters,
   type ActivityPageFilter,
 } from '../../../fixtures/activity-page';
-import { filterRowLabels } from '../../../fixtures/labels';
 import { nectar, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import { ShellActivityDocument, toActivityPage } from '../../../fixtures/queries/activity';
 import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
@@ -33,15 +30,6 @@ type State = (typeof states)[number];
 
 type Values = { state: State; filter: ActivityPageFilter };
 
-const kinds = activityPageFilters.filter(filter => filter !== 'all');
-
-const chipIcons = {
-  'needs attention': 'check-circle',
-  schema: 'upload-simple',
-  alerts: 'bell',
-  org: 'users',
-} as const;
-
 function Activity({ state, filter: startFilter }: Values): ReactElement {
   const { organization, shell } = useScreenOrganization();
   const asked = useAnswer(ShellActivityDocument, { organizationSlug: organization });
@@ -54,7 +42,6 @@ function Activity({ state, filter: startFilter }: Values): ReactElement {
   );
   const [alertsOff, setAlertsOff] = useState(state === 'alerts off');
   const [retried, setRetried] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const quiet = state === 'nothing needs attention';
   const { attention, groups, needing } = toActivityPage(asked, filter, nectar.now);
   const off = alertsOff && filter === 'alerts';
@@ -80,43 +67,19 @@ function Activity({ state, filter: startFilter }: Values): ReactElement {
           bar={
             <ControlsRow
               leading={
-                <FilterRow
-                  labels={filterRowLabels}
-                  // The count beside Filter is how many things need attention, as Figma draws it.
-                  count={quiet || state === 'nothing yet' || needing === 0 ? undefined : needing}
-                  filters={
-                    filter === 'all'
-                      ? []
-                      : [
-                          {
-                            id: 'kind',
-                            name: activityPage.kind,
-                            icon: chipIcons[filter],
-                            value: activityPage.filters[filter],
-                            onRemove: () => setFilter('all'),
-                          },
-                        ]
-                  }
-                  menu={{
-                    kind: 'menu',
-                    open: menuOpen,
-                    onOpenChange: setMenuOpen,
-                    content: (
-                      <FilterMenu
-                        label={filterRowLabels.row}
-                        items={kinds.map(kind => ({
-                          type: 'action',
-                          id: kind,
-                          label: activityPage.filters[kind],
-                          current: kind === filter,
-                          onSelect: () => {
-                            setFilter(kind === filter ? 'all' : kind);
-                            setMenuOpen(false);
-                          },
-                        }))}
-                      />
-                    ),
-                  }}
+                <SegmentedControl
+                  aria-label={activityPage.kind}
+                  value={filter}
+                  onValueChange={value => setFilter(value as ActivityPageFilter)}
+                  options={activityPageFilters.map(kind => ({
+                    value: kind,
+                    label: activityPage.filters[kind],
+                    // How many things need attention, as Figma counts them beside Filter.
+                    count:
+                      kind === 'needs attention' && !quiet && state !== 'nothing yet' && needing > 0
+                        ? needing
+                        : undefined,
+                  }))}
                 />
               }
               trailing={
@@ -159,7 +122,7 @@ function Activity({ state, filter: startFilter }: Values): ReactElement {
 
 /**
  * Figma's Screen / Org activity, on Page / Article, with what nectar says happened in the
- * organization. The Filter button narrows the feed to one kind of entry, and Turn Alerts on brings
+ * organization. The kind switch narrows the feed to one kind of entry, and Turn Alerts on brings
  * the alerts back from the off state.
  */
 export const ActivityScreen = createPreview({

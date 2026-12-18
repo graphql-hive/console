@@ -8,4 +8,6 @@ export const pageTableBlockStyles = {
     resetStyles.box,
     layered({ display: 'flex', flexDirection: 'column', gap: vars.space[4], minWidth: 0 }),
   ]),
+
+  select: style([resetStyles.box, layered({ width: '11rem', maxWidth: '100%' })]),
 };

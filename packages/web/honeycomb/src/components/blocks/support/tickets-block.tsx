@@ -2,11 +2,10 @@ import type { ReactElement, ReactNode } from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { Banner } from '@graphql-hive/honeycomb-primitives';
 import { type TableColumn, type TableStatus, type TableTextTone } from '../../data/table/table';
-import { type FilterRowProps } from '../../filters/filter-row/filter-row';
 import { EmptyState } from '../../layouts/empty-state/empty-state';
 import { BlockMessage } from '../block-message/block-message';
 import { Block, type BlockProps } from '../block/block';
-import { PageTableBlock } from '../page-table-block/page-table-block';
+import { PageTableBlock, type PageTableSelect } from '../page-table-block/page-table-block';
 import { supportStyles as styles } from './support.css';
 
 export type TicketRow = {
@@ -61,8 +60,8 @@ export type TicketsBlockProps = Pick<BlockProps, 'variant' | 'onVariantChange' |
   tickets: readonly TicketRow[];
   /** How many tickets there are, in a chip after the name. */
   count?: ReactNode;
-  /** The Filter button and its chips, over the list. */
-  filter?: FilterRowProps;
+  /** Selects over the list that narrow it, such as by status and by priority. */
+  selects?: readonly PageTableSelect[];
   /** Under the list when there are more: "Showing 20 of 147". */
   showing?: ReactNode;
   onLoadMore?: () => void;
@@ -131,7 +130,7 @@ export function TicketsBlock({
   state = 'list',
   tickets,
   count,
-  filter,
+  selects,
   showing,
   onLoadMore,
   loadingMore = false,
@@ -179,7 +178,7 @@ export function TicketsBlock({
       count={count}
       columns={columns(labels.columns)}
       rows={tickets}
-      filter={filter}
+      selects={selects}
       showing={showing}
       onLoadMore={onLoadMore}
       loadingMore={loadingMore}

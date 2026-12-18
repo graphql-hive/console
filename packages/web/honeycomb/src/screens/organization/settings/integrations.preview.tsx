@@ -8,6 +8,7 @@ import { Stack } from '../../../components/layouts/stack/stack';
 import { toastLabels } from '../../../fixtures/labels';
 import { send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
 import { organizationSettings } from '../../../fixtures/organization-settings';
+import { PlaceNotes, settingsNotesFor } from '../../../fixtures/place-notes';
 import {
   DisconnectGitHubDocument,
   DisconnectSlackDocument,
@@ -94,7 +95,11 @@ function Integrations({ state, dialog }: Values): ReactElement {
       startOn={{ section: 'Settings', page: 'Integrations' }}
     >
       {({ toolbar }) => (
-        <PageArticle toolbar={toolbar} head={<SettingsHead page="integrations" />}>
+        <PageArticle
+          toolbar={toolbar}
+          head={<SettingsHead page="integrations" />}
+          notes={<PlaceNotes notes={settingsNotesFor('organization', { organization })} />}
+        >
           {state === 'couldn’t load' && !retried ? (
             <SettingsFailed onRetry={() => setRetried(true)} />
           ) : (

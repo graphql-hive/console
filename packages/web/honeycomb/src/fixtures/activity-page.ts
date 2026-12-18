@@ -30,11 +30,12 @@ export const activityPage = {
   lede: 'What happened across every project in acme, and who joined.',
   settings: 'Your Activity settings',
   filters: {
+    all: 'All',
     'needs attention': 'Needs attention',
     schema: 'Schema',
     alerts: 'Alerts',
     org: 'Org',
-  } satisfies Record<Exclude<ActivityPageFilter, 'all'>, string>,
+  } satisfies Record<ActivityPageFilter, string>,
   kind: 'Kind',
   off: {
     message: 'Alerts are off in your Activity settings, so only what needs attention shows here.',

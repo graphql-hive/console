@@ -5,7 +5,7 @@ import { blockPreviewStyles } from '../block/block.preview.css';
 
 export const nav: NavPath = 'Blocks/RegistryTokensBlock';
 
-/** Figma's Legacy registry tokens block, at the width of a settings page. */
+/** Figma's Legacy registry tokens block, at the width of a target's Access Tokens page. */
 export const Playground = createPreview({
   controls: defineControls({
     loading: { type: 'boolean', default: false },
@@ -17,7 +17,6 @@ export const Playground = createPreview({
           loading={values.loading}
           tokens={registryTokens}
           onRevoke={() => {}}
-          action={{ label: targetSettings.tokens.newToken, onClick: () => {} }}
           labels={targetSettings.tokens}
         />
       </div>

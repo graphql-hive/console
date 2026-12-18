@@ -11,6 +11,7 @@ import { PageArticle } from '../../../components/layouts/page/page';
 import { Stack } from '../../../components/layouts/stack/stack';
 import { slugBlockLabels, toastLabels } from '../../../fixtures/labels';
 import { send, Session, sessionControls, useAnswer } from '../../../fixtures/nectar';
+import { PlaceNotes, settingsNotesFor } from '../../../fixtures/place-notes';
 import { projectOverview } from '../../../fixtures/project-overview';
 import { githubChecksFor, projectSettingsFor } from '../../../fixtures/project-settings';
 import {
@@ -131,6 +132,7 @@ function Settings({ state, dialog: startDialog }: Values): ReactElement {
         ) : (
           <PageArticle
             toolbar={toolbar}
+            notes={<PlaceNotes notes={settingsNotesFor('project', { organization, project })} />}
             head={
               <>
                 <PageHead
