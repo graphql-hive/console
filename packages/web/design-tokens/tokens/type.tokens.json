@@ -1264,6 +1264,44 @@
         }
       }
     },
+    "voice-metric": {
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.5,
+          "unit": "rem"
+        },
+        "$description": "Line height of the voice-metric text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2500:2229"
+          }
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.25,
+          "unit": "rem"
+        },
+        "$description": "Font size of the voice-metric text style, in px.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2500:2228"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight of the voice-metric text style.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2500:2230"
+          }
+        }
+      }
+    },
     "voice-title": {
       "line-height": {
         "$type": "dimension",
@@ -1910,6 +1948,25 @@
       "$extensions": {
         "com.figma": {
           "id": "S:ed137c2f11b30dc28c0aebe193cad5c3518cf8d3,"
+        }
+      }
+    },
+    "voice-metric": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.serif}",
+        "fontSize": "{type.voice-metric.size}",
+        "fontWeight": "{type.voice-metric.weight}",
+        "lineHeight": 1.1111,
+        "letterSpacing": {
+          "value": -0.36,
+          "unit": "px"
+        }
+      },
+      "$description": "Big numbers and short values in stat rows. Redaction 36/40, 400, -1% tracking.",
+      "$extensions": {
+        "com.figma": {
+          "id": "S:fc85278be0f3ea47222752e307f2ccc2fa31e8bc,"
         }
       }
     },

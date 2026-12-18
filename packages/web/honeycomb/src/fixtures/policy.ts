@@ -1,3 +1,4 @@
+import type { StatGroupEntry } from '../components/blocks/stat-group/stat-group';
 import type { PolicyRuleOption } from '../components/forms/policy-table/policy-rule-options';
 import type { PolicyRule, PolicyTableLabels } from '../components/forms/policy-table/policy-table';
 
@@ -22,7 +23,7 @@ export const policyTableLabels: PolicyTableLabels = {
 export const policySeverities = [
   { value: 'off', label: 'Off' },
   { value: 'warning', label: 'Warning' },
-  { value: 'error', label: 'Error' },
+  { value: 'error', label: 'Error/Fail' },
 ];
 
 const kinds = [
@@ -256,8 +257,12 @@ export const policyPage = {
   overline: 'acme',
   title: 'Policy',
   lede: 'Rules for how schemas are written, checked in every project of acme.',
-  summary: (on: number, fail: number, warn: number) =>
-    `${on} ${on === 1 ? 'rule' : 'rules'} on. ${fail} ${fail === 1 ? 'fails' : 'fail'} a check, ${warn} ${warn === 1 ? 'warns' : 'warn'}.`,
+  atAGlance: 'Policy at a glance',
+  stats: (on: number, fail: number, warn: number): StatGroupEntry[] => [
+    { label: 'Rules on', value: on },
+    { label: 'Fail a check', value: fail },
+    { label: 'Warn', value: warn },
+  ],
   saved: 'All changes saved',
   unsaved: 'Unsaved changes',
   fix: (errors: number) => `Fix ${errors} ${errors === 1 ? 'error' : 'errors'} to save`,
@@ -284,7 +289,7 @@ const inheritedRules: [name: string, description: string, severity: 'error' | 'w
   ['require-description', 'Types and fields have a description.', 'warning'],
 ];
 
-const severityLabel = { error: 'Error', warning: 'Warning' } as const;
+const severityLabel = { error: 'Error/Fail', warning: 'Warning' } as const;
 const severityTone = { error: 'danger', warning: 'warning' } as const;
 
 const ownRules: [name: string, description: string][] = [

@@ -3,6 +3,7 @@ import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Banner, Button, Card, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { BlockMessage } from '../../../components/blocks/block-message/block-message';
 import { Block } from '../../../components/blocks/block/block';
+import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
 import { PolicyTable } from '../../../components/forms/policy-table/policy-table';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
@@ -161,18 +162,9 @@ function Policy({ state }: { state: State }): ReactElement {
               </>
             }
             bar={
-              <ControlsRow
-                leading={
-                  <span className={styles.summary}>
-                    {policyPage.summary(
-                      on.length,
-                      on.filter(rule => severityOf(rule) === 'error').length,
-                      on.filter(rule => severityOf(rule) === 'warning').length,
-                    )}
-                  </span>
-                }
-                trailing={
-                  viewOnly || locked ? undefined : (
+              viewOnly || locked ? undefined : (
+                <ControlsRow
+                  trailing={
                     <>
                       <span className={styles.status} role="status">
                         {dirty ? policyPage.unsaved : policyPage.saved}
@@ -199,18 +191,31 @@ function Policy({ state }: { state: State }): ReactElement {
                         {policyPage.save}
                       </Button>
                     </>
-                  )
-                }
-              />
+                  }
+                />
+              )
             }
           >
+            <Block variant="tray" showHead={false} label={policyPage.atAGlance}>
+              <StatGroup
+                items={policyPage.stats(
+                  on.length,
+                  on.filter(rule => severityOf(rule) === 'error').length,
+                  on.filter(rule => severityOf(rule) === 'warning').length,
+                )}
+              />
+            </Block>
             <div className={styles.blocks}>
               <Block label={text.inheritedFrom(organization)} count={inherited.length}>
                 <PolicyTable {...table} columns="inherited" rules={inherited} />
               </Block>
               {locked ? null : (
                 <>
-                  <Block label={text.own} count={own.filter(rule => rule.state === 'on').length}>
+                  <Block
+                    variant="panel"
+                    label={text.own}
+                    count={own.filter(rule => rule.state === 'on').length}
+                  >
                     <PolicyTable
                       {...table}
                       columns="checkbox"

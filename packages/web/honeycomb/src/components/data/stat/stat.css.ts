@@ -3,7 +3,7 @@ import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style, styleVariants } from '@vanilla-extract/css';
 
-const stat = styleVariants({ m: vars.space[1], s: vars.space[0.5] }, gap => [
+const stat = styleVariants({ m: vars.space[0.5], s: vars.space[0.5] }, gap => [
   resetStyles.box,
   layered({ display: 'flex', flexDirection: 'column', gap, minWidth: 0 }),
 ]);
@@ -22,17 +22,22 @@ const inline = style([
 
 const label = style([
   resetStyles.box,
-  layered({ ...typography.bodyDense, color: vars.text.secondary }),
+  layered({ ...typography.voiceBody, color: vars.text.secondary }),
 ]);
 
-const value = styleVariants({ m: typography.metric, s: typography.heading }, type => [
+const value = styleVariants({ m: typography.voiceMetric, s: typography.voiceTitle }, type => [
   resetStyles.box,
   layered({ ...type, color: vars.text.primary }),
 ]);
 
 const delta = style([
   resetStyles.box,
-  layered({ display: 'flex', flexDirection: 'column', gap: vars.space[0.5] }),
+  layered({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: vars.space[0.5],
+    marginBlockStart: vars.space[0.5],
+  }),
 ]);
 
 const changeBase = style([resetStyles.box, layered(typography.label)]);

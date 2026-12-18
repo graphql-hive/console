@@ -24,7 +24,7 @@ export type StatProps = {
   size?: 'm' | 's';
 };
 
-/** One number with its change and a caption. */
+/** One number with its label under it, then its change and a caption. */
 export function Stat({
   label,
   value,
@@ -52,8 +52,8 @@ export function Stat({
 
   return (
     <div className={statStyles.stat[size]}>
-      {label === undefined ? null : <span className={statStyles.label}>{label}</span>}
       <span className={statStyles.value[size]}>{value}</span>
+      {label === undefined ? null : <span className={statStyles.label}>{label}</span>}
       {change === undefined && caption === undefined ? null : (
         <span className={statStyles.delta}>
           {changed}

@@ -549,6 +549,14 @@ export const vars = {
       /** Font weight of the voice-lede text style. */
       weight: 'var(--hc-type-voice-lede-weight)',
     },
+    voiceMetric: {
+      /** Line height of the voice-metric text style, in px. */
+      lineHeight: 'var(--hc-type-voice-metric-line-height)',
+      /** Font size of the voice-metric text style, in px. */
+      size: 'var(--hc-type-voice-metric-size)',
+      /** Font weight of the voice-metric text style. */
+      weight: 'var(--hc-type-voice-metric-weight)',
+    },
     voiceTitle: {
       /** Line height of the voice-title text style, in px. */
       lineHeight: 'var(--hc-type-voice-title-line-height)',
@@ -807,6 +815,14 @@ export const typography = {
     fontSize: 'var(--hc-type-voice-lede-size)',
     fontWeight: 'var(--hc-type-voice-lede-weight)',
     lineHeight: 'var(--hc-type-voice-lede-line-height)',
+  },
+  /** Big numbers and short values in stat rows. Redaction 36/40, 400, -1% tracking. */
+  voiceMetric: {
+    fontFamily: 'var(--hc-font-serif)',
+    fontSize: 'var(--hc-type-voice-metric-size)',
+    fontWeight: 'var(--hc-type-voice-metric-weight)',
+    lineHeight: 'var(--hc-type-voice-metric-line-height)',
+    letterSpacing: '-0.01em',
   },
   /** Large ledes and summary sentences. Redaction 20/28, 400. */
   voiceTitle: {

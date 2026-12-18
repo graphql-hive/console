@@ -10,6 +10,7 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { BlockMessage } from '../../../components/blocks/block-message/block-message';
 import { Block } from '../../../components/blocks/block/block';
+import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
 import { PolicyTable } from '../../../components/forms/policy-table/policy-table';
 import { ControlsRow } from '../../../components/layouts/controls-row/controls-row';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
@@ -158,18 +159,9 @@ function Policy({ state }: { state: State }): ReactElement {
               )
             }
             bar={
-              <ControlsRow
-                leading={
-                  <span className={styles.summary}>
-                    {policyPage.summary(
-                      on.length,
-                      on.filter(rule => rule.severity === 'error').length,
-                      on.filter(rule => rule.severity === 'warning').length,
-                    )}
-                  </span>
-                }
-                trailing={
-                  viewOnly ? undefined : (
+              viewOnly ? undefined : (
+                <ControlsRow
+                  trailing={
                     <>
                       <span className={styles.status} role="status">
                         {errors > 0
@@ -201,11 +193,20 @@ function Policy({ state }: { state: State }): ReactElement {
                         {policyPage.save}
                       </Button>
                     </>
-                  )
-                }
-              />
+                  }
+                />
+              )
             }
           >
+            <Block variant="tray" showHead={false} label={policyPage.atAGlance}>
+              <StatGroup
+                items={policyPage.stats(
+                  on.length,
+                  on.filter(rule => rule.severity === 'error').length,
+                  on.filter(rule => rule.severity === 'warning').length,
+                )}
+              />
+            </Block>
             <SettingRow
               title={policyPage.override.title}
               description={policyPage.override.description}
@@ -214,7 +215,7 @@ function Policy({ state }: { state: State }): ReactElement {
               disabled={viewOnly}
             />
             <div className={styles.blocks}>
-              <Block label={policyPage.on} count={on.length}>
+              <Block variant="panel" label={policyPage.on} count={on.length}>
                 <PolicyTable {...table} rules={on} />
               </Block>
               <Block label={policyPage.available} count={rules.length - on.length}>

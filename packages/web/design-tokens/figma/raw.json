@@ -4501,6 +4501,36 @@
       }
     },
     {
+      "id": "VariableID:2500:2229",
+      "name": "type/voice-metric/line-height",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Line height of the voice-metric text style, in px.",
+      "values": {
+        "77:1": 40
+      }
+    },
+    {
+      "id": "VariableID:2500:2228",
+      "name": "type/voice-metric/size",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font size of the voice-metric text style, in px.",
+      "values": {
+        "77:1": 36
+      }
+    },
+    {
+      "id": "VariableID:2500:2230",
+      "name": "type/voice-metric/weight",
+      "type": "FLOAT",
+      "collectionId": "VariableCollectionId:77:5152",
+      "description": "Font weight of the voice-metric text style.",
+      "values": {
+        "77:1": 400
+      }
+    },
+    {
       "id": "VariableID:415:12",
       "name": "type/voice-title/line-height",
       "type": "FLOAT",
@@ -5458,6 +5488,32 @@
         "fontFamily": "VariableID:415:2",
         "lineHeight": "VariableID:415:20",
         "fontWeight": "VariableID:415:21"
+      }
+    },
+    {
+      "id": "S:fc85278be0f3ea47222752e307f2ccc2fa31e8bc,",
+      "name": "voice-metric",
+      "description": "Big numbers and short values in stat rows. Redaction 36/40, 400, -1% tracking.",
+      "fontName": {
+        "family": "Redaction",
+        "style": "Regular"
+      },
+      "fontSize": 36,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 40
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": -1
+      },
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "bound": {
+        "fontSize": "VariableID:2500:2228",
+        "fontFamily": "VariableID:415:2",
+        "lineHeight": "VariableID:2500:2229",
+        "fontWeight": "VariableID:2500:2230"
       }
     },
     {
