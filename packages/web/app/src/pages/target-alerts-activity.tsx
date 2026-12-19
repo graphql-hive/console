@@ -92,6 +92,7 @@ export const TargetAlertsActivityPage_Query = graphql(`
               excludeOperations
               excludeClientFilters
               schemaCoordinates
+              operationTypes
             }
           }
           createdBy {

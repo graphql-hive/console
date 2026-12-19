@@ -124,21 +124,28 @@ describe('insights route', () => {
     },
   );
 
-  it('carries fields from the URL into both stats documents', { timeout: 30_000 }, async () => {
-    const client = createTestClient(layoutFixtures());
-    const fields = encodeURIComponent(JSON.stringify(['Query.me', 'User.name']));
-    const router = createAppRouter({
-      history: createMemoryHistory({
-        initialEntries: [`${TARGET}/insights?${RANGE}&fields=${fields}`],
-      }),
-      urqlClient: client,
-    });
-    await router.load();
+  it(
+    'carries fields and the operation type from the URL into both stats documents',
+    { timeout: 30_000 },
+    async () => {
+      const client = createTestClient(layoutFixtures());
+      const fields = encodeURIComponent(JSON.stringify(['Query.me', 'User.name']));
+      const operationTypes = encodeURIComponent(JSON.stringify(['mutation']));
+      const router = createAppRouter({
+        history: createMemoryHistory({
+          initialEntries: [
+            `${TARGET}/insights?${RANGE}&fields=${fields}&operationTypes=${operationTypes}`,
+          ],
+        }),
+        urqlClient: client,
+      });
+      await router.load();
 
-    const filter = { schemaCoordinates: ['Query.me', 'User.name'] };
-    expect(variablesOf(client, 'Stats_GeneralOperationsStats')).toMatchObject({ filter });
-    expect(variablesOf(client, 'OperationsList_OperationsStats')).toMatchObject({ filter });
-  });
+      const filter = { schemaCoordinates: ['Query.me', 'User.name'], operationTypes: ['MUTATION'] };
+      expect(variablesOf(client, 'Stats_GeneralOperationsStats')).toMatchObject({ filter });
+      expect(variablesOf(client, 'OperationsList_OperationsStats')).toMatchObject({ filter });
+    },
+  );
 
   it('shows the error for a field filter the API rejects', { timeout: 30_000 }, async () => {
     // The API answers with the error and a null target, which must not read as empty stats.

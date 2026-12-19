@@ -11,6 +11,10 @@ export const InsightsFilterSearch = z.object({
   excludeOperations: z.boolean().optional().catch(undefined),
   excludeClients: z.boolean().optional().catch(undefined),
   fields: z.array(z.string()).optional().catch(undefined),
+  operationTypes: z
+    .array(z.enum(['query', 'mutation']))
+    .optional()
+    .catch(undefined),
   from: z.string().optional().catch(undefined),
   to: z.string().optional().catch(undefined),
   viewId: z.string().optional().catch(undefined),

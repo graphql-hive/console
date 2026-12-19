@@ -5,11 +5,17 @@ import { useMutation, useQuery } from 'urql';
 import { LayoutContent } from '@/components/layouts/layout-content';
 import { BackLink } from '@/components/navigation/back-link';
 import { RetentionNote } from '@/components/organization/billing/retention-note';
-import { savedFilterToSearchParams } from '@/components/target/insights/search-params';
+import {
+  fromApiOperationTypes,
+  savedFilterToSearchParams,
+  toApiOperationTypes,
+  type InsightsOperationType,
+} from '@/components/target/insights/search-params';
 import {
   explorerTypesToFieldCoordinates,
   InsightsSchemaFilterOptions_Query,
   nameSelections,
+  OPERATION_TYPE_ITEMS,
   SCHEMA_UNAVAILABLE_NOTE,
   schemaFilterItems,
 } from '@/components/target/insights/use-insights-filter-dimensions';
@@ -19,6 +25,7 @@ import { DateRangePicker } from '@/components/ui/date-range-picker';
 import { EmptyList } from '@/components/ui/empty-list';
 import { FilterDropdown } from '@/components/ui/filters/filter-dropdown/filter-dropdown';
 import type { FilterItem, FilterSelection } from '@/components/ui/filters/filter-dropdown/types';
+import { decodeIdSelections } from '@/components/ui/filters/filter-menu/url-filter';
 import { Meta } from '@/components/ui/meta';
 import { PageLead } from '@/components/ui/page-lead';
 import { Button } from '@/components/ui/primitives/button/button';
@@ -73,6 +80,7 @@ export const ManageFilters_SavedFiltersQuery = graphql(`
               excludeOperations
               excludeClientFilters
               schemaCoordinates
+              operationTypes
             }
             createdBy {
               id
@@ -130,6 +138,7 @@ const ManageFilters_UpdateSavedFilterMutation = graphql(`
             excludeOperations
             excludeClientFilters
             schemaCoordinates
+            operationTypes
           }
         }
       }
@@ -329,7 +338,7 @@ function SavedFilterRowFilters({
   dataRetentionInDays: number;
 }) {
   const { organizationSlug, projectSlug, targetSlug } = useSlugs('target');
-  const { operationHashes, clientFilters, schemaCoordinates } = filter.filters;
+  const { operationHashes, clientFilters, schemaCoordinates, operationTypes } = filter.filters;
 
   const startDate = useMemo(() => retentionBoundary(dataRetentionInDays), [dataRetentionInDays]);
   // A range saved before a downgrade, or before retention was enforced, shows the default instead.
@@ -449,6 +458,11 @@ function SavedFilterRowFilters({
     [schemaCoordinates],
   );
 
+  const savedOperationTypeSelections = useMemo(
+    () => decodeIdSelections(fromApiOperationTypes(operationTypes), OPERATION_TYPE_ITEMS),
+    [operationTypes],
+  );
+
   const [operationSelections, setOperationSelections] =
     useState<FilterSelection[]>(savedOperationSelections);
   const [clientSelections, setClientSelections] =
@@ -457,6 +471,10 @@ function SavedFilterRowFilters({
   const [showOperationFilter, setShowOperationFilter] = useState(operationHashes.length > 0);
   const [showClientFilter, setShowClientFilter] = useState(clientFilters.length > 0);
   const [showFieldFilter, setShowFieldFilter] = useState(schemaCoordinates.length > 0);
+  const [operationTypeSelections, setOperationTypeSelections] = useState<FilterSelection[]>(
+    savedOperationTypeSelections,
+  );
+  const [showOperationTypeFilter, setShowOperationTypeFilter] = useState(operationTypes.length > 0);
   const [excludeOperations, setExcludeOperations] = useState(
     filter.filters.excludeOperations ?? false,
   );
@@ -472,6 +490,8 @@ function SavedFilterRowFilters({
     setShowOperationFilter(operationHashes.length > 0);
     setShowClientFilter(clientFilters.length > 0);
     setShowFieldFilter(schemaCoordinates.length > 0);
+    setOperationTypeSelections(savedOperationTypeSelections);
+    setShowOperationTypeFilter(operationTypes.length > 0);
     setDateRange(savedDateRange);
     setExcludeOperations(filter.filters.excludeOperations ?? false);
     setExcludeClientFilters(filter.filters.excludeClientFilters ?? false);
@@ -481,6 +501,7 @@ function SavedFilterRowFilters({
     if (showOperationFilter !== operationHashes.length > 0) return true;
     if (showClientFilter !== clientFilters.length > 0) return true;
     if (showFieldFilter !== schemaCoordinates.length > 0) return true;
+    if (showOperationTypeFilter !== operationTypes.length > 0) return true;
     if (dateRange.from !== savedDateRange.from || dateRange.to !== savedDateRange.to) return true;
 
     const normalizeOps = (sels: FilterSelection[]) =>
@@ -490,6 +511,8 @@ function SavedFilterRowFilters({
         .join('\0');
     if (normalizeOps(operationSelections) !== normalizeOps(savedOperationSelections)) return true;
     if (normalizeOps(fieldSelections) !== normalizeOps(savedFieldSelections)) return true;
+    if (normalizeOps(operationTypeSelections) !== normalizeOps(savedOperationTypeSelections))
+      return true;
 
     const normalizeClients = (sels: FilterSelection[]) =>
       JSON.stringify(
@@ -507,16 +530,20 @@ function SavedFilterRowFilters({
     operationSelections,
     clientSelections,
     fieldSelections,
+    operationTypeSelections,
     showOperationFilter,
     showClientFilter,
     showFieldFilter,
+    showOperationTypeFilter,
     dateRange,
     savedOperationSelections,
     savedClientSelections,
     savedFieldSelections,
+    savedOperationTypeSelections,
     operationHashes,
     clientFilters,
     schemaCoordinates,
+    operationTypes,
     savedDateRange,
     excludeOperations,
     excludeClientFilters,
@@ -531,6 +558,8 @@ function SavedFilterRowFilters({
     setShowOperationFilter(operationHashes.length > 0);
     setShowClientFilter(clientFilters.length > 0);
     setShowFieldFilter(schemaCoordinates.length > 0);
+    setOperationTypeSelections(savedOperationTypeSelections);
+    setShowOperationTypeFilter(operationTypes.length > 0);
     setDateRange(savedDateRange);
     setExcludeOperations(filter.filters.excludeOperations ?? false);
     setExcludeClientFilters(filter.filters.excludeClientFilters ?? false);
@@ -538,9 +567,11 @@ function SavedFilterRowFilters({
     savedOperationSelections,
     savedClientSelections,
     savedFieldSelections,
+    savedOperationTypeSelections,
     operationHashes,
     clientFilters,
     schemaCoordinates,
+    operationTypes,
     savedDateRange,
     filter.filters.excludeOperations,
     filter.filters.excludeClientFilters,
@@ -573,6 +604,9 @@ function SavedFilterRowFilters({
           excludeOperations,
           excludeClientFilters,
           schemaCoordinates: showFieldFilter ? fieldSelections.map(s => s.name) : [],
+          operationTypes: showOperationTypeFilter
+            ? toApiOperationTypes(operationTypeSelections.map(s => s.id as InsightsOperationType))
+            : [],
         },
       },
     }).then(result => {
@@ -594,9 +628,11 @@ function SavedFilterRowFilters({
     showOperationFilter,
     showClientFilter,
     showFieldFilter,
+    showOperationTypeFilter,
     operationSelections,
     clientSelections,
     fieldSelections,
+    operationTypeSelections,
     clientItems,
     dateRange,
     excludeOperations,
@@ -623,6 +659,19 @@ function SavedFilterRowFilters({
           align="start"
           footer={<RetentionNote retentionInDays={dataRetentionInDays} subject="usage data" />}
         />
+        {showOperationTypeFilter && (
+          <FilterDropdown
+            label="Operation Type"
+            items={OPERATION_TYPE_ITEMS}
+            selectedItems={operationTypeSelections}
+            onChange={setOperationTypeSelections}
+            onRemove={() => {
+              setShowOperationTypeFilter(false);
+              setOperationTypeSelections([]);
+            }}
+            singleSelect
+          />
+        )}
         {showOperationFilter && operationItems.length > 0 && (
           <FilterDropdown
             label="Operation"

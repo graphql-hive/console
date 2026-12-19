@@ -1,3 +1,4 @@
+import { GraphQlOperationType } from '@/gql/graphql';
 import { savedFilterToSearchParams } from './search-params';
 
 const base = {
@@ -17,15 +18,22 @@ describe('savedFilterToSearchParams', () => {
     expect(params.operations).toBeUndefined();
     expect(params.clients).toBeUndefined();
     expect(params.fields).toBeUndefined();
+    // The key itself must be there, or the spread would keep the previous view's type.
+    expect(params).toHaveProperty('operationTypes', undefined);
     expect(params.viewId).toBe('view-1');
   });
 
-  it('maps schema coordinates to the fields URL key', () => {
+  it('maps schema coordinates and operation types to their URL keys', () => {
     const params = savedFilterToSearchParams({
       ...base,
-      filters: { ...base.filters, schemaCoordinates: ['Query.me', 'User.name'] },
+      filters: {
+        ...base.filters,
+        schemaCoordinates: ['Query.me', 'User.name'],
+        operationTypes: [GraphQlOperationType.Mutation],
+      },
     });
     expect(params.fields).toEqual(['Query.me', 'User.name']);
+    expect(params.operationTypes).toEqual(['mutation']);
   });
 
   it('takes nullable exclude flags as the GraphQL result carries them', () => {

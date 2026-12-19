@@ -4,7 +4,10 @@ import { LayoutContent } from '@/components/layouts/layout-content';
 import { RetentionNote } from '@/components/organization/billing/retention-note';
 import { OperationsList } from '@/components/target/insights/list';
 import { SaveFilterButton } from '@/components/target/insights/save-filter-button';
-import { savedFilterToSearchParams } from '@/components/target/insights/search-params';
+import {
+  savedFilterToSearchParams,
+  toApiOperationTypes,
+} from '@/components/target/insights/search-params';
 import { InsightsFilterState } from '@/components/target/insights/search-schemas';
 import { OperationsStats } from '@/components/target/insights/stats';
 import {
@@ -46,6 +49,9 @@ export function buildGraphQLFilter(state: InsightsFilterState): OperationStatsFi
     excludeOperations: state.excludeOperations ?? undefined,
     excludeClientVersionFilters: state.excludeClients ?? undefined,
     schemaCoordinates: state.fields?.length ? state.fields : undefined,
+    operationTypes: state.operationTypes?.length
+      ? toApiOperationTypes(state.operationTypes)
+      : undefined,
   };
 }
 
@@ -96,6 +102,7 @@ export const InsightsFilterPicker_Query = graphql(`
               excludeOperations
               excludeClientFilters
               schemaCoordinates
+              operationTypes
             }
           }
         }
@@ -203,6 +210,7 @@ function OperationsView({ dataRetentionInDays }: { dataRetentionInDays: number }
           excludeOperations: node.filters.excludeOperations ?? false,
           excludeClientFilters: node.filters.excludeClientFilters ?? false,
           schemaCoordinates: [...node.filters.schemaCoordinates],
+          operationTypes: [...node.filters.operationTypes],
         },
       };
 
@@ -267,6 +275,7 @@ function OperationsView({ dataRetentionInDays }: { dataRetentionInDays: number }
         excludeOperations: undefined,
         excludeClients: undefined,
         fields: undefined,
+        operationTypes: undefined,
         from: presetLast7Days.range.from,
         to: presetLast7Days.range.to,
       }),
@@ -292,9 +301,17 @@ function OperationsView({ dataRetentionInDays }: { dataRetentionInDays: number }
       (search.operations && search.operations.length > 0) ||
       (search.clients && search.clients.length > 0) ||
       (search.fields && search.fields.length > 0) ||
+      (search.operationTypes && search.operationTypes.length > 0) ||
       (search.from !== undefined && search.from !== presetLast7Days.range.from) ||
       (search.to !== undefined && search.to !== presetLast7Days.range.to),
-    [search.operations, search.clients, search.fields, search.from, search.to],
+    [
+      search.operations,
+      search.clients,
+      search.fields,
+      search.operationTypes,
+      search.from,
+      search.to,
+    ],
   );
 
   const filter = useMemo(() => buildGraphQLFilter(search), [search]);
@@ -346,6 +363,7 @@ function OperationsView({ dataRetentionInDays }: { dataRetentionInDays: number }
                     excludeOperations: search.excludeOperations ?? false,
                     excludeClientFilters: search.excludeClients ?? false,
                     schemaCoordinates: search.fields ?? [],
+                    operationTypes: toApiOperationTypes(search.operationTypes),
                   }}
                   onSaved={viewId => {
                     void navigate({
