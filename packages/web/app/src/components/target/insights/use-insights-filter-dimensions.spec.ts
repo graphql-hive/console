@@ -50,7 +50,7 @@ describe('insightsFilterDimensions', () => {
   const byKey = (dims: ReturnType<typeof insightsFilterDimensions>, key: string) =>
     dims.find(d => d.key === key) as ItemsFilterDimension | undefined;
 
-  it('puts Operation Type first, as a pick-one list, and Field after Operation and Client', () => {
+  it('puts Operation type first, as a pick-one list, and Field after Operation and Client', () => {
     const dims = insightsFilterDimensions(input);
     expect(byKey(dims, 'operationType')!.singleSelect).toBe(true);
     expect(dims.map(d => d.key)).toEqual(['operationType', 'operation', 'client', 'field']);

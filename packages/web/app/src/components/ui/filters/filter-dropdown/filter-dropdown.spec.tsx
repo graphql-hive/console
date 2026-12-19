@@ -44,7 +44,7 @@ describe('FilterDropdown pick-one', () => {
   function chip(selected: string[]) {
     return render(
       <FilterDropdown
-        label="Operation Type"
+        label="Operation type"
         items={items}
         selectedItems={items
           .filter(item => selected.includes(item.id))

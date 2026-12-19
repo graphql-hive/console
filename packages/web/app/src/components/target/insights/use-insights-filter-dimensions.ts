@@ -145,7 +145,7 @@ export function insightsFilterDimensions({
     search,
     searchKey: 'operationTypes',
     key: 'operationType',
-    label: 'Operation Type',
+    label: 'Operation type',
     items: OPERATION_TYPE_ITEMS,
     singleSelect: true,
     encode: encodeIdSelections,

@@ -2075,7 +2075,7 @@ Navigate to:
 
 Saved filters on the Fields dimension: "Review mutations", "Character names", "Starships from the web app".
 Rule "P95 Latency Above 800ms - Last 30 Min" is on "Review mutations".
-Saved filter on the Operation Type dimension: "Mutations Only".
+Saved filter on the Operation type dimension: "Mutations Only".
 
 Rules in non-NORMAL states (for polling testing):
 ${createdAlertRules

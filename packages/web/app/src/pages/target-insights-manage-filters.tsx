@@ -661,7 +661,7 @@ function SavedFilterRowFilters({
         />
         {showOperationTypeFilter && (
           <FilterDropdown
-            label="Operation Type"
+            label="Operation type"
             items={OPERATION_TYPE_ITEMS}
             selectedItems={operationTypeSelections}
             onChange={next => {
