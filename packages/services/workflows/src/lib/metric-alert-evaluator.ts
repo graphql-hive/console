@@ -3,6 +3,7 @@ import type { Logger } from '@graphql-hive/logger';
 import {
   buildCoordinateScopeCondition,
   buildOperationsFilterSQLConditions,
+  buildOperationTypeScopeCondition,
   sql,
   toQueryParams,
   type SqlValue,
@@ -288,15 +289,26 @@ const SavedFilterConditionsSchema = z.looseObject({
   excludeOperations: z.boolean().optional(),
   excludeClientFilters: z.boolean().optional(),
   schemaCoordinates: z.array(z.string()).optional(),
+  // Plain strings, not an enum: a failed parse evaluates the whole filter unfiltered, so a type
+  // this worker does not know must narrow to nothing instead.
+  operationTypes: z.array(z.string()).optional(),
 });
 
-/** What the window query consumes: ANDed conditions plus any-of coordinate scopes, also ANDed. */
+/**
+ * What the window query consumes: ANDed conditions, any-of coordinate scopes and an any-of
+ * operation type scope (empty means all types), all ANDed.
+ */
 export type ParsedSavedFilter = {
   conditions: SqlValue[];
   coordinateScopes: ReadonlyArray<readonly string[]>;
+  operationTypes: readonly string[];
 };
 
-export const EMPTY_PARSED_FILTER: ParsedSavedFilter = { conditions: [], coordinateScopes: [] };
+export const EMPTY_PARSED_FILTER: ParsedSavedFilter = {
+  conditions: [],
+  coordinateScopes: [],
+  operationTypes: [],
+};
 
 /**
  * Reads a saved filter's raw `filters` jsonb. Hash and client conditions come from the
@@ -330,12 +342,17 @@ export function parseSavedFilter(rawFilters: unknown, logger: Logger): ParsedSav
       excludeClientVersionFilters: parsed.data.excludeClientFilters,
     }),
     coordinateScopes: schemaCoordinates.length > 0 ? [schemaCoordinates] : [],
+    operationTypes: parsed.data.operationTypes ?? [],
   };
 }
 
 /** True when the filter narrows the query at all (and so forces the legacy-table path). */
 export function isFilteredFilter(filter: ParsedSavedFilter): boolean {
-  return filter.conditions.length > 0 || filter.coordinateScopes.length > 0;
+  return (
+    filter.conditions.length > 0 ||
+    filter.coordinateScopes.length > 0 ||
+    filter.operationTypes.length > 0
+  );
 }
 
 export async function queryClickHouseWindows(
@@ -409,6 +426,15 @@ export async function queryClickHouseWindows(
         coordinates,
       }),
     ),
+    // The registry has no usage timestamp, so this scope is bound by target alone.
+    ...(filter.operationTypes.length > 0
+      ? [
+          buildOperationTypeScopeCondition({
+            scopeConditions: [sql`target = ${targetId}`],
+            operationTypes: filter.operationTypes,
+          }),
+        ]
+      : []),
   ];
   const filterClause =
     filterConditions.length > 0 ? sql` AND ${sql.join(filterConditions, ' AND ')}` : sql``;

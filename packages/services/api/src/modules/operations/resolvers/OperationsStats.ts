@@ -15,6 +15,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     },
     _,
     { injector },
@@ -32,6 +33,7 @@ export const OperationsStats: OperationsStatsResolvers = {
         excludeOperations,
         excludeClientVersionFilters,
         coordinateScopes,
+        operationTypes,
       }),
       operationsManager.readDetailedDurationMetrics({
         organizationId: organization,
@@ -44,6 +46,7 @@ export const OperationsStats: OperationsStatsResolvers = {
         excludeOperations,
         excludeClientVersionFilters,
         coordinateScopes,
+        operationTypes,
       }),
     ]);
 
@@ -84,6 +87,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     },
     _,
     { injector },
@@ -99,6 +103,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
   },
   totalFailures: (
@@ -113,6 +118,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     },
     _,
     { injector },
@@ -128,6 +134,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
   },
   totalOperations: (
@@ -142,6 +149,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     },
     _,
     { injector },
@@ -157,6 +165,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
   },
   requestsOverTime: (
@@ -171,6 +180,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     },
     { resolution },
     { injector },
@@ -187,6 +197,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
   },
   failuresOverTime: (
@@ -201,6 +212,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     },
     { resolution },
     { injector },
@@ -217,6 +229,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
   },
   durationOverTime: (
@@ -231,6 +244,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     },
     { resolution },
     { injector },
@@ -247,6 +261,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
   },
   clients: async (
@@ -261,6 +276,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     },
     _,
     { injector },
@@ -276,6 +292,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
 
     return {
@@ -300,6 +317,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     },
     _,
     { injector },
@@ -315,6 +333,7 @@ export const OperationsStats: OperationsStatsResolvers = {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
   },
 };

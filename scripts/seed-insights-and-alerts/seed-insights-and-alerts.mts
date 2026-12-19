@@ -32,6 +32,7 @@ import 'reflect-metadata';
 import * as readline from 'node:readline/promises';
 import {
   AlertChannelType,
+  GraphQlOperationType,
   MetricAlertRuleDirection,
   MetricAlertRuleMetric,
   MetricAlertRuleSeverity,
@@ -1596,6 +1597,7 @@ async function main() {
     clientFilters?: Array<{ name: string; versions?: string[] }>;
     dateRange?: { from: string; to: string };
     schemaCoordinates?: string[];
+    operationTypes?: GraphQlOperationType[];
     views: number;
   }> = [
     {
@@ -1641,7 +1643,8 @@ async function main() {
       name: 'Mutations Only',
       description: 'All mutation operations across all clients',
       visibility: SavedFilterVisibilityType.Shared,
-      operationNames: allOpNames.filter(n => n.startsWith('CreateReview')),
+      operationNames: [],
+      operationTypes: [GraphQlOperationType.Mutation],
       dateRange: { from: 'now-14d', to: 'now' },
       views: 89,
     },
@@ -1781,6 +1784,7 @@ async function main() {
         ...(def.clientFilters ? { clientFilters: def.clientFilters } : {}),
         ...(def.dateRange ? { dateRange: def.dateRange } : {}),
         ...(def.schemaCoordinates ? { schemaCoordinates: def.schemaCoordinates } : {}),
+        ...(def.operationTypes ? { operationTypes: def.operationTypes } : {}),
       },
     });
     if (result.ok) {
@@ -2071,6 +2075,7 @@ Navigate to:
 
 Saved filters on the Fields dimension: "Review mutations", "Character names", "Starships from the web app".
 Rule "P95 Latency Above 800ms - Last 30 Min" is on "Review mutations".
+Saved filter on the Operation Type dimension: "Mutations Only".
 
 Rules in non-NORMAL states (for polling testing):
 ${createdAlertRules

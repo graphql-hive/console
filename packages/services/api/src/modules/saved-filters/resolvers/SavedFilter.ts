@@ -28,6 +28,7 @@ export const SavedFilter: Pick<
       excludeOperations?: boolean;
       excludeClientFilters?: boolean;
       schemaCoordinates?: string[];
+      operationTypes?: Array<'QUERY' | 'MUTATION'>;
     };
     return {
       operationHashes: filters.operationHashes ?? [],
@@ -40,6 +41,7 @@ export const SavedFilter: Pick<
       excludeOperations: filters.excludeOperations ?? false,
       excludeClientFilters: filters.excludeClientFilters ?? false,
       schemaCoordinates: filters.schemaCoordinates ?? [],
+      operationTypes: filters.operationTypes ?? [],
     };
   },
   visibility: filter => (filter.visibility === 'private' ? 'PRIVATE' : 'SHARED'),

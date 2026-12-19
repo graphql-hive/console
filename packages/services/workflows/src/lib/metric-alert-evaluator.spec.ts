@@ -256,7 +256,7 @@ describe('queryClickHouseWindows', () => {
       clickhouse,
       target,
       60,
-      { conditions: conds, coordinateScopes: [] },
+      { conditions: conds, coordinateScopes: [], operationTypes: [] },
       evalTime,
     );
     const { sql, params } = calls[0];
@@ -337,7 +337,7 @@ describe('queryClickHouseWindows', () => {
       clickhouse,
       target,
       DAILY_THRESHOLD_MINUTES,
-      { conditions: conds, coordinateScopes: [] },
+      { conditions: conds, coordinateScopes: [], operationTypes: [] },
       evalTime,
     );
     const { sql } = calls[0];
@@ -354,7 +354,7 @@ describe('queryClickHouseWindows', () => {
       clickhouse,
       target,
       60,
-      { conditions: [], coordinateScopes: [['Query.me', 'User.name']] },
+      { conditions: [], coordinateScopes: [['Query.me', 'User.name']], operationTypes: [] },
       evalTime,
     );
     const { sql, params } = calls[0];
@@ -379,6 +379,21 @@ describe('queryClickHouseWindows', () => {
     });
   });
 
+  test('an operation type alone -> legacy table with a registry subquery bound by target', async () => {
+    const filter = parseSavedFilter({ operationTypes: ['MUTATION'] }, makeLogger().logger);
+    expect(isFilteredFilter(filter)).toBe(true);
+
+    const { clickhouse, calls } = captureClient();
+    await queryClickHouseWindows(clickhouse, target, 60, filter, evalTime);
+    const { sql, params } = calls[0];
+    expect(sql).toContain('FROM operations_minutely');
+    expect(sql).not.toContain('_by_target');
+    expect(sql).toContain(
+      'hash IN (SELECT hash FROM operation_collection_details PREWHERE target = {p2: String} AND operation_kind IN ({p3: Array(String)}))',
+    );
+    expect(params).toEqual({ param_p1: target, param_p2: target, param_p3: `['mutation']` });
+  });
+
   test('two scopes are ANDed; a client condition stays alongside them', async () => {
     const { clickhouse, calls } = captureClient();
     const conds = parseSavedFilter(
@@ -389,7 +404,7 @@ describe('queryClickHouseWindows', () => {
       clickhouse,
       target,
       60,
-      { conditions: conds, coordinateScopes: [['Query.me'], ['Review.body']] },
+      { conditions: conds, coordinateScopes: [['Query.me'], ['Review.body']], operationTypes: [] },
       evalTime,
     );
     const { sql } = calls[0];
@@ -403,7 +418,7 @@ describe('queryClickHouseWindows', () => {
       clickhouse,
       target,
       60,
-      { conditions: [], coordinateScopes: [[]] },
+      { conditions: [], coordinateScopes: [[]], operationTypes: [] },
       evalTime,
     );
     const { sql } = calls[0];
@@ -417,7 +432,7 @@ describe('queryClickHouseWindows', () => {
       clickhouse,
       target,
       DAILY_THRESHOLD_MINUTES,
-      { conditions: [], coordinateScopes: [['Query.me']] },
+      { conditions: [], coordinateScopes: [['Query.me']], operationTypes: [] },
       evalTime,
     );
     expect(calls[0].sql).toContain('FROM operations_daily');

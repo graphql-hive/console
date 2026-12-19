@@ -237,6 +237,23 @@ describe('OperationsReader.createFilter (characterization)', () => {
     });
   });
 
+  test('operationTypes -> registry subquery bound by target only, lowercased, outer hash namespaced', () => {
+    expect(
+      render(
+        reader.createFilter({
+          target: 't1',
+          period,
+          namespace: 'o',
+          clients: ['web'],
+          operationTypes: ['MUTATION'],
+        }),
+      ),
+    ).toMatchInlineSnapshot(
+      `PREWHERE o.target = 't1' AND o.timestamp >= toDateTime('2024-01-01 00:00:00', 'UTC') AND o.timestamp <= toDateTime('2024-01-02 00:00:00', 'UTC') AND o.client_name IN (['web']) AND o.hash IN (SELECT hash FROM operation_collection_details PREWHERE target = 't1' AND operation_kind IN (['mutation']))`,
+    );
+    expect(() => reader.createFilter({ operationTypes: ['QUERY'] })).toThrow(/target/);
+  });
+
   test('skipWhere omits the PREWHERE keyword', () => {
     expect(
       render(reader.createFilter({ target: 't1', operations: ['h1'], skipWhere: true })),

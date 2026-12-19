@@ -15,6 +15,7 @@ What gets created:
   mutations" (`schemaCoordinates: ['Mutation.createReview']`), "Character names"
   (`schemaCoordinates: ['Character.name', 'Human.name', 'Droid.name']`) and "Starships from the web
   app" (`schemaCoordinates: ['Human.starships', 'Starship.name']` ANDed with the `web-app` client).
+  "Mutations Only" uses the Operation Type dimension (`operationTypes: [MUTATION]`).
 - Alert channels — a preview-only Slack destination plus a PagerDuty webhook. The Slack channel is a
   real `SLACK`-type row inserted straight into Postgres (no bot token needed, fixed name
   `#hive-alerts-testing`), so the alert form's Slack preview renders; it never delivers, since this

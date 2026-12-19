@@ -96,6 +96,13 @@ export const Target: Pick<
       );
     }
 
+    const operationTypes = [...new Set(args.filter?.operationTypes ?? [])];
+    if (operationTypes.includes('SUBSCRIPTION')) {
+      throw new GraphQLError(
+        `'OperationStatsFilterInput.operationTypes' does not support SUBSCRIPTION: subscriptions are not part of these statistics`,
+      );
+    }
+
     const period = parseDateRangeInput(args.period);
     await injector
       .get(OperationsManager)
@@ -112,6 +119,7 @@ export const Target: Pick<
       project: target.projectId,
       target: target.id,
       coordinateScopes,
+      operationTypes,
       operations: args.filter?.operationIds ?? [],
       clients:
         // TODO: figure out if the mapping should actually happen here :thinking:

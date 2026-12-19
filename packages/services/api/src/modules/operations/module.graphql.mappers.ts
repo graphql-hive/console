@@ -44,6 +44,8 @@ export interface OperationsStatsMapper {
   excludeClientVersionFilters?: boolean;
   /** Each scope is a coordinate list; operations must use one coordinate from every scope. */
   coordinateScopes: ReadonlyArray<readonly string[]>;
+  /** Operations must be of one of these types. Empty means no restriction. */
+  operationTypes: readonly string[];
 }
 export interface DurationValuesMapper {
   avg: number | null;

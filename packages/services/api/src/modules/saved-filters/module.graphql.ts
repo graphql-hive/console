@@ -31,6 +31,10 @@ export const typeDefs = gql`
     Schema coordinates (e.g. "Query.me"). Scopes to operations whose document uses any of them.
     """
     schemaCoordinates: [String!]!
+    """
+    Operation types. Scopes to operations of any of them; empty means all types.
+    """
+    operationTypes: [GraphQLOperationType!]!
   }
 
   type ClientFilter {
@@ -87,6 +91,7 @@ export const typeDefs = gql`
     excludeOperations: Boolean
     excludeClientFilters: Boolean
     schemaCoordinates: [String!]
+    operationTypes: [GraphQLOperationType!]
   }
 
   input InsightsDateRangeInput {
