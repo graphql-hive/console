@@ -73,7 +73,7 @@ const InsightsFilterConfigurationModel = zod.object({
     .max(100, 'At most 100 schema coordinates can be selected')
     .nullish()
     .transform(uniqueStrings),
-  // Subscriptions are not part of the Insights statistics, so a filter on them matches nothing.
+  // Subscriptions are not part of the Insights statistics, so they are rejected.
   operationTypes: zod
     .array(
       zod.enum(['QUERY', 'MUTATION'], {

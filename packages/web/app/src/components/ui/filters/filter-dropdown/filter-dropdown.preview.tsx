@@ -152,7 +152,6 @@ function RangeChipHarness(props: { initial: RangeValue }) {
   );
 }
 
-/** The range chip in its three shapes: both bounds, a minimum only, a maximum only. */
 /** Pick one: the chip names the value, the list marks it with a trailing check. */
 export const SingleSelect = createPreview(() => (
   <FilterHarness
@@ -164,6 +163,7 @@ export const SingleSelect = createPreview(() => (
   />
 ));
 
+/** The range chip in its three shapes: both bounds, a minimum only, a maximum only. */
 export const RangeChip = createPreview(() => (
   <div className="flex flex-col items-start gap-3">
     <p className="text-xs text-fg-secondary">

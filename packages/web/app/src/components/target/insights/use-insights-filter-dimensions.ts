@@ -208,9 +208,9 @@ export function insightsFilterDimensions({
 
 /**
  * Builds the FilterDimension array describing the Insights-page filters (operation type,
- * operations, clients and fields), wired to URL search params via `urlFilterDimension`. The page provides the
- * picker-derived items, a hash→name map (URL-stored operations are hashes shown as names) and the
- * schema-derived field coordinates.
+ * operations, clients and fields), wired to URL search params via `urlFilterDimension`. The page
+ * provides the picker-derived items, a hash→name map (URL-stored operations are hashes shown as
+ * names) and the schema-derived field coordinates.
  */
 export function useInsightsFilterDimensions(
   input: InsightsFilterDimensionsInput,

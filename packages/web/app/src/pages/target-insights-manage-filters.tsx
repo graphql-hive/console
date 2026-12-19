@@ -664,7 +664,11 @@ function SavedFilterRowFilters({
             label="Operation Type"
             items={OPERATION_TYPE_ITEMS}
             selectedItems={operationTypeSelections}
-            onChange={setOperationTypeSelections}
+            onChange={next => {
+              // Clicking the picked row again clears it; an empty pick-one chip has nothing to show.
+              setOperationTypeSelections(next);
+              setShowOperationTypeFilter(next.length > 0);
+            }}
             onRemove={() => {
               setShowOperationTypeFilter(false);
               setOperationTypeSelections([]);

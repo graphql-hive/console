@@ -55,9 +55,10 @@ export type ItemsFilterDimension = FilterDimensionBase & {
   /** Called when the chip's "is/is not" toggle changes. Required to render the toggle. */
   onExcludeModeChange?: (exclude: boolean) => void;
   /**
-   * When true, picking an item replaces the selection instead of adding to it.
-   * For dimensions that address a single thing (e.g. a route param), where two
-   * checked boxes would be a state that cannot exist.
+   * When true, picking an item replaces the selection instead of adding to it, and picking the
+   * selected item again clears it. For dimensions that address a single thing (e.g. a route
+   * param), where two selections would be a state that cannot exist. The chip names the picked
+   * value and the list marks it with a trailing check. Flat items only (no sub-values).
    */
   singleSelect?: boolean;
   /**

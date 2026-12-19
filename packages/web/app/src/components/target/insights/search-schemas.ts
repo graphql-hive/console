@@ -13,6 +13,7 @@ export const InsightsFilterSearch = z.object({
   fields: z.array(z.string()).optional().catch(undefined),
   operationTypes: z
     .array(z.enum(['query', 'mutation']))
+    .transform(types => [...new Set(types)])
     .optional()
     .catch(undefined),
   from: z.string().optional().catch(undefined),

@@ -44,7 +44,10 @@ export type FilterDropdownProps = {
   excludeMode?: boolean;
   /** Called when the exclude mode changes */
   onExcludeModeChange?: (exclude: boolean) => void;
-  /** When true, picking an item replaces the selection instead of adding to it. */
+  /**
+   * When true, picking an item replaces the selection instead of adding to it, and the chip names
+   * the picked value in place of a count. Flat items only (no sub-values).
+   */
   singleSelect?: boolean;
   /** Show the search box regardless of how many items there are. */
   alwaysShowSearch?: boolean;

@@ -58,6 +58,7 @@ export default gql`
     """
     Filter based on operation type: only operations of any of the given types. Combined with the
     other filters with AND. Subscriptions are not part of these statistics and are rejected.
+    An operation whose document is no longer in the operation registry matches no type.
     """
     operationTypes: [GraphQLOperationType!]
   }
