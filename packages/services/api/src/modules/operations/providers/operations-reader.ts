@@ -1113,7 +1113,6 @@ export class OperationsReader {
                       clientVersionFilters,
                       excludeOperations,
                       excludeClientVersionFilters,
-                      operationTypes,
                       coordinateScope: {
                         table: sql.raw('coordinates_' + query.queryType),
                         scopes: withCoordinate(coordinateScopes, schemaCoordinate),

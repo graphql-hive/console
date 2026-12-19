@@ -665,9 +665,8 @@ function SavedFilterRowFilters({
             items={OPERATION_TYPE_ITEMS}
             selectedItems={operationTypeSelections}
             onChange={next => {
-              // Clicking the picked row again clears it; an empty pick-one chip has nothing to show.
-              setOperationTypeSelections(next);
-              setShowOperationTypeFilter(next.length > 0);
+              // Clicking the picked row again is a no-op: only the chip's remove button drops it.
+              if (next.length > 0) setOperationTypeSelections(next);
             }}
             onRemove={() => {
               setShowOperationTypeFilter(false);

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { countNoun, FilterDropdown } from './filter-dropdown';
 
 describe('countNoun', () => {
@@ -63,5 +63,17 @@ describe('FilterDropdown pick-one', () => {
 
     chip(['query', 'mutation']);
     expect(screen.getByRole('button', { name: '2 operation types' })).toBeTruthy();
+  });
+
+  it('marks the picked row as a checked menuitemcheckbox', async () => {
+    // jsdom has no layout, and the virtualized list renders no rows into a zero-size scroller.
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(256);
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(256);
+    chip(['mutation']);
+    fireEvent.click(screen.getByRole('button', { name: 'Mutation' }));
+    expect(
+      await screen.findByRole('menuitemcheckbox', { name: 'Mutation', checked: true }),
+    ).toBeTruthy();
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Query', checked: false })).toBeTruthy();
   });
 });
