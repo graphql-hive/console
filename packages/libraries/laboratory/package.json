@@ -80,7 +80,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@types/ws": "8.18.2",
-    "@typescript/native-preview-7.1": "npm:typescript@7.1.0-beta",
+    "@typescript/native": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
