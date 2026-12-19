@@ -65,7 +65,8 @@ type Event = NonNullable<AuditLogQuery['organizationBySlug']>['auditLog']['edges
 const dash = said.none;
 
 /** "ROLE_UPDATED" as "Role updated". */
-const eventName = (type: string) => {
+/** An event type as the log names it: ROLE_DELETED is "Role deleted". */
+export const eventName = (type: string) => {
   const words = type
     .toLowerCase()
     .split('_')

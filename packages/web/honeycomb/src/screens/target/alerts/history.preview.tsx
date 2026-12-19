@@ -43,7 +43,7 @@ import {
   toAlertHistoryCounts,
   toAlertInput,
 } from '../../../fixtures/queries/metric-alerts';
-import { useDateChip } from '../../date-chip';
+import { useDateFilter } from '../../date-chip';
 import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 import { AlertSheet } from './alert-sheet';
 import { alertStatus, newAlertAction } from './alerts';
@@ -151,7 +151,10 @@ function AlertHistory({ state }: Props): ReactElement {
   const [menuOpen, setMenuOpen] = useState(false);
   const [shown, setShown] = useState(step);
   const [retried, setRetried] = useState(false);
-  const dateChip = useDateChip(filters.range, range => set({ range }));
+  const date = useDateFilter(filters.range, range => {
+    set({ range });
+    setMenuOpen(false);
+  });
   const { organization, project, target, shell: place } = useScreenPlace('target');
   const period = periodOf(filters.range, nectar.now);
   const reference = {
@@ -306,6 +309,8 @@ function AlertHistory({ state }: Props): ReactElement {
                         <FilterMenu
                           label={filterRowLabels.row}
                           items={[
+                            date.entry,
+                            { type: 'divider' },
                             {
                               id: 'severity',
                               label: words.filters.severity,
@@ -321,7 +326,7 @@ function AlertHistory({ state }: Props): ReactElement {
                       ),
                     }}
                     filters={[
-                      dateChip,
+                      date.chip,
                       ...chip('severity', alertSeverities),
                       ...chip('type', alertTypes),
                     ]}

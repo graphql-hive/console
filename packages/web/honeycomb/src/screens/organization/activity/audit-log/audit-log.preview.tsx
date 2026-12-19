@@ -1,9 +1,13 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { Button, Popover, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
+import { auditTypes } from '@graphql-hive/nectar';
 import { AuditLogExport } from '../../../../components/blocks/audit-log-export/audit-log-export';
 import { AuditLogBlock } from '../../../../components/blocks/audit-log/audit-log-block';
 import { NoAccessBlock } from '../../../../components/blocks/no-access-block/no-access-block';
+import type { DateRangeText } from '../../../../components/filters/date-range-menu/date-range-menu';
+import { FilterMenu } from '../../../../components/filters/filter-menu/filter-menu';
+import { FilterPanel } from '../../../../components/filters/filter-panel/filter-panel';
 import { FilterRow } from '../../../../components/filters/filter-row/filter-row';
 import { ControlsRow } from '../../../../components/layouts/controls-row/controls-row';
 import { PageHead } from '../../../../components/layouts/page-head/page-head';
@@ -12,6 +16,7 @@ import { auditLogBlockLabels, auditLogPage } from '../../../../fixtures/audit-lo
 import { fromShortDateText, toShortDateText } from '../../../../fixtures/dates';
 import {
   auditExportLabels,
+  clearLabel,
   dateRangeCalendarLabels,
   filterRowLabels,
   toastLabels,
@@ -20,10 +25,12 @@ import { nectar, send, Session, sessionControls, useAnswer } from '../../../../f
 import {
   AuditLogAccessDocument,
   AuditLogDocument,
+  eventName,
   ExportAuditLogDocument,
   toAuditEvents,
 } from '../../../../fixtures/queries/audit-log';
-import { lastWeek } from '../../../../fixtures/queries/format';
+import { periodOf } from '../../../../fixtures/queries/insights';
+import { useDateFilter } from '../../../date-chip';
 import { FixtureShell, useScreenOrganization } from '../../../fixture-shell';
 import { auditLogPreviewStyles as styles } from './audit-log.preview.css';
 
@@ -49,6 +56,8 @@ const calendar = {
 };
 
 const day = 24 * 3_600_000;
+
+const eventOptions = auditTypes.map(type => ({ value: type, label: eventName(type) }));
 
 type ExportProps = {
   organization: string;
@@ -120,21 +129,53 @@ function AuditLog({ state }: { state: State }): ReactElement {
   })?.organizationBySlug;
   const noAccess = state === 'no access' || access?.viewerCanExportAuditLogs === false;
   const [exporting, setExporting] = useState(state === 'export open');
-  const [eventFilter, setEventFilter] = useState(state === 'nothing matches');
+  // Figma's nothing-matches frame filters on Role deleted.
+  const [eventTypes, setEventTypes] = useState<readonly string[]>(
+    state === 'nothing matches' ? ['ROLE_DELETED'] : [],
+  );
+  const [range, setRange] = useState<DateRangeText>({ from: 'now-7d', to: 'now' });
+  const [menuOpen, setMenuOpen] = useState(false);
   const [shown, setShown] = useState(10);
   const [retried, setRetried] = useState(false);
   const toasts = useToast();
-  const week = lastWeek(nectar.now);
+  const date = useDateFilter(
+    range,
+    next => {
+      setRange(next);
+      setShown(10);
+      setMenuOpen(false);
+    },
+    { days: 365, note: auditLogPage.retention, now: nectar.now },
+  );
+  const period = periodOf(range, nectar.now);
   const asked = useAnswer(AuditLogDocument, {
     organizationSlug: organization,
     first: shown,
     filter: {
-      startDate: week.from,
-      endDate: week.to,
-      // The one event filter Figma draws.
-      eventTypes: eventFilter ? ['ROLE_DELETED'] : undefined,
+      startDate: period.from,
+      endDate: period.to,
+      eventTypes: eventTypes.length > 0 ? [...eventTypes] : undefined,
     },
   });
+  const pickEvents = (next: readonly string[]) => {
+    setEventTypes(next);
+    setShown(10);
+  };
+  const eventPanel = (
+    <FilterPanel
+      kind="items"
+      label={auditLogPage.eventFilter.name}
+      options={eventOptions}
+      search={{
+        label: auditLogPage.eventFilter.search,
+        placeholder: auditLogPage.eventFilter.search,
+        clearLabel,
+      }}
+      empty={auditLogPage.eventFilter.empty}
+      value={eventTypes}
+      onValueChange={pickEvents}
+    />
+  );
   const events = toAuditEvents(asked, nectar.now);
   const more = asked?.organizationBySlug?.auditLog.pageInfo.hasNextPage === true;
   const [openId, setOpenId] = useState(state === 'event open' ? events[0]?.id : undefined);
@@ -166,22 +207,38 @@ function AuditLog({ state }: { state: State }): ReactElement {
                 leading={
                   <FilterRow
                     labels={filterRowLabels}
+                    menu={{
+                      kind: 'menu',
+                      open: menuOpen,
+                      onOpenChange: setMenuOpen,
+                      content: (
+                        <FilterMenu
+                          label={filterRowLabels.row}
+                          items={[
+                            date.entry,
+                            { type: 'divider' },
+                            {
+                              id: 'event',
+                              label: auditLogPage.eventFilter.name,
+                              panel: eventPanel,
+                            },
+                          ]}
+                        />
+                      ),
+                    }}
                     filters={[
-                      {
-                        id: 'range',
-                        name: auditLogPage.range.name,
-                        icon: 'calendar-blank',
-                        value: auditLogPage.range.value,
-                        // The date range menu comes with the page's filters in the app.
-                        panel: { kind: 'menu', content: null, open: false },
-                      },
-                      ...(eventFilter
+                      date.chip,
+                      ...(eventTypes.length > 0
                         ? [
                             {
                               id: 'event',
                               name: auditLogPage.eventFilter.name,
-                              value: auditLogPage.eventFilter.value,
-                              onRemove: () => setEventFilter(false),
+                              value:
+                                eventTypes.length === 1
+                                  ? eventName(eventTypes[0] ?? '')
+                                  : auditLogPage.eventFilter.many(eventTypes.length),
+                              onRemove: () => pickEvents([]),
+                              panel: { content: eventPanel },
                             },
                           ]
                         : []),
@@ -248,8 +305,9 @@ function AuditLog({ state }: { state: State }): ReactElement {
 
 /**
  * Figma's Screen / Audit log, on Page / Wide, with the last seven days of what nectar recorded,
- * including what was changed on other screens. A row opens its event's details under it, and
- * Export opens the export panel under the button.
+ * including what was changed on other screens. The date chip changes the range, back a year, and
+ * Filter › Event narrows it to the picked event types; both are sent to nectar. A row opens its
+ * event's details under it, and Export opens the export panel under the button.
  */
 export const AuditLogScreen = createPreview({
   layout: 'fullscreen',

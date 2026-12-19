@@ -33,7 +33,7 @@ import {
   toInsightsFilters,
   UpdateSavedFilterDocument,
 } from '../../../fixtures/queries/insights-saved-filters';
-import { useDateChip } from '../../date-chip';
+import { useDateFilter } from '../../date-chip';
 
 export type InsightsFilters = {
   operations: string[];
@@ -196,7 +196,17 @@ function Bar({
     />
   );
 
+  const date = useDateFilter(
+    filters.range,
+    range => {
+      set({ range });
+      setMenuOpen(false);
+    },
+    toRetention(offered, nectar.now),
+  );
   const menu: FilterMenuEntry[] = [
+    date.entry,
+    { type: 'divider' },
     ...(operationFilter
       ? [{ id: 'operation', label: 'Operation', icon: 'code' as const, panel: operationPanel }]
       : []),
@@ -239,13 +249,8 @@ function Bar({
     },
   ];
 
-  const dateChip = useDateChip(
-    filters.range,
-    range => set({ range }),
-    toRetention(offered, nectar.now),
-  );
   const chips: FilterChipProps[] = [
-    dateChip,
+    date.chip,
     ...(operationFilter && filters.operations.length > 0
       ? [
           {

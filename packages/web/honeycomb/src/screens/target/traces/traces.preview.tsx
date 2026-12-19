@@ -46,7 +46,7 @@ import {
   type TracesListFilter,
   type TracesTextFilter,
 } from '../../../fixtures/traces';
-import { useDateChip } from '../../date-chip';
+import { useDateFilter } from '../../date-chip';
 import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Traces/Traces';
@@ -152,7 +152,10 @@ function Traces({ state }: Props): ReactElement {
     setFilters({ ...filters, ...next });
     setShown(step);
   };
-  const dateChip = useDateChip(filters.range, range => set({ range }));
+  const date = useDateFilter(filters.range, range => {
+    set({ range });
+    setMenuOpen(false);
+  });
   const { organization, project, target, shell: place } = useScreenPlace('target');
   const shell = { ...frame, ...place };
   const reference = {
@@ -378,6 +381,8 @@ function Traces({ state }: Props): ReactElement {
                       <FilterMenu
                         label={filterRowLabels.row}
                         items={[
+                          date.entry,
+                          { type: 'divider' },
                           item('operation', listPanel('operation')),
                           item('client', listPanel('client')),
                           item('subgraph', listPanel('subgraph')),
@@ -396,7 +401,7 @@ function Traces({ state }: Props): ReactElement {
                     ),
                   }}
                   filters={[
-                    dateChip,
+                    date.chip,
                     ...tracesListFilters.slice(0, 4).flatMap(listChip),
                     ...durationChip,
                     ...tracesListFilters.slice(4, 6).flatMap(listChip),

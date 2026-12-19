@@ -21,8 +21,14 @@ export const auditLogPage = {
   lede: (organization: string) => `Every recorded change to ${organization}, kept for one year.`,
   export: 'Export',
   count: (shown: number) => `Showing the latest ${shown}`,
-  range: { name: 'Date range', value: 'Last 7 days' },
-  eventFilter: { name: 'Event', value: 'Role deleted' },
+  // Figma names the Event filter but draws no menu for it: a stand-in, as on the other filter rows.
+  eventFilter: {
+    name: 'Event',
+    search: 'Filter events',
+    empty: 'No event matches.',
+    many: (count: number) => `${count} events`,
+  },
+  retention: 'The audit log keeps the last year.',
   exported: 'Export started. We’ll email you the link.',
   // Figma hides the page from people who can't export and draws no such state: a stand-in.
   noAccess: {

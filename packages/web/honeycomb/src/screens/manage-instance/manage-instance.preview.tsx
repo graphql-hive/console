@@ -95,6 +95,7 @@ function ManageInstance({ state }: { state: State }): ReactElement {
   const [range, setRange] = useState(week);
   const [rangeQuery, setRangeQuery] = useState('');
   const [dateOpen, setDateOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [sort, setSort] = useState(startingSort);
   const [shown, setShown] = useState(PAGE);
   const [answering, setAnswering] = useState(false);
@@ -118,6 +119,34 @@ function ManageInstance({ state }: { state: State }): ReactElement {
   const failed = state === 'couldn’t load' && !retried;
   const days = rangeDays(range);
   const period = rangeLabel(range).toLowerCase();
+  const periodMenu = (
+    <DateRangeMenu
+      labels={dateRangeMenuLabels}
+      value={range}
+      onValueChange={next => {
+        setRange(next);
+        setDateOpen(false);
+        ask();
+      }}
+      options={rangesFor(rangeQuery)}
+      search={{
+        label: text.rangesSearch,
+        placeholder: text.rangesSearch,
+        clearLabel,
+        value: rangeQuery,
+        onValueChange: setRangeQuery,
+      }}
+      empty={text.rangesEmpty}
+      validate={rangeErrors}
+      calendar={{
+        labels: dateRangeCalendarLabels,
+        min: oldestDay,
+        max: today,
+        toDay,
+        toText: toDateText,
+      }}
+    />
+  );
   const all = state === 'nothing matches' ? instanceOrganizationsApart : instanceOrganizations;
   const matching = all
     .map(organization => overDays(organization, days))
@@ -143,21 +172,32 @@ function ManageInstance({ state }: { state: State }): ReactElement {
               count={on.length > 0 ? on.length : undefined}
               menu={{
                 kind: 'menu',
+                open: menuOpen,
+                onOpenChange: setMenuOpen,
                 content: (
                   <FilterMenu
                     label={filterRowLabels.row}
-                    items={instanceFilters.map(filter => ({
-                      type: 'toggle' as const,
-                      id: filter.id,
-                      label: filter.label,
-                      checked: on.includes(filter.id),
-                      onCheckedChange: (checked: boolean) => {
-                        setOn(
-                          checked ? [...on, filter.id] : on.filter(count => count !== filter.id),
-                        );
-                        ask();
+                    items={[
+                      {
+                        id: 'period',
+                        label: text.period,
+                        icon: 'calendar-blank',
+                        panel: periodMenu,
                       },
-                    }))}
+                      { type: 'divider' },
+                      ...instanceFilters.map(filter => ({
+                        type: 'toggle' as const,
+                        id: filter.id,
+                        label: filter.label,
+                        checked: on.includes(filter.id),
+                        onCheckedChange: (checked: boolean) => {
+                          setOn(
+                            checked ? [...on, filter.id] : on.filter(count => count !== filter.id),
+                          );
+                          ask();
+                        },
+                      })),
+                    ]}
                   />
                 ),
               }}
@@ -170,34 +210,7 @@ function ManageInstance({ state }: { state: State }): ReactElement {
                   panel: {
                     open: dateOpen,
                     onOpenChange: setDateOpen,
-                    content: (
-                      <DateRangeMenu
-                        labels={dateRangeMenuLabels}
-                        value={range}
-                        onValueChange={next => {
-                          setRange(next);
-                          setDateOpen(false);
-                          ask();
-                        }}
-                        options={rangesFor(rangeQuery)}
-                        search={{
-                          label: text.rangesSearch,
-                          placeholder: text.rangesSearch,
-                          clearLabel,
-                          value: rangeQuery,
-                          onValueChange: setRangeQuery,
-                        }}
-                        empty={text.rangesEmpty}
-                        validate={rangeErrors}
-                        calendar={{
-                          labels: dateRangeCalendarLabels,
-                          min: oldestDay,
-                          max: today,
-                          toDay,
-                          toText: toDateText,
-                        }}
-                      />
-                    ),
+                    content: periodMenu,
                   },
                 },
               ]}

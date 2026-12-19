@@ -3,6 +3,7 @@ import {
   DateRangeMenu,
   type DateRangeText,
 } from '../components/filters/date-range-menu/date-range-menu';
+import type { FilterMenuFilterEntry } from '../components/filters/filter-menu/filter-menu';
 import type { FilterChipProps } from '../components/filters/filter-row/filter-row';
 import {
   oldestDay,
@@ -16,6 +17,7 @@ import {
 import { clearLabel, dateRangeCalendarLabels, dateRangeMenuLabels } from '../fixtures/labels';
 
 const filterRanges = 'Filter ranges';
+const dateRange = 'Date range';
 const dayLength = 24 * 60 * 60 * 1000;
 
 /** How far back a plan keeps data, when it isn't the 90 days the fixtures draw. */
@@ -61,31 +63,40 @@ export function FixtureDateMenu({
   );
 }
 
-/** The date chip of a page's FilterRow on fixtures: the range in use, and the menu that changes it. */
-export function useDateChip(
+/**
+ * A page's date range on fixtures: the chip in its FilterRow, and the same range as the first entry
+ * of its Filter menu. The chip is there from the start because every page needs a range; the menu
+ * still lists it with the other filters.
+ */
+export function useDateFilter(
   range: DateRangeText,
   onRangeChange: (range: DateRangeText) => void,
   retention?: DateRetention,
-): FilterChipProps {
+): { chip: FilterChipProps; entry: FilterMenuFilterEntry } {
   const [open, setOpen] = useState(false);
+  const menu = (
+    <FixtureDateMenu
+      value={range}
+      retention={retention}
+      onValueChange={next => {
+        onRangeChange(next);
+        setOpen(false);
+      }}
+    />
+  );
   return {
-    id: 'date',
-    name: 'Date range',
-    icon: 'calendar-blank',
-    value: rangeLabel(range),
-    panel: {
-      open,
-      onOpenChange: setOpen,
-      content: (
-        <FixtureDateMenu
-          value={range}
-          retention={retention}
-          onValueChange={next => {
-            onRangeChange(next);
-            setOpen(false);
-          }}
-        />
-      ),
+    chip: {
+      id: 'date',
+      name: dateRange,
+      icon: 'calendar-blank',
+      value: rangeLabel(range),
+      panel: { open, onOpenChange: setOpen, content: menu },
+    },
+    entry: {
+      id: 'date',
+      label: dateRange,
+      icon: 'calendar-blank',
+      panel: menu,
     },
   };
 }
