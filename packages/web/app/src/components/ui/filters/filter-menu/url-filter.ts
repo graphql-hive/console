@@ -29,6 +29,7 @@ export function urlFilterDimension<TSearch extends Record<string, unknown>>(conf
   /** Optional sub-values label (e.g. "versions"). */
   valuesLabel?: string;
   labelPlural?: string;
+  singleSelect?: boolean;
   alwaysShowSearch?: boolean;
   unavailableNote?: string;
 }): ItemsFilterDimension {
@@ -44,6 +45,7 @@ export function urlFilterDimension<TSearch extends Record<string, unknown>>(conf
     decode,
     valuesLabel,
     labelPlural,
+    singleSelect,
     alwaysShowSearch,
     unavailableNote,
   } = config;
@@ -91,6 +93,7 @@ export function urlFilterDimension<TSearch extends Record<string, unknown>>(conf
     onRemove,
     valuesLabel,
     labelPlural,
+    singleSelect,
     alwaysShowSearch,
     unavailableNote,
     excludeMode,

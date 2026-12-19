@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { countNoun, FilterDropdown } from './filter-dropdown';
 
 describe('countNoun', () => {
@@ -32,5 +32,36 @@ describe('FilterDropdown count', () => {
   it('uses the given plural', () => {
     chip(['200', '400'], 'HTTP statuses');
     expect(screen.getByRole('button', { name: '2 HTTP statuses' })).toBeTruthy();
+  });
+});
+
+describe('FilterDropdown pick-one', () => {
+  const items = [
+    { id: 'query', name: 'Query', values: [] },
+    { id: 'mutation', name: 'Mutation', values: [] },
+  ];
+
+  function chip(selected: string[]) {
+    return render(
+      <FilterDropdown
+        label="Operation Type"
+        items={items}
+        selectedItems={items
+          .filter(item => selected.includes(item.id))
+          .map(item => ({ ...item, values: null }))}
+        onChange={vi.fn()}
+        onRemove={vi.fn()}
+        singleSelect
+      />,
+    );
+  }
+
+  it('names the picked value on the chip, and counts when there is not exactly one', () => {
+    chip(['mutation']);
+    expect(screen.getByRole('button', { name: 'Mutation' })).toBeTruthy();
+    cleanup();
+
+    chip(['query', 'mutation']);
+    expect(screen.getByRole('button', { name: '2 operation types' })).toBeTruthy();
   });
 });
