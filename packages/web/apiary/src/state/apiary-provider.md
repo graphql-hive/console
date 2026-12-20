@@ -58,8 +58,13 @@ beside it offers one change, and a change the host leaves out is not offered:
 | `onCreate`          | New collection in the save form; answers with the new id |
 | `onRenameOperation` | Renaming a saved document's tab renames the operation    |
 | `onDeleteOperation` | Delete in a saved document's More, after a confirm       |
-| `onRename`          | Renaming a collection (no control yet)                   |
-| `onDelete`          | Deleting a collection (no control yet)                   |
+| `onRename`          | Rename in a collection heading's menu, edited in place   |
+| `onDelete`          | Delete in a collection heading's menu, after a confirm   |
+
+Either of the last two puts a ⋯ button at the end of each collection's heading in the Operations
+list, in place of the word "collection" while the heading is hovered or focused. Neither shows when
+`permissions.collectionsReadOnly` is set. The delete confirm counts the operations in the
+collection, because they go with it.
 
 Apiary keeps no copy of the list: after a change, pass the new `list`. A callback may return a
 promise; Apiary waits for it, and a rejection is a toast that changes nothing. A document saved to

@@ -39,8 +39,12 @@ export type ApiaryCollections = {
   }) => HostAnswer<{ operationId?: string }>;
   /** Adds New collection where a document is saved. Answers with the new collection's id. */
   onCreate?: (name: string) => { id: string } | Promise<{ id: string }>;
+  /** Adds Rename to the menu at the end of a collection's heading. */
   onRename?: (collectionId: string, name: string) => HostAnswer;
-  /** Documents saved in the collection stay open, saved nowhere. */
+  /**
+   * Adds Delete to that menu, after a confirm that counts the operations going with it. Documents
+   * saved in the collection stay open, saved nowhere.
+   */
   onDelete?: (collectionId: string) => HostAnswer;
   /** Called when the tab of a document saved in a collection is renamed. */
   onRenameOperation?: (operation: SavedOperationRef, name: string) => HostAnswer;
