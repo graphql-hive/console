@@ -396,5 +396,7 @@ export default defineConfig({
   },
   viteConfig: {
     plugins: [vanillaExtractPlugin()],
+    // dist sits outside the Vite root (foundry's own app), so it is not emptied by default.
+    build: { emptyOutDir: true },
   },
 });

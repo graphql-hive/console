@@ -1,10 +1,10 @@
 import { style } from '@vanilla-extract/css';
-import { layersStyles } from '../../../styles/layers.css';
+import { layers } from '../../../styles/layers';
 
 export const iconStyles = {
   icon: style({
     '@layer': {
-      [layersStyles.components]: {
+      [layers().components]: {
         display: 'inline-block',
         flex: 'none',
         fill: 'currentColor',
