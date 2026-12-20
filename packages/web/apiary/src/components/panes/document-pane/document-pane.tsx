@@ -64,28 +64,6 @@ const SKELETON_BARS: readonly SkeletonBar[] = [
   { width: '14rem', indent: '2.25rem' },
 ];
 
-const PREVIEW_ROWS = 6;
-
-const PreviewRow = ({ name, value }: { name: string; value?: string }) => (
-  <span className={documentPaneStyles.previewRow}>
-    <span>{name}</span>
-    {value === undefined ? null : <span className={documentPaneStyles.previewValue}>{value}</span>}
-  </span>
-);
-
-// What a closed chip holds, as rows for its tooltip. Nothing when it holds nothing.
-const preview = (rows: string[][], labels: DocumentPaneLabels) =>
-  rows.length === 0 ? undefined : (
-    <span className={documentPaneStyles.preview}>
-      {rows.slice(0, PREVIEW_ROWS).map(([name, value]) => (
-        <PreviewRow key={name} name={name ?? ''} value={value} />
-      ))}
-      {rows.length > PREVIEW_ROWS ? (
-        <span>{labels.previewMore(rows.length - PREVIEW_ROWS)}</span>
-      ) : null}
-    </span>
-  );
-
 export type DocumentPaneProps = {
   /**
    * The Compose view: every picked field gets a ticked box, and the fields a selection leaves out
@@ -265,9 +243,9 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
   }, []);
 
   const variableCount = parsed.ok ? Object.keys(parsed.value ?? {}).length : 0;
-  const extensionEntries = Object.entries(
-    parsedExtensions.ok ? (parsedExtensions.value ?? {}) : {},
-  );
+  const extensionCount = parsedExtensions.ok
+    ? Object.keys(parsedExtensions.value ?? {}).length
+    : 0;
   const running = status === 'fetching' || status === 'streaming';
 
   const local = endpoint === LOCAL_ENDPOINT;
@@ -328,13 +306,6 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
               name: labels.variables,
               icon: 'brackets-curly',
               value: variableCount,
-              preview: preview(
-                Object.entries(parsed.ok ? (parsed.value ?? {}) : {}).map(([name, value]) => [
-                  '$' + name,
-                  JSON.stringify(value),
-                ]),
-                labels,
-              ),
               panel: {
                 kind: 'menu',
                 open: variablesOpen,
@@ -359,11 +330,6 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
               name: labels.headers,
               icon: 'list-dashes',
               value: Object.keys(headers).length,
-              // Names only: a header's value is often a secret.
-              preview: preview(
-                Object.keys(headers).map(name => [name]),
-                labels,
-              ),
               panel: {
                 kind: 'menu',
                 content: (
@@ -381,11 +347,7 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
             chip={{
               name: labels.extensions,
               icon: 'puzzle-piece',
-              value: extensionEntries.length,
-              preview: preview(
-                extensionEntries.map(([name, value]) => [name, JSON.stringify(value)]),
-                labels,
-              ),
+              value: extensionCount,
               panel: {
                 kind: 'menu',
                 content: (

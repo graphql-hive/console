@@ -1,4 +1,3 @@
-import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { style, typography, vars } from '../../../theme';
 
 export const documentPaneStyles = {
@@ -41,24 +40,6 @@ export const documentPaneStyles = {
   ),
 
   editor: style({ flex: 1, minHeight: 0 }, 'document-pane-editor'),
-
-  preview: style(
-    { ...typography.codeSmall, display: 'flex', flexDirection: 'column', gap: vars.space[0.5] },
-    'document-pane-preview',
-  ),
-
-  previewRow: style(
-    { display: 'flex', justifyContent: 'space-between', gap: vars.space[4] },
-    'document-pane-preview-row',
-  ),
-
-  previewValue: style(
-    {
-      maxWidth: '14rem',
-      ...truncate,
-    },
-    'document-pane-preview-value',
-  ),
 
   saveForm: style(
     {

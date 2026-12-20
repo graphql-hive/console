@@ -3,8 +3,6 @@ export type DocumentPaneLabels = {
   hintClose: string;
   /** Key hint for running from inside the Variables, Headers and Extensions popovers. */
   hintRun: string;
-  /** The last line of a chip's preview, given how many rows are left out. */
-  previewMore: (count: number) => string;
   variables: string;
   headers: string;
   extensions: string;
@@ -53,7 +51,6 @@ export type DocumentPaneLabels = {
 export const defaultDocumentPaneLabels: DocumentPaneLabels = {
   hintClose: 'close',
   hintRun: 'run, stays open',
-  previewMore: count => `and ${count} more`,
   variables: 'Variables',
   headers: 'Headers',
   extensions: 'Extensions',
