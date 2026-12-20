@@ -1,12 +1,13 @@
 export type DocumentPaneLabels = {
-  /** Key hint in the footer of the Variables and Headers popovers. */
+  /** Key hint in the footer of the Variables, Headers and Extensions popovers. */
   hintClose: string;
-  /** Key hint for running from inside the Variables and Headers popovers. */
+  /** Key hint for running from inside the Variables, Headers and Extensions popovers. */
   hintRun: string;
   /** The last line of a chip's preview, given how many rows are left out. */
   previewMore: (count: number) => string;
   variables: string;
   headers: string;
+  extensions: string;
   /** Beside the switch that lists the fields a selection leaves out, in Compose. */
   unusedFields: string;
   more: string;
@@ -55,6 +56,7 @@ export const defaultDocumentPaneLabels: DocumentPaneLabels = {
   previewMore: count => `and ${count} more`,
   variables: 'Variables',
   headers: 'Headers',
+  extensions: 'Extensions',
   unusedFields: 'Unused',
   more: 'More',
   save: 'Save',

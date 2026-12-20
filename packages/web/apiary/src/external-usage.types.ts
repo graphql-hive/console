@@ -19,7 +19,7 @@ import type {
 const pair: HeaderPair = { name: 'authorization', value: 'Bearer {{token}}', enabled: true };
 const headers: SavedHeaders = { custom: [pair], providedOff: ['x-debug'] };
 const documents: SavedDocuments = {
-  documents: [{ id: 'a', query: '{ a }', variables: '' }],
+  documents: [{ id: 'a', query: '{ a }', variables: '', headers: [pair], extensions: '' }],
   activeDocumentId: 'a',
 };
 const runs: RecentRun[] = [{ at: 0, query: '{ a }', variables: '', failed: false }];
@@ -57,7 +57,8 @@ const data: ApiaryData = {
     onCreate: name => ({ id: name }),
     onRename: () => undefined,
     onDelete: async () => undefined,
-    onRenameOperation: ({ collectionId, operationId }, name) => void [collectionId, operationId, name],
+    onRenameOperation: ({ collectionId, operationId }, name) =>
+      void [collectionId, operationId, name],
     onDeleteOperation: () => undefined,
   },
   permissions: { readOnly: true },

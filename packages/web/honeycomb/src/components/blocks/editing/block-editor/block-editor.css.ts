@@ -2,6 +2,7 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { popupOpen } from '@graphql-hive/honeycomb-primitives/styles/popup-open';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
 
@@ -68,7 +69,7 @@ export const blockEditorStyles = {
       cursor: 'pointer',
       selectors: {
         ...focusRing.selectors,
-        '&:hover, &[data-popup-open]': { background: vars.bg.hover },
+        [`&:hover, &${popupOpen}`]: { background: vars.bg.hover },
       },
     }),
   ]),

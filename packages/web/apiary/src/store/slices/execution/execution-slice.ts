@@ -5,7 +5,7 @@ import {
   withEnvironmentDeep,
 } from '../../execution/environment';
 import { operationKind } from '../../execution/operation-kind';
-import { parseVariables } from '../../execution/parse-variables';
+import { parseExtensions, parseVariables } from '../../execution/parse-variables';
 import type { PreflightLog } from '../../execution/preflight';
 import { runRequest } from '../../execution/run-request';
 import { sentHeaders } from '../../execution/sent-headers';
@@ -180,8 +180,8 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
 
       let started = performance.now();
 
-      const { query, variables, operationName, getTransport, endpoint } = get();
-      const headers = sentHeaders(get());
+      const { query, variables, extensions, operationName, getTransport, endpoint } = get();
+      const headers = sentHeaders(get(), get().headers);
       const subscribing = operationKind(query, operationName) === 'subscription';
       const scripted = get().preflightEnabled && get().preflightScript.trim() !== '';
 
@@ -204,10 +204,11 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
       }));
 
       const parsed = parseVariables(variables);
-      if (!parsed.ok) {
+      const parsedExtensions = parseExtensions(extensions);
+      if (!parsed.ok || !parsedExtensions.ok) {
         set({
           status: 'error',
-          error: parsed.message,
+          error: !parsed.ok ? parsed.message : !parsedExtensions.ok ? parsedExtensions.message : '',
           errorKind: 'not-sent',
           subscription: undefined,
         });
@@ -239,7 +240,12 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
           endpoint: withEnvironment(endpoint, values),
           headers: { ...withEnvironmentDeep(headers, values), ...scriptHeaders },
         }),
-        { query, variables: withEnvironmentDeep(parsed.value, values), operationName },
+        {
+          query,
+          variables: withEnvironmentDeep(parsed.value, values),
+          operationName,
+          extensions: withEnvironmentDeep(parsedExtensions.value, values),
+        },
         signal,
         {
           onResult: result => {

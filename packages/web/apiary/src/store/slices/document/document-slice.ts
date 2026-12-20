@@ -2,7 +2,7 @@ import { parseVariables } from '../../execution/parse-variables';
 import { getAt, setAt, variablesText } from '../../execution/variable-values';
 import type { AppSliceCreator } from '../../store/types';
 import { computeToggle } from './toggle-field';
-import type { DocumentSlice, OpenDocument, SavedCopy } from './types';
+import type { DocumentContent, DocumentSlice, OpenDocument, SavedCopy } from './types';
 
 const FIRST_ID = 'document-1';
 
@@ -10,6 +10,8 @@ const blank = (id: string): OpenDocument => ({
   id,
   query: '',
   variables: '',
+  headers: [],
+  extensions: '',
   cursor: 0,
   response: '',
 });
@@ -18,6 +20,8 @@ const blank = (id: string): OpenDocument => ({
 const fields = (document: Omit<OpenDocument, 'id'>): Omit<OpenDocument, 'id'> => ({
   query: document.query,
   variables: document.variables,
+  headers: document.headers,
+  extensions: document.extensions,
   operationName: document.operationName,
   cursor: document.cursor,
   response: document.response,
@@ -68,13 +72,20 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
       const document = blank(nextId());
       show([...saved(), document], document);
     },
-    openOperation: ({ query, variables = '', title, saved: where }) => {
+    openOperation: ({
+      query,
+      variables = '',
+      headers = [],
+      extensions = '',
+      title,
+      saved: where,
+    }) => {
+      const content = { query, variables, headers, extensions };
       const document: OpenDocument = {
         ...blank(nextId()),
-        query,
-        variables,
+        ...content,
         title,
-        savedCopy: where && { ...where, query, variables },
+        savedCopy: where && { ...where, ...content },
       };
       show([...saved(), document], document);
     },
@@ -106,17 +117,20 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
       }),
     markSaved: (id, where) => {
       const state = get();
+      const content = ({ query, variables, headers, extensions }: DocumentContent) => ({
+        query,
+        variables,
+        headers,
+        extensions,
+      });
       if (id === state.activeDocumentId) {
-        set({ savedCopy: { query: state.query, variables: state.variables, ...where } });
+        set({ savedCopy: { ...content(state), ...where } });
         return;
       }
       set({
         documents: state.documents.map(document =>
           document.id === id
-            ? {
-                ...document,
-                savedCopy: { query: document.query, variables: document.variables, ...where },
-              }
+            ? { ...document, savedCopy: { ...content(document), ...where } }
             : document,
         ),
       });
@@ -149,11 +163,15 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
     savedCopy: undefined,
     query: '',
     variables: '',
+    headers: [],
+    extensions: '',
     operationName: undefined,
     cursor: 0,
     pendingSelection: undefined,
     setQuery: query => set({ query }),
     setVariables: variables => set({ variables }),
+    setHeaders: headers => set({ headers }),
+    setExtensions: extensions => set({ extensions }),
     setVariableAt: (path, value) => {
       const parsed = parseVariables(get().variables);
       if (!parsed.ok) return;

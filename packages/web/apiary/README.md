@@ -93,11 +93,12 @@ break the start.
 
 - **`connection.headers`** are the headers the host provides. A person can turn one off for a test
   and cannot edit or remove it.
-- **Custom headers** are the person's own, and are saved through `onChange.headers` together with
-  which provided ones are off.
+- **Headers for all documents** are the person's own, and are saved through `onChange.headers`
+  together with which provided ones are off.
+- **A document's own headers** are part of the document, and are saved with it.
 
-A header that is off is not sent. A custom header that is on replaces a provided one with the same
-name.
+A header that is off is not sent. A document's header replaces one for all documents with the same
+name, and either replaces a provided one.
 
 ## Copy
 

@@ -3,7 +3,7 @@ import { ActionLink, MenuSectionHead, SearchField } from '@graphql-hive/honeycom
 import { useLabels } from '../../../labels/use-labels';
 import { useAppPick, useAppValue } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
-import type { RecentRun } from '../../../store';
+import type { HeaderPair, RecentRun } from '../../../store';
 import { PickerRow } from '../picker-row/picker-row';
 import { documentOperations, firstOperationName } from './document-operations';
 import type { OperationsListLabels } from './operations-list.labels';
@@ -15,6 +15,10 @@ export type SavedOperation = {
   name: string;
   query: string;
   variables?: string;
+  /** Headers saved with the operation, sent over the ones for every document. */
+  headers?: HeaderPair[];
+  /** JSON5, sent as the request's `extensions`. */
+  extensions?: string;
 };
 
 export type OperationCollection = {
@@ -169,6 +173,8 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
                     open({
                       query: operation.query,
                       variables: operation.variables,
+                      headers: operation.headers,
+                      extensions: operation.extensions,
                       title: operation.name,
                       saved: { collectionId: collection.id, operationId: operation.id },
                     })

@@ -21,13 +21,20 @@ import { operationOptions, type OperationKind } from '../../../shared/operation-
 import { useAppPick, useAppValue } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { useCollections } from '../../../state/use-collections';
-import { isUnsaved, LOCAL_ENDPOINT, parseVariables, sentHeaders } from '../../../store';
+import {
+  isUnsaved,
+  LOCAL_ENDPOINT,
+  parseExtensions,
+  parseVariables,
+  sentHeaders,
+} from '../../../store';
 import { curlOfRun } from '../../../store/execution/curl-command';
 import { missingVariable } from '../../../store/execution/missing-variable';
 import { composeExtension } from '../../bricks/editor/codemirror/compose';
 import type { ComposeTarget } from '../../bricks/editor/codemirror/compose-marks';
 import { Editor } from '../../bricks/editor/editor';
 import { useOperationExtensions } from '../../bricks/editor/hooks/use-operation-extensions';
+import { ExtensionsEditor } from '../../bricks/extensions-editor/extensions-editor';
 import { FieldSearch } from '../../bricks/field-search/field-search';
 import { HeadersEditor } from '../../bricks/headers-editor/headers-editor';
 import { firstOperationName } from '../../bricks/operations-list/document-operations';
@@ -92,10 +99,10 @@ export type DocumentPaneProps = {
 };
 
 /**
- * The operation document: a row of controls (Variables, Headers, More and Run) over the editor.
- * A new document is saved from More, under Save to collection; a saved one gets Save before Run.
- * Variables and headers open from their chips, which show how many are set. Save, the note under
- * the controls and what Compose says about each field come from the host's `data`.
+ * The operation document: a row of controls (Variables, Headers, Extensions, More and Run) over the
+ * editor. A new document is saved from More, under Save to collection; a saved one gets Save before
+ * Run. Variables, headers and extensions open from their chips, which show how many are set. Save,
+ * the note under the controls and what Compose says about each field come from the host's `data`.
  */
 export const DocumentPane = ({ compose = false, noSchema, labels: own }: DocumentPaneProps) => {
   const labels = useLabels('documentPane', own);
@@ -108,6 +115,8 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
     activeDocumentId: documentId,
     query,
     variables,
+    headers: documentHeaders,
+    extensions: documentExtensions,
     savedCopy,
     providedHeaders,
     providedHeadersOff,
@@ -130,6 +139,8 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
     'activeDocumentId',
     'query',
     'variables',
+    'headers',
+    'extensions',
     'savedCopy',
     'providedHeaders',
     'providedHeadersOff',
@@ -147,7 +158,10 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
     'cancel',
     'status',
   );
-  const headers = sentHeaders({ providedHeaders, providedHeadersOff, customHeaders });
+  const headers = sentHeaders(
+    { providedHeaders, providedHeadersOff, customHeaders },
+    documentHeaders,
+  );
   const documentTitle = useAppValue('documents').find(
     document => document.id === documentId,
   )?.title;
@@ -165,6 +179,7 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
     [query, operationName, schema],
   );
   const parsed = useMemo(() => parseVariables(variables), [variables]);
+  const parsedExtensions = useMemo(() => parseExtensions(documentExtensions), [documentExtensions]);
   const [variablesOpen, setVariablesOpen] = useState(false);
   const [focusVariable, setFocusVariable] = useState<{ name: string; nonce: number }>();
 
@@ -250,13 +265,22 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
   }, []);
 
   const variableCount = parsed.ok ? Object.keys(parsed.value ?? {}).length : 0;
+  const extensionEntries = Object.entries(
+    parsedExtensions.ok ? (parsedExtensions.value ?? {}) : {},
+  );
   const running = status === 'fetching' || status === 'streaming';
 
   const local = endpoint === LOCAL_ENDPOINT;
   const documentName = documentTitle ?? firstOperationName(query) ?? '';
   // In a narrow pane a saved document's Save moves into More, so Run keeps its room.
   const savedIn = savedCopy?.collectionId;
-  const changed = isUnsaved({ query, variables, savedCopy });
+  const changed = isUnsaved({
+    query,
+    variables,
+    headers: documentHeaders,
+    extensions: documentExtensions,
+    savedCopy,
+  });
   const saveInMore = save !== undefined && savedIn !== undefined && narrow;
   const [moreOpen, setMoreOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -282,7 +306,15 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
   const copy = useCopy();
   const copyCurl = () =>
     copy(
-      curlOfRun({ endpoint, headers, query, variables, operationName, environment }),
+      curlOfRun({
+        endpoint,
+        headers,
+        query,
+        variables,
+        extensions: documentExtensions,
+        operationName,
+        environment,
+      }),
       labels.copiedCurl,
     );
 
@@ -343,6 +375,28 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
             }}
           />
         </div>
+        <div className={documentPaneStyles.fixed}>
+          <FilterChip
+            surface="inset"
+            chip={{
+              name: labels.extensions,
+              icon: 'puzzle-piece',
+              value: extensionEntries.length,
+              preview: preview(
+                extensionEntries.map(([name, value]) => [name, JSON.stringify(value)]),
+                labels,
+              ),
+              panel: {
+                kind: 'menu',
+                content: (
+                  <Panel onRun={run} runKeys={runKeys} wide labels={labels}>
+                    <ExtensionsEditor />
+                  </Panel>
+                ),
+              },
+            }}
+          />
+        </div>
         {composing ? (
           <div className={documentPaneStyles.fixed}>
             <FieldSearch />
@@ -356,56 +410,56 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
         ) : null}
         <div className={documentPaneStyles.actions}>
           <span ref={moreAnchor} className={documentPaneStyles.fixed}>
-          <Menu
-            align="end"
-            open={moreOpen}
-            onOpenChange={setMoreOpen}
-            trigger={
-              <Button iconOnly variant="ghost" size="sm" icon="dots-three" label={labels.more} />
-            }
-            items={[
-              saveInMore && {
-                label: labels.save,
-                disabled: !changed,
-                onSelect: () => saveTo({ name: documentName, collectionId: savedIn }),
-              },
-              collections !== undefined &&
-                save !== undefined &&
-                savedIn === undefined && {
-                  type: 'panel',
-                  label: labels.saveToCollection,
-                  disabled: saving,
-                  content: (
-                    <SaveForm
-                      collections={collections}
-                      canCreate={create !== undefined}
-                      name={documentName}
-                      onSave={to => {
-                        setMoreOpen(false);
-                        saveTo(to);
-                      }}
-                      onCancel={() => setMoreOpen(false)}
-                      labels={labels}
-                    />
-                  ),
+            <Menu
+              align="end"
+              open={moreOpen}
+              onOpenChange={setMoreOpen}
+              trigger={
+                <Button iconOnly variant="ghost" size="sm" icon="dots-three" label={labels.more} />
+              }
+              items={[
+                saveInMore && {
+                  label: labels.save,
+                  disabled: !changed,
+                  onSelect: () => saveTo({ name: documentName, collectionId: savedIn }),
                 },
-              {
-                label: labels.copyCurl,
-                // The in-process endpoint is not an address curl could reach.
-                subtitle: local ? labels.copyCurlNeedsEndpoint : undefined,
-                disabled: local,
-                onSelect: copyCurl,
-              },
-              removeOperation !== undefined &&
-                savedOperation !== undefined && {
-                  label: labels.deleteOperation,
-                  onSelect: () => {
-                    setMoreOpen(false);
-                    setConfirmingDelete(true);
+                collections !== undefined &&
+                  save !== undefined &&
+                  savedIn === undefined && {
+                    type: 'panel',
+                    label: labels.saveToCollection,
+                    disabled: saving,
+                    content: (
+                      <SaveForm
+                        collections={collections}
+                        canCreate={create !== undefined}
+                        name={documentName}
+                        onSave={to => {
+                          setMoreOpen(false);
+                          saveTo(to);
+                        }}
+                        onCancel={() => setMoreOpen(false)}
+                        labels={labels}
+                      />
+                    ),
                   },
+                {
+                  label: labels.copyCurl,
+                  // The in-process endpoint is not an address curl could reach.
+                  subtitle: local ? labels.copyCurlNeedsEndpoint : undefined,
+                  disabled: local,
+                  onSelect: copyCurl,
                 },
-            ]}
-          />
+                removeOperation !== undefined &&
+                  savedOperation !== undefined && {
+                    label: labels.deleteOperation,
+                    onSelect: () => {
+                      setMoreOpen(false);
+                      setConfirmingDelete(true);
+                    },
+                  },
+              ]}
+            />
           </span>
           {removeOperation && savedOperation ? (
             <Popover

@@ -68,46 +68,60 @@ const parseRawHeaders = (
 
 type HeaderRowProps = {
   row: Row;
+  /** A header in a group above has this name, so that one is sent. */
+  replaced: boolean;
   labels: HeadersEditorLabels;
   onChange: (patch: Partial<Row>) => void;
   onRemove: () => void;
 };
 
 // One of the person's own headers. Its last button is Remove, which the editor moves focus by.
-const HeaderRow = ({ row, labels, onChange, onRemove }: HeaderRowProps) => (
-  <Row gap={1.5}>
-    <Toggle
-      aria-label={labels.send(row.name.trim())}
-      checked={row.enabled}
-      onCheckedChange={enabled => onChange({ enabled })}
-    />
-    <div className={row.enabled ? styles.field : `${styles.field} ${styles.off}`}>
-      <Input
-        size="sm"
-        code
-        name={`header-key-${row.id}`}
-        aria-label={labels.nameLabel}
-        autoComplete="off"
-        placeholder={labels.namePlaceholder}
-        value={row.name}
-        onChange={e => onChange({ name: e.target.value })}
+const HeaderRow = ({ row, replaced, labels, onChange, onRemove }: HeaderRowProps) => {
+  const field = [styles.field, row.enabled ? '' : styles.off, replaced ? styles.replacedField : '']
+    .filter(Boolean)
+    .join(' ');
+  return (
+    <Row gap={1.5} render={<div title={replaced ? labels.replaced : undefined} />}>
+      <Toggle
+        aria-label={labels.send(row.name.trim())}
+        checked={row.enabled}
+        onCheckedChange={enabled => onChange({ enabled })}
       />
-    </div>
-    <div className={row.enabled ? styles.field : `${styles.field} ${styles.off}`}>
-      <Input
-        size="sm"
-        code
-        name={`header-value-${row.id}`}
-        aria-label={labels.valueLabel}
-        autoComplete="off"
-        placeholder={labels.valuePlaceholder}
-        value={row.value}
-        onChange={e => onChange({ value: e.target.value })}
+      <div className={field}>
+        <Input
+          size="sm"
+          code
+          name={`header-key-${row.id}`}
+          aria-label={labels.nameLabel}
+          autoComplete="off"
+          placeholder={labels.namePlaceholder}
+          value={row.name}
+          onChange={e => onChange({ name: e.target.value })}
+        />
+      </div>
+      <div className={field}>
+        <Input
+          size="sm"
+          code
+          name={`header-value-${row.id}`}
+          aria-label={labels.valueLabel}
+          autoComplete="off"
+          placeholder={labels.valuePlaceholder}
+          value={row.value}
+          onChange={e => onChange({ value: e.target.value })}
+        />
+      </div>
+      <Button
+        iconOnly
+        variant="ghost"
+        size="xs"
+        icon="x"
+        label={labels.remove}
+        onClick={onRemove}
       />
-    </div>
-    <Button iconOnly variant="ghost" size="xs" icon="x" label={labels.remove} onClick={onRemove} />
-  </Row>
-);
+    </Row>
+  );
+};
 
 type ProvidedHeaderRowProps = {
   name: string;
@@ -141,36 +155,20 @@ const ProvidedHeaderRow = ({
   );
 };
 
-export type HeadersEditorProps = {
-  /** Strings for this placement, over the provider's. */
-  labels?: Partial<HeadersEditorLabels>;
+type HeaderGroupProps = {
+  title: string;
+  pairs: HeaderPair[];
+  onChange: (pairs: HeaderPair[]) => void;
+  /** Headers in the groups above, which take the place of one here with the same name. */
+  over: readonly HeaderPair[];
+  labels: HeadersEditorLabels;
 };
 
-/**
- * The headers every operation is sent with, in two groups. The person's own can be edited, removed
- * and turned off, as rows or as JSON; the JSON holds the ones that are on. The headers the host
- * provides can only be turned off, and one is struck through while one of the person's own has its
- * name.
- */
-export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
-  const labels = useLabels('headersEditor', own);
-  const {
-    customHeaders,
-    setCustomHeaders,
-    providedHeaders,
-    providedHeadersOff,
-    setProvidedHeaderEnabled,
-  } = useAppPick(
-    'customHeaders',
-    'setCustomHeaders',
-    'providedHeaders',
-    'providedHeadersOff',
-    'setProvidedHeaderEnabled',
-  );
-
+// One group of headers the person writes, as rows or as JSON. The JSON holds the pairs that are on.
+const HeaderGroup = ({ title, pairs, onChange, over, labels }: HeaderGroupProps) => {
   const [mode, setMode] = useState<Mode>('kv');
   const [rows, setRows] = useState<Row[]>(() =>
-    customHeaders.length ? customHeaders.map((pair, id) => ({ ...pair, id })) : [blank(0)],
+    pairs.length ? pairs.map((pair, id) => ({ ...pair, id })) : [blank(0)],
   );
   const [rawText, setRawText] = useState('');
   const [rawError, setRawError] = useState<string>();
@@ -181,7 +179,7 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
 
   const commitRows = (next: Row[]) => {
     setRows(next);
-    setCustomHeaders(rowsToPairs(next));
+    onChange(rowsToPairs(next));
   };
 
   const updateRow = (id: number, patch: Partial<Row>) =>
@@ -203,7 +201,7 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
   const onRawChange = (text: string) => {
     setRawText(text);
     try {
-      setCustomHeaders(withOff(parseRawHeaders(text, labels)));
+      onChange(withOff(parseRawHeaders(text, labels)));
       setRawError(undefined);
     } catch (error) {
       // Keep the last valid headers in the store; just flag the text.
@@ -220,9 +218,9 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
     }
     // Only switch to rows when the raw JSON is valid; otherwise stay put.
     try {
-      const pairs = withOff(parseRawHeaders(rawText, labels));
-      setCustomHeaders(pairs);
-      const fresh = pairs.map(pair => ({ ...pair, id: nextId.current++ }));
+      const next = withOff(parseRawHeaders(rawText, labels));
+      onChange(next);
+      const fresh = next.map(pair => ({ ...pair, id: nextId.current++ }));
       setRows(fresh.length ? fresh : [blank(nextId.current++)]);
       setRawError(undefined);
       setMode('kv');
@@ -230,8 +228,6 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
       setRawError(error instanceof Error ? error.message : labels.invalid);
     }
   };
-
-  const provided = Object.entries(providedHeaders);
 
   // A removed row takes its button with it. The focus goes to the row that moves up into its
   // place, or to Add after the last one.
@@ -243,12 +239,12 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
   };
 
   return (
-    <div className={styles.container}>
+    <div className={styles.group} role="group" aria-label={title}>
       <div className={styles.header}>
-        <div className={styles.title}>{labels.title}</div>
+        <div className={styles.title}>{title}</div>
         <SegmentedControl
           size="sm"
-          aria-label={labels.editAs}
+          aria-label={labels.editAs(title)}
           value={mode}
           onValueChange={next => {
             if (next !== mode) toggleMode();
@@ -266,6 +262,7 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
             <HeaderRow
               key={row.id}
               row={row}
+              replaced={row.enabled && isReplaced(row.name, over)}
               labels={labels}
               onChange={patch => updateRow(row.id, patch)}
               onRemove={() => removeAt(index, row.id)}
@@ -281,13 +278,71 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
         <Json5Field
           value={rawText}
           onChange={onRawChange}
-          label={labels.jsonLabel}
+          label={labels.jsonLabel(title)}
           error={rawError}
         />
       )}
+    </div>
+  );
+};
+
+export type HeadersEditorProps = {
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<HeadersEditorLabels>;
+};
+
+/**
+ * The headers an operation is sent with, in three groups: the document's own, the person's own for
+ * every document, and the ones the host provides. The first two can be edited, removed and turned
+ * off, as rows or as JSON; provided headers can only be turned off. A header is struck through while
+ * one in a group above has its name, since that one is sent in its place.
+ */
+export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
+  const labels = useLabels('headersEditor', own);
+  const {
+    activeDocumentId,
+    headers,
+    setHeaders,
+    customHeaders,
+    setCustomHeaders,
+    providedHeaders,
+    providedHeadersOff,
+    setProvidedHeaderEnabled,
+  } = useAppPick(
+    'activeDocumentId',
+    'headers',
+    'setHeaders',
+    'customHeaders',
+    'setCustomHeaders',
+    'providedHeaders',
+    'providedHeadersOff',
+    'setProvidedHeaderEnabled',
+  );
+
+  const provided = Object.entries(providedHeaders);
+  const yours = [...customHeaders, ...headers];
+
+  return (
+    <div className={styles.container}>
+      {/* Keyed by document, so another document's headers start from its own rows. */}
+      <HeaderGroup
+        key={activeDocumentId}
+        title={labels.documentTitle}
+        pairs={headers}
+        onChange={setHeaders}
+        over={[]}
+        labels={labels}
+      />
+      <HeaderGroup
+        title={labels.everyDocumentTitle}
+        pairs={customHeaders}
+        onChange={setCustomHeaders}
+        over={headers}
+        labels={labels}
+      />
 
       {provided.length ? (
-        <div className={styles.provided}>
+        <div className={styles.group} role="group" aria-label={labels.provided}>
           <div className={styles.title}>{labels.provided}</div>
           <Stack gap={1.5}>
             {provided.map(([name, value]) => {
@@ -298,7 +353,7 @@ export const HeadersEditor = ({ labels: own }: HeadersEditorProps = {}) => {
                   name={name}
                   value={value}
                   on={on}
-                  replaced={on && isReplaced(name, customHeaders)}
+                  replaced={on && isReplaced(name, yours)}
                   labels={labels}
                   onEnabledChange={enabled => setProvidedHeaderEnabled(name, enabled)}
                 />

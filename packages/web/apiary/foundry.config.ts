@@ -13,6 +13,7 @@ export default defineConfig({
         { label: 'Document Group' },
         { label: 'Editor' },
         { label: 'Env Variables Editor' },
+        { label: 'Extensions Editor' },
         { label: 'Field Search' },
         { label: 'Headers Editor' },
         { label: 'JSON Editor' },

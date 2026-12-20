@@ -25,6 +25,7 @@ export type { AppState } from './store/types';
 
 export { isUnsaved } from './slices/document/types';
 export type {
+  DocumentContent,
   DocumentSlice,
   OpenDocument,
   SavedCopy,
@@ -47,7 +48,7 @@ export type {
 
 export { createTransport, LOCAL_ENDPOINT } from './transport/transport';
 
-export { parseVariables } from './execution/parse-variables';
+export { parseExtensions, parseVariables } from './execution/parse-variables';
 export type { ParsedVariables } from './execution/parse-variables';
 export { runRequest } from './execution/run-request';
 export type { RunEvents, RunOutcome } from './execution/run-request';

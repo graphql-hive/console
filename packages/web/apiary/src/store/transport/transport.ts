@@ -99,6 +99,7 @@ const createHTTPTransport = ({
         document: parse(request.query),
         variables: request.variables,
         operationName: request.operationName,
+        extensions: request.extensions,
         signal: options?.signal,
       });
       if (failures.length > 0 && !options?.signal?.aborted) throw failures[0];

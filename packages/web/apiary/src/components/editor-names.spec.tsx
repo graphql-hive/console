@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { renderWithProvider } from '../test-utils/render-with-provider';
 import { EnvVariablesEditor } from './bricks/env-variables-editor/env-variables-editor';
 import { HeadersEditor } from './bricks/headers-editor/headers-editor';
@@ -18,9 +18,14 @@ const placed: [name: string, ui: () => ReactElement, open?: () => void][] = [
   ['Operation', () => <DocumentPane />],
   ['Variables', () => <VariablesEditor />],
   [
-    'Custom headers as JSON',
+    'Headers for all documents as JSON',
     () => <HeadersEditor />,
-    () => fireEvent.click(screen.getByRole('button', { name: 'JSON' })),
+    () =>
+      fireEvent.click(
+        within(screen.getByRole('group', { name: 'All documents' })).getByRole('button', {
+          name: 'JSON',
+        }),
+      ),
   ],
   ['Env variables', () => <EnvVariablesEditor />],
   ['Preflight script', () => <PreflightEditor />],

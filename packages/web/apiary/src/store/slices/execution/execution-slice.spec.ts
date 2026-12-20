@@ -127,11 +127,12 @@ describe('execution slice', () => {
     expect(signals[1]?.aborted).toBe(false);
   });
 
-  it('parses variables and forwards them to the transport', async () => {
+  it('parses variables and extensions and forwards them to the transport', async () => {
     executeMock.mockReturnValue(iterableOf({ data: {} }));
     const store = createApiaryStore();
     store.getState().setQuery('query ($id: ID) { a }');
     store.getState().setVariables('{"id":"42"}');
+    store.getState().setExtensions('{ persistedQuery: { version: 1 } }');
     store.getState().setOperationName('Op');
 
     await store.getState().execute();
@@ -142,6 +143,7 @@ describe('execution slice', () => {
       query: 'query ($id: ID) { a }',
       variables: { id: '42' },
       operationName: 'Op',
+      extensions: { persistedQuery: { version: 1 } },
     });
     expect(options?.signal).toBeInstanceOf(AbortSignal);
   });

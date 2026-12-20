@@ -8,7 +8,7 @@ import type { ApiaryData } from '../slices/data/types';
 import { createDocumentSlice } from '../slices/document/document-slice';
 import type { OpenDocument, SavedCopy } from '../slices/document/types';
 import { createExecutionSlice } from '../slices/execution/execution-slice';
-import type { SavedHeaders } from '../slices/execution/types';
+import type { HeaderPair, SavedHeaders } from '../slices/execution/types';
 import { createSchemaSlice } from '../slices/schema/schema-slice';
 import { createSettingsSlice } from '../slices/settings/settings-slice';
 import { createTransport } from '../transport/transport';
@@ -26,6 +26,8 @@ export type SeededDocument = {
   title?: string;
   query: string;
   variables?: string;
+  headers?: HeaderPair[];
+  extensions?: string;
   operationName?: string;
   savedCopy?: SavedCopy;
 };
@@ -99,6 +101,8 @@ const seededDocuments = (documents: readonly SeededDocument[], activeDocumentId?
     title: document.title,
     query: document.query,
     variables: document.variables ?? '',
+    headers: document.headers ?? [],
+    extensions: document.extensions ?? '',
     operationName: document.operationName,
     savedCopy: document.savedCopy,
     cursor: 0,

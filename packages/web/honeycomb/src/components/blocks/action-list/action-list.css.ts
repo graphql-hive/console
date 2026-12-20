@@ -2,6 +2,7 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { listStyles } from '@graphql-hive/honeycomb-primitives/styles/list.css';
 import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { popupOpen } from '@graphql-hive/honeycomb-primitives/styles/popup-open';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style, styleVariants } from '@vanilla-extract/css';
 
@@ -59,7 +60,7 @@ export const actionListStyles = {
       overflow: 'hidden',
       opacity: 0,
       selectors: {
-        [`${row}:is(:hover, :focus-within) &, &:has([data-popup-open])`]: {
+        [`${row}:is(:hover, :focus-within) &, &:has(${popupOpen})`]: {
           width: '1.5rem',
           marginInlineStart: 0,
           overflow: 'visible',

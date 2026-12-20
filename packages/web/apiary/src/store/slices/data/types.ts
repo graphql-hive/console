@@ -2,6 +2,7 @@ import type { LinkAction } from '@graphql-hive/honeycomb-primitives';
 import type { OperationCollection } from '../../../components/bricks/operations-list/operations-list';
 import type { SdlAnnotation, SdlTag } from '../../../components/bricks/sdl-shared/line-state';
 import type { ApiaryLabels, ApiaryLabelsOverride } from '../../../labels/labels';
+import type { HeaderPair } from '../execution/types';
 
 /**
  * What a host callback hands back: nothing, or a promise Apiary waits for. A promise that rejects
@@ -33,6 +34,8 @@ export type ApiaryCollections = {
     operationId?: string;
     query: string;
     variables: string;
+    headers: HeaderPair[];
+    extensions: string;
   }) => HostAnswer<{ operationId?: string }>;
   /** Adds New collection where a document is saved. Answers with the new collection's id. */
   onCreate?: (name: string) => { id: string } | Promise<{ id: string }>;

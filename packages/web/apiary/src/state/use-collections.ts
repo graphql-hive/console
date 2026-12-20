@@ -1,5 +1,5 @@
-import type { HostAnswer, SavedOperationRef } from '../store/slices/data/types';
 import { useLabels } from '../labels/use-labels';
+import type { HostAnswer, SavedOperationRef } from '../store/slices/data/types';
 import { useApiaryStore } from './apiary-store-context';
 import { useNotify } from './notify-context';
 import { useAppValue } from './use-app-store';
@@ -54,17 +54,17 @@ export const useCollections = () => {
             ? document.savedCopy.operationId
             : undefined;
         // What is handed over is what gets marked saved, so typing during the save stays unsaved.
-        const { query, variables } = document;
+        const { query, variables, headers, extensions } = document;
+        const content = { query, variables, headers, extensions };
         const result = await ask(
-          () => onSave({ ...to, operationId, query, variables }),
+          () => onSave({ ...to, operationId, ...content }),
           labels.saveFailed(to.name),
         );
         if (!result.done) return false;
         store.getState().markSaved(documentId, {
           collectionId: to.collectionId,
           operationId: result.answer?.operationId ?? operationId,
-          query,
-          variables,
+          ...content,
         });
         return true;
       }),
@@ -80,8 +80,12 @@ export const useCollections = () => {
     rename:
       onRename &&
       (async (collectionId: string, name: string) =>
-        (await ask(() => onRename(collectionId, name), labels.renameFailed(collectionName(collectionId))))
-          .done),
+        (
+          await ask(
+            () => onRename(collectionId, name),
+            labels.renameFailed(collectionName(collectionId)),
+          )
+        ).done),
 
     remove:
       onDelete &&

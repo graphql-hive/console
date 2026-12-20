@@ -9,7 +9,7 @@ import type { AppState } from './types';
  */
 export type SavedDocument = Pick<
   OpenDocument,
-  'id' | 'title' | 'query' | 'variables' | 'operationName' | 'savedCopy'
+  'id' | 'title' | 'query' | 'variables' | 'headers' | 'extensions' | 'operationName' | 'savedCopy'
 >;
 
 export type SavedDocuments = { documents: SavedDocument[]; activeDocumentId?: string };
@@ -26,13 +26,30 @@ const record = (value: unknown): Record<string, unknown> | undefined =>
 const optional = (value: unknown, type: 'string' | 'number') =>
   value === undefined || typeof value === type;
 
+const isHeaderPair = (value: unknown): value is HeaderPair => {
+  const candidate = record(value);
+  return (
+    candidate !== undefined &&
+    typeof candidate.name === 'string' &&
+    typeof candidate.value === 'string' &&
+    typeof candidate.enabled === 'boolean'
+  );
+};
+
+// Headers and extensions came after the first release, so a document without them is still good.
+const hasContent = (candidate: Record<string, unknown>) =>
+  typeof candidate.query === 'string' &&
+  typeof candidate.variables === 'string' &&
+  optional(candidate.extensions, 'string') &&
+  (candidate.headers === undefined ||
+    (Array.isArray(candidate.headers) && candidate.headers.every(isHeaderPair)));
+
 const isSavedCopy = (value: unknown) => {
   const candidate = record(value);
   return (
     candidate !== undefined &&
     typeof candidate.collectionId === 'string' &&
-    typeof candidate.query === 'string' &&
-    typeof candidate.variables === 'string' &&
+    hasContent(candidate) &&
     optional(candidate.operationId, 'string')
   );
 };
@@ -42,13 +59,18 @@ const isSavedDocument = (value: unknown): value is SavedDocument => {
   return (
     candidate !== undefined &&
     typeof candidate.id === 'string' &&
-    typeof candidate.query === 'string' &&
-    typeof candidate.variables === 'string' &&
+    hasContent(candidate) &&
     optional(candidate.title, 'string') &&
     optional(candidate.operationName, 'string') &&
     (candidate.savedCopy === undefined || isSavedCopy(candidate.savedCopy))
   );
 };
+
+const withContent = <T extends { headers?: HeaderPair[]; extensions?: string }>(value: T) => ({
+  ...value,
+  headers: value.headers ?? [],
+  extensions: value.extensions ?? '',
+});
 
 const isRecentRun = (value: unknown): value is RecentRun => {
   const candidate = record(value);
@@ -64,16 +86,6 @@ const isRecentRun = (value: unknown): value is RecentRun => {
   );
 };
 
-const isHeaderPair = (value: unknown): value is HeaderPair => {
-  const candidate = record(value);
-  return (
-    candidate !== undefined &&
-    typeof candidate.name === 'string' &&
-    typeof candidate.value === 'string' &&
-    typeof candidate.enabled === 'boolean'
-  );
-};
-
 // What a host stored is untrusted: it can be from an older release or edited by hand. Each of these
 // takes a parsed value and keeps only what fits, so the defaults win over anything else.
 
@@ -85,7 +97,10 @@ export const parseSavedDocuments = (stored: unknown): SavedDocuments | undefined
   const ids = new Set(candidate.documents.map(document => document.id));
   if (ids.size !== candidate.documents.length) return undefined;
   return {
-    documents: candidate.documents,
+    documents: candidate.documents.map(document => ({
+      ...withContent(document),
+      savedCopy: document.savedCopy && withContent(document.savedCopy),
+    })),
     activeDocumentId:
       typeof candidate.activeDocumentId === 'string' && ids.has(candidate.activeDocumentId)
         ? candidate.activeDocumentId
@@ -160,6 +175,8 @@ export const savedDocuments = (state: AppState): SavedDocuments => ({
       title: document.title,
       query: source.query,
       variables: source.variables,
+      headers: source.headers,
+      extensions: source.extensions,
       operationName: source.operationName,
       savedCopy: source.savedCopy,
     };

@@ -52,14 +52,14 @@ Collections are `data.collections`, below, not part of this.
 The host keeps the collections. `data.collections.list` is what Apiary shows; each `on*` callback
 beside it offers one change, and a change the host leaves out is not offered:
 
-| Callback            | What it adds                                              |
-| ------------------- | --------------------------------------------------------- |
-| `onSave`            | Save, and Save to collection in More                      |
-| `onCreate`          | New collection in the save form; answers with the new id  |
-| `onRenameOperation` | Renaming a saved document's tab renames the operation     |
-| `onDeleteOperation` | Delete in a saved document's More, after a confirm        |
-| `onRename`          | Renaming a collection (no control yet)                    |
-| `onDelete`          | Deleting a collection (no control yet)                    |
+| Callback            | What it adds                                             |
+| ------------------- | -------------------------------------------------------- |
+| `onSave`            | Save, and Save to collection in More                     |
+| `onCreate`          | New collection in the save form; answers with the new id |
+| `onRenameOperation` | Renaming a saved document's tab renames the operation    |
+| `onDeleteOperation` | Delete in a saved document's More, after a confirm       |
+| `onRename`          | Renaming a collection (no control yet)                   |
+| `onDelete`          | Deleting a collection (no control yet)                   |
 
 Apiary keeps no copy of the list: after a change, pass the new `list`. A callback may return a
 promise; Apiary waits for it, and a rejection is a toast that changes nothing. A document saved to
@@ -86,14 +86,20 @@ const key = `lab:${targetId}`
 
 ## Headers
 
-Headers are for the whole Apiary, not per document, and come in two groups:
+Headers come in three groups, shown in this order:
 
+- **This document** holds the document's own headers. They are part of the document, so they are
+  kept in `onChange.documents` and saved to a collection with it.
+- **All documents** holds the person's own headers for every document, kept in `onChange.headers`.
 - **Headers provided for you** are `connection.headers`. A person can turn one off and cannot edit
   or remove it.
-- **Custom headers** are the person's own. Each can be edited, removed and turned off.
 
-A header that is off is kept and not sent. A custom header that is on is sent in place of a provided
-one with the same name. Headers a preflight script sets go over both.
+The first two can be edited, removed and turned off. A header that is off is kept and not sent. A
+header that is on is sent in place of one with the same name in a group under it, which is struck
+through; names ignore case. Headers a preflight script sets go over all three.
+
+A document's extensions are JSON5, like its variables, and are sent as the request's `extensions`.
+They are kept and saved with the document too.
 
 ## In a host app
 

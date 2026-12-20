@@ -1,12 +1,19 @@
 import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
+import { globalStyle } from '@vanilla-extract/css';
 import { style, typography, vars } from '../../../theme';
 
 export const headersEditorStyles = {
   container: style({
     display: 'flex',
     flexDirection: 'column',
-    gap: vars.space[2],
+    gap: vars.space[4],
     minWidth: 320,
+  }),
+
+  group: style({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: vars.space[2],
   }),
 
   header: style({
@@ -27,13 +34,6 @@ export const headersEditorStyles = {
 
   addButton: style({ alignSelf: 'flex-start' }),
 
-  provided: style({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: vars.space[2],
-    marginTop: vars.space[4],
-  }),
-
   providedText: style({
     ...typography.code,
     flex: 1,
@@ -45,4 +45,12 @@ export const headersEditorStyles = {
   providedOff: style({ color: vars.text.tertiary }),
 
   replaced: style({ color: vars.text.tertiary, textDecoration: 'line-through' }),
+
+  /** Around one of the person's own inputs while a header above has its name. */
+  replacedField: style({}),
 };
+
+globalStyle(`${headersEditorStyles.replacedField} input`, {
+  color: vars.text.tertiary,
+  textDecoration: 'line-through',
+});
