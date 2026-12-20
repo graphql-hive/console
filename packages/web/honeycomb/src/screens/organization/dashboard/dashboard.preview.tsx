@@ -7,10 +7,11 @@ export const nav: NavPath = 'Screens/Organization/Dashboard';
 
 function Screen({
   startEditing,
+  everyBlock,
   ...session
-}: SessionValues & { startEditing?: boolean }): ReactElement {
+}: SessionValues & { startEditing?: boolean; everyBlock?: boolean }): ReactElement {
   useSession(session);
-  return <OrgDashboard startEditing={startEditing} />;
+  return <OrgDashboard startEditing={startEditing} everyBlock={everyBlock} />;
 }
 
 /**
@@ -28,4 +29,14 @@ export const EditLayout = createPreview({
   layout: 'fullscreen',
   controls: defineControls(sessionControls),
   render: values => <Screen {...values} startEditing />,
+});
+
+/**
+ * One of every block of the catalog on one page, to see them side by side. The layout is held on
+ * the page, so the viewer's own dashboard is left as it is.
+ */
+export const EveryBlock = createPreview({
+  layout: 'fullscreen',
+  controls: defineControls(sessionControls),
+  render: values => <Screen {...values} everyBlock />,
 });

@@ -5,7 +5,7 @@ import { ChecksList } from '../components/blocks/checks-list/checks-list';
 import { BlockEditor } from '../components/blocks/editing/block-editor/block-editor';
 import { BlockPicker } from '../components/blocks/editing/block-picker/block-picker';
 import type { DashboardSize } from '../components/blocks/editing/dashboard/dashboard';
-import { catalogueBlock, pickerGroups, sizeName, type CatalogueBlock } from './block-picker';
+import { catalogBlock, pickerGroups, sizeName, type CatalogBlock } from './block-picker';
 import { checkRows } from './checks';
 import { blockEditorText as editorText, blockPickerText as pickerText } from './labels';
 import { blockPickerPreviewStyles } from '../components/blocks/editing/block-picker/block-picker.preview.css';
@@ -16,10 +16,10 @@ export type FixtureBlockPickerProps = {
   /** When swapping: the block that is replaced, the size of its slot and the row it is in. */
   swap?: { id: string; name: string; size: DashboardSize; row: number };
   onCancel?: () => void;
-  onDone?: (block: CatalogueBlock, size: DashboardSize) => void;
+  onDone?: (block: CatalogBlock, size: DashboardSize) => void;
 };
 
-/** Figma's Block picker on the block catalogue, for previews and screens. Not a component to ship. */
+/** Figma's Block picker on the block catalog, for previews and screens. Not a component to ship. */
 export function FixtureBlockPicker({
   swap,
   onCancel = noop,
@@ -36,7 +36,7 @@ export function FixtureBlockPicker({
   // The highlight stays on the chosen block while it is in the list, and else takes the first one.
   const choices = groups.flatMap(group => group.items).filter(item => !item.disabled);
   const current = (choices.find(item => item.id === chosen) ?? choices[0])?.id;
-  const found = catalogueBlock(current);
+  const found = catalogBlock(current);
   const size = swap?.size ?? (found?.block.sizes.includes(picked) ? picked : found?.block.sizes[0]);
   const scoped = found?.group.scoped ?? false;
 

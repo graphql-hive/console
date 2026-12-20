@@ -5,7 +5,7 @@ import type { OrganizationNode, ProjectNode, TargetNode } from './world';
 export type BlockSize = 'S' | 'M' | 'L' | 'FULL';
 export type BlockStyle = 'OPEN' | 'PANEL' | 'TRAY';
 
-/** One block on a dashboard. `kind` is its name in the app's catalogue of blocks. */
+/** One block on a dashboard. `kind` is its name in the app's catalog of blocks. */
 export type BlockNode = {
   id: string;
   kind: string;

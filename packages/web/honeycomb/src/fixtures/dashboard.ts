@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { CardProps, MenuItems } from '@graphql-hive/honeycomb-primitives';
 import type { DashboardSize } from '../components/blocks/editing/dashboard/dashboard';
+import { blockCatalog, catalogBlock } from './block-picker';
 import {
   blockLabels,
   capital,
@@ -27,7 +28,7 @@ export type DashboardPlacement = {
   filter?: boolean;
   /** Blocks with an Insights page can open it. */
   insights?: boolean;
-  /** Which block of the catalogue it is, when it was added from the picker. */
+  /** Which block of the catalog it is, when it was added from the picker. */
   kind?: string;
 };
 
@@ -101,6 +102,52 @@ export const defaultDashboard: DashboardPlacement[] = [
   { id: 'exports', name: 'Exports', size: 's', variant: 'open', sizes: ['s', 'm'] },
   { id: 'settings', name: 'Settings', size: 's', variant: 'open', sizes: ['s', 'm'] },
 ];
+
+// Where each block sits when all of them are shown, in rows of four quarters.
+const everyBlock: Record<string, [DashboardSize, Variant]> = {
+  attention: ['m', 'panel'],
+  'stat-group': ['m', 'open'],
+  chart: ['m', 'tray'],
+  usage: ['m', 'open'],
+  projects: ['full', 'panel'],
+  operations: ['full', 'tray'],
+  targets: ['m', 'panel'],
+  history: ['m', 'open'],
+  activity: ['m', 'open'],
+  checks: ['m', 'panel'],
+  members: ['s', 'panel'],
+  clients: ['s', 'open'],
+  tokens: ['s', 'panel'],
+  tickets: ['s', 'open'],
+  unused: ['m', 'tray'],
+  deprecated: ['s', 'tray'],
+  alert: ['s', 'panel'],
+  exports: ['s', 'open'],
+  settings: ['s', 'open'],
+};
+
+/** One of every block of the catalog. A block the rows above don't place follows them. */
+export const everyBlockDashboard: DashboardPlacement[] = [
+  ...Object.keys(everyBlock),
+  ...blockCatalog.flatMap(group => group.blocks.map(block => block.id)),
+].flatMap((id, index, ids) => {
+  const listed = catalogBlock(id);
+  if (!listed || ids.indexOf(id) !== index) {
+    return [];
+  }
+  const [size, variant] = everyBlock[id] ?? [listed.block.sizes[0]!, 'open'];
+  return {
+    id,
+    kind: id,
+    name: listed.block.title,
+    size,
+    variant,
+    sizes: listed.block.sizes,
+    system: listed.block.system,
+    filter: listed.group.scoped,
+    insights: listed.group.scoped,
+  };
+});
 
 type BlockMenuActions = {
   onSwap: () => void;
