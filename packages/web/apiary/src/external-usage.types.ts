@@ -49,7 +49,19 @@ const onChange: Required<ApiaryOnChange> = {
   settings: (saved: ApiarySettings) => void saved,
 };
 
-const data: ApiaryData = { collections: [], permissions: { readOnly: true } };
+const data: ApiaryData = {
+  collections: {
+    list: [{ id: 'c', name: 'Saved', operations: [{ id: 'o', name: 'A', query: '{ a }' }] }],
+    note: 'Shared with the team',
+    onSave: async () => ({ operationId: 'o' }),
+    onCreate: name => ({ id: name }),
+    onRename: () => undefined,
+    onDelete: async () => undefined,
+    onRenameOperation: ({ collectionId, operationId }, name) => void [collectionId, operationId, name],
+    onDeleteOperation: () => undefined,
+  },
+  permissions: { readOnly: true },
+};
 const setup: ApiarySetup = { autoConnect: false, transport: factory };
 
 export const provider: ApiaryProviderProps = {

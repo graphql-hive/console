@@ -87,4 +87,31 @@ describe('open documents', () => {
     expect(isUnsaved(entry())).toBe(false);
     expect(isUnsaved(store.getState())).toBe(false);
   });
+
+  // The document on screen keeps its saved copy at the top of the store, the others in their
+  // entries, so a change the host makes to a collection has to reach both.
+  it('follows a renamed or deleted operation into the documents saved there', () => {
+    const store = create();
+    const open = (operationId: string) =>
+      store
+        .getState()
+        .openOperation({ query: `{ ${operationId} }`, saved: { collectionId: 'c', operationId } });
+    open('a');
+    const behind = store.getState().activeDocumentId!;
+    open('b');
+    const onScreen = store.getState().activeDocumentId!;
+    const titleOf = (id: string) => store.getState().documents.find(d => d.id === id)?.title;
+    const copyOf = (id: string) => store.getState().documents.find(d => d.id === id)?.savedCopy;
+
+    store.getState().retitleSaved({ collectionId: 'c', operationId: 'b' }, 'Renamed');
+    store.getState().retitleSaved({ collectionId: 'c', operationId: 'a' }, 'Other');
+    expect([titleOf(onScreen), titleOf(behind)]).toEqual(['Renamed', 'Other']);
+
+    store.getState().forgetSaved({ collectionId: 'c', operationId: 'b' });
+    expect(store.getState().savedCopy).toBeUndefined();
+    expect(copyOf(behind)).toBeDefined();
+
+    store.getState().forgetSaved({ collectionId: 'c' });
+    expect(copyOf(behind)).toBeUndefined();
+  });
 });

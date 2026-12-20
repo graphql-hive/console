@@ -65,11 +65,12 @@ const OperationsListSection = ({
  * The operations to hand, under a search that filters every group: the ones written in the open
  * document, then the host's collections, then the last runs. One in the document gets the caret,
  * which makes it the one Run runs; any other opens in a tab of its own. The collections are the
- * host's `data.collections`.
+ * host's `data.collections.list`.
  */
 export const OperationsList = ({ onPick, floating = false, labels: own }: OperationsListProps) => {
   const labels = useLabels('operationsList', own);
-  const { collections, permissions } = useAppValue('data');
+  const { collections: kept, permissions } = useAppValue('data');
+  const collections = kept?.list;
   const collectionsReadOnly = permissions?.collectionsReadOnly === true;
   const { query, revealAt, openDocument, openOperation, recentRuns } = useAppPick(
     'query',

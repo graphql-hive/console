@@ -82,6 +82,10 @@ import {
   type ResizerLabels,
 } from '../components/primitives/resizer/resizer.labels';
 import { defaultShortcutsLabels, type ShortcutsLabels } from '../keyboard/shortcuts.labels';
+import {
+  defaultCollectionsLabels,
+  type CollectionsLabels,
+} from '../state/collections.labels';
 import { defaultToastsLabels, type ToastsLabels } from '../state/own-toasts.labels';
 
 /**
@@ -94,6 +98,7 @@ export type ApiaryLabels = {
   documentGroup: DocumentGroupLabels;
   documentPane: DocumentPaneLabels;
   operationsList: OperationsListLabels;
+  collections: CollectionsLabels;
   responsePane: ResponsePaneLabels;
   queryPlan: QueryPlanLabels;
   variablesForm: VariablesFormLabels;
@@ -127,6 +132,7 @@ export const defaultLabels: ApiaryLabels = {
   documentGroup: defaultDocumentGroupLabels,
   documentPane: defaultDocumentPaneLabels,
   operationsList: defaultOperationsListLabels,
+  collections: defaultCollectionsLabels,
   responsePane: defaultResponsePaneLabels,
   queryPlan: defaultQueryPlanLabels,
   variablesForm: defaultVariablesFormLabels,

@@ -86,6 +86,13 @@ export type DocumentSlice = {
     where: Pick<SavedCopy, 'collectionId' | 'operationId'> &
       Partial<Pick<SavedCopy, 'query' | 'variables'>>,
   ) => void;
+  /**
+   * The host deleted a saved operation, or with no `operationId` a whole collection: documents
+   * saved there are saved nowhere now, and keep their text.
+   */
+  forgetSaved: (where: { collectionId: string; operationId?: string }) => void;
+  /** The host renamed a saved operation: documents saved there take its name for their tab. */
+  retitleSaved: (where: { collectionId: string; operationId: string }, title: string) => void;
   /** The saved copy of the document on screen. */
   savedCopy?: SavedCopy;
   query: string;

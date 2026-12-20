@@ -22,6 +22,7 @@ import {
   demoTags,
 } from '../../../testing/demo';
 import { cartPlan } from '../../panes/response-pane/query-plan/__fixtures__/plans';
+import { useKeptCollections } from '../../../testing/kept-collections';
 import { Lab } from './lab';
 
 export const nav: NavPath = 'Bricks/Lab';
@@ -96,6 +97,7 @@ type PlaygroundProps = {
 // on every change.
 const PlaygroundLab = (props: PlaygroundProps) => {
   const viewOnly = props.access === 'view only';
+  const kept = useKeptCollections(collections, 'Everyone who can open this target sees the collection.');
   const mockOnly = props.endpoint === 'none, mock only';
   return (
     <Framed
@@ -114,11 +116,7 @@ const PlaygroundLab = (props: PlaygroundProps) => {
       data={{
         annotations: props.annotations ? annotations : undefined,
         tags: props.annotations ? tags : undefined,
-        collections: props.collections ? collections : undefined,
-        save:
-          viewOnly || !props.collections
-            ? undefined
-            : { collections: collections.map(({ id, name }) => ({ id, name })), onSave: () => {} },
+        collections: !props.collections ? undefined : viewOnly ? { list: collections } : kept,
         preflight: props.preflight === 'off' ? undefined : { sharedWith: 'production' },
         queryPlan: props.queryPlan
           ? { help: { label: 'How to send query plans', href: '#' } }
@@ -226,7 +224,7 @@ export const WithCollectionsAndQueryPlan = createPreview({
         },
       }}
       data={{
-        collections,
+        collections: { list: collections },
         queryPlan: { help: { label: 'How to send query plans', href: '#' } },
         annotations,
         tags,
@@ -246,10 +244,7 @@ const Saved = ({ viewOnly = false }: { viewOnly?: boolean }) => {
     const created = createApiaryStore({
       initialState: { endpoint: LOCAL_ENDPOINT, schema: demoSchema },
       data: {
-        collections,
-        save: viewOnly
-          ? undefined
-          : { collections: collections.map(({ id, name }) => ({ id, name })), onSave: () => {} },
+        collections: viewOnly ? { list: collections } : { list: collections, onSave: () => {} },
         permissions: viewOnly
           ? {
               collectionsReadOnly: true,

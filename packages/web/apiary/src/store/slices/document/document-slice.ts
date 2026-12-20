@@ -2,7 +2,7 @@ import { parseVariables } from '../../execution/parse-variables';
 import { getAt, setAt, variablesText } from '../../execution/variable-values';
 import type { AppSliceCreator } from '../../store/types';
 import { computeToggle } from './toggle-field';
-import type { DocumentSlice, OpenDocument } from './types';
+import type { DocumentSlice, OpenDocument, SavedCopy } from './types';
 
 const FIRST_ID = 'document-1';
 
@@ -118,6 +118,31 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
                 savedCopy: { query: document.query, variables: document.variables, ...where },
               }
             : document,
+        ),
+      });
+    },
+    forgetSaved: where => {
+      const state = get();
+      const gone = (copy: SavedCopy | undefined) =>
+        copy?.collectionId === where.collectionId &&
+        (where.operationId === undefined || copy.operationId === where.operationId);
+      set({
+        documents: state.documents.map(document =>
+          gone(document.savedCopy) ? { ...document, savedCopy: undefined } : document,
+        ),
+        ...(gone(state.savedCopy) ? { savedCopy: undefined } : {}),
+      });
+    },
+    retitleSaved: (where, title) => {
+      const state = get();
+      const at = (copy: SavedCopy | undefined) =>
+        copy?.collectionId === where.collectionId && copy.operationId === where.operationId;
+      // The document on screen keeps its saved copy at the top of the store, not in its entry.
+      const copyOf = (document: OpenDocument) =>
+        document.id === state.activeDocumentId ? state.savedCopy : document.savedCopy;
+      set({
+        documents: state.documents.map(document =>
+          at(copyOf(document)) ? { ...document, title } : document,
         ),
       });
     },

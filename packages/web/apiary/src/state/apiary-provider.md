@@ -45,7 +45,25 @@ start from and `onChange` has a callback with the same name that is called with 
 | `preflightScript`  | The script                                                  | On the server       |
 
 `defaults.documents` goes with `defaults.activeDocumentId`; both come from `onChange.documents`.
-Collections are `data.collections` and `data.save`, not part of this.
+Collections are `data.collections`, below, not part of this.
+
+## Collections
+
+The host keeps the collections. `data.collections.list` is what Apiary shows; each `on*` callback
+beside it offers one change, and a change the host leaves out is not offered:
+
+| Callback            | What it adds                                              |
+| ------------------- | --------------------------------------------------------- |
+| `onSave`            | Save, and Save to collection in More                      |
+| `onCreate`          | New collection in the save form; answers with the new id  |
+| `onRenameOperation` | Renaming a saved document's tab renames the operation     |
+| `onDeleteOperation` | Delete in a saved document's More, after a confirm        |
+| `onRename`          | Renaming a collection (no control yet)                    |
+| `onDelete`          | Deleting a collection (no control yet)                    |
+
+Apiary keeps no copy of the list: after a change, pass the new `list`. A callback may return a
+promise; Apiary waits for it, and a rejection is a toast that changes nothing. A document saved to
+an operation or collection that is deleted stays open, saved nowhere.
 
 ```tsx
 const key = `lab:${targetId}`

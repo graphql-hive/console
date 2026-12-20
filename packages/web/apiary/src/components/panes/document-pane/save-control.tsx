@@ -1,75 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Field, FormActions, Input, Select } from '@graphql-hive/honeycomb-primitives';
-import { useLabels } from '../../../labels/use-labels';
-import { useApiaryStore } from '../../../state';
-import { useNotify } from '../../../state/notify-context';
+import type { ApiaryCollections } from '../../../store/slices/data/types';
 import { Scoped } from '../../primitives/scoped/scoped';
 import type { DocumentPaneLabels } from './document-pane.labels';
 import { documentPaneStyles as styles } from './document-pane.css';
-
-/**
- * Saving a document to a collection. The host keeps the collections and does the saving; which
- * collection a document is saved in, and whether it has changed since, is kept with the document.
- */
-export type DocumentSave = {
-  collections: readonly { id: string; name: string }[];
-  /** A line under the collection, such as who can see it. */
-  note?: string;
-  /**
-   * `operationId` is set when the save goes over an operation the host already keeps. Return a
-   * promise and the document stays unsaved until it resolves; if it rejects, a toast says the
-   * save failed. It may resolve with the id the host gave a new operation.
-   */
-  onSave: (save: {
-    name: string;
-    collectionId: string;
-    operationId?: string;
-    query: string;
-    variables: string;
-  }) => void | Promise<void | { operationId?: string }>;
-};
-
-type SaveTo = { name: string; collectionId: string };
-
-/**
- * Hands an open document to the host to save and, once the host has it, records what was saved
- * with the document. Resolves to whether it was saved.
- */
-export const useSaveDocument = (
-  save: DocumentSave | undefined,
-  own?: Partial<DocumentPaneLabels>,
-) => {
-  const store = useApiaryStore();
-  const notify = useNotify();
-  const labels = useLabels('documentPane', own);
-  return async (id: string, to: SaveTo): Promise<boolean> => {
-    const state = store.getState();
-    const document =
-      id === state.activeDocumentId
-        ? state
-        : state.documents.find(candidate => candidate.id === id);
-    if (!save || !document) return false;
-    const operationId =
-      document.savedCopy?.collectionId === to.collectionId
-        ? document.savedCopy.operationId
-        : undefined;
-    // What is handed over is what gets marked saved, so typing during the save stays unsaved.
-    const { query, variables } = document;
-    try {
-      const kept = await save.onSave({ ...to, operationId, query, variables });
-      store.getState().markSaved(id, {
-        collectionId: to.collectionId,
-        operationId: kept?.operationId ?? operationId,
-        query,
-        variables,
-      });
-      return true;
-    } catch {
-      notify({ tone: 'danger', title: labels.saveFailed(to.name) });
-      return false;
-    }
-  };
-};
 
 type SaveControlProps = {
   /** Nothing has changed since the last save, or a save is with the host. */
@@ -85,30 +19,50 @@ export const SaveControl = ({ disabled, onSave, labels }: SaveControlProps) => (
   </Button>
 );
 
+/** Where SaveForm says to save: a collection the host keeps, or a new one by its name. */
+export type SaveTarget = { name: string } & ({ collectionId: string } | { newCollection: string });
+
 type SaveFormProps = {
-  save: DocumentSave;
+  collections: ApiaryCollections;
+  /** The host can make a collection, so the form offers New collection. */
+  canCreate: boolean;
   /** The document's name, which the form starts from. */
   name: string;
-  onSave: (to: SaveTo) => void;
+  onSave: (to: SaveTarget) => void;
   onCancel: () => void;
   labels: DocumentPaneLabels;
 };
 
-/** Asks for a name and a collection for a document that is not saved yet. Opens from More. */
-export const SaveForm = ({ save, name, onSave, onCancel, labels }: SaveFormProps) => {
+// Not an id a host would use, so it never stands for one of its collections.
+const NEW = '\u0000new';
+
+/**
+ * Asks for a name and a collection for a document that is not saved yet. Opens from More. With no
+ * collections yet, a host that can make one gets the new collection's name in place of the list.
+ */
+export const SaveForm = ({ collections, canCreate, name, onSave, onCancel, labels }: SaveFormProps) => {
   const [typed, setTyped] = useState<string>();
   const [picked, setPicked] = useState<string>();
+  const [collectionName, setCollectionName] = useState('');
 
   const value = typed ?? name;
-  const collection =
-    save.collections.find(entry => entry.id === picked) ?? save.collections[0] ?? undefined;
-  const ready = value.trim() !== '' && collection !== undefined;
+  const existing =
+    collections.list.find(entry => entry.id === picked) ?? collections.list[0] ?? undefined;
+  const creating = canCreate && (picked === NEW || existing === undefined);
+  const ready =
+    value.trim() !== '' && (creating ? collectionName.trim() !== '' : existing !== undefined);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!ready) return;
-    onSave({ name: value.trim(), collectionId: collection.id });
+    if (creating) onSave({ name: value.trim(), newCollection: collectionName.trim() });
+    else if (existing) onSave({ name: value.trim(), collectionId: existing.id });
   };
+
+  const options = [
+    ...collections.list.map(entry => ({ value: entry.id, label: entry.name })),
+    ...(canCreate ? [{ value: NEW, label: labels.newCollection }] : []),
+  ];
 
   return (
     <Scoped>
@@ -116,18 +70,28 @@ export const SaveForm = ({ save, name, onSave, onCancel, labels }: SaveFormProps
         <Field label={labels.saveName}>
           <Input value={value} onChange={event => setTyped(event.currentTarget.value)} />
         </Field>
-        <Field label={labels.saveCollection} help={save.note}>
-          {collection ? (
+        {collections.list.length > 0 ? (
+          <Field label={labels.saveCollection} help={creating ? undefined : collections.note}>
             <Select
               aria-label={labels.saveCollection}
-              value={collection.id}
+              value={creating || !existing ? NEW : existing.id}
               onValueChange={setPicked}
-              options={save.collections.map(entry => ({ value: entry.id, label: entry.name }))}
+              options={options}
             />
-          ) : (
+          </Field>
+        ) : canCreate ? null : (
+          <Field label={labels.saveCollection}>
             <span className={styles.saveNote}>{labels.saveNoCollections}</span>
-          )}
-        </Field>
+          </Field>
+        )}
+        {creating ? (
+          <Field label={labels.newCollectionName} help={collections.note}>
+            <Input
+              value={collectionName}
+              onChange={event => setCollectionName(event.currentTarget.value)}
+            />
+          </Field>
+        ) : null}
         <FormActions
           size="sm"
           actions={[

@@ -181,7 +181,7 @@ describe('ApiaryProvider', () => {
   });
 
   it('follows changed data and ignores a fresh object with the same entries', () => {
-    const collections = [{ id: 'c', name: 'C', operations: [] }];
+    const collections = { list: [{ id: 'c', name: 'C', operations: [] }] };
     const { store, mount } = renderProvider({ data: { collections }, children: null });
 
     const writes: unknown[] = [];

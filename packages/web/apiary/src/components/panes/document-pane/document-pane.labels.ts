@@ -27,12 +27,20 @@ export type DocumentPaneLabels = {
   loadingSchema: string;
   noSchemaTitle: string;
   noSchemaBody: string;
-  /** A toast when the host fails to save, given the document's name. */
-  saveFailed: (name: string) => string;
   saveName: string;
   saveCollection: string;
   saveNoCollections: string;
   saveCancel: string;
+  /** The last entry in the save form's collections, which asks for a name. */
+  newCollection: string;
+  newCollectionName: string;
+  /** In More, for a document saved in a collection. */
+  deleteOperation: string;
+  /** The ask before deleting, given the operation's and the collection's names. */
+  deleteConfirmTitle: (name: string, collection: string) => string;
+  deleteConfirmBody: string;
+  deleteConfirmCancel: string;
+  deleteConfirm: string;
   /** Names the editor for assistive technology. */
   editorLabel: string;
   /** Read after the editor's name. Tab indents in it, so this says how to leave. */
@@ -65,11 +73,17 @@ export const defaultDocumentPaneLabels: DocumentPaneLabels = {
   noSchemaTitle: 'No schema yet.',
   noSchemaBody:
     'Compose lists the fields of the schema to tick. Once a schema is loaded, its fields show up here.',
-  saveFailed: name => `Could not save ${name}.`,
   saveName: 'Name',
   saveCollection: 'Collection',
   saveNoCollections: 'There are no collections yet.',
   saveCancel: 'Cancel',
+  newCollection: 'New collection',
+  newCollectionName: 'Collection name',
+  deleteOperation: 'Delete',
+  deleteConfirmTitle: (name, collection) => `Delete ${name} from ${collection}?`,
+  deleteConfirmBody: 'Everyone who opens this collection loses it.',
+  deleteConfirmCancel: 'Cancel',
+  deleteConfirm: 'Delete',
   editorLabel: 'Operation',
   editorLeave: 'Press Escape, then Tab, to leave the editor.',
   editorFindField: keys => `Press ${keys} to find a field to add or remove.`,

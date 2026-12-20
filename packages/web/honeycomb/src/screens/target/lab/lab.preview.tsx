@@ -43,7 +43,7 @@ type Props = {
 
 /**
  * The screen with its own Apiary store, which a route would create once per target. The bar and
- * the workspace read the view, collections, save and permissions from the provider. The schema,
+ * the workspace read the view, collections and permissions from the provider. The schema,
  * the saved operations, the preflight script and each field's requests are the target's in nectar,
  * and Save and the script are sent there.
  */
@@ -106,19 +106,18 @@ function Lab({
             onChange={{ preflightScript: preflight && !scriptViewOnly ? saveScript : undefined }}
             data={{
               annotations: labFieldNotes,
-              collections: labCollections,
-              save: viewOnly
-                ? undefined
-                : {
-                    collections: labCollections.map(({ id, name }) => ({ id, name })),
-                    note: labText.saveNote,
-                    onSave: saved => {
+              collections: {
+                list: labCollections,
+                note: labText.saveNote,
+                onSave: viewOnly
+                  ? undefined
+                  : saved => {
                       const answer = saveLabOperation(selector, saved);
                       return answer.refused
                         ? Promise.reject(new Error(answer.refused))
                         : Promise.resolve({ operationId: answer.operationId });
                     },
-                  },
+              },
               preflight: preflight
                 ? {
                     sharedWith: target,

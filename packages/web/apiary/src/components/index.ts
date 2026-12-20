@@ -71,7 +71,6 @@ export type { WorkspaceProps } from './bricks/workspace/workspace';
 // Panes, for assembling a layout the bricks above do not cover.
 export { DocumentPane } from './panes/document-pane/document-pane';
 export type { DocumentPaneProps } from './panes/document-pane/document-pane';
-export type { DocumentSave } from './panes/document-pane/save-control';
 export { ResponsePane } from './panes/response-pane/response-pane';
 export type { ResponsePaneProps } from './panes/response-pane/response-pane';
 

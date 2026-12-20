@@ -6,6 +6,7 @@ import {
   Button,
   FilterChip,
   Menu,
+  Popover,
   SegmentedControl,
   Toggle,
   type LinkAction,
@@ -19,6 +20,7 @@ import { useLabels } from '../../../labels/use-labels';
 import { operationOptions, type OperationKind } from '../../../shared/operation-kinds';
 import { useAppPick, useAppValue } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
+import { useCollections } from '../../../state/use-collections';
 import { isUnsaved, LOCAL_ENDPOINT, parseVariables, sentHeaders } from '../../../store';
 import { curlOfRun } from '../../../store/execution/curl-command';
 import { missingVariable } from '../../../store/execution/missing-variable';
@@ -37,7 +39,7 @@ import { VariablesForm } from '../../bricks/variables-form/variables-form';
 import { useCopy } from '../copy-text';
 import type { DocumentPaneLabels } from './document-pane.labels';
 import { Panel } from './panel';
-import { SaveControl, SaveForm, useSaveDocument } from './save-control';
+import { SaveControl, SaveForm, type SaveTarget } from './save-control';
 import { documentPaneStyles } from './document-pane.css';
 
 const NARROW_PX = 480;
@@ -97,7 +99,8 @@ export type DocumentPaneProps = {
  */
 export const DocumentPane = ({ compose = false, noSchema, labels: own }: DocumentPaneProps) => {
   const labels = useLabels('documentPane', own);
-  const { save, permissions, annotations, tags } = useAppValue('data');
+  const { permissions, annotations, tags } = useAppValue('data');
+  const { collections, save, create, removeOperation } = useCollections();
   const note = permissions?.note;
   const {
     schema,
@@ -256,13 +259,26 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
   const changed = isUnsaved({ query, variables, savedCopy });
   const saveInMore = save !== undefined && savedIn !== undefined && narrow;
   const [moreOpen, setMoreOpen] = useState(false);
-  const saveDocument = useSaveDocument(save, own);
   const [saving, setSaving] = useState(false);
-  const saveTo = (to: { name: string; collectionId: string }) => {
-    if (documentId === undefined) return;
+  const saveTo = (to: SaveTarget) => {
+    if (documentId === undefined || !save) return;
     setSaving(true);
-    void saveDocument(documentId, to).finally(() => setSaving(false));
+    const into = async () =>
+      'collectionId' in to ? to.collectionId : await create?.(to.newCollection);
+    void into()
+      .then(collectionId =>
+        collectionId === undefined ? false : save(documentId, { name: to.name, collectionId }),
+      )
+      .finally(() => setSaving(false));
   };
+  // Delete asks first, in a popover under More (S48).
+  const moreAnchor = useRef<HTMLSpanElement>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const savedOperation =
+    savedCopy?.operationId === undefined
+      ? undefined
+      : { collectionId: savedCopy.collectionId, operationId: savedCopy.operationId };
+  const savedInName = collections?.list.find(entry => entry.id === savedIn)?.name ?? '';
   const copy = useCopy();
   const copyCurl = () =>
     copy(
@@ -339,6 +355,7 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
           </label>
         ) : null}
         <div className={documentPaneStyles.actions}>
+          <span ref={moreAnchor} className={documentPaneStyles.fixed}>
           <Menu
             align="end"
             open={moreOpen}
@@ -352,14 +369,16 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
                 disabled: !changed,
                 onSelect: () => saveTo({ name: documentName, collectionId: savedIn }),
               },
-              save !== undefined &&
+              collections !== undefined &&
+                save !== undefined &&
                 savedIn === undefined && {
                   type: 'panel',
                   label: labels.saveToCollection,
                   disabled: saving,
                   content: (
                     <SaveForm
-                      save={save}
+                      collections={collections}
+                      canCreate={create !== undefined}
                       name={documentName}
                       onSave={to => {
                         setMoreOpen(false);
@@ -377,8 +396,48 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
                 disabled: local,
                 onSelect: copyCurl,
               },
+              removeOperation !== undefined &&
+                savedOperation !== undefined && {
+                  label: labels.deleteOperation,
+                  onSelect: () => {
+                    setMoreOpen(false);
+                    setConfirmingDelete(true);
+                  },
+                },
             ]}
           />
+          </span>
+          {removeOperation && savedOperation ? (
+            <Popover
+              label={labels.deleteOperation}
+              anchor={moreAnchor}
+              align="end"
+              open={confirmingDelete}
+              onOpenChange={setConfirmingDelete}
+            >
+              <div className={documentPaneStyles.confirm}>
+                <div className={documentPaneStyles.confirmTitle}>
+                  {labels.deleteConfirmTitle(documentName, savedInName)}
+                </div>
+                <div className={documentPaneStyles.confirmBody}>{labels.deleteConfirmBody}</div>
+                <div className={documentPaneStyles.confirmActions}>
+                  <Button variant="secondary" size="sm" onClick={() => setConfirmingDelete(false)}>
+                    {labels.deleteConfirmCancel}
+                  </Button>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => {
+                      setConfirmingDelete(false);
+                      void removeOperation(savedOperation);
+                    }}
+                  >
+                    {labels.deleteConfirm}
+                  </Button>
+                </div>
+              </div>
+            </Popover>
+          ) : null}
           {save && savedIn !== undefined && !saveInMore ? (
             <SaveControl
               disabled={!changed || saving}

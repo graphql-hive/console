@@ -5,7 +5,13 @@ export type {
   SeededDocument,
   SeededRun,
 } from './store/create-apiary-store';
-export type { ApiaryData, DataSlice } from './slices/data/types';
+export type {
+  ApiaryCollections,
+  ApiaryData,
+  DataSlice,
+  HostAnswer,
+  SavedOperationRef,
+} from './slices/data/types';
 export type { ApiaryOnChange } from './store/notify-changes';
 export {
   parseSavedDocuments,
