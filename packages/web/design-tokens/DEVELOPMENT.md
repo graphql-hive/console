@@ -51,11 +51,12 @@ light and dark define the same tokens and that every alias resolves in both.
 
 It throws, naming the variable or style, when one of these does not hold.
 
-- Variables live in one of four collections: `Palette` (mode `Value`), `Color`, `Layout` and `Type`.
-  `Layout` and `Type` have Hive's mode `Value` and one mode per theme, such as `Blueprint`. `Color`
-  has Hive's `Light` and `Dark` and `<Theme> Light` and `<Theme> Dark` for each theme. A theme is
-  every mode of `Layout` but `Value`. The `Prototype` collection is skipped: it holds interaction
-  state for the Figma prototype. A new collection has to be added to `readTokens`.
+- Variables live in one of four collections: `Palette`, `Color`, `Layout` and `Type`. Each
+  collection's default mode is Hive, whatever it is named. `Layout` and `Type` have one more mode
+  per theme, such as `Blueprint`, and a theme is every mode of `Layout` but the default. `Color` has
+  Hive's light as its default mode, Hive's dark named the same but ending in `Dark`, and
+  `<Theme> Light` and `<Theme> Dark` for each theme. The `Prototype` collection is skipped: it holds
+  interaction state for the Figma prototype. A new collection has to be added to `readTokens`.
 - A variable's name decides its type and unit:
 
   | Name                                           | Output                                                                          |

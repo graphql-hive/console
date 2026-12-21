@@ -47,7 +47,12 @@ type ColorSpace = 'srgb' | 'display-p3';
 type Raw = {
   /** The Figma file's color profile. Every color in the file is a set of coordinates in it. */
   colorProfile: 'LEGACY' | 'SRGB' | 'DISPLAY_P3';
-  collections: { id: string; name: string; modes: { id: string; name: string }[] }[];
+  collections: {
+    id: string;
+    name: string;
+    defaultModeId: string;
+    modes: { id: string; name: string }[];
+  }[];
   variables: {
     id: string;
     name: string;
@@ -230,10 +235,15 @@ function readTokens(raw: Raw) {
     return found.id;
   };
 
-  // Layout's `Value` mode is Hive; every other mode there is a theme, by its lowercased name.
+  // A collection's default mode is Hive, whatever Figma calls it. Every other mode of Layout is a
+  // theme, by its lowercased name.
+  const hiveMode = (collectionName: string) => {
+    const { defaultModeId, modes } = collection(collectionName);
+    return modes.find(m => m.id === defaultModeId)!.name;
+  };
   const themeModes = collection('Layout')
     .modes.map(m => m.name)
-    .filter(name => name !== 'Value');
+    .filter(name => name !== hiveMode('Layout'));
   const themeOf = (modeName: string) => modeName.toLowerCase().replaceAll(' ', '-');
   const contexts: Context[] = [
     { id: 'light', theme: HIVE, scheme: 'light' },
@@ -250,13 +260,15 @@ function readTokens(raw: Raw) {
   const modeFor = (collectionName: string, context: Context) => {
     const name = themeModes.find(n => themeOf(n) === context.theme);
     if (collectionName === 'Palette') {
-      return mode('Palette', 'Value');
+      return mode('Palette', hiveMode('Palette'));
     }
     if (collectionName === 'Color') {
       const scheme = context.scheme === 'light' ? 'Light' : 'Dark';
-      return mode('Color', name ? `${name} ${scheme}` : scheme);
+      // Hive's light is the default mode, and its dark is the same name ending in Dark.
+      const hive = hiveMode('Color').replace(/Light$/, scheme);
+      return mode('Color', name ? `${name} ${scheme}` : hive);
     }
-    return mode(collectionName, name ?? 'Value');
+    return mode(collectionName, name ?? hiveMode(collectionName));
   };
   const groups = new Map<string, { group: Token['group']; modes: Record<string, string> }>(
     (
