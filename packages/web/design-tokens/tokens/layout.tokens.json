@@ -1,6 +1,19 @@
 {
   "motion": {
     "duration": {
+      "pulse": {
+        "$type": "duration",
+        "$value": {
+          "value": 1600,
+          "unit": "ms"
+        },
+        "$description": "Duration in ms of one skeleton pulse: full opacity down to motion/opacity/pulse and back. Off under reduced motion.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2572:2228"
+          }
+        }
+      },
       "quick": {
         "$type": "duration",
         "$value": {
@@ -36,6 +49,18 @@
         "$extensions": {
           "com.figma": {
             "id": "VariableID:1411:3810"
+          }
+        }
+      }
+    },
+    "opacity": {
+      "pulse": {
+        "$type": "number",
+        "$value": 0.45,
+        "$description": "The opacity a skeleton fades to at the low point of its pulse.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2572:2229"
           }
         }
       }

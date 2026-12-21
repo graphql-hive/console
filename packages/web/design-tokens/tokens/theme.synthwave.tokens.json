@@ -1,0 +1,418 @@
+{
+  "font": {
+    "display": {
+      "$type": "fontFamily",
+      "$value": ["Orbitron Variable", "Orbitron", "ui-sans-serif", "sans-serif"],
+      "$description": "Family for the display, display-hero, title, heading and metric text styles. Instrument Sans in Hive; each theme sets its own.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:2572:2322",
+          "family": "Orbitron"
+        }
+      }
+    }
+  },
+  "radius": {
+    "2xs": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      },
+      "$description": "The top corners of a chart bar.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1670:1197"
+        }
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "Cards and panels.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:153"
+        }
+      }
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "Buttons, inputs, menu items, tracks.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:152"
+        }
+      }
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 7,
+        "unit": "px"
+      },
+      "$description": "Tags, kbd hints, checkboxes, segments inside a track.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:151"
+        }
+      }
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "Dialogs, large hero panels.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:3:154"
+        }
+      }
+    },
+    "xs": {
+      "$type": "dimension",
+      "$value": {
+        "value": 5,
+        "unit": "px"
+      },
+      "$description": "The smallest chips: sm keycaps, neutral counts.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:1418:506"
+        }
+      }
+    }
+  },
+  "shadow": {
+    "card": {
+      "$root": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "{shadow.card.contact}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 2,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          {
+            "color": "{shadow.card.ambient-dark}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 0,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 20,
+              "unit": "px"
+            },
+            "spread": {
+              "value": -4,
+              "unit": "px"
+            }
+          },
+          {
+            "color": "{shadow.card.ring}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 0,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 1,
+              "unit": "px"
+            }
+          },
+          {
+            "color": "{shadow.card.highlight}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            },
+            "inset": true
+          }
+        ],
+        "$description": "Every card. Works in Light and Dark: its colors are the shadow/card/* variables. Borderless cards rely on this, not a stroke.",
+        "$extensions": {
+          "com.figma": {
+            "id": "S:52da7559709217ddb0c3f2069e7fc8515c36e201,"
+          }
+        }
+      }
+    },
+    "lift": {
+      "$root": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "{shadow.lift.contact}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 2,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          {
+            "color": "{shadow.lift.ambient}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 3,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 8,
+              "unit": "px"
+            },
+            "spread": {
+              "value": -2,
+              "unit": "px"
+            }
+          },
+          {
+            "color": "{shadow.lift.ambient-dark}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 0,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 16,
+              "unit": "px"
+            },
+            "spread": {
+              "value": -2,
+              "unit": "px"
+            }
+          },
+          {
+            "color": "{shadow.lift.highlight}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            },
+            "inset": true
+          }
+        ],
+        "$description": "Small floating controls and active items (filter chips, dropdowns, search, active sidebar item, active track tab). Works in Light and Dark: its colors are the shadow/lift/* variables.",
+        "$extensions": {
+          "com.figma": {
+            "id": "S:a280fd0082d6619f84b6520dd72bd28349fb4291,"
+          }
+        }
+      }
+    },
+    "panel": {
+      "$root": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "{shadow.panel.contact}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 2,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          {
+            "color": "{shadow.panel.drop}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 0,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 16,
+              "unit": "px"
+            },
+            "spread": {
+              "value": -2,
+              "unit": "px"
+            }
+          },
+          {
+            "color": "{shadow.panel.ring}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 0,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 1,
+              "unit": "px"
+            }
+          },
+          {
+            "color": "{shadow.panel.highlight}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            },
+            "inset": true
+          }
+        ],
+        "$description": "Panel block surface: contact line, soft 4/12 drop, hairline ring. Between lift and popover. Works in Light and Dark: its colors are the shadow/panel/* variables.",
+        "$extensions": {
+          "com.figma": {
+            "id": "S:088121ec26b431f1b21c8f667eaedf1fa1d3a80d,"
+          }
+        }
+      }
+    },
+    "popover": {
+      "$root": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "{shadow.popover.drop}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 4,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 28,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          {
+            "color": "{shadow.popover.ring}",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 0,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 1,
+              "unit": "px"
+            }
+          }
+        ],
+        "$description": "Menus, popovers, dialogs, command menu. Works in Light and Dark: its colors are the shadow/popover/* variables.",
+        "$extensions": {
+          "com.figma": {
+            "id": "S:a3329e290c374e8ba7881b676bcb63ac3119d528,"
+          }
+        }
+      }
+    }
+  }
+}

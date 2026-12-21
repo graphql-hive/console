@@ -26,12 +26,14 @@ describe('design tokens', () => {
     }
   });
 
-  it('light and dark define the same tokens', async () => {
+  it('every theme and scheme defines the same colors', async () => {
     const files = await generate();
-    const read = (name: string) => JSON.parse(files.get(`tokens/${name}.tokens.json`)!) as Json;
+    const colors = [...files].filter(([file]) => /^tokens\/color\..+\.tokens\.json$/.test(file));
+    const keys = (content: string) => [...flatten(JSON.parse(content) as Json).keys()];
 
-    expect([...flatten(read('color.dark')).keys()]).toEqual([
-      ...flatten(read('color.light')).keys(),
-    ]);
+    expect(colors.length).toBe(8);
+    for (const [file, content] of colors) {
+      expect(keys(content), file).toEqual(keys(files.get('tokens/color.light.tokens.json')!));
+    }
   });
 });
