@@ -100,3 +100,12 @@ The CLI build and release tool (`oclif pack`, `upload`, `promote`), not the runt
 Re-cut on every oclif bump; the release workflow depends on 1. Open question from the 2026-10-01
 audit: because of 2 the launcher never redirects to the directory `hive update` installs into, so
 self-update on tarball installs probably downloads a version that never runs. Unverified.
+
+## `vite-plugin-monaco-editor@1.1.0.patch`
+
+Replaces `fs.rmdirSync(cacheDir, { recursive: true })` with `fs.rmSync` in
+`dist/workerMiddleware.js`. Node 26 removed the `recursive` option of `rmdirSync` and throws
+`ERR_INVALID_ARG_VALUE`, so the app dev server failed in the plugin's `configureServer` hook
+whenever the worker cache directory existed. Only the dev server runs this code; builds do not.
+
+Retire when the plugin is replaced. 1.1.0 is the last release and upstream is unmaintained.

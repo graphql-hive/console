@@ -22,6 +22,7 @@ import {
   parseRefreshToken,
   sha256,
 } from '@hive/api/modules/auth/lib/supertokens-at-home/crypto';
+import type { AccountLinking } from '@hive/api/modules/auth/providers/account-linking';
 import type { EmailVerification } from '@hive/api/modules/auth/providers/email-verification';
 import { OAuthCache } from '@hive/api/modules/auth/providers/oauth-cache';
 import {
@@ -70,8 +71,59 @@ export async function registerSupertokensAtHome(
     clickHouse: ClickHouse;
     emailVerification: EmailVerification;
   },
+  accountLinking: AccountLinking,
 ) {
   const supertokensStore = new SuperTokensStore(storage.pool, server.log);
+
+  const LINK_CONFIRMATION_REQUIRED_MESSAGE =
+    'An account with this email address already exists. We sent an email to its owner to confirm adding this sign-in method to it.';
+
+  /**
+   * The identity can only be linked to the existing user with the same email address after its
+   * owner confirmed it. Store the request and email the owner. No session is created.
+   * The returned request id goes to the browser, which polls `/auth-api/account-link-status`.
+   */
+  async function requestIdentityLink(
+    req: FastifyRequest,
+    args: {
+      pendingUser: User;
+      identityId: string;
+      email: string;
+      method: SignInMethod;
+      oidcIntegration: OIDCIntegration | null;
+    },
+  ) {
+    req.log.debug(
+      'identity email is not proven, linking requires confirmation. (method=%s)',
+      args.method,
+    );
+
+    const { requestId } = await accountLinking.requestLink({
+      user: args.pendingUser,
+      identityId: args.identityId,
+      email: args.email,
+      method: args.method,
+      oidcIntegrationId: args.oidcIntegration?.id ?? null,
+    });
+
+    recordSignInFailedAuditLog(req, {
+      email: args.email,
+      method: args.method,
+      reason: 'LINK_CONFIRMATION_REQUIRED',
+      oidcIntegration: args.oidcIntegration,
+    });
+
+    return requestId;
+  }
+
+  /** Whether an email/password identity proved its email address (via email verification). */
+  async function isEmailPasswordIdentityEmailVerified(identityId: string, email: string) {
+    const result = await auditLog.emailVerification.checkUserEmailVerified({
+      userIdentityId: identityId,
+      email,
+    });
+    return result.verified;
+  }
 
   /**
    * Resolve the organizations that should receive the audit log event for a sign in attempt.
@@ -397,6 +449,26 @@ export async function registerSupertokensAtHome(
     });
   });
 
+  const AccountLinkStatusQuerySchema = z.object({
+    requestId: z.string(),
+  });
+
+  // Polled by the page that told the user a confirmation email was sent to the account owner.
+  server.get('/auth-api/account-link-status', async (req, res) => {
+    // A poll every 10 seconds stays well below the limit.
+    if (await rateLimiter.isFastifyRouteRateLimited(req, 5 * 60, 120)) {
+      return res.status(429).send({ status: 'RATE_LIMITED' });
+    }
+
+    const query = AccountLinkStatusQuerySchema.safeParse(req.query);
+    if (!query.success) {
+      return res.status(400).send({ status: 'INVALID_INPUT' });
+    }
+
+    const status = await accountLinking.getStatus({ requestId: query.data.requestId });
+    return res.status(200).header('cache-control', 'no-store').send({ status });
+  });
+
   server.route({
     url: '/auth-api/signout',
     method: 'POST',
@@ -513,7 +585,25 @@ export async function registerSupertokensAtHome(
         oidcIntegration: null,
         firstName,
         lastName,
+        // The identity was just created, so its email address can not be verified yet.
+        emailTrusted: false,
       });
+
+      if (ensureUserResult.ok === false && ensureUserResult.pendingLink) {
+        const linkRequestId = await requestIdentityLink(req, {
+          pendingUser: ensureUserResult.pendingLink.user,
+          identityId: user.userId,
+          email: emailResult.data,
+          method: 'emailpassword',
+          oidcIntegration: null,
+        });
+
+        return rep.send({
+          status: 'SIGN_UP_NOT_ALLOWED',
+          reason: LINK_CONFIRMATION_REQUIRED_MESSAGE,
+          linkRequestId,
+        });
+      }
 
       if (ensureUserResult.ok === false) {
         recordSignInFailedAuditLog(req, {
@@ -674,7 +764,24 @@ export async function registerSupertokensAtHome(
         // They are not available during sign in.
         firstName: null,
         lastName: null,
+        emailTrusted: await isEmailPasswordIdentityEmailVerified(user.userId, user.email),
       });
+
+      if (!result.ok && result.pendingLink) {
+        const linkRequestId = await requestIdentityLink(req, {
+          pendingUser: result.pendingLink.user,
+          identityId: user.userId,
+          email: user.email,
+          method: 'emailpassword',
+          oidcIntegration: null,
+        });
+
+        return rep.send({
+          status: 'SIGN_IN_NOT_ALLOWED',
+          reason: LINK_CONFIRMATION_REQUIRED_MESSAGE,
+          linkRequestId,
+        });
+      }
 
       if (!result.ok) {
         recordSignInFailedAuditLog(req, {
@@ -1394,7 +1501,25 @@ export async function registerSupertokensAtHome(
           firstName: null,
           lastName: null,
           oidcIntegration: null,
+          // GitHub reports whether the (primary) email address is verified
+          emailTrusted: email.verified && email.email.toLowerCase() === user.email.toLowerCase(),
         });
+
+        if (!ensureUserExists.ok && ensureUserExists.pendingLink) {
+          const linkRequestId = await requestIdentityLink(req, {
+            pendingUser: ensureUserExists.pendingLink.user,
+            identityId: user.userId,
+            email: user.email,
+            method: 'github',
+            oidcIntegration: null,
+          });
+
+          return rep.status(200).send({
+            status: 'SIGN_IN_UP_NOT_ALLOWED',
+            reason: LINK_CONFIRMATION_REQUIRED_MESSAGE,
+            linkRequestId,
+          });
+        }
 
         if (!ensureUserExists.ok) {
           recordSignInFailedAuditLog(req, {
@@ -1530,7 +1655,26 @@ export async function registerSupertokensAtHome(
           firstName: null,
           lastName: null,
           oidcIntegration: null,
+          emailTrusted:
+            userInfo.email_verified === true &&
+            userInfo.email.toLowerCase() === user.email.toLowerCase(),
         });
+
+        if (!ensureUserExists.ok && ensureUserExists.pendingLink) {
+          const linkRequestId = await requestIdentityLink(req, {
+            pendingUser: ensureUserExists.pendingLink.user,
+            identityId: user.userId,
+            email: user.email,
+            method: 'google',
+            oidcIntegration: null,
+          });
+
+          return rep.status(200).send({
+            status: 'SIGN_IN_UP_NOT_ALLOWED',
+            reason: LINK_CONFIRMATION_REQUIRED_MESSAGE,
+            linkRequestId,
+          });
+        }
 
         if (!ensureUserExists.ok) {
           recordSignInFailedAuditLog(req, {
@@ -1688,7 +1832,25 @@ export async function registerSupertokensAtHome(
           firstName: null,
           lastName: null,
           oidcIntegration: null,
+          // The Okta integration is configured by the operator of this Hive instance.
+          emailTrusted: true,
         });
+
+        if (!ensureUserExists.ok && ensureUserExists.pendingLink) {
+          const linkRequestId = await requestIdentityLink(req, {
+            pendingUser: ensureUserExists.pendingLink.user,
+            identityId: user.userId,
+            email: user.email,
+            method: 'okta',
+            oidcIntegration: null,
+          });
+
+          return rep.status(200).send({
+            status: 'SIGN_IN_UP_NOT_ALLOWED',
+            reason: LINK_CONFIRMATION_REQUIRED_MESSAGE,
+            linkRequestId,
+          });
+        }
 
         if (!ensureUserExists.ok) {
           recordSignInFailedAuditLog(req, {
@@ -2180,6 +2342,16 @@ export async function registerSupertokensAtHome(
           }
 
           req.log.debug('supertokens user provisioned. ensure hive user exists');
+          // The email address is only proven if this integration verified ownership of its domain.
+          // Anyone can configure an OIDC integration that asserts arbitrary email addresses.
+          const oidcEmailDomain = getEmailDomain(email.data);
+          const isOIDCEmailDomainVerified = oidcEmailDomain
+            ? !!(await oidcIntegrations.findVerifiedDomainByOIDCIntegrationIdAndDomainName(
+                oidcIntegration.id,
+                oidcEmailDomain,
+              ))
+            : false;
+
           const ensureUserExists = await storage.ensureUserExists({
             superTokensUserId: supertokenUser.userId,
             // make sure we are not updating the email when the user was provisioned
@@ -2192,7 +2364,24 @@ export async function registerSupertokensAtHome(
               : {
                   id: oidcIntegration.id,
                 },
+            emailTrusted: isOIDCEmailDomainVerified,
           });
+
+          if (!ensureUserExists.ok && ensureUserExists.pendingLink) {
+            const linkRequestId = await requestIdentityLink(req, {
+              pendingUser: ensureUserExists.pendingLink.user,
+              identityId: supertokenUser.userId,
+              email: email.data,
+              method: 'oidc',
+              oidcIntegration,
+            });
+
+            return rep.status(200).send({
+              status: 'SIGN_IN_UP_NOT_ALLOWED',
+              reason: LINK_CONFIRMATION_REQUIRED_MESSAGE,
+              linkRequestId,
+            });
+          }
 
           if (!ensureUserExists.ok) {
             req.log.debug('creating hive user is not allowed. Reason: %s', ensureUserExists.reason);
@@ -2336,7 +2525,8 @@ type SignInFailureReason =
   | 'USER_NOT_PROVISIONED'
   | 'USER_DEACTIVATED'
   | 'IDENTITY_PROVIDER_ERROR'
-  | 'NOT_ALLOWED';
+  | 'NOT_ALLOWED'
+  | 'LINK_CONFIRMATION_REQUIRED';
 
 const ThirdPartySigninupModel = z.object({
   thirdPartyId: z.string(),

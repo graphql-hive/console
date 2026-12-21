@@ -68,11 +68,43 @@ export interface Storage {
     };
     firstName: string | null;
     lastName: string | null;
+    /**
+     * Whether the email address of the identity is proven, e.g. verified by the identity provider,
+     * by us, or because the OIDC integration verified the email domain.
+     */
+    emailTrusted: boolean;
   }): Promise<
     | {
         ok: true;
         user: User;
         action: 'created' | 'no_action';
+      }
+    | {
+        ok: false;
+        reason: string;
+        /** Set if the identity can only be linked to an existing user after confirmation. */
+        pendingLink: null | {
+          user: User;
+        };
+      }
+  >;
+
+  /**
+   * Link an identity to an existing user after the owner of the user confirmed it.
+   * Performs the same steps as signing in for the first time via the identity (consuming the
+   * invitation and joining the organization of the OIDC integration).
+   */
+  linkUserIdentity(_: {
+    userId: string;
+    superTokensUserId: string;
+    email: string;
+    oidcIntegration: null | {
+      id: string;
+    };
+  }): Promise<
+    | {
+        ok: true;
+        user: User;
       }
     | {
         ok: false;

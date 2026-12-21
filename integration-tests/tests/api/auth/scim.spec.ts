@@ -3771,6 +3771,7 @@ test.concurrent(
 
     try {
       await storage.ensureUserExists({
+        emailTrusted: true,
         email,
         firstName: null,
         lastName: null,
@@ -3917,6 +3918,7 @@ test.concurrent(
     const storage = await createStorage(seed.getPGConnectionString(), 1);
     try {
       await storage.ensureUserExists({
+        emailTrusted: true,
         email,
         firstName: null,
         lastName: null,
@@ -4146,6 +4148,7 @@ test.concurrent(
 
     try {
       const linkedUser = await storage.ensureUserExists({
+        emailTrusted: true,
         email: ownerEmail,
         firstName: null,
         lastName: null,
@@ -4889,6 +4892,7 @@ describe('provisioned user jail', () => {
 
       try {
         const result = await storage.ensureUserExists({
+          emailTrusted: true,
           email,
           firstName: null,
           lastName: null,
@@ -4962,6 +4966,7 @@ describe('provisioned user jail', () => {
         invariant(provisionedUser?.superTokensUserId, 'Expected provisioned user identity.');
 
         const result = await storage.ensureUserExists({
+          emailTrusted: true,
           email: `changed-email@${domain}`,
           firstName: null,
           lastName: null,

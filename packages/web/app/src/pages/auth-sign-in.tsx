@@ -75,7 +75,7 @@ export function AuthSignInPage(props: { redirectToPath: string }) {
         case 'SIGN_IN_NOT_ALLOWED': {
           toast({
             title: 'Sign in not allowed',
-            description: 'Please contact support for assistance.',
+            description: data.reason || 'Please contact support for assistance.',
             variant: 'destructive',
           });
           break;

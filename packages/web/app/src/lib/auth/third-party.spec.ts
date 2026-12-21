@@ -60,9 +60,11 @@ describe('third-party auth', () => {
         thirdPartyId: 'oidc',
         oidcId: 'integration-1',
       });
+      // kept so the callback page can start the same flow again
       expect(JSON.parse(sessionStorage.getItem('hive:auth-flow')!)).toEqual({
         state: null,
         redirectToPath: '/',
+        oidcId: 'integration-1',
       });
     });
 
@@ -83,7 +85,7 @@ describe('third-party auth', () => {
   });
 
   describe('complete', () => {
-    function stash(flow: { state: string | null; redirectToPath: string }) {
+    function stash(flow: { state: string | null; redirectToPath: string; oidcId?: string }) {
       sessionStorage.setItem('hive:auth-flow', JSON.stringify(flow));
     }
 
@@ -158,6 +160,24 @@ describe('third-party auth', () => {
       await expect(completeThirdPartyAuth('github')).resolves.toEqual({
         status: 'SIGN_IN_UP_NOT_ALLOWED',
         reason: 'Sign in not allowed.',
+        redirectToPath: '/',
+      });
+    });
+
+    it('returns where the flow came from with a pending account link, to start it again', async () => {
+      location.search = '?code=c&state=s';
+      stash({ state: 's', redirectToPath: '/org/x', oidcId: 'integration-1' });
+      api.thirdPartySignInUp.mockResolvedValue({
+        status: 'SIGN_IN_UP_NOT_ALLOWED',
+        reason: 'An account with this email address already exists.',
+        linkRequestId: 'request-1',
+      });
+      await expect(completeThirdPartyAuth('oidc')).resolves.toEqual({
+        status: 'SIGN_IN_UP_NOT_ALLOWED',
+        reason: 'An account with this email address already exists.',
+        linkRequestId: 'request-1',
+        redirectToPath: '/org/x',
+        oidcId: 'integration-1',
       });
     });
   });

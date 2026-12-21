@@ -51,6 +51,7 @@ if (env.sentry) {
  * Registered Task Definitions.
  */
 const modules: Array<{ task(context: Context): [string, Task] }> = await Promise.all([
+  import('./tasks/account-link-confirmation.js'),
   import('./tasks/audit-log-export.js'),
   import('./tasks/email-verification.js'),
   import('./tasks/organization-invitation.js'),
