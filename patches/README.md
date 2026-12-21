@@ -61,7 +61,7 @@ oxlint fails with `Cannot find module 'eslint'` without these patches.
 Re-cut on every bump of either plugin. If a newly enabled rule needs ESLint at runtime, lint fails
 with the same error: drop the override instead.
 
-## `got@14.4.7.patch`
+## `got@16.1.0.patch`
 
 Copies `types` out of `exports` into a top-level `types` field. The services' tsconfig uses
 `moduleResolution: node`, which ignores `exports`, so without the patch got is untyped. got 15 and
@@ -86,7 +86,7 @@ rather than made lazy because the services bundle `mjml-core` with esbuild, whic
 
 Re-cut on every mjml bump, and update the version in the overrides with it.
 
-## `oclif@4.24.0.patch`
+## `oclif@6.0.15.patch`
 
 The CLI build and release tool (`oclif pack`, `upload`, `promote`), not the runtime. Three changes:
 
@@ -100,10 +100,3 @@ The CLI build and release tool (`oclif pack`, `upload`, `promote`), not the runt
 Re-cut on every oclif bump; the release workflow depends on 1. Open question from the 2026-10-01
 audit: because of 2 the launcher never redirects to the directory `hive update` installs into, so
 self-update on tarball installs probably downloads a version that never runs. Unverified.
-
-## `p-cancelable@4.0.1.patch`
-
-A got dependency. Logs instead of throwing when an `onCancel` handler is attached after the promise
-settled, a Sentry-noise workaround (#6230).
-
-Retire with got 15 or later, which dropped p-cancelable entirely.
