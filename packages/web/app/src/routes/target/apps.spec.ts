@@ -104,7 +104,9 @@ describe('app version route', () => {
     'starts the documents with the search and coordinate from the URL',
     { timeout: 30_000 },
     async () => {
-      const testClient = await loadedAt(`${VERSION}?search=GetUser&coordinates=Query.me`);
+      const testClient = await loadedAt(
+        `${VERSION}?search=GetUser&coordinates=CreateOrderInput,CreateOrderInput.note`,
+      );
 
       expect(variablesOf(testClient, DOCUMENTS)).toEqual([
         {
@@ -112,7 +114,10 @@ describe('app version route', () => {
           appName: 'app',
           appVersion: '1.0.0',
           first: 20,
-          documentsFilter: { operationName: 'GetUser', schemaCoordinates: ['Query.me'] },
+          documentsFilter: {
+            operationName: 'GetUser',
+            schemaCoordinates: ['CreateOrderInput', 'CreateOrderInput.note'],
+          },
         },
       ]);
     },
