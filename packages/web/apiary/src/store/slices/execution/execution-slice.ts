@@ -154,6 +154,7 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
       await runPreflight(takeOver(), true);
     },
     setEndpoint: endpoint => set({ endpoint }),
+    setSubscriptionsEndpoint: subscriptionsEndpoint => set({ subscriptionsEndpoint }),
     setProvidedHeaders: providedHeaders => set({ providedHeaders }),
     setProvidedHeaderEnabled: (name, enabled) =>
       set(state => {
@@ -180,7 +181,15 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
 
       let started = performance.now();
 
-      const { query, variables, extensions, operationName, getTransport, endpoint } = get();
+      const {
+        query,
+        variables,
+        extensions,
+        operationName,
+        getTransport,
+        endpoint,
+        subscriptionsEndpoint,
+      } = get();
       const headers = sentHeaders(get(), get().headers);
       const subscribing = operationKind(query, operationName) === 'subscription';
       const scripted = get().preflightEnabled && get().preflightScript.trim() !== '';
@@ -238,6 +247,10 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
       const outcome = await runRequest(
         getTransport({
           endpoint: withEnvironment(endpoint, values),
+          subscriptionsEndpoint:
+            subscriptionsEndpoint === undefined
+              ? undefined
+              : withEnvironment(subscriptionsEndpoint, values),
           headers: { ...withEnvironmentDeep(headers, values), ...scriptHeaders },
         }),
         {

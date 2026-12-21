@@ -94,6 +94,7 @@ export const LabSettingsForm = ({
           value={draft.subscriptionProtocol}
           options={[
             { value: 'sse', label: labels.protocolSse },
+            { value: 'graphql-sse', label: labels.protocolGraphqlSse },
             { value: 'ws', label: labels.protocolWs },
             { value: 'legacy-ws', label: labels.protocolLegacyWs },
           ]}

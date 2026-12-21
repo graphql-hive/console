@@ -100,6 +100,21 @@ break the start.
 A header that is off is not sent. A document's header replaces one for all documents with the same
 name, and either replaces a provided one.
 
+## Subscriptions
+
+A person picks how subscriptions travel in Lab settings; a host sets the starting choice with
+`defaults.settings.subscriptionProtocol`.
+
+| Protocol      | Where it goes                                                             |
+| ------------- | ------------------------------------------------------------------------- |
+| `sse`         | Server-sent events to the endpoint. The default                           |
+| `graphql-sse` | Server-sent events to `connection.subscriptionsEndpoint`, or the endpoint |
+| `ws`          | A WebSocket speaking graphql-ws                                           |
+| `legacy-ws`   | A WebSocket speaking subscriptions-transport-ws                           |
+
+GraphQL Yoga's graphql-sse plugin serves `/graphql/stream`; a host on it sets
+`subscriptionsEndpoint` to that address.
+
 ## Copy
 
 Every string Apiary shows can be replaced, by section. A string with a value in it is a function.

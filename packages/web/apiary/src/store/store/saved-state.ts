@@ -157,6 +157,7 @@ export const parseSavedSettings = (stored: unknown): Partial<ApiarySettings> => 
   }
   if (
     candidate.subscriptionProtocol === 'sse' ||
+    candidate.subscriptionProtocol === 'graphql-sse' ||
     candidate.subscriptionProtocol === 'ws' ||
     candidate.subscriptionProtocol === 'legacy-ws'
   ) {

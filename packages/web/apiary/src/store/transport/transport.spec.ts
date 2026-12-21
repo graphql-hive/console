@@ -110,6 +110,32 @@ describe('createTransport', () => {
     },
   );
 
+  it.each([
+    [undefined, 'http://localhost/graphql/'],
+    ['http://localhost/graphql/stream', 'http://localhost/graphql/stream'],
+  ])(
+    'sends a graphql-sse subscription to the subscriptions endpoint, or the endpoint without one (%s)',
+    async (subscriptionsEndpoint, expected) => {
+      buildHTTPExecutorMock.mockImplementation(
+        ({ endpoint }) =>
+          () =>
+            Promise.resolve({ data: { endpoint } }),
+      );
+      const transport = createTransport({
+        endpoint: 'http://localhost/graphql/',
+        subscriptionProtocol: 'graphql-sse',
+        subscriptionsEndpoint,
+      });
+
+      expect(await collect(transport.execute({ query: 'subscription { n }' }))).toEqual([
+        { data: { endpoint: expected } },
+      ]);
+      expect(await collect(transport.execute({ query: '{ n }' }))).toEqual([
+        { data: { endpoint: 'http://localhost/graphql/' } },
+      ]);
+    },
+  );
+
   it('reports the status and the headers each way through the fetch it gives the executor', async () => {
     const customFetch = vi.fn<typeof globalThis.fetch>(() =>
       Promise.resolve(new Response('{}', { status: 401, headers: { 'x-trace-id': 'abc' } })),

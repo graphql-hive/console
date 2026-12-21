@@ -46,6 +46,9 @@ export type ExtraTab = 'environment' | 'preflight';
 
 export type ExecutionSlice = {
   endpoint: string;
+  /** Where `graphql-sse` subscriptions go, when the host gives an address of its own. */
+  subscriptionsEndpoint?: string;
+  setSubscriptionsEndpoint: (endpoint: string | undefined) => void;
   /** Headers the host provides for every operation. Followed as the host's prop changes. */
   providedHeaders: Record<string, string>;
   setProvidedHeaders: (headers: Record<string, string>) => void;

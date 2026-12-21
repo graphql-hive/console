@@ -43,6 +43,7 @@ const createHTTPTransport = ({
   timeoutMs,
   useGetForQueries,
   subscriptionProtocol = 'sse',
+  subscriptionsEndpoint,
 }: Omit<CreateTransportOptions, 'schema'>): Transport => {
   let onExchange: ((exchange: HttpExchange) => void) | undefined;
 
@@ -69,22 +70,26 @@ const createHTTPTransport = ({
 
   // headers as a function reapplies them per attempt; retry left unset so there
   // is no auto-retry (avoids the header-drop bug; never re-fires mutations).
-  const executor = buildHTTPExecutor({
-    endpoint,
-    headers: () => headers,
-    fetch: reporting,
-    credentials,
-    useGETForQueries: useGetForQueries,
-    // A subscription stays open for as long as it is listened to.
-    timeout: ({ operationType }) => (operationType === 'subscription' ? undefined : timeoutMs),
-  });
+  const executorFor = (url: string) =>
+    buildHTTPExecutor({
+      endpoint: url,
+      headers: () => headers,
+      fetch: reporting,
+      credentials,
+      useGETForQueries: useGetForQueries,
+      // A subscription stays open for as long as it is listened to.
+      timeout: ({ operationType }) => (operationType === 'subscription' ? undefined : timeoutMs),
+    });
+  const executor = executorFor(endpoint);
+  const streamExecutor =
+    subscriptionProtocol === 'graphql-sse' && subscriptionsEndpoint
+      ? executorFor(subscriptionsEndpoint)
+      : undefined;
 
   return {
     async *execute(request, options) {
-      if (
-        subscriptionProtocol !== 'sse' &&
-        operationKind(request.query, request.operationName) === 'subscription'
-      ) {
+      const subscribing = operationKind(request.query, request.operationName) === 'subscription';
+      if (subscribing && (subscriptionProtocol === 'ws' || subscriptionProtocol === 'legacy-ws')) {
         yield* createWebSocketTransport({
           endpoint,
           headers,
@@ -95,7 +100,7 @@ const createHTTPTransport = ({
 
       onExchange = options?.onExchange;
       failures.length = 0;
-      const outcome = await executor({
+      const outcome = await (subscribing && streamExecutor ? streamExecutor : executor)({
         document: parse(request.query),
         variables: request.variables,
         operationName: request.operationName,

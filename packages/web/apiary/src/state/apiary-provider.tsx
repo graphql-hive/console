@@ -25,6 +25,8 @@ import { OwnToasts } from './own-toasts';
 /** Where operations go. Followed as the host's props change. */
 export type ApiaryConnection = {
   endpoint?: string;
+  /** Where subscriptions go when the protocol is `graphql-sse`. The endpoint plus `/stream` without one. */
+  subscriptionsEndpoint?: string;
   /**
    * Headers sent with every operation, listed in the headers editor as provided. A person can turn
    * one off or add their own with the same name, and cannot edit it.
@@ -127,7 +129,7 @@ export const ApiaryProvider = ({
   labels,
   setup = {},
 }: ApiaryProviderProps) => {
-  const { endpoint, headers, schema } = connection;
+  const { endpoint, subscriptionsEndpoint, headers, schema } = connection;
   const latestOnChange = useLatest(onChange);
 
   // Built unconditionally so the hook order never depends on a prop, then
@@ -138,7 +140,13 @@ export const ApiaryProvider = ({
     createApiaryStore({
       transport: setup.transport,
       fetch: setup.fetch,
-      initialState: { endpoint, providedHeaders: headers, schema, ...defaults },
+      initialState: {
+        endpoint,
+        subscriptionsEndpoint,
+        providedHeaders: headers,
+        schema,
+        ...defaults,
+      },
       onChange: () => latestOnChange.current ?? {},
       data,
       labels,
@@ -156,19 +164,23 @@ export const ApiaryProvider = ({
       disposal.current = setTimeout(() => ownStore.getState().dispose());
     };
   }, [ownStore]);
-  const synced = useRef({ endpoint, headers, schema, data, labels });
+  const synced = useRef({ endpoint, subscriptionsEndpoint, headers, schema, data, labels });
 
   // Before paint and before any child's effect, so nothing runs against the old connection.
   useLayoutEffect(() => {
     // Compared against the previous prop, not against store state: comparing
     // against state would re-assert the prop over a user's own edits.
     const previous = synced.current;
-    synced.current = { endpoint, headers, schema, data, labels };
+    synced.current = { endpoint, subscriptionsEndpoint, headers, schema, data, labels };
 
     if (providedStore) return;
 
     if (endpoint !== undefined && endpoint !== previous.endpoint) {
       store.getState().setEndpoint(endpoint);
+    }
+
+    if (subscriptionsEndpoint !== previous.subscriptionsEndpoint) {
+      store.getState().setSubscriptionsEndpoint(subscriptionsEndpoint);
     }
 
     // A removed prop clears them, so one endpoint's credentials are never sent to the next.
@@ -190,7 +202,7 @@ export const ApiaryProvider = ({
     if (!sameLabels(labels, previous.labels)) {
       store.getState().setLabels(labels);
     }
-  }, [store, providedStore, endpoint, headers, schema, data, labels]);
+  }, [store, providedStore, endpoint, subscriptionsEndpoint, headers, schema, data, labels]);
 
   // Declared after the sync above, so the store already holds a new endpoint.
   // The props type rules out autoConnect alongside a provided store.

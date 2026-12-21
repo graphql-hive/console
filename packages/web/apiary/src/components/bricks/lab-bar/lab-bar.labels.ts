@@ -32,6 +32,7 @@ export type LabBarLabels = {
   subscriptions: string;
   subscriptionsNote: string;
   protocolSse: string;
+  protocolGraphqlSse: string;
   protocolWs: string;
   protocolLegacyWs: string;
   cancel: string;
@@ -64,8 +65,10 @@ export const defaultLabBarLabels: LabBarLabels = {
   useGet: 'Use GET for queries',
   useGetNote: 'Mutations always use POST.',
   subscriptions: 'Subscriptions',
-  subscriptionsNote: 'Server-sent events, WebSocket, or legacy WebSocket.',
+  subscriptionsNote:
+    'graphql-sse uses the subscriptions endpoint when one is set, and the main endpoint otherwise.',
   protocolSse: 'Server-sent events',
+  protocolGraphqlSse: 'graphql-sse',
   protocolWs: 'WebSocket',
   protocolLegacyWs: 'Legacy WebSocket',
   cancel: 'Cancel',

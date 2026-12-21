@@ -50,10 +50,15 @@ export type CreateTransportOptions = {
   timeoutMs?: number;
   /** Send queries as GET. Mutations are always POST. */
   useGetForQueries?: boolean;
-  /** How subscriptions reach the endpoint: server-sent events, or one of the WebSocket protocols. */
+  /**
+   * How subscriptions reach the endpoint: server-sent events, graphql-sse at its own address, or
+   * one of the WebSocket protocols.
+   */
   subscriptionProtocol?: SubscriptionProtocol;
+  /** Where `graphql-sse` subscriptions go. The endpoint without one. */
+  subscriptionsEndpoint?: string;
 };
 
-export type SubscriptionProtocol = 'sse' | 'ws' | 'legacy-ws';
+export type SubscriptionProtocol = 'sse' | 'graphql-sse' | 'ws' | 'legacy-ws';
 
 export type TransportFactory = (options: CreateTransportOptions) => Transport;

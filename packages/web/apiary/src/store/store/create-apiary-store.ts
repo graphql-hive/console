@@ -46,6 +46,7 @@ export type ApiaryInitialState = Partial<
   Pick<
     AppState,
     | 'endpoint'
+    | 'subscriptionsEndpoint'
     | 'providedHeaders'
     | 'query'
     | 'variables'
@@ -159,6 +160,7 @@ export const createApiaryStore = ({
           timeoutMs: state.timeoutSeconds > 0 ? state.timeoutSeconds * 1000 : undefined,
           useGetForQueries: state.useGetForQueries,
           subscriptionProtocol: state.subscriptionProtocol,
+          subscriptionsEndpoint: state.subscriptionsEndpoint,
           ...overrides,
         };
 
