@@ -43,9 +43,6 @@ export const documentPaneStyles = {
 
   saveForm: style(
     {
-      display: 'flex',
-      flexDirection: 'column',
-      gap: vars.space[3],
       width: '18rem',
       padding: `${vars.space[2]} ${vars.space[1.5]}`,
     },
@@ -55,37 +52,5 @@ export const documentPaneStyles = {
   saveNote: style(
     { ...typography.bodyDense, color: vars.text.secondary },
     'document-pane-save-note',
-  ),
-
-  // The same ask as closing a tab with unsaved changes (S46, S48).
-  confirm: style(
-    {
-      display: 'flex',
-      flexDirection: 'column',
-      gap: vars.space[1],
-      width: 'min(19rem, var(--available-width))',
-      padding: vars.space[1.5],
-    },
-    'document-pane-confirm',
-  ),
-
-  confirmTitle: style(
-    { ...typography.bodyDense, color: vars.text.primary },
-    'document-pane-confirm-title',
-  ),
-
-  confirmBody: style(
-    { ...typography.help, color: vars.text.secondary },
-    'document-pane-confirm-body',
-  ),
-
-  confirmActions: style(
-    {
-      display: 'flex',
-      justifyContent: 'flex-end',
-      gap: vars.space[2],
-      marginBlockStart: vars.space[2.5],
-    },
-    'document-pane-confirm-actions',
   ),
 };

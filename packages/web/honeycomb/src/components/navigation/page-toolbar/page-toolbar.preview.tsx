@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Field, Input, type MenuItems } from '@graphql-hive/honeycomb-primitives';
+import { Field, Form, Input, type MenuItems } from '@graphql-hive/honeycomb-primitives';
 import { pageToolbarLabels, pinButtonLabels } from '../../../fixtures/labels';
 import { usePins } from '../../../fixtures/pins';
-import { Form } from '../../forms/form/form';
 import { PageToolbar, type PageToolbarProps } from './page-toolbar';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 import { pageToolbarPreviewStyles } from './page-toolbar.preview.css';

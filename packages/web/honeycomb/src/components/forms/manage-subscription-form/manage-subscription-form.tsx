@@ -2,6 +2,7 @@ import { useId, type ReactElement, type ReactNode } from 'react';
 import {
   Banner,
   Field,
+  Form,
   Input,
   RadioGroup,
   Row,
@@ -12,7 +13,6 @@ import {
 import { fieldStyles } from '@graphql-hive/honeycomb-primitives/components/primitives/field/field.css';
 import { BlockSkeleton } from '../../blocks/block/block-skeleton';
 import { PriceTable, type PriceTableProps } from '../../blocks/subscription/price-table';
-import { Form } from '../form/form';
 import { CardField, type CardFieldProps } from './card-field';
 import { VolumeSlider, type VolumeSliderProps } from './volume-slider';
 import { manageSubscriptionStyles as styles } from './manage-subscription-form.css';

@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { CheckboxList, Link, type LinkAction } from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../form/form';
+import { CheckboxList, Form, Link, type LinkAction } from '@graphql-hive/honeycomb-primitives';
 import { schemaNotificationsFormStyles as styles } from './schema-notifications-form.css';
 
 export type SchemaNotificationsChannel = {

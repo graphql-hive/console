@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Form } from '../form/form';
+import { Form } from '@graphql-hive/honeycomb-primitives';
 import { CardField, type CardFieldProps } from './card-field';
 
 export type PaymentMethodFormProps = {

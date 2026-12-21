@@ -1,16 +1,8 @@
-import { useState, type FormEvent } from 'react';
-import {
-  Field,
-  FormActions,
-  Input,
-  Select,
-  SettingRow,
-  Stack,
-} from '@graphql-hive/honeycomb-primitives';
+import { useState } from 'react';
+import { Field, Form, Input, Select, SettingRow } from '@graphql-hive/honeycomb-primitives';
 import { useAppPick } from '../../../state';
 import type { RequestSettings } from '../../../store';
 import type { LabBarLabels } from './lab-bar.labels';
-import { labBarStyles as styles } from './lab-bar.css';
 
 /**
  * Lab settings: the request options a person keeps for themselves, in this browser. Nothing
@@ -47,19 +39,23 @@ export const LabSettingsForm = ({
   const seconds = Number(timeoutText);
   const timeoutValid = timeoutText.trim() !== '' && Number.isFinite(seconds) && seconds >= 0;
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
+  const submit = () => {
     if (!timeoutValid) return;
     save({ ...draft, timeoutSeconds: seconds });
     onClose();
   };
 
   return (
-    <form className={styles.settings} onSubmit={submit}>
-      <Stack gap={1}>
-        <div className={styles.settingsTitle}>{labels.settings}</div>
-        <div className={styles.settingsNote}>{labels.settingsNote}</div>
-      </Stack>
+    <Form
+      size="sm"
+      title={labels.settings}
+      description={labels.settingsNote}
+      onSubmit={submit}
+      actions={[
+        { label: labels.cancel, variant: 'secondary', onClick: onClose },
+        { label: labels.save, submit: true, disabled: !timeoutValid },
+      ]}
+    >
       <Field label={labels.credentials} help={labels.credentialsNote}>
         <Select
           aria-label={labels.credentials}
@@ -106,13 +102,6 @@ export const LabSettingsForm = ({
           }
         />
       </Field>
-      <FormActions
-        size="sm"
-        actions={[
-          { label: labels.cancel, variant: 'secondary', onClick: onClose },
-          { label: labels.save, submit: true, disabled: !timeoutValid },
-        ]}
-      />
-    </form>
+    </Form>
   );
 };

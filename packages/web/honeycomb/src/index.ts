@@ -424,7 +424,7 @@ export {
   type FilterRowLabels,
   type FilterRowProps,
 } from './components/filters/filter-row/filter-row';
-export { busySubmit, Form, type FormProps } from './components/forms/form/form';
+export { busySubmit, Form, type FormProps } from '@graphql-hive/honeycomb-primitives';
 export {
   FormActions,
   type FormAction,

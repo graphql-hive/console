@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Field, Textarea } from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../form/form';
+import { Field, Form, Textarea } from '@graphql-hive/honeycomb-primitives';
 
 export type StageChangeFormProps = {
   /** The comment saved with the stage change. It can stay empty. */

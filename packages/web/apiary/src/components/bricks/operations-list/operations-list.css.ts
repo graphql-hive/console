@@ -91,37 +91,6 @@ export const operationsListStyles = {
     { display: 'flex', width: '9.375rem', textTransform: 'none', letterSpacing: 'normal' },
     'operations-list-rename-field',
   ),
-
-  confirm: style(
-    {
-      display: 'flex',
-      flexDirection: 'column',
-      gap: vars.space[1],
-      width: 'min(19rem, var(--available-width))',
-      padding: vars.space[1.5],
-    },
-    'operations-list-confirm',
-  ),
-
-  confirmTitle: style(
-    { ...typography.bodyDense, color: vars.text.primary },
-    'operations-list-confirm-title',
-  ),
-
-  confirmBody: style(
-    { ...typography.help, color: vars.text.secondary },
-    'operations-list-confirm-body',
-  ),
-
-  confirmActions: style(
-    {
-      display: 'flex',
-      justifyContent: 'flex-end',
-      gap: vars.space[2],
-      marginBlockStart: vars.space[2.5],
-    },
-    'operations-list-confirm-actions',
-  ),
 };
 
 const { collectionHead, collectionHeadActive, collectionMore } = operationsListStyles;

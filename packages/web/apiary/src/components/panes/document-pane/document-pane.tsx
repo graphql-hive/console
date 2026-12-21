@@ -30,6 +30,7 @@ import {
 } from '../../../store';
 import { curlOfRun } from '../../../store/execution/curl-command';
 import { missingVariable } from '../../../store/execution/missing-variable';
+import { DeleteConfirm } from '../../bricks/delete-confirm/delete-confirm';
 import { composeExtension } from '../../bricks/editor/codemirror/compose';
 import type { ComposeTarget } from '../../bricks/editor/codemirror/compose-marks';
 import { Editor } from '../../bricks/editor/editor';
@@ -447,27 +448,16 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
               open={confirmingDelete}
               onOpenChange={setConfirmingDelete}
             >
-              <div className={documentPaneStyles.confirm}>
-                <div className={documentPaneStyles.confirmTitle}>
-                  {labels.deleteConfirmTitle(documentName, savedInName)}
-                </div>
-                <div className={documentPaneStyles.confirmBody}>{labels.deleteConfirmBody}</div>
-                <div className={documentPaneStyles.confirmActions}>
-                  <Button variant="secondary" size="sm" onClick={() => setConfirmingDelete(false)}>
-                    {labels.deleteConfirmCancel}
-                  </Button>
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    onClick={() => {
-                      setConfirmingDelete(false);
-                      void removeOperation(savedOperation);
-                    }}
-                  >
-                    {labels.deleteConfirm}
-                  </Button>
-                </div>
-              </div>
+              <DeleteConfirm
+                title={labels.deleteConfirmTitle(documentName, savedInName)}
+                description={labels.deleteConfirmBody}
+                labels={{ cancel: labels.deleteConfirmCancel, confirm: labels.deleteConfirm }}
+                onCancel={() => setConfirmingDelete(false)}
+                onConfirm={() => {
+                  setConfirmingDelete(false);
+                  void removeOperation(savedOperation);
+                }}
+              />
             </Popover>
           ) : null}
           {save && savedIn !== undefined && !saveInMore ? (

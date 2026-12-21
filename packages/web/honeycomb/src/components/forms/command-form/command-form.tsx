@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { CodeBlock, type CodeBlockProps } from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../form/form';
+import { CodeBlock, Form, type CodeBlockProps } from '@graphql-hive/honeycomb-primitives';
 import { commandFormStyles as styles } from './command-form.css';
 
 export type CommandFormProps = {

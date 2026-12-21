@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Field, Input, LabeledCheckbox, Stack } from '@graphql-hive/honeycomb-primitives';
+import { Field, Form, Input, LabeledCheckbox, Stack } from '@graphql-hive/honeycomb-primitives';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
-import { Form } from '../form/form';
 import { TagsField, type TagsFieldProps } from '../tags-field/tags-field';
 
 type ContractFormTags = Pick<

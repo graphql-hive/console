@@ -14,6 +14,7 @@ import { useAppPick, useAppValue } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { useCollections } from '../../../state/use-collections';
 import type { HeaderPair, RecentRun } from '../../../store';
+import { DeleteConfirm } from '../delete-confirm/delete-confirm';
 import { PickerRow } from '../picker-row/picker-row';
 import { documentOperations, firstOperationName } from './document-operations';
 import type { OperationsListLabels } from './operations-list.labels';
@@ -184,27 +185,19 @@ const CollectionHead = ({
             open={confirming}
             onOpenChange={setConfirming}
           >
-            <div className={styles.confirm}>
-              <div className={styles.confirmTitle}>
-                {labels.deleteCollectionTitle(collection.name, collection.operations.length)}
-              </div>
-              <div className={styles.confirmBody}>{labels.deleteCollectionBody}</div>
-              <div className={styles.confirmActions}>
-                <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>
-                  {labels.deleteCollectionCancel}
-                </Button>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  onClick={() => {
-                    setConfirming(false);
-                    void remove(collection.id);
-                  }}
-                >
-                  {labels.deleteCollectionConfirm}
-                </Button>
-              </div>
-            </div>
+            <DeleteConfirm
+              title={labels.deleteCollectionTitle(collection.name, collection.operations.length)}
+              description={labels.deleteCollectionBody}
+              labels={{
+                cancel: labels.deleteCollectionCancel,
+                confirm: labels.deleteCollectionConfirm,
+              }}
+              onCancel={() => setConfirming(false)}
+              onConfirm={() => {
+                setConfirming(false);
+                void remove(collection.id);
+              }}
+            />
           </Popover>
         ) : null}
       </div>

@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { busySubmit, Form } from '../form/form';
+import { busySubmit, Form } from '@graphql-hive/honeycomb-primitives';
 import { SlugField } from '../slug-field/slug-field';
 
 export type CreateTargetFormProps = {
