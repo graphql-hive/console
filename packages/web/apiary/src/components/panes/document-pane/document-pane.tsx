@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Prec } from '@codemirror/state';
 import { keymap } from '@codemirror/view';
 import {
@@ -48,8 +48,6 @@ import type { DocumentPaneLabels } from './document-pane.labels';
 import { Panel } from './panel';
 import { SaveControl, SaveForm, type SaveTarget } from './save-control';
 import { documentPaneStyles } from './document-pane.css';
-
-const NARROW_PX = 480;
 
 // Three groups of three lines, each a step further in, on the editor's rows.
 const SKELETON_BARS: readonly SkeletonBar[] = [
@@ -229,18 +227,38 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
   const [mac] = useState(isApplePlatform);
   const runKeys = SHORTCUTS['document.run'].combo.map(token => formatToken(token, mac, keyLabels));
 
-  // In a narrow pane the run button drops the operation's name and its keys, so the row still fits.
+  // When the full row doesn't fit, Run drops the operation's name and its keys, so the row stays on one line.
   const container = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
   const [narrow, setNarrow] = useState(false);
+  const fullWidth = useRef(0);
   useEffect(() => {
     const element = container.current;
     if (!element || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setNarrow(entry.contentRect.width < NARROW_PX);
+      if (entry) setWidth(entry.contentRect.width);
     });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+  // A new operation name or set of controls measures the full row again.
+  useLayoutEffect(() => setNarrow(false), [operationName, composing]);
+  useLayoutEffect(() => {
+    const row = container.current?.firstElementChild;
+    if (!(row instanceof HTMLElement) || width === 0) return;
+    if (narrow) {
+      if (row.clientWidth >= fullWidth.current) setNarrow(false);
+      return;
+    }
+    const style = getComputedStyle(row);
+    const items = [...row.children].map(child => child.getBoundingClientRect().width);
+    fullWidth.current =
+      items.reduce((sum, item) => sum + item, 0) +
+      (parseFloat(style.columnGap) || 0) * (items.length - 1) +
+      (parseFloat(style.paddingInlineStart) || 0) +
+      (parseFloat(style.paddingInlineEnd) || 0);
+    if (fullWidth.current > row.clientWidth) setNarrow(true);
+  });
 
   const variableCount = parsed.ok ? Object.keys(parsed.value ?? {}).length : 0;
   const extensionCount = parsedExtensions.ok ? Object.keys(parsedExtensions.value ?? {}).length : 0;
