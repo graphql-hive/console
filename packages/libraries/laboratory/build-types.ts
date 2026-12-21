@@ -1,7 +1,6 @@
 // Bundles the public type declarations into a single `index.d.ts` with TypeScript 7 (tsgo).
 //
-// tsgo's declaration emit API arrives in TypeScript 7.1, so this uses the 7.1 beta until the
-// workspace `@typescript/native` catalog entry moves to 7.1 (then point `moduleUrl` at it).
+// tsgo's declaration emit API needs TypeScript 7.1 or later.
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rolldown } from 'rolldown';
@@ -18,7 +17,7 @@ export async function buildTypes({ outDir = 'dist' }: { outDir?: string } = {}):
       dts({
         tsconfig: resolve(packageDir, 'tsconfig.app.json'),
         generator: 'tsgo',
-        tsgo: { moduleUrl: import.meta.resolve('@typescript/native-preview-7.1') },
+        tsgo: { moduleUrl: import.meta.resolve('@typescript/native') },
         dtsOnly: true,
       }),
     ],
