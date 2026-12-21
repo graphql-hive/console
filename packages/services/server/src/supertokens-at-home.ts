@@ -75,7 +75,7 @@ export async function registerSupertokensAtHome(
 ) {
   const supertokensStore = new SuperTokensStore(storage.pool, server.log);
 
-  const LINK_CONFIRMATION_REQUIRED_MESSAGE =
+  const ACCOUNT_LINK_CONFIRMATION_REQUIRED_MESSAGE =
     'An account with this email address already exists. We sent an email to its owner to confirm adding this sign-in method to it.';
 
   /**
@@ -109,7 +109,7 @@ export async function registerSupertokensAtHome(
     recordSignInFailedAuditLog(req, {
       email: args.email,
       method: args.method,
-      reason: 'LINK_CONFIRMATION_REQUIRED',
+      reason: 'ACCOUNT_LINK_CONFIRMATION_REQUIRED',
       oidcIntegration: args.oidcIntegration,
     });
 
@@ -600,7 +600,7 @@ export async function registerSupertokensAtHome(
 
         return rep.send({
           status: 'SIGN_UP_NOT_ALLOWED',
-          reason: LINK_CONFIRMATION_REQUIRED_MESSAGE,
+          reason: ACCOUNT_LINK_CONFIRMATION_REQUIRED_MESSAGE,
           linkRequestId,
         });
       }
@@ -778,7 +778,7 @@ export async function registerSupertokensAtHome(
 
         return rep.send({
           status: 'SIGN_IN_NOT_ALLOWED',
-          reason: LINK_CONFIRMATION_REQUIRED_MESSAGE,
+          reason: ACCOUNT_LINK_CONFIRMATION_REQUIRED_MESSAGE,
           linkRequestId,
         });
       }
@@ -1516,7 +1516,7 @@ export async function registerSupertokensAtHome(
 
           return rep.status(200).send({
             status: 'SIGN_IN_UP_NOT_ALLOWED',
-            reason: LINK_CONFIRMATION_REQUIRED_MESSAGE,
+            reason: ACCOUNT_LINK_CONFIRMATION_REQUIRED_MESSAGE,
             linkRequestId,
           });
         }
@@ -1671,7 +1671,7 @@ export async function registerSupertokensAtHome(
 
           return rep.status(200).send({
             status: 'SIGN_IN_UP_NOT_ALLOWED',
-            reason: LINK_CONFIRMATION_REQUIRED_MESSAGE,
+            reason: ACCOUNT_LINK_CONFIRMATION_REQUIRED_MESSAGE,
             linkRequestId,
           });
         }
@@ -1847,7 +1847,7 @@ export async function registerSupertokensAtHome(
 
           return rep.status(200).send({
             status: 'SIGN_IN_UP_NOT_ALLOWED',
-            reason: LINK_CONFIRMATION_REQUIRED_MESSAGE,
+            reason: ACCOUNT_LINK_CONFIRMATION_REQUIRED_MESSAGE,
             linkRequestId,
           });
         }
@@ -2378,7 +2378,7 @@ export async function registerSupertokensAtHome(
 
             return rep.status(200).send({
               status: 'SIGN_IN_UP_NOT_ALLOWED',
-              reason: LINK_CONFIRMATION_REQUIRED_MESSAGE,
+              reason: ACCOUNT_LINK_CONFIRMATION_REQUIRED_MESSAGE,
               linkRequestId,
             });
           }
@@ -2526,7 +2526,7 @@ type SignInFailureReason =
   | 'USER_DEACTIVATED'
   | 'IDENTITY_PROVIDER_ERROR'
   | 'NOT_ALLOWED'
-  | 'LINK_CONFIRMATION_REQUIRED';
+  | 'ACCOUNT_LINK_CONFIRMATION_REQUIRED';
 
 const ThirdPartySigninupModel = z.object({
   thirdPartyId: z.string(),

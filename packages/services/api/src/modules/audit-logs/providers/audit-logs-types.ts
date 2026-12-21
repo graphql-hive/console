@@ -55,7 +55,7 @@ export const AuditLogModel = z.union([
         'USER_DEACTIVATED',
         'IDENTITY_PROVIDER_ERROR',
         'NOT_ALLOWED',
-        'LINK_CONFIRMATION_REQUIRED',
+        'ACCOUNT_LINK_CONFIRMATION_REQUIRED',
       ]),
       email: z.string().nullable(),
       oidcIntegrationId: z.string().nullable(),
