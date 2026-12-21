@@ -16,7 +16,7 @@ export class OrganizationAccessTokenValidationCache {
   constructor() {
     this.cache = new BentoCache({
       default: 'organizationAccessTokenValidation',
-      plugins: [cacheMetricsPlugin('bentocache:organization-access-token-validation')],
+      plugins: [cacheMetricsPlugin('bentocache:organization-access-token-validation', ['memory'])],
       stores: {
         organizationAccessTokenValidation: bentostore().useL1Layer(
           memoryDriver({

@@ -16,7 +16,7 @@ import { REDIS_INSTANCE, type Redis } from '../../shared/providers/redis';
 const RECENTLY_EVICTED_WINDOW_MS = 60 * 60 * 1000;
 
 /** Shared cache metrics, labelled with the Redis key prefix of the snapshots. */
-const cacheMetrics = createCacheMetrics('schema-explorer-snapshot');
+const cacheMetrics = createCacheMetrics('schema-explorer-snapshot', ['memory', 'redis']);
 
 const requests = new metrics.Counter({
   name: 'api_schema_explorer_cache_requests_total',

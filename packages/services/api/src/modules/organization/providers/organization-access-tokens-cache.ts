@@ -4,7 +4,7 @@ import { redisDriver } from 'bentocache/drivers/redis';
 import { Inject, Injectable, Scope } from 'graphql-modules';
 import { PostgresDatabasePool } from '@hive/postgres';
 import { AuthorizationPolicyStatement } from '../../auth/lib/authz';
-import { cacheMetricsPlugin } from '../../shared/lib/bentocache-cache-metrics';
+import { cacheMetricsPlugin, entryAgeSerializer } from '../../shared/lib/bentocache-cache-metrics';
 import { Logger } from '../../shared/providers/logger';
 import { REDIS_INSTANCE, type Redis } from '../../shared/providers/redis';
 import { Groups } from './groups';
@@ -45,7 +45,12 @@ export class OrganizationAccessTokensCache {
   ) {
     this.cache = new BentoCache({
       default: 'organizationAccessTokens',
-      plugins: [cacheMetricsPlugin('bentocache:organization-access-tokens')],
+      plugins: [
+        cacheMetricsPlugin('bentocache:organization-access-tokens', ['memory', 'redis'], {
+          entryAge: true,
+        }),
+      ],
+      serializer: entryAgeSerializer,
       stores: {
         organizationAccessTokens: bentostore()
           .useL1Layer(

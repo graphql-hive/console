@@ -19,7 +19,7 @@ import type { Context } from '../context';
 import { defineTask, implementTask } from '../kit.js';
 import { createSchemaObject } from '../lib/schema/provider';
 
-const cacheMetrics = createCacheMetrics('schema-explorer-snapshot');
+const cacheMetrics = createCacheMetrics('schema-explorer-snapshot', []);
 
 export const SchemaExplorerSnapshotBuildTask = defineTask({
   name: 'schemaExplorerSnapshotBuild',
