@@ -76,7 +76,7 @@
     "graphql": "17.1.0",
     "oclif": "6.0.15",
     "tsx": "4.23.15",
-    "typescript": "npm:@typescript/typescript6@6.0.2"
+    "typescript": "catalog:"
   },
   "publishConfig": {
     "access": "public"

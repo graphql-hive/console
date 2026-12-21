@@ -8,7 +8,7 @@ import { buildTypes } from './build-types.ts';
 
 const packageDir = dirname(fileURLToPath(import.meta.url));
 // The TypeScript 7 compiler the workspace typechecks with.
-const tsc = join(packageDir, '../../../node_modules/@typescript/native/bin/tsc');
+const tsc = join(packageDir, '../../../node_modules/typescript/bin/tsc');
 
 // Inside the package, so the emitted imports (react, graphql, ...) resolve like they do for a consumer.
 let outDir: string;

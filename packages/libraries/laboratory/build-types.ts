@@ -17,7 +17,7 @@ export async function buildTypes({ outDir = 'dist' }: { outDir?: string } = {}):
       dts({
         tsconfig: resolve(packageDir, 'tsconfig.app.json'),
         generator: 'tsgo',
-        tsgo: { moduleUrl: import.meta.resolve('@typescript/native') },
+        tsgo: { moduleUrl: import.meta.resolve('typescript') },
         dtsOnly: true,
       }),
     ],
