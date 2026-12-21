@@ -646,6 +646,20 @@ export interface tokens {
   token_alias: string;
 }
 
+export interface user_identity_link_requests {
+  confirmed_at: Date | null;
+  created_at: Date;
+  email: string;
+  expires_at: Date;
+  id: string;
+  identity_id: string;
+  last_sent_at: Date;
+  method: string;
+  oidc_integration_id: string | null;
+  token_hash: string;
+  user_id: string;
+}
+
 export interface users {
   created_at: Date;
   deactivated_at: Date | null;
@@ -737,6 +751,7 @@ export interface DBTables {
   target_validation: target_validation;
   targets: targets;
   tokens: tokens;
+  user_identity_link_requests: user_identity_link_requests;
   users: users;
   users_linked_identities: users_linked_identities;
   version_commit: version_commit;
