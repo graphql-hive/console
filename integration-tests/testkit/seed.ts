@@ -85,7 +85,12 @@ import {
 } from './saved-filters';
 import { UpdateSchemaPolicyForOrganization, UpdateSchemaPolicyForProject } from './schema-policy';
 import { collect, CollectedOperation, legacyCollect } from './usage';
-import { generateUnique, getServiceHost, pollForEmailVerificationLink } from './utils';
+import {
+  generateUnique,
+  getServiceHost,
+  pollForAccountLinkConfirmationLink,
+  pollForEmailVerificationLink,
+} from './utils';
 
 export { ProjectType };
 
@@ -160,6 +165,7 @@ export function initSeed() {
 
   return {
     pollForEmailVerificationLink,
+    pollForAccountLinkConfirmationLink,
     getPGConnectionString,
     async purgeOIDCDomains() {
       const pool = await getPool();

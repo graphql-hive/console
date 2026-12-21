@@ -295,16 +295,20 @@ test.concurrent('the sign-in methods of another user are not visible', async ({ 
   const seed = initSeed();
   const owner = await seed.createOwner();
   const { organization, inviteAndJoinMember } = await owner.createOrg();
-  const { memberToken } = await inviteAndJoinMember();
+  const { member } = await inviteAndJoinMember();
   const ownerUser = await getViewer(owner.ownerToken);
 
+  // the owner may list the members, but only sees their own sign-in methods
   const result = await execute({
     document: AccountLinking_MemberSignInMethodsQuery,
     variables: { organizationSlug: organization.slug },
-    authToken: memberToken,
+    authToken: owner.ownerToken,
   }).then(r => r.expectNoGraphQLErrors());
-  const ownerNode = result.organization?.members.edges.find(e => e.node.user.id === ownerUser.id);
-  expect(ownerNode?.node.user.signInMethods).toBeNull();
+  const users = result.organization?.members.edges.map(e => e.node.user) ?? [];
+  expect(users.find(u => u.id === member.user.id)?.signInMethods).toBeNull();
+  expect(users.find(u => u.id === ownerUser.id)?.signInMethods).toEqual([
+    { type: 'EMAIL_PASSWORD' },
+  ]);
 });
 
 test.concurrent('the status of an unknown link request is not pending', async ({ expect }) => {
