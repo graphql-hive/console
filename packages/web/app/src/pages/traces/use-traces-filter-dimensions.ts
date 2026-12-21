@@ -99,19 +99,17 @@ export function useTracesFilterDimensions({
         search: (prev: Record<string, unknown>) => ({ ...prev, ...next }),
       } as Parameters<NavigateFn>[0]);
 
-    const status: FilterDimension = {
-      ...urlFilterDimension({
-        navigate,
-        search,
-        searchKey: 'status',
-        key: 'status',
-        label: 'Status',
-        items: STATUS_ITEMS,
-        encode: selections => selections[0]?.id,
-        decode: value => decodeIdSelections(value ? [value] : [], STATUS_ITEMS),
-      }),
+    const status: FilterDimension = urlFilterDimension({
+      navigate,
+      search,
+      searchKey: 'status',
+      key: 'status',
+      label: 'Status',
+      items: STATUS_ITEMS,
       singleSelect: true,
-    };
+      encode: selections => selections[0]?.id,
+      decode: value => decodeIdSelections(value ? [value] : [], STATUS_ITEMS),
+    });
 
     const duration: FilterDimension = {
       key: 'duration',

@@ -34,6 +34,9 @@ export const updateSavedFilter: NonNullable<MutationResolvers['updateSavedFilter
             schemaCoordinates: input.insightsFilter.schemaCoordinates
               ? [...input.insightsFilter.schemaCoordinates]
               : null,
+            operationTypes: input.insightsFilter.operationTypes
+              ? [...input.insightsFilter.operationTypes]
+              : null,
           }
         : null,
     });

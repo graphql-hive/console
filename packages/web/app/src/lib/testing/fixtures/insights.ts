@@ -180,6 +180,7 @@ export function manageFiltersSavedFilters() {
                 excludeOperations: false,
                 excludeClientFilters: false,
                 schemaCoordinates: [...SAVED_FILTER.schemaCoordinates],
+                operationTypes: [],
               },
               createdBy: { __typename: 'User' as const, id: 'user-1', displayName: 'User' },
               viewerCanUpdate: true,

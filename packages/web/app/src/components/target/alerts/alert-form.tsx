@@ -87,6 +87,7 @@ export const AlertForm_SavedFiltersQuery = graphql(`
               excludeOperations
               excludeClientFilters
               schemaCoordinates
+              operationTypes
             }
           }
         }
@@ -177,6 +178,7 @@ export const AlertForm_UpdateMetricAlertRuleMutation = graphql(`
               excludeOperations
               excludeClientFilters
               schemaCoordinates
+              operationTypes
             }
           }
           createdAt

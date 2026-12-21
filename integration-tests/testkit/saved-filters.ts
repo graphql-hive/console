@@ -21,6 +21,7 @@ export const GetSavedFilterQuery = graphql(`
           excludeOperations
           excludeClientFilters
           schemaCoordinates
+          operationTypes
         }
         visibility
         viewsCount
@@ -100,6 +101,7 @@ export const CreateSavedFilterMutation = graphql(`
             excludeOperations
             excludeClientFilters
             schemaCoordinates
+            operationTypes
           }
           visibility
           viewsCount
@@ -139,6 +141,7 @@ export const UpdateSavedFilterMutation = graphql(`
             excludeOperations
             excludeClientFilters
             schemaCoordinates
+            operationTypes
           }
           visibility
           viewsCount

@@ -155,12 +155,13 @@ export function FilterContent({
         Only the rows in view are in the DOM, so left to itself the popup would size to whichever
         happen to be rendered. This zero-height row carries every name, one per line, so the popup
         is as wide as its widest item (up to the popup's max-width) from the start and stays put
-        through scrolling and search. Laid out like an ItemRow: checkbox, gap, name, chevron.
+        through scrolling and search. Laid out like an ItemRow: checkbox, gap, name, chevron. A
+        pick-one list has no checkbox and a trailing check instead.
       */}
       <div aria-hidden className="invisible flex h-0 gap-2.5 overflow-hidden px-2">
-        <span className="size-3.5 shrink-0" />
+        {!singleSelect || hasSubmenus ? <span className="size-3.5 shrink-0" /> : null}
         <span className="whitespace-pre">{allNames}</span>
-        {hasSubmenus ? <span className="ml-auto size-3.5 shrink-0" /> : null}
+        {hasSubmenus || singleSelect ? <span className="ml-auto size-3.5 shrink-0" /> : null}
       </div>
       {showSearch && <FloatingSearch label={label} onSearch={setSearch} value={search} />}
       {truncatedTo !== undefined && (
@@ -217,6 +218,7 @@ export function FilterContent({
                         onValuesChange={updateItemValues}
                         valuesLabel={valuesLabel}
                         unavailable={item.unavailable}
+                        singleSelect={singleSelect}
                       />
                     </div>
                   );

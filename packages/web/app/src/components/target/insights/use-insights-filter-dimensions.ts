@@ -9,6 +9,7 @@ import type {
   FilterSelection,
 } from '@/components/ui/filters/filter-menu/types';
 import {
+  decodeIdSelections,
   encodeIdSelections,
   urlFilterDimension,
 } from '@/components/ui/filters/filter-menu/url-filter';
@@ -102,12 +103,19 @@ export const nameSelections = (names: unknown): FilterSelection[] =>
 /** The `unavailableNote` for dimensions whose options come from the schema. */
 export const SCHEMA_UNAVAILABLE_NOTE = 'not in the current schema';
 
+/** Subscriptions are not part of the Insights statistics, so they are not offered. */
+export const OPERATION_TYPE_ITEMS: FilterItem[] = [
+  { id: 'query', name: 'Query', values: [] },
+  { id: 'mutation', name: 'Mutation', values: [] },
+];
+
 type InsightsSearchShape = {
   operations?: string[];
   clients?: Array<{ name: string; versions: string[] | null }>;
   excludeOperations?: boolean;
   excludeClients?: boolean;
   fields?: string[];
+  operationTypes?: string[];
 };
 
 export type InsightsFilterDimensionsInput = {
@@ -132,6 +140,18 @@ export function insightsFilterDimensions({
   fieldCoordinates,
   schemaOptionsReady,
 }: InsightsFilterDimensionsInput): FilterDimension[] {
+  const operationTypeDim = urlFilterDimension({
+    navigate,
+    search,
+    searchKey: 'operationTypes',
+    key: 'operationType',
+    label: 'Operation type',
+    items: OPERATION_TYPE_ITEMS,
+    singleSelect: true,
+    encode: encodeIdSelections,
+    decode: value => decodeIdSelections(value, OPERATION_TYPE_ITEMS),
+  });
+
   const operationsDim = urlFilterDimension({
     navigate,
     search,
@@ -183,14 +203,14 @@ export function insightsFilterDimensions({
     unavailableNote: SCHEMA_UNAVAILABLE_NOTE,
   });
 
-  return [operationsDim, clientsDim, fieldsDim];
+  return [operationTypeDim, operationsDim, clientsDim, fieldsDim];
 }
 
 /**
- * Builds the FilterDimension array describing the Insights-page filters (operations, clients and
- * fields), wired to URL search params via `urlFilterDimension`. The page provides the
- * picker-derived items, a hash→name map (URL-stored operations are hashes shown as names) and the
- * schema-derived field coordinates.
+ * Builds the FilterDimension array describing the Insights-page filters (operation type,
+ * operations, clients and fields), wired to URL search params via `urlFilterDimension`. The page
+ * provides the picker-derived items, a hash→name map (URL-stored operations are hashes shown as
+ * names) and the schema-derived field coordinates.
  */
 export function useInsightsFilterDimensions(
   input: InsightsFilterDimensionsInput,
@@ -222,6 +242,7 @@ export function useInsightsFilterDimensions(
       search.excludeOperations,
       search.excludeClients,
       search.fields,
+      search.operationTypes,
       operationFilterItems,
       clientFilterItems,
       hashToNameMap,

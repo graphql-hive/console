@@ -5,7 +5,7 @@ import { subHours } from 'date-fns/subHours';
 import { buildASTSchema, buildSchema, parse, print, TypeInfo } from 'graphql';
 import { Logger } from 'graphql-yoga';
 import { graphql } from 'testkit/gql';
-import { BreakingChangeFormulaType, ProjectType } from 'testkit/gql/graphql';
+import { BreakingChangeFormulaType, GraphQlOperationType, ProjectType } from 'testkit/gql/graphql';
 import { execute } from 'testkit/graphql';
 import { getServiceHost } from 'testkit/utils';
 import { UTCDate } from '@date-fns/utc';
@@ -4454,6 +4454,53 @@ describe('schema coordinate filters', () => {
       });
       expect(unused.totalOperations).toBe(0);
       expect(unused.operations.edges).toEqual([]);
+    },
+  );
+
+  test.concurrent(
+    'operationTypes keeps operations of the given type and rejects subscriptions',
+    { timeout: 30_000 },
+    async ({ expect }) => {
+      const { ownerToken, createOrg } = await initSeed().createOwner();
+      const { createProject } = await createOrg();
+      const {
+        target,
+        createTargetAccessToken,
+        readOperationsStats: readStats,
+        waitForOperationsCollected,
+      } = await createProject(ProjectType.Single);
+      const token = await createTargetAccessToken({});
+
+      const collectResult = await token.collectLegacyOperations([
+        op('query ping { ping }', 'ping', ['Query', 'Query.ping']),
+        op('query me { me { id } }', 'me', ['Query', 'Query.me', 'User', 'User.id']),
+        op('mutation save { save }', 'save', ['Mutation', 'Mutation.save']),
+      ]);
+      expect(collectResult.status).toEqual(200);
+      await waitForOperationsCollected(3);
+
+      const from = formatISO(subHours(Date.now(), 6));
+      const to = formatISO(Date.now());
+
+      const mutations = await readStats(from, to, undefined, {
+        operationTypes: [GraphQlOperationType.Mutation],
+      });
+      expect(names(mutations)).toEqual(['save']);
+      expect(mutations.totalOperations).toBe(1);
+
+      const queries = await readStats(from, to, undefined, {
+        operationTypes: [GraphQlOperationType.Query],
+      });
+      expect(names(queries)).toEqual(['me', 'ping']);
+      expect(queries.totalOperations).toBe(2);
+
+      const errors = await readOperationsStats(
+        { byId: target.id },
+        { from, to },
+        { operationTypes: [GraphQlOperationType.Subscription] },
+        ownerToken,
+      ).then(r => r.expectGraphQLErrors());
+      expect(errors[0].message).toContain('does not support SUBSCRIPTION');
     },
   );
 
