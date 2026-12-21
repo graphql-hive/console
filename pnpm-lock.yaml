@@ -269,7 +269,6 @@ overrides:
   '@graphql-hive/plugin-opentelemetry>@opentelemetry/exporter-trace-otlp-http': 0.302.0
   '@graphql-hive/plugin-opentelemetry>@opentelemetry/auto-instrumentations-node': 0.84.1
   '@graphql-hive/gateway>@opentelemetry/sampler-jaeger-remote': 0.302.0
-  graphql-jit@0.8.x: 0.8.10
   '@envelop/core@5': ^6.0.2
   graphile-worker>@types/pg: 8.11.10
   '@apollo/server>@graphql-tools/utils': 12.1.0
@@ -282,8 +281,10 @@ overrides:
   diff@<8.0.3: ^8.0.3
   lodash@4.x.x: ^4.17.23
   seroval@<1.5.3: 1.5.3
-  minimatch@10.x.x: ^11.0.8
-  minimatch@9.x.x: ^9.0.6
+  minimatch@10.x.x: ^11.0.13
+  minimatch@11.x.x: ^11.0.13
+  '@fastify/busboy@<3.2.7': ^3.2.7
+  '@whatwg-node/node-fetch@<0.9.4': ^0.9.4
   minimatch@3.x.x: ^3.1.3
   minimatch@5.x.x: ^5.1.9
   qs@<6.16.0: ^6.16.0
@@ -297,11 +298,17 @@ overrides:
   sha.js@<=2.4.11: '>=2.4.12'
   js-yaml@<3.15.2: 3.15.2
   fast-uri@<4.0.0: 3.1.9
-  '@opentelemetry/propagator-jaeger@<2.9.0': 2.9.0
+  '@opentelemetry/context-async-hooks@2.x.x': 2.12.2
+  '@opentelemetry/core@2.x.x': 2.12.2
+  '@opentelemetry/exporter-zipkin@2.x.x': 2.12.2
+  '@opentelemetry/resources@2.x.x': 2.12.2
+  '@opentelemetry/sdk-metrics@2.x.x': 2.12.2
+  '@opentelemetry/sdk-trace@2.x.x': 2.12.2
+  '@opentelemetry/sdk-trace-base@2.x.x': 2.12.2
+  '@opentelemetry/sdk-trace-node@2.x.x': 2.12.2
   prettier-plugin-sh: 0.19.0
   sprintf-js@<=1.1.3: ^1.1.3
   powershell-utils@<0.2.1: 0.2.1
-  postcss-selector-parser@<=7.1.6: ^7.1.6
   '@graphql-hive/gateway-plugin-console-sdk': 'workspace:'
   '@graphql-hive/laboratory': 'workspace:'
   '@graphql-hive/yoga': 'workspace:'
@@ -324,9 +331,6 @@ patchedDependencies:
   '@slonik/pg-driver@48.19.0':
     hash: e12360d0c0740724e0317b8f5e2e4b4ab6cca28dd48bf04eef7ce550e8f08519
     path: patches/@slonik__pg-driver@48.19.0.patch
-  '@whatwg-node/fetch@0.12.1':
-    hash: a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826
-    path: patches/@whatwg-node__fetch@0.12.1.patch
   eslint-plugin-import@2.31.0:
     hash: 5dfac98a36028febd3ecbc22e5d4893903e9a5a8f585b919e064994ec6b1df58
     path: patches/eslint-plugin-import@2.31.0.patch
@@ -514,10 +518,10 @@ importers:
         version: 4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
       '@pulumi/kubernetesx':
         specifier: 0.1.6
-        version: 0.1.6(@pulumi/kubernetes@4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3))(@pulumi/pulumi@3.278.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3))
+        version: 0.1.6(@pulumi/kubernetes@4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3))(@pulumi/pulumi@3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3))
       '@pulumi/pulumi':
-        specifier: 3.278.0
-        version: 3.278.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+        specifier: 3.281.0
+        version: 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
       '@pulumi/random':
         specifier: 4.21.6
         version: 4.21.6(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
@@ -852,7 +856,7 @@ importers:
         version: 13.2.3(graphql@17.1.0)
       '@whatwg-node/fetch':
         specifier: 0.12.1
-        version: 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+        version: 0.12.1
       async-retry:
         specifier: ^1.3.3
         version: 1.3.3
@@ -1224,7 +1228,7 @@ importers:
         version: 4.2.0(@graphql-hive/logger@1.2.0(pino@10.3.0))(graphql-yoga@6.2.0(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)
       '@whatwg-node/fetch':
         specifier: 0.12.1
-        version: 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+        version: 0.12.1
       graphql-ws:
         specifier: 'catalog:'
         version: 6.4.3(graphql@17.1.0)(ws@8.22.0)
@@ -1261,7 +1265,7 @@ importers:
         version: 8.11.10
       '@whatwg-node/fetch':
         specifier: 0.12.1
-        version: 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+        version: 0.12.1
       bcryptjs:
         specifier: 'catalog:'
         version: 2.4.3
@@ -2469,8 +2473,8 @@ importers:
   rules:
     devDependencies:
       minimatch:
-        specifier: 11.0.10
-        version: 11.0.10
+        specifier: ^11.0.13
+        version: 11.0.13
 
   scripts:
     devDependencies:
@@ -3577,8 +3581,8 @@ packages:
   '@fastify/ajv-compiler@4.0.5':
     resolution: {integrity: sha512-KoWKW+MhvfTRWL4qrhUwAAZoaChluo0m0vbiJlGMt2GXvL4LVPQEjt8kSpHI3IBq5Rez8fg+XeH3cneztq+C7A==}
 
-  '@fastify/busboy@3.2.2':
-    resolution: {integrity: sha512-yXSS27qPExaXeuLvMRMXOLtpipzfQYNjG3FkunDWKGfMYjKuhFXko9CVzqxm8jcF+lmtS9Fd89QNdh9XDjnbNg==}
+  '@fastify/busboy@3.2.7':
+    resolution: {integrity: sha512-IVR+ecpSAJX1VOn0VsDccT8dIqgekrpzxgDrZxdZoz+DCYh3OyYyaBS52zsz+qu6ruPeMrFo2fjZoMvp8SLYnQ==}
 
   '@fastify/cookie@11.1.5':
     resolution: {integrity: sha512-hs7e0otf7n/lJMpt63EFdQb5/u8kO6DeexEtLPVTybSdItC6SwJ1O0vtTyWvKNR70LZcHLlsUr/y3jFpqtyWRA==}
@@ -5307,8 +5311,8 @@ packages:
       '@opentelemetry/api': ^1.10.0
       '@opentelemetry/core': ^3.0.0
 
-  '@opentelemetry/context-async-hooks@2.12.0':
-    resolution: {integrity: sha512-iK/1nD7mmZVkuYjVjkdFBiCvzntJdFny1S3CYbUYyOq7V5enL6XX+gJ7eh965L1LnS11VA8mQ7Ej/ck04SB0MQ==}
+  '@opentelemetry/context-async-hooks@2.12.2':
+    resolution: {integrity: sha512-s0EC7I033EQTJVA3j0ZWZ7vTBMSsW0DR6XTjqg8+n85nKJ2FaIfQ8kJfL/D15NiHmJrc4EXck32mb/XW75SpXw==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
@@ -5338,20 +5342,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
 
-  '@opentelemetry/core@2.12.0':
-    resolution: {integrity: sha512-1HsSAuvT4/my0QrXWsyXFdWjKaPeCHsismKZgEEIb8NK13LP6DrMRlsUbvD/0F9mDWK3xDom9AMv3IscxgOnOQ==}
-    engines: {node: ^18.19.0 || >=20.6.0}
-    peerDependencies:
-      '@opentelemetry/api': '>=1.0.0 <1.10.0'
-
-  '@opentelemetry/core@2.12.1':
-    resolution: {integrity: sha512-3hr6Pj0/G0oVgIGb97IVcw9BjZ6eudonKjrmQxw7JquyU/XmVbJelkmyoU0sT/OvHGkv+r1tcrwv8MbSX7aKHw==}
-    engines: {node: ^18.19.0 || >=20.6.0}
-    peerDependencies:
-      '@opentelemetry/api': '>=1.0.0 <1.10.0'
-
-  '@opentelemetry/core@2.9.0':
-    resolution: {integrity: sha512-m2nckMT80NnmjTYSPjJQObBJ+8dgkoajEOUbznL8AHZ3T3yHRk2P7gI1PhEBc1+lOnrYE9UWrWHqJDsmqjmNbw==}
+  '@opentelemetry/core@2.12.2':
+    resolution: {integrity: sha512-4co/p65IsiwdAQznSrZ/V3/ABPp7ymix48IHhTX4ay9fPfb6wXjf5kITJ8yWYGEfclTbEkNIrS1RKR3Bk6CxQg==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
@@ -5434,8 +5426,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': ^1.10.0
 
-  '@opentelemetry/exporter-zipkin@2.12.1':
-    resolution: {integrity: sha512-OVYgxxuOk6Gi++PZVCUO4Nspg6ElT+pBToorq7coxLgkKRaBzQ2va/z1dOY/21tufwvP6ID5TSCxmCFW2HLkiA==}
+  '@opentelemetry/exporter-zipkin@2.12.2':
+    resolution: {integrity: sha512-b9wy3JyGNIgGuh6YEJMusxpzFeSLIA3tgvpDorHFuHn8FOlnlEGicSrM9FH+l7VxthhU8rE4EZyztiqG9SbzcA==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': ^1.0.0
@@ -5834,20 +5826,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
 
-  '@opentelemetry/resources@2.12.0':
-    resolution: {integrity: sha512-+rSRoOdln6NhXTVcBdHSlZxJDNzwxadeweK2ltZO3tVtfp6aklABc06xclDk6ovRR+EiGgIcSbh/6NgjFhnb3A==}
-    engines: {node: ^18.19.0 || >=20.6.0}
-    peerDependencies:
-      '@opentelemetry/api': '>=1.3.0 <1.10.0'
-
-  '@opentelemetry/resources@2.12.1':
-    resolution: {integrity: sha512-IwrNcuLCvnJAnNLkXxx0Uw+rjBkVW6VGQrhd7PanNf0LavOzkTk9sDAjdqegM7p/VdxefNRrii6d+wBRJfz35g==}
-    engines: {node: ^18.19.0 || >=20.6.0}
-    peerDependencies:
-      '@opentelemetry/api': '>=1.3.0 <1.10.0'
-
-  '@opentelemetry/resources@2.9.0':
-    resolution: {integrity: sha512-jyA5MBLQ+Dkl3+JsZkUoUvL7yHvU64kLsvpXKarWm6347Sl1t1bXFTFykUePNpT5WH5pm9a2Qtt03iIYQhZ1Fg==}
+  '@opentelemetry/resources@2.12.2':
+    resolution: {integrity: sha512-O9KHazb57JbkBl/Nj3KHxEo2yOe6FcUW/P4s8TR3GKVA4H021IeBW8OGqFlUJk8+x1+x72cJG9+R/aRh1WzAuA==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
@@ -5894,8 +5874,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
 
-  '@opentelemetry/sdk-metrics@2.9.0':
-    resolution: {integrity: sha512-Xx8RGS4H5XEBl01WuCreMIpiah9cCXMbSkeuIePPdD2cUpq/vUzYmj8E/MK1OsbOc93FuAD4jfn2WOacKwLn7Q==}
+  '@opentelemetry/sdk-metrics@2.12.2':
+    resolution: {integrity: sha512-zIf1ZanHBHvrygN/1gzvT/cXlVfSHy5KNaMG2BTJQSCDZz2rW5EsOHu/NyLgzTsa7M8weyG/63mIllWmvMxj6Q==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': '>=1.9.0 <1.10.0'
@@ -5919,34 +5899,20 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
 
-  '@opentelemetry/sdk-trace-base@2.12.0':
-    resolution: {integrity: sha512-JOERgZCxRM06FEJ5kEWxlSRChah6MmXDx3KwCruqEv/iEyLkTokCSemf2y1w8oIHtfrr8EVTpzebq/31vn2Cpg==}
+  '@opentelemetry/sdk-trace-base@2.12.2':
+    resolution: {integrity: sha512-C51e2dioNJ2+7moAjMNcRZRhHfZbjKS7e4tlSI0t5XLrO9jtm3vRKCD7U+qANA5bnbBdphN4Y3O7FEuDE7/U6g==}
     engines: {node: ^18.19.0 || >=20.6.0}
-    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
 
-  '@opentelemetry/sdk-trace-node@2.12.0':
-    resolution: {integrity: sha512-9DufH1IlmQMoKAfot5y/FhTP1RnmhLb5K6eKmJO/bvzPjYwPAazoiAUbTZFdPbqxOXN0FEbhZx/e6SB1Og4jmg==}
+  '@opentelemetry/sdk-trace-node@2.12.2':
+    resolution: {integrity: sha512-onzM9qYpR1VcDTpDLZGNFoWL4P8P5/G12jNMkwh0oc5pQ5PB1/TwYTFtp1byDIwz9DNOdsQaFiRSfjZAlWYnUw==}
     engines: {node: ^18.19.0 || >=20.6.0}
-    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
 
-  '@opentelemetry/sdk-trace@2.12.0':
-    resolution: {integrity: sha512-ImVuRQ6faOsTi1Wna88s2avgrrf/iDgXPigIeynkUhjstMuoQUDOJXgkez2j1mlU4btjXcXBGa+q7qKFYR3GsA==}
-    engines: {node: ^18.19.0 || >=20.6.0}
-    peerDependencies:
-      '@opentelemetry/api': '>=1.3.0 <1.10.0'
-
-  '@opentelemetry/sdk-trace@2.12.1':
-    resolution: {integrity: sha512-vANdmCYnn+Ka/alBKxwICMl4Koa+aQBlRC9zAZy+Ig1Obbo3RZt2oiyv+8/gET5rrBBYrO3YniPcXfwZrN01rg==}
-    engines: {node: ^18.19.0 || >=20.6.0}
-    peerDependencies:
-      '@opentelemetry/api': '>=1.3.0 <1.10.0'
-
-  '@opentelemetry/sdk-trace@2.9.0':
-    resolution: {integrity: sha512-sGA19HvtrrSKYsseHphluH6j3p6Xa3fqc7c7y8f/7mYWejc1lyDFcpSdD1kYa50HCLUeEo4zA5bW0pniaPszuw==}
+  '@opentelemetry/sdk-trace@2.12.2':
+    resolution: {integrity: sha512-ed/nVbQUNWvrcH9SqlZq+KXI/T2K9R8X12oU6KlDfTZNA5JfmnrOjOO4Ak+Ls3KR/hNYrq0IG5sG0TcUgYKZ7A==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
@@ -6470,8 +6436,8 @@ packages:
       '@pulumi/kubernetes': ^3.0.0
       '@pulumi/pulumi': ^3.0.0
 
-  '@pulumi/pulumi@3.278.0':
-    resolution: {integrity: sha512-PedUCQG6IciTBYA5MUYeiFbeoqaI/0hlA7rtrjkETk949BZ4bpLejoHmENifAAdBk0+h0oUv+BdVNtlMQ+AhRA==}
+  '@pulumi/pulumi@3.281.0':
+    resolution: {integrity: sha512-dW0N0Iuv/4ucaxckt+9px1rYO1O+Xf43uNTqBk4Rc3ssKd6wfwoSMYOpg6JZ+Dp9tYFwStv18yf9c9hei8zPhA==}
     engines: {node: '>=22'}
     peerDependencies:
       ts-node: '>= 7.0.1 < 12'
@@ -8789,8 +8755,8 @@ packages:
     resolution: {integrity: sha512-MjSXerFVxhWwPXZMNp4b4Q3WZMEIqzinHVWuH5tF2LNGy4hHypqPJCNpaR6bEZbaGdlH+r5dRAmQ8bxowcetjQ==}
     engines: {node: '>=22.15.0'}
 
-  '@whatwg-node/node-fetch@0.9.1':
-    resolution: {integrity: sha512-LX/1X2QEHupCz6YXRjefZRoOsycCGOIJdXtQPVVxhzPQ/CpWpWFaXl53ShqLystvLZSvtUDKLhCA/yLveHA/LA==}
+  '@whatwg-node/node-fetch@0.9.4':
+    resolution: {integrity: sha512-7jJAjA1HjBXxcIRU6TriphDFKl2X7JajiYTML85oDkKh7dD92H0eypFhzJaOwfERs0ZFjHIL7EeFHnr9TujMIQ==}
     engines: {node: '>=22.15.0'}
 
   '@whatwg-node/promise-helpers@2.0.2':
@@ -11641,10 +11607,6 @@ packages:
   miniflare@5.20261023.1-beta:
     resolution: {integrity: sha512-hgm1AJhwC6W+iaRhvMnfs7bPOsxjKa8LXTFR2WVPA5qA9KhpyBd2LddmT+9M9tm65VZ8YWkwQGvB+cKbqJoKeA==}
     engines: {node: '>=22.0.0'}
-
-  minimatch@11.0.10:
-    resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
-    engines: {node: 20 || >=22}
 
   minimatch@11.0.13:
     resolution: {integrity: sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==}
@@ -15534,7 +15496,7 @@ snapshots:
       '@envelop/core': 6.0.2
       '@graphql-hive/logger': 1.2.0(pino@10.3.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       fast-json-stable-stringify: 2.1.0
       graphql: 17.1.0
@@ -15546,7 +15508,7 @@ snapshots:
       '@envelop/core': 6.0.2
       '@graphql-hive/logger': 2.0.0(pino@10.3.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       fast-json-stable-stringify: 2.1.0
       graphql: 17.1.0
@@ -15724,7 +15686,7 @@ snapshots:
       ajv-formats: 3.0.1(ajv@8.20.0)
       fast-uri: 3.1.9
 
-  '@fastify/busboy@3.2.2': {}
+  '@fastify/busboy@3.2.7': {}
 
   '@fastify/cookie@11.1.5':
     dependencies:
@@ -15862,7 +15824,7 @@ snapshots:
       '@graphql-tools/url-loader': 10.0.10(@types/node@26.6.6)(graphql@17.1.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
       '@inquirer/prompts': 8.7.3(@types/node@26.6.6)
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       chalk: 5.6.2
       cosmiconfig: 9.0.0(@typescript/typescript6@6.0.2)
       debounce: 3.0.0
@@ -16037,7 +15999,7 @@ snapshots:
       '@theguild/federation-composition': 0.30.0(graphql@17.1.0)
       '@types/node': 26.6.6
       '@whatwg-node/disposablestack': 0.1.0
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       '@whatwg-node/server': 0.13.3
       '@whatwg-node/server-plugin-cookies': 2.0.1(@whatwg-node/server@0.13.3)
@@ -16225,7 +16187,7 @@ snapshots:
       '@graphql-tools/executor-common': 2.1.0(graphql@17.1.0)
       '@graphql-tools/federation': 6.0.8(@types/node@26.6.6)(graphql@17.1.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       graphql: 17.1.0
     transitivePeerDependencies:
@@ -16603,7 +16565,7 @@ snapshots:
 
   '@graphql-mesh/hash-sha256@0.0.1(graphql@17.1.0)':
     dependencies:
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       graphql: 17.1.0
       tslib: 2.9.1
 
@@ -16636,7 +16598,7 @@ snapshots:
       '@graphql-hive/logger': 2.0.0(pino@10.3.0)
       '@graphql-mesh/types': 0.108.1(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
       '@graphql-mesh/utils': 0.108.3(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       graphql: 17.1.0
       http-cache-semantics: 4.3.0
@@ -16739,7 +16701,7 @@ snapshots:
       '@graphql-mesh/string-interpolation': 0.6.3(graphql@17.1.0)
       '@graphql-mesh/types': 0.108.1(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
       '@graphql-mesh/utils': 0.108.3(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       graphql: 17.1.0
       minimatch: 11.0.13
       tslib: 2.9.1
@@ -16819,7 +16781,7 @@ snapshots:
       '@graphql-mesh/types': 0.108.1(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
       '@graphql-mesh/utils': 0.108.3(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       dataloader: 2.2.3
       dset: 3.1.4
@@ -16851,7 +16813,7 @@ snapshots:
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
       '@repeaterjs/repeater': 3.1.0
       '@whatwg-node/disposablestack': 0.1.0
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       graphql: 17.1.0
       tslib: 2.9.1
@@ -16942,7 +16904,7 @@ snapshots:
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
       '@graphql-tools/wrap': 12.0.4(graphql@17.1.0)
       '@whatwg-node/disposablestack': 0.1.0
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       dset: 3.1.4
       graphql: 17.1.0
@@ -16962,7 +16924,7 @@ snapshots:
   '@graphql-tools/apollo-engine-loader@9.0.9(graphql@17.1.0)':
     dependencies:
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       graphql: 17.1.0
       sync-fetch: 0.7.1
       tslib: 2.8.1
@@ -17036,7 +16998,7 @@ snapshots:
     dependencies:
       '@envelop/core': 6.0.2
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       graphql: 17.1.0
 
   '@graphql-tools/executor-graphql-ws@4.0.3(graphql@17.1.0)(ws@8.22.0)':
@@ -17060,7 +17022,7 @@ snapshots:
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
       '@repeaterjs/repeater': 3.1.0
       '@whatwg-node/disposablestack': 0.1.0
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       extract-files: 14.0.0
       graphql: 17.1.0
@@ -17105,7 +17067,7 @@ snapshots:
       '@graphql-yoga/typed-event-target': 4.0.0
       '@whatwg-node/disposablestack': 0.1.0
       '@whatwg-node/events': 0.1.2
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       change-case: 4.1.2
       graphql: 17.1.0
@@ -17130,7 +17092,7 @@ snapshots:
       '@graphql-tools/executor-http': 4.1.1(@types/node@26.6.6)(graphql@17.1.0)
       '@graphql-tools/graphql-tag-pluck': 9.0.11(graphql@17.1.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       graphql: 17.1.0
       sync-fetch: 0.7.1
@@ -17273,7 +17235,7 @@ snapshots:
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
       '@graphql-tools/wrap': 12.0.4(graphql@17.1.0)
       '@types/ws': 8.18.2
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       graphql: 17.1.0
       isomorphic-ws: 5.0.0(ws@8.22.0)
@@ -17985,7 +17947,7 @@ snapshots:
       '@rushstack/ts-command-line': 5.2.0(@types/node@26.6.6)
       diff: 8.0.4
       lodash: 4.18.1
-      minimatch: 11.0.10
+      minimatch: 11.0.13
       resolve: 1.22.14
       semver: 7.5.4
       source-map: 0.6.1
@@ -18079,7 +18041,7 @@ snapshots:
       get-package-type: 0.1.0
       indent-string: 4.0.0
       lilconfig: 3.1.3
-      minimatch: 11.0.10
+      minimatch: 11.0.13
       semver: 7.8.5
       string-width: 4.2.3
       supports-color: 8.1.1
@@ -18359,7 +18321,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/context-async-hooks@2.12.0(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/context-async-hooks@2.12.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
 
@@ -18383,17 +18345,7 @@ snapshots:
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/semantic-conventions': 1.28.0
 
-  '@opentelemetry/core@2.12.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/semantic-conventions': 1.45.0
-
-  '@opentelemetry/core@2.12.1(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/semantic-conventions': 1.45.0
-
-  '@opentelemetry/core@2.9.0(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/core@2.12.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
       '@opentelemetry/semantic-conventions': 1.45.0
@@ -18471,7 +18423,7 @@ snapshots:
       '@opentelemetry/otlp-exporter-base': 0.220.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/otlp-grpc-exporter-base': 0.220.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/otlp-transformer': 0.220.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace': 2.9.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-trace': 2.12.2(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/exporter-trace-otlp-grpc@0.302.0(@opentelemetry/api@1.10.0)':
     dependencies:
@@ -18495,12 +18447,12 @@ snapshots:
       '@opentelemetry/otlp-transformer': 0.302.0(@opentelemetry/api@1.10.0)
       '@opentelemetry/sdk-trace': 3.1.2(@opentelemetry/api@1.10.0)
 
-  '@opentelemetry/exporter-zipkin@2.12.1(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/exporter-zipkin@2.12.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace': 2.12.1(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-trace': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.45.0
 
   '@opentelemetry/exporter-zipkin@3.1.2(@opentelemetry/api@1.10.0)':
@@ -18885,7 +18837,7 @@ snapshots:
   '@opentelemetry/otlp-exporter-base@0.220.0(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.9.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/otlp-transformer': 0.220.0(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/otlp-exporter-base@0.302.0(@opentelemetry/api@1.10.0)':
@@ -18904,7 +18856,7 @@ snapshots:
     dependencies:
       '@grpc/grpc-js': 1.14.5
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.9.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/otlp-exporter-base': 0.220.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/otlp-transformer': 0.220.0(@opentelemetry/api@1.9.1)
 
@@ -18920,11 +18872,11 @@ snapshots:
     dependencies:
       '@opentelemetry/api': 1.9.1
       '@opentelemetry/api-logs': 0.220.0
-      '@opentelemetry/core': 2.9.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.9.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/sdk-logs': 0.220.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.9.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace': 2.9.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-metrics': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-trace': 2.12.2(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/otlp-transformer@0.302.0(@opentelemetry/api@1.10.0)':
     dependencies:
@@ -19030,22 +18982,10 @@ snapshots:
       '@opentelemetry/core': 1.30.1(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.28.0
 
-  '@opentelemetry/resources@2.12.0(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/resources@2.12.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.45.0
-
-  '@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.45.0
-
-  '@opentelemetry/resources@2.9.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.9.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.45.0
 
   '@opentelemetry/resources@3.1.2(@opentelemetry/api@1.10.0)':
@@ -19070,8 +19010,8 @@ snapshots:
     dependencies:
       '@opentelemetry/api': 1.9.1
       '@opentelemetry/api-logs': 0.220.0
-      '@opentelemetry/core': 2.9.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.9.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.45.0
 
   '@opentelemetry/sdk-logs@0.57.2(@opentelemetry/api@1.10.0)':
@@ -19094,11 +19034,11 @@ snapshots:
       '@opentelemetry/core': 1.30.1(@opentelemetry/api@1.10.0)
       '@opentelemetry/resources': 1.30.1(@opentelemetry/api@1.10.0)
 
-  '@opentelemetry/sdk-metrics@2.9.0(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/sdk-metrics@2.12.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.9.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.9.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 2.12.2(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/sdk-metrics@3.1.2(@opentelemetry/api@1.10.0)':
     dependencies:
@@ -19143,40 +19083,26 @@ snapshots:
       '@opentelemetry/resources': 1.30.1(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.28.0
 
-  '@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/sdk-trace-base@2.12.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace': 2.12.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-trace': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.45.0
 
-  '@opentelemetry/sdk-trace-node@2.12.0(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/sdk-trace-node@2.12.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/context-async-hooks': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/core': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.12.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/context-async-hooks': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-trace-base': 2.12.2(@opentelemetry/api@1.9.1)
 
-  '@opentelemetry/sdk-trace@2.12.0(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/sdk-trace@2.12.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.45.0
-
-  '@opentelemetry/sdk-trace@2.12.1(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.45.0
-
-  '@opentelemetry/sdk-trace@2.9.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.9.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.9.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.45.0
 
   '@opentelemetry/sdk-trace@3.1.2(@opentelemetry/api@1.10.0)':
@@ -19496,7 +19422,7 @@ snapshots:
 
   '@pulumi/aws@7.55.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
     dependencies:
-      '@pulumi/pulumi': 3.278.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
       mime: 2.6.0
     transitivePeerDependencies:
       - supports-color
@@ -19505,7 +19431,7 @@ snapshots:
 
   '@pulumi/cloudflare@4.16.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
     dependencies:
-      '@pulumi/pulumi': 3.278.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
     transitivePeerDependencies:
       - supports-color
       - ts-node
@@ -19513,7 +19439,7 @@ snapshots:
 
   '@pulumi/command@1.3.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
     dependencies:
-      '@pulumi/pulumi': 3.278.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
     transitivePeerDependencies:
       - supports-color
       - ts-node
@@ -19521,7 +19447,7 @@ snapshots:
 
   '@pulumi/kubernetes@4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
     dependencies:
-      '@pulumi/pulumi': 3.278.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
       glob: 14.0.9
       shell-quote: 1.12.0
     transitivePeerDependencies:
@@ -19529,24 +19455,24 @@ snapshots:
       - ts-node
       - typescript
 
-  '@pulumi/kubernetesx@0.1.6(@pulumi/kubernetes@4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3))(@pulumi/pulumi@3.278.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3))':
+  '@pulumi/kubernetesx@0.1.6(@pulumi/kubernetes@4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3))(@pulumi/pulumi@3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3))':
     dependencies:
       '@pulumi/kubernetes': 4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
-      '@pulumi/pulumi': 3.278.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
 
-  '@pulumi/pulumi@3.278.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
+  '@pulumi/pulumi@3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
     dependencies:
       '@grpc/grpc-js': 1.14.5
       '@logdna/tail-file': 2.2.0
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.1(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/exporter-trace-otlp-grpc': 0.220.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-zipkin': 2.12.1(@opentelemetry/api@1.9.1)
+      '@opentelemetry/exporter-zipkin': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/instrumentation': 0.220.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/instrumentation-grpc': 0.220.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-node': 2.12.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-trace-base': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-trace-node': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.45.0
       '@types/google-protobuf': 3.15.12
       '@types/semver': 7.7.1
@@ -19568,7 +19494,7 @@ snapshots:
 
   '@pulumi/random@4.21.6(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
     dependencies:
-      '@pulumi/pulumi': 3.278.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
     transitivePeerDependencies:
       - supports-color
       - ts-node
@@ -19576,7 +19502,7 @@ snapshots:
 
   '@pulumiverse/grafana@2.46.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
     dependencies:
-      '@pulumi/pulumi': 3.278.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
     transitivePeerDependencies:
       - supports-color
       - ts-node
@@ -21357,7 +21283,7 @@ snapshots:
 
   '@ts-morph/common@0.29.0':
     dependencies:
-      minimatch: 11.0.10
+      minimatch: 11.0.13
       path-browserify: 1.0.1
       tinyglobby: 0.2.17
 
@@ -21800,17 +21726,17 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  '@whatwg-node/fetch@0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)':
+  '@whatwg-node/fetch@0.12.1':
     dependencies:
-      '@whatwg-node/node-fetch': 0.9.1
+      '@whatwg-node/node-fetch': 0.9.4
       urlpattern-polyfill: 10.0.0
 
-  '@whatwg-node/node-fetch@0.9.1':
+  '@whatwg-node/node-fetch@0.9.4':
     dependencies:
-      '@fastify/busboy': 3.2.2
+      '@fastify/busboy': 3.2.7
       '@whatwg-node/disposablestack': 0.1.0
       '@whatwg-node/promise-helpers': 2.0.2
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@whatwg-node/promise-helpers@2.0.2':
     dependencies:
@@ -21826,7 +21752,7 @@ snapshots:
     dependencies:
       '@envelop/instrumentation': 2.0.1
       '@whatwg-node/disposablestack': 0.1.0
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       tslib: 2.9.1
 
@@ -23611,7 +23537,7 @@ snapshots:
 
   glob@14.0.9:
     dependencies:
-      minimatch: 11.0.10
+      minimatch: 11.0.13
       minipass: 7.1.3
       path-scurry: 3.0.3
 
@@ -23720,7 +23646,7 @@ snapshots:
       cosmiconfig: 8.3.6(@typescript/typescript6@6.0.2)
       graphql: 17.1.0
       jiti: 2.7.0
-      minimatch: 11.0.10
+      minimatch: 11.0.13
       string-env-interpolation: 1.0.1
       tslib: 2.8.1
     optionalDependencies:
@@ -23796,7 +23722,7 @@ snapshots:
       '@graphql-tools/schema': 11.0.10(graphql@17.1.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
       '@graphql-yoga/subscription': 6.0.0
-      '@whatwg-node/fetch': 0.12.1(patch_hash=a553550265e6f9096870398e41fd44d4f0151d294a5eb4ccc2d26f2fcb712826)
+      '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       '@whatwg-node/server': 0.13.3
       graphql: 17.1.0
@@ -24913,11 +24839,6 @@ snapshots:
       - '@types/node'
       - bufferutil
       - utf-8-validate
-
-  minimatch@11.0.10:
-    dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.0
-      brace-expansion: 5.1.2
 
   minimatch@11.0.13:
     dependencies:

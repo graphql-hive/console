@@ -108,6 +108,7 @@ target "router-base" {
 target "otel-collector-base" {
   dockerfile = "${PWD}/docker/otel-collector.dockerfile"
   args = {
+    APT_UPGRADE_CACHE_BUST = apt_upgrade_cache_bust()
     RELEASE = "${RELEASE}"
   }
 }

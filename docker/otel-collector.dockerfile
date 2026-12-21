@@ -6,7 +6,7 @@ COPY extension-statsviz/ ./extension-statsviz/
 
 FROM golang:1.27.5-bookworm AS builder
 
-ARG OTEL_VERSION=0.165.0
+ARG OTEL_VERSION=0.167.0
 
 WORKDIR /build
 
@@ -23,8 +23,9 @@ RUN CGO_ENABLED=0 builder --config=/build/builder-config.yaml
 # Stage 2: Final Image
 FROM alpine:3.25
 
-# zlib 1.4-r0 addresses CVE-2026-4738; remove once the alpine base image ships it
-RUN apk upgrade --no-cache zlib
+ARG APT_UPGRADE_CACHE_BUST
+# Pull in security fixes published after the base image was built
+RUN echo "apk upgrade: $APT_UPGRADE_CACHE_BUST" && apk upgrade --no-cache
 
 WORKDIR /app
 
