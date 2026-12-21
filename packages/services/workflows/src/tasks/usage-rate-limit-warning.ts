@@ -30,7 +30,7 @@ export const task = implementTask(UsageRateLimitWarningTask, async args => {
     email: {
       subject: `${args.input.organizationName} is approaching its rate limit`,
       to: args.input.email,
-      body: renderRateLimitWarningEmail({
+      body: await renderRateLimitWarningEmail({
         organizationName: args.input.organizationName,
         limit: args.input.limit,
         currentUsage: args.input.currentUsage,

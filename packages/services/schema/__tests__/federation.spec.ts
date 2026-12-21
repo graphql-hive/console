@@ -69,26 +69,28 @@ test('patch', () => {
   );
 });
 
-test('native federation formats the composed supergraph', ({ expect }) => {
-  const result = composeFederationV2(
-    [
-      {
-        typeDefs: parse(/* GraphQL */ `
-          extend schema @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key"])
+test('native federation formats the composed supergraph', async ({ expect }) => {
+  const result = (
+    await composeFederationV2(
+      [
+        {
+          sdl: /* GraphQL */ `
+            extend schema @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key"])
 
-          type Product @key(fields: "id") {
-            id: ID!
-          }
+            type Product @key(fields: "id") {
+              id: ID!
+            }
 
-          type Query {
-            product: Product
-          }
-        `),
-        name: 'products',
-        url: 'https://products.example.com/graphql',
-      },
-    ],
-    [],
+            type Query {
+              product: Product
+            }
+          `,
+          name: 'products',
+          url: 'https://products.example.com/graphql',
+        },
+      ],
+      [],
+    )
   ).supergraph;
 
   expect(result.type).toBe('success');
@@ -187,6 +189,38 @@ test.each([
     ]);
   },
 );
+
+test('native federation returns the supergraph tags, and none for contracts', async ({
+  expect,
+}) => {
+  const result = await composeFederationV2(
+    [
+      {
+        sdl: /* GraphQL */ `
+          extend schema
+            @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key", "@tag"])
+
+          type Product @key(fields: "id") @tag(name: "public") {
+            id: ID!
+            price: Int @tag(name: "internal")
+          }
+
+          type Query {
+            product: Product @tag(name: "public")
+          }
+        `,
+        name: 'products',
+        url: undefined,
+      },
+    ],
+    [{ filter: { include: new Set(['public']), exclude: new Set() } }],
+  );
+
+  assert(result.supergraph.type === 'success');
+  expect(result.supergraph.result.tags).toEqual(['internal', 'public']);
+  assert(result.contracts[0].type === 'success');
+  expect(result.contracts[0].result.tags).toBeUndefined();
+});
 
 test('federation v1 keeps the definitions declared after a root type without fields', ({
   expect,

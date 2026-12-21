@@ -19,16 +19,18 @@ export const PasswordResetTask = defineTask({
 });
 
 export const task = implementTask(PasswordResetTask, async args => {
+  const body = await renderPasswordResetEmail({
+    passwordResetLink: args.input.passwordResetLink,
+    toEmail: args.input.user.email,
+    validForMinutes: PASSWORD_RESET_LINK_VALID_MINUTES,
+  });
+
   await attemptEmail(
     () =>
       args.context.email.send({
         subject: `Reset your password`,
         to: args.input.user.email,
-        body: renderPasswordResetEmail({
-          passwordResetLink: args.input.passwordResetLink,
-          toEmail: args.input.user.email,
-          validForMinutes: PASSWORD_RESET_LINK_VALID_MINUTES,
-        }),
+        body,
       }),
     args,
   );

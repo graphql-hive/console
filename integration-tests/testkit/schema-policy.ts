@@ -166,3 +166,15 @@ export const LONGER_VALID_POLICY: SchemaPolicyInput = {
     DESCRIPTION_RULE,
   ],
 };
+
+export const createPolicy = (level: RuleInstanceSeverityLevel): SchemaPolicyInput => ({
+  rules: [
+    {
+      ruleId: 'require-description',
+      severity: level,
+      configuration: {
+        types: true,
+      },
+    },
+  ],
+});

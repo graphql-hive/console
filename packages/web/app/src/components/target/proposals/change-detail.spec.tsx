@@ -4,7 +4,7 @@ import { ChangeBlock } from './change-detail';
 
 const fieldAdded = {
   type: 'FIELD_ADDED',
-  message: "Field 'products' was added to object type 'Query'",
+  message: "Object field 'Query.products' was added",
   path: 'Query.products',
   criticality: { level: 'NON_BREAKING' },
   meta: {},
@@ -24,7 +24,7 @@ describe('ChangeBlock', () => {
     expect(heading.className).toContain('text-base');
     expect(screen.getByRole('button', { name: 'More about this change' })).toBeTruthy();
     // Nothing to open: the row is a static heading, not a button.
-    expect(screen.queryByRole('button', { name: /was added to object type/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /was added/ })).toBeNull();
   });
 
   it('still opens a change to its error', () => {
@@ -36,6 +36,6 @@ describe('ChangeBlock', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: /was added to object type/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /was added/ })).toBeTruthy();
   });
 });

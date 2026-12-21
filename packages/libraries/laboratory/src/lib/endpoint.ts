@@ -62,6 +62,7 @@ export const useEndpoint = (props: {
   const [isFetchingSchema, setIsFetchingSchema] = useState(false);
   const introspectionSignatureRef = useRef<string | null>(null);
   const hasManuallyReloadedRef = useRef(false);
+  const schemaFetchFailedRef = useRef(false);
 
   const applyIntrospection = useCallback((next: IntrospectionQuery | null) => {
     const signature = next ? JSON.stringify(next) : null;
@@ -222,6 +223,7 @@ export const useEndpoint = (props: {
           }
 
           applyIntrospection(introspectionFromSchema(result[0].schema));
+          schemaFetchFailedRef.current = false;
         } catch (error: unknown) {
           if (
             error &&
@@ -239,8 +241,8 @@ export const useEndpoint = (props: {
           }
 
           applyIntrospection(null);
-
-          throw error;
+          // Rethrowing here would be an unhandled rejection: the debounce timer owns this promise.
+          schemaFetchFailedRef.current = true;
         } finally {
           setIsFetchingSchema(false);
         }
@@ -294,14 +296,16 @@ export const useEndpoint = (props: {
     }
 
     const intervalController = new AbortController();
+    schemaFetchFailedRef.current = false;
 
     void asyncInterval(
       async () => {
-        try {
-          await fetchSchema(intervalController.signal);
-        } catch {
+        if (schemaFetchFailedRef.current) {
           intervalController.abort(new Error('Aborted because of schema polling error'));
+          return;
         }
+
+        await fetchSchema(intervalController.signal);
       },
       5000,
       intervalController.signal,

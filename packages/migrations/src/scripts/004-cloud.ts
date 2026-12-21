@@ -1,4 +1,3 @@
-import cliProgress from 'cli-progress';
 import got, { HTTPError } from 'got';
 import zod from 'zod';
 import {
@@ -48,7 +47,7 @@ async function main() {
   function execute(
     query: string,
     options?: {
-      progressBar?: cliProgress.SingleBar;
+      progressBar?: Progress;
       settings?: Record<string, string>;
     },
   ) {
@@ -110,11 +109,7 @@ async function main() {
     ;
   `).then(response => InsertStatementsModel.parse(JSON.parse(response.body)));
 
-  const progressBar = new cliProgress.MultiBar({}, cliProgress.Presets.shades_classic);
-
-  const operationsTableBar = progressBar.create(operationsStatements.data.length, 0, null, {
-    format: 'operations           [{bar}] {percentage}% | ETA: {eta}s | {value}/{total}',
-  });
+  const operationsTableBar = createProgress('operations', operationsStatements.data.length);
 
   for (const record of operationsStatements.data) {
     let retry = 0;
@@ -173,13 +168,9 @@ async function main() {
     ;
   `).then(response => InsertStatementsModel.parse(JSON.parse(response.body)));
 
-  const operationCollectionTableBar = progressBar.create(
+  const operationCollectionTableBar = createProgress(
+    'operation_collection',
     operationCollectionStatements.data.length,
-    0,
-    null,
-    {
-      format: 'operation_collection [{bar}] {percentage}% | ETA: {eta}s | {value}/{total}',
-    },
   );
 
   for (const record of operationCollectionStatements.data) {
@@ -214,9 +205,7 @@ async function main() {
 
   operationCollectionTableBar.stop();
 
-  const renamingBar = progressBar.create(15, 0, null, {
-    format: 'renaming             [{bar}] {percentage}% | ETA: {eta}s | {value}/{total}',
-  });
+  const renamingBar = createProgress('renaming', 15);
 
   // Rename tables
   // Old tables
@@ -277,9 +266,7 @@ async function main() {
     }),
   ]);
 
-  const modifyQueryBar = progressBar.create(7, 0, null, {
-    format: 'modifying views      [{bar}] {percentage}% | ETA: {eta}s | {value}/{total}',
-  });
+  const modifyQueryBar = createProgress('modifying views', 7);
   const modifyQuerySettings = { allow_experimental_alter_materialized_view_structure: '1' };
   // Modify AS SELECT queries
   await Promise.all([
@@ -365,7 +352,8 @@ async function main() {
     ),
   ]);
 
-  progressBar.stop();
+  renamingBar.stop();
+  modifyQueryBar.stop();
 
   console.log(`! Delete old tables and views manually.`);
   console.log(`! It's a manual process to avoid accidental deletion of data.`);
@@ -388,3 +376,19 @@ async function main() {
 }
 
 main();
+
+type Progress = { increment(): void; stop(): void };
+
+function createProgress(label: string, total: number): Progress {
+  let value = 0;
+  return {
+    increment() {
+      value++;
+      const percentage = total === 0 ? 100 : Math.round((value / total) * 100);
+      console.log(`${label} ${value}/${total} (${percentage}%)`);
+    },
+    stop() {
+      console.log(`${label} done`);
+    },
+  };
+}

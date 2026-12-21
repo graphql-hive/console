@@ -1,12 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { parse } from 'graphql';
+import { composeServices, type CompositionResult } from '@graphql-hive/federation-composition-wasm';
 import { Flags } from '@oclif/core';
-import {
-  composeServices,
-  compositionHasErrors,
-  CompositionResult,
-} from '@theguild/federation-composition';
 import Command from '../base-command';
 import { graphql } from '../gql';
 import * as GraphQLSchema from '../gql/graphql';
@@ -386,33 +381,37 @@ export default class Dev extends Command<typeof Dev> {
     write: string;
     onError: (error: HiveCLIError) => void | never;
   }) {
-    const compositionResult = await new Promise<CompositionResult>((resolve, reject) => {
-      try {
-        resolve(
-          composeServices(
-            input.services.map(service => ({
-              name: service.name,
-              url: service.url,
-              typeDefs: parse(service.sdl),
-            })),
-          ),
-        );
-      } catch (error) {
-        // @note: composeServices should not throw.
-        // This reject is for the offchance that something happens under the hood that was not expected.
-        // Without it, if something happened then the promise would hang.
-        reject(error);
-      }
-    });
-
-    if (compositionHasErrors(compositionResult)) {
-      input.onError(new LocalCompositionError(compositionResult));
+    let compositionResult: CompositionResult;
+    try {
+      // The same WebAssembly build of the Rust composition as the schema service.
+      compositionResult = composeServices(
+        input.services.map(service => ({
+          name: service.name,
+          url: service.url,
+          sdl: service.sdl,
+        })),
+      );
+    } catch (error) {
+      // Throws for SDL that does not parse, and for a panic of the composition.
+      input.onError(new UnexpectedError(error));
       return;
+    }
+
+    let supergraphSdl: string;
+    try {
+      if (compositionResult.errors) {
+        input.onError(new LocalCompositionError(compositionResult));
+        return;
+      }
+      supergraphSdl = compositionResult.supergraphSdl;
+    } finally {
+      // Frees the WebAssembly memory now instead of whenever a GC collects the result.
+      compositionResult.dispose();
     }
 
     this.logSuccess('Composition successful');
     this.log(`Saving supergraph schema to ${input.write}`);
-    await writeFile(resolve(process.cwd(), input.write), compositionResult.supergraphSdl, 'utf-8');
+    await writeFile(resolve(process.cwd(), input.write), supergraphSdl, 'utf-8');
   }
 
   private async compose(input: {

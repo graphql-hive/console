@@ -3019,7 +3019,7 @@ test.concurrent(
       expect.objectContaining({
         nodes: expect.arrayContaining([
           expect.objectContaining({
-            message: "Field 'a' was removed from object type 'Query' (non-breaking based on usage)",
+            message: "Object field 'Query.a' was removed (non-breaking based on usage)",
           }),
         ]),
         total: 1,
@@ -3072,7 +3072,7 @@ test.concurrent(
     expect(used.schemaCheck.errors).toEqual({
       nodes: [
         {
-          message: "Field 'a' was removed from object type 'Query'",
+          message: "Object field 'Query.a' was removed",
         },
       ],
       total: 1,
@@ -3108,7 +3108,7 @@ test.concurrent(
       expect.objectContaining({
         nodes: expect.arrayContaining([
           expect.objectContaining({
-            message: "Field 'a' was removed from object type 'Query' (non-breaking based on usage)",
+            message: "Object field 'Query.a' was removed (non-breaking based on usage)",
           }),
         ]),
         total: 1,
@@ -3139,7 +3139,7 @@ test.concurrent(
     expect(relevant.schemaCheck.errors).toEqual({
       nodes: [
         {
-          message: "Field 'a' was removed from object type 'Query'",
+          message: "Object field 'Query.a' was removed",
         },
       ],
       total: 1,
@@ -3223,7 +3223,7 @@ test.concurrent(
       expect.objectContaining({
         nodes: expect.arrayContaining([
           expect.objectContaining({
-            message: "Field 'a' was removed from object type 'Query' (non-breaking based on usage)",
+            message: "Object field 'Query.a' was removed (non-breaking based on usage)",
           }),
         ]),
         total: 1,
@@ -3277,7 +3277,7 @@ test.concurrent(
       expect.objectContaining({
         nodes: expect.arrayContaining([
           expect.objectContaining({
-            message: "Field 'a' was removed from object type 'Query' (non-breaking based on usage)",
+            message: "Object field 'Query.a' was removed (non-breaking based on usage)",
           }),
         ]),
         total: 1,
@@ -3305,7 +3305,7 @@ test.concurrent(
     expect(above.schemaCheck.errors).toEqual({
       nodes: [
         {
-          message: "Field 'a' was removed from object type 'Query'",
+          message: "Object field 'Query.a' was removed",
         },
       ],
       total: 1,
@@ -3438,7 +3438,7 @@ test.concurrent(
     expect(above.schemaCheck.errors).toEqual({
       nodes: [
         {
-          message: "Field 'a' was removed from object type 'Query'",
+          message: "Object field 'Query.a' was removed",
         },
       ],
       total: 1,
@@ -3507,8 +3507,7 @@ test('subscription operation is used for conditional breaking change detection',
     expect.objectContaining({
       nodes: expect.arrayContaining([
         expect.objectContaining({
-          message:
-            "Field 'a' was removed from object type 'Subscription' (non-breaking based on usage)",
+          message: "Object field 'Subscription.a' was removed (non-breaking based on usage)",
         }),
       ]),
       total: 1,
@@ -3570,7 +3569,7 @@ test('subscription operation is used for conditional breaking change detection',
     expect(used.schemaCheck.errors).toEqual({
       nodes: [
         {
-          message: "Field 'a' was removed from object type 'Subscription'",
+          message: "Object field 'Subscription.a' was removed",
         },
       ],
       total: 1,
@@ -3678,8 +3677,7 @@ test('subscription operation is used for conditional breaking change detection',
       expect.objectContaining({
         nodes: expect.arrayContaining([
           expect.objectContaining({
-            message:
-              "Field 'a' was removed from object type 'Subscription' (non-breaking based on usage)",
+            message: "Object field 'Subscription.a' was removed (non-breaking based on usage)",
           }),
         ]),
         total: 1,
@@ -3735,7 +3733,7 @@ test('subscription operation is used for conditional breaking change detection',
     expect(relevant.schemaCheck.errors).toEqual({
       nodes: [
         {
-          message: "Field 'a' was removed from object type 'Subscription'",
+          message: "Object field 'Subscription.a' was removed",
         },
       ],
       total: 1,

@@ -1,5 +1,44 @@
 # @graphql-hive/laboratory
 
+## 0.4.4
+
+### Patch Changes
+
+- [#9075](https://github.com/graphql-hive/console/pull/9075)
+  [`239d317`](https://github.com/graphql-hive/console/commit/239d31746eb7fb4e118f75191a624a38408e529b)
+  Thanks [@jonathanawesome](https://github.com/jonathanawesome)! - A failed schema introspection no
+  longer raises an unhandled promise rejection in the host page. The error is still shown as a toast
+  and schema polling still stops.
+
+## 0.4.3
+
+### Patch Changes
+
+- [#9044](https://github.com/graphql-hive/console/pull/9044)
+  [`77beb21`](https://github.com/graphql-hive/console/commit/77beb21462ccd7f7d4bf04e16536c0d1b7e33efe)
+  Thanks [@officialasishkumar](https://github.com/officialasishkumar)! - "Copy as cURL" now keeps
+  mutations on `POST` when "Use GET for queries" is enabled, the same way the laboratory sends them
+  when running the operation. Previously the copied command sent the mutation with `GET`, which
+  GraphQL servers reject.
+
+  With the setting enabled, subscriptions are now exported with `POST` as well. The laboratory runs
+  them over SSE or WebSocket, which the copied command does not reproduce with either method.
+
+## 0.4.2
+
+### Patch Changes
+
+- [#9039](https://github.com/graphql-hive/console/pull/9039)
+  [`b4a53c9`](https://github.com/graphql-hive/console/commit/b4a53c9029f8a086c7558654174813ebc5897b65)
+  Thanks [@dependabot](https://github.com/apps/dependabot)! - Update DOMPurify to 3.5.0 to address
+  [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j) and
+  [GHSA-qm7q-q8h9-jg8q](https://github.com/advisories/GHSA-qm7q-q8h9-jg8q).
+
+- [#9009](https://github.com/graphql-hive/console/pull/9009)
+  [`eb5bf49`](https://github.com/graphql-hive/console/commit/eb5bf490aa55da483a14fd08f1f9074f0e63e631)
+  Thanks [@Urigo](https://github.com/Urigo)! - Generate the type declarations with TypeScript 7 and
+  ship them as a single bundled `dist/index.d.ts`. The exported types are unchanged.
+
 ## 0.4.1
 
 ### Patch Changes

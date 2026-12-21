@@ -3658,7 +3658,7 @@ test('Composition Network Failure (Federation 2)', async () => {
           criticality: Safe,
           criticalityReason: null,
           isSafeBasedOnUsage: false,
-          message: Field 'title' was added to object type 'Product',
+          message: Object field 'Product.title' was added,
           path: [
             Product,
             title,
@@ -3823,7 +3823,7 @@ test.concurrent(
           criticality: Safe,
           criticalityReason: null,
           isSafeBasedOnUsage: false,
-          message: Field 'name' was added to object type 'Product',
+          message: Object field 'Product.name' was added,
           path: [
             Product,
             name,
@@ -4933,7 +4933,7 @@ test.concurrent(
     expect(checkResult.schemaCheck).toMatchObject({
       __typename: 'SchemaCheckSuccess',
       changes: {
-        nodes: [{ message: "Field 'a2' was added to object type 'Query'" }],
+        nodes: [{ message: "Object field 'Query.a2' was added" }],
         total: 1,
       },
     });
@@ -4959,7 +4959,7 @@ test.concurrent(
     }).then(res => res.expectNoGraphQLErrors());
 
     expect(result.target?.schemaVersion?.schemaChanges?.nodes).toEqual([
-      { message: "Field 'a2' was added to object type 'Query'" },
+      { message: "Object field 'Query.a2' was added" },
     ]);
   },
 );
@@ -5009,7 +5009,7 @@ test.concurrent(
 
     // Without the stored supergraph SDL of the previous version the supergraph diff is skipped.
     expect(result.target?.schemaVersion?.supergraphChanges?.nodes).toEqual(
-      expect.arrayContaining([{ message: "Field 'pong' was added to object type 'Query'" }]),
+      expect.arrayContaining([{ message: "Object field 'Query.pong' was added" }]),
     );
   },
 );

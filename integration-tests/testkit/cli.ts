@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { execaCommand } from '@esm2cjs/execa';
+import { execa } from '@esm2cjs/execa';
 import { fetchLatestSchema, fetchLatestValidSchema } from './flow';
 import { getServiceHost } from './utils';
 
@@ -18,9 +18,8 @@ async function generateTmpFile(content: string, extension: string) {
   return filepath;
 }
 
-async function exec(cmd: string, env?: Record<string, string>) {
-  const outout = await execaCommand(`${binPath} ${cmd}`, {
-    shell: true,
+async function exec(args: string[], env?: Record<string, string>) {
+  const outout = await execa(binPath, args, {
     env: {
       NODE_OPTIONS: '--no-deprecation',
       ...env,
@@ -50,36 +49,43 @@ export async function cliErrorMessage(command: Promise<unknown>): Promise<string
 
 export async function schemaPublish(args: string[]) {
   const registryAddress = await getServiceHost('server', 8082);
-  return await exec(
-    ['schema:publish', `--registry.endpoint`, `http://${registryAddress}/graphql`, ...args].join(
-      ' ',
-    ),
-  );
+  return await exec([
+    'schema:publish',
+    `--registry.endpoint`,
+    `http://${registryAddress}/graphql`,
+    ...args,
+  ]);
 }
 
 export async function schemaPush(args: string[]) {
   const registryAddress = await getServiceHost('server', 8082);
-  return await exec(
-    ['schema:push', `--registry.endpoint`, `http://${registryAddress}/graphql`, ...args].join(' '),
-  );
+  return await exec([
+    'schema:push',
+    `--registry.endpoint`,
+    `http://${registryAddress}/graphql`,
+    ...args,
+  ]);
 }
 
 export async function introspect(args: string[]) {
-  return await exec(['introspect', ...args].join(' '));
+  return await exec(['introspect', ...args]);
 }
 
 export async function appRetire(args: string[]) {
   const registryAddress = await getServiceHost('server', 8082);
-  return await exec(
-    ['app:retire', `--registry.endpoint`, `http://${registryAddress}/graphql`, ...args].join(' '),
-  );
+  return await exec([
+    'app:retire',
+    `--registry.endpoint`,
+    `http://${registryAddress}/graphql`,
+    ...args,
+  ]);
 }
 
 export async function schemaCheck(args: string[], env?: Record<string, string>) {
   const registryAddress = await getServiceHost('server', 8082);
 
   return await exec(
-    ['schema:check', `--registry.endpoint`, `http://${registryAddress}/graphql`, ...args].join(' '),
+    ['schema:check', `--registry.endpoint`, `http://${registryAddress}/graphql`, ...args],
     env,
   );
 }
@@ -87,51 +93,62 @@ export async function schemaCheck(args: string[], env?: Record<string, string>) 
 export async function schemaDelete(args: string[]) {
   const registryAddress = await getServiceHost('server', 8082);
 
-  return await exec(
-    ['schema:delete', `--registry.endpoint`, `http://${registryAddress}/graphql`, ...args].join(
-      ' ',
-    ),
-  );
+  return await exec([
+    'schema:delete',
+    `--registry.endpoint`,
+    `http://${registryAddress}/graphql`,
+    ...args,
+  ]);
 }
 
 export async function schemaFetch(args: string[]) {
   const registryAddress = await getServiceHost('server', 8082);
 
-  return await exec(
-    ['schema:fetch', `--registry.endpoint`, `http://${registryAddress}/graphql`, ...args].join(' '),
-  );
+  return await exec([
+    'schema:fetch',
+    `--registry.endpoint`,
+    `http://${registryAddress}/graphql`,
+    ...args,
+  ]);
 }
 
 async function dev(args: string[]) {
   const registryAddress = await getServiceHost('server', 8082);
 
-  return await exec(
-    ['dev', `--registry.endpoint`, `http://${registryAddress}/graphql`, ...args].join(' '),
-  );
+  return await exec(['dev', `--registry.endpoint`, `http://${registryAddress}/graphql`, ...args]);
 }
 
 export async function appCreate(args: string[]) {
   const registryAddress = await getServiceHost('server', 8082);
 
-  return await exec(
-    ['app:create', `--registry.endpoint`, `http://${registryAddress}/graphql`, ...args].join(' '),
-  );
+  return await exec([
+    'app:create',
+    `--registry.endpoint`,
+    `http://${registryAddress}/graphql`,
+    ...args,
+  ]);
 }
 
 export async function appCheck(args: string[]) {
   const registryAddress = await getServiceHost('server', 8082);
 
-  return await exec(
-    ['app:check', `--registry.endpoint`, `http://${registryAddress}/graphql`, ...args].join(' '),
-  );
+  return await exec([
+    'app:check',
+    `--registry.endpoint`,
+    `http://${registryAddress}/graphql`,
+    ...args,
+  ]);
 }
 
 export async function appPublish(args: string[]) {
   const registryAddress = await getServiceHost('server', 8082);
 
-  return await exec(
-    ['app:publish', `--registry.endpoint`, `http://${registryAddress}/graphql`, ...args].join(' '),
-  );
+  return await exec([
+    'app:publish',
+    `--registry.endpoint`,
+    `http://${registryAddress}/graphql`,
+    ...args,
+  ]);
 }
 
 export function createCLI(tokens: { readwrite: string; readonly: string }) {
@@ -337,23 +354,25 @@ export function createCLI(tokens: { readwrite: string; readonly: string }) {
             '--remote',
             '--registry.accessToken',
             tokens.readonly,
-            input.useLatestVersion ? '--unstable__forceLatest' : '',
+            ...(input.useLatestVersion ? ['--unstable__forceLatest'] : []),
           ]
         : []),
-      input.write ? `--write ${input.write}` : '',
+      ...(input.write ? ['--write', input.write] : []),
       ...(input.headers ?? []).flatMap(header => ['--header', header]),
-      ...(await Promise.all(
-        input.services.map(async ({ name, url, sdl, headers }) => {
-          return [
-            '--service',
-            name,
-            '--url',
-            url,
-            ...(sdl ? ['--schema', await generateTmpFile(sdl, 'graphql')] : []),
-            ...(headers ?? []).flatMap(header => ['--header', header]),
-          ].join(' ');
-        }),
-      )),
+      ...(
+        await Promise.all(
+          input.services.map(async ({ name, url, sdl, headers }) => {
+            return [
+              '--service',
+              name,
+              '--url',
+              url,
+              ...(sdl ? ['--schema', await generateTmpFile(sdl, 'graphql')] : []),
+              ...(headers ?? []).flatMap(header => ['--header', header]),
+            ];
+          }),
+        )
+      ).flat(),
     ]);
   }
 

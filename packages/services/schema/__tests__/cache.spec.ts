@@ -334,3 +334,72 @@ test('decide on cache duration', async ({ expect }) => {
   await expect(run({})).resolves.toBe('bar');
   expect(spy).toHaveBeenCalledTimes(3);
 });
+
+test('a failure read from the cache keeps the error code', async ({ expect }) => {
+  const redis = new Redis();
+  const cache = createCache({
+    redis,
+    logger: {
+      debug: vi.fn() as any,
+      warn: vi.fn() as any,
+    },
+    prefix: randomString(),
+    pollIntervalMs: 10,
+    timeoutMs: 1_000,
+    ttlMs: {
+      success: 1_000,
+      failure: 1_000,
+    },
+  });
+
+  const run = cache.reuse(randomString(), async () => {
+    await waitFor(50);
+    throw Object.assign(new Error('Composition exceeded the WebAssembly memory limit'), {
+      code: 'ERR_WASM_MEMORY_LIMIT',
+    });
+  });
+
+  const expected = {
+    message: expect.stringContaining('Composition exceeded the WebAssembly memory limit'),
+    code: 'ERR_WASM_MEMORY_LIMIT',
+  };
+  // The one that runs it, one waiting for it at the same time, and one after it failed.
+  await Promise.all([
+    expect(run({})).rejects.toMatchObject(expected),
+    expect(run({})).rejects.toMatchObject(expected),
+  ]);
+  await expect(run({})).rejects.toMatchObject(expected);
+});
+
+test('a failure cached without an error code is still read', async ({ expect }) => {
+  const redis = new Redis();
+  const prefix = randomString();
+  const groupKey = randomString();
+  const cache = createCache({
+    redis,
+    logger: {
+      debug: vi.fn() as any,
+      warn: vi.fn() as any,
+    },
+    prefix,
+    pollIntervalMs: 10,
+    timeoutMs: 1_000,
+    ttlMs: {
+      success: 1_000,
+      failure: 1_000,
+    },
+  });
+  const run = cache.reuse(groupKey, async () => {
+    throw new Error('failed');
+  });
+  await expect(run({})).rejects.toThrow('failed');
+
+  // As written before the code was stored.
+  const [key] = await redis.keys(`${prefix}:${groupKey}:*`);
+  await redis.set(key, JSON.stringify({ status: 'failed', error: 'Error: failed' }));
+
+  const error = await run({}).catch(error => error);
+  expect(error).toBeInstanceOf(Error);
+  expect(error.message).toBe('Error: failed');
+  expect(error).not.toHaveProperty('code');
+});

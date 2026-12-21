@@ -24,6 +24,7 @@ import { CreateOrUpdateMemberRoleModel, InviteByEmailInputModel } from '../valid
 import { reservedOrganizationSlugs } from './organization-config';
 import { OrganizationMemberRoles, type OrganizationMemberRole } from './organization-member-roles';
 import { OrganizationMembers } from './organization-members';
+import { OrganizationStore } from './organization-store';
 import { ProvisionedUsersStore } from './provisioned-users-store';
 import { ResourceAssignments } from './resource-assignments';
 
@@ -55,6 +56,7 @@ export class OrganizationManager {
     private rateLimiter: RedisRateLimiter,
     @Inject(WEB_APP_URL) private appBaseUrl: string,
     private idTranslator: IdTranslator,
+    private organizationStore: OrganizationStore,
   ) {
     this.logger = logger.child({ source: 'OrganizationManager' });
   }
@@ -386,11 +388,11 @@ export class OrganizationManager {
       organizationId: selector.organizationId,
     });
 
-    const deletedOrganization = await this.storage.deleteOrganization({
+    const { tokens } = await this.organizationStore.deleteOrganization({
       organizationId: organization.id,
     });
 
-    await this.tokenStorage.invalidateTokens(deletedOrganization.tokens);
+    await this.tokenStorage.invalidateTokens(tokens);
 
     // Because we checked the access before, it's stale by now
     this.session.reset();
@@ -400,7 +402,7 @@ export class OrganizationManager {
       organizationId: organization.id,
     });
 
-    return deletedOrganization;
+    return organization;
   }
 
   async updatePlan(
@@ -571,17 +573,6 @@ export class OrganizationManager {
     },
     req: FastifyRequest,
   ) {
-    if (
-      await this.rateLimiter.isActionRateLimited(
-        req,
-        'inviteToOrganizationByEmail',
-        5_000, // 5 seconds
-        6, // 6 invites
-      )
-    ) {
-      throw new HiveError(`Exceeded rate limit for inviting to organization by email.`);
-    }
-
     const { organizationId } = await this.idTranslator.resolveOrganizationReference({
       reference: input.organization,
       onError: () => {
@@ -596,6 +587,23 @@ export class OrganizationManager {
         organizationId,
       },
     });
+
+    if (
+      await this.rateLimiter.isOrganizationRateLimited(
+        req,
+        organizationId,
+        'inviteToOrganizationByEmail',
+        60, // 1 minute
+        30, // 30 invites
+      )
+    ) {
+      return {
+        error: {
+          message: 'Exceeded rate limit for inviting to organization by email.',
+          inputErrors: {},
+        },
+      };
+    }
 
     const result = InviteByEmailInputModel.safeParse(input);
 

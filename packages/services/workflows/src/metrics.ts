@@ -83,3 +83,22 @@ export const alertChannelsAutoDisabledCounter = new metrics.Counter({
   name: 'hive_alert_channels_auto_disabled_total',
   help: 'Alert channels Hive disabled after they had been failing for 48 hours',
 });
+
+export const cdnArtifactCleanupS3RequestDuration = new metrics.Histogram({
+  name: 'hive_cdn_artifact_cleanup_s3_request_duration_seconds',
+  help: 'Duration of the S3 requests that remove the CDN objects of deleted targets, retries included',
+  buckets: [0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30],
+  labelNames: ['destination', 'operation', 'status_code'],
+});
+
+export const cdnArtifactCleanupObjectsDeleted = new metrics.Counter({
+  name: 'hive_cdn_artifact_cleanup_objects_deleted_total',
+  help: 'CDN objects of deleted targets removed from S3',
+  labelNames: ['destination', 'namespace'],
+});
+
+export const cdnArtifactCleanupObjectErrors = new metrics.Counter({
+  name: 'hive_cdn_artifact_cleanup_object_errors_total',
+  help: 'CDN objects of deleted targets that S3 refused to delete, by S3 error code',
+  labelNames: ['destination', 'code'],
+});

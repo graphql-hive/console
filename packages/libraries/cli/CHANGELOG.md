@@ -1,5 +1,102 @@
 # @graphql-hive/cli
 
+## 0.70.2
+
+### Patch Changes
+
+- [#9094](https://github.com/graphql-hive/console/pull/9094)
+  [`e0f2062`](https://github.com/graphql-hive/console/commit/e0f20621ec1a84f491937040ac99d43779a4a57c)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update federation composition
+  (`@theguild/federation-composition` 0.29.3, `@graphql-hive/federation-composition-wasm` 0.1.10)
+  with fixes for `@interfaceObject`:
+
+  - `INTERFACE_KEY_MISSING_IMPLEMENTATION_TYPE` is reported for every subgraph that has a resolvable
+    `@key` on an interface but does not define all of the interface's implementation types.
+    Previously the check was skipped when any subgraph used `@interfaceObject`, and it could report
+    subgraphs that were not missing any implementation types or whose only interface `@key` is
+    `resolvable: false`.
+  - `INTERFACE_FIELD_NO_IMPLEM` is reported when an interface implements another interface but lacks
+    a field that an `@interfaceObject` added to the implemented interface. Previously composition
+    succeeded and produced an invalid supergraph.
+
+## 0.70.1
+
+### Patch Changes
+
+- [#9092](https://github.com/graphql-hive/console/pull/9092)
+  [`b0ab523`](https://github.com/graphql-hive/console/commit/b0ab523b5343432f1ee0eb4e680e0694dea63d87)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update federation composition
+  (`@theguild/federation-composition` 0.29.2, `@graphql-hive/federation-composition-wasm` 0.1.9)
+  with fixes for `@interfaceObject`:
+
+  - Non-entity types implementing an interface can now reach fields of an `@interfaceObject` type in
+    another subgraph, instead of failing with a false-positive `SATISFIABILITY_ERROR`.
+  - `@shareable` on `@interfaceObject` types and their fields is respected.
+  - `INVALID_FIELD_SHARING` is reported when a non-shareable field of an interface implementation is
+    also resolved by an `@interfaceObject` type in another subgraph (as a `@key` field or through
+    `@provides`).
+  - `@override` on fields of `@interfaceObject` types is rejected with
+    `OVERRIDE_COLLISION_WITH_ANOTHER_DIRECTIVE`.
+  - Fix a crash (`Expected Item to be an interface type`) when a field with `@provides` that returns
+    an `@interfaceObject` type is defined before that type.
+
+## 0.70.0
+
+### Minor Changes
+
+- [#9079](https://github.com/graphql-hive/console/pull/9079)
+  [`19883b5`](https://github.com/graphql-hive/console/commit/19883b559d506e39b70da11e20d907339a19e6b9)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Support Apollo Federation v2.10 to v2.13 in
+  composition: subgraphs that link them (`@link(url: "https://specs.apollo.dev/federation/v2.13")`)
+  compose in schema checks and publishes, and in `hive dev` for local composition.
+
+  Some features of these versions are not supported yet. A subgraph that uses one fails composition
+  with an `UNSUPPORTED_FEATURE` error.
+
+  - Apollo Connectors: a subgraph that links `https://specs.apollo.dev/connect`.
+  - `@cacheTag` (federation v2.12 and later).
+
+  Federation versions above v2.13 are still rejected.
+
+- [#9079](https://github.com/graphql-hive/console/pull/9079)
+  [`19883b5`](https://github.com/graphql-hive/console/commit/19883b559d506e39b70da11e20d907339a19e6b9)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - `hive dev` composes locally with
+  `@graphql-hive/federation-composition-wasm`, the same composition the Hive schema service runs,
+  instead of `@theguild/federation-composition`.
+
+### Patch Changes
+
+- [#9088](https://github.com/graphql-hive/console/pull/9088)
+  [`d746725`](https://github.com/graphql-hive/console/commit/d746725dd305055b69292ddf8e711bdc307c2099)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update `graphql-tag` to `2.13.0`.
+
+- [#9089](https://github.com/graphql-hive/console/pull/9089)
+  [`68d916f`](https://github.com/graphql-hive/console/commit/68d916f98bd9bb730056fb83014461707db1a87f)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Add `minifySchema`, which minifies SDL and trims
+  its descriptions without building an AST. The CLI now uses it from `@graphql-hive/core`.
+
+- [#9078](https://github.com/graphql-hive/console/pull/9078)
+  [`945d959`](https://github.com/graphql-hive/console/commit/945d9598ddbdda0d1b76795d95d8e9ab16dff74c)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Normalize SDL descriptions before publishing the
+  schema.
+
+- Updated dependencies
+  [[`68d916f`](https://github.com/graphql-hive/console/commit/68d916f98bd9bb730056fb83014461707db1a87f)]:
+  - @graphql-hive/core@0.26.0
+
+## 0.69.1
+
+### Patch Changes
+
+- [#9025](https://github.com/graphql-hive/console/pull/9025)
+  [`bd91c0a`](https://github.com/graphql-hive/console/commit/bd91c0a5ae07c02634fcdbc0ed9ae4ef04a41c4c)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Upgrade the oclif framework (`@oclif/core` v5,
+  `@oclif/plugin-help` v7, `@oclif/plugin-update` v5).
+
+- Updated dependencies
+  [[`1069ce1`](https://github.com/graphql-hive/console/commit/1069ce10cce24eb91037a6e8cf7ea673ed2a4bdf)]:
+  - @graphql-hive/core@0.25.1
+
 ## 0.69.0
 
 ### Minor Changes

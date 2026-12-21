@@ -1,4 +1,4 @@
-import { Kind, parse, print, type DocumentNode } from 'graphql';
+import { getOperationAST, Kind, parse, print, type DocumentNode } from 'graphql';
 import { handleTemplate, mergeHeaders } from './operations.utils';
 import type { LaboratorySettings } from './settings';
 
@@ -35,19 +35,19 @@ const parseTemplatedJson = (
   }
 };
 
+const parseDocument = (query: string): DocumentNode | null => {
+  try {
+    return parse(query);
+  } catch {
+    return null;
+  }
+};
+
 /**
  * Keeps the selected operation and every fragment, dropping the other operations,
  * mirroring what the executor sends.
  */
-const selectOperation = (query: string, operationName?: string | null): string => {
-  let document: DocumentNode;
-
-  try {
-    document = parse(query);
-  } catch {
-    return query;
-  }
-
+const selectOperation = (document: DocumentNode, operationName?: string | null): string => {
   const definitions = document.definitions.filter(definition => {
     if (
       definition.kind === Kind.OPERATION_DEFINITION &&
@@ -81,8 +81,10 @@ export function buildCurlCommand(input: BuildCurlCommandInput): string {
     input.preflightHeaders ?? {},
   );
 
+  const document = parseDocument(input.query);
+
   const body: Record<string, unknown> = {
-    query: selectOperation(input.query, input.operationName),
+    query: document ? selectOperation(document, input.operationName) : input.query,
   };
 
   if (input.operationName) {
@@ -101,7 +103,11 @@ export function buildCurlCommand(input: BuildCurlCommandInput): string {
     body.extensions = extensions;
   }
 
-  const isGet = input.settings?.fetch?.useGETForQueries === true;
+  // Like the executor, only queries are sent with GET; mutations are always POSTed.
+  const isGet =
+    input.settings?.fetch?.useGETForQueries === true &&
+    !!document &&
+    getOperationAST(document, input.operationName)?.operation === 'query';
   const parts: string[] = ['curl'];
 
   let url = input.endpoint;

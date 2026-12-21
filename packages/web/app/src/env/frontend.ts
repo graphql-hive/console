@@ -49,6 +49,7 @@ const BaseSchema = protectedObject({
   AUTH_REQUIRE_EMAIL_VERIFICATION: emptyString(
     zod.union([zod.literal('1'), zod.literal('0')]).optional(),
   ),
+  AUTH_EMAIL_PASSWORD_REGISTRATION: enabledOrDisabled,
   GRAPHQL_PERSISTED_OPERATIONS: emptyString(
     zod.union([zod.literal('1'), zod.literal('0')]).optional(),
   ),
@@ -146,6 +147,7 @@ function buildConfig() {
       google: authGoogle.AUTH_GOOGLE === '1',
       okta: authOkta.AUTH_OKTA === '1' ? { hidden: authOkta.AUTH_OKTA_HIDDEN === '1' } : null,
       requireEmailVerification: base.AUTH_REQUIRE_EMAIL_VERIFICATION === '1',
+      emailPasswordRegistration: base.AUTH_EMAIL_PASSWORD_REGISTRATION !== '0',
       oidc: authOktaMultiTenant.AUTH_ORGANIZATION_OIDC === '1',
     },
     integrations: {

@@ -33,7 +33,7 @@ export const task = implementTask(OrganizationInvitationTask, async args => {
     email: {
       to: args.input.email,
       subject: `You have been invited to join ${args.input.organizationName}`,
-      body: renderOrganizationInvitation({
+      body: await renderOrganizationInvitation({
         link: args.input.link,
         organizationName: args.input.organizationName,
       }),

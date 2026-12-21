@@ -110,7 +110,7 @@ describe('advanced breaking changes', async () => {
           nodes: [
             {
               criticality: 'Breaking',
-              message: "Type for argument 'id' on field 'Query.user' changed from 'ID' to 'ID!'",
+              message: "Argument 'Query.user(id:)' changed type from 'ID' to 'ID!'",
             },
           ],
           total: 1,
@@ -132,7 +132,7 @@ describe('advanced breaking changes', async () => {
             {
               criticality: 'Breaking',
               message:
-                "Type for argument 'id' on field 'Query.user' changed from 'ID' to 'ID!' (non-breaking based on usage)",
+                "Argument 'Query.user(id:)' changed type from 'ID' to 'ID!' (non-breaking based on usage)",
             },
           ],
           total: 1,
@@ -253,7 +253,7 @@ describe('advanced breaking changes', async () => {
           nodes: [
             {
               criticality: 'Breaking',
-              message: "Type for argument 'id' on field 'Query.user' changed from 'ID' to 'ID!'",
+              message: "Argument 'Query.user(id:)' changed type from 'ID' to 'ID!'",
             },
           ],
           total: 1,

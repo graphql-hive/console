@@ -303,11 +303,7 @@ describe('breaking change usage', () => {
     );
     const { router } = renderAtUrl(`${CHECKS_PAGE}/check-breaking`, { client: testClient });
     await screen.findByText(CHECKS.first[0]);
-    const change = await screen.findByRole(
-      'button',
-      { name: /was removed from object type/ },
-      { timeout: 10_000 },
-    );
+    const change = await screen.findByRole('button', { name: /was removed/ }, { timeout: 10_000 });
     await act(async () => {
       fireEvent.click(change);
     });
@@ -352,7 +348,7 @@ describe('breaking change usage', () => {
       await screen.findByText(CHECKS.first[0]);
       const change = await screen.findByRole(
         'button',
-        { name: /was removed from object type/ },
+        { name: /was removed/ },
         { timeout: 10_000 },
       );
       expect(change.textContent).toContain('1 client');
@@ -389,7 +385,7 @@ describe('breaking change usage', () => {
       await screen.findByText(CHECKS.first[0]);
       const change = await screen.findByRole(
         'button',
-        { name: /was removed from object type/ },
+        { name: /was removed/ },
         { timeout: 10_000 },
       );
       expect(change.textContent).toContain('No usage');
@@ -410,11 +406,7 @@ describe('breaking change usage', () => {
     );
     renderAtUrl(`${CHECKS_PAGE}/check-breaking`, { client: testClient });
     await screen.findByText(CHECKS.first[0]);
-    const change = await screen.findByRole(
-      'button',
-      { name: /was removed from object type/ },
-      { timeout: 10_000 },
-    );
+    const change = await screen.findByRole('button', { name: /was removed/ }, { timeout: 10_000 });
     await act(async () => {
       fireEvent.click(change);
     });
@@ -486,7 +478,8 @@ describe('paged changes', () => {
     return testClient;
   }
 
-  const change = (name: string) => screen.queryByRole('button', { name: new RegExp(`${name}$`) });
+  const change = (name: string) =>
+    screen.queryByRole('button', { name: new RegExp(`${name}(?!\\d)`) });
 
   async function next(nav: HTMLElement) {
     await act(async () => {
@@ -530,7 +523,11 @@ describe('paged changes', () => {
 
   it('collapses an expanded change when the page moves on', { timeout: 30_000 }, async () => {
     renderAtUrl(`${CHECKS_PAGE}/check-many`, { client: pagedClient() });
-    const first = await screen.findByRole('button', { name: /StressType_0$/ }, { timeout: 10_000 });
+    const first = await screen.findByRole(
+      'button',
+      { name: /StressType_0(?!\d)/ },
+      { timeout: 10_000 },
+    );
     await act(async () => {
       fireEvent.click(first);
     });
@@ -540,7 +537,7 @@ describe('paged changes', () => {
 
     // The change now first on the page is another one, so it starts closed.
     const firstOfNextPage = await screen.findByRole('button', {
-      name: new RegExp(`StressType_${PAGE}$`),
+      name: new RegExp(`StressType_${PAGE}(?!\\d)`),
     });
     expect(firstOfNextPage.getAttribute('aria-expanded')).toBe('false');
   });

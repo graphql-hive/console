@@ -112,13 +112,6 @@ export interface Storage {
       }
   >;
 
-  deleteOrganization(_: OrganizationSelector): Promise<
-    | (Organization & {
-        tokens: string[];
-      })
-    | never
-  >;
-
   updateOrganizationSlug(
     _: OrganizationSelector &
       Pick<Organization, 'slug'> & { userId: string; reservedSlugs: string[] },

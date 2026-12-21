@@ -71,7 +71,7 @@ describe('DiscordCommunicationAdapter', () => {
           type: 'FIELD_REMOVED',
           approvalMetadata: null,
           criticality: 'BREAKING',
-          message: "Field 'addFoo' was removed from object type 'Mutation'",
+          message: "Object field 'Mutation.addFoo' was removed",
           meta: {
             typeName: 'Mutation',
             removedFieldName: 'addFoo',
@@ -91,7 +91,7 @@ describe('DiscordCommunicationAdapter', () => {
           type: 'FIELD_ADDED',
           approvalMetadata: null,
           criticality: 'NON_BREAKING',
-          message: "Field 'addFooT' was added to object type 'Mutation'",
+          message: "Object field 'Mutation.addFooT' was added",
           meta: {
             typeName: 'Mutation',
             addedFieldName: 'addFooT',
@@ -184,7 +184,7 @@ describe('DiscordCommunicationAdapter', () => {
         expect.objectContaining({ 'Hive-Target-ID': 'target-id', 'Hive-Schema-ID': 'schema-id' }),
       );
       expect(sendDiscordMessageSpy.mock.calls[0]?.[1].embeds?.[0]?.description).toContain(
-        'Field `addFoo` was removed from object type `Mutation`',
+        'Object field `Mutation.addFoo` was removed',
       );
       expect(record).toHaveBeenCalledWith(
         expect.objectContaining({

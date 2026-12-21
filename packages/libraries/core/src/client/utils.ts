@@ -1,6 +1,6 @@
 import { DocumentNode, GraphQLError, GraphQLSchema } from 'graphql';
 import { Attributes, Logger } from '@graphql-hive/logger';
-import { crypto, TextEncoder } from '@whatwg-node/fetch';
+import { TextEncoder } from '@whatwg-node/fetch';
 import { hiveClientSymbol } from './client.js';
 import { errorPathToCoordinate } from './subrequests/error-path-to-coordinate.js';
 import type { HiveClient, HivePluginOptions, LegacyLogger, TrackedGraphQLError } from './types.js';

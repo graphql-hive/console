@@ -3,10 +3,9 @@
  * <sync> is a special value that will be replaced with the value from the root .env file.
  */
 import { constants } from 'fs';
-import { access, readFile, writeFile } from 'fs/promises';
+import { access, glob, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'path';
 import { parse } from 'dotenv';
-import fg from 'fast-glob';
 
 if (process.env.CI) {
   console.log('[sync-env-files] CI Detected, skipping');
@@ -79,10 +78,12 @@ async function exists(file: string) {
 }
 
 function findLocalEnvFiles(): Promise<string[]> {
-  return fg('**/.env.template', {
-    ignore: ['**/node_modules/**', '**/dist/**'],
-    cwd,
-  });
+  return Array.fromAsync(
+    glob('**/.env.template', {
+      exclude: ['**/node_modules', '**/dist'],
+      cwd,
+    }),
+  );
 }
 
 async function loadRootEnv() {

@@ -1455,6 +1455,7 @@ export class OperationsReader {
     excludedClients: null | readonly string[];
     period: DateRange;
     schemaCoordinates: string[];
+    withoutCoordinate: string | null;
   }) {
     const RecordArrayType = z.array(
       z.object({
@@ -1515,6 +1516,7 @@ export class OperationsReader {
               AND "coordinates_daily"."timestamp" >= toDateTime(${formatDate(args.period.from)}, 'UTC')
               AND "coordinates_daily"."timestamp" <= toDateTime(${formatDate(args.period.to)}, 'UTC')
               AND "coordinates_daily"."coordinate" IN (${sql.longArray(args.schemaCoordinates, 'String')})
+            ${args.withoutCoordinate ? sql`WHERE "coordinates_daily"."hash" NOT IN (${hashesUsingCoordinate(args, args.withoutCoordinate)})` : sql``}
             ORDER BY
               "total" DESC,
               "coordinates_daily"."hash" DESC
@@ -1583,6 +1585,8 @@ export class OperationsReader {
       excludedClients: null | readonly string[];
       period: DateRange;
       schemaCoordinate: string;
+      /** Leaves out the operations that use this coordinate too. */
+      withoutCoordinate?: string | null;
     },
     Array<{
       hash: string;
@@ -1591,7 +1595,7 @@ export class OperationsReader {
     }> | null
   >(
     item =>
-      `${item.targetIds.join(',')}-${item.excludedClients?.join(',') ?? ''}-${item.period.from.toISOString()}-${item.period.to.toISOString()}`,
+      `${item.targetIds.join(',')}-${item.excludedClients?.join(',') ?? ''}-${item.period.from.toISOString()}-${item.period.to.toISOString()}-${item.withoutCoordinate ?? ''}`,
     async items => {
       const schemaCoordinates = items.map(item => item.schemaCoordinate);
       return await this._getTopOperationsForSchemaCoordinates({
@@ -1599,6 +1603,7 @@ export class OperationsReader {
         excludedClients: items[0].excludedClients,
         period: items[0].period,
         schemaCoordinates,
+        withoutCoordinate: items[0].withoutCoordinate ?? null,
       }).then(result => result.map(result => Promise.resolve(result)));
     },
   );
@@ -1609,6 +1614,7 @@ export class OperationsReader {
     excludedClients: null | readonly string[];
     period: DateRange;
     schemaCoordinates: string[];
+    withoutCoordinate: string | null;
   }) {
     const RecordArrayType = z.array(
       z.object({
@@ -1635,6 +1641,7 @@ export class OperationsReader {
               AND "coordinates_daily"."timestamp" >= toDateTime(${formatDate(args.period.from)}, 'UTC')
               AND "coordinates_daily"."timestamp" <= toDateTime(${formatDate(args.period.to)}, 'UTC')
               AND "coordinates_daily"."coordinate" IN (${sql.longArray(args.schemaCoordinates, 'String')})
+            ${args.withoutCoordinate ? sql`WHERE "coordinates_daily"."hash" NOT IN (${hashesUsingCoordinate(args, args.withoutCoordinate)})` : sql``}
           )
           SELECT
             "coordinate_hashes"."coordinate" AS "coordinate",
@@ -1730,11 +1737,13 @@ export class OperationsReader {
       excludedClients: null | readonly string[];
       period: DateRange;
       schemaCoordinate: string;
+      /** Leaves out the operations that use this coordinate too. */
+      withoutCoordinate?: string | null;
     },
     Array<{ name: string; count: number }> | null
   >(
     item =>
-      `${item.targetIds.join(',')}-${item.excludedClients?.join(',') ?? ''}-${item.period.from.toISOString()}-${item.period.to.toISOString()}`,
+      `${item.targetIds.join(',')}-${item.excludedClients?.join(',') ?? ''}-${item.period.from.toISOString()}-${item.period.to.toISOString()}-${item.withoutCoordinate ?? ''}`,
     async items => {
       const schemaCoordinates = items.map(item => item.schemaCoordinate);
       return await this._getTopClientsForSchemaCoordinates({
@@ -1742,6 +1751,7 @@ export class OperationsReader {
         excludedClients: items[0].excludedClients,
         period: items[0].period,
         schemaCoordinates,
+        withoutCoordinate: items[0].withoutCoordinate ?? null,
       }).then(result => result.map(result => Promise.resolve(result)));
     },
   );
@@ -3314,4 +3324,19 @@ function groupByKey<T extends { key: string; count: number }>(rows: T[]) {
     group.sort((a, b) => b.count - a.count);
   }
   return groups;
+}
+
+function hashesUsingCoordinate(
+  args: { targetIds: readonly string[]; period: DateRange },
+  coordinate: string,
+) {
+  return sql`
+    SELECT "hash"
+    FROM "coordinates_daily"
+    PREWHERE
+      "target" IN (${sql.array(args.targetIds, 'String')})
+      AND "timestamp" >= toDateTime(${formatDate(args.period.from)}, 'UTC')
+      AND "timestamp" <= toDateTime(${formatDate(args.period.to)}, 'UTC')
+      AND "coordinate" = ${coordinate}
+  `;
 }

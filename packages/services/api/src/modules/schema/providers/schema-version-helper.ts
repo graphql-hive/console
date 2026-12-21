@@ -88,6 +88,11 @@ export class SchemaVersionHelper {
           targetId: schemaVersion.targetId,
         }),
         contracts: null,
+        target: {
+          organizationId: schemaVersion.organizationId,
+          projectId: schemaVersion.projectId,
+          targetId: schemaVersion.targetId,
+        },
       },
     );
 

@@ -2,7 +2,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import { env } from 'node:process';
 import { Logger } from '@graphql-hive/core';
 import { Command, Errors, Flags, Interfaces } from '@oclif/core';
-import { CLIParseError } from '@oclif/core/lib/parser/errors';
 import { Config, GetConfigurationValueType, ValidConfigurationKeys } from './helpers/config';
 import {
   FileMissingError,
@@ -76,7 +75,7 @@ export default abstract class BaseCommand<T extends typeof Command> extends Comm
     if (error instanceof HiveCLIError || error instanceof Errors.ExitError) {
       return super.catch(error);
     }
-    if (error instanceof CLIParseError) {
+    if (isCLIParseError(error)) {
       return super.catch(new InvalidInputError(error));
     }
     return super.catch(new UnexpectedError(error));
@@ -259,4 +258,12 @@ export default abstract class BaseCommand<T extends typeof Command> extends Comm
       throw new InvalidFileContentsError(file, 'JSON');
     }
   }
+}
+
+/**
+ * `CLIParseError` is not part of `@oclif/core`'s public exports, so we detect
+ * it structurally: it is the only `CLIError` subclass carrying a `parse` field.
+ */
+function isCLIParseError(error: unknown): error is Errors.CLIError & { parse: unknown } {
+  return error instanceof Errors.CLIError && 'parse' in error;
 }

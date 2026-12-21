@@ -68,6 +68,11 @@ export async function generatePresignedToken(config: PresignedTokenConfig): Prom
   return token;
 }
 
+export function createAwsCredentialProvider() {
+  const resolveCredentials = fromNodeProviderChain();
+  return { getCredentials: () => resolveCredentials() };
+}
+
 /**
  * Options for {@link startTokenRefreshTimer}.
  *

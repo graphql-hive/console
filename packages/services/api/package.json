@@ -28,7 +28,7 @@
     "@aws-sdk/credential-providers": "catalog:",
     "@date-fns/utc": "catalog:",
     "@graphql-hive/core": "workspace:*",
-    "@graphql-hive/signal": "3.0.0",
+    "@graphql-hive/signal": "3.1.0",
     "@graphql-inspector/core": "catalog:",
     "@graphql-tools/merge": "catalog:",
     "@hive/cdn-script": "workspace:*",

@@ -63,6 +63,17 @@ To run integration tests locally, from the pre-build Docker image, follow:
 
 6. Run the tests: `pnpm --filter integration-tests test:integration`
 
+#### CI shards
+
+CI splits the integration specs across four shards. `SizeBalancedSequencer` in
+`integration-tests/vite.config.ts` packs the spec files by size, largest first into the emptiest
+shard, which keeps the shards' test time within a few percent of each other without any timing data
+to maintain. To see what a shard runs:
+
+```bash
+pnpm --filter integration-tests exec vitest list --shard=1/4 --filesOnly
+```
+
 ## E2E Tests
 
 We use [Playwright](https://playwright.dev). Root console app E2E tests live in `e2e/specs` and run

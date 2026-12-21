@@ -1,8 +1,8 @@
 import {
   Kind,
-  parse,
   visit,
   type ConstDirectiveNode,
+  type DocumentNode,
   type FieldDefinitionNode,
   type NameNode,
 } from 'graphql';
@@ -26,7 +26,7 @@ import {
 } from '../lib/federation-tag-extraction';
 import { extractMetadata, mergeMetadata } from '../lib/metadata-extraction';
 import { SetMap } from '../lib/setmap';
-import { trimDescriptions } from '../lib/trim-descriptions';
+import { Subgraph } from '../lib/subgraph';
 import type { ComposeAndValidateInput, ExternalComposition } from '../types';
 import {
   CompositionResult,
@@ -35,6 +35,77 @@ import {
   ContractResultType,
 } from './shared';
 
+/** The identity of the hive spec, which defines `@meta`. */
+const HIVE_SPEC_URL = 'https://specs.graphql-hive.com/hive';
+
+function extractTagsFromSupergraph(supergraphDocumentNode: DocumentNode): Array<string> {
+  const { resolveImportName } = extractLinkImplementations(supergraphDocumentNode);
+  const tagDirectiveName = resolveImportName('https://specs.apollo.dev/tag', '@tag');
+  return extractTagsFromDocument(
+    supergraphDocumentNode,
+    createTagDirectiveNameExtractionStrategy(tagDirectiveName),
+  );
+}
+
+/**
+ * Copies the `@meta` of the schema, and of each object and interface type, to its fields, if the
+ * subgraph links the hive spec. This is similar to how federation's compose copies `join__`
+ * directives to fields based on the subgraph that the field is a part of.
+ */
+function applyMetaToFields(subgraph: Subgraph, logger: ServiceLogger | undefined) {
+  logger?.debug(`Extracting link implementations from subgraph (name=%s)`, subgraph.name);
+  const { matchesImplementation, resolveImportName } = extractLinkImplementations(
+    subgraph.typeDefs,
+  );
+  if (matchesImplementation(HIVE_SPEC_URL, 'v1.0')) {
+    logger?.debug(`Found hive link in subgraph. Applying link logic. (name=%s)`, subgraph.name);
+    const metaDirectiveName = resolveImportName(HIVE_SPEC_URL, '@meta');
+    const applyMetaToField = (
+      fieldNode: FieldDefinitionNode,
+      metaDirectives: ConstDirectiveNode[],
+    ) => {
+      return {
+        ...fieldNode,
+        directives: [
+          ...(fieldNode.directives ?? []),
+          ...metaDirectives.map(d => ({ ...d, loc: undefined })),
+        ],
+      };
+    };
+
+    const schemaNodes = subgraph.typeDefs.definitions.filter(
+      d => d.kind === Kind.SCHEMA_DEFINITION || d.kind === Kind.SCHEMA_EXTENSION,
+    );
+    const schemaMetaDirectives = schemaNodes
+      .flatMap(node => node.directives?.filter(d => d.name.value === metaDirectiveName))
+      .filter(d => d !== undefined);
+    const interfaceAndObjectHandler = (node: {
+      readonly fields?: ReadonlyArray<FieldDefinitionNode> | undefined;
+      readonly directives?: ReadonlyArray<ConstDirectiveNode> | undefined;
+      readonly name: NameNode;
+    }) => {
+      // apply type/interface metadata to fields
+      const objectMetaDirectives = node.directives
+        ?.filter(d => d.name.value === metaDirectiveName)
+        .filter(d => d !== undefined);
+      if (objectMetaDirectives?.length) {
+        return {
+          ...node,
+          fields: node.fields?.map(f => applyMetaToField(f, objectMetaDirectives)),
+        };
+      }
+      return node;
+    };
+    subgraph.typeDefs = visit(subgraph.typeDefs, {
+      FieldDefinition: field => {
+        return applyMetaToField(field, schemaMetaDirectives);
+      },
+      ObjectTypeDefinition: interfaceAndObjectHandler,
+      InterfaceTypeDefinition: interfaceAndObjectHandler,
+    });
+  }
+}
+
 export type ComposeFederationDeps = {
   logger?: ServiceLogger;
   decrypt: (value: string) => string;
@@ -42,6 +113,20 @@ export type ComposeFederationDeps = {
   transformToPublicSdl?: boolean;
   /** Forwarded to the external composition service. Kept out of the args, as they are the cache key. */
   requestId: string;
+  /** Called with the time spent composing the supergraph and its contracts. */
+  onCompositionDuration?: (duration: FederationCompositionDuration) => void;
+};
+
+export type FederationCompositionPath = 'native' | 'v1' | 'external';
+
+export type FederationCompositionDuration = {
+  path: FederationCompositionPath;
+  hasContracts: boolean;
+  /**
+   * Wall time of the composition calls for the supergraph and its contracts.
+   * Excludes SDL parsing, metadata and tag extraction.
+   */
+  durationMs: number;
 };
 
 export type ComposeFederationArgs = {
@@ -53,82 +138,23 @@ export type ComposeFederationArgs = {
 
 export const createComposeFederation = (deps: ComposeFederationDeps) =>
   async function composeFederation(args: ComposeFederationArgs): Promise<CompositionResult> {
-    const subgraphs = args.schemas
-      .map(schema => {
-        deps.logger?.debug(`Parsing subgraph schema SDL (name=%s)`, schema.source);
-        return {
-          typeDefs: trimDescriptions(parse(schema.raw)),
-          name: schema.source,
-          url: 'url' in schema && typeof schema.url === 'string' ? schema.url : undefined,
-        };
-      })
-      .map(subgraph => {
-        deps.logger?.debug(
-          `Extracting link implementations from subgraph (name=%s)`,
-          subgraph.name,
-        );
-        const { matchesImplementation, resolveImportName } = extractLinkImplementations(
-          subgraph.typeDefs,
-        );
-        if (matchesImplementation('https://specs.graphql-hive.com/hive', 'v1.0')) {
-          deps.logger?.debug(
-            `Found hive link in subgraph. Applying link logic. (name=%s)`,
-            subgraph.name,
-          );
-          // if this subgraph implements the metadata spec
-          // then copy metadata from the schema to all fields.
-          // @note this is similar to how federation's compose copies join__ directives to fields based on the
-          // subgraph that the field is a part of.
-          const metaDirectiveName = resolveImportName(
-            'https://specs.graphql-hive.com/hive',
-            '@meta',
-          );
-          const applyMetaToField = (
-            fieldNode: FieldDefinitionNode,
-            metaDirectives: ConstDirectiveNode[],
-          ) => {
-            return {
-              ...fieldNode,
-              directives: [
-                ...(fieldNode.directives ?? []),
-                ...metaDirectives.map(d => ({ ...d, loc: undefined })),
-              ],
-            };
-          };
+    const subgraphs = args.schemas.map(schema => {
+      deps.logger?.debug(`Minifying subgraph schema SDL (name=%s)`, schema.source);
+      const subgraph = new Subgraph(
+        schema.source,
+        'url' in schema && typeof schema.url === 'string' ? schema.url : undefined,
+        schema.raw,
+      );
+      // `@meta` is opt-in: only a subgraph that references the hive spec can link it, so the
+      // others skip the link extraction, the `@meta` propagation and the metadata extraction,
+      // and are not parsed for them.
+      const referencesHiveSpec = schema.raw.includes(HIVE_SPEC_URL);
+      if (referencesHiveSpec) {
+        applyMetaToFields(subgraph, deps.logger);
+      }
 
-          const schemaNodes = subgraph.typeDefs.definitions.filter(
-            d => d.kind === Kind.SCHEMA_DEFINITION || d.kind === Kind.SCHEMA_EXTENSION,
-          );
-          const schemaMetaDirectives = schemaNodes
-            .flatMap(node => node.directives?.filter(d => d.name.value === metaDirectiveName))
-            .filter(d => d !== undefined);
-          const interfaceAndObjectHandler = (node: {
-            readonly fields?: ReadonlyArray<FieldDefinitionNode> | undefined;
-            readonly directives?: ReadonlyArray<ConstDirectiveNode> | undefined;
-            readonly name: NameNode;
-          }) => {
-            // apply type/interface metadata to fields
-            const objectMetaDirectives = node.directives
-              ?.filter(d => d.name.value === metaDirectiveName)
-              .filter(d => d !== undefined);
-            if (objectMetaDirectives?.length) {
-              return {
-                ...node,
-                fields: node.fields?.map(f => applyMetaToField(f, objectMetaDirectives)),
-              };
-            }
-            return node;
-          };
-          subgraph.typeDefs = visit(subgraph.typeDefs, {
-            FieldDefinition: field => {
-              return applyMetaToField(field, schemaMetaDirectives);
-            },
-            ObjectTypeDefinition: interfaceAndObjectHandler,
-            InterfaceTypeDefinition: interfaceAndObjectHandler,
-          });
-        }
-        return subgraph;
-      });
+      return { subgraph, referencesHiveSpec };
+    });
 
     // Shared by the main composition and every contract composition of this run.
     const deadline = Date.now() + deps.requestTimeoutMs;
@@ -139,22 +165,49 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
     /** Composes the contracts. Only invoked if the main composition succeeded. */
     let composeContracts: () => Promise<Array<ComposerMethodResult>>;
 
+    const path: FederationCompositionPath = args.native
+      ? 'native'
+      : args.external
+        ? 'external'
+        : 'v1';
+    let compositionDurationMs = 0;
+    /** Runs a composition call and adds its wall time to `compositionDurationMs`. */
+    async function timed<T>(fn: () => Promise<T>): Promise<T> {
+      const start = performance.now();
+      try {
+        return await fn();
+      } finally {
+        compositionDurationMs += performance.now() - start;
+      }
+    }
+    const reportCompositionDuration = () =>
+      deps.onCompositionDuration?.({
+        path,
+        hasContracts: contracts.length > 0,
+        durationMs: compositionDurationMs,
+      });
+
     if (args.native) {
-      // Federation v2
+      const schemaContracts = contracts.map(contract => ({
+        filter: {
+          include: new Set(contract.filter.include),
+          exclude: new Set(contract.filter.exclude),
+        },
+        removeUnreachableTypes: contract.filter.removeUnreachableTypesFromPublicApiSchema,
+      }));
       deps.logger?.debug(
         'Using built-in Federation v2 composition service (schemas=%s)',
         args.schemas.length,
       );
-      const native = composeFederationV2(
-        subgraphs,
-        contracts.map(contract => ({
-          filter: {
-            include: new Set(contract.filter.include),
-            exclude: new Set(contract.filter.exclude),
-          },
-          removeUnreachableTypes: contract.filter.removeUnreachableTypesFromPublicApiSchema,
-        })),
-        deps.logger,
+      // Read outside of the timing: a subgraph whose AST was changed is printed here.
+      const sdlSubgraphs = subgraphs.map(({ subgraph }) => ({
+        name: subgraph.name,
+        url: subgraph.url,
+        sdl: subgraph.sdl,
+      }));
+
+      const native = await timed(() =>
+        composeFederationV2(sdlSubgraphs, schemaContracts, deps.logger),
       );
       composed = native.supergraph;
       composeContracts = () => Promise.resolve(native.contracts);
@@ -180,12 +233,18 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
         compose = subgraphs => Promise.resolve(composeFederationV1(subgraphs, deps.logger));
       }
 
-      composed = await compose(subgraphs);
+      // These paths compose ASTs. Plain objects, as `applyTagFilterOnSubgraphs` spreads them.
+      const astSubgraphs = subgraphs.map(({ subgraph }) => ({
+        name: subgraph.name,
+        url: subgraph.url,
+        typeDefs: subgraph.typeDefs,
+      }));
+      composed = await timed(() => compose(astSubgraphs));
       composeContracts = () =>
         Promise.all(
           contracts.map(async contract => {
             // apply contracts to replace tags with inaccessible directives
-            const filteredSubgraphs = applyTagFilterOnSubgraphs(subgraphs, {
+            const filteredSubgraphs = applyTagFilterOnSubgraphs(astSubgraphs, {
               include: new Set(contract.filter.include),
               exclude: new Set(contract.filter.exclude),
             });
@@ -227,15 +286,14 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
     {
       if (composed.type === 'success') {
         // merge all metadata from every subgraph by coordinate
-        const subgraphsMetadata = subgraphs.map(({ name, typeDefs }) =>
-          extractMetadata(typeDefs, name),
-        );
-        const { resolveImportName } = extractLinkImplementations(
-          composed.result.supergraphDocumentNode,
-        );
-        const tagDirectiveName = resolveImportName('https://specs.apollo.dev/tag', '@tag');
-        const tagStrategy = createTagDirectiveNameExtractionStrategy(tagDirectiveName);
-        const tags = extractTagsFromDocument(composed.result.supergraphDocumentNode, tagStrategy);
+        const subgraphsMetadata = subgraphs
+          .filter(({ referencesHiveSpec }) => referencesHiveSpec)
+          .map(({ subgraph }) => extractMetadata(subgraph.typeDefs, subgraph.name));
+
+        // Native composition collects the tags while composing; only the other paths read them
+        // from the supergraph, which parses it.
+        const tags =
+          composed.result.tags ?? extractTagsFromSupergraph(composed.result.supergraphDocumentNode);
         const schemaMetadata = mergeMetadata(...subgraphsMetadata);
         const metadataAttributes = new SetMap<string, string>();
         for (const [_coord, attrs] of schemaMetadata) {
@@ -243,6 +301,7 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
             metadataAttributes.add(attr.name, attr.content);
           }
         }
+
         result = {
           type: 'success',
           result: {
@@ -274,10 +333,12 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
 
     if (!args.contracts?.length) {
       // if no contracts, then compose and return the result
+      reportCompositionDuration();
       return result;
     }
 
     if (result.type == 'failure') {
+      reportCompositionDuration();
       return {
         ...result,
         result: {
@@ -304,7 +365,8 @@ export const createComposeFederation = (deps: ComposeFederationDeps) =>
       };
     }
 
-    const contractCompositionResults = await composeContracts();
+    const contractCompositionResults = await timed(composeContracts);
+    reportCompositionDuration();
     const contractResults: Array<ContractResultType> = args.contracts.map((contract, index) => {
       const compositionResult = contractCompositionResults[index];
 

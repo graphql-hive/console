@@ -5,10 +5,12 @@ import type { inferRouterInputs } from '@trpc/server';
 import { initTRPC } from '@trpc/server';
 import type { Cache } from './cache';
 import type { CompositionScheduler } from './composition-scheduler';
+import type { CompositionEvent } from './composition-worker';
 import { type ComposeFederationArgs } from './composition/federation';
 import type { CompositionErrorType } from './composition/shared';
 import { ComposeSingleArgs } from './composition/single';
 import { ComposeStitchingArgs } from './composition/stitching';
+import { isMemoryLimitError } from './lib/memory-limit';
 import { composeAndValidateCounter } from './metrics';
 import type { Metadata } from './types';
 
@@ -91,77 +93,69 @@ export const schemaBuilderApiRouter = t.router({
     .mutation(async ({ ctx, input }): Promise<CompositionResponse> => {
       composeAndValidateCounter.inc({ type: input.type });
 
+      let memoryPeakRatio: number | null = null;
+      /** Runs the composition in a worker. Only invoked on a cache miss. */
+      const composeInWorker = async (data: CompositionEvent['data'], abortSignal: AbortSignal) => {
+        const result = await ctx.compositionScheduler.process({
+          data,
+          abortSignal,
+          requestId: ctx.req.id,
+        });
+        memoryPeakRatio = result.memoryPeakRatio;
+        return result.result;
+      };
+      /**
+       * Adds the memory peak to the response of the request that ran the composition, so a cache hit
+       * does not report the composition's memory usage again. The cached response stays without it.
+       */
+      const withMemoryPeakRatio = (response: CompositionResponse): CompositionResponse =>
+        memoryPeakRatio === null ? response : { ...response, memoryPeakRatio };
+
       try {
         if (input.type === 'federation') {
-          return await ctx.cache.reuse(
-            'federation',
-            async (args: ComposeFederationArgs, abortSignal) => {
-              const result = await ctx.compositionScheduler.process({
-                data: {
-                  type: 'federation',
-                  args,
-                },
-                abortSignal,
-                requestId: ctx.req.id,
-              });
-              return result.result;
-            },
-            result =>
-              result.includesNetworkError === true || result.includesException === true
-                ? 'short'
-                : 'long',
-          )({
-            schemas: input.schemas,
-            external:
-              'external' in input && input.external
-                ? {
-                    ...input.external,
-                    broker: ctx.broker,
-                  }
-                : null,
-            native: 'native' in input && input.native ? true : false,
-            contracts: 'contracts' in input && input.contracts ? input.contracts : undefined,
-          });
+          return withMemoryPeakRatio(
+            await ctx.cache.reuse(
+              'federation',
+              (args: ComposeFederationArgs, abortSignal) =>
+                composeInWorker({ type: 'federation', args }, abortSignal),
+              result =>
+                result.includesNetworkError === true || result.includesException === true
+                  ? 'short'
+                  : 'long',
+            )({
+              schemas: input.schemas,
+              external:
+                'external' in input && input.external
+                  ? {
+                      ...input.external,
+                      broker: ctx.broker,
+                    }
+                  : null,
+              native: 'native' in input && input.native ? true : false,
+              contracts: 'contracts' in input && input.contracts ? input.contracts : undefined,
+            }),
+          );
         }
 
         if (input.type === 'stitching') {
-          return await ctx.cache.reuse(
-            'stitching',
-            async (args: ComposeStitchingArgs, abortSignal) => {
-              const result = await ctx.compositionScheduler.process({
-                data: {
-                  type: 'stitching',
-                  args,
-                },
-                abortSignal,
-                requestId: ctx.req.id,
-              });
-              return result.result;
-            },
-          )({ schemas: input.schemas });
+          return withMemoryPeakRatio(
+            await ctx.cache.reuse('stitching', (args: ComposeStitchingArgs, abortSignal) =>
+              composeInWorker({ type: 'stitching', args }, abortSignal),
+            )({ schemas: input.schemas }),
+          );
         }
 
         if (input.type === 'single') {
-          return await ctx.cache.reuse('single', async (args: ComposeSingleArgs, abortSignal) => {
-            const result = await ctx.compositionScheduler.process({
-              data: {
-                type: 'single',
-                args,
-              },
-              abortSignal,
-              requestId: ctx.req.id,
-            });
-            return result.result;
-          })({ schemas: input.schemas });
+          return withMemoryPeakRatio(
+            await ctx.cache.reuse('single', (args: ComposeSingleArgs, abortSignal) =>
+              composeInWorker({ type: 'single', args }, abortSignal),
+            )({ schemas: input.schemas }),
+          );
         }
 
         assertAllCasesExhausted(input);
       } catch (error) {
-        if (
-          error instanceof Error &&
-          'code' in error &&
-          error.code === 'ERR_WORKER_OUT_OF_MEMORY'
-        ) {
+        if (isMemoryLimitError(error)) {
           ctx.req.log.error('Composition memory limit exceeded. (error=%o)', error);
 
           return {
@@ -170,7 +164,7 @@ export const schemaBuilderApiRouter = t.router({
                 message:
                   'Composition exceeded resource limits. Please contact the Hive Console Team.',
                 source: 'composition',
-                code: 'ERR_WORKER_OUT_OF_MEMORY',
+                code: error.code,
               },
             ],
             sdl: null,
@@ -235,4 +229,10 @@ export type CompositionResponse = {
   tags: Array<string> | null;
   includesNetworkError?: boolean;
   includesException?: boolean;
+  /**
+   * Peak memory of the composition worker relative to its limit, the larger of the JS heap's and
+   * the WebAssembly memory's. Only set on the response of the request that ran the composition,
+   * not on cache hits.
+   */
+  memoryPeakRatio?: number;
 };

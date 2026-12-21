@@ -245,7 +245,7 @@ test.concurrent(
           criticality: BREAKING,
           id: b3cb5845edf64492571c7b5c5857b7f9,
           isSafeBasedOnUsage: false,
-          message: Field 'bruv' was removed from object type 'Query',
+          message: Object field 'Query.bruv' was removed,
           meta: {
             isRemovedFieldDeprecated: false,
             removedFieldName: bruv,

@@ -1,6 +1,6 @@
 import Redis from 'ioredis-mock';
 import 'reflect-metadata';
-import { Lock } from 'redlock';
+import Redlock from 'redlock';
 import { Logger } from '../providers/logger';
 import { Mutex } from '../providers/mutex';
 
@@ -107,12 +107,12 @@ it('should retry a failed lock extension while the lock is still valid', async (
   const mutex = new Mutex(new Tlogger(), new Redis(differentPort()));
   const [signal] = createSignal();
 
-  const realExtend = Lock.prototype.extend;
+  const realExtend = Redlock.prototype.extend;
   const extendSpy = vi
-    .spyOn(Lock.prototype, 'extend')
+    .spyOn(Redlock.prototype, 'extend')
     .mockImplementationOnce(() => Promise.reject(new Error('Redis hiccup')))
-    .mockImplementation(function (this: Lock, duration: number) {
-      return realExtend.call(this, duration);
+    .mockImplementation(function (this: Redlock, ...args: Parameters<Redlock['extend']>) {
+      return realExtend.apply(this, args);
     });
 
   try {
@@ -134,6 +134,58 @@ it('should retry a failed lock extension while the lock is still valid', async (
     await unlock();
 
     await expect(lock2).resolves.toBeTruthy();
+  } finally {
+    extendSpy.mockRestore();
+  }
+});
+
+it('should stop extending when the lock is released while an extension is in flight', async ({
+  expect,
+}) => {
+  const logger = new Tlogger();
+  const mutex = new Mutex(logger, new Redis(differentPort()));
+  const [signal] = createSignal();
+  // other tests leave locks behind that keep auto-extending, so use a dedicated id
+  const lockId = 'in-flight-release';
+
+  const extensionStarted = Promise.withResolvers<void>();
+  const continueExtension = Promise.withResolvers<void>();
+  const realExtend = Redlock.prototype.extend;
+  const extendSpy = vi.spyOn(Redlock.prototype, 'extend').mockImplementation(async function (
+    this: Redlock,
+    ...args: Parameters<Redlock['extend']>
+  ) {
+    if (args[0].resources.includes(lockId)) {
+      extensionStarted.resolve();
+      await continueExtension.promise;
+    }
+    return realExtend.apply(this, args);
+  });
+
+  try {
+    const unlock = await mutex.lock(lockId, {
+      signal,
+      duration: 200,
+      autoExtendThreshold: 150,
+    });
+
+    await extensionStarted.promise;
+    // release while the extension is in flight (e.g. the publish finishes just as the extension kicks in)
+    await unlock();
+    continueExtension.resolve();
+
+    await sleep(400); // well past the lock duration
+
+    // no further extension attempts after the release
+    expect(extendSpy.mock.calls.filter(([lock]) => lock.resources.includes(lockId))).toHaveLength(
+      1,
+    );
+    expect(logger.warn).not.toHaveBeenCalled();
+    expect(logger.error).not.toHaveBeenCalled();
+
+    await expect(
+      Promise.race([throwAfter(50), mutex.lock(lockId, { signal: createSignal()[0] })]),
+    ).resolves.toBeTruthy();
   } finally {
     extendSpy.mockRestore();
   }

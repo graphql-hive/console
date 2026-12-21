@@ -50,6 +50,34 @@ export const Proposal_ChangeFragment = graphql(/* GraphQL */ `
         newArgumentType
         typeName
       }
+      ... on FieldArgumentDeprecationAdded {
+        argumentName
+        deprecationReason
+        fieldName
+        typeName
+      }
+      ... on FieldArgumentDeprecationRemoved {
+        argumentName
+        fieldName
+        typeName
+      }
+      ... on FieldArgumentDeprecationReasonChanged {
+        argumentName
+        fieldName
+        newDeprecationReason
+        typeName
+      }
+      ... on FieldArgumentDeprecationReasonAdded {
+        addedDeprecationReason
+        argumentName
+        fieldName
+        typeName
+      }
+      ... on FieldArgumentDeprecationReasonRemoved {
+        argumentName
+        fieldName
+        typeName
+      }
       ... on DirectiveRemoved {
         removedDirectiveName
       }
@@ -240,6 +268,29 @@ export const Proposal_ChangeFragment = graphql(/* GraphQL */ `
         inputFieldName
         inputName
         newInputFieldType
+      }
+      ... on InputFieldDeprecationAdded {
+        deprecationReason
+        inputFieldName
+        inputName
+      }
+      ... on InputFieldDeprecationRemoved {
+        inputFieldName
+        inputName
+      }
+      ... on InputFieldDeprecationReasonChanged {
+        inputFieldName
+        inputName
+        newDeprecationReason
+      }
+      ... on InputFieldDeprecationReasonAdded {
+        addedDeprecationReason
+        inputFieldName
+        inputName
+      }
+      ... on InputFieldDeprecationReasonRemoved {
+        inputFieldName
+        inputName
       }
       ... on ObjectTypeInterfaceAdded {
         addedInterfaceName

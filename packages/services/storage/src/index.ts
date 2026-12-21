@@ -569,35 +569,6 @@ export async function createStorage(
         };
       });
     },
-    async deleteOrganization({ organizationId: organization }) {
-      const result = await pool.transaction('DeleteOrganization', async t => {
-        const tokens = await t
-          .any(
-            psql`/* findTokensForDeletion */
-            SELECT token FROM tokens WHERE organization_id = ${organization} AND deleted_at IS NULL
-          `,
-          )
-          .then(z.array(z.object({ token: z.string() })).parse);
-
-        return {
-          organization: await t
-            .maybeOne(
-              psql`/* deleteOrganization */
-                DELETE FROM organizations
-                WHERE id = ${organization}
-                RETURNING ${organizationFields(psql``)}
-              `,
-            )
-            .then(OrganizationModel.parse),
-          tokens: tokens.map(row => row.token),
-        };
-      });
-
-      return {
-        ...result.organization,
-        tokens: result.tokens,
-      };
-    },
     async getOrganizationId({ organizationSlug }) {
       // Based on clean_id, resolve id
       const result = await pool

@@ -57,7 +57,7 @@ describe('ChangesBlock', () => {
       {
         __typename: 'SchemaChange' as const,
         path: ['User', 'legacyId'],
-        message: "Field 'legacyId' was removed from object type 'User'",
+        message: "Object field 'User.legacyId' was removed",
         severityLevel: SeverityLevelType.Breaking,
         severityReason: 'Removing a field is a breaking change.',
         isSafeBasedOnUsage: false,
@@ -99,8 +99,8 @@ describe('ChangesBlock', () => {
     const deployments = screen.getByText('101 deployments');
     const clients = screen.getByText('1 client');
     expect(deployments.parentElement).toBe(clients.parentElement);
-    expect(screen.getByText(/was removed from object type/).textContent).toBe(
-      'Field legacyId was removed from object type User',
+    expect(screen.getByText(/was removed/).textContent).toBe(
+      'Object field User.legacyId was removed',
     );
   });
 });

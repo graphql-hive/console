@@ -4,7 +4,6 @@ import {
   DocumentNode,
   GraphQLSchema,
   Kind,
-  parse,
   validateSchema,
 } from 'graphql';
 import { validateSDL } from 'graphql/validation/validate.js';
@@ -12,12 +11,13 @@ import { stitchSchemas } from '@graphql-tools/stitch';
 import { stitchingDirectives } from '@graphql-tools/stitching-directives';
 import { printSchemaWithDirectives } from '@graphql-tools/utils';
 import { errorWithSource, toValidationError } from '../lib/errors';
+import { parseSdl } from '../lib/parse-sdl';
 import { trimDescriptions } from '../lib/trim-descriptions';
 import type { ComposeAndValidateInput } from '../types';
 import type { CompositionErrorType } from './shared';
 
 const { allStitchingDirectivesTypeDefs, stitchingDirectivesValidator } = stitchingDirectives();
-const parsedStitchingDirectives = parse(allStitchingDirectivesTypeDefs);
+const parsedStitchingDirectives = parseSdl(allStitchingDirectivesTypeDefs);
 const stitchingDirectivesNames = extractDirectiveNames(parsedStitchingDirectives);
 
 function extractDirectiveNames(doc: DocumentNode) {
@@ -73,7 +73,7 @@ export async function composeStitching(args: ComposeStitchingArgs) {
   for (const schema of args.schemas) {
     // parse inside a loop instead of using map to avoid holding on to the parsed schema
     // in memory. This matters for large schemas.
-    const parsed = parse(schema.raw);
+    const parsed = parseSdl(schema.raw);
     const stitchedErrors = validateStitchedSchema(parsed);
     if (stitchedErrors.length) {
       errors.push(...stitchedErrors);

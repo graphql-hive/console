@@ -51,11 +51,7 @@ async function main() {
     bodyLimit: env.http.bodyLimit,
   });
 
-  const compositionScheduler = new CompositionScheduler(
-    server.log,
-    env.compositionWorker.count,
-    env.compositionWorker.maxOldGenerationSizeMb,
-  );
+  const compositionScheduler = new CompositionScheduler(server.log, env.compositionWorker);
 
   if (tracing) {
     await server.register(...tracing.instrumentFastify());
@@ -93,7 +89,12 @@ async function main() {
             failure: env.timings.cacheTTL,
           },
         });
-        return { cache, req, broker: env.requestBroker, compositionScheduler };
+        return {
+          cache,
+          req,
+          broker: env.requestBroker,
+          compositionScheduler,
+        };
       },
     });
 

@@ -317,7 +317,7 @@ const SAFE: Row[] = [
     label:
       "Description 'Stress type 12, used to test large schemas.' on type 'StressType_12' has changed to 'Stress type 12, used to test large schemas (revised).'",
   },
-  { value: 'field-added', label: "Field 'value8' was added to object type 'StressType_12'" },
+  { value: 'field-added', label: "Object field 'StressType_12.value8' was added" },
   {
     value: 'union-member-added',
     label: "Member 'Podcast' was added to Union type 'SearchResult'",
@@ -340,7 +340,7 @@ export const StaticRows = createPreview(() => (
     <Labelled label="Proposals: list, one item, no error to show (ProposalChangeDetail)">
       <OnePerChange
         variant="list"
-        rows={[{ value: 'proposal', label: "Field 'Query.products' was removed" }]}
+        rows={[{ value: 'proposal', label: "Object field 'Query.products' was removed" }]}
         gap=""
       />
     </Labelled>

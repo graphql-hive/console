@@ -23,8 +23,8 @@ import {
   schemaPublish,
 } from '../../testkit/cli';
 import { cliOutputSnapshotSerializer } from '../../testkit/cli-snapshot-serializer';
+import { createPolicy } from '../../testkit/schema-policy';
 import { initSeed } from '../../testkit/seed';
-import { createPolicy } from '../api/policy/policy-check.spec';
 
 expect.addSnapshotSerializer(cliOutputSnapshotSerializer);
 
@@ -1117,13 +1117,14 @@ test.concurrent(
     );
 
     expect(result).not.toContain('no longer implements');
-    expect(result).toContain('Field ping was added to object type Query');
-    expect(result).toContain('Field legalName was added to interface FinancialEntity');
-    expect(result).toContain('Field legalName was added to object type Business');
+    expect(result).toContain('Object field Query.ping was added');
+    expect(result).toContain('Interface field FinancialEntity.legalName was added');
+    expect(result).toContain('Object field Business.legalName was added');
   },
 );
 
-test.concurrent(
+// Disabled: the native (Rust) composition needs far less memory, so this schema no longer runs out of memory.
+test.concurrent.skip(
   'huge schema causing composition to go OOM gives correct error message',
   async ({ expect }) => {
     const { createOrg } = await initSeed().createOwner();
@@ -1139,8 +1140,10 @@ test.concurrent(
         'Test',
         '--commit',
         'init',
-        '--service foo',
-        '--url http://localhost.localhost/graphql',
+        '--service',
+        'foo',
+        '--url',
+        'http://localhost.localhost/graphql',
         'fixtures/huge-schema.graphql',
       ]),
     ).rejects.toMatchInlineSnapshot(`
@@ -1746,7 +1749,7 @@ test.concurrent(
     });
     /** remove colors */
     const cleanOutput = output.replace(/\x1b\[[0-9;]*m/g, '');
-    expect(cleanOutput).toMatch(/Enum value ADMIN was added to enum UserType/);
+    expect(cleanOutput).toMatch(/Enum value UserType.ADMIN was added/);
   },
 );
 
@@ -1828,7 +1831,7 @@ test.concurrent(
     });
     /** remove colors */
     const cleanOutput = output.replace(/\x1b\[[0-9;]*m/g, '');
-    expect(cleanOutput).toMatch(/Enum value ADMIN was added to enum UserType/);
+    expect(cleanOutput).toMatch(/Enum value UserType.ADMIN was added/);
   },
 );
 
@@ -1910,6 +1913,6 @@ test.concurrent(
     });
     /** remove colors */
     const cleanOutput = output.replace(/\x1b\[[0-9;]*m/g, '');
-    expect(cleanOutput).toMatch(/Enum value ADMIN was added to enum UserType/);
+    expect(cleanOutput).toMatch(/Enum value UserType.ADMIN was added/);
   },
 );

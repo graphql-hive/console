@@ -1,6 +1,9 @@
+import { buildSchema } from 'graphql';
+import { diff, DiffRule } from '@graphql-inspector/core';
 import {
   computeSchemaChanges,
   deserializeSchemaChange,
+  diffSchemas,
   type SchemaDiffInput,
 } from '../lib/schema-diff';
 import { runSchemaDiff } from './schema-diff-worker';
@@ -75,6 +78,44 @@ test('returns the same changes as computing the diff on the main thread', async 
   );
   // Description changes that only differ in whitespace are dropped.
   expect(fromWorker.map(change => change.type)).not.toContain('FIELD_DESCRIPTION_CHANGED');
+});
+
+test('argument and input field deprecations are rebuilt from their stored meta', async () => {
+  const existing = buildSchema(/* GraphQL */ `
+    type Query {
+      users(filter: UserFilter, first: Int): [String]
+    }
+    input UserFilter {
+      name: String
+      email: String @deprecated(reason: "Use name")
+    }
+  `);
+  const incoming = buildSchema(/* GraphQL */ `
+    type Query {
+      users(filter: UserFilter, first: Int @deprecated): [String]
+    }
+    input UserFilter {
+      name: String @deprecated
+      email: String @deprecated(reason: "Use filter")
+    }
+  `);
+  const rules = [DiffRule.simplifyChanges];
+  const inspectorChanges = await diff(existing, incoming, rules);
+
+  expect(inspectorChanges.map(change => change.type)).toEqual([
+    'FIELD_ARGUMENT_DEPRECATION_ADDED',
+    'INPUT_FIELD_DEPRECATION_ADDED',
+    'INPUT_FIELD_DEPRECATION_REASON_CHANGED',
+  ]);
+  await expect(diffSchemas(existing, incoming, rules)).resolves.toMatchObject(
+    inspectorChanges.map(change => ({
+      type: change.type,
+      criticality: change.criticality.level,
+      message: change.message,
+      path: change.path,
+      meta: change.meta,
+    })),
+  );
 });
 
 test('is skipped when a schema can not be built', async () => {

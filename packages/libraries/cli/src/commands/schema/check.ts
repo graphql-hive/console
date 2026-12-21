@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { minifySchema } from '@graphql-hive/core';
 import { Args, Errors, Flags } from '@oclif/core';
 import Command from '../../base-command';
 import { DocumentType, graphql } from '../../gql';
@@ -25,7 +26,6 @@ import {
 import {
   loadSchema,
   loadSchemaSdl,
-  minifySchema,
   renderChanges,
   renderErrors,
   renderWarnings,

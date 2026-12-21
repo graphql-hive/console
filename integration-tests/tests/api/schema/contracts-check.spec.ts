@@ -498,7 +498,7 @@ test.concurrent(
               breakingSchemaChanges: {
                 nodes: [
                   {
-                    message: "Field 'baseOnly' was removed from object type 'Product'",
+                    message: "Object field 'Product.baseOnly' was removed",
                   },
                 ],
               },
@@ -650,7 +650,7 @@ test.concurrent(
               breakingSchemaChanges: {
                 nodes: [
                   {
-                    message: "Field 'helloHidden' was removed from object type 'Query'",
+                    message: "Object field 'Query.helloHidden' was removed",
                     approval: {
                       approvedAt: expect.any(String),
                       approvedBy: {
@@ -844,7 +844,7 @@ test.concurrent(
               breakingSchemaChanges: {
                 nodes: [
                   {
-                    message: "Field 'helloHidden' was removed from object type 'Query'",
+                    message: "Object field 'Query.helloHidden' was removed",
                     approval: {
                       approvedAt: expect.any(String),
                       approvedBy: {
@@ -1038,7 +1038,7 @@ test.concurrent(
               breakingSchemaChanges: {
                 nodes: [
                   {
-                    message: "Field 'helloHidden' was removed from object type 'Query'",
+                    message: "Object field 'Query.helloHidden' was removed",
                     approval: null,
                   },
                 ],
@@ -1225,11 +1225,11 @@ test.concurrent(
               breakingSchemaChanges: {
                 nodes: [
                   {
-                    message: "Field 'hello' was removed from object type 'Query'",
+                    message: "Object field 'Query.hello' was removed",
                     approval: null,
                   },
                   {
-                    message: "Field 'helloHidden' was removed from object type 'Query'",
+                    message: "Object field 'Query.helloHidden' was removed",
                     approval: {
                       approvedAt: expect.any(String),
                       approvedBy: {
@@ -1584,7 +1584,7 @@ test.concurrent(
       breakingSchemaChanges: {
         nodes: [
           {
-            message: "Field 'removedInHead' was removed from object type 'Query'",
+            message: "Object field 'Query.removedInHead' was removed",
             path: ['Query', 'removedInHead'],
           },
         ],

@@ -118,7 +118,7 @@ describe('schema service can process metadata', async () => {
 
       scalar link__Import
 
-      schema @link(for: EXECUTION, url: "https://specs.apollo.dev/join/v0.3") @link(import: ["@meta"], url: "https://specs.graphql-hive.com/hive/v1.0") @link(url: "https://specs.apollo.dev/link/v1.0") {
+      schema @link(for: EXECUTION, url: "https://specs.apollo.dev/join/v0.3") @link(url: "https://specs.apollo.dev/link/v1.0") {
         query: Query
       }
     `);

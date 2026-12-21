@@ -1,5 +1,21 @@
 # @graphql-hive/gateway-plugin-console-sdk
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies
+  [[`68d916f`](https://github.com/graphql-hive/console/commit/68d916f98bd9bb730056fb83014461707db1a87f)]:
+  - @graphql-hive/core@0.26.0
+
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies
+  [[`1069ce1`](https://github.com/graphql-hive/console/commit/1069ce10cce24eb91037a6e8cf7ea673ed2a4bdf)]:
+  - @graphql-hive/core@0.25.1
+
 ## 0.2.0
 
 ### Minor Changes

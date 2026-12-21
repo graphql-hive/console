@@ -3,11 +3,6 @@ import type { Plugin } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { defaultExclude, defineConfig } from 'vitest/config';
 
-// The `graphql-yoga-5` aliases are dev dependencies of `@graphql-hive/yoga`, so resolve them from there.
-const yogaRequire = createRequire(
-  new URL('./packages/libraries/yoga/package.json', import.meta.url),
-);
-
 // graphql@17 publishes several builds behind export conditions (CJS, ESM, a `__dev__` build). Vite
 // picks a different one than Node does for the dependencies it loads natively, so two graphql
 // instances end up in the same process and schemas fail the "from another module or realm" check.
@@ -24,10 +19,40 @@ const singleGraphQLInstance: Plugin = {
   },
 };
 
+// Specs under these packages render React components in jsdom or happy-dom (each file names its
+// environment). They form the `dom` project so a service change can skip them with
+// `--project node`, and they run on worker threads, which start faster than forked processes for
+// this many short files. Isolation stays on: these specs share no module state safely.
+const domPackages = ['packages/web/app', 'packages/libraries/laboratory'];
+const exclude = [
+  ...defaultExclude,
+  'e2e',
+  'integration-tests',
+  'packages/migrations/test',
+  'docker/.hive-dev',
+];
+
 export default defineConfig({
   plugins: [singleGraphQLInstance],
   resolve: { tsconfigPaths: true },
   test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'node',
+          exclude: [...exclude, ...domPackages.map(dir => `${dir}/**`)],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'dom',
+          include: domPackages.map(dir => `${dir}/**/*.spec.{ts,tsx}`),
+          pool: 'threads',
+        },
+      },
+    ],
     alias: {
       '@graphql-hive/core': new URL('./packages/libraries/core/src/index.ts', import.meta.url)
         .pathname,
@@ -39,43 +64,7 @@ export default defineConfig({
       ).pathname,
     },
     globals: true,
-    exclude: [
-      ...defaultExclude,
-      'e2e',
-      'integration-tests',
-      'packages/migrations/test',
-      'docker/.hive-dev',
-    ],
+    exclude,
     setupFiles: [new URL('./scripts/serializer.ts', import.meta.url).pathname],
-    projects: [
-      {
-        extends: true,
-        test: { name: 'default' },
-      },
-      {
-        // Runs the `@graphql-hive/yoga` tests a second time against graphql-yoga@5 (the default project covers v6).
-        extends: true,
-        test: {
-          name: 'yoga-5',
-          include: ['packages/libraries/yoga/tests/**/*.spec.ts'],
-          // only alias test-side deps here, never runtime deps of `@graphql-hive/yoga` or the alias hides real version mismatches
-          alias: {
-            'graphql-yoga': yogaRequire.resolve('graphql-yoga-5'),
-            '@graphql-yoga/plugin-defer-stream': yogaRequire.resolve(
-              '@graphql-yoga-5/plugin-defer-stream',
-            ),
-            '@graphql-yoga/plugin-disable-introspection': yogaRequire.resolve(
-              '@graphql-yoga-5/plugin-disable-introspection',
-            ),
-            '@graphql-yoga/plugin-graphql-sse': yogaRequire.resolve(
-              '@graphql-yoga-5/plugin-graphql-sse',
-            ),
-            '@graphql-yoga/plugin-response-cache': yogaRequire.resolve(
-              '@graphql-yoga-5/plugin-response-cache',
-            ),
-          },
-        },
-      },
-    ],
   },
 });

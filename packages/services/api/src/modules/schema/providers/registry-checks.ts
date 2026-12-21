@@ -1,4 +1,5 @@
 import { URL } from 'node:url';
+import { Kind, parseType, type TypeNode } from 'graphql';
 import { Injectable, Scope } from 'graphql-modules';
 import hashObject from 'object-hash';
 import promClient from 'prom-client';
@@ -13,7 +14,10 @@ import {
   type SchemaChangeType,
 } from '@hive/storage';
 import { ProjectType, toCompositionSchemaInput } from '../../../shared/entities';
-import { AffectAppDeploymentsBySchemaCoordinate } from '../../app-deployments/providers/app-deployments';
+import type {
+  AffectAppDeploymentsBySchemaCoordinate,
+  AppDeploymentCoordinateWithout,
+} from '../../app-deployments/providers/app-deployments';
 import { OperationsReader } from '../../operations/providers/operations-reader';
 import { SchemaPolicyProvider } from '../../policy/providers/schema-policy.provider';
 import { isSchemaChangeUsageTracked } from '../lib/schema-change-usage-tracking';
@@ -56,9 +60,14 @@ export type AffectedAppDeploymentsResult = {
   totalDeployments: number;
 };
 
-export type GetAffectedAppDeployments = (
-  schemaCoordinates: string[],
-) => Promise<AffectAppDeploymentsBySchemaCoordinate>;
+/**
+ * The result is keyed by schema coordinate, and for a `withoutCoordinates` lookup by its `without` coordinate;
+ * when that is also a schema coordinate, the lookup's documents join that coordinate's result.
+ */
+export type GetAffectedAppDeployments = (lookups: {
+  schemaCoordinates: string[];
+  withoutCoordinates: AppDeploymentCoordinateWithout[];
+}) => Promise<AffectAppDeploymentsBySchemaCoordinate>;
 
 // The reason why I'm using `result` and `reason` instead of just `data` for both:
 // https://bit.ly/hive-check-result-data
@@ -315,6 +324,7 @@ export class RegistryChecks {
         external: project.externalComposition,
         native: this.checkProjectNativeFederationSupport(targetId, project, organization),
         contracts,
+        target: { organizationId: organization.id, projectId: project.id, targetId },
       },
     );
 
@@ -397,6 +407,11 @@ export class RegistryChecks {
           args.organization,
         ),
         contracts: null,
+        target: {
+          organizationId: args.organization.id,
+          projectId: args.project.id,
+          targetId: args.targetId,
+        },
       },
     );
 
@@ -574,6 +589,7 @@ export class RegistryChecks {
     if (args.conditionalBreakingChangeConfig) {
       this.logger.debug('Conditional breaking change settings available.');
       const settings = args.conditionalBreakingChangeConfig;
+      const requestCountThreshold = Math.max(settings.requestCountThreshold, 1);
 
       this.logger.debug('Fetching affected operations and affected clients for breaking changes.');
 
@@ -583,32 +599,7 @@ export class RegistryChecks {
             return;
           }
 
-          let checkCoordinate = change.breakingChangeSchemaCoordinate;
-          if (isNullToRequiredArgumentChange(change)) {
-            /**
-             * It's necessary to check the parent field in this case because an argument is included in the
-             * usage report's list of coordinates _only if it's in the operation_. E.g. For a schema:
-             *
-             * ```
-             * type Query {
-             *   foo(a: String): String
-             * }
-             * ```
-             *
-             * Operation `query Foo { foo(a: "b") }`
-             * Reports: `Query.foo, Query.foo.a, Query.foo.a!`
-             *
-             * Operation: `query Foo2 { foo }`
-             * Only reports: `Query.foo`.
-             *
-             * And so when changing an argument from nullable to non-nullable, we need to check the parent field
-             * could rather than the argument count. Otherwise, the second example wouldn't trigger the change as "breaking".
-             */
-            checkCoordinate = change.breakingChangeSchemaCoordinate
-              .split('.')
-              .slice(0, 2)
-              .join('.');
-          }
+          const checkCoordinate = usageCoordinate(change, change.breakingChangeSchemaCoordinate);
 
           const totalRequestCounts = await this.operationsReader.countCoordinate({
             targetIds: settings.targetIds,
@@ -617,7 +608,7 @@ export class RegistryChecks {
             schemaCoordinate: checkCoordinate,
           });
           const totalRequests = totalRequestCounts[checkCoordinate] ?? 0;
-          let isBreaking = totalRequests >= Math.max(settings.requestCountThreshold, 1);
+          let isBreaking = totalRequests >= requestCountThreshold;
           const useAdvancedNullabilityCheck = requiresAdvancedNullabilityCheck(change);
           if (isBreaking && useAdvancedNullabilityCheck) {
             const advancedNullabilityTotalRequests = await this.operationsReader.countCoordinate({
@@ -627,16 +618,15 @@ export class RegistryChecks {
               schemaCoordinate: `${change.breakingChangeSchemaCoordinate}!`,
             });
 
-            if (
-              advancedNullabilityTotalRequests[`${change.breakingChangeSchemaCoordinate}!`] >=
-              totalRequests
-            ) {
-              // All requests for this coordinate provide the value for the coordinate. So moving to non-null is allowed.
-              isBreaking = false;
-            }
+            const providedRequests =
+              advancedNullabilityTotalRequests[`${change.breakingChangeSchemaCoordinate}!`] ?? 0;
+            isBreaking = totalRequests - providedRequests >= requestCountThreshold;
           }
 
           if (isBreaking) {
+            const withoutCoordinate = useAdvancedNullabilityCheck
+              ? `${change.breakingChangeSchemaCoordinate}!`
+              : null;
             const read = {
               targetIds: settings.targetIds,
               excludedClients: settings.excludedClientNames,
@@ -647,20 +637,20 @@ export class RegistryChecks {
                 targetIds: settings.targetIds,
                 excludedClients: settings.excludedClientNames,
                 period: settings.period,
-                schemaCoordinate: change.breakingChangeSchemaCoordinate,
+                schemaCoordinate: checkCoordinate,
+                withoutCoordinate,
               }),
               this.operationsReader.getTopOperationsForSchemaCoordinate({
                 targetIds: settings.targetIds,
                 excludedClients: settings.excludedClientNames,
                 period: settings.period,
-                schemaCoordinate: change.breakingChangeSchemaCoordinate,
+                schemaCoordinate: checkCoordinate,
+                withoutCoordinate,
               }),
               this.countTargetUsage({
                 read,
                 coordinate: checkCoordinate,
-                providedCoordinate: useAdvancedNullabilityCheck
-                  ? `${change.breakingChangeSchemaCoordinate}!`
-                  : null,
+                providedCoordinate: withoutCoordinate,
               }),
             ]);
             const operations = topAffectedOperations ?? [];
@@ -694,25 +684,44 @@ export class RegistryChecks {
     if (args.getAffectedAppDeployments) {
       // Collect all coordinates from breaking changes and initialize affectedAppDeployments to []
       const breakingCoordinates = new Set<string>();
+      const withoutCoordinates: AppDeploymentCoordinateWithout[] = [];
       for (const change of inspectorChanges) {
         if (isSubjectToUsageCheck(change)) {
           // Initialize affectedAppDeployments to empty array for all breaking changes
           change.affectedAppDeployments = [];
-          const coordinate = change.breakingChangeSchemaCoordinate ?? change.path;
-          if (coordinate) {
-            breakingCoordinates.add(coordinate);
+          const lookup = appDeploymentLookup(change);
+          if (lookup?.without) {
+            withoutCoordinates.push({ coordinate: lookup.coordinate, without: lookup.without });
+            if (lookup.fallbackCoordinate) {
+              withoutCoordinates.push({
+                coordinate: lookup.fallbackCoordinate,
+                without: lookup.without,
+              });
+            }
+          } else if (lookup) {
+            breakingCoordinates.add(lookup.coordinate);
+            if (lookup.fallbackCoordinate) {
+              // Documents uploaded before types were recorded, added to the measured coordinate's result
+              withoutCoordinates.push({
+                coordinate: lookup.fallbackCoordinate,
+                without: lookup.coordinate,
+              });
+            }
           }
         }
       }
 
-      if (breakingCoordinates.size > 0) {
+      if (breakingCoordinates.size > 0 || withoutCoordinates.length > 0) {
         this.logger.debug(
           'Checking affected app deployments for %d breaking schema coordinates',
           breakingCoordinates.size,
         );
 
         try {
-          const result = await args.getAffectedAppDeployments(Array.from(breakingCoordinates));
+          const result = await args.getAffectedAppDeployments({
+            schemaCoordinates: Array.from(breakingCoordinates),
+            withoutCoordinates,
+          });
 
           if (result.size) {
             this.logger.debug('app deployments affected by breaking changes');
@@ -722,12 +731,12 @@ export class RegistryChecks {
               if (!isSubjectToUsageCheck(change)) {
                 continue;
               }
-              const coordinate = change.breakingChangeSchemaCoordinate ?? change.path;
-              if (!coordinate) {
+              const lookup = appDeploymentLookup(change);
+              if (!lookup) {
                 continue;
               }
 
-              const data = result.get(coordinate);
+              const data = result.get(lookup.without ?? lookup.coordinate);
 
               if (!data) {
                 continue;
@@ -1101,20 +1110,115 @@ function compareAlphaNumeric(a: string, b: string) {
   return a.localeCompare(b, 'en', { numeric: true });
 }
 
-function requiresAdvancedNullabilityCheck(change: SchemaChangeType) {
-  if (ChangeType.InputFieldTypeChanged === (change.type as TypeOfChangeType)) {
-    const oldType = change.meta.oldInputFieldType?.toString();
-    const newType = change.meta.newInputFieldType?.toString();
-    return `${oldType}!` === newType;
+function appDeploymentLookup(change: SchemaChangeType) {
+  const coordinate = change.breakingChangeSchemaCoordinate ?? change.path;
+  if (!coordinate) {
+    return null;
   }
-  return isNullToRequiredArgumentChange(change);
+  const measured = usageCoordinate(change, coordinate);
+  return {
+    coordinate: measured,
+    without: requiresAdvancedNullabilityCheck(change) ? `${coordinate}!` : null,
+    // Also the change's own coordinate when it was measured on a parent: documents uploaded before
+    // they recorded types carry an input field but never its input type.
+    fallbackCoordinate: measured !== coordinate ? coordinate : null,
+  };
+}
+
+function usageCoordinate(change: SchemaChangeType, coordinate: string) {
+  if (isNullToRequiredArgumentChange(change) && breaksOperationsThatOmitIt(change)) {
+    /**
+     * It's necessary to check the parent field in this case because an argument is included in the
+     * usage report's list of coordinates _only if it's in the operation_. E.g. For a schema:
+     *
+     * ```
+     * type Query {
+     *   foo(a: String): String
+     * }
+     * ```
+     *
+     * Operation `query Foo { foo(a: "b") }`
+     * Reports: `Query.foo, Query.foo.a, Query.foo.a!`
+     *
+     * Operation: `query Foo2 { foo }`
+     * Only reports: `Query.foo`.
+     *
+     * And so when changing an argument from nullable to non-nullable, we need to check the parent field
+     * could rather than the argument count. Otherwise, the second example wouldn't trigger the change as "breaking".
+     */
+    return coordinate.split('.').slice(0, 2).join('.');
+  }
+  if (isNullToRequiredInputFieldChange(change) && breaksOperationsThatOmitIt(change)) {
+    // The input type is recorded for every operation that uses one of its fields (preprocessOperation), and with
+    // processVariables also for a null or absent input-object variable, which then counts as omitting the field.
+    return coordinate.split('.')[0];
+  }
+  return coordinate;
+}
+
+function requiresAdvancedNullabilityCheck(change: SchemaChangeType) {
+  const types = argumentOrInputFieldTypes(change);
+  if (!types?.oldType || !types.newType) {
+    return false;
+  }
+  const oldType = parseType(types.oldType);
+  const newType = parseType(types.newType);
+  return (
+    newType.kind === Kind.NON_NULL_TYPE &&
+    oldType.kind !== Kind.NON_NULL_TYPE &&
+    acceptsEveryValueOf(oldType, newType.type)
+  );
+}
+
+function acceptsEveryValueOf(from: TypeNode, to: TypeNode): boolean {
+  if (to.kind === Kind.NON_NULL_TYPE) {
+    return from.kind === Kind.NON_NULL_TYPE && acceptsEveryValueOf(from.type, to.type);
+  }
+  if (from.kind === Kind.NON_NULL_TYPE) {
+    return acceptsEveryValueOf(from.type, to);
+  }
+  if (from.kind === Kind.LIST_TYPE) {
+    return to.kind === Kind.LIST_TYPE && acceptsEveryValueOf(from.type, to.type);
+  }
+  return to.kind === Kind.NAMED_TYPE && from.name.value === to.name.value;
+}
+
+function breaksOperationsThatOmitIt(change: SchemaChangeType) {
+  return change.meta.newDefaultValue === undefined;
+}
+
+function isNullToRequiredInputFieldChange(change: SchemaChangeType) {
+  return (
+    ChangeType.InputFieldTypeChanged === (change.type as TypeOfChangeType) &&
+    isNullToRequired(change)
+  );
 }
 
 function isNullToRequiredArgumentChange(change: SchemaChangeType) {
-  if (ChangeType.FieldArgumentTypeChanged === (change.type as TypeOfChangeType)) {
-    const oldType = change.meta.oldArgumentType?.toString();
-    const newType = change.meta.newArgumentType?.toString();
-    return `${oldType}!` === newType;
+  return (
+    ChangeType.FieldArgumentTypeChanged === (change.type as TypeOfChangeType) &&
+    isNullToRequired(change)
+  );
+}
+
+function isNullToRequired(change: SchemaChangeType) {
+  const types = argumentOrInputFieldTypes(change);
+  return types !== null && !types.oldType.endsWith('!') && types.newType.endsWith('!');
+}
+
+function argumentOrInputFieldTypes(change: SchemaChangeType) {
+  switch (change.type as TypeOfChangeType) {
+    case ChangeType.InputFieldTypeChanged:
+      return {
+        oldType: String(change.meta.oldInputFieldType),
+        newType: String(change.meta.newInputFieldType),
+      };
+    case ChangeType.FieldArgumentTypeChanged:
+      return {
+        oldType: String(change.meta.oldArgumentType),
+        newType: String(change.meta.newArgumentType),
+      };
+    default:
+      return null;
   }
-  return false;
 }

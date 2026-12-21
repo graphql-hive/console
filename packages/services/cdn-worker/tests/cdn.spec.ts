@@ -38,7 +38,7 @@ describe('CDN Worker', () => {
       keyId: tokenKeyId,
     });
 
-    const hash = await bcrypt.hash(secret, await bcrypt.genSalt());
+    const hash = await bcrypt.hash(secret, await bcrypt.genSalt(4));
 
     return {
       key,
@@ -78,7 +78,7 @@ describe('CDN Worker', () => {
             bucketName: 'artifacts',
             client: {
               async fetch() {
-                return new Response(await bcrypt.hash(token, await bcrypt.genSalt()), {
+                return new Response(await bcrypt.hash(token, await bcrypt.genSalt(4)), {
                   status: 200,
                 });
               },
@@ -163,7 +163,7 @@ describe('CDN Worker', () => {
             bucketName: 'artifacts',
             client: {
               async fetch() {
-                return new Response(await bcrypt.hash(token, await bcrypt.genSalt()), {
+                return new Response(await bcrypt.hash(token, await bcrypt.genSalt(4)), {
                   status: 200,
                 });
               },
@@ -264,7 +264,7 @@ describe('CDN Worker', () => {
             bucketName: 'artifacts',
             client: {
               async fetch() {
-                return new Response(await bcrypt.hash(token, await bcrypt.genSalt()), {
+                return new Response(await bcrypt.hash(token, await bcrypt.genSalt(4)), {
                   status: 200,
                 });
               },
@@ -349,7 +349,7 @@ describe('CDN Worker', () => {
             bucketName: 'artifacts',
             client: {
               async fetch() {
-                return new Response(await bcrypt.hash(token, await bcrypt.genSalt()), {
+                return new Response(await bcrypt.hash(token, await bcrypt.genSalt(4)), {
                   status: 200,
                 });
               },
@@ -440,7 +440,7 @@ describe('CDN Worker', () => {
             bucketName: 'artifacts',
             client: {
               async fetch() {
-                return new Response(await bcrypt.hash(token, await bcrypt.genSalt()), {
+                return new Response(await bcrypt.hash(token, await bcrypt.genSalt(4)), {
                   status: 200,
                 });
               },
@@ -529,7 +529,7 @@ describe('CDN Worker', () => {
             bucketName: 'artifacts',
             client: {
               async fetch() {
-                return new Response(await bcrypt.hash(token, await bcrypt.genSalt()), {
+                return new Response(await bcrypt.hash(token, await bcrypt.genSalt(4)), {
                   status: 200,
                 });
               },
@@ -703,7 +703,7 @@ describe('CDN Worker', () => {
               bucketName: 'artifacts',
               client: {
                 async fetch() {
-                  return new Response(await bcrypt.hash(token, await bcrypt.genSalt()), {
+                  return new Response(await bcrypt.hash(token, await bcrypt.genSalt(4)), {
                     status: 200,
                   });
                 },
@@ -815,7 +815,7 @@ describe('CDN Worker', () => {
               bucketName: 'artifacts',
               client: {
                 async fetch() {
-                  return new Response(await bcrypt.hash('foobars', await bcrypt.genSalt()), {
+                  return new Response(await bcrypt.hash('foobars', await bcrypt.genSalt(4)), {
                     status: 200,
                   });
                 },
@@ -850,6 +850,7 @@ describe('CDN Worker', () => {
 
   describe('use S3', () => {
     const mockAgent = new MockAgent();
+    mockAgent.disableNetConnect();
     let r2MockPool: MockPool;
     let s3MockPool: MockPool;
     const r2Endpoint = 'http://localhost:3002';

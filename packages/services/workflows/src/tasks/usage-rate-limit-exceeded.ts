@@ -30,7 +30,7 @@ export const task = implementTask(UsageRateLimitExceededTask, async args => {
     email: {
       subject: `GraphQL-Hive operations quota for ${args.input.organizationName} exceeded`,
       to: args.input.email,
-      body: renderRateLimitExceededEmail({
+      body: await renderRateLimitExceededEmail({
         organizationName: args.input.organizationName,
         currentUsage: args.input.currentUsage,
         limit: args.input.limit,

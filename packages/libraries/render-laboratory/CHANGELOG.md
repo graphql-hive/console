@@ -1,5 +1,43 @@
 # @graphql-yoga/render-graphiql
 
+## 0.3.2
+
+### Patch Changes
+
+- Updated dependencies
+  [[`239d317`](https://github.com/graphql-hive/console/commit/239d31746eb7fb4e118f75191a624a38408e529b)]:
+  - @graphql-hive/laboratory@0.4.4
+
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies
+  [[`77beb21`](https://github.com/graphql-hive/console/commit/77beb21462ccd7f7d4bf04e16536c0d1b7e33efe)]:
+  - @graphql-hive/laboratory@0.4.3
+
+## 0.3.0
+
+### Minor Changes
+
+- [#9049](https://github.com/graphql-hive/console/pull/9049)
+  [`1069ce1`](https://github.com/graphql-hive/console/commit/1069ce10cce24eb91037a6e8cf7ea673ed2a4bdf)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Drop support for `graphql-yoga@5`. The
+  `graphql-yoga` peer dependency is now `^6.0.1`; upgrade to GraphQL Yoga v6 before updating.
+
+### Patch Changes
+
+- [#9039](https://github.com/graphql-hive/console/pull/9039)
+  [`b4a53c9`](https://github.com/graphql-hive/console/commit/b4a53c9029f8a086c7558654174813ebc5897b65)
+  Thanks [@dependabot](https://github.com/apps/dependabot)! - Update DOMPurify to 3.5.0 to address
+  [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j) and
+  [GHSA-qm7q-q8h9-jg8q](https://github.com/advisories/GHSA-qm7q-q8h9-jg8q).
+
+- Updated dependencies
+  [[`b4a53c9`](https://github.com/graphql-hive/console/commit/b4a53c9029f8a086c7558654174813ebc5897b65),
+  [`eb5bf49`](https://github.com/graphql-hive/console/commit/eb5bf490aa55da483a14fd08f1f9074f0e63e631)]:
+  - @graphql-hive/laboratory@0.4.2
+
 ## 0.2.0
 
 ### Minor Changes

@@ -1,3 +1,4 @@
+import { minifySchema } from '@graphql-hive/core';
 import { Args, Errors, Flags } from '@oclif/core';
 import Command from '../../base-command';
 import { graphql } from '../../gql';
@@ -10,7 +11,7 @@ import {
   MissingRegistryTokenError,
   UnexpectedError,
 } from '../../helpers/errors';
-import { loadSchemaSdl, minifySchema } from '../../helpers/schema';
+import { loadSchemaSdl } from '../../helpers/schema';
 import * as TargetInput from '../../helpers/target-input';
 
 const schemaPushMutation = graphql(/* GraphQL */ `

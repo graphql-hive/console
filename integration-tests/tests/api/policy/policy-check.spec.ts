@@ -2,18 +2,7 @@ import stripAnsi from 'strip-ansi';
 import { ProjectType, RuleInstanceSeverityLevel, SchemaPolicyInput } from 'testkit/gql/graphql';
 import { prepareProject } from 'testkit/registry-models';
 import { createCLI } from '../../../testkit/cli';
-
-export const createPolicy = (level: RuleInstanceSeverityLevel): SchemaPolicyInput => ({
-  rules: [
-    {
-      ruleId: 'require-description',
-      severity: level,
-      configuration: {
-        types: true,
-      },
-    },
-  ],
-});
+import { createPolicy } from '../../../testkit/schema-policy';
 
 describe('Schema policy checks', () => {
   describe('model: composite', () => {
@@ -79,7 +68,7 @@ describe('Schema policy checks', () => {
         'ℹ Detected 1 change',
         '',
         '   Safe changes:',
-        '   - Field field was added to object type Query',
+        '   - Object field Query.field was added',
         '',
         '',
         '⚠ Detected 1 warning',
@@ -156,7 +145,7 @@ describe('Schema policy checks', () => {
         'ℹ Detected 1 change',
         '',
         '   Safe changes:',
-        '   - Field field was added to object type Query',
+        '   - Object field Query.field was added',
         '',
         'View full report:',
         expect.any(String),
@@ -204,7 +193,7 @@ describe('Schema policy checks', () => {
         '',
         '   Safe changes:',
         '   - Type User was added',
-        '   - Field user was added to object type Query',
+        '   - Object field Query.user was added',
         '',
         '',
         '⚠ Detected 2 warnings',
@@ -258,7 +247,7 @@ describe('Schema policy checks', () => {
         '',
         '   Safe changes:',
         '   - Type User was added',
-        '   - Field user was added to object type Query',
+        '   - Object field Query.user was added',
         '',
         'View full report:',
         expect.any(String),
@@ -330,7 +319,7 @@ describe('Schema policy checks', () => {
         '',
         '   Safe changes:',
         '   - Type User was added',
-        '   - Field user was added to object type Query',
+        '   - Object field Query.user was added',
         '   - Field Query.foo is deprecated',
         '',
         'View full report:',

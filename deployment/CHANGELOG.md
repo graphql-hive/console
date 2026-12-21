@@ -1,5 +1,404 @@
 # hive
 
+## 15.11.3
+
+### Patch Changes
+
+- [#9101](https://github.com/graphql-hive/console/pull/9101)
+  [`0477a94`](https://github.com/graphql-hive/console/commit/0477a940b44ef9410e0318be2242ca21cdf190b4)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update Node.js to
+  [`v26.15.1`](https://nodejs.org/en/blog/release/v26.15.1).
+
+## 15.11.2
+
+### Patch Changes
+
+- [#9064](https://github.com/graphql-hive/console/pull/9064)
+  [`132451f`](https://github.com/graphql-hive/console/commit/132451f666ec867936ab9cf52acdf60e8b60f06a)
+  Thanks [@jdolle](https://github.com/jdolle)! - App deployment documents uploaded from now on also
+  record the types they use, as reported usage already does. Changes measured on a type, such as
+  removing a type or adding a required input field, now flag the active app deployments whose
+  documents use that type, and filtering an app deployment's documents by schema coordinate also
+  matches these types. Documents uploaded earlier keep their recorded coordinates.
+
+- [#9065](https://github.com/graphql-hive/console/pull/9065)
+  [`58643a9`](https://github.com/graphql-hive/console/commit/58643a9b9e6942fe1e6e11ec1155deba7b681fcd)
+  Thanks [@jdolle](https://github.com/jdolle)! - When an argument or input field becomes required,
+  an active app deployment is flagged only if one of its documents passes the input type (for an
+  input field) or selects the field (for an argument) without setting the argument or input field to
+  a literal. When the argument or input field has a default value, a document is flagged only if it
+  passes the argument or input field as `null` or through a variable, because the default applies
+  when it is omitted. A document that passes a variable is flagged because uploaded documents carry
+  no variable values, whereas reported usage counts a variable that was not null as set for an
+  argument or for a field inside an input object literal; an input object passed whole in a variable
+  counts as not setting its fields unless `processVariables` is enabled. A document uploaded before
+  app deployments recorded the types their documents use carries the input field but not its input
+  type; it is still flagged when it passes the input field as `null` or through a variable, or at
+  all when the new type does not accept every value the old one did (such as `String` → `Int!`), and
+  never when it leaves the input field out. Previously a document was flagged when it contained the
+  argument or input field, and missed when it left the argument or input field out.
+
+- [#9094](https://github.com/graphql-hive/console/pull/9094)
+  [`e0f2062`](https://github.com/graphql-hive/console/commit/e0f20621ec1a84f491937040ac99d43779a4a57c)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update federation composition
+  (`@theguild/federation-composition` 0.29.3, `@graphql-hive/federation-composition-wasm` 0.1.10)
+  with fixes for `@interfaceObject`:
+
+  - `INTERFACE_KEY_MISSING_IMPLEMENTATION_TYPE` is reported for every subgraph that has a resolvable
+    `@key` on an interface but does not define all of the interface's implementation types.
+    Previously the check was skipped when any subgraph used `@interfaceObject`, and it could report
+    subgraphs that were not missing any implementation types or whose only interface `@key` is
+    `resolvable: false`.
+  - `INTERFACE_FIELD_NO_IMPLEM` is reported when an interface implements another interface but lacks
+    a field that an `@interfaceObject` added to the implemented interface. Previously composition
+    succeeded and produced an invalid supergraph.
+
+- [#9066](https://github.com/graphql-hive/console/pull/9066)
+  [`fb80fde`](https://github.com/graphql-hive/console/commit/fb80fde925e5c27bef0cd436a5828b13d65b265c)
+  Thanks [@jdolle](https://github.com/jdolle)! - An input field added with a default, which is a
+  dangerous change, is now measured by the usage of its input type when the target fails on
+  `INPUT_FIELD_ADDED`, as an added argument is. The check passes when no operation and no active app
+  deployment uses the input type; previously the check always failed. An added required input field
+  that is safe based on usage now shows "No usage" instead of "Usage not tracked". For every added
+  input field, the change's `breakingChangeSchemaCoordinate` is now the input type.
+
+- [#9099](https://github.com/graphql-hive/console/pull/9099)
+  [`e52daba`](https://github.com/graphql-hive/console/commit/e52daba0c4a1e4bd5dec66d9bcbc7f03c5a285d3)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Fix Redis Cluster with AWS IAM authentication
+  (`REDIS_CLUSTER_MODE_ENABLED=1` and `REDIS_AWS_IAM_AUTH_ENABLED=1`) not reconnecting after losing
+  Redis more than 15 minutes after startup.
+
+## 15.11.1
+
+### Patch Changes
+
+- [#9092](https://github.com/graphql-hive/console/pull/9092)
+  [`b0ab523`](https://github.com/graphql-hive/console/commit/b0ab523b5343432f1ee0eb4e680e0694dea63d87)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update federation composition
+  (`@theguild/federation-composition` 0.29.2, `@graphql-hive/federation-composition-wasm` 0.1.9)
+  with fixes for `@interfaceObject`:
+
+  - Non-entity types implementing an interface can now reach fields of an `@interfaceObject` type in
+    another subgraph, instead of failing with a false-positive `SATISFIABILITY_ERROR`.
+  - `@shareable` on `@interfaceObject` types and their fields is respected.
+  - `INVALID_FIELD_SHARING` is reported when a non-shareable field of an interface implementation is
+    also resolved by an `@interfaceObject` type in another subgraph (as a `@key` field or through
+    `@provides`).
+  - `@override` on fields of `@interfaceObject` types is rejected with
+    `OVERRIDE_COLLISION_WITH_ANOTHER_DIRECTIVE`.
+  - Fix a crash (`Expected Item to be an interface type`) when a field with `@provides` that returns
+    an `@interfaceObject` type is defined before that type.
+
+## 15.11.0
+
+### Minor Changes
+
+- [#9079](https://github.com/graphql-hive/console/pull/9079)
+  [`19883b5`](https://github.com/graphql-hive/console/commit/19883b559d506e39b70da11e20d907339a19e6b9)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Support Apollo Federation v2.10 to v2.13 in
+  composition: subgraphs that link them (`@link(url: "https://specs.apollo.dev/federation/v2.13")`)
+  compose in schema checks and publishes, and in `hive dev` for local composition.
+
+  Some features of these versions are not supported yet. A subgraph that uses one fails composition
+  with an `UNSUPPORTED_FEATURE` error.
+
+  - Apollo Connectors: a subgraph that links `https://specs.apollo.dev/connect`.
+  - `@cacheTag` (federation v2.12 and later).
+
+  Federation versions above v2.13 are still rejected.
+
+### Patch Changes
+
+- [#9089](https://github.com/graphql-hive/console/pull/9089)
+  [`68d916f`](https://github.com/graphql-hive/console/commit/68d916f98bd9bb730056fb83014461707db1a87f)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Process less SDL in JavaScript during federation
+  composition in the schema service.
+
+  - With native composition, the tags of the supergraph come from the composition instead of parsing
+    and traversing the composed supergraph.
+  - Subgraph SDL is minified and its descriptions are trimmed without parsing it. With native
+    composition, a subgraph is only parsed in JavaScript if it uses `@meta`.
+  - `@meta` metadata is only extracted from subgraphs that reference the Hive spec
+    (`@link(url: "https://specs.graphql-hive.com/hive/v1.0", import: ["@meta"])`). A `@meta`
+    directive in a subgraph that does not link the spec is no longer collected as metadata.
+
+- [#9090](https://github.com/graphql-hive/console/pull/9090)
+  [`1f18352`](https://github.com/graphql-hive/console/commit/1f18352615a5188c0963aa367321dc43ee300c41)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Add schema service metrics for composition latency
+  by composer, peak memory and worst-case queue wait.
+
+  - `composition_total_duration_ms` and `composition_worker_duration_ms` have a `composition` label:
+    `native`, `v1` or `external` for federation, `single` or `stitching`, and `unknown` for a
+    federation composition that failed before a composer was chosen.
+  - New `composition_worker_memory_peak_bytes{memory, composition}`: the largest JS heap (`heap`) or
+    WebAssembly (`wasm`) memory peak of a composition since the last scrape. `max_over_time()` of it
+    is the exact peak in a time range.
+  - New `composition_queue_wait_peak_ms`: the longest time a composition waited for a worker since
+    the last scrape.
+  - `composition_queue_duration_ms` uses fine buckets starting at 1 ms, so quantiles of the queue
+    wait are meaningful. Quantiles across the deploy mix the old and new buckets.
+
+- [#9084](https://github.com/graphql-hive/console/pull/9084)
+  [`eea744a`](https://github.com/graphql-hive/console/commit/eea744aac075174f35d2aa6ba0f8fff4b9ef357a)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update Node.js to
+  [`v26.15.0`](https://nodejs.org/en/blog/release/v26.15.0).
+
+## 15.10.2
+
+### Patch Changes
+
+- [#9074](https://github.com/graphql-hive/console/pull/9074)
+  [`fec1e84`](https://github.com/graphql-hive/console/commit/fec1e8420f2cf58762fa429bcc1b08ff141bcace)
+  Thanks [@jdolle](https://github.com/jdolle)! - Fix the `flushTargetTokenLastUsed` and
+  `purgeTargetTokens` tasks of the `workflows` service failing with Redis Cluster
+  (`REDIS_CLUSTER_MODE_ENABLED=1`), which left the "Last used" date of target access tokens empty
+  and kept deleted target tokens in the Redis cache until their TTL ran out.
+
+- [#9073](https://github.com/graphql-hive/console/pull/9073)
+  [`20038ee`](https://github.com/graphql-hive/console/commit/20038ee7c4490e2b6b9eddcab7e150bc20451247)
+  Thanks [@jdolle](https://github.com/jdolle)! - Upgrade `@graphql-inspector/core` to version 9.
+
+  Schema change messages now name schema elements with schema coordinates. For example,
+  `Field 'a' was removed from object type 'Query'` is now `Object field 'Query.a' was removed`, and
+  `Type for argument 'id' on field 'Query.user' changed from 'ID' to 'ID!'` is now
+  `Argument 'Query.user(id:)' changed type from 'ID' to 'ID!'`. Messages are built from the stored
+  change, so the new wording also applies to changes recorded before the upgrade, everywhere a
+  message is shown: schema checks and versions, CLI output, alert notifications and webhook
+  payloads. Update anything that matches on message text.
+
+  Deprecating an argument or input field, and adding, changing or removing its deprecation reason,
+  is now reported as its own change, the same way field deprecations already are. Schema checks and
+  publishes report it instead of a directive usage change, and the changes computed for a schema
+  proposal report it in addition to one. These changes are safe. The `SchemaChangeType` enum in the
+  GraphQL API has ten new values for them: `FIELD_ARGUMENT_DEPRECATION_ADDED`,
+  `FIELD_ARGUMENT_DEPRECATION_REMOVED`, `FIELD_ARGUMENT_DEPRECATION_REASON_ADDED`,
+  `FIELD_ARGUMENT_DEPRECATION_REASON_CHANGED`, `FIELD_ARGUMENT_DEPRECATION_REASON_REMOVED`, and the
+  matching `INPUT_FIELD_DEPRECATION_*` values.
+
+- [#9061](https://github.com/graphql-hive/console/pull/9061)
+  [`fb2ca51`](https://github.com/graphql-hive/console/commit/fb2ca51ef4e3c31d5ff67ea89618ff81dd7bf5e1)
+  Thanks [@jdolle](https://github.com/jdolle)! - Fix how conditional breaking changes measure an
+  argument or input field made required (for example `String` to `String!`).
+
+  An input field without a default value is now measured by the usage of its input type. Usage was
+  looked up on the input field itself, so operations that use the input type without setting the
+  field were not counted, and the change could be marked safe based on usage while those operations
+  would fail.
+
+  An argument or input field with a default value is measured by its own usage, and only the
+  operations that pass `null` for it are counted, because the default value applies when it is
+  omitted. An argument with a default value was measured by the usage of its field, so operations
+  that omit the argument were counted, and the change could be marked breaking while those
+  operations keep working.
+
+  The affected operations and clients listed for the change now leave out the operations that set
+  the argument or input field: they are those that pass `null` for it, or omit it when it has no
+  default value. They were the operations that set it, including those that pass a value and keep
+  working. In the JavaScript client, unless `processVariables` is enabled, an input object passed in
+  a variable counts as not setting its fields.
+
+  The `meta` of `FIELD_ARGUMENT_TYPE_CHANGED` and `INPUT_FIELD_TYPE_CHANGED` changes, for example in
+  webhook payloads, now includes `newDefaultValue` when the argument or input field has a default
+  value. The change id is derived from `meta`, so such a change approved before this release needs
+  to be approved again in later schema checks.
+
+- [#9063](https://github.com/graphql-hive/console/pull/9063)
+  [`437897c`](https://github.com/graphql-hive/console/commit/437897cc8d8d787225c12261aef6007f3d0bcdb0)
+  Thanks [@jdolle](https://github.com/jdolle)! - When an argument or input field only becomes
+  non-null (for example `String` to `String!`), the change is safe based on usage unless the
+  requests that would fail reach the conditional breaking change threshold: those that omit the
+  argument or input field, or pass `null` for it when it has a default value. Previously the change
+  was safe based on usage only when every request set the argument or input field, regardless of the
+  threshold.
+
+- [#9062](https://github.com/graphql-hive/console/pull/9062)
+  [`07bed33`](https://github.com/graphql-hive/console/commit/07bed335a1987c808b84eaa0fec7a4c8c3573491)
+  Thanks [@jdolle](https://github.com/jdolle)! - Conditional breaking changes measure an argument or
+  input field whose type changes and becomes required at once (for example `String` to `Int!`) on
+  its input type, or on its field for an argument, when it has no default value. Operations that
+  omitted the argument or input field were not counted, so the change could be marked safe based on
+  usage. With a default value it is measured on the argument or input field itself, and every
+  operation that passes it counts, because a value of the old type is not valid for the new one. A
+  change that makes the value required while only loosening nullability inside it, for example
+  `[String!]` to `[String]!`, still counts only the operations that omit it.
+
+## 15.10.1
+
+### Patch Changes
+
+- [#9071](https://github.com/graphql-hive/console/pull/9071)
+  [`33b5b7c`](https://github.com/graphql-hive/console/commit/33b5b7cecd39de192f2ca061dcd969cbececd296)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - The `schema` service now reports how busy its
+  composition workers are while compositions are still waiting or running, not only once they
+  finish, so a pod that queues compositions while others have idle workers can be seen.
+
+  New Prometheus metrics of the `schema` service:
+
+  - `composition_queued_seconds_total`: compositions waiting for a worker, added up over time. Its
+    `rate()` is the average number of waiting compositions.
+  - `composition_workers_busy_seconds_total`: workers running a composition, added up over time. Its
+    `rate()` is the average number of busy workers.
+  - `composition_workers`: the number of composition workers (`COMPOSITION_WORKER_COUNT`).
+
+- [#9071](https://github.com/graphql-hive/console/pull/9071)
+  [`33b5b7c`](https://github.com/graphql-hive/console/commit/33b5b7cecd39de192f2ca061dcd969cbececd296)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - The `schema` service now measures the peak memory
+  of every composition, relative to the limits of its composition worker, so compositions that are
+  close to failing with "Composition exceeded resource limits" can be noticed before they fail. Both
+  the JavaScript heap (`COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB`) and the WebAssembly memory
+  of native Federation composition (`COMPOSITION_WORKER_MAX_WASM_MEMORY_MB`) are measured.
+
+  New Prometheus metrics of the `schema` service, by composition type and by memory (`heap` or
+  `wasm`):
+
+  - `composition_worker_memory_peak_ratio`: histogram of the peak memory of each composition
+    relative to its limit.
+  - `composition_worker_memory_near_limit_total`: compositions whose memory peaked at 80% of its
+    limit or more.
+  - `composition_worker_out_of_memory_total`: compositions that exceeded a limit.
+
+  With Sentry configured, the `server` service reports a composition that exceeds a limit as an
+  error, and one that reaches 80% of it as a warning, with the organization, project and target, the
+  composition type, the size of the subgraphs, and a link to the subgraphs written to S3 for
+  debugging.
+
+  The `COMPOSITION_WORKER_TRACK_MEMORY_USAGE` environment variable of the `schema` service is
+  removed: the memory of every composition is now measured. Its measurement, the heap after a
+  composition minus the heap before it, missed the peak during the composition.
+
+- [#9054](https://github.com/graphql-hive/console/pull/9054)
+  [`6ee3e4c`](https://github.com/graphql-hive/console/commit/6ee3e4c28e25f78ef25ee16078e45f53e5ed74e0)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Fix schema checks and publishes of large graphs
+  failing with "Composition exceeded resource limits" (`ERR_WORKER_OUT_OF_MEMORY`) after the switch
+  to native Federation v2 composition through `@graphql-hive/federation-composition-napi`.
+
+  The memory a native composition holds outside of the JavaScript heap is now freed as soon as the
+  composition finishes instead of on the next garbage collection, which keeps the memory footprint
+  of the `schema` service lower when it composes often.
+
+  The `schema` service now parses SDL without location information, which it never reads, and only
+  parses the supergraph and public API schema of a native composition when they are used. Contracts
+  no longer parse either. This reduces the memory a composition needs by up to 40% for large graphs,
+  for all composition types (federation, stitching and single schema).
+
+- [#9071](https://github.com/graphql-hive/console/pull/9071)
+  [`33b5b7c`](https://github.com/graphql-hive/console/commit/33b5b7cecd39de192f2ca061dcd969cbececd296)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Native Federation composition in the `schema`
+  service now runs as WebAssembly (`@graphql-hive/federation-composition-wasm`) instead of a Node.js
+  addon, and its memory is limited in each composition worker thread.
+
+  The addon's memory was outside of the worker's JavaScript heap limit, and a worker thread stuck in
+  native code could not be stopped, so a composition that needed too much memory, or never finished,
+  could take down the whole service. WebAssembly memory has a limit of its own per worker thread,
+  and WebAssembly code can be interrupted: a timed-out composition now terminates its worker, and
+  one that needs too much memory fails on its own with "Composition exceeded resource limits" (error
+  code `ERR_WASM_MEMORY_LIMIT`), while the other workers keep composing.
+
+  - `COMPOSITION_WORKER_MAX_WASM_MEMORY_MB` (default `1024`) limits the WebAssembly memory of each
+    composition worker thread.
+  - WebAssembly memory never shrinks, so a worker whose WebAssembly memory grew above half of its
+    limit is replaced after its composition, returning the memory. A worker that exceeded the limit
+    is replaced as well.
+  - The memory of the `schema` service should allow every worker to reach both of its limits:
+    `COMPOSITION_WORKER_COUNT × (COMPOSITION_WORKER_MAX_OLD_GENERATION_SIZE_MB + COMPOSITION_WORKER_MAX_WASM_MEMORY_MB + 64)`,
+    plus about 512 MB for the main thread.
+
+## 15.10.0
+
+### Minor Changes
+
+- [#9043](https://github.com/graphql-hive/console/pull/9043)
+  [`cf78ec0`](https://github.com/graphql-hive/console/commit/cf78ec014a03d06d70add228452618abbfaf9168)
+  Thanks [@officialasishkumar](https://github.com/officialasishkumar)! - Add the
+  `AUTH_EMAIL_PASSWORD_REGISTRATION` environment variable for disabling sign up with email and
+  password, e.g. for self-hosted instances where everyone should sign in through SSO.
+
+  Set `AUTH_EMAIL_PASSWORD_REGISTRATION=0` on both the `server` and the `app` service. The server
+  then rejects new email and password sign ups, and the app no longer shows the sign up form. If
+  GitHub, Google and Okta are disabled as well, the "Sign up" link is hidden too, even with SSO
+  enabled, as SSO users get their account when they first sign in. Users that already have an email
+  and password account can still sign in. The default is `1`, which keeps the current behaviour.
+
+  An organization owner still has to use email and password authentication, so create the owner
+  account before setting `AUTH_EMAIL_PASSWORD_REGISTRATION=0`.
+
+- [#9028](https://github.com/graphql-hive/console/pull/9028)
+  [`67bf474`](https://github.com/graphql-hive/console/commit/67bf474075f9a8469ed6550ce217ca2ecd87d063)
+  Thanks [@jdolle](https://github.com/jdolle)! - Deleting a target, a project or an organization now
+  removes the CDN objects of the deleted targets from S3: schema artifacts, CDN access keys, and app
+  deployment documents and manifests. The workflows service does this in the background, about five
+  minutes after the deletion.
+
+  Self-hosters: give the workflows service the same `S3_*` environment variables as the server (and
+  the `S3_MIRROR_*` ones, if you use a mirror) to enable this. Without them the workflows service
+  starts as before and the cleanup jobs wait in the queue until the variables are set. On Docker
+  Compose the workflows service now has `stop_grace_period: 60s`, because a cleanup run can take up
+  to 45 seconds; add it if you maintain your own compose file.
+
+- [#9031](https://github.com/graphql-hive/console/pull/9031)
+  [`b901b75`](https://github.com/graphql-hive/console/commit/b901b7535c97da6a4a2a8f4946698775b34c63a5)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Native Federation v2 composition now runs on
+  [`@graphql-hive/federation-composition-napi`](https://www.npmjs.com/package/@graphql-hive/federation-composition-napi),
+  the Rust port of `@theguild/federation-composition`, instead of the JavaScript library. It
+  produces the same supergraph, public API schema and composition errors, and composes about 7x
+  faster while using a fraction of the memory. Schema checks and publishes of projects using native
+  Federation v2 composition are faster, especially for large graphs and targets with contracts.
+
+  The `schema` service ships prebuilt binaries for Linux (x64 and arm64, glibc) and macOS (arm64),
+  and the official Docker images are covered. Self-hosters running the `schema` service outside of
+  the official images on another platform (for example Alpine/musl or Windows) can no longer use
+  native Federation v2 composition.
+
+  The `schema` service exposes a new Prometheus histogram, `composition_federation_duration_ms`,
+  with the time spent composing a federated supergraph and its contracts, labelled by composition
+  path (`native`, `v1` or `external`) and whether contracts were composed.
+
+### Patch Changes
+
+- [#9041](https://github.com/graphql-hive/console/pull/9041)
+  [`042a4f0`](https://github.com/graphql-hive/console/commit/042a4f0cb89d915592de1263e531bd177d66321c)
+  Thanks [@jdolle](https://github.com/jdolle)! - Fix the rate limit of
+  `Mutation.inviteToOrganizationByEmail`. It allowed 6 invites per 83 minutes per client IP address
+  and was counted before the permission check. It now allows 30 invites per minute per organization,
+  only counts callers that are allowed to invite, and is reported through the `error` field of the
+  mutation result instead of a top-level GraphQL error.
+
+- [#9030](https://github.com/graphql-hive/console/pull/9030)
+  [`497a541`](https://github.com/graphql-hive/console/commit/497a541be5056440e38b260a02888648671569ca)
+  Thanks [@Urigo](https://github.com/Urigo)! - Typecheck the Pulumi program with TypeScript 7 and
+  stop installing TypeScript 6 for it. Pulumi now runs the program with tsx instead of ts-node. This
+  only changes deployment tooling and has no runtime impact.
+
+- [#9039](https://github.com/graphql-hive/console/pull/9039)
+  [`b4a53c9`](https://github.com/graphql-hive/console/commit/b4a53c9029f8a086c7558654174813ebc5897b65)
+  Thanks [@dependabot](https://github.com/apps/dependabot)! - Update DOMPurify to 3.5.0 to address
+  [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j) and
+  [GHSA-qm7q-q8h9-jg8q](https://github.com/advisories/GHSA-qm7q-q8h9-jg8q).
+
+- [#9051](https://github.com/graphql-hive/console/pull/9051)
+  [`843ef05`](https://github.com/graphql-hive/console/commit/843ef05359b4195dffacf1950d79eaea653da00d)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Fix the schema explorer, the unused schema, the
+  deprecated schema and the schema coordinate insights failing to load for a schema version with an
+  invalid default value inside an input object default, for example
+  `order: Order! = { field: "name" }` where `Order` has no `field` field. Building the explorer
+  snapshot of such a version failed, so these pages could not be shown for it. The invalid default
+  value is now left out, and the rest of the schema is shown.
+
+  Schemas published or checked now fail composition for such default values, so this only affects
+  schema versions that were stored before default values were validated, or that were composed with
+  an external composition service.
+
+- [#9024](https://github.com/graphql-hive/console/pull/9024)
+  [`4bc1895`](https://github.com/graphql-hive/console/commit/4bc18954d1ec332faa9e2bc5d18f848dc0695eaf)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update to Node.js
+  [`26.14.0`](https://nodejs.org/en/blog/release/v26.14.0).
+
+- [#9026](https://github.com/graphql-hive/console/pull/9026)
+  [`4b176ac`](https://github.com/graphql-hive/console/commit/4b176ac45fc265c9f9e26f3a85c72b4d2f5ea85c)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Fix spurious "Failed to extend lock" warnings and
+  errors after a schema publish released its lock while a lock extension was still in flight. Lock
+  errors are now logged with the request id.
+
 ## 15.9.1
 
 ### Patch Changes

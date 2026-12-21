@@ -10,7 +10,7 @@ test('should not leak the exception', async () => {
   const hive = createHive({
     enabled: true,
     debug: true,
-    agent: { logger },
+    agent: { logger, maxRetries: 0 },
     token: 'Token',
     reporting: {
       endpoint: 'http://empty.localhost',

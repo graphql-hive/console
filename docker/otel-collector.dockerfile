@@ -4,7 +4,7 @@ COPY builder-config.yaml .
 COPY extension-hiveauth/ ./extension-hiveauth/
 COPY extension-statsviz/ ./extension-statsviz/
 
-FROM golang:1.27.4-bookworm AS builder
+FROM golang:1.27.5-bookworm AS builder
 
 ARG OTEL_VERSION=0.165.0
 
@@ -21,7 +21,7 @@ COPY --from=config extension-statsviz/ ./extension-statsviz/
 RUN CGO_ENABLED=0 builder --config=/build/builder-config.yaml
 
 # Stage 2: Final Image
-FROM alpine:3.24
+FROM alpine:3.25
 
 # zlib 1.4-r0 addresses CVE-2026-4738; remove once the alpine base image ships it
 RUN apk upgrade --no-cache zlib
