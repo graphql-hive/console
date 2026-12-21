@@ -18,10 +18,7 @@ export type NewSubgraphFieldsProps = {
   };
 };
 
-/**
- * Figma's New subgraph fields, under a proposal's subgraph list: the name and URL of a subgraph the
- * proposal adds. Its schema is written in the editor like any other.
- */
+/** The name and URL of a subgraph a proposal adds. Its schema is written in the editor. */
 export function NewSubgraphFields({
   name,
   onNameChange,

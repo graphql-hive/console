@@ -88,7 +88,7 @@ function columns(
       kind: 'custom',
       render: row =>
         onOpen ? (
-          // Figma opens a token's details "from a row" and draws no way in: a stand-in.
+          // Stand-in: the title is a button that opens the token's details.
           <button type="button" className={tokensBlockStyles.open} onClick={() => onOpen(row.id)}>
             {row.title}
           </button>
@@ -135,8 +135,8 @@ function columns(
 }
 
 /**
- * Figma's Tokens block: the tokens made on one Access Tokens page, and, as Figma's Created
- * elsewhere block, the ones made elsewhere that can reach it. A failed load takes
+ * The tokens made on one Access Tokens page, or the ones made elsewhere that can reach it. A
+ * failed load takes
  * the whole block's place with a Banner, since nothing about the list can be trusted then.
  */
 export function TokensBlock({

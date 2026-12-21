@@ -89,7 +89,7 @@ function SavedFilters({ state, open }: State & { open?: string }): ReactElement 
   );
 }
 
-/** Figma's Block / Insights / Operations: rows that show more, and `none` for a filter with no match. */
+/** Insights' Operations: rows that show more, and `none` for a filter with no match. */
 export const Playground = createPreview({
   controls: defineControls({
     state: {
@@ -105,7 +105,7 @@ export const Playground = createPreview({
   ),
 });
 
-/** Figma's Block / Insights / Client operations: a count and a link to the whole list. */
+/** Insights' Client operations: a count and a link to the whole list. */
 export const WithCountAndLink = createPreview({
   controls: defineControls({
     state: {
@@ -123,7 +123,7 @@ export const WithCountAndLink = createPreview({
   ),
 });
 
-/** Figma's Block / Insights / Saved filters: loading keeps the headings, and a row opens its editor. */
+/** Insights' Saved filters: loading keeps the headings, and a row opens its editor. */
 export const RowDetail = createPreview({
   controls: defineControls({
     state: {

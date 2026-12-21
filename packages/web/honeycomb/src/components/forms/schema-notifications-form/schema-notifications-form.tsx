@@ -36,8 +36,8 @@ export type SchemaNotificationsFormProps = {
 };
 
 /**
- * Figma's SchemaNotificationsForm, under Choose channels: ticks the channels that hear about a
- * target's schema changes. A project that can use no channel gets a way to make one instead.
+ * Under Choose channels: ticks the channels that hear about a target's schema changes. A project
+ * that can use no channel gets a way to make one instead.
  */
 export function SchemaNotificationsForm({
   channels,

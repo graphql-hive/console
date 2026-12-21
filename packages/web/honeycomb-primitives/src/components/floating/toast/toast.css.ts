@@ -59,7 +59,7 @@ export const toastStyles = {
       display: 'flex',
       alignItems: 'flex-start',
       gap: vars.space[2.5],
-      // Each side has 1px more for the edge, which Figma's stroke takes from the layout.
+      // Each side has 1px more for the edge.
       paddingBlock: `calc(${vars.space[3]} + 1px)`,
       paddingInlineStart: `calc(${vars.space[3.5]} + 1px)`,
       paddingInlineEnd: `calc(${vars.space[2]} + 1px)`,

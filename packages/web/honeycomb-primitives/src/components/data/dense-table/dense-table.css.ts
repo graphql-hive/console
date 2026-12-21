@@ -11,7 +11,7 @@ const grid = {
   paddingInline: vars.space[2],
 } as const;
 
-// Each rule sits under the padding, as Figma's stroke does.
+// Each rule sits under the padding.
 const ruled = (space: string, color: string) =>
   ({
     paddingBlock: `${space} calc(${space} + 1px)`,

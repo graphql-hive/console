@@ -60,7 +60,7 @@ const columns = (labels: PriceTableLabels): TableColumn<PriceRow>[] => [
 ];
 
 /**
- * Figma's Price table: what a plan costs, line by line, and what it adds up to. The Subscription
+ * What a plan costs, line by line, and what it adds up to. The Subscription
  * page's What you pay and the Summary in Manage subscription are this table.
  */
 export function PriceTable({ rows, total, labels }: PriceTableProps): ReactElement {

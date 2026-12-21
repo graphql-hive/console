@@ -18,7 +18,7 @@ export type ChannelTestProps = {
   };
 };
 
-/** Figma's Test row: sends one real message to a channel and shows what it answered. */
+/** Sends one real message to a channel and shows what it answered. */
 export function ChannelTest({
   state = 'idle',
   result,

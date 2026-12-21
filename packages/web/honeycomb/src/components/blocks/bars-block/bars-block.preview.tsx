@@ -46,7 +46,7 @@ function Versions({ state }: Pick<BarsBlockProps, 'state'>): ReactElement {
   );
 }
 
-/** Figma's Block / Insights / Clients: the block with a grouping and a link to the whole list. */
+/** With a grouping and a link to the whole list. */
 export const Playground = createPreview({
   controls: defineControls({
     state: {
@@ -64,7 +64,7 @@ export const Playground = createPreview({
   ),
 });
 
-/** Figma's Block / Insights / Versions: the block with a count and no grouping. */
+/** With a count and no grouping. */
 export const WithCount = createPreview({
   controls: defineControls({
     state: {

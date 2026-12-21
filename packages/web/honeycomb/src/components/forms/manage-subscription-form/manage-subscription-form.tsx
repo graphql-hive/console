@@ -108,8 +108,8 @@ function PlanDetails({ price, notes, features }: PlanOption): ReactElement {
 }
 
 /**
- * Figma's ManageSubscriptionForm: a plan, the volume it reserves, what that costs and, for a first
- * paid plan, a card. The app decides which parts a choice needs and passes only those.
+ * A plan, the volume it reserves, what that costs and, for a first paid plan, a card. The app
+ * decides which parts a choice needs and passes only those.
  */
 export function ManageSubscriptionForm({
   state = 'ready',

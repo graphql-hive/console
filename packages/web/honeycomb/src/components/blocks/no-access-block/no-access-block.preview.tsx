@@ -5,7 +5,7 @@ import { blockPreviewStyles } from '../block/block.preview.css';
 
 export const nav: NavPath = 'Blocks/NoAccessBlock';
 
-/** Figma's No access block, with the wording of the two Subscription pages. */
+/** With the wording of the two Subscription pages. */
 export const Playground = createPreview({
   controls: defineControls({
     permission: {

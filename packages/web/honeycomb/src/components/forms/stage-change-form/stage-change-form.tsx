@@ -29,9 +29,8 @@ export type StageChangeFormProps = {
 };
 
 /**
- * Figma's stage change popover, under a proposal's stage action: confirms one step and takes an
- * optional comment that is saved with it. Every step uses it with its own title and button, and
- * so does approving a failed check.
+ * Under a proposal's stage action: confirms one step and takes an optional comment that is saved
+ * with it. Every step uses it with its own title and button, and so does approving a failed check.
  */
 export function StageChangeForm({
   comment,

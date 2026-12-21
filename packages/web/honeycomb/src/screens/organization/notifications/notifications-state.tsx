@@ -18,7 +18,7 @@ const text = channelsText.form;
 
 type ChartBlockProps = { title: string; loading: boolean; chart: TimeSeriesProps };
 
-/** Figma's Calls over time and Emails over time: an open block holding the bars. */
+/** Calls over time and Emails over time: an open block holding the bars. */
 export function ChartBlock({ title, loading, chart }: ChartBlockProps): ReactElement {
   return (
     <DataBlock
@@ -68,7 +68,7 @@ function ChannelFields({
   return <ChannelForm {...form} />;
 }
 
-/** Figma's New channel and Edit: one sheet, with `preset: 'edit'` for a channel that exists. */
+/** New channel and Edit: one sheet, with `preset: 'edit'` for a channel that exists. */
 export function ChannelSheet(props: ChannelSheetProps): ReactElement {
   const edit = props.preset === 'edit';
   return (

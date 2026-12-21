@@ -19,7 +19,7 @@ export type FixtureBlockPickerProps = {
   onDone?: (block: CatalogBlock, size: DashboardSize) => void;
 };
 
-/** Figma's Block picker on the block catalog, for previews and screens. Not a component to ship. */
+/** The Block picker on the block catalog, for previews and screens. Not a component to ship. */
 export function FixtureBlockPicker({
   swap,
   onCancel = noop,
@@ -143,7 +143,7 @@ export type FixtureBlockEditorProps = {
   onSaved?: (title: string) => void;
 };
 
-/** Figma's Block editor on fixture data, for previews and screens. Not a component to ship. */
+/** The Block editor on fixture data, for previews and screens. Not a component to ship. */
 export function FixtureBlockEditor({
   name = 'Checkout · p95 latency',
   filtered = true,

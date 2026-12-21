@@ -29,7 +29,7 @@ const text = subscription;
 const column = { width: '47.5rem' } as const;
 const planStates = ['pro', 'pro trial', 'hobby', 'enterprise', 'loading', 'error'] as const;
 
-/** Figma's Plan block: `StatsBlock` with the plan's four stats and its own couldn't-load line. */
+/** `StatsBlock` with the plan's four stats and its own couldn't-load line. */
 export const Plan = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: planStates, default: 'pro' },
@@ -76,7 +76,7 @@ function HeldUsage({
   );
 }
 
-/** Figma's Usage block. The segments switch between this month and one bar per month. */
+/** The segments switch between this month and one bar per month. */
 export const Usage = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: usageStates, default: 'populated' },
@@ -93,7 +93,6 @@ export const Usage = createPreview({
 
 const priceStates = ['pro', 'pro trial', 'hobby', 'loading'] as const;
 
-/** Figma's Price block: the price table of the plan the organization is on. */
 export const Price = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: priceStates, default: 'pro' },
@@ -118,7 +117,7 @@ export const Price = createPreview({
 const paymentStates = ['card', 'payment rejected', 'view only', 'loading'] as const;
 const pay = text.payment;
 
-/** Figma's Payment method block. View only keeps the button, off, and says which permission it needs. */
+/** View only keeps the button, off, and says which permission it needs. */
 export const PaymentMethod = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: paymentStates, default: 'card' },
@@ -146,7 +145,7 @@ export const PaymentMethod = createPreview({
 
 const invoiceStates = ['list', 'payment failed', 'none yet', 'hobby', 'loading', 'error'] as const;
 
-/** Figma's Invoices block. A plan with no invoices says why in a sentence. */
+/** A plan with no invoices says why in a sentence. */
 export const Invoices = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: invoiceStates, default: 'list' },

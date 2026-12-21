@@ -44,7 +44,6 @@ export const organizationSettings = {
     transferSent: (name: string) => `Ownership transfer sent to ${name}`,
     pending: (name: string, email: string, expires: string) =>
       `Waiting for ${name} (${email}) to accept. The request expires on ${expires}. Until they accept, you are still the owner.`,
-    // Figma draws no confirmation for Cancel transfer: a stand-in.
     cancelTransfer: {
       title: 'Cancel the transfer?',
       body: 'Mira Patel can no longer accept it. You stay the owner.',
@@ -74,7 +73,6 @@ export const organizationSettings = {
     // The API says which repositories, not who connected them or when.
     gitHub: (repositories: number) =>
       `Hive can report checks on ${repositories} ${repositories === 1 ? 'repository' : 'repositories'} in the ${org} GitHub organization.`,
-    // Figma draws no confirmation for disconnecting: a stand-in.
     disconnect: {
       title: (service: string) => `Disconnect ${service}?`,
       body: {
@@ -88,7 +86,7 @@ export const organizationSettings = {
   singleSignOn: {
     title: 'Single sign-on',
     lede: `How members of ${org} sign in, and how their accounts are created.`,
-    // Figma hides the page without the permission: a stand-in that names it.
+    // Stand-in: names the missing permission.
     noAccess:
       'You need the Manage OpenID Connect integration permission to see single sign-on. An organization admin can add it to your role.',
     saved: 'Saved',
@@ -103,7 +101,7 @@ export const organizationSettings = {
         submit: 'Connect provider',
         done: 'Provider connected',
       },
-      // Figma draws Edit provider only as a button: the Connect form with its values, as a stand-in.
+      // Stand-in: Edit provider opens the Connect form with its values.
       edit: {
         title: 'Edit provider',
         description:
@@ -120,7 +118,6 @@ export const organizationSettings = {
       clientSecret: 'Client secret',
       failed: 'Couldn’t reach the provider. Check the endpoints and try again.',
     },
-    // Figma draws no confirmation for disconnecting: a stand-in.
     disconnect: {
       title: 'Disconnect the provider?',
       body: 'Members can no longer sign in through acme.okta.com. Verified domains and joining rules stop applying.',

@@ -15,7 +15,7 @@ export type TraceErrorProps = {
   stack?: readonly string[];
 };
 
-/** Figma's TraceError: one error in a trace, with where and when it happened and its stack trace. */
+/** One error in a trace: where, when, and its stack trace. */
 export function TraceError({ type, subgraph, at, message, stack }: TraceErrorProps): ReactElement {
   return (
     <div className={styles.error}>

@@ -34,7 +34,7 @@ export type SchemaEditorProps = {
 };
 
 /**
- * Figma's SchemaDiff as an editor, for writing a proposal: the same frame and bar, over Apiary's
+ * SchemaDiff as an editor, for writing a proposal: the same frame and bar, over Apiary's
  * `SdlEditor`, or over its `SdlDiff` of what the edits have changed so far.
  */
 export function SchemaEditor({

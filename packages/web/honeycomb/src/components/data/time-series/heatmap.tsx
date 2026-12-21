@@ -7,7 +7,7 @@ import { Legend } from '../legend/legend';
 import type { TimeSeriesHeatmapProps } from './time-series';
 import { timeSeriesStyles } from './time-series.css';
 
-// Figma's Latency heatmap: rows 16.5px apart with 1px between cells and a 1.5px corner.
+// Rows 16.5px apart with 1px between cells and a 1.5px corner.
 const rowPitchFrom = 16.5;
 
 /** A pollen cell with the line color over it by share. */

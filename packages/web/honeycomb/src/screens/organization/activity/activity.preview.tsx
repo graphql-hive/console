@@ -74,7 +74,7 @@ function Activity({ state, filter: startFilter }: Values): ReactElement {
                   options={activityPageFilters.map(kind => ({
                     value: kind,
                     label: activityPage.filters[kind],
-                    // How many things need attention, as Figma counts them beside Filter.
+                    // How many things need attention.
                     count:
                       kind === 'needs attention' && !quiet && state !== 'nothing yet' && needing > 0
                         ? needing
@@ -121,7 +121,7 @@ function Activity({ state, filter: startFilter }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Org activity, on Page / Article, with what nectar says happened in the
+ * Org activity, with what nectar says happened in the
  * organization. The kind switch narrows the feed to one kind of entry, and Turn Alerts on brings
  * the alerts back from the off state.
  */

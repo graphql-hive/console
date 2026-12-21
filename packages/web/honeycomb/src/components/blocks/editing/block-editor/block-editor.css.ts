@@ -20,7 +20,6 @@ const savedRow = {
 } as const;
 
 export const blockEditorStyles = {
-  // Figma draws the panel 400px wide.
   panel: style([resetStyles.box, layered({ ...column, width: '25rem', maxWidth: '100%' })]),
 
   top: style([

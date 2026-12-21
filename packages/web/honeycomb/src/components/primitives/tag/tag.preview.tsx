@@ -53,7 +53,7 @@ export const WithIconAndMono = createPreview(() => (
   </div>
 ));
 
-/** Figma's RemovableTag: the values of a field that takes several, each removed with its x. */
+/** The values of a field that takes several, each removed with its x. */
 export const Removable = createPreview(() => {
   const [tags, setTags] = useState(['public', 'partner', 'internal-only-do-not-expose']);
   return (

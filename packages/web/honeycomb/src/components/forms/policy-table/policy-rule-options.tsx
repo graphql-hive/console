@@ -93,8 +93,7 @@ function ListOption({
     <Stack gap={1.5} align="start">
       <span className={styles.optionName}>{option.name}</span>
       <div className={styles.listField}>
-        {/* Figma draws a field with a caret for picking from a list: the browser's own list of
-            suggestions is a stand-in until honeycomb has a picker. */}
+        {/* Stand-in: the browser's own suggestions until honeycomb has a picker. */}
         <Input
           ref={input}
           aria-label={option.name}
@@ -219,7 +218,7 @@ function PolicyRuleOptionItem({
 
 export type PolicyRuleOptionsProps = Shared & { options: readonly PolicyRuleOption[] };
 
-/** Figma's PolicyRuleOptions: a rule's own options, under its row. */
+/** A rule's own options, under its row. */
 export function PolicyRuleOptions({
   options,
   disabled,

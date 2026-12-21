@@ -35,10 +35,7 @@ export type UsageBlockProps = DataBlockOptions & {
   labels: UsageBlockLabels;
 };
 
-/**
- * Figma's Usage block: this month's operations against the plan, or one bar per month. It is one
- * block in one place, so its name follows the view.
- */
+/** This month's operations against the plan, or one bar per month. Its name follows the view. */
 export function UsageBlock({
   state = 'populated',
   view,

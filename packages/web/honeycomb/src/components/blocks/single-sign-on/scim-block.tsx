@@ -59,10 +59,7 @@ function columns(labels: ScimBlockLabels['columns']): TableColumn<ScimDecision>[
   ];
 }
 
-/**
- * Figma's Provisioning with SCIM block, on Single sign-on: what the identity provider now decides
- * for the organization, and the address it sends to.
- */
+/** What the identity provider now decides for the organization, and the address it sends to. */
 export function ScimBlock({
   status,
   baseUrl,

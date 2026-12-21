@@ -31,7 +31,7 @@ function Held({ state }: { state: (typeof states)[number] }): ReactElement {
 }
 
 /**
- * Figma's tag fields in New contract. Focus the field for the list; type to narrow it, press
+ * The tag fields in New contract. Focus the field for the list; type to narrow it, press
  * Enter to add what is typed or highlighted, and Backspace in the empty field to take the last
  * tag back.
  */

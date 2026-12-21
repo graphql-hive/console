@@ -56,7 +56,7 @@ function Timeline({
 }
 
 /**
- * Figma's TraceTimeline, with its SpanRow rows. Press a row to select it and a caret to close what
+ * Press a row to select it and a caret to close what
  * is under it. The long trace starts with its subgraph calls closed.
  */
 export const Timelines = createPreview({
@@ -73,7 +73,7 @@ export const Timelines = createPreview({
   ),
 });
 
-/** Figma's TraceError, and a span's attributes as SpanAttribute rows. */
+/** TraceError, and a span's attributes. */
 export const ErrorAndAttributes = createPreview({
   controls: defineControls({
     stack: { type: 'boolean', default: true },

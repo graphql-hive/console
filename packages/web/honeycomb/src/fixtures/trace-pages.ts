@@ -103,7 +103,7 @@ const abort = (id: string, at: string, after: string): TraceErrorProps & { id: s
   ],
 });
 
-/** The three traces Figma draws: one that failed, one that didn't, and a long one. */
+/** Three traces: one that failed, one that didn't, and a long one. */
 export const tracePages = {
   failed: {
     id: '3f9c2a71d04e8b6655c1a0b37e92f41d',
@@ -167,7 +167,7 @@ export const tracePages = {
       hash: 'd41a07',
       name: 'productPage',
       type: 'query',
-      // Figma draws the first four lines. The rest are invented.
+      // Invented past the first four lines.
       body: [
         'query productPage($id: ID!) {',
         '  product(id: $id) {',
@@ -211,7 +211,7 @@ export const tracePages = {
       hash: '9c02be',
       name: 'orderHistory',
       type: 'query',
-      // Invented: Figma's frame is cut off above the operation.
+      // Invented.
       body: [
         'query orderHistory($first: Int!) {',
         '  me {',
@@ -244,7 +244,7 @@ type Flat = Node & { id: string; depth: number; parent?: Flat; under: Flat[] };
 const flatten = (root: Node): Flat[] => {
   const out: Flat[] = [];
   const walk = (item: Node, id: string, depth: number, parent?: Flat) => {
-    // The spans a closed call hides aren't drawn in Figma: one request after another.
+    // The spans a closed call hides: one request after another.
     const made =
       item.hidden && !item.children
         ? Array.from({ length: item.hidden }, (_, index) =>
@@ -270,7 +270,7 @@ const flats = Object.fromEntries(
   Object.entries(tracePages).map(([key, page]) => [key, flatten(page.root)]),
 ) as Record<TracePageKey, Flat[]>;
 
-/** The spans that start closed: the calls whose spans Figma collapses. */
+/** The spans that start closed: the collapsed calls. */
 export const traceClosedAtFirst = (key: TracePageKey): string[] =>
   flats[key].filter(span => span.hidden).map(span => span.id);
 
@@ -321,7 +321,7 @@ export const traceTicks = (key: TracePageKey): string[] => {
 
 const hex = '0123456789abcdef';
 const spanId = (key: TracePageKey, span: Flat) =>
-  // The one span ID Figma draws.
+  // The one fixed span ID.
   key === 'failed' && span.subgraph === 'payments'
     ? 'b7ad6b71'
     : Array.from(
@@ -369,7 +369,7 @@ export const traceSpan = (
         : []),
       { label: 'Span ID', value: spanId(key, span), kind: 'code' },
     ],
-    // Figma draws the attributes of one span. The others get the ones that fit their kind.
+    // Each span gets the attributes that fit its kind.
     attributes: [
       ...(subgraph ? [{ name: 'hive.gateway.upstream.subgraph.name', value: subgraph }] : []),
       { name: 'graphql.operation.name', value: page.operation.name },

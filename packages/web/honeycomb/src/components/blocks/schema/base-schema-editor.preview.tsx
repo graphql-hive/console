@@ -47,7 +47,7 @@ function Held({ state }: { state: (typeof states)[number] }): ReactElement {
   );
 }
 
-/** Figma's Base schema editor, at the width of Page / Article's column. The status line is held still here. */
+/** At the article column's width. The status line is held still here. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'saved' },

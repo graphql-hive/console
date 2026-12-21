@@ -151,7 +151,7 @@ function Lab({
 }
 
 /**
- * Figma's Screens / Target / Lab, on Page / Full: Apiary's LabBar in the layout's bar and its
+ * Lab: Apiary's LabBar in the layout's bar and its
  * Workspace filling the rest, so the PageToolbar sits at the end of the bar's row as on every
  * other page. The schema, collections, script and field requests are the target's in nectar, and
  * Save and the script are sent there. Run works: with an endpoint the operation runs in the browser

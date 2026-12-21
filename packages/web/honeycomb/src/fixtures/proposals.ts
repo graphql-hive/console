@@ -105,7 +105,7 @@ export const proposalsBlockLabels = (project: SchemaProject) => ({
   loadMore: 'Load more',
 });
 
-/** The wording of Figma's Proposals page. */
+/** The Proposals page's wording. */
 export const proposals = {
   docs: { children: 'How proposals work', href: 'https://example.com/docs/schema-proposals' },
   propose: 'Propose a change',
@@ -200,7 +200,7 @@ export type ProposalScene = {
   diffSummary?: string;
 };
 
-/** Every proposal Figma draws a page for, by the `state` control's values. */
+/** Every proposal with a page, by the `state` control's values. */
 export const proposalScenes = {
   'ready for review': {
     id: '1048',
@@ -546,7 +546,7 @@ const step = (
   ...extra,
 });
 
-// Figma draws Approve and Cancel proposal. The other steps' titles and hints follow their wording.
+// The other steps' titles and hints follow Approve and Cancel proposal's wording.
 const ready = step(
   'ready',
   'review',
@@ -659,7 +659,7 @@ export const proposalTabs = (project: SchemaProject) => [
   { value: 'checks', label: 'Checks' },
 ];
 
-/** The wording of Figma's Proposal page. */
+/** The Proposal page's wording. */
 export const proposal = {
   back: 'All proposals',
   overline: (stage?: ProposalStage) =>
@@ -733,9 +733,8 @@ export const proposal = {
     you: 'Sam Rivera',
     now: 'Just now',
   },
-  // Figma draws no Supergraph tab for a proposal that doesn't compose.
+  // A proposal that doesn't compose has no Supergraph tab.
   notComposed: 'This proposal doesn’t compose, so there is no supergraph to show.',
-  // Figma draws no failed load.
   failed: 'This proposal couldn’t be loaded. Nothing was changed.',
   retry: 'Retry',
   notFound: {
@@ -744,7 +743,7 @@ export const proposal = {
   },
 };
 
-/** The schema of the subgraph Figma's New subgraph frame adds: nine lines, all additions. */
+/** The schema New subgraph adds: nine lines, all additions. */
 export const newSubgraphDraft = {
   name: 'notifications',
   url: 'https://notifications.acme.dev/graphql',
@@ -808,7 +807,7 @@ export const proposalEditor = {
     url: 'URL',
     urlHelp: `Where the gateway reaches this ${unit(project)}.`,
   }),
-  // Figma draws none of what follows: why the action is off, and how a save ends.
+  // Stand-ins: why the action is off, and how a save ends.
   needsTitle: 'Give the proposal a title first.',
   needsChange: { new: 'Change a schema first.', edit: 'Nothing to save yet.' },
   needsName: (project: SchemaProject) => `Give the new ${unit(project)} a name.`,

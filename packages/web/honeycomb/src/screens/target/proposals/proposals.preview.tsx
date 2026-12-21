@@ -80,7 +80,7 @@ function Proposals({ state, project }: Props): ReactElement {
           : [],
   );
   const names = [...new Set(everything.map(row => row.author))].sort();
-  // Nothing matches: someone with no canceled proposal, as Figma draws.
+  // Nothing matches: someone with no canceled proposal.
   const [authors, setAuthors] = useState<string[]>(() => {
     const none = names.find(
       name => !everything.some(row => row.author === name && row.stage === 'canceled'),
@@ -119,7 +119,7 @@ function Proposals({ state, project }: Props): ReactElement {
       onValueChange={setStages}
     />
   );
-  // Figma draws no Author panel: the same checklist stands in.
+  // Stand-in: the Author panel is the same checklist.
   const authorPanel = (
     <FilterPanel
       kind="items"
@@ -280,7 +280,7 @@ function Proposals({ state, project }: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Proposals, on Page / Wide, with nectar's proposals for the target the shell is
+ * Proposals, with nectar's proposals for the target the shell is
  * in: the stage counts, then the proposals. Without a Stage filter the list is the active stages;
  * the filter adds Implemented and Canceled, and Load more shows the older ones.
  */

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { type IconName, type ToastOptions } from '@graphql-hive/honeycomb-primitives';
 
-// The wording on these pages is today's, kept as Figma draws it.
+// The wording on these pages is today's.
 
 export const entryAccount = { email: 'sam@example.com', organization: 'acme' };
 

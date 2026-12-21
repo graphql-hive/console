@@ -33,7 +33,6 @@ export const baseSchema = {
     unsaved: 'Unsaved changes',
     errors: (n: number) => `Fix ${count(n, 'error')} to save`,
     warnings: (n: number) => `${count(n, 'warning')}. You can still save.`,
-    // Figma draws no save in progress.
     saving: 'Saving…',
   },
   viewOnly:
@@ -49,7 +48,6 @@ export const baseSchema = {
       body: 'From the next check and the next publish. Versions already published stay as they are.',
     },
   ],
-  // Figma draws none of these.
   done: 'Base schema saved',
   failedSave: 'The base schema couldn’t be saved. Try again.',
   failed: 'The base schema couldn’t be loaded. Nothing was changed.',

@@ -4,7 +4,7 @@ import { operationBodies } from './insights';
 
 const endpoint = 'https://api.acme.example/graphql';
 
-/** Figma's four kinds of RunSheet: what each opens with. */
+/** RunSheet's four kinds: what each opens with. */
 export const runSheets = {
   field: {
     title: 'Try User.fullName',

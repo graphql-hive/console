@@ -23,7 +23,7 @@ type CatalogGroup = {
 
 const all = ['s', 'm', 'l', 'full'] as const;
 
-/** Figma's Block catalog: the 19 blocks that can be added, by scope. */
+/** The block catalog: the 19 blocks that can be added, by scope. */
 export const blockCatalog: CatalogGroup[] = [
   {
     id: 'any',

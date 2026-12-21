@@ -51,7 +51,7 @@ export function rowOf(layout: readonly DashboardPlacement[], id: string): number
   return row;
 }
 
-/** Hive's default organization dashboard, as Figma's Screen / Org dashboard draws it. */
+/** Hive's default organization dashboard. */
 export const defaultDashboard: DashboardPlacement[] = [
   {
     id: 'attention',
@@ -161,7 +161,7 @@ type BlockMenuActions = {
   onUndo: () => void;
 };
 
-/** Figma's DashboardBlockMenu: the rows of the menu on a block head while editing the dashboard. */
+/** DashboardBlockMenu's rows on a block head while editing the dashboard. */
 export const dashboardBlockMenu = (
   block: DashboardPlacement,
   actions: BlockMenuActions,

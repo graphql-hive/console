@@ -7,7 +7,7 @@ import { createProjectPreviewStyles } from './create-project-form.preview.css';
 
 export const nav: NavPath = 'Forms/CreateProjectForm';
 
-/** Figma's CreateProjectForm, at the width it has under New project. */
+/** At the width it has under New project. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: createProjectStates, default: 'empty' },

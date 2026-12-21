@@ -75,7 +75,7 @@ const numbers = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'E
 const spelled = (n: number) => numbers[n] ?? String(n);
 
 export const schemaNotifications = {
-  // Figma draws two headlines: none chosen, and two with one failing. The rest follow their shape.
+  // Two headlines are written out: none chosen, and two with one failing. The rest follow their shape.
   headline: (chosen: number, failing: number) =>
     chosen === 0
       ? 'No channel hears about schema changes.'
@@ -98,7 +98,7 @@ export const schemaNotifications = {
     href: 'https://example.com/docs/schema-notifications',
   },
   choose: 'Choose channels',
-  // Figma draws the action off for a viewer, without saying why.
+  // The action is off for a viewer, without saying why.
   cantChoose: 'Choosing channels needs permission to modify this target’s settings.',
   table: {
     title: 'Schema notifications',
@@ -110,7 +110,6 @@ export const schemaNotifications = {
       lastDelivered: 'Last delivered',
     },
     empty: 'No channel hears about schema changes on production.',
-    // Figma draws no failed load.
     error: 'The channels couldn’t be loaded. Nothing was changed.',
     retry: 'Retry',
   },
@@ -124,7 +123,6 @@ export const schemaNotifications = {
     close: 'Close',
   },
   channelsLink: 'Notification channels',
-  // Figma draws no confirmation and no failed save.
   done: 'Schema notifications saved',
   failedSave: 'The channels couldn’t be saved. Try again.',
 };

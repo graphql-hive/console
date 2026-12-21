@@ -9,7 +9,7 @@ import { membership } from '../../../fixtures/membership';
 import { useRoleAccess, type RoleAccessStart } from '../../../fixtures/use-role-access';
 import { useRoleForm } from '../../../fixtures/use-role-form';
 
-// Figma's Membership dialogs for the screens, on the roles the screen asked nectar for. Not
+// Membership dialogs for the screens, on the roles the screen asked nectar for. Not
 // components to ship.
 
 const text = membership.roleFields;
@@ -108,7 +108,7 @@ function InviteFields({
   );
 }
 
-/** Figma's Invite member sheet, opened by the PageToolbar's action. */
+/** Invite member, opened by the PageToolbar's action. */
 export function InviteSheet({ open, onOpenChange, roles, onSend }: InviteSheetProps): ReactElement {
   const form = membership.invitations.form;
   return (
@@ -160,7 +160,7 @@ function RoleSteps({
   return <RoleForm {...form} />;
 }
 
-/** Figma's New role and Edit role: one sheet, three steps. */
+/** New role and Edit role: one sheet, three steps. */
 export function RoleSheet(props: RoleSheetProps): ReactElement {
   return (
     <Sheet
@@ -176,8 +176,8 @@ export function RoleSheet(props: RoleSheetProps): ReactElement {
   );
 }
 
-// Figma hides Roles, Groups and Invitations from someone without Manage members and draws no such
-// state: a stand-in, since a page is never hidden for a missing permission.
+// Stand-in: Roles, Groups and Invitations without Manage members, since a page is never hidden
+// for a missing permission.
 export function MembershipNoAccess({ page }: { page: string }): ReactElement {
   return (
     <NoAccessBlock

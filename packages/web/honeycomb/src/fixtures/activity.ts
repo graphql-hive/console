@@ -10,7 +10,7 @@ type Logged = ActivityEntry & { kind: 'schema' | 'org'; attention?: boolean };
 
 const failing = { tone: 'danger', label: 'Failing' } as const;
 
-/** What is still true right now, as Figma's Activity panel lists it. */
+/** What is still true right now, as the Activity panel lists it. */
 export const rightNow: ActivityEntry[] = [
   {
     id: 'alert-firing',

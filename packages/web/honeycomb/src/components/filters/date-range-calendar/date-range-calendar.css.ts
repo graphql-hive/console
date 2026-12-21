@@ -5,7 +5,7 @@ import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
 
-// Figma leaves 8px between the rows of a month.
+// 8px between the rows of a month.
 const day = style([resetStyles.box, layered({ padding: 0, paddingBlockStart: vars.space[2] })]);
 const end = style({});
 const middle = style({});
@@ -61,7 +61,7 @@ export const dateRangeCalendarStyles = {
     }),
   ]),
 
-  // Figma draws a month 248px wide: seven days of 35.4px.
+  // A month is 248px wide: seven days of 35.4px.
   grid: style([
     resetStyles.box,
     layered({ width: '15.5rem', borderCollapse: 'collapse', tableLayout: 'fixed' }),

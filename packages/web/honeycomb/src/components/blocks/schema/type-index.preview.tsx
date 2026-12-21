@@ -76,7 +76,7 @@ function Index({ state, view: startView }: Values) {
 }
 
 /**
- * Figma's TypeIndex at the rail's 272px. `filtered` is the rail under a Status filter, and
+ * At the rail's 272px. `filtered` is the rail under a Status filter, and
  * `no usage` is a target nothing has reported to: no numbers, no bars, alphabetical.
  */
 export const Playground = createPreview({

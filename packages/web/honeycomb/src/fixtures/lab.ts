@@ -5,7 +5,7 @@ export const labText = {
   requests: (total: number) =>
     total > 0 ? `${counts.format(total).toLowerCase()} requests` : 'no requests in 30d',
   preflightViewOnly: 'Your role cannot change the preflight script.',
-  // Figma draws no such state for Lab: a stand-in, since a page is never hidden for a permission.
+  // Stand-in: a page is never hidden for a permission.
   noAccess: {
     title: 'Lab',
     message:

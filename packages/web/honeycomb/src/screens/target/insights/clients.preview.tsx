@@ -89,7 +89,7 @@ function InsightsClients({ state: forced, view }: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Insights / Clients, on Page / Wide, from nectar: every client that sent a
+ * Insights clients, from nectar: every client that sent a
  * request in the bar's range and filters, by its share. The switch groups the bars by client or by version, Show more adds the
  * rest, and a client's name opens its page.
  */

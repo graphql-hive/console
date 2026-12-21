@@ -4,7 +4,7 @@ import { gettingInPreviewStyles } from '../../../screens/getting-in/getting-in.p
 
 export const nav: NavPath = 'Blocks/SignInBlock';
 
-/** Figma's Sign in block. A refused sign-in is a toast: see the Sign in screen. */
+/** A refused sign-in is a toast: see the Sign in screen. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: signInStates, default: 'default' },

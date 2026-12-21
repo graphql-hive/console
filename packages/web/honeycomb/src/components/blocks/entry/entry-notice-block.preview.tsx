@@ -10,7 +10,6 @@ import { gettingInPreviewStyles } from '../../../screens/getting-in/getting-in.p
 
 export const nav: NavPath = 'Blocks/EntryNoticeBlock';
 
-/** Figma's Provider sign-in block. */
 export const ProviderSignIn = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: providerSignInStates, default: 'starting' },
@@ -22,7 +21,6 @@ export const ProviderSignIn = createPreview({
   ),
 });
 
-/** Figma's Verify email block. */
 export const VerifyEmail = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: verifyEmailStates, default: 'waiting' },
@@ -34,7 +32,6 @@ export const VerifyEmail = createPreview({
   ),
 });
 
-/** Figma's Single sign-on block. */
 export const SingleSignOn = createPreview({
   render: () => (
     <div className={gettingInPreviewStyles.column.entry}>

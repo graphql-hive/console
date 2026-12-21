@@ -23,7 +23,7 @@ export const policyTableStyles = {
     paddingInlineStart: vars.space[10],
   }),
 
-  // Four to a column, then the next column, as Figma lists a rule's kinds.
+  // Four to a column, then the next column.
   checks: box({
     display: 'grid',
     gridAutoFlow: 'column',

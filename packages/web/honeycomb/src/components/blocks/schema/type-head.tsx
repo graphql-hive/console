@@ -27,7 +27,7 @@ function Subgraph({ name }: SubgraphProps): ReactElement {
   return <CodeLabel icon="package">{name}</CodeLabel>;
 }
 
-/** Figma's TypeHead: the kind and subgraphs, the signature, the type's description and the headline. */
+/** The kind and subgraphs, the signature, the type's description and the headline. */
 export function TypeHead({
   overline,
   subgraphs = [],

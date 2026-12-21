@@ -11,7 +11,7 @@ const line = style([
     alignItems: 'center',
     gap: vars.space[3],
     paddingBlockStart: vars.space[3],
-    // The rule sits under the padding, as Figma's stroke does.
+    // The rule sits under the padding.
     paddingBlockEnd: `calc(${vars.space[3]} + 1px)`,
     boxShadow: `inset 0 -1px 0 ${vars.border.subtle}`,
   }),

@@ -44,8 +44,8 @@ function Stage({ result }: StageProps): ReactElement {
 }
 
 /**
- * Figma's RunResultPopover: Apiary's RunResult under the Run button that opened it. It runs as it
- * opens; `slow` holds it on running. Operation opens to the document that ran.
+ * Apiary's RunResult under the Run button that opened it. It runs as it opens; `slow` holds it on
+ * running. Operation opens to the document that ran.
  */
 export const Playground = createPreview({
   controls: defineControls({

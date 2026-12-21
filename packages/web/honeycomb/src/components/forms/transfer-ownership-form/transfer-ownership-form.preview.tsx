@@ -40,7 +40,7 @@ function Held({ picked, error }: { picked: boolean; error: boolean }): ReactElem
   );
 }
 
-/** Figma's Transfer ownership dialog form. The button works once a member is picked and the slug typed. */
+/** The button works once a member is picked and the slug typed. */
 export const Playground = createPreview({
   controls: defineControls({
     picked: { type: 'boolean', default: true },

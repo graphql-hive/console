@@ -55,7 +55,7 @@ function Held({ state }: { state: (typeof states)[number] }): ReactElement {
   );
 }
 
-/** Figma's ReviewThread and its four states, plus a thread for someone who can't comment. */
+/** Its four states, plus a thread for someone who can't comment. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'open' },

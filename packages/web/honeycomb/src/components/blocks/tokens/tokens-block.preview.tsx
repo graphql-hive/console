@@ -17,7 +17,7 @@ const names = { organization: 'acme', project: 'storefront-api', target: 'produc
 
 /**
  * `scope` is the page: an organization's or a project's own tokens, or a target's CDN tokens.
- * `elsewhere` draws Figma's Created elsewhere block for that page: what was made elsewhere and
+ * `elsewhere` is what was made elsewhere and
  * can reach it, always in the organization's columns.
  */
 export const Playground = createPreview({

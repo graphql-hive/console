@@ -105,8 +105,8 @@ function PersonalTokensBlockItem({
 }
 
 /**
- * Figma's Personal access tokens block, on Profile settings: the tokens that act as the person,
- * grouped by the organization each belongs to. A failed load puts a Banner in the list's place.
+ * The tokens that act as the person, grouped by the organization each belongs to. A failed
+ * load puts a Banner in the list's place.
  */
 export function PersonalTokensBlock({
   state = 'list',

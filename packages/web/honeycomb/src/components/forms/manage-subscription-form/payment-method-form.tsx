@@ -19,7 +19,7 @@ export type PaymentMethodFormProps = {
   onSubmit: () => void;
 };
 
-/** Figma's Change payment method: one card field, for the dialog that replaces the card on file. */
+/** One card field, for the dialog that replaces the card on file. */
 export function PaymentMethodForm({
   card,
   error,

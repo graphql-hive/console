@@ -73,8 +73,8 @@ export type ChannelFormProps = {
 };
 
 /**
- * Figma's ChannelForm: a name and a type, then where that type sends, a test and the projects that
- * can use it. New channel and Edit are this form with their own wording. It fills its sheet.
+ * A name and a type, then where that type sends, a test and the projects that can use it. New
+ * channel and Edit are this form with their own wording. It fills its sheet.
  */
 export function ChannelForm({
   name,

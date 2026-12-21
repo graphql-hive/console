@@ -24,7 +24,7 @@ export type InstanceOperationsBlockProps = DataBlockOptions & {
   labels: InstanceOperationsBlockLabels;
 };
 
-/** Figma's Block / Collected operations on Manage instance: one series over the period. */
+/** Collected operations: one series over the period. */
 export function InstanceOperationsBlock({
   state = 'populated',
   chart,

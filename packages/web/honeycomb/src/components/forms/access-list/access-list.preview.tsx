@@ -25,7 +25,7 @@ function Held({ empty }: { empty: boolean }): ReactElement {
   );
 }
 
-/** Figma's AccessList, `state = list` and `empty`. Add access opens the AccessFinder. */
+/** `state = list` and `empty`. Add access opens the AccessFinder. */
 export const Playground = createPreview({
   controls: defineControls({ empty: { type: 'boolean', default: false } }),
   render: values => (

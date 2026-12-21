@@ -8,7 +8,7 @@ import { style } from '@vanilla-extract/css';
 const column = { display: 'flex', flexDirection: 'column' } as const;
 
 export const blockPickerStyles = {
-  // Figma draws the panel 1011px wide: a 340px list, a 1px rule and a 670px side.
+  // A 340px list, a 1px rule and a 670px side.
   panel: style([
     resetStyles.box,
     layered({ ...column, width: '63.1875rem', maxWidth: '100%', containerType: 'inline-size' }),
@@ -107,7 +107,6 @@ export const blockPickerStyles = {
     layered({ display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: vars.space[4] }),
   ]),
 
-  // Figma draws the target 260px wide.
   target: style([resetStyles.box, layered({ flex: 'none', width: '16.25rem', maxWidth: '100%' })]),
 
   note: style([resetStyles.box, layered({ ...typography.bodyDense, color: vars.text.tertiary })]),

@@ -22,7 +22,7 @@ function AlertStateBarSegment({ state, share }: AlertStateSegment): ReactElement
   return <span className={alertStateBarStyles.segment[state]} style={{ flexGrow: share }} />;
 }
 
-/** Figma's AlertStateBar: when an alert was normal, pending, firing and recovering over a period. */
+/** When an alert was normal, pending, firing and recovering over a period. */
 export function AlertStateBar({ segments, label, size = 'sm' }: AlertStateBarProps): ReactElement {
   return (
     <div

@@ -17,7 +17,7 @@ const user = typePages.User!;
 const nothing = () => undefined;
 
 /**
- * Figma's CoordinateUsage in its five states, for User.fullName: `no-endpoint` can't run anything,
+ * The five states, for User.fullName: `no-endpoint` can't run anything,
  * `unused` is User.legacyId, `no-metrics` is a gateway that reports no resolutions, and `type` is
  * the whole type's usage, which has no tray.
  */

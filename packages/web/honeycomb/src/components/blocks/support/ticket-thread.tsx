@@ -44,10 +44,7 @@ function TicketThreadItem({ body, id: _id, ...message }: TicketMessage): ReactEl
   );
 }
 
-/**
- * Figma's Ticket thread: the conversation with the Hive team, oldest first, and the reply box,
- * which is always at the end.
- */
+/** The conversation with the Hive team, oldest first, and the reply box, always at the end. */
 export function TicketThread({
   state = 'open',
   messages,

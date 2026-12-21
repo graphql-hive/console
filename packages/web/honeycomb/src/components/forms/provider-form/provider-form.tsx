@@ -46,8 +46,8 @@ function ProviderFormItem({ field, type = 'url' }: ItemProps): ReactElement {
 }
 
 /**
- * Figma's Connect a provider form, and Edit provider with the values filled in: the details of
- * an OpenID Connect application. It fills the sheet it sits in.
+ * Connect a provider, and Edit provider with the values filled in: the details of an OpenID
+ * Connect application. It fills the sheet it sits in.
  */
 export function ProviderForm({
   metadata,

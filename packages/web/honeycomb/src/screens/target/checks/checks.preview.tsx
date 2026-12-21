@@ -69,7 +69,7 @@ function Checks({ state, project }: Props): ReactElement {
   const all = toCheckRows(target, nectar.now);
   const subgraphs = target?.schemaCheckServiceNames ?? [];
   const [filters, setFilters] = useState<ChecksFilters>(() => {
-    // Nothing matches: failed checks of a subgraph that has none, as Figma draws for reviews.
+    // Nothing matches: failed checks of a subgraph that has none.
     const quiet = subgraphs.find(name => !all.some(row => row.failed && row.subgraph === name));
     return state === 'filtered'
       ? { ...noFilters, subgraph: all[0]?.subgraph ?? 'all' }
@@ -275,7 +275,7 @@ function Checks({ state, project }: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Checks, on Page / Wide, with nectar's checks of the target the shell is in: the
+ * Checks, with nectar's checks of the target the shell is in: the
  * rules every check is judged by in a tray, then the latest checks. The Subgraph filter, Only
  * with changes and All or Failed narrow the list, Load more asks for older checks, and a Monolith
  * target has no Subgraph filter or column.

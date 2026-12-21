@@ -35,7 +35,7 @@ export type SignUpBlockProps = {
   };
 };
 
-/** Figma's Sign up block: a name, email and password, the other ways in, and the way to the sign-in page. */
+/** A name, email and password, the other ways in, and the way to the sign-in page. */
 export function SignUpBlock({
   values,
   onValuesChange,

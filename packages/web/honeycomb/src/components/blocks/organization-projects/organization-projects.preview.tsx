@@ -26,7 +26,7 @@ function Projects({ state }: { state: ProjectsStateName }): ReactElement {
   );
 }
 
-/** Figma's Projects list. The toggle beside Sort switches between its `view = list` and `view = grid`. */
+/** The toggle beside Sort switches between `view = list` and `view = grid`. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: projectsStates, default: 'default' },

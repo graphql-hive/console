@@ -26,7 +26,7 @@ export type ProfileBlockProps = Pick<BlockProps, 'variant' | 'onVariantChange' |
   };
 };
 
-/** Figma's Profile block, on Profile settings: the two names a person goes by, and Save. */
+/** The two names a person goes by, and Save. */
 export function ProfileBlock({
   state = 'default',
   fullName,
@@ -54,7 +54,7 @@ export function ProfileBlock({
       >
         {[fullName, displayName].map((field, index) => (
           <div key={index} className={profileStyles.field}>
-            {/* Figma draws no rejected name: the Field's error line is a stand-in. */}
+            {/* Stand-in: a rejected name shows in the Field's error line. */}
             <Field label={field.label} error={loading ? undefined : field.error}>
               <Input
                 value={loading ? '' : field.value}
@@ -65,7 +65,7 @@ export function ProfileBlock({
             </Field>
           </div>
         ))}
-        {/* Figma draws no saving state: a disabled Save is a stand-in. */}
+        {/* Stand-in saving state: Save is disabled. */}
         <Button type="submit" variant="primary" disabled={loading || saveDisabled}>
           {labels.save}
         </Button>

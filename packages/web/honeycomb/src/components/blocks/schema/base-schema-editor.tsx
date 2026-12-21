@@ -31,7 +31,7 @@ export type BaseSchemaEditorProps = {
 };
 
 /**
- * Figma's Base schema editor: Apiary's `SdlEditor` in a frame, with its problems under their
+ * Apiary's `SdlEditor` in a frame, with its problems under their
  * lines, and Save, Reset and a line that says where the text stands under it.
  */
 export function BaseSchemaEditor({

@@ -137,7 +137,7 @@ const columns: TableColumn<TraceRow>[] = [
   },
 ];
 
-// Figma's nothing-matches frame: two clients, and no trace of theirs took 20 seconds.
+// Nothing matches: two clients, and no trace of theirs took 20 seconds.
 const nothingMatches: TracesFilters = { ...noTracesFilters, client: ['ios', 'web'], min: 20_000 };
 
 function Traces({ state }: Props): ReactElement {
@@ -229,7 +229,7 @@ function Traces({ state }: Props): ReactElement {
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
   const filtered = tracesFiltered(filters);
-  // Nothing matches is Figma's frame of it until a filter changes, whatever the target's traces hold.
+  // Nothing matches stays the fixture until a filter changes, whatever the target's traces hold.
   const frozen = state === 'nothing matches' && filters === nothingMatches;
   const rows = frozen ? [] : toTraceRows(asked);
   const more = !frozen && asked?.traces.pageInfo.hasNextPage === true;
@@ -462,7 +462,7 @@ function Traces({ state }: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Traces, on Page / Wide, with the target's traces from nectar: the chart counts
+ * Traces, with the target's traces from nectar: the chart counts
  * them over the range, the ones with errors on top, and the table lists the latest. The Filter menu
  * narrows both, and a row opens its trace. An organization without tracing gets `tracing off`.
  */

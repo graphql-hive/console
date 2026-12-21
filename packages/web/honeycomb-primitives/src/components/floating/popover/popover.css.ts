@@ -12,7 +12,7 @@ export const popoverStyles = {
     }),
   ),
 
-  // Figma's Floating at kind = dialog, anchored: 420 wide with 20 of padding, scrolling in a short window.
+  // An anchored dialog: 420 wide with 20 of padding, scrolling in a short window.
   dialog: style(
     layered({
       width: 'min(26.25rem, var(--available-width))',

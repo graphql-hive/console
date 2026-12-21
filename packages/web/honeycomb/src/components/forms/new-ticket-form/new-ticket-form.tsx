@@ -48,7 +48,7 @@ export type NewTicketFormProps = {
   onSubmit: () => void;
 };
 
-/** Figma's NewTicketForm: a priority, a subject and a description. It fills the sheet it sits in. */
+/** A priority, a subject and a description. It fills the sheet it sits in. */
 export function NewTicketForm({
   priority,
   subject,

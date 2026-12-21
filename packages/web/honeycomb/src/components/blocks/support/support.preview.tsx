@@ -19,7 +19,7 @@ export const nav: NavPath = 'Blocks/Support';
 
 const ticketStates = ['list', 'empty', 'loading', 'error', 'no-access', 'unavailable'] as const;
 
-/** Figma's Tickets block. Its Status and Priority selects are the screen's to pass, so it is left out here. */
+/** The Status and Priority selects are the screen's to pass, so they are left out here. */
 export const Tickets = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: ticketStates, default: 'list' },
@@ -59,7 +59,7 @@ function HeldThread({ state }: { state: (typeof threadStates)[number] }): ReactE
   );
 }
 
-/** Figma's Ticket thread, at the width it has beside About ticket. A solved ticket keeps its reply box. */
+/** At the width it has beside About ticket. A solved ticket keeps its reply box. */
 export const Thread = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: threadStates, default: 'open' },
@@ -75,7 +75,7 @@ export const Thread = createPreview({
 
 const messageWidth = { width: '47.5rem' } as const;
 
-/** Figma's SupportMessage: the Hive team's side sits on a tray. */
+/** The Hive team's side sits on a tray. */
 export const Message = createPreview({
   controls: defineControls({
     from: { type: 'radio', options: ['organization', 'hive'] as const, default: 'organization' },
@@ -100,7 +100,7 @@ export const Message = createPreview({
 const aboutStates = ['open', 'solved', 'loading'] as const;
 const aside = { width: '18.8125rem' } as const;
 
-/** Figma's About ticket, at the width of the Wide page's aside. */
+/** At the width of the wide page's aside. */
 export const About = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: aboutStates, default: 'open' },

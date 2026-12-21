@@ -7,7 +7,7 @@ export const runSheetStyles = {
   root: style([
     resetStyles.box,
     layered({
-      // Figma draws 16 under the description; the Sheet's own gap is 12.
+      // 16 under the description; the Sheet's own gap is 12.
       marginBlockStart: vars.space[1],
     }),
   ]),

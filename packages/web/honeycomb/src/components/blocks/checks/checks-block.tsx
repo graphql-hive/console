@@ -121,9 +121,8 @@ function columns(labels: ChecksBlockLabels['columns']): TableColumn<CheckRow>[] 
 }
 
 /**
- * Figma's Checks block: the latest schema checks of a target, newest first, each a link to its
- * page, under the Filter row and the All or Failed switch. A failed load takes the block's place
- * with a Banner.
+ * A target's latest schema checks, newest first, each a link to its page, under the Filter row
+ * and the All or Failed switch. A failed load takes the block's place with a Banner.
  */
 export function ChecksBlock({
   state = 'list',

@@ -152,16 +152,15 @@ export const checksBlockLabels = (monolith = false): ChecksBlockLabels => ({
 const lede =
   'A check compares a proposed schema with production before anything is published. It looks for composition errors, breaking changes and policy problems.';
 
-/** The wording of Figma's Checks page. */
+/** The Checks page's wording. */
 export const checks = {
   docs: { children: 'How checks work', href: 'https://example.com/docs/schema-checks' },
   heads: {
     list: { title: '5 of the last 20 checks failed. Two await approval.', lede },
     monolith: { title: '2 of the last 8 checks failed. One awaits approval.', lede },
     loading: { title: 'Loading checks…', lede },
-    // Figma draws no failed load: the headline is made from the checks that didn't arrive.
+    // The headline is made from the checks that didn't arrive.
     couldntLoad: { title: 'Checks', lede: undefined },
-    // Figma draws one filtered headline, "No failed checks in the reviews subgraph."
     nothing: (failedOnly: boolean, subgraph?: string) =>
       `No ${failedOnly ? 'failed ' : ''}checks${subgraph ? ` in the ${subgraph} subgraph` : ' match these filters'}.`,
   },
@@ -269,7 +268,7 @@ const fullNameDetails: SchemaChangeDetails = {
   ],
 };
 
-// Figma draws one open row. What the other two open to is made up from their counts.
+// One open row is written out. What the other two open to is made up from their counts.
 const reviewsDetails: SchemaChangeDetails = {
   why: 'Two operations from one client call this field without the argument. They will fail once it is required.',
   operations: [
@@ -390,7 +389,7 @@ const allPassed = [contract('public-api'), contract('partner'), contract('intern
 const passedGraphs = (reason: string) =>
   ['public-api', 'partner', 'internal'].map(name => graph(name, reason, passed));
 
-/** Every state Figma draws of a check's page, by the `state` control's values. */
+/** Every state of a check's page, by the `state` control's values. */
 export const checkScenes = {
   failed: {
     id: 'e7b40d2',
@@ -762,7 +761,7 @@ type Invitation {
   expiresAt: DateTime!
 }`;
 
-// Figma draws neither of these two: they are the subgraph's text with the supergraph's marks.
+// Invented: the subgraph's text with the supergraph's marks.
 const supergraphSdl = (after: boolean) => `schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION) {
@@ -822,7 +821,7 @@ export const schemaChangesLabels: SchemaChangesLabels = {
   columns: { operation: 'Operation', seenIn: 'Seen in', requests: 'Reqs', share: 'Share' },
 };
 
-/** The wording of Figma's Check page. */
+/** The Check page's wording. */
 export const check = {
   back: 'All checks',
   overline: (id?: string) => (id ? `Check · ${id}` : 'Check'),
@@ -832,7 +831,6 @@ export const check = {
     placeholder: 'Why is this safe to ship?',
     cancel: 'Cancel',
     submit: 'Approve changes',
-    // Figma draws no failed approval.
     error: 'The check couldn’t be approved. Try again.',
     by: (context: string) => `Sam Rivera, for this check and later checks on ${context}`,
     approvedBy: 'approved by Sam Rivera',
@@ -868,9 +866,8 @@ export const check = {
     policy: (warnings: number) =>
       warnings === 0 ? 'no messages' : `${warnings} warning${warnings === 1 ? '' : 's'}, no errors`,
   },
-  // Figma draws no schema tabs for a check that didn't compose.
+  // A check that didn't compose has no schema tabs.
   notComposed: 'This check didn’t compose, so there is no schema to compare.',
-  // Figma draws no failed load.
   failed: 'This check couldn’t be loaded. Nothing was changed.',
   retry: 'Retry',
   notFound: {

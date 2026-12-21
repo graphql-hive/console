@@ -27,7 +27,7 @@ export type CdnConnectProps = Pick<BlockProps, 'variant' | 'onVariantChange' | '
   };
 };
 
-/** Figma's Connect a gateway block: the command that points a gateway at a graph on the CDN. */
+/** The command that points a gateway at a graph on the CDN. */
 export function CdnConnect({
   gateways,
   gateway,

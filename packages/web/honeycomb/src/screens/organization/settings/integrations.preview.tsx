@@ -142,7 +142,7 @@ function Integrations({ state, dialog }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Org settings, Integrations, on Page / Article: the GitHub and Slack connections,
+ * Org settings, Integrations: the GitHub and Slack connections,
  * one each for the whole organization, as nectar has them. Disconnecting is sent to nectar;
  * connecting is only kept here, since the app does it at the service. Someone without the
  * permission sees the state and why the button is off.

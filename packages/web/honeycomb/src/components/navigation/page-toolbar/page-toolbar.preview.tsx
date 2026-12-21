@@ -184,8 +184,8 @@ function FormStage({ requestFails = false }: { requestFails?: boolean }) {
 }
 
 /**
- * Figma's Create target: a short form drops down under the toolbar, and the action stays pressed
- * while it shows. The slug's error wording is a stand-in; Figma doesn't draw it.
+ * Create target: a short form drops down under the toolbar, and the action stays pressed while it
+ * shows. The slug's error wording is a stand-in.
  */
 export const WithForm = createPreview({
   controls: defineControls({ requestFails: { type: 'boolean', default: false } }),

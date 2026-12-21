@@ -6,7 +6,7 @@ import { sheetLabels } from '../../fixtures/labels';
 import { profileSettings, type PersonalTokenFixture } from '../../fixtures/profile-settings';
 import { usageOnlyGroups } from '../../fixtures/use-token-form';
 
-// The personal side of Figma's Access token management flow, on fixture data. Not components to ship.
+// The personal side of the access token flow, on fixture data. Not components to ship.
 
 const text = accessTokens;
 const personal = profileSettings.tokens;
@@ -18,7 +18,7 @@ type DetailsProps = {
   onRevoke?: () => void;
 };
 
-// Figma draws no details for a personal token: the organization's sheet, reworded, is a stand-in.
+// Stand-in: the organization's sheet, reworded.
 export function PersonalTokenDetailsSheet({
   token,
   organization,

@@ -49,8 +49,8 @@ export type ContractFormProps = {
 };
 
 /**
- * Figma's New contract and Edit contract: a name, the tags that put a field in or leave it out,
- * and what happens to types nothing reaches. It fills its sheet.
+ * New contract and Edit contract: a name, the tags that put a field in or leave it out, and what
+ * happens to types nothing reaches. It fills its sheet.
  */
 export function ContractForm({
   name,

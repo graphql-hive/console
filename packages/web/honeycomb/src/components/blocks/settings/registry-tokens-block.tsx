@@ -31,10 +31,7 @@ export type RegistryTokensBlockProps = Pick<
   };
 };
 
-/**
- * Figma's Legacy registry tokens block on a target's Access Tokens page: the old, target-only
- * tokens that still work, each with Revoke. None can be made any more.
- */
+/** The old, target-only tokens that still work, each with Revoke. None can be made any more. */
 export function RegistryTokensBlock({
   tokens,
   onRevoke,

@@ -128,7 +128,7 @@ function Editing({
     })?.schemaProposal,
     nectar.now,
   );
-  // Without a served schema, or a proposal of nectar's to edit, the page is Figma's frame.
+  // Without a served schema, or a proposal of nectar's to edit, the page is the fixture.
   const live = served !== undefined && (mode === 'new' || editing !== undefined);
   const monolith = live ? served.monolith : givenProject === 'monolith';
   const project: SchemaProject = !live
@@ -309,7 +309,7 @@ function Editing({
       return;
     }
     setBusy(true);
-    // Figma's frame has nothing to send to: the save ends after a moment.
+    // The fixture has nothing to send to: the save ends after a moment.
     window.setTimeout(() => {
       setBusy(false);
       if (state === 'couldn’t save') {
@@ -346,7 +346,7 @@ function Editing({
               <>
                 {head}
                 {failed ? (
-                  // Figma draws no failed load here: the proposal page's own is used.
+                  // The proposal page's failed load.
                   <Banner
                     tone="danger"
                     action={{ label: proposal.retry, onClick: () => setRetried(true) }}
@@ -521,7 +521,7 @@ function TargetEditProposal(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / New proposal and Screen / Edit proposal, on Page / Wide: one editor for both,
+ * New proposal and Edit proposal: one editor for both,
  * on the schema nectar's target serves, with the proposal's details and its subgraph list beside
  * it. Edit and Changes switch between Apiary's editor and the diff of what has been written so
  * far. Create draft makes the proposal and sends each changed subgraph as a check of it, saving an

@@ -14,7 +14,6 @@ export const profileSettings = {
   close: 'Close',
   // In foundry there is nowhere to go back to.
   closed: 'Close goes back to where you were.',
-  // Figma draws no page that failed to load: a stand-in.
   failed: 'Couldn’t load your profile settings. Nothing was changed.',
   retry: 'Try again',
   profile: {
@@ -22,7 +21,6 @@ export const profileSettings = {
     fullName: 'Full name',
     displayName: 'Display name',
     save: 'Save Changes',
-    // Figma draws no result of saving, and no rejected name: stand-ins.
     saved: 'Profile saved',
     saveFailed: 'Couldn’t save your profile. Try again.',
     fullNameMissing: 'Enter your full name.',
@@ -37,7 +35,6 @@ export const profileSettings = {
     description:
       'Which kinds of entries show in your bell and on the Activity page, in every organization. Things that need attention always appear.',
   },
-  // Figma draws no failed switch: a stand-in.
   preferenceFailed: (title: string) => `Couldn’t save “${title}”. It is back to how it was.`,
   hidden: {
     title: 'Hidden items',
@@ -45,7 +42,6 @@ export const profileSettings = {
       'Banners you’ve closed and Getting started rows you’ve hidden. A banner is hidden for one target, Getting started for one organization. Show one again to bring it back.',
     empty: 'You haven’t hidden anything.',
     showAgain: 'Show again',
-    // Figma draws no result of Show again: a stand-in.
     shown: (title: string) => `${title} is showing again`,
   },
   tokens: {
@@ -59,7 +55,6 @@ export const profileSettings = {
     stopped: (organization: string) =>
       `Your role in ${organization} no longer allows personal access tokens, so these have stopped working.`,
     notWorking: 'not working',
-    // Figma draws the button on a token's row and not its menu: a stand-in.
     menu: (name: string) => `Actions for ${name}`,
     details: 'Token details',
     revoke: 'Revoke token',
@@ -185,7 +180,7 @@ const others: PersonalTokenOrganizationFixture[] = [
   { id: 'beta', name: 'beta', canCreate: false, tokens: [] },
 ];
 
-/** Figma's three organizations, under the names the other fixtures use. */
+/** Three organizations, under the names the other fixtures use. */
 export const personalTokenOrganizations: Record<
   'list' | 'expired token' | 'role lost the permission' | 'long names',
   PersonalTokenOrganizationFixture[]

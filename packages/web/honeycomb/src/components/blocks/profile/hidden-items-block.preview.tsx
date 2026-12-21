@@ -9,7 +9,6 @@ const text = profileSettings.hidden;
 
 export const Playground = createPreview({
   controls: defineControls({
-    /** `loading` is not drawn in Figma. */
     state: { type: 'radio', options: ['list', 'empty', 'loading'], default: 'list' },
   }),
   render: values => (

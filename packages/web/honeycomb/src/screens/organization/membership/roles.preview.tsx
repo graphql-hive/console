@@ -185,7 +185,7 @@ function Roles({ state, dialog, step, saveFails }: Values): ReactElement {
             <MembershipNoAccess page={text.title} />
           ) : (
             <RolesBlock
-              // Figma draws neither loading nor couldn't load for Roles: stand-ins.
+              // Stand-ins: loading and couldn't load.
               state={
                 state === 'loading'
                   ? 'loading'
@@ -264,7 +264,7 @@ function Roles({ state, dialog, step, saveFails }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Org roles, on Page / Wide, with nectar's roles. A row's "more" button holds
+ * Org roles, with nectar's roles. A row's "more" button holds
  * View, Edit and Delete, and New role and Edit open the Role creation flow's three-step sheet;
  * `step` places it. A saved or deleted role is sent to nectar, which checks its name as the API does.
  */

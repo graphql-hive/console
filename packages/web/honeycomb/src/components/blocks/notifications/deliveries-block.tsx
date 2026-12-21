@@ -90,10 +90,7 @@ function DeliveryDetails({
   );
 }
 
-/**
- * Figma's Deliveries and Emails blocks: a log of what Hive sent, newest first. A row opens
- * DeliveryDetails under it.
- */
+/** A log of what Hive sent, newest first. A row opens DeliveryDetails under it. */
 export function DeliveriesBlock({
   kind,
   state = 'populated',

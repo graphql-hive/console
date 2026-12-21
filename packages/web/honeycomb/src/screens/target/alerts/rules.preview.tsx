@@ -112,7 +112,7 @@ function AlertRules({ state, sheet = false, sheetState }: Props): ReactElement {
   const [open, setOpen] = useState(sheet);
   const loading = state === 'loading';
   const failed = state === 'couldn’t load' && !retried;
-  // All normal and Limit reached are Figma's frames. Every other state is the target's own rules.
+  // All normal and Limit reached are fixtures. Every other state is the target's own rules.
   const rows =
     state === 'all normal'
       ? alertRulesAllNormal
@@ -228,10 +228,10 @@ function TargetAlertRules(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Alert rules, on Page / Wide, with the target's rules from nectar: every alert
+ * Alert rules, with the target's rules from nectar: every alert
  * with its state now, what it watches and when it fired over the last 7 days. A row opens the alert.
  * New alert opens the three-step sheet and sends the rule to nectar. It is off, with the reason, at
- * the limit of 10 and for someone who can't change alerts. `all normal` and `limit reached` are Figma's frames.
+ * the limit of 10 and for someone who can't change alerts. `all normal` and `limit reached` are fixtures.
  */
 export const Rules = createPreview({
   layout: 'fullscreen',

@@ -15,7 +15,7 @@ function Screen({
 }
 
 /**
- * Figma's Screen / Org dashboard: the organization's home. `viewAs` answers as another member of
+ * The organization's home. `viewAs` answers as another member of
  * acme or of northwind, and flipping `reset` forgets everything changed so far.
  */
 export const Dashboard = createPreview({
@@ -24,7 +24,6 @@ export const Dashboard = createPreview({
   render: values => <Screen {...values} />,
 });
 
-/** Figma's Org dashboard · Edit layout. */
 export const EditLayout = createPreview({
   layout: 'fullscreen',
   controls: defineControls(sessionControls),

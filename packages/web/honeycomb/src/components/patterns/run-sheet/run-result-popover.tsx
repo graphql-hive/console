@@ -17,8 +17,8 @@ export type RunResultPopoverProps = {
 };
 
 /**
- * Figma's RunResultPopover: Apiary's RunResult under the Run button that was pressed. The store
- * runs the operation as it opens, so running, data, errors and no response all come from the run.
+ * Apiary's RunResult under the Run button that was pressed. The store runs the operation as it
+ * opens, so running, data, errors and no response all come from the run.
  */
 export function RunResultPopover({
   anchor,

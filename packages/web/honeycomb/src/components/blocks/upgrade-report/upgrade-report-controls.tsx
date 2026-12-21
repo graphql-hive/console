@@ -31,10 +31,7 @@ export type UpgradeReportControlsProps = {
   };
 };
 
-/**
- * Figma's UpgradeReportControls: which target the report is for, when it ran, and running it
- * again. It goes in the page layout's `bar`.
- */
+/** Which target the report is for, when it ran, and running it again. Goes in the layout `bar`. */
 export function UpgradeReportControls({
   targets,
   target,

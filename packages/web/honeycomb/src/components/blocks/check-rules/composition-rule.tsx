@@ -39,8 +39,8 @@ function CompositionRuleItem({ label, version, text }: CompositionRuleRow): Reac
 }
 
 /**
- * Figma's Composition block on Check rules: the version a target's checks compose on and the one
- * coming next. It is read only here; the link goes to where composition is set.
+ * The version a target's checks compose on and the one coming next. Read only; the link goes to
+ * where composition is set.
  */
 export function CompositionRule({
   rows,

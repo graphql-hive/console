@@ -435,7 +435,7 @@ const share = (failed: number, all: number) =>
 
 type Buckets = readonly { date: string; value: number }[];
 
-/** Figma's Calls over time and Emails over time: delivered and failed, stacked, over 72 hours. */
+/** Calls and Emails over time: delivered and failed, stacked, over 72 hours. */
 function overTime(
   label: string,
   names: readonly [string, string],

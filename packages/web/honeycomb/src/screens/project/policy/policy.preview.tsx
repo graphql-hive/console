@@ -42,7 +42,7 @@ type State = (typeof states)[number];
 
 const text = projectPolicyPage;
 
-// Nectar's policy, with Figma's overriding frame: the first rule still inherited, as a warning.
+// Nectar's policy, with the overriding state: the first rule still inherited, as a warning.
 const startValues = (state: State, asked: PolicyValues): PolicyValues => {
   const first = Object.keys(asked).find(
     key => key.endsWith('.state') && asked[key] === 'inherited',
@@ -66,7 +66,7 @@ function Policy({ state }: { state: State }): ReactElement {
   );
   const asked = `${organization} ${project} ${settings(policy.values)}`;
   const [values, setValues] = useState(() => startValues(state, policy.values));
-  // Figma's overriding frame is one change away from what is saved.
+  // The overriding state is one change away from what is saved.
   const [saved, setSaved] = useState(() => settings(policy.values));
   const latest = useRef(values);
   const [savedRule, setSavedRule] = useState({ id: '', at: 0 });
@@ -154,7 +154,7 @@ function Policy({ state }: { state: State }): ReactElement {
       {({ toolbar }) =>
         // A project nectar doesn't have shows as one that couldn't be loaded.
         state === 'loading' || !policy.found || (state === 'couldn’t load' && !retried) ? (
-          // Figma draws neither state for Policy: stand-ins, as on the organization's page.
+          // Stand-ins: loading and couldn't load.
           <PageWide toolbar={toolbar} head={head}>
             {state === 'loading' ? (
               <Stack gap={6}>
@@ -237,7 +237,7 @@ function ProjectPolicy(props: Parameters<typeof Policy>[0]): ReactElement {
 }
 
 /**
- * Figma's four Screen / Project policy components as one screen, on Page / Wide, with the
+ * Project policy, with the
  * project's policy and its organization's from nectar. Override gives a rule from the organization
  * this project's own severity, and every change is sent to nectar as it is made.
  */

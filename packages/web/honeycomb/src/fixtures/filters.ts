@@ -23,7 +23,7 @@ export const longFilter: Omit<FilterChipProps, 'onRemove' | 'panel'> = {
 
 const option = (value: string) => ({ value, label: value });
 
-/** The six clients Figma's FilterPanel draws. */
+/** The six clients in the FilterPanel. */
 export const clientOptions = [
   'admin-app',
   'web',
@@ -68,7 +68,7 @@ export const traceIds = [
 
 type Saved = Pick<SavedFilterEntry, 'id' | 'name'>;
 
-/** The saved filters Figma's SavedFilterList draws. */
+/** The saved filters in the SavedFilterList. */
 export const mySavedFilters: Saved[] = [
   { id: 'mobile', name: 'Mobile, last 7 days' },
   { id: 'checkout', name: 'Checkout operations' },

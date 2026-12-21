@@ -15,7 +15,7 @@ const cardContent = layered({
 });
 
 export const entityListStyles = {
-  // Figma draws no hover or focus for a card: the fill and the ring are stand-ins.
+  // Stand-in: the hover fill and the focus ring.
   card: style([
     resetStyles.box,
     layered({

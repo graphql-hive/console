@@ -100,7 +100,7 @@ function SavedChart({
   height,
 }: {
   state: 'populated' | 'by-project';
-  /** The plot's height as the dashboard's blocks draw it in Figma. */
+  /** The plot's height. */
   height: number;
 }): ReactElement {
   const { chart, ...head } = savedFilterChart(state);

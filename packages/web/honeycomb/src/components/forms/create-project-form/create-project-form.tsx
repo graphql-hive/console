@@ -34,7 +34,7 @@ export type CreateProjectFormProps = {
   };
 };
 
-/** Figma's CreateProjectForm: a slug, a type and the first target. It goes under New project. */
+/** A slug, a type and the first target. It goes under New project. */
 export function CreateProjectForm({
   values,
   onValuesChange,

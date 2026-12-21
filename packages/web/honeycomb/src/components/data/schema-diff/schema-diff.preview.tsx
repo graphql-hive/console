@@ -29,7 +29,7 @@ function Diff({ download, same }: { download: boolean; same: boolean }): ReactEl
   );
 }
 
-/** Figma's SchemaDiff: the file bar over Apiary's `SdlDiff`. */
+/** The file bar over Apiary's `SdlDiff`. */
 export const Playground = createPreview({
   controls: defineControls({
     download: { type: 'boolean', default: true },
@@ -40,7 +40,7 @@ export const Playground = createPreview({
 
 const policyMessages = checkPolicyMessages(checkScenes.failed, checkSdl.subgraph.after);
 
-/** Figma's `policy` view: one schema with the policy messages under the lines they are about. */
+/** One schema with the policy messages under the lines they are about. */
 export const Policy = createPreview({
   render: () => (
     <div style={{ width: 967 }}>
@@ -59,7 +59,7 @@ export const Policy = createPreview({
   ),
 });
 
-/** Figma's `order-only` view: the same definitions in another order, so nothing is marked. */
+/** The same definitions in another order, so nothing is marked. */
 export const OrderOnly = createPreview({
   render: () => (
     <div style={{ width: 967 }}>

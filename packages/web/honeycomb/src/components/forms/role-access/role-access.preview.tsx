@@ -61,8 +61,8 @@ function Held({ form, access, error }: Values): ReactElement {
 }
 
 /**
- * Figma's MemberRoleForm and InviteForm, `access = all` and `selected`. `member` is Change role,
- * `group` is Give a group a role, `invite` is the sheet's form.
+ * `access = all` and `selected`. `member` is Change role, `group` is Give a group a role, `invite`
+ * is the sheet's form.
  */
 export const Playground = createPreview({
   controls: defineControls({

@@ -14,7 +14,7 @@ import {
   type TokenKind,
 } from '../../../fixtures/use-token-form';
 
-// Figma's Access token management flow for the screens. Not components to ship.
+// The access token flow for the screens. Not components to ship.
 
 const text = accessTokens;
 
@@ -64,10 +64,7 @@ function TokenSteps({
   return <TokenForm {...form} />;
 }
 
-/**
- * Figma's New token: one sheet for every kind, started on the page's own. Four steps, or two for
- * a CDN token.
- */
+/** New token: one sheet for every kind, started on the page's own. Four steps, or two for CDN. */
 export function TokenSheet(props: TokenSheetProps): ReactElement {
   const [chosen, setChosen] = useState<TokenKind | undefined>();
   // A closed sheet opens again on the page's own kind.
@@ -96,7 +93,7 @@ type TokenCreatedProps = {
   name: string;
   /** The token itself. An organization token by default. */
   token?: string;
-  /** Starts with the box ticked, as Figma's "Token created, copied". */
+  /** Starts with the box ticked. */
   copied?: boolean;
   onCopy: () => void;
   onDone: () => void;
@@ -122,7 +119,7 @@ function TokenCreatedFields({
   );
 }
 
-/** Figma's Token created, organization and personal: shown once, and closed only by Done. */
+/** Token created, organization and personal: shown once, and closed only by Done. */
 export function TokenCreatedDialog(props: TokenCreatedProps): ReactElement {
   return (
     <Dialog
@@ -159,7 +156,7 @@ const grantedGroups = (permissions: readonly string[]) =>
     .filter(group => group.on > 0)
     .map(group => ({ ...group, permissions: group.permissions.filter(entry => entry.allowed) }));
 
-/** Figma's Token details: a token as it was made, read only, in the sheet New token uses. */
+/** A token as it was made, read only, in the sheet New token uses. */
 export function TokenDetailsSheet({
   open,
   onOpenChange,

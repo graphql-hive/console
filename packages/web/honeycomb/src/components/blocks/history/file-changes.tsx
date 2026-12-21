@@ -41,7 +41,7 @@ function FileChangeItem({ change }: { change: FileChange }): ReactElement {
   );
 }
 
-/** Figma's Changes in this file: what a schema diff changed, coordinate by coordinate, in a tray. */
+/** What a schema diff changed, coordinate by coordinate, in a tray. */
 export function FileChanges({
   changes,
   count = changes.length,

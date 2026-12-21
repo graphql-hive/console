@@ -276,7 +276,7 @@ function Versions({ state, project }: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / History, on Page / Wide, with nectar's versions of the target the shell is in:
+ * History, with nectar's versions of the target the shell is in:
  * what is live now in a tray, then every version. The Subgraph filter and Only with changes
  * narrow the list, Load more asks for older versions, and a Monolith target has no filter.
  * storefront-api / development has a latest publish that didn't compose.

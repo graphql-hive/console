@@ -28,7 +28,7 @@ export type CreateTargetFormProps = {
   };
 };
 
-/** Figma's CreateTargetForm: a slug, which is all a target needs. It goes under New target. */
+/** A slug, which is all a target needs. It goes under New target. */
 export function CreateTargetForm({
   value,
   onValueChange,

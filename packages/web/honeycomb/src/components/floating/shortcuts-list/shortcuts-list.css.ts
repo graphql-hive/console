@@ -30,7 +30,7 @@ export const shortcutsListStyles = {
       alignItems: 'center',
       gap: vars.space[3],
       paddingBlockStart: vars.space[4],
-      // The rule sits under the padding, as Figma's stroke does.
+      // The rule sits under the padding.
       paddingBlockEnd: `calc(${vars.space[4]} + 1px)`,
       // The body's padding plus a row's, so the title lines up with the row labels.
       paddingInline: `calc(${vars.space[2]} + ${vars.space[2.5]})`,

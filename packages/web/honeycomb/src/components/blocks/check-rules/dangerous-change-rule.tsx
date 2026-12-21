@@ -59,9 +59,8 @@ function TypeBox({ type, checked, disabled, onCheckedChange }: TypeBoxProps): Re
 }
 
 /**
- * Figma's Dangerous changes block on Check rules: whether dangerous changes fail a check, and
- * which kinds. The switch takes effect at once; the list shows only while it is on and is saved
- * with Save.
+ * Whether dangerous changes fail a check, and which kinds. The switch takes effect at once; the
+ * list shows only while it is on and saves with Save.
  */
 export function DangerousChangeRule({
   enabled,
