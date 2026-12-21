@@ -102,7 +102,11 @@ function AccountLinkPending(props: {
           <AuthCardStack>
             {signInAgainButton('Try again')}
             {signInError}
-            <Button variant="outline" width="full" render={<Link to="/auth/sign-in" search={{ redirectToPath: props.redirectToPath }} />}>
+            <Button
+              variant="outline"
+              width="full"
+              render={<Link to="/auth/sign-in" search={{ redirectToPath: props.redirectToPath }} />}
+            >
               Back to sign in
             </Button>
           </AuthCardStack>
