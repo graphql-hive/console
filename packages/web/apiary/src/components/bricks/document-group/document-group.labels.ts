@@ -18,7 +18,7 @@ export type DocumentGroupLabels = {
   closeEnvVariables: string;
   preflight: string;
   closePreflight: string;
-  /** The way to another operation in Compose. */
+  /** The way to another operation in Inline fields. */
   picker: string;
   newOperation: string;
   allOperations: string;

@@ -364,7 +364,7 @@ const composeTheme = EditorView.baseTheme({
 });
 
 /**
- * The Compose view of an operation: a ticked box before each picked field, and under each
+ * The Inline fields view of an operation: a ticked box before each picked field, and under each
  * selection the fields it leaves out, each with an empty box. A tick calls `onToggle`; the text
  * stays an editor, so the operation can still be typed.
  */

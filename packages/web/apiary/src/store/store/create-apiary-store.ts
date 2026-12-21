@@ -55,6 +55,7 @@ export type ApiaryInitialState = Partial<
     | 'environment'
     | 'recentRuns'
     | 'view'
+    | 'panelTab'
   >
 > & {
   /** The tabs open at the start. Takes the place of `query` and `variables`. */

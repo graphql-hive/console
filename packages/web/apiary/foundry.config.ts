@@ -33,7 +33,7 @@ export default defineConfig({
     {
       label: 'Panes',
       children: [
-        { label: 'Document Pane', children: [{ label: 'Compose View' }] },
+        { label: 'Document Pane', children: [{ label: 'Inline Fields View' }] },
         { label: 'Response Pane' },
       ],
     },

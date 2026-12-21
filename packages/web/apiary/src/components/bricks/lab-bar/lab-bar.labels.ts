@@ -1,8 +1,11 @@
 export type LabBarLabels = {
   view: string;
-  browse: string;
-  compose: string;
-  classic: string;
+  /** The view with the side panel. Its icon's tooltip, over `sidePanelNote`. */
+  sidePanel: string;
+  sidePanelNote: string;
+  /** The view with no panel, where fields are ticked in the document. */
+  inlineFields: string;
+  inlineFieldsNote: string;
   /** Over the Live and Mock switch when the host has no endpoint to send to. */
   liveDisabled: string;
   /** The Live and Mock switch, for screen readers. */
@@ -37,9 +40,10 @@ export type LabBarLabels = {
 
 export const defaultLabBarLabels: LabBarLabels = {
   view: 'View',
-  browse: 'Browse',
-  compose: 'Compose',
-  classic: 'Classic',
+  sidePanel: 'Side panel',
+  sidePanelNote: 'Schema, Builder, and Operations beside the document.',
+  inlineFields: 'Inline fields',
+  inlineFieldsNote: 'Tick fields right in the document.',
   liveDisabled: 'There is no endpoint to send to, so Lab answers with made-up data.',
   mode: 'Where operations are sent',
   live: 'Live',

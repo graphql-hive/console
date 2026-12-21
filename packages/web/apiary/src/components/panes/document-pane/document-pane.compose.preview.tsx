@@ -5,7 +5,7 @@ import { createApiaryStore, LOCAL_ENDPOINT } from '../../../store';
 import { demoAnnotations, demoOperation, demoSchema, demoTags } from '../../../testing/demo';
 import { DocumentPane } from './document-pane';
 
-export const nav: NavPath = 'Panes/Document Pane/Compose View';
+export const nav: NavPath = 'Panes/Document Pane/Inline Fields View';
 
 const { query, variables } = demoOperation;
 

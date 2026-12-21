@@ -38,6 +38,7 @@ export type {
   SavedDocument,
   SavedDocuments,
   SavedHeaders,
+  LabPanelTab,
   LabView,
   SeededDocument,
   SeededRun,

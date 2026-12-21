@@ -9,11 +9,16 @@ import type { SubscriptionProtocol } from '../../transport/types';
 export type ObjectFieldInsertionMode = 'typename' | 'bare';
 
 /**
- * How Lab shows the schema beside the documents: `browse` goes one type at a time with
- * descriptions, `classic` is the field tree, and `compose` has no panel because the fields are
- * ticked inside the document.
+ * How Lab lays out its panes: `panel` has the side panel beside the documents, and `inline` has no
+ * panel because the fields are ticked inside the document.
  */
-export type LabView = 'browse' | 'compose' | 'classic';
+export type LabView = 'panel' | 'inline';
+
+/**
+ * What the side panel shows: `schema` goes one type at a time with descriptions, `builder` is the
+ * field tree to tick, and `operations` lists the saved operations.
+ */
+export type LabPanelTab = 'schema' | 'builder' | 'operations';
 
 /** The request options a person keeps for themselves, saved together from Lab settings. */
 export type RequestSettings = {
@@ -55,4 +60,7 @@ export type SettingsSlice = {
   /** The view Lab is in. Not kept between visits: a host opens Lab where it chooses. */
   view: LabView;
   setView: (view: LabView) => void;
+  /** The side panel's tab. Not kept between visits, like `view`. */
+  panelTab: LabPanelTab;
+  setPanelTab: (tab: LabPanelTab) => void;
 } & RequestSettings;

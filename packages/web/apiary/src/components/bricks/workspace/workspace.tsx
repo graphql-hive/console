@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useAppPick } from '../../../state';
 import { type LabView } from '../../../store';
 import { scope } from '../../../theme/scope';
@@ -11,16 +10,15 @@ import { workspaceStyles } from './workspace.css';
 
 export type WorkspaceProps = {
   /**
-   * `browse` and `classic` put the schema in a panel beside the document. `compose` has no panel:
-   * the fields are ticked inside the document. Without it the workspace follows the store's view,
-   * which LabBar switches.
+   * `panel` puts the side panel beside the document. `inline` has no panel: the fields are ticked
+   * inside the document. Without it the workspace follows the store's view, which LabBar switches.
    */
   view?: LabView;
 } & Pick<DocumentGroupProps, 'noSchema'>;
 
 /**
- * The whole editor: the schema and operations panel, the open documents and the response, side by
- * side with a handle between each.
+ * The whole editor: the side panel, the open documents and the response, side by side with a
+ * handle between each.
  */
 export const Workspace = ({ view: shownView, noSchema }: WorkspaceProps) => {
   const { view: storeView, queryPlanFullScreen: planFullScreen } = useAppPick(
@@ -28,10 +26,8 @@ export const Workspace = ({ view: shownView, noSchema }: WorkspaceProps) => {
     'queryPlanFullScreen',
   );
   const view = shownView ?? storeView;
-  // Compose has no panel. The panel stays mounted and hidden under it, showing what it last showed.
-  const [panelView, setPanelView] = useState(view === 'compose' ? 'browse' : view);
-  if (view !== 'compose' && view !== panelView) setPanelView(view);
-  const compose = view === 'compose';
+  // Inline fields has no panel. The panel stays mounted and hidden under it, on the same tab.
+  const inline = view === 'inline';
 
   // One tree for every view, so the editor, its history and the response survive a switch. The
   // query plan in full screen takes the place of everything else.
@@ -41,18 +37,16 @@ export const Workspace = ({ view: shownView, noSchema }: WorkspaceProps) => {
       <Resizer
         orientation="horizontal"
         defaultSizePercent={31}
-        minSizePercent={15}
+        minSizePercent={22}
         maxSizePercent={50}
-        only={compose || planFullScreen ? 'second' : undefined}
-        firstPane={<LabPanel view={panelView} />}
+        only={inline || planFullScreen ? 'second' : undefined}
+        firstPane={<LabPanel />}
         secondPane={
           <Resizer
             orientation="horizontal"
             defaultSizePercent={56}
             only={planFullScreen ? 'second' : undefined}
-            firstPane={
-              <DocumentGroup compose={compose} noSchema={compose ? noSchema : undefined} />
-            }
+            firstPane={<DocumentGroup compose={inline} noSchema={inline ? noSchema : undefined} />}
             secondPane={<ResponsePane />}
           />
         }

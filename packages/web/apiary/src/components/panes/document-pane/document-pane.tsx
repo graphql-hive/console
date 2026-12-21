@@ -66,11 +66,11 @@ const SKELETON_BARS: readonly SkeletonBar[] = [
 
 export type DocumentPaneProps = {
   /**
-   * The Compose view: every picked field gets a ticked box, and the fields a selection leaves out
+   * The Inline fields view: every picked field gets a ticked box, and the fields a selection leaves out
    * are listed under it with empty boxes, so an operation can be built by ticking. Needs a schema.
    */
   compose?: boolean;
-  /** Compose: what to say when there is no schema, in the host's words. */
+  /** Inline fields: what to say when there is no schema, in the host's words. */
   noSchema?: { title: string; body: string; link?: LinkAction };
   /** Strings for this placement, over the provider's. */
   labels?: Partial<DocumentPaneLabels>;
@@ -80,7 +80,7 @@ export type DocumentPaneProps = {
  * The operation document: a row of controls (Variables, Headers, Extensions, More and Run) over the
  * editor. A new document is saved from More, under Save to collection; a saved one gets Save before
  * Run. Variables, headers and extensions open from their chips, which show how many are set. Save,
- * the note under the controls and what Compose says about each field come from the host's `data`.
+ * the note under the controls and what Inline fields says about each field come from the host's `data`.
  */
 export const DocumentPane = ({ compose = false, noSchema, labels: own }: DocumentPaneProps) => {
   const labels = useLabels('documentPane', own);
@@ -243,9 +243,7 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
   }, []);
 
   const variableCount = parsed.ok ? Object.keys(parsed.value ?? {}).length : 0;
-  const extensionCount = parsedExtensions.ok
-    ? Object.keys(parsedExtensions.value ?? {}).length
-    : 0;
+  const extensionCount = parsedExtensions.ok ? Object.keys(parsedExtensions.value ?? {}).length : 0;
   const running = status === 'fetching' || status === 'streaming';
 
   const local = endpoint === LOCAL_ENDPOINT;

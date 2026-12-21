@@ -32,7 +32,7 @@ export type { EditorDiagnostic } from './bricks/sdl-shared/diagnostics';
 export { DocumentGroup } from './bricks/document-group/document-group';
 export type { DocumentGroupProps } from './bricks/document-group/document-group';
 export { LabPanel } from './bricks/lab-panel/lab-panel';
-export type { LabPanelProps } from './bricks/lab-panel/lab-panel';
+export type { LabPanelProps, LabPanelTab } from './bricks/lab-panel/lab-panel';
 export { OperationsList } from './bricks/operations-list/operations-list';
 export type {
   OperationCollection,

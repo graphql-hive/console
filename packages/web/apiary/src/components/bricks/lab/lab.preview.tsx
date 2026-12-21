@@ -12,6 +12,8 @@ import {
   createApiaryStore,
   createTransport,
   LOCAL_ENDPOINT,
+  type LabPanelTab,
+  type LabView,
   type TransportFactory,
 } from '../../../store';
 import {
@@ -21,8 +23,8 @@ import {
   demoSchema,
   demoTags,
 } from '../../../testing/demo';
-import { cartPlan } from '../../panes/response-pane/query-plan/__fixtures__/plans';
 import { useKeptCollections } from '../../../testing/kept-collections';
+import { cartPlan } from '../../panes/response-pane/query-plan/__fixtures__/plans';
 import { Lab } from './lab';
 
 export const nav: NavPath = 'Bricks/Lab';
@@ -81,7 +83,8 @@ const withPlan: TransportFactory = options => {
 };
 
 type PlaygroundProps = {
-  view: 'browse' | 'compose' | 'classic';
+  view: LabView;
+  panelTab: LabPanelTab;
   schema: 'loaded' | 'none';
   endpoint: 'live' | 'none, mock only';
   access: 'editor' | 'view only';
@@ -97,7 +100,10 @@ type PlaygroundProps = {
 // on every change.
 const PlaygroundLab = (props: PlaygroundProps) => {
   const viewOnly = props.access === 'view only';
-  const kept = useKeptCollections(collections, 'Everyone who can open this target sees the collection.');
+  const kept = useKeptCollections(
+    collections,
+    'Everyone who can open this target sees the collection.',
+  );
   const mockOnly = props.endpoint === 'none, mock only';
   return (
     <Framed
@@ -110,6 +116,7 @@ const PlaygroundLab = (props: PlaygroundProps) => {
       }}
       defaults={{
         view: props.view,
+        panelTab: props.panelTab,
         preflightScript: props.preflight === 'off' ? undefined : scripts[props.preflight],
         preflightEnabled: props.preflight !== 'off',
       }}
@@ -145,7 +152,12 @@ const PlaygroundLab = (props: PlaygroundProps) => {
  */
 export const Playground = createPreview({
   controls: defineControls({
-    view: { type: 'radio', options: ['browse', 'compose', 'classic'], default: 'browse' },
+    view: { type: 'radio', options: ['panel', 'inline'], default: 'panel' },
+    panelTab: {
+      type: 'radio',
+      options: ['schema', 'builder', 'operations'],
+      default: 'schema',
+    },
     schema: { type: 'radio', options: ['loaded', 'none'], default: 'loaded' },
     endpoint: { type: 'radio', options: ['live', 'none, mock only'], default: 'live' },
     access: { type: 'radio', options: ['editor', 'view only'], default: 'editor' },
@@ -204,7 +216,7 @@ token.trim();
 });
 
 // The Operations panel lists the collections; the response has a query plan, and the last button
-// on its diagram is full screen. Browse shows what the host says about each field.
+// on its diagram is full screen. The Schema tab shows what the host says about each field.
 export const WithCollectionsAndQueryPlan = createPreview({
   label: 'With collections and a query plan',
   render: () => (
@@ -291,7 +303,7 @@ export const NoEndpoint = createPreview({
   render: () => (
     <Framed
       connection={{ endpoint: '' }}
-      defaults={{ view: 'compose' }}
+      defaults={{ view: 'inline' }}
       data={{ permissions: { liveDisabled: true } }}
     >
       <Lab mode />
@@ -299,17 +311,18 @@ export const NoEndpoint = createPreview({
   ),
 });
 
-// The schema as a tree beside the document.
-export const Classic = createPreview({
-  label: 'Classic view',
+// The Builder tab: the schema as a tree of fields to tick, beside the document.
+export const BuilderTab = createPreview({
+  label: 'Builder tab',
   render: () => (
-    <Framed defaults={{ view: 'classic' }}>
+    <Framed defaults={{ view: 'panel', panelTab: 'builder' }}>
       <Lab mode />
     </Framed>
   ),
 });
 
-// A target that has published nothing: Browse and Compose have no fields to list and say so.
+// A target that has published nothing: the Schema tab and Inline fields have no fields to list and
+// say so.
 export const NoSchema = createPreview({
   label: 'No schema',
   render: () => (

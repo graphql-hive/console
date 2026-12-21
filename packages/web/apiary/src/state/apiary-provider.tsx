@@ -9,6 +9,7 @@ import {
   type ApiaryOnChange,
   type ApiarySettings,
   type AppState,
+  type LabPanelTab,
   type LabView,
   type RecentRun,
   type SavedHeaders,
@@ -49,6 +50,8 @@ export type ApiaryDefaults = {
   run?: SeededRun;
   recentRuns?: RecentRun[];
   view?: LabView;
+  /** The side panel's tab at the start: Schema unless the host opens on Builder or Operations. */
+  panelTab?: LabPanelTab;
   /** The preflight script the host has stored. */
   preflightScript?: string;
   /** Whether the script runs before every operation. */

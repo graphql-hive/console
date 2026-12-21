@@ -65,9 +65,20 @@ export const LabBar = ({ mode, end, labels: own }: LabBarProps) => {
         size="sm"
         aria-label={labels.view}
         options={[
-          { value: 'browse', label: labels.browse },
-          { value: 'compose', label: labels.compose },
-          { value: 'classic', label: labels.classic },
+          {
+            value: 'panel',
+            label: labels.sidePanel,
+            description: labels.sidePanelNote,
+            icon: 'panes-three',
+            iconOnly: true,
+          },
+          {
+            value: 'inline',
+            label: labels.inlineFields,
+            description: labels.inlineFieldsNote,
+            icon: 'panes-two',
+            iconOnly: true,
+          },
         ]}
         value={view}
         onValueChange={value => setView(value as LabView)}

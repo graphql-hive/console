@@ -6,7 +6,7 @@ export type DocumentPaneLabels = {
   variables: string;
   headers: string;
   extensions: string;
-  /** Beside the switch that lists the fields a selection leaves out, in Compose. */
+  /** Beside the switch that lists the fields a selection leaves out, in Inline fields. */
   unusedFields: string;
   more: string;
   save: string;
@@ -18,7 +18,7 @@ export type DocumentPaneLabels = {
   stop: string;
   run: string;
   runOperation: (name: string) => string;
-  /** The switch of root operation for an empty document in Compose. */
+  /** The switch of root operation for an empty document in Inline fields. */
   operationType: string;
   query: string;
   mutation: string;
@@ -44,7 +44,7 @@ export type DocumentPaneLabels = {
   editorLabel: string;
   /** Read after the editor's name. Tab indents in it, so this says how to leave. */
   editorLeave: string;
-  /** Read after that in the Compose view, given the keys that open field search. */
+  /** Read after that in the Inline fields view, given the keys that open field search. */
   editorFindField: (keys: string) => string;
 };
 
@@ -71,7 +71,7 @@ export const defaultDocumentPaneLabels: DocumentPaneLabels = {
   loadingSchema: 'Loading the schema',
   noSchemaTitle: 'No schema yet.',
   noSchemaBody:
-    'Compose lists the fields of the schema to tick. Once a schema is loaded, its fields show up here.',
+    'Inline fields lists the fields of the schema to tick. Once a schema is loaded, its fields show up here.',
   saveName: 'Name',
   saveCollection: 'Collection',
   saveNoCollections: 'There are no collections yet.',

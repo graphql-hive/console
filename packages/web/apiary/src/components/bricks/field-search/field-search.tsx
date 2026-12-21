@@ -31,7 +31,7 @@ export type FieldSearchProps = {
 };
 
 /**
- * Finds a field for the operation the caret is in, from a button in the Compose view's control
+ * Finds a field for the operation the caret is in, from a button in the Inline fields view's control
  * row: the fields it already picks, to jump to, the fields that can be added where it stands, and
  * the fields anywhere else in the schema, which are added with the path that reaches them.
  */

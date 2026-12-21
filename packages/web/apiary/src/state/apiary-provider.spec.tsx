@@ -158,12 +158,13 @@ describe('ApiaryProvider', () => {
     expect(store().getState().schemaStatus).toBe('connected');
   });
 
-  it('starts on the documents, run and view a host gives', () => {
+  it('starts on the documents, run, view and panel tab a host gives', () => {
     const { store } = renderProvider({
       defaults: {
         documents: [{ query: '{ a }' }, { title: 'Second', query: '{ b }' }],
         run: { response: '{"data":{"a":1}}', durationMs: 12 },
-        view: 'compose',
+        view: 'inline',
+        panelTab: 'operations',
         preflightEnabled: true,
       },
       children: null,
@@ -176,7 +177,8 @@ describe('ApiaryProvider', () => {
     ]);
     expect(state.query).toBe('{ a }');
     expect(state.response).toBe('{"data":{"a":1}}');
-    expect(state.view).toBe('compose');
+    expect(state.view).toBe('inline');
+    expect(state.panelTab).toBe('operations');
     expect(state.preflightEnabled).toBe(true);
   });
 

@@ -151,11 +151,9 @@ export const DocumentGroup = ({ labels: own, ...pane }: DocumentGroupProps) => {
                       save: {
                         label: labels.closeConfirmSave,
                         onClick: () => {
-                          void save?.(id, { name: title, collectionId: savedIn }).then(
-                            saved => {
-                              if (saved) closeDocument(id);
-                            },
-                          );
+                          void save?.(id, { name: title, collectionId: savedIn }).then(saved => {
+                            if (saved) closeDocument(id);
+                          });
                         },
                       },
                     }
@@ -199,7 +197,7 @@ export const DocumentGroup = ({ labels: own, ...pane }: DocumentGroupProps) => {
               ]
             : []),
         ]}
-        // Compose has no panel beside the document, so the way to another operation sits here.
+        // Inline fields has no panel beside the document, so the way to another operation sits here.
         picker={
           pane.compose
             ? {

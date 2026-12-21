@@ -41,6 +41,7 @@ export type {
 export type { SchemaSlice, SchemaStatus } from './slices/schema/types';
 export type {
   SettingsSlice,
+  LabPanelTab,
   LabView,
   ObjectFieldInsertionMode,
   RequestSettings,

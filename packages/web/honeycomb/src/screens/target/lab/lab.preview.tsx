@@ -1,7 +1,7 @@
 import { useMemo, useRef, type ReactElement } from 'react';
 import { buildSchema } from 'graphql';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { LabBar, Workspace, type LabView } from '@graphql-hive/apiary/components';
+import { LabBar, Workspace, type LabPanelTab, type LabView } from '@graphql-hive/apiary/components';
 import { ApiaryProvider, LOCAL_ENDPOINT } from '@graphql-hive/apiary/state';
 import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { NoAccessBlock } from '../../../components/blocks/no-access-block/no-access-block';
@@ -22,7 +22,8 @@ import { FixtureShell, useScreenPlace } from '../../fixture-shell';
 
 export const nav: NavPath = 'Screens/Target/Lab';
 
-const views = ['browse', 'compose', 'classic'] as const;
+const views = ['panel', 'inline'] as const;
+const panelTabs = ['schema', 'builder', 'operations'] as const;
 const accesses = ['editor', 'view only'] as const;
 const endpoints = ['endpoint', 'none, mock only'] as const;
 const schemas = ['loaded', 'none'] as const;
@@ -30,6 +31,8 @@ const schemas = ['loaded', 'none'] as const;
 type Props = {
   /** The view the bar opens on. */
   view: LabView;
+  /** The side panel's tab it opens on. */
+  panelTab: LabPanelTab;
   /** View only can run saved operations and cannot save or change collections. */
   access: (typeof accesses)[number];
   /** Without an endpoint Live is off and every run is answered with made-up data. */
@@ -49,6 +52,7 @@ type Props = {
  */
 function Lab({
   view,
+  panelTab,
   access,
   endpoint,
   schema: published,
@@ -101,6 +105,7 @@ function Lab({
               query: opensOn?.query,
               variables: opensOn?.variables,
               view,
+              panelTab,
               preflightScript: preflight ? data?.target?.preflightScript?.sourceCode : undefined,
             }}
             onChange={{ preflightScript: preflight && !scriptViewOnly ? saveScript : undefined }}
@@ -150,14 +155,15 @@ function Lab({
  * Workspace filling the rest, so the PageToolbar sits at the end of the bar's row as on every
  * other page. The schema, collections, script and field requests are the target's in nectar, and
  * Save and the script are sent there. Run works: with an endpoint the operation runs in the browser
- * against the schema, and without one Lab answers with made-up data. `view` is the view the bar opens on. `access` set
+ * against the schema, and without one Lab answers with made-up data. `view` is the view the bar opens on, and `panelTab` the side panel's tab. `access` set
  * to view only takes Save away and says why. `schema` set to none is a target that has published
  * nothing yet.
  */
 export const LabScreen = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
-    view: { type: 'radio', options: views, default: 'browse' },
+    view: { type: 'radio', options: views, default: 'panel' },
+    panelTab: { type: 'radio', options: panelTabs, default: 'schema' },
     access: { type: 'radio', options: accesses, default: 'editor' },
     endpoint: { type: 'radio', options: endpoints, default: 'endpoint' },
     schema: { type: 'radio', options: schemas, default: 'loaded' },
@@ -181,23 +187,30 @@ const drawn = (props: Props) => (
 );
 
 const base: Props = {
-  view: 'browse',
+  view: 'panel',
+  panelTab: 'schema',
   access: 'editor',
   endpoint: 'endpoint',
   schema: 'loaded',
   preflight: true,
 };
 
-/** Compose: no schema panel, fields are ticked inside the document, and Operations opens the list. */
-export const Compose = createPreview({
+/** Inline fields: no side panel, fields are ticked inside the document, and Operations opens the list. */
+export const InlineFields = createPreview({
   layout: 'fullscreen',
-  render: () => drawn({ ...base, view: 'compose' }),
+  render: () => drawn({ ...base, view: 'inline' }),
 });
 
-/** Classic: the schema as a tree beside the document. */
-export const Classic = createPreview({
+/** The Builder tab: the schema as a tree of fields to tick, beside the document. */
+export const BuilderTab = createPreview({
   layout: 'fullscreen',
-  render: () => drawn({ ...base, view: 'classic' }),
+  render: () => drawn({ ...base, panelTab: 'builder' }),
+});
+
+/** The Operations tab: the saved operations by collection, beside the document. */
+export const OperationsTab = createPreview({
+  layout: 'fullscreen',
+  render: () => drawn({ ...base, panelTab: 'operations' }),
 });
 
 /** A role that can run operations and cannot save them: no Save, and a line that says why. */
@@ -206,10 +219,10 @@ export const ViewOnly = createPreview({
   render: () => drawn({ ...base, access: 'view only' }),
 });
 
-/** A target that has published nothing: Compose has no fields to list and says so. */
+/** A target that has published nothing: Inline fields has no fields to list and says so. */
 export const NoSchema = createPreview({
   layout: 'fullscreen',
-  render: () => drawn({ ...base, view: 'compose', schema: 'none' }),
+  render: () => drawn({ ...base, view: 'inline', schema: 'none' }),
 });
 
 /** No endpoint: Live is off and every run is answered with made-up data. */

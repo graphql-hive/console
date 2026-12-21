@@ -36,7 +36,8 @@ const defaults: ApiaryDefaults = {
   preflightScript: '',
   preflightEnabled: false,
   settings,
-  view: 'compose',
+  view: 'inline',
+  panelTab: 'builder',
 };
 
 const onChange: Required<ApiaryOnChange> = {

@@ -87,7 +87,7 @@ const unusedField = (
 });
 
 /**
- * Where the Compose view draws on an operation document: a box before each picked field, the type
+ * Where the Inline fields view draws on an operation document: a box before each picked field, the type
  * of each field that opens a selection, and the fields each selection leaves out. Nothing is drawn
  * inside fragments. An empty document offers the fields of `emptyRoot`. Returns undefined while
  * the document does not parse.

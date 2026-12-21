@@ -59,7 +59,7 @@ export type ApiaryCollections = {
 export type ApiaryData = {
   /**
    * What the host says about each field, by schema coordinate such as `Product.brand`: request
-   * counts, an owner, a cost. Shown at the end of the field's row in Browse and Compose.
+   * counts, an owner, a cost. Shown at the end of the field's row in the Schema tab and in Inline fields.
    */
   annotations?: ReadonlyMap<string, SdlAnnotation>;
   /** A short label before a field's annotation. */
