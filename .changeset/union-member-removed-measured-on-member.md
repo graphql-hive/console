@@ -8,8 +8,9 @@ fragments on its members (for example `... on Video { src }`) never record, so r
 those operations use could be marked safe based on usage. App deployment documents uploaded before
 they recorded types carry neither the union nor the member type, so they still do not match. A union
 member removal that is safe based on usage now shows "No usage" instead of "Usage not tracked", also
-on checks and schema versions recorded earlier, whose verdict was taken on the union. The change's
-`breakingChangeSchemaCoordinate` is now the removed member type, also in webhook payloads.
+on checks and schema versions recorded earlier. Their verdict was taken on the union and is not
+re-evaluated, so a removal they marked safe may have been used through fragments on the member. The
+change's `breakingChangeSchemaCoordinate` is now the removed member type, also in webhook payloads.
 
 On a check, the links from an affected app deployment to its operations filtered by the change's
 path. They now filter by the coordinate whose usage decides the change, and also by the path when it
