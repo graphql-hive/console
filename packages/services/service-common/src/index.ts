@@ -2,6 +2,7 @@ export { createServer } from './fastify';
 export type { FastifyBaseLogger as ServiceLogger, FastifyRequest, FastifyReply } from './fastify';
 export * from './errors';
 export * from './metrics';
+export { createCacheMetrics, type CacheLayer, type CacheMetrics } from './cache-metrics';
 export * from './heartbeats';
 export * from './trpc';
 export * from './tracing';

@@ -1564,7 +1564,8 @@ export class SchemaPublisher {
         },
         async () => {
           return this.distributedCache.wrap({
-            key: `schema:publish:${checksum}`,
+            feature: 'schema:publish',
+            key: checksum,
             ttlSeconds: 15,
             executor: () =>
               this.internalPublish({

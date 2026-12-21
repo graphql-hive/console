@@ -61,7 +61,6 @@ import { HttpClient } from './modules/shared/providers/http-client';
 import { IdTranslator } from './modules/shared/providers/id-translator';
 import { Logger } from './modules/shared/providers/logger';
 import { Mutex } from './modules/shared/providers/mutex';
-import { PrometheusConfig } from './modules/shared/providers/prometheus-config';
 import { HivePubSub, PUB_SUB_CONFIG } from './modules/shared/providers/pub-sub';
 import { REDIS_INSTANCE, type Redis } from './modules/shared/providers/redis';
 import { RedisRateLimiter } from './modules/shared/providers/redis-rate-limiter';
@@ -133,7 +132,6 @@ export function createRegistry({
   otelTracingEnabled,
   metricAlertRulesEnabled,
   auditLogApiConfig,
-  prometheus,
   taskScheduler,
   release,
   clientIPHeaderName,
@@ -181,7 +179,6 @@ export function createRegistry({
   otelTracingEnabled: boolean;
   metricAlertRulesEnabled: boolean;
   auditLogApiConfig: AuditLogApiConfig;
-  prometheus: null | Record<string, unknown>;
   taskScheduler: TaskScheduler;
   /** Hive release version, sent as the User-Agent of outbound webhook calls. */
   release: string;
@@ -371,12 +368,6 @@ export function createRegistry({
       },
       scope: Scope.Operation,
       deps: [CONTEXT],
-    },
-    {
-      provide: PrometheusConfig,
-      useFactory() {
-        return new PrometheusConfig(!!prometheus);
-      },
     },
     {
       provide: TaskScheduler,

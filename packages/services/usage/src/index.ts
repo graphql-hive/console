@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import 'reflect-metadata';
 import { GraphStore } from '@hive/api/modules/graph/providers/graph-store';
-import { PrometheusConfig } from '@hive/api/modules/shared/providers/prometheus-config';
 import { TargetStore } from '@hive/api/modules/target/providers/target-store';
 import { TargetsByIdCache } from '@hive/api/modules/target/providers/targets-by-id-cache';
 import { TargetsBySlugCache } from '@hive/api/modules/target/providers/targets-by-slug-cache';
@@ -92,15 +91,13 @@ async function main() {
   const authN = createAuthN({
     pgPool,
     redis,
-    isPrometheusEnabled: !!env.prometheus,
   });
 
-  const prometheusConfig = new PrometheusConfig(!!env.prometheus);
   const graphStore = new GraphStore(server.log, pgPool);
   const targetStore = new TargetStore(server.log, graphStore, pgPool);
-  const targetsByIdCache = new TargetsByIdCache(redis, targetStore, prometheusConfig);
-  const targetsBySlugCache = new TargetsBySlugCache(redis, targetStore, prometheusConfig);
-  const targetTokenCache = new TargetTokenCache(redis, pgPool, prometheusConfig);
+  const targetsByIdCache = new TargetsByIdCache(redis, targetStore);
+  const targetsBySlugCache = new TargetsBySlugCache(redis, targetStore);
+  const targetTokenCache = new TargetTokenCache(redis, pgPool);
 
   if (tracing) {
     await server.register(...tracing.instrumentFastify());
