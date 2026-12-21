@@ -20,6 +20,15 @@ export type LabBarLabels = {
   envVariables: string;
   settings: string;
   settingsNote: string;
+  theme: string;
+  themeHive: string;
+  themeBlueprint: string;
+  themeSynthwave: string;
+  themeComputing: string;
+  appearance: string;
+  appearanceSystem: string;
+  appearanceLight: string;
+  appearanceDark: string;
   credentials: string;
   credentialsNote: string;
   credentialsSameOrigin: string;
@@ -35,8 +44,6 @@ export type LabBarLabels = {
   protocolGraphqlSse: string;
   protocolWs: string;
   protocolLegacyWs: string;
-  cancel: string;
-  save: string;
 };
 
 export const defaultLabBarLabels: LabBarLabels = {
@@ -55,6 +62,15 @@ export const defaultLabBarLabels: LabBarLabels = {
   envVariables: 'Env variables',
   settings: 'Lab settings',
   settingsNote: 'Kept in this browser.',
+  theme: 'Theme',
+  themeHive: 'Hive',
+  themeBlueprint: 'Blueprint',
+  themeSynthwave: 'Synthwave',
+  themeComputing: 'Computing',
+  appearance: 'Appearance',
+  appearanceSystem: 'System',
+  appearanceLight: 'Light',
+  appearanceDark: 'Dark',
   credentials: 'Credentials',
   credentialsNote: 'Whether cookies are sent with each request.',
   credentialsSameOrigin: 'Same-origin',
@@ -71,6 +87,4 @@ export const defaultLabBarLabels: LabBarLabels = {
   protocolGraphqlSse: 'graphql-sse',
   protocolWs: 'WebSocket',
   protocolLegacyWs: 'Legacy WebSocket',
-  cancel: 'Cancel',
-  save: 'Save',
 };

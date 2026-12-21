@@ -45,6 +45,9 @@ export type {
   LabView,
   ObjectFieldInsertionMode,
   RequestSettings,
+  LabTheme,
+  LabAppearance,
+  ThemeSettings,
 } from './slices/settings/types';
 
 export { createTransport, LOCAL_ENDPOINT } from './transport/transport';

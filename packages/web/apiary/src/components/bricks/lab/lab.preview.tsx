@@ -94,6 +94,7 @@ type PlaygroundProps = {
   queryPlan: boolean;
   providedHeaders: boolean;
   labels: boolean;
+  themes: boolean;
 };
 
 // Each control is one provider option. `defaults` and `setup` are read once, so the preview remounts
@@ -140,7 +141,7 @@ const PlaygroundLab = (props: PlaygroundProps) => {
       setup={{ transport: props.queryPlan ? withPlan : undefined }}
       labels={props.labels ? { documentPane: { run: 'Send' } } : undefined}
     >
-      <Lab mode />
+      <Lab mode themes={props.themes} />
     </Framed>
   );
 };
@@ -167,6 +168,7 @@ export const Playground = createPreview({
     queryPlan: { type: 'boolean', default: false },
     providedHeaders: { type: 'boolean', default: false },
     labels: { type: 'boolean', default: false },
+    themes: { type: 'boolean', default: false },
   }),
   render: values => <PlaygroundLab key={Object.values(values).join(' ')} {...values} />,
 });

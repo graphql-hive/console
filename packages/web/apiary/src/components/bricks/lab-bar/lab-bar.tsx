@@ -7,6 +7,7 @@ import { LOCAL_ENDPOINT, type LabView } from '../../../store';
 import { Scoped } from '../../primitives/scoped/scoped';
 import type { LabBarLabels } from './lab-bar.labels';
 import { LabSettingsForm } from './lab-settings-form';
+import { useLabTheme } from './use-lab-theme';
 import { labBarStyles as styles } from './lab-bar.css';
 
 export type { LabView };
@@ -18,6 +19,11 @@ export type LabBarProps = {
    * endpoint to send to.
    */
   mode?: boolean;
+  /**
+   * Adds Theme and Appearance to Lab settings, and sets the page's `data-theme` from them. For a page
+   * that is all Lab, such as the one a gateway serves. Leave it out where the host has its own theme.
+   */
+  themes?: boolean;
   /** The host's own controls at the end of the bar, such as pin and copy link. */
   end?: ReactNode;
   /** Strings for this placement, over the provider's. */
@@ -28,8 +34,9 @@ export type LabBarProps = {
  * The bar over the workspace: which view of the editor is shown, where operations are sent, and
  * the way into Env variables, the preflight script (when the host keeps one) and settings.
  */
-export const LabBar = ({ mode, end, labels: own }: LabBarProps) => {
+export const LabBar = ({ mode, themes, end, labels: own }: LabBarProps) => {
   const labels = useLabels('labBar', own);
+  useLabTheme(themes);
   const {
     view,
     setView,
@@ -139,9 +146,7 @@ export const LabBar = ({ mode, end, labels: own }: LabBarProps) => {
           }
         >
           <Scoped>
-            {settingsOpen ? (
-              <LabSettingsForm labels={labels} onClose={() => setSettingsOpen(false)} />
-            ) : null}
+            {settingsOpen ? <LabSettingsForm labels={labels} themes={themes} /> : null}
           </Scoped>
         </Popover>
         {end}

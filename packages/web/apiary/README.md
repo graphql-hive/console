@@ -129,6 +129,9 @@ Every Apiary color is one of the tokens' CSS variables (`--hc-*`).
 
 - **Dark and light:** set `data-theme="dark"` or `"light"` on `<html>`. On a wrapper it reaches the
   page's own pieces and not dropdowns or dialogs, which are drawn at the end of the page.
+- **Themes:** `<Lab themes />` adds Theme and Appearance to Lab settings and sets `data-theme` on
+  `<html>` from them, such as `synthwave-dark`. It is for a page that is all Lab, like the one a
+  gateway serves. The choice is saved with the other settings, through `onChange.settings`.
 - **Other colors:** set a variable on `[data-apiary]`, which every Apiary root carries, dropdowns
   and dialogs included.
 

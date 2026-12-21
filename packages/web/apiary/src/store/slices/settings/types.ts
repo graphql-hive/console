@@ -1,3 +1,4 @@
+import type { themes } from '@graphql-hive/design-tokens';
 import type { SubscriptionProtocol } from '../../transport/types';
 
 /**
@@ -20,7 +21,19 @@ export type LabView = 'panel' | 'inline';
  */
 export type LabPanelTab = 'schema' | 'builder' | 'operations';
 
-/** The request options a person keeps for themselves, saved together from Lab settings. */
+/** A Lab theme: Hive, or one of the other themes the design tokens have. */
+export type LabTheme = (typeof themes)[number];
+
+/** Light, dark, or whichever the system is set to. */
+export type LabAppearance = 'system' | 'light' | 'dark';
+
+/** How Lab looks, when the host lets a person choose. */
+export type ThemeSettings = {
+  theme: LabTheme;
+  appearance: LabAppearance;
+};
+
+/** The request options a person keeps for themselves, in Lab settings. */
 export type RequestSettings = {
   /** Whether cookies are sent with each request. */
   credentials: 'same-origin' | 'include' | 'omit';
@@ -55,7 +68,8 @@ export type SettingsSlice = {
    */
   toggleShowFieldTypes: () => void;
 
-  setRequestSettings: (settings: RequestSettings) => void;
+  setRequestSettings: (settings: Partial<RequestSettings>) => void;
+  setThemeSettings: (settings: Partial<ThemeSettings>) => void;
 
   /** The view Lab is in. Not kept between visits: a host opens Lab where it chooses. */
   view: LabView;
@@ -63,4 +77,5 @@ export type SettingsSlice = {
   /** The side panel's tab. Not kept between visits, like `view`. */
   panelTab: LabPanelTab;
   setPanelTab: (tab: LabPanelTab) => void;
-} & RequestSettings;
+} & RequestSettings &
+  ThemeSettings;

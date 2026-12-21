@@ -1,6 +1,12 @@
+import { themes } from '@graphql-hive/design-tokens';
 import type { OpenDocument } from '../slices/document/types';
 import type { HeaderPair, RecentRun, SavedHeaders } from '../slices/execution/types';
-import type { RequestSettings, SettingsSlice } from '../slices/settings/types';
+import type {
+  LabTheme,
+  RequestSettings,
+  SettingsSlice,
+  ThemeSettings,
+} from '../slices/settings/types';
 import type { AppState } from './types';
 
 /**
@@ -16,7 +22,8 @@ export type SavedDocuments = { documents: SavedDocument[]; activeDocumentId?: st
 
 /** The choices a person makes for themselves in Lab settings. */
 export type ApiarySettings = Pick<SettingsSlice, 'objectFieldInsertionMode' | 'showFieldTypes'> &
-  RequestSettings;
+  RequestSettings &
+  ThemeSettings;
 
 const record = (value: unknown): Record<string, unknown> | undefined =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -163,6 +170,16 @@ export const parseSavedSettings = (stored: unknown): Partial<ApiarySettings> => 
   ) {
     valid.subscriptionProtocol = candidate.subscriptionProtocol;
   }
+  if ((themes as readonly unknown[]).includes(candidate.theme)) {
+    valid.theme = candidate.theme as LabTheme;
+  }
+  if (
+    candidate.appearance === 'system' ||
+    candidate.appearance === 'light' ||
+    candidate.appearance === 'dark'
+  ) {
+    valid.appearance = candidate.appearance;
+  }
   return valid;
 };
 
@@ -196,4 +213,6 @@ export const savedSettings = (state: AppState): ApiarySettings => ({
   timeoutSeconds: state.timeoutSeconds,
   useGetForQueries: state.useGetForQueries,
   subscriptionProtocol: state.subscriptionProtocol,
+  theme: state.theme,
+  appearance: state.appearance,
 });

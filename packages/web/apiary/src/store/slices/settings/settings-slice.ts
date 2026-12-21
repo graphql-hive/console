@@ -19,6 +19,10 @@ export const createSettingsSlice: AppSliceCreator<SettingsSlice> = set => ({
   subscriptionProtocol: 'ws',
   setRequestSettings: settings => set(settings),
 
+  theme: 'hive',
+  appearance: 'system',
+  setThemeSettings: settings => set(settings),
+
   view: 'panel',
   setView: view => set({ view }),
   panelTab: 'schema',
