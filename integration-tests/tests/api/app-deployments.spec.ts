@@ -3467,6 +3467,7 @@ const SchemaCheckWithAffectedAppDeployments = graphql(`
                         }
                       }
                     }
+                    totalAffectedOperations
                   }
                 }
                 totalCount
@@ -3750,15 +3751,16 @@ test.concurrent(
         input: {
           appName: 'app-b',
           appVersion: '1.0.0',
+          // Six documents per coordinate: more than the sample of five listed with a deployment.
           documents: [
-            {
-              hash: 'app-b-world-hash',
-              body: 'query AppBWorld { world }',
-            },
-            {
-              hash: 'app-b-order-without-note-hash',
-              body: 'mutation AppBOrderWithoutNote { createOrder(input: { quantity: 1 }) }',
-            },
+            ...Array.from({ length: 6 }, (_, i) => ({
+              hash: `app-b-world-${i}-hash`,
+              body: `query AppBWorld${i} { world }`,
+            })),
+            ...Array.from({ length: 6 }, (_, i) => ({
+              hash: `app-b-order-without-note-${i}-hash`,
+              body: `mutation AppBOrderWithoutNote${i} { createOrder(input: { quantity: 1 }) }`,
+            })),
           ],
         },
       },
@@ -3887,29 +3889,29 @@ test.concurrent(
         .hash,
     ).toBe('app-a-hello-hash');
 
-    // Verify world removal only shows App B (not App A)
+    // Verify world removal only shows App B (not App A), with a sample of its documents and the full count
     expect(worldRemoval).toBeDefined();
     expect(worldRemoval?.node.affectedAppDeployments?.edges?.length).toBe(1);
-    expect(worldRemoval?.node.affectedAppDeployments?.edges?.[0]?.node.name).toBe('app-b');
-    expect(
-      worldRemoval?.node.affectedAppDeployments?.edges?.[0]?.node.affectedOperations.edges.length,
-    ).toBe(1);
-    expect(
-      worldRemoval?.node.affectedAppDeployments?.edges?.[0]?.node.affectedOperations.edges[0].node
-        .hash,
-    ).toBe('app-b-world-hash');
+    const worldDeployment = worldRemoval?.node.affectedAppDeployments?.edges?.[0]?.node;
+    expect(worldDeployment?.name).toBe('app-b');
+    expect(worldDeployment?.affectedOperations.edges.length).toBe(5);
+    expect(worldDeployment?.totalAffectedOperations).toBe(6);
+    for (const edge of worldDeployment?.affectedOperations.edges ?? []) {
+      expect(edge.node.hash).toMatch(/^app-b-world-\d-hash$/);
+    }
 
-    // Making the input field required shows only App B, through the document that leaves it out
+    // Making the input field required shows only App B, through the documents that leave it out
     const noteRequired = breakingChanges!.find((edge: { node: { message: string } }) =>
       edge.node.message.includes('CreateOrderInput.note'),
     );
     expect(noteRequired?.node.affectedAppDeployments?.edges?.length).toBe(1);
-    expect(noteRequired?.node.affectedAppDeployments?.edges?.[0]?.node.name).toBe('app-b');
-    expect(
-      noteRequired?.node.affectedAppDeployments?.edges?.[0]?.node.affectedOperations.edges.map(
-        (edge: { node: { hash: string } }) => edge.node.hash,
-      ),
-    ).toEqual(['app-b-order-without-note-hash']);
+    const noteDeployment = noteRequired?.node.affectedAppDeployments?.edges?.[0]?.node;
+    expect(noteDeployment?.name).toBe('app-b');
+    expect(noteDeployment?.affectedOperations.edges.length).toBe(5);
+    expect(noteDeployment?.totalAffectedOperations).toBe(6);
+    for (const edge of noteDeployment?.affectedOperations.edges ?? []) {
+      expect(edge.node.hash).toMatch(/^app-b-order-without-note-\d-hash$/);
+    }
 
     // Making quantity required in the same check affects nothing: both documents provide it
     const quantityRequired = breakingChanges!.find((edge: { node: { message: string } }) =>
