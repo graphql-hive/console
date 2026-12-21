@@ -107,9 +107,9 @@ A person picks how subscriptions travel in Lab settings; a host sets the startin
 
 | Protocol      | Where it goes                                                             |
 | ------------- | ------------------------------------------------------------------------- |
-| `sse`         | Server-sent events to the endpoint. The default                           |
+| `sse`         | Server-sent events to the endpoint                                        |
 | `graphql-sse` | Server-sent events to `connection.subscriptionsEndpoint`, or the endpoint |
-| `ws`          | A WebSocket speaking graphql-ws                                           |
+| `ws`          | A WebSocket speaking graphql-ws. The default                              |
 | `legacy-ws`   | A WebSocket speaking subscriptions-transport-ws                           |
 
 GraphQL Yoga's graphql-sse plugin serves `/graphql/stream`; a host on it sets

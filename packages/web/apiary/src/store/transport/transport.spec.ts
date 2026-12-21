@@ -51,7 +51,10 @@ describe('createTransport', () => {
         })(),
       ),
     );
-    const transport = createTransport({ endpoint: 'http://localhost/graphql' });
+    const transport = createTransport({
+      endpoint: 'http://localhost/graphql',
+      subscriptionProtocol: 'sse',
+    });
 
     const results = await collect(transport.execute({ query: 'subscription { n }' }));
 

@@ -42,7 +42,7 @@ const createHTTPTransport = ({
   credentials,
   timeoutMs,
   useGetForQueries,
-  subscriptionProtocol = 'sse',
+  subscriptionProtocol = 'ws',
   subscriptionsEndpoint,
 }: Omit<CreateTransportOptions, 'schema'>): Transport => {
   let onExchange: ((exchange: HttpExchange) => void) | undefined;
