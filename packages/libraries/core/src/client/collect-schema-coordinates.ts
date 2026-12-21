@@ -163,7 +163,7 @@ export function collectSchemaCoordinates(args: {
     const variableValueArray = Array.isArray(variableValue) ? variableValue : [variableValue];
     if (isInputObjectType(namedType)) {
       variableValueArray.forEach(variable => {
-        if (variable) {
+        if (variable && Object.keys(variable).length > 0) {
           // Collect only the used fields
           for (const fieldName in variable) {
             const field = namedType.getFields()[fieldName];
@@ -337,6 +337,13 @@ export function collectSchemaCoordinates(args: {
         }
         collectNode(node);
         collectInputType(parentInputTypeName, node.name.value);
+      },
+      ObjectValue(node) {
+        const inputType = args.typeInfo.getInputType();
+
+        if (node.fields.length === 0 && inputType) {
+          markAsUsed(makeId(resolveTypeName(inputType)));
+        }
       },
     }),
   );
