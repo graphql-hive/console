@@ -1,5 +1,4 @@
 import { useState, type ReactElement } from 'react';
-import { parse, print } from 'graphql';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import {
   Banner,
@@ -485,16 +484,6 @@ function Editing({
                   : text.editorTitle.subgraph(picked)
             }
             summary={version.diff.summary(lineChanges(before, value))}
-            action={{
-              label: text.prettify,
-              onClick: () => {
-                try {
-                  write(print(parse(value)));
-                } catch {
-                  // A schema that doesn't parse is left as it was written.
-                }
-              },
-            }}
             readOnly={busy}
             loading={loading}
             height={editorHeight}

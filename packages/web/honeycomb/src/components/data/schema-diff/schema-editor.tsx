@@ -1,7 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
 import { SdlDiff, SdlEditor } from '@graphql-hive/apiary/components';
-import { Button, type ButtonAction } from '@graphql-hive/honeycomb-primitives';
 import { schemaDiffStyles as styles } from './schema-diff.css';
+
+const editorActions = ['prettify', 'copy'] as const;
 
 export type SchemaEditorView = 'edit' | 'changes';
 
@@ -17,8 +18,6 @@ export type SchemaEditorProps = {
   title: ReactNode;
   /** The line beside the title: "4 added, 1 removed". The host counts it, so it shows in both views. */
   summary?: ReactNode;
-  /** A quiet button at the end of the bar: Prettify. */
-  action?: Pick<ButtonAction, 'label' | 'onClick' | 'disabled'>;
   /** Holds the text still, as while it is being saved. */
   readOnly?: boolean;
   /** Placeholder lines while the schema is on its way. */
@@ -44,7 +43,6 @@ export function SchemaEditor({
   view,
   title,
   summary,
-  action,
   readOnly = false,
   loading = false,
   height = 320,
@@ -55,16 +53,6 @@ export function SchemaEditor({
       <div className={styles.bar}>
         <span className={styles.title}>{title}</span>
         <span className={styles.summary}>{loading ? null : summary}</span>
-        {action ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={action.onClick}
-            disabled={action.disabled || readOnly || loading}
-          >
-            {action.label}
-          </Button>
-        ) : null}
       </div>
       <div className={styles.body}>
         {view === 'changes' || loading ? (
@@ -82,6 +70,7 @@ export function SchemaEditor({
             readOnly={readOnly}
             label={labels.editor}
             height={height}
+            actions={editorActions}
           />
         )}
       </div>

@@ -100,7 +100,6 @@ function Editing({
         view={view}
         title={proposalEditor.editorTitle.subgraph('users')}
         summary="4 added, 1 removed"
-        action={{ label: proposalEditor.prettify, onClick: () => {} }}
         readOnly={readOnly}
         loading={loading}
         height={300}

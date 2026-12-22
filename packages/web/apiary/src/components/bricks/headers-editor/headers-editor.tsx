@@ -13,6 +13,8 @@ import { useLabels } from '../../../labels/use-labels';
 import { useAppPick } from '../../../state';
 import type { HeaderPair } from '../../../store';
 import { isReplaced } from '../../../store/execution/sent-headers';
+import { useEditorActions } from '../editor/editor-actions-context';
+import { editorActions } from '../editor/format';
 import { Json5Field } from '../json5-field/json5-field';
 import type { HeadersEditorLabels } from './headers-editor.labels';
 import { headersEditorStyles as styles } from './headers-editor.css';
@@ -166,6 +168,7 @@ type HeaderGroupProps = {
 
 // One group of headers the person writes, as rows or as JSON. The JSON holds the pairs that are on.
 const HeaderGroup = ({ title, pairs, onChange, over, labels }: HeaderGroupProps) => {
+  const actions = useEditorActions(editorActions);
   const [mode, setMode] = useState<Mode>('kv');
   const [rows, setRows] = useState<Row[]>(() =>
     pairs.length ? pairs.map((pair, id) => ({ ...pair, id })) : [blank(0)],
@@ -280,6 +283,7 @@ const HeaderGroup = ({ title, pairs, onChange, over, labels }: HeaderGroupProps)
           onChange={onRawChange}
           label={labels.jsonLabel(title)}
           error={rawError}
+          actions={actions}
         />
       )}
     </div>

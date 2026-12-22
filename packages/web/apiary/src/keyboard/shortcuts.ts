@@ -29,8 +29,8 @@ export type ShortcutDefinition = {
  * (reopens a tab, and Chrome will not let a page have it), N and P (private
  * window), I, J and C (devtools), K (Firefox console), R (reload), and W and Q.
  * CodeMirror claims Mod-f, Mod-g, Mod-z, Mod-d, Mod-Shift-z/g/r/m, Ctrl-Space
- * and Tab. GraphiQL's Mod-Shift-P and Mod-Shift-M are worth leaving free so
- * prettify and merge can adopt them later.
+ * and Tab. GraphiQL's Mod-Shift-M is worth leaving free so merge can adopt it
+ * later.
  */
 export const SHORTCUTS = {
   // CodeMirror binds Mod-Enter to a new line, so the document editor binds this ahead of it.
@@ -44,6 +44,12 @@ export const SHORTCUTS = {
     combo: ['Mod', 'Shift', 'F'],
     label: labels.findField,
     group: labels.documentGroup,
+  },
+  // GraphiQL's combo. Each editor binds it in its own keymap, so it formats the focused one.
+  'editor.prettify': {
+    combo: ['Mod', 'Shift', 'P'],
+    label: labels.prettify,
+    group: labels.editorGroup,
   },
   'schema-tree.toggle-field-types': {
     combo: ['Mod', 'Shift', 'L'],

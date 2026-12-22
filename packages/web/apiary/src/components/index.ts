@@ -1,6 +1,7 @@
 // The editing surface, fully prop-driven and usable on its own.
 export { Editor } from './bricks/editor/editor';
 export type { EditorProps } from './bricks/editor/editor';
+export type { EditorAction, EditorFormat } from './bricks/editor/format';
 // Code to read in place, on Editor.
 export { CodeView } from './bricks/code-view/code-view';
 export type { CodeViewProps } from './bricks/code-view/code-view';

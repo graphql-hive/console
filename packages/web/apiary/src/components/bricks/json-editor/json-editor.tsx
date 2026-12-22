@@ -1,4 +1,5 @@
 import { useLabels } from '../../../labels/use-labels';
+import { formatJson } from '../editor/format';
 import { CodeEditor, type CodeEditorProps } from '../sdl-shared/code-editor';
 import type { SdlLabels } from '../sdl-shared/sdl.labels';
 import type { JsonSchema } from './diagnose-json';
@@ -30,5 +31,5 @@ export const JsonEditor = ({
   const labels = useLabels('jsonEditor', own);
   const extensions = useJsonEditorExtensions({ schema, onDiagnostics, label, labels });
 
-  return <CodeEditor {...editor} extensions={extensions} labels={own} />;
+  return <CodeEditor {...editor} format={formatJson} extensions={extensions} labels={own} />;
 };

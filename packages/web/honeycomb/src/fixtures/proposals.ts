@@ -785,7 +785,6 @@ export const proposalEditor = {
   discard: 'Discard',
   submit: { new: 'Create draft', edit: 'Save and check' },
   views: { label: 'View', edit: 'Edit', changes: 'Changes' },
-  prettify: 'Prettify',
   editorTitle: {
     subgraph: (name: string) => `${name}@${editedVersion(name)}`,
     schema: 'schema@8f3a2c1',

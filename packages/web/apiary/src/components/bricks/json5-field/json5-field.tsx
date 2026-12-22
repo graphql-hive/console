@@ -9,7 +9,7 @@ export const FieldError = ({ id, children }: { id?: string; children: ReactNode 
   </div>
 );
 
-export type Json5FieldProps = Pick<EditorProps, 'frame' | 'height'> & {
+export type Json5FieldProps = Pick<EditorProps, 'frame' | 'height' | 'actions'> & {
   value: string;
   onChange: (value: string) => void;
   /** Names the editor for assistive technology. */
@@ -25,6 +25,7 @@ export const Json5Field = ({
   label,
   frame = 'bordered',
   height = 160,
+  actions,
   error,
 }: Json5FieldProps) => {
   const errorId = useId();
@@ -38,6 +39,7 @@ export const Json5Field = ({
         label={label}
         frame={frame}
         height={height}
+        actions={actions}
       />
       {error ? <FieldError id={errorId}>{error}</FieldError> : null}
     </>

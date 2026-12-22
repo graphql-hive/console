@@ -2,6 +2,8 @@ import { useLabels } from '../../../labels/use-labels';
 import { useAppPick } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { parseExtensions } from '../../../store';
+import { useEditorActions } from '../editor/editor-actions-context';
+import { editorActions } from '../editor/format';
 import { Json5Field } from '../json5-field/json5-field';
 import type { ExtensionsEditorLabels } from './extensions-editor.labels';
 import { extensionsEditorStyles as styles } from './extensions-editor.css';
@@ -17,6 +19,7 @@ export const ExtensionsEditor = ({ labels: own }: ExtensionsEditorProps = {}) =>
   const { extensions, setExtensions } = useAppPick('extensions', 'setExtensions');
   const parsed = parseExtensions(extensions);
   const instanceAttr = useInstanceAttr();
+  const actions = useEditorActions(editorActions);
 
   return (
     <div {...instanceAttr} className={styles.container}>
@@ -31,6 +34,7 @@ export const ExtensionsEditor = ({ labels: own }: ExtensionsEditorProps = {}) =>
         frame="bordered"
         height={160}
         error={parsed.ok ? undefined : labels.invalid}
+        actions={actions}
       />
     </div>
   );

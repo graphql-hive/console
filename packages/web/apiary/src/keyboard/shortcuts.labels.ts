@@ -3,8 +3,10 @@ export type ShortcutsLabels = {
   findField: string;
   toggleFieldTypes: string;
   toggleInsertionMode: string;
+  prettify: string;
   /** Section headings for the shortcuts. */
   documentGroup: string;
+  editorGroup: string;
   schemaTreeGroup: string;
   /** Key names as drawn off Apple platforms, where keys show words rather than glyphs. */
   ctrlKey: string;
@@ -22,7 +24,9 @@ export const defaultShortcutsLabels: ShortcutsLabels = {
   findField: 'Find a field',
   toggleFieldTypes: 'Toggle return types',
   toggleInsertionMode: 'Toggle __typename insertion',
+  prettify: 'Prettify',
   documentGroup: 'Document',
+  editorGroup: 'Editor',
   schemaTreeGroup: 'Schema tree',
   ctrlKey: 'Ctrl',
   shiftKey: 'Shift',

@@ -34,6 +34,8 @@ import { DeleteConfirm } from '../../bricks/delete-confirm/delete-confirm';
 import { composeExtension } from '../../bricks/editor/codemirror/compose';
 import type { ComposeTarget } from '../../bricks/editor/codemirror/compose-marks';
 import { Editor } from '../../bricks/editor/editor';
+import { useEditorActions } from '../../bricks/editor/editor-actions-context';
+import { editorActions } from '../../bricks/editor/format';
 import { useOperationExtensions } from '../../bricks/editor/hooks/use-operation-extensions';
 import { ExtensionsEditor } from '../../bricks/extensions-editor/extensions-editor';
 import { FieldSearch } from '../../bricks/field-search/field-search';
@@ -63,6 +65,9 @@ const SKELETON_BARS: readonly SkeletonBar[] = [
   { width: '14rem', indent: '2.25rem' },
 ];
 
+/** What Lab says where it would list the schema's fields and there is no schema, in the host's words. */
+export type LabNoSchema = { title: string; body: string; link?: LinkAction };
+
 /** A chip in the document's row, which opens what the operation is sent with. */
 export type LabDocumentSection = 'variables' | 'headers' | 'extensions';
 
@@ -73,7 +78,7 @@ export type DocumentPaneProps = {
    */
   compose?: boolean;
   /** Inline fields: what to say when there is no schema, in the host's words. */
-  noSchema?: { title: string; body: string; link?: LinkAction };
+  noSchema?: LabNoSchema;
   /**
    * The chips shown, all of them when left out. What a hidden one holds is still sent, such as the
    * provider's headers.
@@ -95,6 +100,7 @@ export const DocumentPane = ({
   sections,
   labels: own,
 }: DocumentPaneProps) => {
+  const actions = useEditorActions(editorActions);
   const shows = (section: LabDocumentSection) => !sections || sections.includes(section);
   const labels = useLabels('documentPane', own);
   const { permissions, annotations, tags } = useAppValue('data');
@@ -531,6 +537,7 @@ export const DocumentPane = ({
           <Editor
             key={documentId}
             language="graphql"
+            actions={actions}
             schema={schema}
             value={query}
             onChange={setQuery}
