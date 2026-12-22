@@ -57,6 +57,7 @@ const modules: Array<{ task(context: Context): [string, Task] }> = await Promise
   import('./tasks/organization-invitation.js'),
   import('./tasks/organization-ownership-transfer.js'),
   import('./tasks/password-reset.js'),
+  import('./tasks/purge-expired-account-link-requests.js'),
   import('./tasks/purge-expired-dedupe-keys.js'),
   import('./tasks/purge-expired-schema-checks.js'),
   import('./tasks/purge-expired-schema-revisions.js'),
@@ -107,6 +108,8 @@ const crontabLines: string[] = [
   '0 10 * * 0 purgeExpiredSchemaChecks',
   '# Every day at 3:00 AM',
   '0 3 * * * purgeExpiredDedupeKeys',
+  '# Purge expired account link requests daily at 3:30 AM',
+  '30 3 * * * purgeExpiredAccountLinkRequests',
   '# Purge expired schema revisions and orphaned SDL artifacts every Sunday at 11:00 AM',
   '0 11 * * 0 purgeExpiredSchemaRevisions',
 ];
