@@ -8,6 +8,7 @@ import { doesSessionExist } from '@/lib/auth/session';
 import { organizationSlugFromPath, redirectToPathSchema } from '@/lib/route-utils';
 import { AuthPage } from '@/pages/auth';
 import { AuthCallbackPage } from '@/pages/auth-callback';
+import { AuthConfirmAccountLinkPage } from '@/pages/auth-confirm-account-link';
 import { AuthOIDCPage } from '@/pages/auth-oidc';
 import { AuthResetPasswordPage } from '@/pages/auth-reset-password';
 import { AuthSignInPage } from '@/pages/auth-sign-in';
@@ -190,4 +191,21 @@ export const authVerifyEmailRoute = createRoute({
   // Existence only: the page itself works for a session whose email is not verified yet.
   beforeLoad: requireSession,
   component: authenticated(AuthVerifyEmailPage),
+});
+
+const AuthConfirmAccountLinkSearch = z.object({
+  requestId: z.string().catch(''),
+  token: z.string().catch(''),
+});
+export const authConfirmAccountLinkRoute = createRoute({
+  getParentRoute: () => authRoute,
+  path: 'confirm-account-link',
+  validateSearch(search) {
+    return AuthConfirmAccountLinkSearch.parse(search);
+  },
+  beforeLoad: requireSession,
+  component: authenticated(function AuthConfirmAccountLinkRoute() {
+    const { requestId, token } = authConfirmAccountLinkRoute.useSearch();
+    return <AuthConfirmAccountLinkPage requestId={requestId} token={token} />;
+  }),
 });

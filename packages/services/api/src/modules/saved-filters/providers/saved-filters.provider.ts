@@ -73,6 +73,15 @@ const InsightsFilterConfigurationModel = zod.object({
     .max(100, 'At most 100 schema coordinates can be selected')
     .nullish()
     .transform(uniqueStrings),
+  // Subscriptions are not part of the Insights statistics, so they are rejected.
+  operationTypes: zod
+    .array(
+      zod.enum(['QUERY', 'MUTATION'], {
+        message: 'Operation type must be QUERY or MUTATION',
+      }),
+    )
+    .nullish()
+    .transform(uniqueStrings),
 });
 
 type InsightsFilterInput = {
@@ -82,6 +91,7 @@ type InsightsFilterInput = {
   excludeOperations?: boolean;
   excludeClientFilters?: boolean;
   schemaCoordinates?: string[] | null;
+  operationTypes?: string[] | null;
 };
 
 // Transform GraphQL uppercase enum values to lowercase for database storage
@@ -263,6 +273,7 @@ export class SavedFiltersProvider {
       excludeOperations: data.insightsFilter?.excludeOperations ?? false,
       excludeClientFilters: data.insightsFilter?.excludeClientFilters ?? false,
       schemaCoordinates: data.insightsFilter?.schemaCoordinates ?? [],
+      operationTypes: data.insightsFilter?.operationTypes ?? [],
     };
 
     const savedFilter = await this.savedFiltersStorage.createSavedFilter({
@@ -382,6 +393,8 @@ export class SavedFiltersProvider {
           // would wipe it. A key it did not send keeps its stored value; an empty list clears.
           schemaCoordinates:
             data.insightsFilter.schemaCoordinates ?? existingFilter.filters.schemaCoordinates ?? [],
+          operationTypes:
+            data.insightsFilter.operationTypes ?? existingFilter.filters.operationTypes ?? [],
         }
       : null;
 

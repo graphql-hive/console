@@ -6,6 +6,7 @@ import { Dialog } from '@/components/ui/primitives/overlays/dialog/dialog';
 import { useToast } from '@/components/ui/primitives/toast/toast';
 import { graphql } from '@/gql';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { UserSignInMethods } from './sign-in-methods';
 import {
   USER_SETTINGS_FORM_ID,
   UserSettingsForm,
@@ -20,6 +21,7 @@ const UserSettings_MeQuery = graphql(`
       fullName
       displayName
       canSwitchOrganization
+      ...UserSignInMethods_UserFragment
     }
   }
 `);
@@ -118,6 +120,7 @@ export function UserSettingsModal({
         onSubmit={onSubmit}
         error={mutation.error?.message ?? mutation.data?.updateMe.error?.message}
       />
+      <UserSignInMethods user={me} />
     </Dialog>
   );
 }

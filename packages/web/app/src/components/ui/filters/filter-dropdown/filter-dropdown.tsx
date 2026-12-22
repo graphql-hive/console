@@ -44,7 +44,10 @@ export type FilterDropdownProps = {
   excludeMode?: boolean;
   /** Called when the exclude mode changes */
   onExcludeModeChange?: (exclude: boolean) => void;
-  /** When true, picking an item replaces the selection instead of adding to it. */
+  /**
+   * When true, picking an item replaces the selection instead of adding to it, and the chip names
+   * the picked value in place of a count. Flat items only (no sub-values).
+   */
   singleSelect?: boolean;
   /** Show the search box regardless of how many items there are. */
   alwaysShowSearch?: boolean;
@@ -83,6 +86,8 @@ export function FilterDropdown({
   const singular = countNoun(label);
   const plural = labelPlural ?? `${singular}s`;
   const countLabel = `${selectedCount} ${pluralize(selectedCount, singular, plural)}`;
+  // A pick-one chip names its value; a count would always read "1".
+  const pickedName = singleSelect && selectedCount === 1 ? selectedItems[0].name : null;
 
   return (
     <div
@@ -126,12 +131,16 @@ export function FilterDropdown({
         </span>
       )}
 
-      {/* Count — opens the main filter dropdown */}
+      {/* Count or picked value: opens the main filter dropdown */}
       <span className={segmentSeparator}>
         <Menu
           trigger={
-            <button type="button" className={segmentButton}>
-              {countLabel}
+            <button type="button" className={segmentButton} title={pickedName ?? undefined}>
+              {pickedName === null ? (
+                countLabel
+              ) : (
+                <span className="block max-w-48 truncate">{pickedName}</span>
+              )}
             </button>
           }
           open={filterOpen}

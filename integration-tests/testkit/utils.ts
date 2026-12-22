@@ -143,6 +143,20 @@ export function assertNonNullish<T>(
 }
 
 export async function pollForEmailVerificationLink(input: string | { email: string; now: number }) {
+  return await pollForEmailLink(input, 'Verify your email');
+}
+
+/** The link in the email asking the account owner to confirm a new sign-in method. */
+export async function pollForAccountLinkConfirmationLink(
+  input: string | { email: string; now: number },
+) {
+  return await pollForEmailLink(
+    input,
+    'Confirm the new sign-in method for your Hive Console account',
+  );
+}
+
+async function pollForEmailLink(input: string | { email: string; now: number }, subject: string) {
   const email = typeof input === 'string' ? input : input.email;
   const now = new Date(typeof input === 'string' ? Date.now() - 10_000 : input.now).toISOString();
   const url = new URL('http://localhost:3014/_history');
@@ -152,9 +166,7 @@ export async function pollForEmailVerificationLink(input: string | { email: stri
     async () => {
       const emails = await fetch(url.toString())
         .then(res => res.json())
-        .then(emails =>
-          emails.filter((e: any) => e.to === email && e.subject === 'Verify your email'),
-        );
+        .then(emails => emails.filter((e: any) => e.to === email && e.subject === subject));
 
       if (emails.length === 0) {
         throw new Error('Could not find email');
@@ -166,7 +178,7 @@ export async function pollForEmailVerificationLink(input: string | { email: stri
       const urlMatch = result.body.match(/href=\"(http:\/\/[^\s"]+)/);
       if (!urlMatch) throw new Error('No URL found in email');
 
-      return new URL(urlMatch[1]);
+      return new URL(urlMatch[1].replaceAll('&amp;', '&'));
     },
     {
       retries: 10,

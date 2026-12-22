@@ -43,9 +43,44 @@ test.describe('oidc', () => {
     await page.goto('/logout', { waitUntil: 'commit' });
     await auth.clearSession();
 
+    // The OIDC identity asserts the email of the existing account, so it is not linked until the
+    // owner confirms it.
     const oidcLoginStartedAt = Date.now();
     await oidc.startSlugLogin(slug);
-    await oidc.loginWithMockUser({ username: 'test-user-6', email, since: oidcLoginStartedAt });
+    await oidc.loginWithMockUser({ username: 'test-user-6', email, verifyEmail: false });
+    await expect(page.getByText('Confirm the new sign-in method')).toBeVisible();
+
+    // The owner opens the link from the email in another tab, signs in and confirms.
+    const confirmationPath = await seed.getAccountLinkConfirmationLink({
+      email,
+      now: oidcLoginStartedAt,
+    });
+    const confirmationPage = await page.context().newPage();
+    await confirmationPage.goto(confirmationPath, { waitUntil: 'domcontentloaded' });
+    // Signed out, so the link goes through sign-in and returns to the confirmation afterwards.
+    await expect(confirmationPage.getByText('Sign in to confirm')).toBeVisible();
+    const signInForm = confirmationPage.locator('form').first();
+    await signInForm.locator('input[name="email"]').fill(memberData.email);
+    await signInForm.locator('input[name="password"]').fill(memberData.password);
+    await signInForm.evaluate(formElement => (formElement as HTMLFormElement).requestSubmit());
+    await confirmationPage.locator('[data-button-confirm-account-link]').click();
+    await expect(confirmationPage.getByText('Sign-in method added')).toBeVisible();
+    await confirmationPage.close();
+
+    // The first tab learns about the confirmation and signs in with OIDC again.
+    await expect(page.getByText('Sign-in method added')).toBeVisible({ timeout: 20_000 });
+    await page.locator('[data-button-account-link-sign-in-again]').click();
+    // The identity provider may still have a session and skip its login form.
+    const idpLoginForm = page.locator('#Input_Username');
+    await Promise.race([
+      idpLoginForm.waitFor({ timeout: 15_000 }).catch(() => undefined),
+      page
+        .waitForURL(url => url.pathname === `/${slug}`, { timeout: 15_000 })
+        .catch(() => undefined),
+    ]);
+    if (await idpLoginForm.isVisible()) {
+      await oidc.loginWithMockUser({ username: 'test-user-6', email, verifyEmail: false });
+    }
     await expectOrganizationHome(page, slug);
 
     await page.goto('/logout', { waitUntil: 'commit' });

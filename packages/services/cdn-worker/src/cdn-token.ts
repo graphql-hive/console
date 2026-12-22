@@ -2,6 +2,7 @@
  * Note: This file needs to run both on Node.js and Cloudflare Workers.
  */
 import * as bc from 'bcryptjs';
+import zod from 'zod';
 
 export interface CDNToken {
   keyId: string;
@@ -25,6 +26,8 @@ export function isCDNAccessToken(token: string) {
   return token.startsWith(keyPrefix) === true;
 }
 
+const KeyIdModel = zod.uuid();
+
 const decodeError = { type: 'failure', reason: 'Invalid access token.' } as const;
 
 /**
@@ -46,7 +49,7 @@ export function decodeCdnAccessTokenSafe(token: string) {
   }
 
   const [keyId, privateKey] = str.split(':');
-  if (keyId && privateKey) {
+  if (privateKey && KeyIdModel.safeParse(keyId).success) {
     return { type: 'success', token: { keyId, privateKey } } as const;
   }
   return decodeError;

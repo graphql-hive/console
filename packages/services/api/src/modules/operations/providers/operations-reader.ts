@@ -4,6 +4,7 @@ import { UTCDate } from '@date-fns/utc';
 import {
   buildCoordinateScopeCondition,
   buildOperationsFilterSQLConditions,
+  buildOperationTypeScopeCondition,
   formatDateTime,
   parseDateTime,
   RawValue,
@@ -873,6 +874,7 @@ export class OperationsReader {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
     schemaCoordinate,
   }: {
     target: string | readonly string[];
@@ -883,6 +885,7 @@ export class OperationsReader {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
     schemaCoordinate?: string;
   }): Promise<{
     total: number;
@@ -906,6 +909,7 @@ export class OperationsReader {
             clientVersionFilters,
             excludeOperations,
             excludeClientVersionFilters,
+            operationTypes,
             coordinateScope: {
               table: aggregationTableName('coordinates'),
               scopes: withCoordinate(coordinateScopes, schemaCoordinate),
@@ -939,6 +943,7 @@ export class OperationsReader {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
   }: {
     target: string;
     period: DateRange;
@@ -948,6 +953,7 @@ export class OperationsReader {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
   }): Promise<number> {
     return this.countRequests({
       target,
@@ -958,6 +964,7 @@ export class OperationsReader {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     }).then(r => r.notOk);
   }
 
@@ -970,6 +977,7 @@ export class OperationsReader {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
   }: {
     target: string;
     period: DateRange;
@@ -979,6 +987,7 @@ export class OperationsReader {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
   }): Promise<number> {
     const query = this.pickAggregationByPeriod({
       period,
@@ -997,6 +1006,7 @@ export class OperationsReader {
             clientVersionFilters,
             excludeOperations,
             excludeClientVersionFilters,
+            operationTypes,
             coordinateScope: {
               table: aggregationTableName('coordinates'),
               scopes: coordinateScopes ?? [],
@@ -1022,6 +1032,7 @@ export class OperationsReader {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
     schemaCoordinate,
   }: {
     target: string;
@@ -1032,6 +1043,7 @@ export class OperationsReader {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
     schemaCoordinate?: string;
   }): Promise<
     Array<{
@@ -1061,6 +1073,7 @@ export class OperationsReader {
           clientVersionFilters,
           excludeOperations,
           excludeClientVersionFilters,
+          operationTypes,
           coordinateScope: {
             table: aggregationTableName('coordinates'),
             scopes: withCoordinate(coordinateScopes, schemaCoordinate),
@@ -1250,6 +1263,7 @@ export class OperationsReader {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
     schemaCoordinate,
   }: {
     target: string;
@@ -1260,6 +1274,7 @@ export class OperationsReader {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
     schemaCoordinate?: string;
   }): Promise<
     Array<{
@@ -1293,6 +1308,7 @@ export class OperationsReader {
                 clientVersionFilters,
                 excludeOperations,
                 excludeClientVersionFilters,
+                operationTypes,
                 coordinateScope: {
                   table: aggregationTableName('coordinates'),
                   scopes: withCoordinate(coordinateScopes, schemaCoordinate),
@@ -2154,6 +2170,7 @@ export class OperationsReader {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
     schemaCoordinate,
   }: {
     target: string;
@@ -2165,6 +2182,7 @@ export class OperationsReader {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
     schemaCoordinate?: string;
   }) {
     const results = await this.getDurationAndCountOverTime({
@@ -2177,6 +2195,7 @@ export class OperationsReader {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
       schemaCoordinate,
     });
 
@@ -2196,6 +2215,7 @@ export class OperationsReader {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
   }: {
     target: string;
     period: DateRange;
@@ -2206,6 +2226,7 @@ export class OperationsReader {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
   }) {
     const result = await this.getDurationAndCountOverTime({
       target,
@@ -2217,6 +2238,7 @@ export class OperationsReader {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
 
     return result.map(row => ({
@@ -2235,6 +2257,7 @@ export class OperationsReader {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
   }: {
     target: string;
     period: DateRange;
@@ -2243,6 +2266,7 @@ export class OperationsReader {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
     operations?: readonly string[];
     clients?: readonly string[];
   }): Promise<
@@ -2261,6 +2285,7 @@ export class OperationsReader {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
   }
 
@@ -2273,6 +2298,7 @@ export class OperationsReader {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
   }: {
     target: string;
     period: DateRange;
@@ -2282,6 +2308,7 @@ export class OperationsReader {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
   }): Promise<DurationMetrics> {
     const result = await this.clickHouse.query<{
       percentiles: [number, number, number, number];
@@ -2293,7 +2320,7 @@ export class OperationsReader {
             avgMerge(duration_avg) as average,
             quantilesMerge(0.75, 0.90, 0.95, 0.99)(duration_quantiles) as percentiles
           FROM ${aggregationTableName('operations')}
-            ${this.createFilter({ target, period, operations, clients, clientVersionFilters, excludeOperations, excludeClientVersionFilters, coordinateScope: { table: aggregationTableName('coordinates'), scopes: coordinateScopes ?? [] } })}
+            ${this.createFilter({ target, period, operations, clients, clientVersionFilters, excludeOperations, excludeClientVersionFilters, operationTypes, coordinateScope: { table: aggregationTableName('coordinates'), scopes: coordinateScopes ?? [] } })}
         `,
         queryId: aggregation => `general_duration_percentiles_${aggregation}`,
         timeout: 15_000,
@@ -2313,12 +2340,14 @@ export class OperationsReader {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
     schemaCoordinate,
   }: {
     clientVersionFilters?: readonly { clientName: string; versions: readonly string[] | null }[];
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
     target: string;
     period: DateRange;
     operations?: readonly string[];
@@ -2345,6 +2374,7 @@ export class OperationsReader {
                 clientVersionFilters,
                 excludeOperations,
                 excludeClientVersionFilters,
+                operationTypes,
                 coordinateScope: {
                   table: aggregationTableName('coordinates'),
                   scopes: withCoordinate(coordinateScopes, schemaCoordinate),
@@ -2607,6 +2637,7 @@ export class OperationsReader {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
     schemaCoordinate,
   }: {
     target: string;
@@ -2618,6 +2649,7 @@ export class OperationsReader {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
     schemaCoordinate?: string;
   }) {
     const interval = calculateTimeWindow({ period, resolution });
@@ -2663,6 +2695,7 @@ export class OperationsReader {
             clientVersionFilters,
             excludeOperations,
             excludeClientVersionFilters,
+            operationTypes,
             coordinateScope: {
               table: aggregationTableName('coordinates'),
               scopes: withCoordinate(coordinateScopes, schemaCoordinate),
@@ -3206,6 +3239,7 @@ export class OperationsReader {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScope,
+    operationTypes,
     extra = [],
     skipWhere = false,
     namespace,
@@ -3222,6 +3256,8 @@ export class OperationsReader {
      * `table` is the `coordinates_*` tier matching the outer query.
      */
     coordinateScope?: { table: RawValue; scopes: ReadonlyArray<readonly string[]> };
+    /** Restricts to operations of any of these types. Empty or absent means no restriction. */
+    operationTypes?: readonly string[];
     extra?: SqlValue[];
     skipWhere?: boolean;
     namespace?: string;
@@ -3253,6 +3289,16 @@ export class OperationsReader {
           }),
         );
       }
+    }
+
+    if (operationTypes?.length) {
+      where.push(
+        buildOperationTypeScopeCondition({
+          scopeConditions: this.scopeConditions({ target }),
+          operationTypes,
+          namespace,
+        }),
+      );
     }
 
     if (extra.length) {

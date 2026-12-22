@@ -3,12 +3,88 @@ import { gql } from 'graphql-modules';
 export default gql`
   extend type Query {
     me: User!
+    """
+    A pending request for linking a sign-in identity to the viewer's account.
+    Only available to the account the identity would be linked to.
+    """
+    accountLinkRequest(input: AccountLinkRequestInput!): AccountLinkRequestResult!
   }
 
   extend type Mutation {
     updateMe(input: UpdateMeInput!): UpdateMeResult!
     sendVerificationEmail(input: SendVerificationEmailInput!): SendVerificationEmailResult!
     verifyEmail(input: VerifyEmailInput!): VerifyEmailResult!
+    """
+    Link the sign-in identity of a pending request to the viewer's account.
+    """
+    confirmAccountLink(input: AccountLinkRequestInput!): ConfirmAccountLinkResult!
+    """
+    Discard a pending request for linking a sign-in identity. Does not require a session.
+    """
+    rejectAccountLink(input: AccountLinkRequestInput!): RejectAccountLinkResult!
+  }
+
+  input AccountLinkRequestInput {
+    requestId: ID!
+    token: String!
+  }
+
+  type AccountLinkRequest {
+    id: ID!
+    email: String!
+    """
+    Human readable name of the sign-in method that would be linked.
+    """
+    methodLabel: String!
+    """
+    Slug of the organization that configured the identity provider, if the method is OIDC.
+    """
+    oidcOrganizationSlug: String
+    createdAt: DateTime!
+  }
+
+  type AccountLinkRequestError implements Error {
+    message: String!
+  }
+
+  """
+  @oneOf
+  """
+  type AccountLinkRequestResult {
+    ok: AccountLinkRequest
+    error: AccountLinkRequestError
+  }
+
+  type ConfirmAccountLinkOk {
+    user: User!
+  }
+
+  type ConfirmAccountLinkError implements Error {
+    message: String!
+  }
+
+  """
+  @oneOf
+  """
+  type ConfirmAccountLinkResult {
+    ok: ConfirmAccountLinkOk
+    error: ConfirmAccountLinkError
+  }
+
+  type RejectAccountLinkOk {
+    rejected: Boolean!
+  }
+
+  type RejectAccountLinkError implements Error {
+    message: String!
+  }
+
+  """
+  @oneOf
+  """
+  type RejectAccountLinkResult {
+    ok: RejectAccountLinkOk
+    error: RejectAccountLinkError
   }
 
   input UpdateMeInput {
@@ -93,6 +169,39 @@ export default gql`
     provider: AuthProviderType! @tag(name: "public")
     providers: [AuthProviderType!]!
     isAdmin: Boolean!
+    """
+    The sign-in methods connected to the account, oldest first.
+    Only available for the viewer's own account; null for any other user.
+    """
+    signInMethods: [UserSignInMethod!]
+  }
+
+  """
+  A sign-in identity connected to an account. Each one gives full access to the account.
+  """
+  type UserSignInMethod {
+    id: ID!
+    type: UserSignInMethodType!
+    """
+    The email address the identity signs in with.
+    """
+    email: String!
+    """
+    For OIDC, the slug of the organization that configured the identity provider.
+    """
+    oidcOrganizationSlug: String
+    """
+    When the sign-in method was connected to the account.
+    """
+    addedAt: DateTime!
+  }
+
+  enum UserSignInMethodType {
+    EMAIL_PASSWORD
+    GITHUB
+    GOOGLE
+    OKTA
+    OIDC
   }
 
   type UserConnection {

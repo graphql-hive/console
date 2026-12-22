@@ -36,7 +36,9 @@ export type AuthorisationUrlResult = { status: 'OK'; urlWithQueryParams: string 
 
 export type ThirdPartySignInUpResult =
   | { status: 'OK' }
-  | { status: 'SIGN_IN_UP_NOT_ALLOWED'; reason: string };
+  | { status: 'SIGN_IN_UP_NOT_ALLOWED'; reason: string; linkRequestId?: string };
+
+export type AccountLinkStatus = 'PENDING' | 'CONFIRMED' | 'NOT_PENDING';
 
 export type OidcIdLookupResult =
   | { ok: true; id: string }
@@ -196,4 +198,15 @@ export async function lookupOidcId(input: { slug: string }): Promise<OidcIdLooku
     throw new AuthApiError('Auth request returned an unexpected response.');
   }
   return data as OidcIdLookupResult;
+}
+
+/** Whether the account owner confirmed linking the identity, so signing in again succeeds. */
+export async function getAccountLinkStatus(input: {
+  requestId: string;
+}): Promise<AccountLinkStatus> {
+  const result = await authApiJson<{ status: AccountLinkStatus }>('/account-link-status', {
+    method: 'GET',
+    query: { requestId: input.requestId },
+  });
+  return result.status;
 }

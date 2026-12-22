@@ -4,6 +4,7 @@ import type { DeliveryRecorder } from '../lib/delivery-recorder';
 import { EmailSendError } from '../lib/emails/email-send-error';
 import { EMAIL_MAX_ATTEMPTS } from '../lib/emails/retry-policy';
 import { makeLogger } from '../lib/metric-alert-test-utils';
+import { task as accountLinkConfirmation } from './account-link-confirmation';
 import { task as auditLogExport } from './audit-log-export';
 import { task as emailVerification } from './email-verification';
 import { task as organizationInvitation } from './organization-invitation';
@@ -199,6 +200,17 @@ describe('auth emails', () => {
       name: 'email verification',
       task: emailVerification,
       input: { user: { email: 'new@example.com' }, emailVerifyLink: 'https://app/verify/secret' },
+    },
+    {
+      name: 'account link confirmation',
+      task: accountLinkConfirmation,
+      input: {
+        user: { email: 'new@example.com' },
+        methodLabel: 'Single sign-on (OIDC)',
+        oidcOrganizationSlug: 'acme',
+        existingMethods: [{ label: 'GitHub', oidcOrganizationSlug: null, email: null }],
+        confirmationLink: 'https://app/confirm/secret',
+      },
     },
     {
       name: 'password reset',

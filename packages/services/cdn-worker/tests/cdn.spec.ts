@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import * as bcrypt from 'bcryptjs';
 import '../src/dev-polyfill';
 import { MockAgent, MockPool, fetch as undiciFetch } from 'undici';
@@ -31,7 +31,7 @@ describe('CDN Worker', () => {
 
   async function createV2Token(targetId: string) {
     const SECRET = '123456';
-    const tokenKeyId = 'secret-key';
+    const tokenKeyId = randomUUID();
     const secret = createToken(SECRET, targetId);
     const key = encodeCdnToken({
       privateKey: secret,

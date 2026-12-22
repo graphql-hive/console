@@ -28,6 +28,7 @@ export const SavedFilter: Pick<
       excludeOperations?: boolean;
       excludeClientFilters?: boolean;
       schemaCoordinates?: string[];
+      operationTypes?: string[];
     };
     return {
       operationHashes: filters.operationHashes ?? [],
@@ -40,6 +41,10 @@ export const SavedFilter: Pick<
       excludeOperations: filters.excludeOperations ?? false,
       excludeClientFilters: filters.excludeClientFilters ?? false,
       schemaCoordinates: filters.schemaCoordinates ?? [],
+      // The stored value is plain JSON; anything else would fail the enum on the way out.
+      operationTypes: (filters.operationTypes ?? []).filter(
+        (type): type is 'QUERY' | 'MUTATION' => type === 'QUERY' || type === 'MUTATION',
+      ),
     };
   },
   visibility: filter => (filter.visibility === 'private' ? 'PRIVATE' : 'SHARED'),

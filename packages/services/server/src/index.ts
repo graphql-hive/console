@@ -16,6 +16,7 @@ import {
 } from '@hive/api';
 import { AuditLogApiConfig } from '@hive/api/modules/audit-logs/providers/audit-log-api-config';
 import { AccessTokenKeyContainer } from '@hive/api/modules/auth/lib/supertokens-at-home/crypto';
+import { AccountLinking } from '@hive/api/modules/auth/providers/account-linking';
 import { EmailVerification } from '@hive/api/modules/auth/providers/email-verification';
 import { OAuthCache } from '@hive/api/modules/auth/providers/oauth-cache';
 import { createDefaultCredentialProvider } from '@hive/api/modules/cdn/providers/aws';
@@ -573,6 +574,7 @@ export async function main() {
         clickHouse: auditLogClickHouse,
         emailVerification: registry.injector.get(EmailVerification),
       },
+      registry.injector.get(AccountLinking),
     );
 
     if (env.cdn.providers.api !== null) {

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { MenuEntryList, MenuSection } from '@/components/ui/primitives/floating/menu/menu';
+import type { GraphQlOperationType } from '@/gql/graphql';
 
 export type SavedFilterView = {
   id: string;
@@ -12,6 +13,7 @@ export type SavedFilterView = {
     excludeOperations: boolean;
     excludeClientFilters: boolean;
     schemaCoordinates: string[];
+    operationTypes: GraphQlOperationType[];
   };
 };
 

@@ -186,6 +186,21 @@ describe('collectSchemaCoordinates', () => {
     expect(Array.from(result).sort()).toEqual(
       ['Query.random', 'Query.random.json', 'Query.random.json!', 'JSON'].sort(),
     );
+
+    const emptyObject = collectSchemaCoordinates({
+      documentNode: parse(/* GraphQL */ `
+        query {
+          random(json: {})
+        }
+      `),
+      schema,
+      processVariables: false,
+      variables: null,
+      typeInfo: new TypeInfo(schema),
+    });
+    expect(Array.from(emptyObject).sort()).toEqual(
+      ['Query.random', 'Query.random.json', 'Query.random.json!', 'JSON'].sort(),
+    );
   });
 
   test('custom scalar in input object field', () => {
@@ -231,6 +246,7 @@ describe('collectSchemaCoordinates', () => {
 
       input A {
         b: B
+        cs: [C]
       }
 
       input B {
@@ -264,6 +280,31 @@ describe('collectSchemaCoordinates', () => {
         'C.d',
         'C.d!',
         'String',
+      ].sort(),
+    );
+
+    const emptyInput = collectSchemaCoordinates({
+      documentNode: parse(/* GraphQL */ `
+        query {
+          random(a: { b: {}, cs: [{}] })
+        }
+      `),
+      schema,
+      processVariables: false,
+      variables: null,
+      typeInfo: new TypeInfo(schema),
+    });
+    expect(Array.from(emptyInput).sort()).toEqual(
+      [
+        'Query.random',
+        'Query.random.a',
+        'Query.random.a!',
+        'A.b',
+        'A.b!',
+        'B',
+        'A.cs',
+        'A.cs!',
+        'C',
       ].sort(),
     );
   });
@@ -459,6 +500,21 @@ describe('collectSchemaCoordinates', () => {
         'String',
       ].sort(),
     );
+
+    const emptyInput = collectSchemaCoordinates({
+      documentNode: parse(/* GraphQL */ `
+        query Random($a: A) {
+          random(a: $a)
+        }
+      `),
+      schema,
+      processVariables: true,
+      variables: { a: { b: {} } },
+      typeInfo: new TypeInfo(schema),
+    });
+    expect(Array.from(emptyInput).sort()).toEqual(
+      ['Query.random', 'Query.random.a', 'Query.random.a!', 'A.b', 'A.b!', 'B'].sort(),
+    );
   });
 
   test('deeply nested variables (processVariables=false)', () => {
@@ -492,6 +548,30 @@ describe('collectSchemaCoordinates', () => {
     });
     expect(Array.from(result).sort()).toEqual(
       ['Query.random', 'Query.random.a', 'Query.random.a!', 'A.b', 'B.c', 'C.d', 'String'].sort(),
+    );
+
+    const emptyDefault = collectSchemaCoordinates({
+      documentNode: parse(/* GraphQL */ `
+        query Random($a: A = {}) {
+          random(a: $a)
+        }
+      `),
+      schema,
+      processVariables: false,
+      variables: { a: { b: { c: { d: 'D' } } } },
+      typeInfo: new TypeInfo(schema),
+    });
+    expect(Array.from(emptyDefault).sort()).toEqual(
+      [
+        'Query.random',
+        'Query.random.a',
+        'Query.random.a!',
+        'A',
+        'A.b',
+        'B.c',
+        'C.d',
+        'String',
+      ].sort(),
     );
   });
 

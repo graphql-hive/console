@@ -28,6 +28,7 @@ export type SeedHelper = {
     };
   }>;
   getEmailConfirmationLink(input: string | { email: string; now: number }): Promise<string>;
+  getAccountLinkConfirmationLink(input: string | { email: string; now: number }): Promise<string>;
   purgeOIDCDomains(): Promise<void>;
   purgeUserByEmail(email: string): Promise<void>;
   forgeOIDCDNSChallenge(orgSlug: string): Promise<void>;
@@ -86,6 +87,11 @@ async function createSeedHelper(): Promise<SeedHelper> {
     },
     async getEmailConfirmationLink(input) {
       const url = await seed.pollForEmailVerificationLink(input);
+
+      return url.pathname + url.search;
+    },
+    async getAccountLinkConfirmationLink(input) {
+      const url = await seed.pollForAccountLinkConfirmationLink(input);
 
       return url.pathname + url.search;
     },

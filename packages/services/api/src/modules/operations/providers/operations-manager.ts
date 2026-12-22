@@ -185,6 +185,7 @@ export class OperationsManager {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
   }: {
     period: DateRange;
     operations?: readonly string[];
@@ -193,6 +194,7 @@ export class OperationsManager {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
   } & TargetSelector) {
     this.logger.info('Counting unique operations (period=%o, target=%s)', period, target);
     await this.session.assertPerformAction({
@@ -214,6 +216,7 @@ export class OperationsManager {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
   }
 
@@ -367,6 +370,7 @@ export class OperationsManager {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
   }: {
     period: DateRange;
     operations?: readonly string[];
@@ -375,6 +379,7 @@ export class OperationsManager {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
   } & Listify<TargetSelector, 'targetId'>) {
     this.logger.info('Counting requests and failures (period=%o, target=%s)', period, target);
     await this.session.assertPerformAction({
@@ -397,6 +402,7 @@ export class OperationsManager {
         excludeOperations,
         excludeClientVersionFilters,
         coordinateScopes,
+        operationTypes,
       })
       .then(r => r.total);
   }
@@ -457,6 +463,7 @@ export class OperationsManager {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
   }: {
     period: DateRange;
     operations?: readonly string[];
@@ -465,6 +472,7 @@ export class OperationsManager {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
   } & TargetSelector) {
     this.logger.info('Counting failures (period=%o, target=%s)', period, target);
     await this.session.assertPerformAction({
@@ -486,6 +494,7 @@ export class OperationsManager {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
   }
 
@@ -587,6 +596,7 @@ export class OperationsManager {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
     schemaCoordinate,
   }: {
     period: DateRange;
@@ -596,6 +606,7 @@ export class OperationsManager {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
     schemaCoordinate?: string;
   } & TargetSelector) {
     this.logger.info('Reading operations stats (period=%o, target=%s)', period, target);
@@ -619,6 +630,7 @@ export class OperationsManager {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
       schemaCoordinate,
     });
   }
@@ -738,6 +750,7 @@ export class OperationsManager {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
     schemaCoordinate,
   }: {
     period: DateRange;
@@ -748,6 +761,7 @@ export class OperationsManager {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
     schemaCoordinate?: string;
   } & TargetSelector) {
     this.logger.info(
@@ -776,6 +790,7 @@ export class OperationsManager {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
       schemaCoordinate,
     });
   }
@@ -792,6 +807,7 @@ export class OperationsManager {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
   }: {
     period: DateRange;
     resolution: number;
@@ -801,6 +817,7 @@ export class OperationsManager {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
   } & TargetSelector) {
     this.logger.info(
       'Reading failures over time (period=%o, resolution=%s, target=%s)',
@@ -828,6 +845,7 @@ export class OperationsManager {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
   }
 
@@ -899,6 +917,7 @@ export class OperationsManager {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
   }: {
     period: DateRange;
     resolution: number;
@@ -908,6 +927,7 @@ export class OperationsManager {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
   } & TargetSelector) {
     this.logger.info(
       'Reading duration over time (period=%o, resolution=%s, target=%s)',
@@ -935,6 +955,7 @@ export class OperationsManager {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
   }
 
@@ -1009,6 +1030,7 @@ export class OperationsManager {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
   }: {
     period: DateRange;
     operations?: readonly string[];
@@ -1017,6 +1039,7 @@ export class OperationsManager {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
   } & TargetSelector) {
     this.logger.info('Reading overall duration percentiles (period=%o, target=%s)', period, target);
     await this.session.assertPerformAction({
@@ -1038,6 +1061,7 @@ export class OperationsManager {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
     });
   }
 
@@ -1053,6 +1077,7 @@ export class OperationsManager {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
     schemaCoordinate,
   }: {
     period: DateRange;
@@ -1062,6 +1087,7 @@ export class OperationsManager {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
     schemaCoordinate?: string;
   } & TargetSelector) {
     this.logger.info(
@@ -1089,6 +1115,7 @@ export class OperationsManager {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
       schemaCoordinate,
     });
   }
@@ -1104,6 +1131,7 @@ export class OperationsManager {
     excludeOperations,
     excludeClientVersionFilters,
     coordinateScopes,
+    operationTypes,
     schemaCoordinate,
   }: {
     period: DateRange;
@@ -1113,6 +1141,7 @@ export class OperationsManager {
     excludeOperations?: boolean;
     excludeClientVersionFilters?: boolean;
     coordinateScopes?: ReadonlyArray<readonly string[]>;
+    operationTypes?: readonly string[];
     schemaCoordinate?: string;
   } & TargetSelector) {
     this.logger.info('Counting unique clients (period=%o, target=%s)', period, target);
@@ -1135,33 +1164,51 @@ export class OperationsManager {
       excludeOperations,
       excludeClientVersionFilters,
       coordinateScopes,
+      operationTypes,
       schemaCoordinate,
     });
   }
 
-  async readUniqueClientNames({
-    period,
-    organizationId: organization,
-    projectId: project,
-    targetId: target,
-    operations,
-  }: { period: DateRange; operations?: readonly string[] } & Listify<TargetSelector, 'targetId'>) {
-    this.logger.info('Read unique client names (period=%o, target=%s)', period, target);
+  async readClientStatsOfTargets(
+    args: { targetIds: readonly string[]; period: DateRange } & ProjectSelector,
+  ): Promise<{ clients: Array<{ name: string; count: number }>; totalRequests: number }> {
+    this.logger.info(
+      'Read client stats of targets (period=%o, targets=%o)',
+      args.period,
+      args.targetIds,
+    );
+
     await this.session.assertPerformAction({
       action: 'project:describe',
-      organizationId: organization,
+      organizationId: args.organizationId,
       params: {
-        organizationId: organization,
-        projectId: project,
+        organizationId: args.organizationId,
+        projectId: args.projectId,
       },
     });
-    await this.assertPeriodWithinRetention({ organizationId: organization, period });
 
-    return this.reader.readUniqueClientNames({
-      target,
-      period,
-      operations,
+    await this.assertPeriodWithinRetention({
+      organizationId: args.organizationId,
+      period: args.period,
     });
+
+    const requestedTargetIds = new Set(args.targetIds);
+    const projectTargetIds = await this.targetStore.getTargetIdsOfProject({
+      organizationId: args.organizationId,
+      projectId: args.projectId,
+    });
+    const targetIds = projectTargetIds.filter(id => requestedTargetIds.has(id));
+
+    if (targetIds.length === 0) {
+      return { clients: [], totalRequests: 0 };
+    }
+
+    const [clients, totalRequests] = await Promise.all([
+      this.reader.readUniqueClientNames({ target: targetIds, period: args.period }),
+      this.reader.countOperationsWithoutDetails({ target: targetIds, period: args.period }),
+    ]);
+
+    return { clients, totalRequests };
   }
 
   async readClientVersions({

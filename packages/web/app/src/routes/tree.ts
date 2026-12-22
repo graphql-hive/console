@@ -1,6 +1,7 @@
 import {
   anonymousRoute,
   authCallbackRoute,
+  authConfirmAccountLinkRoute,
   authIndexRoute,
   authOIDCRoute,
   authResetPasswordRoute,
@@ -125,6 +126,7 @@ export const routeTree = root.addChildren([
       authOIDCRoute,
       authCallbackRoute,
       authVerifyEmailRoute,
+      authConfirmAccountLinkRoute,
     ]),
   ]),
   authenticatedRoute.addChildren([

@@ -19,7 +19,7 @@ import { resolveOidcId } from '@/lib/auth/oidc-lookup';
 import { enabledProviders, isProviderEnabled, isSignUpAvailable } from '@/lib/auth/providers';
 import { startThirdPartyAuth } from '@/lib/auth/third-party';
 import { useSession } from '@/lib/auth/use-session';
-import { organizationSlugFromPath } from '@/lib/route-utils';
+import { isAccountLinkConfirmationPath, organizationSlugFromPath } from '@/lib/route-utils';
 import { exhaustiveGuard } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -75,7 +75,7 @@ export function AuthSignInPage(props: { redirectToPath: string }) {
         case 'SIGN_IN_NOT_ALLOWED': {
           toast({
             title: 'Sign in not allowed',
-            description: 'Please contact support for assistance.',
+            description: data.reason || 'Please contact support for assistance.',
             variant: 'destructive',
           });
           break;
@@ -111,6 +111,7 @@ export function AuthSignInPage(props: { redirectToPath: string }) {
 
   const isPending = emailPasswordSignIn.isPending || thirdPartySignIn.isPending;
 
+  const isConfirmingAccountLink = isAccountLinkConfirmationPath(props.redirectToPath);
   const ssoSlug = organizationSlugFromPath(props.redirectToPath);
   const ssoLookup = useQuery({
     queryKey: ['oidc-lookup', ssoSlug],
@@ -162,8 +163,12 @@ export function AuthSignInPage(props: { redirectToPath: string }) {
     <>
       <Meta title="Sign in" />
       <AuthCard
-        title="Login"
-        description="Sign in to your account"
+        title={isConfirmingAccountLink ? 'Sign in to confirm' : 'Login'}
+        description={
+          isConfirmingAccountLink
+            ? 'To review the new sign-in method, first sign in with one already connected to your account, not the new one.'
+            : 'Sign in to your account'
+        }
         content={
           <>
             <AuthCardStack>
@@ -268,7 +273,8 @@ export function AuthSignInPage(props: { redirectToPath: string }) {
                 ) : null}
               </>
             </AuthCardStack>
-            {isSignUpAvailable() ? (
+            {/* A new account can not confirm the request. */}
+            {isSignUpAvailable() && !isConfirmingAccountLink ? (
               <div className="mt-4">
                 <Text arrangement="block" align="center" size="small" color="secondary">
                   Don't have an account?{' '}

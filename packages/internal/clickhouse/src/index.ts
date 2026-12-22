@@ -6,3 +6,7 @@ export {
   type OperationsFilterInput,
 } from './operations-filter';
 export { buildCoordinateScopeCondition, type CoordinateScopeInput } from './coordinate-scope';
+export {
+  buildOperationTypeScopeCondition,
+  type OperationTypeScopeInput,
+} from './operation-type-scope';

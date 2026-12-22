@@ -35,6 +35,7 @@ const SavedFilterModel = zod.object({
     excludeOperations: zod.boolean().optional().default(false),
     excludeClientFilters: zod.boolean().optional().default(false),
     schemaCoordinates: zod.array(zod.string()).optional().default([]),
+    operationTypes: zod.array(zod.string()).optional().default([]),
   }),
   visibility: zod.enum(['private', 'shared']),
   viewsCount: zod.number(),

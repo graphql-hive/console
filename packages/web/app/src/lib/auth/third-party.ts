@@ -12,7 +12,7 @@ import { updateLastAuthMethod } from './last-auth-method';
 // leaves the app, so it lives in sessionStorage; a callback opened in another tab has no flow.
 const FLOW_KEY = 'hive:auth-flow';
 
-type PendingFlow = { state: string | null; redirectToPath: string };
+type PendingFlow = { state: string | null; redirectToPath: string; oidcId?: string };
 
 function assertProviderEnabled(provider: ThirdPartyProvider) {
   if (!env.auth[provider]) {
@@ -44,9 +44,10 @@ function takeFlow(): PendingFlow | null {
     if (typeof parsed !== 'object' || parsed === null) {
       return null;
     }
-    const { state, redirectToPath } = parsed as Record<string, unknown>;
+    const { state, redirectToPath, oidcId } = parsed as Record<string, unknown>;
     return {
       state: typeof state === 'string' ? state : null,
+      oidcId: typeof oidcId === 'string' ? oidcId : undefined,
       redirectToPath:
         typeof redirectToPath === 'string' && isSafeRedirectPath(redirectToPath)
           ? redirectToPath
@@ -75,6 +76,7 @@ export async function startThirdPartyAuth(
   stashFlow({
     state: new URL(result.urlWithQueryParams).searchParams.get('state'),
     redirectToPath: redirectToPath ?? '/',
+    oidcId,
   });
   updateLastAuthMethod(provider);
   window.location.assign(result.urlWithQueryParams);
@@ -82,7 +84,10 @@ export async function startThirdPartyAuth(
 
 export type ThirdPartyAuthCompletion =
   | { status: 'OK'; redirectToPath: string }
-  | Exclude<ThirdPartySignInUpResult, { status: 'OK' }>;
+  | (Exclude<ThirdPartySignInUpResult, { status: 'OK' }> & {
+      redirectToPath: string;
+      oidcId?: string;
+    });
 
 /**
  * Finishes the sign-in on the callback page by handing every query parameter the provider sent
@@ -119,7 +124,7 @@ export async function completeThirdPartyAuth(
     redirectURIQueryParams: params,
   });
   if (result.status !== 'OK') {
-    return result;
+    return { ...result, redirectToPath: flow.redirectToPath, oidcId: flow.oidcId };
   }
   return { status: 'OK', redirectToPath: flow.redirectToPath };
 }

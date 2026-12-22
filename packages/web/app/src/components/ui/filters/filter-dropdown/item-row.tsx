@@ -1,5 +1,5 @@
 import { createContext, memo, useContext, useEffect, useState, type RefObject } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import { Checkbox } from '@/components/ui/primitives/checkbox/checkbox';
 import { Menu, MenuItem } from '../../primitives/floating/menu/menu';
 import type { FilterItem, FilterSelection } from './types';
@@ -17,6 +17,8 @@ interface ItemRowProps {
   onValuesChange: (item: FilterItem, values: string[] | null) => void;
   valuesLabel: string;
   unavailable?: boolean;
+  /** Pick-one list: a flat row shows a trailing check when selected instead of a checkbox. */
+  singleSelect?: boolean;
 }
 
 function ItemName({ name, unavailable }: { name: string; unavailable?: boolean }) {
@@ -39,6 +41,7 @@ export const ItemRow = memo(function ItemRow({
   onValuesChange,
   valuesLabel,
   unavailable,
+  singleSelect,
 }: ItemRowProps) {
   const hasValues = item.values.length > 0;
   const scrollRef = useContext(ListScrollContext);
@@ -53,6 +56,21 @@ export const ItemRow = memo(function ItemRow({
     list.addEventListener('scroll', close, { passive: true });
     return () => list.removeEventListener('scroll', close);
   }, [open, scrollRef]);
+
+  if (!hasValues && singleSelect) {
+    return (
+      // A checkbox role, not a radio: clicking the selected row again clears it.
+      <MenuItem
+        closeOnClick={false}
+        onClick={() => onToggle(item)}
+        role="menuitemcheckbox"
+        aria-checked={selected}
+      >
+        <ItemName name={item.name} unavailable={unavailable} />
+        {selected ? <Check className="ml-auto size-3.5 shrink-0" /> : null}
+      </MenuItem>
+    );
+  }
 
   if (!hasValues) {
     return (

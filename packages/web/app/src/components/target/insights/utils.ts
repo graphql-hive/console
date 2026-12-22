@@ -1,4 +1,5 @@
 import type { SavedFilterView } from '@/components/target/insights/use-insights-filter-extra-sections';
+import type { GraphQlOperationType } from '@/gql/graphql';
 
 export type CurrentFilters = {
   operations: string[];
@@ -7,6 +8,7 @@ export type CurrentFilters = {
   excludeOperations: boolean;
   excludeClientFilters: boolean;
   schemaCoordinates: string[];
+  operationTypes: GraphQlOperationType[];
 };
 
 export function toInsightsFilterInput(currentFilters: CurrentFilters) {
@@ -23,6 +25,7 @@ export function toInsightsFilterInput(currentFilters: CurrentFilters) {
     excludeOperations: currentFilters.excludeOperations,
     excludeClientFilters: currentFilters.excludeClientFilters,
     schemaCoordinates: currentFilters.schemaCoordinates,
+    operationTypes: currentFilters.operationTypes,
   };
 }
 
@@ -41,6 +44,7 @@ function normalizeClients(arr: Array<{ name: string; versions: string[] | null }
 export function hasUnsavedChanges(activeView: SavedFilterView, currentFilters: CurrentFilters) {
   if (!sameSet(currentFilters.operations, activeView.filters.operationHashes)) return true;
   if (!sameSet(currentFilters.schemaCoordinates, activeView.filters.schemaCoordinates)) return true;
+  if (!sameSet(currentFilters.operationTypes, activeView.filters.operationTypes)) return true;
   if (
     normalizeClients(currentFilters.clients) !== normalizeClients(activeView.filters.clientFilters)
   )

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import {
   AlertChannelType,
+  GraphQlOperationType,
   MetricAlertRuleDirection,
   MetricAlertRuleSeverity,
   MetricAlertRuleThresholdType,
@@ -629,6 +630,48 @@ describe('Saved Filters', () => {
         const fetched = await getSavedFilter({ filterId });
         expect(fetched?.filters.operationHashes).toEqual(['op1']);
         expect(fetched?.filters.schemaCoordinates).toEqual([]);
+      },
+    );
+
+    test.concurrent(
+      'operation types round-trip; update keeps an unsent key and clears on an empty list',
+      async ({ expect }) => {
+        const { createOrg } = await initSeed().createOwner();
+        const { createProject } = await createOrg();
+        const { createSavedFilter, updateSavedFilter, getSavedFilter } = await createProject(
+          ProjectType.Single,
+        );
+
+        const created = await createSavedFilter({
+          name: 'Mutations',
+          visibility: SavedFilterVisibilityType.Private,
+          insightsFilter: { operationTypes: [GraphQlOperationType.Mutation] },
+        });
+        expect(created.error).toBeNull();
+        expect(created.ok?.savedFilter.filters.operationTypes).toEqual(['MUTATION']);
+        const filterId = created.ok?.savedFilter.id!;
+
+        const kept = await updateSavedFilter({
+          filterId,
+          insightsFilter: { operationHashes: ['op1'] },
+        });
+        expect(kept.ok?.savedFilter.filters.operationTypes).toEqual(['MUTATION']);
+
+        const cleared = await updateSavedFilter({
+          filterId,
+          insightsFilter: { operationHashes: ['op1'], operationTypes: [] },
+        });
+        expect(cleared.error).toBeNull();
+
+        const fetched = await getSavedFilter({ filterId });
+        expect(fetched?.filters.operationTypes).toEqual([]);
+
+        const rejected = await createSavedFilter({
+          name: 'Subscriptions',
+          visibility: SavedFilterVisibilityType.Private,
+          insightsFilter: { operationTypes: [GraphQlOperationType.Subscription] },
+        });
+        expect(rejected.error?.message).toContain('Operation type must be QUERY or MUTATION');
       },
     );
 

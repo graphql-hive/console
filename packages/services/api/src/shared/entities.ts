@@ -289,6 +289,8 @@ export interface InsightsFilterData {
   excludeClientFilters?: boolean;
   /** Schema coordinates as reported by usage; scopes to operations whose document uses any. */
   schemaCoordinates?: string[];
+  /** GraphQL operation types (`QUERY`, `MUTATION`); scopes to operations of any of them. */
+  operationTypes?: string[];
 }
 
 export interface SavedFilter {
