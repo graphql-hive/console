@@ -14,29 +14,20 @@ export const clientStatsByTargets: NonNullable<QueryResolvers['clientStatsByTarg
     translator.translateProjectId(selector),
   ]);
 
-  const targets = selector.targetIds;
-  const period = parseDateRangeInput(selector.period);
-
-  const [rows, total] = await Promise.all([
-    injector.get(OperationsManager).readUniqueClientNames({
-      targetId: targets,
-      projectId: project,
-      organizationId: organization,
-      period,
-    }),
-    injector.get(OperationsManager).countRequests({
+  const { clients, totalRequests } = await injector
+    .get(OperationsManager)
+    .readClientStatsOfTargets({
       organizationId: organization,
       projectId: project,
-      targetId: targets,
-      period,
-    }),
-  ]);
+      targetIds: selector.targetIds,
+      period: parseDateRangeInput(selector.period),
+    });
 
-  const nodes = rows.map(row => {
+  const nodes = clients.map(client => {
     return {
-      name: row.name,
-      count: row.count,
-      percentage: total === 0 ? 0 : (row.count / total) * 100,
+      name: client.name,
+      count: client.count,
+      percentage: totalRequests === 0 ? 0 : (client.count / totalRequests) * 100,
       versions: [], // TODO: include versions at some point
     };
   });
