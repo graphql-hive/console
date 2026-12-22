@@ -72,7 +72,7 @@ const useTabEntries = (canSave: boolean): TabEntry[] => {
   }, [flat]);
 };
 
-export type DocumentGroupProps = Pick<DocumentPaneProps, 'compose' | 'noSchema'> & {
+export type DocumentGroupProps = Pick<DocumentPaneProps, 'compose' | 'noSchema' | 'sections'> & {
   /** Strings for this placement, over the provider's. */
   labels?: Partial<DocumentGroupLabels>;
 };

@@ -9,8 +9,23 @@ import {
   SettingRow,
 } from '@graphql-hive/honeycomb-primitives';
 import { useAppPick } from '../../../state';
-import type { LabAppearance, LabTheme, RequestSettings } from '../../../store';
+import type {
+  LabAppearance,
+  LabTheme,
+  RequestSettings,
+  SubscriptionProtocol,
+} from '../../../store';
 import type { LabBarLabels } from './lab-bar.labels';
+
+/** A request setting in Lab settings. `get` is Use GET for queries. */
+export type LabSetting = 'credentials' | 'timeout' | 'get' | 'subscriptions';
+
+export const SUBSCRIPTION_PROTOCOLS: readonly SubscriptionProtocol[] = [
+  'sse',
+  'graphql-sse',
+  'ws',
+  'legacy-ws',
+];
 
 const wholeSeconds = (text: string) => {
   const seconds = Number(text);
@@ -19,14 +34,18 @@ const wholeSeconds = (text: string) => {
 
 /**
  * Lab settings: what a person keeps for themselves, in this browser. Each one applies as it
- * changes. `themes` adds Theme and Appearance at the top.
+ * changes. `themes` adds Theme and Appearance at the top; `fields` are the request settings shown.
  */
 export const LabSettingsForm = ({
   labels,
   themes: withThemes,
+  fields,
+  protocols,
 }: {
   labels: LabBarLabels;
   themes?: boolean;
+  fields: readonly LabSetting[];
+  protocols: readonly SubscriptionProtocol[];
 }) => {
   const {
     credentials,
@@ -50,6 +69,13 @@ export const LabSettingsForm = ({
 
   // What is typed, which can be on its way to a number. Only a whole number of seconds is saved.
   const [timeoutText, setTimeoutText] = useState(String(timeoutSeconds));
+
+  const protocolNames: Record<SubscriptionProtocol, string> = {
+    sse: labels.protocolSse,
+    'graphql-sse': labels.protocolGraphqlSse,
+    ws: labels.protocolWs,
+    'legacy-ws': labels.protocolLegacyWs,
+  };
 
   const themeNames: Record<LabTheme, string> = {
     hive: labels.themeHive,
@@ -84,54 +110,55 @@ export const LabSettingsForm = ({
           </Field>
         </>
       ) : null}
-      <Field label={labels.credentials} help={labels.credentialsNote}>
-        <Select
-          aria-label={labels.credentials}
-          value={credentials}
-          options={[
-            { value: 'same-origin', label: labels.credentialsSameOrigin },
-            { value: 'include', label: labels.credentialsInclude },
-            { value: 'omit', label: labels.credentialsOmit },
-          ]}
-          onValueChange={value => save({ credentials: value as RequestSettings['credentials'] })}
+      {fields.includes('credentials') ? (
+        <Field label={labels.credentials} help={labels.credentialsNote}>
+          <Select
+            aria-label={labels.credentials}
+            value={credentials}
+            options={[
+              { value: 'same-origin', label: labels.credentialsSameOrigin },
+              { value: 'include', label: labels.credentialsInclude },
+              { value: 'omit', label: labels.credentialsOmit },
+            ]}
+            onValueChange={value => save({ credentials: value as RequestSettings['credentials'] })}
+          />
+        </Field>
+      ) : null}
+      {fields.includes('timeout') ? (
+        <Field label={labels.timeout} help={labels.timeoutNote}>
+          <Input
+            inputMode="numeric"
+            value={timeoutText}
+            invalid={wholeSeconds(timeoutText) === undefined}
+            onChange={event => {
+              const text = event.currentTarget.value;
+              setTimeoutText(text);
+              const seconds = wholeSeconds(text);
+              if (seconds !== undefined) save({ timeoutSeconds: seconds });
+            }}
+            // Back to the saved value when what was typed isn't one.
+            onBlur={() => setTimeoutText(String(timeoutSeconds))}
+          />
+        </Field>
+      ) : null}
+      {fields.includes('get') ? (
+        <SettingRow
+          title={labels.useGet}
+          description={labels.useGetNote}
+          checked={useGetForQueries}
+          onCheckedChange={checked => save({ useGetForQueries: checked })}
         />
-      </Field>
-      <Field label={labels.timeout} help={labels.timeoutNote}>
-        <Input
-          inputMode="numeric"
-          value={timeoutText}
-          invalid={wholeSeconds(timeoutText) === undefined}
-          onChange={event => {
-            const text = event.currentTarget.value;
-            setTimeoutText(text);
-            const seconds = wholeSeconds(text);
-            if (seconds !== undefined) save({ timeoutSeconds: seconds });
-          }}
-          // Back to the saved value when what was typed isn't one.
-          onBlur={() => setTimeoutText(String(timeoutSeconds))}
-        />
-      </Field>
-      <SettingRow
-        title={labels.useGet}
-        description={labels.useGetNote}
-        checked={useGetForQueries}
-        onCheckedChange={checked => save({ useGetForQueries: checked })}
-      />
-      <Field label={labels.subscriptions} help={labels.subscriptionsNote}>
-        <Select
-          aria-label={labels.subscriptions}
-          value={subscriptionProtocol}
-          options={[
-            { value: 'sse', label: labels.protocolSse },
-            { value: 'graphql-sse', label: labels.protocolGraphqlSse },
-            { value: 'ws', label: labels.protocolWs },
-            { value: 'legacy-ws', label: labels.protocolLegacyWs },
-          ]}
-          onValueChange={value =>
-            save({ subscriptionProtocol: value as RequestSettings['subscriptionProtocol'] })
-          }
-        />
-      </Field>
+      ) : null}
+      {fields.includes('subscriptions') ? (
+        <Field label={labels.subscriptions} help={labels.subscriptionsNote}>
+          <Select
+            aria-label={labels.subscriptions}
+            value={subscriptionProtocol}
+            options={protocols.map(value => ({ value, label: protocolNames[value] }))}
+            onValueChange={value => save({ subscriptionProtocol: value as SubscriptionProtocol })}
+          />
+        </Field>
+      ) : null}
     </Form>
   );
 };

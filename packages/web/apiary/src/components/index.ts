@@ -52,7 +52,7 @@ export type { FieldSearchProps } from './bricks/field-search/field-search';
 export { Lab } from './bricks/lab/lab';
 export type { LabProps } from './bricks/lab/lab';
 export { LabBar } from './bricks/lab-bar/lab-bar';
-export type { LabBarProps, LabView } from './bricks/lab-bar/lab-bar';
+export type { LabBarProps, LabSetting, LabView } from './bricks/lab-bar/lab-bar';
 export { PreflightEditor } from './bricks/preflight-editor/preflight-editor';
 export type { PreflightEditorProps } from './bricks/preflight-editor/preflight-editor';
 export { PreflightPrompt } from './bricks/preflight-prompt/preflight-prompt';
@@ -70,9 +70,9 @@ export type { WorkspaceProps } from './bricks/workspace/workspace';
 
 // Panes, for assembling a layout the bricks above do not cover.
 export { DocumentPane } from './panes/document-pane/document-pane';
-export type { DocumentPaneProps } from './panes/document-pane/document-pane';
+export type { DocumentPaneProps, LabDocumentSection } from './panes/document-pane/document-pane';
 export { ResponsePane } from './panes/response-pane/response-pane';
-export type { ResponsePaneProps } from './panes/response-pane/response-pane';
+export type { LabResponseTab, ResponsePaneProps } from './panes/response-pane/response-pane';
 
 // Primitives a consumer can build their own controls from. Buttons, inputs and the rest come from
 // honeycomb-primitives.

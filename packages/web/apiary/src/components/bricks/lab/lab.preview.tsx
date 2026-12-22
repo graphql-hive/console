@@ -14,6 +14,7 @@ import {
   LOCAL_ENDPOINT,
   type LabPanelTab,
   type LabView,
+  type SubscriptionProtocol,
   type TransportFactory,
 } from '../../../store';
 import {
@@ -24,7 +25,10 @@ import {
   demoTags,
 } from '../../../testing/demo';
 import { useKeptCollections } from '../../../testing/kept-collections';
+import type { LabDocumentSection } from '../../panes/document-pane/document-pane';
 import { cartPlan } from '../../panes/response-pane/query-plan/__fixtures__/plans';
+import type { LabResponseTab } from '../../panes/response-pane/response-pane';
+import type { LabSetting } from '../lab-bar/lab-bar';
 import { Lab } from './lab';
 
 export const nav: NavPath = 'Bricks/Lab';
@@ -45,8 +49,10 @@ type FramedProps = {
   labels?: ApiaryLabelsOverride;
 };
 
+const frame = { width: '100%', height: '100%', padding: 16, boxSizing: 'border-box' } as const;
+
 const Framed = ({ children, connection, defaults, data, setup, labels }: FramedProps) => (
-  <div style={{ width: 1280, height: 720 }}>
+  <div style={frame}>
     <ApiaryProvider
       connection={{ endpoint: LOCAL_ENDPOINT, schema: demoSchema, ...connection }}
       defaults={{ query, variables, ...defaults }}
@@ -95,6 +101,12 @@ type PlaygroundProps = {
   providedHeaders: boolean;
   labels: boolean;
   themes: boolean;
+  lockView: boolean;
+  settings: LabSetting[];
+  subscriptionProtocols: SubscriptionProtocol[];
+  panelTabs: LabPanelTab[];
+  documentSections: LabDocumentSection[];
+  responseTabs: LabResponseTab[];
 };
 
 // Each control is one provider option. `defaults` and `setup` are read once, so the preview remounts
@@ -141,7 +153,16 @@ const PlaygroundLab = (props: PlaygroundProps) => {
       setup={{ transport: props.queryPlan ? withPlan : undefined }}
       labels={props.labels ? { documentPane: { run: 'Send' } } : undefined}
     >
-      <Lab mode themes={props.themes} />
+      <Lab
+        mode
+        themes={props.themes}
+        view={props.lockView ? props.view : undefined}
+        settings={props.settings}
+        subscriptionProtocols={props.subscriptionProtocols}
+        panelTabs={props.panelTabs}
+        documentSections={props.documentSections}
+        responseTabs={props.responseTabs}
+      />
     </Framed>
   );
 };
@@ -149,9 +170,12 @@ const PlaygroundLab = (props: PlaygroundProps) => {
 /**
  * The provider's options as controls, to try them together. `queryPlan` turns on the Query plan tab
  * and has every Live run answer with a plan. `providedHeaders` passes two headers, listed under
- * Headers as provided. `labels` renames Run to Send through the provider.
+ * Headers as provided. `labels` renames Run to Send through the provider. The rest are Lab's own
+ * props: `lockView` passes `view` to Lab, which drops the view switch, and each list is the subset
+ * of that part Lab offers.
  */
 export const Playground = createPreview({
+  layout: 'fullscreen',
   controls: defineControls({
     view: { type: 'radio', options: ['panel', 'inline'], default: 'panel' },
     panelTab: {
@@ -169,8 +193,34 @@ export const Playground = createPreview({
     providedHeaders: { type: 'boolean', default: false },
     labels: { type: 'boolean', default: false },
     themes: { type: 'boolean', default: false },
+    lockView: { type: 'boolean', default: false },
+    settings: {
+      type: 'list',
+      of: { type: 'select', options: ['credentials', 'timeout', 'get', 'subscriptions'] },
+      default: ['credentials', 'timeout', 'get', 'subscriptions'],
+    },
+    subscriptionProtocols: {
+      type: 'list',
+      of: { type: 'select', options: ['sse', 'graphql-sse', 'ws', 'legacy-ws'] },
+      default: ['sse', 'graphql-sse', 'ws', 'legacy-ws'],
+    },
+    panelTabs: {
+      type: 'list',
+      of: { type: 'select', options: ['schema', 'builder', 'operations'] },
+      default: ['schema', 'builder', 'operations'],
+    },
+    documentSections: {
+      type: 'list',
+      of: { type: 'select', options: ['variables', 'headers', 'extensions'] },
+      default: ['variables', 'headers', 'extensions'],
+    },
+    responseTabs: {
+      type: 'list',
+      of: { type: 'select', options: ['json', 'table', 'events', 'headers'] },
+      default: ['json', 'table', 'events', 'headers'],
+    },
   }),
-  render: values => <PlaygroundLab key={Object.values(values).join(' ')} {...values} />,
+  render: values => <PlaygroundLab key={JSON.stringify(values)} {...values} />,
 });
 
 // Preflight is on from the start, so Run goes through the script.
@@ -184,15 +234,19 @@ const WithScript = ({ script }: { script: string }) => (
 );
 
 // The bar switches views, opens Env variables as a tab, and switches between Live and Mock.
-export const Default = createPreview(() => (
-  <Framed>
-    <Lab mode />
-  </Framed>
-));
+export const Default = createPreview({
+  layout: 'fullscreen',
+  render: () => (
+    <Framed>
+      <Lab mode />
+    </Framed>
+  ),
+});
 
 // Run: the script asks for a value, writes it to Env variables and logs. Click Preflight for the
 // script and its Test button; the gear holds the request settings.
 export const WithPreflight = createPreview({
+  layout: 'fullscreen',
   label: 'With a preflight script',
   render: () => (
     <WithScript
@@ -206,6 +260,7 @@ console.info("Signed in as", email);
 
 // The script throws, so the run is not sent and the Preflight tab says why.
 export const PreflightFails = createPreview({
+  layout: 'fullscreen',
   label: 'Preflight script fails',
   render: () => (
     <WithScript
@@ -220,6 +275,7 @@ token.trim();
 // The Operations panel lists the collections; the response has a query plan, and the last button
 // on its diagram is full screen. The Schema tab shows what the host says about each field.
 export const WithCollectionsAndQueryPlan = createPreview({
+  layout: 'fullscreen',
   label: 'With collections and a query plan',
   render: () => (
     <Framed
@@ -281,7 +337,7 @@ const Saved = ({ viewOnly = false }: { viewOnly?: boolean }) => {
   });
 
   return (
-    <div style={{ width: 1280, height: 720 }}>
+    <div style={frame}>
       <ApiaryProvider store={store}>
         <Lab mode />
       </ApiaryProvider>
@@ -290,17 +346,20 @@ const Saved = ({ viewOnly = false }: { viewOnly?: boolean }) => {
 };
 
 export const UnsavedChanges = createPreview({
+  layout: 'fullscreen',
   label: 'Unsaved changes',
   render: () => <Saved />,
 });
 
 export const ViewOnly = createPreview({
+  layout: 'fullscreen',
   label: 'View only',
   render: () => <Saved viewOnly />,
 });
 
 // A host with no endpoint: Live is disabled and every run is answered with made-up data.
 export const NoEndpoint = createPreview({
+  layout: 'fullscreen',
   label: 'No endpoint, mock only',
   render: () => (
     <Framed
@@ -315,6 +374,7 @@ export const NoEndpoint = createPreview({
 
 // The Builder tab: the schema as a tree of fields to tick, beside the document.
 export const BuilderTab = createPreview({
+  layout: 'fullscreen',
   label: 'Builder tab',
   render: () => (
     <Framed defaults={{ view: 'panel', panelTab: 'builder' }}>
@@ -326,6 +386,7 @@ export const BuilderTab = createPreview({
 // A target that has published nothing: the Schema tab and Inline fields have no fields to list and
 // say so.
 export const NoSchema = createPreview({
+  layout: 'fullscreen',
   label: 'No schema',
   render: () => (
     <Framed connection={{ schema: undefined }}>
@@ -336,6 +397,7 @@ export const NoSchema = createPreview({
 
 // A gateway that sends its plan: the response has a Query plan tab, which fills on Run.
 export const QueryPlanOnRun = createPreview({
+  layout: 'fullscreen',
   label: 'Query plan on Run',
   render: () => (
     <Framed

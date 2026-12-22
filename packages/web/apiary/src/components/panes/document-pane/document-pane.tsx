@@ -63,6 +63,9 @@ const SKELETON_BARS: readonly SkeletonBar[] = [
   { width: '14rem', indent: '2.25rem' },
 ];
 
+/** A chip in the document's row, which opens what the operation is sent with. */
+export type LabDocumentSection = 'variables' | 'headers' | 'extensions';
+
 export type DocumentPaneProps = {
   /**
    * The Inline fields view: every picked field gets a ticked box, and the fields a selection leaves out
@@ -71,6 +74,11 @@ export type DocumentPaneProps = {
   compose?: boolean;
   /** Inline fields: what to say when there is no schema, in the host's words. */
   noSchema?: { title: string; body: string; link?: LinkAction };
+  /**
+   * The chips shown, all of them when left out. What a hidden one holds is still sent, such as the
+   * provider's headers.
+   */
+  sections?: readonly LabDocumentSection[];
   /** Strings for this placement, over the provider's. */
   labels?: Partial<DocumentPaneLabels>;
 };
@@ -81,7 +89,13 @@ export type DocumentPaneProps = {
  * Run. Variables, headers and extensions open from their chips, which show how many are set. Save,
  * the note under the controls and what Inline fields says about each field come from the host's `data`.
  */
-export const DocumentPane = ({ compose = false, noSchema, labels: own }: DocumentPaneProps) => {
+export const DocumentPane = ({
+  compose = false,
+  noSchema,
+  sections,
+  labels: own,
+}: DocumentPaneProps) => {
+  const shows = (section: LabDocumentSection) => !sections || sections.includes(section);
   const labels = useLabels('documentPane', own);
   const { permissions, annotations, tags } = useAppValue('data');
   const { collections, save, create, removeOperation } = useCollections();
@@ -161,9 +175,12 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
   const [focusVariable, setFocusVariable] = useState<{ name: string; nonce: number }>();
 
   // A required variable with no value would only come back as an error, so Run opens Variables on
-  // its input in place of sending the operation.
+  // its input in place of sending the operation. Without the Variables chip it is sent.
   const run = () => {
-    const missing = declared.ok ? missingVariable(declared.variables, variables) : undefined;
+    const missing =
+      declared.ok && shows('variables')
+        ? missingVariable(declared.variables, variables)
+        : undefined;
     if (missing !== undefined) {
       setFocusVariable(previous => ({ name: missing, nonce: (previous?.nonce ?? 0) + 1 }));
       setVariablesOpen(true);
@@ -316,66 +333,72 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
   return (
     <div {...instanceAttr} ref={container} className={documentPaneStyles.container}>
       <PaneHead kind="documentControls">
-        <div className={documentPaneStyles.fixed}>
-          <FilterChip
-            surface="inset"
-            chip={{
-              name: labels.variables,
-              icon: 'brackets-curly',
-              value: variableCount,
-              panel: {
-                kind: 'menu',
-                open: variablesOpen,
-                // A request to focus a variable ends with the panel, so opening it again does not repeat it.
-                onOpenChange: open => {
-                  setVariablesOpen(open);
-                  if (!open) setFocusVariable(undefined);
+        {shows('variables') ? (
+          <div className={documentPaneStyles.fixed}>
+            <FilterChip
+              surface="inset"
+              chip={{
+                name: labels.variables,
+                icon: 'brackets-curly',
+                value: variableCount,
+                panel: {
+                  kind: 'menu',
+                  open: variablesOpen,
+                  // A request to focus a variable ends with the panel, so opening it again does not repeat it.
+                  onOpenChange: open => {
+                    setVariablesOpen(open);
+                    if (!open) setFocusVariable(undefined);
+                  },
+                  content: (
+                    <Panel onRun={run} runKeys={runKeys} wide={nestedVariables} labels={labels}>
+                      <VariablesForm focus={focusVariable} />
+                    </Panel>
+                  ),
                 },
-                content: (
-                  <Panel onRun={run} runKeys={runKeys} wide={nestedVariables} labels={labels}>
-                    <VariablesForm focus={focusVariable} />
-                  </Panel>
-                ),
-              },
-            }}
-          />
-        </div>
-        <div className={documentPaneStyles.fixed}>
-          <FilterChip
-            surface="inset"
-            chip={{
-              name: labels.headers,
-              icon: 'list-dashes',
-              value: Object.keys(headers).length,
-              panel: {
-                kind: 'menu',
-                content: (
-                  <Panel onRun={run} runKeys={runKeys} labels={labels}>
-                    <HeadersEditor />
-                  </Panel>
-                ),
-              },
-            }}
-          />
-        </div>
-        <div className={documentPaneStyles.fixed}>
-          <FilterChip
-            surface="inset"
-            chip={{
-              name: labels.extensions,
-              icon: 'puzzle-piece',
-              value: extensionCount,
-              panel: {
-                kind: 'menu',
-                content: (
-                  <Panel onRun={run} runKeys={runKeys} wide labels={labels}>
-                    <ExtensionsEditor />
-                  </Panel>
-                ),
-              },
-            }}
-          />
-        </div>
+              }}
+            />
+          </div>
+        ) : null}
+        {shows('headers') ? (
+          <div className={documentPaneStyles.fixed}>
+            <FilterChip
+              surface="inset"
+              chip={{
+                name: labels.headers,
+                icon: 'list-dashes',
+                value: Object.keys(headers).length,
+                panel: {
+                  kind: 'menu',
+                  content: (
+                    <Panel onRun={run} runKeys={runKeys} labels={labels}>
+                      <HeadersEditor />
+                    </Panel>
+                  ),
+                },
+              }}
+            />
+          </div>
+        ) : null}
+        {shows('extensions') ? (
+          <div className={documentPaneStyles.fixed}>
+            <FilterChip
+              surface="inset"
+              chip={{
+                name: labels.extensions,
+                icon: 'puzzle-piece',
+                value: extensionCount,
+                panel: {
+                  kind: 'menu',
+                  content: (
+                    <Panel onRun={run} runKeys={runKeys} wide labels={labels}>
+                      <ExtensionsEditor />
+                    </Panel>
+                  ),
+                },
+              }}
+            />
+          </div>
+        ) : null}
         {composing ? (
           <div className={documentPaneStyles.fixed}>
             <FieldSearch />

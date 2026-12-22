@@ -1,10 +1,11 @@
 import { useAppPick } from '../../../state';
 import { type LabView } from '../../../store';
 import { scope } from '../../../theme/scope';
-import { ResponsePane } from '../../panes/response-pane/response-pane';
+import type { LabDocumentSection } from '../../panes/document-pane/document-pane';
+import { ResponsePane, type LabResponseTab } from '../../panes/response-pane/response-pane';
 import { Resizer } from '../../primitives/resizer/resizer';
 import { DocumentGroup, type DocumentGroupProps } from '../document-group/document-group';
-import { LabPanel } from '../lab-panel/lab-panel';
+import { LabPanel, type LabPanelTab } from '../lab-panel/lab-panel';
 import { PreflightPrompt } from '../preflight-prompt/preflight-prompt';
 import { workspaceStyles } from './workspace.css';
 
@@ -14,13 +15,28 @@ export type WorkspaceProps = {
    * inside the document. Without it the workspace follows the store's view, which LabBar switches.
    */
   view?: LabView;
+  /** The side panel's tabs, all of them when left out. With one, its switch goes. */
+  panelTabs?: readonly LabPanelTab[];
+  /** The document's Variables, Headers and Extensions chips, all of them when left out. */
+  documentSections?: readonly LabDocumentSection[];
+  /**
+   * The response's views, all of them when left out. Query plan and Preflight are not in the list:
+   * they follow the host's `data`.
+   */
+  responseTabs?: readonly LabResponseTab[];
 } & Pick<DocumentGroupProps, 'noSchema'>;
 
 /**
  * The whole editor: the side panel, the open documents and the response, side by side with a
  * handle between each.
  */
-export const Workspace = ({ view: shownView, noSchema }: WorkspaceProps) => {
+export const Workspace = ({
+  view: shownView,
+  panelTabs,
+  documentSections,
+  responseTabs,
+  noSchema,
+}: WorkspaceProps) => {
   const { view: storeView, queryPlanFullScreen: planFullScreen } = useAppPick(
     'view',
     'queryPlanFullScreen',
@@ -40,14 +56,20 @@ export const Workspace = ({ view: shownView, noSchema }: WorkspaceProps) => {
         minSizePercent={22}
         maxSizePercent={50}
         only={inline || planFullScreen ? 'second' : undefined}
-        firstPane={<LabPanel />}
+        firstPane={<LabPanel tabs={panelTabs} />}
         secondPane={
           <Resizer
             orientation="horizontal"
             defaultSizePercent={56}
             only={planFullScreen ? 'second' : undefined}
-            firstPane={<DocumentGroup compose={inline} noSchema={inline ? noSchema : undefined} />}
-            secondPane={<ResponsePane />}
+            firstPane={
+              <DocumentGroup
+                compose={inline}
+                noSchema={inline ? noSchema : undefined}
+                sections={documentSections}
+              />
+            }
+            secondPane={<ResponsePane tabs={responseTabs} />}
           />
         }
       />

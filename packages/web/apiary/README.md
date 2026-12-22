@@ -48,6 +48,31 @@ export const Page = () => (
 - **Some pieces need no provider:** `Editor`, `CodeView`, `SdlViewer`, `SdlDiff`, `SdlEditor` and
   `JsonEditor` take everything as props.
 
+## What Lab takes
+
+Each prop turns on a part, or narrows one to a subset. Left out, a list prop means all of it.
+
+| Prop                    | What it does                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| `mode`                  | Adds the Live and Mock switch                                                  |
+| `themes`                | Adds Theme and Appearance to Lab settings, and sets the page's `data-theme`    |
+| `view`                  | Locks the editor to `panel` or `inline`, and drops the view switch             |
+| `settings`              | The request settings offered: `credentials`, `timeout`, `get`, `subscriptions` |
+| `subscriptionProtocols` | The ways subscriptions can travel. With one, Lab settings offers no choice     |
+| `panelTabs`             | The side panel's tabs: `schema`, `builder`, `operations`                       |
+| `documentSections`      | The document's chips: `variables`, `headers`, `extensions`                     |
+| `responseTabs`          | The response's views: `json`, `table`, `events`, `headers`                     |
+| `noSchema`              | What Inline fields says when there is no schema                                |
+| `end`                   | The host's own controls at the end of the bar                                  |
+
+```tsx
+<Lab themes view="panel" panelTabs={['schema', 'operations']} subscriptionProtocols={['ws']} />
+```
+
+With no settings and no `themes`, the gear goes. A saved subscription choice the list leaves out
+moves to its first protocol. A hidden chip's values are still sent. Query plan and Preflight are not
+in `responseTabs`: they follow the host's `data`.
+
 ## What the provider takes
 
 | Group        | What it is                                        | When it is read                      |
@@ -103,7 +128,8 @@ name, and either replaces a provided one.
 ## Subscriptions
 
 A person picks how subscriptions travel in Lab settings; a host sets the starting choice with
-`defaults.settings.subscriptionProtocol`.
+`defaults.settings.subscriptionProtocol`, and limits the choice to what its endpoint speaks with
+`<Lab subscriptionProtocols />`.
 
 | Protocol      | Where it goes                                                             |
 | ------------- | ------------------------------------------------------------------------- |

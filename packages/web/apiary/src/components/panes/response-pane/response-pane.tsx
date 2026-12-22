@@ -267,7 +267,12 @@ const ResponseHeaders = ({
   );
 };
 
+/** A view of the response a host can leave out. Query plan and Preflight follow the host's `data`. */
+export type LabResponseTab = 'json' | 'table' | 'events' | 'headers';
+
 export type ResponsePaneProps = {
+  /** The views offered, all of them when left out. A view left out falls back to the first one offered. */
+  tabs?: readonly LabResponseTab[];
   /** Strings for this placement, over the provider's. */
   labels?: Partial<ResponsePaneLabels>;
 };
@@ -277,7 +282,7 @@ export type ResponsePaneProps = {
  * of the run; under it is the response as tables or as JSON, or a short message when there is none.
  * The Query plan tab is there when the host's `data.queryPlan` says the gateway can send one.
  */
-export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
+export const ResponsePane = ({ tabs: offered, labels: own }: ResponsePaneProps = {}) => {
   const labels = useLabels('responsePane', own);
   const { queryPlan } = useAppValue('data');
   const {
@@ -331,27 +336,38 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
   // A run with no HTTP exchange has no headers to show, so the tab goes and the view falls back.
   // A subscription shows its events first. Without one the Events tab goes, and the view falls back.
   // The Preflight tab is there while Preflight is on, and after a Test. The store brings it to the
-  // front for a Test and for a failed script.
+  // front for a Test and for a failed script. A view the host leaves out shows the first one offered.
   const hasPreflight = preflightEnabled || preflight !== undefined;
   const preflightFailed = status === 'error' && preflight?.state === 'failed' && !preflight.test;
+  const hasPlan = queryPlan !== undefined;
+  const tabs = useMemo((): TabEntry[] => {
+    const tab = (on: unknown, entry: TabEntry): TabEntry[] => (on ? [entry] : []);
+    const offers = (value: LabResponseTab) => !offered || offered.includes(value);
+    return [
+      ...tab(subscription && offers('events'), {
+        value: 'events',
+        label: labels.tabEvents,
+        icon: 'broadcast',
+      }),
+      ...tab(offers('table'), { value: 'table', label: labels.tabTable, icon: 'table' }),
+      ...tab(offers('json'), { value: 'json', label: labels.tabJson, icon: 'brackets-curly' }),
+      ...tab(exchange && offers('headers'), {
+        value: 'headers',
+        label: labels.tabHeaders,
+        icon: 'list-dashes',
+      }),
+      ...tab(hasPlan, { value: 'plan', label: labels.tabPlan, icon: 'tree-structure' }),
+      ...tab(hasPreflight, { value: 'preflight', label: labels.tabPreflight, icon: 'lightning' }),
+    ];
+  }, [exchange, subscription, hasPreflight, hasPlan, labels, offered]);
   let view = chosenView;
   if (subscription && !pickedWhileSubscribed) view = 'events';
   if (view === 'preflight' && !hasPreflight) view = 'table';
   if (view === 'plan' && !queryPlan) view = 'table';
   if (view === 'events' && !subscription) view = 'table';
   if (view === 'headers' && !exchange) view = 'table';
-  const hasPlan = queryPlan !== undefined;
-  const tabs = useMemo((): TabEntry[] => {
-    const tab = (on: unknown, entry: TabEntry): TabEntry[] => (on ? [entry] : []);
-    return [
-      ...tab(subscription, { value: 'events', label: labels.tabEvents, icon: 'broadcast' }),
-      { value: 'table', label: labels.tabTable, icon: 'table' },
-      { value: 'json', label: labels.tabJson, icon: 'brackets-curly' },
-      ...tab(exchange, { value: 'headers', label: labels.tabHeaders, icon: 'list-dashes' }),
-      ...tab(hasPlan, { value: 'plan', label: labels.tabPlan, icon: 'tree-structure' }),
-      ...tab(hasPreflight, { value: 'preflight', label: labels.tabPreflight, icon: 'lightning' }),
-    ];
-  }, [exchange, subscription, hasPreflight, hasPlan, labels]);
+  if (!tabs.some(entry => entry.value === view))
+    view = (tabs[0]?.value as View | undefined) ?? view;
   const instanceAttr = useInstanceAttr();
   const copy = useCopy(labels.copyFailed);
 

@@ -12,7 +12,11 @@ import { labPanelStyles } from './lab-panel.css';
 
 export type { LabPanelTab };
 
+const ALL_TABS: readonly LabPanelTab[] = ['schema', 'builder', 'operations'];
+
 export type LabPanelProps = {
+  /** The tabs offered, all of them when left out. With one, the switch goes. */
+  tabs?: readonly LabPanelTab[];
   /** Strings for this placement, over the provider's. */
   labels?: Partial<LabPanelLabels>;
 };
@@ -20,27 +24,28 @@ export type LabPanelProps = {
 /**
  * The side panel: a switch between the schema to read, the builder's field tree and the
  * operations, over the picked one. The tab is the store's `panelTab`, so a host can open on any.
+ * A tab that isn't offered shows the first one that is.
  */
-export const LabPanel = ({ labels: own }: LabPanelProps) => {
+export const LabPanel = ({ tabs = ALL_TABS, labels: own }: LabPanelProps) => {
   const labels = useLabels('labPanel', own);
-  const { panelTab, setPanelTab } = useAppPick('panelTab', 'setPanelTab');
+  const { panelTab: storeTab, setPanelTab } = useAppPick('panelTab', 'setPanelTab');
+  const offered = ALL_TABS.filter(tab => tabs.includes(tab));
+  const panelTab = offered.includes(storeTab) ? storeTab : (offered[0] ?? storeTab);
   const instanceAttr = useInstanceAttr();
 
   return (
     <Pane {...instanceAttr} surface="raised" label={labels.region}>
-      <PaneHead kind="labPanel">
-        <SegmentedControl
-          size="sm"
-          aria-label={labels.panel}
-          value={panelTab}
-          onValueChange={value => setPanelTab(value as LabPanelTab)}
-          options={[
-            { value: 'schema', label: labels.schema },
-            { value: 'builder', label: labels.builder },
-            { value: 'operations', label: labels.operations },
-          ]}
-        />
-      </PaneHead>
+      {offered.length > 1 ? (
+        <PaneHead kind="labPanel">
+          <SegmentedControl
+            size="sm"
+            aria-label={labels.panel}
+            value={panelTab}
+            onValueChange={value => setPanelTab(value as LabPanelTab)}
+            options={offered.map(value => ({ value, label: labels[value] }))}
+          />
+        </PaneHead>
+      ) : null}
       <div className={labPanelStyles.body}>
         {panelTab === 'operations' ? (
           <OperationsList />
