@@ -60,7 +60,6 @@ describe('third-party auth', () => {
         thirdPartyId: 'oidc',
         oidcId: 'integration-1',
       });
-      // kept so the callback page can start the same flow again
       expect(JSON.parse(sessionStorage.getItem('hive:auth-flow')!)).toEqual({
         state: null,
         redirectToPath: '/',

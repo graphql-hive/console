@@ -203,7 +203,6 @@ export const authConfirmAccountLinkRoute = createRoute({
   validateSearch(search) {
     return AuthConfirmAccountLinkSearch.parse(search);
   },
-  // The link is confirmed by the owner of the account, signed in with a method they already use.
   beforeLoad: requireSession,
   component: authenticated(function AuthConfirmAccountLinkRoute() {
     const { requestId, token } = authConfirmAccountLinkRoute.useSearch();

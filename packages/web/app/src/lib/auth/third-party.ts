@@ -84,7 +84,6 @@ export async function startThirdPartyAuth(
 
 export type ThirdPartyAuthCompletion =
   | { status: 'OK'; redirectToPath: string }
-  // Where the flow came from, so the page can start it again (e.g. after the link was confirmed).
   | (Exclude<ThirdPartySignInUpResult, { status: 'OK' }> & {
       redirectToPath: string;
       oidcId?: string;
