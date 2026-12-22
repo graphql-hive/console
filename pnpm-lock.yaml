@@ -425,7 +425,7 @@ importers:
         specifier: 'catalog:'
         version: 26.6.6
       '@types/react':
-        specifier: 'catalog:'
+        specifier: 18.3.18
         version: 18.3.18
       bob-the-bundler:
         specifier: 7.0.1
@@ -841,7 +841,7 @@ importers:
         specifier: 4.23.15
         version: 4.23.15
       typescript:
-        specifier: 'catalog:'
+        specifier: 7.1.2
         version: 7.1.2
 
   packages/libraries/core:
