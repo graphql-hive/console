@@ -20,7 +20,7 @@ __snapshots__/
 integration-tests/fixtures/init-invalid-schema.graphql
 integration-tests/fixtures/whitespace-oddity.graphql
 integration-tests/fixtures/comments-to-descriptions.graphql
-/target
+target/
 tmp
 
 pnpm-lock.yaml

@@ -1,0 +1,36 @@
+name: tests-cdn-proxy
+on:
+  pull_request:
+    paths:
+      - 'packages/services/cdn-proxy/**'
+      - '.github/workflows/tests-cdn-proxy.yaml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-cdn-proxy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: packages/services/cdn-proxy
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+
+      # the version and components come from rust-toolchain.toml
+      - name: format
+        run: cargo fmt --check
+
+      - name: clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: tests
+        run: cargo test --locked
