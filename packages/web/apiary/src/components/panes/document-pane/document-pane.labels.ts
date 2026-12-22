@@ -11,6 +11,8 @@ export type DocumentPaneLabels = {
   more: string;
   save: string;
   saveToCollection: string;
+  /** Under the controls while the operation is a mutation that will reach the endpoint. */
+  mutationWarning: string;
   copyCurl: string;
   /** Under Copy as cURL when operations run in the browser. */
   copyCurlNeedsEndpoint: string;
@@ -58,6 +60,7 @@ export const defaultDocumentPaneLabels: DocumentPaneLabels = {
   more: 'More',
   save: 'Save',
   saveToCollection: 'Save to collection',
+  mutationWarning: 'This is a mutation. Running it changes data at the endpoint.',
   copyCurl: 'Copy as cURL',
   copyCurlNeedsEndpoint: 'Needs an endpoint address',
   copiedCurl: 'Copied as cURL',

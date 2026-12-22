@@ -21,7 +21,7 @@ import type {
   SubscriptionEvent,
 } from '../../../store';
 import { errorCount, parseResponse } from '../../../store/execution/error-count';
-import { Pane, PaneHead, PaneMessage } from '../../bricks/pane/pane';
+import { Pane, PaneHead, PaneMessage, PaneNote } from '../../bricks/pane/pane';
 import { SkeletonBars, type SkeletonBar } from '../../bricks/skeleton-bars/skeleton-bars';
 import { useCopy } from '../copy-text';
 import { byteSize } from './json-folds';
@@ -130,7 +130,8 @@ const runDetail = (run: PreflightRun | undefined, labels: ResponsePaneLabels) =>
   if (!run) return labels.preflightNotRun;
   if (run.state === 'running') return labels.preflightRunning;
   const took = run.durationMs === undefined ? undefined : labels.duration(run.durationMs);
-  if (run.state === 'passed') return labels.preflightFinished(took);
+  if (run.state === 'passed')
+    return run.test ? labels.preflightTested(took) : labels.preflightRan(took);
   return run.state === 'failed' ? labels.preflightFailed(took) : labels.preflightStopped(took);
 };
 
@@ -207,10 +208,12 @@ const ResponseSectionItem = ({
 
 const HeadersSection = ({
   title,
+  count,
   headers,
   labels,
 }: {
   title: string;
+  count: (count: number) => string;
   headers: Record<string, string>;
   labels: ResponsePaneLabels;
 }) => {
@@ -218,7 +221,7 @@ const HeadersSection = ({
   return (
     <TableSection
       title={title}
-      detail={labels.headerCount(rows.length)}
+      detail={count(rows.length)}
       label={title}
       columns={headerColumns(labels)}
       rows={rows}
@@ -238,11 +241,13 @@ const ResponseHeaders = ({
     <>
       <HeadersSection
         title={labels.responseHeaders}
+        count={labels.responseHeaderCount}
         headers={exchange.responseHeaders}
         labels={labels}
       />
       <HeadersSection
         title={labels.requestHeaders}
+        count={labels.requestHeaderCount}
         headers={exchange.requestHeaders}
         labels={labels}
       />
@@ -284,7 +289,7 @@ export type ResponsePaneProps = {
  */
 export const ResponsePane = ({ tabs: offered, labels: own }: ResponsePaneProps = {}) => {
   const labels = useLabels('responsePane', own);
-  const { queryPlan } = useAppValue('data');
+  const { queryPlan, cors } = useAppValue('data');
   const {
     response,
     status,
@@ -308,6 +313,8 @@ export const ResponsePane = ({ tabs: offered, labels: own }: ResponsePaneProps =
     preflight,
     preflightLogs,
     setPreflightOpen,
+    mocked,
+    activeDocumentId,
   } = useAppPick(
     'response',
     'status',
@@ -331,6 +338,8 @@ export const ResponsePane = ({ tabs: offered, labels: own }: ResponsePaneProps =
     'preflight',
     'preflightLogs',
     'setPreflightOpen',
+    'mocked',
+    'activeDocumentId',
   );
 
   // A run with no HTTP exchange has no headers to show, so the tab goes and the view falls back.
@@ -433,6 +442,7 @@ export const ResponsePane = ({ tabs: offered, labels: own }: ResponsePaneProps =
             : String(exchange.status),
       };
     } else if (errors > 0) state = { tone: 'warning', label: errorLabel };
+    else if (mocked) state = { tone: 'neutral', label: labels.mock };
   }
 
   let body;
@@ -460,7 +470,12 @@ export const ResponsePane = ({ tabs: offered, labels: own }: ResponsePaneProps =
       errorKind === 'not-sent' ? (
         <PaneMessage title={labels.notSentTitle} body={error ?? ''} />
       ) : (
-        <PaneMessage title={labels.noAnswerTitle} body={labels.noAnswerBody} detail={error} />
+        <PaneMessage
+          title={labels.noAnswerTitle}
+          body={labels.noAnswerBody}
+          detail={error}
+          action={cors?.help ? <ActionLink kind="inline" action={cors.help} /> : undefined}
+        />
       );
   } else if (view === 'events') {
     body = (
@@ -492,6 +507,8 @@ export const ResponsePane = ({ tabs: offered, labels: own }: ResponsePaneProps =
   } else if (response === '') {
     body = running ? (
       <SkeletonBars label={labels.waiting} bars={SKELETON_BARS} look="result" />
+    ) : activeDocumentId === undefined ? (
+      <PaneMessage body={labels.noDocumentBody} />
     ) : (
       <PaneMessage title={labels.emptyTitle} body={labels.emptyBody} />
     );
@@ -588,6 +605,7 @@ export const ResponsePane = ({ tabs: offered, labels: own }: ResponsePaneProps =
           </div>
         ) : null}
       </PaneHead>
+      {mocked && status !== 'error' ? <PaneNote>{labels.mockNote}</PaneNote> : null}
       {showsEditor ? (
         <div className={responsePaneStyles.editor}>{body}</div>
       ) : (

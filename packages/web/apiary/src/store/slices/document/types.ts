@@ -71,6 +71,8 @@ export type OpenDocument = DocumentContent & {
   errorKind?: ExecutionErrorKind;
   durationMs?: number;
   exchange?: HttpExchange;
+  /** Whether the last run was answered with made-up data, with nothing sent. */
+  mocked?: boolean;
   /** Set for a document opened from a collection or saved to one. */
   savedCopy?: SavedCopy;
 };

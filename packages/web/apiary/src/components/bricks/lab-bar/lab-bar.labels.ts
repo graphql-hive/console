@@ -49,7 +49,7 @@ export type LabBarLabels = {
 export const defaultLabBarLabels: LabBarLabels = {
   view: 'View',
   sidePanel: 'Side panel',
-  sidePanelNote: 'Schema, Builder, and Operations beside the document.',
+  sidePanelNote: 'Schema, Builder and Operations beside the document.',
   inlineFields: 'Inline fields',
   inlineFieldsNote: 'Tick fields right in the document.',
   liveDisabled: 'There is no endpoint to send to, so Lab answers with made-up data.',

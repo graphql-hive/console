@@ -29,7 +29,9 @@ import {
   sentHeaders,
 } from '../../../store';
 import { curlOfRun } from '../../../store/execution/curl-command';
+import { isMock } from '../../../store/execution/is-mock';
 import { missingVariable } from '../../../store/execution/missing-variable';
+import { operationKind } from '../../../store/execution/operation-kind';
 import { DeleteConfirm } from '../../bricks/delete-confirm/delete-confirm';
 import { composeExtension } from '../../bricks/editor/codemirror/compose';
 import type { ComposeTarget } from '../../bricks/editor/codemirror/compose-marks';
@@ -103,7 +105,8 @@ export const DocumentPane = ({
   const actions = useEditorActions(editorActions);
   const shows = (section: LabDocumentSection) => !sections || sections.includes(section);
   const labels = useLabels('documentPane', own);
-  const { permissions, annotations, tags } = useAppValue('data');
+  const data = useAppValue('data');
+  const { permissions, annotations, tags } = data;
   const { collections, save, create, removeOperation } = useCollections();
   const note = permissions?.note;
   const {
@@ -130,6 +133,7 @@ export const DocumentPane = ({
     execute,
     cancel,
     status,
+    mock,
   } = useAppPick(
     'schema',
     'schemaStatus',
@@ -154,6 +158,7 @@ export const DocumentPane = ({
     'execute',
     'cancel',
     'status',
+    'mock',
   );
   const headers = sentHeaders(
     { providedHeaders, providedHeadersOff, customHeaders },
@@ -287,6 +292,10 @@ export const DocumentPane = ({
   const variableCount = parsed.ok ? Object.keys(parsed.value ?? {}).length : 0;
   const extensionCount = parsedExtensions.ok ? Object.keys(parsedExtensions.value ?? {}).length : 0;
   const running = status === 'fetching' || status === 'streaming';
+  const mutation = useMemo(
+    () => operationKind(query, operationName) === 'mutation',
+    [query, operationName],
+  );
 
   const local = endpoint === LOCAL_ENDPOINT;
   const documentName = documentTitle ?? firstOperationName(query) ?? '';
@@ -508,6 +517,8 @@ export const DocumentPane = ({
         </div>
       </PaneHead>
       {note ? <PaneNote>{note}</PaneNote> : null}
+      {/* A mock run sends nothing, so it changes nothing. */}
+      {mutation && !isMock({ mock, data }) ? <PaneNote>{labels.mutationWarning}</PaneNote> : null}
       {composing && query.trim() === '' && rootOptions.length > 1 ? (
         <PaneHead kind="operationType">
           <SegmentedControl

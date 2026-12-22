@@ -6,6 +6,9 @@ export type SchemaTreeLabels = {
   /** The search field's name and the button that opens it. */
   search: string;
   searchPlaceholder: string;
+  /** A search that matches nothing under the root type on screen. */
+  noMatchTitle: string;
+  noMatch: (rootType: string, term: string) => string;
   clearSearch: string;
   closeSearch: string;
   /** The switch between Query, Mutation and Subscription. */
@@ -31,7 +34,10 @@ export const defaultSchemaTreeLabels: SchemaTreeLabels = {
   mutation: 'Mutation',
   subscription: 'Subscription',
   search: 'Search schema',
-  searchPlaceholder: 'Search schema...',
+  searchPlaceholder: 'Search schema…',
+  noMatchTitle: 'No fields match',
+  noMatch: (rootType, term) =>
+    `Nothing under ${rootType} matches "${term}". Check the spelling or try another root type.`,
   clearSearch: 'Clear search',
   closeSearch: 'Close search',
   rootType: 'Root type',

@@ -31,12 +31,17 @@ export type ResponsePaneLabels = {
   waiting: string;
   emptyTitle: string;
   emptyBody: string;
+  /** With every document closed. */
+  noDocumentBody: string;
   notSentTitle: string;
   preflightStoppedTitle: string;
   preflightStoppedBody: (operationName: string | undefined) => string;
   openPreflight: string;
   noAnswerTitle: string;
   noAnswerBody: string;
+  /** The status of a run answered with made-up data, and the line under the head that says so. */
+  mock: string;
+  mockNote: string;
   closedTitle: string;
   closedBody: string;
   reconnect: string;
@@ -57,7 +62,8 @@ export type ResponsePaneLabels = {
   preflightNotRun: string;
   preflightRunning: string;
   /** Each takes how long the run took, when that is known. */
-  preflightFinished: (took: string | undefined) => string;
+  preflightRan: (took: string | undefined) => string;
+  preflightTested: (took: string | undefined) => string;
   preflightFailed: (took: string | undefined) => string;
   preflightStopped: (took: string | undefined) => string;
   logLine: (message: string, line: number) => string;
@@ -68,7 +74,8 @@ export type ResponsePaneLabels = {
   fieldColumn: string;
   pathColumn: string;
   codeColumn: string;
-  headerCount: (count: number) => string;
+  responseHeaderCount: (count: number) => string;
+  requestHeaderCount: (count: number) => string;
   responseHeaders: string;
   requestHeaders: string;
   copyAsJson: string;
@@ -125,6 +132,7 @@ export const defaultResponsePaneLabels: ResponsePaneLabels = {
   waiting: 'Waiting for the response',
   emptyTitle: 'Nothing has run yet.',
   emptyBody: 'Run the operation to see its response here.',
+  noDocumentBody: 'Open or start an operation, then run it.',
   notSentTitle: 'Not sent.',
   preflightStoppedTitle: 'The operation was not sent.',
   preflightStoppedBody: operationName =>
@@ -133,11 +141,13 @@ export const defaultResponsePaneLabels: ResponsePaneLabels = {
   noAnswerTitle: 'The endpoint did not answer.',
   noAnswerBody:
     'It may be down, or it may not allow requests from this address (CORS). Your browser sends the request, so the endpoint has to allow it.',
-  closedTitle: 'The endpoint closed the connection.',
+  mock: 'Mock',
+  mockNote: 'Made-up data built from the schema. Nothing was sent.',
+  closedTitle: 'The connection closed.',
   closedBody: 'The events received so far are kept below.',
   reconnect: 'Reconnect',
   waitingTitle: 'Waiting for the first event.',
-  waitingBody: 'The subscription is open. Events show here as they arrive, newest first.',
+  waitingBody: 'The connection is open. Each event shows up here as a row when it arrives.',
   noPlanTitle: 'This response has no query plan.',
   noPlanBody:
     'A query plan shows how the gateway split the operation across subgraphs. Hive Gateway and Hive Router can send one with each response.',
@@ -152,7 +162,8 @@ export const defaultResponsePaneLabels: ResponsePaneLabels = {
   preflightLog: 'Preflight log',
   preflightNotRun: 'has not run yet',
   preflightRunning: 'running',
-  preflightFinished: took => `finished in${took === undefined ? '' : ` ${took}`}`,
+  preflightRan: took => `ran before this operation${took === undefined ? '' : `, ${took}`}`,
+  preflightTested: took => `test run${took === undefined ? '' : `, ${took}`}`,
   preflightFailed: took => `failed after${took === undefined ? '' : ` ${took}`}`,
   preflightStopped: took => `stopped after${took === undefined ? '' : ` ${took}`}`,
   logLine: (message, line) => `${message} (line ${line})`,
@@ -163,7 +174,8 @@ export const defaultResponsePaneLabels: ResponsePaneLabels = {
   fieldColumn: 'Field',
   pathColumn: 'Path',
   codeColumn: 'Code',
-  headerCount: count => plural(count, 'header'),
+  responseHeaderCount: count => `${count} from the endpoint`,
+  requestHeaderCount: count => `${count} sent by Lab`,
   responseHeaders: 'Response headers',
   requestHeaders: 'Request headers',
   copyAsJson: 'Copy as JSON',

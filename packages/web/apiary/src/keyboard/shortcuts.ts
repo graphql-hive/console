@@ -45,6 +45,12 @@ export const SHORTCUTS = {
     label: labels.findField,
     group: labels.documentGroup,
   },
+  // The browser's Open file gives way to a page that takes the key.
+  'lab.open-operation': {
+    combo: ['Mod', 'O'],
+    label: labels.openOperation,
+    group: labels.documentGroup,
+  },
   // GraphiQL's combo. Each editor binds it in its own keymap, so it formats the focused one.
   'editor.prettify': {
     combo: ['Mod', 'Shift', 'P'],

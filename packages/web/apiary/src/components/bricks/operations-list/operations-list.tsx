@@ -9,6 +9,7 @@ import {
   SearchField,
   useInlineRename,
 } from '@graphql-hive/honeycomb-primitives';
+import { useShortcutKeys } from '../../../keyboard/shortcut-keys';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppPick, useAppValue } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
@@ -257,6 +258,7 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
     onPick?.();
   };
 
+  const openKeys = useShortcutKeys('lab.open-operation');
   const search = (variant: 'bar' | 'plain') => (
     <SearchField
       variant={variant}
@@ -265,6 +267,8 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
       placeholder={labels.search}
       value={term}
       onValueChange={setTerm}
+      // In the picker the list is already open, so the keys that open it say nothing.
+      shortcut={floating ? undefined : openKeys}
     />
   );
 

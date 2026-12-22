@@ -1,10 +1,10 @@
 import { useAppPick } from '../../../state';
 import { type LabView } from '../../../store';
 import { scope } from '../../../theme/scope';
-import type { LabDocumentSection } from '../../panes/document-pane/document-pane';
+import type { LabDocumentSection, LabNoSchema } from '../../panes/document-pane/document-pane';
 import { ResponsePane, type LabResponseTab } from '../../panes/response-pane/response-pane';
 import { Resizer } from '../../primitives/resizer/resizer';
-import { DocumentGroup, type DocumentGroupProps } from '../document-group/document-group';
+import { DocumentGroup } from '../document-group/document-group';
 import { LabPanel, type LabPanelTab } from '../lab-panel/lab-panel';
 import { PreflightPrompt } from '../preflight-prompt/preflight-prompt';
 import { workspaceStyles } from './workspace.css';
@@ -24,7 +24,12 @@ export type WorkspaceProps = {
    * they follow the host's `data`.
    */
   responseTabs?: readonly LabResponseTab[];
-} & Pick<DocumentGroupProps, 'noSchema'>;
+  /**
+   * What the Schema tab, the Builder tab and Inline fields say when there is no schema, in the
+   * host's words.
+   */
+  noSchema?: LabNoSchema;
+};
 
 /**
  * The whole editor: the side panel, the open documents and the response, side by side with a
@@ -56,7 +61,7 @@ export const Workspace = ({
         minSizePercent={22}
         maxSizePercent={50}
         only={inline || planFullScreen ? 'second' : undefined}
-        firstPane={<LabPanel tabs={panelTabs} />}
+        firstPane={<LabPanel tabs={panelTabs} noSchema={noSchema} />}
         secondPane={
           <Resizer
             orientation="horizontal"

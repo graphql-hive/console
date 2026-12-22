@@ -81,6 +81,8 @@ export type ApiaryData = {
    * `help` is where to read how to turn that on.
    */
   queryPlan?: { help?: LinkAction };
+  /** Where to read how to let the browser reach the endpoint, offered when a run gets no answer. */
+  cors?: { help?: LinkAction };
   /** What the person using Apiary may not do here. */
   permissions?: {
     /** Fields cannot be added to the document from the schema panels. */

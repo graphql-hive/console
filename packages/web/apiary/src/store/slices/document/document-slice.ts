@@ -29,6 +29,7 @@ const fields = (document: Omit<OpenDocument, 'id'>): Omit<OpenDocument, 'id'> =>
   errorKind: document.errorKind,
   durationMs: document.durationMs,
   exchange: document.exchange,
+  mocked: document.mocked,
   savedCopy: document.savedCopy,
 });
 

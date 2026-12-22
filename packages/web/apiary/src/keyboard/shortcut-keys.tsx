@@ -12,6 +12,14 @@ export type ShortcutKeysProps = {
   labels?: Partial<ShortcutsLabels>;
 };
 
+/** A registered shortcut's keys as this platform draws them, one string per key. */
+export const useShortcutKeys = (shortcut: ShortcutId): string[] => {
+  const labels = useLabels('shortcuts');
+  // eslint-disable-next-line react/hook-use-state
+  const [mac] = useState(isApplePlatform);
+  return SHORTCUTS[shortcut].combo.map(token => formatToken(token, mac, labels));
+};
+
 /** The keys of a registered shortcut, read from the registry so they cannot drift from what fires. */
 export const ShortcutKeys = ({ shortcut, labels: own }: ShortcutKeysProps) => {
   const labels = useLabels('shortcuts', own);

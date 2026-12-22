@@ -67,6 +67,8 @@ export type ExecutionSlice = {
   durationMs?: number;
   /** The status and headers of the last run, when it went over HTTP. */
   exchange?: HttpExchange;
+  /** Whether the last run was answered with made-up data, with nothing sent. */
+  mocked?: boolean;
   /** Set while the last run was a subscription, and kept after it ends. */
   subscription?: SubscriptionState;
   /**

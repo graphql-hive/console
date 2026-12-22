@@ -4,6 +4,7 @@ import {
   withEnvironment,
   withEnvironmentDeep,
 } from '../../execution/environment';
+import { isMock } from '../../execution/is-mock';
 import { operationKind } from '../../execution/operation-kind';
 import { parseExtensions, parseVariables } from '../../execution/parse-variables';
 import type { PreflightLog } from '../../execution/preflight';
@@ -104,6 +105,7 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     errorKind: undefined,
     durationMs: undefined,
     exchange: undefined,
+    mocked: undefined,
     subscription: undefined,
     events: [],
     eventsDropped: 0,
@@ -202,6 +204,7 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
         errorKind: undefined,
         durationMs: undefined,
         exchange: undefined,
+        mocked: isMock(state),
         response: '',
         subscription: subscribing ? 'listening' : undefined,
         subscriptionStartedAt: subscribing ? Date.now() : undefined,

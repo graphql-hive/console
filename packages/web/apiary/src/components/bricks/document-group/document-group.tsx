@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { useStore } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 import { Button, Tabs } from '@graphql-hive/honeycomb-primitives';
+import { useShortcut } from '../../../keyboard';
+import { useShortcutKeys } from '../../../keyboard/shortcut-keys';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppPick } from '../../../state';
 import { useApiaryStore } from '../../../state/apiary-store-context';
@@ -92,6 +94,7 @@ export const DocumentGroup = ({ labels: own, ...pane }: DocumentGroupProps) => {
     setEnvironmentOpen,
     preflightOpen,
     setPreflightOpen,
+    setPanelTab,
   } = useAppPick(
     'activeDocumentId',
     'openDocument',
@@ -104,10 +107,16 @@ export const DocumentGroup = ({ labels: own, ...pane }: DocumentGroupProps) => {
     'setEnvironmentOpen',
     'preflightOpen',
     'setPreflightOpen',
+    'setPanelTab',
   );
 
   const instanceAttr = useInstanceAttr();
   const [picking, setPicking] = useState(false);
+  // Inline fields has no side panel, so the shortcut opens the picker in the strip.
+  useShortcut('lab.open-operation', () =>
+    pane.compose ? setPicking(true) : setPanelTab('operations'),
+  );
+  const openKeys = useShortcutKeys('lab.open-operation');
 
   // Env variables and the preflight script open as tabs after the documents. Opening one shows it;
   // picking a document goes back.
@@ -230,7 +239,7 @@ export const DocumentGroup = ({ labels: own, ...pane }: DocumentGroupProps) => {
         ) : activeId === undefined ? (
           <PaneMessage
             title={labels.emptyTitle}
-            body={labels.emptyBody}
+            body={labels.emptyBody(openKeys.join(openKeys[0]?.length === 1 ? '' : '+'))}
             action={
               <Button variant="soft" size="sm" onClick={openDocument}>
                 {labels.newOperation}

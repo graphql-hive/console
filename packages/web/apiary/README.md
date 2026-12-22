@@ -62,7 +62,7 @@ Each prop turns on a part, or narrows one to a subset. Left out, a list prop mea
 | `panelTabs`             | The side panel's tabs: `schema`, `builder`, `operations`                       |
 | `documentSections`      | The document's chips: `variables`, `headers`, `extensions`                     |
 | `responseTabs`          | The response's views: `json`, `table`, `events`, `headers`                     |
-| `noSchema`              | What Inline fields says when there is no schema                                |
+| `noSchema`              | What the Schema tab, Builder tab and Inline fields say when there is no schema |
 | `editorActions`         | The editors' corner buttons: `prettify` (⇧⌘P) and `copy`. Pass `[]` for none   |
 | `end`                   | The host's own controls at the end of the bar                                  |
 

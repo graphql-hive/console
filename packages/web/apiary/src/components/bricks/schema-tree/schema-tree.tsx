@@ -39,7 +39,7 @@ export type SchemaTreeProps = {
 };
 
 /** The schema as a tree of fields. Ticking one adds it unless `data.permissions.readOnly` is set. */
-export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
+export const SchemaTree = ({ noSchema, labels: own }: SchemaTreeProps = {}) => {
   const labels = useLabels('schemaTree', own);
   const readOnly = useAppValue('data').permissions?.readOnly === true;
   const [searchTerm, setSearchTerm] = useState<string>('');

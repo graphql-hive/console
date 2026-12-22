@@ -10,7 +10,7 @@ export type LabPanelLabels = {
 };
 
 export const defaultLabPanelLabels: LabPanelLabels = {
-  region: 'Schema, builder, and operations',
+  region: 'Schema, builder and operations',
   panel: 'Panel',
   schema: 'Schema',
   builder: 'Builder',

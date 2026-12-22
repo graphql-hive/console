@@ -1,5 +1,6 @@
 export type ShortcutsLabels = {
   runOperation: string;
+  openOperation: string;
   findField: string;
   toggleFieldTypes: string;
   toggleInsertionMode: string;
@@ -21,6 +22,7 @@ export type ShortcutsLabels = {
 
 export const defaultShortcutsLabels: ShortcutsLabels = {
   runOperation: 'Run the operation',
+  openOperation: 'Open an operation',
   findField: 'Find a field',
   toggleFieldTypes: 'Toggle return types',
   toggleInsertionMode: 'Toggle __typename insertion',
