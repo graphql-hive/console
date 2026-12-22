@@ -1169,29 +1169,46 @@ export class OperationsManager {
     });
   }
 
-  async readUniqueClientNames({
-    period,
-    organizationId: organization,
-    projectId: project,
-    targetId: target,
-    operations,
-  }: { period: DateRange; operations?: readonly string[] } & Listify<TargetSelector, 'targetId'>) {
-    this.logger.info('Read unique client names (period=%o, target=%s)', period, target);
+  async readClientStatsOfTargets(
+    args: { targetIds: readonly string[]; period: DateRange } & ProjectSelector,
+  ): Promise<{ clients: Array<{ name: string; count: number }>; totalRequests: number }> {
+    this.logger.info(
+      'Read client stats of targets (period=%o, targets=%o)',
+      args.period,
+      args.targetIds,
+    );
+
     await this.session.assertPerformAction({
       action: 'project:describe',
-      organizationId: organization,
+      organizationId: args.organizationId,
       params: {
-        organizationId: organization,
-        projectId: project,
+        organizationId: args.organizationId,
+        projectId: args.projectId,
       },
     });
-    await this.assertPeriodWithinRetention({ organizationId: organization, period });
 
-    return this.reader.readUniqueClientNames({
-      target,
-      period,
-      operations,
+    await this.assertPeriodWithinRetention({
+      organizationId: args.organizationId,
+      period: args.period,
     });
+
+    const requestedTargetIds = new Set(args.targetIds);
+    const projectTargetIds = await this.targetStore.getTargetIdsOfProject({
+      organizationId: args.organizationId,
+      projectId: args.projectId,
+    });
+    const targetIds = projectTargetIds.filter(id => requestedTargetIds.has(id));
+
+    if (targetIds.length === 0) {
+      return { clients: [], totalRequests: 0 };
+    }
+
+    const [clients, totalRequests] = await Promise.all([
+      this.reader.readUniqueClientNames({ target: targetIds, period: args.period }),
+      this.reader.countOperationsWithoutDetails({ target: targetIds, period: args.period }),
+    ]);
+
+    return { clients, totalRequests };
   }
 
   async readClientVersions({

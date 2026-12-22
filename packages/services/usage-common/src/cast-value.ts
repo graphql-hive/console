@@ -24,8 +24,7 @@ export function castValue(value?: any) {
   }
 
   if (Array.isArray(value)) {
-    // This does not handle an array of anything but strings
-    return `"[${value.map(val => `'${val}'`).join(',')}]"`;
+    return `"${formatClickHouseValue(value)}"`;
   }
 
   if (value === undefined || value === null) {
