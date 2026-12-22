@@ -81,8 +81,12 @@ export function createOIDCHelper(page: Page, seed: SeedHelper, auth: AuthHelper)
 
       const verifyEmail = page.getByText('Verify your email address');
       const signInNotAllowed = page.getByText('Sign in not allowed.');
+      const linkConfirmationPending = page.getByText('Confirm the new sign-in method');
 
       await Promise.race([
+        linkConfirmationPending
+          .waitFor({ state: 'visible', timeout: 15_000 })
+          .catch(() => undefined),
         verifyEmail.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined),
         signInNotAllowed.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined),
         page

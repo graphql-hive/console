@@ -44,6 +44,7 @@ export async function ensureHiveUser(args: {
     oidcIntegration: args.oidcIntegrationId ? { id: args.oidcIntegrationId } : null,
     firstName: null,
     lastName: null,
+    emailTrusted: true,
   });
   if (!result.ok) {
     throw new Error(result.reason);

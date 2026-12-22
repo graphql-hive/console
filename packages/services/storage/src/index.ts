@@ -260,6 +260,192 @@ export async function createStorage(
     };
   }
 
+  type UserSignInError = { ok: false; reason: string };
+
+  /**
+   * Fails if the OIDC integration requires an invitation and the user neither has a pending
+   * invitation nor is a member of the organization. Does not consume the invitation.
+   */
+  async function checkOIDCInvitationRequirement(
+    t: CommonQueryMethods,
+    args: { oidcIntegrationId: string; userId: string; email: string },
+  ): Promise<{ ok: true } | UserSignInError> {
+    const oidcConfig = await shared.getOIDCIntegrationById(
+      { oidcIntegrationId: args.oidcIntegrationId },
+      t,
+    );
+
+    if (!oidcConfig?.requireInvitation) {
+      return { ok: true };
+    }
+
+    const isInvitedOrMember = await t.exists(psql`/* assertOIDCInvitationRequirement */
+      SELECT 1 FROM "organization_invitations" "oi"
+      WHERE
+        "oi"."organization_id" = ${oidcConfig.linkedOrganizationId}
+        AND lower("oi"."email") = lower(${args.email})
+        AND "oi"."expires_at" > now()
+      UNION ALL
+      SELECT 1 FROM "organization_member" "om"
+      WHERE
+        "om"."organization_id" = ${oidcConfig.linkedOrganizationId}
+        AND "om"."user_id" = ${args.userId}
+    `);
+
+    if (!isInvitedOrMember) {
+      return { ok: false, reason: 'User is not invited to the organization.' };
+    }
+
+    return { ok: true };
+  }
+
+  /**
+   * Shared by signing in (`ensureUserExists`) and confirming an identity link (`linkUserIdentity`):
+   * consumes a pending invitation of the OIDC integration's organization, links the identity to
+   * `internalUser` (if `linkIdentity`), creates the user if `internalUser` is `null`, syncs the
+   * email address and adds the OIDC organization membership.
+   *
+   * Errors are returned instead of thrown, so the transaction is not rolled back.
+   * Therefore every check must happen before the first write.
+   */
+  async function completeUserSignIn(
+    t: CommonQueryMethods,
+    args: {
+      internalUser: z.infer<typeof UserModel> | null;
+      superTokensUserId: string;
+      email: string;
+      firstName: string | null;
+      lastName: string | null;
+      oidcIntegration: null | { id: string };
+      /** Insert the link of the identity to `internalUser`. */
+      linkIdentity: boolean;
+    },
+  ): Promise<
+    { ok: true; user: z.infer<typeof UserModel>; action: 'created' | 'no_action' } | UserSignInError
+  > {
+    const { superTokensUserId, email, firstName, lastName, oidcIntegration } = args;
+    let internalUser = args.internalUser;
+    let action: 'created' | 'no_action' = 'no_action';
+    let invitation: OrganizationInvitation | null = null;
+
+    if (oidcIntegration?.id) {
+      const oidcConfig = await shared.getOIDCIntegrationById(
+        {
+          oidcIntegrationId: oidcIntegration.id,
+        },
+        t,
+      );
+
+      if (oidcConfig) {
+        invitation = await t
+          .maybeOne(
+            psql`
+              DELETE FROM "organization_invitations" AS "oi"
+              WHERE
+                "oi"."organization_id" = ${oidcConfig.linkedOrganizationId}
+                AND lower("oi"."email") = lower(${email})
+                AND "oi"."expires_at" > now()
+              RETURNING
+                "oi"."organization_id" "organizationId"
+                , "oi"."code" "code"
+                , "oi"."email" "email"
+                , to_json("oi"."created_at") "createdAt"
+                , to_json("oi"."expires_at") "expiresAt"
+                , "oi"."role_id" "roleId"
+                , "oi"."assigned_resources" "assignedResources"
+            `,
+          )
+          .then(OrganizationInvitationModel.nullable().parse);
+      }
+
+      if (oidcConfig?.requireInvitation && !invitation) {
+        const member = internalUser
+          ? await t
+              .maybeOne(
+                psql`/* getOrganizationMember */
+              SELECT
+                ${userFields(psql`"u".`)},
+                omr.scopes as scopes,
+                om.organization_id AS "organizationId",
+                om.connected_to_zendesk AS "connectedToZendesk",
+                CASE WHEN o.user_id = om.user_id THEN true ELSE false END AS "isOwner",
+                omr.id as "roleId",
+                omr.name as "roleName",
+                omr.locked as "roleLocked",
+                omr.scopes as "roleScopes",
+                omr.description as "roleDescription"
+              FROM organization_member as om
+              LEFT JOIN organizations as o ON (o.id = om.organization_id)
+              LEFT JOIN users as u ON (u.id = om.user_id)
+              LEFT JOIN organization_member_roles as omr ON (omr.organization_id = o.id AND omr.id = om.role_id)
+              WHERE
+                om.organization_id = ${oidcConfig.linkedOrganizationId}
+                AND om.user_id = ${internalUser.id}
+              ORDER BY u.created_at DESC
+            `,
+              )
+              .then(MemberModel.nullable().parse)
+          : null;
+
+        if (!member) {
+          // No invitation was deleted, so nothing has been written yet.
+          return { ok: false, reason: 'User is not invited to the organization.' };
+        }
+      }
+    }
+
+    if (internalUser && args.linkIdentity) {
+      await t.query(psql`
+        INSERT INTO "users_linked_identities" ("user_id", "identity_id")
+        VALUES (${internalUser.id}, ${superTokensUserId})
+        ON CONFLICT ("user_id", "identity_id") DO NOTHING
+      `);
+    }
+
+    // either user is brand new or user is not linkable (multiple accounts with the same email exist)
+    if (!internalUser) {
+      internalUser = await shared.createUser(
+        buildUserData({
+          email,
+          firstName,
+          lastName,
+          superTokensUserId,
+          oidcIntegrationId: oidcIntegration?.id ?? null,
+        }),
+        t,
+      );
+
+      action = 'created';
+    }
+
+    if (internalUser.email !== email) {
+      await t.query(psql`
+        UPDATE "users"
+        SET "email" = lower(${email})
+        WHERE "id" = ${internalUser.id}
+      `);
+      internalUser.email = email.toLowerCase();
+    }
+
+    if (oidcIntegration !== null) {
+      // Add user to OIDC linked integration
+      await shared.addOrganizationMemberViaOIDCIntegrationId(
+        {
+          oidcIntegrationId: oidcIntegration.id,
+          userId: internalUser.id,
+          invitation,
+        },
+        t,
+      );
+    }
+
+    return {
+      ok: true as const,
+      user: internalUser,
+      action,
+    };
+  }
+
   const storage: Storage = {
     destroy() {
       return pool.end();
@@ -277,192 +463,159 @@ export async function createStorage(
       oidcIntegration,
       firstName,
       lastName,
+      emailTrusted,
       ...args
-    }: {
-      superTokensUserId: string;
-      firstName: string | null;
-      lastName: string | null;
-      email: string;
-      oidcIntegration: null | {
-        id: string;
-      };
     }) {
       const email = args.email.toLowerCase();
-      class EnsureUserExistsError extends Error {}
 
-      try {
-        return await pool.transaction('ensureUserExists', async t => {
-          let action: 'created' | 'no_action' = 'no_action';
-
-          // try searching existing user first
-          let internalUser = await t
-            .maybeOne(
-              psql`
-                SELECT
-                  ${userFields(psql`"users".`)}
-                FROM "users"
-                WHERE
-                  "users"."supertoken_user_id" = ${superTokensUserId}
-                  OR EXISTS (
-                    SELECT 1 FROM "users_linked_identities" "uli"
-                    WHERE "uli"."user_id" = "users"."id"
-                    AND "uli"."identity_id" = ${superTokensUserId}
-                  )
-              `,
-            )
-            .then(UserModel.nullable().parse);
-
-          if (internalUser && internalUser.provisioningStatus === 'active') {
-            return {
-              ok: true,
-              user: internalUser,
-              action: 'no_action',
-            };
-          }
-
-          if (!internalUser) {
-            // try automatic account linking
-            const sameEmailUsers = await t
-              .any(
-                psql`/* ensureUserExists */
-                  SELECT ${userFields(psql`"users".`)}
-                  FROM "users"
-                  WHERE
-                    "users"."email" = lower(${email})
-                    AND "users"."provisioned_by_organization_id" IS NULL
-                  ORDER BY "users"."created_at";
-                `,
-              )
-              .then(users => users.map(user => UserModel.parse(user)));
-
-            if (sameEmailUsers.length === 1) {
-              internalUser = sameEmailUsers[0];
-              await t.query(psql`
-                INSERT INTO "users_linked_identities" ("user_id", "identity_id")
-                VALUES (${internalUser.id}, ${superTokensUserId})
-              `);
-            }
-          }
-
-          let invitation: OrganizationInvitation | null = null;
-
-          if (oidcIntegration?.id) {
-            const oidcConfig = await shared.getOIDCIntegrationById(
-              {
-                oidcIntegrationId: oidcIntegration.id,
-              },
-              t,
-            );
-
-            if (oidcConfig) {
-              invitation = await t
-                .maybeOne(
-                  psql`
-                    DELETE FROM "organization_invitations" AS "oi"
-                    WHERE
-                      "oi"."organization_id" = ${oidcConfig.linkedOrganizationId}
-                      AND lower("oi"."email") = lower(${email})
-                      AND "oi"."expires_at" > now()
-                    RETURNING
-                      "oi"."organization_id" "organizationId"
-                      , "oi"."code" "code"
-                      , "oi"."email" "email"
-                      , to_json("oi"."created_at") "createdAt"
-                      , to_json("oi"."expires_at") "expiresAt"
-                      , "oi"."role_id" "roleId"
-                      , "oi"."assigned_resources" "assignedResources"
-                  `,
+      return await pool.transaction('ensureUserExists', async t => {
+        // try searching existing user first
+        let internalUser = await t
+          .maybeOne(
+            psql`
+              SELECT
+                ${userFields(psql`"users".`)}
+              FROM "users"
+              WHERE
+                "users"."supertoken_user_id" = ${superTokensUserId}
+                OR EXISTS (
+                  SELECT 1 FROM "users_linked_identities" "uli"
+                  WHERE "uli"."user_id" = "users"."id"
+                  AND "uli"."identity_id" = ${superTokensUserId}
                 )
-                .then(OrganizationInvitationModel.nullable().parse);
-            }
+            `,
+          )
+          .then(UserModel.nullable().parse);
 
-            if (oidcConfig?.requireInvitation && !invitation) {
-              const member = internalUser
-                ? await t
-                    .maybeOne(
-                      psql`/* getOrganizationMember */
-                    SELECT
-                      ${userFields(psql`"u".`)},
-                      omr.scopes as scopes,
-                      om.organization_id AS "organizationId",
-                      om.connected_to_zendesk AS "connectedToZendesk",
-                      CASE WHEN o.user_id = om.user_id THEN true ELSE false END AS "isOwner",
-                      omr.id as "roleId",
-                      omr.name as "roleName",
-                      omr.locked as "roleLocked",
-                      omr.scopes as "roleScopes",
-                      omr.description as "roleDescription"
-                    FROM organization_member as om
-                    LEFT JOIN organizations as o ON (o.id = om.organization_id)
-                    LEFT JOIN users as u ON (u.id = om.user_id)
-                    LEFT JOIN organization_member_roles as omr ON (omr.organization_id = o.id AND omr.id = om.role_id)
-                    WHERE
-                      om.organization_id = ${oidcConfig.linkedOrganizationId}
-                      AND om.user_id = ${internalUser.id}
-                    ORDER BY u.created_at DESC
-                  `,
-                    )
-                    .then(MemberModel.nullable().parse)
-                : null;
-
-              if (!member) {
-                throw new EnsureUserExistsError('User is not invited to the organization.');
-              }
-            }
-          }
-
-          // either user is brand new or user is not linkable (multiple accounts with the same email exist)
-          if (!internalUser) {
-            internalUser = await shared.createUser(
-              buildUserData({
-                email,
-                firstName,
-                lastName,
-                superTokensUserId,
-                oidcIntegrationId: oidcIntegration?.id ?? null,
-              }),
-              t,
-            );
-
-            action = 'created';
-          }
-
-          if (internalUser.email !== email) {
-            await t.query(psql`
-              UPDATE "users"
-              SET "email" = lower(${email})
-              WHERE "id" = ${internalUser.id}
-            `);
-            internalUser.email = email.toLowerCase();
-          }
-
-          if (oidcIntegration !== null) {
-            // Add user to OIDC linked integration
-            await shared.addOrganizationMemberViaOIDCIntegrationId(
-              {
-                oidcIntegrationId: oidcIntegration.id,
-                userId: internalUser.id,
-                invitation,
-              },
-              t,
-            );
-          }
-
+        if (internalUser && internalUser.provisioningStatus === 'active') {
           return {
-            ok: true,
+            ok: true as const,
             user: internalUser,
-            action,
-          };
-        });
-      } catch (e) {
-        if (e instanceof EnsureUserExistsError) {
-          return {
-            ok: false,
-            reason: e.message,
+            action: 'no_action' as const,
           };
         }
-        throw e;
-      }
+
+        let linkIdentity = false;
+
+        if (!internalUser) {
+          // try automatic account linking
+          const sameEmailUsers = await t
+            .any(
+              psql`/* ensureUserExists */
+                SELECT ${userFields(psql`"users".`)}
+                FROM "users"
+                WHERE
+                  "users"."email" = lower(${email})
+                  AND "users"."provisioned_by_organization_id" IS NULL
+                ORDER BY "users"."created_at";
+              `,
+            )
+            .then(users => users.map(user => UserModel.parse(user)));
+
+          if (sameEmailUsers.length === 1) {
+            const [linkCandidate] = sameEmailUsers;
+
+            if (!emailTrusted) {
+              // The email address of this identity is not proven (yet), so the identity must not
+              // take over the existing user. Whoever controls the identity could have claimed any
+              // email address (e.g. a self-configured OIDC provider or an email/password sign up).
+              // The owner of the existing user has to confirm the link while signed in.
+              if (oidcIntegration) {
+                const invitationCheck = await checkOIDCInvitationRequirement(t, {
+                  oidcIntegrationId: oidcIntegration.id,
+                  userId: linkCandidate.id,
+                  email,
+                });
+
+                if (!invitationCheck.ok) {
+                  return { ...invitationCheck, pendingLink: null };
+                }
+              }
+
+              return {
+                ok: false as const,
+                reason: 'Linking this identity to the existing user requires confirmation.',
+                pendingLink: {
+                  user: linkCandidate,
+                },
+              };
+            }
+
+            internalUser = linkCandidate;
+            linkIdentity = true;
+          }
+        }
+
+        const result = await completeUserSignIn(t, {
+          internalUser,
+          superTokensUserId,
+          email,
+          firstName,
+          lastName,
+          oidcIntegration,
+          linkIdentity,
+        });
+
+        if (!result.ok) {
+          return { ...result, pendingLink: null };
+        }
+
+        return result;
+      });
+    },
+    async linkUserIdentity({ userId, superTokensUserId, oidcIntegration, ...args }) {
+      const email = args.email.toLowerCase();
+
+      return await pool.transaction('linkUserIdentity', async t => {
+        const owner = await t
+          .maybeOne(
+            psql`/* linkUserIdentity */
+              SELECT ${userFields(psql`"users".`)}
+              FROM "users"
+              WHERE
+                "users"."supertoken_user_id" = ${superTokensUserId}
+                OR EXISTS (
+                  SELECT 1 FROM "users_linked_identities" "uli"
+                  WHERE "uli"."user_id" = "users"."id"
+                  AND "uli"."identity_id" = ${superTokensUserId}
+                )
+            `,
+          )
+          .then(UserModel.nullable().parse);
+
+        if (owner && owner.id !== userId) {
+          return { ok: false as const, reason: 'The identity already belongs to another user.' };
+        }
+
+        const user = await shared.getUserById({ id: userId, connection: t });
+
+        if (!user) {
+          return { ok: false as const, reason: 'User not found.' };
+        }
+
+        if (user.provisionedByOrganizationId) {
+          return { ok: false as const, reason: 'Provisioned users can not link identities.' };
+        }
+
+        const result = await completeUserSignIn(t, {
+          internalUser: user,
+          superTokensUserId,
+          email,
+          firstName: null,
+          lastName: null,
+          oidcIntegration,
+          linkIdentity: true,
+        });
+
+        if (!result.ok) {
+          return result;
+        }
+
+        return {
+          ok: true as const,
+          user: result.user,
+        };
+      });
     },
     async getUserBySuperTokenId({ superTokensUserId }) {
       return shared.getUserBySuperTokenId({ superTokensUserId }, pool);

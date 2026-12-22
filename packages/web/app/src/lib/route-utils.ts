@@ -92,6 +92,11 @@ export function organizationSlugFromPath(path: string): string | undefined {
   return RESERVED_TOP_LEVEL_SEGMENTS.has(slug) ? undefined : slug;
 }
 
+/** Whether signing in leads to confirming a new sign-in method, opened from the email about it. */
+export function isAccountLinkConfirmationPath(path: string): boolean {
+  return path.split(/[?#]/, 1)[0] === '/auth/confirm-account-link';
+}
+
 /** What a route loader receives that `loadQuery` needs: the client in router context, and whether this run is a preload. */
 export type LoaderContext = { context: { urqlClient: Client }; preload: boolean };
 

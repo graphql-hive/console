@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/primitives/toast/toast';
 import { resolveOidcId } from '@/lib/auth/oidc-lookup';
 import { isProviderEnabled } from '@/lib/auth/providers';
 import { useSession } from '@/lib/auth/use-session';
+import { isAccountLinkConfirmationPath } from '@/lib/route-utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { Link, Navigate, useRouter } from '@tanstack/react-router';
@@ -64,6 +65,8 @@ export function AuthSSOPage(props: { redirectToPath: string; initialSlug: string
     [sso.mutate],
   );
 
+  const isConfirmingAccountLink = isAccountLinkConfirmationPath(props.redirectToPath);
+
   if (session.loading) {
     // AuthPage component already shows a loading state
     return null;
@@ -82,8 +85,12 @@ export function AuthSSOPage(props: { redirectToPath: string; initialSlug: string
     <>
       <Meta title="Login with SSO" />
       <AuthCard
-        title="Login with SSO"
-        description="Sign in to your account with an organization slug"
+        title={isConfirmingAccountLink ? 'Sign in with SSO to confirm' : 'Login with SSO'}
+        description={
+          isConfirmingAccountLink
+            ? 'To review the new sign-in method, first sign in with an organization already connected to your account.'
+            : 'Sign in to your account with an organization slug'
+        }
         content={
           <>
             <AuthCardStack>

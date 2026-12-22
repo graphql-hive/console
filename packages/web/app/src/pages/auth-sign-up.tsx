@@ -53,7 +53,7 @@ export function AuthSignUpPage(props: { redirectToPath: string }) {
         case 'SIGN_UP_NOT_ALLOWED': {
           toast({
             title: 'Sign up not allowed',
-            description: 'Please contact support for assistance.',
+            description: data.reason || 'Please contact support for assistance.',
             variant: 'destructive',
           });
           break;
