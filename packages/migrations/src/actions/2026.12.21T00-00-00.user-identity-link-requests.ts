@@ -32,6 +32,7 @@ export default {
     CREATE INDEX IF NOT EXISTS "user_identity_link_requests_identity_id_idx"
       ON "user_identity_link_requests" ("identity_id");
 
+    -- For "ON DELETE CASCADE"; "user_id" is already covered by the unique constraint.
     CREATE INDEX IF NOT EXISTS "user_identity_link_requests_oidc_integration_id_idx"
       ON "user_identity_link_requests" ("oidc_integration_id");
   `,
