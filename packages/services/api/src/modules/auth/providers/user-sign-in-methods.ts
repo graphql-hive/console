@@ -50,7 +50,8 @@ function oidcIntegrationIdOf(thirdPartyUserId: string): string | null {
 
 /** The sign-in identities connected to a user: the one it was created with and the linked ones. */
 @Injectable({
-  scope: Scope.Operation,
+  scope: Scope.Singleton,
+  global: true,
 })
 export class UserSignInMethods {
   constructor(private pool: PostgresDatabasePool) {}

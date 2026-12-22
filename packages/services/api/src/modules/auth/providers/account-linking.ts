@@ -12,6 +12,7 @@ import type { User } from '../../../shared/entities';
 import { Logger } from '../../shared/providers/logger';
 import { Storage } from '../../shared/providers/storage';
 import { WEB_APP_URL } from '../../shared/providers/tokens';
+import { UserSignInMethods, type UserSignInMethod } from './user-sign-in-methods';
 
 /** A pending request is not sent again within this window, so signing in repeatedly can not spam. */
 const RESEND_COOLDOWN_MINUTES = 5;
@@ -31,6 +32,14 @@ const methodLabels: Record<AccountLinkMethod, string> = {
   google: 'Google',
   okta: 'Okta',
   oidc: 'Single sign-on (OIDC)',
+};
+
+const methodBySignInMethodType: Record<UserSignInMethod['type'], AccountLinkMethod> = {
+  EMAIL_PASSWORD: 'emailpassword',
+  GITHUB: 'github',
+  GOOGLE: 'google',
+  OKTA: 'okta',
+  OIDC: 'oidc',
 };
 
 const LinkRequestModel = zod.object({
@@ -85,6 +94,7 @@ export class AccountLinking {
     private pool: PostgresDatabasePool,
     private storage: Storage,
     private taskScheduler: TaskScheduler,
+    private userSignInMethods: UserSignInMethods,
     @Inject(WEB_APP_URL) private appBaseUrl: string,
   ) {
     this.logger = logger.child({ source: 'AccountLinking' });
@@ -101,6 +111,7 @@ export class AccountLinking {
     email: string;
     method: AccountLinkMethod;
     oidcIntegrationId: string | null;
+    enabledMethods: readonly AccountLinkMethod[];
   }): Promise<{ requestId: string }> {
     const token = randomBytes(32).toString('hex');
     const tokenHash = await bcrypt.hash(token, await bcrypt.genSalt());
@@ -185,6 +196,7 @@ export class AccountLinking {
       },
       methodLabel: methodLabels[input.method],
       oidcOrganizationSlug,
+      existingMethods: await this.listUsableMethods(input.user, input.enabledMethods),
       confirmationLink: link.toString(),
     });
 
@@ -196,6 +208,28 @@ export class AccountLinking {
     );
 
     return { requestId: request.id };
+  }
+
+  /**
+   * The methods the owner can sign in with to confirm a request. Only for the email to the owner:
+   * the browser that started the sign-in must not learn them.
+   */
+  private async listUsableMethods(user: User, enabledMethods: readonly AccountLinkMethod[]) {
+    const signInMethods = await this.userSignInMethods.listForUser(user.id);
+
+    return signInMethods.flatMap(signInMethod => {
+      const method = methodBySignInMethodType[signInMethod.type];
+      const isIntegrationDeleted = method === 'oidc' && !signInMethod.oidcOrganizationSlug;
+      if (!enabledMethods.includes(method) || isIntegrationDeleted) {
+        return [];
+      }
+      return {
+        label: methodLabels[method],
+        oidcOrganizationSlug: signInMethod.oidcOrganizationSlug,
+        email:
+          signInMethod.email.toLowerCase() === user.email.toLowerCase() ? null : signInMethod.email,
+      };
+    });
   }
 
   /** Status of a request, polled by the browser that started the sign-in. */

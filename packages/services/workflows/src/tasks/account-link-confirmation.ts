@@ -15,6 +15,13 @@ export const AccountLinkConfirmationTask = defineTask({
     }),
     methodLabel: z.string(),
     oidcOrganizationSlug: z.string().nullable(),
+    existingMethods: z.array(
+      z.object({
+        label: z.string(),
+        oidcOrganizationSlug: z.string().nullable(),
+        email: z.string().nullable(),
+      }),
+    ),
     confirmationLink: z.string(),
   }),
 });
@@ -23,6 +30,7 @@ export const task = implementTask(AccountLinkConfirmationTask, async args => {
   const body = await renderAccountLinkConfirmationEmail({
     methodLabel: args.input.methodLabel,
     oidcOrganizationSlug: args.input.oidcOrganizationSlug,
+    existingMethods: args.input.existingMethods,
     confirmationLink: args.input.confirmationLink,
     validForMinutes: ACCOUNT_LINK_CONFIRMATION_VALID_MINUTES,
   });

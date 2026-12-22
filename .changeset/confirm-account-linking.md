@@ -15,8 +15,7 @@ verified its email address, or for the Okta integration configured for the insta
 signing in fails with an explanation and the owner of the existing account receives an email. The
 link is only added after the owner signs in with a method they already use and confirms it on the
 linked page, which shows the sign-in method and the organization that configured the identity
-provider. The owner can also discard the request. After a GitHub, Google, Okta or OIDC sign-in, the
-page waits for the confirmation and then offers to sign in again.
+provider.
 
 Self-hosted instances must have an email provider configured for the confirmation email. Links
 created before this change are kept. They can be reviewed with:

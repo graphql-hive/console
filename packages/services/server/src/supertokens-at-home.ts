@@ -78,6 +78,20 @@ export async function registerSupertokensAtHome(
   const ACCOUNT_LINK_CONFIRMATION_REQUIRED_MESSAGE =
     'An account with this email address already exists. We sent an email to its owner to confirm adding this sign-in method to it.';
 
+  const enabledSignInMethods: SignInMethod[] = ['emailpassword'];
+  if (env.auth.github) {
+    enabledSignInMethods.push('github');
+  }
+  if (env.auth.google) {
+    enabledSignInMethods.push('google');
+  }
+  if (env.auth.okta) {
+    enabledSignInMethods.push('okta');
+  }
+  if (env.auth.organizationOIDC) {
+    enabledSignInMethods.push('oidc');
+  }
+
   /**
    * The identity can only be linked to the existing user with the same email address after its
    * owner confirmed it. Store the request and email the owner. No session is created.
@@ -104,6 +118,7 @@ export async function registerSupertokensAtHome(
       email: args.email,
       method: args.method,
       oidcIntegrationId: args.oidcIntegration?.id ?? null,
+      enabledMethods: enabledSignInMethods,
     });
 
     recordSignInFailedAuditLog(req, {

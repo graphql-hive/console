@@ -112,8 +112,11 @@ async function getLinkStatus(requestId: string): Promise<string> {
 }
 
 /** The confirmation email is sent by a background task, so it arrives shortly after sign in. */
-async function waitForLinkEmail(email: string): Promise<{ requestId: string; token: string }> {
-  let found: { requestId: string; token: string } | undefined;
+async function waitForLinkEmail(email: string): Promise<{
+  input: { requestId: string; token: string };
+  body: string;
+}> {
+  let found: { input: { requestId: string; token: string }; body: string } | undefined;
   await pollFor(
     async () => {
       for (const message of await emails.history(email)) {
@@ -121,7 +124,7 @@ async function waitForLinkEmail(email: string): Promise<{ requestId: string; tok
           /confirm-account-link\?requestId=([0-9a-f-]{36})(?:&amp;|&)token=([0-9a-f]+)/,
         );
         if (match) {
-          found = { requestId: match[1], token: match[2] };
+          found = { input: { requestId: match[1], token: match[2] }, body: message.body };
           return true;
         }
       }
@@ -202,7 +205,11 @@ test.concurrent(
 
     const pending = await forged.signIn();
     expect(pending).toMatchObject({ type: 'error' });
-    const input = await waitForLinkEmail(victim.ownerEmail);
+    const { input, body } = await waitForLinkEmail(victim.ownerEmail);
+
+    // the owner is told what to sign in with; the browser that signed in is not
+    expect(body).toContain('<li>Email and password</li>');
+    expect(JSON.stringify(pending)).not.toContain('Email and password');
 
     // the browser that signed in gets the request id, to poll whether it may sign in again
     expect(pending).toMatchObject({ body: { linkRequestId: input.requestId } });
@@ -322,7 +329,7 @@ test.concurrent('a rejected link request can not be confirmed', async ({ expect 
   const forged = await setupForgedOIDCSignIn(victim.ownerEmail);
 
   expect(await forged.signIn()).toMatchObject({ type: 'error' });
-  const input = await waitForLinkEmail(victim.ownerEmail);
+  const { input } = await waitForLinkEmail(victim.ownerEmail);
 
   // rejecting does not require a session
   const reject = await execute({
@@ -393,6 +400,9 @@ test.concurrent(
       status: 'SIGN_UP_NOT_ALLOWED',
       reason: expect.stringContaining('already exists'),
     });
-    await waitForLinkEmail(email);
+    const { body } = await waitForLinkEmail(email);
+    expect(body).toContain(
+      `<li>Single sign-on (OIDC) via <strong>${org.organization.slug}</strong></li>`,
+    );
   },
 );

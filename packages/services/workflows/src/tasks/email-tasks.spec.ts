@@ -208,6 +208,7 @@ describe('auth emails', () => {
         user: { email: 'new@example.com' },
         methodLabel: 'Single sign-on (OIDC)',
         oidcOrganizationSlug: 'acme',
+        existingMethods: [{ label: 'GitHub', oidcOrganizationSlug: null, email: null }],
         confirmationLink: 'https://app/confirm/secret',
       },
     },
