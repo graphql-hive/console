@@ -23,11 +23,12 @@ afterEach(() => {
 });
 
 describe('a preflight script in its worker', () => {
-  it('reaches lab and nothing of the page or the worker around it', async () => {
+  it('reaches lab, with the globals around it hidden by name and from this', async () => {
     const { logs, outcome } = run(`
       lab.environment.set('seesWindow', typeof window);
       lab.environment.set('seesSelf', typeof self);
       lab.environment.set('seesStorage', typeof indexedDB);
+      lab.environment.set('thisTimers', typeof this.setTimeout);
       lab.environment.set('token', 'abc-' + lab.environment.get('host'));
       lab.environment.set('dropped', { nested: true });
       lab.request.headers.set('x-from-script', '1');
@@ -42,11 +43,12 @@ describe('a preflight script in its worker', () => {
         seesWindow: 'undefined',
         seesSelf: 'undefined',
         seesStorage: 'undefined',
+        thisTimers: 'undefined',
         token: 'abc-example.com',
       },
       headers: { 'x-from-script': '1' },
     });
-    expect(logs).toContainEqual({ level: 'log', message: 'signed in {"as":"ada"}', line: 8 });
+    expect(logs).toContainEqual({ level: 'log', message: 'signed in {"as":"ada"}', line: 9 });
     expect(logs.some(log => log.level === 'warn' && log.message.includes('"dropped"'))).toBe(true);
     expect(logs.some(log => log.level === 'warn' && log.message.includes('"pem"'))).toBe(true);
   });

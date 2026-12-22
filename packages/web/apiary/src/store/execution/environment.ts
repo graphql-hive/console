@@ -1,6 +1,7 @@
 /** Env variables as typed: one `name=value` per line. Blank lines and lines starting with `#` are skipped. */
 export const parseEnvironment = (text: string): Record<string, string> => {
-  const values: Record<string, string> = {};
+  // No prototype, so a line named `__proto__` is kept as a variable like any other.
+  const values: Record<string, string> = Object.create(null);
   for (const line of text.split('\n')) {
     const trimmed = line.trim();
     const at = trimmed.indexOf('=');
@@ -14,7 +15,9 @@ const PLACEHOLDER = /\{\{\s*([A-Za-z_][\w.-]*)\s*\}\}/g;
 
 /** Puts env variables in place of `{{name}}`. A name with no value is left as written. */
 export const withEnvironment = (text: string, values: Record<string, string>) =>
-  text.replace(PLACEHOLDER, (written, name: string) => values[name] ?? written);
+  text.replace(PLACEHOLDER, (written, name: string) =>
+    Object.hasOwn(values, name) ? values[name]! : written,
+  );
 
 /** The same for every string inside a value, such as the variables of an operation. */
 export const withEnvironmentDeep = <T>(value: T, values: Record<string, string>): T => {
@@ -43,7 +46,7 @@ export const mergeEnvironment = (text: string, values: Record<string, string>): 
       continue;
     }
     const name = trimmed.slice(0, at).trim();
-    if (!(name in values)) continue;
+    if (!Object.hasOwn(values, name)) continue;
     seen.add(name);
     lines.push(trimmed.slice(at + 1).trim() === values[name] ? line : `${name}=${values[name]}`);
   }

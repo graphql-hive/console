@@ -32,7 +32,7 @@ const weekTicks = dayTicks(requestsHourly.start, 7);
 
 // The smallest round ceiling over `max` that splits into four even steps.
 const ceiling = (max: number): { yMax: number; step: number } => {
-  const rough = max / 4;
+  const rough = Math.max(1, max) / 4;
   const power = 10 ** Math.floor(Math.log10(rough));
   const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(nice => nice * power >= rough)! * power;
   return { yMax: step * 4, step };

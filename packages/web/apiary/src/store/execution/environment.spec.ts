@@ -21,6 +21,12 @@ describe('environment', () => {
     });
   });
 
+  it('leaves names of built-in object members as written', () => {
+    expect(withEnvironment('Bearer {{constructor}}', parseEnvironment('token=abc'))).toBe(
+      'Bearer {{constructor}}',
+    );
+  });
+
   it('writes changed values back in place, drops removed names and adds new ones', () => {
     expect(
       mergeEnvironment('# staging\ntoken=old\nregion=eu\ngone=1', {

@@ -96,6 +96,12 @@ export function computeToggle({
   if (activeOp?.operation === rootOp) {
     activeDef = activeOp;
   } else {
+    // An anonymous operation must be the only one, so it gets a name before another joins it.
+    definitions = definitions.map(def =>
+      def.kind === Kind.OPERATION_DEFINITION && !def.name
+        ? { ...def, name: makeName(uniqueOperationName(definitions, def.operation)) }
+        : def,
+    );
     createdOpName = uniqueOperationName(definitions, rootOp);
     activeDef = {
       kind: Kind.OPERATION_DEFINITION,

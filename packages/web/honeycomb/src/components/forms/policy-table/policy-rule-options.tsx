@@ -104,7 +104,10 @@ function ListOption({
           trailingIcon={option.choices ? 'caret-down' : undefined}
           onChange={event => {
             const value = event.currentTarget.value;
-            if (option.choices?.includes(value)) add(value);
+            // A pick from the list comes with no inputType, or insertReplacementText; typing never does.
+            const { inputType } = event.nativeEvent as InputEvent;
+            const picked = !inputType || inputType === 'insertReplacementText';
+            if (picked && option.choices?.includes(value)) add(value);
             else setDraft(value);
           }}
           onKeyDown={event => {

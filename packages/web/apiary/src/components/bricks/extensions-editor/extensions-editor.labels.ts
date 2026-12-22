@@ -7,5 +7,5 @@ export type ExtensionsEditorLabels = {
 
 export const defaultExtensionsEditorLabels: ExtensionsEditorLabels = {
   title: 'Extensions',
-  invalid: 'Extensions are not valid JSON5',
+  invalid: 'Extensions must be a JSON5 object',
 };

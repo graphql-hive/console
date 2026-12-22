@@ -188,6 +188,7 @@ function DocumentTabsItem({
       size="xs"
       icon="x"
       label={close.label}
+      disabled={disabled}
       onClick={confirm ? undefined : close.onClick}
     />
   ) : null;

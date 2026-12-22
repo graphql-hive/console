@@ -181,7 +181,7 @@ What this page says is checked by these specs, so a change that breaks a host fa
 | `src/components/index.spec.ts`                                 | The names each entry point exports                                                                                                      |
 | `src/store/store/saved-state.spec.ts`                          | The `parseSaved*` functions keep good values and drop bad ones                                                                          |
 | `src/store/slices/schema/schema-slice.spec.ts`                 | Introspection goes through the host's transport, with env values filled in                                                              |
-| `src/store/execution/preflight.browser.spec.ts`                | In a real browser: a preflight script runs in a worker that cannot reach the page, and stops on cancel or after 30 seconds              |
+| `src/store/execution/preflight.browser.spec.ts`                | In a real browser: a preflight script runs in a worker with the page's globals hidden, and stops on cancel or after 30 seconds          |
 | `src/components/editor-names.spec.tsx`                         | Every editor has a name for assistive technology                                                                                        |
 | `src/components/bricks/sdl-viewer/sdl-viewer.browser.spec.tsx` | In a real browser: SdlViewer by keyboard, from moving a line to opening and closing its card                                            |
 | `src/testing/axe.browser.spec.tsx`                             | In a real browser: axe finds nothing wrong with Lab, Runner, SdlViewer and SdlDiff, in light and dark                                   |
