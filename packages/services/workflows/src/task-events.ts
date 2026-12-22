@@ -18,7 +18,7 @@ export function createTaskEventEmitter() {
 
   events.on('job:start', ({ job }) => {
     const queueTimeInSeconds =
-      (Date.now() - (new Date(job.run_at) ?? new Date(job.created_at)).getTime()) / 1000;
+      (Date.now() - new Date(job.run_at ?? job.created_at).getTime()) / 1000;
     jobQueueTime.observe({ task_identifier: job.task_identifier }, queueTimeInSeconds);
   });
 
@@ -26,7 +26,7 @@ export function createTaskEventEmitter() {
     jobCompleteCounter.inc({ task_identifier: job.task_identifier });
     jobDuration.observe(
       { task_identifier: job.task_identifier },
-      (Date.now() - (new Date(job.run_at) ?? new Date(job.created_at)).getTime()) / 1000,
+      (Date.now() - new Date(job.run_at ?? job.created_at).getTime()) / 1000,
     );
   });
 
