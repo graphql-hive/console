@@ -58,6 +58,7 @@ test.describe('oidc', () => {
     const confirmationPage = await page.context().newPage();
     await confirmationPage.goto(confirmationPath, { waitUntil: 'domcontentloaded' });
     // Signed out, so the link goes through sign-in and returns to the confirmation afterwards.
+    await expect(confirmationPage.getByText('Sign in to confirm')).toBeVisible();
     const signInForm = confirmationPage.locator('form').first();
     await signInForm.locator('input[name="email"]').fill(memberData.email);
     await signInForm.locator('input[name="password"]').fill(memberData.password);

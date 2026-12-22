@@ -123,3 +123,36 @@ describe('sign-in page SSO button', () => {
     expect(api.lookupOidcId).not.toHaveBeenCalled();
   });
 });
+
+describe('signing in to confirm a new sign-in method', () => {
+  const redirectToPath = '/auth/confirm-account-link?requestId=request-1&token=secret';
+  const search = new URLSearchParams({ redirectToPath }).toString();
+
+  beforeEach(() => {
+    oidcEnabled.current = true;
+    sessionStorage.clear();
+    api.lookupOidcId.mockReset();
+  });
+
+  it('says why to sign in, offers no sign up and keeps the destination', async () => {
+    renderAtUrl(`/auth/sign-in?${search}`, { client: createTestClient() });
+    await screen.findByText('Sign in to confirm');
+    expect(screen.getByTestId('auth-card-header-description').textContent).toContain(
+      'already connected to your account',
+    );
+    expect(screen.queryByRole('link', { name: 'Sign up' })).toBeNull();
+    expect(searchOf(ssoLink())).toEqual({ pathname: '/auth/sso', search: { redirectToPath } });
+  });
+
+  it('says why to sign in on the SSO page', async () => {
+    renderAtUrl(`/auth/sso?${search}`, { client: createTestClient() });
+    await screen.findByText('Sign in with SSO to confirm');
+  });
+
+  it('keeps the usual sign-in page for other destinations', async () => {
+    renderAtUrl('/auth/sign-in?redirectToPath=%2Fmanage', { client: createTestClient() });
+    await screen.findByText('Sign in to your account');
+    expect(screen.getByRole('link', { name: 'Sign up' })).toBeTruthy();
+    expect(screen.queryByText('Sign in to confirm')).toBeNull();
+  });
+});
