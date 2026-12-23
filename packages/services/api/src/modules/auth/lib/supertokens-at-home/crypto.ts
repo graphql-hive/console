@@ -210,9 +210,14 @@ export function isAccessToken(accessToken: string) {
   return !!jwt.decode(accessToken);
 }
 
-export function parseAccessToken(accessToken: string, accessTokenPublicKey: string) {
+export function parseAccessToken(
+  accessToken: string,
+  accessTokenPublicKey: string,
+  options?: { ignoreExpiration?: boolean },
+) {
   const token = jwt.verify(accessToken, accessTokenPublicKey, {
     algorithms: ['RS256'],
+    ignoreExpiration: options?.ignoreExpiration ?? false,
   });
 
   return AccessTokenInfoModel.parse(token);

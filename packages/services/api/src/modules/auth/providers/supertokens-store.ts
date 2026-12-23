@@ -680,7 +680,14 @@ export class SuperTokensStore {
         return null;
       }
 
-      return await t.one(updatePasswordHash(resetToken.userId)).then(EmailPasswordUserModel.parse);
+      const user = await t
+        .one(updatePasswordHash(resetToken.userId))
+        .then(EmailPasswordUserModel.parse);
+
+      // Whoever knew the old password may still be signed in.
+      await this.invalidateAllSessionsForUser(user.userId, t);
+
+      return user;
     });
   }
 }
