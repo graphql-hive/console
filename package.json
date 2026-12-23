@@ -75,7 +75,7 @@
     "workspace": "pnpm run --filter $1 $2"
   },
   "devDependencies": {
-    "@0no-co/graphqlsp": "1.15.4",
+    "@0no-co/graphqlsp": "1.20.0",
     "@changesets/changelog-github": "0.7.0",
     "@changesets/cli": "2.31.1",
     "@eddeee888/gcg-typescript-resolver-files": "0.21.0",
@@ -99,7 +99,7 @@
     "@theguild/federation-composition": "catalog:",
     "@theguild/prettier-config": "2.0.7",
     "@types/node": "catalog:",
-    "@typescript/native": "catalog:",
+    "@types/react": "catalog:",
     "bob-the-bundler": "7.0.1",
     "dotenv": "catalog:",
     "eslint-plugin-better-tailwindcss": "^4.3.2",
@@ -146,7 +146,6 @@
     "overrides.@whatwg-node/fetch": "Move every consumer to 0.12.x to address vulnerabilities.",
     "overrides.eslint": "Nothing runs ESLint; oxlint only loads ESLint plugins as jsPlugins, and pnpm would otherwise auto-install ESLint 8 as their peer (which pulls in glob 7 through flat-cache@3 > rimraf@3). The eslint-plugin-import and eslint-plugin-react patches stop those plugins from requiring ESLint at load time (see patches/README.md).",
     "overrides.mjml-core": "We render emails with mjml-core but never minify or beautify them, so htmlnano, cssnano, cssnano-preset-lite and js-beautify (and their large postcss/svgo trees) are dropped. patches/mjml-core@5.4.1.patch removes their requires; the minify and beautify options throw (see patches/README.md).",
-    "overrides.typescript": "TypeScript 7 ships no JS API, so packages that import `typescript` (ts-node, dts plugins) get the TypeScript 6 API through Microsoft's compat package. The compiler itself (`tsc`) comes from @typescript/native. A `typescript` peer dependency only gets the compat package in workspace packages that declare `typescript` themselves; elsewhere pnpm resolves it to 7.x, so declare `typescript` as `catalog:` in a package whose dependency loads its `typescript` peer.",
     "overrides.@envelop/core@5": "graphql-armor plugins list @envelop/core ^5 as an optional dependency but only import its types (`Plugin`), so they get the same @envelop/core 6 as the rest of the workspace instead of a second copy.",
     "overrides.@graphql-hive/plugin-opentelemetry>@opentelemetry/*": "@graphql-hive/plugin-opentelemetry and @graphql-hive/gateway depend on the experimental (0.x) OpenTelemetry packages with caret ranges, which lock them to one minor (^0.301.2 means 0.301.x). OpenTelemetry pins its own packages to exact versions, so that minor drags in a full second set of stable (3.x) packages next to ours. Move them to the same release as @hive/service-common; they import nothing from the APIs 0.302 broke (@opentelemetry/configuration, sampler-composite). Remove once the gateway depends on the release we use.",
     "overrides": {
@@ -164,7 +163,6 @@
       "ws@^8.0.0": "^8.21.0",
       "ws@*": ">=8.21.0 || >=7.5.10 || >=6.2.3 || >=5.2.4",
       "tar-fs": "2.1.4",
-      "typescript": "npm:@typescript/typescript6@6.0.2",
       "diff@<8.0.3": "^8.0.3",
       "lodash@4.x.x": "^4.17.23",
       "seroval@<1.5.3": "1.5.3",

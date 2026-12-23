@@ -6,6 +6,8 @@
     "oxc.oxc-vscode",
     "thebearingedge.vscode-sql-lit",
     "hashicorp.hcl",
-    "GraphQL.vscode-graphql"
+    "GraphQL.vscode-graphql",
+    "TypeScriptTeam.native-preview",
+    "0no-co.vscode-graphqlsp"
   ]
 }

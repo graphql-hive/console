@@ -108,9 +108,6 @@ catalogs:
     '@types/service-worker-mock':
       specifier: 2.0.4
       version: 2.0.4
-    '@typescript/native':
-      specifier: npm:typescript@7.1.2
-      version: 7.1.2
     '@vitejs/plugin-react':
       specifier: 6.1.2
       version: 6.1.2
@@ -240,6 +237,9 @@ catalogs:
     tsx:
       specifier: 4.23.15
       version: 4.23.15
+    typescript:
+      specifier: 7.1.2
+      version: 7.1.2
     undici:
       specifier: 7.30.1
       version: 7.30.1
@@ -274,7 +274,6 @@ overrides:
   ws@^8.0.0: ^8.21.0
   ws@*: '>=8.21.0 || >=7.5.10 || >=6.2.3 || >=5.2.4'
   tar-fs: 2.1.4
-  typescript: npm:@typescript/typescript6@6.0.2
   diff@<8.0.3: ^8.0.3
   lodash@4.x.x: ^4.17.23
   seroval@<1.5.3: 1.5.3
@@ -354,8 +353,8 @@ importers:
   .:
     devDependencies:
       '@0no-co/graphqlsp':
-        specifier: 1.15.4
-        version: 1.15.4(@typescript/typescript6@6.0.2)(graphql@17.1.0)
+        specifier: 1.20.0
+        version: 1.20.0(graphql@17.1.0)(typescript@7.1.2)
       '@changesets/changelog-github':
         specifier: 0.7.0
         version: 0.7.0(encoding@0.1.13)
@@ -370,7 +369,7 @@ importers:
         version: 8.0.0(graphql@17.1.0)
       '@graphql-codegen/cli':
         specifier: 8.0.0
-        version: 8.0.0(@parcel/watcher@2.5.1)(@types/node@26.6.6)(@typescript/typescript6@6.0.2)(cosmiconfig-toml-loader@1.0.0)(graphql@17.1.0)
+        version: 8.0.0(@parcel/watcher@2.5.1)(@types/node@26.6.6)(cosmiconfig-toml-loader@1.0.0)(graphql@17.1.0)(typescript@7.1.2)
       '@graphql-codegen/client-preset':
         specifier: 7.0.0
         version: 7.0.0(graphql@17.1.0)
@@ -425,18 +424,18 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.6
-      '@typescript/native':
-        specifier: 'catalog:'
-        version: typescript@7.1.2
+      '@types/react':
+        specifier: 18.3.18
+        version: 18.3.18
       bob-the-bundler:
         specifier: 7.0.1
-        version: 7.0.1(@typescript/typescript6@6.0.2)
+        version: 7.0.1(typescript@7.1.2)
       dotenv:
         specifier: 'catalog:'
         version: 16.4.7
       eslint-plugin-better-tailwindcss:
         specifier: ^4.3.2
-        version: 4.3.2(@typescript/typescript6@6.0.2)(oxlint@1.95.0(oxlint-tsgolint@7.0.2008))(tailwindcss@4.3.3)
+        version: 4.3.2(oxlint@1.95.0(oxlint-tsgolint@7.0.2008))(tailwindcss@4.3.3)(typescript@7.1.2)
       eslint-plugin-hive:
         specifier: file:rules
         version: link:rules
@@ -484,7 +483,7 @@ importers:
         version: 4.3.3
       tsup:
         specifier: 8.4.0
-        version: 8.4.0(@microsoft/api-extractor@7.56.3(@types/node@26.6.6))(@swc/core@1.16.0)(@typescript/typescript6@6.0.2)(jiti@2.7.0)(postcss@8.5.33)(tsx@4.23.15)(yaml@2.8.3)
+        version: 8.4.0(@microsoft/api-extractor@7.56.3(@types/node@26.6.6))(@swc/core@1.16.0)(jiti@2.7.0)(postcss@8.5.33)(tsx@4.23.15)(typescript@7.1.2)(yaml@2.8.3)
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
@@ -492,14 +491,14 @@ importers:
         specifier: 2.9.14
         version: 2.9.14
       typescript:
-        specifier: npm:@typescript/typescript6@6.0.2
-        version: '@typescript/typescript6@6.0.2'
+        specifier: 'catalog:'
+        version: 7.1.2
       vite:
         specifier: 'catalog:'
         version: 8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3)
       vitest:
         specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(happy-dom@21.0.4)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.7(@types/node@26.6.6)(@typescript/typescript6@6.0.2))(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(happy-dom@21.0.4)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.7(@types/node@26.6.6)(typescript@7.1.2))(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
 
   deployment:
     dependencies:
@@ -508,28 +507,28 @@ importers:
         version: 2.2.2
       '@pulumi/aws':
         specifier: 7.55.0
-        version: 7.55.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+        version: 7.55.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
       '@pulumi/cloudflare':
         specifier: 4.16.0
-        version: 4.16.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+        version: 4.16.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
       '@pulumi/command':
         specifier: 1.3.0
-        version: 1.3.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+        version: 1.3.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
       '@pulumi/kubernetes':
         specifier: 4.35.2
-        version: 4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+        version: 4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
       '@pulumi/kubernetesx':
         specifier: 0.1.6
-        version: 0.1.6(@pulumi/kubernetes@4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3))(@pulumi/pulumi@3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3))
+        version: 0.1.6(@pulumi/kubernetes@4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2))(@pulumi/pulumi@3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2))
       '@pulumi/pulumi':
         specifier: 3.281.0
-        version: 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+        version: 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
       '@pulumi/random':
         specifier: 4.21.6
-        version: 4.21.6(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+        version: 4.21.6(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
       '@pulumiverse/grafana':
         specifier: 2.46.0
-        version: 2.46.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+        version: 2.46.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
       js-yaml:
         specifier: 4.3.2
         version: 4.3.2
@@ -549,15 +548,15 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.6
-      '@typescript/native':
-        specifier: 'catalog:'
-        version: typescript@7.1.2
       json-schema-to-typescript:
         specifier: 15.0.3
         version: 15.0.3
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   integration-tests:
     devDependencies:
@@ -842,8 +841,8 @@ importers:
         specifier: 4.23.15
         version: 4.23.15
       typescript:
-        specifier: npm:@typescript/typescript6@6.0.2
-        version: '@typescript/typescript6@6.0.2'
+        specifier: 7.1.2
+        version: 7.1.2
 
   packages/libraries/core:
     dependencies:
@@ -1068,9 +1067,6 @@ importers:
       '@types/ws':
         specifier: 8.18.2
         version: 8.18.2
-      '@typescript/native':
-        specifier: 'catalog:'
-        version: typescript@7.1.2
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.1.2(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
@@ -1155,6 +1151,9 @@ importers:
       tw-animate-css:
         specifier: ^1.4.0
         version: 1.4.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
       vite:
         specifier: 'catalog:'
         version: 8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3)
@@ -1299,8 +1298,8 @@ importers:
         specifier: 'catalog:'
         version: 4.23.15
       typescript:
-        specifier: npm:@typescript/typescript6@6.0.2
-        version: '@typescript/typescript6@6.0.2'
+        specifier: 'catalog:'
+        version: 7.1.2
       zod:
         specifier: 'catalog:'
         version: 4.6.6
@@ -2019,8 +2018,8 @@ importers:
         specifier: 'catalog:'
         version: 12.7.1(pg-query-stream@4.17.0(pg@8.23.1))
       typescript:
-        specifier: npm:@typescript/typescript6@6.0.2
-        version: '@typescript/typescript6@6.0.2'
+        specifier: 'catalog:'
+        version: 7.1.2
       zod:
         specifier: 'catalog:'
         version: 4.6.6
@@ -2503,11 +2502,12 @@ packages:
       graphql:
         optional: true
 
-  '@0no-co/graphqlsp@1.15.4':
-    resolution: {integrity: sha512-Nt1DVHcZ08lKRKwhiU0amXH77fSdrO6DzyjLE0DkCxfbM/N1SAs32d76y1xtCzM5H9eT0iDS7SdksgRXWJu05g==}
+  '@0no-co/graphqlsp@1.20.0':
+    resolution: {integrity: sha512-b81MgySwL/xa92fnKe4HShW+uO4MOKusqSOIvZAdXSuMvf45IMpfboItgIl1nma9I/Ud0l0GLzJX187xbOsLZg==}
+    hasBin: true
     peerDependencies:
       graphql: 17.1.0
-      typescript: ^5.0.0 || ^6.0.0
+      typescript: ^5.0.0 || ^6.0.0 || ^7.1.0-0
 
   '@alcalzone/ansi-tokenize@0.3.2':
     resolution: {integrity: sha512-GZdcaU9RV2Gn9SAg1hcsSoQ4nIWZfutPqIvxayUYsOzfBPJioJ+aQIXnMJiGDz+35Gg2pskkPxioYnSblPELEw==}
@@ -3653,11 +3653,11 @@ packages:
     resolution: {integrity: sha512-GmzA9ckNokPypTg10pgpeHNQe7ph+iIKKmhKu3Ob9ANkswreCx7R3cKmY781K8QK3AqVL3xVh9A42JvIAbkkSA==}
     engines: {node: ^20.17.0 || >=22.9.0}
 
-  '@gql.tada/internal@1.0.0':
-    resolution: {integrity: sha512-B55aIYyZn5ewdgMqoJciPAwF5DKYX6HBabTU+ap/dpNH3EgJrLomc8Y8w+MCxCyOx+dXL9OduT6eWnVr7J7Eyg==}
+  '@gql.tada/internal@1.3.0':
+    resolution: {integrity: sha512-PDxUsI+EVBZlD1orBYuyQ9aDDOB0InQSskATFTfloVID4+BMTvk1HLOW/X12sOftR3rw+0XSdt3uVT7A756Jvg==}
     peerDependencies:
       graphql: 17.1.0
-      typescript: ^5.0.0
+      typescript: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
 
   '@graphile/logger@0.3.0':
     resolution: {integrity: sha512-0+79VNQYCIPQ7sD/rjQCvRV15k9zhWYHFc1QE7Bv0GLchgmxsTNtkKT1RSG8zCy0jPchel7x6o2RQ1dnnzhF0A==}
@@ -8662,10 +8662,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@typescript/typescript6@6.0.2':
-    resolution: {integrity: sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w==}
-    hasBin: true
-
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
@@ -11058,6 +11054,9 @@ packages:
     resolution: {integrity: sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==}
     engines: {node: '>=6'}
     hasBin: true
+
+  jsonc-parser@3.3.1:
+    resolution: {integrity: sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ==}
 
   jsonfile@4.0.0:
     resolution: {integrity: sha512-m6F1R3z8jjlf2imQHS2Qez5sjKWQzbuuhuJ/FKYFRZvPE3PuHcSMVZzfsLhGVOkfd20obL5SWEBew5ShlquNxg==}
@@ -13635,8 +13634,13 @@ packages:
     resolution: {integrity: sha512-3KS2b+kL7fsuk/eJZ7EQdnEmQoaho/r6KUef7hxvltNA5DR8NAUM+8wJMbJyZ4G9/7i3v5zPBIMN5aybAh2/Jg==}
     engines: {node: '>= 0.4'}
 
-  typescript@6.0.3:
-    resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
+  typescript@4.9.5:
+    resolution: {integrity: sha512-1FXk9E2Hm+QzZQ7z+McJiHL4NW1F2EzMu9Nq9i3zAaGqibafqYwCVU6WyWAuyQRRzOlxou8xZSyXLEN8oKj24g==}
+    engines: {node: '>=4.2.0'}
+    hasBin: true
+
+  typescript@5.8.2:
+    resolution: {integrity: sha512-aJn6wq13/afZp/jT9QZmwEjDqqvSGp1VT5GVg+f/t6/oVyrgXM6BY1h9BRh/O5p3PlUPAe+WuiEZOmb/49RqoQ==}
     engines: {node: '>=14.17'}
     hasBin: true
 
@@ -14193,11 +14197,11 @@ snapshots:
     optionalDependencies:
       graphql: 17.1.0
 
-  '@0no-co/graphqlsp@1.15.4(@typescript/typescript6@6.0.2)(graphql@17.1.0)':
+  '@0no-co/graphqlsp@1.20.0(graphql@17.1.0)(typescript@7.1.2)':
     dependencies:
-      '@gql.tada/internal': 1.0.0(@typescript/typescript6@6.0.2)(graphql@17.1.0)
+      '@gql.tada/internal': 1.3.0(graphql@17.1.0)(typescript@7.1.2)
       graphql: 17.1.0
-      typescript: '@typescript/typescript6@6.0.2'
+      typescript: 7.1.2
 
   '@alcalzone/ansi-tokenize@0.3.2':
     dependencies:
@@ -15786,11 +15790,12 @@ snapshots:
 
   '@gar/promise-retry@1.0.3': {}
 
-  '@gql.tada/internal@1.0.0(@typescript/typescript6@6.0.2)(graphql@17.1.0)':
+  '@gql.tada/internal@1.3.0(graphql@17.1.0)(typescript@7.1.2)':
     dependencies:
       '@0no-co/graphql.web': 1.3.4(graphql@17.1.0)
       graphql: 17.1.0
-      typescript: '@typescript/typescript6@6.0.2'
+      jsonc-parser: 3.3.1
+      typescript: 7.1.2
 
   '@graphile/logger@0.3.0': {}
 
@@ -15800,7 +15805,7 @@ snapshots:
       graphql: 17.1.0
       tslib: 2.8.1
 
-  '@graphql-codegen/cli@8.0.0(@parcel/watcher@2.5.1)(@types/node@26.6.6)(@typescript/typescript6@6.0.2)(cosmiconfig-toml-loader@1.0.0)(graphql@17.1.0)':
+  '@graphql-codegen/cli@8.0.0(@parcel/watcher@2.5.1)(@types/node@26.6.6)(cosmiconfig-toml-loader@1.0.0)(graphql@17.1.0)(typescript@7.1.2)':
     dependencies:
       '@babel/generator': 7.29.7
       '@babel/template': 7.29.7
@@ -15821,11 +15826,11 @@ snapshots:
       '@inquirer/prompts': 8.7.3(@types/node@26.6.6)
       '@whatwg-node/fetch': 0.12.1
       chalk: 5.6.2
-      cosmiconfig: 9.0.0(@typescript/typescript6@6.0.2)
+      cosmiconfig: 9.0.0(typescript@7.1.2)
       debounce: 3.0.0
       detect-indent: 7.0.1
       graphql: 17.1.0
-      graphql-config: 6.0.0(@types/node@26.6.6)(@typescript/typescript6@6.0.2)(cosmiconfig-toml-loader@1.0.0)(graphql@17.1.0)
+      graphql-config: 6.0.0(@types/node@26.6.6)(cosmiconfig-toml-loader@1.0.0)(graphql@17.1.0)(typescript@7.1.2)
       is-glob: 4.0.3
       jiti: 2.7.0
       json-to-pretty-yaml: 1.2.2
@@ -17946,7 +17951,7 @@ snapshots:
       resolve: 1.22.14
       semver: 7.5.4
       source-map: 0.6.1
-      typescript: '@typescript/typescript6@6.0.2'
+      typescript: 5.8.2
     transitivePeerDependencies:
       - '@types/node'
     optional: true
@@ -19413,34 +19418,34 @@ snapshots:
 
   '@protobufjs/utf8@1.1.1': {}
 
-  '@pulumi/aws@7.55.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
+  '@pulumi/aws@7.55.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)':
     dependencies:
-      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
       mime: 2.6.0
     transitivePeerDependencies:
       - supports-color
       - ts-node
       - typescript
 
-  '@pulumi/cloudflare@4.16.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
+  '@pulumi/cloudflare@4.16.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)':
     dependencies:
-      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
     transitivePeerDependencies:
       - supports-color
       - ts-node
       - typescript
 
-  '@pulumi/command@1.3.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
+  '@pulumi/command@1.3.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)':
     dependencies:
-      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
     transitivePeerDependencies:
       - supports-color
       - ts-node
       - typescript
 
-  '@pulumi/kubernetes@4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
+  '@pulumi/kubernetes@4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)':
     dependencies:
-      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
       glob: 14.0.9
       shell-quote: 1.12.0
     transitivePeerDependencies:
@@ -19448,12 +19453,12 @@ snapshots:
       - ts-node
       - typescript
 
-  '@pulumi/kubernetesx@0.1.6(@pulumi/kubernetes@4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3))(@pulumi/pulumi@3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3))':
+  '@pulumi/kubernetesx@0.1.6(@pulumi/kubernetes@4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2))(@pulumi/pulumi@3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2))':
     dependencies:
-      '@pulumi/kubernetes': 4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
-      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+      '@pulumi/kubernetes': 4.35.2(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
+      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
 
-  '@pulumi/pulumi@3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
+  '@pulumi/pulumi@3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)':
     dependencies:
       '@grpc/grpc-js': 1.14.5
       '@logdna/tail-file': 2.2.0
@@ -19480,22 +19485,22 @@ snapshots:
       source-map-support: 0.5.21
       upath: 1.2.0
     optionalDependencies:
-      ts-node: 10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3)
-      typescript: 6.0.3
+      ts-node: 10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2)
+      typescript: 7.1.2
     transitivePeerDependencies:
       - supports-color
 
-  '@pulumi/random@4.21.6(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
+  '@pulumi/random@4.21.6(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)':
     dependencies:
-      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
     transitivePeerDependencies:
       - supports-color
       - ts-node
       - typescript
 
-  '@pulumiverse/grafana@2.46.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)':
+  '@pulumiverse/grafana@2.46.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)':
     dependencies:
-      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3))(typescript@6.0.3)
+      '@pulumi/pulumi': 3.281.0(ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2))(typescript@7.1.2)
     transitivePeerDependencies:
       - supports-color
       - ts-node
@@ -21243,7 +21248,7 @@ snapshots:
       diff: 8.0.4
       lodash: 4.18.1
       mz: 2.7.0
-      typescript: '@typescript/typescript6@6.0.2'
+      typescript: 4.9.5
       yargs: 16.2.0
 
   '@theguild/federation-composition@0.30.0(graphql@17.1.0)':
@@ -21621,10 +21626,6 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
-  '@typescript/typescript6@6.0.2':
-    dependencies:
-      '@typescript/old': typescript@6.0.3
-
   '@ungap/structured-clone@1.4.0': {}
 
   '@upstash/redis@1.41.1':
@@ -21655,23 +21656,13 @@ snapshots:
     dependencies:
       graphql: 17.1.0
 
-  '@valibot/to-json-schema@1.5.0(valibot@1.2.0(@typescript/typescript6@6.0.2))':
+  '@valibot/to-json-schema@1.5.0(valibot@1.2.0(typescript@7.1.2))':
     dependencies:
-      valibot: 1.2.0(@typescript/typescript6@6.0.2)
+      valibot: 1.2.0(typescript@7.1.2)
 
   '@vitejs/plugin-react@6.1.2(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))':
     dependencies:
       '@rolldown/pluginutils': 1.0.1
-      vite: 8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3)
-
-  '@vitest/mocker@5.1.2(msw@2.12.7(@types/node@26.6.6)(@typescript/typescript6@6.0.2))(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))':
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      '@vitest/spy': 5.1.2
-      estree-walker: 3.0.3
-      magic-string: 1.4.5
-    optionalDependencies:
-      msw: 2.12.7(@types/node@26.6.6)(@typescript/typescript6@6.0.2)
       vite: 8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3)
 
   '@vitest/mocker@5.1.2(msw@2.12.7(@types/node@26.6.6)(typescript@7.1.2))(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))':
@@ -22064,7 +22055,7 @@ snapshots:
 
   bluebird@3.7.2: {}
 
-  bob-the-bundler@7.0.1(@typescript/typescript6@6.0.2):
+  bob-the-bundler@7.0.1(typescript@7.1.2):
     dependencies:
       consola: 3.4.0
       execa: 7.1.1
@@ -22075,7 +22066,7 @@ snapshots:
       p-limit: 4.0.0
       resolve.exports: 2.0.2
       tslib: 2.8.1
-      typescript: '@typescript/typescript6@6.0.2'
+      typescript: 7.1.2
       yargs: 17.7.3
       zod: 3.25.76
 
@@ -22492,15 +22483,6 @@ snapshots:
       path-type: 4.0.0
       yaml: 1.10.3
 
-  cosmiconfig@8.3.6(@typescript/typescript6@6.0.2):
-    dependencies:
-      import-fresh: 3.3.1
-      js-yaml: 4.3.2
-      parse-json: 5.2.0
-      path-type: 4.0.0
-    optionalDependencies:
-      typescript: '@typescript/typescript6@6.0.2'
-
   cosmiconfig@8.3.6(typescript@7.1.2):
     dependencies:
       import-fresh: 3.3.1
@@ -22510,14 +22492,14 @@ snapshots:
     optionalDependencies:
       typescript: 7.1.2
 
-  cosmiconfig@9.0.0(@typescript/typescript6@6.0.2):
+  cosmiconfig@9.0.0(typescript@7.1.2):
     dependencies:
       env-paths: 2.2.1
       import-fresh: 3.3.1
       js-yaml: 4.3.2
       parse-json: 5.2.0
     optionalDependencies:
-      typescript: '@typescript/typescript6@6.0.2'
+      typescript: 7.1.2
 
   cpu-features@0.0.9:
     dependencies:
@@ -23046,17 +23028,17 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-better-tailwindcss@4.3.2(@typescript/typescript6@6.0.2)(oxlint@1.95.0(oxlint-tsgolint@7.0.2008))(tailwindcss@4.3.3):
+  eslint-plugin-better-tailwindcss@4.3.2(oxlint@1.95.0(oxlint-tsgolint@7.0.2008))(tailwindcss@4.3.3)(typescript@7.1.2):
     dependencies:
       '@eslint/css-tree': 3.6.9
-      '@valibot/to-json-schema': 1.5.0(valibot@1.2.0(@typescript/typescript6@6.0.2))
+      '@valibot/to-json-schema': 1.5.0(valibot@1.2.0(typescript@7.1.2))
       enhanced-resolve: 5.26.0
       jiti: 2.7.0
       synckit: 0.11.12
       tailwind-csstree: 0.1.4
       tailwindcss: 4.3.3
       tsconfig-paths-webpack-plugin: 4.2.0
-      valibot: 1.2.0(@typescript/typescript6@6.0.2)
+      valibot: 1.2.0(typescript@7.1.2)
     optionalDependencies:
       oxlint: 1.95.0(oxlint-tsgolint@7.0.2008)
     transitivePeerDependencies:
@@ -23624,7 +23606,7 @@ snapshots:
       - supports-color
       - typescript
 
-  graphql-config@6.0.0(@types/node@26.6.6)(@typescript/typescript6@6.0.2)(cosmiconfig-toml-loader@1.0.0)(graphql@17.1.0):
+  graphql-config@6.0.0(@types/node@26.6.6)(cosmiconfig-toml-loader@1.0.0)(graphql@17.1.0)(typescript@7.1.2):
     dependencies:
       '@graphql-tools/graphql-file-loader': 9.1.3(graphql@17.1.0)
       '@graphql-tools/json-file-loader': 9.0.10(graphql@17.1.0)
@@ -23632,7 +23614,7 @@ snapshots:
       '@graphql-tools/merge': 10.0.10(graphql@17.1.0)
       '@graphql-tools/url-loader': 10.0.10(@types/node@26.6.6)(graphql@17.1.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      cosmiconfig: 8.3.6(@typescript/typescript6@6.0.2)
+      cosmiconfig: 8.3.6(typescript@7.1.2)
       graphql: 17.1.0
       jiti: 2.7.0
       minimatch: 11.0.13
@@ -24333,6 +24315,8 @@ snapshots:
       minimist: 1.2.8
 
   json5@2.2.3: {}
+
+  jsonc-parser@3.3.1: {}
 
   jsonfile@4.0.0:
     optionalDependencies:
@@ -25101,32 +25085,6 @@ snapshots:
   mri@1.2.0: {}
 
   ms@2.1.3: {}
-
-  msw@2.12.7(@types/node@26.6.6)(@typescript/typescript6@6.0.2):
-    dependencies:
-      '@inquirer/confirm': 5.1.21(@types/node@26.6.6)
-      '@mswjs/interceptors': 0.40.0
-      '@open-draft/deferred-promise': 2.2.0
-      '@types/statuses': 2.0.6
-      cookie: 1.1.1
-      graphql: 17.1.0
-      headers-polyfill: 4.0.3
-      is-node-process: 1.2.0
-      outvariant: 1.4.3
-      path-to-regexp: 6.3.0
-      picocolors: 1.1.1
-      rettime: 0.7.0
-      statuses: 2.0.2
-      strict-event-emitter: 0.5.1
-      tough-cookie: 6.1.0
-      type-fest: 5.10.0
-      until-async: 3.0.3
-      yargs: 17.7.3
-    optionalDependencies:
-      typescript: '@typescript/typescript6@6.0.2'
-    transitivePeerDependencies:
-      - '@types/node'
-    optional: true
 
   msw@2.12.7(@types/node@26.6.6)(typescript@7.1.2):
     dependencies:
@@ -27033,7 +26991,7 @@ snapshots:
       '@ts-morph/common': 0.29.0
       code-block-writer: 13.0.3
 
-  ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@6.0.3):
+  ts-node@10.9.2(@swc/core@1.16.0)(@types/node@26.6.6)(typescript@7.1.2):
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       '@tsconfig/node10': 1.0.14
@@ -27047,7 +27005,7 @@ snapshots:
       create-require: 1.1.1
       diff: 8.0.4
       make-error: 1.3.6
-      typescript: 6.0.3
+      typescript: 7.1.2
       v8-compile-cache-lib: 3.0.1
       yn: 3.1.1
     optionalDependencies:
@@ -27084,7 +27042,7 @@ snapshots:
 
   tslib@2.9.1: {}
 
-  tsup@8.4.0(@microsoft/api-extractor@7.56.3(@types/node@26.6.6))(@swc/core@1.16.0)(@typescript/typescript6@6.0.2)(jiti@2.7.0)(postcss@8.5.33)(tsx@4.23.15)(yaml@2.8.3):
+  tsup@8.4.0(@microsoft/api-extractor@7.56.3(@types/node@26.6.6))(@swc/core@1.16.0)(jiti@2.7.0)(postcss@8.5.33)(tsx@4.23.15)(typescript@7.1.2)(yaml@2.8.3):
     dependencies:
       bundle-require: 5.1.0(esbuild@0.28.1)
       cac: 6.7.14
@@ -27106,7 +27064,7 @@ snapshots:
       '@microsoft/api-extractor': 7.56.3(@types/node@26.6.6)
       '@swc/core': 1.16.0
       postcss: 8.5.33
-      typescript: '@typescript/typescript6@6.0.2'
+      typescript: 7.1.2
     transitivePeerDependencies:
       - jiti
       - supports-color
@@ -27182,7 +27140,10 @@ snapshots:
       possible-typed-array-names: 1.1.0
       reflect.getprototypeof: 1.0.10
 
-  typescript@6.0.3: {}
+  typescript@4.9.5: {}
+
+  typescript@5.8.2:
+    optional: true
 
   typescript@7.1.2:
     optionalDependencies:
@@ -27345,14 +27306,9 @@ snapshots:
   v8-compile-cache-lib@3.0.1:
     optional: true
 
-  valibot@1.2.0(@typescript/typescript6@6.0.2):
-    optionalDependencies:
-      typescript: '@typescript/typescript6@6.0.2'
-
   valibot@1.2.0(typescript@7.1.2):
     optionalDependencies:
       typescript: 7.1.2
-    optional: true
 
   valid-data-url@3.0.1: {}
 
@@ -27395,30 +27351,6 @@ snapshots:
       napi-windows-process-start-time: 0.1.0
       tsx: 4.23.15
       yaml: 2.8.3
-
-  vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(happy-dom@21.0.4)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.7(@types/node@26.6.6)(@typescript/typescript6@6.0.2))(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3)):
-    dependencies:
-      '@types/chai': 5.2.2
-      '@vitest/mocker': 5.1.2(msw@2.12.7(@types/node@26.6.6)(@typescript/typescript6@6.0.2))(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
-      chai: 6.3.0
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 1.4.5
-      obug: 3.0.0
-      picomatch: 4.0.7
-      std-env: 4.3.0
-      tinybench: 6.2.4
-      tinyexec: 1.3.1
-      tinyglobby: 0.2.17
-      vite: 8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3)
-      why-is-node-running: 3.2.1
-    optionalDependencies:
-      '@opentelemetry/api': 1.10.0
-      '@types/node': 26.6.6
-      happy-dom: 21.0.4
-      jsdom: 30.1.3(@noble/hashes@2.2.0)
-    transitivePeerDependencies:
-      - msw
 
   vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(happy-dom@21.0.4)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.7(@types/node@26.6.6)(typescript@7.1.2))(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3)):
     dependencies:

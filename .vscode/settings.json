@@ -32,8 +32,8 @@
   "yaml.schemas": {
     "https://json.schemastore.org/github-workflow.json": ".github/workflows/deploy.yaml"
   },
-  "typescript.tsdk": "node_modules/@typescript/old/lib",
-  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "./node_modules/typescript",
   "git.mergeEditor": false,
   "tailwindCSS.experimental.configFile": {
     "packages/web/app/src/index.css": "packages/web/app/**"
