@@ -1,5 +1,204 @@
 # hive
 
+## 15.12.0
+
+### Minor Changes
+
+- [#9107](https://github.com/graphql-hive/console/pull/9107)
+  [`4d166b7`](https://github.com/graphql-hive/console/commit/4d166b720c381e0f984873dc4a409a24330a9689)
+  Thanks [@jonathanawesome](https://github.com/jonathanawesome)! - Insights can be filtered by
+  operation type (query or mutation). Saved filters store the type, and metric alerts on a saved
+  filter honor it.
+
+- [#9122](https://github.com/graphql-hive/console/pull/9122)
+  [`505d3e7`](https://github.com/graphql-hive/console/commit/505d3e756bb96cef157e63b2e98cf88a58da8cfe)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - **Security:** Prevent organization OIDC
+  integrations from being used to read responses from services within the private network of a Hive
+  instance.
+
+  - Token and user info endpoints that point to a private, loopback or link-local address are
+    blocked.
+  - These endpoints can no longer be saved with a private IP address or `localhost`, unless the host
+    is allowed. This also applies when using the request broker.
+  - Redirects from these endpoints are no longer followed. Configure the final URL instead.
+  - Requests to these endpoints time out after 10 seconds, and responses are limited to 1 MiB.
+  - The OIDC debug log no longer contains response bodies. It shows the OAuth error of the token
+    endpoint and the property names received from the user info endpoint.
+  - OIDC endpoints must be `http` or `https` URLs.
+
+  The address check when connecting and the redirect change do not apply to requests sent through
+  the request broker.
+
+  **Action required for self-hosting:** If your OIDC provider runs within your private network,
+  organization members can not sign in through it until you allow its host on the `server` service:
+
+  ```
+  AUTH_ORGANIZATION_OIDC_ALLOWED_PRIVATE_HOSTS=keycloak.internal,10.0.0.5
+  ```
+
+- [#9120](https://github.com/graphql-hive/console/pull/9120)
+  [`2debd00`](https://github.com/graphql-hive/console/commit/2debd0076638100785bf2a00a54d4296a0c05eae)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - **Security** Preflight scripts now run on an
+  isolated origin and can no longer use the viewer's session or read data stored by the page.
+
+  - Requests made with `fetch` inside a preflight script are sent with `Origin: null`. A server that
+    only allows specific origins has to allow `null` for the script to read its response. The
+    GraphQL request itself is not affected.
+  - Laboratory asks each user to review a target's preflight script before it first runs in their
+    browser, and again whenever someone changes it.
+  - Self-hosted instances behind a custom Content-Security-Policy have to allow the sandbox, see the
+    [`@graphql-hive/laboratory` README](https://github.com/graphql-hive/console/tree/main/packages/libraries/laboratory#isolation).
+
+### Patch Changes
+
+- [#9123](https://github.com/graphql-hive/console/pull/9123)
+  [`64cc507`](https://github.com/graphql-hive/console/commit/64cc5075c2712efc115171280664d004303e384b)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - **Security:** `Query.clientStatsByTargets` no
+  longer returns client names and request counts of targets outside the selected project. Before,
+  any user with access to a project could read them for a target in another project or organization
+  by providing its ID.
+
+- [#9100](https://github.com/graphql-hive/console/pull/9100)
+  [`5470d11`](https://github.com/graphql-hive/console/commit/5470d11d7034a43283bfee35df687c77560d2041)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update federation composition
+  (`@theguild/federation-composition` 0.30.0, `@graphql-hive/federation-composition-wasm` 0.1.11):
+
+  - Support `@link(url: "https://specs.apollo.dev/federation/v2.14")`. Previously a subgraph linking
+    v2.14 failed with `UNKNOWN_FEDERATION_LINK_VERSION`.
+  - Only directives merged with `@composeDirective` are checked for matching names and features
+    across subgraphs, and only their features are linked in the supergraph. Previously a directive
+    imported from a custom feature but not composed could fail composition with
+    `DIRECTIVE_COMPOSITION_ERROR`.
+  - `DIRECTIVE_COMPOSITION_ERROR` is reported when a directive composed with `@composeDirective` is
+    not defined in any subgraph on the latest version of its feature. Previously composition
+    succeeded.
+  - `INTERFACE_OBJECT_USAGE_ERROR` is reported when a Federation 2 subgraph uses `@interfaceObject`
+    on a type and a Federation 1 subgraph defines `@key` on an interface with the same name.
+    Previously composition succeeded.
+  - `INVALID_LINK_DIRECTIVE_USAGE` is reported for name conflicts between linked features and their
+    imports. Previously composition succeeded.
+
+- [#9113](https://github.com/graphql-hive/console/pull/9113)
+  [`990cf31`](https://github.com/graphql-hive/console/commit/990cf3126f680d0f1a51c2668a299929cac8d9b1)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - **Security:** a sign-in identity is no longer
+  linked automatically to an existing account with the same email address unless its email address
+  is proven at sign-in. Before, anyone could sign in to an existing account by creating an OIDC
+  integration in their own organization whose identity provider asserts the account's email address,
+  or by signing up with email and password using it. With `AUTH_REQUIRE_EMAIL_VERIFICATION` disabled
+  this needed no interaction of the account owner, and with it enabled a single click on the
+  verification email.
+
+  An identity is linked automatically if GitHub or Google report its email address as verified, if
+  the OIDC integration verified the domain of its email address, if an email and password identity
+  verified its email address, or for the Okta integration configured for the instance. Otherwise,
+  signing in fails with an explanation and the owner of the existing account receives an email. The
+  link is only added after the owner signs in with a method they already use and confirms it on the
+  linked page, which shows the sign-in method and the organization that configured the identity
+  provider.
+
+  Self-hosted instances must have an email provider configured for the confirmation email. Links
+  created before this change are kept. They can be reviewed with:
+
+  ```sql
+  SELECT
+    "u"."email",
+    "uli"."identity_id",
+    "uli"."created_at"
+  FROM
+    "users_linked_identities" "uli"
+    INNER JOIN "users" "u" ON "u"."id" = "uli"."user_id"
+  WHERE
+    "uli"."identity_id" <> "u"."supertoken_user_id"
+  ORDER BY
+    "uli"."created_at" DESC;
+  ```
+
+- [#9096](https://github.com/graphql-hive/console/pull/9096)
+  [`e1743fd`](https://github.com/graphql-hive/console/commit/e1743fd17efc927349264db300ea7cc52b120319)
+  Thanks [@jdolle](https://github.com/jdolle)! - Record the input type of an empty input object in
+  usage reports and app deployment documents, whether passed as a literal (`filter: {}`) or, with
+  `processVariables`, as a variable value. Schema checks now count these operations for changes they
+  break, such as an input type becoming an enum or a required input field being added. An empty
+  object passed to a custom scalar now records the scalar, as a non-empty one already did. An
+  operation whose only use of a type is an empty object gets a new hash in Insights.
+
+- [#9121](https://github.com/graphql-hive/console/pull/9121)
+  [`5c4f225`](https://github.com/graphql-hive/console/commit/5c4f22516345a03a49abdc71c490eac4e9a40209)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - **Security:** resetting the password now ends all
+  sessions that were created with the email and password sign-in.
+
+- [#9110](https://github.com/graphql-hive/console/pull/9110)
+  [`4dc901f`](https://github.com/graphql-hive/console/commit/4dc901f17004d22868f2021b386e7d4674daab89)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Address vulnerabilities in the `otel-collector`
+  image and in service dependencies.
+
+  - `otel-collector`: update the OpenTelemetry Collector to 0.167.0, which moves `golang.org/x/net`
+    to 0.65.0 (CVE-2026-97044, CVE-2026-97047). Alpine packages are now upgraded on every image
+    build, which brings in BusyBox 1.38.0-r13 (CVE-2026-38753, CVE-2026-38755, CVE-2026-124747,
+    CVE-2025-60876).
+  - Update `@fastify/busboy` to 3.2.7 (CVE-2026-124724, CVE-2026-128846, CVE-2026-128842,
+    CVE-2026-128835, CVE-2026-135275) and `minimatch` to 11.0.13
+    ([GHSA-49wm-jrhm-7jr8](https://github.com/advisories/GHSA-49wm-jrhm-7jr8),
+    [GHSA-2mvf-44v5-7m6v](https://github.com/advisories/GHSA-2mvf-44v5-7m6v)).
+
+- [#9121](https://github.com/graphql-hive/console/pull/9121)
+  [`5c4f225`](https://github.com/graphql-hive/console/commit/5c4f22516345a03a49abdc71c490eac4e9a40209)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - **Security:** the access token issued at sign-in is
+  now rejected once the session was refreshed, like every later access token. Before, it stayed
+  valid for its full lifetime of six hours.
+
+- [#9121](https://github.com/graphql-hive/console/pull/9121)
+  [`5c4f225`](https://github.com/graphql-hive/console/commit/5c4f22516345a03a49abdc71c490eac4e9a40209)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - **Security:** using the refresh token issued at
+  sign-in a second time now ends the session, as it already did for every later refresh token.
+  Before, it could be used repeatedly until the session was refreshed a second time.
+
+- [#9121](https://github.com/graphql-hive/console/pull/9121)
+  [`5c4f225`](https://github.com/graphql-hive/console/commit/5c4f22516345a03a49abdc71c490eac4e9a40209)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - **Security:** signing out now ends the session on
+  the server. Before, only the cookies were removed from the browser, so a copy of the access or
+  refresh token stayed usable until it expired.
+
+- [#9116](https://github.com/graphql-hive/console/pull/9116)
+  [`d8ab5b7`](https://github.com/graphql-hive/console/commit/d8ab5b74ec7574710723d6f08ae184ea2f31e536)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - **Security:** a CDN access token can no longer be
+  used to read the artifacts of another target. Before, anyone with a CDN access token could read
+  the CDN artifacts, such as the schema and supergraph, of a target in another project or
+  organization by modifying the key ID within the token and knowing the target's ID. Tokens with a
+  malformed key ID are now rejected. Existing tokens issued by Hive are not affected.
+
+- [#9068](https://github.com/graphql-hive/console/pull/9068)
+  [`4462223`](https://github.com/graphql-hive/console/commit/4462223c35517803d3ed9f6027827544c3c677f4)
+  Thanks [@jdolle](https://github.com/jdolle)! - A union member removed from a union is now measured
+  by the usage of the removed member type, for reported usage and app deployments. It was measured
+  on the union, which operations that only spread fragments on its members (for example
+  `... on Video { src }`) never record, so removing a member those operations use could be marked
+  safe based on usage. App deployment documents uploaded before they recorded types carry neither
+  the union nor the member type, so they still do not match. A union member removal that is safe
+  based on usage now shows "No usage" instead of "Usage not tracked", also on checks and schema
+  versions recorded earlier, whose verdict was taken on the union. The change's
+  `breakingChangeSchemaCoordinate` is now the removed member type, also in webhook payloads.
+
+  On a check, the links from an affected app deployment to its operations filtered by the change's
+  path. They now filter by the coordinate whose usage decides the change, and also by the path when
+  it lies below that coordinate: the member type of a removed union member, the field and the
+  argument of an added argument, the input type and the input field of an added input field, and for
+  an argument or input field made required without a default both its field or input type and the
+  argument or input field itself, which documents uploaded before app deployments recorded types
+  carry. For an argument or input field made required whose new type still accepts every value the
+  old one did apart from `null` (such as `String` → `String!`), the linked list also includes
+  documents that set it; the deployment's own list of affected operations is exact. On checks run
+  before usage was recorded per target, the link to a target's insights now opens the coordinate
+  whose usage decides the change, as it already did on newer checks.
+
+- [#9123](https://github.com/graphql-hive/console/pull/9123)
+  [`64cc507`](https://github.com/graphql-hive/console/commit/64cc5075c2712efc115171280664d004303e384b)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - **Security:** schema coordinates in usage reports
+  are now escaped before they are written to ClickHouse. Before, anyone with a usage reporting
+  access token could forge operation records for a target in another project or organization by
+  reporting a crafted coordinate and knowing the target's ID. A coordinate containing a quote could
+  also cause operation records reported by others to be dropped.
+
 ## 15.11.3
 
 ### Patch Changes

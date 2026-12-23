@@ -1,5 +1,22 @@
 # @graphql-hive/gateway-plugin-console-sdk
 
+## 0.2.3
+
+### Patch Changes
+
+- [#9096](https://github.com/graphql-hive/console/pull/9096)
+  [`e1743fd`](https://github.com/graphql-hive/console/commit/e1743fd17efc927349264db300ea7cc52b120319)
+  Thanks [@jdolle](https://github.com/jdolle)! - Record the input type of an empty input object in
+  usage reports and app deployment documents, whether passed as a literal (`filter: {}`) or, with
+  `processVariables`, as a variable value. Schema checks now count these operations for changes they
+  break, such as an input type becoming an enum or a required input field being added. An empty
+  object passed to a custom scalar now records the scalar, as a non-empty one already did. An
+  operation whose only use of a type is an empty object gets a new hash in Insights.
+
+- Updated dependencies
+  [[`e1743fd`](https://github.com/graphql-hive/console/commit/e1743fd17efc927349264db300ea7cc52b120319)]:
+  - @graphql-hive/core@0.26.1
+
 ## 0.2.2
 
 ### Patch Changes

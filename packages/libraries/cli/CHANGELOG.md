@@ -1,5 +1,42 @@
 # @graphql-hive/cli
 
+## 0.70.3
+
+### Patch Changes
+
+- [#9100](https://github.com/graphql-hive/console/pull/9100)
+  [`5470d11`](https://github.com/graphql-hive/console/commit/5470d11d7034a43283bfee35df687c77560d2041)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - Update federation composition
+  (`@theguild/federation-composition` 0.30.0, `@graphql-hive/federation-composition-wasm` 0.1.11):
+
+  - Support `@link(url: "https://specs.apollo.dev/federation/v2.14")`. Previously a subgraph linking
+    v2.14 failed with `UNKNOWN_FEDERATION_LINK_VERSION`.
+  - Only directives merged with `@composeDirective` are checked for matching names and features
+    across subgraphs, and only their features are linked in the supergraph. Previously a directive
+    imported from a custom feature but not composed could fail composition with
+    `DIRECTIVE_COMPOSITION_ERROR`.
+  - `DIRECTIVE_COMPOSITION_ERROR` is reported when a directive composed with `@composeDirective` is
+    not defined in any subgraph on the latest version of its feature. Previously composition
+    succeeded.
+  - `INTERFACE_OBJECT_USAGE_ERROR` is reported when a Federation 2 subgraph uses `@interfaceObject`
+    on a type and a Federation 1 subgraph defines `@key` on an interface with the same name.
+    Previously composition succeeded.
+  - `INVALID_LINK_DIRECTIVE_USAGE` is reported for name conflicts between linked features and their
+    imports. Previously composition succeeded.
+
+- [#9096](https://github.com/graphql-hive/console/pull/9096)
+  [`e1743fd`](https://github.com/graphql-hive/console/commit/e1743fd17efc927349264db300ea7cc52b120319)
+  Thanks [@jdolle](https://github.com/jdolle)! - Record the input type of an empty input object in
+  usage reports and app deployment documents, whether passed as a literal (`filter: {}`) or, with
+  `processVariables`, as a variable value. Schema checks now count these operations for changes they
+  break, such as an input type becoming an enum or a required input field being added. An empty
+  object passed to a custom scalar now records the scalar, as a non-empty one already did. An
+  operation whose only use of a type is an empty object gets a new hash in Insights.
+
+- Updated dependencies
+  [[`e1743fd`](https://github.com/graphql-hive/console/commit/e1743fd17efc927349264db300ea7cc52b120319)]:
+  - @graphql-hive/core@0.26.1
+
 ## 0.70.2
 
 ### Patch Changes
