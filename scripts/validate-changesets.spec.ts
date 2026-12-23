@@ -4,6 +4,7 @@ import {
   parseChangesetFrontmatter,
   parsePackageEntries,
   validateChangeset,
+  validateUnpublishedPackages,
 } from './validate-changesets';
 
 describe('validate-changesets', () => {
@@ -217,6 +218,23 @@ Fix something.`;
       expect(errors).toHaveLength(2);
       expect(errors[0].message).toContain('does not exist');
       expect(errors[1].message).toContain('ignore list');
+    });
+  });
+
+  describe('validateUnpublishedPackages', () => {
+    it('rejects a design system package that could be published', () => {
+      expect(
+        validateUnpublishedPackages([
+          { name: '@graphql-hive/design-tokens', private: true },
+          { name: '@graphql-hive/core', publishConfig: { access: 'public' } },
+        ]),
+      ).toEqual([]);
+
+      expect(
+        validateUnpublishedPackages([
+          { name: '@graphql-hive/design-tokens', publishConfig: { access: 'public' } },
+        ]),
+      ).toHaveLength(2);
     });
   });
 });
