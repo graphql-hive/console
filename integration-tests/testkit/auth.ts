@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   AccessTokenKeyContainer,
   hashPassword,
@@ -92,7 +93,8 @@ export const password = 'ILikeBigTurtlesAndICannotLie47!';
 const hashedPassword = await hashPassword(password);
 
 export function userEmail(userId: string) {
-  return `${userId}-${Date.now()}@localhost.localhost`;
+  // A timestamp is not unique enough, concurrent tests can call this within the same millisecond.
+  return `${userId}-${randomUUID()}@localhost.localhost`;
 }
 
 const tokenResponsePromise: {
