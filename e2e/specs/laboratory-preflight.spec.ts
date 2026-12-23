@@ -1,6 +1,7 @@
 import { expect, test } from '../fixtures';
 import type { SeedProject } from '../fixtures';
 import type { LaboratoryHelper } from '../helpers/laboratory';
+import { startRequestRecorder } from '../helpers/request-recorder';
 
 const QUERY = 'query PreflightTest { __typename }';
 const PROMPT_SCRIPT = `const username = await lab.prompt('Enter your username');
@@ -148,6 +149,44 @@ console.log('idb=' + await probe(() => new Promise((resolve, reject) => {
     await expect(logs).toContainText('origin=null');
     await expect(logs).toContainText('session=blocked');
     await expect(logs).toContainText('idb=blocked');
+  });
+
+  test('sends script requests with a null origin and without cookies', async ({
+    page,
+    context,
+    laboratory,
+  }) => {
+    const recorder = await startRequestRecorder();
+
+    try {
+      await context.addCookies([{ name: 'probe', value: '1', url: recorder.url, sameSite: 'Lax' }]);
+      await project.updatePreflightScript({
+        sourceCode: `const response = await fetch('${recorder.url}/script', { credentials: 'include' });
+console.log('response=' + (await response.text()));`,
+      });
+      await laboratory.openSeededTarget(slug);
+
+      // The same request from the page carries both, so their absence below means something.
+      await page.evaluate(
+        url => fetch(url, { credentials: 'include' }).then(response => response.text()),
+        `${recorder.url}/page`,
+      );
+
+      await laboratory.openPreflightTab();
+      await laboratory.runPreflightTest();
+      await expect(laboratory.logs()).toContainText('response=ok');
+
+      expect(recorder.requests).toEqual([
+        {
+          path: '/page',
+          origin: new URL(page.url()).origin,
+          cookie: expect.stringContaining('probe=1'),
+        },
+        { path: '/script', origin: 'null', cookie: undefined },
+      ]);
+    } finally {
+      await recorder.close();
+    }
   });
 
   test('asks again when someone changes an approved script', async ({ page, laboratory }) => {
