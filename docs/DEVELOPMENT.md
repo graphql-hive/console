@@ -310,7 +310,9 @@ The `docker-compose.dev.yml` files includes a mock OIDC server that can be used 
 login/logout flow locally. The server tuns on port `7043`.
 
 Please make sure to set the `AUTH_ORGANIZATION_OIDC` environment variables for the `server` and
-`app` to `"1"`.
+`app` to `"1"`. The `server` also needs `AUTH_ORGANIZATION_OIDC_ALLOWED_PRIVATE_HOSTS` set to
+`localhost`, as private network addresses are blocked by default. Both are part of the
+`.env.template` files.
 
 You can use the following values for connecting an integration to an OIDC provider.
 

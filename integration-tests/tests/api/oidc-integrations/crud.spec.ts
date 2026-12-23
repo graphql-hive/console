@@ -294,6 +294,56 @@ describe('create', () => {
       `);
     });
 
+    test.concurrent('error: oauth api url is not http or https', async ({ expect }) => {
+      const { ownerToken, createOrg } = await initSeed().createOwner();
+      const { organization } = await createOrg();
+
+      const result = await createOIDCIntegration(
+        {
+          organizationId: organization.id,
+          clientId: 'foo',
+          clientSecret: 'foo',
+          tokenEndpoint: 'file:///etc/passwd',
+          userinfoEndpoint: 'ftp://localhost/userinfo',
+          authorizationEndpoint: 'javascript:alert(1)',
+          additionalScopes: [],
+        },
+        ownerToken,
+      ).then(r => r.expectNoGraphQLErrors());
+
+      expect(result.createOIDCIntegration.ok).toBeNull();
+      expect(result.createOIDCIntegration.error?.details).toMatchObject({
+        tokenEndpoint: 'Must be a valid OAuth API url',
+        userinfoEndpoint: 'Must be a valid OAuth API url',
+        authorizationEndpoint: 'Must be a valid OAuth API url',
+      });
+    });
+
+    test.concurrent('error: endpoints point to a private network address', async ({ expect }) => {
+      const { ownerToken, createOrg } = await initSeed().createOwner();
+      const { organization } = await createOrg();
+
+      const result = await createOIDCIntegration(
+        {
+          organizationId: organization.id,
+          clientId: 'foo',
+          clientSecret: 'foo',
+          tokenEndpoint: 'http://127.0.0.1',
+          userinfoEndpoint: 'http://[::1]/userinfo',
+          authorizationEndpoint: 'http://127.0.0.1/authorize',
+          additionalScopes: [],
+        },
+        ownerToken,
+      ).then(r => r.expectNoGraphQLErrors());
+
+      expect(result.createOIDCIntegration.ok).toBeNull();
+      expect(result.createOIDCIntegration.error?.details).toMatchObject({
+        tokenEndpoint: 'Must not point to a private network address',
+        userinfoEndpoint: 'Must not point to a private network address',
+        authorizationEndpoint: null,
+      });
+    });
+
     test.concurrent('error: multiple integrations per organization', async ({ expect }) => {
       const { ownerToken, createOrg } = await initSeed().createOwner();
       const { organization } = await createOrg();
@@ -598,6 +648,41 @@ describe('update', () => {
             },
           },
         },
+      });
+    });
+
+    test.concurrent('error: endpoint points to a private network address', async ({ expect }) => {
+      const { ownerToken, createOrg } = await initSeed().createOwner();
+      const { organization } = await createOrg();
+
+      const createResult = await createOIDCIntegration(
+        {
+          organizationId: organization.id,
+          clientId: 'aaaa',
+          clientSecret: 'aaaaaaaaaaaa',
+          tokenEndpoint: 'http://localhost:8888/aaaa/token',
+          userinfoEndpoint: 'http://localhost:8888/aaaa/userinfo',
+          authorizationEndpoint: 'http://localhost:8888/aaaa/authorize',
+          additionalScopes: [],
+        },
+        ownerToken,
+      ).then(r => r.expectNoGraphQLErrors());
+
+      const updateResult = await execute({
+        document: UpdateOIDCIntegrationMutation,
+        variables: {
+          input: {
+            oidcIntegrationId: createResult.createOIDCIntegration.ok!.createdOIDCIntegration.id,
+            tokenEndpoint: 'http://127.0.0.1',
+          },
+        },
+        authToken: ownerToken,
+      }).then(r => r.expectNoGraphQLErrors());
+
+      expect(updateResult.updateOIDCIntegration.ok).toBeNull();
+      expect(updateResult.updateOIDCIntegration.error?.details).toMatchObject({
+        tokenEndpoint: 'Must not point to a private network address',
+        userinfoEndpoint: null,
       });
     });
 

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import zod from 'zod';
+import { parseAllowedPrivateHosts } from '@hive/api/modules/oidc-integrations/lib/private-network';
 import { isUUID } from '@hive/api/shared/is-uuid';
 import {
   extractConfig,
@@ -66,6 +67,21 @@ const EnvironmentModel = zod.object({
   SCHEMA_POLICY_ENDPOINT: emptyString(zod.url().optional()),
   SCHEMA_ENDPOINT: zod.url(),
   AUTH_ORGANIZATION_OIDC: emptyString(zod.union([zod.literal('1'), zod.literal('0')]).optional()),
+  // Comma-separated list of hosts within a private network that organizations can use for the
+  // endpoints of their OIDC provider. All other private network addresses are blocked.
+  AUTH_ORGANIZATION_OIDC_ALLOWED_PRIVATE_HOSTS: emptyString(
+    zod
+      .string()
+      .optional()
+      .transform((value, ctx) => {
+        try {
+          return parseAllowedPrivateHosts(value ?? '');
+        } catch (error) {
+          ctx.addIssue({ code: 'custom', message: (error as Error).message });
+          return zod.NEVER;
+        }
+      }),
+  ),
   AUTH_ORGANIZATION_SCIM: emptyString(zod.union([zod.literal('1'), zod.literal('0')]).optional()),
   AUTH_REQUIRE_EMAIL_VERIFICATION: emptyString(
     zod.union([zod.literal('1'), zod.literal('0')]).optional(),
@@ -817,6 +833,7 @@ export const env = {
         }
       : null,
   organizationOIDC: base.AUTH_ORGANIZATION_OIDC === '1',
+  organizationOIDCAllowedPrivateHosts: base.AUTH_ORGANIZATION_OIDC_ALLOWED_PRIVATE_HOSTS,
   organizationSCIM: base.AUTH_ORGANIZATION_SCIM === '1',
   sentry: sentry.SENTRY === '1' ? { dsn: sentry.SENTRY_DSN } : null,
   log: {

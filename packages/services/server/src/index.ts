@@ -375,7 +375,11 @@ export async function main() {
             },
           }
         : {},
-      oidcIntegrationConfig: new OIDCIntegrationConfig(env.organizationOIDC, env.organizationSCIM),
+      oidcIntegrationConfig: new OIDCIntegrationConfig(
+        env.organizationOIDC,
+        env.organizationSCIM,
+        env.organizationOIDCAllowedPrivateHosts,
+      ),
       supportConfig: env.zendeskSupport,
       pubSub,
       appDeploymentsEnabled: env.featureFlags.appDeploymentsEnabled,

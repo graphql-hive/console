@@ -12,6 +12,7 @@ import { ResourceAssignments } from '../../organization/providers/resource-assig
 import { Logger } from '../../shared/providers/logger';
 import { PUB_SUB_CONFIG, type HivePubSub } from '../../shared/providers/pub-sub';
 import { Storage } from '../../shared/providers/storage';
+import { isBlockedPrivateUrl } from '../lib/private-network';
 import { OIDCIntegrationConfig } from './oidc-integration-config';
 import { OIDCIntegrationDomain, OIDCIntegrationStore } from './oidc-integration.store';
 
@@ -142,8 +143,11 @@ export class OIDCIntegrationsProvider {
 
     const clientIdResult = OIDCIntegrationClientIdModel.safeParse(args.clientId);
     const clientSecretResult = OIDCClientSecretModel.safeParse(args.clientSecret);
-    const tokenEndpointResult = OAuthAPIUrlModel.safeParse(args.tokenEndpoint);
-    const userinfoEndpointResult = OAuthAPIUrlModel.safeParse(args.userinfoEndpoint);
+    const ServerEndpointModel = createServerEndpointModel(
+      this.oidcIntegrationConfig.allowedPrivateHosts,
+    );
+    const tokenEndpointResult = ServerEndpointModel.safeParse(args.tokenEndpoint);
+    const userinfoEndpointResult = ServerEndpointModel.safeParse(args.userinfoEndpoint);
     const authorizationEndpointResult = OAuthAPIUrlModel.safeParse(args.authorizationEndpoint);
     const additionalScopesResult = OIDCAdditionalScopesModel.safeParse(args.additionalScopes);
     const userIdClaimResult = OIDCClaimModel.nullable().safeParse(args.userIdClaim);
@@ -263,8 +267,11 @@ export class OIDCIntegrationsProvider {
 
     const clientIdResult = maybe(OIDCIntegrationClientIdModel).safeParse(args.clientId);
     const clientSecretResult = maybe(OIDCClientSecretModel).safeParse(args.clientSecret);
-    const tokenEndpointResult = maybe(OAuthAPIUrlModel).safeParse(args.tokenEndpoint);
-    const userinfoEndpointResult = maybe(OAuthAPIUrlModel).safeParse(args.userinfoEndpoint);
+    const ServerEndpointModel = createServerEndpointModel(
+      this.oidcIntegrationConfig.allowedPrivateHosts,
+    );
+    const tokenEndpointResult = maybe(ServerEndpointModel).safeParse(args.tokenEndpoint);
+    const userinfoEndpointResult = maybe(ServerEndpointModel).safeParse(args.userinfoEndpoint);
     const authorizationEndpointResult = maybe(OAuthAPIUrlModel).safeParse(
       args.authorizationEndpoint,
     );
@@ -890,7 +897,16 @@ const OIDCClientSecretModel = zod
   .min(3, 'Must be at least 3 characters long')
   .max(200, 'Can not be longer than 200 characters');
 
-const OAuthAPIUrlModel = zod.string().trim().url('Must be a valid OAuth API url');
+const OAuthAPIUrlModel = zod
+  .string()
+  .trim()
+  .url({ protocol: /^https?$/, error: 'Must be a valid OAuth API url' });
+
+/** For endpoints called by the server. The authorization endpoint is only opened by the browser. */
+const createServerEndpointModel = (allowedPrivateHosts: readonly string[]) =>
+  OAuthAPIUrlModel.refine(url => !isBlockedPrivateUrl(url, allowedPrivateHosts), {
+    error: 'Must not point to a private network address',
+  });
 
 const OIDCScopeModel = zod
   .string()

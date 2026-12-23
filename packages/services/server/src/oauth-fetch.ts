@@ -1,4 +1,4 @@
-type RequestBroker = {
+export type RequestBroker = {
   endpoint: string;
   signature: string;
 };
@@ -19,6 +19,7 @@ export function createBrokerFetch(
 
     return fetchImplementation(requestBroker.endpoint, {
       method: 'POST',
+      signal: init.signal,
       headers: {
         accept: 'text/plain',
         'content-type': 'application/json',
