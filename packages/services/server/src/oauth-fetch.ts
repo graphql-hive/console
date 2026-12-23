@@ -1,4 +1,4 @@
-type RequestBroker = {
+export type RequestBroker = {
   endpoint: string;
   signature: string;
 };

@@ -294,6 +294,31 @@ describe('create', () => {
       `);
     });
 
+    test.concurrent('error: oauth api url is not http or https', async ({ expect }) => {
+      const { ownerToken, createOrg } = await initSeed().createOwner();
+      const { organization } = await createOrg();
+
+      const result = await createOIDCIntegration(
+        {
+          organizationId: organization.id,
+          clientId: 'foo',
+          clientSecret: 'foo',
+          tokenEndpoint: 'file:///etc/passwd',
+          userinfoEndpoint: 'ftp://localhost/userinfo',
+          authorizationEndpoint: 'javascript:alert(1)',
+          additionalScopes: [],
+        },
+        ownerToken,
+      ).then(r => r.expectNoGraphQLErrors());
+
+      expect(result.createOIDCIntegration.ok).toBeNull();
+      expect(result.createOIDCIntegration.error?.details).toMatchObject({
+        tokenEndpoint: 'Must be a valid OAuth API url',
+        userinfoEndpoint: 'Must be a valid OAuth API url',
+        authorizationEndpoint: 'Must be a valid OAuth API url',
+      });
+    });
+
     test.concurrent('error: multiple integrations per organization', async ({ expect }) => {
       const { ownerToken, createOrg } = await initSeed().createOwner();
       const { organization } = await createOrg();

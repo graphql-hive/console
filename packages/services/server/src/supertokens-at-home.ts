@@ -34,7 +34,7 @@ import { OIDCIntegrationStore } from '@hive/api/modules/oidc-integrations/provid
 import { ProvisionedUsersStore } from '@hive/api/modules/organization/providers/provisioned-users-store';
 import { RedisRateLimiter } from '@hive/api/modules/shared/providers/redis-rate-limiter';
 import type { OIDCIntegration } from '@hive/api/shared/entities';
-import { Encryptor } from '@hive/service-common';
+import { Encryptor, invariant } from '@hive/service-common';
 import { TaskScheduler } from '@hive/workflows/kit';
 import {
   PASSWORD_RESET_LINK_VALID_MINUTES,
@@ -42,12 +42,23 @@ import {
 } from '@hive/workflows/tasks/password-reset';
 import { env } from './environment';
 import { createBrokerFetch } from './oauth-fetch';
+import {
+  createOIDCFetch,
+  describeTokenErrorBody,
+  describeUserInfoBody,
+  OIDCRequestError,
+  type OIDCResponse,
+} from './oidc-fetch';
 import { createNewSession, validatePassword } from './supertokens-at-home/shared';
 import type { WorkloadIdentityFederationProvider } from './workload-identity-federation';
 
 type BroadcastOIDCIntegrationLog = (oidcOrganizationId: string, message: string) => void;
 
 const oauthFetch = createBrokerFetch(fetch, env.requestBroker);
+const oidcFetch = createOIDCFetch({
+  requestBroker: env.requestBroker,
+  allowedPrivateHosts: env.organizationOIDCAllowedPrivateHosts,
+});
 
 /**
  * Registers the routes of the Supertokens at Home implementation to a fastify instance.
@@ -2000,27 +2011,55 @@ export async function registerSupertokensAtHome(
           grantParams['client_secret'] = crypto.decrypt(oidcIntegration.encryptedClientSecret);
         }
 
-        const grantResponse = await oauthFetch(oidcIntegration.tokenEndpoint, {
+        const grantResponse = await oidcFetch(oidcIntegration.tokenEndpoint, {
           method: 'POST',
           headers: {
             'content-type': 'application/x-www-form-urlencoded',
             accept: 'application/json',
           },
           body: new URLSearchParams(grantParams),
-        });
+        }).catch(error => {
+          if (!(error instanceof OIDCRequestError)) {
+            throw error;
+          }
 
-        if (grantResponse.status != 200) {
-          req.log.debug('received non 200 status from token endpoint %d', grantResponse.status);
+          invariant(oidcIntegration);
+
+          req.log.debug('failed calling the token endpoint: %s', error.message);
           broadcastLog(
             oidcIntegration.id,
-            `an unexpected error occurred while calling your token endoint '${oidcIntegration.tokenEndpoint}'. HTTP Status: ${grantResponse.status} Body: ${await grantResponse.text()}.`,
+            `failed calling your token endpoint '${oidcIntegration.tokenEndpoint}'. ${error.message}`,
           );
 
           recordSignInFailedAuditLog(req, {
             email: null,
             method: 'oidc',
             reason: 'IDENTITY_PROVIDER_ERROR',
-            oidcIntegration: oidcIntegration,
+            oidcIntegration,
+          });
+
+          return null;
+        });
+
+        if (!grantResponse) {
+          return rep.status(200).send({
+            status: 'SIGN_IN_UP_NOT_ALLOWED',
+            reason: 'Sign in failed. Please contact your organization administrator.',
+          });
+        }
+
+        if (grantResponse.status != 200) {
+          req.log.debug('received non 200 status from token endpoint %d', grantResponse.status);
+          broadcastLog(
+            oidcIntegration.id,
+            `an unexpected error occurred while calling your token endoint '${oidcIntegration.tokenEndpoint}'. HTTP Status: ${grantResponse.status}. ${describeTokenErrorBody(grantResponse.body)}.`,
+          );
+
+          recordSignInFailedAuditLog(req, {
+            email: null,
+            method: 'oidc',
+            reason: 'IDENTITY_PROVIDER_ERROR',
+            oidcIntegration,
           });
 
           return rep.status(200).send({
@@ -2029,8 +2068,7 @@ export async function registerSupertokensAtHome(
           });
         }
 
-        const grantResponseRaw = await grantResponse.text();
-        const grantResponseJSON = parseJSONSafe(grantResponseRaw);
+        const grantResponseJSON = parseJSONSafe(grantResponse.body);
 
         if (grantResponseJSON.type === 'error') {
           req.log.debug('received malformed json body from token endpoint');
@@ -2079,22 +2117,23 @@ export async function registerSupertokensAtHome(
         req.log.debug('successfully exchanged code for access token ');
         req.log.debug('attempt fetching user info');
 
-        const userInfoResponse = await oauthFetch(oidcIntegration.userinfoEndpoint, {
-          method: 'GET',
-          headers: {
-            authorization: `Bearer ${codeGrantAccessToken}`,
-          },
-        });
-        const userInfoBodyRaw = await userInfoResponse.text();
+        let userInfoResponse: OIDCResponse;
+        try {
+          userInfoResponse = await oidcFetch(oidcIntegration.userinfoEndpoint, {
+            method: 'GET',
+            headers: {
+              authorization: `Bearer ${codeGrantAccessToken}`,
+            },
+          });
+        } catch (error) {
+          if (!(error instanceof OIDCRequestError)) {
+            throw error;
+          }
 
-        if (userInfoResponse.status != 200) {
-          req.log.debug(
-            'received invalid status from user info endpoint %d',
-            userInfoResponse.status,
-          );
+          req.log.debug('failed calling the user info endpoint: %s', error.message);
           broadcastLog(
             oidcIntegration.id,
-            `an unexpected error occurred while calling the user info endoint '${oidcIntegration.userinfoEndpoint}'. HTTP Status: ${userInfoResponse.status} HTTP Body: ${userInfoBodyRaw}.`,
+            `failed calling your user info endpoint '${oidcIntegration.userinfoEndpoint}'. ${error.message}`,
           );
 
           recordSignInFailedAuditLog(req, {
@@ -2110,13 +2149,36 @@ export async function registerSupertokensAtHome(
           });
         }
 
-        const userInfoBodyJSON = parseJSONSafe(userInfoBodyRaw);
+        if (userInfoResponse.status != 200) {
+          req.log.debug(
+            'received invalid status from user info endpoint %d',
+            userInfoResponse.status,
+          );
+          broadcastLog(
+            oidcIntegration.id,
+            `an unexpected error occurred while calling the user info endoint '${oidcIntegration.userinfoEndpoint}'. HTTP Status: ${userInfoResponse.status}. ${describeUserInfoBody(userInfoResponse.body)}.`,
+          );
+
+          recordSignInFailedAuditLog(req, {
+            email: null,
+            method: 'oidc',
+            reason: 'IDENTITY_PROVIDER_ERROR',
+            oidcIntegration: oidcIntegration,
+          });
+
+          return rep.status(200).send({
+            status: 'SIGN_IN_UP_NOT_ALLOWED',
+            reason: 'Sign in failed. Please contact your organization administrator.',
+          });
+        }
+
+        const userInfoBodyJSON = parseJSONSafe(userInfoResponse.body);
 
         if (userInfoBodyJSON.type === 'error') {
           req.log.debug('received malformed JSON body from user info endpoint');
           broadcastLog(
             oidcIntegration.id,
-            `unexpected body received from the user info endpoint '${oidcIntegration.userinfoEndpoint}'. Failed parsing JSON. HTTP Status: ${grantResponse.status}. HTTP Body: '${userInfoBodyRaw}'`,
+            `unexpected body received from the user info endpoint '${oidcIntegration.userinfoEndpoint}'. Failed parsing JSON. HTTP Status: ${userInfoResponse.status}. ${describeUserInfoBody(userInfoResponse.body)}.`,
           );
 
           recordSignInFailedAuditLog(req, {
@@ -2140,7 +2202,7 @@ export async function registerSupertokensAtHome(
             oidcIntegration.id,
             `unexpected body received from the user info endpoint '${oidcIntegration.userinfoEndpoint}'.` +
               ` Expected '${oidcIntegration.userIdClaim}' and 'email' grant.` +
-              ` HTTP Status: ${grantResponse.status}. HTTP Body: '${userInfoBodyRaw}'`,
+              ` HTTP Status: ${userInfoResponse.status}. ${describeUserInfoBody(userInfoResponse.body)}.`,
           );
 
           recordSignInFailedAuditLog(req, {
@@ -2167,7 +2229,7 @@ export async function registerSupertokensAtHome(
           req.log.debug('user info endpoint response did not contain the email grant');
           broadcastLog(
             oidcIntegration.id,
-            `missing email grant received from user info endpoint '${oidcIntegration.userinfoEndpoint}. HTTP Status: ${grantResponse.status}. HTTP Body: '${userInfoBodyRaw}'`,
+            `missing email grant received from user info endpoint '${oidcIntegration.userinfoEndpoint}. HTTP Status: ${userInfoResponse.status}. ${describeUserInfoBody(userInfoResponse.body)}.`,
           );
 
           recordSignInFailedAuditLog(req, {
@@ -2227,7 +2289,7 @@ export async function registerSupertokensAtHome(
             oidcIntegration.id,
             `unexpected body received from the user info endpoint '${oidcIntegration.userinfoEndpoint}'.` +
               ` Expected '${oidcIntegration.userIdClaim}'claim.` +
-              ` HTTP Status: ${grantResponse.status}. HTTP Body: '${userInfoBodyRaw}'`,
+              ` HTTP Status: ${userInfoResponse.status}. ${describeUserInfoBody(userInfoResponse.body)}.`,
           );
 
           recordSignInFailedAuditLog(req, {
@@ -2254,7 +2316,7 @@ export async function registerSupertokensAtHome(
             oidcIntegration.id,
             `unexpected body received from the user info endpoint '${oidcIntegration.userinfoEndpoint}'.` +
               ` Expected '${oidcIntegration.userIdClaim}' claim to be a string.` +
-              ` HTTP Status: ${grantResponse.status}. HTTP Body: '${userInfoBodyRaw}'`,
+              ` HTTP Status: ${userInfoResponse.status}. ${describeUserInfoBody(userInfoResponse.body)}.`,
           );
 
           recordSignInFailedAuditLog(req, {

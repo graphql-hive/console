@@ -890,7 +890,10 @@ const OIDCClientSecretModel = zod
   .min(3, 'Must be at least 3 characters long')
   .max(200, 'Can not be longer than 200 characters');
 
-const OAuthAPIUrlModel = zod.string().trim().url('Must be a valid OAuth API url');
+const OAuthAPIUrlModel = zod
+  .string()
+  .trim()
+  .url({ protocol: /^https?$/, error: 'Must be a valid OAuth API url' });
 
 const OIDCScopeModel = zod
   .string()

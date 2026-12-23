@@ -48,6 +48,7 @@
     "pino-pretty": "catalog:",
     "prom-client": "catalog:",
     "reflect-metadata": "catalog:",
+    "undici": "catalog:",
     "zod": "catalog:"
   },
   "buildOptions": {

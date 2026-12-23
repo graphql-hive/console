@@ -60,6 +60,7 @@ services:
   server:
     environment:
       SUPERTOKENS_RATE_LIMIT: '0'
+      AUTH_ORGANIZATION_OIDC_ALLOWED_PRIVATE_HOSTS: 'oidc-server-mock'
       AUTH_REQUIRE_EMAIL_VERIFICATION: '1'
 networks:
   stack: {}
