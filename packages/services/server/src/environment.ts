@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import zod from 'zod';
+import { parseAllowedPrivateHosts } from '@hive/api/modules/oidc-integrations/lib/private-network';
 import { isUUID } from '@hive/api/shared/is-uuid';
 import {
   extractConfig,
@@ -9,7 +10,6 @@ import {
   parseRedisConfigFromEnvironment,
   resolveServerListenOptions,
 } from '@hive/service-common';
-import { parseAllowedPrivateHosts } from './oidc-fetch';
 
 const isNumberString = (input: unknown) => zod.string().regex(/^\d+$/).safeParse(input).success;
 

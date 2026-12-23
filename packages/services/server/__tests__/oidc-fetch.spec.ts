@@ -1,13 +1,8 @@
 import dns from 'node:dns';
 import { createServer, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import {
-  createOIDCFetch,
-  describeTokenErrorBody,
-  describeUserInfoBody,
-  isPrivateAddress,
-  parseAllowedPrivateHosts,
-} from '../src/oidc-fetch';
+import { parseAllowedPrivateHosts } from '@hive/api/modules/oidc-integrations/lib/private-network';
+import { createOIDCFetch, describeTokenErrorBody, describeUserInfoBody } from '../src/oidc-fetch';
 
 async function startServer(handler: RequestListener) {
   const onRequest = vi.fn(handler);
@@ -29,31 +24,6 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
-
-test.each([
-  // eslint-disable-next-line eslint-js/no-restricted-syntax -- not an address to listen on
-  '0.0.0.0',
-  '10.1.2.3',
-  '127.0.0.1',
-  '169.254.169.254',
-  '172.31.0.1',
-  '192.168.1.1',
-  '::',
-  '::1',
-  '::ffff:127.0.0.1',
-  '64:ff9b::10.0.0.1',
-  'fd00::1',
-  'fe80::1%eth0',
-])('%s is a private address', address => {
-  expect(isPrivateAddress(address)).toBe(true);
-});
-
-test.each(['8.8.8.8', '172.32.0.1', '::ffff:8.8.8.8', '64:ff9b::8.8.8.8', '2606:4700::1111'])(
-  '%s is a public address',
-  address => {
-    expect(isPrivateAddress(address)).toBe(false);
-  },
-);
 
 test.each(['localhost', '127.0.0.1', '2130706433', '[::ffff:127.0.0.1]', '[::1]'])(
   'blocks requests to %s',
@@ -163,21 +133,18 @@ test('leaves the address check to the request broker when it is enabled', async 
   expect(fetchMock.mock.calls[0][0]).toBe('https://broker.example.com');
 });
 
-test('parses the allowed private hosts', () => {
-  expect(parseAllowedPrivateHosts('')).toEqual([]);
-  expect(parseAllowedPrivateHosts('Keycloak.internal, 10.0.0.5,fd00::1,')).toEqual([
-    'keycloak.internal',
-    '10.0.0.5',
-    'fd00::1',
-  ]);
-});
+test('times out requests sent through the request broker', async () => {
+  await using broker = await startServer(() => {});
+  const oidcFetch = createOIDCFetch({
+    requestBroker: { endpoint: `http://127.0.0.1:${broker.port}/`, signature: 'secret' },
+    allowedPrivateHosts: [],
+    timeoutMs: 100,
+  });
 
-test.each(['http://keycloak', 'keycloak:8080', 'keycloak/path', '10.0.0.0/8'])(
-  'rejects %s as an allowed private host',
-  entry => {
-    expect(() => parseAllowedPrivateHosts(entry)).toThrow('must be a hostname or IP address');
-  },
-);
+  await expect(oidcFetch('https://idp.example.com/userinfo', get)).rejects.toThrow(
+    'timed out after 100ms',
+  );
+});
 
 test('describes token errors without the remaining response body', () => {
   expect(
