@@ -80,11 +80,20 @@ rather than made lazy because the services bundle `mjml-core` with esbuild, whic
 `require()` at build time, including the ones in `api` and `commerce` that import
 `@hive/workflows/tasks/*`.
 
+It also removes the requires of `cheerio` and `juice` (`lib/index.js`), dropped by the same kind of
+override. They pull in `domutils` 3, which has no fix for its denial of service advisories
+(GHSA-42h4-gpjh-8xhf and others, fixed in 4.1.0), and cheerio 1.2.0 does not work with `domutils` 4.
+`mjml-core` only uses them for `<mj-html-attributes>` and `<mj-style inline="inline">`, which now
+throw; our templates use neither. The `mjml-parser-xml@5.4.1>htmlparser2` override moves the MJML
+parser to `htmlparser2` 12 for the same reason: it depends on `domutils` 4. `cheerio` and `juice`
+can come back once a cheerio release depends on `domutils` >= 4.1.0.
+
 `@hive/workflows` depends on `mjml-core`, `mjml-preset-core` and `mjml-validator` instead of the
 `mjml` package, which only adds `mjml-cli` (glob, chokidar, yargs) for its command line tool;
 `lib/emails/components.ts` does the component registration `mjml` would do.
 
-Re-cut on every mjml bump, and update the version in the overrides with it.
+Re-cut on every mjml bump, and update the version in the overrides (including the `mjml-parser-xml`
+one) with it.
 
 ## `oclif@6.0.15.patch`
 

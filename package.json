@@ -209,7 +209,11 @@
       "mjml-core@5.4.1>htmlnano": "-",
       "mjml-core@5.4.1>cssnano": "-",
       "mjml-core@5.4.1>cssnano-preset-lite": "-",
-      "mjml-core@5.4.1>js-beautify": "-"
+      "mjml-core@5.4.1>js-beautify": "-",
+      "mjml-core@5.4.1>cheerio": "-",
+      "mjml-core@5.4.1>juice": "-",
+      "mjml-parser-xml@5.4.1>htmlparser2": "12.0.0",
+      "parse5@>=7.0.0 <8.1.1": "^8.1.1"
     },
     "patchedDependencies": {
       "@apollo/federation@0.38.1": "patches/@apollo__federation@0.38.1.patch",

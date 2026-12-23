@@ -22,18 +22,20 @@ index a096f71b995997958a62de2fe492026871b77323..a86249cc668364624fe32d58da51e74c
    const prefix = doctypeIndex > 0 ? html.slice(0, doctypeIndex) : '';
    const body = doctypeIndex > 0 ? html.slice(doctypeIndex) : html;
 diff --git a/lib/index.js b/lib/index.js
-index 5eb900ce3a8db9c77debe902f8f97b358183bd0a..e07303eab5c5fc4ea80420454099f19ef42cb679 100644
+index 5eb900ce3a8db9c77debe902f8f97b358183bd0a..3db13188751208a7aeba3000ea0e3263a3a7e7b4 100644
 --- a/lib/index.js
 +++ b/lib/index.js
-@@ -74,7 +74,6 @@ var _wrapNativeSuper2 = _interopRequireDefault(require("@babel/runtime/helpers/w
+@@ -72,9 +72,6 @@ var _callSuper2 = _interopRequireDefault(require("@babel/runtime/helpers/callSup
+ var _inherits2 = _interopRequireDefault(require("@babel/runtime/helpers/inherits"));
+ var _wrapNativeSuper2 = _interopRequireDefault(require("@babel/runtime/helpers/wrapNativeSuper"));
  var _lodash = require("lodash");
- var _juice = _interopRequireDefault(require("juice"));
- var _cheerio = require("cheerio");
+-var _juice = _interopRequireDefault(require("juice"));
+-var _cheerio = require("cheerio");
 -var _htmlnano = _interopRequireDefault(require("htmlnano"));
  var _mjmlParserXml = _interopRequireDefault(require("mjml-parser-xml"));
  var _mjmlValidator = _interopRequireWildcard(require("mjml-validator"));
  var _createComponent = require("./createComponent");
-@@ -91,7 +90,8 @@ var _mjmlconfig = _interopRequireWildcard(require("./helpers/mjmlconfig"));
+@@ -91,7 +88,8 @@ var _mjmlconfig = _interopRequireWildcard(require("./helpers/mjmlconfig"));
  const isNode = require('detect-node');
  const fs = require('fs');
  const path = require('path');
@@ -43,6 +45,22 @@ index 5eb900ce3a8db9c77debe902f8f97b358183bd0a..e07303eab5c5fc4ea80420454099f19e
  function normalizeMinifyCssOption(minifyCss) {
    if (minifyCss === 'lite') {
      return {
+@@ -809,6 +807,7 @@ async function mjml2html(mjml, options = {}) {
+     }
+   }
+   if (!(0, _lodash.isEmpty)(globalData.htmlAttributes)) {
++    throw new Error('mjml-core: <mj-html-attributes> is not available: cheerio is removed from this install (see patches/README.md).');
+     const $ = (0, _cheerio.load)(content, {
+       xmlMode: true,
+       // otherwise it may move contents that aren't in any tag
+@@ -829,6 +828,7 @@ async function mjml2html(mjml, options = {}) {
+     printerSupport
+   });
+   if (globalData.inlineStyle.length > 0) {
++    throw new Error('mjml-core: <mj-style inline="inline"> is not available: juice is removed from this install (see patches/README.md).');
+     if (juicePreserveTags) {
+       (0, _lodash.each)(juicePreserveTags, (val, key) => {
+         _juice.default.codeBlocks[key] = val;
 @@ -846,6 +846,7 @@ async function mjml2html(mjml, options = {}) {
  
    // PostProcessors
