@@ -167,3 +167,14 @@ test.concurrent(
     await expect(refresh(refreshed.refreshToken)).resolves.toMatchObject({ status: 200 });
   },
 );
+
+test.concurrent('refreshing replaces the sign-in access token', async ({ expect }) => {
+  const { ownerEmail } = await initSeed().createOwner();
+  const session = await signIn(ownerEmail);
+  await expect(isAuthenticated(session.accessToken)).resolves.toBe(true);
+
+  const refreshed = await refresh(session.refreshToken);
+
+  await expect(isAuthenticated(session.accessToken)).resolves.toBe(false);
+  await expect(isAuthenticated(refreshed.accessToken)).resolves.toBe(true);
+});

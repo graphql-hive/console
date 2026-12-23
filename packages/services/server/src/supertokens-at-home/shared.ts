@@ -106,7 +106,7 @@ export async function createNewSession(
       sessionHandle,
       sessionData: payload,
       refreshTokenHash1: sha256(refreshToken),
-      parentRefreshTokenHash1: null,
+      parentRefreshTokenHash1,
     },
     secrets.accessTokenKey,
   );
