@@ -100,6 +100,15 @@ export function createLaboratoryHelper(page: Page): LaboratoryHelper {
     await page.getByRole('menuitem', { name }).click();
   };
 
+  // The dialog opens in the same tick as the click, so there is nothing to wait for.
+  const approvePreflightIfAsked = async () => {
+    const dialog = page.getByRole('dialog', { name: 'Review preflight script' });
+    if (await dialog.count()) {
+      await dialog.getByRole('button', { name: 'Approve script' }).click();
+      await expect(dialog).toBeHidden();
+    }
+  };
+
   const helper: LaboratoryHelper = {
     async openSeededTarget(slug, search = '') {
       await page.goto(`/${slug}/laboratory${search}`, { waitUntil: 'domcontentloaded' });
@@ -237,12 +246,14 @@ export function createLaboratoryHelper(page: Page): LaboratoryHelper {
       const toggle = lab().getByRole('button', { name: 'Enable preflight' });
       if (await toggle.count()) {
         await toggle.click();
+        await approvePreflightIfAsked();
       }
       await expect(lab().getByRole('button', { name: 'Disable preflight' })).toBeVisible();
     },
 
     async runPreflightTest() {
       await lab().getByRole('button', { name: 'Test', exact: true }).click();
+      await approvePreflightIfAsked();
     },
 
     logs() {

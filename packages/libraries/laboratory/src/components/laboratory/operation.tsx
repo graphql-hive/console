@@ -463,7 +463,7 @@ export const Query = (props: {
     addOperation,
     checkPermissions,
     preflight,
-    setPreflight,
+    setPreflightEnabled,
     plugins,
     pluginsState,
     setPluginsState,
@@ -848,10 +848,7 @@ export const Query = (props: {
             pressed={preflight?.enabled}
             className="h-6 rounded-sm border border-input bg-input/30 shadow-sm hover:bg-input/50 hover:text-accent-foreground data-[state=on]:bg-transparent"
             onClick={() => {
-              setPreflight({
-                ...(preflight ?? { script: '', enabled: true }),
-                enabled: !preflight?.enabled,
-              });
+              void setPreflightEnabled(!preflight?.enabled);
             }}
           >
             {preflight?.enabled ? (

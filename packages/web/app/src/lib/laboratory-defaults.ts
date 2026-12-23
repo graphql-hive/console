@@ -55,7 +55,11 @@ export function readLaboratoryDefaults(
     defaultEnv: storage.get<LaboratoryEnv>('env', { variables: {} }),
     defaultPluginsState: storage.get<Record<string, any>>('pluginsState', {}),
     defaultPreflight: preflightScript
-      ? { script: preflightScript, enabled: storage.get('preflightEnabled', false) }
+      ? {
+          script: preflightScript,
+          enabled: storage.get('preflightEnabled', false),
+          approvedScript: storage.get<string | null>('preflightApprovedScript', null),
+        }
       : null,
   };
 }

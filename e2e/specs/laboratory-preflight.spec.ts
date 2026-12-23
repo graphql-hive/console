@@ -1,6 +1,7 @@
 import { expect, test } from '../fixtures';
 import type { SeedProject } from '../fixtures';
 import type { LaboratoryHelper } from '../helpers/laboratory';
+import { startRequestRecorder } from '../helpers/request-recorder';
 
 const QUERY = 'query PreflightTest { __typename }';
 const PROMPT_SCRIPT = `const username = await lab.prompt('Enter your username');
@@ -117,6 +118,91 @@ test.describe('Laboratory > Preflight', () => {
     await expect(laboratory.logs().locator('[data-level="log"]')).toContainText(
       '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
     );
+  });
+
+  test('keeps the viewer session and storage out of reach of the script', async ({
+    baseURL,
+    laboratory,
+  }) => {
+    await project.updatePreflightScript({
+      sourceCode: `const scope = (function () {}).constructor('return this')();
+const probe = async run => { try { return 'reached:' + (await run()); } catch { return 'blocked'; } };
+console.log('origin=' + scope.origin);
+console.log('session=' + await probe(async () => (await fetch('${new URL(baseURL!).origin}/graphql', {
+  method: 'POST',
+  credentials: 'include',
+  headers: { 'content-type': 'application/json', 'graphql-client-name': 'e2e' },
+  body: JSON.stringify({ query: '{ me { id } }' }),
+})).text()));
+console.log('idb=' + await probe(() => new Promise((resolve, reject) => {
+  const request = scope.indexedDB.open('hive-laboratory-db');
+  request.onsuccess = resolve;
+  request.onerror = reject;
+})));`,
+    });
+    await laboratory.openSeededTarget(slug);
+    await laboratory.openPreflightTab();
+
+    await laboratory.runPreflightTest();
+
+    const logs = laboratory.logs();
+    await expect(logs).toContainText('origin=null');
+    await expect(logs).toContainText('session=blocked');
+    await expect(logs).toContainText('idb=blocked');
+  });
+
+  test('sends script requests with a null origin and without cookies', async ({
+    page,
+    context,
+    laboratory,
+  }) => {
+    const recorder = await startRequestRecorder();
+
+    try {
+      await context.addCookies([{ name: 'probe', value: '1', url: recorder.url, sameSite: 'Lax' }]);
+      await project.updatePreflightScript({
+        sourceCode: `const response = await fetch('${recorder.url}/script', { credentials: 'include' });
+console.log('response=' + (await response.text()));`,
+      });
+      await laboratory.openSeededTarget(slug);
+
+      // The same request from the page carries both, so their absence below means something.
+      await page.evaluate(
+        url => fetch(url, { credentials: 'include' }).then(response => response.text()),
+        `${recorder.url}/page`,
+      );
+
+      await laboratory.openPreflightTab();
+      await laboratory.runPreflightTest();
+      await expect(laboratory.logs()).toContainText('response=ok');
+
+      expect(recorder.requests).toEqual([
+        {
+          path: '/page',
+          origin: new URL(page.url()).origin,
+          cookie: expect.stringContaining('probe=1'),
+        },
+        { path: '/script', origin: 'null', cookie: undefined },
+      ]);
+    } finally {
+      await recorder.close();
+    }
+  });
+
+  test('asks again when someone changes an approved script', async ({ page, laboratory }) => {
+    const dialog = page.getByRole('dialog', { name: 'Review preflight script' });
+    await project.updatePreflightScript({ sourceCode: `console.log('first');` });
+    await openWithOperation(laboratory);
+    await laboratory.enablePreflight();
+
+    await project.updatePreflightScript({ sourceCode: `console.log('second');` });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await laboratory.runOperation();
+
+    await expect(dialog).toContainText('has changed since you approved it');
+    await expect(dialog).toContainText('second');
+    await dialog.getByRole('button', { name: 'Keep off' }).click();
+    await expect(page.getByRole('button', { name: 'Enable preflight' })).toBeVisible();
   });
 
   test('clears the preflight logs on request', async ({ laboratory }) => {

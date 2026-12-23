@@ -40,16 +40,19 @@ describe('readLaboratoryDefaults', () => {
     expect(readLaboratoryDefaults('target-a', null, null).defaultTabs).toEqual([]);
   });
 
-  it("pairs the server's preflight script with this target's toggle", () => {
+  it("pairs the server's preflight script with this target's toggle and approval", () => {
     laboratoryStorage('target-a').set('preflightEnabled', true);
+    laboratoryStorage('target-a').set('preflightApprovedScript', 'lab.x()');
 
     expect(readLaboratoryDefaults('target-a', null, 'lab.x()').defaultPreflight).toEqual({
       script: 'lab.x()',
       enabled: true,
+      approvedScript: 'lab.x()',
     });
     expect(readLaboratoryDefaults('target-b', null, 'lab.x()').defaultPreflight).toEqual({
       script: 'lab.x()',
       enabled: false,
+      approvedScript: null,
     });
   });
 

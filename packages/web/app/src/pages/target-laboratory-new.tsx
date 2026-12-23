@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ComponentProps } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { Kind, parse, print } from 'graphql';
 import { throttle } from 'lodash';
 import { useMutation, useQuery } from 'urql';
@@ -596,6 +596,7 @@ function useLaboratoryServerState() {
       onCollectionUpdate: (collection: LaboratoryCollection) => {
         updateCollection(collection);
       },
+      requirePreflightApproval: true,
       // One script per target, stored server side, so it is not private to the person editing it.
       preflightNotice:
         'It is stored in plain text on this target, where everyone with access can read it and it runs in their browser too.',
@@ -663,6 +664,7 @@ export function LaboratoryMount({
   useEnvNoticeToast();
 
   const historyFailed = history === null;
+  const savedScriptRef = useRef(preflightScript ?? '');
 
   const callbacks = useMemo(() => {
     const storage = laboratoryStorage(targetId);
@@ -677,8 +679,17 @@ export function LaboratoryMount({
       onActiveTabIdChange: (activeTabId: string | null) => storage.set('activeTabId', activeTabId),
       onSettingsChange: (settings: LaboratorySettings | null) => storage.set('settings', settings),
       onPreflightChange: (preflight: LaboratoryPreflight | null) => {
-        updatePreflight(preflight ?? { script: '', enabled: true });
+        const script = preflight?.script ?? '';
+
+        // Also called for the toggle, an approval and a test result. Saving then would put this
+        // tab's copy back over a newer one, under the viewer's name.
+        if (script !== savedScriptRef.current) {
+          savedScriptRef.current = script;
+          updatePreflight(preflight ?? { script: '', enabled: true });
+        }
+
         storage.set('preflightEnabled', preflight?.enabled ?? false);
+        storage.set('preflightApprovedScript', preflight?.approvedScript ?? null);
       },
       // Saving after a failed load would replace history this mount never read.
       onHistoryChange: historyFailed

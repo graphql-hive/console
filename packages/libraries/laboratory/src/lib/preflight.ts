@@ -3,6 +3,7 @@ import cryptoJsSource from 'crypto-js/crypto-js.js?raw';
 import type { LaboratoryEnv, LaboratoryEnvActions, LaboratoryEnvState } from './env';
 import { LaboratoryPlugin } from './plugins';
 import { PREFLIGHT_ALLOWED_GLOBALS } from './preflight-allowed-globals';
+import { createPreflightSandbox } from './preflight-sandbox';
 
 export interface LaboratoryPreflightLog {
   level: 'log' | 'warn' | 'error' | 'info' | 'system';
@@ -41,7 +42,19 @@ export interface LaboratoryPreflightResult {
 export interface LaboratoryPreflight {
   enabled: boolean;
   script: string;
+  /**
+   * The exact script the user last agreed to run. Only used with `requirePreflightApproval`. The
+   * text rather than a digest: `crypto.subtle` is missing on plain-HTTP self-hosted instances.
+   */
+  approvedScript?: string | null;
   lastTestResult?: LaboratoryPreflightResult | null;
+}
+
+/** A script waiting for the user to approve or reject it. */
+export interface LaboratoryPreflightApprovalRequest {
+  script: string;
+  /** The user approved an earlier version of this script. */
+  isChanged: boolean;
 }
 
 export interface LaboratoryPreflightState {
@@ -49,6 +62,7 @@ export interface LaboratoryPreflightState {
   /** Logs from every run, oldest first, not just the ones started from the Test button. */
   preflightLogs: LaboratoryPreflightLog[];
   isPreflightRunning: boolean;
+  preflightApprovalRequest: LaboratoryPreflightApprovalRequest | null;
 }
 
 /** The script-supplied parts of a `lab.prompt()` call. */
@@ -101,6 +115,67 @@ export const toLogText = (value: unknown): string => {
   }
 };
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/*
+ * A script can reach the worker's real `postMessage` and send anything it likes, so the checks
+ * inside the worker are a convenience for authors. These, on the page, are the ones that count.
+ */
+
+export const parsePreflightEnv = (value: unknown): LaboratoryEnv => {
+  const variables = isRecord(value) && isRecord(value.variables) ? value.variables : {};
+
+  return {
+    variables: Object.fromEntries(
+      Object.entries(variables).filter(
+        ([key, variable]) => key !== '__proto__' && isValidEnvValue(variable),
+      ),
+    ) as LaboratoryEnv['variables'],
+  };
+};
+
+export const parsePreflightHeaders = (value: unknown): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(isRecord(value) ? value : {}).filter(
+      (entry): entry is [string, string] =>
+        /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(entry[0]) &&
+        entry[0] !== '__proto__' &&
+        typeof entry[1] === 'string' &&
+        // What `fetch` accepts: Latin-1 without NUL, CR or LF.
+        !entry[1].includes('\0') &&
+        /^[^\r\n\u0100-\uFFFF]*$/.test(entry[1]),
+    ),
+  );
+
+/** Takes over state only for plugins that expose a preflight API; the rest is not the script's. */
+export const parsePreflightPluginsState = (
+  value: unknown,
+  previous: Record<string, any>,
+  plugins: LaboratoryPlugin[],
+): Record<string, any> => {
+  const next = { ...previous };
+
+  for (const { id, preflight } of plugins) {
+    if (!preflight?.lab || !isRecord(value) || !isRecord(value[id])) {
+      continue;
+    }
+
+    try {
+      next[id] = JSON.parse(JSON.stringify(value[id]));
+    } catch {
+      // Not JSON (a cycle or a bigint), so it could not be persisted: keep the previous state.
+    }
+  }
+
+  return next;
+};
+
+const toOptionalText = (value: unknown) =>
+  value === undefined || value === null ? undefined : toLogText(value);
+
+const toOptionalNumber = (value: unknown) => (typeof value === 'number' ? value : undefined);
+
 // Shadowed as parameters of the script function, so only valid identifiers. Injected by source.
 export const blockedGlobalNames = (names: Iterable<string>, allowed: ReadonlySet<string>) => {
   const blocked = new Set<string>();
@@ -126,6 +201,9 @@ export interface LaboratoryPreflightRunOptions {
 
 export interface LaboratoryPreflightActions {
   setPreflight: (preflight: LaboratoryPreflight) => void;
+  /** Turns preflight on or off. Turning it on asks for approval first when that is required. */
+  setPreflightEnabled: (enabled: boolean) => Promise<void>;
+  answerPreflightApproval: (approved: boolean) => void;
   runPreflight: (
     plugins?: LaboratoryPlugin[],
     pluginsState?: Record<string, any>,
@@ -203,10 +281,31 @@ export const usePreflight = (props: {
   openPreflightPromptModal?: (request: LaboratoryPreflightPromptRequest) => void;
   /** Releases a prompt still waiting on the user, so aborting doesn't strand the dialog. */
   closePreflightPromptModal?: () => void;
+  requirePreflightApproval?: boolean;
 }): LaboratoryPreflightState & LaboratoryPreflightActions => {
   const [preflight, _setPreflight] = useState<LaboratoryPreflight | null>(
     props.defaultPreflight ?? null,
   );
+
+  // An approval arrives while a run is awaiting it, so callbacks read the latest value from here
+  // instead of the one they closed over.
+  const preflightRef = useRef(preflight);
+  const onPreflightChangeRef = useRef(props.onPreflightChange);
+  onPreflightChangeRef.current = props.onPreflightChange;
+
+  const commitPreflight = useCallback((next: LaboratoryPreflight) => {
+    preflightRef.current = next;
+    _setPreflight(next);
+    onPreflightChangeRef.current?.(next);
+  }, []);
+
+  const [preflightApprovalRequest, setPreflightApprovalRequest] =
+    useState<LaboratoryPreflightApprovalRequest | null>(null);
+  const pendingApprovalRef = useRef<{
+    script: string;
+    promise: Promise<boolean>;
+    resolve: (approved: boolean) => void;
+  } | null>(null);
 
   // Seeded from the stored result so a reload still shows the last run, then owned entirely
   // by the runs themselves. Reading from both this and `lastTestResult` would make Clear look
@@ -220,12 +319,90 @@ export const usePreflight = (props: {
   // of them rather than only the most recent.
   const runsRef = useRef(new Set<AbortController>());
 
+  const { requirePreflightApproval = false } = props;
+
+  const isApproved = useCallback(
+    (preflight: LaboratoryPreflight | null) =>
+      !requirePreflightApproval ||
+      !preflight?.script.trim() ||
+      preflight.approvedScript === preflight.script,
+    [requirePreflightApproval],
+  );
+
   const setPreflight = useCallback(
-    (preflight: LaboratoryPreflight) => {
-      _setPreflight(preflight);
-      props.onPreflightChange?.(preflight);
+    (next: LaboratoryPreflight) => {
+      const previous = preflightRef.current;
+
+      // Editing a script you already approved keeps it approved. Editing one you have not
+      // reviewed does not: the rest of it is still someone else's.
+      commitPreflight(
+        requirePreflightApproval && next.script !== previous?.script && isApproved(previous)
+          ? { ...next, approvedScript: next.script }
+          : next,
+      );
     },
-    [props],
+    [commitPreflight, isApproved, requirePreflightApproval],
+  );
+
+  const settleApproval = useCallback((approved: boolean) => {
+    const pending = pendingApprovalRef.current;
+    pendingApprovalRef.current = null;
+    setPreflightApprovalRequest(null);
+    pending?.resolve(approved);
+  }, []);
+
+  // Overlapping runs of the same script share one dialog and one answer.
+  const requestApproval = useCallback(
+    (script: string) => {
+      if (pendingApprovalRef.current?.script === script) {
+        return pendingApprovalRef.current.promise;
+      }
+
+      settleApproval(false);
+
+      let resolve: (approved: boolean) => void = () => {};
+      const promise = new Promise<boolean>(r => (resolve = r));
+      pendingApprovalRef.current = { script, promise, resolve };
+      setPreflightApprovalRequest({
+        script,
+        isChanged: !!preflightRef.current?.approvedScript,
+      });
+
+      return promise;
+    },
+    [settleApproval],
+  );
+
+  const answerPreflightApproval = useCallback(
+    (approved: boolean) => {
+      const pending = pendingApprovalRef.current;
+      const current = preflightRef.current;
+
+      if (pending && current) {
+        if (approved) {
+          commitPreflight({ ...current, approvedScript: pending.script });
+        } else if (current.enabled) {
+          // Otherwise schema polling would ask again on every tick.
+          commitPreflight({ ...current, enabled: false });
+        }
+      }
+
+      settleApproval(approved);
+    },
+    [commitPreflight, settleApproval],
+  );
+
+  const setPreflightEnabled = useCallback(
+    async (enabled: boolean) => {
+      const current = preflightRef.current ?? { script: '', enabled: false };
+
+      if (enabled && !isApproved(current) && !(await requestApproval(current.script))) {
+        return;
+      }
+
+      commitPreflight({ ...(preflightRef.current ?? current), enabled });
+    },
+    [commitPreflight, isApproved, requestApproval],
   );
 
   const { openPreflightPromptModal, closePreflightPromptModal } = props;
@@ -267,23 +444,42 @@ export const usePreflight = (props: {
     [props.envApi.env, openPreflightPromptModal],
   );
 
-  const runPreflight = useCallback(
+  const runApproved = useCallback(
     async (plugins?: LaboratoryPlugin[], pluginsState?: Record<string, any>) => {
-      if (!preflight?.enabled) {
-        return null;
+      const current = preflightRef.current;
+      const script = current?.script ?? '';
+
+      if (!isApproved(current) && !(await requestApproval(script))) {
+        const log: LaboratoryPreflightLog = {
+          level: 'system',
+          message: ['The preflight script was not approved, so it did not run.'],
+          createdAt: new Date().toISOString(),
+        };
+        setPreflightLogs(previous => [...previous, log]);
+
+        return {
+          status: 'error',
+          error: 'Preflight script not approved',
+          logs: [log],
+          env: props.envApi?.env ?? { variables: {} },
+          headers: {},
+          pluginsState: pluginsState ?? {},
+        } satisfies LaboratoryPreflightResult;
       }
 
-      return runScript(preflight.script, plugins, pluginsState);
+      return runScript(script, plugins, pluginsState);
     },
-    [preflight, runScript],
+    [isApproved, requestApproval, runScript, props.envApi.env],
+  );
+
+  const runPreflight = useCallback(
+    async (plugins?: LaboratoryPlugin[], pluginsState?: Record<string, any>) =>
+      preflightRef.current?.enabled ? runApproved(plugins, pluginsState) : null,
+    [runApproved],
   );
 
   // The Test button runs the script the user is editing, whether or not preflight is enabled.
-  const testPreflight = useCallback(
-    async (plugins?: LaboratoryPlugin[], pluginsState?: Record<string, any>) =>
-      runScript(preflight?.script ?? '', plugins, pluginsState),
-    [preflight?.script, runScript],
-  );
+  const testPreflight = runApproved;
 
   const abortPreflight = useCallback(() => {
     for (const run of runsRef.current) {
@@ -292,8 +488,9 @@ export const usePreflight = (props: {
 
     runsRef.current.clear();
     setRunCount(0);
+    settleApproval(false);
     closePreflightPromptModal?.();
-  }, [closePreflightPromptModal]);
+  }, [closePreflightPromptModal, settleApproval]);
 
   const clearPreflightLogs = useCallback(() => {
     setPreflightLogs([]);
@@ -301,23 +498,22 @@ export const usePreflight = (props: {
 
   const setLastTestResult = useCallback(
     (result: LaboratoryPreflightResult | null) => {
-      _setPreflight({
-        ...(preflight ?? { script: '', enabled: true }),
-        lastTestResult: result,
-      });
-      props.onPreflightChange?.({
-        ...(preflight ?? { script: '', enabled: true }),
+      commitPreflight({
+        ...(preflightRef.current ?? { script: '', enabled: true }),
         lastTestResult: result,
       });
     },
-    [preflight, props],
+    [commitPreflight],
   );
 
   return {
     preflight,
     preflightLogs,
     isPreflightRunning: runCount > 0,
+    preflightApprovalRequest,
     setPreflight,
+    setPreflightEnabled,
+    answerPreflightApproval,
     runPreflight,
     testPreflight,
     abortPreflight,
@@ -339,10 +535,9 @@ export async function runIsolatedLabScript(
     .map(plugin => plugin.preflight?.lab?.object);
 
   return new Promise(resolve => {
-    const blob = new Blob(
-      [
-        cryptoJsSource.replace('}(this, function () {', '}(self, function () {'),
-        /* javascript */ `
+    const source = [
+      cryptoJsSource.replace('}(this, function () {', '}(self, function () {'),
+      /* javascript */ `
         const env =  {
           variables: ${JSON.stringify(env?.variables)} || {},
         };
@@ -458,15 +653,10 @@ export async function runIsolatedLabScript(
           }
         };
       `,
-      ],
-      { type: 'application/javascript' },
-    );
+    ].join('\n');
 
     const logs: LaboratoryPreflightLog[] = [];
-    const headers: Record<string, string> = {};
-
-    const workerUrl = URL.createObjectURL(blob);
-    const worker = new Worker(workerUrl, { type: 'module' });
+    const worker = createPreflightSandbox(source);
 
     let isSettled = false;
 
@@ -521,8 +711,8 @@ export async function runIsolatedLabScript(
       });
     };
 
-    // Single exit for the run: without it a failed run leaves its worker running and its blob
-    // URL alive for the rest of the session.
+    // Single exit for the run: without it a failed run leaves its worker and frame alive for the
+    // rest of the session.
     const settle = (result: LaboratoryPreflightResult) => {
       if (isSettled) {
         return;
@@ -532,27 +722,32 @@ export async function runIsolatedLabScript(
       stopTimeout();
       options?.signal?.removeEventListener('abort', abort);
       worker.terminate();
-      URL.revokeObjectURL(workerUrl);
       resolve(result);
     };
 
     worker.onmessage = ({ data }) => {
+      if (isSettled || !isRecord(data)) {
+        return;
+      }
+
       if (data.type === 'result') {
         if (data.error) {
           settle({
             status: 'error',
-            error: data.error,
+            error: toLogText(data.error),
             logs,
             env,
             // The worker sends neither of these when the script throws.
             headers: {},
-            pluginsState: data.pluginsState ?? pluginsState,
+            pluginsState,
           });
         } else {
-          if (Object.keys(data.headers).length > 0) {
+          const headers = parsePreflightHeaders(data.headers);
+
+          if (Object.keys(headers).length > 0) {
             pushLog({
               level: 'system',
-              message: [`Headers:\n${JSON.stringify(data.headers, null, 2)}`],
+              message: [`Headers:\n${JSON.stringify(headers, null, 2)}`],
               createdAt: new Date().toISOString(),
             });
           }
@@ -560,38 +755,42 @@ export async function runIsolatedLabScript(
           settle({
             status: 'success',
             logs,
-            env: data.env,
-            headers: data.headers,
-            pluginsState: data.pluginsState,
+            env: parsePreflightEnv(data.env),
+            headers,
+            pluginsState: parsePreflightPluginsState(data.pluginsState, pluginsState, plugins),
           });
         }
       } else if (data.type === 'log') {
-        if (['log', 'warn', 'error', 'info'].includes(data.level)) {
+        const level = (['log', 'warn', 'error', 'info'] as const).find(l => l === data.level);
+
+        if (level) {
           pushLog({
-            level: data.level,
-            message: data.message,
+            level,
+            message: Array.isArray(data.message) ? data.message.map(toLogText) : [],
             createdAt: new Date().toISOString(),
-            line: data.line,
-            column: data.column,
+            line: toOptionalNumber(data.line),
+            column: toOptionalNumber(data.column),
           });
         }
-      } else if (data.type === 'header') {
-        headers[data.name] = data.value;
-
-        pushLog({
-          level: 'system',
-          message: [`Header ${data.name} set to ${data.value}`],
-          createdAt: new Date().toISOString(),
-        });
       } else if (data.type === 'prompt') {
         // The script is parked until the user answers, and how long they take is not the
         // script's execution time, so the clock stops until the answer goes back.
         stopTimeout();
 
+        const promptOptions = isRecord(data.options) ? data.options : {};
+
         // Without an answer the script awaits `lab.prompt()` forever and the worker never
         // reports a result, so a missing handler has to answer with null.
         const answer =
-          prompt?.(data.title, data.defaultValue, data.options) ?? Promise.resolve(null);
+          prompt?.(
+            toOptionalText(data.title) ?? '',
+            // Optional for script authors, so it can be missing despite the signature.
+            toOptionalText(data.defaultValue) as string,
+            {
+              placeholder: toOptionalText(promptOptions.placeholder),
+              description: toOptionalText(promptOptions.description),
+            },
+          ) ?? Promise.resolve(null);
 
         void answer
           .catch(() => null)
