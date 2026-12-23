@@ -1052,6 +1052,8 @@ export async function registerSupertokensAtHome(
         return unsetAuthCookies(rep).status(404).send();
       }
 
+      // Sessions created before the first refresh token had a parent. They expire a week after
+      // sign-in, after that this check can be replaced with rejecting tokens without a parent.
       if (
         !payload.parentRefreshTokenHash1 &&
         sha256(sha256(refreshToken)) !== session.refreshTokenHash2

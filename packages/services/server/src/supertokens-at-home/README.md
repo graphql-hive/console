@@ -62,7 +62,7 @@ graph TD
     subgraph Validate Session Sub-Flow
         I --> I1{Is Provided Refresh Token the LATEST one for this session?};
         I1 -- No (Old token was used) --> I2[TOKEN THEFT DETECTED];
-        I2 --> I3[Revoke all sessions for this user & Clear Cookies];
+        I2 --> I3[Delete this session & Clear Cookies];
         I1 -- Yes --> J{Generate New Access Token};
     end
 
@@ -86,54 +86,29 @@ hash to validate the entire chain.
 
 1.  **The Refresh Token Payload**: When a new refresh token is created, it contains a special field
     called `parentRefreshTokenHash1`. This field holds a SHA256 hash of the _previous_ refresh token
-    that was used. The very first refresh token in a session will not have this field.
+    that was used. The very first refresh token in a session has no predecessor and holds a random
+    hash instead.
 
 2.  **The Session Store (Database)**: The server does not store the raw refresh tokens. Instead, for
-    each session, it stores a value called `refreshTokenHash2`. This is the hash of the **latest and
-    currently valid** refresh token that has been issued to the client.
+    each session, it stores a value called `refreshTokenHash2`. This is the hash of the
+    `parentRefreshTokenHash1` of the **latest** refresh token, so only that token matches it.
 
 #### The Validation Process
 
-When a client sends a request to `/auth/session/refresh`, the server performs the following checks,
-which you can see in the `supertokens-at-home.ts` file around lines 499-509:
+When a client sends a request to `/auth-api/session/refresh`, the server takes the
+`parentRefreshTokenHash1` from the refresh token payload, hashes it once
+(`sha256(payload.parentRefreshTokenHash1)`), and compares it to the `refreshTokenHash2` from the
+session store.
 
-```ts
-if (
-  !payload.parentRefreshTokenHash1 &&
-  sha256(sha256(refreshToken)) !== session.refreshTokenHash2
-) {
-  req.log.debug('The refreshTokenHash2 does not match (first refresh).');
-  return unsetAuthCookies(rep).status(404).send();
-}
+- **Match**: The token is the latest one issued for the session. The session is valid.
+- **Mismatch**: This is the **token theft** scenario. The `refreshTokenHash2` in the database is
+  newer than the one being presented, which only happens if an already used token is submitted. The
+  session is deleted, so neither the thief nor the user can continue it. Other sessions of the user
+  are kept, because a refresh response lost on the network looks the same.
 
-if (
-  payload.parentRefreshTokenHash1 &&
-  session.refreshTokenHash2 !== sha256(payload.parentRefreshTokenHash1)
-) {
-```
-
-##### Scenario 1: The Very First Refresh
-
-- **Condition**: The incoming refresh token's payload **does not** contain a
-  `parentRefreshTokenHash1`.
-- **Action**: The server knows this must be the original refresh token created at login. To verify
-  it, it performs a double SHA256 hash on the raw token (`sha256(sha256(refreshToken))`) and
-  compares it to the `refreshTokenHash2` stored in the session.
-- **Result**: If they match, the token is valid. If not, the request is rejected.
-
-##### Scenario 2: All Subsequent Refreshes
-
-- **Condition**: The incoming refresh token's payload **does** contain a `parentRefreshTokenHash1`.
-- **Action**: This is the crucial step for detecting token reuse. The server takes the
-  `parentRefreshTokenHash1` from the payload, hashes it once
-  (`sha256(payload.parentRefreshTokenHash1)`), and compares it to the `refreshTokenHash2` from the
-  session store.
-- **Result**:
-  - **Match**: This proves that the token used to generate the _current_ token was the latest one
-    known to the server. The session is valid.
-  - **Mismatch**: This is the **token theft** scenario. It means that the `refreshTokenHash2` in the
-    database is newer than the one being presented. This can only happen if an older, already used
-    token has been submitted. The request is immediately rejected.
+Sessions created before the first refresh token had a random parent hold a first refresh token
+without a `parentRefreshTokenHash1`. For those, the double hash of the token itself
+(`sha256(sha256(refreshToken))`) is compared to `refreshTokenHash2`.
 
 ### The "Rotation": Updating the Hash
 

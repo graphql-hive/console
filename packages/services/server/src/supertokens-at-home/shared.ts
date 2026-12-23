@@ -68,11 +68,15 @@ export async function createNewSession(
   // 1 week for now
   const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1_000;
 
+  // The first refresh token has no predecessor, so it gets a random parent. That way its first use
+  // changes the stored hash like every later rotation does, and using it again is detected.
+  const parentRefreshTokenHash1 = sha256(crypto.randomUUID());
+
   const refreshToken = createRefreshToken(
     {
       sessionHandle,
       userId: args.superTokensUserId,
-      parentRefreshTokenHash1: null,
+      parentRefreshTokenHash1,
     },
     secrets.refreshTokenKey,
   );
@@ -92,7 +96,7 @@ export async function createNewSession(
     args.superTokensUserId,
     stringifiedPayload,
     stringifiedPayload,
-    sha256(sha256(refreshToken)),
+    sha256(parentRefreshTokenHash1),
     expiresAt,
   );
 

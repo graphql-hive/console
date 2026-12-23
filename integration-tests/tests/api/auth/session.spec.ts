@@ -6,8 +6,11 @@ import { getServiceHost } from 'testkit/utils';
 import {
   AccessTokenKeyContainer,
   createAccessToken,
+  createRefreshToken,
   parseAccessToken,
+  sha256,
 } from '@hive/api/modules/auth/lib/supertokens-at-home/crypto';
+import { psql } from '@hive/postgres';
 import { ensureEnv } from '../../../testkit/env';
 
 const baseUrl = await getServiceHost('server', 3001).then(r => `http://${r}`);
@@ -115,3 +118,52 @@ test.concurrent('signing out without a valid access token succeeds', async ({ ex
     await expect(response.json()).resolves.toEqual({ status: 'OK' });
   }
 });
+
+test.concurrent('a session can be refreshed repeatedly', async ({ expect }) => {
+  const { ownerEmail } = await initSeed().createOwner();
+  let session = await signIn(ownerEmail);
+
+  for (let i = 0; i < 3; i++) {
+    const refreshed = await refresh(session.refreshToken);
+    expect(refreshed.status).toBe(200);
+    await expect(isAuthenticated(refreshed.accessToken)).resolves.toBe(true);
+    session = refreshed;
+  }
+});
+
+test.concurrent('reusing the sign-in refresh token ends the session', async ({ expect }) => {
+  const { ownerEmail } = await initSeed().createOwner();
+  const session = await signIn(ownerEmail);
+  const refreshed = await refresh(session.refreshToken);
+  expect(refreshed.status).toBe(200);
+
+  await expect(refresh(session.refreshToken)).resolves.toMatchObject({ status: 404 });
+
+  await expect(isAuthenticated(refreshed.accessToken)).resolves.toBe(false);
+  await expect(refresh(refreshed.refreshToken)).resolves.toMatchObject({ status: 404 });
+});
+
+test.concurrent(
+  'a session created before sign-in refresh tokens had a parent can be refreshed',
+  async ({ expect }) => {
+    const seed = initSeed();
+    const { ownerEmail } = await seed.createOwner();
+    const { accessToken } = await signIn(ownerEmail);
+    const { publicKey } = new AccessTokenKeyContainer(ensureEnv('SUPERTOKENS_ACCESS_TOKEN_KEY'));
+    const { sessionHandle, sub } = parseAccessToken(accessToken, publicKey);
+    const legacyRefreshToken = createRefreshToken(
+      { sessionHandle, userId: sub, parentRefreshTokenHash1: null },
+      ensureEnv('SUPERTOKENS_REFRESH_TOKEN_KEY'),
+    );
+    await using connection = await seed.createDbConnection();
+    await connection.pool.query(psql`
+      UPDATE "supertokens_session_info"
+      SET "refresh_token_hash_2" = ${sha256(sha256(legacyRefreshToken))}
+      WHERE "session_handle" = ${sessionHandle}
+    `);
+
+    const refreshed = await refresh(legacyRefreshToken);
+    expect(refreshed.status).toBe(200);
+    await expect(refresh(refreshed.refreshToken)).resolves.toMatchObject({ status: 200 });
+  },
+);
