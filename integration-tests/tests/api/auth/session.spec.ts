@@ -1,0 +1,117 @@
+import { password } from 'testkit/auth';
+import { graphql } from 'testkit/gql';
+import { execute } from 'testkit/graphql';
+import { initSeed } from 'testkit/seed';
+import { getServiceHost } from 'testkit/utils';
+import {
+  AccessTokenKeyContainer,
+  createAccessToken,
+  parseAccessToken,
+} from '@hive/api/modules/auth/lib/supertokens-at-home/crypto';
+import { ensureEnv } from '../../../testkit/env';
+
+const baseUrl = await getServiceHost('server', 3001).then(r => `http://${r}`);
+
+const Session_MeQuery = graphql(`
+  query Session_MeQuery {
+    me {
+      id
+    }
+  }
+`);
+
+type Tokens = { accessToken: string; refreshToken: string };
+
+function readTokens(response: Response): Tokens {
+  const cookies = new Map(
+    response.headers.getSetCookie().map(cookie => {
+      const [name, value] = cookie.split(';')[0].split('=');
+      return [name, decodeURIComponent(value)] as const;
+    }),
+  );
+  return {
+    accessToken: cookies.get('sAccessToken') ?? '',
+    refreshToken: cookies.get('sRefreshToken') ?? '',
+  };
+}
+
+async function signIn(email: string): Promise<Tokens> {
+  const response = await fetch(`${baseUrl}/auth-api/signin`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      formFields: [
+        { id: 'email', value: email },
+        { id: 'password', value: password },
+      ],
+    }),
+  });
+  await expect(response.json()).resolves.toMatchObject({ status: 'OK' });
+  return readTokens(response);
+}
+
+async function refresh(refreshToken: string) {
+  const response = await fetch(`${baseUrl}/auth-api/session/refresh`, {
+    method: 'POST',
+    headers: { cookie: `sRefreshToken=${encodeURIComponent(refreshToken)}` },
+  });
+  return { status: response.status, ...readTokens(response) };
+}
+
+function signOut(cookie?: string) {
+  return fetch(`${baseUrl}/auth-api/signout`, {
+    method: 'POST',
+    headers: cookie ? { cookie } : {},
+  });
+}
+
+async function isAuthenticated(accessToken: string) {
+  const { rawBody } = await execute({ document: Session_MeQuery, authToken: accessToken });
+  return !!rawBody.data?.me.id;
+}
+
+test.concurrent('signing out ends the session, but no other session', async ({ expect }) => {
+  const { ownerEmail } = await initSeed().createOwner();
+  const session = await signIn(ownerEmail);
+  const otherSession = await signIn(ownerEmail);
+  await expect(isAuthenticated(session.accessToken)).resolves.toBe(true);
+
+  const response = await signOut(`sAccessToken=${session.accessToken}`);
+  expect(response.status).toBe(200);
+  await expect(response.json()).resolves.toEqual({ status: 'OK' });
+  expect(readTokens(response)).toEqual({ accessToken: '', refreshToken: '' });
+
+  await expect(isAuthenticated(session.accessToken)).resolves.toBe(false);
+  await expect(refresh(session.refreshToken)).resolves.toMatchObject({ status: 404 });
+  await expect(isAuthenticated(otherSession.accessToken)).resolves.toBe(true);
+});
+
+test.concurrent('signing out with an expired access token ends the session', async ({ expect }) => {
+  const { ownerEmail } = await initSeed().createOwner();
+  const session = await signIn(ownerEmail);
+  const accessTokenKey = new AccessTokenKeyContainer(ensureEnv('SUPERTOKENS_ACCESS_TOKEN_KEY'));
+  const claims = parseAccessToken(session.accessToken, accessTokenKey.publicKey);
+  const { token: expiredAccessToken } = createAccessToken(
+    {
+      sub: claims.sub,
+      sessionHandle: claims.sessionHandle,
+      refreshTokenHash1: claims.refreshTokenHash1,
+      parentRefreshTokenHash1: claims.parentRefreshTokenHash1 ?? null,
+      sessionData: { exp: Math.floor(Date.now() / 1000) - 60 },
+    },
+    accessTokenKey,
+  );
+  await expect(isAuthenticated(expiredAccessToken)).resolves.toBe(false);
+
+  await signOut(`sAccessToken=${expiredAccessToken}`);
+
+  await expect(refresh(session.refreshToken)).resolves.toMatchObject({ status: 404 });
+});
+
+test.concurrent('signing out without a valid access token succeeds', async ({ expect }) => {
+  for (const cookie of [undefined, 'sAccessToken=invalid']) {
+    const response = await signOut(cookie);
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ status: 'OK' });
+  }
+});

@@ -19,6 +19,7 @@ import {
   createRefreshToken,
   getPasswordResetHash,
   hashPassword,
+  parseAccessToken,
   parseRefreshToken,
   sha256,
 } from '@hive/api/modules/auth/lib/supertokens-at-home/crypto';
@@ -487,13 +488,34 @@ export async function registerSupertokensAtHome(
   server.route({
     url: '/auth-api/signout',
     method: 'POST',
-    handler(_, rep) {
-      return unsetAuthCookies(rep)
+    async handler(req, rep) {
+      // Set before touching the database, so the browser forgets the tokens even if that fails.
+      unsetAuthCookies(rep)
         .header('front-token', 'remove')
-        .header('Access-Control-Expose-Headers', 'front-token')
-        .send({
-          status: 'OK',
-        });
+        .header('Access-Control-Expose-Headers', 'front-token');
+
+      // The refresh token cookie is scoped to the refresh route and never sent here.
+      const rawAccessToken = req.cookies?.['sAccessToken'];
+
+      if (rawAccessToken) {
+        let sessionHandle: string | null = null;
+        try {
+          // The session outlives its access tokens, so an expired one must still end it.
+          sessionHandle = parseAccessToken(rawAccessToken, accessTokenKey.publicKey, {
+            ignoreExpiration: true,
+          }).sessionHandle;
+        } catch (err) {
+          req.log.debug('Sign out with an invalid access token. err=%s', String(err));
+        }
+
+        if (sessionHandle) {
+          await supertokensStore.deleteSession(sessionHandle);
+        }
+      }
+
+      return rep.send({
+        status: 'OK',
+      });
     },
   });
 
