@@ -2,7 +2,7 @@ import { password } from 'testkit/auth';
 import { graphql } from 'testkit/gql';
 import { execute } from 'testkit/graphql';
 import { initSeed } from 'testkit/seed';
-import { getServiceHost } from 'testkit/utils';
+import { generateUnique, getServiceHost } from 'testkit/utils';
 import {
   AccessTokenKeyContainer,
   createAccessToken,
@@ -177,4 +177,47 @@ test.concurrent('refreshing replaces the sign-in access token', async ({ expect 
 
   await expect(isAuthenticated(session.accessToken)).resolves.toBe(false);
   await expect(isAuthenticated(refreshed.accessToken)).resolves.toBe(true);
+});
+
+test.concurrent('resetting the password ends all sessions of the user', async ({ expect }) => {
+  const seed = initSeed();
+  const { ownerEmail } = await seed.createOwner();
+  const sessions = [await signIn(ownerEmail), await signIn(ownerEmail)];
+  const { publicKey } = new AccessTokenKeyContainer(ensureEnv('SUPERTOKENS_ACCESS_TOKEN_KEY'));
+  const { sub: userId } = parseAccessToken(sessions[0].accessToken, publicKey);
+
+  // Written directly, so the test does not have to wait for the email.
+  const resetToken = generateUnique();
+  await using connection = await seed.createDbConnection();
+  await connection.pool.query(psql`
+    INSERT INTO "supertokens_emailpassword_pswd_reset_tokens" (
+      "app_id", "user_id", "token", "email", "token_expiry"
+    ) VALUES (
+      'public', ${userId}, ${sha256(resetToken)}, ${ownerEmail}, ${Date.now() + 60_000}
+    )
+  `);
+
+  const resetPassword = async (token: string) => {
+    const response = await fetch(`${baseUrl}/auth-api/user/password/reset`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        method: 'token',
+        token,
+        formFields: [{ id: 'password', value: 'Ilikebigturtles!47' }],
+      }),
+    });
+    return response.json();
+  };
+
+  await expect(resetPassword('unknown')).resolves.toEqual({
+    status: 'RESET_PASSWORD_INVALID_TOKEN_ERROR',
+  });
+  await expect(isAuthenticated(sessions[0].accessToken)).resolves.toBe(true);
+
+  await expect(resetPassword(resetToken)).resolves.toEqual({ status: 'OK' });
+  for (const session of sessions) {
+    await expect(isAuthenticated(session.accessToken)).resolves.toBe(false);
+    await expect(refresh(session.refreshToken)).resolves.toMatchObject({ status: 404 });
+  }
 });
