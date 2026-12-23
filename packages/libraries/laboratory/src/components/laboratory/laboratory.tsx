@@ -81,6 +81,7 @@ import { History } from './history';
 import { HistoryItem } from './history-item';
 import { Operation } from './operation';
 import { Preflight } from './preflight';
+import { PreflightApprovalDialog } from './preflight-approval-dialog';
 import { PreflightPromptModal } from './preflight-prompt-modal';
 import { Settings } from './settings';
 import { Tabs } from './tabs';
@@ -463,6 +464,7 @@ export const Laboratory = (
       | 'onTabsChange'
       | 'defaultPreflight'
       | 'onPreflightChange'
+      | 'requirePreflightApproval'
       | 'defaultEnv'
       | 'onEnvChange'
       | 'defaultActiveTabId'
@@ -717,6 +719,10 @@ export const Laboratory = (
               </DialogFooter>
             </DialogContent>
           </Dialog>
+          <PreflightApprovalDialog
+            request={preflightApi.preflightApprovalRequest}
+            onAnswer={preflightApi.answerPreflightApproval}
+          />
           <PreflightPromptModal
             open={isPreflightPromptModalOpen}
             onOpenChange={setIsPreflightPromptModalOpen}

@@ -13,6 +13,7 @@ export * from './lib/env';
 export * from './lib/history';
 export * from './lib/operations';
 export * from './lib/preflight';
+export { PREFLIGHT_SANDBOX_BOOTSTRAP } from './lib/preflight-sandbox';
 export * from './lib/settings';
 export * from './lib/tabs';
 export * from './lib/tests';

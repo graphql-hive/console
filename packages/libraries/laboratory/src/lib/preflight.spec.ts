@@ -4,14 +4,22 @@ import { act, renderHook } from '@testing-library/react';
 import {
   blockedGlobalNames,
   isValidEnvValue,
+  parsePreflightEnv,
+  parsePreflightHeaders,
+  parsePreflightPluginsState,
   PREFLIGHT_TIMEOUT,
   readLineAndColumn,
   runIsolatedLabScript,
   toLogText,
   usePreflight,
   usePreflightPrompt,
+  type LaboratoryPreflight,
   type LaboratoryPreflightPromptRequest,
 } from './preflight';
+
+vi.mock('./preflight-sandbox', () => ({
+  createPreflightSandbox: (source: string) => new FakeWorker(source),
+}));
 
 /** The real worker never runs under happy-dom, so the tests drive its message protocol. */
 class FakeWorker {
@@ -22,7 +30,7 @@ class FakeWorker {
   posted: any[] = [];
   terminateCount = 0;
 
-  constructor() {
+  constructor(readonly source: string) {
     FakeWorker.instances.push(this);
   }
 
@@ -45,14 +53,8 @@ class FakeWorker {
 
 const lastWorker = () => FakeWorker.instances[FakeWorker.instances.length - 1];
 
-let revokeObjectURL: ReturnType<typeof vi.fn<(url: string) => void>>;
-
 beforeEach(() => {
   FakeWorker.instances = [];
-  vi.stubGlobal('Worker', FakeWorker);
-  revokeObjectURL = vi.fn<(url: string) => void>();
-  URL.createObjectURL = vi.fn(() => 'blob:preflight-spec');
-  URL.revokeObjectURL = revokeObjectURL;
 });
 
 afterEach(() => {
@@ -152,18 +154,10 @@ describe('isValidEnvValue', () => {
 
   // The rule is defined in TypeScript and shipped into the worker as source, so the two can't
   // drift; this proves the injection actually happens.
-  it('is injected into the worker that runs the script', async () => {
-    let workerSource = '';
-    URL.createObjectURL = vi.fn((blob: Blob) => {
-      void blob.text().then(text => (workerSource = text));
-      return 'blob:preflight-spec';
-    }) as unknown as typeof URL.createObjectURL;
-
+  it('is injected into the worker that runs the script', () => {
     void runIsolatedLabScript('lab.environment.set("a", {})', { variables: {} });
 
-    await vi.waitFor(() => {
-      expect(workerSource).toContain('isValidEnvValue(value)');
-    });
+    expect(lastWorker().source).toContain('isValidEnvValue(value)');
   });
 });
 
@@ -204,14 +198,8 @@ describe('the generated worker source', () => {
       answerPrompt?: (request: { title: string; defaultValue?: string }) => string | null;
     } = {},
   ) => {
-    let workerSource = '';
-    URL.createObjectURL = vi.fn((blob: Blob) => {
-      void blob.text().then(text => (workerSource = text));
-      return 'blob:preflight-spec';
-    }) as unknown as typeof URL.createObjectURL;
-
     void runIsolatedLabScript(script, { variables: {} });
-    await vi.waitFor(() => expect(workerSource).not.toBe(''));
+    const workerSource = lastWorker().source;
 
     const posted: any[] = [];
     const self: Record<string, any> = {
@@ -393,14 +381,13 @@ describe('the generated worker source', () => {
 describe('runIsolatedLabScript cleanup', () => {
   const settledResult = { type: 'result', env: { variables: {} }, headers: {}, pluginsState: {} };
 
-  it('terminates the worker and revokes its url when a run succeeds', async () => {
+  it('terminates the worker when a run succeeds', async () => {
     const run = runIsolatedLabScript('lab.environment.set("a", "1")', { variables: {} });
 
     lastWorker().emit(settledResult);
 
     await expect(run).resolves.toMatchObject({ status: 'success' });
     expect(lastWorker().terminateCount).toBe(1);
-    expect(revokeObjectURL).toHaveBeenCalledWith('blob:preflight-spec');
   });
 
   it('cleans up when the script throws', async () => {
@@ -411,7 +398,6 @@ describe('runIsolatedLabScript cleanup', () => {
     // The worker sends no headers alongside a script error, so the result must not claim any.
     await expect(run).resolves.toMatchObject({ status: 'error', error: 'boom', headers: {} });
     expect(lastWorker().terminateCount).toBe(1);
-    expect(revokeObjectURL).toHaveBeenCalledWith('blob:preflight-spec');
   });
 
   it('cleans up when the worker itself fails', async () => {
@@ -421,7 +407,6 @@ describe('runIsolatedLabScript cleanup', () => {
 
     await expect(run).resolves.toMatchObject({ status: 'error', error: 'Unexpected identifier' });
     expect(lastWorker().terminateCount).toBe(1);
-    expect(revokeObjectURL).toHaveBeenCalledTimes(1);
   });
 
   it('settles once even if the worker reports twice', async () => {
@@ -432,7 +417,6 @@ describe('runIsolatedLabScript cleanup', () => {
 
     await expect(run).resolves.toMatchObject({ status: 'success' });
     expect(lastWorker().terminateCount).toBe(1);
-    expect(revokeObjectURL).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -477,7 +461,6 @@ describe('runIsolatedLabScript run control', () => {
 
     await expect(run).resolves.toMatchObject({ status: 'error', error: 'Preflight aborted' });
     expect(lastWorker().terminateCount).toBe(1);
-    expect(revokeObjectURL).toHaveBeenCalledTimes(1);
   });
 
   it('drops a prompt answered after the run was aborted', async () => {
@@ -857,5 +840,187 @@ describe('usePreflight', () => {
     await vi.waitFor(() => {
       expect(lastWorker().posted).toContainEqual({ type: 'prompt:result', value: null });
     });
+  });
+});
+
+// A script can reach the worker's real `postMessage`, so every message may be forged.
+describe('untrusted worker messages', () => {
+  it('keeps only scalar environment values', () => {
+    expect(
+      parsePreflightEnv({ variables: { a: '1', b: 2, c: null, d: { nested: true }, e: ['x'] } }),
+    ).toEqual({ variables: { a: '1', b: 2, c: null } });
+  });
+
+  it.each([null, 'text', [], {}, { variables: 'text' }])('reads %s as an empty env', value => {
+    expect(parsePreflightEnv(value)).toEqual({ variables: {} });
+  });
+
+  it('keeps only headers that fetch accepts', () => {
+    expect(
+      parsePreflightHeaders({
+        'x-ok': 'yes',
+        'x-latin': 'é',
+        'bad name': 'v',
+        '': 'v',
+        'x-split': 'a\r\nb: c',
+        'x-wide': '✓',
+        'x-object': {},
+      }),
+    ).toEqual({ 'x-ok': 'yes', 'x-latin': 'é' });
+  });
+
+  it('takes state only for plugins with a preflight API', () => {
+    const cycle: Record<string, unknown> = {};
+    cycle.self = cycle;
+    const lab = { object: () => ({}) };
+    const plugins = [
+      { id: 'env', name: 'Env', preflight: { lab } },
+      { id: 'cyclic', name: 'Cyclic', preflight: { lab } },
+      { id: 'tabs', name: 'Tabs' },
+    ];
+
+    expect(
+      parsePreflightPluginsState(
+        { env: { a: '2' }, cyclic: cycle, tabs: { a: '2' }, unknown: {} },
+        { env: { a: '1' }, cyclic: { a: '1' }, tabs: { a: '1' } },
+        plugins,
+      ),
+    ).toEqual({ env: { a: '2' }, cyclic: { a: '1' }, tabs: { a: '1' } });
+  });
+
+  it('validates the result a run settles with', async () => {
+    const run = runIsolatedLabScript('', { variables: {} });
+
+    lastWorker().emit(null);
+    lastWorker().emit({ type: 'log', level: 'log', message: [{ toString: null }], line: 'x' });
+    lastWorker().emit({
+      type: 'result',
+      env: { variables: { a: {} } },
+      headers: { 'x-bad': '\n', 'x-ok': '1' },
+      pluginsState: { unknown: {} },
+    });
+
+    await expect(run).resolves.toMatchObject({
+      status: 'success',
+      env: { variables: {} },
+      headers: { 'x-ok': '1' },
+      pluginsState: {},
+    });
+  });
+});
+
+describe('usePreflight approval', () => {
+  const mount = (preflight: Partial<LaboratoryPreflight> = {}) => {
+    const onPreflightChange = vi.fn<(preflight: LaboratoryPreflight | null) => void>();
+    const view = renderHook(() =>
+      usePreflight({
+        defaultPreflight: { enabled: true, script: 'theirs()', ...preflight },
+        envApi: { env: { variables: {} }, setEnv: vi.fn() },
+        requirePreflightApproval: true,
+        onPreflightChange,
+      }),
+    );
+
+    return { ...view, onPreflightChange };
+  };
+
+  it('runs an approved script without asking', () => {
+    const { result } = mount({ approvedScript: 'theirs()' });
+
+    act(() => void result.current.runPreflight());
+
+    expect(result.current.preflightApprovalRequest).toBeNull();
+    expect(FakeWorker.instances).toHaveLength(1);
+  });
+
+  it.each(['runPreflight', 'testPreflight'] as const)(
+    '%s waits for approval, then runs and remembers it',
+    async action => {
+      const { result, onPreflightChange } = mount();
+
+      act(() => void result.current[action]());
+
+      expect(FakeWorker.instances).toHaveLength(0);
+      expect(result.current.preflightApprovalRequest).toEqual({
+        script: 'theirs()',
+        isChanged: false,
+      });
+
+      await act(async () => result.current.answerPreflightApproval(true));
+
+      expect(FakeWorker.instances).toHaveLength(1);
+      expect(result.current.preflightApprovalRequest).toBeNull();
+      expect(onPreflightChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({ approvedScript: 'theirs()', enabled: true }),
+      );
+    },
+  );
+
+  it('asks again when the script changed since it was approved', () => {
+    const { result } = mount({ approvedScript: 'older()' });
+
+    act(() => void result.current.runPreflight());
+
+    expect(FakeWorker.instances).toHaveLength(0);
+    expect(result.current.preflightApprovalRequest?.isChanged).toBe(true);
+  });
+
+  it('fails every waiting run and turns preflight off when rejected', async () => {
+    const { result } = mount();
+
+    let runs: Promise<unknown>[] = [];
+    act(() => {
+      runs = [result.current.runPreflight(), result.current.runPreflight()];
+    });
+    await act(async () => result.current.answerPreflightApproval(false));
+
+    for (const run of runs) {
+      await expect(run).resolves.toMatchObject({ status: 'error', headers: {} });
+    }
+    expect(FakeWorker.instances).toHaveLength(0);
+    expect(result.current.preflight?.enabled).toBe(false);
+  });
+
+  it('asks before turning preflight on', async () => {
+    const { result } = mount({ enabled: false });
+
+    act(() => void result.current.setPreflightEnabled(true));
+    expect(result.current.preflight?.enabled).toBe(false);
+    await act(async () => result.current.answerPreflightApproval(false));
+    expect(result.current.preflight?.enabled).toBe(false);
+
+    act(() => void result.current.setPreflightEnabled(true));
+    await act(async () => result.current.answerPreflightApproval(true));
+    expect(result.current.preflight).toMatchObject({ enabled: true, approvedScript: 'theirs()' });
+  });
+
+  it('keeps an approved script approved while the user edits it', () => {
+    const { result } = mount({ approvedScript: 'theirs()' });
+
+    act(() => result.current.setPreflight({ ...result.current.preflight!, script: 'mine()' }));
+
+    expect(result.current.preflight?.approvedScript).toBe('mine()');
+  });
+
+  it('does not approve a script nobody reviewed just because it was edited', () => {
+    const { result } = mount();
+
+    act(() => result.current.setPreflight({ ...result.current.preflight!, script: 'theirs() ' }));
+
+    expect(result.current.preflight?.approvedScript).toBeUndefined();
+  });
+
+  it('releases a waiting run on abort without turning preflight off', async () => {
+    const { result } = mount();
+
+    let run: Promise<unknown> | undefined;
+    act(() => {
+      run = result.current.runPreflight();
+    });
+    await act(async () => result.current.abortPreflight());
+
+    await expect(run).resolves.toMatchObject({ status: 'error' });
+    expect(result.current.preflight?.enabled).toBe(true);
+    expect(FakeWorker.instances).toHaveLength(0);
   });
 });

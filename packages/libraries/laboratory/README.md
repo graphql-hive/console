@@ -17,7 +17,7 @@ Hive Console and can be embedded into any page that talks to a GraphQL endpoint.
 - Schema explorer with search (list and tree modes)
 - Collections (saved operations) and request history
 - Schema documentation pane (opt-in via `enableDocs`), reachable from Builder rows and editor hovers
-- Preflight scripts: run JavaScript before a request in a sandboxed Web Worker
+- Preflight scripts: run JavaScript before a request in a Web Worker on an isolated origin
 - Environment variables with `{{variable}}` interpolation
 - Renders a federation query plan when a server includes one in the response `extensions`
   (`extensions.queryPlan`), e.g. [Hive Router](https://the-guild.dev/graphql/hive/docs/router) or
@@ -130,6 +130,25 @@ introspection headers contain `{{…}}`. It sees a `lab` object:
 - `lab.plugins.*`: objects contributed by plugins.
 
 The body runs inside `with(lab)`, so bare `environment.set()` also works, which means sloppy mode.
+
+#### Isolation
+
+The worker lives in an `<iframe sandbox="allow-scripts">`, so it runs on an opaque origin: it cannot
+read the page's storage or make same-origin requests with the viewer's session. Its own `fetch`
+calls send `Origin: null`, so a server that allows origins by name has to allow `null`, or the
+script cannot read the response. The request the Lab sends afterwards comes from the page as before.
+
+If your page sets a Content-Security-Policy, the sandbox inherits it and needs:
+
+- `script-src`: `'unsafe-eval'` and the SHA-256 hash of the exported `PREFLIGHT_SANDBOX_BOOTSTRAP`
+- `worker-src`: `data:`
+
+Pass `requirePreflightApproval` when the script can come from someone other than the viewer. The Lab
+then shows the script and asks before running it, and asks again whenever its text changes. Persist
+`approvedScript` from `onPreflightChange` per user and hand it back through `defaultPreflight`.
+
+#### Script environment
+
 Only the globals listed in `src/lib/preflight-allowed-globals.ts` are visible; worker internals such
 as `self`, `postMessage` and `importScripts` read as `undefined`, and `this` is not the worker
 scope. Console arguments are converted to text. A run is stopped after 30 seconds of execution, not

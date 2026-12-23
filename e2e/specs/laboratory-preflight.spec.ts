@@ -119,6 +119,53 @@ test.describe('Laboratory > Preflight', () => {
     );
   });
 
+  test('keeps the viewer session and storage out of reach of the script', async ({
+    baseURL,
+    laboratory,
+  }) => {
+    await project.updatePreflightScript({
+      sourceCode: `const scope = (function () {}).constructor('return this')();
+const probe = async run => { try { return 'reached:' + (await run()); } catch { return 'blocked'; } };
+console.log('origin=' + scope.origin);
+console.log('session=' + await probe(async () => (await fetch('${new URL(baseURL!).origin}/graphql', {
+  method: 'POST',
+  credentials: 'include',
+  headers: { 'content-type': 'application/json', 'graphql-client-name': 'e2e' },
+  body: JSON.stringify({ query: '{ me { id } }' }),
+})).text()));
+console.log('idb=' + await probe(() => new Promise((resolve, reject) => {
+  const request = scope.indexedDB.open('hive-laboratory-db');
+  request.onsuccess = resolve;
+  request.onerror = reject;
+})));`,
+    });
+    await laboratory.openSeededTarget(slug);
+    await laboratory.openPreflightTab();
+
+    await laboratory.runPreflightTest();
+
+    const logs = laboratory.logs();
+    await expect(logs).toContainText('origin=null');
+    await expect(logs).toContainText('session=blocked');
+    await expect(logs).toContainText('idb=blocked');
+  });
+
+  test('asks again when someone changes an approved script', async ({ page, laboratory }) => {
+    const dialog = page.getByRole('dialog', { name: 'Review preflight script' });
+    await project.updatePreflightScript({ sourceCode: `console.log('first');` });
+    await openWithOperation(laboratory);
+    await laboratory.enablePreflight();
+
+    await project.updatePreflightScript({ sourceCode: `console.log('second');` });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await laboratory.runOperation();
+
+    await expect(dialog).toContainText('has changed since you approved it');
+    await expect(dialog).toContainText('second');
+    await dialog.getByRole('button', { name: 'Keep off' }).click();
+    await expect(page.getByRole('button', { name: 'Enable preflight' })).toBeVisible();
+  });
+
   test('clears the preflight logs on request', async ({ laboratory }) => {
     await project.updatePreflightScript({ sourceCode: `console.log('Hello_world');` });
     await laboratory.openSeededTarget(slug);

@@ -33,17 +33,22 @@ export function deployCloudFlareSecurityTransform(options: {
     '*.google-analytics.com',
   ].join(' ');
 
+  // The inline script of the laboratory's preflight sandbox. Checked against
+  // `PREFLIGHT_SANDBOX_BOOTSTRAP` by packages/libraries/laboratory/src/lib/preflight-sandbox.spec.ts.
+  const preflightSandboxHash = `'sha256-tOeoT3UzCr+jJVwUHfl8ErvQ8F9wkw4TpOX0jRm6Bhw='`;
+
+  // `data:` workers always run on an opaque origin; the preflight sandbox starts its worker from one.
   const contentSecurityPolicy = `
   default-src 'self';
   frame-src ${stripeHost} https://game.crisp.chat https://{DYNAMIC_HOST_PLACEHOLDER};
   style-src 'self' 'unsafe-inline' ${crispHost};
-  script-src 'self' 'unsafe-eval' {DYNAMIC_HOST_PLACEHOLDER} ${cspHosts};
+  script-src 'self' 'unsafe-eval' ${preflightSandboxHash} {DYNAMIC_HOST_PLACEHOLDER} ${cspHosts};
   connect-src 'self' * {DYNAMIC_HOST_PLACEHOLDER} ${cspHosts};
   media-src ${crispHost};
   style-src-elem 'self' 'unsafe-inline' ${crispHost};
   font-src 'self' data: ${crispHost};
   img-src * 'self' data: https: https://image.crisp.chat https://storage.crisp.chat ${gtmHost} ${crispHost};
-  worker-src 'self' blob:;
+  worker-src 'self' blob: data:;
   frame-ancestors 'self';
   form-action 'self';
   base-uri 'self';

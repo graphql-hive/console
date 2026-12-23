@@ -3,6 +3,7 @@ const prefix = (targetId: string) => `hive:laboratory:target:${targetId}:`;
 export type LaboratoryStorageKey =
   | 'env'
   | 'preflightEnabled'
+  | 'preflightApprovedScript'
   | 'pluginsState'
   | 'operations'
   | 'tabs'

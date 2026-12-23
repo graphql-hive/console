@@ -154,6 +154,7 @@ export interface LaboratoryApi {
   exitFullScreen?: () => void;
   defaultPreflight?: LaboratoryPreflight | null;
   onPreflightChange?: (preflight: LaboratoryPreflight | null) => void;
+  requirePreflightApproval?: boolean;
   defaultTabs?: LaboratoryTab[];
   onTabsChange?: (tabs: LaboratoryTab[]) => void;
   defaultActiveTabId?: string | null;
