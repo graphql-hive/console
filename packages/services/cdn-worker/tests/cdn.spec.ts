@@ -4,6 +4,7 @@ import '../src/dev-polyfill';
 import { MockAgent, MockPool, fetch as undiciFetch } from 'undici';
 // eslint-disable-next-line import-js/no-extraneous-dependencies
 import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { createArtifactRequestHandler } from '../src/artifact-handler';
 import { ArtifactStorageReader } from '../src/artifact-storage-reader';
 import { AwsClient } from '../src/aws';
 import { encodeCdnToken } from '../src/cdn-token';
@@ -845,6 +846,84 @@ describe('CDN Worker', () => {
       const response = await handleRequest(request);
       expect(response instanceof InvalidAuthKeyResponse).toBeTruthy();
       expect(response.status).toBe(403);
+    });
+
+    describe('access key is bound to its target', () => {
+      const attackerTargetId = '9bc343b6-4c6f-467e-ab3b-5f4b068a8abd';
+      const victimTargetId = '8118df0c-7929-406a-9970-6016458a5660';
+      const keyId = '7b8c0f95-4b58-4429-b7f8-f3b5d168d313';
+      const privateKey = 'attacker-private-key';
+
+      async function fetchSupergraph(targetId: string, tokenKeyId: string) {
+        const bucket = new Map([
+          [
+            `/artifacts/cdn-keys/${attackerTargetId}/${keyId}`,
+            await bcrypt.hash(privateKey, await bcrypt.genSalt(4)),
+          ],
+          [`/artifacts/artifact/${attackerTargetId}/supergraph`, 'attacker supergraph'],
+          [`/artifacts/artifact/${victimTargetId}/supergraph`, 'victim supergraph'],
+        ]);
+
+        const artifactStorageReader = new ArtifactStorageReader(
+          {
+            endpoint: 'http://localhost:1337',
+            bucketName: 'artifacts',
+            // Use the real client, as it is what normalizes the path of the object URL.
+            client: new AwsClient({
+              accessKeyId: 'fake-access-key',
+              secretAccessKey: 'fake-secret-key',
+              service: 's3',
+              fetch: async input => {
+                const object = bucket.get(new URL(String(input)).pathname);
+                return new Response(object ?? 'Not found', { status: object ? 200 : 404 });
+              },
+            }),
+          },
+          null,
+          null,
+          null,
+        );
+
+        const handleRequest = createArtifactRequestHandler({
+          artifactStorageReader,
+          isAppDeploymentActive: () => Promise.resolve(true),
+          isKeyValid: createIsKeyValid({
+            getCache: null,
+            waitUntil: null,
+            analytics: null,
+            breadcrumb: null,
+            captureException: console.error,
+            artifactStorageReader,
+          }),
+        });
+
+        const response = await handleRequest(
+          new Request(`https://fake-worker.com/artifacts/v1/${targetId}/supergraph`, {
+            headers: {
+              'x-hive-cdn-key': encodeCdnToken({ keyId: tokenKeyId, privateKey }),
+            },
+          }) as any,
+        );
+
+        return { status: response?.status, body: await response?.text() };
+      }
+
+      test('grants access to the target the key was issued for', async () => {
+        await expect(fetchSupergraph(attackerTargetId, keyId)).resolves.toEqual({
+          status: 200,
+          body: 'attacker supergraph',
+        });
+      });
+
+      test.each([
+        ['unmodified key id', keyId],
+        ['key id with "../"', `../${attackerTargetId}/${keyId}`],
+        ['key id with percent-encoded "../"', `%2e%2e/${attackerTargetId}/${keyId}`],
+      ])('denies access to another target (%s)', async (_, tokenKeyId) => {
+        const result = await fetchSupergraph(victimTargetId, tokenKeyId);
+        expect(result.body).not.toContain('victim supergraph');
+        expect(result.status).toBe(403);
+      });
     });
   });
 

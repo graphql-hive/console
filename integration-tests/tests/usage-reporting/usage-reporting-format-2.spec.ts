@@ -5,7 +5,7 @@ import { ProjectType } from 'testkit/gql/graphql';
 import { initSeed } from 'testkit/seed';
 import z from 'zod';
 import { createHive } from '../../../packages/libraries/core/src';
-import { clickHouseQuery } from '../../testkit/clickhouse';
+import { clickHouseQuery, flushAsyncInserts } from '../../testkit/clickhouse';
 import { waitForExpectations } from '../../testkit/flow';
 import { getServiceHost } from '../../testkit/utils';
 
@@ -701,4 +701,79 @@ describe('graph', () => {
       expect(response.status).toBe(400);
     },
   );
+});
+
+test('a reported field cannot inject operation collection rows for another target', async () => {
+  async function createTarget() {
+    const { createOrg } = await initSeed().createOwner();
+    const { createProject } = await createOrg();
+    const { target, createTargetAccessToken } = await createProject();
+    return { target, createTargetAccessToken };
+  }
+
+  const attacker = await createTarget();
+  const victim = await createTarget();
+  const { secret: accessToken } = await attacker.createTargetAccessToken({});
+
+  const now = Date.now();
+  const toClickHouseDate = (date: number) =>
+    new Date(date).toISOString().slice(0, 19).replace('T', ' ');
+  const timestamp = toClickHouseDate(now);
+  const expiresAt = toClickHouseDate(now + 7 * 24 * 60 * 60 * 1000);
+
+  // Closes the coordinates column, completes the row, and starts a forged one. The remainder of the
+  // genuine row then completes the forged row.
+  const maliciousField =
+    `Query']",${timestamp},${expiresAt},\\N,\\N\n` +
+    `1000,"${victim.target.id}","forged-hash","forged","{ forged }","query","['Query`;
+
+  const usageAddress = await getServiceHost('usage', 8081);
+  const response = await fetch(`http://${usageAddress}`, {
+    method: 'POST',
+    headers: {
+      'X-Usage-API-Version': '2',
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({
+      size: 2,
+      map: {
+        malicious: {
+          operationName: 'malicious',
+          operation: 'query malicious { a }',
+          fields: [maliciousField],
+        },
+        genuine: {
+          operationName: 'genuine',
+          operation: 'query genuine { a }',
+          fields: ['Query', 'Query.a'],
+        },
+      },
+      operations: ['malicious', 'genuine'].map(operationMapKey => ({
+        operationMapKey,
+        timestamp: now,
+        execution: { ok: true, duration: 150000000, errorsTotal: 0 },
+      })),
+    }),
+  });
+  expect(response.status).toBe(200);
+
+  // Both operations are written in the same insert, so once the genuine one is visible a forged row
+  // would be visible as well.
+  await waitForExpectations(async () => {
+    await flushAsyncInserts();
+    const result = await clickHouseQuery(`
+      SELECT name
+      FROM operation_collection
+      WHERE target = '${attacker.target.id}' AND name = 'genuine'
+    `);
+    expect(result.data).toEqual([{ name: 'genuine' }]);
+  });
+
+  const forged = await clickHouseQuery(`
+    SELECT hash, name, body, coordinates
+    FROM operation_collection
+    WHERE target = '${victim.target.id}'
+  `);
+  expect(forged.data).toEqual([]);
 });
