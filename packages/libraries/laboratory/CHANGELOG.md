@@ -1,5 +1,21 @@
 # @graphql-hive/laboratory
 
+## 0.5.0
+
+### Minor Changes
+
+- [#9120](https://github.com/graphql-hive/console/pull/9120)
+  [`2debd00`](https://github.com/graphql-hive/console/commit/2debd0076638100785bf2a00a54d4296a0c05eae)
+  Thanks [@n1ru4l](https://github.com/n1ru4l)! - **Security** Preflight scripts now run on an
+  isolated origin and can no longer use the viewer's session or read data stored by the page.
+
+  - Requests made with `fetch` inside a preflight script are sent with `Origin: null`. A server that
+    only allows specific origins has to allow `null` for the script to read its response. The
+    GraphQL request itself is not affected.
+  - Pages with a Content-Security-Policy have to allow the sandbox, see "Isolation" in the README.
+  - New `requirePreflightApproval` prop: ask the user before running a script they have not
+    approved.
+
 ## 0.4.4
 
 ### Patch Changes

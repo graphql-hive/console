@@ -1,6 +1,6 @@
 {
   "name": "@graphql-hive/envelop",
-  "version": "0.41.2",
+  "version": "0.41.3",
   "type": "module",
   "description": "Hive Console + GraphQL Envelop",
   "repository": {
