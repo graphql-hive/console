@@ -1,0 +1,16 @@
+{
+  "extends": "../../../tsconfig.json",
+  "include": ["src"],
+  "exclude": ["node_modules"],
+  "compilerOptions": {
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "types": [],
+    "paths": {},
+    "rootDir": ".",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "resolvePackageJsonExports": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true
+  }
+}
