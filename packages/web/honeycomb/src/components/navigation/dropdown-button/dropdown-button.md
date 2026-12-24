@@ -18,8 +18,7 @@ Without `items` it opens nothing by itself, and can be the `trigger` of a Popove
 ## Which one: this or Button
 
 Use the Dropdown button when the label names what is picked or what the list holds, such as a filter
-or a view. Use a `Button` with `split` when the label is an action and the menu holds other ways to
-do it.
+or a view. Use a `SplitButton` when the label is an action and the menu holds other ways to do it.
 
 ## States
 
