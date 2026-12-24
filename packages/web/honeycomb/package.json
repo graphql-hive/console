@@ -1,0 +1,57 @@
+{
+  "name": "@graphql-hive/honeycomb",
+  "version": "0.0.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/graphql-hive/console",
+    "directory": "packages/web/honeycomb"
+  },
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "foundry": "foundry dev",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "graphql": "^17.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "@base-ui/react": "catalog:",
+    "@graphql-hive/apiary": "workspace:*",
+    "@graphql-hive/design-tokens": "workspace:*",
+    "@graphql-hive/honeycomb-primitives": "workspace:*",
+    "@tanstack/react-virtual": "catalog:",
+    "@vanilla-extract/css": "catalog:",
+    "@vanilla-extract/recipes": "catalog:",
+    "react-day-picker": "catalog:"
+  },
+  "devDependencies": {
+    "@graphql-hive/nectar": "workspace:*",
+    "@graphql-typed-document-node/core": "catalog:",
+    "@testing-library/dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vanilla-extract/vite-plugin": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "axe-core": "catalog:",
+    "graphql": "catalog:",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-foundry": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "sideEffects": [
+    "**/*.css",
+    "**/*.css.ts"
+  ]
+}

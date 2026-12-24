@@ -1,0 +1,18 @@
+import { typography, vars } from '@graphql-hive/design-tokens';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
+import { style } from '@vanilla-extract/css';
+
+export const slugBlockStyles = {
+  field: style([resetStyles.box, layered({ width: '18.5rem', maxWidth: '100%' })]),
+
+  // Under the field's label and centered on the control, wherever an error line ends.
+  save: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flex: 'none',
+      marginBlockStart: `calc(${typography.label.lineHeight} + ${vars.space[1.5]} + ${vars.space[1]})`,
+    }),
+  ]),
+};

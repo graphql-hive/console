@@ -84,6 +84,9 @@ catalogs:
     '@tailwindcss/vite':
       specifier: 4.3.3
       version: 4.3.3
+    '@tanstack/react-router':
+      specifier: 1.170.41
+      version: 1.170.41
     '@tanstack/react-virtual':
       specifier: 3.14.13
       version: 3.14.13
@@ -231,12 +234,15 @@ catalogs:
     react:
       specifier: 18.3.1
       version: 18.3.1
+    react-day-picker:
+      specifier: 10.0.2
+      version: 10.0.2
     react-dom:
       specifier: 18.3.1
       version: 18.3.1
     react-foundry:
-      specifier: 0.0.21
-      version: 0.0.21
+      specifier: 0.0.24
+      version: 0.0.24
     react-resizable-panels:
       specifier: 4.14.2
       version: 4.14.2
@@ -1160,7 +1166,7 @@ importers:
         version: 18.3.1(react@18.3.1)
       react-foundry:
         specifier: 'catalog:'
-        version: 0.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.1.2)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
+        version: 0.0.24(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.1.2)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
       react-resizable-panels:
         specifier: 'catalog:'
         version: 4.14.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -2393,7 +2399,7 @@ importers:
         version: 18.3.1(react@18.3.1)
       react-foundry:
         specifier: 'catalog:'
-        version: 0.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.1.2)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
+        version: 0.0.24(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.1.2)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
@@ -2476,7 +2482,7 @@ importers:
         specifier: 5.104.1
         version: 5.104.1(react@18.3.1)
       '@tanstack/react-router':
-        specifier: 1.170.41
+        specifier: 'catalog:'
         version: 1.170.41(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@tanstack/react-router-devtools':
         specifier: 1.167.2
@@ -2590,14 +2596,14 @@ importers:
         specifier: 'catalog:'
         version: 18.3.1
       react-day-picker:
-        specifier: 10.0.2
+        specifier: 'catalog:'
         version: 10.0.2(@types/react@18.3.18)(react@18.3.1)
       react-dom:
         specifier: 'catalog:'
         version: 18.3.1(react@18.3.1)
       react-foundry:
         specifier: 'catalog:'
-        version: 0.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.1.2)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
+        version: 0.0.24(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.1.2)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
       react-helmet-async:
         specifier: 3.0.0
         version: 3.0.0(react@18.3.1)
@@ -2655,6 +2661,82 @@ importers:
       prettier:
         specifier: 'catalog:'
         version: 3.4.2
+
+  packages/web/honeycomb:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.8.0(@date-fns/tz@1.5.0)(@types/react@18.3.18)(date-fns@4.4.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@graphql-hive/apiary':
+        specifier: workspace:*
+        version: link:../apiary
+      '@graphql-hive/design-tokens':
+        specifier: workspace:*
+        version: link:../design-tokens
+      '@graphql-hive/honeycomb-primitives':
+        specifier: workspace:*
+        version: link:../honeycomb-primitives
+      '@tanstack/react-virtual':
+        specifier: 'catalog:'
+        version: 3.14.13(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@vanilla-extract/css':
+        specifier: 'catalog:'
+        version: 1.21.3(babel-plugin-macros@3.1.0)
+      '@vanilla-extract/recipes':
+        specifier: 'catalog:'
+        version: 0.5.7(@vanilla-extract/css@1.21.3(babel-plugin-macros@3.1.0))
+      react-day-picker:
+        specifier: 'catalog:'
+        version: 10.0.2(@types/react@18.3.18)(react@18.3.1)
+    devDependencies:
+      '@graphql-hive/nectar':
+        specifier: workspace:*
+        version: link:../nectar
+      '@graphql-typed-document-node/core':
+        specifier: 'catalog:'
+        version: 3.2.0(graphql@17.1.0)
+      '@testing-library/dom':
+        specifier: 'catalog:'
+        version: 10.4.2
+      '@testing-library/react':
+        specifier: 'catalog:'
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.5(@types/react@18.3.18))(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@types/react':
+        specifier: 18.3.18
+        version: 18.3.18
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 18.3.5(@types/react@18.3.18)
+      '@vanilla-extract/vite-plugin':
+        specifier: 'catalog:'
+        version: 5.2.6(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))(yaml@2.8.3)
+      '@vitest/browser-playwright':
+        specifier: 'catalog:'
+        version: 5.1.2(msw@2.12.7(@types/node@26.6.6)(typescript@7.1.2))(playwright@1.60.0)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))(vitest@5.1.2)
+      axe-core:
+        specifier: 'catalog:'
+        version: 4.11.0
+      graphql:
+        specifier: 17.1.0
+        version: 17.1.0
+      jsdom:
+        specifier: 'catalog:'
+        version: 30.1.3(@noble/hashes@2.2.0)
+      react:
+        specifier: 'catalog:'
+        version: 18.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 18.3.1(react@18.3.1)
+      react-foundry:
+        specifier: 'catalog:'
+        version: 0.0.24(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.1.2)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.7(@types/node@26.6.6)(typescript@7.1.2))(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
 
   packages/web/honeycomb-primitives:
     dependencies:
@@ -13068,8 +13150,8 @@ packages:
   react-fast-compare@3.2.2:
     resolution: {integrity: sha512-nsO+KSNgo1SbJqJEYRE9ERzo7YtYbou/OqjSQKxV7jcKox7+usiUVZOAC+XnDOABXggQTno0Y1CpVnuWEc1boQ==}
 
-  react-foundry@0.0.21:
-    resolution: {integrity: sha512-judNIW/F7xqRlkreXQ+lgYYlwRRV4xkOoguruuIPf2xfwJ5gJ3LEWwNmbS57Q+RnRhEzbqtuJd+KBGWtvl1P7g==}
+  react-foundry@0.0.24:
+    resolution: {integrity: sha512-8j8ikekmYtScM/XwuOlDoZtVW2C9NuydLkUyolDC4EfTal8Ul6puMDF/vhiYk55qb4W5CRICeFT6fRKtwX4G1g==}
     engines: {node: '>=22.17'}
     hasBin: true
     peerDependencies:
@@ -26785,7 +26867,7 @@ snapshots:
 
   react-fast-compare@3.2.2: {}
 
-  react-foundry@0.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.1.2)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3)):
+  react-foundry@0.0.24(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.1.2)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3)):
     dependencies:
       '@vitejs/plugin-react': 6.1.2(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
       axe-core: 4.11.0
