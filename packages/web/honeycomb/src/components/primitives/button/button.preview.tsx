@@ -128,38 +128,6 @@ export const WithShortcut = createPreview(() => (
   </div>
 ));
 
-export const Split = createPreview(() => (
-  <div className={foundationsStyles.page}>
-    <Stack gap={4}>
-      {(['md', 'sm'] as const).map(size => (
-        <Row key={size} gap={2}>
-          {variants.map(variant => (
-            <Button
-              key={variant}
-              variant={variant}
-              size={size}
-              split={{
-                label: 'More ways to publish',
-                items: [
-                  { label: 'Publish to staging', icon: 'upload-simple' },
-                  { label: 'Schedule', icon: 'clock-counter-clockwise' },
-                ],
-              }}
-            >
-              {variant}
-            </Button>
-          ))}
-        </Row>
-      ))}
-      <Row gap={2}>
-        <Button variant="secondary" split={{ label: 'More ways to publish' }} disabled>
-          Disabled
-        </Button>
-      </Row>
-    </Stack>
-  </div>
-));
-
 export const ActivityDot = createPreview(() => (
   <div className={foundationsStyles.page}>
     <Row gap={2}>
