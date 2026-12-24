@@ -76,6 +76,8 @@ export const floatingStyles = {
         }),
         menu: layered({
           maxWidth: 'var(--available-width)',
+          maxHeight: 'var(--available-height)',
+          overflowY: 'auto',
           padding: vars.space[2],
           borderRadius: vars.radius.lg,
           background: vars.bg.raised,

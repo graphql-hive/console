@@ -45,6 +45,7 @@ export const toggleStyles = {
       selectors: {
         // The track is 34 wide with a 3px inset each side, so the 14px knob travels 14px.
         '&[data-checked]': { transform: 'translateX(0.875rem)', background: vars.on.primary },
+        '&[data-checked]:dir(rtl)': { transform: 'translateX(-0.875rem)' },
       },
     }),
   ]),

@@ -321,7 +321,8 @@ function MenuItem({
     onClick: onClick ? () => onClick() : undefined,
   };
 
-  if (href !== undefined || render) {
+  // Base UI's LinkItem has no disabled state, so a disabled link row renders as a disabled item.
+  if (!disabled && (href !== undefined || render)) {
     return (
       <BaseMenu.LinkItem {...shared} href={href} render={render}>
         {content}
