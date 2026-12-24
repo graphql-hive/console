@@ -1,0 +1,108 @@
+`ApiaryProvider` makes the store that Apiary's bricks and panes read: the open documents, the
+endpoint and schema, runs, collections and permissions. A page can hold more than one, and each is
+its own Apiary.
+
+## Which pieces need one
+
+- **No provider:** `Editor`, `CodeView`, `SdlViewer`, `SdlDiff`, `SdlEditor` and `JsonEditor`.
+  Everything they show comes in as props, so they go anywhere, such as a schema block on a page.
+- **Under a provider:** the bricks and panes, such as `Runner`, `RunResult`, `OperationsList`,
+  `SchemaBrowser`, `VariablesEditor`, `DocumentPane` and `ResponsePane`, and what is built from
+  them: `LabBar`, `Workspace` and `Lab`.
+
+`Lab` doesn't make a provider of its own. A host may want it to share a store with other pieces, or
+place `LabBar` and `Workspace` apart in its own page, as Hive does.
+
+## One provider per job
+
+Put a provider where a job starts, not one per component and not one for a whole app.
+
+- **Lab:** one provider per API being worked on, such as a Hive target.
+- **A one-off run:** a run sheet or a Run button gets a short-lived provider seeded with
+  `defaults.query`. Running an operation from elsewhere in the host doesn't open a tab in Lab.
+- **Two editors:** two providers. What a person types (documents, variables, their own headers) is
+  never copied from one to the other. What they have in common, such as the endpoint, the provided
+  headers, `labels` and `notify`, is the host passing the same props to both.
+- **One Lab in two places:** two providers given the same `store` are one Apiary, with the same
+  documents and runs. Use this to show a piece of Lab somewhere else on the page, such as its
+  operations beside it.
+
+The first two previews below show the difference.
+
+## Saving is the host's
+
+Apiary stores nothing between visits. For each thing worth keeping, `defaults` takes the value to
+start from and `onChange` has a callback with the same name that is called with the new value.
+
+| Name               | What it holds                                               | Where Hive keeps it |
+| ------------------ | ----------------------------------------------------------- | ------------------- |
+| `documents`        | The open tabs and which one is on screen, without responses | Per target          |
+| `recentRuns`       | The last runs: what was sent and how it went                | Per target          |
+| `environment`      | Env variables as typed                                      | Per target          |
+| `headers`          | The person's own headers, and the provided ones turned off  | Per target          |
+| `settings`         | Request settings and the two schema panel choices           | Per person          |
+| `preflightEnabled` | Whether the script runs                                     | Per person          |
+| `preflightScript`  | The script                                                  | On the server       |
+
+`defaults.documents` goes with `defaults.activeDocumentId`; both come from `onChange.documents`.
+Collections are `data.collections` and `data.save`, not part of this.
+
+```tsx
+const key = `lab:${targetId}`
+;<ApiaryProvider
+  key={key}
+  defaults={{ headers: parseSavedHeaders(read(`${key}:headers`)) }}
+  onChange={{ headers: saved => write(`${key}:headers`, saved) }}
+/>
+```
+
+- **Defaults are read once.** Load what comes from a server before the provider mounts, and give the
+  provider a `key` when the thing it is for changes, as above.
+- **Callbacks are called on every change**, a keystroke included. Wait for a pause before writing to
+  a server. They need not be stable; the latest ones are used.
+- **Check what was stored.** `parseSavedDocuments`, `parseSavedRecentRuns`, `parseSavedHeaders` and
+  `parseSavedSettings` take a parsed value and drop whatever does not fit, so a value from an older
+  release or one edited by hand cannot break the start.
+- **A header's value is saved as typed.** Write `Bearer {{token}}` and keep the token in an env
+  variable or have the preflight script set it, so the header that is stored holds no secret.
+
+## Headers
+
+Headers are for the whole Apiary, not per document, and come in two groups:
+
+- **Headers provided for you** are `connection.headers`. A person can turn one off and cannot edit
+  or remove it.
+- **Custom headers** are the person's own. Each can be edited, removed and turned off.
+
+A header that is off is kept and not sent. A custom header that is on is sent in place of a provided
+one with the same name. Headers a preflight script sets go over both.
+
+## In a host app
+
+Most of what a host passes is the same everywhere: `notify` with its own toasts, so the page has one
+stack of them, its `labels`, and the headers its endpoint needs. Wrap `ApiaryProvider` once in the
+host with those filled in, and have each place pass only its own connection, defaults and data.
+
+## Colors
+
+Apiary draws every color from the design tokens' CSS variables (`--hc-*`), which the host loads with
+`@graphql-hive/design-tokens/tokens.css`. Two things change them:
+
+- `data-theme="dark"` or `"light"` on an element above Apiary. Put it on `<html>`: dropdowns and
+  dialogs are drawn at the end of the page, outside any wrapper.
+- A variable set to another value. Set it on `[data-apiary]`, which every Apiary root carries,
+  dropdowns and dialogs included. A variable set on a wrapper reaches the page's own pieces only.
+
+```css
+[data-apiary] {
+  --hc-fill-primary: #2563eb;
+}
+```
+
+Which variables are safe to rely on is not decided yet.
+
+## Trying the options
+
+Bricks / Lab's Playground has a control for each provider option. `defaults` and `setup` are read
+once, so it starts over on every change; `connection`, `data`, `labels` and `onChange` follow
+changes as they happen. The named previews under it are the cases worth keeping an eye on.
