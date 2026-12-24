@@ -168,8 +168,9 @@ export const ApiaryProvider = ({
       store.getState().setEndpoint(endpoint);
     }
 
-    if (headers !== undefined && !shallowEqual(headers, previous.headers)) {
-      store.getState().setProvidedHeaders(headers);
+    // A removed prop clears them, so one endpoint's credentials are never sent to the next.
+    if (!shallowEqual(headers, previous.headers)) {
+      store.getState().setProvidedHeaders(headers ?? {});
     }
 
     // Guarded on undefined because setSchema accepts it, so an omitted or

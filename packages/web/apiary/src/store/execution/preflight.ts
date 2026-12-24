@@ -117,6 +117,13 @@ self.onmessage = async event => {
             delete variables[key];
             return;
           }
+          if (/[\\r\\n]/.test(String(value))) {
+            console.warn(
+              'An env variable is one line. The value for "' + key + '" has a line break and was dropped.',
+            );
+            delete variables[key];
+            return;
+          }
           variables[key] = String(value);
         },
         delete: key => {

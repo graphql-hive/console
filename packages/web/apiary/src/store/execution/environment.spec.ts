@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   mergeEnvironment,
+  mergeEnvironmentChanges,
   parseEnvironment,
   withEnvironment,
   withEnvironmentDeep,
@@ -28,5 +29,15 @@ describe('environment', () => {
         id: '7',
       }),
     ).toBe('# staging\ntoken=new\nregion=eu\nid=7');
+  });
+
+  it('keeps what was edited while a script ran, and applies only what the script changed', () => {
+    expect(
+      mergeEnvironmentChanges(
+        'token=typed-by-user\nregion=eu\nadded=1\ngone=1',
+        { token: 'old', region: 'eu', gone: '1' },
+        { token: 'old', region: 'eu', fromScript: 'x' },
+      ),
+    ).toBe('token=typed-by-user\nregion=eu\nadded=1\nfromScript=x');
   });
 });

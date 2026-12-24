@@ -1,5 +1,5 @@
 import {
-  mergeEnvironment,
+  mergeEnvironmentChanges,
   parseEnvironment,
   withEnvironment,
   withEnvironmentDeep,
@@ -60,8 +60,9 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
       ...(test ? preflightInFront : {}),
     });
 
+    const before = parseEnvironment(environment);
     const outcome = await runPreflightScript(preflightScript, {
-      environment: parseEnvironment(environment),
+      environment: before,
       signal,
       onLog: log,
       prompt: request =>
@@ -87,7 +88,7 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     log({ level: 'system', message: `Preflight finished in ${durationMs} ms` });
     set(state => ({
       preflight: { state: 'passed', test, durationMs },
-      environment: mergeEnvironment(state.environment, outcome.environment),
+      environment: mergeEnvironmentChanges(state.environment, before, outcome.environment),
     }));
     return outcome;
   };

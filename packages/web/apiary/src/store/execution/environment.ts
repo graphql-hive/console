@@ -52,3 +52,22 @@ export const mergeEnvironment = (text: string, values: Record<string, string>): 
   }
   return lines.join('\n');
 };
+
+/**
+ * Writes back only what a script changed between `before` and `after`, so a line edited or added
+ * while the script ran is kept.
+ */
+export const mergeEnvironmentChanges = (
+  text: string,
+  before: Record<string, string>,
+  after: Record<string, string>,
+): string => {
+  const values = parseEnvironment(text);
+  for (const name of Object.keys(before)) {
+    if (!Object.hasOwn(after, name)) delete values[name];
+  }
+  for (const [name, value] of Object.entries(after)) {
+    if (!Object.hasOwn(before, name) || before[name] !== value) values[name] = value;
+  }
+  return mergeEnvironment(text, values);
+};

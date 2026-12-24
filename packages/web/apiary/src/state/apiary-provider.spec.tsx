@@ -116,6 +116,17 @@ describe('ApiaryProvider', () => {
     expect(store().getState().providedHeaders).toEqual({ a: '2' });
   });
 
+  it('clears the provided headers when the prop is removed', () => {
+    const { store, mount } = renderProvider({
+      connection: { endpoint: 'https://a.example/graphql', headers: { authorization: 'Bearer t' } },
+      children: null,
+    });
+
+    act(() => mount({ connection: { endpoint: 'https://b.example/graphql' }, children: null }));
+
+    expect(store().getState().providedHeaders).toEqual({});
+  });
+
   // The bug the prop removal fixed: rerendering with the same value passes even
   // against the old implementation, so the typed edit has to happen in between.
   it('never clobbers a typed document when defaultQuery changes', () => {

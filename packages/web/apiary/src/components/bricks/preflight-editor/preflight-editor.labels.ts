@@ -21,7 +21,7 @@ export const defaultPreflightEditorLabels: PreflightEditorLabels = {
   stop: 'Stop',
   sharedLead: 'Shared script:',
   shared: sharedWith =>
-    `${sharedWith ? `everyone with access to ${sharedWith}` : 'everyone who can open Lab here'} can read it, so don’t write secrets in it. It runs in each person’s own browser, never on Hive, and the values it sets or asks for stay on their device.`,
+    `${sharedWith ? `everyone with access to ${sharedWith}` : 'everyone who can open Lab here'} can read it, so don’t write secrets in it. It runs in each person’s own browser, never on Hive, and it can send what it reads or asks for to any server, so only run a script you trust.`,
   placeholder: `// Runs before each operation in Lab
 // lab.environment.set("token", "...") writes an env variable
 // lab.request.headers.set("authorization", "...") sets a header

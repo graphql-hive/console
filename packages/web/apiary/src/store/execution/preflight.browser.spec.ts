@@ -32,6 +32,7 @@ describe('a preflight script in its worker', () => {
       lab.environment.set('dropped', { nested: true });
       lab.request.headers.set('x-from-script', '1');
       console.log('signed in', { as: 'ada' });
+      lab.environment.set('pem', 'first\\nsecond');
     `);
 
     expect(await outcome).toEqual({
@@ -47,6 +48,7 @@ describe('a preflight script in its worker', () => {
     });
     expect(logs).toContainEqual({ level: 'log', message: 'signed in {"as":"ada"}', line: 8 });
     expect(logs.some(log => log.level === 'warn' && log.message.includes('"dropped"'))).toBe(true);
+    expect(logs.some(log => log.level === 'warn' && log.message.includes('"pem"'))).toBe(true);
   });
 
   it('fails with the error and the line it was thrown on, and keeps the env variables it was given', async () => {

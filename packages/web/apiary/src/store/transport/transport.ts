@@ -51,8 +51,14 @@ const createHTTPTransport = ({
     fetch ?? ((...args: Parameters<typeof globalThis.fetch>) => globalThis.fetch(...args));
 
   // The executor hides the Response, so the status and headers are read on the way through.
+  // The executor also turns a request that never got an answer into an error result, so the
+  // rejection is kept and thrown again once the executor is done.
+  const failures: unknown[] = [];
   const reporting: typeof globalThis.fetch = async (input, init) => {
-    const response = await base(input, init);
+    const response = await base(input, init).catch((error: unknown) => {
+      failures.push(error);
+      throw error;
+    });
     onExchange?.({
       status: response.status,
       requestHeaders: Object.fromEntries(new Headers(init?.headers).entries()),
@@ -88,12 +94,14 @@ const createHTTPTransport = ({
       }
 
       onExchange = options?.onExchange;
+      failures.length = 0;
       const outcome = await executor({
         document: parse(request.query),
         variables: request.variables,
         operationName: request.operationName,
         signal: options?.signal,
       });
+      if (failures.length > 0 && !options?.signal?.aborted) throw failures[0];
 
       if (isAsyncIterable<ExecutionResult>(outcome)) {
         yield* outcome;
