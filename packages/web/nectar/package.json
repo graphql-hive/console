@@ -1,0 +1,32 @@
+{
+  "name": "@graphql-hive/nectar",
+  "version": "0.0.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/graphql-hive/console",
+    "directory": "packages/web/nectar"
+  },
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "graphql": "^17.0.0"
+  },
+  "dependencies": {
+    "@graphql-inspector/core": "catalog:",
+    "@graphql-typed-document-node/core": "catalog:",
+    "@theguild/federation-composition": "catalog:"
+  },
+  "devDependencies": {
+    "graphql": "catalog:",
+    "vitest": "catalog:"
+  },
+  "sideEffects": false
+}
