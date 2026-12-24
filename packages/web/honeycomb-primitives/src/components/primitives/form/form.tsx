@@ -1,10 +1,6 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
-import {
-  Banner,
-  FormActions,
-  type FormAction,
-  type FormActionsLayout,
-} from '@graphql-hive/honeycomb-primitives';
+import { Banner } from '../banner/banner';
+import { FormActions, type FormAction, type FormActionsLayout } from '../form-actions/form-actions';
 import { formStyles } from './form.css';
 
 export type FormProps = {
@@ -14,12 +10,14 @@ export type FormProps = {
   description?: ReactNode;
   /** What went wrong with the request, shown over the fields. Errors in a value go on its Field. */
   error?: ReactNode;
-  /** The fields, top to bottom. */
-  children: ReactNode;
+  /** The fields, top to bottom. Leave them out for a form that only asks, such as a confirmation. */
+  children?: ReactNode;
   /** Leave them out where the surface around the form has its own buttons. */
   actions?: readonly FormAction[];
   /** How the buttons are laid out. See `FormActions`. */
   actionsLayout?: FormActionsLayout;
+  /** `sm` is for a form in a popover: smaller buttons and a denser description. */
+  size?: 'md' | 'sm';
   /**
    * The form takes the height its surface gives it and keeps its buttons at the bottom. What is
    * inside scrolls itself when it is taller.
@@ -50,6 +48,7 @@ export function Form({
   children,
   actions,
   actionsLayout,
+  size = 'md',
   fill = false,
   onSubmit,
 }: FormProps): ReactElement {
@@ -74,13 +73,24 @@ export function Form({
         </h2>
       )}
       {description === undefined ? null : (
-        <p id={descriptionId} className={formStyles.description}>
+        <p
+          id={descriptionId}
+          className={size === 'sm' ? formStyles.descriptionDense : formStyles.description}
+        >
           {description}
         </p>
       )}
       {error ? <Banner tone="danger">{error}</Banner> : null}
-      <div className={fill ? formStyles.fieldsFill : formStyles.fields}>{children}</div>
-      {actions?.length ? <FormActions actions={actions} layout={actionsLayout} /> : null}
+      {children == null ? null : (
+        <div className={fill ? formStyles.fieldsFill : formStyles.fields}>{children}</div>
+      )}
+      {actions?.length ? (
+        <FormActions
+          actions={actions}
+          layout={actionsLayout}
+          size={size === 'sm' ? 'sm' : undefined}
+        />
+      ) : null}
     </form>
   );
 }

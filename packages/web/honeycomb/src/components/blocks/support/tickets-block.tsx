@@ -122,7 +122,7 @@ function columns(labels: TicketsBlockLabels['columns']): TableColumn<TicketRow>[
 }
 
 /**
- * Figma's Tickets block: every ticket the organization has opened with the Hive team. A failed
+ * Every ticket the organization has opened with the Hive team. A failed
  * load takes the whole block's place with a Banner, since the tickets come from the support desk
  * and can fail while the rest of the page works.
  */

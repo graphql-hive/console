@@ -200,7 +200,7 @@ function Channels({ state, dialog, form, slackConnected }: Values): ReactElement
 }
 
 /**
- * Figma's Screen / Notification channels, on Page / Wide, with nectar's channels. New channel
+ * Notification channels, with nectar's channels. New channel
  * opens the sheet (`form` places it) and makes the channel in nectar, a row goes to the channel,
  * and the Slack tray connects and disconnects. Someone limited to some projects sees their
  * channels read only, without the Slack tray.

@@ -1,7 +1,7 @@
 import { type OperationKind } from '../../../shared/operation-kinds';
 import type { ValuePath } from '../../execution/variable-values';
 import type { HttpExchange } from '../../transport/types';
-import type { ExecutionErrorKind } from '../execution/types';
+import type { ExecutionErrorKind, HeaderPair } from '../execution/types';
 
 /**
  * A field (or one of its arguments) to toggle, addressed by root operation plus
@@ -21,32 +21,49 @@ export type ToggleFieldTarget = {
  */
 export type PendingSelection = { anchor: number; head: number; nonce: number };
 
-/** Where a document is saved, with the text that was saved there. */
-export type SavedCopy = {
+/** What a document holds that is saved with it. */
+export type DocumentContent = {
+  query: string;
+  variables: string;
+  /** The document's own headers, sent over the ones for every document. */
+  headers: HeaderPair[];
+  /** JSON5, sent as the request's `extensions`. */
+  extensions: string;
+};
+
+/** Where a document is saved, with what was saved there. */
+export type SavedCopy = DocumentContent & {
   collectionId: string;
   /** The host's id for the saved operation. Missing until the host has given it one. */
   operationId?: string;
-  query: string;
-  variables: string;
 };
 
+const sameHeaders = (a: readonly HeaderPair[], b: readonly HeaderPair[]) =>
+  a.length === b.length &&
+  a.every(
+    (pair, index) =>
+      pair.name === b[index]?.name &&
+      pair.value === b[index]?.value &&
+      pair.enabled === b[index]?.enabled,
+  );
+
 /** Whether a saved document differs from what was saved. A document saved nowhere never does. */
-export const isUnsaved = (document: Pick<OpenDocument, 'query' | 'variables' | 'savedCopy'>) =>
+export const isUnsaved = (document: DocumentContent & { savedCopy?: SavedCopy }) =>
   document.savedCopy !== undefined &&
   (document.savedCopy.query !== document.query ||
-    document.savedCopy.variables !== document.variables);
+    document.savedCopy.variables !== document.variables ||
+    document.savedCopy.extensions !== document.extensions ||
+    !sameHeaders(document.savedCopy.headers, document.headers));
 
 /**
  * One open document: what was typed and the last run. The active document's live values are the
  * store's own fields (`query`, `response` and the rest); its entry here is refreshed when another
  * document takes its place.
  */
-export type OpenDocument = {
+export type OpenDocument = DocumentContent & {
   id: string;
   /** A name the user gave the tab. Without one the tab is named after the document's first operation. */
   title?: string;
-  query: string;
-  variables: string;
   operationName?: string;
   cursor: number;
   response: string;
@@ -54,6 +71,8 @@ export type OpenDocument = {
   errorKind?: ExecutionErrorKind;
   durationMs?: number;
   exchange?: HttpExchange;
+  /** Whether the last run was answered with made-up data, with nothing sent. */
+  mocked?: boolean;
   /** Set for a document opened from a collection or saved to one. */
   savedCopy?: SavedCopy;
 };
@@ -69,6 +88,8 @@ export type DocumentSlice = {
   openOperation: (operation: {
     query: string;
     variables?: string;
+    headers?: HeaderPair[];
+    extensions?: string;
     title?: string;
     /** For an operation the host keeps: where, so the tab knows what it would save over. */
     saved?: Pick<SavedCopy, 'collectionId' | 'operationId'>;
@@ -79,17 +100,27 @@ export type DocumentSlice = {
   closeDocument: (id: string) => void;
   /** Names a document's tab. An empty name goes back to the name of its first operation. */
   renameDocument: (id: string, title: string) => void;
-  /** Records that a document's text is now what the host keeps in a collection. */
-  /** Without `query` and `variables`, what the document holds now is what was saved. */
+  /**
+   * Records that a document is now what the host keeps in a collection. Without its content, what
+   * the document holds now is what was saved.
+   */
   markSaved: (
     id: string,
-    where: Pick<SavedCopy, 'collectionId' | 'operationId'> &
-      Partial<Pick<SavedCopy, 'query' | 'variables'>>,
+    where: Pick<SavedCopy, 'collectionId' | 'operationId'> & Partial<DocumentContent>,
   ) => void;
+  /**
+   * The host deleted a saved operation, or with no `operationId` a whole collection: documents
+   * saved there are saved nowhere now, and keep their text.
+   */
+  forgetSaved: (where: { collectionId: string; operationId?: string }) => void;
+  /** The host renamed a saved operation: documents saved there take its name for their tab. */
+  retitleSaved: (where: { collectionId: string; operationId: string }, title: string) => void;
   /** The saved copy of the document on screen. */
   savedCopy?: SavedCopy;
   query: string;
   variables: string;
+  headers: HeaderPair[];
+  extensions: string;
   operationName?: string;
   cursor: number;
   pendingSelection?: PendingSelection;
@@ -97,6 +128,8 @@ export type DocumentSlice = {
   selectionApplied: (applied: PendingSelection) => void;
   setQuery: (query: string) => void;
   setVariables: (variables: string) => void;
+  setHeaders: (headers: HeaderPair[]) => void;
+  setExtensions: (extensions: string) => void;
   /** Writes one value inside the variables, at the way to it: `['order', 'items', 0]`. */
   setVariableAt: (path: ValuePath, value: unknown) => void;
   /** Takes one item out of a list inside the variables. */

@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { CodeBlock, type CodeBlockProps } from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../form/form';
+import { CodeBlock, Form, type CodeBlockProps } from '@graphql-hive/honeycomb-primitives';
 import { commandFormStyles as styles } from './command-form.css';
 
 export type CommandFormProps = {
@@ -23,7 +22,7 @@ export type CommandFormProps = {
 
 /**
  * A form that changes nothing itself: it writes the CLI command to run in a terminal or in CI, so
- * it has no buttons. Figma's Publish, Retire and Promote forms, under the action that opens them.
+ * it has no buttons. Publish, Retire and Promote use it, under the action that opens them.
  */
 export function CommandForm({
   command,

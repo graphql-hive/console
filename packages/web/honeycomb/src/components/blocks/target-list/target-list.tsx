@@ -21,7 +21,7 @@ export type TargetEntry = RowLink & {
   subgraphs?: ReactNode;
   /** The target's graphs: how many, then their names. Not shown at `s`. */
   graphs?: { count: ReactNode; names: ReactNode };
-  /** Fills the target's dot on the rail. Figma fills the last target, production. */
+  /** Fills the target's dot on the rail. */
   filled?: boolean;
 };
 

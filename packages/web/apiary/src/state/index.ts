@@ -26,7 +26,10 @@ export {
   parseSavedSettings,
 } from '../store';
 export type {
+  ApiaryCollections,
   ApiaryData,
+  HostAnswer,
+  SavedOperationRef,
   ApiaryInitialState,
   ApiaryOnChange,
   ApiarySettings,
@@ -35,6 +38,7 @@ export type {
   SavedDocument,
   SavedDocuments,
   SavedHeaders,
+  LabPanelTab,
   LabView,
   SeededDocument,
   SeededRun,

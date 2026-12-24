@@ -23,7 +23,7 @@ export const kbdStyles = {
     variants: {
       size: {
         // The outline and front lip are inset shadows listed first, not borders, so they cover the
-        // shade and highlight beneath them the way an inside stroke does in Figma.
+        // shade and highlight beneath them the way an inside stroke does.
         md: layered({
           ...typography.kbd,
           height: '1.25rem',

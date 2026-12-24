@@ -14,7 +14,7 @@ export type CheckApprovalProps = Pick<BlockProps, 'variant' | 'onVariantChange' 
   };
 };
 
-/** Figma's Approval block on an approved check: the approver's comment and what it covers. */
+/** On an approved check: the approver's comment and what it covers. */
 export function CheckApproval({
   comment,
   by,

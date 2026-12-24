@@ -38,9 +38,9 @@ export type AlertSheetProps = {
   state?: (typeof alertSheetStates)[number];
   /** The alert to edit, by its id. */
   alert?: string;
-  /** The channels and saved filters to pick from, in place of Figma's. */
+  /** The channels and saved filters to pick from, in place of the fixture's. */
   options?: AlertFormOptions;
-  /** What the form opens on, in place of Figma's alert. */
+  /** What the form opens on, in place of the fixture's alert. */
   values?: AlertFormValues;
   /** Sends the filled form, and gives back why it was refused if it was. */
   onSend?: (values: AlertFormValues) => string | undefined;
@@ -57,7 +57,7 @@ const start = (props: AlertSheetProps): AlertFormValues => {
     return { ...props.values, ...channels };
   }
   if (options) {
-    // Figma's new alert, on what this target has: no channel is ticked until one is picked.
+    // A new alert on what this target has: no channel is ticked until one is picked.
     const picked = { ...alertFormStart.latency, on: 'all', channels: [] };
     return { ...picked, name: alertFormName(picked, options.filters) };
   }
@@ -199,10 +199,7 @@ function AlertSheetForm(props: AlertSheetProps): ReactElement {
   );
 }
 
-/**
- * Figma's New alert and Edit alert: the three-step form in a 540 Sheet, over Alert rules or an
- * alert's page. It needs a ToastProvider above it.
- */
+/** New alert and Edit alert: a three-step form in a 540 Sheet. Needs a ToastProvider above it. */
 export function AlertSheet(props: AlertSheetProps): ReactElement {
   const { mode, open, onOpenChange } = props;
   return (

@@ -50,7 +50,7 @@ export type SchemaType = {
 
 const users = ['users'];
 
-/** The types Figma's Schema frames list, with their invented request counts. */
+/** The types the Schema screens list, with their invented request counts. */
 export const schemaTypes: SchemaType[] = [
   {
     name: 'Query',
@@ -174,7 +174,7 @@ export const schemaKindWord: Record<SchemaKind, string> = {
   scalar: 'scalar',
 };
 
-/** The groups of the rail's grouped view. The counts are Figma's, for the whole schema. */
+/** The groups of the rail's grouped view. The counts are for the whole schema. */
 export const schemaKindGroups: { id: SchemaKind; label: string; count: number }[] = [
   { id: 'root', label: 'Root types', count: 2 },
   { id: 'object', label: 'Objects', count: 142 },
@@ -185,7 +185,7 @@ export const schemaKindGroups: { id: SchemaKind; label: string; count: number }[
   { id: 'scalar', label: 'Scalars', count: 16 },
 ];
 
-/** Every field nothing queried in the date range, as Figma's Status: Unused frame lists them. */
+/** Every field nothing queried in the date range. */
 export const schemaUnusedFields: FieldRow[] = [
   { name: 'User.handle', type: 'String', subgraph: 'users' },
   { name: 'User.legacyId', type: 'String', subgraph: 'users' },
@@ -262,7 +262,7 @@ export const schemaNumbers: StatGroupEntry[] = [
   { label: 'Deprecated fields', value: '7', change: '5 still get traffic' },
 ];
 
-/** A schema with nothing to flag. Not drawn in Figma. */
+/** A schema with nothing to flag. */
 export const schemaNumbersClean: StatGroupEntry[] = [
   schemaNumbers[0]!,
   { label: 'Fields', value: '1,840', change: '1,840 queried' },
@@ -312,7 +312,7 @@ type Head = { title: string; lede: ReactNode };
 
 const docs = 'https://the-guild.dev/graphql/hive/docs';
 
-/** The wording of Figma's Screens / Target / Schema, chapter 1 and the overview's empty and error states. */
+/** The Schema page's wording, and the overview's empty and error states. */
 export const schemaOverview = {
   overline: 'Schema · Last 7 days',
   overlineNoUsage: 'Schema',
@@ -330,7 +330,7 @@ export const schemaOverview = {
       title: '7 fields are deprecated. 5 of them still get traffic.',
       lede: 'Pick a type to see what each removal would break.',
     },
-    // Not drawn in Figma: a schema with no unused field and no deprecated field.
+    // A schema with no unused field and no deprecated field.
     clean: {
       title:
         '1,840 fields across 14 subgraphs. Every one was queried in the last 7 days, and none is deprecated.',

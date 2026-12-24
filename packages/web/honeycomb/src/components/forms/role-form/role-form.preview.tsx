@@ -35,7 +35,7 @@ function Held(): ReactElement {
   );
 }
 
-/** Figma's RoleForm, `mode = view`: what a role allows, a group per kind of thing. */
+/** `mode = view`: what a role allows, a group per kind of thing. */
 export const View = createPreview(() => (
   <div className={foundationsStyles.page}>
     <div style={{ width: '32.5rem' }}>
@@ -65,7 +65,7 @@ function HeldSteps({ step, role, saveFails }: StepValues): ReactElement {
 }
 
 /**
- * `mode = edit`: New role and Edit role in three steps, at the size of Figma's sheet. `step` places
+ * `mode = edit`: New role and Edit role in three steps, at the size of the sheet. `step` places
  * the form; Next and Back move it from there. With `saveFails`, the last step's button shows the
  * form's error.
  */

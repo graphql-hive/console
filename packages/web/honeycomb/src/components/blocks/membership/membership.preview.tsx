@@ -60,7 +60,7 @@ function HeldMembers({
   );
 }
 
-/** Figma's Members block: member, provisioned, disabled and needs review rows. Search for a name nobody has for the no-match message. */
+/** Member, provisioned, disabled and needs review rows. Search for a name nobody has for the no-match message. */
 export const Members = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'populated' },
@@ -73,7 +73,7 @@ export const Members = createPreview({
   ),
 });
 
-/** Figma's Roles block: custom, system and system default rows. */
+/** Custom, system and system default rows. */
 export const Roles = createPreview({
   controls: defineControls({ state: { type: 'radio', options: states, default: 'populated' } }),
   render: values => (
@@ -120,7 +120,7 @@ function HeldGroups({
   );
 }
 
-/** Figma's Groups block. A row opens the roles the group gives its members. */
+/** A row opens the roles the group gives its members. */
 export const Groups = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: groupStates, default: 'populated' },
@@ -133,7 +133,6 @@ export const Groups = createPreview({
   ),
 });
 
-/** Figma's Invitations block. The expired row is a stand-in: Figma draws none. */
 export const Invitations = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: groupStates, default: 'populated' },

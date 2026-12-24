@@ -79,10 +79,7 @@ function InstanceOrganizationsBlockId({ organization, label, onCopy }: IdProps):
   );
 }
 
-/**
- * Figma's Block / Organizations on Manage instance: every organization with its counts. The
- * headings of the name and the counts sort, and the host does the sorting.
- */
+/** Every organization with its counts. The name and count headings sort; the host sorts. */
 export function InstanceOrganizationsBlock({
   state = 'populated',
   organizations,

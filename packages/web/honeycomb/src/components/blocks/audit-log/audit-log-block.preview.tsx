@@ -24,7 +24,7 @@ function Held({ state, events, open }: HeldProps): ReactElement {
   );
 }
 
-/** Figma's Audit log block. Choose a row to open its event's details under it. */
+/** Choose a row to open its event's details under it. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: ['populated', 'loading', 'error'], default: 'populated' },

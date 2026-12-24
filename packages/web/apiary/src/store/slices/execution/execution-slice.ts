@@ -4,8 +4,9 @@ import {
   withEnvironment,
   withEnvironmentDeep,
 } from '../../execution/environment';
+import { isMock } from '../../execution/is-mock';
 import { operationKind } from '../../execution/operation-kind';
-import { parseVariables } from '../../execution/parse-variables';
+import { parseExtensions, parseVariables } from '../../execution/parse-variables';
 import type { PreflightLog } from '../../execution/preflight';
 import { runRequest } from '../../execution/run-request';
 import { sentHeaders } from '../../execution/sent-headers';
@@ -104,6 +105,7 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     errorKind: undefined,
     durationMs: undefined,
     exchange: undefined,
+    mocked: undefined,
     subscription: undefined,
     events: [],
     eventsDropped: 0,
@@ -154,6 +156,7 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
       await runPreflight(takeOver(), true);
     },
     setEndpoint: endpoint => set({ endpoint }),
+    setSubscriptionsEndpoint: subscriptionsEndpoint => set({ subscriptionsEndpoint }),
     setProvidedHeaders: providedHeaders => set({ providedHeaders }),
     setProvidedHeaderEnabled: (name, enabled) =>
       set(state => {
@@ -180,8 +183,16 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
 
       let started = performance.now();
 
-      const { query, variables, operationName, getTransport, endpoint } = get();
-      const headers = sentHeaders(get());
+      const {
+        query,
+        variables,
+        extensions,
+        operationName,
+        getTransport,
+        endpoint,
+        subscriptionsEndpoint,
+      } = get();
+      const headers = sentHeaders(get(), get().headers);
       const subscribing = operationKind(query, operationName) === 'subscription';
       const scripted = get().preflightEnabled && get().preflightScript.trim() !== '';
 
@@ -193,6 +204,7 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
         errorKind: undefined,
         durationMs: undefined,
         exchange: undefined,
+        mocked: isMock(state),
         response: '',
         subscription: subscribing ? 'listening' : undefined,
         subscriptionStartedAt: subscribing ? Date.now() : undefined,
@@ -204,10 +216,11 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
       }));
 
       const parsed = parseVariables(variables);
-      if (!parsed.ok) {
+      const parsedExtensions = parseExtensions(extensions);
+      if (!parsed.ok || !parsedExtensions.ok) {
         set({
           status: 'error',
-          error: parsed.message,
+          error: !parsed.ok ? parsed.message : !parsedExtensions.ok ? parsedExtensions.message : '',
           errorKind: 'not-sent',
           subscription: undefined,
         });
@@ -237,9 +250,18 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
       const outcome = await runRequest(
         getTransport({
           endpoint: withEnvironment(endpoint, values),
+          subscriptionsEndpoint:
+            subscriptionsEndpoint === undefined
+              ? undefined
+              : withEnvironment(subscriptionsEndpoint, values),
           headers: { ...withEnvironmentDeep(headers, values), ...scriptHeaders },
         }),
-        { query, variables: withEnvironmentDeep(parsed.value, values), operationName },
+        {
+          query,
+          variables: withEnvironmentDeep(parsed.value, values),
+          operationName,
+          extensions: withEnvironmentDeep(parsedExtensions.value, values),
+        },
         signal,
         {
           onResult: result => {

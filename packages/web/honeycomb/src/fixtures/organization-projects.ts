@@ -24,7 +24,7 @@ const row = (
   trend,
 });
 
-/** The projects of `acme`, by requests, as Figma's Projects list draws them. */
+/** The projects of `acme`, by requests. */
 export const organizationProjects: OrganizationProject[] = [
   row('storefront-api', 'Federation', 3, '3.4M', 41, trendUp),
   row('checkout-gateway', 'Federation', 4, '1.2M', 18, trendUp),

@@ -112,7 +112,7 @@ const stat = (label: string, value: string, change: string, caption: string): St
   caption,
 });
 
-/** Figma's Plan block: four stats for each plan. */
+/** The Plan block: four stats for each plan. */
 export const planStats = {
   pro: [
     stat('Plan', 'Pro', '$110.00 a month', 'base price, 10M operations'),
@@ -232,7 +232,7 @@ export const usageRangeText = { month: '1 to 30 Nov 2026', months: 'May to Nov 2
 const months = ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
 const collected = [2.4, 3.1, 4.6, 5.8, 8.7, 9.4, usedVolume].map(value => value * million);
 
-/** Figma's Usage by month: one bar per month, the last one still filling. */
+/** Usage by month: one bar per month, the last one still filling. */
 export const usageByMonth: TimeSeriesSeriesProps = {
   label: 'Operations collected each month',
   kind: 'bars',
@@ -339,7 +339,7 @@ const cardField = {
   placeholder: 'Card number          MM / YY     CVC',
   help: 'Card details go straight to Stripe. Hive never sees the full number.',
   error: 'Stripe couldn’t accept this card. Check the number, or use another card.',
-  /** What the stand-in field holds in Figma's states: one Stripe takes and one it doesn't. */
+  /** What the stand-in field holds: one code Stripe takes and one it doesn't. */
   good: '4242 4242 4242 4242          08 / 28     123',
   bad: '4242 4242 4242 4241          08 / 28     123',
 };
@@ -423,7 +423,7 @@ export const subscription = {
     discount: 'Discount code',
     discountPlaceholder: 'Optional',
     discountError: 'This code isn’t valid or has expired.',
-    /** The code Figma's state has typed, which the stand-in turns down. */
+    /** The code typed in, which the stand-in turns down. */
     discountBad: 'LAUNCH50',
     sending: { upgrade: 'Upgrading…', volume: 'Updating…', downgrade: 'Downgrading…' },
     submit: {

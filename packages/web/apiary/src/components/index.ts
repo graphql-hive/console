@@ -1,6 +1,7 @@
 // The editing surface, fully prop-driven and usable on its own.
 export { Editor } from './bricks/editor/editor';
 export type { EditorProps } from './bricks/editor/editor';
+export type { EditorAction, EditorFormat } from './bricks/editor/format';
 // Code to read in place, on Editor.
 export { CodeView } from './bricks/code-view/code-view';
 export type { CodeViewProps } from './bricks/code-view/code-view';
@@ -32,7 +33,7 @@ export type { EditorDiagnostic } from './bricks/sdl-shared/diagnostics';
 export { DocumentGroup } from './bricks/document-group/document-group';
 export type { DocumentGroupProps } from './bricks/document-group/document-group';
 export { LabPanel } from './bricks/lab-panel/lab-panel';
-export type { LabPanelProps } from './bricks/lab-panel/lab-panel';
+export type { LabPanelProps, LabPanelTab } from './bricks/lab-panel/lab-panel';
 export { OperationsList } from './bricks/operations-list/operations-list';
 export type {
   OperationCollection,
@@ -52,7 +53,7 @@ export type { FieldSearchProps } from './bricks/field-search/field-search';
 export { Lab } from './bricks/lab/lab';
 export type { LabProps } from './bricks/lab/lab';
 export { LabBar } from './bricks/lab-bar/lab-bar';
-export type { LabBarProps, LabView } from './bricks/lab-bar/lab-bar';
+export type { LabBarProps, LabSetting, LabView } from './bricks/lab-bar/lab-bar';
 export { PreflightEditor } from './bricks/preflight-editor/preflight-editor';
 export type { PreflightEditorProps } from './bricks/preflight-editor/preflight-editor';
 export { PreflightPrompt } from './bricks/preflight-prompt/preflight-prompt';
@@ -70,10 +71,13 @@ export type { WorkspaceProps } from './bricks/workspace/workspace';
 
 // Panes, for assembling a layout the bricks above do not cover.
 export { DocumentPane } from './panes/document-pane/document-pane';
-export type { DocumentPaneProps } from './panes/document-pane/document-pane';
-export type { DocumentSave } from './panes/document-pane/save-control';
+export type {
+  DocumentPaneProps,
+  LabDocumentSection,
+  LabNoSchema,
+} from './panes/document-pane/document-pane';
 export { ResponsePane } from './panes/response-pane/response-pane';
-export type { ResponsePaneProps } from './panes/response-pane/response-pane';
+export type { LabResponseTab, ResponsePaneProps } from './panes/response-pane/response-pane';
 
 // Primitives a consumer can build their own controls from. Buttons, inputs and the rest come from
 // honeycomb-primitives.

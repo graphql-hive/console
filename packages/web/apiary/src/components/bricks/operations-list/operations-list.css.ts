@@ -1,3 +1,5 @@
+import { menuStyles } from '@graphql-hive/honeycomb-primitives/components/floating/menu/menu.css';
+import { globalStyle } from '@vanilla-extract/css';
 import { style, typography, vars } from '../../../theme';
 
 export const operationsListStyles = {
@@ -62,4 +64,45 @@ export const operationsListStyles = {
     { ...typography.bodyDense, padding: vars.space[2], color: vars.text.secondary },
     'operations-list-message',
   ),
+
+  collectionHead: style({ position: 'relative' }, 'operations-list-collection-head'),
+
+  // Its menu or its delete question is showing, so the button stays.
+  collectionHeadActive: style({ position: 'relative' }, 'operations-list-collection-head-active'),
+
+  // Over the word "collection", which it stands in for while the heading is hovered or focused.
+  collectionMore: style(
+    {
+      position: 'absolute',
+      insetBlock: 0,
+      insetInlineEnd: vars.space[1.5],
+      display: 'flex',
+      alignItems: 'center',
+      opacity: 0,
+      transition: 'opacity 120ms',
+      // Without hover the button could not be found, so it is always there.
+      '@media': { '(hover: none)': { opacity: 1 } },
+    },
+    'operations-list-collection-more',
+  ),
+
+  // The heading's label is set in capitals, which the name being typed should not be.
+  renameField: style(
+    { display: 'flex', width: '9.375rem', textTransform: 'none', letterSpacing: 'normal' },
+    'operations-list-rename-field',
+  ),
 };
+
+const { collectionHead, collectionHeadActive, collectionMore } = operationsListStyles;
+const shown = [`${collectionHead}:is(:hover, :focus-within)`, collectionHeadActive];
+
+globalStyle(shown.map(head => `${head} ${collectionMore}`).join(', '), { opacity: 1 });
+globalStyle(shown.map(head => `${head} ${menuStyles.headMeta}`).join(', '), {
+  visibility: 'hidden',
+});
+globalStyle(
+  `${collectionHead} ${menuStyles.headMeta}, ${collectionHeadActive} ${menuStyles.headMeta}`,
+  {
+    '@media': { '(hover: none)': { visibility: 'hidden' } },
+  },
+);

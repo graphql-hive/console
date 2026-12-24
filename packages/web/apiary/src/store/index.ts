@@ -5,7 +5,13 @@ export type {
   SeededDocument,
   SeededRun,
 } from './store/create-apiary-store';
-export type { ApiaryData, DataSlice } from './slices/data/types';
+export type {
+  ApiaryCollections,
+  ApiaryData,
+  DataSlice,
+  HostAnswer,
+  SavedOperationRef,
+} from './slices/data/types';
 export type { ApiaryOnChange } from './store/notify-changes';
 export {
   parseSavedDocuments,
@@ -19,6 +25,7 @@ export type { AppState } from './store/types';
 
 export { isUnsaved } from './slices/document/types';
 export type {
+  DocumentContent,
   DocumentSlice,
   OpenDocument,
   SavedCopy,
@@ -34,14 +41,18 @@ export type {
 export type { SchemaSlice, SchemaStatus } from './slices/schema/types';
 export type {
   SettingsSlice,
+  LabPanelTab,
   LabView,
   ObjectFieldInsertionMode,
   RequestSettings,
+  LabTheme,
+  LabAppearance,
+  ThemeSettings,
 } from './slices/settings/types';
 
 export { createTransport, LOCAL_ENDPOINT } from './transport/transport';
 
-export { parseVariables } from './execution/parse-variables';
+export { parseExtensions, parseVariables } from './execution/parse-variables';
 export type { ParsedVariables } from './execution/parse-variables';
 export { runRequest } from './execution/run-request';
 export type { RunEvents, RunOutcome } from './execution/run-request';

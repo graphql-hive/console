@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
   Field,
+  Form,
   Input,
   Link,
   MultiSelect,
@@ -10,7 +11,6 @@ import {
   type SelectOption,
 } from '@graphql-hive/honeycomb-primitives';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
-import { Form } from '../form/form';
 import { ChannelTest, type ChannelTestProps } from './channel-test';
 import { channelFormStyles as styles } from './channel-form.css';
 
@@ -73,8 +73,8 @@ export type ChannelFormProps = {
 };
 
 /**
- * Figma's ChannelForm: a name and a type, then where that type sends, a test and the projects that
- * can use it. New channel and Edit are this form with their own wording. It fills its sheet.
+ * A name and a type, then where that type sends, a test and the projects that can use it. New
+ * channel and Edit are this form with their own wording. It fills its sheet.
  */
 export function ChannelForm({
   name,

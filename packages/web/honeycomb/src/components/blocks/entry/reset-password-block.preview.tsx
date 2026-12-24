@@ -7,7 +7,7 @@ import { gettingInPreviewStyles } from '../../../screens/getting-in/getting-in.p
 
 export const nav: NavPath = 'Blocks/ResetPasswordBlock';
 
-/** Figma's Reset password block. Its email sent state is an EntryNoticeBlock. */
+/** Its email sent state is an EntryNoticeBlock. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: resetPasswordStates, default: 'ask' },

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { Extension } from '@codemirror/state';
 import { useLabels } from '../../../labels/use-labels';
 import { scope } from '../../../theme/scope';
-import { Editor } from '../editor/editor';
+import { Editor, type EditorProps } from '../editor/editor';
 import type { Report } from './diagnostics';
 import { messageLabels } from './message-rows';
 import type { SdlLabels } from './sdl.labels';
@@ -31,11 +31,14 @@ export type CodeEditorProps = {
   /** Defaults to filling the parent. `auto` grows with the text. */
   height?: number | string;
   minHeight?: number | string;
+  /** Buttons in the corner: Prettify, where the editor can format its text, and Copy all. */
+  actions?: EditorProps['actions'];
 };
 
 // SdlEditor and JsonEditor name the editor through their extensions; other placements pass `label`.
 type Props = Omit<CodeEditorProps, 'onDiagnostics'> & {
   extensions: Extension;
+  format?: EditorProps['format'];
   /** Strings for this placement, over the provider's. */
   labels?: Partial<SdlLabels>;
 };

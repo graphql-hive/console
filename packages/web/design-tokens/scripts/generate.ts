@@ -25,6 +25,10 @@ const FONT_STACKS: Record<string, string[]> = {
     'monospace',
   ],
   Redaction: ['Redaction', 'Georgia', 'serif'],
+  'Barlow Condensed': ['Barlow Condensed', 'Arial Narrow', 'ui-sans-serif', 'sans-serif'],
+  Orbitron: ['Orbitron Variable', 'Orbitron', 'ui-sans-serif', 'sans-serif'],
+  VT323: ['VT323', 'ui-monospace', 'monospace'],
+  'IBM Plex Mono': ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
 };
 const GENERIC_FAMILIES = new Set([
   'ui-sans-serif',
@@ -43,7 +47,12 @@ type ColorSpace = 'srgb' | 'display-p3';
 type Raw = {
   /** The Figma file's color profile. Every color in the file is a set of coordinates in it. */
   colorProfile: 'LEGACY' | 'SRGB' | 'DISPLAY_P3';
-  collections: { id: string; name: string; modes: { id: string; name: string }[] }[];
+  collections: {
+    id: string;
+    name: string;
+    defaultModeId: string;
+    modes: { id: string; name: string }[];
+  }[];
   variables: {
     id: string;
     name: string;
@@ -84,16 +93,25 @@ type Value =
   | { kind: 'fontWeight'; weight: number }
   | { kind: 'fontFamily'; figma: string; stack: string[] }
   | { kind: 'cubicBezier'; points: number[] }
-  | { kind: 'duration'; ms: number };
+  | { kind: 'duration'; ms: number }
+  | { kind: 'number'; value: number };
+
+/**
+ * One theme in one color scheme, named as `data-theme` names it: `light` and `dark` are Hive, the
+ * others `<theme>-<scheme>`.
+ */
+type Context = { id: string; theme: string; scheme: 'light' | 'dark' };
+
+const HIVE = 'hive';
 
 type Token = {
   path: string[];
   group: 'palette' | 'color' | 'layout' | 'type';
-  type: 'color' | 'dimension' | 'fontWeight' | 'fontFamily' | 'cubicBezier' | 'duration';
+  type: Exclude<Value, { kind: 'alias' }>['kind'];
   description: string;
   figmaId: string;
-  light: Value;
-  dark: Value;
+  /** By context id. */
+  values: Record<string, Value>;
 };
 
 type Json = { [key: string]: unknown };
@@ -150,6 +168,8 @@ function cssValue(value: Value): string {
       return `cubic-bezier(${value.points.join(', ')})`;
     case 'duration':
       return `${value.ms}ms`;
+    case 'number':
+      return String(value.value);
   }
 }
 
@@ -178,6 +198,8 @@ function dtcgValue(value: Value): unknown {
       return value.points;
     case 'duration':
       return { value: value.ms, unit: 'ms' };
+    case 'number':
+      return value.value;
   }
 }
 
@@ -213,24 +235,57 @@ function readTokens(raw: Raw) {
     return found.id;
   };
 
-  const groups = new Map<string, { group: Token['group']; light: string; dark: string }>([
-    [
-      collection('Palette').id,
-      { group: 'palette', light: mode('Palette', 'Value'), dark: mode('Palette', 'Value') },
-    ],
-    [
-      collection('Color').id,
-      { group: 'color', light: mode('Color', 'Light'), dark: mode('Color', 'Dark') },
-    ],
-    [
-      collection('Layout').id,
-      { group: 'layout', light: mode('Layout', 'Value'), dark: mode('Layout', 'Value') },
-    ],
-    [
-      collection('Type').id,
-      { group: 'type', light: mode('Type', 'Value'), dark: mode('Type', 'Value') },
-    ],
-  ]);
+  // A collection's default mode is Hive, whatever Figma calls it. Every other mode of Layout is a
+  // theme, by its lowercased name.
+  const hiveMode = (collectionName: string) => {
+    const { defaultModeId, modes } = collection(collectionName);
+    return modes.find(m => m.id === defaultModeId)!.name;
+  };
+  const themeModes = collection('Layout')
+    .modes.map(m => m.name)
+    .filter(name => name !== hiveMode('Layout'));
+  const themeOf = (modeName: string) => modeName.toLowerCase().replaceAll(' ', '-');
+  const contexts: Context[] = [
+    { id: 'light', theme: HIVE, scheme: 'light' },
+    { id: 'dark', theme: HIVE, scheme: 'dark' },
+    ...themeModes.flatMap(name =>
+      (['light', 'dark'] as const).map(scheme => ({
+        id: `${themeOf(name)}-${scheme}`,
+        theme: themeOf(name),
+        scheme,
+      })),
+    ),
+  ];
+  // Figma's mode for each context, in each collection.
+  const modeFor = (collectionName: string, context: Context) => {
+    const name = themeModes.find(n => themeOf(n) === context.theme);
+    if (collectionName === 'Palette') {
+      return mode('Palette', hiveMode('Palette'));
+    }
+    if (collectionName === 'Color') {
+      const scheme = context.scheme === 'light' ? 'Light' : 'Dark';
+      // Hive's light is the default mode, and its dark is the same name ending in Dark.
+      const hive = hiveMode('Color').replace(/Light$/, scheme);
+      return mode('Color', name ? `${name} ${scheme}` : hive);
+    }
+    return mode(collectionName, name ?? hiveMode(collectionName));
+  };
+  const groups = new Map<string, { group: Token['group']; modes: Record<string, string> }>(
+    (
+      [
+        ['Palette', 'palette'],
+        ['Color', 'color'],
+        ['Layout', 'layout'],
+        ['Type', 'type'],
+      ] as const
+    ).map(([name, group]) => [
+      collection(name).id,
+      {
+        group,
+        modes: Object.fromEntries(contexts.map(context => [context.id, modeFor(name, context)])),
+      },
+    ]),
+  );
   // Prototype holds interaction state for the Figma prototype, not design decisions.
   const skipped = new Set([collection('Prototype').id]);
 
@@ -252,8 +307,14 @@ function readTokens(raw: Raw) {
       if (/^space\//.test(variable.name) || /^type\/.+\/(size|line-height)$/.test(variable.name)) {
         return { kind: 'dimension', px: value, unit: 'rem' };
       }
-      if (/^radius\//.test(variable.name)) {
+      if (
+        /^radius\//.test(variable.name) ||
+        /^shadow\/.+\/(x|y|blur|spread)$/.test(variable.name)
+      ) {
         return { kind: 'dimension', px: value, unit: 'px' };
+      }
+      if (/^motion\/opacity\//.test(variable.name)) {
+        return { kind: 'number', value: round(value) };
       }
       if (/^type\/.+\/weight$/.test(variable.name)) {
         return { kind: 'fontWeight', weight: value };
@@ -295,28 +356,37 @@ function readTokens(raw: Raw) {
     if (!target) {
       throw new Error(`${variable.name} is in a collection the generator doesn't know`);
     }
-    const light = convert(variable, variable.values[target.light]);
-    const dark = convert(variable, variable.values[target.dark]);
-    const concrete = light.kind === 'alias' ? dark : light;
+    const values = Object.fromEntries(
+      Object.entries(target.modes).map(([id, modeId]) => [
+        id,
+        convert(variable, variable.values[modeId]),
+      ]),
+    );
+    const concrete = Object.values(values).find(
+      (value): value is Exclude<Value, { kind: 'alias' }> => value.kind !== 'alias',
+    );
     tokens.push({
       path: variable.name.split('/'),
       group: target.group,
-      type: concrete.kind === 'alias' ? 'color' : concrete.kind,
+      // A color that only ever aliases is still a color.
+      type: concrete?.kind ?? 'color',
       description: variable.description,
       figmaId: variable.id,
-      light,
-      dark,
+      values,
     });
   }
   tokens.sort((a, b) => natural(a.path.join('/'), b.path.join('/')));
-  return { tokens, pathById };
+  return { tokens, pathById, contexts };
 }
 
 function build(raw: Raw) {
-  const { tokens, pathById } = readTokens(raw);
+  const { tokens, pathById, contexts } = readTokens(raw);
   const byPath = new Map(tokens.map(token => [token.path.join('/'), token]));
+  const themes = [...new Set(contexts.map(context => context.theme))];
+  const firstOf = (theme: string) => contexts.find(context => context.theme === theme)!.id;
 
-  function resolve(value: Value, theme: 'light' | 'dark'): Exclude<Value, { kind: 'alias' }> {
+  type Concrete = Exclude<Value, { kind: 'alias' }>;
+  function resolve(value: Value, context: string): Concrete {
     if (value.kind !== 'alias') {
       return value;
     }
@@ -324,7 +394,7 @@ function build(raw: Raw) {
     if (!target) {
       throw new Error(`Alias to ${value.to.join('/')} does not resolve`);
     }
-    return resolve(target[theme], theme);
+    return resolve(target.values[context], context);
   }
 
   const boundPath = (owner: string, id: string | undefined) => {
@@ -333,6 +403,21 @@ function build(raw: Raw) {
       throw new Error(`${owner} is not bound to a variable`);
     }
     return found;
+  };
+
+  // A shadow length is a variable when the layer binds one, and a number of px when it doesn't.
+  type Length = number | string[];
+  const length = (id: string | undefined, px: number): Length =>
+    id ? boundPath('A shadow length', id) : px;
+  const pxIn = (value: Length, context: string) => {
+    if (typeof value === 'number') {
+      return value;
+    }
+    const resolved = resolve({ kind: 'alias', to: value }, context);
+    if (resolved.kind !== 'dimension') {
+      throw new Error(`${value.join('/')} is a shadow length but not a dimension`);
+    }
+    return resolved.px;
   };
 
   const shadows = raw.effectStyles
@@ -346,10 +431,10 @@ function build(raw: Raw) {
         }
         return {
           inset: effect.type === 'INNER_SHADOW',
-          x: effect.offset.x,
-          y: effect.offset.y,
-          blur: effect.radius,
-          spread: effect.spread,
+          x: length(effect.bound.offsetX, effect.offset.x),
+          y: length(effect.bound.offsetY, effect.offset.y),
+          blur: length(effect.bound.radius, effect.radius),
+          spread: length(effect.bound.spread, effect.spread),
           color: boundPath(`A layer of ${style.name}`, effect.bound.color),
         };
       }),
@@ -379,55 +464,78 @@ function build(raw: Raw) {
     })
     .sort((a, b) => natural(a.name, b.name));
 
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const colorTokens = tokens.filter(token => token.group === 'color');
+  const baseTokens = (group: Token['group']) => tokens.filter(token => token.group === group);
+  // Layout and type tokens that a theme changes from Hive's.
+  const themedIn = (theme: string) =>
+    tokens.filter(
+      token =>
+        (token.group === 'layout' || token.group === 'type') &&
+        !same(token.values[firstOf(theme)], token.values.light),
+    );
+  const themed = tokens.filter(token => themes.some(theme => themedIn(theme).includes(token)));
+  // The lengths of a shadow are spelled out in its DTCG value, so they aren't tokens there.
+  const isShadowLength = (token: Token) => token.path[0] === 'shadow';
+
   // DTCG
   const figma = (id: string) => ({ $extensions: { 'com.figma': { id } } });
   const describe = (text: string) => (text ? { $description: text } : {});
-
-  const dtcg: Record<'palette' | 'layout' | 'type' | 'shadow' | 'light' | 'dark', Json> = {
-    palette: {},
-    layout: {},
-    type: {},
-    shadow: {},
-    light: {},
-    dark: {},
-  };
-  for (const token of tokens) {
-    const leaf = (theme: 'light' | 'dark') => ({
+  const leaf = (token: Token, context: string) => {
+    const value = token.values[context];
+    return {
       $type: token.type,
-      $value: dtcgValue(token[theme]),
+      $value: dtcgValue(value),
       ...describe(token.description),
       $extensions: {
         'com.figma': {
           id: token.figmaId,
-          ...(token.light.kind === 'fontFamily' ? { family: token.light.figma } : {}),
+          ...(value.kind === 'fontFamily' ? { family: value.figma } : {}),
         },
       },
-    });
+    };
+  };
+  const px = (value: number) => ({ value, unit: 'px' });
+  const shadowLeaf = (shadow: (typeof shadows)[number], context: string) => ({
+    $type: 'shadow',
+    $value: shadow.layers.map(layer => ({
+      color: `{${layer.color.join('.')}}`,
+      offsetX: px(pxIn(layer.x, context)),
+      offsetY: px(pxIn(layer.y, context)),
+      blur: px(pxIn(layer.blur, context)),
+      spread: px(pxIn(layer.spread, context)),
+      ...(layer.inset ? { inset: true } : {}),
+    })),
+    ...describe(shadow.description),
+    ...figma(shadow.figmaId),
+  });
+  const colorFile = (context: Context) => `color.${context.id}.tokens.json`;
+  const themeFile = (theme: string) => `theme.${theme}.tokens.json`;
+
+  const dtcg = new Map<string, Json>();
+  const tree = (file: string) => {
+    if (!dtcg.has(file)) {
+      dtcg.set(file, {});
+    }
+    return dtcg.get(file)!;
+  };
+  for (const name of ['palette', 'layout', 'type', 'shadow']) {
+    tree(`${name}.tokens.json`);
+  }
+  for (const token of tokens) {
     if (token.group === 'color') {
-      setIn(dtcg.light, token.path, leaf('light'));
-      setIn(dtcg.dark, token.path, leaf('dark'));
-    } else {
-      setIn(dtcg[token.group], token.path, leaf('light'));
+      for (const context of contexts) {
+        setIn(tree(colorFile(context)), token.path, leaf(token, context.id));
+      }
+    } else if (!isShadowLength(token)) {
+      setIn(tree(`${token.group}.tokens.json`), token.path, leaf(token, 'light'));
     }
   }
-  const px = (value: number) => ({ value, unit: 'px' });
   for (const shadow of shadows) {
-    setIn(dtcg.shadow, shadow.path, {
-      $type: 'shadow',
-      $value: shadow.layers.map(layer => ({
-        color: `{${layer.color.join('.')}}`,
-        offsetX: px(layer.x),
-        offsetY: px(layer.y),
-        blur: px(layer.blur),
-        spread: px(layer.spread),
-        ...(layer.inset ? { inset: true } : {}),
-      })),
-      ...describe(shadow.description),
-      ...figma(shadow.figmaId),
-    });
+    setIn(tree('shadow.tokens.json'), shadow.path, shadowLeaf(shadow, 'light'));
   }
   for (const style of typography) {
-    setIn(dtcg.type, ['typography', style.name], {
+    setIn(tree('type.tokens.json'), ['typography', style.name], {
       $type: 'typography',
       $value: {
         fontFamily: `{${style.fontFamily.join('.')}}`,
@@ -442,6 +550,18 @@ function build(raw: Raw) {
       },
     });
   }
+  for (const theme of themes.filter(theme => theme !== HIVE)) {
+    const file = tree(themeFile(theme));
+    for (const token of themedIn(theme).filter(token => !isShadowLength(token))) {
+      setIn(file, token.path, leaf(token, firstOf(theme)));
+    }
+    for (const shadow of shadows) {
+      const own = shadowLeaf(shadow, firstOf(theme));
+      if (!same(own, shadowLeaf(shadow, 'light'))) {
+        setIn(file, shadow.path, own);
+      }
+    }
+  }
   const resolver = {
     $schema: 'https://www.designtokens.org/schemas/2025.10/resolver.json',
     name: 'Hive Console design tokens',
@@ -455,10 +575,15 @@ function build(raw: Raw) {
     },
     modifiers: {
       theme: {
-        contexts: {
-          light: [{ $ref: 'color.light.tokens.json' }],
-          dark: [{ $ref: 'color.dark.tokens.json' }],
-        },
+        contexts: Object.fromEntries(
+          contexts.map(context => [
+            context.id,
+            [
+              ...(context.theme === HIVE ? [] : [{ $ref: themeFile(context.theme) }]),
+              { $ref: colorFile(context) },
+            ],
+          ]),
+        ),
         default: 'light',
       },
     },
@@ -466,57 +591,75 @@ function build(raw: Raw) {
   };
 
   // CSS
+  // A length no theme changes is written out, so only the ones that change are variables.
+  const pxCss = (n: number) => (n === 0 ? '0' : `${n}px`);
+  const lengthCss = (value: Length) =>
+    typeof value === 'number'
+      ? pxCss(value)
+      : themed.some(token => token.path.join('/') === value.join('/'))
+        ? ref(value)
+        : pxCss(pxIn(value, 'light'));
   const shadowCss = (shadow: (typeof shadows)[number]) =>
     shadow.layers
       .map(layer =>
         [
           layer.inset ? 'inset' : '',
-          ...[layer.x, layer.y, layer.blur, layer.spread].map(n => (n === 0 ? '0' : `${n}px`)),
+          ...[layer.x, layer.y, layer.blur, layer.spread].map(lengthCss),
           ref(layer.color),
         ]
           .filter(Boolean)
           .join(' '),
       )
       .join(', ');
-  const declare = (list: Token[], theme: 'light' | 'dark') =>
-    list.map(token => `  ${cssVar(token.path)}: ${cssValue(token[theme])};`);
-  const colorTokens = tokens.filter(token => token.group === 'color');
+  const declare = (list: Token[], context: string) =>
+    list.map(token => `  ${cssVar(token.path)}: ${cssValue(token.values[context])};`);
   const shadowLines = shadows.map(shadow => `  ${cssVar(shadow.path)}: ${shadowCss(shadow)};`);
+  const selector = (id: string) => `[data-theme='${id}']`;
+  // A scheme's block repeats the shadows, so their references resolve against its own colors.
+  const schemeBlock = (context: Context, head: string, before: string[] = []) => [
+    `${head} {`,
+    `  color-scheme: ${context.scheme};`,
+    '',
+    ...before,
+    ...declare(colorTokens, context.id),
+    '',
+    ...shadowLines,
+    '}',
+    '',
+  ];
+  const [light, dark] = contexts;
   const css = [
     '/* Generated by scripts/generate.ts from figma/raw.json. Do not edit. */',
     '',
-    ":root,\n[data-theme='light'] {",
-    '  color-scheme: light;',
-    '',
-    ...declare(
-      tokens.filter(token => token.group === 'palette'),
-      'light',
+    ...schemeBlock(light, `:root,\n${selector('light')}`, [
+      ...declare(baseTokens('palette'), 'light'),
+      '',
+      ...declare(
+        baseTokens('layout').filter(token => !isShadowLength(token) || themed.includes(token)),
+        'light',
+      ),
+      '',
+      ...declare(baseTokens('type'), 'light'),
+      '',
+    ]),
+    // Hive's own values for what the themes change, for a Hive scope inside a themed one.
+    ...schemeBlock(
+      dark,
+      `.dark,\n${selector('dark')}`,
+      themed.length ? [...declare(themed, 'dark'), ''] : [],
     ),
-    '',
-    ...declare(
-      tokens.filter(token => token.group === 'layout'),
-      'light',
-    ),
-    '',
-    ...declare(
-      tokens.filter(token => token.group === 'type'),
-      'light',
-    ),
-    '',
-    ...declare(colorTokens, 'light'),
-    '',
-    ...shadowLines,
-    '}',
-    '',
-    // Shadows are repeated so their color references resolve against the dark values.
-    ".dark,\n[data-theme='dark'] {",
-    '  color-scheme: dark;',
-    '',
-    ...declare(colorTokens, 'dark'),
-    '',
-    ...shadowLines,
-    '}',
-    '',
+    ...themes
+      .filter(theme => theme !== HIVE)
+      .flatMap(theme => {
+        const own = contexts.filter(context => context.theme === theme);
+        return [
+          `${own.map(context => selector(context.id)).join(',\n')} {`,
+          ...declare(themedIn(theme), own[0].id),
+          '}',
+          '',
+          ...own.flatMap(context => schemeBlock(context, selector(context.id))),
+        ];
+      }),
   ].join('\n');
 
   // TypeScript
@@ -558,8 +701,8 @@ function build(raw: Raw) {
     return `{\n${lines.join('\n')}\n${'  '.repeat(depth - 1)}}`;
   };
 
-  // The palette and the colors that make up a shadow are implementation detail: reachable in
-  // CSS, deliberately absent from the typed surface.
+  // The palette and the colors and lengths that make up a shadow are implementation detail:
+  // reachable in CSS, deliberately absent from the typed surface.
   const isPublic = (token: Token) => token.group !== 'palette' && token.path[0] !== 'shadow';
 
   const varsTree: Tree = {};
@@ -592,10 +735,10 @@ function build(raw: Raw) {
     `/** The text styles as style objects, ready to spread into a style. */\n` +
     `export const typography = ${print(typographyTree)} as const;\n`;
 
-  const colorTree = (theme: 'light' | 'dark') => {
+  const colorTree = (context: string) => {
     const tree: Tree = {};
     for (const token of colorTokens.filter(isPublic)) {
-      const resolved = resolve(token[theme], theme);
+      const resolved = resolve(token.values[context], context);
       const code =
         resolved.kind === 'color'
           ? srgbColor(toSrgb(resolved.rgba, resolved.space))
@@ -607,28 +750,30 @@ function build(raw: Raw) {
   const pxTree = (prefix: string) => {
     const tree: Tree = {};
     for (const token of tokens.filter(t => t.path[0] === prefix)) {
-      const value = token.light;
+      const value = token.values.light;
       if (value.kind === 'dimension') {
         put(tree, token.path.slice(1), { doc: '', code: String(value.px) });
       }
     }
     return tree;
   };
+  const colorTrees = contexts
+    .map(context => `  ${key(context.id)}: ${print(colorTree(context.id), 2)},`)
+    .join('\n');
   const valuesTs =
     header +
-    `/** Resolved colors per theme, for places that can't read CSS variables (canvas, email). */\n` +
-    `export const colors = {\n  light: ${print(colorTree('light'), 2)},\n  dark: ${print(colorTree('dark'), 2)},\n} as const;\n\n` +
-    `/** Spacing steps in px. */\nexport const space = ${print(pxTree('space'))} as const;\n\n` +
-    `/** Corner radii in px. */\nexport const radius = ${print(pxTree('radius'))} as const;\n`;
+    `/** The themes. Each is a \`data-theme\` of \`<theme>-light\` and \`<theme>-dark\`, except Hive's \`light\` and \`dark\`. */\n` +
+    `export const themes = ${JSON.stringify(themes).replaceAll('"', "'")} as const;\n\n` +
+    `/** The \`data-theme\` values: each theme in each color scheme. */\n` +
+    `export const themeContexts = ${JSON.stringify(contexts.map(context => context.id)).replaceAll('"', "'")} as const;\n\n` +
+    `/** Resolved colors per \`data-theme\`, for places that can't read CSS variables (canvas, email). */\n` +
+    `export const colors = {\n${colorTrees}\n} as const;\n\n` +
+    `/** Hive's spacing steps in px. */\nexport const space = ${print(pxTree('space'))} as const;\n\n` +
+    `/** Hive's corner radii in px. */\nexport const radius = ${print(pxTree('radius'))} as const;\n`;
 
   const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
   return new Map<string, string>([
-    ['tokens/palette.tokens.json', json(dtcg.palette)],
-    ['tokens/layout.tokens.json', json(dtcg.layout)],
-    ['tokens/type.tokens.json', json(dtcg.type)],
-    ['tokens/shadow.tokens.json', json(dtcg.shadow)],
-    ['tokens/color.light.tokens.json', json(dtcg.light)],
-    ['tokens/color.dark.tokens.json', json(dtcg.dark)],
+    ...[...dtcg].map(([file, content]) => [`tokens/${file}`, json(content)] as [string, string]),
     ['tokens/tokens.resolver.json', json(resolver)],
     ['src/tokens.css', css],
     ['src/vars.ts', varsTs],

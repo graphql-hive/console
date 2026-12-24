@@ -41,10 +41,7 @@ function HiddenItemsBlockItem({ title, description, action }: HiddenItem): React
   );
 }
 
-/**
- * Figma's Hidden items block, on Profile settings: the banners and Getting started rows a person
- * has closed, each with a way to bring it back.
- */
+/** The banners and Getting started rows a person has closed, each with a way back. */
 export function HiddenItemsBlock({
   state = 'list',
   items,
@@ -59,7 +56,7 @@ export function HiddenItemsBlock({
     );
   }
   return (
-    // Figma draws no loading state: the block's skeleton under the description is a stand-in.
+    // Stand-in loading state: a skeleton under the description.
     <SettingsBlock {...style} label={labels.title} description={labels.description}>
       {state === 'loading' ? (
         <BlockSkeleton kind="rows" />

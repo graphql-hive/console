@@ -90,7 +90,7 @@ export const resourcePickerColumnStyles = {
     layered({ ...typography.bodyDense, color: vars.text.secondary }),
   ]),
 
-  // Figma draws the field at rest only. What is typed is in the primary text color until it draws more.
+  // Stand-in: typed text in the primary text color.
   add: style([
     resetStyles.box,
     layered({

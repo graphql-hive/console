@@ -102,7 +102,7 @@ function columns(labels: ProposalsBlockLabels['columns']): TableColumn<ProposalR
   ];
 }
 
-/** Figma's Proposals block: the proposals on a target, each a link to its page. */
+/** The proposals on a target, each a link to its page. */
 export function ProposalsBlock({
   state = 'list',
   proposals,

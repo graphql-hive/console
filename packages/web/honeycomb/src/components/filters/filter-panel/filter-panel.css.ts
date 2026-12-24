@@ -4,7 +4,7 @@ import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css
 import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { style } from '@vanilla-extract/css';
 
-// Figma draws every kind 300px wide.
+// Every kind is 300px wide.
 const width = '18.75rem';
 
 export const filterPanelStyles = {

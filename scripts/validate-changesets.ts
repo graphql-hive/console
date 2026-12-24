@@ -111,8 +111,10 @@ export function validateChangeset(
 // changesets from publishing one, so losing it (for instance by copying a published sibling's
 // manifest) has to fail here, before a release can run.
 export const UNPUBLISHED_PACKAGES = [
+  '@graphql-hive/apiary',
   '@graphql-hive/design-tokens',
   '@graphql-hive/honeycomb',
+  '@graphql-hive/honeycomb-primitives',
   '@graphql-hive/nectar',
 ];
 

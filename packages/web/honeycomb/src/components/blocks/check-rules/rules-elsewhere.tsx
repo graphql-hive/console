@@ -48,8 +48,8 @@ function columns(labels: RulesElsewhereProps['labels']['columns']): TableColumn<
 }
 
 /**
- * Figma's Also part of a check block: the rules a check applies that are set on another page,
- * each with its current value and a link to that page.
+ * The rules a check applies that are set on another page, each with its current value and a link
+ * to that page.
  */
 export function RulesElsewhere({ rules, labels, ...block }: RulesElsewhereProps): ReactElement {
   return (

@@ -21,7 +21,7 @@ export type IdBlockProps = Pick<BlockProps, 'variant' | 'onVariantChange' | 'sty
   labels: IdBlockLabels;
 };
 
-/** Figma's Organization ID block: an ID to read and copy, never to change. */
+/** An ID to read and copy, never to change. */
 export function IdBlock({
   state = 'default',
   value,

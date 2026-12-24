@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { busySubmit, Form } from '../form/form';
+import { busySubmit, Form } from '@graphql-hive/honeycomb-primitives';
 import { SlugField } from '../slug-field/slug-field';
 
 export type CreateTargetFormProps = {
@@ -28,7 +28,7 @@ export type CreateTargetFormProps = {
   };
 };
 
-/** Figma's CreateTargetForm: a slug, which is all a target needs. It goes under New target. */
+/** A slug, which is all a target needs. It goes under New target. */
 export function CreateTargetForm({
   value,
   onValueChange,

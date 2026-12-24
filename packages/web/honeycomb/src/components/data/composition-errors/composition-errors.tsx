@@ -68,8 +68,8 @@ function CompositionErrorItem({
 }
 
 /**
- * Figma's CompositionErrorRow with its CompositionErrorDetail: why a supergraph doesn't compose,
- * one numbered error at a time, each with the places in the subgraphs it comes from and a fix.
+ * Why a supergraph doesn't compose, one numbered error at a time, each with the places in the
+ * subgraphs it comes from and a fix.
  */
 export function CompositionErrors({ label, errors }: CompositionErrorsProps): ReactElement {
   return (

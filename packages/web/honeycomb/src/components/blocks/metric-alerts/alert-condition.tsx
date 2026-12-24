@@ -45,7 +45,7 @@ export type AlertConditionProps = {
 };
 
 /**
- * Figma's AlertCondition: when an alert fires. Its `kind` is the unit in `labels.value` and the
+ * When an alert fires. Its `kind` is the unit in `labels.value` and the
  * window's help line, and its `state` is `valueError` and `windowError`.
  */
 export function AlertCondition({

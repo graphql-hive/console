@@ -28,11 +28,10 @@ function Held({ typed: startTyped, error }: { typed: boolean; error: boolean }):
   );
 }
 
-/** Figma's Delete organization dialog form. The button works once the slug is typed. */
+/** The button works once the slug is typed. */
 export const Playground = createPreview({
   controls: defineControls({
     typed: { type: 'boolean', default: false },
-    /** Not drawn in Figma. */
     error: { type: 'boolean', default: false },
   }),
   render: values => (

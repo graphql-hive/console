@@ -4,8 +4,8 @@ import type {
 } from '../components/blocks/editing/block-picker/block-picker';
 import type { DashboardSize } from '../components/blocks/editing/dashboard/dashboard';
 
-/** A block of the catalogue: its row in the picker, and what it needs before it is added. */
-export type CatalogueBlock = Pick<BlockPickerItem, 'id' | 'icon' | 'title'> & {
+/** A block of the catalog: its row in the picker, and what it needs before it is added. */
+export type CatalogBlock = Pick<BlockPickerItem, 'id' | 'icon' | 'title'> & {
   /** What it shows, before the sizes. */
   about: string;
   sizes: readonly DashboardSize[];
@@ -13,18 +13,18 @@ export type CatalogueBlock = Pick<BlockPickerItem, 'id' | 'icon' | 'title'> & {
   system?: boolean;
 };
 
-type CatalogueGroup = {
+type CatalogGroup = {
   id: string;
   label: string;
   /** Blocks of this scope read one target, over a range. */
   scoped: boolean;
-  blocks: CatalogueBlock[];
+  blocks: CatalogBlock[];
 };
 
 const all = ['s', 'm', 'l', 'full'] as const;
 
-/** Figma's Block catalogue: the 19 blocks that can be added, by scope. */
-export const blockCatalogue: CatalogueGroup[] = [
+/** The block catalog: the 19 blocks that can be added, by scope. */
+export const blockCatalog: CatalogGroup[] = [
   {
     id: 'any',
     label: 'Any scope',
@@ -183,8 +183,8 @@ export const blockCatalogue: CatalogueGroup[] = [
   },
 ];
 
-export const catalogueBlock = (id: string | undefined) => {
-  for (const group of blockCatalogue) {
+export const catalogBlock = (id: string | undefined) => {
+  for (const group of blockCatalog) {
     const block = group.blocks.find(candidate => candidate.id === id);
     if (block) {
       return { block, group };
@@ -203,11 +203,11 @@ type Narrowing = {
   swap?: { id: string; size: DashboardSize };
 };
 
-/** The catalogue as the picker's groups, narrowed by scope and search, with what can't be chosen turned off. */
+/** The catalog as the picker's groups, narrowed by scope and search, with what can't be chosen turned off. */
 export function pickerGroups({ scope, query, swap }: Narrowing): BlockPickerGroup[] {
   const text = query.trim().toLowerCase();
   return (
-    blockCatalogue
+    blockCatalog
       // Saved filters: the blocks that can follow one.
       .filter(group => scope === 'all' || group.id === (scope === 'saved' ? 'any' : scope))
       .map(group => ({

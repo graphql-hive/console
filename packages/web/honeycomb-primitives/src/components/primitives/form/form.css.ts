@@ -1,7 +1,7 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
-import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
-import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
+import { layered } from '../../../styles/layered';
+import { resetStyles } from '../../../styles/reset.css';
 
 const stack = layered({ display: 'flex', flexDirection: 'column', gap: vars.space[3] });
 
@@ -17,6 +17,11 @@ export const formStyles = {
   description: style([
     resetStyles.box,
     layered({ ...typography.voiceBody, color: vars.text.secondary }),
+  ]),
+
+  descriptionDense: style([
+    resetStyles.box,
+    layered({ ...typography.bodyDense, color: vars.text.secondary }),
   ]),
 
   fields: style([resetStyles.box, stack]),

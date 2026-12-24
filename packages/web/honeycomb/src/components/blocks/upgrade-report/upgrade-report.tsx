@@ -134,8 +134,8 @@ function grouped(sections: readonly UpgradeReportSection[]): UpgradeReportSectio
 }
 
 /**
- * Figma's UpgradeReportBody, without its side column: what composing a target on another version
- * found. What to fix, how the output changed, the supergraph diff and each contract.
+ * What composing a target on another version found: what to fix, how the output changed, the
+ * supergraph diff and each contract.
  */
 export function UpgradeReport({
   state = 'report',

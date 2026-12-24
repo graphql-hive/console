@@ -437,7 +437,7 @@ export const showMore = {
   more: (count: number) => `Show ${count} more`,
 };
 
-/** The wording of Figma's Not here, by kind. */
+/** Not here's wording, by kind. */
 export const notHereText = {
   page: {
     title: 'This page isn’t here.',
@@ -478,7 +478,7 @@ export const notHereErrorId = {
   copied: 'Copied',
 };
 
-/** The wording of Figma's Audit log export panel. */
+/** The Audit log export panel's wording. */
 export const auditExportLabels = {
   title: 'Export audit log',
   subtitle: (organization: string) => `A CSV of every recorded action in ${organization}.`,
@@ -619,7 +619,7 @@ export const dashboardSizeOptions = [
 
 const slugField = { field: 'Slug', save: 'Save' };
 
-/** Figma's three slug blocks: the same block with each scope's wording. */
+/** The three slug blocks: the same block with each scope's wording. */
 export const slugBlockLabels = {
   organization: {
     ...slugField,

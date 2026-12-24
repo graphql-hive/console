@@ -52,10 +52,7 @@ function PreferencesBlockItem({
   );
 }
 
-/**
- * Figma's Bell and Activity blocks, on Profile settings: a person's own switches, which follow
- * them across every organization.
- */
+/** A person's own switches, which follow them across every organization. */
 export function PreferencesBlock({
   state = 'default',
   preferences,
@@ -68,7 +65,7 @@ export function PreferencesBlock({
     <SettingsBlock {...style} label={labels.title} description={labels.description} busy={loading}>
       <div className={profileStyles.rows}>
         {preferences.map(preference => (
-          // Figma draws no loading state: switches that can't be changed are a stand-in.
+          // Stand-in loading state: switches that can't be changed.
           <PreferencesBlockItem
             key={preference.id}
             {...preference}

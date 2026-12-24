@@ -115,8 +115,8 @@ function columns(labels: ChannelsBlockLabels['columns']): TableColumn<ChannelRow
 }
 
 /**
- * Figma's Channels block: every notification channel the person may see, with its health and its
- * calls in the last 72 hours. A row goes to the channel.
+ * Every notification channel the person may see, with its health and its calls in the last 72
+ * hours. A row goes to the channel.
  */
 export function ChannelsBlock({
   state = 'list',

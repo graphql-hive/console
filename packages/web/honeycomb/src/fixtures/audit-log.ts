@@ -6,7 +6,6 @@ import { dataBlockLabels } from './labels';
 
 export const auditLogBlockLabels: AuditLogBlockLabels = {
   ...dataBlockLabels('Audit log'),
-  // Figma draws no couldn't-load state for the Audit log: a stand-in.
   error: 'Couldn’t load the audit log.',
   title: 'Audit log',
   columns: { when: 'When', event: 'Event', details: 'Details', who: 'Who', ip: 'IP address' },
@@ -14,14 +13,14 @@ export const auditLogBlockLabels: AuditLogBlockLabels = {
   loadMore: 'Load more',
 };
 
-/** The wording of Figma's Audit log page around the block. */
+/** The Audit log page's wording around the block. */
 export const auditLogPage = {
   overline: 'Activity',
   title: 'Audit log',
   lede: (organization: string) => `Every recorded change to ${organization}, kept for one year.`,
   export: 'Export',
   count: (shown: number) => `Showing the latest ${shown}`,
-  // Figma names the Event filter but draws no menu for it: a stand-in, as on the other filter rows.
+  // Stand-in: the Event filter's menu, as on the other filter rows.
   eventFilter: {
     name: 'Event',
     search: 'Filter events',
@@ -30,7 +29,7 @@ export const auditLogPage = {
   },
   retention: 'The audit log keeps the last year.',
   exported: 'Export started. We’ll email you the link.',
-  // Figma hides the page from people who can't export and draws no such state: a stand-in.
+  // Stand-in: the page for people who can't export.
   noAccess: {
     title: 'Audit log',
     message:

@@ -48,6 +48,32 @@ export const Page = () => (
 - **Some pieces need no provider:** `Editor`, `CodeView`, `SdlViewer`, `SdlDiff`, `SdlEditor` and
   `JsonEditor` take everything as props.
 
+## What Lab takes
+
+Each prop turns on a part, or narrows one to a subset. Left out, a list prop means all of it.
+
+| Prop                    | What it does                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| `mode`                  | Adds the Live and Mock switch                                                  |
+| `themes`                | Adds Theme and Appearance to Lab settings, and sets the page's `data-theme`    |
+| `view`                  | Locks the editor to `panel` or `inline`, and drops the view switch             |
+| `settings`              | The request settings offered: `credentials`, `timeout`, `get`, `subscriptions` |
+| `subscriptionProtocols` | The ways subscriptions can travel. With one, Lab settings offers no choice     |
+| `panelTabs`             | The side panel's tabs: `schema`, `builder`, `operations`                       |
+| `documentSections`      | The document's chips: `variables`, `headers`, `extensions`                     |
+| `responseTabs`          | The response's views: `json`, `table`, `events`, `headers`                     |
+| `noSchema`              | What the Schema tab, Builder tab and Inline fields say when there is no schema |
+| `editorActions`         | The editors' corner buttons: `prettify` (⇧⌘P) and `copy`. Pass `[]` for none   |
+| `end`                   | The host's own controls at the end of the bar                                  |
+
+```tsx
+<Lab themes view="panel" panelTabs={['schema', 'operations']} subscriptionProtocols={['ws']} />
+```
+
+With no settings and no `themes`, the gear goes. A saved subscription choice the list leaves out
+moves to its first protocol. A hidden chip's values are still sent. Query plan and Preflight are not
+in `responseTabs`: they follow the host's `data`.
+
 ## What the provider takes
 
 | Group        | What it is                                        | When it is read                      |
@@ -93,11 +119,28 @@ break the start.
 
 - **`connection.headers`** are the headers the host provides. A person can turn one off for a test
   and cannot edit or remove it.
-- **Custom headers** are the person's own, and are saved through `onChange.headers` together with
-  which provided ones are off.
+- **Headers for all documents** are the person's own, and are saved through `onChange.headers`
+  together with which provided ones are off.
+- **A document's own headers** are part of the document, and are saved with it.
 
-A header that is off is not sent. A custom header that is on replaces a provided one with the same
-name.
+A header that is off is not sent. A document's header replaces one for all documents with the same
+name, and either replaces a provided one.
+
+## Subscriptions
+
+A person picks how subscriptions travel in Lab settings; a host sets the starting choice with
+`defaults.settings.subscriptionProtocol`, and limits the choice to what its endpoint speaks with
+`<Lab subscriptionProtocols />`.
+
+| Protocol      | Where it goes                                                             |
+| ------------- | ------------------------------------------------------------------------- |
+| `sse`         | Server-sent events to the endpoint                                        |
+| `graphql-sse` | Server-sent events to `connection.subscriptionsEndpoint`, or the endpoint |
+| `ws`          | A WebSocket speaking graphql-ws. The default                              |
+| `legacy-ws`   | A WebSocket speaking subscriptions-transport-ws                           |
+
+GraphQL Yoga's graphql-sse plugin serves `/graphql/stream`; a host on it sets
+`subscriptionsEndpoint` to that address.
 
 ## Copy
 
@@ -113,6 +156,9 @@ Every Apiary color is one of the tokens' CSS variables (`--hc-*`).
 
 - **Dark and light:** set `data-theme="dark"` or `"light"` on `<html>`. On a wrapper it reaches the
   page's own pieces and not dropdowns or dialogs, which are drawn at the end of the page.
+- **Themes:** `<Lab themes />` adds Theme and Appearance to Lab settings and sets `data-theme` on
+  `<html>` from them, such as `synthwave-dark`. It is for a page that is all Lab, like the one a
+  gateway serves. The choice is saved with the other settings, through `onChange.settings`.
 - **Other colors:** set a variable on `[data-apiary]`, which every Apiary root carries, dropdowns
   and dialogs included.
 
@@ -135,7 +181,7 @@ What this page says is checked by these specs, so a change that breaks a host fa
 | `src/components/index.spec.ts`                                 | The names each entry point exports                                                                                                      |
 | `src/store/store/saved-state.spec.ts`                          | The `parseSaved*` functions keep good values and drop bad ones                                                                          |
 | `src/store/slices/schema/schema-slice.spec.ts`                 | Introspection goes through the host's transport, with env values filled in                                                              |
-| `src/store/execution/preflight.browser.spec.ts`                | In a real browser: a preflight script runs in a worker that cannot reach the page, and stops on cancel or after 30 seconds              |
+| `src/store/execution/preflight.browser.spec.ts`                | In a real browser: a preflight script runs in a worker with the page's globals hidden, and stops on cancel or after 30 seconds          |
 | `src/components/editor-names.spec.tsx`                         | Every editor has a name for assistive technology                                                                                        |
 | `src/components/bricks/sdl-viewer/sdl-viewer.browser.spec.tsx` | In a real browser: SdlViewer by keyboard, from moving a line to opening and closing its card                                            |
 | `src/testing/axe.browser.spec.tsx`                             | In a real browser: axe finds nothing wrong with Lab, Runner, SdlViewer and SdlDiff, in light and dark                                   |

@@ -1,5 +1,4 @@
-// Hive's organization permissions as a role form groups them: a part of the real list, with the
-// wording of Figma's Role creation flow where it draws a row.
+// Hive's organization permissions as a role form groups them: a part of the real list.
 
 import type { PermissionGroupEntry } from './permission-groups';
 

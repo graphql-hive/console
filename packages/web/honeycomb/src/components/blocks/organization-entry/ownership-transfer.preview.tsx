@@ -7,7 +7,6 @@ import { gettingInPreviewStyles } from '../../../screens/getting-in/getting-in.p
 
 export const nav: NavPath = 'Blocks/OwnershipTransfer';
 
-/** Figma's OwnershipTransfer. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: ownershipTransferStates, default: 'ask' },

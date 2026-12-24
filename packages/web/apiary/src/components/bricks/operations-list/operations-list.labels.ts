@@ -13,6 +13,17 @@ export type OperationsListLabels = {
   /** At the end of a collection's rule. */
   collectionKind: string;
   collectionEmpty: string;
+  /** Names the button at the end of a collection's heading that opens Rename and Delete. */
+  collectionActions: (collection: string) => string;
+  renameCollection: string;
+  /** Names the field a collection is renamed in. */
+  renameCollectionField: (collection: string) => string;
+  deleteCollection: string;
+  /** Given the collection and how many operations it holds, which go with it. */
+  deleteCollectionTitle: (collection: string, operations: number) => string;
+  deleteCollectionBody: string;
+  deleteCollectionCancel: string;
+  deleteCollectionConfirm: string;
   recentRuns: string;
   /** At the end of the recent runs' rule. */
   recentRunsKind: string;
@@ -39,6 +50,17 @@ export const defaultOperationsListLabels: OperationsListLabels = {
   collectionsEmpty: 'No collections yet. Save an operation to start one.',
   collectionKind: 'collection',
   collectionEmpty: 'Nothing saved here yet.',
+  collectionActions: collection => `${collection} actions`,
+  renameCollection: 'Rename',
+  renameCollectionField: collection => `Rename ${collection}`,
+  deleteCollection: 'Delete',
+  deleteCollectionTitle: (collection, operations) =>
+    operations === 0
+      ? `Delete ${collection}?`
+      : `Delete ${collection} and its ${operations} ${operations === 1 ? 'operation' : 'operations'}?`,
+  deleteCollectionBody: 'Everyone who opens this collection loses it.',
+  deleteCollectionCancel: 'Cancel',
+  deleteCollectionConfirm: 'Delete',
   recentRuns: 'Recent runs',
   recentRunsKind: 'history',
   recentRunsEmpty: 'Nothing has run here yet.',

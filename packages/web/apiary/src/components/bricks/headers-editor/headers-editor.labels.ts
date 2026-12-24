@@ -1,10 +1,12 @@
 export type HeadersEditorLabels = {
-  /** Over the person's own headers. */
-  title: string;
+  /** Over the headers of the document on screen. */
+  documentTitle: string;
+  /** Over the person's own headers that every document is sent with. */
+  everyDocumentTitle: string;
   /** Over the headers the host provides. */
   provided: string;
-  /** The switch between rows and JSON. */
-  editAs: string;
+  /** The switch between rows and JSON, for the group with this title. */
+  editAs: (group: string) => string;
   rows: string;
   json: string;
   nameLabel: string;
@@ -13,7 +15,7 @@ export type HeadersEditorLabels = {
   valuePlaceholder: string;
   /** Names the switch that turns a header on or off. */
   send: (name: string) => string;
-  /** Read after a provided header that one of the person's own takes the place of. */
+  /** Read after a header that one in a group above takes the place of. */
   replaced: string;
   remove: string;
   add: string;
@@ -23,14 +25,15 @@ export type HeadersEditorLabels = {
   notString: string;
   /** Under the JSON when it does not parse and the parser gives no words of its own. */
   invalid: string;
-  /** Names the JSON editor for assistive technology. */
-  jsonLabel: string;
+  /** Names the JSON editor of the group with this title, for assistive technology. */
+  jsonLabel: (group: string) => string;
 };
 
 export const defaultHeadersEditorLabels: HeadersEditorLabels = {
-  title: 'Custom headers',
+  documentTitle: 'This document',
+  everyDocumentTitle: 'All documents',
   provided: 'Headers provided for you',
-  editAs: 'Edit custom headers as',
+  editAs: group => `Edit the headers for ${group.toLowerCase()} as`,
   rows: 'Key and value rows',
   json: 'JSON',
   nameLabel: 'Header name',
@@ -38,11 +41,11 @@ export const defaultHeadersEditorLabels: HeadersEditorLabels = {
   valueLabel: 'Header value',
   valuePlaceholder: 'Value',
   send: name => (name ? `Send ${name}` : 'Send this header'),
-  replaced: 'Replaced by your header',
+  replaced: 'Replaced by a header above',
   remove: 'Remove header',
   add: 'Add header',
   notObject: 'Headers must be an object.',
   notString: 'Header values must be strings.',
   invalid: 'Invalid JSON5.',
-  jsonLabel: 'Custom headers as JSON',
+  jsonLabel: group => `Headers for ${group.toLowerCase()} as JSON`,
 };

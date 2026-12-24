@@ -28,10 +28,7 @@ export type FactsBlockProps = Pick<BlockProps, 'variant' | 'onVariantChange' | '
   };
 };
 
-/**
- * What one thing is, as a list of facts in a tray beside its page: Figma's About this ticket and
- * About this channel.
- */
+/** What one thing is, as a list of facts in a tray beside its page. */
 export function FactsBlock({
   state = 'default',
   facts,

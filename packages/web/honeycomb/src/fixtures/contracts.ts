@@ -63,7 +63,6 @@ export const contracts = {
       body: 'A contract publishes part of this graph as its own graph.',
       action: 'New contract',
     },
-    // Figma draws no loading list and no failed load.
     loading: 'Loading contracts…',
     error: 'The contracts couldn’t be loaded. Nothing was changed.',
     retry: 'Retry',
@@ -75,7 +74,6 @@ export const contracts = {
       description: 'Its first version is published with the next version of the schema.',
       submit: 'Create contract',
       nameHelp: 'Letters, numbers, - and _. Gateways fetch the contract by this name.',
-      // Figma draws no confirmation.
       done: (name: string) => `${name} created`,
     },
     edit: {
@@ -97,7 +95,6 @@ export const contracts = {
     remove: (tag: string) => `Remove ${tag}`,
     nameTaken: 'Must be unique across all target contracts.',
     noTags: 'Add at least one included or excluded tag.',
-    // Figma draws no empty name and no failed save.
     noName: 'Give the contract a name.',
     failed: 'The contract couldn’t be saved. Try again.',
   },

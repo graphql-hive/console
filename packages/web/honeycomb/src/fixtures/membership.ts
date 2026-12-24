@@ -323,7 +323,7 @@ export const groupsBlockLabels: GroupsBlockLabels = {
   addRole: 'Add a role',
   editRole: (role, group) => `Change ${role} on ${group}`,
   removeRole: (role, group) => `Remove ${role} from ${group}`,
-  // Figma draws no search without a match for groups: a stand-in on the members wording.
+  // Stand-in: groups reuse the members' no-match wording.
   noMatch: search => `No groups match “${search}”.`,
   empty: {
     title: 'No groups synced yet',
@@ -349,7 +349,7 @@ export const invitationsBlockLabels: InvitationsBlockLabels = {
   },
 };
 
-/** The wording of Figma's Membership pages and their dialogs. */
+/** The wording of the Membership pages and their dialogs. */
 export const membership = {
   organization,
   overline: 'Organization',
@@ -449,8 +449,7 @@ export const membership = {
       name: 'Name',
       namePlaceholder: 'Schema reviewer',
       nameHelp: 'Capitalized. Not Admin or Viewer.',
-      // Figma draws no errors, no dependent permission and no failed save for the role form:
-      // stand-ins.
+      // Stand-ins: errors, the dependent permission and a failed save for the role form.
       nameMissing: 'Give the role a name.',
       nameReserved: (name: string) => `${name} is a system role. Pick another name.`,
       needs: (permission: string) => `Needs ${permission}.`,

@@ -1,4 +1,5 @@
 import { useLabels } from '../../../labels/use-labels';
+import { formatGraphql } from '../editor/format';
 import { CodeEditor, type CodeEditorProps } from '../sdl-shared/code-editor';
 import type { SdlLabels } from '../sdl-shared/sdl.labels';
 import type { SdlEditorLabels } from './sdl-editor.labels';
@@ -42,5 +43,5 @@ export const SdlEditor = ({
     labels,
   });
 
-  return <CodeEditor {...editor} extensions={extensions} labels={own} />;
+  return <CodeEditor {...editor} format={formatGraphql} extensions={extensions} labels={own} />;
 };

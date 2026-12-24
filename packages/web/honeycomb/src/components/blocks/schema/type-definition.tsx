@@ -12,7 +12,7 @@ export type TypeDefinitionProps = {
   link?: LinkProps;
 };
 
-/** Figma's TypeDefinition: the type's SDL on its page. */
+/** The type's SDL on its page. */
 export function TypeDefinition({ label, code, link }: TypeDefinitionProps): ReactElement {
   return (
     <Block label={label} link={link}>

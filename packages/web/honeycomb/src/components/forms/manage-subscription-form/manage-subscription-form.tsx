@@ -2,6 +2,7 @@ import { useId, type ReactElement, type ReactNode } from 'react';
 import {
   Banner,
   Field,
+  Form,
   Input,
   RadioGroup,
   Row,
@@ -12,7 +13,6 @@ import {
 import { fieldStyles } from '@graphql-hive/honeycomb-primitives/components/primitives/field/field.css';
 import { BlockSkeleton } from '../../blocks/block/block-skeleton';
 import { PriceTable, type PriceTableProps } from '../../blocks/subscription/price-table';
-import { Form } from '../form/form';
 import { CardField, type CardFieldProps } from './card-field';
 import { VolumeSlider, type VolumeSliderProps } from './volume-slider';
 import { manageSubscriptionStyles as styles } from './manage-subscription-form.css';
@@ -108,8 +108,8 @@ function PlanDetails({ price, notes, features }: PlanOption): ReactElement {
 }
 
 /**
- * Figma's ManageSubscriptionForm: a plan, the volume it reserves, what that costs and, for a first
- * paid plan, a card. The app decides which parts a choice needs and passes only those.
+ * A plan, the volume it reserves, what that costs and, for a first paid plan, a card. The app
+ * decides which parts a choice needs and passes only those.
  */
 export function ManageSubscriptionForm({
   state = 'ready',

@@ -60,7 +60,7 @@ function DeleteFields({
         onValueChange: setTyped,
         expected: text.project,
       }}
-      // Figma draws no deleting state: the button off while it goes is a stand-in.
+      // Stand-in: the button is off while it deletes.
       busy={busy}
       labels={{ cancel: text.cancel, submit: text.delete.submit }}
       onCancel={onClose}
@@ -97,7 +97,7 @@ function Settings({ state, dialog: startDialog }: Values): ReactElement {
   const close = () => setDialog('none');
   const reference = { bySelector: { organizationSlug: organization, projectSlug: project } };
 
-  // Figma draws no rejected slug or saved feedback: stand-ins, as on organization Settings.
+  // Stand-ins: a rejected slug and the saved feedback.
   const save = () => {
     const refused = send(UpdateProjectSlugDocument, { input: { project: reference, slug } });
     setSlugError(refused);
@@ -257,7 +257,7 @@ function ProjectSettings(props: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Project settings, on Page / Article, with the project from nectar: the slug,
+ * Project settings, with the project from nectar: the slug,
  * how the project's checks are named on GitHub, and Delete project. All three are sent to nectar
  * and stay until `reset`. `view only` has neither permission; `can’t delete` can change the
  * settings but not delete. Use the project name asks first and can't be undone. Saving another

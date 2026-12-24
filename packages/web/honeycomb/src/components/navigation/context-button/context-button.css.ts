@@ -2,6 +2,7 @@ import { typography, vars } from '@graphql-hive/design-tokens';
 import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { popupOpen } from '@graphql-hive/honeycomb-primitives/styles/popup-open';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { style } from '@vanilla-extract/css';
@@ -27,7 +28,7 @@ export const contextButtonStyles = {
         ...focusRing.selectors,
         '&:hover': { background: vars.bg.hover },
         // The button stays filled while the panel it opened is showing.
-        '&:is([aria-expanded="true"], [data-popup-open])': { background: vars.fill.neutral },
+        [`&${popupOpen}`]: { background: vars.fill.neutral },
       },
     }),
   ]),

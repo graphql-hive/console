@@ -8,6 +8,11 @@ describe('parseVariables', () => {
     expect(parseVariables('   \n ')).toEqual({ ok: true });
   });
 
+  it('turns away JSON5 that is not an object', () => {
+    expect(parseVariables('[1, 2]')).toEqual({ ok: false, message: 'Variables must be an object' });
+    expect(parseVariables('42')).toEqual({ ok: false, message: 'Variables must be an object' });
+  });
+
   it('parses plain JSON', () => {
     expect(parseVariables('{"id":"42","n":1}')).toEqual({
       ok: true,

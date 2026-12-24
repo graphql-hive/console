@@ -7,7 +7,7 @@ import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { style } from '@vanilla-extract/css';
 
 export const accessFinderStyles = {
-  // 340 wide in Figma, less the popover's 8px of padding on each side.
+  // 340 wide, less the popover's 8px of padding on each side.
   finder: style([
     resetStyles.box,
     layered({
@@ -19,7 +19,7 @@ export const accessFinderStyles = {
     }),
   ]),
 
-  // Figma draws the crumb at rest only. The hover color and the focus ring stand in until it draws them.
+  // Stand-in: the hover color and the focus ring.
   crumb: style([
     resetStyles.box,
     layered({

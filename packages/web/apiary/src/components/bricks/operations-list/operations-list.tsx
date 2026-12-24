@@ -1,9 +1,21 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ActionLink, MenuSectionHead, SearchField } from '@graphql-hive/honeycomb-primitives';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  ActionLink,
+  Button,
+  Input,
+  Menu,
+  MenuSectionHead,
+  Popover,
+  SearchField,
+  useInlineRename,
+} from '@graphql-hive/honeycomb-primitives';
+import { useShortcutKeys } from '../../../keyboard/shortcut-keys';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppPick, useAppValue } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
-import type { RecentRun } from '../../../store';
+import { useCollections } from '../../../state/use-collections';
+import type { HeaderPair, RecentRun } from '../../../store';
+import { DeleteConfirm } from '../delete-confirm/delete-confirm';
 import { PickerRow } from '../picker-row/picker-row';
 import { documentOperations, firstOperationName } from './document-operations';
 import type { OperationsListLabels } from './operations-list.labels';
@@ -15,6 +27,10 @@ export type SavedOperation = {
   name: string;
   query: string;
   variables?: string;
+  /** Headers saved with the operation, sent over the ones for every document. */
+  headers?: HeaderPair[];
+  /** JSON5, sent as the request's `extensions`. */
+  extensions?: string;
 };
 
 export type OperationCollection = {
@@ -44,33 +60,164 @@ const outcome = (run: RecentRun, labels: OperationsListLabels) => {
 const OperationsListSection = ({
   title,
   kind,
+  head,
   children,
 }: {
   title: string;
   /** What the section is, said at the end of its rule: "collection" or "history". */
   kind?: string;
+  /** Draws the heading in place of the plain one. */
+  head?: ReactNode;
   children: ReactNode;
 }) => (
   <>
-    <div className={styles.section}>
-      <MenuSectionHead rule meta={kind}>
-        {title}
-      </MenuSectionHead>
-    </div>
+    {head ?? (
+      <div className={styles.section}>
+        <MenuSectionHead rule meta={kind}>
+          {title}
+        </MenuSectionHead>
+      </div>
+    )}
     {children}
   </>
 );
+
+const RenameField = ({
+  label,
+  value,
+  onDone,
+}: {
+  label: string;
+  value: string;
+  onDone: (name: string | undefined) => void;
+}) => {
+  const [text, setText] = useState(value);
+  const keys = useInlineRename(onDone);
+  return (
+    <span className={styles.renameField}>
+      <Input
+        size="sm"
+        aria-label={label}
+        autoComplete="off"
+        spellCheck={false}
+        // eslint-disable-next-line jsx-a11y/no-autofocus
+        autoFocus
+        value={text}
+        onChange={event => setText(event.target.value)}
+        onFocus={event => event.target.select()}
+        {...keys}
+      />
+    </span>
+  );
+};
+
+/**
+ * A collection's heading. When the host offers renaming or deleting it, a button at the end of the
+ * heading opens them; it stands in for the word "collection" while the heading is hovered or
+ * focused. Rename turns the heading into a field, and Delete asks first, since the collection's
+ * operations go with it.
+ */
+const CollectionHead = ({
+  collection,
+  labels,
+}: {
+  collection: OperationCollection;
+  labels: OperationsListLabels;
+}) => {
+  const { rename, remove } = useCollections();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const anchor = useRef<HTMLSpanElement>(null);
+
+  const field = (
+    <RenameField
+      label={labels.renameCollectionField(collection.name)}
+      value={collection.name}
+      onDone={name => {
+        setRenaming(false);
+        if (name && name !== collection.name) void rename?.(collection.id, name);
+      }}
+    />
+  );
+
+  return (
+    <div className={styles.section}>
+      <div className={menuOpen || confirming ? styles.collectionHeadActive : styles.collectionHead}>
+        <MenuSectionHead rule meta={labels.collectionKind}>
+          {renaming ? field : collection.name}
+        </MenuSectionHead>
+        {renaming ? null : (
+          <span ref={anchor} className={styles.collectionMore}>
+            <Menu
+              align="end"
+              open={menuOpen}
+              onOpenChange={setMenuOpen}
+              trigger={
+                <Button
+                  iconOnly
+                  variant="ghost"
+                  size="sm"
+                  icon="dots-three"
+                  label={labels.collectionActions(collection.name)}
+                />
+              }
+              items={[
+                rename && {
+                  label: labels.renameCollection,
+                  onSelect: () => setRenaming(true),
+                },
+                remove && {
+                  label: labels.deleteCollection,
+                  onSelect: () => {
+                    setMenuOpen(false);
+                    setConfirming(true);
+                  },
+                },
+              ]}
+            />
+          </span>
+        )}
+        {remove ? (
+          <Popover
+            label={labels.deleteCollection}
+            anchor={anchor}
+            align="end"
+            open={confirming}
+            onOpenChange={setConfirming}
+          >
+            <DeleteConfirm
+              title={labels.deleteCollectionTitle(collection.name, collection.operations.length)}
+              description={labels.deleteCollectionBody}
+              labels={{
+                cancel: labels.deleteCollectionCancel,
+                confirm: labels.deleteCollectionConfirm,
+              }}
+              onCancel={() => setConfirming(false)}
+              onConfirm={() => {
+                setConfirming(false);
+                void remove(collection.id);
+              }}
+            />
+          </Popover>
+        ) : null}
+      </div>
+    </div>
+  );
+};
 
 /**
  * The operations to hand, under a search that filters every group: the ones written in the open
  * document, then the host's collections, then the last runs. One in the document gets the caret,
  * which makes it the one Run runs; any other opens in a tab of its own. The collections are the
- * host's `data.collections`.
+ * host's `data.collections.list`.
  */
 export const OperationsList = ({ onPick, floating = false, labels: own }: OperationsListProps) => {
   const labels = useLabels('operationsList', own);
-  const { collections, permissions } = useAppValue('data');
+  const { collections: kept, permissions } = useAppValue('data');
+  const collections = kept?.list;
   const collectionsReadOnly = permissions?.collectionsReadOnly === true;
+  const editable = !collectionsReadOnly && (kept?.onRename ?? kept?.onDelete) !== undefined;
   const { query, revealAt, openDocument, openOperation, recentRuns } = useAppPick(
     'query',
     'revealAt',
@@ -89,6 +236,7 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
   const inDocument = operations.filter(operation => matches(operation.name ?? labels.untitled));
   const groups = (collections ?? [])
     .map(collection => ({
+      collection,
       ...collection,
       operations: collection.operations.filter(operation => matches(operation.name)),
     }))
@@ -110,6 +258,7 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
     onPick?.();
   };
 
+  const openKeys = useShortcutKeys('lab.open-operation');
   const search = (variant: 'bar' | 'plain') => (
     <SearchField
       variant={variant}
@@ -118,6 +267,8 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
       placeholder={labels.search}
       value={term}
       onValueChange={setTerm}
+      // In the picker the list is already open, so the keys that open it say nothing.
+      shortcut={floating ? undefined : openKeys}
     />
   );
 
@@ -155,6 +306,11 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
             key={collection.id}
             title={collection.name}
             kind={labels.collectionKind}
+            head={
+              editable ? (
+                <CollectionHead collection={collection.collection} labels={labels} />
+              ) : undefined
+            }
           >
             {collection.operations.length === 0 ? (
               <div className={styles.message}>{labels.collectionEmpty}</div>
@@ -168,6 +324,8 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
                     open({
                       query: operation.query,
                       variables: operation.variables,
+                      headers: operation.headers,
+                      extensions: operation.extensions,
                       title: operation.name,
                       saved: { collectionId: collection.id, operationId: operation.id },
                     })

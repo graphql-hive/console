@@ -19,7 +19,7 @@ export const dialogStyles = {
     }),
   ]),
 
-  // Figma's dialog widths: 420 for a confirmation, 560 for a form, 640 for a form with a list.
+  // Dialog widths: 420 for a confirmation, 560 for a form, 640 for a form with a list.
   size: styleVariants({ sm: '26.25rem', md: '35rem', lg: '40rem' }, width => [
     layered({ width: `min(${width}, calc(100vw - 2 * ${vars.space[4]}))` }),
   ]),

@@ -70,7 +70,7 @@ function Targets({
 }
 
 /**
- * Figma's Targets list. The host searches, sorts and pages, so here the search field and Sort only
+ * The host searches, sorts and pages, so here the search field and Sort only
  * hold their value; the Overview screen wires them up.
  */
 export const Playground = createPreview({

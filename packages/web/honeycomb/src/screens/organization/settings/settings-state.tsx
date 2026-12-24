@@ -22,7 +22,7 @@ export function SettingsHead({
   );
 }
 
-/** Figma's Couldn't load on all three pages: one banner in place of the blocks. */
+/** Couldn't load, on all three pages: one banner in place of the blocks. */
 export function SettingsFailed({ onRetry }: { onRetry: () => void }): ReactElement {
   return (
     <Banner tone="danger" action={{ label: text.retry, onClick: onRetry }}>

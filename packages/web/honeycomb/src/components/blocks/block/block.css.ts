@@ -17,7 +17,6 @@ export const blockStyles = {
 
   subLine: style([resetStyles.box, layered({ ...typography.bodyDense, ...quiet })]),
 
-  // Figma holds a block's description to 760px.
   description: style([
     resetStyles.box,
     layered({ ...typography.voiceBodyDense, ...quiet, maxWidth: '47.5rem' }),

@@ -119,7 +119,6 @@ export const cdnArtifacts: Record<SchemaProject, readonly CdnArtifactData[]> = {
   stitching: [
     apiSchema,
     {
-      // Figma's caption names this row and doesn't draw it.
       id: 'services',
       name: 'Services',
       description: 'Every service’s name, URL and schema, as JSON.',
@@ -178,7 +177,6 @@ export const cdn = {
     text: 'The same files on another network, for when the CDN is down.',
     url: base.replace('cdn.', 'cdn-mirror.'),
   },
-  // Figma draws no confirmation for the copy buttons and no failed load.
   urlCopied: 'URL copied',
   failed: 'The CDN details couldn’t be loaded. Nothing was changed.',
   retry: 'Retry',

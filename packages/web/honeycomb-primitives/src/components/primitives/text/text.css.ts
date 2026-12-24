@@ -1,10 +1,10 @@
 import { typography, vars } from '@graphql-hive/design-tokens';
 import { styleVariants } from '@vanilla-extract/css';
-import { layersStyles } from '../../../styles/layers.css';
+import { layers } from '../../../styles/layers';
 
 export const textStyles = {
   variant: styleVariants(typography, textStyle => ({
-    '@layer': { [layersStyles.components]: textStyle },
+    '@layer': { [layers().components]: textStyle },
   })),
 
   tone: styleVariants(
@@ -14,6 +14,6 @@ export const textStyles = {
       tertiary: vars.text.tertiary,
       disabled: vars.text.disabled,
     },
-    color => ({ '@layer': { [layersStyles.components]: { color } } }),
+    color => ({ '@layer': { [layers().components]: { color } } }),
   ),
 };

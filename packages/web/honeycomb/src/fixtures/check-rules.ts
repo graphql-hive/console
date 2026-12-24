@@ -21,7 +21,7 @@ export const checkRulesDeployments = ['web@4.12.0', 'web@4.11.2', 'ios@2.8.1', '
   option,
 );
 
-/** The kinds of dangerous change, as Figma lists them. */
+/** The kinds of dangerous change. */
 export const dangerousChangeTypes = [
   'DIRECTIVE_ARGUMENT_DEFAULT_VALUE_CHANGED',
   'DIRECTIVE_REPEATABLE_REMOVED',
@@ -42,7 +42,7 @@ export const dangerousChangeSelected = [
   'UNION_MEMBER_ADDED',
 ];
 
-/** The wording of Figma's Check rules page. */
+/** The Check rules page's wording. */
 export const checkRulesPage = {
   overline: 'Checks',
   title: 'Rules',
@@ -116,7 +116,6 @@ export const checkRulesPage = {
   status: {
     saved: 'All changes saved',
     unsaved: 'Unsaved changes',
-    // Figma draws no save under way and no field errors.
     saving: 'Saving…',
     invalid: 'Fix the fields above to save',
   },
@@ -147,7 +146,6 @@ export const checkRulesPage = {
     },
   ] as { title: string; body: string; link?: { children: string; href: string } }[],
   pinnedNote: { title: 'Pinned', body: 'production stays on Composition 1 until 14 Feb 2027.' },
-  // Figma draws no failed load and no missing permission.
   failed: 'The rules couldn’t be loaded. Nothing was changed.',
   retry: 'Retry',
   noAccess: {

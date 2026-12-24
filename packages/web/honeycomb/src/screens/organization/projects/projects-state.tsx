@@ -16,7 +16,7 @@ import {
   projectTypes,
 } from '../../../fixtures/organization-projects';
 
-// Figma's states on fixture data, for the previews and the screen. Not components to ship.
+// States on fixture data, for the previews and the screen. Not components to ship.
 
 export const projectsStates = [
   'default',

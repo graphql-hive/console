@@ -18,7 +18,7 @@ export const blockPreviewStyles = {
   stack: style({ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2rem' }),
   wrap: style({ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '2rem' }),
 
-  // The widths Figma draws a block's content at, with the panel's padding around it.
+  // A block's content widths, with the panel's padding around them.
   width: styleVariants({
     s: { width: '19.6875rem' },
     m: { width: '40.375rem' },

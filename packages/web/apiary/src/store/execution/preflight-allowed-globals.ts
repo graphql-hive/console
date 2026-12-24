@@ -1,4 +1,4 @@
-// Everything else on the worker scope reads as undefined. The first block is Postman's uniscope
+// Every other worker global is hidden by name, which is no sandbox. The first block is Postman's uniscope
 // list: https://github.com/postmanlabs/uniscope/blob/develop/lib/allowed-globals.js
 export const PREFLIGHT_ALLOWED_GLOBALS: ReadonlySet<string> = new Set([
   'Array',

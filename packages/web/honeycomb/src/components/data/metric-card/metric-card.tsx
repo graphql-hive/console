@@ -35,7 +35,7 @@ export type MetricCardProps = {
     }
 );
 
-// Figma's trend chart is 64px tall: the line runs between 9px and 52px and the area fades out
+// The trend chart is 64px tall: the line runs between 9px and 52px and the area fades out
 // toward the bottom.
 const height = 64;
 const top = 9;

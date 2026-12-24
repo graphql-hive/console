@@ -81,7 +81,7 @@ function Groups({ state, dialog }: Values): ReactElement {
   const everywhere = { mode: 'ALL' as const };
   const typed = search.trim().toLowerCase();
   const matches = groups.filter(group => group.name.toLowerCase().includes(typed));
-  // An organization without SCIM has no groups, which is the state Figma draws as none synced.
+  // An organization without SCIM has no groups: none synced.
   const none = state === 'none synced' || groups.length === 0;
 
   return (
@@ -106,7 +106,7 @@ function Groups({ state, dialog }: Values): ReactElement {
             <MembershipNoAccess page={text.title} />
           ) : (
             <GroupsBlock
-              // Figma draws neither loading nor couldn't load for Groups: stand-ins.
+              // Stand-ins: loading and couldn't load.
               state={
                 none
                   ? 'empty'
@@ -198,7 +198,7 @@ function Groups({ state, dialog }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Org groups, on Page / Wide, with nectar's groups. A row opens the group's
+ * Org groups, with nectar's groups. A row opens the group's
  * roles, where each can be changed or removed and another added, all sent to nectar. Only
  * northwind syncs groups: view as Ines, its owner, to see them. acme has none.
  */

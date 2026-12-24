@@ -9,14 +9,14 @@ import { blockPreviewStyles } from '../components/blocks/block/block.preview.css
 type Size = keyof typeof blockPreviewStyles.width;
 
 export type BlockStageProps = Pick<BlockProps, 'label' | 'count' | 'footer' | 'variant'> & {
-  /** The width Figma draws the block at: `s` a quarter of the page, `m` half, `l` three quarters, `full` all of it. */
+  /** The block's width: `s` a quarter of the page, `m` half, `l` three quarters, `full` all of it. */
   size?: Size;
   children?: ReactNode;
   loading?: boolean;
   skeleton?: BlockProps['skeleton'];
 };
 
-/** One block in a preview, at the width Figma draws it. */
+/** One block in a preview, at its width. */
 export function BlockStage({ size = 's', variant = 'panel', ...block }: BlockStageProps) {
   return (
     <div className={blockPreviewStyles.width[size]}>

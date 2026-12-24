@@ -116,7 +116,6 @@ function BaseSchema({ state }: Props): ReactElement {
                 lede={text.lede}
               />
               {failed ? (
-                // Figma draws no failed load.
                 <Banner
                   tone="danger"
                   action={{ label: text.retry, onClick: () => setRetried(true) }}
@@ -184,7 +183,7 @@ function TargetBaseSchema(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Base schema, on Page / Article: the SDL a Monolith or Stitching target merges
+ * Base schema: the SDL a Monolith or Stitching target merges
  * into what is published, in Apiary's editor. The problems under the lines are the editor's own,
  * and Save follows them: off for an error, on for a warning. The saved text is the target's in
  * nectar, and Save sends it there. The states that open on unsaved or broken text draw their own.

@@ -35,7 +35,6 @@ function Held({ block, state }: HeldProps): ReactElement {
 export const Playground = createPreview({
   controls: defineControls({
     block: { type: 'radio', options: ['bell', 'activity'], default: 'activity' },
-    /** `loading` is not drawn in Figma. */
     state: { type: 'radio', options: ['default', 'loading'], default: 'default' },
   }),
   render: values => (

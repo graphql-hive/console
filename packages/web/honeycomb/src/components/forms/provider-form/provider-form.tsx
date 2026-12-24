@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Field, Input, Stack } from '@graphql-hive/honeycomb-primitives';
+import { Field, Form, Input, Stack } from '@graphql-hive/honeycomb-primitives';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
-import { Form } from '../form/form';
 
 export type ProviderFormField = {
   label: string;
@@ -47,8 +46,8 @@ function ProviderFormItem({ field, type = 'url' }: ItemProps): ReactElement {
 }
 
 /**
- * Figma's Connect a provider form, and Edit provider with the values filled in: the details of
- * an OpenID Connect application. It fills the sheet it sits in.
+ * Connect a provider, and Edit provider with the values filled in: the details of an OpenID
+ * Connect application. It fills the sheet it sits in.
  */
 export function ProviderForm({
   metadata,

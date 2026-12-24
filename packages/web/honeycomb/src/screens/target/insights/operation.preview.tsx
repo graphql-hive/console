@@ -403,7 +403,7 @@ function TargetInsightsOperation(values: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Insights / Operation, on Page / Wide, from nectar: one operation's text, and
+ * Insights operation, from nectar: one operation's text, and
  * its numbers, charts and clients for the bar's range and filters. Run opens the run sheet, and nothing is sent. A subscription has its text and a note,
  * and nothing else yet. Opened from a client's page, the client stays as a filter and the numbers
  * are that client's.

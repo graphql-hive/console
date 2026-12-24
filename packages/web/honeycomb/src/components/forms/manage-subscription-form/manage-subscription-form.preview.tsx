@@ -37,8 +37,8 @@ function Held({ preset }: { preset: ManageSubscriptionPreset }): ReactElement {
 }
 
 /**
- * Figma's ManageSubscriptionForm in each of its states. Pick a plan, drag the slider or type a
- * volume: the summary and the buttons follow. The card field is a stand-in for Stripe's.
+ * Each of its states. Pick a plan, drag the slider or type a volume: the summary and the buttons
+ * follow. The card field is a stand-in for Stripe's.
  */
 export const Playground = createPreview({
   controls: defineControls({
@@ -69,8 +69,8 @@ function HeldSlider({ start, readOnly }: { start: number; readOnly: boolean }): 
 }
 
 /**
- * Figma's VolumeSlider at the width the form gives it. The scale is logarithmic and the thumb
- * rests on round values; an arrow key moves one of them.
+ * At the width the form gives it. The scale is logarithmic and the thumb rests on round values;
+ * an arrow key moves one of them.
  */
 export const Slider = createPreview({
   controls: defineControls({
@@ -100,7 +100,7 @@ function HeldCard({ state }: { state: (typeof cardStates)[number] }): ReactEleme
   return <CardField {...card} />;
 }
 
-/** Figma's Card field: the frame around the payment provider's element, here around a stand-in. */
+/** The frame around the payment provider's element, here around a stand-in. */
 export const Card = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: cardStates, default: 'empty' },
@@ -134,7 +134,7 @@ function HeldPayment({ state }: { state: (typeof paymentStates)[number] }): Reac
   );
 }
 
-/** Figma's Change payment method form, at the width its dialog gives it. */
+/** Change payment method, at the width its dialog gives it. */
 export const PaymentMethod = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: paymentStates, default: 'default' },

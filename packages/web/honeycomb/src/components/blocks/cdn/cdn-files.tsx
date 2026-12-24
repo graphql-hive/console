@@ -81,8 +81,8 @@ function columns(labels: CdnFilesProps['labels']['columns']): TableColumn<CdnArt
 }
 
 /**
- * Figma's Fetch a file block: one command as an example, then every file a graph has on the CDN
- * with its path and a button that copies its URL.
+ * One command as an example, then every file a graph has on the CDN with its path and a button
+ * that copies its URL.
  */
 export function CdnFiles({
   example,

@@ -1,6 +1,6 @@
 import type { PermissionGroupEntry } from './permission-groups';
 
-// Hive's access token permissions, as the API groups them. Figma's wording where it draws a row.
+// Hive's access token permissions, as the API groups them.
 export const tokenPermissionGroups: PermissionGroupEntry[] = [
   {
     id: 'organization',

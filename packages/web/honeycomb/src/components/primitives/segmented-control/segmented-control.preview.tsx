@@ -49,8 +49,20 @@ export const IconsAndDisabled = createPreview(() => (
           aria-label="Layout"
           start="list"
           options={[
-            { value: 'list', label: 'List', icon: 'list', iconOnly: true },
-            { value: 'grid', label: 'Grid', icon: 'squares-four', iconOnly: true },
+            {
+              value: 'list',
+              label: 'List',
+              description: 'One row per item, with every column.',
+              icon: 'list',
+              iconOnly: true,
+            },
+            {
+              value: 'grid',
+              label: 'Grid',
+              description: 'Cards, with the main figures only.',
+              icon: 'squares-four',
+              iconOnly: true,
+            },
           ]}
         />
       </div>

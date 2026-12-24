@@ -53,13 +53,12 @@ function Held({ filled, error }: { filled: boolean; error: boolean }): ReactElem
 }
 
 /**
- * Figma's Connect a provider form at the size of the sheet. `filled` is Edit provider: the same
- * form with the values in use, and the secret left empty.
+ * At the size of the sheet. `filled` is Edit provider: the same form with the values in use, and
+ * the secret left empty.
  */
 export const Playground = createPreview({
   controls: defineControls({
     filled: { type: 'boolean', default: false },
-    /** Not drawn in Figma. */
     error: { type: 'boolean', default: false },
   }),
   render: values => (

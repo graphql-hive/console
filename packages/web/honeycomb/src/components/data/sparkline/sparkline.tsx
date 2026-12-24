@@ -17,7 +17,7 @@ export type SparklineProps = {
   label?: string;
 };
 
-// Figma's Sparkline is 28px tall: the line runs between 3px and 21px, the area down to the bottom,
+// 28px tall: the line runs between 3px and 21px, the area down to the bottom,
 // and the flat line sits at 24px.
 const height = 28;
 const top = 3;

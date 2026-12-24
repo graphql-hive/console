@@ -6,7 +6,7 @@ export const nav: NavPath = 'Data/CompositionErrors';
 
 const errors = compositionTargets['many targets'][0]!.errors ?? [];
 
-/** Figma's CompositionErrorRow, ErrorLocationRow and CompositionErrorDetail as one list. */
+/** Errors, their locations and their details in one list. */
 export const Playground = createPreview({
   controls: defineControls({
     errors: { type: 'radio', options: ['one', 'two'], default: 'one' },

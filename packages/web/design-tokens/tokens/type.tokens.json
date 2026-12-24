@@ -1,5 +1,22 @@
 {
   "font": {
+    "display": {
+      "$type": "fontFamily",
+      "$value": [
+        "Instrument Sans Variable",
+        "Instrument Sans",
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif"
+      ],
+      "$description": "Family for the display, display-hero, title, heading and metric text styles. Instrument Sans in Hive; each theme sets its own.",
+      "$extensions": {
+        "com.figma": {
+          "id": "VariableID:2572:2322",
+          "family": "Instrument Sans"
+        }
+      }
+    },
     "mono": {
       "$type": "fontFamily",
       "$value": [
@@ -1592,7 +1609,7 @@
     "display": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "{font.sans}",
+        "fontFamily": "{font.display}",
         "fontSize": "{type.display.size}",
         "fontWeight": "{type.display.weight}",
         "lineHeight": 1.2,
@@ -1611,7 +1628,7 @@
     "display-hero": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "{font.sans}",
+        "fontFamily": "{font.display}",
         "fontSize": "{type.display-hero.size}",
         "fontWeight": "{type.display-hero.weight}",
         "lineHeight": 1.1667,
@@ -1630,7 +1647,7 @@
     "heading": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "{font.sans}",
+        "fontFamily": "{font.display}",
         "fontSize": "{type.heading.size}",
         "fontWeight": "{type.heading.weight}",
         "lineHeight": 1.4667,
@@ -1744,7 +1761,7 @@
     "metric": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "{font.sans}",
+        "fontFamily": "{font.display}",
         "fontSize": "{type.metric.size}",
         "fontWeight": "{type.metric.weight}",
         "lineHeight": 1.2308,
@@ -1802,7 +1819,7 @@
     "title": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "{font.sans}",
+        "fontFamily": "{font.display}",
         "fontSize": "{type.title.size}",
         "fontWeight": "{type.title.weight}",
         "lineHeight": 1.4,

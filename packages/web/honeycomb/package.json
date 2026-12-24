@@ -14,6 +14,8 @@
   },
   "scripts": {
     "foundry": "foundry dev",
+    "foundry:build": "foundry build",
+    "foundry:preview": "foundry preview",
     "test:browser": "vitest run --config vitest.browser.config.ts",
     "typecheck": "tsc --noEmit"
   },

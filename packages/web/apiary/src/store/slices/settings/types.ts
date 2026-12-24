@@ -1,3 +1,4 @@
+import type { themes } from '@graphql-hive/design-tokens';
 import type { SubscriptionProtocol } from '../../transport/types';
 
 /**
@@ -9,13 +10,30 @@ import type { SubscriptionProtocol } from '../../transport/types';
 export type ObjectFieldInsertionMode = 'typename' | 'bare';
 
 /**
- * How Lab shows the schema beside the documents: `browse` goes one type at a time with
- * descriptions, `classic` is the field tree, and `compose` has no panel because the fields are
- * ticked inside the document.
+ * How Lab lays out its panes: `panel` has the side panel beside the documents, and `inline` has no
+ * panel because the fields are ticked inside the document.
  */
-export type LabView = 'browse' | 'compose' | 'classic';
+export type LabView = 'panel' | 'inline';
 
-/** The request options a person keeps for themselves, saved together from Lab settings. */
+/**
+ * What the side panel shows: `schema` goes one type at a time with descriptions, `builder` is the
+ * field tree to tick, and `operations` lists the saved operations.
+ */
+export type LabPanelTab = 'schema' | 'builder' | 'operations';
+
+/** A Lab theme: Hive, or one of the other themes the design tokens have. */
+export type LabTheme = (typeof themes)[number];
+
+/** Light, dark, or whichever the system is set to. */
+export type LabAppearance = 'system' | 'light' | 'dark';
+
+/** How Lab looks, when the host lets a person choose. */
+export type ThemeSettings = {
+  theme: LabTheme;
+  appearance: LabAppearance;
+};
+
+/** The request options a person keeps for themselves, in Lab settings. */
 export type RequestSettings = {
   /** Whether cookies are sent with each request. */
   credentials: 'same-origin' | 'include' | 'omit';
@@ -50,9 +68,14 @@ export type SettingsSlice = {
    */
   toggleShowFieldTypes: () => void;
 
-  setRequestSettings: (settings: RequestSettings) => void;
+  setRequestSettings: (settings: Partial<RequestSettings>) => void;
+  setThemeSettings: (settings: Partial<ThemeSettings>) => void;
 
   /** The view Lab is in. Not kept between visits: a host opens Lab where it chooses. */
   view: LabView;
   setView: (view: LabView) => void;
-} & RequestSettings;
+  /** The side panel's tab. Not kept between visits, like `view`. */
+  panelTab: LabPanelTab;
+  setPanelTab: (tab: LabPanelTab) => void;
+} & RequestSettings &
+  ThemeSettings;

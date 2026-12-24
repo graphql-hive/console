@@ -87,7 +87,7 @@ function PickerRow({
 const unchangedHeight = 270;
 
 /**
- * Figma's Subgraphs tray beside a version's subgraph diff: picks the subgraph whose schema shows.
+ * A tray beside a version's subgraph diff that picks the subgraph whose schema shows.
  * The ones the version changed come first; the rest fold open under a row that counts them.
  */
 export function SubgraphPicker({

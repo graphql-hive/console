@@ -573,10 +573,10 @@ function ProjectUpgradeReport(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Upgrade report, on Page / Wide: the controls in the bar, About this report and
+ * Upgrade report: the controls in the bar, About this report and
  * New in Composition 2 in the aside. `from nectar` shows the reports nectar has for the project
  * the shell is in, one per target, and Run again runs the report there. Every other `state` is one
- * of Figma's frames on drawn data: the target tabs move between reports, Run again runs for a
+ * a fixture: the target tabs move between reports, Run again runs for a
  * moment, and Show more opens the rest of the errors.
  */
 export const ProjectUpgradeReportScreen = createPreview({

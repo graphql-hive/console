@@ -8,7 +8,7 @@ import type { ApiaryData } from '../slices/data/types';
 import { createDocumentSlice } from '../slices/document/document-slice';
 import type { OpenDocument, SavedCopy } from '../slices/document/types';
 import { createExecutionSlice } from '../slices/execution/execution-slice';
-import type { SavedHeaders } from '../slices/execution/types';
+import type { HeaderPair, SavedHeaders } from '../slices/execution/types';
 import { createSchemaSlice } from '../slices/schema/schema-slice';
 import { createSettingsSlice } from '../slices/settings/settings-slice';
 import { createTransport } from '../transport/transport';
@@ -26,6 +26,8 @@ export type SeededDocument = {
   title?: string;
   query: string;
   variables?: string;
+  headers?: HeaderPair[];
+  extensions?: string;
   operationName?: string;
   savedCopy?: SavedCopy;
 };
@@ -44,6 +46,7 @@ export type ApiaryInitialState = Partial<
   Pick<
     AppState,
     | 'endpoint'
+    | 'subscriptionsEndpoint'
     | 'providedHeaders'
     | 'query'
     | 'variables'
@@ -53,6 +56,7 @@ export type ApiaryInitialState = Partial<
     | 'environment'
     | 'recentRuns'
     | 'view'
+    | 'panelTab'
   >
 > & {
   /** The tabs open at the start. Takes the place of `query` and `variables`. */
@@ -99,6 +103,8 @@ const seededDocuments = (documents: readonly SeededDocument[], activeDocumentId?
     title: document.title,
     query: document.query,
     variables: document.variables ?? '',
+    headers: document.headers ?? [],
+    extensions: document.extensions ?? '',
     operationName: document.operationName,
     savedCopy: document.savedCopy,
     cursor: 0,
@@ -154,6 +160,7 @@ export const createApiaryStore = ({
           timeoutMs: state.timeoutSeconds > 0 ? state.timeoutSeconds * 1000 : undefined,
           useGetForQueries: state.useGetForQueries,
           subscriptionProtocol: state.subscriptionProtocol,
+          subscriptionsEndpoint: state.subscriptionsEndpoint,
           ...overrides,
         };
 

@@ -59,7 +59,7 @@ export type DashboardProps = {
   add?: { label: string; onClick: () => void; ref?: Ref<HTMLButtonElement> };
 };
 
-// Figma's Corner grip: seven columns of 2px dots, 4px apart, one dot shorter each column.
+// The corner grip: seven columns of 2px dots, 4px apart, one dot shorter each column.
 const dots = Array.from({ length: 7 }, (_, column) =>
   Array.from({ length: 7 - column }, (_, row) => ({ x: column * 4 + 1, y: row * 4 + 1 })),
 ).flat();

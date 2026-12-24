@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Prec } from '@codemirror/state';
 import { keymap } from '@codemirror/view';
 import {
@@ -6,6 +6,7 @@ import {
   Button,
   FilterChip,
   Menu,
+  Popover,
   SegmentedControl,
   Toggle,
   type LinkAction,
@@ -19,13 +20,26 @@ import { useLabels } from '../../../labels/use-labels';
 import { operationOptions, type OperationKind } from '../../../shared/operation-kinds';
 import { useAppPick, useAppValue } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
-import { isUnsaved, LOCAL_ENDPOINT, parseVariables, sentHeaders } from '../../../store';
+import { useCollections } from '../../../state/use-collections';
+import {
+  isUnsaved,
+  LOCAL_ENDPOINT,
+  parseExtensions,
+  parseVariables,
+  sentHeaders,
+} from '../../../store';
 import { curlOfRun } from '../../../store/execution/curl-command';
+import { isMock } from '../../../store/execution/is-mock';
 import { missingVariable } from '../../../store/execution/missing-variable';
+import { operationKind } from '../../../store/execution/operation-kind';
+import { DeleteConfirm } from '../../bricks/delete-confirm/delete-confirm';
 import { composeExtension } from '../../bricks/editor/codemirror/compose';
 import type { ComposeTarget } from '../../bricks/editor/codemirror/compose-marks';
 import { Editor } from '../../bricks/editor/editor';
+import { useEditorActions } from '../../bricks/editor/editor-actions-context';
+import { editorActions } from '../../bricks/editor/format';
 import { useOperationExtensions } from '../../bricks/editor/hooks/use-operation-extensions';
+import { ExtensionsEditor } from '../../bricks/extensions-editor/extensions-editor';
 import { FieldSearch } from '../../bricks/field-search/field-search';
 import { HeadersEditor } from '../../bricks/headers-editor/headers-editor';
 import { firstOperationName } from '../../bricks/operations-list/document-operations';
@@ -37,10 +51,8 @@ import { VariablesForm } from '../../bricks/variables-form/variables-form';
 import { useCopy } from '../copy-text';
 import type { DocumentPaneLabels } from './document-pane.labels';
 import { Panel } from './panel';
-import { SaveControl, SaveForm, useSaveDocument } from './save-control';
+import { SaveControl, SaveForm, type SaveTarget } from './save-control';
 import { documentPaneStyles } from './document-pane.css';
-
-const NARROW_PX = 480;
 
 // Three groups of three lines, each a step further in, on the editor's rows.
 const SKELETON_BARS: readonly SkeletonBar[] = [
@@ -55,49 +67,47 @@ const SKELETON_BARS: readonly SkeletonBar[] = [
   { width: '14rem', indent: '2.25rem' },
 ];
 
-const PREVIEW_ROWS = 6;
+/** What Lab says where it would list the schema's fields and there is no schema, in the host's words. */
+export type LabNoSchema = { title: string; body: string; link?: LinkAction };
 
-const PreviewRow = ({ name, value }: { name: string; value?: string }) => (
-  <span className={documentPaneStyles.previewRow}>
-    <span>{name}</span>
-    {value === undefined ? null : <span className={documentPaneStyles.previewValue}>{value}</span>}
-  </span>
-);
-
-// What a closed chip holds, as rows for its tooltip. Nothing when it holds nothing.
-const preview = (rows: string[][], labels: DocumentPaneLabels) =>
-  rows.length === 0 ? undefined : (
-    <span className={documentPaneStyles.preview}>
-      {rows.slice(0, PREVIEW_ROWS).map(([name, value]) => (
-        <PreviewRow key={name} name={name ?? ''} value={value} />
-      ))}
-      {rows.length > PREVIEW_ROWS ? (
-        <span>{labels.previewMore(rows.length - PREVIEW_ROWS)}</span>
-      ) : null}
-    </span>
-  );
+/** A chip in the document's row, which opens what the operation is sent with. */
+export type LabDocumentSection = 'variables' | 'headers' | 'extensions';
 
 export type DocumentPaneProps = {
   /**
-   * The Compose view: every picked field gets a ticked box, and the fields a selection leaves out
+   * The Inline fields view: every picked field gets a ticked box, and the fields a selection leaves out
    * are listed under it with empty boxes, so an operation can be built by ticking. Needs a schema.
    */
   compose?: boolean;
-  /** Compose: what to say when there is no schema, in the host's words. */
-  noSchema?: { title: string; body: string; link?: LinkAction };
+  /** Inline fields: what to say when there is no schema, in the host's words. */
+  noSchema?: LabNoSchema;
+  /**
+   * The chips shown, all of them when left out. What a hidden one holds is still sent, such as the
+   * provider's headers.
+   */
+  sections?: readonly LabDocumentSection[];
   /** Strings for this placement, over the provider's. */
   labels?: Partial<DocumentPaneLabels>;
 };
 
 /**
- * The operation document: a row of controls (Variables, Headers, More and Run) over the editor.
- * A new document is saved from More, under Save to collection; a saved one gets Save before Run.
- * Variables and headers open from their chips, which show how many are set. Save, the note under
- * the controls and what Compose says about each field come from the host's `data`.
+ * The operation document: a row of controls (Variables, Headers, Extensions, More and Run) over the
+ * editor. A new document is saved from More, under Save to collection; a saved one gets Save before
+ * Run. Variables, headers and extensions open from their chips, which show how many are set. Save,
+ * the note under the controls and what Inline fields says about each field come from the host's `data`.
  */
-export const DocumentPane = ({ compose = false, noSchema, labels: own }: DocumentPaneProps) => {
+export const DocumentPane = ({
+  compose = false,
+  noSchema,
+  sections,
+  labels: own,
+}: DocumentPaneProps) => {
+  const actions = useEditorActions(editorActions);
+  const shows = (section: LabDocumentSection) => !sections || sections.includes(section);
   const labels = useLabels('documentPane', own);
-  const { save, permissions, annotations, tags } = useAppValue('data');
+  const data = useAppValue('data');
+  const { permissions, annotations, tags } = data;
+  const { collections, save, create, removeOperation } = useCollections();
   const note = permissions?.note;
   const {
     schema,
@@ -105,6 +115,8 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
     activeDocumentId: documentId,
     query,
     variables,
+    headers: documentHeaders,
+    extensions: documentExtensions,
     savedCopy,
     providedHeaders,
     providedHeadersOff,
@@ -121,12 +133,15 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
     execute,
     cancel,
     status,
+    mock,
   } = useAppPick(
     'schema',
     'schemaStatus',
     'activeDocumentId',
     'query',
     'variables',
+    'headers',
+    'extensions',
     'savedCopy',
     'providedHeaders',
     'providedHeadersOff',
@@ -143,8 +158,12 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
     'execute',
     'cancel',
     'status',
+    'mock',
   );
-  const headers = sentHeaders({ providedHeaders, providedHeadersOff, customHeaders });
+  const headers = sentHeaders(
+    { providedHeaders, providedHeadersOff, customHeaders },
+    documentHeaders,
+  );
   const documentTitle = useAppValue('documents').find(
     document => document.id === documentId,
   )?.title;
@@ -162,13 +181,17 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
     [query, operationName, schema],
   );
   const parsed = useMemo(() => parseVariables(variables), [variables]);
+  const parsedExtensions = useMemo(() => parseExtensions(documentExtensions), [documentExtensions]);
   const [variablesOpen, setVariablesOpen] = useState(false);
   const [focusVariable, setFocusVariable] = useState<{ name: string; nonce: number }>();
 
   // A required variable with no value would only come back as an error, so Run opens Variables on
-  // its input in place of sending the operation.
+  // its input in place of sending the operation. Without the Variables chip it is sent.
   const run = () => {
-    const missing = declared.ok ? missingVariable(declared.variables, variables) : undefined;
+    const missing =
+      declared.ok && shows('variables')
+        ? missingVariable(declared.variables, variables)
+        : undefined;
     if (missing !== undefined) {
       setFocusVariable(previous => ({ name: missing, nonce: (previous?.nonce ?? 0) + 1 }));
       setVariablesOpen(true);
@@ -233,100 +256,166 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
   const [mac] = useState(isApplePlatform);
   const runKeys = SHORTCUTS['document.run'].combo.map(token => formatToken(token, mac, keyLabels));
 
-  // In a narrow pane the run button drops the operation's name and its keys, so the row still fits.
+  // When the full row doesn't fit, Run drops the operation's name and its keys, so the row stays on one line.
   const container = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
   const [narrow, setNarrow] = useState(false);
+  const fullWidth = useRef(0);
   useEffect(() => {
     const element = container.current;
     if (!element || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setNarrow(entry.contentRect.width < NARROW_PX);
+      if (entry) setWidth(entry.contentRect.width);
     });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+  // A new operation name or set of controls measures the full row again.
+  useLayoutEffect(() => setNarrow(false), [operationName, composing]);
+  // Runs after every render on purpose: any change to the row can change what fits.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const row = container.current?.firstElementChild;
+    if (!(row instanceof HTMLElement) || width === 0) return;
+    if (narrow) {
+      if (row.clientWidth >= fullWidth.current) setNarrow(false);
+      return;
+    }
+    const style = getComputedStyle(row);
+    const items = [...row.children].map(child => child.getBoundingClientRect().width);
+    fullWidth.current =
+      items.reduce((sum, item) => sum + item, 0) +
+      (parseFloat(style.columnGap) || 0) * (items.length - 1) +
+      (parseFloat(style.paddingInlineStart) || 0) +
+      (parseFloat(style.paddingInlineEnd) || 0);
+    if (fullWidth.current > row.clientWidth) setNarrow(true);
+  });
 
   const variableCount = parsed.ok ? Object.keys(parsed.value ?? {}).length : 0;
+  const extensionCount = parsedExtensions.ok ? Object.keys(parsedExtensions.value ?? {}).length : 0;
   const running = status === 'fetching' || status === 'streaming';
+  const mutation = useMemo(
+    () => operationKind(query, operationName) === 'mutation',
+    [query, operationName],
+  );
 
   const local = endpoint === LOCAL_ENDPOINT;
   const documentName = documentTitle ?? firstOperationName(query) ?? '';
   // In a narrow pane a saved document's Save moves into More, so Run keeps its room.
   const savedIn = savedCopy?.collectionId;
-  const changed = isUnsaved({ query, variables, savedCopy });
+  const changed = isUnsaved({
+    query,
+    variables,
+    headers: documentHeaders,
+    extensions: documentExtensions,
+    savedCopy,
+  });
   const saveInMore = save !== undefined && savedIn !== undefined && narrow;
   const [moreOpen, setMoreOpen] = useState(false);
-  const saveDocument = useSaveDocument(save, own);
   const [saving, setSaving] = useState(false);
-  const saveTo = (to: { name: string; collectionId: string }) => {
-    if (documentId === undefined) return;
+  const saveTo = (to: SaveTarget) => {
+    if (documentId === undefined || !save) return;
     setSaving(true);
-    void saveDocument(documentId, to).finally(() => setSaving(false));
+    const into = async () =>
+      'collectionId' in to ? to.collectionId : await create?.(to.newCollection);
+    void into()
+      .then(collectionId =>
+        collectionId === undefined ? false : save(documentId, { name: to.name, collectionId }),
+      )
+      .finally(() => setSaving(false));
   };
+  // Delete asks first, in a popover under More (S48).
+  const moreAnchor = useRef<HTMLSpanElement>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const savedOperation =
+    savedCopy?.operationId === undefined
+      ? undefined
+      : { collectionId: savedCopy.collectionId, operationId: savedCopy.operationId };
+  const savedInName = collections?.list.find(entry => entry.id === savedIn)?.name ?? '';
   const copy = useCopy();
   const copyCurl = () =>
     copy(
-      curlOfRun({ endpoint, headers, query, variables, operationName, environment }),
+      curlOfRun({
+        endpoint,
+        headers,
+        query,
+        variables,
+        extensions: documentExtensions,
+        operationName,
+        environment,
+      }),
       labels.copiedCurl,
     );
 
   return (
     <div {...instanceAttr} ref={container} className={documentPaneStyles.container}>
       <PaneHead kind="documentControls">
-        <div className={documentPaneStyles.fixed}>
-          <FilterChip
-            surface="inset"
-            chip={{
-              name: labels.variables,
-              icon: 'brackets-curly',
-              value: variableCount,
-              preview: preview(
-                Object.entries(parsed.ok ? (parsed.value ?? {}) : {}).map(([name, value]) => [
-                  '$' + name,
-                  JSON.stringify(value),
-                ]),
-                labels,
-              ),
-              panel: {
-                kind: 'menu',
-                open: variablesOpen,
-                // A request to focus a variable ends with the panel, so opening it again does not repeat it.
-                onOpenChange: open => {
-                  setVariablesOpen(open);
-                  if (!open) setFocusVariable(undefined);
+        {shows('variables') ? (
+          <div className={documentPaneStyles.fixed}>
+            <FilterChip
+              surface="inset"
+              chip={{
+                name: labels.variables,
+                icon: 'brackets-curly',
+                value: variableCount,
+                panel: {
+                  kind: 'menu',
+                  open: variablesOpen,
+                  // A request to focus a variable ends with the panel, so opening it again does not repeat it.
+                  onOpenChange: open => {
+                    setVariablesOpen(open);
+                    if (!open) setFocusVariable(undefined);
+                  },
+                  content: (
+                    <Panel onRun={run} runKeys={runKeys} wide={nestedVariables} labels={labels}>
+                      <VariablesForm focus={focusVariable} />
+                    </Panel>
+                  ),
                 },
-                content: (
-                  <Panel onRun={run} runKeys={runKeys} wide={nestedVariables} labels={labels}>
-                    <VariablesForm focus={focusVariable} />
-                  </Panel>
-                ),
-              },
-            }}
-          />
-        </div>
-        <div className={documentPaneStyles.fixed}>
-          <FilterChip
-            surface="inset"
-            chip={{
-              name: labels.headers,
-              icon: 'list-dashes',
-              value: Object.keys(headers).length,
-              // Names only: a header's value is often a secret.
-              preview: preview(
-                Object.keys(headers).map(name => [name]),
-                labels,
-              ),
-              panel: {
-                kind: 'menu',
-                content: (
-                  <Panel onRun={run} runKeys={runKeys} labels={labels}>
-                    <HeadersEditor />
-                  </Panel>
-                ),
-              },
-            }}
-          />
-        </div>
+              }}
+            />
+          </div>
+        ) : null}
+        {shows('headers') ? (
+          <div className={documentPaneStyles.fixed}>
+            <FilterChip
+              surface="inset"
+              chip={{
+                name: labels.headers,
+                icon: 'list-dashes',
+                value: Object.keys(headers).length,
+                panel: {
+                  kind: 'menu',
+                  content: (
+                    <Panel onRun={run} runKeys={runKeys} labels={labels}>
+                      <HeadersEditor />
+                    </Panel>
+                  ),
+                },
+              }}
+            />
+          </div>
+        ) : null}
+        {shows('extensions') ? (
+          <div className={documentPaneStyles.fixed}>
+            <FilterChip
+              surface="inset"
+              chip={{
+                name: labels.extensions,
+                icon: 'puzzle-piece',
+                value: extensionCount,
+                panel: {
+                  kind: 'menu',
+                  content: (
+                    <Panel onRun={run} runKeys={runKeys} wide labels={labels}>
+                      <ExtensionsEditor />
+                    </Panel>
+                  ),
+                },
+              }}
+            />
+          </div>
+        ) : null}
         {composing ? (
           <div className={documentPaneStyles.fixed}>
             <FieldSearch />
@@ -339,46 +428,78 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
           </label>
         ) : null}
         <div className={documentPaneStyles.actions}>
-          <Menu
-            align="end"
-            open={moreOpen}
-            onOpenChange={setMoreOpen}
-            trigger={
-              <Button iconOnly variant="ghost" size="sm" icon="dots-three" label={labels.more} />
-            }
-            items={[
-              saveInMore && {
-                label: labels.save,
-                disabled: !changed,
-                onSelect: () => saveTo({ name: documentName, collectionId: savedIn }),
-              },
-              save !== undefined &&
-                savedIn === undefined && {
-                  type: 'panel',
-                  label: labels.saveToCollection,
-                  disabled: saving,
-                  content: (
-                    <SaveForm
-                      save={save}
-                      name={documentName}
-                      onSave={to => {
-                        setMoreOpen(false);
-                        saveTo(to);
-                      }}
-                      onCancel={() => setMoreOpen(false)}
-                      labels={labels}
-                    />
-                  ),
+          <span ref={moreAnchor} className={documentPaneStyles.fixed}>
+            <Menu
+              align="end"
+              open={moreOpen}
+              onOpenChange={setMoreOpen}
+              trigger={
+                <Button iconOnly variant="ghost" size="sm" icon="dots-three" label={labels.more} />
+              }
+              items={[
+                saveInMore && {
+                  label: labels.save,
+                  disabled: !changed,
+                  onSelect: () => saveTo({ name: documentName, collectionId: savedIn }),
                 },
-              {
-                label: labels.copyCurl,
-                // The in-process endpoint is not an address curl could reach.
-                subtitle: local ? labels.copyCurlNeedsEndpoint : undefined,
-                disabled: local,
-                onSelect: copyCurl,
-              },
-            ]}
-          />
+                collections !== undefined &&
+                  save !== undefined &&
+                  savedIn === undefined && {
+                    type: 'panel',
+                    label: labels.saveToCollection,
+                    disabled: saving,
+                    content: (
+                      <SaveForm
+                        collections={collections}
+                        canCreate={create !== undefined}
+                        name={documentName}
+                        onSave={to => {
+                          setMoreOpen(false);
+                          saveTo(to);
+                        }}
+                        onCancel={() => setMoreOpen(false)}
+                        labels={labels}
+                      />
+                    ),
+                  },
+                {
+                  label: labels.copyCurl,
+                  // The in-process endpoint is not an address curl could reach.
+                  subtitle: local ? labels.copyCurlNeedsEndpoint : undefined,
+                  disabled: local,
+                  onSelect: copyCurl,
+                },
+                removeOperation !== undefined &&
+                  savedOperation !== undefined && {
+                    label: labels.deleteOperation,
+                    onSelect: () => {
+                      setMoreOpen(false);
+                      setConfirmingDelete(true);
+                    },
+                  },
+              ]}
+            />
+          </span>
+          {removeOperation && savedOperation ? (
+            <Popover
+              label={labels.deleteOperation}
+              anchor={moreAnchor}
+              align="end"
+              open={confirmingDelete}
+              onOpenChange={setConfirmingDelete}
+            >
+              <DeleteConfirm
+                title={labels.deleteConfirmTitle(documentName, savedInName)}
+                description={labels.deleteConfirmBody}
+                labels={{ cancel: labels.deleteConfirmCancel, confirm: labels.deleteConfirm }}
+                onCancel={() => setConfirmingDelete(false)}
+                onConfirm={() => {
+                  setConfirmingDelete(false);
+                  void removeOperation(savedOperation);
+                }}
+              />
+            </Popover>
+          ) : null}
           {save && savedIn !== undefined && !saveInMore ? (
             <SaveControl
               disabled={!changed || saving}
@@ -398,6 +519,8 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
         </div>
       </PaneHead>
       {note ? <PaneNote>{note}</PaneNote> : null}
+      {/* A mock run sends nothing, so it changes nothing. */}
+      {mutation && !isMock({ mock, data }) ? <PaneNote>{labels.mutationWarning}</PaneNote> : null}
       {composing && query.trim() === '' && rootOptions.length > 1 ? (
         <PaneHead kind="operationType">
           <SegmentedControl
@@ -427,6 +550,7 @@ export const DocumentPane = ({ compose = false, noSchema, labels: own }: Documen
           <Editor
             key={documentId}
             language="graphql"
+            actions={actions}
             schema={schema}
             value={query}
             onChange={setQuery}

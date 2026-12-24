@@ -72,7 +72,7 @@ export const accordionStyles = {
     default: style([
       resetStyles.box,
       layered({
-        // The rule sits under the content, as Figma's stroke does.
+        // The rule sits under the content.
         paddingBlockEnd: '1px',
         boxShadow: `inset 0 -1px 0 ${vars.border.subtle}`,
       }),
@@ -111,7 +111,7 @@ export const accordionStyles = {
 
   caret: {
     default: caretBase,
-    // As wide as Figma's 14px caret, so a child row lines up under the title.
+    // As wide as the 14px caret, so a child row lines up under the title.
     dense: style([caretBase, layered({ width: '0.875rem' })]),
   },
 

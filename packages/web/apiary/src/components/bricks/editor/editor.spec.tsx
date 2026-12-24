@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EditorView } from '@codemirror/view';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Editor } from './editor';
 import {
   useOperationExtensions,
@@ -59,6 +59,15 @@ describe('Editor', () => {
     rerender(<Editor value="ab" onChange={onChange} />);
 
     expect(view?.state.doc.toString()).toBe('ab');
+  });
+
+  it('prettifies the document from its corner button, comments kept', async () => {
+    const { container } = render(
+      <Editor language="graphql" defaultValue={'{ a # why\n b }'} actions={['prettify']} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Prettify' }));
+
+    await waitFor(() => expect(content(container)?.textContent).toBe('{  a # why  b}'));
   });
 });
 

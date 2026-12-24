@@ -38,7 +38,7 @@ function ControlsPreview({
   );
 }
 
-/** Figma's UpgradeReportControls. Past five targets the tabs become a menu. */
+/** Past five targets the tabs become a menu. */
 export const Controls = createPreview({
   controls: defineControls({
     targets: { type: 'radio', options: ['few', 'many'], default: 'few' },
@@ -47,7 +47,7 @@ export const Controls = createPreview({
   render: values => <ControlsPreview {...values} />,
 });
 
-/** Figma's UpgradeReportBody without its side column. */
+/** The report without its side column. */
 export const Report = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: ['report', 'running', 'empty', 'failed'], default: 'report' },
@@ -79,7 +79,7 @@ export const Report = createPreview({
   ),
 });
 
-/** Figma's New in Composition 2, in the aside's 301px. */
+/** In the aside's 301px. */
 export const News = createPreview({
   render: () => (
     <div style={{ width: 301 }}>

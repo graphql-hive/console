@@ -36,6 +36,11 @@ export type SegmentedControlOption = {
   icon?: IconName;
   /** Shows the icon alone. */
   iconOnly?: boolean;
+  /**
+   * With `iconOnly`, a line under the label in the tooltip, for an icon whose label needs a word of
+   * explanation. It is also announced as the segment's description.
+   */
+  description?: string;
   /** A number shown after the label. */
   count?: ReactNode;
   disabled?: boolean;
@@ -49,6 +54,7 @@ function SegmentedControlItem({
   label,
   icon,
   iconOnly,
+  description,
   count,
   disabled,
 }: SegmentedControlItemProps): ReactElement {
@@ -65,12 +71,22 @@ function SegmentedControlItem({
       {alone || count === undefined ? null : <Count tone="accent">{count}</Count>}
     </Toggle>
   );
-  return alone ? <Tooltip content={label}>{segment}</Tooltip> : segment;
+  if (!alone) {
+    return segment;
+  }
+  return description === undefined ? (
+    <Tooltip content={label}>{segment}</Tooltip>
+  ) : (
+    <Tooltip title={label} content={description} describes>
+      {segment}
+    </Tooltip>
+  );
 }
 
 /**
  * One option out of a few, in a track. Use it to set a value or filter one list; to switch which
- * view is shown, use Tabs with `variant="track"`.
+ * view is shown, use Tabs with `variant="track"`. A view switch in a pane's head or a toolbar, where
+ * the views don't sit right under it, or one with icon-only segments, stays a SegmentedControl.
  */
 export function SegmentedControl({
   value,

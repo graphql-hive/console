@@ -83,7 +83,7 @@ const columns: TableColumn<AppDeploymentRow>[] = [
   },
 ];
 
-// Figma's filtered frames: the unused deployments, and an app name no active one has.
+// The filtered states: the unused deployments, and an app name no active one has.
 const startFilters = (state: Props['state']): AppsFilters =>
   state === 'not used'
     ? { ...noAppsFilters, unused: true }
@@ -325,7 +325,7 @@ function Apps({ state }: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Apps, on Page / Wide: every app deployment nectar has on the target, newest
+ * Apps: every app deployment nectar has on the target, newest
  * first. App, Status and Not used narrow the table, and a row opens its deployment. A target with
  * no deployments shows the CLI command that creates one, and a target with no schema says to
  * publish one first: storefront-api's other targets show the first, the Navigator gets there.

@@ -32,7 +32,7 @@ const weekTicks = dayTicks(requestsHourly.start, 7);
 
 // The smallest round ceiling over `max` that splits into four even steps.
 const ceiling = (max: number): { yMax: number; step: number } => {
-  const rough = max / 4;
+  const rough = Math.max(1, max) / 4;
   const power = 10 ** Math.floor(Math.log10(rough));
   const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(nice => nice * power >= rough)! * power;
   return { yMax: step * 4, step };
@@ -45,7 +45,7 @@ export type RequestsChartOptions = {
   size?: 'full' | 'm';
 };
 
-/** Figma's Content / Requests: the week's requests and failed requests, as a line or as bars. */
+/** The week's requests and failed requests, as a line or as bars. */
 export const requestsChart = ({
   unit = 'requests',
   view = 'line',
@@ -132,11 +132,11 @@ const heatmap = (traces: boolean): TimeSeriesHeatmapProps => ({
 
 export type LatencyChartOptions = {
   view?: 'line' | 'histogram' | 'heatmap';
-  /** Off is Figma's no-traces state of the heatmap. */
+  /** Off is the heatmap's no-traces state. */
   traces?: boolean;
 };
 
-/** Figma's Content / Latency: percentile lines, a histogram or a heatmap of the same week. */
+/** Percentile lines, a histogram or a heatmap of the same week. */
 export const latencyChart = ({
   view = 'line',
   traces = true,
@@ -204,8 +204,8 @@ const headlines: Record<SavedFilterChartState, MetricChartProps['headline']> = {
 };
 
 /**
- * Figma's Content / Chart: the p95 latency of the saved filter "Checkout" against its alert, or
- * the organization's requests with one line per project.
+ * The p95 latency of the saved filter "Checkout" against its alert, or the organization's
+ * requests with one line per project.
  */
 export const savedFilterChart = (
   state: SavedFilterChartState = 'populated',

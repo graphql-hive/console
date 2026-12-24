@@ -74,14 +74,14 @@ const allOperationColumns: TableColumn<InsightsOperation>[] = [
 
 export type OperationsSize = 'full' | 'l' | 'm';
 
-// What Figma's Content / Operations drops as the block narrows.
+// What Operations drops as the block narrows.
 const dropped: Record<OperationsSize, readonly string[]> = {
   full: [],
   l: ['kind', 'p90'],
   m: ['kind', 'p90', 'p99', 'failureRate', 'impact'],
 };
 
-/** The columns of Figma's Content / Operations (view=target) at each block size. */
+/** The columns of Operations (view=target) at each block size. */
 export const operationColumns = (size: OperationsSize = 'full'): TableColumn<InsightsOperation>[] =>
   allOperationColumns.filter(column => !dropped[size].includes(column.key));
 
@@ -130,7 +130,7 @@ export const fieldOperations: FieldOperation[] = [
   },
 ];
 
-/** Figma's Block / Insights / Client operations: what one client sent, with its share of the client's requests. */
+/** What one client sent, with its share of the client's requests. */
 export const clientOperations: FieldOperation[] = [
   { ...fieldOperations[0]!, requests: '61.4K', ofTotal: '42%' },
   { ...fieldOperations[1]!, requests: '44.1K', ofTotal: '30%' },
@@ -152,7 +152,7 @@ const requestsCell = (header: string, width: number): TableColumn<FieldOperation
   value: row => row.requests,
 });
 
-/** Figma's view=field: the operations that touch one field, each with Run. `endpoint` off disables Run. */
+/** view=field: the operations that touch one field, each with Run. `endpoint` off disables Run. */
 export const fieldOperationColumns = (endpoint = true): TableColumn<FieldOperation>[] => [
   operationCell,
   requestsCell('Reqs', 60),
@@ -177,7 +177,7 @@ export const fieldOperationColumns = (endpoint = true): TableColumn<FieldOperati
   },
 ];
 
-/** Figma's view=affected: the operations a schema change would break. */
+/** view=affected: the operations a schema change would break. */
 export const affectedOperationColumns: TableColumn<FieldOperation>[] = [
   operationCell,
   { key: 'seenIn', header: 'Seen in', width: 160, tone: 'secondary', value: row => row.seenIn },
@@ -273,8 +273,8 @@ const usageCells: TableColumn<FieldRow>[] = [
 ];
 
 /**
- * The columns of Figma's Content / Unused fields tables. Unused fields have no usage to show;
- * deprecated fields show theirs, and the widest block adds the top operation.
+ * The columns of the Unused fields tables. Unused fields have no usage to show; deprecated fields
+ * show theirs, and the widest block adds the top operation.
  */
 export const fieldColumns = (
   layout: 'unused' | 'deprecated-l' | 'deprecated',
@@ -403,8 +403,8 @@ const quiet = (
 });
 
 /**
- * The columns of Figma's Content / Saved filters. `menu` gives the steps behind a row's "more"
- * button, such as the one that opens its editor.
+ * The columns of Saved filters. `menu` gives the steps behind a row's "more" button, such as the
+ * one that opens its editor.
  */
 export const savedFilterColumns = (
   menu: (row: SavedFilterRow) => MenuItems,

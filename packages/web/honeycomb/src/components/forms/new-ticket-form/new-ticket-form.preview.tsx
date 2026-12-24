@@ -28,8 +28,8 @@ function Held({ state }: { state: (typeof states)[number] }): ReactElement {
 }
 
 /**
- * Figma's NewTicketForm at the size of the sheet. The help under Priority follows the choice;
- * `from an error` adds where the person was, which they can clear.
+ * At the size of the sheet. The help under Priority follows the choice; `from an error` adds
+ * where the person was, which they can clear.
  */
 export const Playground = createPreview({
   controls: defineControls({

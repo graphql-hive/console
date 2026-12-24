@@ -72,8 +72,8 @@ function columns(
 }
 
 /**
- * Figma's Schema notifications table: the channels that get a message when a publish changes a
- * target's schema. A failed load takes the table's place with a Banner.
+ * The channels that get a message when a publish changes a target's schema. A failed load takes
+ * the table's place with a Banner.
  */
 export function SchemaNotifications({
   state = 'list',

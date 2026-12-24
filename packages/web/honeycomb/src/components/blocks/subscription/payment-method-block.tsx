@@ -34,8 +34,8 @@ export type PaymentMethodBlockProps = Pick<
 };
 
 /**
- * Figma's Payment method block, a tray on the Subscription page: the card the organization pays
- * with and the way to change it. A rejected payment is said here, beside the card.
+ * The card the organization pays with and the way to change it. A rejected payment is said
+ * here, beside the card.
  */
 export function PaymentMethodBlock({
   state = 'card',

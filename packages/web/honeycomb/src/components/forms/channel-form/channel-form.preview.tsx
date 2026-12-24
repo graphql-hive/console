@@ -23,8 +23,8 @@ function Held({ state }: { state: ChannelFormPreset }): ReactElement {
 }
 
 /**
- * Figma's ChannelForm at the size of the sheet. Picking a type brings in where it sends, the test
- * and the projects; `edit` is the same form for a channel that exists, with its type read only.
+ * At the size of the sheet. Picking a type brings in where it sends, the test and the projects;
+ * `edit` is the same form for a channel that exists, with its type read only.
  */
 export const Playground = createPreview({
   controls: defineControls({

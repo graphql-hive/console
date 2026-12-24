@@ -41,8 +41,8 @@ function Shown({ kind }: { kind: (typeof kinds)[number] }): ReactElement {
 }
 
 /**
- * Figma's Retire and Publish forms, the commands with no fields, at the width they have under the action. The note says
- * whether the app rules would refuse a retire.
+ * Retire and Publish, the commands with no fields, at the width they have under the action. The
+ * note says whether the app rules would refuse a retire.
  */
 export const Playground = createPreview({
   controls: defineControls({

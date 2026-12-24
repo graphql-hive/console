@@ -92,7 +92,7 @@ const checkout: AlertFormValues = {
   severity: 'warning',
 };
 
-/** What the form opens on: the two new alerts Figma draws, and the two alerts it draws a page for. */
+/** What the form opens on: two new alerts and two existing ones. */
 export const alertFormStart: Record<'latency' | 'percent change' | AlertPageId, AlertFormValues> = {
   latency: checkout,
   'percent change': {
@@ -220,7 +220,7 @@ const labelOf = (options: readonly { value: string; label: string }[], value: st
 const changes = (values: AlertFormValues) =>
   values.direction === 'rises' || values.direction === 'falls';
 
-/** Which of Figma's AlertCondition kinds the form is on. */
+/** Which AlertCondition kind the form is on. */
 export const alertFormKind = (values: AlertFormValues): AlertFormKind =>
   changes(values)
     ? 'change'

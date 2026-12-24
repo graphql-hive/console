@@ -8,6 +8,10 @@ import {
   type EnvVariablesEditorLabels,
 } from '../components/bricks/env-variables-editor/env-variables-editor.labels';
 import {
+  defaultExtensionsEditorLabels,
+  type ExtensionsEditorLabels,
+} from '../components/bricks/extensions-editor/extensions-editor.labels';
+import {
   defaultFieldSearchLabels,
   type FieldSearchLabels,
 } from '../components/bricks/field-search/field-search.labels';
@@ -82,6 +86,7 @@ import {
   type ResizerLabels,
 } from '../components/primitives/resizer/resizer.labels';
 import { defaultShortcutsLabels, type ShortcutsLabels } from '../keyboard/shortcuts.labels';
+import { defaultCollectionsLabels, type CollectionsLabels } from '../state/collections.labels';
 import { defaultToastsLabels, type ToastsLabels } from '../state/own-toasts.labels';
 
 /**
@@ -94,11 +99,13 @@ export type ApiaryLabels = {
   documentGroup: DocumentGroupLabels;
   documentPane: DocumentPaneLabels;
   operationsList: OperationsListLabels;
+  collections: CollectionsLabels;
   responsePane: ResponsePaneLabels;
   queryPlan: QueryPlanLabels;
   variablesForm: VariablesFormLabels;
   variablesEditor: VariablesEditorLabels;
   headersEditor: HeadersEditorLabels;
+  extensionsEditor: ExtensionsEditorLabels;
   envVariablesEditor: EnvVariablesEditorLabels;
   preflightEditor: PreflightEditorLabels;
   preflightPrompt: PreflightPromptLabels;
@@ -127,11 +134,13 @@ export const defaultLabels: ApiaryLabels = {
   documentGroup: defaultDocumentGroupLabels,
   documentPane: defaultDocumentPaneLabels,
   operationsList: defaultOperationsListLabels,
+  collections: defaultCollectionsLabels,
   responsePane: defaultResponsePaneLabels,
   queryPlan: defaultQueryPlanLabels,
   variablesForm: defaultVariablesFormLabels,
   variablesEditor: defaultVariablesEditorLabels,
   headersEditor: defaultHeadersEditorLabels,
+  extensionsEditor: defaultExtensionsEditorLabels,
   envVariablesEditor: defaultEnvVariablesEditorLabels,
   preflightEditor: defaultPreflightEditorLabels,
   preflightPrompt: defaultPreflightPromptLabels,
@@ -188,6 +197,7 @@ export type {
   VariablesFormLabels,
   VariablesEditorLabels,
   HeadersEditorLabels,
+  ExtensionsEditorLabels,
   EnvVariablesEditorLabels,
   PreflightEditorLabels,
   PreflightPromptLabels,

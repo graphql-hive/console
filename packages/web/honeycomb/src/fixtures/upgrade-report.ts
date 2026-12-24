@@ -341,7 +341,7 @@ export type ReportWords = {
 
 const by = (due: string | undefined) => (due ? ` before ${due}, when it moves` : '');
 
-/** The heads and the wording around a report nectar answered with, after Figma's for each result. */
+/** The heads and the wording around a report nectar answered with, for each result. */
 export const upgradeReportFor = {
   overline: (to: string) => `${to} report`,
   news: (to: string) => `New in ${to}`,
@@ -400,7 +400,7 @@ export const upgradeReportFor = {
       lede: upgradeReportHeads.running.lede,
     }),
   },
-  /** About this report, as Figma lists it. */
+  /** About this report. */
   facts: (
     result: { label: string; tone: Tone },
     target: string,

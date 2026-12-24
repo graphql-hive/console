@@ -501,8 +501,8 @@ scalar Money`,
 
 const drawn = [user, actor, checkResult, projectType, targetReferenceInput, money];
 
-// Figma draws six types in full. The rest of the rail gets a short invented list, so every row
-// opens a page.
+// Six types are written out in full. The rest of the rail gets a short invented list, so every
+// row opens a page.
 const invented: Record<string, string[]> = {
   Query: ['me: User', 'organization: Organization', 'project: Project', 'target: Target'],
   Mutation: ['createProject: Project!', 'updateMe: User!', 'inviteMember: Member!'],
@@ -621,7 +621,7 @@ export const typePages: Record<string, TypePage> = Object.fromEntries([
   ...drawn.map(page => [page.name, page] as const),
 ]);
 
-/** The types Figma draws in full, for the preview's control. */
+/** The types written out in full, for the preview's control. */
 export const drawnTypes = drawn.map(page => page.name);
 
 const rowWords = {
@@ -802,7 +802,7 @@ type Line = {
   area?: boolean;
 };
 
-/** A week's chart with Figma's shape, scaled so each line adds up to its total. */
+/** A week's chart in a fixed shape, scaled so each line adds up to its total. */
 function weekChart(label: string, lines: Line[], half = false): TimeSeriesSeriesProps {
   const series = lines.map(line => ({
     label: line.label,
@@ -853,7 +853,7 @@ const clientNames = [
   'status-page',
 ];
 
-// Shares that fall away like Figma's: 41, 24, 13, 5, 3 and a long tail.
+// Shares that fall away: 41, 24, 13, 5, 3 and a long tail.
 const shareAt = (index: number) => [0.41, 0.24, 0.13, 0.05, 0.03][index] ?? 0.14 / (index - 2) / 6;
 const pairShares = [0.81, 0.17, 0.02];
 
@@ -1043,7 +1043,7 @@ export function fieldUsage(page: TypePage, id: string, metrics = true): FieldUsa
 
 const docs = 'https://the-guild.dev/graphql/hive/docs';
 
-/** The wording of Figma's type page, chapters 2 to 4, 8 and 9. */
+/** The type page's wording. */
 export const typePageText = {
   unused: 'unused',
   arguments: (count: number) => `${count} ${count === 1 ? 'argument' : 'arguments'}`,

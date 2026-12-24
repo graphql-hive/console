@@ -302,7 +302,7 @@ function SchemaSdlView({ schema, selected: start, size, ...values }: Values): Re
 }
 
 /**
- * Figma's Screen / Schema / SDL, on Page / Wide: the whole schema as text in Apiary's viewer, with
+ * Schema SDL: the whole schema as text in Apiary's viewer, with
  * requests beside every field and the selected field's usage in the tray. Select a line to fill the
  * tray, and hover a field for its card. The viewer is as tall as the schema and scrolls with the
  * page; the tray stays at the top and scrolls inside itself when it is taller than the window. `schema` is the Schema filter the page opens with: a

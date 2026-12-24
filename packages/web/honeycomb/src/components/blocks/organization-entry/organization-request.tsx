@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Card, MenuSkeletonRow, Stack } from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../../forms/form/form';
+import { Card, Form, MenuSkeletonRow, Stack } from '@graphql-hive/honeycomb-primitives';
 import { EmptyState } from '../../layouts/empty-state/empty-state';
 import { Avatar } from '../../patterns/avatar/avatar';
 import { organizationEntryStyles as styles } from './organization-entry.css';

@@ -9,7 +9,7 @@ import type {
 import type { InvitationEntry } from '../../components/blocks/members/members';
 import type { StatGroupEntry } from '../../components/blocks/stat-group/stat-group';
 import type { BarEntry } from '../../components/data/bars/bars';
-import { catalogueBlock } from '../block-picker';
+import { catalogBlock } from '../block-picker';
 import { formatCompact } from '../charts';
 import { defaultDashboard, dashboardWords as said, type DashboardPlacement } from '../dashboard';
 import { nectar } from '../nectar';
@@ -166,13 +166,13 @@ const styles = { OPEN: 'open', PANEL: 'panel', TRAY: 'tray' } as const;
 const upper = <Key extends string>(names: Record<Key, string>, value: string) =>
   (Object.keys(names) as Key[]).find(key => names[key] === value)!;
 
-/** A block as the dashboard places it, with what the catalogue says its kind may become. */
+/** A block as the dashboard places it, with what the catalog says its kind may become. */
 function placementOf(block: Block): DashboardPlacement & {
   project?: Block['project'];
   target?: Block['target'];
 } {
   const drawn = defaultDashboard.find(one => one.id === block.kind);
-  const listed = catalogueBlock(block.kind);
+  const listed = catalogBlock(block.kind);
   const scoped = listed?.group.scoped ?? false;
   const settings = block.settings as { name?: string } | null;
   return {

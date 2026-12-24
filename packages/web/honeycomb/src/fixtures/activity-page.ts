@@ -18,12 +18,11 @@ export const activityFeedLabels: ActivityFeedLabels = {
   nothingNeedsAttention:
     'Nothing needs you. Failing checks, firing alerts and expiring tokens show up here.',
   nothingYet: 'Nothing yet. Schema publishes, checks and alerts in acme show up here.',
-  // Figma draws no couldn't-load state for Activity: a stand-in.
   error: 'Couldn’t load the activity.',
   retry: 'Retry',
 };
 
-/** The wording of Figma's Activity page around the feed. */
+/** The Activity page's wording around the feed. */
 export const activityPage = {
   overline: 'acme',
   title: 'Activity',

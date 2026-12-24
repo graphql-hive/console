@@ -44,10 +44,10 @@ function HeldConnect(): ReactElement {
   );
 }
 
-/** Figma's Connect a gateway block, at the width it has beside the aside. */
+/** At the width it has beside the aside. */
 export const Connect = createPreview({ render: () => <HeldConnect /> });
 
-/** Figma's Fetch a file block. `contract` is a contract's graph, which has two of the four files. */
+/** `contract` is a contract's graph, which has two of the four files. */
 export const Files = createPreview({
   controls: defineControls({
     project: { type: 'radio', options: schemaProjects, default: 'federation' },
@@ -94,7 +94,7 @@ export const Files = createPreview({
 
 const aside = { display: 'flex', flexDirection: 'column', gap: 16, width: 301 } as const;
 
-/** Figma's three trays beside the page. */
+/** The three trays beside the page. */
 export const Notes = createPreview({
   render: () => (
     <div className={blockPreviewStyles.page}>

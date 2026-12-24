@@ -1,5 +1,77 @@
 {
   "palette": {
+    "amber": {
+      "200": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [1, 0.8235, 0.4784],
+          "hex": "#ffd06a"
+        },
+        "$description": "Amber 200: P3 amber phosphor, the 80s Computing second accent for strings and numbers. Swap with Phosphor for an amber screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2328"
+          }
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [1, 0.6902, 0],
+          "hex": "#ffac00"
+        },
+        "$description": "Amber 300: P3 amber phosphor, the 80s Computing second accent for strings and numbers. Swap with Phosphor for an amber screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2329"
+          }
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.8157, 0.549, 0],
+          "hex": "#dc8800"
+        },
+        "$description": "Amber 500: P3 amber phosphor, the 80s Computing second accent for strings and numbers. Swap with Phosphor for an amber screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2330"
+          }
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.6392, 0.4275, 0],
+          "hex": "#ac6a00"
+        },
+        "$description": "Amber 600: P3 amber phosphor, the 80s Computing second accent for strings and numbers. Swap with Phosphor for an amber screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2331"
+          }
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.4784, 0.3216, 0],
+          "hex": "#815000"
+        },
+        "$description": "Amber 700: P3 amber phosphor, the 80s Computing second accent for strings and numbers. Swap with Phosphor for an amber screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2332"
+          }
+        }
+      }
+    },
     "bluebell": {
       "50": {
         "$type": "color",
@@ -228,6 +300,274 @@
         }
       }
     },
+    "casing": {
+      "0": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.9569, 0.9412, 0.902],
+          "hex": "#f5f0e5"
+        },
+        "$description": "Casing 0: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2296"
+          }
+        }
+      },
+      "25": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.9373, 0.9176, 0.8667],
+          "hex": "#f0eadc"
+        },
+        "$description": "Casing 25: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2297"
+          }
+        }
+      },
+      "50": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.9098, 0.8863, 0.8235],
+          "hex": "#e9e2d0"
+        },
+        "$description": "Casing 50: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2298"
+          }
+        }
+      },
+      "100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.8667, 0.8392, 0.7647],
+          "hex": "#dfd6c1"
+        },
+        "$description": "Casing 100: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2299"
+          }
+        }
+      },
+      "150": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.8235, 0.7922, 0.7098],
+          "hex": "#d4cab3"
+        },
+        "$description": "Casing 150: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2300"
+          }
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.7843, 0.749, 0.6588],
+          "hex": "#cabfa5"
+        },
+        "$description": "Casing 200: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2301"
+          }
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.6392, 0.6078, 0.5255],
+          "hex": "#a59b84"
+        },
+        "$description": "Casing 300: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2302"
+          }
+        }
+      },
+      "350": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.5804, 0.549, 0.4706],
+          "hex": "#968c76"
+        },
+        "$description": "Casing 350: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2303"
+          }
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.4902, 0.4627, 0.3922],
+          "hex": "#7f7662"
+        },
+        "$description": "Casing 400: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2304"
+          }
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.4157, 0.3922, 0.3294],
+          "hex": "#6b6452"
+        },
+        "$description": "Casing 500: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2305"
+          }
+        }
+      },
+      "550": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.3765, 0.3569, 0.298],
+          "hex": "#615b4a"
+        },
+        "$description": "Casing 550: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2306"
+          }
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.298, 0.2824, 0.2353],
+          "hex": "#4d483b"
+        },
+        "$description": "Casing 600: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2307"
+          }
+        }
+      },
+      "650": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.1843, 0.2275, 0.1804],
+          "hex": "#2c3a2d"
+        },
+        "$description": "Casing 650: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2308"
+          }
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.1216, 0.1647, 0.1216],
+          "hex": "#1c2a1e"
+        },
+        "$description": "Casing 700: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2309"
+          }
+        }
+      },
+      "750": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0902, 0.1255, 0.0902],
+          "hex": "#152016"
+        },
+        "$description": "Casing 750: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2310"
+          }
+        }
+      },
+      "800": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0667, 0.0941, 0.0667],
+          "hex": "#0f1810"
+        },
+        "$description": "Casing 800: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2311"
+          }
+        }
+      },
+      "850": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0471, 0.0706, 0.0471],
+          "hex": "#0a120b"
+        },
+        "$description": "Casing 850: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2312"
+          }
+        }
+      },
+      "900": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0314, 0.0471, 0.0314],
+          "hex": "#070c08"
+        },
+        "$description": "Casing 900: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2313"
+          }
+        }
+      },
+      "950": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0196, 0.0314, 0.0196],
+          "hex": "#040805"
+        },
+        "$description": "Casing 950: neutral for 80s Computing, beige case plastic to green-black screen. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2314"
+          }
+        }
+      }
+    },
     "clover": {
       "50": {
         "$type": "color",
@@ -366,6 +706,726 @@
         "$extensions": {
           "com.figma": {
             "id": "VariableID:3:63"
+          }
+        }
+      }
+    },
+    "cyanline": {
+      "50": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.902, 0.9725, 1],
+          "hex": "#e2f9ff"
+        },
+        "$description": "Cyanline 50: Blueprint accent, the cyan of a drafting line. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2247"
+          }
+        }
+      },
+      "100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.8, 0.9451, 1],
+          "hex": "#c2f2ff"
+        },
+        "$description": "Cyanline 100: Blueprint accent, the cyan of a drafting line. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2248"
+          }
+        }
+      },
+      "150": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.702, 0.9176, 1],
+          "hex": "#a3ecff"
+        },
+        "$description": "Cyanline 150: Blueprint accent, the cyan of a drafting line. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2249"
+          }
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.5608, 0.8745, 1],
+          "hex": "#73e2ff"
+        },
+        "$description": "Cyanline 200: Blueprint accent, the cyan of a drafting line. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2250"
+          }
+        }
+      },
+      "250": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.4353, 0.8314, 0.9843],
+          "hex": "#3dd7ff"
+        },
+        "$description": "Cyanline 250: Blueprint accent, the cyan of a drafting line. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2251"
+          }
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.298, 0.7843, 0.9608],
+          "hex": "#00cbfa"
+        },
+        "$description": "Cyanline 300: Blueprint accent, the cyan of a drafting line. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2252"
+          }
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.1216, 0.6902, 0.902],
+          "hex": "#00b3eb"
+        },
+        "$description": "Cyanline 400: Blueprint accent, the cyan of a drafting line. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2253"
+          }
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0392, 0.5843, 0.8],
+          "hex": "#0098d1"
+        },
+        "$description": "Cyanline 500: Blueprint accent, the cyan of a drafting line. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2254"
+          }
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0, 0.4667, 0.6588],
+          "hex": "#0079ad"
+        },
+        "$description": "Cyanline 600: Blueprint accent, the cyan of a drafting line. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2255"
+          }
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0, 0.3608, 0.5216],
+          "hex": "#005e89"
+        },
+        "$description": "Cyanline 700: Blueprint accent, the cyan of a drafting line. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2256"
+          }
+        }
+      },
+      "850": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0431, 0.2275, 0.3608],
+          "hex": "#003b5f"
+        },
+        "$description": "Cyanline 850: Blueprint accent, the cyan of a drafting line. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2257"
+          }
+        }
+      },
+      "875": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.051, 0.2078, 0.3765],
+          "hex": "#003663"
+        },
+        "$description": "Cyanline 875: Blueprint accent, the cyan of a drafting line. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2258"
+          }
+        }
+      },
+      "900": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0392, 0.1647, 0.2902],
+          "hex": "#002b4d"
+        },
+        "$description": "Cyanline 900: Blueprint accent, the cyan of a drafting line. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2259"
+          }
+        }
+      }
+    },
+    "drafting": {
+      "0": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [1, 1, 1],
+          "hex": "#ffffff"
+        },
+        "$description": "Drafting 0: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2228"
+          }
+        }
+      },
+      "25": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.9647, 0.9765, 0.9882],
+          "hex": "#f5f9fc"
+        },
+        "$description": "Drafting 25: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2229"
+          }
+        }
+      },
+      "50": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.9333, 0.9529, 0.9765],
+          "hex": "#edf3fa"
+        },
+        "$description": "Drafting 50: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2230"
+          }
+        }
+      },
+      "100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.8824, 0.9137, 0.9529],
+          "hex": "#dfe9f4"
+        },
+        "$description": "Drafting 100: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2231"
+          }
+        }
+      },
+      "150": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.8353, 0.8784, 0.9333],
+          "hex": "#d2e0f0"
+        },
+        "$description": "Drafting 150: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2232"
+          }
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.7843, 0.8392, 0.9098],
+          "hex": "#c5d7ea"
+        },
+        "$description": "Drafting 200: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2233"
+          }
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.6078, 0.698, 0.8118],
+          "hex": "#95b3d2"
+        },
+        "$description": "Drafting 300: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2234"
+          }
+        }
+      },
+      "350": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.5412, 0.6431, 0.7725],
+          "hex": "#83a5c8"
+        },
+        "$description": "Drafting 350: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2235"
+          }
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.451, 0.5686, 0.7176],
+          "hex": "#6b92bb"
+        },
+        "$description": "Drafting 400: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2236"
+          }
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.3569, 0.4824, 0.6471],
+          "hex": "#527ca9"
+        },
+        "$description": "Drafting 500: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2237"
+          }
+        }
+      },
+      "550": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.3098, 0.4353, 0.6],
+          "hex": "#45709d"
+        },
+        "$description": "Drafting 550: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2238"
+          }
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.2471, 0.3686, 0.5333],
+          "hex": "#355f8c"
+        },
+        "$description": "Drafting 600: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2239"
+          }
+        }
+      },
+      "650": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.1843, 0.3176, 0.5216],
+          "hex": "#225289"
+        },
+        "$description": "Drafting 650: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2240"
+          }
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.1373, 0.2902, 0.5255],
+          "hex": "#104b8a"
+        },
+        "$description": "Drafting 700: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2241"
+          }
+        }
+      },
+      "750": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.1137, 0.2588, 0.502],
+          "hex": "#094384"
+        },
+        "$description": "Drafting 750: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2242"
+          }
+        }
+      },
+      "800": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0902, 0.2275, 0.4706],
+          "hex": "#033b7c"
+        },
+        "$description": "Drafting 800: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2243"
+          }
+        }
+      },
+      "850": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0706, 0.2, 0.4314],
+          "hex": "#003472"
+        },
+        "$description": "Drafting 850: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2244"
+          }
+        }
+      },
+      "900": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0549, 0.1686, 0.3843],
+          "hex": "#002c66"
+        },
+        "$description": "Drafting 900: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2245"
+          }
+        }
+      },
+      "950": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0392, 0.1333, 0.3216],
+          "hex": "#002355"
+        },
+        "$description": "Drafting 950: blue-tinted neutral for Blueprint, pale paper to cyanotype blue. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2246"
+          }
+        }
+      }
+    },
+    "dusk": {
+      "0": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [1, 1, 1],
+          "hex": "#ffffff"
+        },
+        "$description": "Dusk 0: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2260"
+          }
+        }
+      },
+      "25": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.9843, 0.9725, 1],
+          "hex": "#fcf8ff"
+        },
+        "$description": "Dusk 25: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2261"
+          }
+        }
+      },
+      "50": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.9647, 0.9412, 1],
+          "hex": "#f7f0ff"
+        },
+        "$description": "Dusk 50: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2262"
+          }
+        }
+      },
+      "100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.9255, 0.8902, 0.9843],
+          "hex": "#eee3fd"
+        },
+        "$description": "Dusk 100: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2263"
+          }
+        }
+      },
+      "150": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.8863, 0.8392, 0.9647],
+          "hex": "#e5d5f9"
+        },
+        "$description": "Dusk 150: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2264"
+          }
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.8471, 0.7882, 0.9451],
+          "hex": "#dbc8f4"
+        },
+        "$description": "Dusk 200: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2265"
+          }
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.702, 0.6275, 0.8314],
+          "hex": "#b79fd8"
+        },
+        "$description": "Dusk 300: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2266"
+          }
+        }
+      },
+      "350": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.6431, 0.5686, 0.7843],
+          "hex": "#a890cc"
+        },
+        "$description": "Dusk 350: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2267"
+          }
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.5569, 0.4824, 0.7137],
+          "hex": "#927aba"
+        },
+        "$description": "Dusk 400: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2268"
+          }
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.4784, 0.4, 0.6392],
+          "hex": "#7e65a7"
+        },
+        "$description": "Dusk 500: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2269"
+          }
+        }
+      },
+      "550": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.4314, 0.3529, 0.5922],
+          "hex": "#72599b"
+        },
+        "$description": "Dusk 550: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2270"
+          }
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.349, 0.2745, 0.5098],
+          "hex": "#5d4586"
+        },
+        "$description": "Dusk 600: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2271"
+          }
+        }
+      },
+      "650": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.2706, 0.2039, 0.4196],
+          "hex": "#48336f"
+        },
+        "$description": "Dusk 650: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2272"
+          }
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.2118, 0.1529, 0.3529],
+          "hex": "#39265d"
+        },
+        "$description": "Dusk 700: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2273"
+          }
+        }
+      },
+      "750": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.1686, 0.1176, 0.2941],
+          "hex": "#2d1d4e"
+        },
+        "$description": "Dusk 750: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2274"
+          }
+        }
+      },
+      "800": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.1373, 0.0941, 0.2471],
+          "hex": "#251741"
+        },
+        "$description": "Dusk 800: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2275"
+          }
+        }
+      },
+      "850": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.1059, 0.0706, 0.2],
+          "hex": "#1d1235"
+        },
+        "$description": "Dusk 850: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2276"
+          }
+        }
+      },
+      "900": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0824, 0.051, 0.1608],
+          "hex": "#160d2b"
+        },
+        "$description": "Dusk 900: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2277"
+          }
+        }
+      },
+      "950": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0549, 0.0314, 0.1137],
+          "hex": "#0f081e"
+        },
+        "$description": "Dusk 950: purple neutral for Synthwave, lavender to purple-black. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2278"
           }
         }
       }
@@ -612,6 +1672,248 @@
         }
       }
     },
+    "laser": {
+      "200": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.6235, 0.9725, 1],
+          "hex": "#7ffbff"
+        },
+        "$description": "Laser 200: Synthwave second accent, electric cyan, for focus and links. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2292"
+          }
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.3686, 0.949, 1],
+          "hex": "#00f6ff"
+        },
+        "$description": "Laser 300: Synthwave second accent, electric cyan, for focus and links. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2293"
+          }
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0, 0.6392, 0.7216],
+          "hex": "#00a6bb"
+        },
+        "$description": "Laser 600: Synthwave second accent, electric cyan, for focus and links. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2294"
+          }
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0, 0.4902, 0.549],
+          "hex": "#007f8e"
+        },
+        "$description": "Laser 700: Synthwave second accent, electric cyan, for focus and links. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2295"
+          }
+        }
+      }
+    },
+    "neon": {
+      "50": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [1, 0.9137, 0.9843],
+          "hex": "#ffe8fc"
+        },
+        "$description": "Neon 50: Synthwave accent, hot magenta. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2279"
+          }
+        }
+      },
+      "100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [1, 0.8275, 0.9686],
+          "hex": "#ffd1f9"
+        },
+        "$description": "Neon 100: Synthwave accent, hot magenta. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2280"
+          }
+        }
+      },
+      "150": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [1, 0.7412, 0.9529],
+          "hex": "#ffbaf6"
+        },
+        "$description": "Neon 150: Synthwave accent, hot magenta. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2281"
+          }
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [1, 0.6118, 0.9255],
+          "hex": "#ff96f0"
+        },
+        "$description": "Neon 200: Synthwave accent, hot magenta. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2282"
+          }
+        }
+      },
+      "250": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [1, 0.4824, 0.902],
+          "hex": "#ff71eb"
+        },
+        "$description": "Neon 250: Synthwave accent, hot magenta. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2283"
+          }
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [1, 0.3098, 0.8627],
+          "hex": "#ff38e2"
+        },
+        "$description": "Neon 300: Synthwave accent, hot magenta. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2284"
+          }
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.9412, 0.1725, 0.7961],
+          "hex": "#ff00d1"
+        },
+        "$description": "Neon 400: Synthwave accent, hot magenta. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2285"
+          }
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.8314, 0.1059, 0.698],
+          "hex": "#e800b7"
+        },
+        "$description": "Neon 500: Synthwave accent, hot magenta. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2286"
+          }
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.6706, 0.0667, 0.5608],
+          "hex": "#bb0093"
+        },
+        "$description": "Neon 600: Synthwave accent, hot magenta. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2287"
+          }
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.5098, 0.0431, 0.4275],
+          "hex": "#8f0070"
+        },
+        "$description": "Neon 700: Synthwave accent, hot magenta. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2288"
+          }
+        }
+      },
+      "850": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.2902, 0.0431, 0.2588],
+          "hex": "#510244"
+        },
+        "$description": "Neon 850: Synthwave accent, hot magenta. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2289"
+          }
+        }
+      },
+      "875": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.2431, 0.0392, 0.2275],
+          "hex": "#44043c"
+        },
+        "$description": "Neon 875: Synthwave accent, hot magenta. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2290"
+          }
+        }
+      },
+      "900": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.1804, 0.0392, 0.1686],
+          "hex": "#33072d"
+        },
+        "$description": "Neon 900: Synthwave accent, hot magenta. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2291"
+          }
+        }
+      }
+    },
     "overlay": {
       "black-8": {
         "$type": "color",
@@ -685,6 +1987,190 @@
         "$extensions": {
           "com.figma": {
             "id": "VariableID:37:1857"
+          }
+        }
+      }
+    },
+    "phosphor": {
+      "50": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.902, 1, 0.9137],
+          "hex": "#e0ffe7"
+        },
+        "$description": "Phosphor 50: 80s Computing accent, P1 green phosphor. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2315"
+          }
+        }
+      },
+      "100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.7843, 1, 0.8118],
+          "hex": "#b9ffcb"
+        },
+        "$description": "Phosphor 100: 80s Computing accent, P1 green phosphor. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2316"
+          }
+        }
+      },
+      "150": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.651, 1, 0.702],
+          "hex": "#87ffab"
+        },
+        "$description": "Phosphor 150: 80s Computing accent, P1 green phosphor. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2317"
+          }
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.4902, 1, 0.5725],
+          "hex": "#2dff85"
+        },
+        "$description": "Phosphor 200: 80s Computing accent, P1 green phosphor. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2318"
+          }
+        }
+      },
+      "250": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.3608, 1, 0.4706],
+          "hex": "#00ff63"
+        },
+        "$description": "Phosphor 250: 80s Computing accent, P1 green phosphor. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2319"
+          }
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.2, 1, 0.4],
+          "hex": "#00ff49"
+        },
+        "$description": "Phosphor 300: 80s Computing accent, P1 green phosphor. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2320"
+          }
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.1216, 0.8784, 0.3216],
+          "hex": "#00e434"
+        },
+        "$description": "Phosphor 400: 80s Computing accent, P1 green phosphor. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2321"
+          }
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0706, 0.7216, 0.2588],
+          "hex": "#00bb29"
+        },
+        "$description": "Phosphor 500: 80s Computing accent, P1 green phosphor. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2322"
+          }
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0431, 0.5608, 0.2],
+          "hex": "#009220"
+        },
+        "$description": "Phosphor 600: 80s Computing accent, P1 green phosphor. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2323"
+          }
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0314, 0.4196, 0.1529],
+          "hex": "#006d1b"
+        },
+        "$description": "Phosphor 700: 80s Computing accent, P1 green phosphor. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2324"
+          }
+        }
+      },
+      "850": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0392, 0.2275, 0.0902],
+          "hex": "#003b12"
+        },
+        "$description": "Phosphor 850: 80s Computing accent, P1 green phosphor. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2325"
+          }
+        }
+      },
+      "875": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0431, 0.2, 0.0941],
+          "hex": "#003415"
+        },
+        "$description": "Phosphor 875: 80s Computing accent, P1 green phosphor. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2326"
+          }
+        }
+      },
+      "900": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "display-p3",
+          "components": [0.0314, 0.1647, 0.0706],
+          "hex": "#002b0f"
+        },
+        "$description": "Phosphor 900: 80s Computing accent, P1 green phosphor. Primitive.",
+        "$extensions": {
+          "com.figma": {
+            "id": "VariableID:2571:2327"
           }
         }
       }

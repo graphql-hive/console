@@ -23,7 +23,7 @@ export type OperationBlockProps = DataBlockOptions & {
   labels: OperationBlockLabels;
 };
 
-/** Figma's Block / Insights / Operation: an operation's text in a CodeExcerpt. */
+/** An operation's text in a CodeExcerpt. */
 export function OperationBlock({
   state = 'populated',
   body,

@@ -161,7 +161,7 @@ function PairItem({ pair }: { pair: string }): ReactElement {
 }
 
 /**
- * Figma's CoordinateUsage: who uses a field, an argument, a member or a value, or the whole type
+ * Who uses a field, an argument, a member or a value, or the whole type
  * when no row is selected. Each part shows when it is given, so a coordinate nothing asked for is
  * the summary alone, and one without field-level metrics leaves out its resolutions and errors.
  * `layout="column"` is the SDL view's tray, 380 wide, where `empty` says nothing is selected.

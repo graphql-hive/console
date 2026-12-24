@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { Dialog, Field, FormActions, Input, Stack } from '@graphql-hive/honeycomb-primitives';
+import { useState } from 'react';
+import { Dialog, Field, Form, Input } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppPick } from '../../../state';
 import { Scoped } from '../../primitives/scoped/scoped';
@@ -29,10 +29,6 @@ export const PreflightPrompt = ({ labels: own }: PreflightPromptProps = {}) => {
   }
 
   const title = shown?.title.trim() || labels.untitled;
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    answer(value);
-  };
 
   return (
     <Dialog
@@ -44,7 +40,13 @@ export const PreflightPrompt = ({ labels: own }: PreflightPromptProps = {}) => {
       title={labels.title(title)}
       content={
         <Scoped>
-          <Stack gap={4} render={<form onSubmit={submit} />}>
+          <Form
+            onSubmit={() => answer(value)}
+            actions={[
+              { label: labels.cancel, variant: 'secondary', onClick: () => answer(null) },
+              { label: labels.continue, submit: true },
+            ]}
+          >
             <Field label={title}>
               <Input
                 // eslint-disable-next-line jsx-a11y/no-autofocus
@@ -54,13 +56,7 @@ export const PreflightPrompt = ({ labels: own }: PreflightPromptProps = {}) => {
                 onChange={event => setValue(event.currentTarget.value)}
               />
             </Field>
-            <FormActions
-              actions={[
-                { label: labels.cancel, variant: 'secondary', onClick: () => answer(null) },
-                { label: labels.continue, submit: true },
-              ]}
-            />
-          </Stack>
+          </Form>
         </Scoped>
       }
     >

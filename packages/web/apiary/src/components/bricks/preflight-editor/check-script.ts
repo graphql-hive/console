@@ -1,7 +1,7 @@
 import { javascriptLanguage } from '@codemirror/lang-javascript';
 import type { Problem } from '../sdl-shared/diagnostics';
 
-// Compiling a function does not run it. The script is wrapped as the sandbox wraps it, so top-level
+// Compiling a function does not run it. The script is wrapped as the runner wraps it, so top-level
 // await is allowed here too. A page that forbids eval gets no message, only the place.
 const compileError = (script: string): string | undefined => {
   try {

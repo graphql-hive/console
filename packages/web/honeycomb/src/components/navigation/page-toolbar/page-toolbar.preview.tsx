@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Field, Input, type MenuItems } from '@graphql-hive/honeycomb-primitives';
+import { Field, Form, Input, type MenuItems } from '@graphql-hive/honeycomb-primitives';
 import { pageToolbarLabels, pinButtonLabels } from '../../../fixtures/labels';
 import { usePins } from '../../../fixtures/pins';
-import { Form } from '../../forms/form/form';
 import { PageToolbar, type PageToolbarProps } from './page-toolbar';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 import { pageToolbarPreviewStyles } from './page-toolbar.preview.css';
@@ -185,8 +184,8 @@ function FormStage({ requestFails = false }: { requestFails?: boolean }) {
 }
 
 /**
- * Figma's Create target: a short form drops down under the toolbar, and the action stays pressed
- * while it shows. The slug's error wording is a stand-in; Figma doesn't draw it.
+ * Create target: a short form drops down under the toolbar, and the action stays pressed while it
+ * shows. The slug's error wording is a stand-in.
  */
 export const WithForm = createPreview({
   controls: defineControls({ requestFails: { type: 'boolean', default: false } }),

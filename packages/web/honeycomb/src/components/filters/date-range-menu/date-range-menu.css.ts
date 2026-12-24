@@ -3,7 +3,7 @@ import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
 
-// Figma draws each side 260px wide.
+// Each side is 260px wide.
 const side = '16.25rem';
 
 export const dateRangeMenuStyles = {

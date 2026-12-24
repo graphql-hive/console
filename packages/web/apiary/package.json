@@ -51,6 +51,7 @@
     "graphql-language-service": "5.5.2",
     "json5": "2.2.3",
     "jsonc-parser": "3.3.1",
+    "prettier": "catalog:",
     "zustand": "5.0.14"
   },
   "devDependencies": {

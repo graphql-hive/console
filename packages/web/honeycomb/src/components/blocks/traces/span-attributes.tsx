@@ -29,7 +29,7 @@ function SpanAttributeItem({ name, value }: SpanAttribute): ReactElement {
   );
 }
 
-/** A span's attributes, each Figma's SpanAttribute: a name over its value. */
+/** A span's attributes, each a name over its value. */
 export function SpanAttributes({
   attributes,
   labels,

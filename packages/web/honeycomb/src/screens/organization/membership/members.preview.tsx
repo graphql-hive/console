@@ -65,7 +65,7 @@ const fields = membership.roleFields;
 
 type Open = { dialog: DialogName; id: string };
 
-// Two accounts SCIM matched that nobody confirmed, drawn by Figma: stand-ins beside nectar's members.
+// Stand-ins: two accounts SCIM matched that nobody confirmed, beside nectar's members.
 const matches: MembershipMember[] = membershipScimMatches.map(member => ({
   ...member,
   owner: false,
@@ -267,7 +267,7 @@ function Members({ state, dialog }: Values): ReactElement {
             count={text.count(rows.length, everyone.length)}
             search={search}
             onSearchChange={setSearch}
-            // Figma draws the Filter button and not what it opens.
+            // Stand-in: Filter opens nothing.
             filters={{ labels: filterRowLabels, filters: [] }}
             notice={
               waiting.length === 0
@@ -414,7 +414,7 @@ function Members({ state, dialog }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Org members, on Page / Wide, with nectar's members. A row's "more" button opens
+ * Org members, with nectar's members. A row's "more" button opens
  * its dialogs, and what they change is sent to nectar. The owner can also transfer ownership;
  * `viewAs` shows the page as someone else, and Ines of northwind has SCIM's members to manage.
  */

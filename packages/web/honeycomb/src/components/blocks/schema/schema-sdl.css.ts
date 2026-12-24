@@ -19,7 +19,7 @@ export const schemaSdlStyles = {
     }),
   ]),
 
-  // Loading has no lines to size it, so it keeps the height Figma draws.
+  // Loading has no lines to size it, so it keeps a fixed height.
   viewer: styleVariants({
     full: [resetStyles.box, layered({ gridColumn: 1, gridRow: 1, minWidth: 0 })],
     loading: [

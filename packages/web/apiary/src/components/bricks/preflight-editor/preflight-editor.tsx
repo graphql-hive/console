@@ -5,6 +5,8 @@ import { Banner, Toggle } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppPick, useAppValue } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
+import { useEditorActions } from '../editor/editor-actions-context';
+import { editorActions, formatJavascript } from '../editor/format';
 import { RunButton } from '../runner/run-button';
 import { CodeEditor } from '../sdl-shared/code-editor';
 import { codeEditorTheme } from '../sdl-shared/code-editor-theme';
@@ -44,6 +46,7 @@ export const PreflightEditor = ({ labels: own }: PreflightEditorProps = {}) => {
     'cancel',
   );
   const instanceAttr = useInstanceAttr();
+  const actions = useEditorActions(editorActions);
   const testing = run?.state === 'running' && run.test;
 
   const extensions = useMemo(
@@ -87,6 +90,8 @@ export const PreflightEditor = ({ labels: own }: PreflightEditorProps = {}) => {
           onChange={setScript}
           label={labels.editorLabel}
           extensions={extensions}
+          actions={actions}
+          format={formatJavascript}
         />
       </div>
     </div>

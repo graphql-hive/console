@@ -21,7 +21,7 @@ import type {
   SubscriptionEvent,
 } from '../../../store';
 import { errorCount, parseResponse } from '../../../store/execution/error-count';
-import { Pane, PaneHead, PaneMessage } from '../../bricks/pane/pane';
+import { Pane, PaneHead, PaneMessage, PaneNote } from '../../bricks/pane/pane';
 import { SkeletonBars, type SkeletonBar } from '../../bricks/skeleton-bars/skeleton-bars';
 import { useCopy } from '../copy-text';
 import { byteSize } from './json-folds';
@@ -130,7 +130,8 @@ const runDetail = (run: PreflightRun | undefined, labels: ResponsePaneLabels) =>
   if (!run) return labels.preflightNotRun;
   if (run.state === 'running') return labels.preflightRunning;
   const took = run.durationMs === undefined ? undefined : labels.duration(run.durationMs);
-  if (run.state === 'passed') return labels.preflightFinished(took);
+  if (run.state === 'passed')
+    return run.test ? labels.preflightTested(took) : labels.preflightRan(took);
   return run.state === 'failed' ? labels.preflightFailed(took) : labels.preflightStopped(took);
 };
 
@@ -207,10 +208,12 @@ const ResponseSectionItem = ({
 
 const HeadersSection = ({
   title,
+  count,
   headers,
   labels,
 }: {
   title: string;
+  count: (count: number) => string;
   headers: Record<string, string>;
   labels: ResponsePaneLabels;
 }) => {
@@ -218,7 +221,7 @@ const HeadersSection = ({
   return (
     <TableSection
       title={title}
-      detail={labels.headerCount(rows.length)}
+      detail={count(rows.length)}
       label={title}
       columns={headerColumns(labels)}
       rows={rows}
@@ -238,11 +241,13 @@ const ResponseHeaders = ({
     <>
       <HeadersSection
         title={labels.responseHeaders}
+        count={labels.responseHeaderCount}
         headers={exchange.responseHeaders}
         labels={labels}
       />
       <HeadersSection
         title={labels.requestHeaders}
+        count={labels.requestHeaderCount}
         headers={exchange.requestHeaders}
         labels={labels}
       />
@@ -267,7 +272,12 @@ const ResponseHeaders = ({
   );
 };
 
+/** A view of the response a host can leave out. Query plan and Preflight follow the host's `data`. */
+export type LabResponseTab = 'json' | 'table' | 'events' | 'headers';
+
 export type ResponsePaneProps = {
+  /** The views offered, all of them when left out. A view left out falls back to the first one offered. */
+  tabs?: readonly LabResponseTab[];
   /** Strings for this placement, over the provider's. */
   labels?: Partial<ResponsePaneLabels>;
 };
@@ -277,9 +287,9 @@ export type ResponsePaneProps = {
  * of the run; under it is the response as tables or as JSON, or a short message when there is none.
  * The Query plan tab is there when the host's `data.queryPlan` says the gateway can send one.
  */
-export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
+export const ResponsePane = ({ tabs: offered, labels: own }: ResponsePaneProps = {}) => {
   const labels = useLabels('responsePane', own);
-  const { queryPlan } = useAppValue('data');
+  const { queryPlan, cors } = useAppValue('data');
   const {
     response,
     status,
@@ -303,6 +313,8 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
     preflight,
     preflightLogs,
     setPreflightOpen,
+    mocked,
+    activeDocumentId,
   } = useAppPick(
     'response',
     'status',
@@ -326,32 +338,45 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
     'preflight',
     'preflightLogs',
     'setPreflightOpen',
+    'mocked',
+    'activeDocumentId',
   );
 
   // A run with no HTTP exchange has no headers to show, so the tab goes and the view falls back.
   // A subscription shows its events first. Without one the Events tab goes, and the view falls back.
   // The Preflight tab is there while Preflight is on, and after a Test. The store brings it to the
-  // front for a Test and for a failed script.
+  // front for a Test and for a failed script. A view the host leaves out shows the first one offered.
   const hasPreflight = preflightEnabled || preflight !== undefined;
   const preflightFailed = status === 'error' && preflight?.state === 'failed' && !preflight.test;
+  const hasPlan = queryPlan !== undefined;
+  const tabs = useMemo((): TabEntry[] => {
+    const tab = (on: unknown, entry: TabEntry): TabEntry[] => (on ? [entry] : []);
+    const offers = (value: LabResponseTab) => !offered || offered.includes(value);
+    return [
+      ...tab(subscription && offers('events'), {
+        value: 'events',
+        label: labels.tabEvents,
+        icon: 'broadcast',
+      }),
+      ...tab(offers('table'), { value: 'table', label: labels.tabTable, icon: 'table' }),
+      ...tab(offers('json'), { value: 'json', label: labels.tabJson, icon: 'brackets-curly' }),
+      ...tab(exchange && offers('headers'), {
+        value: 'headers',
+        label: labels.tabHeaders,
+        icon: 'list-dashes',
+      }),
+      ...tab(hasPlan, { value: 'plan', label: labels.tabPlan, icon: 'tree-structure' }),
+      ...tab(hasPreflight, { value: 'preflight', label: labels.tabPreflight, icon: 'lightning' }),
+    ];
+  }, [exchange, subscription, hasPreflight, hasPlan, labels, offered]);
   let view = chosenView;
   if (subscription && !pickedWhileSubscribed) view = 'events';
   if (view === 'preflight' && !hasPreflight) view = 'table';
   if (view === 'plan' && !queryPlan) view = 'table';
   if (view === 'events' && !subscription) view = 'table';
   if (view === 'headers' && !exchange) view = 'table';
-  const hasPlan = queryPlan !== undefined;
-  const tabs = useMemo((): TabEntry[] => {
-    const tab = (on: unknown, entry: TabEntry): TabEntry[] => (on ? [entry] : []);
-    return [
-      ...tab(subscription, { value: 'events', label: labels.tabEvents, icon: 'broadcast' }),
-      { value: 'table', label: labels.tabTable, icon: 'table' },
-      { value: 'json', label: labels.tabJson, icon: 'brackets-curly' },
-      ...tab(exchange, { value: 'headers', label: labels.tabHeaders, icon: 'list-dashes' }),
-      ...tab(hasPlan, { value: 'plan', label: labels.tabPlan, icon: 'tree-structure' }),
-      ...tab(hasPreflight, { value: 'preflight', label: labels.tabPreflight, icon: 'lightning' }),
-    ];
-  }, [exchange, subscription, hasPreflight, hasPlan, labels]);
+  if (!tabs.some(entry => entry.value === view))
+    view = (tabs[0]?.value as View | undefined) ?? view;
   const instanceAttr = useInstanceAttr();
   const copy = useCopy(labels.copyFailed);
 
@@ -417,6 +442,7 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
             : String(exchange.status),
       };
     } else if (errors > 0) state = { tone: 'warning', label: errorLabel };
+    else if (mocked) state = { tone: 'neutral', label: labels.mock };
   }
 
   let body;
@@ -444,7 +470,12 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
       errorKind === 'not-sent' ? (
         <PaneMessage title={labels.notSentTitle} body={error ?? ''} />
       ) : (
-        <PaneMessage title={labels.noAnswerTitle} body={labels.noAnswerBody} detail={error} />
+        <PaneMessage
+          title={labels.noAnswerTitle}
+          body={labels.noAnswerBody}
+          detail={error}
+          action={cors?.help ? <ActionLink kind="inline" action={cors.help} /> : undefined}
+        />
       );
   } else if (view === 'events') {
     body = (
@@ -476,6 +507,8 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
   } else if (response === '') {
     body = running ? (
       <SkeletonBars label={labels.waiting} bars={SKELETON_BARS} look="result" />
+    ) : activeDocumentId === undefined ? (
+      <PaneMessage body={labels.noDocumentBody} />
     ) : (
       <PaneMessage title={labels.emptyTitle} body={labels.emptyBody} />
     );
@@ -572,6 +605,7 @@ export const ResponsePane = ({ labels: own }: ResponsePaneProps = {}) => {
           </div>
         ) : null}
       </PaneHead>
+      {mocked && status !== 'error' ? <PaneNote>{labels.mockNote}</PaneNote> : null}
       {showsEditor ? (
         <div className={responsePaneStyles.editor}>{body}</div>
       ) : (

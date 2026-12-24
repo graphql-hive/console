@@ -51,16 +51,13 @@ type Props = { state: (typeof states)[number] };
 
 const text = tracePageText;
 const frame = { scope: 'target', startOn: { section: 'Traces' } } as const;
-// Figma's selected span: the call to payments.
+// The fixture's selected span: the call to payments.
 const drawnSpan = '0.0.3.3';
 
 const pageOf = (state: Props['state']): TracePageKey =>
   state === 'no errors' ? 'ok' : state === 'long trace' ? 'long' : 'failed';
 
-/**
- * The target's latest trace of the kind `state` asks for, and the one Figma draws where the target
- * has none.
- */
+/** The target's latest trace of the kind `state` asks for, or the fixture's where it has none. */
 function Trace({ state }: Props): ReactElement {
   const key = pageOf(state);
   const drawn = tracePages[key];
@@ -89,12 +86,12 @@ function Trace({ state }: Props): ReactElement {
     of: live?.id ?? key,
     spans: live ? [] : traceClosedAtFirst(key),
   }));
-  // Another trace starts with every span open, as Figma's start with theirs.
+  // Another trace starts with every span open.
   const closed =
     closedSpans.of === (live?.id ?? key) ? closedSpans.spans : live ? [] : traceClosedAtFirst(key);
   const setClosed = (spans: string[]) => setClosedSpans({ of: live?.id ?? key, spans });
   const [retried, setRetried] = useState(false);
-  // Span selected picks Figma's span on Figma's trace, and the slowest subgraph call on a real one.
+  // Span selected picks the fixture's span, and the slowest subgraph call on a real trace.
   const selected =
     live && span === drawnSpan
       ? [...live.flats].filter(span => span.depth > 0).sort((a, b) => b.ms - a.ms)[0]?.id
@@ -209,7 +206,6 @@ function Trace({ state }: Props): ReactElement {
             )
           }
         >
-          {/* Figma sets the timeline 40px over the blocks under it, and those 16px apart. */}
           <Stack gap={10}>
             <Block
               variant="panel"
@@ -262,9 +258,9 @@ function Trace({ state }: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Trace, on Page / Wide with the 301 aside, with one of the target's traces from
+ * Trace, with the 301px aside and one of the target's traces from
  * nectar: one request through the gateway and every subgraph it called. `state` picks the latest
- * trace that failed, the latest that didn't or the longest, and Figma's where the target has none. The timeline draws each span when it ran, the blocks under it hold
+ * trace that failed, the latest that didn't or the longest, and the fixture's where the target has none. The timeline draws each span when it ran, the blocks under it hold
  * what failed and the operation, and the aside says what the trace is, or what the selected span
  * is.
  */

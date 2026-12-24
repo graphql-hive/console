@@ -24,7 +24,7 @@ export type ChannelManageProps = Omit<ManageBlockProps, 'label' | 'toggle' | 'ch
   };
 };
 
-/** Figma's ChannelManage: a ManageBlock that pauses a channel, sends it a test and deletes it. */
+/** A ManageBlock that pauses a channel, sends it a test and deletes it. */
 export function ChannelManage({
   sending,
   onSendingChange,

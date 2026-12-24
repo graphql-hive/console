@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { chartStyles } from './chart.css';
 
-/** Figma's Chart axes: a 48px gutter for the y labels, which end 8px before the plot. */
+/** A 48px gutter for the y labels, which end 8px before the plot. */
 export const chartGutter = 48;
 /** The room under the plot for the x labels, and where their middle sits in it. */
 export const chartFooter = 27;

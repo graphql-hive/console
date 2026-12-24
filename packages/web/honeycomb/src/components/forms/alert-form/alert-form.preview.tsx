@@ -117,7 +117,7 @@ function Shown(props: Values): ReactElement {
 }
 
 /**
- * Figma's New alert and Edit alert sheet: Condition, Channels, then Name and review. Next waits
+ * New alert and Edit alert: Condition, Channels, then Name and review. Next waits
  * on the first step while the value or the window is wrong.
  */
 export const Form = createPreview({

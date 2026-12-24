@@ -145,7 +145,7 @@ function Tokens({ state, dialog, step, createFails }: Values): ReactElement {
           }
         >
           {noAccess ? (
-            // Figma doesn't draw this page without the permission: a stand-in that names it.
+            // Stand-in that names the missing permission.
             <NoAccessBlock labels={{ title: text.title, message: text.noAccess }} />
           ) : (
             <Stack gap={6}>
@@ -262,7 +262,7 @@ function ProjectAccessTokens(props: Parameters<typeof Tokens>[0]): ReactElement 
 }
 
 /**
- * Figma's Screen / Project access tokens, on Page / Article: the project's own tokens from nectar,
+ * Project access tokens: the project's own tokens from nectar,
  * then the organization and personal tokens made elsewhere that can reach it, with notes on where
  * the other kinds are made. New token opens the sheet on a project token; Change kind can switch
  * it to an organization or personal one. Token created, Token details and Revoke are the
