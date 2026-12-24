@@ -1,0 +1,140 @@
+import { useId, useState, type ReactNode } from 'react';
+import { Button, Popover, SegmentedControl, Tooltip } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
+import { useAppPick, useAppValue } from '../../../state';
+import { useInstanceAttr } from '../../../state/instance-id';
+import { LOCAL_ENDPOINT, type LabView } from '../../../store';
+import { Scoped } from '../../primitives/scoped/scoped';
+import type { LabBarLabels } from './lab-bar.labels';
+import { LabSettingsForm } from './lab-settings-form';
+import { labBarStyles as styles } from './lab-bar.css';
+
+export type { LabView };
+
+export type LabBarProps = {
+  /**
+   * Adds the Live and Mock switch. Live sends to the endpoint; Mock answers from the schema with
+   * made-up data. Live is off when the host's `data.permissions.liveDisabled` says there is no
+   * endpoint to send to.
+   */
+  mode?: boolean;
+  /** The host's own controls at the end of the bar, such as pin and copy link. */
+  end?: ReactNode;
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<LabBarLabels>;
+};
+
+/**
+ * The bar over the workspace: which view of the editor is shown, where operations are sent, and
+ * the way into Env variables, the preflight script (when the host keeps one) and settings.
+ */
+export const LabBar = ({ mode, end, labels: own }: LabBarProps) => {
+  const labels = useLabels('labBar', own);
+  const {
+    view,
+    setView,
+    endpoint,
+    mock,
+    setMock,
+    environmentOpen,
+    setEnvironmentOpen,
+    preflightOpen,
+    setPreflightOpen,
+  } = useAppPick(
+    'view',
+    'setView',
+    'endpoint',
+    'mock',
+    'setMock',
+    'environmentOpen',
+    'setEnvironmentOpen',
+    'preflightOpen',
+    'setPreflightOpen',
+  );
+  const { preflight, permissions } = useAppValue('data');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const instanceAttr = useInstanceAttr();
+  // With nowhere to send to, every run has to be answered from the schema.
+  const liveDisabled = permissions?.liveDisabled === true;
+  const reasonId = useId();
+  const mocking = mock || liveDisabled;
+
+  return (
+    <div {...instanceAttr} className={styles.bar}>
+      <SegmentedControl
+        size="sm"
+        aria-label={labels.view}
+        options={[
+          { value: 'browse', label: labels.browse },
+          { value: 'compose', label: labels.compose },
+          { value: 'classic', label: labels.classic },
+        ]}
+        value={view}
+        onValueChange={value => setView(value as LabView)}
+      />
+      {mode ? (
+        <Tooltip disabled={!liveDisabled} content={labels.liveDisabled}>
+          <span className={styles.mode}>
+            <SegmentedControl
+              size="sm"
+              aria-label={labels.mode}
+              aria-describedby={liveDisabled ? reasonId : undefined}
+              options={[
+                { value: 'live', label: labels.live, disabled: liveDisabled },
+                { value: 'mock', label: labels.mock },
+              ]}
+              value={mocking ? 'mock' : 'live'}
+              onValueChange={value => setMock(value === 'mock')}
+            />
+            {/* The tip only shows on hover, so the reason is also the switch's description. */}
+            {liveDisabled ? (
+              <span id={reasonId} hidden>
+                {labels.liveDisabled}
+              </span>
+            ) : null}
+          </span>
+        </Tooltip>
+      ) : null}
+      <span className={styles.endpoint}>
+        {mocking ? labels.mocking : endpoint === LOCAL_ENDPOINT ? labels.local : endpoint}
+      </span>
+      <div className={styles.end}>
+        {preflight ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-pressed={preflightOpen}
+            onClick={() => setPreflightOpen(!preflightOpen)}
+          >
+            {labels.preflight}
+          </Button>
+        ) : null}
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-pressed={environmentOpen}
+          onClick={() => setEnvironmentOpen(!environmentOpen)}
+        >
+          {labels.envVariables}
+        </Button>
+        <Popover
+          kind="dialog"
+          label={labels.settings}
+          align="end"
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          trigger={
+            <Button iconOnly variant="ghost" size="sm" icon="gear" label={labels.settings} />
+          }
+        >
+          <Scoped>
+            {settingsOpen ? (
+              <LabSettingsForm labels={labels} onClose={() => setSettingsOpen(false)} />
+            ) : null}
+          </Scoped>
+        </Popover>
+        {end}
+      </div>
+    </div>
+  );
+};

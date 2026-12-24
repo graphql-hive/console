@@ -42,6 +42,7 @@ catalog:
   '@slack/web-api': 7.10.0
   '@tailwindcss/vite': 4.3.3
   '@swc/core': 1.16.0
+  '@tanstack/react-virtual': 3.14.13
   '@testing-library/dom': 10.4.2
   '@testing-library/react': 16.3.3
   '@theguild/federation-composition': 0.30.0
@@ -59,9 +60,12 @@ catalog:
   '@vanilla-extract/recipes': 0.5.7
   '@vanilla-extract/vite-plugin': 5.2.6
   '@vitejs/plugin-react': 6.1.2
+  # Moves with vitest: the provider pins the exact vitest version.
+  '@vitest/browser-playwright': 5.1.2
   '@whatwg-node/server': 0.13.3
   agentkeepalive: 4.6.0
   ajv: 8.20.0
+  axe-core: 4.11.0
   bcryptjs: 2.4.3
   bentocache: 1.5.1
   crypto-js: 4.2.0
