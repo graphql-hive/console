@@ -101,8 +101,10 @@ export const Editor = ({
   const keyLabels = useLabels('shortcuts');
   // eslint-disable-next-line react/hook-use-state
   const [mac] = useState(isApplePlatform);
+  // eslint-disable-next-line react/hook-use-state
   const [handle] = useState<{ view: EditorView | null }>(() => ({ view: null }));
   // One instance for the editor's life: a new one would be torn down and set up on every reconfigure.
+  // eslint-disable-next-line react/hook-use-state
   const [trackView] = useState(() => viewHandle(handle));
   const formatter = format ?? formatterFor(language);
   const canPrettify =

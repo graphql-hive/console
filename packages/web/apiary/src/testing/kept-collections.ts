@@ -15,7 +15,10 @@ export const useKeptCollections = (
 ): ApiaryCollections => {
   const [list, setList] = useState(initial);
 
-  const change = (collectionId: string, update: (collection: OperationCollection) => OperationCollection) =>
+  const change = (
+    collectionId: string,
+    update: (collection: OperationCollection) => OperationCollection,
+  ) =>
     setList(current =>
       current.map(collection => (collection.id === collectionId ? update(collection) : collection)),
     );

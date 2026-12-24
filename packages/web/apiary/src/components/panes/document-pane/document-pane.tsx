@@ -272,6 +272,8 @@ export const DocumentPane = ({
   }, []);
   // A new operation name or set of controls measures the full row again.
   useLayoutEffect(() => setNarrow(false), [operationName, composing]);
+  // Runs after every render on purpose: any change to the row can change what fits.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const row = container.current?.firstElementChild;
     if (!(row instanceof HTMLElement) || width === 0) return;
