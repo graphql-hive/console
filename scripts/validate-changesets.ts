@@ -110,7 +110,11 @@ export function validateChangeset(
 // Design system packages that are not ready to be published. `private` is what stops npm, pnpm and
 // changesets from publishing one, so losing it (for instance by copying a published sibling's
 // manifest) has to fail here, before a release can run.
-export const UNPUBLISHED_PACKAGES = ['@graphql-hive/design-tokens', '@graphql-hive/nectar'];
+export const UNPUBLISHED_PACKAGES = [
+  '@graphql-hive/design-tokens',
+  '@graphql-hive/honeycomb',
+  '@graphql-hive/nectar',
+];
 
 export function validateUnpublishedPackages(
   manifests: Array<{ name: string; private?: boolean; publishConfig?: unknown }>,

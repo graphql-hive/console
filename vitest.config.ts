@@ -58,7 +58,7 @@ export default defineConfig({
             ...exclude,
             ...domPackages.map(dir => `${dir}/**`),
             'packages/web/apiary/**',
-            'packages/web/honeycomb-primitives/src/**/*.spec.tsx',
+            'packages/web/{honeycomb,honeycomb-primitives}/src/**/*.spec.tsx',
           ],
         },
       },
@@ -89,7 +89,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'honeycomb',
-          include: ['packages/web/honeycomb-primitives/src/**/*.spec.tsx'],
+          include: ['packages/web/{honeycomb,honeycomb-primitives}/src/**/*.spec.tsx'],
           environment: 'jsdom',
           setupFiles: [
             new URL('./packages/web/honeycomb/src/testing/jsdom-setup.ts', import.meta.url)

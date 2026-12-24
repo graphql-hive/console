@@ -4,6 +4,7 @@ on:
     paths:
       - packages/web/apiary/**
       - packages/web/design-tokens/**
+      - packages/web/honeycomb/**
       - packages/web/honeycomb-primitives/**
       - packages/web/nectar/**
       - codegen.mts
@@ -44,4 +45,5 @@ jobs:
           name: browser-tests
           include-hidden-files: true
           path: |
+            ./packages/web/honeycomb/.vitest/**/*
             ./packages/web/apiary/.vitest/**/*
