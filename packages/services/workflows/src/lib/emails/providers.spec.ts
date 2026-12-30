@@ -36,9 +36,9 @@ const email = { to: 'someone@example.com', subject: 'Invitation', body: '<p>Hi</
 describe('postmark provider', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  const provider = () =>
+  const provider = (endpoint = 'https://api.postmarkapp.com') =>
     createEmailProvider(
-      { provider: 'postmark', token: 'token-1', messageStream: 'outbound' },
+      { provider: 'postmark', token: 'token-1', messageStream: 'outbound', endpoint },
       'hive@example.com',
     );
 
@@ -57,6 +57,32 @@ describe('postmark provider', () => {
       statusCode: 200,
       statusText: 'OK',
       messageId: 'pm-1',
+    });
+  });
+
+  test.each([
+    ['https://api.postmarkapp.com', 'https://api.postmarkapp.com/email'],
+    ['http://mail-proxy.internal:8080', 'http://mail-proxy.internal:8080/email'],
+    ['https://example.com/postmark/', 'https://example.com/postmark/email'],
+  ])('with the endpoint %s it sends to %s', async (endpoint, url) => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ MessageID: 'pm-1' })));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await provider(endpoint).send(email);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [calledUrl, request] = fetchMock.mock.calls[0];
+    expect(calledUrl).toBe(url);
+    expect(request.method).toBe('POST');
+    expect(request.headers).toMatchObject({ 'X-Postmark-Server-Token': 'token-1' });
+    expect(JSON.parse(request.body)).toEqual({
+      From: 'hive@example.com',
+      To: email.to,
+      Subject: email.subject,
+      HtmlBody: email.body,
+      MessageStream: 'outbound',
     });
   });
 

@@ -68,6 +68,9 @@ const PostmarkEmailModel = zod.object({
   EMAIL_PROVIDER: zod.literal('postmark'),
   EMAIL_PROVIDER_POSTMARK_TOKEN: zod.string(),
   EMAIL_PROVIDER_POSTMARK_MESSAGE_STREAM: zod.string(),
+  EMAIL_PROVIDER_POSTMARK_ENDPOINT: emptyString(zod.url().optional()).default(
+    'https://api.postmarkapp.com',
+  ),
 });
 
 const SMTPEmailModel = zod.object({
@@ -221,6 +224,7 @@ const emailProviderConfig =
         provider: 'postmark' as const,
         token: email.EMAIL_PROVIDER_POSTMARK_TOKEN,
         messageStream: email.EMAIL_PROVIDER_POSTMARK_MESSAGE_STREAM,
+        endpoint: email.EMAIL_PROVIDER_POSTMARK_ENDPOINT,
       } as const)
     : email.EMAIL_PROVIDER === 'smtp'
       ? ({
