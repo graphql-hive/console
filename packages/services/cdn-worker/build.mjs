@@ -43,7 +43,7 @@ await Promise.all([
     entryPoints: [`${__dirname}/src/index-lambda.ts`],
     bundle: true,
     platform: 'node',
-    target: 'node22',
+    target: 'node26',
     format: 'esm',
     minify: false,
     sourcemap: true,
