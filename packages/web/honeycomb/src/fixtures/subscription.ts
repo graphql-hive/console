@@ -434,7 +434,7 @@ export const subscription = {
     },
     confirm: {
       title: `Downgrade ${org} to Hobby?`,
-      body: `The Pro subscription is cancelled now. Hive stops collecting usage until 1 Dec, because ${org} has used more than Hobby’s 1M operations this month. You can upgrade again at any time.`,
+      body: `The Pro subscription is canceled now. Hive stops collecting usage until 1 Dec, because ${org} has used more than Hobby’s 1M operations this month. You can upgrade again at any time.`,
     },
     note: {
       title: 'Reserved volume',

@@ -48,7 +48,7 @@ describe('startComparison', () => {
     expect(onDetails).toHaveBeenCalledOnce();
   });
 
-  it('stops between steps when cancelled', () => {
+  it('stops between steps when canceled', () => {
     vi.useFakeTimers();
     const { onResult, onDetails, cancel } = start();
 
@@ -85,7 +85,7 @@ describe('startComparison', () => {
     expect(onResult).toHaveBeenCalledOnce();
   });
 
-  it('ends the worker when cancelled', () => {
+  it('ends the worker when canceled', () => {
     vi.stubGlobal('Worker', FakeWorker);
     const { cancel, worker } = start();
 

@@ -90,7 +90,7 @@ describe('runRequest', () => {
     expect(onError).toHaveBeenCalledWith('plain string');
   });
 
-  // A cancelled run tears its transport down, so the resulting throw is
+  // A canceled run tears its transport down, so the resulting throw is
   // expected rather than something to surface to the user.
   it('swallows a throw that follows an abort', async () => {
     const controller = new AbortController();

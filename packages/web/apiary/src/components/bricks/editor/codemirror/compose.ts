@@ -89,7 +89,7 @@ class PickedWidget extends WidgetType {
     box.addEventListener('mousedown', event => {
       event.preventDefault();
       toggle(view, this.pos, this.target);
-      // The press is cancelled, so the editor would not take focus and arrow keys would do nothing.
+      // The press is canceled, so the editor would not take focus and arrow keys would do nothing.
       view.focus();
     });
     return box;
