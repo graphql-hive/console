@@ -161,7 +161,7 @@ curl --fail --location \
    attach the AWS-managed `AWSLambdaBasicExecutionRole` policy for CloudWatch logging. To use IAM
    authentication for S3, also grant the role `s3:GetObject` access to the artifact bucket.
 2. Create the function with these settings:
-   - Runtime: Node.js 22.x
+   - Runtime: Node.js 26.x
    - Package type: ZIP
    - Handler: `index.handler`
    - Architecture: arm64

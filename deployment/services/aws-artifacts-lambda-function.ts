@@ -57,7 +57,7 @@ export function deployAWSArtifactsLambdaFunction(args: {
 
   const awsLambdaArtifactsHandler = new aws.lambda.Function('awsLambdaArtifactsHandler', {
     name: `hive-artifacts-handler-${args.environment.envName}`,
-    runtime: aws.lambda.Runtime.NodeJS22dX,
+    runtime: aws.lambda.Runtime.NodeJS26dX,
     handler: 'index.handler',
     packageType: 'Zip',
     architectures: ['arm64'],
