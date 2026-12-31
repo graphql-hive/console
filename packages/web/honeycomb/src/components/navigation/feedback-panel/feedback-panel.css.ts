@@ -1,0 +1,49 @@
+import { typography, vars } from '@graphql-hive/design-tokens';
+import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
+import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
+import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
+import { style } from '@vanilla-extract/css';
+
+export const feedbackPanelStyles = {
+  body: style([
+    resetStyles.box,
+    layered({
+      display: 'flex',
+      flexDirection: 'column',
+      gap: vars.space[1],
+      minHeight: 0,
+      paddingBlock: `${vars.space[2]} ${vars.space[4]}`,
+      paddingInline: vars.space[4],
+    }),
+  ]),
+
+  prompt: style([
+    resetStyles.box,
+    layered({ ...typography.bodyDense, color: vars.text.secondary }),
+  ]),
+
+  kind: style([resetStyles.box, layered({ display: 'flex' })]),
+
+  reply: style([
+    resetStyles.box,
+    layered({
+      ...typography.help,
+      flex: 1,
+      ...truncate,
+      color: vars.text.tertiary,
+    }),
+  ]),
+
+  publicIssue: style([
+    resetStyles.box,
+    layered({
+      ...typography.help,
+      display: 'flex',
+      alignItems: 'center',
+      gap: vars.space[2],
+      paddingTop: vars.space[3],
+      boxShadow: `inset 0 1px 0 ${vars.border.subtle}`,
+      color: vars.text.tertiary,
+    }),
+  ]),
+};

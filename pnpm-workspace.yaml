@@ -42,6 +42,7 @@ catalog:
   '@slack/web-api': 7.10.0
   '@tailwindcss/vite': 4.3.3
   '@swc/core': 1.16.0
+  '@tanstack/react-router': 1.170.41
   '@tanstack/react-virtual': 3.14.13
   '@testing-library/dom': 10.4.2
   '@testing-library/react': 16.3.3
@@ -93,8 +94,9 @@ catalog:
   prettier: 3.4.2
   prom-client: 15.1.3
   react: 18.3.1
+  react-day-picker: 10.0.2
   react-dom: 18.3.1
-  react-foundry: 0.0.21
+  react-foundry: 0.0.24
   react-resizable-panels: 4.14.2
   reflect-metadata: 0.2.2
   snarkdown: 2.0.0
