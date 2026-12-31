@@ -1,0 +1,70 @@
+import { useState, type FormEvent } from 'react';
+import { Dialog, Field, FormActions, Input, Stack } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
+import { useAppPick } from '../../../state';
+import { Scoped } from '../../primitives/scoped/scoped';
+import type { PreflightPromptLabels } from './preflight-prompt.labels';
+
+export type PreflightPromptProps = {
+  /** Strings for this placement, over the provider's. */
+  labels?: Partial<PreflightPromptLabels>;
+};
+
+/**
+ * The question a preflight script asks with `lab.prompt`, as a dialog over the page: the script
+ * starts it, not a control, and the run waits for the answer. Cancel stops the run.
+ */
+export const PreflightPrompt = ({ labels: own }: PreflightPromptProps = {}) => {
+  const labels = useLabels('preflightPrompt', own);
+  const { preflightPrompt: prompt, answerPreflightPrompt: answer } = useAppPick(
+    'preflightPrompt',
+    'answerPreflightPrompt',
+  );
+  const [value, setValue] = useState(prompt?.defaultValue ?? '');
+  // Held so the dialog keeps its words while it closes.
+  const [shown, setShown] = useState(prompt);
+  if (prompt && prompt !== shown) {
+    setShown(prompt);
+    setValue(prompt.defaultValue ?? '');
+  }
+
+  const title = shown?.title.trim() || labels.untitled;
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    answer(value);
+  };
+
+  return (
+    <Dialog
+      alert
+      open={prompt !== undefined}
+      onOpenChange={open => {
+        if (!open) answer(null);
+      }}
+      title={labels.title(title)}
+      content={
+        <Scoped>
+          <Stack gap={4} render={<form onSubmit={submit} />}>
+            <Field label={title}>
+              <Input
+                // eslint-disable-next-line jsx-a11y/no-autofocus
+                autoFocus
+                value={value}
+                placeholder={shown?.placeholder}
+                onChange={event => setValue(event.currentTarget.value)}
+              />
+            </Field>
+            <FormActions
+              actions={[
+                { label: labels.cancel, variant: 'secondary', onClick: () => answer(null) },
+                { label: labels.continue, submit: true },
+              ]}
+            />
+          </Stack>
+        </Scoped>
+      }
+    >
+      {shown?.description ?? labels.description}
+    </Dialog>
+  );
+};

@@ -1,0 +1,10 @@
+import { style, vars } from '../../../theme';
+
+export const variablesEditorStyles = {
+  container: style({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: vars.space[1],
+    minHeight: 0,
+  }),
+};

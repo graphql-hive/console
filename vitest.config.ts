@@ -41,6 +41,8 @@ const exclude = [
   'integration-tests',
   'packages/migrations/test',
   'docker/.hive-dev',
+  // Honeycomb's interaction specs need a real browser: `pnpm test:browser` in packages/web/honeycomb.
+  '**/*.browser.spec.{ts,tsx}',
 ];
 
 export default defineConfig({
@@ -55,6 +57,7 @@ export default defineConfig({
           exclude: [
             ...exclude,
             ...domPackages.map(dir => `${dir}/**`),
+            'packages/web/apiary/**',
             'packages/web/honeycomb-primitives/src/**/*.spec.tsx',
           ],
         },
@@ -65,6 +68,20 @@ export default defineConfig({
           name: 'dom',
           include: domPackages.map(dir => `${dir}/**/*.spec.{ts,tsx}`),
           pool: 'threads',
+        },
+      },
+      {
+        // Apiary's specs render CodeMirror, so they run in jsdom with the package's own setup.
+        extends: true,
+        test: {
+          name: 'apiary',
+          include: ['packages/web/apiary/src/**/*.spec.{ts,tsx}'],
+          environment: 'jsdom',
+          setupFiles: [
+            new URL('./packages/web/apiary/src/test-setup.ts', import.meta.url).pathname,
+          ],
+          // Inlined so their `graphql` import goes through the single-instance plugin above.
+          server: { deps: { inline: ['graphql-language-service', '@graphql-tools/executor'] } },
         },
       },
       {

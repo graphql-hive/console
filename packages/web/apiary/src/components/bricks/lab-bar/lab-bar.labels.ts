@@ -1,0 +1,69 @@
+export type LabBarLabels = {
+  view: string;
+  browse: string;
+  compose: string;
+  classic: string;
+  /** Over the Live and Mock switch when the host has no endpoint to send to. */
+  liveDisabled: string;
+  /** The Live and Mock switch, for screen readers. */
+  mode: string;
+  live: string;
+  mock: string;
+  /** In place of the endpoint while mocking. */
+  mocking: string;
+  /** In place of the endpoint when operations run against a schema in the browser. */
+  local: string;
+  preflight: string;
+  envVariables: string;
+  settings: string;
+  settingsNote: string;
+  credentials: string;
+  credentialsNote: string;
+  credentialsSameOrigin: string;
+  credentialsInclude: string;
+  credentialsOmit: string;
+  timeout: string;
+  timeoutNote: string;
+  useGet: string;
+  useGetNote: string;
+  subscriptions: string;
+  subscriptionsNote: string;
+  protocolSse: string;
+  protocolWs: string;
+  protocolLegacyWs: string;
+  cancel: string;
+  save: string;
+};
+
+export const defaultLabBarLabels: LabBarLabels = {
+  view: 'View',
+  browse: 'Browse',
+  compose: 'Compose',
+  classic: 'Classic',
+  liveDisabled: 'There is no endpoint to send to, so Lab answers with made-up data.',
+  mode: 'Where operations are sent',
+  live: 'Live',
+  mock: 'Mock',
+  mocking: 'Answers are made up from the schema',
+  local: 'Runs in this browser',
+  preflight: 'Preflight',
+  envVariables: 'Env variables',
+  settings: 'Lab settings',
+  settingsNote: 'Kept in this browser.',
+  credentials: 'Credentials',
+  credentialsNote: 'Whether cookies are sent with each request.',
+  credentialsSameOrigin: 'Same-origin',
+  credentialsInclude: 'Include',
+  credentialsOmit: 'Omit',
+  timeout: 'Timeout, in seconds',
+  timeoutNote: 'How long a query or mutation may take. 0 is no limit.',
+  useGet: 'Use GET for queries',
+  useGetNote: 'Mutations always use POST.',
+  subscriptions: 'Subscriptions',
+  subscriptionsNote: 'Server-sent events, WebSocket, or legacy WebSocket.',
+  protocolSse: 'Server-sent events',
+  protocolWs: 'WebSocket',
+  protocolLegacyWs: 'Legacy WebSocket',
+  cancel: 'Cancel',
+  save: 'Save',
+};

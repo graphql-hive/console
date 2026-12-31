@@ -183,6 +183,7 @@
           "e2e/**/*.ts",
           "packages/libraries/laboratory/**",
           "packages/web/honeycomb-primitives/**",
+          "packages/web/apiary/**",
           "playwright.config.ts",
           "**/*.spec.ts",
           "**/*.test.ts",
@@ -216,7 +217,11 @@
       }
     },
     {
-      "files": ["packages/web/app/**", "packages/web/honeycomb-primitives/**"],
+      "files": [
+        "packages/web/app/**",
+        "packages/web/honeycomb-primitives/**",
+        "packages/web/apiary/**"
+      ],
       "env": {
         "browser": true
       },
@@ -624,15 +629,21 @@
       }
     },
     {
-      "files": ["packages/web/app/**/*.preview.tsx"],
+      "files": ["packages/web/app/**/*.preview.tsx", "packages/web/apiary/**/*.preview.tsx"],
       "rules": {
         "react/rules-of-hooks": "off"
       }
     },
     {
-      "files": ["packages/web/honeycomb-primitives/**"],
+      "files": ["packages/web/honeycomb-primitives/**", "packages/web/apiary/**"],
       "rules": {
         "react/exhaustive-deps": "error"
+      }
+    },
+    {
+      "files": ["packages/web/apiary/**/*.preview.tsx"],
+      "rules": {
+        "react/exhaustive-deps": "off"
       }
     },
     {
@@ -666,7 +677,9 @@
                   "@graphql-hive/design-tokens",
                   "@graphql-hive/design-tokens/**",
                   "@graphql-hive/honeycomb-primitives",
-                  "@graphql-hive/honeycomb-primitives/**"
+                  "@graphql-hive/honeycomb-primitives/**",
+                  "@graphql-hive/apiary",
+                  "@graphql-hive/apiary/**"
                 ],
                 "message": "Nectar stands beside the design system packages. They may read it in previews; it never reads them."
               },
@@ -734,6 +747,60 @@
               {
                 "group": ["@hive/**", "@/**"],
                 "message": "Honeycomb components take plain props, so they work outside the console."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/web/apiary/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["FC", "FunctionComponent"],
+                "message": "Just type props and `ReactElement` as return type"
+              },
+              {
+                "name": "react",
+                "importNames": ["PropsWithChildren"],
+                "message": "`PropsWithChildren` set `children` as optional, explicitly define `children` field in your type"
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@graphql-hive/nectar", "@graphql-hive/nectar/**"],
+                "message": "Apiary's components take plain props. Demo data from nectar comes in through previews, specs and `src/testing`."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/web/apiary/**/*.preview.tsx",
+        "packages/web/apiary/**/*.spec.{ts,tsx}",
+        "packages/web/apiary/src/testing/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["FC", "FunctionComponent"],
+                "message": "Just type props and `ReactElement` as return type"
+              },
+              {
+                "name": "react",
+                "importNames": ["PropsWithChildren"],
+                "message": "`PropsWithChildren` set `children` as optional, explicitly define `children` field in your type"
               }
             ]
           }

@@ -1,0 +1,47 @@
+name: test browser
+on:
+  pull_request:
+    paths:
+      - packages/web/apiary/**
+      - packages/web/design-tokens/**
+      - packages/web/honeycomb-primitives/**
+      - packages/web/nectar/**
+      - codegen.mts
+      - pnpm-lock.yaml
+      - .github/workflows/tests-browser.yaml
+
+concurrency:
+  group: test-browser-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: setup environment
+        uses: ./.github/actions/setup
+        with:
+          actor: test-browser
+
+      - name: install playwright browsers
+        timeout-minutes: 15
+        run: pnpm exec playwright install chromium firefox webkit --with-deps
+
+      - name: browser tests
+        timeout-minutes: 5
+        run: pnpm test:browser
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() }}
+        with:
+          name: browser-tests
+          include-hidden-files: true
+          path: |
+            ./packages/web/apiary/.vitest/**/*
