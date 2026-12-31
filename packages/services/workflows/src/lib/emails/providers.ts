@@ -39,6 +39,8 @@ type PostmarkEmailProviderConfig = {
   provider: 'postmark';
   token: string;
   messageStream: string;
+  /** Base URL of Postmark, or of a service that implements its `POST /email`. */
+  endpoint: string;
 };
 
 type MockEmailProviderConfig = {
@@ -86,10 +88,12 @@ export function createEmailProvider(config: EmailProviderConfig, emailFrom: stri
 const POSTMARK_TIMEOUT_MS = 15_000;
 
 function postmark(config: PostmarkEmailProviderConfig, emailFrom: string): EmailProvider {
+  const url = `${config.endpoint.replace(/\/+$/, '')}/email`;
+
   return {
     id: 'postmark' as const,
     async send(email) {
-      const response = await fetch('https://api.postmarkapp.com/email', {
+      const response = await fetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
