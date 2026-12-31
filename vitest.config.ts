@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import type { Plugin } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { defaultExclude, defineConfig } from 'vitest/config';
+import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 
 // graphql@17 publishes several builds behind export conditions (CJS, ESM, a `__dev__` build). Vite
 // picks a different one than Node does for the dependencies it loads natively, so two graphql
@@ -19,6 +20,16 @@ const singleGraphQLInstance: Plugin = {
   },
 };
 
+// A compiled vanilla-extract file bakes in values from the modules it imports (the design tokens),
+// so its own source is not a complete cache key: after a token change Vitest would keep serving the
+// old class names. These files are cheap to compile, so they are never persisted between runs.
+const noStyleFileCache: Plugin = {
+  name: 'no-vanilla-extract-module-cache',
+  configureVitest({ defineCacheKeyGenerator }) {
+    defineCacheKeyGenerator(({ id }) => (id.includes('.css.ts') ? false : undefined));
+  },
+};
+
 // Specs under these packages render React components in jsdom or happy-dom (each file names its
 // environment). They form the `dom` project so a service change can skip them with
 // `--project node`, and they run on worker threads, which start faster than forked processes for
@@ -33,7 +44,7 @@ const exclude = [
 ];
 
 export default defineConfig({
-  plugins: [singleGraphQLInstance],
+  plugins: [singleGraphQLInstance, vanillaExtractPlugin(), noStyleFileCache],
   resolve: { tsconfigPaths: true },
   test: {
     projects: [
@@ -41,7 +52,11 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'node',
-          exclude: [...exclude, ...domPackages.map(dir => `${dir}/**`)],
+          exclude: [
+            ...exclude,
+            ...domPackages.map(dir => `${dir}/**`),
+            'packages/web/honeycomb-primitives/src/**/*.spec.tsx',
+          ],
         },
       },
       {
@@ -50,6 +65,19 @@ export default defineConfig({
           name: 'dom',
           include: domPackages.map(dir => `${dir}/**/*.spec.{ts,tsx}`),
           pool: 'threads',
+        },
+      },
+      {
+        // Honeycomb's keyboard and focus specs render components, so they run in jsdom.
+        extends: true,
+        test: {
+          name: 'honeycomb',
+          include: ['packages/web/honeycomb-primitives/src/**/*.spec.tsx'],
+          environment: 'jsdom',
+          setupFiles: [
+            new URL('./packages/web/honeycomb/src/testing/jsdom-setup.ts', import.meta.url)
+              .pathname,
+          ],
         },
       },
     ],
