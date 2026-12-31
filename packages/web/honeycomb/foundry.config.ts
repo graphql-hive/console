@@ -38,6 +38,7 @@ export default defineConfig({
       children: [
         { label: 'SectionHead' },
         { label: 'Button' },
+        { label: 'SplitButton' },
         { label: 'Link' },
         { label: 'Text' },
         { label: 'Tag' },

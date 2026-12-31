@@ -1,12 +1,5 @@
-import {
-  forwardRef,
-  type ComponentPropsWithoutRef,
-  type ReactElement,
-  type ReactNode,
-  type Ref,
-} from 'react';
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode, type Ref } from 'react';
 import { Button as BaseButton } from '@base-ui/react/button';
-import { Menu, type MenuItems } from '../../floating/menu/menu';
 import { Tooltip } from '../../floating/tooltip/tooltip';
 import { Icon, type IconName } from '../../foundations/icon/icon';
 import { KeyCombo } from '../kbd/kbd';
@@ -21,26 +14,13 @@ type Shared = Omit<BaseButton.Props, 'className' | 'style' | 'children'> & {
   rel?: string;
 };
 
-export type ButtonSplit = {
-  /** What the second target does, for assistive technology. */
-  label: string;
-  /** A 12px icon, a caret by default. */
-  icon?: IconName;
-  /** Menu rows. The segment opens them in a Menu under the button's end. */
-  items?: MenuItems;
-  /** For a segment that does something other than open a menu. */
-  onClick?: () => void;
-};
-
-type LabelButtonProps = Shared & {
+export type LabelButtonProps = Shared & {
   iconOnly?: false;
   size?: 'md' | 'sm';
   /** A 16px icon before the label, in the label's color. */
   icon?: IconName;
   /** The keys that trigger this button, shown as keycaps after the label. */
   shortcut?: readonly string[];
-  /** Adds a second click target at the end, usually a menu of other ways to do the same thing. */
-  split?: ButtonSplit;
   children: ReactNode;
 };
 
@@ -142,37 +122,14 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(props
     iconOnly: _,
     icon,
     shortcut,
-    split,
     children,
     ...rest
   } = props;
-  const button = (
+  return (
     <Root ref={ref} {...rest} className={buttonStyles.button({ variant, size, iconOnly: false })}>
       {icon ? <Icon name={icon} /> : null}
       {children}
       {shortcut ? <KeyCombo keys={shortcut} size={size} /> : null}
     </Root>
-  );
-
-  if (!split) {
-    return button;
-  }
-
-  const segment: ReactElement<Record<string, unknown>> = (
-    <BaseButton
-      className={buttonStyles.segment({ variant, size })}
-      aria-label={split.label}
-      disabled={rest.disabled}
-      onClick={split.onClick ? () => split.onClick?.() : undefined}
-    >
-      <Icon name={split.icon ?? 'caret-down'} size={12} />
-    </BaseButton>
-  );
-
-  return (
-    <span className={buttonStyles.split}>
-      {button}
-      {split.items ? <Menu trigger={segment} align="end" items={split.items} /> : segment}
-    </span>
   );
 });

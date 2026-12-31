@@ -29,9 +29,7 @@ for the keys.
 
 ## Split
 
-`split` adds a second click target at the end, usually a menu of other ways to do the same thing.
-Give it `items`, the same entries `Menu` takes, to open them in a menu, or an `onClick` for a
-segment that does something else. The segment is close to square at both sizes.
+A button with a second click target at its end is a `SplitButton`.
 
 ## As a link
 

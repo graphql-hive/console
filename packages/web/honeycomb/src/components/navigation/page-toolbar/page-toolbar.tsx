@@ -3,6 +3,7 @@ import {
   Button,
   CopyButton,
   Popover,
+  SplitButton,
   Tooltip,
   type ButtonSplit,
   type IconName,
@@ -193,13 +194,23 @@ export function PageToolbar({
             >
               {action.form.content}
             </Popover>
+          ) : action?.split ? (
+            <SplitButton
+              variant="soft"
+              size="sm"
+              icon={action.icon}
+              disabled={action.disabled}
+              split={action.split}
+              onClick={action.onClick}
+            >
+              {action.label}
+            </SplitButton>
           ) : action ? (
             <Button
               variant="soft"
               size="sm"
               icon={action.icon}
               disabled={action.disabled}
-              split={action.split}
               onClick={action.onClick}
             >
               {action.label}

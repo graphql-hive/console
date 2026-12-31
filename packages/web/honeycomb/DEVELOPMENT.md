@@ -50,7 +50,7 @@ vanilla-extract plugin in its bundler to compile the `.css.ts` files.
 src/
   index.ts                  every public export
   components/               one folder per Figma "Components / …" page
-    foundations/            Icon (icon/glyphs.ts is the path data, written from Figma) and Logo
+    foundations/            Icon (icon/icons.svg is the path data, written from Figma) and Logo
     layouts/                Page and the rest of the page frame, and the previews of Stack, Row and Grid
     primitives/             the small parts: Button, Input, Tag, Card, Tabs…
     patterns/               Avatar, Explainer
@@ -382,8 +382,11 @@ rule that composes it does not repeat them.
 
 There is no icon package (lint bans `@phosphor-icons/**` and `lucide-react`). The icons are the
 `Icon / <name>` components on the **Components / Foundations** page of the Cnsl_26 Figma file
-(`MwW8L0WcuLCuiDhlU5X0fF`), kept as path data in
-`../honeycomb-primitives/src/components/foundations/icon/glyphs.ts`.
+(`MwW8L0WcuLCuiDhlU5X0fF`), kept in `../honeycomb-primitives/src/components/foundations/icon/` as
+one sprite, `icons.svg`, with a `<symbol>` per icon, and the list of names in `icon-names.ts`.
+`Icon` draws a symbol with `<use>`, so the path data is one cached file and not part of the
+JavaScript. A browser only loads `<use>` from the page's own origin, so a host has to serve its
+built assets from there.
 
 To add or change one:
 
@@ -391,8 +394,9 @@ To add or change one:
    pull throws on anything else.
 2. Run `JSON.stringify(await pullIcons())` with the contents of `figma/pull-icons.js` inside the
    file, through the Figma MCP server or a plugin console.
-3. Write the result into that `glyphs.ts`, keeping the header and the name order. `IconName` and
-   `iconNames` follow from it.
+3. Write `symbols` between the `<svg>` tags of `icons.svg` and `names` into `icon-names.ts`, keeping
+   both headers and the name order. `IconName` and `iconNames` follow from the names, and
+   `icon.spec.tsx` fails when the two files disagree.
 
 Most glyphs are Phosphor Icons (Regular), which is why `LICENSE-phosphor.txt` ships beside them.
 Icons fill with `currentColor` and are sized in rem: 16 by default, 12 in small places.

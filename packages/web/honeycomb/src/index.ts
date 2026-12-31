@@ -156,12 +156,7 @@ export {
   type BreakingChangeRuleProps,
   type BreakingChangeRuleValue,
 } from './components/blocks/check-rules/breaking-change-rule';
-export {
-  Button,
-  type ButtonAction,
-  type ButtonProps,
-  type ButtonSplit,
-} from '@graphql-hive/honeycomb-primitives';
+export { Button, type ButtonAction, type ButtonProps } from '@graphql-hive/honeycomb-primitives';
 export { Card, type CardProps } from '@graphql-hive/honeycomb-primitives';
 export {
   CardField,
@@ -971,6 +966,11 @@ export {
   type SpanAttributesProps,
 } from './components/blocks/traces/span-attributes';
 export { Sparkline, type SparklineProps } from './components/data/sparkline/sparkline';
+export {
+  SplitButton,
+  type ButtonSplit,
+  type SplitButtonProps,
+} from '@graphql-hive/honeycomb-primitives';
 export { SsoBlock, type SsoBlockProps } from './components/blocks/entry/sso-block';
 export { Stack, type StackProps } from '@graphql-hive/honeycomb-primitives';
 export {
