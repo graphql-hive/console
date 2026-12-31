@@ -2478,6 +2478,12 @@ importers:
         specifier: 'catalog:'
         version: 4.6.6
 
+  packages/web/design-tokens:
+    devDependencies:
+      prettier:
+        specifier: 'catalog:'
+        version: 3.4.2
+
   rules:
     devDependencies:
       minimatch:

@@ -1,0 +1,14 @@
+{
+  "extends": "../../../tsconfig.json",
+  "include": ["src", "scripts"],
+  "exclude": ["node_modules"],
+  "compilerOptions": {
+    "types": ["node", "vitest/globals"],
+    "paths": {},
+    "rootDir": ".",
+    "noEmit": true,
+    "resolvePackageJsonExports": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true
+  }
+}

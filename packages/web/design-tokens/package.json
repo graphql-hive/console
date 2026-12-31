@@ -1,0 +1,28 @@
+{
+  "name": "@graphql-hive/design-tokens",
+  "version": "0.0.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/graphql-hive/console",
+    "directory": "packages/web/design-tokens"
+  },
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./fonts.css": "./fonts/fonts.css",
+    "./tokens.css": "./src/tokens.css",
+    "./tokens/*.json": "./tokens/*.json"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "prettier": "catalog:"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
+}
