@@ -1,0 +1,22 @@
+{
+  "extends": "../../../tsconfig.json",
+  "include": ["src"],
+  "exclude": ["node_modules"],
+  "compilerOptions": {
+    "lib": ["esnext", "dom"],
+    "types": ["node", "vitest/globals"],
+    "paths": {},
+    "rootDir": ".",
+    "noEmit": true,
+    "allowJs": false,
+    "resolvePackageJsonExports": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "experimentalDecorators": false,
+    "emitDecoratorMetadata": false
+  }
+}
