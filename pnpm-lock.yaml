@@ -253,8 +253,8 @@ catalogs:
       specifier: 5.1.2
       version: 5.1.2
     ws:
-      specifier: 8.22.0
-      version: 8.22.0
+      specifier: 8.23.4
+      version: 8.23.4
     zod:
       specifier: 4.6.6
       version: 4.6.6
@@ -271,8 +271,8 @@ overrides:
   '@apollo/server>@graphql-tools/utils': 12.1.0
   esbuild: 0.28.1
   csstype: 3.1.2
-  ws@^8.0.0: ^8.21.0
-  ws@*: '>=8.21.0 || >=7.5.10 || >=6.2.3 || >=5.2.4'
+  ws@^8.0.0: ^8.23.4
+  ws@*: '>=8.23.4'
   tar-fs: 2.1.4
   diff@<8.0.3: ^8.0.3
   lodash@4.x.x: ^4.17.23
@@ -590,7 +590,7 @@ importers:
         version: link:../packages/libraries/gateway-plugin-console-sdk/dist
       '@graphql-hive/gateway-runtime':
         specifier: 3.1.0
-        version: 3.1.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)
+        version: 3.1.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.23.4)
       '@graphql-hive/router-runtime':
         specifier: 2.1.0
         version: 2.1.0(@types/node@26.6.6)(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
@@ -760,7 +760,7 @@ importers:
         version: 17.1.0
       graphql-ws:
         specifier: 'catalog:'
-        version: 6.4.3(graphql@17.1.0)(ws@8.22.0)
+        version: 6.4.3(graphql@17.1.0)(ws@8.23.4)
       nock:
         specifier: 'catalog:'
         version: 14.0.10
@@ -769,7 +769,7 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(happy-dom@21.0.4)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.7(@types/node@26.6.6)(typescript@7.1.2))(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
       ws:
         specifier: 'catalog:'
-        version: 8.22.0
+        version: 8.23.4
     publishDirectory: dist
 
   packages/libraries/cli:
@@ -954,7 +954,7 @@ importers:
         version: 6.0.2
       '@graphql-hive/gateway-runtime':
         specifier: 3.1.0
-        version: 3.1.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)
+        version: 3.1.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.23.4)
       graphql-yoga:
         specifier: 'catalog:'
         version: 6.2.0(graphql@17.1.0)(pino@10.3.0)
@@ -1097,7 +1097,7 @@ importers:
         version: 17.1.0
       graphql-ws:
         specifier: 'catalog:'
-        version: 6.4.3(graphql@17.1.0)(ws@8.22.0)
+        version: 6.4.3(graphql@17.1.0)(ws@8.23.4)
       graphql-yoga:
         specifier: 'catalog:'
         version: 6.2.0(graphql@17.1.0)(pino@10.3.0)
@@ -1166,7 +1166,7 @@ importers:
         version: 1.1.0(patch_hash=78bcfd876ec9dcb4b3100060e043c7d9f9f3242b269a1a0fd8f283bf74f97dc6)(monaco-editor@0.52.2)
       ws:
         specifier: 'catalog:'
-        version: 8.22.0
+        version: 8.23.4
       zod:
         specifier: 'catalog:'
         version: 4.6.6
@@ -1236,7 +1236,7 @@ importers:
         version: 0.12.1
       graphql-ws:
         specifier: 'catalog:'
-        version: 6.4.3(graphql@17.1.0)(ws@8.22.0)
+        version: 6.4.3(graphql@17.1.0)(ws@8.23.4)
       graphql-yoga:
         specifier: 'catalog:'
         version: 6.2.0(graphql@17.1.0)(pino@10.3.0)
@@ -1245,7 +1245,7 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(happy-dom@21.0.4)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.7(@types/node@26.6.6)(typescript@7.1.2))(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0)(tsx@4.23.15)(yaml@2.8.3))
       ws:
         specifier: 'catalog:'
-        version: 8.22.0
+        version: 8.23.4
     publishDirectory: dist
 
   packages/migrations:
@@ -1812,7 +1812,7 @@ importers:
         version: 9.0.2
       '@graphql-hive/plugin-opentelemetry':
         specifier: 'catalog:'
-        version: 2.0.3(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)
+        version: 2.0.3(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.23.4)
       '@graphql-hive/yoga':
         specifier: 'workspace:'
         version: link:../../libraries/yoga/dist
@@ -1927,7 +1927,7 @@ importers:
         version: 1.2.0(pino@10.3.0)
       '@graphql-hive/plugin-opentelemetry':
         specifier: 'catalog:'
-        version: 2.0.3(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)
+        version: 2.0.3(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.23.4)
       '@graphql-hive/yoga':
         specifier: 'workspace:'
         version: link:../../libraries/yoga/dist
@@ -10416,7 +10416,7 @@ packages:
       '@fastify/websocket': ^10 || ^11
       crossws: ~0.3 || ~0.4
       graphql: 17.1.0
-      ws: '>=8.21.0 || >=7.5.10 || >=6.2.3 || >=5.2.4'
+      ws: '>=8.23.4'
     peerDependenciesMeta:
       '@fastify/websocket':
         optional: true
@@ -10896,7 +10896,7 @@ packages:
   isomorphic-ws@5.0.0:
     resolution: {integrity: sha512-muId7Zzn9ywDsyXgTIafTry2sV3nySZeUDe6YedVd1Hvuuep5AsIlqK+XefWpYTyJG5e503F2xIuT2lcU6rCSw==}
     peerDependencies:
-      ws: '>=8.21.0 || >=7.5.10 || >=6.2.3 || >=5.2.4'
+      ws: '>=8.23.4'
 
   iterator.prototype@1.1.5:
     resolution: {integrity: sha512-H0dkQoCa3b2VEeKQBOxFph+JAbcrQdE7KC0UkqwpLmv2EC4P41QXP+rqo9wYodACiG5/WM5s9oDApTU8utwj9g==}
@@ -14001,8 +14001,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.22.0:
-    resolution: {integrity: sha512-Ydggc987+RO0AnWtZ/7Wq9FtNvcrL1b/RO0ud9mWjUPgDrsAAwQSF51sm2hm1XofbU/4jkpGEsLFsZZxU+1DOg==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -15900,7 +15900,7 @@ snapshots:
 
   '@graphql-hive/federation-composition-wasm@0.1.11': {}
 
-  '@graphql-hive/gateway-runtime@3.1.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)':
+  '@graphql-hive/gateway-runtime@3.1.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.23.4)':
     dependencies:
       '@envelop/core': 6.0.2
       '@envelop/disable-introspection': 10.0.2(@envelop/core@6.0.2)(graphql@17.1.0)
@@ -15940,7 +15940,7 @@ snapshots:
       '@whatwg-node/server': 0.13.3
       '@whatwg-node/server-plugin-cookies': 2.0.1(@whatwg-node/server@0.13.3)
       graphql: 17.1.0
-      graphql-ws: 6.4.3(graphql@17.1.0)(ws@8.22.0)
+      graphql-ws: 6.4.3(graphql@17.1.0)(ws@8.23.4)
       graphql-yoga: 6.2.0(graphql@17.1.0)(pino@10.3.0)
       tslib: 2.9.1
     transitivePeerDependencies:
@@ -15963,11 +15963,11 @@ snapshots:
       '@escape.tech/graphql-armor-block-field-suggestions': 3.0.1
       '@escape.tech/graphql-armor-max-depth': 2.4.3
       '@escape.tech/graphql-armor-max-tokens': 2.5.2
-      '@graphql-hive/gateway-runtime': 3.1.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)
+      '@graphql-hive/gateway-runtime': 3.1.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.23.4)
       '@graphql-hive/importer': 3.0.0
       '@graphql-hive/logger': 2.0.0(pino@10.3.0)
       '@graphql-hive/plugin-aws-sigv4': 3.0.2(@types/node@26.6.6)(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
-      '@graphql-hive/plugin-opentelemetry': 2.0.3(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)
+      '@graphql-hive/plugin-opentelemetry': 2.0.3(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.23.4)
       '@graphql-hive/pubsub': 3.0.0(ioredis@6.0.0)
       '@graphql-hive/render-laboratory': 0.3.2(graphql-yoga@6.2.0(graphql@17.1.0)(pino@10.3.0))
       '@graphql-hive/signal': 3.1.0
@@ -15980,12 +15980,12 @@ snapshots:
       '@graphql-mesh/plugin-http-cache': 0.109.1(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
       '@graphql-mesh/plugin-jit': 0.6.1(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
       '@graphql-mesh/plugin-jwt-auth': 3.0.1(@whatwg-node/server@0.13.3)(graphql-yoga@6.2.0(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
-      '@graphql-mesh/plugin-prometheus': 3.0.3(@envelop/core@6.0.2)(graphql-yoga@6.2.0(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(prom-client@15.1.3)(ws@8.22.0)
+      '@graphql-mesh/plugin-prometheus': 3.0.3(@envelop/core@6.0.2)(graphql-yoga@6.2.0(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(prom-client@15.1.3)(ws@8.23.4)
       '@graphql-mesh/plugin-snapshot': 0.108.1(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
       '@graphql-mesh/string-interpolation': 0.6.3(graphql@17.1.0)
       '@graphql-mesh/transport-http': 2.0.5(@types/node@26.6.6)(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
       '@graphql-mesh/transport-http-callback': 2.0.4(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
-      '@graphql-mesh/transport-ws': 3.0.4(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)
+      '@graphql-mesh/transport-ws': 3.0.4(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.23.4)
       '@graphql-mesh/types': 0.108.1(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
       '@graphql-mesh/utils': 0.108.3(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
       '@graphql-tools/code-file-loader': 9.1.3(graphql@17.1.0)
@@ -16007,10 +16007,10 @@ snapshots:
       '@whatwg-node/server': 0.13.3
       commander: 15.1.0
       graphql: 17.1.0
-      graphql-ws: 6.4.3(graphql@17.1.0)(ws@8.22.0)
+      graphql-ws: 6.4.3(graphql@17.1.0)(ws@8.23.4)
       graphql-yoga: 6.2.0(graphql@17.1.0)(pino@10.3.0)
       tslib: 2.9.1
-      ws: 8.22.0
+      ws: 8.23.4
     transitivePeerDependencies:
       - '@aws-crypto/sha256-js'
       - '@aws-sdk/credential-providers'
@@ -16059,10 +16059,10 @@ snapshots:
       - pino
       - winston
 
-  '@graphql-hive/plugin-opentelemetry@2.0.3(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)':
+  '@graphql-hive/plugin-opentelemetry@2.0.3(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.23.4)':
     dependencies:
       '@graphql-hive/core': link:packages/libraries/core/dist
-      '@graphql-hive/gateway-runtime': 3.1.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)
+      '@graphql-hive/gateway-runtime': 3.1.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.23.4)
       '@graphql-hive/logger': 2.0.0(pino@10.3.0)
       '@graphql-mesh/cross-helpers': 0.4.19(graphql@17.1.0)
       '@graphql-mesh/transport-common': 2.0.4(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
@@ -16581,9 +16581,9 @@ snapshots:
       - supports-color
       - winston
 
-  '@graphql-mesh/plugin-prometheus@3.0.3(@envelop/core@6.0.2)(graphql-yoga@6.2.0(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(prom-client@15.1.3)(ws@8.22.0)':
+  '@graphql-mesh/plugin-prometheus@3.0.3(@envelop/core@6.0.2)(graphql-yoga@6.2.0(graphql@17.1.0)(pino@10.3.0))(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(prom-client@15.1.3)(ws@8.23.4)':
     dependencies:
-      '@graphql-hive/gateway-runtime': 3.1.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)
+      '@graphql-hive/gateway-runtime': 3.1.0(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.23.4)
       '@graphql-hive/logger': 2.0.0(pino@10.3.0)
       '@graphql-mesh/cross-helpers': 0.4.19(graphql@17.1.0)
       '@graphql-mesh/types': 0.108.1(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
@@ -16782,17 +16782,17 @@ snapshots:
       - pino
       - winston
 
-  '@graphql-mesh/transport-ws@3.0.4(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.22.0)':
+  '@graphql-mesh/transport-ws@3.0.4(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)(ws@8.23.4)':
     dependencies:
       '@graphql-mesh/cross-helpers': 0.4.19(graphql@17.1.0)
       '@graphql-mesh/string-interpolation': 0.6.3(graphql@17.1.0)
       '@graphql-mesh/transport-common': 2.0.4(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
       '@graphql-mesh/types': 0.108.1(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
       '@graphql-mesh/utils': 0.108.3(graphql@17.1.0)(ioredis@6.0.0)(pino@10.3.0)
-      '@graphql-tools/executor-graphql-ws': 4.0.3(graphql@17.1.0)(ws@8.22.0)
+      '@graphql-tools/executor-graphql-ws': 4.0.3(graphql@17.1.0)(ws@8.23.4)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
       graphql: 17.1.0
-      graphql-ws: 6.4.3(graphql@17.1.0)(ws@8.22.0)
+      graphql-ws: 6.4.3(graphql@17.1.0)(ws@8.23.4)
       tslib: 2.9.1
     transitivePeerDependencies:
       - '@fastify/websocket'
@@ -16937,13 +16937,13 @@ snapshots:
       '@whatwg-node/fetch': 0.12.1
       graphql: 17.1.0
 
-  '@graphql-tools/executor-graphql-ws@4.0.3(graphql@17.1.0)(ws@8.22.0)':
+  '@graphql-tools/executor-graphql-ws@4.0.3(graphql@17.1.0)(ws@8.23.4)':
     dependencies:
       '@graphql-tools/executor-common': 2.1.0(graphql@17.1.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
       '@whatwg-node/disposablestack': 0.1.0
       graphql: 17.1.0
-      graphql-ws: 6.4.3(graphql@17.1.0)(ws@8.22.0)
+      graphql-ws: 6.4.3(graphql@17.1.0)(ws@8.23.4)
       tslib: 2.9.1
     transitivePeerDependencies:
       - '@fastify/websocket'
@@ -16972,9 +16972,9 @@ snapshots:
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
       '@types/ws': 8.18.2
       graphql: 17.1.0
-      isomorphic-ws: 5.0.0(ws@8.22.0)
+      isomorphic-ws: 5.0.0(ws@8.23.4)
       tslib: 2.8.1
-      ws: 8.22.0
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -17165,7 +17165,7 @@ snapshots:
 
   '@graphql-tools/url-loader@10.0.10(@types/node@26.6.6)(graphql@17.1.0)':
     dependencies:
-      '@graphql-tools/executor-graphql-ws': 4.0.3(graphql@17.1.0)(ws@8.22.0)
+      '@graphql-tools/executor-graphql-ws': 4.0.3(graphql@17.1.0)(ws@8.23.4)
       '@graphql-tools/executor-http': 4.1.1(@types/node@26.6.6)(graphql@17.1.0)
       '@graphql-tools/executor-legacy-ws': 2.0.10(graphql@17.1.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
@@ -17174,10 +17174,10 @@ snapshots:
       '@whatwg-node/fetch': 0.12.1
       '@whatwg-node/promise-helpers': 2.0.2
       graphql: 17.1.0
-      isomorphic-ws: 5.0.0(ws@8.22.0)
+      isomorphic-ws: 5.0.0(ws@8.23.4)
       sync-fetch: 0.7.1
       tslib: 2.8.1
-      ws: 8.22.0
+      ws: 8.23.4
     transitivePeerDependencies:
       - '@fastify/websocket'
       - '@types/node'
@@ -23554,11 +23554,11 @@ snapshots:
       graphql: 17.1.0
       tslib: 2.8.1
 
-  graphql-ws@6.4.3(graphql@17.1.0)(ws@8.22.0):
+  graphql-ws@6.4.3(graphql@17.1.0)(ws@8.23.4):
     dependencies:
       graphql: 17.1.0
     optionalDependencies:
-      ws: 8.22.0
+      ws: 8.23.4
 
   graphql-yoga@6.2.0(graphql@17.1.0)(pino@10.3.0):
     dependencies:
@@ -23590,7 +23590,7 @@ snapshots:
       buffer-image-size: 0.6.4
       entities: 7.0.1
       whatwg-mimetype: 3.0.0
-      ws: 8.22.0
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -23798,7 +23798,7 @@ snapshots:
       type-fest: 5.10.0
       widest-line: 6.0.0
       wrap-ansi: 10.0.0
-      ws: 8.22.0
+      ws: 8.23.4
       yoga-layout: 3.2.1
     optionalDependencies:
       '@types/react': 18.3.18
@@ -24040,9 +24040,9 @@ snapshots:
 
   iso8601-duration@2.1.3: {}
 
-  isomorphic-ws@5.0.0(ws@8.22.0):
+  isomorphic-ws@5.0.0(ws@8.23.4):
     dependencies:
-      ws: 8.22.0
+      ws: 8.23.4
 
   iterator.prototype@1.1.5:
     dependencies:
@@ -24665,7 +24665,7 @@ snapshots:
       sharp: 0.35.5(@types/node@26.6.6)
       undici: 7.30.1
       workerd: 1.20261023.1
-      ws: 8.22.0
+      ws: 8.23.4
       youch: 4.1.0-beta.10
     transitivePeerDependencies:
       - '@types/node'
@@ -27368,7 +27368,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.22.0: {}
+  ws@8.23.4: {}
 
   wsl-utils@0.4.0:
     dependencies:
