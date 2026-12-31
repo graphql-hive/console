@@ -19,8 +19,8 @@ export type CardFieldProps = {
 };
 
 /**
- * Figma's Card field: the one place a card is typed, on a raised surface of its own, apart from
- * Hive's fields. It is a frame around the payment provider's element.
+ * The one place a card is typed, on a raised surface of its own, apart from Hive's fields. It is
+ * a frame around the payment provider's element.
  */
 export function CardField({ label, secured, help, error, children }: CardFieldProps): ReactElement {
   const id = useId();

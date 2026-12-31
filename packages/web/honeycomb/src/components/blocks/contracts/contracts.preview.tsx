@@ -7,7 +7,7 @@ export const nav: NavPath = 'Blocks/Contracts';
 
 const states = ['list', 'empty', 'loading', 'error'] as const;
 
-/** Figma's Contracts block. Every row's menu is the same here. */
+/** Every row's menu is the same here. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'list' },

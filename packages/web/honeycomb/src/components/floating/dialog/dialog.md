@@ -4,7 +4,7 @@ sentence or two, and the buttons at the end.
 ## Use it for
 
 - A confirmation: say what happens in the title and what can't be undone in the body.
-- A short form that has to be finished or cancelled before going on.
+- A short form that has to be finished or canceled before going on.
 
 Anything the person should keep reading the page beside belongs in a Popover or the Side panel
 instead.

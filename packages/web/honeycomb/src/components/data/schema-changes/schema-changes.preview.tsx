@@ -7,7 +7,6 @@ export const nav: NavPath = 'Data/SchemaChanges';
 
 const text = upgradeReport.contractChanges;
 
-/** Figma's SchemaChangeRow, collapsed. */
 export const Playground = createPreview({
   render: () => (
     <div style={{ width: 831 }}>

@@ -5,7 +5,7 @@ import { formatCompact, formatDay, valueTicks } from './charts';
 const day = 24 * 60 * 60 * 1000;
 const start = Date.UTC(2026, 10, 1);
 const days = 30;
-/** 21 Nov, the day Figma draws as today. */
+/** 21 Nov, the day the fixtures treat as today. */
 const today = 20;
 const million = 1_000_000;
 
@@ -85,7 +85,7 @@ const states = {
 export type UsageStateName = keyof typeof states;
 export const usageStateNames = Object.keys(states) as UsageStateName[];
 
-/** The headline of Figma's Content / Usage against your plan, for each of its states. */
+/** The headline of Usage against your plan, for each of its states. */
 export const usageHeadline = (state: UsageStateName): UsageState['headline'] =>
   states[state].headline;
 
@@ -153,7 +153,7 @@ export const usageChart = (name: UsageStateName): TimeSeriesSeriesProps => {
       ...(reaches === -1 ? [] : [{ at: reaches, value: limit!, color: 'danger' } as const]),
     ],
     legendNote: state.legendNote,
-    // With the 12px over the plot, the x labels and the legend, the chart is Figma's 190px.
+    // With the 12px over the plot, the x labels and the legend, the chart is 190px.
     height: 123,
   };
 };

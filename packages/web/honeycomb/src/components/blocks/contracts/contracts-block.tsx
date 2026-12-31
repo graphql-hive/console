@@ -113,8 +113,8 @@ function columns(labels: ContractsBlockLabels): TableColumn<ContractRow>[] {
 }
 
 /**
- * Figma's Contracts block: a target's contracts, each with the tags that make it and a menu of
- * what can be done with it. A failed load takes the block's place with a Banner.
+ * A target's contracts, each with the tags that make it and a menu of what can be done with it. A
+ * failed load takes the block's place with a Banner.
  */
 export function ContractsBlock({
   state = 'list',

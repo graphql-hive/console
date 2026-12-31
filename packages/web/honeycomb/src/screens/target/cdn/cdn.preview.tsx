@@ -127,7 +127,6 @@ function Cdn({
                 docsLink={{ kind: 'external', target: '_blank', rel: 'noreferrer', ...text.docs }}
               />
               {failed ? (
-                // Figma draws no failed load.
                 <Banner
                   tone="danger"
                   action={{ label: text.retry, onClick: () => setRetried(true) }}
@@ -142,7 +141,7 @@ function Cdn({
             contracts.length > 0 && !failed ? (
               <ControlsRow
                 leading={
-                  // Figma draws the picker closed: its menu is a plain one.
+                  // Stand-in: the picker's menu is a plain one.
                   <DropdownButton
                     size="sm"
                     icon="graph"
@@ -257,7 +256,7 @@ function TargetCdn(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / CDN, on Page / Wide: how to point a gateway at a graph on the CDN, and every
+ * CDN: how to point a gateway at a graph on the CDN, and every
  * file the graph has there. A contract's graph has its own URL and fewer files; a Monolith or
  * Stitching target has files only. The addresses and the contracts are the target's in nectar.
  */

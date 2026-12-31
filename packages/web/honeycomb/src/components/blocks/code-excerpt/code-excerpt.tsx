@@ -11,10 +11,7 @@ export type CodeExcerptProps = {
   lineNumbers?: boolean;
 };
 
-/**
- * Figma's CodeExcerpt: a few lines of GraphQL or JSON to read, in Apiary's
- * read-only editor. No editing.
- */
+/** A few lines of GraphQL or JSON to read, in Apiary's read-only editor. */
 export function CodeExcerpt({
   code,
   language = 'graphql',

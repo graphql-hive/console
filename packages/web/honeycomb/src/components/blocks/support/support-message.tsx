@@ -15,7 +15,7 @@ export type SupportMessageProps = {
   children: ReactNode;
 };
 
-/** Figma's SupportMessage: one message in a ticket's conversation. */
+/** One message in a ticket's conversation. */
 export function SupportMessage({ from, children, ...comment }: SupportMessageProps): ReactElement {
   const message = <ReviewComment {...comment}>{children}</ReviewComment>;
   return from === 'hive' ? <Card variant="tray">{message}</Card> : message;

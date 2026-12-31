@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Field, Textarea } from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../form/form';
+import { Field, Form, Textarea } from '@graphql-hive/honeycomb-primitives';
 
 export type StageChangeFormProps = {
   /** The comment saved with the stage change. It can stay empty. */
@@ -30,9 +29,8 @@ export type StageChangeFormProps = {
 };
 
 /**
- * Figma's stage change popover, under a proposal's stage action: confirms one step and takes an
- * optional comment that is saved with it. Every step uses it with its own title and button, and
- * so does approving a failed check.
+ * Under a proposal's stage action: confirms one step and takes an optional comment that is saved
+ * with it. Every step uses it with its own title and button, and so does approving a failed check.
  */
 export function StageChangeForm({
   comment,

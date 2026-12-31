@@ -149,7 +149,7 @@ function Policy({ state }: { state: State }): ReactElement {
     <FixtureShell scope="organization" {...shell} startOn={{ section: 'Policy' }}>
       {({ toolbar }) =>
         state === 'loading' || (state === 'couldn’t load' && !retried) ? (
-          // Figma draws neither state for Policy: stand-ins.
+          // Stand-ins: loading and couldn't load.
           <PageWide toolbar={toolbar} head={head}>
             {state === 'loading' ? (
               <Stack gap={6}>
@@ -217,7 +217,7 @@ function Policy({ state }: { state: State }): ReactElement {
 }
 
 /**
- * Figma's Screen / Policy, on Page / Wide, with the organization's policy and the API's rules from
+ * Policy, with the organization's policy and the API's rules from
  * nectar. Turning a rule on moves it to the On block. Every change is sent to nectar as it is made,
  * except while the naming convention has errors.
  */

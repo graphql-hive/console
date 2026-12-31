@@ -55,7 +55,7 @@ export type PageTableBlockProps<Row extends PageTableRow> = Pick<
   showing?: ReactNode;
   /** Shows the next page, from the table's footer. */
   onLoadMore?: () => void;
-  /** Figma draws no Load more in progress: the button is disabled while it loads. */
+  /** The button is disabled while it loads. */
   loadingMore?: boolean;
   /** Placeholder rows drawn while the first page loads. */
   loadingRows?: number;

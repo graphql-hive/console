@@ -43,7 +43,7 @@ export type AlertRule = {
   incidents: number;
 };
 
-// Each pair is a state's first letter and how long it lasted, as Figma's bars draw them.
+// Each pair is a state's first letter and how long it lasted.
 const week = (text: string): AlertStateSegment[] =>
   text.split(' ').map(part => ({
     state: ({ n: 'normal', p: 'pending', f: 'firing', r: 'recovering', x: 'paused' } as const)[
@@ -76,7 +76,7 @@ const rule = (
   incidents,
 });
 
-/** The ten rules of Figma's limit-reached frame. The main frame has eight of them. */
+/** The ten rules at the limit. The main state has eight of them. */
 export const alertRulesAtLimit: AlertRule[] = [
   rule(
     'error-rate',
@@ -204,7 +204,7 @@ export const alertRules = alertRulesAtLimit.filter(
   row => row.id !== 'search-p99' && row.id !== 'requests-low',
 );
 
-// Figma's all-normal frame: nothing has fired for three days.
+// All normal: nothing has fired for three days.
 const quiet: Record<string, string> = {
   'error-rate': '3 days ago',
   'checkout-p95': '5 days ago',
@@ -261,10 +261,10 @@ const hourFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 });
 
-// Six-hour bars over the week. Where each severity fired is read from Figma's chart.
+// Six-hour bars over the week, by severity.
 const fired = (at: Record<number, number>) => Array.from({ length: 28 }, (_, bar) => at[bar] ?? 0);
 
-/** Figma's Series / Alert firings: how often alerts fired in each six hours, by severity. */
+/** How often alerts fired in each six hours, by severity. */
 export const alertFiringsChart = (data: 'firings' | 'none' = 'firings'): TimeSeriesSeriesProps => ({
   label: 'Alerts fired, 11 to 17 Nov',
   kind: 'bars',
@@ -397,7 +397,7 @@ const checkoutChannels = [
   { id: 'on-call', name: 'On-call', kind: 'Webhook, failing since 16 Nov' },
 ];
 
-/** The alerts Figma draws a page for: a latency alert on a saved filter, and a percent change. */
+/** The alerts with a page: a latency alert on a saved filter, and a percent change. */
 export const alertPages = {
   'checkout-p95': {
     name: 'Checkout p95 over 5s',
@@ -408,7 +408,7 @@ export const alertPages = {
     facts: facts('p95 latency', 'Checkout', '15 min', 'above 5s', '5 min'),
     by: 'Nadia, 3 Oct',
     changed: 'Nadia, 12 Nov',
-    // The widths of Figma's bar: one incident on 13 Nov, and one that is still open.
+    // One incident on 13 Nov, and one that is still open.
     week: week('n359 p3 f15 r3 n489 p3 f19'),
     weekNormal: week('n359 p3 f15 r3 n511'),
     ongoing: {

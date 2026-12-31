@@ -27,7 +27,7 @@ export type ProposalDetailsProps = Pick<
   };
 };
 
-/** Figma's Details tray beside a proposal's editor: the proposal's title and description. */
+/** A proposal's title and description, in a tray beside its editor. */
 export function ProposalDetails({
   title,
   onTitleChange,

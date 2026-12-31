@@ -25,4 +25,17 @@ describe('sentHeaders', () => {
       }),
     ).toEqual({ 'x-debug': 'false' });
   });
+
+  it("sends the document's header in place of one for every document", () => {
+    expect(
+      sentHeaders(
+        {
+          providedHeaders: { 'x-debug': 'false' },
+          providedHeadersOff: [],
+          customHeaders: [{ name: 'x-debug', value: 'true', enabled: true }],
+        },
+        [{ name: 'X-Debug', value: 'verbose', enabled: true }],
+      ),
+    ).toEqual({ 'X-Debug': 'verbose' });
+  });
 });

@@ -4,7 +4,7 @@ import { TagsField } from './tags-field';
 
 const labels = { suggestions: 'Suggested tags', remove: (tag: string) => `Remove ${tag}` };
 
-function Held({ start = [] as string[] }) {
+function Held({ start = [] as string[], readOnly = false }) {
   const [value, setValue] = useState(start);
   return (
     <TagsField
@@ -13,6 +13,7 @@ function Held({ start = [] as string[] }) {
       onValueChange={setValue}
       suggestions={['public', 'internal', 'beta']}
       labels={labels}
+      readOnly={readOnly}
     />
   );
 }
@@ -42,6 +43,14 @@ describe('TagsField', () => {
     fireEvent.keyDown(screen.getByRole('combobox', { name: 'Tags' }), { key: 'Backspace' });
 
     expect(added()).toEqual(['public']);
+  });
+
+  it('keeps its tags when read-only', () => {
+    render(<Held start={['public', 'beta']} readOnly />);
+
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Tags' }), { key: 'Backspace' });
+
+    expect(added()).toEqual(['public', 'beta']);
   });
 
   it('keeps the focus in the field when a tag is removed with its button', () => {

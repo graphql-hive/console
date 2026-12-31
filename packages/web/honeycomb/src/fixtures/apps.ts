@@ -52,7 +52,7 @@ const deployment = ([app, version, created, published, lastUsed, operations, ret
     operations,
   }) satisfies AppDeploymentRow;
 
-// The twelve deployments Figma draws, newest first.
+// Twelve deployments, newest first.
 const drawn: Drawn[] = [
   ['admin', '1.5.0', 'Today', 'Not yet', 'Never', 62],
   ['web-app', '4.12.0', '12 Nov', '12 Nov', '1 min ago', 148],

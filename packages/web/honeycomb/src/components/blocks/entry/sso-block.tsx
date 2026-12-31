@@ -26,7 +26,7 @@ export type SsoBlockProps = {
   };
 };
 
-/** Figma's SSO block: the organization slug that starts a single sign-on. */
+/** The organization slug that starts a single sign-on. */
 export function SsoBlock({
   value,
   onValueChange,

@@ -45,7 +45,7 @@ function Shown({
   );
 }
 
-/** Figma's stage change popover, at the width it has under the toolbar. */
+/** At the width it has under the toolbar. */
 export const Playground = createPreview({
   controls: defineControls({
     step: { type: 'radio', options: steps, default: 'approve' },

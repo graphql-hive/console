@@ -103,7 +103,7 @@ export const tracesFiltered = (filters: TracesFilters): boolean =>
 /** The longest duration the Duration filter reaches, in ms. */
 export const tracesDurationMax = 30_000;
 
-// The heights of Figma's bars, 221px for 2.4K traces: 42 bars of four hours.
+// Bar heights, 221px for 2.4K traces: 42 bars of four hours.
 const ok = [
   29, 93, 157, 160, 102, 44, 30, 94, 158, 161, 103, 45, 31, 95, 159, 162, 104, 29, 16, 47, 77, 80,
   56, 14, 17, 48, 78, 81, 57, 15, 34, 98, 162, 165, 90, 32, 35, 99, 163, 166, 91, 33,
@@ -133,8 +133,8 @@ const compact = (value: number) =>
   value >= 1000 ? `${Math.round(value / 100) / 10}K` : String(value);
 
 /**
- * Figma's Series / Traces · 7 days: the traces in each four hours, the ones with errors on top.
- * `share` is how much of them the filters leave; the rest is drawn as filtered out.
+ * The traces in each four hours over 7 days, the ones with errors on top. `share` is how much of
+ * them the filters leave; the rest is drawn as filtered out.
  */
 export const tracesChart = (share?: number): TimeSeriesSeriesProps => ({
   label: 'Traces over time, 11 to 17 Nov',

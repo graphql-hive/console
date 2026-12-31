@@ -47,7 +47,7 @@ function Entry({
   );
 }
 
-/** Figma's Screen / Sign in, on Page / Entry. A refused sign-in is a toast. */
+/** A refused sign-in is a toast. */
 export const SignIn = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
@@ -61,7 +61,6 @@ export const SignIn = createPreview({
   ),
 });
 
-/** Figma's Screen / Sign up. */
 export const SignUp = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
@@ -75,7 +74,6 @@ export const SignUp = createPreview({
   ),
 });
 
-/** Figma's Screen / Sign in with SSO. */
 export const SignInWithSso = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
@@ -89,7 +87,7 @@ export const SignInWithSso = createPreview({
   ),
 });
 
-/** Figma's Screen / Single sign-on: signed in, so the Header is on top, with no Sidebar. */
+/** Signed in, so the Header is on top, with no Sidebar. */
 export const SingleSignOn = createPreview({
   layout: 'fullscreen',
   render: () => (
@@ -104,7 +102,6 @@ export const SingleSignOn = createPreview({
   ),
 });
 
-/** Figma's Screen / Provider sign-in. */
 export const ProviderSignIn = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
@@ -117,7 +114,6 @@ export const ProviderSignIn = createPreview({
   ),
 });
 
-/** Figma's Screen / Reset password. */
 export const ResetPassword = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
@@ -131,7 +127,6 @@ export const ResetPassword = createPreview({
   ),
 });
 
-/** Figma's Screen / Verify email. */
 export const VerifyEmail = createPreview({
   layout: 'fullscreen',
   controls: defineControls({

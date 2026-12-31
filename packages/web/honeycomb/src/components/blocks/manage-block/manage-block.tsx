@@ -20,8 +20,8 @@ export type ManageBlockProps = Pick<BlockProps, 'variant' | 'onVariantChange' | 
 };
 
 /**
- * Figma's Manage tray beside an alert or a channel: a switch that pauses it, and what else can be
- * done to it. Leave the block out for someone who can't change it.
+ * A tray beside an alert or a channel: a switch that pauses it, and what else can be done to it.
+ * Leave the block out for someone who can't change it.
  */
 export function ManageBlock({
   label,

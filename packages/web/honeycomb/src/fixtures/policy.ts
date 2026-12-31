@@ -110,7 +110,7 @@ function list(
   };
 }
 
-/** Figma's Organization policy: rules this page turns on, one of each kind of options. */
+/** Organization policy: rules this page turns on, one of each kind of options. */
 export function organizationPolicyRules(values: PolicyValues, set: Set): PolicyRule[] {
   const checked = listOf(values, 'require-description.checked');
   return [
@@ -216,12 +216,12 @@ const available: [name: string, description: string][] = [
   ['unique-enum-value-names', 'No enum value shares its name with a type.'],
 ];
 
-// The first sentence of the API's description of a rule, for one Figma has no wording for.
+// The first sentence of the API's description of a rule, for one with no wording of its own.
 const firstSentence = (text: string) => `${text.split(/\.\s|\n/)[0]!.replace(/\.$/, '')}.`;
 
 /**
  * The rest of the rules an organization can turn on. None has options. A screen that asked the
- * API passes the rules it offers, which keep Figma's wording where it has some.
+ * API passes the rules it offers.
  */
 export function organizationPolicyAvailable(
   values: PolicyValues,
@@ -253,7 +253,7 @@ export function namingConventionErrors(json: string): number {
   }
 }
 
-/** The wording of Figma's organization Policy page around the tables. */
+/** The organization Policy page's wording around the tables. */
 export const policyPage = {
   overline: 'acme',
   title: 'Policy',
@@ -273,7 +273,6 @@ export const policyPage = {
   },
   on: 'On',
   available: 'Available',
-  // Figma draws neither a loading nor a couldn't-load state for Policy: stand-ins.
   error: 'Couldn’t load the policy.',
   retry: 'Retry',
 };
@@ -321,8 +320,8 @@ const worded = (name: string, description: string) =>
   firstSentence(description);
 
 /**
- * Figma's Project policy: acme's rules, which a project can override, and the project's own. A
- * screen that asked the API passes its rules, which keep Figma's wording where it has some.
+ * Project policy: acme's rules, which a project can override, and the project's own. A screen
+ * that asked the API passes its rules.
  */
 export function projectPolicyRules(
   values: PolicyValues,
@@ -359,7 +358,7 @@ export function projectPolicyRules(
   };
 }
 
-/** The wording of Figma's Project policy page around the tables. */
+/** The Project policy page's wording around the tables. */
 export const projectPolicyPage = {
   overline: 'Project',
   title: 'Policy',

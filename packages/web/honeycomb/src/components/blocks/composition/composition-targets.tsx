@@ -135,8 +135,8 @@ function TargetErrors({
 }
 
 /**
- * Figma's CompositionTargets: what each target of a project composes on, how it does on the next
- * version, and the version it is set to. A target that fails opens its errors under its row.
+ * What each target of a project composes on, how it does on the next version, and the version it
+ * is set to. A target that fails opens its errors under its row.
  */
 export function CompositionTargets({
   state = 'populated',

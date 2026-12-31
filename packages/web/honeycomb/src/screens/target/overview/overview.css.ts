@@ -8,7 +8,7 @@ const row = style([
   layered({ display: 'flex', alignItems: 'baseline', gap: vars.space[2] }),
 ]);
 
-/** The insides of Figma's margin notes on Target overview. They are drawn in place, not components. */
+/** The insides of Target overview's margin notes. They are drawn in place, not components. */
 export const targetOverviewStyles = {
   row,
 

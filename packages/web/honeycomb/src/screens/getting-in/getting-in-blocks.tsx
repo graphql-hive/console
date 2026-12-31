@@ -32,7 +32,7 @@ import {
 } from '../../fixtures/getting-in';
 import { toastLabels } from '../../fixtures/labels';
 
-// Figma's block states on fixture data, for the block previews and the screens. Not components to ship.
+// Block states on fixture data, for the block previews and the screens. Not components to ship.
 
 const noop = () => {};
 const password = 'correct-horse';

@@ -9,7 +9,7 @@ type Kebab<S extends string> = S extends `${infer Head}${infer Tail}`
     : `${Head}-${Kebab<Uncapitalize<Tail>>}`
   : S;
 
-/** The Figma text style names: `body`, `body-dense`, `voice-lede` and so on. */
+/** Text style names: `body`, `body-dense`, `voice-lede` and so on. */
 export type TextVariant = Kebab<keyof typeof textStyles.variant>;
 
 export type TextTone = keyof typeof textStyles.tone;

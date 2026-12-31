@@ -190,7 +190,7 @@ function Projects({
 }
 
 /**
- * Figma's Screen / Projects, on Page / Wide, with Create project under New project. The projects
+ * Projects, with Create project under New project. The projects
  * are nectar's answer for the shell's organization, and sending the form creates one there;
  * landing on its overview comes with the Project pages. View only is still hand-written.
  */

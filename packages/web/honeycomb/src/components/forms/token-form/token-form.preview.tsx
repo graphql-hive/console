@@ -40,7 +40,7 @@ function HeldSteps({ step, kind: started, createFails }: StepValues): ReactEleme
 }
 
 /**
- * `mode = edit`: New token in four steps, at the size of Figma's sheet. `kind` is where it was
+ * `mode = edit`: New token in four steps, at the size of the sheet. `kind` is where it was
  * started: a project's token has one line of access and no organization-level permissions, a
  * personal token asks for its organization and grays out what your role lacks, and a CDN token
  * has only a name and goes straight to the read back. Change kind switches it.
@@ -111,7 +111,7 @@ function HeldCreated(): ReactElement {
   );
 }
 
-/** Figma's Token created: Done waits for the box to be ticked. */
+/** Token created: Done waits for the box to be ticked. */
 export const Created = createPreview(() => (
   <div className={foundationsStyles.page}>
     <div style={{ width: '23.25rem' }}>

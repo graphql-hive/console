@@ -24,7 +24,7 @@ type AuditExportProps = {
   onExported?: () => void;
 };
 
-// Figma's Audit log export: the range presets, with the two dates when Custom is chosen.
+// The range presets, with the two dates when Custom is chosen.
 function AuditExport({
   start = 'custom',
   hint = true,

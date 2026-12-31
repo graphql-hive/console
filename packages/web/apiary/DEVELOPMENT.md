@@ -62,7 +62,7 @@ behaves:
 ```tsx
 <ApiaryProvider
   connection={{ endpoint, headers, schema }}
-  defaults={{ query, variables, documents, activeDocumentId, run, recentRuns, view, environment, headers, preflightScript, preflightEnabled, settings }}
+  defaults={{ query, variables, documents, activeDocumentId, run, recentRuns, view, panelTab, environment, headers, preflightScript, preflightEnabled, settings }}
   onChange={{ documents, recentRuns, environment, headers, preflightScript, preflightEnabled, settings }}
   data={{ annotations, tags, collections, save, preflight, queryPlan, permissions }}
   setup={{ autoConnect, transport, fetch }}
@@ -103,7 +103,7 @@ behaves:
   annotations, collections, the save handler, the preflight script's sharing, query plans,
   permissions.
 - **A component prop:** anything about one placement: which view this workspace shows, that a
-  document pane is in Compose, the host's own controls at the end of the bar.
+  document pane is in Inline fields, the host's own controls at the end of the bar.
 
 A brick does not pass host data down to the bricks inside it. Each reads what it shows from the
 store.
@@ -112,8 +112,9 @@ store.
 
 `data.annotations` and `data.tags` are what the host says about each field, by schema coordinate
 (`Product.brand`): request counts, an owner, a cost. Apiary does not know what they mean. It shows
-the tag and the value at the end of a field's row in Browse and Compose, and `SdlViewer` takes the
-same shape as props. One value and one tag per field; the host writes the text.
+the tag and the value at the end of a field's row in the Schema tab and in Inline fields, and
+`SdlViewer` takes the same shape as props. One value and one tag per field; the host writes the
+text.
 
 ## Copy
 
@@ -165,8 +166,8 @@ the strings it wants to change, and the rest stay as they are.
   | Space                      | Opens the line's hover card, and focus goes to its first control |
   | Escape                     | Closes the card                                                  |
 
-- In Compose the boxes are for the pointer. The keyboard's way to add or remove a field is field
-  search, opened with the `document.find-field` shortcut.
+- In Inline fields the boxes are for the pointer. The keyboard's way to add or remove a field is
+  field search, opened with the `document.find-field` shortcut.
 - New keyboard behavior gets a spec. `src/testing/axe.browser.spec.tsx` runs axe over Lab, Runner,
   SdlViewer and SdlDiff in light and dark; a rule that cannot pass yet goes in its `exceptions` with
   the reason.

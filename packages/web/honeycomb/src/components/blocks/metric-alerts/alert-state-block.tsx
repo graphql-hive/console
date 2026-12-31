@@ -37,7 +37,7 @@ function AlertStateLegendItem({ state, label }: LegendItemProps): ReactElement {
   );
 }
 
-/** Figma's Block / State on an alert's page: when the alert was in each state over the range. */
+/** When an alert was in each state over the range. */
 export function AlertStateBlock({
   state = 'populated',
   segments,

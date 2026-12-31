@@ -32,7 +32,7 @@ function Subgraph({ name }: SubgraphProps): ReactElement {
 }
 
 /**
- * Figma's CoordinateHoverCard: what opens on hovering a field in the SDL view. It is the card's
+ * What opens on hovering a field in the SDL view. It is the card's
  * content; the host puts it in a Popover.
  */
 export function CoordinateHoverCard({

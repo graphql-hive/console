@@ -9,7 +9,7 @@ export const nav: NavPath = 'Blocks/TypeDefinition';
 
 const user = typePages.User!;
 
-/** Figma's TypeDefinition: the type's SDL, with a link to the SDL view. */
+/** The type's SDL, with a link to the SDL view. */
 export const Playground = createPreview({
   render: () => (
     <div className={styles.content}>
@@ -22,7 +22,7 @@ export const Playground = createPreview({
   ),
 });
 
-/** The table of Figma's User in the federation block: each subgraph's @key in plain words. */
+/** User's federation table: each subgraph's @key in plain words. */
 export const Federation = createPreview({
   render: () => (
     <div className={styles.content}>

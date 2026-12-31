@@ -42,14 +42,14 @@ const row = (
   check,
 });
 
-/** The three targets of Figma's main screen, by the latest publish. */
+/** Three targets, by the latest publish. */
 export const projectTargets: ProjectTarget[] = [
   row('development', 'a91c0e4', '12 min ago · Mira', 15, '1.2K', passed),
   row('staging', '7d22b9f', '2 h ago · Kai', 15, '36.0K', passed),
   row('production', '8f3a2c1', 'Today 14:02 · Nadia', 14, '3.4M', passed),
 ];
 
-/** A project with 24 targets: Figma's first twelve, then older ones for Load more. */
+/** A project with 24 targets: twelve, then older ones for Load more. */
 export const projectTargetsMany: ProjectTarget[] = [
   projectTargets[0]!,
   row('preview-412', 'c52d8e0', '40 min ago · Tomas', 15, '48', failed, trendSteady),
@@ -181,7 +181,7 @@ const newProject = {
   body: 'One GraphQL API, whether it’s a monolith, a federated supergraph or stitched schemas. Members and alerts can be set per project.',
 };
 
-/** The wording of the Project overview page, for each kind of project Figma draws. */
+/** The Project overview page's wording, for each kind of project. */
 export const projectOverview = {
   overline: 'Project',
   newTarget: 'New target',

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { Card, Field, Input, Text, Textarea } from '@graphql-hive/honeycomb-primitives';
-import { Form } from './form';
+import { Card, Field, Form, Input, Text, Textarea } from '@graphql-hive/honeycomb-primitives';
 import { foundationsStyles } from '../../../foundations/foundations.css';
 
 export const nav: NavPath = 'Forms/Form';
@@ -11,9 +10,10 @@ type StageProps = {
   description?: string;
   requestFails?: boolean;
   actions?: boolean;
+  size?: 'md' | 'sm';
 };
 
-function Stage({ title, description, requestFails = false, actions = true }: StageProps) {
+function Stage({ title, description, requestFails = false, actions = true, size }: StageProps) {
   const [name, setName] = useState('');
   const [url, setUrl] = useState('https://hooks.example.com/services/T0001');
   const [note, setNote] = useState('');
@@ -51,6 +51,7 @@ function Stage({ title, description, requestFails = false, actions = true }: Sta
                 ? 'Couldn’t add the channel. Nothing was saved, so try again.'
                 : undefined
             }
+            size={size}
             onSubmit={submit}
             actions={
               actions
@@ -97,6 +98,7 @@ export const Playground = createPreview({
     },
     requestFails: { type: 'boolean', default: false },
     actions: { type: 'boolean', default: true },
+    size: { type: 'select', options: ['md', 'sm'], default: 'md' },
   }),
   render: values => <Stage {...values} />,
 });

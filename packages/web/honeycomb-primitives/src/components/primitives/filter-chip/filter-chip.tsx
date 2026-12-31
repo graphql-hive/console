@@ -18,7 +18,7 @@ export type FilterChipProps = {
   id: string;
   /** What is filtered: "Client". Shown before the value, or in a tooltip when the chip has an `icon`. */
   name: string;
-  /** Stands in for the name. Figma gives one to Operation, Client, Field, Subgraph, Schema and the date range. */
+  /** Stands in for the name, on Operation, Client, Field, Subgraph, Schema and the date range. */
   icon?: IconName;
   /** "is" or "is not", for a filter that can exclude. */
   operator?: ReactNode;

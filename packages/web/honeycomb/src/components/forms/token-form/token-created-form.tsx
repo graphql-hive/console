@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Field, Input, LabeledCheckbox } from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../form/form';
+import { Field, Form, Input, LabeledCheckbox } from '@graphql-hive/honeycomb-primitives';
 
 export type TokenCreatedFormProps = {
   /** Leave both out where the dialog around the form already says them. */

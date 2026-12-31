@@ -225,7 +225,7 @@ function Support({ state, newTicket, more }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Support, on Page / Wide, with nectar's tickets. New ticket opens the sheet
+ * Support, with nectar's tickets. New ticket opens the sheet
  * (`newTicket` places it); sending makes the ticket in nectar, so it is in the list and has its
  * own page. A role without the permission keeps the page and the action, with the reason on both.
  */
@@ -234,7 +234,7 @@ export const SupportScreen = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'default' },
     newTicket: { type: 'radio', options: forms, default: 'closed' },
-    /** The table's footer, which Figma keeps hidden on this page. */
+    /** The table's footer, hidden by default. */
     more: { type: 'boolean', default: false },
     ...sessionControls,
   }),

@@ -309,7 +309,7 @@ function NotAnAdmin(): ReactElement {
 }
 
 /**
- * Figma's Screen / Manage instance, on Page / Wide with no Header or Sidebar: Close and Escape go
+ * Manage instance, with no Header or Sidebar: Close and Escape go
  * back to where the person came from. Filter narrows the organizations, and the totals, the chart
  * and the table follow it and the period.
  */

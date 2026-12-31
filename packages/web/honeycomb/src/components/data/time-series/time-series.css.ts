@@ -21,7 +21,7 @@ const fills = {
   6: vars.chart[6],
 } as const;
 
-// Figma keeps 12px over the plot, so the top axis label clears what sits above the chart.
+// 12px over the plot, so the top axis label clears what sits above the chart.
 const root = {
   display: 'flex',
   flexDirection: 'column',

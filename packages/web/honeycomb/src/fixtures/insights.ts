@@ -108,8 +108,8 @@ export const failedSixHourly = Array.from({ length: 28 }, (_, at) =>
 );
 
 /**
- * How many requests took how long, as Figma draws it: 14 ranges that widen to the right, each
- * named by where it ends in ms, with the percentiles in ranges from the left.
+ * How many requests took how long: 14 ranges that widen to the right, each named by where it ends
+ * in ms, with the percentiles in ranges from the left.
  */
 export const latencyHistogram = {
   ends: [50, 100, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000, 7500, 10_000],
@@ -129,7 +129,7 @@ export const heatRowFrom = 8;
 /** How many requests the fullest heatmap cell holds. */
 export const heatCellPeak = 4200;
 
-/** Figma's Content / Error codes: the share of one field's errors by GraphQL error code. */
+/** The share of one field's errors by GraphQL error code. */
 export const errorCodeShares = [
   { label: 'BAD_USER_INPUT', value: '82%', share: 0.82 },
   { label: 'UNAUTHENTICATED', value: '18%', share: 0.18 },
@@ -229,7 +229,7 @@ const moreNames = [
   'AuditLogExport',
 ];
 
-/** The 311 operations the page counts: the eight Figma draws, then generated ones. */
+/** The 311 operations the page counts: eight written out, then generated ones. */
 export const insightsOperations: InsightsOperation[] = (() => {
   const random = seeded(43);
   const rows = [...drawn];
@@ -256,7 +256,7 @@ export const insightsOperations: InsightsOperation[] = (() => {
   return rows;
 })();
 
-/** Figma's Block / Insights / Versions: one client's requests by the version that sent them. */
+/** One client's requests by the version that sent them. */
 export const versionShares = [
   { label: '2.4.1', sub: 'newest', value: '41%', share: 0.41 },
   { label: '2.4.0', value: '33%', share: 0.33 },
@@ -264,7 +264,7 @@ export const versionShares = [
   { label: '2.1.0', sub: 'oldest still calling', value: '8%', share: 0.08 },
 ];
 
-/** Figma's Block / Insights / Operation: the text of one operation, by kind. */
+/** The text of one operation, by kind. */
 export const operationBodies = {
   query: `query MemberList($organizationSlug: String!) {
   organization(slug: $organizationSlug) {

@@ -54,10 +54,7 @@ function JoiningBlockItem({
   );
 }
 
-/**
- * Figma's Joining block, on Single sign-on: who can become a member through the provider and the
- * role they start with.
- */
+/** Who can become a member through the provider, and the role they start with. */
 export function JoiningBlock({
   rules,
   onRuleChange,

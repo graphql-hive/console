@@ -148,6 +148,7 @@ export function TagsField({
             }}
             onBlur={() => setFocused(false)}
             onKeyDown={event => {
+              if (readOnly) return;
               if (event.key === 'ArrowDown' && offered.length > 0) {
                 event.preventDefault();
                 setDismissed(false);

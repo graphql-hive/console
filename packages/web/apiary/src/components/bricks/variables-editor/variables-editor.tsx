@@ -3,6 +3,8 @@ import { useLabels } from '../../../labels/use-labels';
 import { useAppPick } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { parseVariables } from '../../../store';
+import { useEditorActions } from '../editor/editor-actions-context';
+import { editorActions } from '../editor/format';
 import { Json5Field } from '../json5-field/json5-field';
 import type { VariablesEditorLabels } from './variables-editor.labels';
 import { variablesEditorStyles } from './variables-editor.css';
@@ -35,6 +37,7 @@ export const VariablesEditor = ({
   const parsed = parseVariables(variables);
 
   const instanceAttr = useInstanceAttr();
+  const actions = useEditorActions(editorActions);
 
   return (
     <div {...instanceAttr} className={variablesEditorStyles.container}>
@@ -47,6 +50,7 @@ export const VariablesEditor = ({
         frame={frame}
         height={height}
         error={parsed.ok ? undefined : labels.invalid}
+        actions={actions}
       />
     </div>
   );

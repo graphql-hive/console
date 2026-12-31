@@ -29,8 +29,8 @@ export type TokenKindFieldProps<Kind extends string = string> = {
 };
 
 /**
- * Figma's Token kind, the first field of New token. A page starts it on its own kind, so most
- * people never see the choice; Change kind lays out every kind as cards.
+ * The first field of New token. A page starts it on its own kind, so most people never see the
+ * choice; Change kind lays out every kind as cards.
  */
 export function TokenKindField<Kind extends string = string>({
   label,

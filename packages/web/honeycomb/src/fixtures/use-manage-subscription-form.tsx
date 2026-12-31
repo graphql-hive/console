@@ -20,7 +20,7 @@ import {
 const text = subscription.form;
 const cardText = subscription.cardField;
 
-/** Figma's states of ManageSubscriptionForm. Each one only places the form it opens with. */
+/** ManageSubscriptionForm's states. Each one only places the form it opens with. */
 export const manageSubscriptionPresets = [
   'on hobby',
   'upgrade to pro',

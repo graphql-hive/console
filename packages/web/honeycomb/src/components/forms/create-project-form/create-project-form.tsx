@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Field, Input } from '@graphql-hive/honeycomb-primitives';
-import { busySubmit, Form } from '../form/form';
+import { busySubmit, Field, Form, Input } from '@graphql-hive/honeycomb-primitives';
 import { ProjectTypeInput, type ProjectTypeOption } from '../project-type-input/project-type-input';
 import { SlugField } from '../slug-field/slug-field';
 
@@ -35,7 +34,7 @@ export type CreateProjectFormProps = {
   };
 };
 
-/** Figma's CreateProjectForm: a slug, a type and the first target. It goes under New project. */
+/** A slug, a type and the first target. It goes under New project. */
 export function CreateProjectForm({
   values,
   onValuesChange,

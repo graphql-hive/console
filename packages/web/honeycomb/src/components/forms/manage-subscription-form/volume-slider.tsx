@@ -33,8 +33,8 @@ function stops(min: number, max: number): number[] {
 }
 
 /**
- * Figma's VolumeSlider: one thumb on a logarithmic scale, so 1M and 5B fit on one track and the
- * low end stays easy to set. It rests on round values; the typed field beside it takes any.
+ * One thumb on a logarithmic scale, so 1M and 5B fit on one track and the low end stays easy to
+ * set. It rests on round values; the typed field beside it takes any.
  */
 export function VolumeSlider({
   value,

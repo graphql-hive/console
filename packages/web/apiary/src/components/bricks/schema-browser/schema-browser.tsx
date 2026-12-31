@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Checkbox, Icon, Row, SectionHead } from '@graphql-hive/honeycomb-primitives';
+import { ActionLink, Checkbox, Icon, Row, SectionHead } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppPick, useAppValue } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { fieldNote } from '../../../store/slices/data/field-note';
+import type { LabNoSchema } from '../../panes/document-pane/document-pane';
 import { PaneHead, PaneMessage } from '../pane/pane';
 import { computePresentPaths } from '../schema-tree/utils/present-paths';
 import {
@@ -101,6 +102,8 @@ const BrowseEntryItem = ({ entry, check, onOpen, note, labels }: BrowseEntryItem
 );
 
 export type SchemaBrowserProps = {
+  /** What to say when there is no schema, in the host's words. */
+  noSchema?: LabNoSchema;
   /** Strings for this placement, over the provider's. */
   labels?: Partial<SchemaBrowserLabels>;
 };
@@ -110,7 +113,7 @@ export type SchemaBrowserProps = {
  * their descriptions. A field's type opens that type; its checkbox adds it to the operation unless
  * the host's `data.permissions.readOnly` says fields cannot be added.
  */
-export const SchemaBrowser = ({ labels: own }: SchemaBrowserProps = {}) => {
+export const SchemaBrowser = ({ noSchema, labels: own }: SchemaBrowserProps = {}) => {
   const labels = useLabels('schemaBrowser', own);
   const { permissions, annotations, tags } = useAppValue('data');
   const readOnly = permissions?.readOnly === true;
@@ -142,7 +145,13 @@ export const SchemaBrowser = ({ labels: own }: SchemaBrowserProps = {}) => {
   if (!schema) {
     return (
       <div {...instanceAttr} className={styles.container}>
-        <PaneMessage body={labels.noSchema} />
+        <PaneMessage
+          title={noSchema?.title}
+          body={noSchema?.body ?? labels.noSchema}
+          action={
+            noSchema?.link ? <ActionLink kind="external" action={noSchema.link} /> : undefined
+          }
+        />
       </div>
     );
   }

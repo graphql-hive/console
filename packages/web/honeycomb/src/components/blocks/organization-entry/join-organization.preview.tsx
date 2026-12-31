@@ -7,7 +7,6 @@ import { gettingInPreviewStyles } from '../../../screens/getting-in/getting-in.p
 
 export const nav: NavPath = 'Blocks/JoinOrganization';
 
-/** Figma's JoinOrganization. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: joinOrganizationStates, default: 'valid' },

@@ -23,7 +23,7 @@ export type PromoteFormProps = {
   };
 };
 
-/** Figma's Promote form, under a version's Promote action: the command for the picked target. */
+/** Under a version's Promote action: the command for the picked target. */
 export function PromoteForm({
   targets,
   target,

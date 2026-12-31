@@ -20,7 +20,7 @@ const federationHead = `extend schema @link(
   import: ["@key", "@shareable", "@inaccessible"]
 )`;
 
-// Invented: Figma draws the API schema and one subgraph, not the supergraph.
+// Invented: the supergraph.
 const supergraphHead = `enum join__Graph {
 ${schemaSubgraphOptions
   .map(
@@ -263,7 +263,7 @@ export function sdlHoverCard(
   };
 }
 
-/** The wording of Figma's SDL view, chapters 6, 7 and 9. */
+/** The SDL view's wording. */
 export const sdlText = {
   requests: 'Requests',
   openType: 'Open the type',
@@ -289,7 +289,7 @@ export const sdlText = {
             : 'This is the composed schema your clients can query. Bars show each field’s share of requests on the default graph. Pick a subgraph to read its own SDL instead.',
       };
     }
-    // Invented: Figma doesn't draw the supergraph.
+    // Invented: the supergraph.
     if (schema === supergraph) {
       return {
         title: `The supergraph, with the ${period} of traffic beside every field.`,

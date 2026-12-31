@@ -32,6 +32,54 @@
           {
             "$ref": "color.dark.tokens.json"
           }
+        ],
+        "blueprint-light": [
+          {
+            "$ref": "theme.blueprint.tokens.json"
+          },
+          {
+            "$ref": "color.blueprint-light.tokens.json"
+          }
+        ],
+        "blueprint-dark": [
+          {
+            "$ref": "theme.blueprint.tokens.json"
+          },
+          {
+            "$ref": "color.blueprint-dark.tokens.json"
+          }
+        ],
+        "synthwave-light": [
+          {
+            "$ref": "theme.synthwave.tokens.json"
+          },
+          {
+            "$ref": "color.synthwave-light.tokens.json"
+          }
+        ],
+        "synthwave-dark": [
+          {
+            "$ref": "theme.synthwave.tokens.json"
+          },
+          {
+            "$ref": "color.synthwave-dark.tokens.json"
+          }
+        ],
+        "computing-light": [
+          {
+            "$ref": "theme.computing.tokens.json"
+          },
+          {
+            "$ref": "color.computing-light.tokens.json"
+          }
+        ],
+        "computing-dark": [
+          {
+            "$ref": "theme.computing.tokens.json"
+          },
+          {
+            "$ref": "color.computing-dark.tokens.json"
+          }
         ]
       },
       "default": "light"

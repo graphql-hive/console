@@ -45,9 +45,8 @@ function ThreadComment({ comment }: { comment: ReviewThreadComment }): ReactElem
 }
 
 /**
- * Figma's ReviewThread: the comments on one schema coordinate, with a box to reply. A new thread
- * is only the box, a resolved one folds to a line, and one whose line has changed shows the line
- * as it was reviewed.
+ * The comments on one schema coordinate, with a box to reply. A new thread is only the box, a
+ * resolved one folds to a line, and one whose line has changed shows the line as it was reviewed.
  */
 export function ReviewThread({
   coordinate,

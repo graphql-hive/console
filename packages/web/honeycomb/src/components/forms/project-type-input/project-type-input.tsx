@@ -18,7 +18,7 @@ export type ProjectTypeInputProps = {
   disabled?: boolean;
 };
 
-/** Figma's ProjectTypeInput: the type of a new project, with the picked type explained under it. */
+/** The type of a new project, with the picked type explained under it. */
 export function ProjectTypeInput({
   label,
   value,

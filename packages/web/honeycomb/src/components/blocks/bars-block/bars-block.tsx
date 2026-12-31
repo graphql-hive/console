@@ -39,10 +39,7 @@ export type BarsBlockProps = DataBlockOptions & {
   labels: BarsBlockLabels;
 };
 
-/**
- * Shares as bars in a block. Figma's Block / Insights / Clients is this block with a grouping, and
- * Versions is it with a count.
- */
+/** Shares as bars in a block, with a grouping or a count. */
 export function BarsBlock({
   state = 'populated',
   items,

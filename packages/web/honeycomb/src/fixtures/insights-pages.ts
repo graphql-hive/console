@@ -3,7 +3,7 @@ import { latencyStats, operationBodies, trafficStats } from './insights';
 
 type Four = readonly [string, string, string, string];
 
-// The changes Figma draws are the same on every operation.
+// The changes are the same on every operation.
 const traffic = (values: Four, errors = 'no GraphQL errors'): StatGroupEntry[] => [
   { ...trafficStats[0], value: values[0], change: '↑ 3.1%', caption: 'in this range' },
   { ...trafficStats[1], value: values[1], change: '↑ 3.0%' },
@@ -32,7 +32,7 @@ const share = (label: string, percent: number) => ({
 
 export type InsightsOperationKind = keyof typeof operationBodies;
 
-/** The operation pages Figma draws, one of each kind, and the query narrowed to one client. */
+/** One operation page of each kind, and the query narrowed to one client. */
 export const insightsOperationPages = {
   query: {
     hash: '02be',
@@ -55,7 +55,7 @@ export const insightsOperationPages = {
       '8.2K requests in the last 7 days from 2 clients, 0.5% of this target’s traffic. 1.4% of them failed.',
     traffic: traffic(['8.2K', '0.8', '0.5%', '98.6%'], '115 had GraphQL errors'),
     latency: latency(['194ms', '653ms', '2.10s', '1.4%'], '115 failed requests'),
-    // Invented: Figma's mutation frame keeps the query's clients.
+    // Invented: the mutation keeps the query's clients.
     clients: [share('storefront-web', 71), share('admin-app', 29)],
   },
   subscription: {

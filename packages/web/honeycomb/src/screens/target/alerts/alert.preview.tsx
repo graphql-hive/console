@@ -73,7 +73,7 @@ type Props = {
   state: (typeof states)[number];
   /**
    * Which alert opens: the target's first in the state asked for, on a fixed threshold or on a
-   * change against the window before. Where the target has none, it is the one Figma draws.
+   * change against the window before. Where the target has none, it is the fixture's.
    */
   kind: (typeof kinds)[number];
   /** Opens on the Delete confirmation. */
@@ -465,9 +465,9 @@ function TargetAlert(values: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Alert, on Page / Wide with the 301 aside, with one of the target's rules from
+ * Alert, with the 301px aside and one of the target's rules from
  * nectar: its state over the range, the number it watches with its threshold, and its incidents.
- * `state` picks the target's first rule in that state, and Figma's frame where it has none. Pausing,
+ * `state` picks the target's first rule in that state, and the fixture where it has none. Pausing,
  * deleting and Edit are sent to nectar. The aside says what the alert is, where
  * it sends and where to read more, and Manage pauses it. Edit opens the three-step sheet and
  * Delete confirms, both from the toolbar.

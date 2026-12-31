@@ -108,7 +108,7 @@ const tableColumns = (labels: OrganizationProjectsLabels): TableColumn<Organizat
 ];
 
 /**
- * Figma's Projects list: every project of an organization that the member can open, as a table or
+ * Every project of an organization that the member can open, as a table or
  * as cards, with its own search, sort and view toggle. The host searches, sorts and pages.
  */
 export function OrganizationProjects({

@@ -24,7 +24,7 @@ export const nav: NavPath = 'Blocks/Notifications';
 const noop = () => {};
 const channelStates = ['list', 'empty', 'loading', 'error', 'no-access'] as const;
 
-/** Figma's Channels block: a row goes to the channel. */
+/** A row goes to the channel. */
 export const Channels = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: channelStates, default: 'list' },
@@ -80,10 +80,7 @@ function HeldDeliveries({
   );
 }
 
-/**
- * Figma's Deliveries and Emails blocks, one component. A row opens DeliveryDetails. `channel` is
- * at the width it has beside the channel's trays.
- */
+/** A row opens DeliveryDetails. `channel` is at the width it has beside the channel's trays. */
 export const Deliveries = createPreview({
   controls: defineControls({
     kind: { type: 'radio', options: kinds, default: 'channel' },
@@ -146,7 +143,7 @@ function HeldManage({
   );
 }
 
-/** Figma's About this channel and ChannelManage trays, at the width of the Wide page's aside. */
+/** About this channel and ChannelManage, at the width of the Wide page's aside. */
 export const Manage = createPreview({
   controls: defineControls({
     sending: { type: 'radio', options: manageStates, default: 'on' },
@@ -159,7 +156,7 @@ export const Manage = createPreview({
   ),
 });
 
-/** Figma's SlackConnection, in its Slack tray. */
+/** In its Slack tray. */
 export const Slack = createPreview({
   controls: defineControls({
     connected: { type: 'boolean', default: true },

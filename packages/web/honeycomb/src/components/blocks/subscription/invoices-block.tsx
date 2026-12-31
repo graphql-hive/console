@@ -87,10 +87,7 @@ const columns = (labels: InvoicesBlockLabels): TableColumn<InvoiceRow>[] => [
   },
 ];
 
-/**
- * Figma's Invoices block: the invoices of a paid plan, newest first, each with its PDF. A plan
- * with none says why in a sentence.
- */
+/** A paid plan's invoices, newest first, each with its PDF. A plan with none says why. */
 export function InvoicesBlock({
   state = 'populated',
   invoices,

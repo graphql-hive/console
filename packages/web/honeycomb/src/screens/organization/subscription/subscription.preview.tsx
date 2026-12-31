@@ -133,7 +133,7 @@ function Subscription({ state, usage, dialog, moreInvoices }: Values): ReactElem
   const paged = moreInvoices && state !== 'payment rejected';
 
   // `pro` and `view only` show the organization's own subscription from nectar, whatever its plan.
-  // The other states are Figma's frames, drawn as they are.
+  // The other states are fixtures.
   const failed = state === 'couldn’t load' && !retried;
   // After Retry the page is the organization's own, as it would be had it loaded.
   const live =
@@ -339,9 +339,9 @@ function Subscription({ state, usage, dialog, moreInvoices }: Values): ReactElem
 }
 
 /**
- * Figma's Screen / Subscription, on Page / Article: the plan, this month's usage, what it costs,
+ * Subscription: the plan, this month's usage, what it costs,
  * the card and the invoices. `pro` and `view only` show the organization's own subscription from
- * nectar, so another organization shows its own plan; the other states are Figma's frames.
+ * nectar, so another organization shows its own plan; the other states are fixtures.
  * Manage subscription goes to its own page; Change payment method opens the dialog (`dialog`
  * places it). A plan shows only the blocks it has.
  */

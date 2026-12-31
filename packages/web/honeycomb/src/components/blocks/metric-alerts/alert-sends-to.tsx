@@ -33,7 +33,7 @@ function AlertChannelItem({ name, kind }: AlertChannel): ReactElement {
   );
 }
 
-/** Figma's Block / Sends to on an alert's page: the channels that hear when the alert fires. */
+/** The channels that hear when an alert fires. */
 export function AlertSendsTo({
   state = 'default',
   channels,
@@ -67,7 +67,7 @@ export type AlertLinksProps = Pick<BlockProps, 'variant' | 'onVariantChange' | '
   };
 };
 
-/** Figma's Block / Links on an alert's page: the same numbers in Insights and in Traces. */
+/** The same numbers in Insights and in Traces. */
 export function AlertLinks({
   links,
   labels,

@@ -73,6 +73,11 @@ describe('computeToggle', () => {
     expect(query).toBe('query NewQuery {\n  isTest\n}\n\nmutation NewMutation {\n  ping\n}');
   });
 
+  it('names an anonymous operation when another joins it', () => {
+    const { query } = toggle('{ isTest }', q('mutation', 'ping'), 3);
+    expect(query).toBe('query NewQuery {\n  isTest\n}\n\nmutation NewMutation {\n  ping\n}');
+  });
+
   it('moves the caret into a newly created operation so it becomes active', () => {
     const start = 'query NewQuery {\n  isTest\n}';
     const { query, selection } = toggle(start, q('mutation', 'ping'), 3);

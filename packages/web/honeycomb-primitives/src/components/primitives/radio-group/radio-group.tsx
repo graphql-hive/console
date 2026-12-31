@@ -19,7 +19,7 @@ export type RadioOption<Value extends string = string> = {
 };
 
 export type RadioGroupProps<Value extends string = string> = {
-  /** Figma's `kind`. `radio` is the bare control with its label; `card` is a whole card that selects. */
+  /** `radio` is the bare control with its label; `card` is a whole card that selects. */
   kind?: 'radio' | 'card';
   options: readonly RadioOption<Value>[];
   value: Value | undefined;

@@ -123,7 +123,7 @@ export function useSavedFiltersTable({
   } satisfies Partial<TableProps<SavedFilterRow>>;
 }
 
-/** Figma's Content / Saved filters on fixture data: the table, with the row menu opening the editor. */
+/** Saved filters on fixture data: the table, with the row menu opening the editor. */
 export function SavedFilters({ loading = false, ...options }: SavedFiltersProps): ReactElement {
   const table = useSavedFiltersTable(options);
   return <Table {...table} label="Saved filters" loading={loading ? 4 : undefined} />;

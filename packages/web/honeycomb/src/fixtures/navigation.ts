@@ -12,7 +12,7 @@ const item = (label: string, icon: SidebarEntry['icon'], pages?: string[]): Side
   pages: pages?.map(page),
 });
 
-/** The sidebar of each scope, as Figma's Sidebar lists them. */
+/** The sidebar of each scope. */
 export const sidebars: Record<Scope, Places> = {
   organization: {
     items: [

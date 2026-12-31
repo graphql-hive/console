@@ -117,7 +117,7 @@ type SubscriptionPage = {
 
 /**
  * The month so far, day by day. The API counts a month as one number, so the days climb to it on
- * weekdays and nearly rest at weekends, as Figma draws the chart.
+ * weekdays and nearly rest at weekends.
  */
 function monthChart(used: number, limit: number, exceeded: boolean, now: Date, plan: string) {
   const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
@@ -225,7 +225,7 @@ function monthChart(used: number, limit: number, exceeded: boolean, now: Date, p
 type Months = OrganizationSubscriptionQuery['monthlyUsage'];
 
 function monthsChart(usage: Months): { chart?: TimeSeriesSeriesProps; range: string } {
-  // From the first month with usage, and seven at most, as Figma draws.
+  // From the first month with usage, and seven at most.
   const first = usage.findIndex(entry => entry.total > 0);
   const shown = first === -1 ? [] : usage.slice(Math.max(first, usage.length - 7));
   const last = shown.at(-1);

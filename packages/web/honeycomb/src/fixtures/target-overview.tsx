@@ -95,7 +95,7 @@ const recently: Note = {
   link: { kind: 'internal', children: 'All activity', href: '#activity' },
 };
 
-/** The wording of Figma's Target overview page. */
+/** The Target overview page's wording. */
 export const targetOverview = {
   project,
   heads: {
@@ -111,7 +111,6 @@ export const targetOverview = {
         </>
       ),
     },
-    // Figma draws no target with a schema and no traffic: a stand-in.
     'no usage': {
       overline: 'Target · Last 7 days',
       highlight: 'Two publishes',
@@ -159,7 +158,6 @@ export const targetOverview = {
     examples: ['User.legacyId', 'Order.legacyTotal', 'Query.searchV1'],
     more: '+15 more',
     none: 'Nothing to check until a schema is published.',
-    // Figma draws no target with a schema and no traffic: a stand-in.
     noUsage: 'Nothing to check until clients report operations.',
   },
   week: {
@@ -199,7 +197,7 @@ export type TargetWords = {
   unused: number;
 };
 
-/** The head for a week as it went, in the wording of Figma's default head. */
+/** The head for a week as it went, in the default head's wording. */
 export const targetHeadFor = (words: TargetWords, usage: boolean): Head => ({
   overline: 'Target · Last 7 days',
   highlight: words.publishes === 0 ? 'No publishes' : many(words.publishes, 'publish', 'publishes'),

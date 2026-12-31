@@ -224,7 +224,6 @@ function Channel({ state, dialog, test, deliveryOpen }: Values): ReactElement {
             </Stack>
           }
         >
-          {/* Figma sets the numbers and the chart 16px apart, and the log 40px under them. */}
           <Stack gap={10}>
             <Stack gap={4}>
               <StatsBlock
@@ -304,7 +303,7 @@ function Channel({ state, dialog, test, deliveryOpen }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Notification channel, on Page / Wide with About this channel and Manage in the
+ * Notification channel, with About this channel and Manage in the
  * aside: one of nectar's channels, the first that is where `state` says. The Sending switch pauses
  * and resumes, Send a test shows what the channel answered, a delivery opens what Hive sent, Edit
  * opens the sheet and Delete asks first, and each is sent to nectar.

@@ -7,7 +7,7 @@ export const nav: NavPath = 'Blocks/SchemaNotifications';
 
 const states = ['list', 'none chosen', 'loading', 'error'] as const;
 
-/** Figma's Schema notifications table. `links` makes each row a link to its channel. */
+/** `links` makes each row a link to its channel. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'list' },

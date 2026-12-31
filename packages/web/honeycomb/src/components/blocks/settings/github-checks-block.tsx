@@ -47,10 +47,7 @@ export type GitHubChecksBlockProps = Pick<
   labels: GitHubChecksBlockLabels;
 };
 
-/**
- * Figma's GitHub checks block on project Settings: puts the project's name in its check names on
- * GitHub, once and for good.
- */
+/** Puts the project's name in its GitHub check names, once and for good. */
 export function GitHubChecksBlock({
   state = 'connected',
   names,

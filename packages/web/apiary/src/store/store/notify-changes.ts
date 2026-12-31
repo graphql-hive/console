@@ -44,6 +44,8 @@ export const notifyChanges = (store: StoreApi<AppState>, callbacks: () => Apiary
         'activeDocumentId',
         'query',
         'variables',
+        'headers',
+        'extensions',
         'operationName',
         'savedCopy',
       )
@@ -72,6 +74,8 @@ export const notifyChanges = (store: StoreApi<AppState>, callbacks: () => Apiary
         'timeoutSeconds',
         'useGetForQueries',
         'subscriptionProtocol',
+        'theme',
+        'appearance',
       )
     ) {
       onChange.settings(savedSettings(state));

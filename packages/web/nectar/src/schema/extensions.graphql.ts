@@ -413,7 +413,7 @@ export const extensions = /* GraphQL */ `
   type DashboardBlock {
     id: ID!
     """
-    The block's name in the app's catalogue. The API does not know the catalogue.
+    The block's name in the app's catalog. The API does not know the catalog.
     """
     kind: String!
     size: DashboardBlockSize!

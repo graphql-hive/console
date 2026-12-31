@@ -91,8 +91,8 @@ function RuleCell({ rule }: { rule: PolicyRule }): ReactElement {
 }
 
 /**
- * Figma's Policy table: PolicyTableHeader, a PolicyRuleRow per rule and its PolicyRuleOptions
- * under the row when open. The app holds every rule's state.
+ * PolicyTableHeader, a PolicyRuleRow per rule and its PolicyRuleOptions under the row when open.
+ * The app holds every rule's state.
  */
 export function PolicyTable({
   columns: kind,

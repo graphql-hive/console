@@ -63,7 +63,7 @@ export function ActivityFeed({
   labels,
 }: ActivityFeedProps): ReactElement {
   if (state === 'error') {
-    // Figma draws no couldn't-load state for the page: a stand-in.
+    // Stand-in: the couldn't-load message.
     return (
       <BlockMessage
         kind="error"

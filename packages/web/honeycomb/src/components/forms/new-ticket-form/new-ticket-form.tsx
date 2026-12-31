@@ -1,7 +1,13 @@
 import type { ReactElement, ReactNode } from 'react';
-import { ChoiceField, Field, Input, Stack, Textarea } from '@graphql-hive/honeycomb-primitives';
+import {
+  ChoiceField,
+  Field,
+  Form,
+  Input,
+  Stack,
+  Textarea,
+} from '@graphql-hive/honeycomb-primitives';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
-import { Form } from '../form/form';
 
 type NewTicketText = {
   label: string;
@@ -42,7 +48,7 @@ export type NewTicketFormProps = {
   onSubmit: () => void;
 };
 
-/** Figma's NewTicketForm: a priority, a subject and a description. It fills the sheet it sits in. */
+/** A priority, a subject and a description. It fills the sheet it sits in. */
 export function NewTicketForm({
   priority,
   subject,

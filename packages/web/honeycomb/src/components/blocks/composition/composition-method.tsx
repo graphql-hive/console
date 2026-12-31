@@ -104,8 +104,7 @@ function MethodButton({ action }: { action: CompositionMethodAction }): ReactEle
 }
 
 /**
- * Figma's CompositionMethod: how a project's subgraphs become a supergraph. Picking a method shows
- * it without switching; the check marks the one in use, and the action switches.
+ * How a project's subgraphs become a supergraph. Picking a method shows it without switching; the check marks the one in use, and the action switches.
  */
 export function CompositionMethod({
   state = 'default',

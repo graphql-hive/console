@@ -99,6 +99,8 @@ export const vars = {
     ring: 'var(--hc-focus-ring)',
   },
   font: {
+    /** Family for the display, display-hero, title, heading and metric text styles. Instrument Sans in Hive; each theme sets its own. */
+    display: 'var(--hc-font-display)',
     /** Family for the code and code-small text styles. */
     mono: 'var(--hc-font-mono)',
     /** Family for the sans text styles: names, labels, values, statuses and actions. */
@@ -166,6 +168,8 @@ export const vars = {
   },
   motion: {
     duration: {
+      /** Duration in ms of one skeleton pulse: full opacity down to motion/opacity/pulse and back. Off under reduced motion. */
+      pulse: 'var(--hc-motion-duration-pulse)',
       /** Duration in ms for small state changes: a toggle knob sliding, a fill changing. */
       quick: 'var(--hc-motion-duration-quick)',
       /** Duration in ms for a surface that changes size or moves: a panel going from one view to another. */
@@ -174,6 +178,10 @@ export const vars = {
     ease: {
       /** The one easing curve, for anything that moves or fades. Starts quickly and settles. The same curve Apiary uses. */
       authentic: 'var(--hc-motion-ease-authentic)',
+    },
+    opacity: {
+      /** The opacity a skeleton fades to at the low point of its pulse. */
+      pulse: 'var(--hc-motion-opacity-pulse)',
     },
   },
   on: {
@@ -679,7 +687,7 @@ export const typography = {
   },
   /** Page titles. 30/36, 600, -2% tracking. */
   display: {
-    fontFamily: 'var(--hc-font-sans)',
+    fontFamily: 'var(--hc-font-display)',
     fontSize: 'var(--hc-type-display-size)',
     fontWeight: 'var(--hc-type-display-weight)',
     lineHeight: 'var(--hc-type-display-line-height)',
@@ -687,7 +695,7 @@ export const typography = {
   },
   /** Page titles on a hero Page head that are a place name. 48/56, 600, -2.5% tracking. */
   displayHero: {
-    fontFamily: 'var(--hc-font-sans)',
+    fontFamily: 'var(--hc-font-display)',
     fontSize: 'var(--hc-type-display-hero-size)',
     fontWeight: 'var(--hc-type-display-hero-weight)',
     lineHeight: 'var(--hc-type-display-hero-line-height)',
@@ -695,7 +703,7 @@ export const typography = {
   },
   /** Card titles. 15/22, 600. */
   heading: {
-    fontFamily: 'var(--hc-font-sans)',
+    fontFamily: 'var(--hc-font-display)',
     fontSize: 'var(--hc-type-heading-size)',
     fontWeight: 'var(--hc-type-heading-weight)',
     lineHeight: 'var(--hc-type-heading-line-height)',
@@ -737,7 +745,7 @@ export const typography = {
   },
   /** Big numbers in metric cards. 26/32, 600, -1% tracking. Use tabular figures. */
   metric: {
-    fontFamily: 'var(--hc-font-sans)',
+    fontFamily: 'var(--hc-font-display)',
     fontSize: 'var(--hc-type-metric-size)',
     fontWeight: 'var(--hc-type-metric-weight)',
     lineHeight: 'var(--hc-type-metric-line-height)',
@@ -761,7 +769,7 @@ export const typography = {
   },
   /** Section and dialog titles. 20/28, 600, -1% tracking. */
   title: {
-    fontFamily: 'var(--hc-font-sans)',
+    fontFamily: 'var(--hc-font-display)',
     fontSize: 'var(--hc-type-title-size)',
     fontWeight: 'var(--hc-type-title-weight)',
     lineHeight: 'var(--hc-type-title-line-height)',

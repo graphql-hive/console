@@ -29,7 +29,7 @@ function CommentThread({ thread }: { thread: ProposalThread }): ReactElement {
   return <ReviewThread {...props} />;
 }
 
-/** Figma's Comments tray beside a proposal's diff: its threads, one per schema coordinate. */
+/** A proposal's comment threads, one per schema coordinate, beside its diff. */
 export function ProposalComments({
   threads,
   count,

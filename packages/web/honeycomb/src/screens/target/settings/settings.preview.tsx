@@ -47,7 +47,7 @@ function DeleteFields({
         onValueChange: setTyped,
         expected: text.target,
       }}
-      // Figma draws no deleting state: the button off while it goes is a stand-in.
+      // Stand-in: the button is off while it deletes.
       busy={busy}
       labels={{ cancel: text.cancel, submit: text.delete.submit }}
       onCancel={onClose}
@@ -79,7 +79,7 @@ function Settings({ state, dialog: startDialog }: Values): ReactElement {
   const canDelete = !viewOnly && data?.viewerCanDelete !== false;
   const close = () => setDialog('none');
 
-  // Figma draws no rejected slug or saved feedback: stand-ins, as on project Settings.
+  // Stand-ins: a rejected slug and the saved feedback.
   const save = () => {
     const refused = send(UpdateTargetSlugDocument, {
       input: { target: { bySelector: selector }, slug },
@@ -189,7 +189,7 @@ function TargetSettings(props: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Target settings, on Page / Article, with the target from nectar: the slug and
+ * Target settings, with the target from nectar: the slug and
  * Delete target, with notes on where the project's and organization's settings and the legacy
  * registry tokens are. Both are sent to nectar and stay until `reset`. `view only` can change
  * nothing: the slug is read-only and Delete says which permission it needs. Delete asks first.

@@ -9,7 +9,7 @@ type Kind = keyof typeof notHereText;
 
 const kinds = Object.keys(notHereText) as Kind[];
 
-/** Figma's six kinds are one component with different wording, actions and, for a failed request, an error ID. */
+/** Six kinds, one component: different wording, actions and, for a failed request, an error ID. */
 export const Playground = createPreview({
   controls: defineControls({ kind: { type: 'radio', options: kinds, default: 'page' } }),
   render: values => (

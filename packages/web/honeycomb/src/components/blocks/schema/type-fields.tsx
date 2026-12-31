@@ -218,7 +218,7 @@ const number = (
 });
 
 /**
- * Figma's Block / Fields on a type page: every field and argument of a type with its traffic. A
+ * Every field and argument of a type with its traffic, on its page. A
  * row with `href` is a link to that field's usage, and the one with `current` is filled. Members
  * and values use the same table without `metrics` and `metadata`.
  */

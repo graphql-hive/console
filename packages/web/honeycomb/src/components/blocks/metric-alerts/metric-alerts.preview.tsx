@@ -27,7 +27,7 @@ export const nav: NavPath = 'Blocks/MetricAlerts';
 const text = alertPageText;
 const page = alertPages['checkout-p95'];
 
-/** Figma's Block / State: an alert's states over the range, with a legend. */
+/** An alert's states over the range, with a legend. */
 export const State = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: ['populated', 'loading', 'error'], default: 'populated' },
@@ -126,7 +126,7 @@ function Condition({ kind, state }: { kind: string; state: string }): ReactEleme
 }
 
 /**
- * Figma's AlertCondition. The value error shows on a percentage, and the window error on a change
+ * The value error shows on a percentage, and the window error on a change
  * whose window is longer than half the target's history.
  */
 export const ConditionFields = createPreview({

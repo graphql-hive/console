@@ -19,7 +19,7 @@ const operation = (
   fields: readonly string[] = [],
 ): AppOperation => ({ kind, name, hash, document, fields });
 
-// The ten operations Figma draws. Only checkout's document is drawn whole.
+// Ten operations. Only checkout's document is whole.
 const drawn: AppOperation[] = [
   operation(
     'Q',
@@ -172,7 +172,7 @@ export type AppDeploymentTimes = {
   retire?: { answer: RetireAnswer; created: string; lastUsed: string; refused?: string };
 };
 
-// What Figma draws beyond the list's row.
+// What a deployment shows beyond its list row.
 const drawnPages: Record<string, AppDeploymentTimes> = {
   'web-app@4.12.0': {
     created: '12 Nov 09:02',
@@ -256,7 +256,7 @@ export const appDeploymentPageFor = (
               `${published} Checks warn when a change would break any of them.`,
             ];
 
-  // A deployment Figma draws no page for gets an answer from its row alone.
+  // A deployment without its own fixture is answered from its row alone.
   const made = never ? 'yes' : row.unused ? 'maybe' : 'no';
   const answer = times?.retire?.answer ?? made;
   const usedFact = times?.retire?.lastUsed ?? (never ? 'never' : `${ago(row.lastUsed)}, needs 30`);

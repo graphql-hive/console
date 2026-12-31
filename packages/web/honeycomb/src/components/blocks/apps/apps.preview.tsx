@@ -40,7 +40,7 @@ function RetireRule({ readOnly, loading }: Flags): ReactElement {
   );
 }
 
-/** Figma's Retiring a deployment block. Turn the switch off to hide the rules. */
+/** Turn the switch off to hide the rules. */
 export const RetireRules = createPreview({
   controls: defineControls({
     readOnly: { type: 'boolean', default: false },
@@ -74,7 +74,7 @@ const answers = {
   yes: ['checkout-widget', '0.9.0'],
 } as const;
 
-/** Figma's Can it be retired? block: a `FactsBlock` with a link to the app rules. */
+/** A `FactsBlock` with a link to the app rules. */
 export const CanItBeRetired = createPreview({
   controls: defineControls({
     answer: { type: 'radio', options: ['no', 'maybe', 'yes'] as const, default: 'no' },

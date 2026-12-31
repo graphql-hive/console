@@ -309,7 +309,7 @@ function General({ state, dialog: startDialog }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Org settings, on Page / Article, with nectar's organization. `owner` shows what
+ * Org settings with nectar's organization. `owner` shows what
  * the person viewed as may do: the owner has every block, a member sees the slug view only and can
  * leave, and someone from the single sign-on provider (Rafael of northwind) can't. The other states
  * are drawn whoever is viewing. Transfer ownership asks for a member and the slug, then waits;

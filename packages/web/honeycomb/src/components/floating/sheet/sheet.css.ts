@@ -4,7 +4,7 @@ import { steadyTransition } from '@graphql-hive/honeycomb-primitives/styles/moti
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
 
-// Figma keeps the sheet 16px from the window's edges and draws it 540px wide.
+// 16px from the window's edges, 540px wide.
 const inset = vars.space[4];
 
 const inner = style([
@@ -23,7 +23,7 @@ const content = style([
 ]);
 
 export const sheetStyles = {
-  /** The tint over the page behind a sheet: bg/underlay with a 4px blur, as Figma's Underlay. */
+  /** The tint over the page behind a sheet: bg/underlay with a 4px blur. */
   underlay: style([
     resetStyles.box,
     layered({

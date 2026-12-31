@@ -23,7 +23,7 @@ const shared = {
   end: 'now',
 };
 
-/** The alert in each of its states, as Figma draws them. */
+/** The alert in each of its states. */
 export const alertStates: Record<string, MetricAlertProps> = {
   firing: { ...shared, status: { tone: 'danger', label: 'Firing for 14 min' } },
   pending: {

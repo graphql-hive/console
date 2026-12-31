@@ -10,7 +10,7 @@ const noop = () => {};
 export const settingsOrganization = 'acme';
 const org = settingsOrganization;
 
-/** Figma's blocks on SettingsActionBlock, each state as it is drawn. */
+/** The blocks on SettingsActionBlock, in each state. */
 export const settingsActionBlocks = {
   'transfer · default': {
     label: 'Transfer ownership',

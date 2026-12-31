@@ -17,7 +17,7 @@ export type PriceBlockProps = DataBlockOptions &
       };
   };
 
-/** Figma's Price block: the price table of the plan the organization is on. */
+/** The price table of the organization's plan. */
 export function PriceBlock({
   state = 'populated',
   rows,

@@ -21,8 +21,8 @@ export type SlackConnectionProps = Pick<
 };
 
 /**
- * Figma's SlackConnection, in its Slack tray under the channel list: whether the organization is
- * connected to Slack, and the way to change that. Leave it out for someone who can't.
+ * Whether the organization is connected to Slack, and the way to change that. Leave it out for
+ * someone who can't.
  */
 export function SlackConnection({
   connected,

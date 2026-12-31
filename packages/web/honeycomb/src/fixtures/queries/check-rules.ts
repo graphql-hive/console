@@ -172,13 +172,13 @@ export const toRuleOptions = (target: CheckRulesTarget) => ({
   ),
 });
 
-// Figma lists the directive usage kinds as two rows; the API has one type for each place.
+// The directive usage kinds are two rows; the API has one type for each place.
 const listed = (type: string) =>
   type.startsWith('DIRECTIVE_USAGE_')
     ? `DIRECTIVE_USAGE_<KIND>_${type.endsWith('_ADDED') ? 'ADDED' : 'REMOVED'}`
     : type;
 
-/** The API's failing kinds as the rows Figma lists. */
+/** The API's failing kinds as rows. */
 export const toListedKinds = (types: readonly string[]) => [
   ...new Set(types.map(listed).filter(type => dangerousChangeTypes.includes(type))),
 ];

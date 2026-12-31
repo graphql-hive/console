@@ -4,9 +4,14 @@ import { useLabels } from '../../../labels/use-labels';
 import { useAppPick } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { Editor } from '../editor/editor';
+import { useEditorActions } from '../editor/editor-actions-context';
+import type { EditorAction } from '../editor/format';
 import { PaneNote } from '../pane/pane';
 import type { EnvVariablesEditorLabels } from './env-variables-editor.labels';
 import { envVariablesEditorStyles as styles } from './env-variables-editor.css';
+
+// name=value lines have nothing to prettify.
+const fits: readonly EditorAction[] = ['copy'];
 
 export type EnvVariablesEditorProps = {
   /** Strings for this placement, over the provider's. */
@@ -21,6 +26,7 @@ export const EnvVariablesEditor = ({ labels: own }: EnvVariablesEditorProps = {}
   const labels = useLabels('envVariablesEditor', own);
   const { environment, setEnvironment } = useAppPick('environment', 'setEnvironment');
   const instanceAttr = useInstanceAttr();
+  const actions = useEditorActions(fits);
   const extensions = useMemo(() => placeholder(labels.placeholder), [labels.placeholder]);
 
   return (
@@ -38,6 +44,7 @@ export const EnvVariablesEditor = ({ labels: own }: EnvVariablesEditorProps = {}
           onChange={setEnvironment}
           label={labels.editorLabel}
           extensions={extensions}
+          actions={actions}
         />
       </div>
     </div>

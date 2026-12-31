@@ -47,8 +47,8 @@ function columns(labels: VerifiedDomainsBlockLabels['columns']): TableColumn<Ver
 }
 
 /**
- * Figma's Verified domains block, on Single sign-on: the email domains the organization has
- * proven it owns, and whether their members must sign in through the provider.
+ * The email domains the organization has proven it owns, and whether their members must sign
+ * in through the provider.
  */
 export function VerifiedDomainsBlock({
   domains,
@@ -60,7 +60,6 @@ export function VerifiedDomainsBlock({
 }: VerifiedDomainsBlockProps): ReactElement {
   return (
     <SettingsBlock {...style} label={labels.title} description={labels.description}>
-      {/* Figma draws no list without domains: the table is left out. */}
       {domains.length > 0 ? (
         <Table
           label={labels.title}

@@ -78,7 +78,7 @@ export function InvitationsBlock({
       header: labels.columns.expires,
       width: 140,
       font: 'interface',
-      // Figma draws no expired invitation: the tertiary tone is a stand-in.
+      // Stand-in: the tertiary tone.
       tone: quiet,
       value: invitation => invitation.expires,
     },

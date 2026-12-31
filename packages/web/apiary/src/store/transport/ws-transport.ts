@@ -49,6 +49,7 @@ export const createWebSocketTransport = ({
             query: request.query,
             variables: request.variables,
             operationName: request.operationName,
+            extensions: request.extensions,
           },
         });
       } else if (message.type === 'next' || message.type === 'data') {

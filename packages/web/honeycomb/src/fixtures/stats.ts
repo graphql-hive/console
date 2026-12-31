@@ -4,7 +4,7 @@ import { trendDown, trendSteady, trendUp } from './metrics';
 
 const trends = [trendUp, trendUp, trendSteady, trendDown];
 
-/** The stat groups Figma presets: Traffic and Latency on Insights, a client's page, saved filters. */
+/** The preset stat groups: Traffic and Latency on Insights, a client's page, saved filters. */
 export const statGroups: Record<string, StatGroupEntry[]> = {
   traffic: [...trafficStats],
   latency: [...latencyStats],
@@ -110,7 +110,7 @@ const rule = (label: string, value: string, caption: string): StatGroupEntry => 
   caption,
 });
 
-/** Figma's Content / Check rules, by state: what decides whether a check passes on a target. */
+/** Check rules, by state: what decides whether a check passes on a target. */
 export const checkRules: Record<string, StatGroupEntry[]> = {
   populated: [
     rule('Breaking changes', 'Safe when unused', 'no requests in 7 days'),

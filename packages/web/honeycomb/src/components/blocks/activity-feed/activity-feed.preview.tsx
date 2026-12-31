@@ -12,7 +12,7 @@ export const nav: NavPath = 'Blocks/ActivityFeed';
 
 const noop = () => undefined;
 
-/** Figma's Activity feed at the Article column's width. `off` is the Alerts filter with alerts turned off. */
+/** At the Article column's width. `off` is the Alerts filter with alerts turned off. */
 export const Playground = createPreview({
   controls: defineControls({
     state: {

@@ -124,8 +124,8 @@ function columns(labels: VersionsBlockLabels['columns']): TableColumn<VersionRow
 }
 
 /**
- * Figma's Versions block on History: every schema version of a target, newest first, each a link
- * to its page. A failed load takes the block's place with a Banner.
+ * Every schema version of a target, newest first, each a link to its page. A failed load takes the
+ * block's place with a Banner.
  */
 export function VersionsBlock({
   state = 'list',

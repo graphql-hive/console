@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Field, Input } from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../form/form';
+import { Field, Form, Input } from '@graphql-hive/honeycomb-primitives';
 import { RoleAccessFields, type RoleAccessProps } from './role-access-fields';
 
 type Shared = RoleAccessProps & {

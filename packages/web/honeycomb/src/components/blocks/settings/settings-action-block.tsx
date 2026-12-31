@@ -38,7 +38,7 @@ function SettingsActionField({ label, value }: { label: string; value: string })
 }
 
 /**
- * Figma's Transfer ownership, Leave organization, GitHub, Slack and Provider blocks: one thing a
+ * Transfer ownership, Leave organization, GitHub, Slack and Provider: one thing a
  * person can do on a settings page, said in a sentence, with its buttons. The app picks the wording
  * for each state.
  */

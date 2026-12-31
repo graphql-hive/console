@@ -3,13 +3,14 @@ import { edge } from '@graphql-hive/honeycomb-primitives/styles/edge';
 import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { popupOpen } from '@graphql-hive/honeycomb-primitives/styles/popup-open';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 
 const hover = '&:hover:not([data-disabled])';
 // The button keeps its hover fill and takes an edge while the menu it opened is showing.
-const open = '&:is([aria-expanded="true"], [data-popup-open])';
+const open = `&${popupOpen}`;
 
 export const dropdownButtonStyles = {
   button: recipe({

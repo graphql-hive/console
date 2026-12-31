@@ -129,7 +129,7 @@ describe('useOperation', () => {
 
   // runRequest reports an abort without an outcome callback, so a cancel that
   // only aborts would leave the button stuck showing a running operation.
-  it('returns to idle when cancelled mid-stream', async () => {
+  it('returns to idle when canceled mid-stream', async () => {
     let release!: () => void;
     const gate = new Promise<void>(resolve => {
       release = resolve;

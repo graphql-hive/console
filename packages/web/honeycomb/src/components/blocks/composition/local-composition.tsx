@@ -29,10 +29,7 @@ export type LocalCompositionProps = Pick<
   };
 };
 
-/**
- * Figma's LocalComposition: what `hive dev` composes with on a developer's machine, and which
- * targets that matches.
- */
+/** What `hive dev` composes with on a developer's machine, and which targets that matches. */
 export function LocalComposition({
   state = 'default',
   description,

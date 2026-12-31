@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { CheckboxList, Link, type LinkAction } from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../form/form';
+import { CheckboxList, Form, Link, type LinkAction } from '@graphql-hive/honeycomb-primitives';
 import { schemaNotificationsFormStyles as styles } from './schema-notifications-form.css';
 
 export type SchemaNotificationsChannel = {
@@ -37,8 +36,8 @@ export type SchemaNotificationsFormProps = {
 };
 
 /**
- * Figma's SchemaNotificationsForm, under Choose channels: ticks the channels that hear about a
- * target's schema changes. A project that can use no channel gets a way to make one instead.
+ * Under Choose channels: ticks the channels that hear about a target's schema changes. A project
+ * that can use no channel gets a way to make one instead.
  */
 export function SchemaNotificationsForm({
   channels,

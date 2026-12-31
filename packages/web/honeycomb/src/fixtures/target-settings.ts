@@ -61,5 +61,5 @@ export const targetSettingsFor = (target: string) => ({
   },
 });
 
-/** The wording of Figma's Target settings page and its dialogs. */
+/** The wording of the Target settings page and its dialogs. */
 export const targetSettings = targetSettingsFor('production');

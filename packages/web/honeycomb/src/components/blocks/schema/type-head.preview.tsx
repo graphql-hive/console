@@ -5,7 +5,7 @@ import { typePagePreviewStyles as styles } from './type-page.preview.css';
 
 export const nav: NavPath = 'Blocks/TypeHead';
 
-/** Figma's TypeHead for each kind of type Figma draws. `loading` keeps only what the link carries. */
+/** Each kind of type. `loading` keeps only what the link carries. */
 export const Playground = createPreview({
   controls: defineControls({
     type: { type: 'radio', options: drawnTypes, default: 'User' },

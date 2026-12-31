@@ -6,6 +6,6 @@ export type VariablesEditorLabels = {
 };
 
 export const defaultVariablesEditorLabels: VariablesEditorLabels = {
-  invalid: 'Variables are not valid JSON5',
+  invalid: 'Variables must be a JSON5 object',
   editorLabel: 'Variables',
 };

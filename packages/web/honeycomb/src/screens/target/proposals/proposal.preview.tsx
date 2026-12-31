@@ -120,7 +120,7 @@ function Proposal({
     useAnswer(SchemaProposalDocument, { id: id ?? '' })?.schemaProposal,
     nectar.now,
   );
-  // A scene nectar has no proposal for at this place stays Figma's frame.
+  // A scene nectar has no proposal for at this place stays the fixture.
   const scene: ProposalScene =
     live?.scene ??
     (named ? proposalScenes[state as ProposalSceneName] : proposalScenes['ready for review']);
@@ -445,7 +445,6 @@ function Proposal({
           false,
         )
       ) : (
-        // Figma draws no Supergraph tab for a proposal that doesn't compose.
         <BlockMessage kind="unavailable">{text.notComposed}</BlockMessage>
       )
     ) : (
@@ -612,7 +611,7 @@ function Proposal({
           head={
             <>
               {failed ? (
-                // Figma draws no failed load: the head is made from the proposal that didn't arrive.
+                // The head is made from the proposal that didn't arrive.
                 <PageHead titleKind="name" back={back} title={text.overline()} />
               ) : (
                 <PageHead
@@ -669,8 +668,8 @@ function TargetProposal(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Proposal, on Page / Wide, with a proposal of nectar's for the target the shell
- * is in: the first one at the stage the `state` control names, or Figma's frame where there is
+ * Proposal, with a proposal of nectar's for the target the shell
+ * is in: the first one at the stage the `state` control names, or the fixture where there is
  * none. It shows what the proposal changes, its schema diff with the comments beside it, the
  * supergraph and its checks. The stage steps open the form under the toolbar and send the change;
  * selecting a line in the Schema tab's diff starts a comment, Reply sends one, and Resolve thread

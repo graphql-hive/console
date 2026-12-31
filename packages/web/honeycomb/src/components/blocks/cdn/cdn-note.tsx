@@ -16,7 +16,7 @@ export type CdnNoteProps = Pick<BlockProps, 'variant' | 'onVariantChange' | 'sty
   link?: LinkAction;
 };
 
-/** Figma's trays beside the CDN page: what is served now, which token to use, and the mirror. */
+/** A tray beside the CDN page: what is served now, which token to use, and the mirror. */
 export function CdnNote({
   title,
   children,

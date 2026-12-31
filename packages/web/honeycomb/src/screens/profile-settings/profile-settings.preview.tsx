@@ -58,7 +58,7 @@ type Values = { state: State; dialog: DialogName; saveFails: boolean };
 
 const text = profileSettings;
 
-// The states Figma draws that the person's own tokens don't show.
+// The states that the person's own tokens don't show.
 const drawnFor = (state: State) =>
   state === 'role lost the permission' || state === 'expired token' || state === 'long names'
     ? personalTokenOrganizations[state]
@@ -218,7 +218,6 @@ function ProfileSettings({ state, dialog, saveFails }: Values): ReactElement {
           {text.failed}
         </Banner>
       ) : (
-        // Figma sets this page's blocks 24px apart, inside the layout's 48px rhythm.
         <Stack gap={6}>
           <ProfileBlock
             state={loading ? 'loading' : 'default'}
@@ -338,7 +337,7 @@ function ProfileSettings({ state, dialog, saveFails }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Profile settings, on Page / Article with no Header or Sidebar: Close and Escape
+ * Profile settings, with no Header or Sidebar: Close and Escape
  * go back to where the person was. The names, the switches, the hidden items and the tokens are
  * the person's own in nectar, and every change is sent there. A token's row has a menu for its
  * details and Revoke, Create token opens the four-step sheet with Organization on its first step,
@@ -349,7 +348,7 @@ export const ProfileSettingsScreen = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'default' },
     dialog: { type: 'radio', options: dialogs, default: 'none' },
-    /** Not drawn in Figma: saving the names or a switch fails. */
+    /** Saving the names or a switch fails. */
     saveFails: { type: 'boolean', default: false },
     ...sessionControls,
   }),

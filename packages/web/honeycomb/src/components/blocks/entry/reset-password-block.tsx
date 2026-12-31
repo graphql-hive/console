@@ -25,8 +25,8 @@ export type ResetPasswordBlockProps = {
 };
 
 /**
- * Figma's Reset password block, as a form: ask for the email, then take the new password. Its
- * email sent state has no form and is an `EntryNoticeBlock`.
+ * Asks for the email, then takes the new password. The email sent state has no form and is an
+ * `EntryNoticeBlock`.
  */
 export function ResetPasswordBlock({
   step,

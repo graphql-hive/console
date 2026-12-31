@@ -106,7 +106,7 @@ function InsightsOperations({ state: forced }: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Insights / Operations, on Page / Wide, from nectar: every operation the
+ * Insights operations, from nectar: every operation the
  * target's clients sent in the bar's range and filters, 25 at a time. The field narrows them by name or hash, a heading sorts them,
  * and a row opens the operation.
  */

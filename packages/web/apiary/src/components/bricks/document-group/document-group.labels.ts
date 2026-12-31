@@ -18,12 +18,13 @@ export type DocumentGroupLabels = {
   closeEnvVariables: string;
   preflight: string;
   closePreflight: string;
-  /** The way to another operation in Compose. */
+  /** The way to another operation in Inline fields. */
   picker: string;
   newOperation: string;
   allOperations: string;
   emptyTitle: string;
-  emptyBody: string;
+  /** Takes the keys that open the operations, as drawn: `⌘O`. */
+  emptyBody: (keys: string) => string;
 };
 
 export const defaultDocumentGroupLabels: DocumentGroupLabels = {
@@ -46,5 +47,6 @@ export const defaultDocumentGroupLabels: DocumentGroupLabels = {
   newOperation: 'New operation',
   allOperations: 'All operations',
   emptyTitle: 'No operation open',
-  emptyBody: 'Start a new one.',
+  emptyBody: keys =>
+    `Start a new one, or press ${keys} to open one from a collection or a recent run.`,
 };

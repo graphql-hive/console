@@ -153,7 +153,7 @@ function TargetAppRules(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / App rules, on Page / Article, with the target's rules from nectar: when
+ * App rules, with the target's rules from nectar: when
  * `hive app:retire` lets a deployment on a target go. The switch, the logic and the four numbers
  * are sent together with Save, and change what each deployment's page answers. A viewer who can't
  * change the target's settings sees them read-only.

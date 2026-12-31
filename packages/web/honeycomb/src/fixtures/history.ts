@@ -137,7 +137,7 @@ export const versionsBlockLabels: VersionsBlockLabels = {
   loadMore: 'Load more',
 };
 
-/** The wording of Figma's History page. */
+/** The History page's wording. */
 export const history = {
   docs: { children: 'How versions work', href: 'https://example.com/docs/schema-versions' },
   heads: {
@@ -157,7 +157,7 @@ export const history = {
       title: 'Loading versions…',
       lede: 'Every publish, promotion and removal makes a version. Gateways get the newest one that composes.',
     },
-    // Figma draws no failed load: the headline is made from the versions that didn't arrive.
+    // The headline is made from the versions that didn't arrive.
     couldntLoad: { title: 'History', lede: undefined },
     liveSince: (version: string, since: string) => `${version} has been live since ${since}.`,
     stillLive: (version: string) => `${version} is still live.`,
@@ -293,7 +293,7 @@ const userChanges: FileChange[] = [
 const allContracts = (reason: string): CheckGraph[] =>
   ['public-api', 'partner', 'internal'].map(name => graph(name, reason, graphComposes));
 
-/** Every state Figma draws of a version's page, by the `state` control's values. */
+/** Every state of a version's page, by the `state` control's values. */
 export const versionScenes = {
   live: {
     id: '8f3a2c1',
@@ -786,7 +786,7 @@ export const promoteTargets = [
   { value: 'development', serves: 'c90b1ee', composition: '0.27.1' },
 ];
 
-/** The wording of Figma's Version page. */
+/** The Version page's wording. */
 export const version = {
   back: 'All versions',
   overline: (id?: string) => (id ? `Version · ${id}` : 'Version'),
@@ -825,9 +825,8 @@ export const version = {
     summary: ({ added, removed }: { added: number; removed: number }) =>
       added + removed === 0 ? 'no changes in this version' : `${added} added, ${removed} removed`,
   },
-  // Figma draws no schema tabs for a version that didn't compose.
+  // A version that didn't compose has no schema tabs.
   notComposed: 'This version didn’t compose, so it has no schema of its own to show.',
-  // Figma draws no failed load.
   failed: 'This version couldn’t be loaded. Nothing was changed.',
   retry: 'Retry',
   notFound: {

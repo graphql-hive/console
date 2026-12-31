@@ -4,6 +4,11 @@
 [data-theme='light'] {
   color-scheme: light;
 
+  --hc-palette-amber-200: color(display-p3 1 0.8235 0.4784);
+  --hc-palette-amber-300: color(display-p3 1 0.6902 0);
+  --hc-palette-amber-500: color(display-p3 0.8157 0.549 0);
+  --hc-palette-amber-600: color(display-p3 0.6392 0.4275 0);
+  --hc-palette-amber-700: color(display-p3 0.4784 0.3216 0);
   --hc-palette-bluebell-50: color(display-p3 0.8824 0.9647 1);
   --hc-palette-bluebell-100: color(display-p3 0.7804 0.9294 0.9922);
   --hc-palette-bluebell-150: color(display-p3 0.6784 0.8941 0.9804);
@@ -20,6 +25,25 @@
   --hc-palette-borage-500: color(display-p3 0.4275 0.4549 0.8471);
   --hc-palette-borage-600: color(display-p3 0.3216 0.3333 0.7137);
   --hc-palette-borage-900: color(display-p3 0.1294 0.1412 0.2353);
+  --hc-palette-casing-0: color(display-p3 0.9569 0.9412 0.902);
+  --hc-palette-casing-25: color(display-p3 0.9373 0.9176 0.8667);
+  --hc-palette-casing-50: color(display-p3 0.9098 0.8863 0.8235);
+  --hc-palette-casing-100: color(display-p3 0.8667 0.8392 0.7647);
+  --hc-palette-casing-150: color(display-p3 0.8235 0.7922 0.7098);
+  --hc-palette-casing-200: color(display-p3 0.7843 0.749 0.6588);
+  --hc-palette-casing-300: color(display-p3 0.6392 0.6078 0.5255);
+  --hc-palette-casing-350: color(display-p3 0.5804 0.549 0.4706);
+  --hc-palette-casing-400: color(display-p3 0.4902 0.4627 0.3922);
+  --hc-palette-casing-500: color(display-p3 0.4157 0.3922 0.3294);
+  --hc-palette-casing-550: color(display-p3 0.3765 0.3569 0.298);
+  --hc-palette-casing-600: color(display-p3 0.298 0.2824 0.2353);
+  --hc-palette-casing-650: color(display-p3 0.1843 0.2275 0.1804);
+  --hc-palette-casing-700: color(display-p3 0.1216 0.1647 0.1216);
+  --hc-palette-casing-750: color(display-p3 0.0902 0.1255 0.0902);
+  --hc-palette-casing-800: color(display-p3 0.0667 0.0941 0.0667);
+  --hc-palette-casing-850: color(display-p3 0.0471 0.0706 0.0471);
+  --hc-palette-casing-900: color(display-p3 0.0314 0.0471 0.0314);
+  --hc-palette-casing-950: color(display-p3 0.0196 0.0314 0.0196);
   --hc-palette-clover-50: color(display-p3 0.9059 0.9686 0.9137);
   --hc-palette-clover-100: color(display-p3 0.8275 0.9373 0.8431);
   --hc-palette-clover-150: color(display-p3 0.749 0.9059 0.7765);
@@ -30,6 +54,57 @@
   --hc-palette-clover-800: color(display-p3 0.102 0.298 0.1608);
   --hc-palette-clover-850: color(display-p3 0.0902 0.2314 0.1294);
   --hc-palette-clover-900: color(display-p3 0.0824 0.1765 0.102);
+  --hc-palette-cyanline-50: color(display-p3 0.902 0.9725 1);
+  --hc-palette-cyanline-100: color(display-p3 0.8 0.9451 1);
+  --hc-palette-cyanline-150: color(display-p3 0.702 0.9176 1);
+  --hc-palette-cyanline-200: color(display-p3 0.5608 0.8745 1);
+  --hc-palette-cyanline-250: color(display-p3 0.4353 0.8314 0.9843);
+  --hc-palette-cyanline-300: color(display-p3 0.298 0.7843 0.9608);
+  --hc-palette-cyanline-400: color(display-p3 0.1216 0.6902 0.902);
+  --hc-palette-cyanline-500: color(display-p3 0.0392 0.5843 0.8);
+  --hc-palette-cyanline-600: color(display-p3 0 0.4667 0.6588);
+  --hc-palette-cyanline-700: color(display-p3 0 0.3608 0.5216);
+  --hc-palette-cyanline-850: color(display-p3 0.0431 0.2275 0.3608);
+  --hc-palette-cyanline-875: color(display-p3 0.051 0.2078 0.3765);
+  --hc-palette-cyanline-900: color(display-p3 0.0392 0.1647 0.2902);
+  --hc-palette-drafting-0: color(display-p3 1 1 1);
+  --hc-palette-drafting-25: color(display-p3 0.9647 0.9765 0.9882);
+  --hc-palette-drafting-50: color(display-p3 0.9333 0.9529 0.9765);
+  --hc-palette-drafting-100: color(display-p3 0.8824 0.9137 0.9529);
+  --hc-palette-drafting-150: color(display-p3 0.8353 0.8784 0.9333);
+  --hc-palette-drafting-200: color(display-p3 0.7843 0.8392 0.9098);
+  --hc-palette-drafting-300: color(display-p3 0.6078 0.698 0.8118);
+  --hc-palette-drafting-350: color(display-p3 0.5412 0.6431 0.7725);
+  --hc-palette-drafting-400: color(display-p3 0.451 0.5686 0.7176);
+  --hc-palette-drafting-500: color(display-p3 0.3569 0.4824 0.6471);
+  --hc-palette-drafting-550: color(display-p3 0.3098 0.4353 0.6);
+  --hc-palette-drafting-600: color(display-p3 0.2471 0.3686 0.5333);
+  --hc-palette-drafting-650: color(display-p3 0.1843 0.3176 0.5216);
+  --hc-palette-drafting-700: color(display-p3 0.1373 0.2902 0.5255);
+  --hc-palette-drafting-750: color(display-p3 0.1137 0.2588 0.502);
+  --hc-palette-drafting-800: color(display-p3 0.0902 0.2275 0.4706);
+  --hc-palette-drafting-850: color(display-p3 0.0706 0.2 0.4314);
+  --hc-palette-drafting-900: color(display-p3 0.0549 0.1686 0.3843);
+  --hc-palette-drafting-950: color(display-p3 0.0392 0.1333 0.3216);
+  --hc-palette-dusk-0: color(display-p3 1 1 1);
+  --hc-palette-dusk-25: color(display-p3 0.9843 0.9725 1);
+  --hc-palette-dusk-50: color(display-p3 0.9647 0.9412 1);
+  --hc-palette-dusk-100: color(display-p3 0.9255 0.8902 0.9843);
+  --hc-palette-dusk-150: color(display-p3 0.8863 0.8392 0.9647);
+  --hc-palette-dusk-200: color(display-p3 0.8471 0.7882 0.9451);
+  --hc-palette-dusk-300: color(display-p3 0.702 0.6275 0.8314);
+  --hc-palette-dusk-350: color(display-p3 0.6431 0.5686 0.7843);
+  --hc-palette-dusk-400: color(display-p3 0.5569 0.4824 0.7137);
+  --hc-palette-dusk-500: color(display-p3 0.4784 0.4 0.6392);
+  --hc-palette-dusk-550: color(display-p3 0.4314 0.3529 0.5922);
+  --hc-palette-dusk-600: color(display-p3 0.349 0.2745 0.5098);
+  --hc-palette-dusk-650: color(display-p3 0.2706 0.2039 0.4196);
+  --hc-palette-dusk-700: color(display-p3 0.2118 0.1529 0.3529);
+  --hc-palette-dusk-750: color(display-p3 0.1686 0.1176 0.2941);
+  --hc-palette-dusk-800: color(display-p3 0.1373 0.0941 0.2471);
+  --hc-palette-dusk-850: color(display-p3 0.1059 0.0706 0.2);
+  --hc-palette-dusk-900: color(display-p3 0.0824 0.051 0.1608);
+  --hc-palette-dusk-950: color(display-p3 0.0549 0.0314 0.1137);
   --hc-palette-heather-50: color(display-p3 0.9961 0.9255 0.9686);
   --hc-palette-heather-200: color(display-p3 0.9412 0.6706 0.851);
   --hc-palette-heather-300: color(display-p3 0.9216 0.5961 0.8118);
@@ -47,11 +122,41 @@
   --hc-palette-honey-800: color(display-p3 0.3529 0.2196 0.0314);
   --hc-palette-honey-850: color(display-p3 0.2706 0.1765 0.0392);
   --hc-palette-honey-900: color(display-p3 0.2039 0.1373 0.0431);
+  --hc-palette-laser-200: color(display-p3 0.6235 0.9725 1);
+  --hc-palette-laser-300: color(display-p3 0.3686 0.949 1);
+  --hc-palette-laser-600: color(display-p3 0 0.6392 0.7216);
+  --hc-palette-laser-700: color(display-p3 0 0.4902 0.549);
+  --hc-palette-neon-50: color(display-p3 1 0.9137 0.9843);
+  --hc-palette-neon-100: color(display-p3 1 0.8275 0.9686);
+  --hc-palette-neon-150: color(display-p3 1 0.7412 0.9529);
+  --hc-palette-neon-200: color(display-p3 1 0.6118 0.9255);
+  --hc-palette-neon-250: color(display-p3 1 0.4824 0.902);
+  --hc-palette-neon-300: color(display-p3 1 0.3098 0.8627);
+  --hc-palette-neon-400: color(display-p3 0.9412 0.1725 0.7961);
+  --hc-palette-neon-500: color(display-p3 0.8314 0.1059 0.698);
+  --hc-palette-neon-600: color(display-p3 0.6706 0.0667 0.5608);
+  --hc-palette-neon-700: color(display-p3 0.5098 0.0431 0.4275);
+  --hc-palette-neon-850: color(display-p3 0.2902 0.0431 0.2588);
+  --hc-palette-neon-875: color(display-p3 0.2431 0.0392 0.2275);
+  --hc-palette-neon-900: color(display-p3 0.1804 0.0392 0.1686);
   --hc-palette-overlay-black-8: color(display-p3 0 0 0 / 0.08);
   --hc-palette-overlay-black-40: color(display-p3 0 0 0 / 0.4);
   --hc-palette-overlay-wax-5: color(display-p3 0.0627 0.0588 0.051 / 0.05);
   --hc-palette-overlay-wax-24: color(display-p3 0.0627 0.0588 0.051 / 0.24);
   --hc-palette-overlay-white-9: color(display-p3 1 1 1 / 0.09);
+  --hc-palette-phosphor-50: color(display-p3 0.902 1 0.9137);
+  --hc-palette-phosphor-100: color(display-p3 0.7843 1 0.8118);
+  --hc-palette-phosphor-150: color(display-p3 0.651 1 0.702);
+  --hc-palette-phosphor-200: color(display-p3 0.4902 1 0.5725);
+  --hc-palette-phosphor-250: color(display-p3 0.3608 1 0.4706);
+  --hc-palette-phosphor-300: color(display-p3 0.2 1 0.4);
+  --hc-palette-phosphor-400: color(display-p3 0.1216 0.8784 0.3216);
+  --hc-palette-phosphor-500: color(display-p3 0.0706 0.7216 0.2588);
+  --hc-palette-phosphor-600: color(display-p3 0.0431 0.5608 0.2);
+  --hc-palette-phosphor-700: color(display-p3 0.0314 0.4196 0.1529);
+  --hc-palette-phosphor-850: color(display-p3 0.0392 0.2275 0.0902);
+  --hc-palette-phosphor-875: color(display-p3 0.0431 0.2 0.0941);
+  --hc-palette-phosphor-900: color(display-p3 0.0314 0.1647 0.0706);
   --hc-palette-pollen-50: color(display-p3 0.9725 0.9961 0.8941);
   --hc-palette-pollen-100: color(display-p3 0.9412 0.9882 0.7804);
   --hc-palette-pollen-150: color(display-p3 0.9098 0.9725 0.6667);
@@ -97,9 +202,11 @@
   --hc-palette-wax-925: color(display-p3 0.0784 0.0745 0.0667);
   --hc-palette-wax-950: color(display-p3 0.0627 0.0588 0.051);
 
+  --hc-motion-duration-pulse: 1600ms;
   --hc-motion-duration-quick: 150ms;
   --hc-motion-duration-steady: 280ms;
   --hc-motion-ease-authentic: cubic-bezier(0.4, 0, 0.2, 1);
+  --hc-motion-opacity-pulse: 0.45;
   --hc-radius-2xs: 2px;
   --hc-radius-full: 9999px;
   --hc-radius-lg: 12px;
@@ -107,6 +214,36 @@
   --hc-radius-sm: 6px;
   --hc-radius-xl: 16px;
   --hc-radius-xs: 4px;
+  --hc-shadow-card-ambient-dark-blur: 16px;
+  --hc-shadow-card-ambient-dark-spread: -2px;
+  --hc-shadow-card-ambient-dark-y: 6px;
+  --hc-shadow-card-contact-blur: 2px;
+  --hc-shadow-card-contact-x: 0px;
+  --hc-shadow-card-contact-y: 1px;
+  --hc-shadow-card-highlight-y: 1px;
+  --hc-shadow-knob-contact-blur: 2px;
+  --hc-shadow-knob-contact-x: 0px;
+  --hc-shadow-lift-ambient-dark-blur: 16px;
+  --hc-shadow-lift-ambient-dark-spread: -2px;
+  --hc-shadow-lift-ambient-dark-y: 6px;
+  --hc-shadow-lift-ambient-blur: 8px;
+  --hc-shadow-lift-ambient-spread: -2px;
+  --hc-shadow-lift-ambient-y: 3px;
+  --hc-shadow-lift-contact-blur: 2px;
+  --hc-shadow-lift-contact-x: 0px;
+  --hc-shadow-lift-contact-y: 1px;
+  --hc-shadow-lift-highlight-y: 1px;
+  --hc-shadow-panel-contact-blur: 2px;
+  --hc-shadow-panel-contact-x: 0px;
+  --hc-shadow-panel-contact-y: 1px;
+  --hc-shadow-panel-drop-blur: 12px;
+  --hc-shadow-panel-drop-spread: -2px;
+  --hc-shadow-panel-drop-x: 0px;
+  --hc-shadow-panel-drop-y: 4px;
+  --hc-shadow-panel-highlight-y: 1px;
+  --hc-shadow-popover-drop-blur: 32px;
+  --hc-shadow-popover-drop-x: 0px;
+  --hc-shadow-popover-drop-y: 12px;
   --hc-space-0-5: 0.125rem;
   --hc-space-1: 0.25rem;
   --hc-space-1-5: 0.375rem;
@@ -124,6 +261,8 @@
   --hc-space-16: 4rem;
   --hc-space-20: 5rem;
 
+  --hc-font-display: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui,
+    sans-serif;
   --hc-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular',
     'Menlo', monospace;
   --hc-font-sans: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui,
@@ -344,30 +483,87 @@
   --hc-text-secondary: var(--hc-palette-wax-600);
   --hc-text-tertiary: var(--hc-palette-wax-550);
 
-  --hc-shadow-card: 0 1px 2px 0 var(--hc-shadow-card-contact),
-    0 6px 16px -2px var(--hc-shadow-card-ambient-dark), 0 0 0 1px var(--hc-shadow-card-ring),
-    inset 0 1px 0 0 var(--hc-shadow-card-highlight);
+  --hc-shadow-card: var(--hc-shadow-card-contact-x) var(--hc-shadow-card-contact-y)
+      var(--hc-shadow-card-contact-blur) 0 var(--hc-shadow-card-contact),
+    0 var(--hc-shadow-card-ambient-dark-y) var(--hc-shadow-card-ambient-dark-blur)
+      var(--hc-shadow-card-ambient-dark-spread) var(--hc-shadow-card-ambient-dark),
+    0 0 0 1px var(--hc-shadow-card-ring),
+    inset 0 var(--hc-shadow-card-highlight-y) 0 0 var(--hc-shadow-card-highlight);
   --hc-shadow-kbd-small: inset 0 1px 0 0 var(--hc-kbd-highlight),
     inset 0 -2px 2px 0 var(--hc-kbd-inner-shade), 0 1px 1.5px 0 var(--hc-kbd-skirt),
     0 1.5px 2px 0 var(--hc-kbd-drop);
   --hc-shadow-kbd: inset 0 1px 0 0 var(--hc-kbd-highlight),
     inset 0 -3px 3px 0 var(--hc-kbd-inner-shade), 0 1.5px 2px 0 var(--hc-kbd-skirt),
     0 2px 3px 0 var(--hc-kbd-drop);
-  --hc-shadow-knob: 0 1px 2px 0 var(--hc-shadow-knob-contact);
-  --hc-shadow-lift: 0 1px 2px 0 var(--hc-shadow-lift-contact),
-    0 3px 8px -2px var(--hc-shadow-lift-ambient),
-    0 6px 16px -2px var(--hc-shadow-lift-ambient-dark),
-    inset 0 1px 0 0 var(--hc-shadow-lift-highlight);
-  --hc-shadow-panel: 0 1px 2px 0 var(--hc-shadow-panel-contact),
-    0 4px 12px -2px var(--hc-shadow-panel-drop), 0 0 0 1px var(--hc-shadow-panel-ring),
-    inset 0 1px 0 0 var(--hc-shadow-panel-highlight);
-  --hc-shadow-popover: 0 12px 32px 0 var(--hc-shadow-popover-drop),
+  --hc-shadow-knob: var(--hc-shadow-knob-contact-x) 1px var(--hc-shadow-knob-contact-blur) 0
+    var(--hc-shadow-knob-contact);
+  --hc-shadow-lift: var(--hc-shadow-lift-contact-x) var(--hc-shadow-lift-contact-y)
+      var(--hc-shadow-lift-contact-blur) 0 var(--hc-shadow-lift-contact),
+    0 var(--hc-shadow-lift-ambient-y) var(--hc-shadow-lift-ambient-blur)
+      var(--hc-shadow-lift-ambient-spread) var(--hc-shadow-lift-ambient),
+    0 var(--hc-shadow-lift-ambient-dark-y) var(--hc-shadow-lift-ambient-dark-blur)
+      var(--hc-shadow-lift-ambient-dark-spread) var(--hc-shadow-lift-ambient-dark),
+    inset 0 var(--hc-shadow-lift-highlight-y) 0 0 var(--hc-shadow-lift-highlight);
+  --hc-shadow-panel: var(--hc-shadow-panel-contact-x) var(--hc-shadow-panel-contact-y)
+      var(--hc-shadow-panel-contact-blur) 0 var(--hc-shadow-panel-contact),
+    var(--hc-shadow-panel-drop-x) var(--hc-shadow-panel-drop-y) var(--hc-shadow-panel-drop-blur)
+      var(--hc-shadow-panel-drop-spread) var(--hc-shadow-panel-drop),
+    0 0 0 1px var(--hc-shadow-panel-ring),
+    inset 0 var(--hc-shadow-panel-highlight-y) 0 0 var(--hc-shadow-panel-highlight);
+  --hc-shadow-popover: var(--hc-shadow-popover-drop-x) var(--hc-shadow-popover-drop-y)
+      var(--hc-shadow-popover-drop-blur) 0 var(--hc-shadow-popover-drop),
     0 0 0 1px var(--hc-shadow-popover-ring);
 }
 
 .dark,
 [data-theme='dark'] {
   color-scheme: dark;
+
+  --hc-font-display: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui,
+    sans-serif;
+  --hc-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular',
+    'Menlo', monospace;
+  --hc-radius-2xs: 2px;
+  --hc-radius-lg: 12px;
+  --hc-radius-md: 8px;
+  --hc-radius-sm: 6px;
+  --hc-radius-xl: 16px;
+  --hc-radius-xs: 4px;
+  --hc-shadow-card-ambient-dark-blur: 16px;
+  --hc-shadow-card-ambient-dark-spread: -2px;
+  --hc-shadow-card-ambient-dark-y: 6px;
+  --hc-shadow-card-contact-blur: 2px;
+  --hc-shadow-card-contact-x: 0px;
+  --hc-shadow-card-contact-y: 1px;
+  --hc-shadow-card-highlight-y: 1px;
+  --hc-shadow-knob-contact-blur: 2px;
+  --hc-shadow-knob-contact-x: 0px;
+  --hc-shadow-lift-ambient-dark-blur: 16px;
+  --hc-shadow-lift-ambient-dark-spread: -2px;
+  --hc-shadow-lift-ambient-dark-y: 6px;
+  --hc-shadow-lift-ambient-blur: 8px;
+  --hc-shadow-lift-ambient-spread: -2px;
+  --hc-shadow-lift-ambient-y: 3px;
+  --hc-shadow-lift-contact-blur: 2px;
+  --hc-shadow-lift-contact-x: 0px;
+  --hc-shadow-lift-contact-y: 1px;
+  --hc-shadow-lift-highlight-y: 1px;
+  --hc-shadow-panel-contact-blur: 2px;
+  --hc-shadow-panel-contact-x: 0px;
+  --hc-shadow-panel-contact-y: 1px;
+  --hc-shadow-panel-drop-blur: 12px;
+  --hc-shadow-panel-drop-spread: -2px;
+  --hc-shadow-panel-drop-x: 0px;
+  --hc-shadow-panel-drop-y: 4px;
+  --hc-shadow-panel-highlight-y: 1px;
+  --hc-shadow-popover-drop-blur: 32px;
+  --hc-shadow-popover-drop-x: 0px;
+  --hc-shadow-popover-drop-y: 12px;
+  --hc-type-display-hero-weight: 600;
+  --hc-type-display-weight: 600;
+  --hc-type-heading-weight: 600;
+  --hc-type-metric-weight: 600;
+  --hc-type-title-weight: 600;
 
   --hc-accent-area: var(--hc-palette-pollen-200);
   --hc-accent-line: var(--hc-palette-pollen-200);
@@ -481,23 +677,1016 @@
   --hc-text-secondary: var(--hc-palette-wax-300);
   --hc-text-tertiary: var(--hc-palette-wax-350);
 
-  --hc-shadow-card: 0 1px 2px 0 var(--hc-shadow-card-contact),
-    0 6px 16px -2px var(--hc-shadow-card-ambient-dark), 0 0 0 1px var(--hc-shadow-card-ring),
-    inset 0 1px 0 0 var(--hc-shadow-card-highlight);
+  --hc-shadow-card: var(--hc-shadow-card-contact-x) var(--hc-shadow-card-contact-y)
+      var(--hc-shadow-card-contact-blur) 0 var(--hc-shadow-card-contact),
+    0 var(--hc-shadow-card-ambient-dark-y) var(--hc-shadow-card-ambient-dark-blur)
+      var(--hc-shadow-card-ambient-dark-spread) var(--hc-shadow-card-ambient-dark),
+    0 0 0 1px var(--hc-shadow-card-ring),
+    inset 0 var(--hc-shadow-card-highlight-y) 0 0 var(--hc-shadow-card-highlight);
   --hc-shadow-kbd-small: inset 0 1px 0 0 var(--hc-kbd-highlight),
     inset 0 -2px 2px 0 var(--hc-kbd-inner-shade), 0 1px 1.5px 0 var(--hc-kbd-skirt),
     0 1.5px 2px 0 var(--hc-kbd-drop);
   --hc-shadow-kbd: inset 0 1px 0 0 var(--hc-kbd-highlight),
     inset 0 -3px 3px 0 var(--hc-kbd-inner-shade), 0 1.5px 2px 0 var(--hc-kbd-skirt),
     0 2px 3px 0 var(--hc-kbd-drop);
-  --hc-shadow-knob: 0 1px 2px 0 var(--hc-shadow-knob-contact);
-  --hc-shadow-lift: 0 1px 2px 0 var(--hc-shadow-lift-contact),
-    0 3px 8px -2px var(--hc-shadow-lift-ambient),
-    0 6px 16px -2px var(--hc-shadow-lift-ambient-dark),
-    inset 0 1px 0 0 var(--hc-shadow-lift-highlight);
-  --hc-shadow-panel: 0 1px 2px 0 var(--hc-shadow-panel-contact),
-    0 4px 12px -2px var(--hc-shadow-panel-drop), 0 0 0 1px var(--hc-shadow-panel-ring),
-    inset 0 1px 0 0 var(--hc-shadow-panel-highlight);
-  --hc-shadow-popover: 0 12px 32px 0 var(--hc-shadow-popover-drop),
+  --hc-shadow-knob: var(--hc-shadow-knob-contact-x) 1px var(--hc-shadow-knob-contact-blur) 0
+    var(--hc-shadow-knob-contact);
+  --hc-shadow-lift: var(--hc-shadow-lift-contact-x) var(--hc-shadow-lift-contact-y)
+      var(--hc-shadow-lift-contact-blur) 0 var(--hc-shadow-lift-contact),
+    0 var(--hc-shadow-lift-ambient-y) var(--hc-shadow-lift-ambient-blur)
+      var(--hc-shadow-lift-ambient-spread) var(--hc-shadow-lift-ambient),
+    0 var(--hc-shadow-lift-ambient-dark-y) var(--hc-shadow-lift-ambient-dark-blur)
+      var(--hc-shadow-lift-ambient-dark-spread) var(--hc-shadow-lift-ambient-dark),
+    inset 0 var(--hc-shadow-lift-highlight-y) 0 0 var(--hc-shadow-lift-highlight);
+  --hc-shadow-panel: var(--hc-shadow-panel-contact-x) var(--hc-shadow-panel-contact-y)
+      var(--hc-shadow-panel-contact-blur) 0 var(--hc-shadow-panel-contact),
+    var(--hc-shadow-panel-drop-x) var(--hc-shadow-panel-drop-y) var(--hc-shadow-panel-drop-blur)
+      var(--hc-shadow-panel-drop-spread) var(--hc-shadow-panel-drop),
+    0 0 0 1px var(--hc-shadow-panel-ring),
+    inset 0 var(--hc-shadow-panel-highlight-y) 0 0 var(--hc-shadow-panel-highlight);
+  --hc-shadow-popover: var(--hc-shadow-popover-drop-x) var(--hc-shadow-popover-drop-y)
+      var(--hc-shadow-popover-drop-blur) 0 var(--hc-shadow-popover-drop),
+    0 0 0 1px var(--hc-shadow-popover-ring);
+}
+
+[data-theme='blueprint-light'],
+[data-theme='blueprint-dark'] {
+  --hc-font-display: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, sans-serif;
+  --hc-radius-2xs: 0px;
+  --hc-radius-lg: 3px;
+  --hc-radius-md: 2px;
+  --hc-radius-sm: 2px;
+  --hc-radius-xl: 4px;
+  --hc-radius-xs: 1px;
+  --hc-shadow-card-ambient-dark-blur: 0px;
+  --hc-shadow-card-ambient-dark-spread: 0px;
+  --hc-shadow-card-ambient-dark-y: 0px;
+  --hc-shadow-card-contact-blur: 0px;
+  --hc-shadow-card-contact-y: 0px;
+  --hc-shadow-card-highlight-y: 0px;
+  --hc-shadow-lift-ambient-dark-blur: 0px;
+  --hc-shadow-lift-ambient-dark-spread: 0px;
+  --hc-shadow-lift-ambient-dark-y: 0px;
+  --hc-shadow-lift-ambient-blur: 0px;
+  --hc-shadow-lift-ambient-spread: 0px;
+  --hc-shadow-lift-ambient-y: 0px;
+  --hc-shadow-lift-contact-blur: 0px;
+  --hc-shadow-lift-contact-y: 0px;
+  --hc-shadow-lift-highlight-y: 0px;
+  --hc-shadow-panel-contact-blur: 0px;
+  --hc-shadow-panel-contact-y: 0px;
+  --hc-shadow-panel-drop-blur: 0px;
+  --hc-shadow-panel-drop-spread: 0px;
+  --hc-shadow-panel-drop-y: 0px;
+  --hc-shadow-panel-highlight-y: 0px;
+  --hc-shadow-popover-drop-blur: 0px;
+  --hc-shadow-popover-drop-y: 0px;
+}
+
+[data-theme='blueprint-light'] {
+  color-scheme: light;
+
+  --hc-accent-area: var(--hc-palette-cyanline-300);
+  --hc-accent-line: var(--hc-palette-cyanline-600);
+  --hc-accent-selected-edge: var(--hc-palette-cyanline-200);
+  --hc-accent-soft-edge: var(--hc-palette-cyanline-400);
+  --hc-accent-text: var(--hc-palette-cyanline-700);
+  --hc-bg-canvas: var(--hc-palette-drafting-50);
+  --hc-bg-drop-target: color(display-p3 0.902 0.9725 1 / 0.85);
+  --hc-bg-hover: var(--hc-palette-drafting-25);
+  --hc-bg-inset: var(--hc-palette-drafting-25);
+  --hc-bg-pressed: var(--hc-palette-drafting-100);
+  --hc-bg-raised: var(--hc-palette-drafting-0);
+  --hc-bg-scrim: var(--hc-palette-overlay-wax-24);
+  --hc-bg-selected: var(--hc-palette-cyanline-50);
+  --hc-bg-surface: var(--hc-palette-drafting-0);
+  --hc-bg-track: var(--hc-palette-drafting-100);
+  --hc-bg-track-thumb: var(--hc-palette-drafting-0);
+  --hc-bg-underlay: var(--hc-palette-overlay-wax-5);
+  --hc-border-control: var(--hc-palette-drafting-400);
+  --hc-border-default: var(--hc-palette-drafting-150);
+  --hc-border-emphasis: var(--hc-palette-drafting-300);
+  --hc-border-strong: var(--hc-palette-drafting-200);
+  --hc-border-subtle: var(--hc-palette-drafting-100);
+  --hc-chart-1: var(--hc-palette-cyanline-600);
+  --hc-chart-2: var(--hc-meadow-borage);
+  --hc-chart-3: var(--hc-meadow-bluebell);
+  --hc-chart-4: var(--hc-meadow-heather);
+  --hc-chart-5: var(--hc-meadow-honey);
+  --hc-chart-6: var(--hc-meadow-propolis);
+  --hc-diff-added-bg: var(--hc-meadow-clover-tint);
+  --hc-diff-removed-bg: var(--hc-meadow-propolis-tint);
+  --hc-fill-accent-soft: var(--hc-palette-cyanline-100);
+  --hc-fill-accent-soft-hover: var(--hc-palette-cyanline-200);
+  --hc-fill-accent-soft-pressed: var(--hc-palette-cyanline-250);
+  --hc-fill-inverse: var(--hc-palette-drafting-850);
+  --hc-fill-neutral: var(--hc-palette-drafting-100);
+  --hc-fill-neutral-pressed: var(--hc-palette-drafting-150);
+  --hc-fill-primary: var(--hc-palette-cyanline-300);
+  --hc-fill-primary-edge: var(--hc-palette-cyanline-500);
+  --hc-fill-primary-hover: var(--hc-palette-cyanline-400);
+  --hc-fill-primary-pressed: var(--hc-palette-cyanline-500);
+  --hc-focus-ring: var(--hc-palette-cyanline-600);
+  --hc-kbd-drop: color(display-p3 0 0 0 / 0.05);
+  --hc-kbd-edge: var(--hc-border-strong);
+  --hc-kbd-highlight: color(display-p3 1 1 1 / 0.75);
+  --hc-kbd-inner-shade: color(display-p3 0 0 0 / 0.05);
+  --hc-kbd-shade: color(display-p3 0 0 0 / 0.13);
+  --hc-kbd-sheen: color(display-p3 1 1 1 / 0.95);
+  --hc-kbd-skirt: color(display-p3 0 0 0 / 0.16);
+  --hc-link-underline: var(--hc-palette-cyanline-400);
+  --hc-meadow-bluebell: var(--hc-palette-bluebell-500);
+  --hc-meadow-bluebell-text: var(--hc-palette-bluebell-600);
+  --hc-meadow-bluebell-tint: var(--hc-palette-bluebell-50);
+  --hc-meadow-borage: var(--hc-palette-borage-500);
+  --hc-meadow-borage-text: var(--hc-palette-borage-600);
+  --hc-meadow-borage-tint: var(--hc-palette-borage-50);
+  --hc-meadow-clover: var(--hc-palette-clover-500);
+  --hc-meadow-clover-text: var(--hc-palette-clover-600);
+  --hc-meadow-clover-tint: var(--hc-palette-clover-50);
+  --hc-meadow-heather: var(--hc-palette-heather-500);
+  --hc-meadow-heather-text: var(--hc-palette-heather-600);
+  --hc-meadow-heather-tint: var(--hc-palette-heather-50);
+  --hc-meadow-honey: var(--hc-palette-honey-500);
+  --hc-meadow-honey-text: var(--hc-palette-honey-600);
+  --hc-meadow-honey-tint: var(--hc-palette-honey-50);
+  --hc-meadow-propolis: var(--hc-palette-propolis-500);
+  --hc-meadow-propolis-text: var(--hc-palette-propolis-600);
+  --hc-meadow-propolis-tint: var(--hc-palette-propolis-50);
+  --hc-on-accent-soft: var(--hc-palette-drafting-850);
+  --hc-on-inverse: var(--hc-palette-drafting-50);
+  --hc-on-primary: var(--hc-palette-drafting-850);
+  --hc-shadow-card-ambient-dark: color(display-p3 0 0 0 / 0);
+  --hc-shadow-card-contact: color(display-p3 0 0 0 / 0);
+  --hc-shadow-card-highlight: color(display-p3 0 0 0 / 0);
+  --hc-shadow-card-ring: var(--hc-palette-drafting-200);
+  --hc-shadow-knob-contact: color(display-p3 0.0706 0.2 0.4314 / 0.25);
+  --hc-shadow-lift-ambient: color(display-p3 0 0 0 / 0);
+  --hc-shadow-lift-ambient-dark: color(display-p3 0 0 0 / 0);
+  --hc-shadow-lift-contact: color(display-p3 0 0 0 / 0);
+  --hc-shadow-lift-highlight: color(display-p3 0 0 0 / 0);
+  --hc-shadow-panel-contact: color(display-p3 0 0 0 / 0);
+  --hc-shadow-panel-drop: color(display-p3 0 0 0 / 0);
+  --hc-shadow-panel-highlight: color(display-p3 0 0 0 / 0);
+  --hc-shadow-panel-ring: var(--hc-palette-drafting-200);
+  --hc-shadow-popover-drop: color(display-p3 0 0 0 / 0);
+  --hc-shadow-popover-ring: var(--hc-palette-drafting-300);
+  --hc-status-danger: var(--hc-meadow-propolis-text);
+  --hc-status-danger-bg: var(--hc-palette-propolis-100);
+  --hc-status-danger-edge: var(--hc-palette-propolis-150);
+  --hc-status-info: var(--hc-meadow-bluebell-text);
+  --hc-status-info-bg: var(--hc-palette-bluebell-100);
+  --hc-status-info-edge: var(--hc-palette-bluebell-150);
+  --hc-status-success: var(--hc-meadow-clover-text);
+  --hc-status-success-bg: var(--hc-palette-clover-100);
+  --hc-status-success-edge: var(--hc-palette-clover-150);
+  --hc-status-success-muted: var(--hc-palette-clover-200);
+  --hc-status-warning: var(--hc-meadow-honey-text);
+  --hc-status-warning-bg: var(--hc-palette-honey-100);
+  --hc-status-warning-edge: var(--hc-palette-honey-150);
+  --hc-status-warning-fill: var(--hc-palette-honey-400);
+  --hc-syntax-comment: var(--hc-palette-drafting-550);
+  --hc-syntax-function: var(--hc-meadow-bluebell-text);
+  --hc-syntax-keyword: var(--hc-meadow-borage-text);
+  --hc-syntax-number: var(--hc-meadow-honey-text);
+  --hc-syntax-punctuation: var(--hc-palette-drafting-600);
+  --hc-syntax-string: var(--hc-palette-cyanline-700);
+  --hc-syntax-type: var(--hc-meadow-heather-text);
+  --hc-text-disabled: var(--hc-palette-drafting-300);
+  --hc-text-link: var(--hc-palette-cyanline-700);
+  --hc-text-primary: var(--hc-palette-drafting-850);
+  --hc-text-secondary: var(--hc-palette-drafting-600);
+  --hc-text-tertiary: var(--hc-palette-drafting-550);
+
+  --hc-shadow-card: var(--hc-shadow-card-contact-x) var(--hc-shadow-card-contact-y)
+      var(--hc-shadow-card-contact-blur) 0 var(--hc-shadow-card-contact),
+    0 var(--hc-shadow-card-ambient-dark-y) var(--hc-shadow-card-ambient-dark-blur)
+      var(--hc-shadow-card-ambient-dark-spread) var(--hc-shadow-card-ambient-dark),
+    0 0 0 1px var(--hc-shadow-card-ring),
+    inset 0 var(--hc-shadow-card-highlight-y) 0 0 var(--hc-shadow-card-highlight);
+  --hc-shadow-kbd-small: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -2px 2px 0 var(--hc-kbd-inner-shade), 0 1px 1.5px 0 var(--hc-kbd-skirt),
+    0 1.5px 2px 0 var(--hc-kbd-drop);
+  --hc-shadow-kbd: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -3px 3px 0 var(--hc-kbd-inner-shade), 0 1.5px 2px 0 var(--hc-kbd-skirt),
+    0 2px 3px 0 var(--hc-kbd-drop);
+  --hc-shadow-knob: var(--hc-shadow-knob-contact-x) 1px var(--hc-shadow-knob-contact-blur) 0
+    var(--hc-shadow-knob-contact);
+  --hc-shadow-lift: var(--hc-shadow-lift-contact-x) var(--hc-shadow-lift-contact-y)
+      var(--hc-shadow-lift-contact-blur) 0 var(--hc-shadow-lift-contact),
+    0 var(--hc-shadow-lift-ambient-y) var(--hc-shadow-lift-ambient-blur)
+      var(--hc-shadow-lift-ambient-spread) var(--hc-shadow-lift-ambient),
+    0 var(--hc-shadow-lift-ambient-dark-y) var(--hc-shadow-lift-ambient-dark-blur)
+      var(--hc-shadow-lift-ambient-dark-spread) var(--hc-shadow-lift-ambient-dark),
+    inset 0 var(--hc-shadow-lift-highlight-y) 0 0 var(--hc-shadow-lift-highlight);
+  --hc-shadow-panel: var(--hc-shadow-panel-contact-x) var(--hc-shadow-panel-contact-y)
+      var(--hc-shadow-panel-contact-blur) 0 var(--hc-shadow-panel-contact),
+    var(--hc-shadow-panel-drop-x) var(--hc-shadow-panel-drop-y) var(--hc-shadow-panel-drop-blur)
+      var(--hc-shadow-panel-drop-spread) var(--hc-shadow-panel-drop),
+    0 0 0 1px var(--hc-shadow-panel-ring),
+    inset 0 var(--hc-shadow-panel-highlight-y) 0 0 var(--hc-shadow-panel-highlight);
+  --hc-shadow-popover: var(--hc-shadow-popover-drop-x) var(--hc-shadow-popover-drop-y)
+      var(--hc-shadow-popover-drop-blur) 0 var(--hc-shadow-popover-drop),
+    0 0 0 1px var(--hc-shadow-popover-ring);
+}
+
+[data-theme='blueprint-dark'] {
+  color-scheme: dark;
+
+  --hc-accent-area: var(--hc-palette-cyanline-200);
+  --hc-accent-line: var(--hc-palette-cyanline-200);
+  --hc-accent-selected-edge: var(--hc-palette-cyanline-700);
+  --hc-accent-soft-edge: var(--hc-palette-cyanline-850);
+  --hc-accent-text: var(--hc-palette-cyanline-200);
+  --hc-bg-canvas: var(--hc-palette-drafting-850);
+  --hc-bg-drop-target: color(display-p3 0.298 0.7843 0.9608 / 0.2);
+  --hc-bg-hover: var(--hc-palette-drafting-700);
+  --hc-bg-inset: var(--hc-palette-drafting-900);
+  --hc-bg-pressed: var(--hc-palette-drafting-650);
+  --hc-bg-raised: var(--hc-palette-drafting-750);
+  --hc-bg-scrim: var(--hc-palette-overlay-black-40);
+  --hc-bg-selected: var(--hc-palette-cyanline-875);
+  --hc-bg-surface: var(--hc-palette-drafting-800);
+  --hc-bg-track: var(--hc-palette-drafting-900);
+  --hc-bg-track-thumb: var(--hc-palette-drafting-750);
+  --hc-bg-underlay: var(--hc-palette-overlay-black-8);
+  --hc-border-control: color(display-p3 1 1 1 / 0.4);
+  --hc-border-default: color(display-p3 1 1 1 / 0.22);
+  --hc-border-emphasis: color(display-p3 0.5608 0.8745 1 / 0.45);
+  --hc-border-strong: color(display-p3 0.5608 0.8745 1 / 0.45);
+  --hc-border-subtle: color(display-p3 1 1 1 / 0.14);
+  --hc-chart-1: var(--hc-palette-cyanline-200);
+  --hc-chart-2: var(--hc-meadow-borage);
+  --hc-chart-3: var(--hc-meadow-bluebell);
+  --hc-chart-4: var(--hc-meadow-heather);
+  --hc-chart-5: var(--hc-meadow-honey);
+  --hc-chart-6: var(--hc-meadow-propolis);
+  --hc-diff-added-bg: var(--hc-meadow-clover-tint);
+  --hc-diff-removed-bg: var(--hc-meadow-propolis-tint);
+  --hc-fill-accent-soft: var(--hc-palette-cyanline-900);
+  --hc-fill-accent-soft-hover: var(--hc-palette-cyanline-850);
+  --hc-fill-accent-soft-pressed: var(--hc-palette-cyanline-700);
+  --hc-fill-inverse: var(--hc-palette-drafting-50);
+  --hc-fill-neutral: var(--hc-palette-overlay-white-9);
+  --hc-fill-neutral-pressed: var(--hc-palette-drafting-650);
+  --hc-fill-primary: var(--hc-palette-cyanline-200);
+  --hc-fill-primary-edge: var(--hc-palette-cyanline-200);
+  --hc-fill-primary-hover: var(--hc-palette-cyanline-150);
+  --hc-fill-primary-pressed: var(--hc-palette-cyanline-100);
+  --hc-focus-ring: var(--hc-palette-cyanline-200);
+  --hc-kbd-drop: color(display-p3 0 0 0 / 0.05);
+  --hc-kbd-edge: var(--hc-palette-drafting-950);
+  --hc-kbd-highlight: color(display-p3 1 1 1 / 0.1);
+  --hc-kbd-inner-shade: color(display-p3 0 0 0 / 0.05);
+  --hc-kbd-shade: color(display-p3 0 0 0 / 0.28);
+  --hc-kbd-sheen: color(display-p3 1 1 1 / 0.03);
+  --hc-kbd-skirt: color(display-p3 0 0 0 / 0.45);
+  --hc-link-underline: var(--hc-palette-cyanline-200);
+  --hc-meadow-bluebell: var(--hc-palette-bluebell-300);
+  --hc-meadow-bluebell-text: var(--hc-palette-bluebell-200);
+  --hc-meadow-bluebell-tint: var(--hc-palette-bluebell-900);
+  --hc-meadow-borage: var(--hc-palette-borage-300);
+  --hc-meadow-borage-text: var(--hc-palette-borage-200);
+  --hc-meadow-borage-tint: var(--hc-palette-borage-900);
+  --hc-meadow-clover: var(--hc-palette-clover-300);
+  --hc-meadow-clover-text: var(--hc-palette-clover-200);
+  --hc-meadow-clover-tint: var(--hc-palette-clover-900);
+  --hc-meadow-heather: var(--hc-palette-heather-300);
+  --hc-meadow-heather-text: var(--hc-palette-heather-200);
+  --hc-meadow-heather-tint: var(--hc-palette-heather-900);
+  --hc-meadow-honey: var(--hc-palette-honey-300);
+  --hc-meadow-honey-text: var(--hc-palette-honey-200);
+  --hc-meadow-honey-tint: var(--hc-palette-honey-900);
+  --hc-meadow-propolis: var(--hc-palette-propolis-300);
+  --hc-meadow-propolis-text: var(--hc-palette-propolis-200);
+  --hc-meadow-propolis-tint: var(--hc-palette-propolis-900);
+  --hc-on-accent-soft: var(--hc-palette-cyanline-200);
+  --hc-on-inverse: var(--hc-palette-drafting-850);
+  --hc-on-primary: var(--hc-palette-drafting-850);
+  --hc-shadow-card-ambient-dark: color(display-p3 0 0 0 / 0);
+  --hc-shadow-card-contact: color(display-p3 0 0 0 / 0);
+  --hc-shadow-card-highlight: color(display-p3 0 0 0 / 0);
+  --hc-shadow-card-ring: var(--hc-border-subtle);
+  --hc-shadow-knob-contact: color(display-p3 0 0 0 / 0.15);
+  --hc-shadow-lift-ambient: color(display-p3 0 0 0 / 0);
+  --hc-shadow-lift-ambient-dark: color(display-p3 0 0 0 / 0);
+  --hc-shadow-lift-contact: color(display-p3 0 0 0 / 0);
+  --hc-shadow-lift-highlight: color(display-p3 0 0 0 / 0);
+  --hc-shadow-panel-contact: color(display-p3 0 0 0 / 0);
+  --hc-shadow-panel-drop: color(display-p3 0 0 0 / 0);
+  --hc-shadow-panel-highlight: color(display-p3 0 0 0 / 0);
+  --hc-shadow-panel-ring: var(--hc-border-subtle);
+  --hc-shadow-popover-drop: color(display-p3 0 0 0 / 0);
+  --hc-shadow-popover-ring: color(display-p3 0.5608 0.8745 1 / 0.4);
+  --hc-status-danger: var(--hc-meadow-propolis-text);
+  --hc-status-danger-bg: var(--hc-palette-propolis-850);
+  --hc-status-danger-edge: var(--hc-palette-propolis-800);
+  --hc-status-info: var(--hc-meadow-bluebell-text);
+  --hc-status-info-bg: var(--hc-palette-bluebell-850);
+  --hc-status-info-edge: var(--hc-palette-bluebell-800);
+  --hc-status-success: var(--hc-meadow-clover-text);
+  --hc-status-success-bg: var(--hc-palette-clover-850);
+  --hc-status-success-edge: var(--hc-palette-clover-800);
+  --hc-status-success-muted: var(--hc-palette-clover-800);
+  --hc-status-warning: var(--hc-meadow-honey-text);
+  --hc-status-warning-bg: var(--hc-palette-honey-850);
+  --hc-status-warning-edge: var(--hc-palette-honey-800);
+  --hc-status-warning-fill: var(--hc-palette-honey-300);
+  --hc-syntax-comment: var(--hc-palette-drafting-300);
+  --hc-syntax-function: var(--hc-meadow-bluebell-text);
+  --hc-syntax-keyword: var(--hc-meadow-borage-text);
+  --hc-syntax-number: var(--hc-meadow-honey-text);
+  --hc-syntax-punctuation: var(--hc-palette-drafting-300);
+  --hc-syntax-string: var(--hc-palette-cyanline-400);
+  --hc-syntax-type: var(--hc-meadow-heather-text);
+  --hc-text-disabled: var(--hc-palette-drafting-600);
+  --hc-text-link: var(--hc-palette-cyanline-200);
+  --hc-text-primary: var(--hc-palette-drafting-50);
+  --hc-text-secondary: var(--hc-palette-drafting-300);
+  --hc-text-tertiary: var(--hc-palette-drafting-350);
+
+  --hc-shadow-card: var(--hc-shadow-card-contact-x) var(--hc-shadow-card-contact-y)
+      var(--hc-shadow-card-contact-blur) 0 var(--hc-shadow-card-contact),
+    0 var(--hc-shadow-card-ambient-dark-y) var(--hc-shadow-card-ambient-dark-blur)
+      var(--hc-shadow-card-ambient-dark-spread) var(--hc-shadow-card-ambient-dark),
+    0 0 0 1px var(--hc-shadow-card-ring),
+    inset 0 var(--hc-shadow-card-highlight-y) 0 0 var(--hc-shadow-card-highlight);
+  --hc-shadow-kbd-small: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -2px 2px 0 var(--hc-kbd-inner-shade), 0 1px 1.5px 0 var(--hc-kbd-skirt),
+    0 1.5px 2px 0 var(--hc-kbd-drop);
+  --hc-shadow-kbd: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -3px 3px 0 var(--hc-kbd-inner-shade), 0 1.5px 2px 0 var(--hc-kbd-skirt),
+    0 2px 3px 0 var(--hc-kbd-drop);
+  --hc-shadow-knob: var(--hc-shadow-knob-contact-x) 1px var(--hc-shadow-knob-contact-blur) 0
+    var(--hc-shadow-knob-contact);
+  --hc-shadow-lift: var(--hc-shadow-lift-contact-x) var(--hc-shadow-lift-contact-y)
+      var(--hc-shadow-lift-contact-blur) 0 var(--hc-shadow-lift-contact),
+    0 var(--hc-shadow-lift-ambient-y) var(--hc-shadow-lift-ambient-blur)
+      var(--hc-shadow-lift-ambient-spread) var(--hc-shadow-lift-ambient),
+    0 var(--hc-shadow-lift-ambient-dark-y) var(--hc-shadow-lift-ambient-dark-blur)
+      var(--hc-shadow-lift-ambient-dark-spread) var(--hc-shadow-lift-ambient-dark),
+    inset 0 var(--hc-shadow-lift-highlight-y) 0 0 var(--hc-shadow-lift-highlight);
+  --hc-shadow-panel: var(--hc-shadow-panel-contact-x) var(--hc-shadow-panel-contact-y)
+      var(--hc-shadow-panel-contact-blur) 0 var(--hc-shadow-panel-contact),
+    var(--hc-shadow-panel-drop-x) var(--hc-shadow-panel-drop-y) var(--hc-shadow-panel-drop-blur)
+      var(--hc-shadow-panel-drop-spread) var(--hc-shadow-panel-drop),
+    0 0 0 1px var(--hc-shadow-panel-ring),
+    inset 0 var(--hc-shadow-panel-highlight-y) 0 0 var(--hc-shadow-panel-highlight);
+  --hc-shadow-popover: var(--hc-shadow-popover-drop-x) var(--hc-shadow-popover-drop-y)
+      var(--hc-shadow-popover-drop-blur) 0 var(--hc-shadow-popover-drop),
+    0 0 0 1px var(--hc-shadow-popover-ring);
+}
+
+[data-theme='synthwave-light'],
+[data-theme='synthwave-dark'] {
+  --hc-font-display: 'Orbitron Variable', 'Orbitron', ui-sans-serif, sans-serif;
+  --hc-radius-2xs: 3px;
+  --hc-radius-lg: 14px;
+  --hc-radius-md: 10px;
+  --hc-radius-sm: 7px;
+  --hc-radius-xl: 20px;
+  --hc-radius-xs: 5px;
+  --hc-shadow-card-ambient-dark-blur: 20px;
+  --hc-shadow-card-ambient-dark-spread: -4px;
+  --hc-shadow-card-ambient-dark-y: 0px;
+  --hc-shadow-lift-ambient-dark-y: 0px;
+  --hc-shadow-panel-drop-blur: 16px;
+  --hc-shadow-panel-drop-y: 0px;
+  --hc-shadow-popover-drop-blur: 28px;
+  --hc-shadow-popover-drop-y: 4px;
+}
+
+[data-theme='synthwave-light'] {
+  color-scheme: light;
+
+  --hc-accent-area: var(--hc-palette-neon-300);
+  --hc-accent-line: var(--hc-palette-neon-600);
+  --hc-accent-selected-edge: var(--hc-palette-neon-200);
+  --hc-accent-soft-edge: var(--hc-palette-neon-400);
+  --hc-accent-text: var(--hc-palette-neon-700);
+  --hc-bg-canvas: var(--hc-palette-dusk-50);
+  --hc-bg-drop-target: color(display-p3 1 0.9137 0.9843 / 0.85);
+  --hc-bg-hover: var(--hc-palette-dusk-25);
+  --hc-bg-inset: var(--hc-palette-dusk-25);
+  --hc-bg-pressed: var(--hc-palette-dusk-100);
+  --hc-bg-raised: var(--hc-palette-dusk-0);
+  --hc-bg-scrim: var(--hc-palette-overlay-wax-24);
+  --hc-bg-selected: var(--hc-palette-neon-50);
+  --hc-bg-surface: var(--hc-palette-dusk-0);
+  --hc-bg-track: var(--hc-palette-dusk-100);
+  --hc-bg-track-thumb: var(--hc-palette-dusk-0);
+  --hc-bg-underlay: var(--hc-palette-overlay-wax-5);
+  --hc-border-control: var(--hc-palette-dusk-400);
+  --hc-border-default: var(--hc-palette-dusk-150);
+  --hc-border-emphasis: var(--hc-palette-dusk-300);
+  --hc-border-strong: var(--hc-palette-dusk-200);
+  --hc-border-subtle: var(--hc-palette-dusk-100);
+  --hc-chart-1: var(--hc-palette-neon-600);
+  --hc-chart-2: var(--hc-meadow-borage);
+  --hc-chart-3: var(--hc-meadow-bluebell);
+  --hc-chart-4: var(--hc-meadow-heather);
+  --hc-chart-5: var(--hc-meadow-honey);
+  --hc-chart-6: var(--hc-meadow-propolis);
+  --hc-diff-added-bg: var(--hc-meadow-clover-tint);
+  --hc-diff-removed-bg: var(--hc-meadow-propolis-tint);
+  --hc-fill-accent-soft: var(--hc-palette-neon-100);
+  --hc-fill-accent-soft-hover: var(--hc-palette-neon-200);
+  --hc-fill-accent-soft-pressed: var(--hc-palette-neon-250);
+  --hc-fill-inverse: var(--hc-palette-dusk-850);
+  --hc-fill-neutral: var(--hc-palette-dusk-100);
+  --hc-fill-neutral-pressed: var(--hc-palette-dusk-150);
+  --hc-fill-primary: var(--hc-palette-neon-300);
+  --hc-fill-primary-edge: var(--hc-palette-neon-500);
+  --hc-fill-primary-hover: var(--hc-palette-neon-400);
+  --hc-fill-primary-pressed: var(--hc-palette-neon-500);
+  --hc-focus-ring: var(--hc-palette-laser-600);
+  --hc-kbd-drop: color(display-p3 0 0 0 / 0.05);
+  --hc-kbd-edge: var(--hc-border-strong);
+  --hc-kbd-highlight: color(display-p3 1 1 1 / 0.75);
+  --hc-kbd-inner-shade: color(display-p3 0 0 0 / 0.05);
+  --hc-kbd-shade: color(display-p3 0 0 0 / 0.13);
+  --hc-kbd-sheen: color(display-p3 1 1 1 / 0.95);
+  --hc-kbd-skirt: color(display-p3 0 0 0 / 0.16);
+  --hc-link-underline: var(--hc-palette-neon-400);
+  --hc-meadow-bluebell: var(--hc-palette-bluebell-500);
+  --hc-meadow-bluebell-text: var(--hc-palette-bluebell-600);
+  --hc-meadow-bluebell-tint: var(--hc-palette-bluebell-50);
+  --hc-meadow-borage: var(--hc-palette-borage-500);
+  --hc-meadow-borage-text: var(--hc-palette-borage-600);
+  --hc-meadow-borage-tint: var(--hc-palette-borage-50);
+  --hc-meadow-clover: var(--hc-palette-clover-500);
+  --hc-meadow-clover-text: var(--hc-palette-clover-600);
+  --hc-meadow-clover-tint: var(--hc-palette-clover-50);
+  --hc-meadow-heather: var(--hc-palette-heather-500);
+  --hc-meadow-heather-text: var(--hc-palette-heather-600);
+  --hc-meadow-heather-tint: var(--hc-palette-heather-50);
+  --hc-meadow-honey: var(--hc-palette-honey-500);
+  --hc-meadow-honey-text: var(--hc-palette-honey-600);
+  --hc-meadow-honey-tint: var(--hc-palette-honey-50);
+  --hc-meadow-propolis: var(--hc-palette-propolis-500);
+  --hc-meadow-propolis-text: var(--hc-palette-propolis-600);
+  --hc-meadow-propolis-tint: var(--hc-palette-propolis-50);
+  --hc-on-accent-soft: var(--hc-palette-dusk-850);
+  --hc-on-inverse: var(--hc-palette-dusk-50);
+  --hc-on-primary: var(--hc-palette-dusk-850);
+  --hc-shadow-card-ambient-dark: color(display-p3 0.6706 0.0667 0.5608 / 0.1);
+  --hc-shadow-card-contact: color(display-p3 0.349 0.2745 0.5098 / 0.08);
+  --hc-shadow-card-highlight: color(display-p3 1 0.9686 0.898 / 0);
+  --hc-shadow-card-ring: color(display-p3 0.349 0.2745 0.5098 / 0.1);
+  --hc-shadow-knob-contact: color(display-p3 0 0 0 / 0.15);
+  --hc-shadow-lift-ambient: color(display-p3 0.6706 0.0667 0.5608 / 0.08);
+  --hc-shadow-lift-ambient-dark: color(display-p3 0.6706 0.0667 0.5608 / 0.1);
+  --hc-shadow-lift-contact: color(display-p3 0.349 0.2745 0.5098 / 0.1);
+  --hc-shadow-lift-highlight: color(display-p3 1 0.9686 0.898 / 0);
+  --hc-shadow-panel-contact: color(display-p3 0.349 0.2745 0.5098 / 0.08);
+  --hc-shadow-panel-drop: color(display-p3 0.6706 0.0667 0.5608 / 0.12);
+  --hc-shadow-panel-highlight: color(display-p3 1 0.9686 0.898 / 0);
+  --hc-shadow-panel-ring: color(display-p3 0.349 0.2745 0.5098 / 0.08);
+  --hc-shadow-popover-drop: color(display-p3 0.6706 0.0667 0.5608 / 0.18);
+  --hc-shadow-popover-ring: color(display-p3 0.349 0.2745 0.5098 / 0.1);
+  --hc-status-danger: var(--hc-meadow-propolis-text);
+  --hc-status-danger-bg: var(--hc-palette-propolis-100);
+  --hc-status-danger-edge: var(--hc-palette-propolis-150);
+  --hc-status-info: var(--hc-meadow-bluebell-text);
+  --hc-status-info-bg: var(--hc-palette-bluebell-100);
+  --hc-status-info-edge: var(--hc-palette-bluebell-150);
+  --hc-status-success: var(--hc-meadow-clover-text);
+  --hc-status-success-bg: var(--hc-palette-clover-100);
+  --hc-status-success-edge: var(--hc-palette-clover-150);
+  --hc-status-success-muted: var(--hc-palette-clover-200);
+  --hc-status-warning: var(--hc-meadow-honey-text);
+  --hc-status-warning-bg: var(--hc-palette-honey-100);
+  --hc-status-warning-edge: var(--hc-palette-honey-150);
+  --hc-status-warning-fill: var(--hc-palette-honey-400);
+  --hc-syntax-comment: var(--hc-palette-dusk-550);
+  --hc-syntax-function: var(--hc-meadow-bluebell-text);
+  --hc-syntax-keyword: var(--hc-meadow-borage-text);
+  --hc-syntax-number: var(--hc-meadow-honey-text);
+  --hc-syntax-punctuation: var(--hc-palette-dusk-600);
+  --hc-syntax-string: var(--hc-palette-neon-700);
+  --hc-syntax-type: var(--hc-meadow-heather-text);
+  --hc-text-disabled: var(--hc-palette-dusk-300);
+  --hc-text-link: var(--hc-palette-neon-600);
+  --hc-text-primary: var(--hc-palette-dusk-850);
+  --hc-text-secondary: var(--hc-palette-dusk-600);
+  --hc-text-tertiary: var(--hc-palette-dusk-550);
+
+  --hc-shadow-card: var(--hc-shadow-card-contact-x) var(--hc-shadow-card-contact-y)
+      var(--hc-shadow-card-contact-blur) 0 var(--hc-shadow-card-contact),
+    0 var(--hc-shadow-card-ambient-dark-y) var(--hc-shadow-card-ambient-dark-blur)
+      var(--hc-shadow-card-ambient-dark-spread) var(--hc-shadow-card-ambient-dark),
+    0 0 0 1px var(--hc-shadow-card-ring),
+    inset 0 var(--hc-shadow-card-highlight-y) 0 0 var(--hc-shadow-card-highlight);
+  --hc-shadow-kbd-small: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -2px 2px 0 var(--hc-kbd-inner-shade), 0 1px 1.5px 0 var(--hc-kbd-skirt),
+    0 1.5px 2px 0 var(--hc-kbd-drop);
+  --hc-shadow-kbd: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -3px 3px 0 var(--hc-kbd-inner-shade), 0 1.5px 2px 0 var(--hc-kbd-skirt),
+    0 2px 3px 0 var(--hc-kbd-drop);
+  --hc-shadow-knob: var(--hc-shadow-knob-contact-x) 1px var(--hc-shadow-knob-contact-blur) 0
+    var(--hc-shadow-knob-contact);
+  --hc-shadow-lift: var(--hc-shadow-lift-contact-x) var(--hc-shadow-lift-contact-y)
+      var(--hc-shadow-lift-contact-blur) 0 var(--hc-shadow-lift-contact),
+    0 var(--hc-shadow-lift-ambient-y) var(--hc-shadow-lift-ambient-blur)
+      var(--hc-shadow-lift-ambient-spread) var(--hc-shadow-lift-ambient),
+    0 var(--hc-shadow-lift-ambient-dark-y) var(--hc-shadow-lift-ambient-dark-blur)
+      var(--hc-shadow-lift-ambient-dark-spread) var(--hc-shadow-lift-ambient-dark),
+    inset 0 var(--hc-shadow-lift-highlight-y) 0 0 var(--hc-shadow-lift-highlight);
+  --hc-shadow-panel: var(--hc-shadow-panel-contact-x) var(--hc-shadow-panel-contact-y)
+      var(--hc-shadow-panel-contact-blur) 0 var(--hc-shadow-panel-contact),
+    var(--hc-shadow-panel-drop-x) var(--hc-shadow-panel-drop-y) var(--hc-shadow-panel-drop-blur)
+      var(--hc-shadow-panel-drop-spread) var(--hc-shadow-panel-drop),
+    0 0 0 1px var(--hc-shadow-panel-ring),
+    inset 0 var(--hc-shadow-panel-highlight-y) 0 0 var(--hc-shadow-panel-highlight);
+  --hc-shadow-popover: var(--hc-shadow-popover-drop-x) var(--hc-shadow-popover-drop-y)
+      var(--hc-shadow-popover-drop-blur) 0 var(--hc-shadow-popover-drop),
+    0 0 0 1px var(--hc-shadow-popover-ring);
+}
+
+[data-theme='synthwave-dark'] {
+  color-scheme: dark;
+
+  --hc-accent-area: var(--hc-palette-neon-200);
+  --hc-accent-line: var(--hc-palette-neon-200);
+  --hc-accent-selected-edge: var(--hc-palette-neon-700);
+  --hc-accent-soft-edge: var(--hc-palette-neon-850);
+  --hc-accent-text: var(--hc-palette-neon-200);
+  --hc-bg-canvas: var(--hc-palette-dusk-850);
+  --hc-bg-drop-target: color(display-p3 1 0.3098 0.8627 / 0.18);
+  --hc-bg-hover: var(--hc-palette-dusk-700);
+  --hc-bg-inset: var(--hc-palette-dusk-900);
+  --hc-bg-pressed: var(--hc-palette-dusk-650);
+  --hc-bg-raised: var(--hc-palette-dusk-750);
+  --hc-bg-scrim: var(--hc-palette-overlay-black-40);
+  --hc-bg-selected: var(--hc-palette-neon-875);
+  --hc-bg-surface: var(--hc-palette-dusk-800);
+  --hc-bg-track: var(--hc-palette-dusk-900);
+  --hc-bg-track-thumb: var(--hc-palette-dusk-750);
+  --hc-bg-underlay: var(--hc-palette-overlay-black-8);
+  --hc-border-control: var(--hc-palette-dusk-500);
+  --hc-border-default: var(--hc-palette-dusk-700);
+  --hc-border-emphasis: var(--hc-palette-dusk-600);
+  --hc-border-strong: var(--hc-palette-dusk-600);
+  --hc-border-subtle: var(--hc-palette-dusk-700);
+  --hc-chart-1: var(--hc-palette-neon-200);
+  --hc-chart-2: var(--hc-meadow-borage);
+  --hc-chart-3: var(--hc-meadow-bluebell);
+  --hc-chart-4: var(--hc-meadow-heather);
+  --hc-chart-5: var(--hc-meadow-honey);
+  --hc-chart-6: var(--hc-meadow-propolis);
+  --hc-diff-added-bg: var(--hc-meadow-clover-tint);
+  --hc-diff-removed-bg: var(--hc-meadow-propolis-tint);
+  --hc-fill-accent-soft: var(--hc-palette-neon-900);
+  --hc-fill-accent-soft-hover: var(--hc-palette-neon-850);
+  --hc-fill-accent-soft-pressed: var(--hc-palette-neon-700);
+  --hc-fill-inverse: var(--hc-palette-dusk-50);
+  --hc-fill-neutral: var(--hc-palette-overlay-white-9);
+  --hc-fill-neutral-pressed: var(--hc-palette-dusk-650);
+  --hc-fill-primary: var(--hc-palette-neon-200);
+  --hc-fill-primary-edge: var(--hc-palette-neon-200);
+  --hc-fill-primary-hover: var(--hc-palette-neon-150);
+  --hc-fill-primary-pressed: var(--hc-palette-neon-100);
+  --hc-focus-ring: var(--hc-palette-laser-300);
+  --hc-kbd-drop: color(display-p3 0 0 0 / 0.05);
+  --hc-kbd-edge: var(--hc-palette-dusk-950);
+  --hc-kbd-highlight: color(display-p3 1 1 1 / 0.1);
+  --hc-kbd-inner-shade: color(display-p3 0 0 0 / 0.05);
+  --hc-kbd-shade: color(display-p3 0 0 0 / 0.28);
+  --hc-kbd-sheen: color(display-p3 1 1 1 / 0.03);
+  --hc-kbd-skirt: color(display-p3 0 0 0 / 0.45);
+  --hc-link-underline: var(--hc-palette-laser-300);
+  --hc-meadow-bluebell: var(--hc-palette-bluebell-300);
+  --hc-meadow-bluebell-text: var(--hc-palette-bluebell-200);
+  --hc-meadow-bluebell-tint: var(--hc-palette-bluebell-900);
+  --hc-meadow-borage: var(--hc-palette-borage-300);
+  --hc-meadow-borage-text: var(--hc-palette-borage-200);
+  --hc-meadow-borage-tint: var(--hc-palette-borage-900);
+  --hc-meadow-clover: var(--hc-palette-clover-300);
+  --hc-meadow-clover-text: var(--hc-palette-clover-200);
+  --hc-meadow-clover-tint: var(--hc-palette-clover-900);
+  --hc-meadow-heather: var(--hc-palette-heather-300);
+  --hc-meadow-heather-text: var(--hc-palette-heather-200);
+  --hc-meadow-heather-tint: var(--hc-palette-heather-900);
+  --hc-meadow-honey: var(--hc-palette-honey-300);
+  --hc-meadow-honey-text: var(--hc-palette-honey-200);
+  --hc-meadow-honey-tint: var(--hc-palette-honey-900);
+  --hc-meadow-propolis: var(--hc-palette-propolis-300);
+  --hc-meadow-propolis-text: var(--hc-palette-propolis-200);
+  --hc-meadow-propolis-tint: var(--hc-palette-propolis-900);
+  --hc-on-accent-soft: var(--hc-palette-neon-200);
+  --hc-on-inverse: var(--hc-palette-dusk-850);
+  --hc-on-primary: var(--hc-palette-dusk-850);
+  --hc-shadow-card-ambient-dark: color(display-p3 1 0.3098 0.8627 / 0.18);
+  --hc-shadow-card-contact: color(display-p3 0 0 0 / 0.5);
+  --hc-shadow-card-highlight: color(display-p3 1 0.6118 0.9255 / 0.08);
+  --hc-shadow-card-ring: var(--hc-border-subtle);
+  --hc-shadow-knob-contact: color(display-p3 0 0 0 / 0.15);
+  --hc-shadow-lift-ambient: color(display-p3 0 0 0 / 0);
+  --hc-shadow-lift-ambient-dark: color(display-p3 1 0.3098 0.8627 / 0.25);
+  --hc-shadow-lift-contact: color(display-p3 0 0 0 / 0.5);
+  --hc-shadow-lift-highlight: color(display-p3 1 0.6118 0.9255 / 0.08);
+  --hc-shadow-panel-contact: color(display-p3 0 0 0 / 0.5);
+  --hc-shadow-panel-drop: color(display-p3 1 0.3098 0.8627 / 0.2);
+  --hc-shadow-panel-highlight: color(display-p3 1 0.6118 0.9255 / 0.08);
+  --hc-shadow-panel-ring: var(--hc-border-subtle);
+  --hc-shadow-popover-drop: color(display-p3 1 0.3098 0.8627 / 0.35);
+  --hc-shadow-popover-ring: color(display-p3 1 0.3098 0.8627 / 0.4);
+  --hc-status-danger: var(--hc-meadow-propolis-text);
+  --hc-status-danger-bg: var(--hc-palette-propolis-850);
+  --hc-status-danger-edge: var(--hc-palette-propolis-800);
+  --hc-status-info: var(--hc-meadow-bluebell-text);
+  --hc-status-info-bg: var(--hc-palette-bluebell-850);
+  --hc-status-info-edge: var(--hc-palette-bluebell-800);
+  --hc-status-success: var(--hc-meadow-clover-text);
+  --hc-status-success-bg: var(--hc-palette-clover-850);
+  --hc-status-success-edge: var(--hc-palette-clover-800);
+  --hc-status-success-muted: var(--hc-palette-clover-800);
+  --hc-status-warning: var(--hc-meadow-honey-text);
+  --hc-status-warning-bg: var(--hc-palette-honey-850);
+  --hc-status-warning-edge: var(--hc-palette-honey-800);
+  --hc-status-warning-fill: var(--hc-palette-honey-300);
+  --hc-syntax-comment: var(--hc-palette-dusk-400);
+  --hc-syntax-function: var(--hc-palette-laser-300);
+  --hc-syntax-keyword: var(--hc-meadow-borage-text);
+  --hc-syntax-number: var(--hc-meadow-honey-text);
+  --hc-syntax-punctuation: var(--hc-palette-dusk-300);
+  --hc-syntax-string: var(--hc-palette-neon-400);
+  --hc-syntax-type: var(--hc-meadow-heather-text);
+  --hc-text-disabled: var(--hc-palette-dusk-600);
+  --hc-text-link: var(--hc-palette-laser-300);
+  --hc-text-primary: var(--hc-palette-dusk-50);
+  --hc-text-secondary: var(--hc-palette-dusk-300);
+  --hc-text-tertiary: var(--hc-palette-dusk-350);
+
+  --hc-shadow-card: var(--hc-shadow-card-contact-x) var(--hc-shadow-card-contact-y)
+      var(--hc-shadow-card-contact-blur) 0 var(--hc-shadow-card-contact),
+    0 var(--hc-shadow-card-ambient-dark-y) var(--hc-shadow-card-ambient-dark-blur)
+      var(--hc-shadow-card-ambient-dark-spread) var(--hc-shadow-card-ambient-dark),
+    0 0 0 1px var(--hc-shadow-card-ring),
+    inset 0 var(--hc-shadow-card-highlight-y) 0 0 var(--hc-shadow-card-highlight);
+  --hc-shadow-kbd-small: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -2px 2px 0 var(--hc-kbd-inner-shade), 0 1px 1.5px 0 var(--hc-kbd-skirt),
+    0 1.5px 2px 0 var(--hc-kbd-drop);
+  --hc-shadow-kbd: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -3px 3px 0 var(--hc-kbd-inner-shade), 0 1.5px 2px 0 var(--hc-kbd-skirt),
+    0 2px 3px 0 var(--hc-kbd-drop);
+  --hc-shadow-knob: var(--hc-shadow-knob-contact-x) 1px var(--hc-shadow-knob-contact-blur) 0
+    var(--hc-shadow-knob-contact);
+  --hc-shadow-lift: var(--hc-shadow-lift-contact-x) var(--hc-shadow-lift-contact-y)
+      var(--hc-shadow-lift-contact-blur) 0 var(--hc-shadow-lift-contact),
+    0 var(--hc-shadow-lift-ambient-y) var(--hc-shadow-lift-ambient-blur)
+      var(--hc-shadow-lift-ambient-spread) var(--hc-shadow-lift-ambient),
+    0 var(--hc-shadow-lift-ambient-dark-y) var(--hc-shadow-lift-ambient-dark-blur)
+      var(--hc-shadow-lift-ambient-dark-spread) var(--hc-shadow-lift-ambient-dark),
+    inset 0 var(--hc-shadow-lift-highlight-y) 0 0 var(--hc-shadow-lift-highlight);
+  --hc-shadow-panel: var(--hc-shadow-panel-contact-x) var(--hc-shadow-panel-contact-y)
+      var(--hc-shadow-panel-contact-blur) 0 var(--hc-shadow-panel-contact),
+    var(--hc-shadow-panel-drop-x) var(--hc-shadow-panel-drop-y) var(--hc-shadow-panel-drop-blur)
+      var(--hc-shadow-panel-drop-spread) var(--hc-shadow-panel-drop),
+    0 0 0 1px var(--hc-shadow-panel-ring),
+    inset 0 var(--hc-shadow-panel-highlight-y) 0 0 var(--hc-shadow-panel-highlight);
+  --hc-shadow-popover: var(--hc-shadow-popover-drop-x) var(--hc-shadow-popover-drop-y)
+      var(--hc-shadow-popover-drop-blur) 0 var(--hc-shadow-popover-drop),
+    0 0 0 1px var(--hc-shadow-popover-ring);
+}
+
+[data-theme='computing-light'],
+[data-theme='computing-dark'] {
+  --hc-font-display: 'VT323', ui-monospace, monospace;
+  --hc-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
+  --hc-radius-2xs: 0px;
+  --hc-radius-lg: 0px;
+  --hc-radius-md: 0px;
+  --hc-radius-sm: 0px;
+  --hc-radius-xl: 0px;
+  --hc-radius-xs: 0px;
+  --hc-shadow-card-ambient-dark-blur: 0px;
+  --hc-shadow-card-ambient-dark-spread: 0px;
+  --hc-shadow-card-ambient-dark-y: 0px;
+  --hc-shadow-card-contact-blur: 0px;
+  --hc-shadow-card-contact-x: 2px;
+  --hc-shadow-card-contact-y: 2px;
+  --hc-shadow-card-highlight-y: 0px;
+  --hc-shadow-knob-contact-blur: 0px;
+  --hc-shadow-knob-contact-x: 1px;
+  --hc-shadow-lift-ambient-dark-blur: 0px;
+  --hc-shadow-lift-ambient-dark-spread: 0px;
+  --hc-shadow-lift-ambient-dark-y: 0px;
+  --hc-shadow-lift-ambient-blur: 0px;
+  --hc-shadow-lift-ambient-spread: 0px;
+  --hc-shadow-lift-ambient-y: 0px;
+  --hc-shadow-lift-contact-blur: 0px;
+  --hc-shadow-lift-contact-x: 2px;
+  --hc-shadow-lift-contact-y: 2px;
+  --hc-shadow-lift-highlight-y: 0px;
+  --hc-shadow-panel-contact-blur: 0px;
+  --hc-shadow-panel-contact-x: 2px;
+  --hc-shadow-panel-contact-y: 2px;
+  --hc-shadow-panel-drop-blur: 0px;
+  --hc-shadow-panel-drop-spread: 0px;
+  --hc-shadow-panel-drop-x: 3px;
+  --hc-shadow-panel-drop-y: 3px;
+  --hc-shadow-panel-highlight-y: 0px;
+  --hc-shadow-popover-drop-blur: 0px;
+  --hc-shadow-popover-drop-x: 4px;
+  --hc-shadow-popover-drop-y: 4px;
+  --hc-type-display-hero-weight: 400;
+  --hc-type-display-weight: 400;
+  --hc-type-heading-weight: 400;
+  --hc-type-metric-weight: 400;
+  --hc-type-title-weight: 400;
+}
+
+[data-theme='computing-light'] {
+  color-scheme: light;
+
+  --hc-accent-area: var(--hc-palette-phosphor-500);
+  --hc-accent-line: var(--hc-palette-phosphor-600);
+  --hc-accent-selected-edge: var(--hc-palette-phosphor-200);
+  --hc-accent-soft-edge: var(--hc-palette-phosphor-400);
+  --hc-accent-text: var(--hc-palette-phosphor-700);
+  --hc-bg-canvas: var(--hc-palette-casing-50);
+  --hc-bg-drop-target: color(display-p3 0.7843 1 0.8118 / 0.7);
+  --hc-bg-hover: var(--hc-palette-casing-25);
+  --hc-bg-inset: var(--hc-palette-casing-25);
+  --hc-bg-pressed: var(--hc-palette-casing-100);
+  --hc-bg-raised: var(--hc-palette-casing-0);
+  --hc-bg-scrim: var(--hc-palette-overlay-wax-24);
+  --hc-bg-selected: var(--hc-palette-phosphor-50);
+  --hc-bg-surface: var(--hc-palette-casing-0);
+  --hc-bg-track: var(--hc-palette-casing-100);
+  --hc-bg-track-thumb: var(--hc-palette-casing-0);
+  --hc-bg-underlay: var(--hc-palette-overlay-wax-5);
+  --hc-border-control: var(--hc-palette-casing-400);
+  --hc-border-default: var(--hc-palette-casing-150);
+  --hc-border-emphasis: var(--hc-palette-casing-300);
+  --hc-border-strong: var(--hc-palette-casing-200);
+  --hc-border-subtle: var(--hc-palette-casing-100);
+  --hc-chart-1: var(--hc-palette-phosphor-600);
+  --hc-chart-2: var(--hc-meadow-borage);
+  --hc-chart-3: var(--hc-meadow-bluebell);
+  --hc-chart-4: var(--hc-meadow-heather);
+  --hc-chart-5: var(--hc-meadow-honey);
+  --hc-chart-6: var(--hc-meadow-propolis);
+  --hc-diff-added-bg: var(--hc-meadow-clover-tint);
+  --hc-diff-removed-bg: var(--hc-meadow-propolis-tint);
+  --hc-fill-accent-soft: var(--hc-palette-phosphor-100);
+  --hc-fill-accent-soft-hover: var(--hc-palette-phosphor-200);
+  --hc-fill-accent-soft-pressed: var(--hc-palette-phosphor-250);
+  --hc-fill-inverse: var(--hc-palette-casing-850);
+  --hc-fill-neutral: var(--hc-palette-casing-100);
+  --hc-fill-neutral-pressed: var(--hc-palette-casing-150);
+  --hc-fill-primary: var(--hc-palette-phosphor-700);
+  --hc-fill-primary-edge: var(--hc-palette-phosphor-850);
+  --hc-fill-primary-hover: var(--hc-palette-phosphor-850);
+  --hc-fill-primary-pressed: var(--hc-palette-phosphor-850);
+  --hc-focus-ring: var(--hc-palette-phosphor-600);
+  --hc-kbd-drop: color(display-p3 0 0 0 / 0.05);
+  --hc-kbd-edge: var(--hc-border-strong);
+  --hc-kbd-highlight: color(display-p3 1 1 1 / 0.75);
+  --hc-kbd-inner-shade: color(display-p3 0 0 0 / 0.05);
+  --hc-kbd-shade: color(display-p3 0 0 0 / 0.13);
+  --hc-kbd-sheen: color(display-p3 1 1 1 / 0.95);
+  --hc-kbd-skirt: color(display-p3 0 0 0 / 0.16);
+  --hc-link-underline: var(--hc-palette-phosphor-600);
+  --hc-meadow-bluebell: var(--hc-palette-bluebell-500);
+  --hc-meadow-bluebell-text: var(--hc-palette-bluebell-600);
+  --hc-meadow-bluebell-tint: var(--hc-palette-bluebell-50);
+  --hc-meadow-borage: var(--hc-palette-borage-500);
+  --hc-meadow-borage-text: var(--hc-palette-borage-600);
+  --hc-meadow-borage-tint: var(--hc-palette-borage-50);
+  --hc-meadow-clover: var(--hc-palette-clover-500);
+  --hc-meadow-clover-text: var(--hc-palette-clover-600);
+  --hc-meadow-clover-tint: var(--hc-palette-clover-50);
+  --hc-meadow-heather: var(--hc-palette-heather-500);
+  --hc-meadow-heather-text: var(--hc-palette-heather-600);
+  --hc-meadow-heather-tint: var(--hc-palette-heather-50);
+  --hc-meadow-honey: var(--hc-palette-honey-500);
+  --hc-meadow-honey-text: var(--hc-palette-honey-600);
+  --hc-meadow-honey-tint: var(--hc-palette-honey-50);
+  --hc-meadow-propolis: var(--hc-palette-propolis-500);
+  --hc-meadow-propolis-text: var(--hc-palette-propolis-600);
+  --hc-meadow-propolis-tint: var(--hc-palette-propolis-50);
+  --hc-on-accent-soft: var(--hc-palette-casing-850);
+  --hc-on-inverse: var(--hc-palette-casing-50);
+  --hc-on-primary: var(--hc-palette-casing-0);
+  --hc-shadow-card-ambient-dark: color(display-p3 0 0 0 / 0);
+  --hc-shadow-card-contact: color(display-p3 0.1098 0.1059 0.0863 / 0.25);
+  --hc-shadow-card-highlight: color(display-p3 0 0 0 / 0);
+  --hc-shadow-card-ring: var(--hc-palette-casing-300);
+  --hc-shadow-knob-contact: color(display-p3 0 0 0 / 0.15);
+  --hc-shadow-lift-ambient: color(display-p3 0 0 0 / 0);
+  --hc-shadow-lift-ambient-dark: color(display-p3 0 0 0 / 0);
+  --hc-shadow-lift-contact: color(display-p3 0.1098 0.1059 0.0863 / 0.3);
+  --hc-shadow-lift-highlight: color(display-p3 0 0 0 / 0);
+  --hc-shadow-panel-contact: color(display-p3 0.1098 0.1059 0.0863 / 0.25);
+  --hc-shadow-panel-drop: color(display-p3 0.1098 0.1059 0.0863 / 0.2);
+  --hc-shadow-panel-highlight: color(display-p3 0 0 0 / 0);
+  --hc-shadow-panel-ring: var(--hc-palette-casing-300);
+  --hc-shadow-popover-drop: color(display-p3 0.1098 0.1059 0.0863 / 0.35);
+  --hc-shadow-popover-ring: var(--hc-palette-casing-400);
+  --hc-status-danger: var(--hc-meadow-propolis-text);
+  --hc-status-danger-bg: var(--hc-palette-propolis-100);
+  --hc-status-danger-edge: var(--hc-palette-propolis-150);
+  --hc-status-info: var(--hc-meadow-bluebell-text);
+  --hc-status-info-bg: var(--hc-palette-bluebell-100);
+  --hc-status-info-edge: var(--hc-palette-bluebell-150);
+  --hc-status-success: var(--hc-meadow-clover-text);
+  --hc-status-success-bg: var(--hc-palette-clover-100);
+  --hc-status-success-edge: var(--hc-palette-clover-150);
+  --hc-status-success-muted: var(--hc-palette-clover-200);
+  --hc-status-warning: var(--hc-meadow-honey-text);
+  --hc-status-warning-bg: var(--hc-palette-honey-100);
+  --hc-status-warning-edge: var(--hc-palette-honey-150);
+  --hc-status-warning-fill: var(--hc-palette-honey-400);
+  --hc-syntax-comment: var(--hc-palette-casing-550);
+  --hc-syntax-function: var(--hc-meadow-bluebell-text);
+  --hc-syntax-keyword: var(--hc-meadow-borage-text);
+  --hc-syntax-number: var(--hc-palette-amber-600);
+  --hc-syntax-punctuation: var(--hc-palette-casing-600);
+  --hc-syntax-string: var(--hc-palette-amber-700);
+  --hc-syntax-type: var(--hc-meadow-heather-text);
+  --hc-text-disabled: var(--hc-palette-casing-300);
+  --hc-text-link: var(--hc-palette-phosphor-700);
+  --hc-text-primary: var(--hc-palette-casing-850);
+  --hc-text-secondary: var(--hc-palette-casing-600);
+  --hc-text-tertiary: var(--hc-palette-casing-550);
+
+  --hc-shadow-card: var(--hc-shadow-card-contact-x) var(--hc-shadow-card-contact-y)
+      var(--hc-shadow-card-contact-blur) 0 var(--hc-shadow-card-contact),
+    0 var(--hc-shadow-card-ambient-dark-y) var(--hc-shadow-card-ambient-dark-blur)
+      var(--hc-shadow-card-ambient-dark-spread) var(--hc-shadow-card-ambient-dark),
+    0 0 0 1px var(--hc-shadow-card-ring),
+    inset 0 var(--hc-shadow-card-highlight-y) 0 0 var(--hc-shadow-card-highlight);
+  --hc-shadow-kbd-small: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -2px 2px 0 var(--hc-kbd-inner-shade), 0 1px 1.5px 0 var(--hc-kbd-skirt),
+    0 1.5px 2px 0 var(--hc-kbd-drop);
+  --hc-shadow-kbd: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -3px 3px 0 var(--hc-kbd-inner-shade), 0 1.5px 2px 0 var(--hc-kbd-skirt),
+    0 2px 3px 0 var(--hc-kbd-drop);
+  --hc-shadow-knob: var(--hc-shadow-knob-contact-x) 1px var(--hc-shadow-knob-contact-blur) 0
+    var(--hc-shadow-knob-contact);
+  --hc-shadow-lift: var(--hc-shadow-lift-contact-x) var(--hc-shadow-lift-contact-y)
+      var(--hc-shadow-lift-contact-blur) 0 var(--hc-shadow-lift-contact),
+    0 var(--hc-shadow-lift-ambient-y) var(--hc-shadow-lift-ambient-blur)
+      var(--hc-shadow-lift-ambient-spread) var(--hc-shadow-lift-ambient),
+    0 var(--hc-shadow-lift-ambient-dark-y) var(--hc-shadow-lift-ambient-dark-blur)
+      var(--hc-shadow-lift-ambient-dark-spread) var(--hc-shadow-lift-ambient-dark),
+    inset 0 var(--hc-shadow-lift-highlight-y) 0 0 var(--hc-shadow-lift-highlight);
+  --hc-shadow-panel: var(--hc-shadow-panel-contact-x) var(--hc-shadow-panel-contact-y)
+      var(--hc-shadow-panel-contact-blur) 0 var(--hc-shadow-panel-contact),
+    var(--hc-shadow-panel-drop-x) var(--hc-shadow-panel-drop-y) var(--hc-shadow-panel-drop-blur)
+      var(--hc-shadow-panel-drop-spread) var(--hc-shadow-panel-drop),
+    0 0 0 1px var(--hc-shadow-panel-ring),
+    inset 0 var(--hc-shadow-panel-highlight-y) 0 0 var(--hc-shadow-panel-highlight);
+  --hc-shadow-popover: var(--hc-shadow-popover-drop-x) var(--hc-shadow-popover-drop-y)
+      var(--hc-shadow-popover-drop-blur) 0 var(--hc-shadow-popover-drop),
+    0 0 0 1px var(--hc-shadow-popover-ring);
+}
+
+[data-theme='computing-dark'] {
+  color-scheme: dark;
+
+  --hc-accent-area: var(--hc-palette-phosphor-200);
+  --hc-accent-line: var(--hc-palette-phosphor-200);
+  --hc-accent-selected-edge: var(--hc-palette-phosphor-700);
+  --hc-accent-soft-edge: var(--hc-palette-phosphor-850);
+  --hc-accent-text: var(--hc-palette-phosphor-200);
+  --hc-bg-canvas: var(--hc-palette-casing-850);
+  --hc-bg-drop-target: color(display-p3 0.2 1 0.4 / 0.15);
+  --hc-bg-hover: var(--hc-palette-casing-700);
+  --hc-bg-inset: var(--hc-palette-casing-900);
+  --hc-bg-pressed: var(--hc-palette-casing-650);
+  --hc-bg-raised: var(--hc-palette-casing-750);
+  --hc-bg-scrim: var(--hc-palette-overlay-black-40);
+  --hc-bg-selected: var(--hc-palette-phosphor-875);
+  --hc-bg-surface: var(--hc-palette-casing-800);
+  --hc-bg-track: var(--hc-palette-casing-900);
+  --hc-bg-track-thumb: var(--hc-palette-casing-750);
+  --hc-bg-underlay: var(--hc-palette-overlay-black-8);
+  --hc-border-control: var(--hc-palette-phosphor-600);
+  --hc-border-default: var(--hc-palette-phosphor-850);
+  --hc-border-emphasis: var(--hc-palette-phosphor-700);
+  --hc-border-strong: var(--hc-palette-phosphor-700);
+  --hc-border-subtle: var(--hc-palette-phosphor-850);
+  --hc-chart-1: var(--hc-palette-phosphor-200);
+  --hc-chart-2: var(--hc-meadow-borage);
+  --hc-chart-3: var(--hc-meadow-bluebell);
+  --hc-chart-4: var(--hc-meadow-heather);
+  --hc-chart-5: var(--hc-meadow-honey);
+  --hc-chart-6: var(--hc-meadow-propolis);
+  --hc-diff-added-bg: var(--hc-meadow-clover-tint);
+  --hc-diff-removed-bg: var(--hc-meadow-propolis-tint);
+  --hc-fill-accent-soft: var(--hc-palette-phosphor-900);
+  --hc-fill-accent-soft-hover: var(--hc-palette-phosphor-850);
+  --hc-fill-accent-soft-pressed: var(--hc-palette-phosphor-700);
+  --hc-fill-inverse: var(--hc-palette-phosphor-200);
+  --hc-fill-neutral: var(--hc-palette-overlay-white-9);
+  --hc-fill-neutral-pressed: var(--hc-palette-casing-650);
+  --hc-fill-primary: var(--hc-palette-phosphor-200);
+  --hc-fill-primary-edge: var(--hc-palette-phosphor-200);
+  --hc-fill-primary-hover: var(--hc-palette-phosphor-150);
+  --hc-fill-primary-pressed: var(--hc-palette-phosphor-100);
+  --hc-focus-ring: var(--hc-palette-phosphor-200);
+  --hc-kbd-drop: color(display-p3 0 0 0 / 0.05);
+  --hc-kbd-edge: var(--hc-palette-casing-950);
+  --hc-kbd-highlight: color(display-p3 1 1 1 / 0.1);
+  --hc-kbd-inner-shade: color(display-p3 0 0 0 / 0.05);
+  --hc-kbd-shade: color(display-p3 0 0 0 / 0.28);
+  --hc-kbd-sheen: color(display-p3 1 1 1 / 0.03);
+  --hc-kbd-skirt: color(display-p3 0 0 0 / 0.45);
+  --hc-link-underline: var(--hc-palette-phosphor-200);
+  --hc-meadow-bluebell: var(--hc-palette-bluebell-300);
+  --hc-meadow-bluebell-text: var(--hc-palette-bluebell-200);
+  --hc-meadow-bluebell-tint: var(--hc-palette-bluebell-900);
+  --hc-meadow-borage: var(--hc-palette-borage-300);
+  --hc-meadow-borage-text: var(--hc-palette-borage-200);
+  --hc-meadow-borage-tint: var(--hc-palette-borage-900);
+  --hc-meadow-clover: var(--hc-palette-clover-300);
+  --hc-meadow-clover-text: var(--hc-palette-clover-200);
+  --hc-meadow-clover-tint: var(--hc-palette-clover-900);
+  --hc-meadow-heather: var(--hc-palette-heather-300);
+  --hc-meadow-heather-text: var(--hc-palette-heather-200);
+  --hc-meadow-heather-tint: var(--hc-palette-heather-900);
+  --hc-meadow-honey: var(--hc-palette-honey-300);
+  --hc-meadow-honey-text: var(--hc-palette-honey-200);
+  --hc-meadow-honey-tint: var(--hc-palette-honey-900);
+  --hc-meadow-propolis: var(--hc-palette-propolis-300);
+  --hc-meadow-propolis-text: var(--hc-palette-propolis-200);
+  --hc-meadow-propolis-tint: var(--hc-palette-propolis-900);
+  --hc-on-accent-soft: var(--hc-palette-phosphor-200);
+  --hc-on-inverse: var(--hc-palette-casing-850);
+  --hc-on-primary: var(--hc-palette-casing-850);
+  --hc-shadow-card-ambient-dark: color(display-p3 0 0 0 / 0);
+  --hc-shadow-card-contact: color(display-p3 0.2 1 0.4 / 0.12);
+  --hc-shadow-card-highlight: color(display-p3 0 0 0 / 0);
+  --hc-shadow-card-ring: var(--hc-border-subtle);
+  --hc-shadow-knob-contact: color(display-p3 0 0 0 / 0.15);
+  --hc-shadow-lift-ambient: color(display-p3 0 0 0 / 0);
+  --hc-shadow-lift-ambient-dark: color(display-p3 0 0 0 / 0);
+  --hc-shadow-lift-contact: color(display-p3 0.2 1 0.4 / 0.18);
+  --hc-shadow-lift-highlight: color(display-p3 0 0 0 / 0);
+  --hc-shadow-panel-contact: color(display-p3 0.2 1 0.4 / 0.12);
+  --hc-shadow-panel-drop: color(display-p3 0.2 1 0.4 / 0.1);
+  --hc-shadow-panel-highlight: color(display-p3 0 0 0 / 0);
+  --hc-shadow-panel-ring: var(--hc-border-subtle);
+  --hc-shadow-popover-drop: color(display-p3 0.2 1 0.4 / 0.2);
+  --hc-shadow-popover-ring: var(--hc-palette-phosphor-700);
+  --hc-status-danger: var(--hc-meadow-propolis-text);
+  --hc-status-danger-bg: var(--hc-palette-propolis-850);
+  --hc-status-danger-edge: var(--hc-palette-propolis-800);
+  --hc-status-info: var(--hc-meadow-bluebell-text);
+  --hc-status-info-bg: var(--hc-palette-bluebell-850);
+  --hc-status-info-edge: var(--hc-palette-bluebell-800);
+  --hc-status-success: var(--hc-meadow-clover-text);
+  --hc-status-success-bg: var(--hc-palette-clover-850);
+  --hc-status-success-edge: var(--hc-palette-clover-800);
+  --hc-status-success-muted: var(--hc-palette-clover-800);
+  --hc-status-warning: var(--hc-meadow-honey-text);
+  --hc-status-warning-bg: var(--hc-palette-honey-850);
+  --hc-status-warning-edge: var(--hc-palette-honey-800);
+  --hc-status-warning-fill: var(--hc-palette-honey-300);
+  --hc-syntax-comment: var(--hc-palette-phosphor-600);
+  --hc-syntax-function: var(--hc-palette-phosphor-250);
+  --hc-syntax-keyword: var(--hc-palette-phosphor-100);
+  --hc-syntax-number: var(--hc-palette-amber-300);
+  --hc-syntax-punctuation: var(--hc-palette-phosphor-500);
+  --hc-syntax-string: var(--hc-palette-amber-300);
+  --hc-syntax-type: var(--hc-palette-amber-200);
+  --hc-text-disabled: var(--hc-palette-phosphor-700);
+  --hc-text-link: var(--hc-palette-phosphor-200);
+  --hc-text-primary: var(--hc-palette-phosphor-200);
+  --hc-text-secondary: var(--hc-palette-phosphor-500);
+  --hc-text-tertiary: var(--hc-palette-phosphor-600);
+
+  --hc-shadow-card: var(--hc-shadow-card-contact-x) var(--hc-shadow-card-contact-y)
+      var(--hc-shadow-card-contact-blur) 0 var(--hc-shadow-card-contact),
+    0 var(--hc-shadow-card-ambient-dark-y) var(--hc-shadow-card-ambient-dark-blur)
+      var(--hc-shadow-card-ambient-dark-spread) var(--hc-shadow-card-ambient-dark),
+    0 0 0 1px var(--hc-shadow-card-ring),
+    inset 0 var(--hc-shadow-card-highlight-y) 0 0 var(--hc-shadow-card-highlight);
+  --hc-shadow-kbd-small: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -2px 2px 0 var(--hc-kbd-inner-shade), 0 1px 1.5px 0 var(--hc-kbd-skirt),
+    0 1.5px 2px 0 var(--hc-kbd-drop);
+  --hc-shadow-kbd: inset 0 1px 0 0 var(--hc-kbd-highlight),
+    inset 0 -3px 3px 0 var(--hc-kbd-inner-shade), 0 1.5px 2px 0 var(--hc-kbd-skirt),
+    0 2px 3px 0 var(--hc-kbd-drop);
+  --hc-shadow-knob: var(--hc-shadow-knob-contact-x) 1px var(--hc-shadow-knob-contact-blur) 0
+    var(--hc-shadow-knob-contact);
+  --hc-shadow-lift: var(--hc-shadow-lift-contact-x) var(--hc-shadow-lift-contact-y)
+      var(--hc-shadow-lift-contact-blur) 0 var(--hc-shadow-lift-contact),
+    0 var(--hc-shadow-lift-ambient-y) var(--hc-shadow-lift-ambient-blur)
+      var(--hc-shadow-lift-ambient-spread) var(--hc-shadow-lift-ambient),
+    0 var(--hc-shadow-lift-ambient-dark-y) var(--hc-shadow-lift-ambient-dark-blur)
+      var(--hc-shadow-lift-ambient-dark-spread) var(--hc-shadow-lift-ambient-dark),
+    inset 0 var(--hc-shadow-lift-highlight-y) 0 0 var(--hc-shadow-lift-highlight);
+  --hc-shadow-panel: var(--hc-shadow-panel-contact-x) var(--hc-shadow-panel-contact-y)
+      var(--hc-shadow-panel-contact-blur) 0 var(--hc-shadow-panel-contact),
+    var(--hc-shadow-panel-drop-x) var(--hc-shadow-panel-drop-y) var(--hc-shadow-panel-drop-blur)
+      var(--hc-shadow-panel-drop-spread) var(--hc-shadow-panel-drop),
+    0 0 0 1px var(--hc-shadow-panel-ring),
+    inset 0 var(--hc-shadow-panel-highlight-y) 0 0 var(--hc-shadow-panel-highlight);
+  --hc-shadow-popover: var(--hc-shadow-popover-drop-x) var(--hc-shadow-popover-drop-y)
+      var(--hc-shadow-popover-drop-blur) 0 var(--hc-shadow-popover-drop),
     0 0 0 1px var(--hc-shadow-popover-ring);
 }

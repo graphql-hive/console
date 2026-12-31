@@ -54,9 +54,9 @@ export type SchemaDiffProps = {
 };
 
 /**
- * Figma's SchemaDiff: what changed between two schemas, with a bar that says what is compared and
- * switches between the changes and the whole new schema. The lines are Apiary's `SdlDiff`, or its
- * `SdlViewer` when the schema carries `messages`.
+ * What changed between two schemas, with a bar that says what is compared and switches between
+ * the changes and the whole new schema. The lines are Apiary's `SdlDiff`, or its `SdlViewer` when
+ * the schema carries `messages`.
  */
 export function SchemaDiff({
   before,
@@ -74,7 +74,7 @@ export function SchemaDiff({
 }: SchemaDiffProps): ReactElement {
   const [result, setResult] = useState<SdlDiffResult>();
   const alone = notice !== undefined || messages !== undefined || before === undefined;
-  // Figma's unchanged view: with nothing to compare, Diff and Full schema show the same lines.
+  // With nothing to compare, Diff and Full schema show the same lines.
   const switchable = !alone && result?.kind !== 'unchanged';
   const line =
     typeof summary === 'function'

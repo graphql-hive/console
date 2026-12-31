@@ -132,8 +132,8 @@ function TraceSpanItem({
 }
 
 /**
- * Figma's TraceTimeline: every span of a trace as a row, indented under the span that started it,
- * with a bar for when it ran. Its rows are Figma's SpanRow. The host holds which spans are open
+ * Every span of a trace as a row, indented under the span that started it, with a bar for
+ * when it ran. The host holds which spans are open
  * and which one is selected.
  */
 export function TraceTimeline({

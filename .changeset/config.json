@@ -6,7 +6,7 @@
   "access": "restricted",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@hive/*", "@graphql-hive/design-tokens", "@graphql-hive/honeycomb", "@graphql-hive/nectar", "integration-tests", "eslint-plugin-hive"],
+  "ignore": ["@hive/*", "@graphql-hive/apiary", "@graphql-hive/design-tokens", "@graphql-hive/honeycomb", "@graphql-hive/honeycomb-primitives", "@graphql-hive/nectar", "integration-tests", "eslint-plugin-hive"],
   "snapshot": {
     "useCalculatedVersion": true,
     "prereleaseTemplate": "{tag}-{datetime}-{commit}"

@@ -254,7 +254,7 @@ describe('SchemaTree', () => {
     renderTree(deepTestSchema);
     fireEvent.click(screen.getByRole('button', { name: 'Search schema' }));
 
-    fireEvent.keyDown(screen.getByPlaceholderText('Search schema...'), { key: 'Escape' });
+    fireEvent.keyDown(screen.getByPlaceholderText('Search schema…'), { key: 'Escape' });
 
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Search schema' }));
   });
@@ -263,7 +263,7 @@ describe('SchemaTree', () => {
     renderTree(deepTestSchema);
 
     fireEvent.click(screen.getByRole('button', { name: 'Search schema' }));
-    fireEvent.change(screen.getByPlaceholderText('Search schema...'), {
+    fireEvent.change(screen.getByPlaceholderText('Search schema…'), {
       target: { value: 'hub' },
     });
 

@@ -19,7 +19,7 @@ export const nav: NavPath = 'Blocks/History';
 
 const versionStates = ['list', 'nothing matches', 'loading', 'error'] as const;
 
-/** Figma's Versions block. Its Filter row is the screen's to pass, so it is left out here. */
+/** Its Filter row is the screen's to pass, so it is left out here. */
 export const Versions = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: versionStates, default: 'list' },
@@ -48,7 +48,7 @@ export const Versions = createPreview({
 
 const subgraphScenes = ['live', 'subgraph removed', 'promoted', 'no schema changes'] as const;
 
-/** Figma's Subgraphs block on a version, at the width it has beside the aside. */
+/** At the width it has beside the aside. */
 export const Subgraphs = createPreview({
   controls: defineControls({
     version: { type: 'radio', options: subgraphScenes, default: 'live' },

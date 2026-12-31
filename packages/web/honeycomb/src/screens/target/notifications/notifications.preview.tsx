@@ -180,7 +180,7 @@ function TargetSchemaNotifications(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Schema notifications, on Page / Wide: the channels that get a message when a
+ * Schema notifications: the channels that get a message when a
  * publish changes this target's schema. Choose channels opens the form under the action. The
  * channels are the project's in nectar, and Save sends the ticks there.
  */

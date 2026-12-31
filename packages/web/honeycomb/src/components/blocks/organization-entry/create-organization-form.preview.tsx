@@ -7,7 +7,6 @@ import { gettingInPreviewStyles } from '../../../screens/getting-in/getting-in.p
 
 export const nav: NavPath = 'Blocks/CreateOrganizationForm';
 
-/** Figma's CreateOrganizationForm. */
 export const Playground = createPreview({
   controls: defineControls({
     run: { type: 'radio', options: ['first', 'extra'], default: 'first' },

@@ -188,7 +188,7 @@ function InsightsClient({ state: forced }: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Insights / Client, on Page / Wide, from nectar: one client's numbers, its
+ * Insights client, from nectar: one client's numbers, its
  * activity, the operations it sent and the versions that sent them, for the bar's range and
  * filters: the client that sent the most. Run on a row opens the run sheet.
  */

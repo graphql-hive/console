@@ -522,7 +522,7 @@ type RowsProps<Row> = Pick<
   selection?: Selection;
 };
 
-// Figma's rows: 41px compact, 45px comfortable. Only a first guess; each row is measured.
+// Rows: 41px compact, 45px comfortable. Only a first guess; each row is measured.
 const rowHeight: Record<TableDensity, number> = { compact: 41, comfortable: 45 };
 
 function VirtualRows<Row>({

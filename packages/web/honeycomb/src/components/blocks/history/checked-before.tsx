@@ -12,7 +12,7 @@ export type CheckedBeforeProps = Pick<BlockProps, 'variant' | 'onVariantChange' 
   link?: LinkProps;
 };
 
-/** Figma's Checked before: the schema check that ran on a version's commit, in a tray. */
+/** The schema check that ran on a version's commit, in a tray. */
 export function CheckedBefore({
   label,
   children,

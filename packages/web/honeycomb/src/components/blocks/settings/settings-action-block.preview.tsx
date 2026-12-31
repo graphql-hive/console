@@ -7,7 +7,7 @@ export const nav: NavPath = 'Blocks/SettingsActionBlock';
 
 const shown = Object.keys(settingsActionBlocks) as (keyof typeof settingsActionBlocks)[];
 
-/** Each state of Figma's three blocks: only the wording and the buttons change. */
+/** Only the wording and the buttons change between states. */
 export const Playground = createPreview({
   controls: defineControls({
     shown: { type: 'select', options: shown, default: 'transfer · default' },

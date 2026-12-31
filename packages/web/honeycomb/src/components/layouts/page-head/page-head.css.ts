@@ -55,7 +55,7 @@ export const pageHeadStyles = {
     'hero-statement': [title, layered(typography.voiceHero)],
   }),
 
-  // As tall as the line, so the highlighter sits on the line's bottom edge as Figma draws it.
+  // As tall as the line, so the highlighter sits on the line's bottom edge.
   highlight: style([
     resetStyles.box,
     layered({

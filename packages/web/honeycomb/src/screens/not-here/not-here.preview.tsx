@@ -46,7 +46,7 @@ function Body({ kind }: { kind: Kind }): ReactElement {
 }
 
 /**
- * Figma's Screen / Not here, on Page / Wide. A missing organization has a Header that reads Choose
+ * A missing organization has a Header that reads Choose
  * organization, with no Sidebar, pins, bell or page toolbar.
  */
 export const NotHereScreen = createPreview({

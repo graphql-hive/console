@@ -53,7 +53,7 @@ type Props = {
 const text = appDeploymentText;
 const step = 10;
 
-// The kind of deployment each of Figma's frames draws: the newest of that kind the target has.
+// The kind of deployment each state shows: the newest of that kind the target has.
 const drawn: Partial<Record<Props['state'], (row: AppDeploymentRow) => boolean>> = {
   pending: row => row.status === 'pending',
   'no operations': row => row.status === 'pending',
@@ -112,7 +112,7 @@ function AppDeployment({ state, form = 'closed' }: Props): ReactElement {
   const scene = listed.find(drawn[state] ?? inUse) ?? listed[0];
   const asked = useAppDeployment(selector, scene?.app ?? '', scene?.version ?? '', filters.field);
   const [opened, setOpened] = useState<string>();
-  // Figma opens a mutation's row.
+  // A mutation's row starts open.
   const open =
     opened ??
     (state === 'operation open'
@@ -362,7 +362,7 @@ function AppDeployment({ state, form = 'closed' }: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / App deployment, on Page / Wide with the 301 aside: one of nectar's deployments
+ * App deployment, with the 301px aside: one of nectar's deployments
  * and the operations it can send, beside what it is and whether the target's app rules would let
  * it be retired now. Each state opens the newest deployment of its kind. A row opens its document.
  * Retire, or Publish on a pending deployment, opens the CLI command under the action; a retired

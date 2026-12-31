@@ -297,7 +297,7 @@ function TargetContracts(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Contracts, on Page / Wide: a Federation target's contracts. New contract and a
+ * A Federation target's contracts. New contract and a
  * row's Edit open the same sheet; Delete confirms first. The contracts and the tags on offer are
  * the target's in nectar, and a save or a delete is sent there.
  */

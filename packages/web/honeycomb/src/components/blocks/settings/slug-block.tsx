@@ -31,7 +31,7 @@ export type SlugBlockProps = Pick<BlockProps, 'variant' | 'onVariantChange' | 's
   labels: SlugBlockLabels;
 };
 
-/** Figma's Organization, Project and Target slug blocks: one field and Save. */
+/** An organization, project or target slug: one field and Save. */
 export function SlugBlock({
   state = 'default',
   value,
@@ -59,7 +59,7 @@ export function SlugBlock({
         }
       >
         <div className={slugBlockStyles.field}>
-          {/* Figma draws no rejected slug: the Field's error line is a stand-in. */}
+          {/* Stand-in: a rejected slug shows in the Field's error line. */}
           <SlugField
             label={labels.field}
             error={viewOnly || loading ? undefined : error}
@@ -71,7 +71,7 @@ export function SlugBlock({
         </div>
         {viewOnly ? null : (
           <span className={slugBlockStyles.save}>
-            {/* Figma draws no saving state: a disabled Save is a stand-in. */}
+            {/* Stand-in saving state: Save is disabled. */}
             <Button type="submit" variant="secondary" size="sm" disabled={loading || saving}>
               {labels.save}
             </Button>

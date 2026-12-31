@@ -3,7 +3,7 @@ import type { SubgraphEntry } from '../components/blocks/subgraph-list/subgraph-
 
 type Summary = Pick<CountSummaryProps, 'count' | 'examples' | 'more'> & { sentence: string };
 
-/** Figma's Content / Unused fields, as its summary layouts word it for each kind. */
+/** Unused fields, as its summary is worded for each kind. */
 export const fieldSummaries: Record<'unused' | 'deprecated', Summary> = {
   unused: {
     count: '18',

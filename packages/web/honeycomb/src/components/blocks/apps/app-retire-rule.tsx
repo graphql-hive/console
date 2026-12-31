@@ -45,9 +45,8 @@ export type AppRetireRuleProps = Pick<
 };
 
 /**
- * Figma's Retiring a deployment block on App rules: whether `hive app:retire` is guarded, and the
- * numbers a deployment has to meet first. The fields show only while the switch is on, and all
- * five settings are saved together with Save.
+ * Whether `hive app:retire` is guarded, and the numbers a deployment has to meet first. The fields
+ * show only while the switch is on, and all five settings are saved together with Save.
  */
 export function AppRetireRule({
   value,

@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Popover, SearchField, SegmentedControl } from '@graphql-hive/honeycomb-primitives';
+import {
+  ActionLink,
+  Button,
+  Popover,
+  SearchField,
+  SegmentedControl,
+} from '@graphql-hive/honeycomb-primitives';
 import { useShortcut } from '../../../keyboard';
 import { useLabels } from '../../../labels/use-labels';
 import {
@@ -9,6 +15,7 @@ import {
 } from '../../../shared/operation-kinds';
 import { useAppPick, useAppValue } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
+import type { LabNoSchema } from '../../panes/document-pane/document-pane';
 import { Scoped } from '../../primitives/scoped/scoped';
 import { PaneHead, PaneMessage } from '../pane/pane';
 import { SettingsContent } from './components/settings-content';
@@ -25,12 +32,14 @@ const asTabType = (value: string | null | undefined): OperationKind =>
   isOperationKind(value) ? value : 'query';
 
 export type SchemaTreeProps = {
+  /** What to say when there is no schema, in the host's words. */
+  noSchema?: LabNoSchema;
   /** Strings for this placement, over the provider's. */
   labels?: Partial<SchemaTreeLabels>;
 };
 
 /** The schema as a tree of fields. Ticking one adds it unless `data.permissions.readOnly` is set. */
-export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
+export const SchemaTree = ({ noSchema, labels: own }: SchemaTreeProps = {}) => {
   const labels = useLabels('schemaTree', own);
   const readOnly = useAppValue('data').permissions?.readOnly === true;
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -98,7 +107,13 @@ export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
   if (!activeSchema) {
     return (
       <div {...instanceAttr} className={schemaTreeStyles.container}>
-        <PaneMessage body={labels.noSchema} />
+        <PaneMessage
+          title={noSchema?.title}
+          body={noSchema?.body ?? labels.noSchema}
+          action={
+            noSchema?.link ? <ActionLink kind="external" action={noSchema.link} /> : undefined
+          }
+        />
       </div>
     );
   }
@@ -182,7 +197,19 @@ export const SchemaTree = ({ labels: own }: SchemaTreeProps = {}) => {
         </div>
       </PaneHead>
 
-      <div className={schemaTreeStyles.panel}>{tree}</div>
+      <div className={schemaTreeStyles.panel}>
+        {searchTerm.trim() !== '' && rows.length === 0 ? (
+          <PaneMessage
+            title={labels.noMatchTitle}
+            body={labels.noMatch(
+              tabs.find(tab => tab.value === activeTab)?.label ?? activeTab,
+              searchTerm.trim(),
+            )}
+          />
+        ) : (
+          tree
+        )}
+      </div>
     </div>
   );
 };

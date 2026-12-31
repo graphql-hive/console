@@ -10,7 +10,7 @@ const column = {
 } as const;
 
 export const filterMenuStyles = {
-  // Figma draws the menu 240px wide with its 8px padding, which the popover brings.
+  // 240px wide with its 8px padding, which the popover brings.
   list: style([resetStyles.box, layered({ ...column, width: '14rem', maxWidth: '100%' })]),
 
   nested: style([resetStyles.box, layered({ ...column, minWidth: '12rem' })]),

@@ -30,8 +30,8 @@ const organizationSteps: GettingStartedStep[] = [
 ];
 
 /**
- * Figma's GettingStarted kind=new-org with the first `done` steps ticked off. Steps tick off in
- * any order in the app; the fixture does them in order.
+ * GettingStarted kind=new-org with the first `done` steps ticked off. Steps tick off in any order
+ * in the app; the fixture does them in order.
  */
 export const newOrganizationSteps = (done = 0): GettingStartedStep[] =>
   organizationSteps.map((step, index) => ({
@@ -39,7 +39,7 @@ export const newOrganizationSteps = (done = 0): GettingStartedStep[] =>
     state: index < done ? 'done' : index === done ? 'next' : 'to-do',
   }));
 
-/** Figma's GettingStarted kind=new-member: notes that don't tick off. */
+/** GettingStarted kind=new-member: notes that don't tick off. */
 export const newMemberNotes: GettingStartedStep[] = [
   {
     title: 'What’s an organization?',

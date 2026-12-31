@@ -5,12 +5,13 @@ import { edge } from '../../../styles/edge';
 import { focusRing } from '../../../styles/focus';
 import { layered } from '../../../styles/layered';
 import { transition } from '../../../styles/motion';
+import { popupOpen } from '../../../styles/popup-open';
 import { dotStyles } from '../../../styles/dot.css';
 import { resetStyles } from '../../../styles/reset.css';
 
 const hover = '&:hover:not([data-disabled])';
 // A button stays pressed while the menu or panel it opened is showing.
-const pressed = '&:active:not([data-disabled]), &[aria-expanded="true"], &[data-popup-open]';
+const pressed = `&:active:not([data-disabled]), &${popupOpen}`;
 
 type Fill = { rest: string; hover: string; pressed: string; edge?: string; text: string };
 
@@ -126,12 +127,11 @@ export const buttonStyles = {
               color: vars.text.primary,
             },
             // A ghost toggle that is on, such as the pin of a pinned page.
-            '&[aria-pressed="true"], &[aria-pressed="true"]:is([aria-expanded="true"], [data-popup-open])':
-              {
-                vars: { [surface]: vars.fill.accentSoft },
-                background: surface,
-                color: vars.on.accentSoft,
-              },
+            [`&[aria-pressed="true"], &[aria-pressed="true"]${popupOpen}`]: {
+              vars: { [surface]: vars.fill.accentSoft },
+              background: surface,
+              color: vars.on.accentSoft,
+            },
             '&[aria-pressed="true"]:hover:not([data-disabled])': {
               vars: { [surface]: vars.fill.accentSoftHover },
               background: surface,

@@ -8,7 +8,7 @@ export const iconNames = Object.keys(glyphs) as IconName[];
 
 export type IconProps = {
   name: IconName;
-  /** Width and height in px at the default font size. Figma draws icons at 16 and 12. */
+  /** Width and height in px at the default font size. Icons are drawn at 16 and 12. */
   size?: number;
   /** Names the icon for assistive technology. Leave it out when the icon sits beside its label. */
   label?: string;

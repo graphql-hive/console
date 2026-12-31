@@ -3,11 +3,12 @@ import { style } from '@vanilla-extract/css';
 import { focusRing } from '../../../styles/focus';
 import { layered } from '../../../styles/layered';
 import { transition } from '../../../styles/motion';
+import { popupOpen } from '../../../styles/popup-open';
 import { truncate } from '../../../styles/truncate';
 import { resetStyles } from '../../../styles/reset.css';
 
 /** Matches a chip's button while what it opens is open. */
-export const filterChipOpen = '[aria-expanded="true"], [data-popup-open]';
+export const filterChipOpen = popupOpen;
 
 export const filterChipOpenRing = `inset 0 0 0 1.5px ${vars.accent.selectedEdge}`;
 

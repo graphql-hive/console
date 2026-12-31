@@ -7,7 +7,7 @@ export const nav: NavPath = 'Blocks/GitHubChecksBlock';
 
 const states = ['connected', 'on', 'not-connected', 'view-only', 'loading'] as const;
 
-/** Each state of Figma's GitHub checks block. `on` is what is left once the name is in use. */
+/** `on` is what is left once the name is in use. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'connected' },

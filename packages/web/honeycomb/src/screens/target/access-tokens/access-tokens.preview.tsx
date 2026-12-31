@@ -155,7 +155,7 @@ function Tokens({ state, dialog, step, createFails }: Values): ReactElement {
           }
         >
           {noAccess ? (
-            // Figma doesn't draw this page without the permission: a stand-in that names it.
+            // Stand-in that names the missing permission.
             <NoAccessBlock labels={{ title: text.title, message: text.noAccess }} />
           ) : (
             <Stack gap={6}>
@@ -299,7 +299,7 @@ function TargetAccessTokens(props: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Target access tokens, on Page / Article: the target's CDN tokens and the legacy
+ * Target access tokens: the target's CDN tokens and the legacy
  * registry tokens it still has, from nectar, then the organization and project tokens made
  * elsewhere that can reach it, with notes on where the other kinds are made. New token opens the
  * sheet on a CDN token, in two steps; Change kind can switch it to any other kind. Creating and

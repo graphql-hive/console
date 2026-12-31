@@ -102,9 +102,8 @@ const names = (picked: readonly string[], options: readonly Option[], none: stri
         .join(', ');
 
 /**
- * Figma's Breaking changes block on Check rules: whether unused breaking changes pass, and the
- * usage rule that decides what counts as used. The switch takes effect at once; the fields under
- * it show only while it is on and are saved together with Save.
+ * Whether unused breaking changes pass, and the usage rule that decides what counts as used. The
+ * switch takes effect at once; the fields under it show only while it is on and save with Save.
  */
 export function BreakingChangeRule({
   enabled,

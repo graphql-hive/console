@@ -40,7 +40,7 @@ export type LatencyBlockProps = DataBlockOptions & {
 
 const VIEWS: readonly LatencyView[] = ['line', 'histogram', 'heatmap'];
 
-/** Figma's Block / Insights / Latency over time. */
+/** Latency over time. */
 export function LatencyBlock({
   state = 'populated',
   view,

@@ -33,8 +33,8 @@ export type EntryNoticeBlockProps = {
 };
 
 /**
- * What a signed-out page says when there is no form to fill: Figma's Provider sign-in, Verify
- * email and Single sign-on blocks, and the email sent state of Reset password.
+ * What a signed-out page says when there is no form to fill: provider sign-in, verify email,
+ * single sign-on, and Reset password's email sent state.
  */
 export function EntryNoticeBlock({
   layout = 'start',

@@ -459,7 +459,7 @@ export const compositionPage = {
       title: 'Use External composition?',
       body: 'From the next check and publish, your endpoint composes every target. What is served now doesn’t change. Versions set on targets and pins are cleared, and going back to Native uses its current default version.',
     },
-    // Figma draws only Use External and says the others ask the same way.
+    // Asks the same way as Use External.
     native: {
       title: 'Use Native composition?',
       body: 'From the next check and publish, Hive composes every target with its Federation v2 library. What is served now doesn’t change. Targets start on the current default version.',

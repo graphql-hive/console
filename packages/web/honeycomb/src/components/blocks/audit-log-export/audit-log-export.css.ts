@@ -6,7 +6,6 @@ import { style } from '@vanilla-extract/css';
 const column = { display: 'flex', flexDirection: 'column' } as const;
 
 export const auditLogExportStyles = {
-  // Figma draws the panel 360px wide.
   panel: style([resetStyles.box, layered({ ...column, width: '22.5rem', maxWidth: '100%' })]),
 
   top: style([
@@ -41,7 +40,7 @@ export const auditLogExportStyles = {
 
   hint: style([resetStyles.box, layered({ ...typography.bodyDense, color: vars.text.tertiary })]),
 
-  // FormActions brings 8px over the buttons, so this tops it up to Figma's 10px.
+  // FormActions brings 8px over the buttons; this tops it up to 10px.
   actions: style([
     resetStyles.box,
     layered({

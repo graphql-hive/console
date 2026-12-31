@@ -170,7 +170,7 @@ function ManageSubscription({ state }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Manage subscription, on Page / Article: the form that changes the plan and its
+ * Manage subscription: the form that changes the plan and its
  * reserved volume. `state` places the form; from there the plans, the slider and the fields work.
  * A downgrade asks first, and every result is a toast. A change is sent to nectar when the state
  * starts from the plan the organization is on there: acme is on Pro, acme-labs on Hobby.

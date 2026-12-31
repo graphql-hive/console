@@ -1,4 +1,4 @@
-import { createPreview, type NavPath } from 'react-foundry';
+import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import { graphiqlTestSchema, performanceTestSchema } from '../../../shared';
 import { demoOperation, demoSchema } from '../../../testing/demo';
 import { makeLargeDocument } from './codemirror/__fixtures__/large-doc';
@@ -52,6 +52,36 @@ export const Json5 = createPreview({
   render: () => (
     <EditorFrame key="json5">
       <Editor language="json5" defaultValue={json5Doc} />
+    </EditorFrame>
+  ),
+});
+
+const messyGraphql = `query Viewer { viewer { id name
+  organizations(first: 3) { edges { node { id slug } } } } }
+`;
+
+const messyJson5 = `{ name: 'apiary', version: 1, languages: ['graphql', 'json5'], }
+`;
+
+const actionDocs = { graphql: messyGraphql, json5: messyJson5 } as const;
+
+export const Actions = createPreview({
+  label: 'Corner actions',
+  controls: defineControls({
+    language: { type: 'select', options: ['graphql', 'json5'], default: 'graphql' },
+    prettify: { type: 'boolean', default: true },
+    copy: { type: 'boolean', default: true },
+  }),
+  render: v => (
+    <EditorFrame key={`actions-${v.language}`}>
+      <Editor
+        language={v.language}
+        defaultValue={actionDocs[v.language]}
+        actions={[
+          ...(v.prettify ? ['prettify' as const] : []),
+          ...(v.copy ? ['copy' as const] : []),
+        ]}
+      />
     </EditorFrame>
   ),
 });

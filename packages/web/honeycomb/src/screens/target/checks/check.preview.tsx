@@ -124,7 +124,7 @@ function Check({
   // An approved check stays the one on the page, though it is no longer the newest that failed.
   const [held, setHeld] = useState<{ for: string; id: string }>();
   const wanted = state === 'can’t approve' ? 'failed' : state;
-  // The monolith control asks for Figma's Monolith frame where the place is a federation.
+  // The monolith control asks for the Monolith fixture where the place is a federation.
   const drawnMonolith = project === 'monolith' && listed?.project.type !== 'SINGLE';
   const id =
     (held?.for === listed?.id ? held?.id : undefined) ??
@@ -138,7 +138,7 @@ function Check({
     ? checkScenes[state as CheckSceneName]
     : checkScenes.failed;
   const [approved, setApproved] = useState<Approved>();
-  // A scene nectar has no check for at this place stays Figma's frame.
+  // A scene nectar has no check for at this place stays the fixture.
   const base: CheckScene = live ? live.scene : monolith ? checkMonolithScene : named;
   const shown = approved && !live ? approvedScene(base, approved) : base;
   const [retried, setRetried] = useState(false);
@@ -260,7 +260,6 @@ function Check({
             ))}
       </>
     ) : !shown.composed ? (
-      // Figma draws no schema tabs for a check that didn't compose.
       <BlockMessage kind="unavailable">{text.notComposed}</BlockMessage>
     ) : tab === 'policy' ? (
       <SchemaDiff
@@ -411,7 +410,7 @@ function Check({
           head={
             <>
               {failed ? (
-                // Figma draws no failed load: the head is made from the check that didn't arrive.
+                // The head is made from the check that didn't arrive.
                 <PageHead titleKind="name" back={back} title={text.overline()} />
               ) : (
                 <PageHead
@@ -477,8 +476,8 @@ function TargetCheck(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Check, on Page / Wide, with a check of nectar's for the target the shell is in:
- * the newest one in the state the `state` control names, or Figma's frame where there is none.
+ * Check, with a check of nectar's for the target the shell is in:
+ * the newest one in the state the `state` control names, or the fixture where there is none.
  * The tabs move to the subgraph, API schema, supergraph and policy views, the graph picker moves
  * to a contract's graph, and Approve takes an optional comment and sends the approval.
  */

@@ -84,7 +84,7 @@ function Invitations({ state, dialog }: Values): ReactElement {
             <MembershipNoAccess page={text.title} />
           ) : (
             <InvitationsBlock
-              // Figma draws neither loading nor couldn't load for Invitations: stand-ins.
+              // Stand-ins: loading and couldn't load.
               state={
                 state === 'loading'
                   ? 'loading'
@@ -145,7 +145,7 @@ function Invitations({ state, dialog }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Org invitations, on Page / Wide, with nectar's invitations. Invite member opens
+ * Org invitations, with nectar's invitations. Invite member opens
  * the sheet, and a sent invitation joins the list, there and on every other screen. A newer
  * invitation to the same address replaces the old one.
  */

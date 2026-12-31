@@ -3,6 +3,7 @@ import { edge } from '@graphql-hive/honeycomb-primitives/styles/edge';
 import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { popupOpen } from '@graphql-hive/honeycomb-primitives/styles/popup-open';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { style } from '@vanilla-extract/css';
@@ -26,7 +27,7 @@ export const searchTriggerStyles = {
       cursor: 'pointer',
       selectors: {
         ...focusRing.selectors,
-        '&:is([aria-expanded="true"], [data-popup-open])': {
+        [`&${popupOpen}`]: {
           boxShadow: `${edge(vars.border.control)}, ${vars.shadow.lift}`,
         },
       },

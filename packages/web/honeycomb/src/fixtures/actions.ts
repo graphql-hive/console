@@ -18,7 +18,7 @@ const invoice: ActionEntry = {
   href: '#/acme/subscription/invoices/october.pdf',
 };
 
-/** Figma's Content / Exports, by state: the audit log export and the latest invoice of `acme`. */
+/** Exports by state: the audit log export and the latest invoice of `acme`. */
 export const exportRows: Record<string, ActionEntry[]> = {
   populated: [auditLog, invoice],
   'choosing-range': [{ ...auditLog, selected: true }, invoice],
@@ -94,7 +94,7 @@ const audit: ActionEntry = {
   href: `${settings}/audit-log`,
 };
 
-/** Figma's Content / Organization settings, by state. */
+/** Organization settings, by state. */
 export const settingRows: Record<string, ActionEntry[]> = {
   populated: [sso, policy, tokens, audit],
   'overrides-allowed': [

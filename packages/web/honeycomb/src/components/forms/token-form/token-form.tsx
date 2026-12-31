@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
   Field,
+  Form,
   Input,
   Select,
   Stack,
@@ -9,7 +10,6 @@ import {
 } from '@graphql-hive/honeycomb-primitives';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
 import { AccessList, type AccessListProps } from '../access-list/access-list';
-import { Form } from '../form/form';
 import { ReviewRows, type ReviewRowEntry } from '../review-rows/review-rows';
 import { AccessField, type AccessFieldProps } from '../role-access/role-access-fields';
 import { PermissionsField, type PermissionsFieldProps } from '../role-form/permissions-field';

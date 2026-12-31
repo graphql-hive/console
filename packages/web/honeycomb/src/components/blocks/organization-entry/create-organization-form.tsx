@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Card } from '@graphql-hive/honeycomb-primitives';
-import { busySubmit, Form } from '../../forms/form/form';
+import { busySubmit, Card, Form } from '@graphql-hive/honeycomb-primitives';
 import { SlugField } from '../../forms/slug-field/slug-field';
 import { organizationEntryStyles as styles } from './organization-entry.css';
 
@@ -30,10 +29,7 @@ export type CreateOrganizationFormProps = {
   };
 };
 
-/**
- * Figma's CreateOrganizationForm. Its `run = first` is the form with a `note` and no `cancel`;
- * `run = extra` has a `cancel` and its own wording.
- */
+/** `run = first` has a `note` and no `cancel`; `run = extra` has a `cancel` and its own wording. */
 export function CreateOrganizationForm({
   value,
   onValueChange,

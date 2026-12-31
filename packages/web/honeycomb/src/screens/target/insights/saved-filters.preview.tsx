@@ -241,7 +241,7 @@ function TargetSavedFilters(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Insights / Saved filters, on Page / Wide, with nectar's saved filters of the
+ * Saved filters, with nectar's saved filters of the
  * target the shell is in. A row
  * opens its editor under it, and its menu views it in Insights, starts an alert on it, renames it
  * or deletes it. A filter an alert uses can't be deleted, and someone without the permission can't

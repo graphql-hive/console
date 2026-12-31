@@ -134,7 +134,7 @@ function AuditLog({ state }: { state: State }): ReactElement {
   })?.organizationBySlug;
   const noAccess = state === 'no access' || access?.viewerCanExportAuditLogs === false;
   const [exporting, setExporting] = useState(state === 'export open');
-  // Figma's nothing-matches frame filters on Role deleted.
+  // Nothing matches filters on Role deleted.
   const [eventTypes, setEventTypes] = useState<readonly string[]>(
     state === 'nothing matches' ? ['ROLE_DELETED'] : [],
   );
@@ -309,7 +309,7 @@ function AuditLog({ state }: { state: State }): ReactElement {
 }
 
 /**
- * Figma's Screen / Audit log, on Page / Wide, with the last seven days of what nectar recorded,
+ * Audit log, with the last seven days of what nectar recorded,
  * including what was changed on other screens. The date chip changes the range, back a year, and
  * Filter › Event narrows it to the picked event types; both are sent to nectar. A row opens its
  * event's details under it, and Export opens the export panel under the button.

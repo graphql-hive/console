@@ -118,7 +118,7 @@ function ProviderFields({
       userinfo={field('userinfo', providerValues.userinfo)}
       clientId={field('clientId', form.clientId)}
       clientSecret={field('clientSecret', form.clientSecret)}
-      // Figma draws no failed request: the Form's error line is a stand-in.
+      // Stand-in: the Form's error line.
       error={typeof failed === 'string' ? failed : failed ? form.failed : undefined}
       labels={{ cancel: organizationSettings.cancel, submit: text.form[mode].submit }}
       onCancel={onClose}
@@ -232,7 +232,7 @@ function SingleSignOn({ state, dialog: startDialog, saveFails }: Values): ReactE
                 <>
                   <VerifiedDomainsBlock
                     domains={domains}
-                    // Figma draws the Add domain button and not what it opens.
+                    // Stand-in: Add domain opens nothing.
                     onAdd={() => {}}
                     required={real ? real.oidcForVerifiedDomainsRequired : drawnRequireSso}
                     onRequiredChange={next => {
@@ -376,12 +376,12 @@ function SingleSignOn({ state, dialog: startDialog, saveFails }: Values): ReactE
 }
 
 /**
- * Figma's Screen / Org settings, Single sign-on, on Page / Article: the OpenID Connect provider,
+ * Org settings, Single sign-on: the OpenID Connect provider,
  * and once it is connected the verified domains and who may join. With SCIM on, the identity
  * provider decides who has an account and the joining rules give way to what it enforces. Only
  * northwind has a provider and SCIM in nectar: view as Ines, its owner, and every switch, the
  * default role, Verify, Edit provider and Disconnect are sent to nectar. In acme the connected
- * states are the drawn frames, and Connect a provider from `not connected` makes a real one.
+ * states are fixtures, and Connect a provider from `not connected` makes a real one.
  */
 export const SingleSignOnScreen = createPreview({
   layout: 'fullscreen',

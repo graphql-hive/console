@@ -100,7 +100,7 @@ function CheckRules({ state, project }: Props): ReactElement {
     setLeft(undefined);
   }
   const pinned = state === 'dangerous changes on' && left !== state;
-  // Nectar's composition where it has the target; Figma's rows there and in the pinned frame.
+  // Nectar's composition where it has the target; the fixture's rows otherwise and when pinned.
   const composition = target && !pinned ? toCompositionRows(target) : text.composition.rows(pinned);
   const upgrade = target ? toUpgradeWarning(target) : text.upgrade.text;
   const readOnly = state === 'view only' || target?.viewerCanModifySettings === false;
@@ -121,7 +121,7 @@ function CheckRules({ state, project }: Props): ReactElement {
   const [rule, setRule] = useState(asked);
   const [tried, setTried] = useState(false);
 
-  // The dangerous changes frame turns the rule on with Figma's three kinds, one not saved yet.
+  // The dangerous changes state turns the rule on with three kinds, one not saved yet.
   const dangerous = pinned || target?.failDiffOnDangerousChange === true;
   type Kinds = { all: boolean; selected: readonly string[] };
   const savedKinds: Kinds = pinned
@@ -337,7 +337,7 @@ function TargetCheckRules(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Check rules, on Page / Article, with the rules nectar holds for the target the
+ * Check rules, with the rules nectar holds for the target the
  * shell is in: everything that decides a check. The three switches are sent at once, the fields
  * under Breaking changes and Dangerous changes are sent with their block's Save, and composition,
  * policy and contracts link to where they are set. A Monolith has no composition or contracts,

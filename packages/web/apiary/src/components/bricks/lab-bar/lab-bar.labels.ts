@@ -1,8 +1,11 @@
 export type LabBarLabels = {
   view: string;
-  browse: string;
-  compose: string;
-  classic: string;
+  /** The view with the side panel. Its icon's tooltip, over `sidePanelNote`. */
+  sidePanel: string;
+  sidePanelNote: string;
+  /** The view with no panel, where fields are ticked in the document. */
+  inlineFields: string;
+  inlineFieldsNote: string;
   /** Over the Live and Mock switch when the host has no endpoint to send to. */
   liveDisabled: string;
   /** The Live and Mock switch, for screen readers. */
@@ -17,6 +20,15 @@ export type LabBarLabels = {
   envVariables: string;
   settings: string;
   settingsNote: string;
+  theme: string;
+  themeHive: string;
+  themeBlueprint: string;
+  themeSynthwave: string;
+  themeComputing: string;
+  appearance: string;
+  appearanceSystem: string;
+  appearanceLight: string;
+  appearanceDark: string;
   credentials: string;
   credentialsNote: string;
   credentialsSameOrigin: string;
@@ -29,17 +41,17 @@ export type LabBarLabels = {
   subscriptions: string;
   subscriptionsNote: string;
   protocolSse: string;
+  protocolGraphqlSse: string;
   protocolWs: string;
   protocolLegacyWs: string;
-  cancel: string;
-  save: string;
 };
 
 export const defaultLabBarLabels: LabBarLabels = {
   view: 'View',
-  browse: 'Browse',
-  compose: 'Compose',
-  classic: 'Classic',
+  sidePanel: 'Side panel',
+  sidePanelNote: 'Schema, Builder and Operations beside the document.',
+  inlineFields: 'Inline fields',
+  inlineFieldsNote: 'Tick fields right in the document.',
   liveDisabled: 'There is no endpoint to send to, so Lab answers with made-up data.',
   mode: 'Where operations are sent',
   live: 'Live',
@@ -50,6 +62,15 @@ export const defaultLabBarLabels: LabBarLabels = {
   envVariables: 'Env variables',
   settings: 'Lab settings',
   settingsNote: 'Kept in this browser.',
+  theme: 'Theme',
+  themeHive: 'Hive',
+  themeBlueprint: 'Blueprint',
+  themeSynthwave: 'Synthwave',
+  themeComputing: 'Computing',
+  appearance: 'Appearance',
+  appearanceSystem: 'System',
+  appearanceLight: 'Light',
+  appearanceDark: 'Dark',
   credentials: 'Credentials',
   credentialsNote: 'Whether cookies are sent with each request.',
   credentialsSameOrigin: 'Same-origin',
@@ -60,10 +81,10 @@ export const defaultLabBarLabels: LabBarLabels = {
   useGet: 'Use GET for queries',
   useGetNote: 'Mutations always use POST.',
   subscriptions: 'Subscriptions',
-  subscriptionsNote: 'Server-sent events, WebSocket, or legacy WebSocket.',
+  subscriptionsNote:
+    'graphql-sse uses the subscriptions endpoint when one is set, and the main endpoint otherwise.',
   protocolSse: 'Server-sent events',
+  protocolGraphqlSse: 'graphql-sse',
   protocolWs: 'WebSocket',
   protocolLegacyWs: 'Legacy WebSocket',
-  cancel: 'Cancel',
-  save: 'Save',
 };

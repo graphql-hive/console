@@ -230,11 +230,11 @@ fails nectar's typecheck. Three specs cover what types cannot:
   remembers its project, so it is left out once its owner can no longer see the project. Deleting a
   group deletes its pins.
 - **A dashboard is the default layout until its owner changes it** (`world/dashboard.ts`, in flight
-  as `dashboard`). A block is a `kind` from the app's catalogue, a size, a card style and, for a
-  block that reads one target, that target. Nectar does not know the catalogue; it only holds the
-  layout and insists Needs attention stays. `Organization.usageSummary` adds up the usage of every
-  project the viewer can see, from the same hourly counts Insights reads, so its numbers agree with
-  the projects' own.
+  as `dashboard`). A block is a `kind` from the app's catalog, a size, a card style and, for a block
+  that reads one target, that target. Nectar does not know the catalog; it only holds the layout and
+  insists Needs attention stays. `Organization.usageSummary` adds up the usage of every project the
+  viewer can see, from the same hourly counts Insights reads, so its numbers agree with the
+  projects' own.
 - **Preferences are a person's, whichever organization they are in** (`world/preferences.ts`, in
   flight as `viewerPreferences`). The bell counts only what needs attention until the person turns
   that off, and a kind of activity they turned off leaves their feed, except for what needs

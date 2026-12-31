@@ -22,7 +22,7 @@ export const tokenWords = {
 
 const revoke = { label: 'Revoke', onClick: () => {} };
 
-/** Figma's Tokens block, organization scope: the organization's own tokens. */
+/** The organization's own tokens. */
 export const organizationTokens: TokenRow[] = [
   {
     id: 'ci',
@@ -50,7 +50,7 @@ export const organizationTokens: TokenRow[] = [
   },
 ];
 
-/** Figma's Tokens block, project scope: the project's own tokens. */
+/** The project's own tokens. */
 export const projectTokens: TokenRow[] = [
   {
     id: 'deploy',
@@ -68,7 +68,7 @@ export const projectTokens: TokenRow[] = [
   },
 ];
 
-/** Figma's Tokens block, target scope: the target's CDN tokens. */
+/** The target's CDN tokens. */
 export const cdnTokens: TokenRow[] = [
   {
     id: 'gateway',
@@ -94,7 +94,7 @@ const local: TokenRow = {
   expires: '1 Jun 2027',
 };
 
-/** Figma's Created elsewhere block: what was made elsewhere that can reach each page's place. */
+/** What was made elsewhere that can reach each page's place. */
 export const elsewhereTokens: Record<TokenPlace, TokenRow[]> = {
   organization: [
     {
@@ -200,7 +200,7 @@ export const elsewhereLabelsFor = (
       : place === 'project'
         ? `Organization and personal tokens that can reach ${names.project}. They are managed where they were made.`
         : `Organization and project tokens that can reach ${names.target}. They are managed where they were made.`,
-  // Figma draws no empty list: the block is left out.
+  // An empty list leaves the block out.
   empty: { title: '', body: '', action: '' },
 });
 
@@ -215,7 +215,7 @@ export const tokensBlockLabels: Record<TokenPlace, TokensBlockLabels> = {
   }),
 };
 
-/** The wording of Figma's Target access tokens page around the blocks. */
+/** The Target access tokens page's wording around the blocks. */
 export const targetAccessTokens = {
   overline: 'Target',
   title: 'Access Tokens',
@@ -231,7 +231,7 @@ export const targetAccessTokens = {
 const shownOnce = 'It is shown once, right after you create it.';
 
 /** The wording of the Access Tokens page and the Access token management flow. */
-/** The wording of Figma's Project access tokens page around the blocks. */
+/** The Project access tokens page's wording around the blocks. */
 export const projectAccessTokens = {
   overline: 'Project',
   title: 'Access Tokens',
@@ -249,7 +249,7 @@ export const accessTokens = {
   title: 'Access Tokens',
   lede: 'For the CLI, CI and gateways. A token can do only what it was given, and only where it was given.',
   newToken: 'New token',
-  // Figma hides the page without the permission: a stand-in that names it.
+  // Stand-in: names the missing permission.
   noAccess:
     'You need the Manage organization access tokens permission to see access tokens. An organization admin can add it to your role.',
   noPermission: 'You need the Manage organization access tokens permission to do this.',
@@ -281,7 +281,7 @@ export const accessTokens = {
         personal: 'Acts as you, limited to your role here',
         cdn: 'Read-only, fetches one target’s schema',
       },
-      // Figma offers every kind and draws none turned off: where the others are made is a stand-in.
+      // Stand-in: where the other kinds are made.
       elsewhere: {
         organization: 'Made on the organization’s Access Tokens page.',
         project: 'Made on a project’s Access Tokens page.',
@@ -304,7 +304,7 @@ export const accessTokens = {
       personal: 'Local development',
       cdn: 'Gateway, production',
     },
-    // Figma draws no errors, no dependent permission and no failed create: stand-ins.
+    // Stand-ins: errors, the dependent permission and a failed create.
     nameMissing: 'Give the token a name.',
     needs: (permission: string) => `Needs ${permission}.`,
     failed: 'Couldn’t create the token. Try again.',
@@ -336,7 +336,6 @@ export const accessTokens = {
     back: 'Back',
     next: 'Next',
     submit: 'Create token',
-    // Figma's CDN review says Create.
     submitCdn: 'Create',
   },
   created: {

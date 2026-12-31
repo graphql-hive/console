@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Form } from '../form/form';
+import { Form } from '@graphql-hive/honeycomb-primitives';
 import { CardField, type CardFieldProps } from './card-field';
 
 export type PaymentMethodFormProps = {
@@ -19,7 +19,7 @@ export type PaymentMethodFormProps = {
   onSubmit: () => void;
 };
 
-/** Figma's Change payment method: one card field, for the dialog that replaces the card on file. */
+/** One card field, for the dialog that replaces the card on file. */
 export function PaymentMethodForm({
   card,
   error,

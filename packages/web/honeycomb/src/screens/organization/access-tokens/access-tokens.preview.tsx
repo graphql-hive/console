@@ -146,7 +146,6 @@ function AccessTokens({ state, dialog, step, createFails }: Values): ReactElemen
           {noAccess ? (
             <NoAccessBlock labels={{ title: text.title, message: text.noAccess }} />
           ) : (
-            // Figma sets this page's blocks 24px apart, inside the layout's 48px rhythm.
             <Stack gap={6}>
               <TokensBlock
                 scope="organization"
@@ -245,7 +244,7 @@ function AccessTokens({ state, dialog, step, createFails }: Values): ReactElemen
 }
 
 /**
- * Figma's Screen / Org access tokens, on Page / Article, with nectar's tokens: the organization's
+ * Org access tokens, with nectar's tokens: the organization's
  * own, then the project and personal tokens made elsewhere, with notes on where the other kinds
  * are made. New token opens the sheet on an organization token (`step` places it); Change kind
  * can switch it to a personal one. Creating shows the token once, a token's title opens its

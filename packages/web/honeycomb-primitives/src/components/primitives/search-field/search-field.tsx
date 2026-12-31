@@ -8,9 +8,9 @@ export type SearchFieldProps = Omit<
   'className' | 'style' | 'children' | 'type' | 'value' | 'onChange'
 > & {
   /**
-   * Figma's `style`. `plain` has no surface, for the top of a menu; `inset` is a filled field for
-   * menus and panels; `raised` floats, with a shadow; `bar` runs edge to edge at the top of a
-   * floating panel, with a rule under it and the icon at the end.
+   * `plain` has no surface, for the top of a menu; `inset` is a filled field for menus and panels;
+   * `raised` floats, with a shadow; `bar` runs edge to edge at the top of a floating panel, with a
+   * rule under it and the icon at the end.
    */
   variant?: 'plain' | 'inset' | 'raised' | 'bar';
   value: string;

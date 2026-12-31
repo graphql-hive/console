@@ -7,7 +7,7 @@ const event = (
   href: string,
 ): ActivityListEntry => ({ icon, title, meta, href: `#/acme/${href}` });
 
-/** Figma's Content / Activity: the latest events of `acme`, newest first. */
+/** The latest events of `acme`, newest first. */
 export const activityEvents: ActivityListEntry[] = [
   event(
     'x-circle',

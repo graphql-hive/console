@@ -16,21 +16,6 @@ export const labBarStyles = {
 
   mode: style({ display: 'flex', flex: 'none' }, 'lab-bar-mode'),
 
-  settings: style(
-    { display: 'flex', flexDirection: 'column', gap: vars.space[3.5], width: '100%' },
-    'lab-bar-settings',
-  ),
-
-  settingsTitle: style(
-    { ...typography.voiceHeading, color: vars.text.primary },
-    'lab-bar-settings-title',
-  ),
-
-  settingsNote: style(
-    { ...typography.bodyDense, color: vars.text.secondary },
-    'lab-bar-settings-note',
-  ),
-
   end: style(
     {
       display: 'flex',

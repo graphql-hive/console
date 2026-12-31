@@ -30,6 +30,7 @@ export * from './components/primitives/field/choice-field';
 export * from './components/primitives/field/field';
 export * from './components/primitives/filter-chip/filter-chip';
 export * from './components/primitives/form-actions/form-actions';
+export * from './components/primitives/form/form';
 export * from './components/primitives/input/input';
 export * from './components/primitives/input/use-inline-rename';
 export * from './components/primitives/kbd/kbd';

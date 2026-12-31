@@ -6,25 +6,41 @@ import {
   type MenuItems,
 } from '@graphql-hive/honeycomb-primitives';
 import { ActionList } from '../../../components/blocks/action-list/action-list';
+import { ActivityList } from '../../../components/blocks/activity-list/activity-list';
 import { Block, type BlockProps } from '../../../components/blocks/block/block';
 import { ChecksList } from '../../../components/blocks/checks-list/checks-list';
+import { CountSummary } from '../../../components/blocks/count-summary/count-summary';
 import {
   Dashboard,
   type DashboardSize,
 } from '../../../components/blocks/editing/dashboard/dashboard';
+import { LinkList } from '../../../components/blocks/link-list/link-list';
 import { Members } from '../../../components/blocks/members/members';
+import { MetricAlert } from '../../../components/blocks/metric-alert/metric-alert';
 import { MetricChart } from '../../../components/blocks/metric-chart/metric-chart';
 import { PlanUsage } from '../../../components/blocks/plan-usage/plan-usage';
+import { ProjectList } from '../../../components/blocks/project-list/project-list';
 import { StatGroup } from '../../../components/blocks/stat-group/stat-group';
+import { TargetList } from '../../../components/blocks/target-list/target-list';
+import { VersionList } from '../../../components/blocks/version-list/version-list';
 import { Bars } from '../../../components/data/bars/bars';
+import { Table } from '../../../components/data/table/table';
 import { TimeSeries } from '../../../components/data/time-series/time-series';
 import { FilterMenu } from '../../../components/filters/filter-menu/filter-menu';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';
 import { exportRows, settingRows } from '../../../fixtures/actions';
-import { catalogueBlock, type CatalogueBlock } from '../../../fixtures/block-picker';
-import { dashboardBlockMenu, rowOf, type DashboardPlacement } from '../../../fixtures/dashboard';
+import { activityEvents } from '../../../fixtures/activity-list';
+import { catalogBlock, type CatalogBlock } from '../../../fixtures/block-picker';
+import {
+  dashboardBlockMenu,
+  everyBlockDashboard,
+  rowOf,
+  useDashboardLayout as useHeldLayout,
+  type DashboardPlacement,
+} from '../../../fixtures/dashboard';
 import { FixtureBlockEditor, FixtureBlockPicker } from '../../../fixtures/dashboard-panels';
+import { insightsOperations } from '../../../fixtures/insights';
 import { savedFilterChart } from '../../../fixtures/insights-charts';
 import {
   blockEditorText,
@@ -35,7 +51,9 @@ import {
   dashboardText,
   orgDashboardText as text,
 } from '../../../fixtures/labels';
+import { alertStates } from '../../../fixtures/metric-alerts';
 import { nectar, useAnswer } from '../../../fixtures/nectar';
+import { projectRows } from '../../../fixtures/projects';
 import { ShellActivityDocument, toAttentionRows } from '../../../fixtures/queries/activity';
 import { SchemaChecksDocument, toCheckEntries } from '../../../fixtures/queries/checks';
 import {
@@ -50,7 +68,12 @@ import {
   useDashboardLayout,
 } from '../../../fixtures/queries/dashboard';
 import { lastWeek, weekBefore } from '../../../fixtures/queries/format';
+import { fieldSummaries } from '../../../fixtures/schema-fields';
+import { operationColumns, operationKey } from '../../../fixtures/tables';
+import { targetRows } from '../../../fixtures/targets';
+import { expiringTokens, openTickets } from '../../../fixtures/tokens';
 import { usageChart, usageHeadline, usageRanges } from '../../../fixtures/usage';
+import { versionRows } from '../../../fixtures/versions';
 import { FixtureShell, useScreenOrganization } from '../../fixture-shell';
 import { orgDashboardStyles as styles } from './dashboard.css';
 
@@ -77,7 +100,7 @@ function SavedChart({
   height,
 }: {
   state: 'populated' | 'by-project';
-  /** The plot's height as the dashboard's blocks draw it in Figma. */
+  /** The plot's height. */
   height: number;
 }): ReactElement {
   const { chart, ...head } = savedFilterChart(state);
@@ -101,9 +124,25 @@ type Placed = DashboardPlacement & {
   target?: { id: string; slug: string } | null;
 };
 
-// The Insights page of the block's target. A block with no target has nowhere to go.
-const insightsOf = (block: Placed, children: string) =>
-  block.project && block.target ? { href: '#', children } : undefined;
+// The Insights page of the block's target. Without a target there is nowhere to go.
+const insightsOf = (target: string | undefined, children: string) =>
+  target ? { href: '#', children } : undefined;
+
+/** What Unused fields and Deprecated fields say of the target's schema. */
+function FieldSummary({
+  kind,
+  narrow,
+}: {
+  kind: keyof typeof fieldSummaries;
+  narrow: boolean;
+}): ReactElement {
+  const { sentence, ...summary } = fieldSummaries[kind];
+  return (
+    <CountSummary layout={narrow ? 'stacked' : 'inline'} {...summary}>
+      {sentence}
+    </CountSummary>
+  );
+}
 
 /** Who sent the requests of the block's target this week. Each client links to its Insights. */
 function ClientBars({ target }: { target: string }): ReactElement {
@@ -132,12 +171,13 @@ type Shown = {
 };
 
 /**
- * What each block of the dashboard shows. The lists and numbers are nectar's; the charts, Usage,
- * Exports and Settings are still fixture data. A block without a drawing says its name.
+ * What each block of the dashboard shows. Needs attention, the stats, Clients, Members and Schema
+ * checks are nectar's; the rest is still fixture data. A block without a drawing says its name.
  */
 function draw(block: Placed, shown: Shown): Drawn {
   const narrow = block.size === 's';
-  const checked = block.target?.id ?? shown.firstTarget;
+  // A block that was not given a target shows the organization's first.
+  const target = block.target?.id ?? shown.firstTarget;
   switch (block.kind ?? block.id) {
     case 'attention':
       return {
@@ -166,15 +206,67 @@ function draw(block: Placed, shown: Shown): Drawn {
     case 'chart':
       return {
         meta: 'last 7 days',
-        footer: insightsOf(block, 'Open in Insights'),
+        footer: insightsOf(target, 'Open in Insights'),
         content: <SavedChart state="populated" height={194} />,
       };
     case 'clients':
       return {
         meta: 'last 7 days',
-        footer: insightsOf(block, 'All clients'),
-        content: block.target ? <ClientBars target={block.target.id} /> : null,
+        footer: insightsOf(target, 'All clients'),
+        content: target ? <ClientBars target={target} /> : null,
       };
+    case 'activity':
+      return {
+        footer: { href: '#', children: 'All activity' },
+        content: <ActivityList items={narrow ? activityEvents.slice(0, 4) : activityEvents} />,
+      };
+    case 'projects':
+      return {
+        count: 12,
+        footer: { href: '#', children: 'All projects' },
+        content: <ProjectList size={block.size === 'l' ? 'm' : block.size} items={projectRows} />,
+      };
+    case 'tokens':
+      return {
+        footer: { href: '#', children: 'All access tokens' },
+        content: <LinkList font="codeSmall" endTone="warning" items={expiringTokens} />,
+      };
+    case 'tickets':
+      return {
+        footer: { href: '#', children: 'All tickets' },
+        content: <LinkList items={openTickets} />,
+      };
+    case 'targets':
+      return { content: <TargetList size={narrow ? 's' : 'm'} items={targetRows} /> };
+    case 'operations':
+      return {
+        meta: 'last 7 days',
+        footer: insightsOf(target, 'All operations'),
+        content: (
+          <Table
+            label={block.name}
+            density="comfortable"
+            columns={operationColumns(block.size === 's' ? 'm' : block.size)}
+            rows={insightsOperations.slice(0, 8)}
+            rowKey={operationKey}
+            rowHref={() => '#'}
+            sort={{ key: 'requests', direction: 'desc' }}
+            onSortChange={noop}
+          />
+        ),
+      };
+    case 'history':
+      return {
+        footer: { href: '#', children: 'All versions' },
+        content: <VersionList size={narrow ? 's' : 'm'} items={versionRows} />,
+      };
+    case 'unused':
+    case 'deprecated':
+      return {
+        content: <FieldSummary kind={block.kind as 'unused' | 'deprecated'} narrow={narrow} />,
+      };
+    case 'alert':
+      return { content: <MetricAlert {...alertStates.firing!} /> };
     case 'members':
       return {
         meta: shown.members.waiting > 0 ? `${shown.members.waiting} waiting` : undefined,
@@ -217,9 +309,8 @@ function draw(block: Placed, shown: Shown): Drawn {
         content: <ActionList items={settingRows.populated!} />,
       };
     case 'checks':
-      // A block that was not given a target shows the organization's first.
       return {
-        content: checked ? <LatestChecks target={checked} /> : <ChecksList items={[]} />,
+        content: target ? <LatestChecks target={target} /> : <ChecksList items={[]} />,
       };
     default:
       return {
@@ -237,6 +328,11 @@ type Panel = { kind: 'add' } | { kind: 'swap'; id: string } | { kind: 'edit'; id
 type OrgDashboardProps = {
   /** Opens in Edit layout, for the rearranging flow. */
   startEditing?: boolean;
+  /**
+   * Shows one of every block of the catalog in place of the viewer's layout. Changes to it are
+   * held on the page and nothing is sent to nectar.
+   */
+  everyBlock?: boolean;
 };
 
 /**
@@ -244,7 +340,10 @@ type OrgDashboardProps = {
  * add and remove blocks, and undo. The layout is the viewer's in nectar, so it is kept, and every
  * change to it is a mutation. Not a component to ship.
  */
-export function OrgDashboard({ startEditing = false }: OrgDashboardProps): ReactElement {
+export function OrgDashboard({
+  startEditing = false,
+  everyBlock = false,
+}: OrgDashboardProps): ReactElement {
   const { organization, shell } = useScreenOrganization();
   const week = lastWeek(nectar.now);
   const data = useAnswer(OrganizationDashboardDocument, {
@@ -266,10 +365,11 @@ export function OrgDashboard({ startEditing = false }: OrgDashboardProps): React
     members: toMembers(data ?? undefined, nectar.now),
     firstTarget: data?.projects.edges.flatMap(edge => edge.node.targets.edges)[0]?.node.id,
   };
-  const { layout, setLayout, replace, reset, canUndo, undo, forget } = useDashboardLayout(
-    organization,
-    data ?? undefined,
-  );
+  const saved = useDashboardLayout(organization, data ?? undefined);
+  const held = useHeldLayout(everyBlockDashboard);
+  const { layout, setLayout, replace, reset, canUndo, undo, forget } = everyBlock
+    ? { ...held, reset: () => held.setLayout(everyBlockDashboard) }
+    : saved;
   const [editing, setEditing] = useState(startEditing);
   const [panel, setPanel] = useState<Panel>();
   const [side, setSide] = useState<'top' | 'bottom'>('bottom');
@@ -313,8 +413,8 @@ export function OrgDashboard({ startEditing = false }: OrgDashboardProps): React
       open(next, button, 'bottom');
     }, 0);
 
-  const placed = (block: CatalogueBlock, size: DashboardSize): DashboardPlacement => {
-    const scoped = catalogueBlock(block.id)?.group.scoped ?? false;
+  const placed = (block: CatalogBlock, size: DashboardSize): DashboardPlacement => {
+    const scoped = catalogBlock(block.id)?.group.scoped ?? false;
     return {
       id: `${block.id}-${added}`,
       kind: block.id,

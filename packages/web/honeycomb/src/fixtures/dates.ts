@@ -65,7 +65,7 @@ const last = (count: number, unit: string, kept = retentionDays): DateRangeOptio
   };
 };
 
-/** The ready-made ranges Figma draws. */
+/** The ready-made ranges. */
 export const rangeOptions: DateRangeOption[] = [
   last(24, 'h'),
   last(7, 'd'),

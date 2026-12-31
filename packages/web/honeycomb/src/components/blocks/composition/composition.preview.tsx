@@ -50,7 +50,7 @@ const check = (name: keyof typeof method.check): Shown => ({
   link: docs,
 });
 
-// Figma's frames of the block, by the name of each.
+// The block's states, by name.
 const methods = {
   Native: { inUse: 'native', viewing: 'native', description: method.description.native },
   External: {
@@ -150,7 +150,7 @@ const methods = {
 
 const methodNames = Object.keys(methods) as (keyof typeof methods)[];
 
-/** Figma's CompositionMethod, in each of its drawn frames. The segments don't switch here. */
+/** In each of its states. The segments don't switch here. */
 export const Method = createPreview({
   controls: defineControls({
     view: { type: 'select', options: methodNames, default: 'Native' },
@@ -169,7 +169,6 @@ export const Method = createPreview({
 
 const versionStates = ['current', 'next', 'view only', 'legacy v1', 'external', 'loading'] as const;
 
-/** Figma's CompositionVersion. */
 export const Version = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: versionStates, default: 'current' },
@@ -269,8 +268,8 @@ function Targets({ state }: { state: TargetState }): ReactElement {
 }
 
 /**
- * Figma's CompositionTargets. A target that fails opens its errors under its row. The All or Fails
- * switch of `many targets` is on the Composition screen.
+ * A target that fails opens its errors under its row. The All or Fails switch of `many targets` is
+ * on the Composition screen.
  */
 export const TargetsTable = createPreview({
   controls: defineControls({
@@ -289,7 +288,6 @@ const localStates = [
   'loading',
 ] as const;
 
-/** Figma's LocalComposition. */
 export const Local = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: localStates, default: 'all targets' },

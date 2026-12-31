@@ -52,7 +52,7 @@ function Shown({ state }: { state: (typeof states)[number] }): ReactElement {
   );
 }
 
-/** Figma's Promote form, at the width it has under Promote. Picking a target rewrites the command. */
+/** At the width it has under Promote. Picking a target rewrites the command. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'default' },

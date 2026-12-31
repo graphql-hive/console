@@ -19,7 +19,7 @@ function NewsNote({ children }: { children: ReactNode }): ReactElement {
   return <p className={styles.note}>{children}</p>;
 }
 
-/** Figma's New in Composition 2: what a composition version changes, in a tray beside its report. */
+/** What a composition version changes, in a tray beside its report. */
 export function CompositionNews({
   label,
   notes,

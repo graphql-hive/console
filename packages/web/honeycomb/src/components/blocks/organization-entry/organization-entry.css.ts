@@ -78,7 +78,7 @@ export const organizationEntryStyles = {
     }),
   ]),
 
-  // Lengths are Figma's, so the bars keep the rhythm of the text they stand in for.
+  // These lengths keep the rhythm of the text the bars stand in for.
   titleBar: styleVariants({ invitation: '6.125rem', transfer: '12.6875rem' }, width => [
     bar(width, '0.875rem'),
   ]),

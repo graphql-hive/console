@@ -33,8 +33,8 @@ function Stage({ kind, result }: StageProps): ReactElement {
 }
 
 /**
- * Figma's RunSheet: Apiary's Runner in a Sheet. A mutation gets its warning and a subscription
- * listens until Stop, from the operation's own kind.
+ * Apiary's Runner in a Sheet. A mutation gets its warning and a subscription listens until Stop,
+ * from the operation's own kind.
  */
 export const Playground = createPreview({
   controls: defineControls({

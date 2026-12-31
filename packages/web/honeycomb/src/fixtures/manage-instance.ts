@@ -15,7 +15,7 @@ import {
 import { toMoment } from './dates';
 import { dataBlockLabels } from './labels';
 
-/** The wording of Figma's Screen / Manage instance. */
+/** The Manage instance page's wording. */
 export const manageInstance = {
   overline: 'Instance',
   title: 'Manage instance',
@@ -85,7 +85,7 @@ export const instanceFilters: readonly { id: InstanceCount; label: string }[] = 
   { id: 'collectedOperations', label: 'With collected ops' },
 ];
 
-/** The stats of Totals, in Figma's order. */
+/** The stats of Totals, in order. */
 export const instanceTotals: readonly { id: InstanceCount | 'organizations'; label: string }[] = [
   { id: 'users', label: 'Users' },
   { id: 'organizations', label: 'Organizations' },
@@ -107,7 +107,7 @@ const hex = (length: number) =>
   Array.from({ length }, () => Math.floor(random() * 16).toString(16)).join('');
 const restOfId = () => `-${hex(4)}-${hex(4)}-${hex(4)}-${hex(12)}`;
 
-// The rows Figma draws.
+// The written-out rows.
 const drawn: InstanceOrganizationFixture[] = [
   ['3f2a9c1e', 'tidewater', 'sam@example.com', 48, 18, 61, 4210, 31_200, 612_000_000],
   ['9b7d04a2', 'acme', 'ada@example.com', 212, 37, 104, 6902, 44_000, 401_000_000],
@@ -136,7 +136,7 @@ const owners = ['ada', 'bo', 'cy', 'dee', 'eli', 'flo', 'gus', 'hal', 'ivy', 'jo
 
 const INSTANCE_SIZE = 312;
 
-/** Every organization on the instance: Figma's five rows, then generated ones to reach its 312. */
+/** Every organization on the instance: five written out, then generated ones to reach 312. */
 export const instanceOrganizations: InstanceOrganizationFixture[] = [
   ...drawn,
   ...Array.from({ length: INSTANCE_SIZE - drawn.length }, (_, index) => {
@@ -165,7 +165,7 @@ export const instanceOrganizationsApart = instanceOrganizations.filter(
 
 const grouped = new Intl.NumberFormat('en-US');
 
-/** A count as Figma writes it: "4,210" up to 9,999, then "31.2K". */
+/** A count as written: "4,210" up to 9,999, then "31.2K". */
 export const formatCount = (value: number): string =>
   value < 10_000 ? grouped.format(value) : formatCompact(value);
 
@@ -200,7 +200,7 @@ export const overDays = (
 
 // The smallest round ceiling over `max` that splits into four even steps.
 const ceiling = (max: number): { yMax: number; step: number } => {
-  const rough = max / 4;
+  const rough = Math.max(1, max) / 4;
   const power = 10 ** Math.floor(Math.log10(rough));
   const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(nice => nice * power >= rough)! * power;
   return { yMax: step * 4, step };
@@ -213,8 +213,8 @@ const weekSum = weekShape.reduce((sum, value) => sum + value, 0);
 const HOURLY_UP_TO = 14;
 
 /**
- * The operations collected over the last `days` days, `total` in all, in the shape of Figma's week
- * of requests. Undefined when there is nothing to draw.
+ * The operations collected over the last `days` days, `total` in all, in the shape of a week of
+ * requests. Undefined when there is nothing to draw.
  */
 export const collectedOperationsChart = (
   total: number,

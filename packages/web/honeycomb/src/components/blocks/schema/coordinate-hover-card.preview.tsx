@@ -4,7 +4,7 @@ import { typePagePreviewStyles as styles } from './type-page.preview.css';
 
 export const nav: NavPath = 'Blocks/CoordinateHoverCard';
 
-/** Figma's CoordinateHoverCard for User.email, on the panel a Popover gives it. */
+/** User.email, on the panel a Popover gives it. */
 export const Playground = createPreview({
   render: () => (
     <div className={styles.card}>

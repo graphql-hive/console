@@ -206,7 +206,7 @@ export function InsightsOverview({
 }
 
 /**
- * Figma's Screen / Insights, on Page / Wide, with nectar's traffic of the target the shell is in,
+ * Insights, with nectar's traffic of the target the shell is in,
  * for the range and filters in the bar. Two
  * trays of stats, Requests over time, Latency beside Clients, then the operations. Each chart's
  * switch changes how it is drawn, a client and an operation open their own pages, and the links

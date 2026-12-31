@@ -80,7 +80,7 @@ function Creating(values: CreateValues): ReactElement {
 }
 
 /**
- * Figma's Screen / Create organization, on Page / Focus. Create is sent to nectar, which checks the
+ * Create organization. Create is sent to nectar, which checks the
  * slug as the API does: a taken or reserved one is said on the field, and a new organization shows
  * in every shell's Navigator until `reset`.
  */
@@ -101,7 +101,7 @@ export const CreateOrganization = createPreview({
   ),
 });
 
-/** Figma's Screen / Join organization. Signed out, the bar has no account. */
+/** Signed out, the bar has no account. */
 export const JoinOrganization = createPreview({
   layout: 'fullscreen',
   controls: defineControls({
@@ -119,7 +119,6 @@ export const JoinOrganization = createPreview({
   ),
 });
 
-/** Figma's Screen / Accept ownership transfer. */
 export const AcceptOwnershipTransfer = createPreview({
   layout: 'fullscreen',
   controls: defineControls({

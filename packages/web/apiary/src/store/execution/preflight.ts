@@ -149,11 +149,12 @@ self.onmessage = async event => {
     for (const name in globalThis) globalNames.push(name);
     const blocked = blockedGlobalNames(globalNames, allowedGlobals);
 
-    // call(undefined): sloppy mode would otherwise make \`this\` the worker scope. The script sits
-    // on its own line so reported lines map back by a fixed offset.
+    // A string receiver: undefined would make \`this\` the worker scope in sloppy mode. A nested
+    // function's \`this\` still is, so this is no sandbox. The script sits on its own line so
+    // reported lines map back by a fixed offset.
     const AsyncFunction = async function () {}.constructor;
     await new AsyncFunction('lab', ...blocked, 'with(lab){\\n' + event.data.script + '\\n}').call(
-      undefined,
+      'undefined',
       lab,
     );
 
@@ -172,9 +173,11 @@ self.onmessage = async event => {
 `;
 
 /**
- * Runs a preflight script in a Worker of its own, so it cannot reach the page, its storage or its
- * cookies. Inside, `lab` gives it the env variables, the headers of the next request and a prompt;
- * every other global outside a short list reads as undefined.
+ * Runs a preflight script in a Worker of its own, off the page's DOM and main thread. Inside, `lab`
+ * gives it the env variables, the headers of the next request and a prompt, and globals outside a
+ * short list are hidden by name. It is not isolated: the worker shares the page's origin, so the
+ * script can still reach the worker scope, and its `fetch` sends the viewer's cookies. A script runs
+ * with the access of whoever runs it, so a shared one is trusted code.
  */
 export const runPreflightInWorker: PreflightRunner = (script, options) =>
   new Promise(resolve => {

@@ -28,7 +28,7 @@ function Shown({ state }: { state: (typeof states)[number] }): ReactElement {
   );
 }
 
-/** Figma's CreateTargetForm, at the width it has under New target. */
+/** At the width it has under New target. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'empty' },

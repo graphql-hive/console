@@ -25,7 +25,7 @@ export const nav: NavPath = 'Blocks/Proposals';
 
 const listStates = ['list', 'nothing matches', 'loading'] as const;
 
-/** Figma's Proposals block. Its Filter row is the screen's to pass, so it is left out here. */
+/** The Filter row is the screen's to pass, so it is left out here. */
 export const List = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: listStates, default: 'list' },
@@ -54,7 +54,7 @@ export const List = createPreview({
   ),
 });
 
-/** Figma's Checks on this proposal, at the width it has beside the aside. */
+/** At the width it has beside the aside. */
 export const Checks = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: ['default', 'loading'], default: 'default' },
@@ -80,7 +80,7 @@ export const Checks = createPreview({
 const words = proposal.comments;
 const rail = { width: '23.75rem' } as const;
 
-/** Figma's Comments tray, at the width of the rail beside a proposal's diff. Held still here. */
+/** At the width of the rail beside a proposal's diff. Held still here. */
 export const Comments = createPreview({
   controls: defineControls({
     state: {
@@ -160,7 +160,7 @@ function HeldDetails({ state }: { state: (typeof detailStates)[number] }): React
   );
 }
 
-/** Figma's Details tray, at the width of the rail beside a proposal's editor. */
+/** At the width of the rail beside a proposal's editor. */
 export const Details = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: detailStates, default: 'empty' },
@@ -218,7 +218,7 @@ function HeldNewSubgraph({ taken }: { taken: boolean }): ReactElement {
   );
 }
 
-/** Figma's Subgraphs tray while a proposal adds a subgraph: the picker's New subgraph link, with the new subgraph's fields under it. The search is held still here. */
+/** The picker's New subgraph link, with the new subgraph's fields under it. Search held still. */
 export const NewSubgraph = createPreview({
   controls: defineControls({
     taken: { type: 'boolean', default: false },

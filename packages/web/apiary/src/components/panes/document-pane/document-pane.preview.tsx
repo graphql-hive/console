@@ -56,7 +56,7 @@ export const RequiredVariable = createPreview({
   ),
 });
 
-const collections = demoCollections.map(({ id, name }) => ({ id, name }));
+const collections = demoCollections;
 
 // The host does the saving. Where a document is saved, and whether it has changed since, is kept
 // with the document: save it once, then edit it to get Save back.
@@ -77,8 +77,8 @@ const Saving = ({ width, fails = false }: { width: number; fails?: boolean }) =>
       connection={{ endpoint: LOCAL_ENDPOINT, schema: demoSchema }}
       defaults={{ query, variables }}
       data={{
-        save: {
-          collections,
+        collections: {
+          list: collections,
           note: 'Everyone who can open this target sees the collection.',
           onSave: () =>
             later(() => {

@@ -3,8 +3,8 @@ The organization's home page, built from honeycomb components: a `Dashboard` of 
 component. The layout is the viewer's saved layout in nectar, passed to the `Dashboard` as a prop,
 and every change to it is sent as a mutation, so it is still there after a reload.
 
-Needs attention, This week, Clients and Members show nectar's answers for the organization the shell
-is in. The charts, Usage, Exports and Settings are still fixture data until their own pages move.
+Needs attention, the stats, Clients, Members and Schema checks show nectar's answers for the
+organization the shell is in. The other blocks are still fixture data until their own pages move.
 `viewAs` answers as another member of acme or northwind; flipping `reset` forgets everything
 changed.
 
@@ -27,3 +27,9 @@ editing starts or ends.
 - Add block puts the new block in a row at the bottom, scrolls to it and moves the focus to its
   handle, so it can be moved straight away.
 - Blocks the fixtures have no drawing for say their name.
+
+## Every block
+
+One of every block of the catalog on one page, each at one of its sizes and card styles. Edit layout
+works here too, but the layout is held on the page: nothing is sent to nectar, and the viewer's own
+dashboard is left as it is.

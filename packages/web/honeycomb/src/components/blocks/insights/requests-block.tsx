@@ -43,7 +43,7 @@ export type RequestsBlockProps = DataBlockOptions & {
 const UNITS: readonly RequestsUnit[] = ['requests', 'minute'];
 const VIEWS: readonly RequestsView[] = ['line', 'bars'];
 
-/** Figma's Block / Insights / Requests over time, and Activity on a client's page. */
+/** Requests over time. A client's page uses it as Activity. */
 export function RequestsBlock({
   state = 'populated',
   unit,

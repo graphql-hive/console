@@ -64,10 +64,7 @@ export type TableBlockProps<Row> = DataBlockOptions &
     onEditFilter?: () => void;
   };
 
-/**
- * A table in a block. Figma's Block / Insights / Operations, Client operations and Saved filters
- * are this block with their own columns and rows.
- */
+/** A table in a block, with its own columns and rows. */
 export function TableBlock<Row>({
   state = 'populated',
   loadingRows,

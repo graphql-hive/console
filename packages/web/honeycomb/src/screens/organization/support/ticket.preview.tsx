@@ -125,7 +125,7 @@ function Ticket({ state }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Support ticket, on Page / Wide with About ticket in the aside: one of nectar's
+ * Support ticket, with About ticket in the aside: one of nectar's
  * tickets, the newest open one or, for `solved`, the newest solved one. Send reply adds the
  * message to the ticket in nectar; a failed send keeps what was typed and offers Try again.
  */

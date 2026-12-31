@@ -147,7 +147,7 @@ function Overview({ state, created = false }: Values): ReactElement {
   const link = (label: string) => ({ children: label, href: '#' });
   const command = text.publish.command(target);
 
-  // Figma's Target created frame: the toast the app shows as it lands here.
+  // Target created: the toast the app shows as it lands here.
   useEffect(() => {
     if (noSchema && created) {
       toasts.add({
@@ -187,7 +187,7 @@ function Overview({ state, created = false }: Values): ReactElement {
           head={
             <>
               {failed ? (
-                // Figma draws no failed load: the head is made from the data that didn't arrive.
+                // The head is made from the data that didn't arrive.
                 <PageHead size="hero" titleKind="name" overline={head.overline} title={target} />
               ) : (
                 <PageHead
@@ -307,7 +307,7 @@ function TargetOverview(props: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Target overview, on Page / Article: a headline made from the week, four blocks
+ * Target overview: a headline made from the week, four blocks
  * and the margin notes, all from what nectar answers for the target the shell is in. `no schema`
  * is a target created a moment ago, with the publish command; `created` adds the toast it lands
  * with. `no schema`, `no usage` and `monolith` force what a target of that kind shows by itself

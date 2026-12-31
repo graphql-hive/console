@@ -6,7 +6,7 @@ import { style, styleVariants } from '@vanilla-extract/css';
 const column = { display: 'flex', flexDirection: 'column' } as const;
 
 export const saveFilterPanelStyles = {
-  // Figma draws both kinds 340px wide.
+  // Both kinds are 340px wide.
   panel: style([
     resetStyles.box,
     layered({

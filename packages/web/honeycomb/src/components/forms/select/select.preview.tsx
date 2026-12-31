@@ -24,7 +24,7 @@ function Held({ picked, disabled }: { picked: boolean; disabled: boolean }): Rea
   );
 }
 
-/** Figma's role field: an Input with a caret that opens a menu as wide as the field. */
+/** A role field: an Input with a caret that opens a menu as wide as the field. */
 export const Playground = createPreview({
   controls: defineControls({
     picked: { type: 'boolean', default: true },

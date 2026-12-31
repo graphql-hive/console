@@ -533,7 +533,7 @@ function SchemaType({ type, selected: start, sheet, ...values }: Values): ReactE
 }
 
 /**
- * Figma's Screen / Schema / Type page, on Page / Rail, for every kind of type, on nectar's
+ * Schema type page, for every kind of type, on nectar's
  * storefront schema. `type` is one type of each kind; the rail opens the page of any other.
  * `selected` is the row the usage report is about: none shows the whole type's usage. The filters
  * hide rows of the fields table, and the footer says how many. Nothing is sent when an operation

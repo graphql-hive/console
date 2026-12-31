@@ -21,11 +21,7 @@ export type StatsBlockProps = DataBlockOptions & {
   labels: StatsBlockLabels;
 };
 
-/**
- * A row of stats in a block. Figma's Block / Insights / Traffic, Latency & errors, This client,
- * Saved filters summary and Manage instance's Totals are this block with their own stats and name.
- * While loading it shows one skeleton per stat.
- */
+/** A row of stats in a block. While loading it shows one skeleton per stat. */
 export function StatsBlock({
   state = 'populated',
   items,

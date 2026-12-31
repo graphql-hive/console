@@ -71,7 +71,7 @@ function Fields({ type, verdicts, usage, loading }: Values) {
 }
 
 /**
- * Figma's Block / Fields at the content column's 980px. A row is a link that selects it; the
+ * At the content column's 980px. A row is a link that selects it; the
  * selected row clears on a second click. `verdicts` off is a target with Conditional Breaking
  * Changes off, and `usage` off is one that reports no traffic. Sorting is the host's job, so the
  * headings do nothing here.

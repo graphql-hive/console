@@ -143,7 +143,7 @@ const options = (all: string, names: readonly string[]) => [
 function AlertHistory({ state }: Props): ReactElement {
   const [filters, setFilters] = useState<AlertHistoryFilters>(
     state === 'nothing matches'
-      ? // Figma's nothing-matches frame: no Info alert watches the error rate.
+      ? // Nothing matches: no Info alert watches the error rate.
         { ...noAlertHistoryFilters, severity: 'Info', type: 'Error rate' }
       : noAlertHistoryFilters,
   );
@@ -389,7 +389,7 @@ function AlertHistory({ state }: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Alert history, on Page / Wide, with the target's state log from nectar: every
+ * Alert history, with the target's state log from nectar: every
  * time an alert changed state in the range. The chart counts what fired in each bar by severity,
  * and the table lists the changes, newest first. Severity and Type narrow the table, and a row opens its alert.
  */

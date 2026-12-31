@@ -3,6 +3,7 @@ import { edge } from '@graphql-hive/honeycomb-primitives/styles/edge';
 import { focusRing } from '@graphql-hive/honeycomb-primitives/styles/focus';
 import { layered } from '@graphql-hive/honeycomb-primitives/styles/layered';
 import { transition } from '@graphql-hive/honeycomb-primitives/styles/motion';
+import { popupOpen } from '@graphql-hive/honeycomb-primitives/styles/popup-open';
 import { resetStyles } from '@graphql-hive/honeycomb-primitives/styles/reset.css';
 import { truncate } from '@graphql-hive/honeycomb-primitives/styles/truncate';
 import { visuallyHidden } from '@graphql-hive/honeycomb-primitives/styles/visually-hidden';
@@ -193,7 +194,7 @@ export const pinsStyles = {
       cursor: 'pointer',
       selectors: {
         ...focusRing.selectors,
-        [`${header}:hover &, ${header}:focus-within &, &[data-popup-open]`]: { opacity: 1 },
+        [`${header}:hover &, ${header}:focus-within &, &${popupOpen}`]: { opacity: 1 },
       },
     }),
   ]),

@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Field, Input } from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../form/form';
+import { Field, Form, Input } from '@graphql-hive/honeycomb-primitives';
 
 export type ConfirmFormProps = {
   /** Leave both out where the dialog around the form already says them. */
@@ -21,10 +20,7 @@ export type ConfirmFormProps = {
   onSubmit: () => void;
 };
 
-/**
- * Figma's Delete organization confirmation: something that can't be undone, armed by typing a
- * name out.
- */
+/** A form for something that can't be undone: its button stays off until the name is typed out. */
 export function ConfirmForm({
   title,
   description,

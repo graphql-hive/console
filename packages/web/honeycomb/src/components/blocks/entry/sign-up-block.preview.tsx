@@ -4,7 +4,6 @@ import { gettingInPreviewStyles } from '../../../screens/getting-in/getting-in.p
 
 export const nav: NavPath = 'Blocks/SignUpBlock';
 
-/** Figma's Sign up block. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: signUpStates, default: 'default' },

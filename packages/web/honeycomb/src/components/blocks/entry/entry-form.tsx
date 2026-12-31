@@ -3,6 +3,7 @@ import {
   ActionLink,
   Button,
   Field,
+  Form,
   Input,
   Stack,
   Tooltip,
@@ -10,7 +11,6 @@ import {
   type IconName,
   type LinkAction,
 } from '@graphql-hive/honeycomb-primitives';
-import { Form } from '../../forms/form/form';
 import { EntryCard, EntryFooterRow, type EntryFooter } from './entry-card';
 import { entryStyles } from './entry.css';
 

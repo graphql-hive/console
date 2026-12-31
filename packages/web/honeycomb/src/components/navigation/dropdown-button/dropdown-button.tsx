@@ -11,8 +11,8 @@ import { dropdownButtonStyles } from './dropdown-button.css';
 
 export type DropdownButtonProps = Omit<BaseButton.Props, 'className' | 'style' | 'children'> & {
   /**
-   * Figma's `style`. `raised` floats on the page background; `inset` is for a white surface such
-   * as a Card or a panel, where `raised` would disappear.
+   * `raised` floats on the page background; `inset` is for a white surface such as a Card or a
+   * panel, where `raised` would disappear.
    */
   variant?: 'raised' | 'inset';
   size?: 'md' | 'sm';

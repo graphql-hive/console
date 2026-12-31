@@ -18,7 +18,7 @@ function Picker(): ReactElement {
   );
 }
 
-/** Figma's ProjectTypeInput. Its `type` is the segment picked. */
+/** `type` is the segment picked. */
 export const Playground = createPreview({
   render: () => (
     <div className={createProjectPreviewStyles.form}>

@@ -23,7 +23,7 @@ const stickyHead = style([
 
 const grid = { display: 'grid', gridTemplateColumns: columns, alignItems: 'center' } as const;
 
-// Each rule sits under the padding, as Figma's stroke does.
+// Each rule sits under the padding.
 const ruled = (space: string, color: string) =>
   ({
     paddingBlockEnd: `calc(${space} + 1px)`,
@@ -278,7 +278,7 @@ const footer = styleVariants({
     footerBase,
     layered({ gap: vars.space[3], paddingBlock: vars.space[2.5], paddingInline: vars.space[2] }),
   ],
-  // As Figma draws it: a comfortable table keeps the compact footer.
+  // A comfortable table keeps the compact footer.
   comfortable: [
     footerBase,
     layered({ gap: vars.space[3], paddingBlock: vars.space[2.5], paddingInline: vars.space[2] }),

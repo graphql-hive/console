@@ -64,7 +64,7 @@ type Scene = {
 const next = { version: 'next', local: 'split', notes: 'next version' } as const;
 
 const scenes = {
-  // What nectar answers for the project the shell is in. Every other state is one of Figma's frames.
+  // What nectar answers for the project the shell is in. Every other state is a fixture.
   'from nectar': {},
   'up to date': { targets: 'up to date' },
   'production fails': { ...next, targets: 'fails', banner: 'fails' },
@@ -149,7 +149,7 @@ function Composition({ state, check, test }: Values): ReactElement {
         viewOnly: project?.viewerCanModifySettings === false,
       }
     : scenes[state];
-  // The drawn banners name production and Figma's dates, whichever target they are shown for.
+  // The fixture banners name production and fixed dates, whichever target they are shown for.
   const liveBanner: BannerName | undefined = waiting.some(target => target.errors)
     ? 'fails'
     : waiting.some(target => target.status.tone === 'warning')
@@ -687,9 +687,9 @@ function ProjectComposition(props: Parameters<typeof Composition>[0]): ReactElem
 }
 
 /**
- * Figma's Screen / Project composition, on Page / Article. `from nectar` is the project the shell
+ * Project composition. `from nectar` is the project the shell
  * is in: its targets, versions and upgrade reports, where the project default, each target's
- * Setting, Try and the move are sent to nectar. Every other `state` is one of Figma's frames on
+ * Setting, Try and the move are sent to nectar. Every other `state` is a fixture on
  * drawn data; from there the method, the project default, each target's Setting, the errors under
  * a failing target, the move and its confirmation all work. `check` is where the Native compatibility check stands when Native
  * isn't in use (start from `legacy v1` or `external` and pick Native), and `test` is how the

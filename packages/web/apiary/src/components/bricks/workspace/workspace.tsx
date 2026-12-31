@@ -1,37 +1,54 @@
-import { useState } from 'react';
 import { useAppPick } from '../../../state';
 import { type LabView } from '../../../store';
 import { scope } from '../../../theme/scope';
-import { ResponsePane } from '../../panes/response-pane/response-pane';
+import type { LabDocumentSection, LabNoSchema } from '../../panes/document-pane/document-pane';
+import { ResponsePane, type LabResponseTab } from '../../panes/response-pane/response-pane';
 import { Resizer } from '../../primitives/resizer/resizer';
-import { DocumentGroup, type DocumentGroupProps } from '../document-group/document-group';
-import { LabPanel } from '../lab-panel/lab-panel';
+import { DocumentGroup } from '../document-group/document-group';
+import { LabPanel, type LabPanelTab } from '../lab-panel/lab-panel';
 import { PreflightPrompt } from '../preflight-prompt/preflight-prompt';
 import { workspaceStyles } from './workspace.css';
 
 export type WorkspaceProps = {
   /**
-   * `browse` and `classic` put the schema in a panel beside the document. `compose` has no panel:
-   * the fields are ticked inside the document. Without it the workspace follows the store's view,
-   * which LabBar switches.
+   * `panel` puts the side panel beside the document. `inline` has no panel: the fields are ticked
+   * inside the document. Without it the workspace follows the store's view, which LabBar switches.
    */
   view?: LabView;
-} & Pick<DocumentGroupProps, 'noSchema'>;
+  /** The side panel's tabs, all of them when left out. With one, its switch goes. */
+  panelTabs?: readonly LabPanelTab[];
+  /** The document's Variables, Headers and Extensions chips, all of them when left out. */
+  documentSections?: readonly LabDocumentSection[];
+  /**
+   * The response's views, all of them when left out. Query plan and Preflight are not in the list:
+   * they follow the host's `data`.
+   */
+  responseTabs?: readonly LabResponseTab[];
+  /**
+   * What the Schema tab, the Builder tab and Inline fields say when there is no schema, in the
+   * host's words.
+   */
+  noSchema?: LabNoSchema;
+};
 
 /**
- * The whole editor: the schema and operations panel, the open documents and the response, side by
- * side with a handle between each.
+ * The whole editor: the side panel, the open documents and the response, side by side with a
+ * handle between each.
  */
-export const Workspace = ({ view: shownView, noSchema }: WorkspaceProps) => {
+export const Workspace = ({
+  view: shownView,
+  panelTabs,
+  documentSections,
+  responseTabs,
+  noSchema,
+}: WorkspaceProps) => {
   const { view: storeView, queryPlanFullScreen: planFullScreen } = useAppPick(
     'view',
     'queryPlanFullScreen',
   );
   const view = shownView ?? storeView;
-  // Compose has no panel. The panel stays mounted and hidden under it, showing what it last showed.
-  const [panelView, setPanelView] = useState(view === 'compose' ? 'browse' : view);
-  if (view !== 'compose' && view !== panelView) setPanelView(view);
-  const compose = view === 'compose';
+  // Inline fields has no panel. The panel stays mounted and hidden under it, on the same tab.
+  const inline = view === 'inline';
 
   // One tree for every view, so the editor, its history and the response survive a switch. The
   // query plan in full screen takes the place of everything else.
@@ -41,19 +58,23 @@ export const Workspace = ({ view: shownView, noSchema }: WorkspaceProps) => {
       <Resizer
         orientation="horizontal"
         defaultSizePercent={31}
-        minSizePercent={15}
+        minSizePercent={22}
         maxSizePercent={50}
-        only={compose || planFullScreen ? 'second' : undefined}
-        firstPane={<LabPanel view={panelView} />}
+        only={inline || planFullScreen ? 'second' : undefined}
+        firstPane={<LabPanel tabs={panelTabs} noSchema={noSchema} />}
         secondPane={
           <Resizer
             orientation="horizontal"
             defaultSizePercent={56}
             only={planFullScreen ? 'second' : undefined}
             firstPane={
-              <DocumentGroup compose={compose} noSchema={compose ? noSchema : undefined} />
+              <DocumentGroup
+                compose={inline}
+                noSchema={inline ? noSchema : undefined}
+                sections={documentSections}
+              />
             }
-            secondPane={<ResponsePane />}
+            secondPane={<ResponsePane tabs={responseTabs} />}
           />
         }
       />

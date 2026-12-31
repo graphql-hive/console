@@ -97,7 +97,7 @@ function Overview({
     period: lastWeek(nectar.now),
   });
   const project = asked?.organizationBySlug?.projectBySlug;
-  // These states are Figma's frames of other projects. Every other state is nectar's project.
+  // These states are fixtures of other projects. Every other state is nectar's project.
   const drawn = state === 'many' || kinds[state] !== undefined;
   const [view, setView] = useState(startView);
   const [search, setSearch] = useState(state === 'nothing matches' ? 'prevew' : '');
@@ -275,10 +275,10 @@ function ProjectOverview(props: Parameters<typeof Overview>[0]): ReactElement {
 }
 
 /**
- * Figma's Screen / Project overview, on Page / Article: the project's targets as a table or as
+ * Project overview: the project's targets as a table or as
  * cards, with notes beside them. The targets are nectar's for the project the shell is in, and
  * Create target under New target makes one there. `many`, `monolith`, `stitching` and `new project`
- * are Figma's frames of other projects, on drawn rows; search, sort, the view toggle and Load more
+ * are fixtures of other projects; search, sort, the view toggle and Load more
  * work in every state. The Navigator's inventory and search are a real Monolith and a real
  * stitched project.
  */

@@ -2,7 +2,7 @@ import { parseVariables } from '../../execution/parse-variables';
 import { getAt, setAt, variablesText } from '../../execution/variable-values';
 import type { AppSliceCreator } from '../../store/types';
 import { computeToggle } from './toggle-field';
-import type { DocumentSlice, OpenDocument } from './types';
+import type { DocumentContent, DocumentSlice, OpenDocument, SavedCopy } from './types';
 
 const FIRST_ID = 'document-1';
 
@@ -10,6 +10,8 @@ const blank = (id: string): OpenDocument => ({
   id,
   query: '',
   variables: '',
+  headers: [],
+  extensions: '',
   cursor: 0,
   response: '',
 });
@@ -18,6 +20,8 @@ const blank = (id: string): OpenDocument => ({
 const fields = (document: Omit<OpenDocument, 'id'>): Omit<OpenDocument, 'id'> => ({
   query: document.query,
   variables: document.variables,
+  headers: document.headers,
+  extensions: document.extensions,
   operationName: document.operationName,
   cursor: document.cursor,
   response: document.response,
@@ -25,6 +29,7 @@ const fields = (document: Omit<OpenDocument, 'id'>): Omit<OpenDocument, 'id'> =>
   errorKind: document.errorKind,
   durationMs: document.durationMs,
   exchange: document.exchange,
+  mocked: document.mocked,
   savedCopy: document.savedCopy,
 });
 
@@ -68,13 +73,20 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
       const document = blank(nextId());
       show([...saved(), document], document);
     },
-    openOperation: ({ query, variables = '', title, saved: where }) => {
+    openOperation: ({
+      query,
+      variables = '',
+      headers = [],
+      extensions = '',
+      title,
+      saved: where,
+    }) => {
+      const content = { query, variables, headers, extensions };
       const document: OpenDocument = {
         ...blank(nextId()),
-        query,
-        variables,
+        ...content,
         title,
-        savedCopy: where && { ...where, query, variables },
+        savedCopy: where && { ...where, ...content },
       };
       show([...saved(), document], document);
     },
@@ -106,29 +118,61 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
       }),
     markSaved: (id, where) => {
       const state = get();
+      const content = ({ query, variables, headers, extensions }: DocumentContent) => ({
+        query,
+        variables,
+        headers,
+        extensions,
+      });
       if (id === state.activeDocumentId) {
-        set({ savedCopy: { query: state.query, variables: state.variables, ...where } });
+        set({ savedCopy: { ...content(state), ...where } });
         return;
       }
       set({
         documents: state.documents.map(document =>
           document.id === id
-            ? {
-                ...document,
-                savedCopy: { query: document.query, variables: document.variables, ...where },
-              }
+            ? { ...document, savedCopy: { ...content(document), ...where } }
             : document,
+        ),
+      });
+    },
+    forgetSaved: where => {
+      const state = get();
+      const gone = (copy: SavedCopy | undefined) =>
+        copy?.collectionId === where.collectionId &&
+        (where.operationId === undefined || copy.operationId === where.operationId);
+      set({
+        documents: state.documents.map(document =>
+          gone(document.savedCopy) ? { ...document, savedCopy: undefined } : document,
+        ),
+        ...(gone(state.savedCopy) ? { savedCopy: undefined } : {}),
+      });
+    },
+    retitleSaved: (where, title) => {
+      const state = get();
+      const at = (copy: SavedCopy | undefined) =>
+        copy?.collectionId === where.collectionId && copy.operationId === where.operationId;
+      // The document on screen keeps its saved copy at the top of the store, not in its entry.
+      const copyOf = (document: OpenDocument) =>
+        document.id === state.activeDocumentId ? state.savedCopy : document.savedCopy;
+      set({
+        documents: state.documents.map(document =>
+          at(copyOf(document)) ? { ...document, title } : document,
         ),
       });
     },
     savedCopy: undefined,
     query: '',
     variables: '',
+    headers: [],
+    extensions: '',
     operationName: undefined,
     cursor: 0,
     pendingSelection: undefined,
     setQuery: query => set({ query }),
     setVariables: variables => set({ variables }),
+    setHeaders: headers => set({ headers }),
+    setExtensions: extensions => set({ extensions }),
     setVariableAt: (path, value) => {
       const parsed = parseVariables(get().variables);
       if (!parsed.ok) return;

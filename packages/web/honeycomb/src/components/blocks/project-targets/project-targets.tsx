@@ -135,7 +135,7 @@ const tableColumns = (
 ];
 
 /**
- * Figma's Targets list: every target of a project that the member can open, as a table or as
+ * Every target of a project that the member can open, as a table or as
  * cards, with its own search, sort and view toggle. The host searches, sorts and pages.
  */
 export function ProjectTargets({

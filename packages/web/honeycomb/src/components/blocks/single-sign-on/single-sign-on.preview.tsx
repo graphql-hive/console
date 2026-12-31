@@ -31,7 +31,7 @@ function HeldDomains(): ReactElement {
   );
 }
 
-/** Figma's Verified domains block. Manage, Verify and Add domain lead nowhere in Figma yet. */
+/** Manage, Verify and Add domain lead nowhere yet. */
 export const VerifiedDomains = createPreview(() => (
   <div className={blockPreviewStyles.page}>
     <div className={blockPreviewStyles.width.full}>
@@ -60,7 +60,7 @@ function HeldJoining(): ReactElement {
   );
 }
 
-/** Figma's Joining block: each switch takes effect at once. */
+/** Each switch takes effect at once. */
 export const Joining = createPreview(() => (
   <div className={blockPreviewStyles.page}>
     <div className={blockPreviewStyles.width.full}>
@@ -84,7 +84,7 @@ function HeldScim(): ReactElement {
   );
 }
 
-/** Figma's Provisioning with SCIM block, which takes Joining's place once SCIM is on. */
+/** Takes Joining's place once SCIM is on. */
 export const Scim = createPreview(() => (
   <div className={blockPreviewStyles.page}>
     <div className={blockPreviewStyles.width.full}>

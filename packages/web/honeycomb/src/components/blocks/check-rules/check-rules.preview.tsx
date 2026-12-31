@@ -56,7 +56,7 @@ const flags = defineControls({
   loading: { type: 'boolean', default: false },
 });
 
-/** Figma's Breaking changes block. Turn the switch off to hide the usage rule. */
+/** Turn the switch off to hide the usage rule. */
 export const Breaking = createPreview({
   controls: flags,
   render: values => <BreakingRule {...values} />,
@@ -95,13 +95,13 @@ function DangerousRule({ readOnly, loading }: Flags): ReactElement {
   );
 }
 
-/** Figma's Dangerous changes block, on. The list of kinds shows only while the switch is on. */
+/** On. The list of kinds shows only while the switch is on. */
 export const Dangerous = createPreview({
   controls: flags,
   render: values => <DangerousRule {...values} />,
 });
 
-/** Figma's Composition and Also part of a check blocks: read only, with links to where each is set. */
+/** Read only, with links to where each is set. */
 export const SetElsewhere = createPreview({
   controls: defineControls({
     pinned: { type: 'boolean', default: false },

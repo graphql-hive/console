@@ -76,7 +76,7 @@ type HeadRowProps = {
   children: ReactNode;
 };
 
-// As Figma's layouts: a head with a bar under it is a row of its own over the blocks. Without a
+// A head with a bar under it is a row of its own over the blocks. Without a
 // bar the head is the first of the blocks, 48px over the next.
 function HeadAndContent({ layout, head, bar, children }: HeadRowProps): ReactElement {
   return bar ? (

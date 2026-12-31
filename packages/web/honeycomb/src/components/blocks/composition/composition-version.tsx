@@ -28,10 +28,7 @@ export type CompositionVersionProps = Pick<
   message?: ReactNode;
 };
 
-/**
- * Figma's CompositionVersion: the version of composition a project's targets use unless they set
- * their own.
- */
+/** The version of composition a project's targets use unless they set their own. */
 export function CompositionVersion({
   state = 'default',
   label,

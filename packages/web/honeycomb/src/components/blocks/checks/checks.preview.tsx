@@ -50,7 +50,7 @@ function List({
   );
 }
 
-/** Figma's Checks block. Its Filter row is the screen's to pass, so it is left out here. */
+/** Its Filter row is the screen's to pass, so it is left out here. */
 export const Checks = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: listStates, default: 'list' },
@@ -59,7 +59,7 @@ export const Checks = createPreview({
   render: values => <List {...values} />,
 });
 
-/** Figma's Approval block, at the width it has beside the aside. */
+/** At the width it has beside the aside. */
 export const Approval = createPreview({
   controls: defineControls({
     comment: { type: 'boolean', default: true },

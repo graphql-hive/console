@@ -72,7 +72,7 @@ function columns(
   ];
 }
 
-/** Figma's Checks on this proposal: every schema check attached to it, each a link to the check. */
+/** Every schema check attached to a proposal, each a link to the check. */
 export function ProposalChecks({
   state = 'default',
   checks,

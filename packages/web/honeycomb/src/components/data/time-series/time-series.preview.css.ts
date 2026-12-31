@@ -8,7 +8,7 @@ export const timeSeriesPreviewStyles = {
     padding: vars.space[8],
     color: vars.text.primary,
   }),
-  // Figma's Time series is 1172px wide and its heatmap 562px.
+  // The time series is 1172px wide and its heatmap 562px.
   series: style({ width: '73.25rem' }),
   half: style({ width: '35.125rem' }),
   squeezed: style({ width: '20rem' }),

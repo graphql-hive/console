@@ -205,7 +205,7 @@ function TypeIndexSkeletonRow({ width }: { width: string }): ReactElement {
 }
 
 /**
- * Figma's TypeIndex: the schema's types in the rail of the Schema pages, most used first, as one
+ * The schema's types in the rail of the Schema pages, most used first, as one
  * list or grouped by kind. Each row is a link to its type.
  */
 export function TypeIndex({

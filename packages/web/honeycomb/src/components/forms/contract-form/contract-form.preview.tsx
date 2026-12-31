@@ -65,7 +65,7 @@ function Held({ state }: { state: (typeof states)[number] }): ReactElement {
   );
 }
 
-/** Figma's New contract and Edit contract form, at the width it has in the sheet. */
+/** At the width it has in the sheet. */
 export const Playground = createPreview({
   controls: defineControls({
     state: { type: 'radio', options: states, default: 'new' },

@@ -195,9 +195,9 @@ function SchemaChangeItem({ change, startOpen, labels }: ItemProps): ReactElemen
 }
 
 /**
- * Figma's SchemaChangeRow: the coordinates a schema change touched, one a row. A change with
- * `details` opens to what it breaks: the reason, the operations and clients that use it, and
- * where to look next. Any number of rows can be open.
+ * The coordinates a schema change touched, one a row. A change with `details` opens to what it
+ * breaks: the reason, the operations and clients that use it, and where to look next. Any number
+ * of rows can be open.
  */
 export function SchemaChanges({
   label,

@@ -90,7 +90,7 @@ function Version({
         ? 'stitching'
         : 'federation';
   const named = sceneNames.includes(state as VersionSceneName);
-  // The project control asks for Figma's frame of another kind of project than the place's.
+  // The project control asks for the fixture of another kind of project than the place's.
   const id =
     givenProject === placeProject ? versionIdFor(listed, named ? state : 'live') : undefined;
   const live = toLiveVersion(
@@ -99,7 +99,7 @@ function Version({
   );
   const project = live && placeProject ? placeProject : givenProject;
   const monolith = project === 'monolith';
-  // A scene nectar has no version for at this place stays Figma's frame.
+  // A scene nectar has no version for at this place stays the fixture.
   const scene: VersionScene | undefined = live
     ? live.scene
     : named
@@ -149,7 +149,7 @@ function Version({
 
   const [formOpen, setFormOpen] = useState(promote !== 'closed');
   const [copied, markCopied] = useCopied(1500);
-  // Nectar's version is promoted among its project's targets; Figma's frames keep their own three.
+  // Nectar's version is promoted among its project's targets; the fixtures keep their own three.
   const targets: PromoteTarget[] = live
     ? live.promoteTargets
     : promoteTargets.map(target => ({
@@ -222,7 +222,7 @@ function Version({
           : shown.groups.map(group => (
               <Block
                 key={group.label}
-                // Figma sets the changes that have usage in a panel. Their open row comes with Checks.
+                // Changes that have usage go in a panel. Their open row comes with Checks.
                 variant={group.meta ? 'panel' : 'open'}
                 label={group.label}
                 count={group.count}
@@ -249,7 +249,6 @@ function Version({
         !pickedRow,
       )
     ) : !shown.composed ? (
-      // Figma draws no schema tabs for a version that didn't compose.
       <BlockMessage kind="unavailable">{text.notComposed}</BlockMessage>
     ) : (
       diff(
@@ -415,7 +414,7 @@ function Version({
           head={
             <>
               {failed ? (
-                // Figma draws no failed load: the head is made from the version that didn't arrive.
+                // The head is made from the version that didn't arrive.
                 <PageHead titleKind="name" back={back} title={text.overline()} />
               ) : (
                 <PageHead
@@ -482,8 +481,8 @@ function Version({
 }
 
 /**
- * Figma's Screen / Version, on Page / Wide, with a version of nectar's for the target the shell is
- * in: the newest one the `state` control names, or Figma's frame where there is none. What it
+ * Version, with a version of nectar's for the target the shell is
+ * in: the newest one the `state` control names, or the fixture where there is none. What it
  * changed is in the body, with what it is in the aside. The tabs move to the subgraph, API schema and supergraph diffs, the graph picker moves to a
  * contract's graph, and Promote opens the command for another target.
  */

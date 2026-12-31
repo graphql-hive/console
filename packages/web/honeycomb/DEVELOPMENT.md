@@ -267,12 +267,17 @@ const Tag = ({ tone }: TagProps) => <span className={tagStyles.tag({ tone })} />
 ### Cascade layers
 
 All honeycomb CSS sits in the global layers `hc.reset`, `hc.base` and `hc.components`, declared in
-that order in `../honeycomb-primitives/src/styles/layers.css.ts`. The names are global so a host can
-place `hc` among its own layers. Unlayered host CSS wins over all of it, which is what lets a
-consumer restyle a component.
+that order by `layers()` in `../honeycomb-primitives/src/styles/layers.ts`. The names are global so
+a host can place `hc` among its own layers. Unlayered host CSS wins over all of it, which is what
+lets a consumer restyle a component.
 
-- Every component rule goes through `layered()` (or `'@layer': { [layersStyles.components]: ... }`),
-  in the base and in every variant. A rule left unlayered beats every layered one, including the
+Every style file that names a layer gets the whole order declared at its top, because `layers()`
+declares it in whichever file calls it. A production build loads style chunks in any order, and the
+layer a browser meets first is the weakest; this keeps the reset under the components without the
+host declaring anything. Always take a layer name from `layers()`, never as a string.
+
+- Every component rule goes through `layered()` (or `'@layer': { [layers().components]: ... }`), in
+  the base and in every variant. A rule left unlayered beats every layered one, including the
   variants meant to override it.
 - The styles in `foundations/foundations.css.ts` are for previews only and are unlayered.
 

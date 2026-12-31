@@ -34,9 +34,7 @@ export const Playground = createPreview({
       default: 'organization',
     },
     state: { type: 'radio', options: ['default', 'view-only', 'loading'], default: 'default' },
-    /** Not drawn in Figma. */
     saving: { type: 'boolean', default: false },
-    /** Not drawn in Figma. */
     rejected: { type: 'boolean', default: false },
   }),
   render: values => (

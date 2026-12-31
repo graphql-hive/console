@@ -17,8 +17,8 @@ export type RunSheetProps = Pick<SheetProps, 'open' | 'onOpenChange' | 'title' |
 };
 
 /**
- * Figma's RunSheet: Apiary's Runner in a Sheet, for running an operation from a type page or an
- * operation page. Each opening starts from the defaults; nothing is kept.
+ * Apiary's Runner in a Sheet, for running an operation from a type page or an operation page.
+ * Each opening starts from the defaults; nothing is kept.
  */
 export function RunSheet({
   open,

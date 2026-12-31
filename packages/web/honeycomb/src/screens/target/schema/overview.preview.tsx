@@ -251,13 +251,13 @@ function SchemaOverview(props: Props): ReactElement {
 }
 
 /**
- * Figma's Screen / Schema / Overview, on Page / Rail: the filter row and Reference or SDL in the
+ * Schema overview: the filter row and Reference or SDL in the
  * bar, the type index in the rail, and a headline over the schema's numbers and its unused and
  * deprecated fields. `status` is the Status filter the page opens with; See all sets it too.
- * Field, Subgraph and Metadata narrow the rail and leave the content as it is, which Figma doesn't
- * draw. `nothing to flag` and `loading` aren't drawn either. `no usage data` is a target nothing has
+ * Field, Subgraph and Metadata narrow the rail and leave the content as it is.
+ * `no usage data` is a target nothing has
  * reported to: no usage numbers anywhere, and Status: Unused is off with the reason under the list. `project` is the kind of project the
- * target is in, which Figma draws for the type page and the SDL view only: here it changes the
+ * target is in: here it changes the
  * Filter menu alone. A row only marks itself as the one being read. The
  * schema is nectar's: the target's latest composed version, with usage in the date range.
  */

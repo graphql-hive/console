@@ -22,7 +22,7 @@ const sized = <Key extends string>(sizes: Record<Key, readonly [string, string]>
   styleVariants(sizes, ([width, height]) => [bar, layered({ width, height })]);
 
 export const blockSkeletonStyles = {
-  // Lengths are Figma's, so the bars keep the rhythm of the text they stand in for.
+  // Bar lengths keep the rhythm of the text they stand in for.
   bar: sized({
     title1: ['8.75rem', '0.625rem'],
     title2: ['6.875rem', '0.625rem'],

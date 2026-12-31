@@ -60,7 +60,7 @@ function columns(
   ];
 }
 
-/** Figma's Subgraphs block on a version: the subgraphs it changed, and how many it left alone. */
+/** The subgraphs a version changed, and how many it left alone. */
 export function VersionSubgraphs({
   state = 'default',
   subgraphs,

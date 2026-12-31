@@ -54,7 +54,7 @@ export const tagStyles = {
     ],
   }),
 
-  // Figma draws the x at rest only. The hover color and the focus ring stand in until it draws them.
+  // Stand-in: the x's hover color and focus ring.
   remove: style([
     resetStyles.box,
     layered({

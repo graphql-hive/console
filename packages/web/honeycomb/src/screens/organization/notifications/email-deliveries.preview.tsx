@@ -91,7 +91,6 @@ function EmailDeliveries({ state }: Values): ReactElement {
             <>
               {limited ? <Banner tone="info">{text.limited}</Banner> : null}
               {unavailable ? <Banner tone="danger">{text.unavailable}</Banner> : null}
-              {/* Figma sets the numbers and the chart 24px apart, inside the layout's 48px rhythm. */}
               <Stack gap={6}>
                 <StatsBlock
                   state={loading ? 'loading' : 'populated'}
@@ -139,7 +138,7 @@ function EmailDeliveries({ state }: Values): ReactElement {
 }
 
 /**
- * Figma's Screen / Email deliveries, on Page / Wide: the emails nectar says Hive sent in the last
+ * Email deliveries: the emails nectar says Hive sent in the last
  * 72 hours. A row opens what Hive sent. `limited` shows only the kinds of email this person may
  * see, as nectar does by itself for a member who may see only some.
  */
