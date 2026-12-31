@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { LOCAL_ENDPOINT, type ApiaryInitialState, type AppState } from '../../../store';
 import { createTestStore, renderWithProvider } from '../../../test-utils/render-with-provider';
 import { demoSchema, demoSearch } from '../../../testing/demo';
@@ -89,14 +89,16 @@ describe('Lab props', () => {
     expect(screen.getByRole('tab', { name: 'JSON' }).getAttribute('aria-selected')).toBe('true');
   });
 
-  it('themes the page from Theme and Appearance, and puts back what was there after', () => {
+  it('themes the page from Theme and Appearance, and puts back what was there after', async () => {
     document.documentElement.setAttribute('data-theme', 'light');
     const store = createTestStore({ endpoint: LOCAL_ENDPOINT, schema: demoSchema });
     const { unmount } = renderWithProvider(<Lab themes />, { store });
     act(() => store.getState().setThemeSettings({ theme: 'synthwave', appearance: 'dark' }));
-    expect(document.documentElement.getAttribute('data-theme')).toBe('synthwave-dark');
+    await waitFor(() =>
+      expect(document.documentElement.getAttribute('data-theme')).toBe('synthwave-dark'),
+    );
     act(() => store.getState().setThemeSettings({ theme: 'hive' }));
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    await waitFor(() => expect(document.documentElement.getAttribute('data-theme')).toBe('dark'));
     unmount();
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     document.documentElement.removeAttribute('data-theme');

@@ -14,7 +14,9 @@ generate.
 | `figma/raw.json`       | The dump, committed. The generator's only input                         | `pull.js`     |
 | `scripts/generate.ts`  | Turns `raw.json` into every file below                                  | hand          |
 | `tokens/*.tokens.json` | W3C DTCG token files, plus `tokens.resolver.json` for the themes        | `generate.ts` |
-| `src/tokens.css`       | The `--hc-*` custom properties for every theme                          | `generate.ts` |
+| `src/tokens.css`       | The `--hc-*` custom properties for Hive, light and dark                 | `generate.ts` |
+| `src/themes/*.css`     | The same for each other theme, one file per theme                       | `generate.ts` |
+| `src/load-theme.ts`    | `loadTheme`, which loads a theme's file when it is picked               | `generate.ts` |
 | `src/vars.ts`          | `vars` (typed `var()` references) and `typography` (text style objects) | `generate.ts` |
 | `src/values.ts`        | `themes`, `themeContexts`, and `colors`, `space`, `radius` resolved     | `generate.ts` |
 
@@ -39,8 +41,8 @@ make the release tooling treat it as publishable.
    fill a temporary rectangle with it, fetch the source image with `download_assets`, and delete the
    rectangle. Run prettier on the file after writing it.
 3. Run `generate`.
-4. Read the diff of `src/tokens.css`. It should contain the change you made in Figma and nothing
-   else.
+4. Read the diff of `src/tokens.css` and `src/themes/`. It should contain the change you made in
+   Figma and nothing else.
 5. Commit `raw.json` and the generated files together.
 
 `generate.spec.ts` fails when the committed files are not what the generator produces from the
@@ -124,11 +126,17 @@ Hive is the default theme, in light and dark. Every other theme is a mode in Fig
 lists them as `themes` and `themeContexts`.
 
 `tokens.css` declares everything under `:root, [data-theme='light']` and redeclares the colors under
-`.dark, [data-theme='dark']`. Each other theme gets one block, shared by its two schemes, with the
-layout and type values it changes from Hive's (fonts, radius, shadow lengths), then a block per
-scheme with its colors. The dark block also carries Hive's own values for what the themes change, so
-a Hive scope inside a themed one looks like Hive. Every scheme's block repeats the shadows so the
-colors and lengths they reference resolve against its own. Each block sets `color-scheme`.
+`.dark, [data-theme='dark']`. The dark block also carries Hive's own values for what the themes
+change, so a Hive scope inside a themed one looks like Hive.
+
+Each other theme is its own file, `themes/<theme>.css`, so a page loads only the theme in use. It
+has one block shared by the theme's two schemes, with the palette colors only that theme uses and
+the layout and type values it changes from Hive's (fonts, radius, shadow lengths), then a block per
+scheme with its colors. A palette family that Hive uses, or that nothing uses, stays in
+`tokens.css`.
+
+Every scheme's block repeats the shadows so the colors and lengths they reference resolve against
+its own. Each block sets `color-scheme`.
 
 A shadow length no theme changes is written out in px. One a theme changes is a `--hc-shadow-*`
 variable.
@@ -139,6 +147,12 @@ of the layout, type and shadow tokens it changes.
 
 A host imports `@graphql-hive/design-tokens/tokens.css` once and sets `data-theme` on the root
 element, or on any element to theme only what is inside it.
+
+For a theme other than Hive, the host loads the theme's file before it sets `data-theme`. Without
+the file the attribute matches nothing and the page falls back to Hive light.
+
+- `await loadTheme('synthwave')` loads it when it is picked. It needs a bundler that can import CSS.
+- `import '@graphql-hive/design-tokens/themes/synthwave.css'` loads it with the page.
 
 ## Public surface
 

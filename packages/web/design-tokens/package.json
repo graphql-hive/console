@@ -12,6 +12,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./fonts.css": "./fonts/fonts.css",
+    "./themes/*.css": "./src/themes/*.css",
     "./tokens.css": "./src/tokens.css",
     "./tokens/*.json": "./tokens/*.json"
   },
