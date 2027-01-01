@@ -12,15 +12,11 @@ import type { PreflightLog } from '../../execution/preflight';
 import { runRequest } from '../../execution/run-request';
 import { sentHeaders } from '../../execution/sent-headers';
 import type { AppSliceCreator } from '../../store/types';
-import type { ExecutionSlice, ExtraTab, RecentRun } from './types';
+import type { ExecutionSlice, RecentRun } from './types';
 
 const RECENT_RUNS = 20;
 
 const DEFAULT_ENDPOINT = 'http://localhost:4000/graphql';
-
-// Opening a tab shows it. Closing the one in front goes back to the documents.
-const inFront = (state: ExecutionSlice, tab: ExtraTab, open: boolean) =>
-  open ? tab : state.extraTab === tab ? undefined : state.extraTab;
 
 /** How many of a subscription's events are kept. A stream left running would otherwise grow without end. */
 export const EVENTS_KEPT = 500;
@@ -115,7 +111,6 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     responseView: 'table',
     responseViewPicked: false,
     queryPlanFullScreen: false,
-    extraTab: undefined,
     environment: '',
     environmentOpen: false,
     mock: false,
@@ -136,14 +131,11 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
         // Full screen belongs to the diagram.
         queryPlanFullScreen: responseView === 'plan' && state.queryPlanFullScreen,
       })),
-    setExtraTab: extraTab => set({ extraTab }),
-    setEnvironmentOpen: environmentOpen =>
-      set(state => ({ environmentOpen, extraTab: inFront(state, 'environment', environmentOpen) })),
+    setEnvironmentOpen: environmentOpen => set({ environmentOpen }),
     setMock: mock => set({ mock }),
     setPreflightScript: preflightScript => set({ preflightScript }),
     setPreflightEnabled: preflightEnabled => set({ preflightEnabled }),
-    setPreflightOpen: preflightOpen =>
-      set(state => ({ preflightOpen, extraTab: inFront(state, 'preflight', preflightOpen) })),
+    setPreflightOpen: preflightOpen => set({ preflightOpen }),
 
     answerPreflightPrompt: value => {
       const answer = answerPrompt;

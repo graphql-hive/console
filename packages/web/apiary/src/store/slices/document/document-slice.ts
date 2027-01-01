@@ -52,7 +52,7 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
     );
   };
 
-  const show = (documents: OpenDocument[], next: OpenDocument | undefined, front = true) => {
+  const show = (documents: OpenDocument[], next: OpenDocument | undefined) => {
     // A run writes to the document on screen, so it cannot outlive a change of document.
     get().cancel();
     set({
@@ -61,8 +61,6 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
       ...fields(next ?? blank('')),
       status: next?.error === undefined ? 'idle' : 'error',
       pendingSelection: undefined,
-      // A document that was asked for comes in front of Env variables and the preflight script.
-      ...(front ? { extraTab: undefined } : {}),
     });
   };
 
@@ -107,10 +105,7 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
       show([...saved(), document], document);
     },
     selectDocument: id => {
-      if (id === get().activeDocumentId) {
-        set({ extraTab: undefined });
-        return;
-      }
+      if (id === get().activeDocumentId) return;
       const documents = saved();
       const next = documents.find(document => document.id === id);
       if (next) show(documents, next);
@@ -124,7 +119,7 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
         set({ documents: rest });
         return;
       }
-      show(rest, rest[index] ?? rest[index - 1], false);
+      show(rest, rest[index] ?? rest[index - 1]);
     },
     renameDocument: (id, title) =>
       set({

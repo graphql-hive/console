@@ -5,6 +5,7 @@ import { Banner, Toggle } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
 import { useAppPick, useAppValue } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
+import { PreflightLogTable } from '../../panes/response-pane/preflight-log';
 import { useEditorActions } from '../editor/editor-actions-context';
 import { editorActions, formatJavascript } from '../editor/format';
 import { RunButton } from '../runner/run-button';
@@ -22,11 +23,13 @@ export type PreflightEditorProps = {
 
 /**
  * The preflight script: JavaScript that runs in the browser before every operation while its switch
- * is on, checked as it is typed. Test runs it once without sending an operation; what it logs shows in the response pane.
+ * is on, checked as it is typed. Test runs it once without sending an operation; what it logs
+ * shows under the script, and in the response pane.
  * Who it is shared with and why it is read-only are the host's `data.preflight`; edits reach the host through `onChange.preflightScript`.
  */
 export const PreflightEditor = ({ labels: own }: PreflightEditorProps = {}) => {
   const labels = useLabels('preflightEditor', own);
+  const logLabels = useLabels('responsePane');
   const { sharedWith, readOnly } = useAppValue('data').preflight ?? {};
   const {
     preflightEnabled: enabled,
@@ -34,6 +37,7 @@ export const PreflightEditor = ({ labels: own }: PreflightEditorProps = {}) => {
     preflightScript: script,
     setPreflightScript: setScript,
     preflight: run,
+    preflightLogs: logs,
     testPreflight: test,
     cancel,
   } = useAppPick(
@@ -42,6 +46,7 @@ export const PreflightEditor = ({ labels: own }: PreflightEditorProps = {}) => {
     'preflightScript',
     'setPreflightScript',
     'preflight',
+    'preflightLogs',
     'testPreflight',
     'cancel',
   );
@@ -94,6 +99,12 @@ export const PreflightEditor = ({ labels: own }: PreflightEditorProps = {}) => {
           format={formatJavascript}
         />
       </div>
+      {/* The editor can sit over the response pane, so a Test shows what it logged here. */}
+      {run?.test ? (
+        <div className={styles.log}>
+          <PreflightLogTable run={run} logs={logs} labels={logLabels} />
+        </div>
+      ) : null}
     </div>
   );
 };

@@ -166,8 +166,9 @@ export const LabBar = ({
           <Button
             variant="ghost"
             size="sm"
-            aria-pressed={preflightOpen}
-            onClick={() => setPreflightOpen(!preflightOpen)}
+            aria-haspopup="dialog"
+            aria-expanded={preflightOpen}
+            onClick={() => setPreflightOpen(true)}
           >
             {labels.preflight}
           </Button>
@@ -175,8 +176,9 @@ export const LabBar = ({
         <Button
           variant="ghost"
           size="sm"
-          aria-pressed={environmentOpen}
-          onClick={() => setEnvironmentOpen(!environmentOpen)}
+          aria-haspopup="dialog"
+          aria-expanded={environmentOpen}
+          onClick={() => setEnvironmentOpen(true)}
         >
           {labels.envVariables}
         </Button>

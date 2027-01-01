@@ -1,5 +1,5 @@
 export type EnvVariablesEditorLabels = {
-  /** The note above the editor, up to the `name=value` sample. */
+  /** The note about the editor, up to the `name=value` sample. */
   noteStart: string;
   /** Between the `name=value` and `{{name}}` samples. */
   noteMiddle: string;

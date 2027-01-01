@@ -20,10 +20,6 @@ export type DocumentGroupLabels = {
   openDocuments: string;
   /** On the chip, when a document that is not on screen has unsaved changes. */
   othersUnsaved: string;
-  envVariables: string;
-  closeEnvVariables: string;
-  preflight: string;
-  closePreflight: string;
   /** The way to another operation in Inline fields. */
   picker: string;
   newOperation: string;
@@ -48,10 +44,6 @@ export const defaultDocumentGroupLabels: DocumentGroupLabels = {
   renameDocument: title => `Rename ${title}`,
   openDocuments: 'Open documents',
   othersUnsaved: 'Other documents have unsaved changes',
-  envVariables: 'Env variables',
-  closeEnvVariables: 'Close Env variables',
-  preflight: 'Preflight script',
-  closePreflight: 'Close Preflight script',
   picker: 'Operations',
   newOperation: 'New operation',
   allOperations: 'All operations',

@@ -17,7 +17,13 @@ export type LabBarLabels = {
   /** In place of the endpoint when operations run against a schema in the browser. */
   local: string;
   preflight: string;
+  /** The title of the sheet the preflight script opens in. */
+  preflightScript: string;
   envVariables: string;
+  /** Names the close button of the Env variables and preflight sheets. */
+  sheetClose: string;
+  /** The key drawn beside that button. */
+  sheetCloseKey: string;
   settings: string;
   settingsNote: string;
   theme: string;
@@ -63,7 +69,10 @@ export const defaultLabBarLabels: LabBarLabels = {
   mocking: 'Answers are made up from the schema',
   local: 'Runs in this browser',
   preflight: 'Preflight',
+  preflightScript: 'Preflight script',
   envVariables: 'Env variables',
+  sheetClose: 'Close',
+  sheetCloseKey: 'esc',
   settings: 'Lab settings',
   settingsNote: 'Kept in this browser.',
   theme: 'Theme',

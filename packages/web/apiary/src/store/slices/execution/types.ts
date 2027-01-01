@@ -41,9 +41,6 @@ export type SavedHeaders = { custom: HeaderPair[]; providedOff: string[] };
 /** A view of the response pane. */
 export type ResponseView = 'table' | 'json' | 'headers' | 'events' | 'plan' | 'preflight';
 
-/** A tab after the documents that is not a document. */
-export type ExtraTab = 'environment' | 'preflight';
-
 export type ExecutionSlice = {
   endpoint: string;
   /** Where `graphql-sse` subscriptions go, when the host gives an address of its own. */
@@ -96,10 +93,7 @@ export type ExecutionSlice = {
   /** Env variables as typed, one `name=value` per line. Used as `{{name}}` in the endpoint, headers and variables. */
   environment: string;
   setEnvironment: (environment: string) => void;
-  /** The tab in front of the documents, when Env variables or the preflight script is. */
-  extraTab: ExtraTab | undefined;
-  setExtraTab: (tab: ExtraTab | undefined) => void;
-  /** Whether the Env variables editor is open as a tab beside the documents. Opening shows it. */
+  /** Whether the Env variables editor is open, in a sheet over the page. */
   environmentOpen: boolean;
   setEnvironmentOpen: (open: boolean) => void;
   /** Answer from the schema with made-up data and send nothing to the endpoint. */
@@ -111,7 +105,7 @@ export type ExecutionSlice = {
   /** Whether the script runs before an operation. A person's own choice. */
   preflightEnabled: boolean;
   setPreflightEnabled: (enabled: boolean) => void;
-  /** Whether the script is open as a tab beside the documents. Opening shows it. */
+  /** Whether the script is open, in a sheet over the page. */
   preflightOpen: boolean;
   setPreflightOpen: (open: boolean) => void;
   preflight?: PreflightRun;

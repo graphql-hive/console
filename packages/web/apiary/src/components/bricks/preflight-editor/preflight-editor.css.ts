@@ -11,7 +11,7 @@ export const preflightEditorStyles = {
       display: 'flex',
       alignItems: 'center',
       gap: vars.space[3],
-      padding: `${vars.space[2]} ${vars.space[2.5]} ${vars.space[2]} ${vars.space[3.5]}`,
+      paddingBlock: vars.space[2],
     },
     'preflight-editor-head',
   ),
@@ -23,10 +23,12 @@ export const preflightEditorStyles = {
       display: 'flex',
       flexDirection: 'column',
       gap: vars.space[2],
-      padding: `0 ${vars.space[3.5]} ${vars.space[2.5]}`,
+      paddingBlockEnd: vars.space[2.5],
     },
     'preflight-editor-banner',
   ),
 
-  editor: style({ flex: '1 1 0', minHeight: 0 }, 'preflight-editor-editor'),
+  editor: style({ flex: '1 1 0', minHeight: '8rem' }, 'preflight-editor-editor'),
+
+  log: style({ flex: 'none', maxHeight: '40%', overflowY: 'auto' }, 'preflight-editor-log'),
 };
