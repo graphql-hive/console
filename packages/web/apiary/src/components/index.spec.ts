@@ -47,6 +47,7 @@ describe('public exports', () => {
       'ApiaryProvider',
       'ApiaryStoreContext',
       'LOCAL_ENDPOINT',
+      'PREFLIGHT_SANDBOX_BOOTSTRAP',
       'defaultLabels',
       'parseSavedDocuments',
       'parseSavedHeaders',

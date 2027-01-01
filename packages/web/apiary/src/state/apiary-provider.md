@@ -107,6 +107,21 @@ through; names ignore case. Headers a preflight script sets go over all three.
 A document's extensions are JSON5, like its variables, and are sent as the request's `extensions`.
 They are kept and saved with the document too.
 
+## The preflight sandbox
+
+A preflight script runs in a worker inside an `<iframe sandbox="allow-scripts">`, so on an opaque
+origin: it cannot read the page's storage, and its own `fetch` calls go out as `Origin: null`
+without the person's session. A server the script calls has to allow the `null` origin, or the
+script cannot read the response. The request the Lab sends afterwards comes from the page as before.
+
+A page with a Content-Security-Policy has to allow the sandbox:
+
+- `script-src`: `'unsafe-eval'` and the SHA-256 hash of the exported `PREFLIGHT_SANDBOX_BOOTSTRAP`
+- `worker-src`: `data:`
+
+The bootstrap is the same text as the one `@graphql-hive/laboratory` exports, so a policy that
+allows one allows both.
+
 ## In a host app
 
 Most of what a host passes is the same everywhere: `notify` with its own toasts, so the page has one

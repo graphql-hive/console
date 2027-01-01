@@ -69,3 +69,4 @@ export type {
   PreflightPrompt,
   PreflightRunner,
 } from './execution/preflight';
+export { PREFLIGHT_SANDBOX_BOOTSTRAP } from './execution/preflight-sandbox';

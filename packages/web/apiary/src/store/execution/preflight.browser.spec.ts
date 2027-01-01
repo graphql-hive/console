@@ -22,13 +22,15 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('a preflight script in its worker', () => {
+describe('a preflight script in its sandbox', () => {
   it('reaches lab, with the globals around it hidden by name and from this', async () => {
     const { logs, outcome } = run(`
       lab.environment.set('seesWindow', typeof window);
       lab.environment.set('seesSelf', typeof self);
       lab.environment.set('seesStorage', typeof indexedDB);
       lab.environment.set('thisTimers', typeof this.setTimeout);
+      lab.environment.set('origin', (function () { return this; })().location.origin);
+      lab.environment.set('subtle', typeof crypto.subtle);
       lab.environment.set('token', 'abc-' + lab.environment.get('host'));
       lab.environment.set('dropped', { nested: true });
       lab.request.headers.set('x-from-script', '1');
@@ -44,11 +46,13 @@ describe('a preflight script in its worker', () => {
         seesSelf: 'undefined',
         seesStorage: 'undefined',
         thisTimers: 'undefined',
+        origin: 'null',
+        subtle: 'object',
         token: 'abc-example.com',
       },
       headers: { 'x-from-script': '1' },
     });
-    expect(logs).toContainEqual({ level: 'log', message: 'signed in {"as":"ada"}', line: 9 });
+    expect(logs).toContainEqual({ level: 'log', message: 'signed in {"as":"ada"}', line: 11 });
     expect(logs.some(log => log.level === 'warn' && log.message.includes('"dropped"'))).toBe(true);
     expect(logs.some(log => log.level === 'warn' && log.message.includes('"pem"'))).toBe(true);
   });
@@ -79,8 +83,14 @@ describe('a preflight script in its worker', () => {
   });
 
   it('is ended when it runs too long', async () => {
-    vi.useFakeTimers();
-    const { outcome } = run('await new Promise(() => {});');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    // The first log shows the frame has started, so the clock that ends is the script's.
+    let started = () => {};
+    const up = new Promise<void>(resolve => (started = resolve));
+    const { outcome } = run("console.log('up');\nawait new Promise(() => {});", {
+      onLog: () => started(),
+    });
+    await up;
 
     vi.advanceTimersByTime(PREFLIGHT_TIMEOUT_MS);
 
