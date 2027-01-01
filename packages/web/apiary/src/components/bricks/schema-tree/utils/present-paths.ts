@@ -1,5 +1,6 @@
 import type { OperationDefinitionNode, OperationTypeNode, SelectionSetNode } from 'graphql';
 import { Kind } from 'graphql';
+import { activeOperationIndex } from '../../../../store/execution/active-operation';
 import { parsedOperations } from '../../../../store/execution/parsed-document';
 
 /**
@@ -34,23 +35,6 @@ function findActiveOperation(query: string, cursor: number): OperationDefinition
   const operations = parsedOperations(query);
   if (!operations || operations.length === 0) return undefined;
   return operations[activeOperationIndex(operations, cursor)];
-}
-
-/** The operation containing the cursor, else the last starting before it, else the first. */
-function activeOperationIndex(
-  operations: readonly OperationDefinitionNode[],
-  cursor: number,
-): number {
-  const containing = operations.findIndex(
-    o => o.loc && cursor >= o.loc.start && cursor <= o.loc.end,
-  );
-  if (containing !== -1) return containing;
-  let before = -1;
-  for (let i = 0; i < operations.length; i++) {
-    const loc = operations[i]?.loc;
-    if (loc && loc.start <= cursor) before = i;
-  }
-  return before === -1 ? 0 : before;
 }
 
 function collect(selectionSet: SelectionSetNode, prefix: string, paths: Set<string>) {

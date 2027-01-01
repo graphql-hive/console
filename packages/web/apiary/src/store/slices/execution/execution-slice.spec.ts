@@ -130,7 +130,7 @@ describe('execution slice', () => {
   it('parses variables and extensions and forwards them to the transport', async () => {
     executeMock.mockReturnValue(iterableOf({ data: {} }));
     const store = createApiaryStore();
-    store.getState().setQuery('query ($id: ID) { a }');
+    store.getState().setQuery('query Op($id: ID) { a }');
     store.getState().setVariables('{"id":"42"}');
     store.getState().setExtensions('{ persistedQuery: { version: 1 } }');
     store.getState().setOperationName('Op');
@@ -140,7 +140,7 @@ describe('execution slice', () => {
     expect(executeMock).toHaveBeenCalledTimes(1);
     const [request, options] = executeMock.mock.calls[0] ?? [];
     expect(request).toEqual({
-      query: 'query ($id: ID) { a }',
+      query: 'query Op($id: ID) { a }',
       variables: { id: '42' },
       operationName: 'Op',
       extensions: { persistedQuery: { version: 1 } },
@@ -251,7 +251,7 @@ describe('execution slice', () => {
     executeMock.mockReturnValue(iterableOf({ data: {} }));
     const store = createApiaryStore();
     store.setState({
-      query: 'query ($id: ID) { a }',
+      query: 'query Op($id: ID) { a }',
       variables: '{"id":"{{orderId}}"}',
       environment: 'orderId=42',
     });

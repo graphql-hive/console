@@ -11,6 +11,7 @@ export const useRun = (labels: RunnerLabels) => {
   const {
     query,
     operationName,
+    cursor,
     endpoint,
     mock,
     data,
@@ -27,6 +28,7 @@ export const useRun = (labels: RunnerLabels) => {
   } = useAppPick(
     'query',
     'operationName',
+    'cursor',
     'endpoint',
     'mock',
     'data',
@@ -46,7 +48,7 @@ export const useRun = (labels: RunnerLabels) => {
     () => (response === '' ? 0 : errorCount(parseResponse(response))),
     [response],
   );
-  const kind = operationKind(query, operationName) ?? 'query';
+  const kind = operationKind(query, operationName, cursor) ?? 'query';
   const listening = subscription === 'listening';
   const ran = durationMs !== undefined || status !== 'idle' || events.length > 0;
   const where = isMock({ mock, data })

@@ -1,3 +1,4 @@
+import { sentOperation } from '../../execution/active-operation';
 import {
   mergeEnvironmentChanges,
   parseEnvironment,
@@ -188,12 +189,14 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
         variables,
         extensions,
         operationName,
+        cursor,
         getTransport,
         endpoint,
         subscriptionsEndpoint,
       } = get();
       const headers = sentHeaders(get(), get().headers);
-      const subscribing = operationKind(query, operationName) === 'subscription';
+      const sent = sentOperation({ query, operationName, cursor });
+      const subscribing = operationKind(sent.query, sent.operationName) === 'subscription';
       const scripted = get().preflightEnabled && get().preflightScript.trim() !== '';
 
       set(state => ({
@@ -257,9 +260,9 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
           headers: { ...withEnvironmentDeep(headers, values), ...scriptHeaders },
         }),
         {
-          query,
+          query: sent.query,
           variables: withEnvironmentDeep(parsed.value, values),
-          operationName,
+          operationName: sent.operationName,
           extensions: withEnvironmentDeep(parsedExtensions.value, values),
         },
         signal,
@@ -301,8 +304,8 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
       const recorded = (state: ExecutionSlice): Pick<ExecutionSlice, 'recentRuns'> => {
         const run: RecentRun = {
           at: Date.now(),
-          name: operationName,
-          query,
+          name: sent.operationName,
+          query: sent.query,
           variables,
           status: state.exchange?.status,
           durationMs: state.durationMs,

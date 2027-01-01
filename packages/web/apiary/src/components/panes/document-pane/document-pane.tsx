@@ -28,6 +28,7 @@ import {
   parseVariables,
   sentHeaders,
 } from '../../../store';
+import { sentOperation } from '../../../store/execution/active-operation';
 import { curlOfRun } from '../../../store/execution/curl-command';
 import { isMock } from '../../../store/execution/is-mock';
 import { missingVariable } from '../../../store/execution/missing-variable';
@@ -124,6 +125,7 @@ export const DocumentPane = ({
     endpoint,
     environment,
     operationName,
+    cursor,
     pendingSelection,
     selectionApplied,
     setQuery,
@@ -149,6 +151,7 @@ export const DocumentPane = ({
     'endpoint',
     'environment',
     'operationName',
+    'cursor',
     'pendingSelection',
     'selectionApplied',
     'setQuery',
@@ -177,8 +180,8 @@ export const DocumentPane = ({
   });
 
   const declared = useMemo(
-    () => operationVariables({ query, operationName, schema: schema ?? undefined }),
-    [query, operationName, schema],
+    () => operationVariables({ query, operationName, cursor, schema: schema ?? undefined }),
+    [query, operationName, cursor, schema],
   );
   const parsed = useMemo(() => parseVariables(variables), [variables]);
   const parsedExtensions = useMemo(() => parseExtensions(documentExtensions), [documentExtensions]);
@@ -295,8 +298,8 @@ export const DocumentPane = ({
   const extensionCount = parsedExtensions.ok ? Object.keys(parsedExtensions.value ?? {}).length : 0;
   const running = status === 'fetching' || status === 'streaming';
   const mutation = useMemo(
-    () => operationKind(query, operationName) === 'mutation',
-    [query, operationName],
+    () => operationKind(query, operationName, cursor) === 'mutation',
+    [query, operationName, cursor],
   );
 
   const local = endpoint === LOCAL_ENDPOINT;
@@ -338,10 +341,9 @@ export const DocumentPane = ({
       curlOfRun({
         endpoint,
         headers,
-        query,
+        ...sentOperation({ query, operationName, cursor }),
         variables,
         extensions: documentExtensions,
-        operationName,
         environment,
       }),
       labels.copiedCurl,
