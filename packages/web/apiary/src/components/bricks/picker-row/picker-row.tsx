@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import { forwardRef, type ReactNode } from 'react';
 import { pickerRowStyles as styles } from './picker-row.css';
 
 export type PickerRowProps = {
@@ -8,6 +8,11 @@ export type PickerRowProps = {
   detail: ReactNode;
   /** A quiet word at the end: "4 min ago", "Add". */
   end?: ReactNode;
+  /**
+   * A small button after the row, shown while the row is hovered or holds the focus, such as
+   * Delete. It sits beside the row's own button, not inside it.
+   */
+  action?: ReactNode;
   /** The row the keyboard is on. */
   active?: boolean;
   onClick: () => void;
@@ -20,27 +25,32 @@ export type PickerRowProps = {
 };
 
 /** One row in an Apiary picker, such as the operations list or the field search. */
-export const PickerRow = ({
-  name,
-  detail,
-  end,
-  active = false,
-  onClick,
-  onMouseEnter,
-  optionId,
-}: PickerRowProps): ReactElement => (
-  <button
-    type="button"
-    className={styles.row}
-    {...(active ? { 'data-active': '' } : {})}
-    {...(optionId === undefined
-      ? {}
-      : { id: optionId, role: 'option', 'aria-selected': active, tabIndex: -1 })}
-    onClick={onClick}
-    onMouseEnter={onMouseEnter}
-  >
-    <span className={styles.name}>{name}</span>
-    <span className={styles.detail}>{detail}</span>
-    {end ? <span className={styles.end}>{end}</span> : null}
-  </button>
-);
+export const PickerRow = forwardRef<HTMLButtonElement, PickerRowProps>(function PickerRow(
+  { name, detail, end, action, active = false, onClick, onMouseEnter, optionId },
+  ref,
+) {
+  const row = (
+    <button
+      ref={ref}
+      type="button"
+      className={styles.row}
+      {...(active ? { 'data-active': '' } : {})}
+      {...(optionId === undefined
+        ? {}
+        : { id: optionId, role: 'option', 'aria-selected': active, tabIndex: -1 })}
+      onClick={onClick}
+      onMouseEnter={onMouseEnter}
+    >
+      <span className={styles.name}>{name}</span>
+      <span className={styles.detail}>{detail}</span>
+      {end ? <span className={styles.end}>{end}</span> : null}
+    </button>
+  );
+  if (!action) return row;
+  return (
+    <div className={styles.withAction}>
+      {row}
+      <span className={styles.action}>{action}</span>
+    </div>
+  );
+});

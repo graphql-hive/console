@@ -41,6 +41,17 @@ export const documentPaneStyles = {
 
   editor: style({ flex: 1, minHeight: 0 }, 'document-pane-editor'),
 
+  foot: style(
+    { display: 'flex', flex: 'none', marginBlockStart: 'auto', padding: vars.space[3] },
+    'document-pane-foot',
+  ),
+
+  // What the documents chip opens: the open documents, and in Inline fields the library under them.
+  documents: style(
+    { width: '20rem', maxHeight: '28rem', overflowY: 'auto' },
+    'document-pane-documents',
+  ),
+
   saveForm: style(
     {
       width: '18rem',

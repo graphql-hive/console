@@ -21,7 +21,10 @@ export type SavedDocument = Pick<
 export type SavedDocuments = { documents: SavedDocument[]; activeDocumentId?: string };
 
 /** The choices a person makes for themselves in Lab settings. */
-export type ApiarySettings = Pick<SettingsSlice, 'objectFieldInsertionMode' | 'showFieldTypes'> &
+export type ApiarySettings = Pick<
+  SettingsSlice,
+  'objectFieldInsertionMode' | 'showFieldTypes' | 'openDocuments'
+> &
   RequestSettings &
   ThemeSettings;
 
@@ -145,6 +148,9 @@ export const parseSavedSettings = (stored: unknown): Partial<ApiarySettings> => 
   if (typeof candidate.showFieldTypes === 'boolean') {
     valid.showFieldTypes = candidate.showFieldTypes;
   }
+  if (candidate.openDocuments === 'tabs' || candidate.openDocuments === 'list') {
+    valid.openDocuments = candidate.openDocuments;
+  }
   if (
     candidate.credentials === 'same-origin' ||
     candidate.credentials === 'include' ||
@@ -209,6 +215,7 @@ export const savedHeaders = (state: AppState): SavedHeaders => ({
 export const savedSettings = (state: AppState): ApiarySettings => ({
   objectFieldInsertionMode: state.objectFieldInsertionMode,
   showFieldTypes: state.showFieldTypes,
+  openDocuments: state.openDocuments,
   credentials: state.credentials,
   timeoutSeconds: state.timeoutSeconds,
   useGetForQueries: state.useGetForQueries,

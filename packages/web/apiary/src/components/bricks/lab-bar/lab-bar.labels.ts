@@ -38,6 +38,10 @@ export type LabBarLabels = {
   timeoutNote: string;
   useGet: string;
   useGetNote: string;
+  openDocuments: string;
+  openDocumentsNote: string;
+  openDocumentsTabs: string;
+  openDocumentsList: string;
   subscriptions: string;
   subscriptionsNote: string;
   protocolSse: string;
@@ -80,6 +84,10 @@ export const defaultLabBarLabels: LabBarLabels = {
   timeoutNote: 'How long a query or mutation may take. 0 is no limit.',
   useGet: 'Use GET for queries',
   useGetNote: 'Mutations always use POST.',
+  openDocuments: 'Open documents',
+  openDocumentsNote: 'As tabs over the editor, or in a list beside Run.',
+  openDocumentsTabs: 'Tabs',
+  openDocumentsList: 'List',
   subscriptions: 'Subscriptions',
   subscriptionsNote:
     'graphql-sse uses the subscriptions endpoint when one is set, and the main endpoint otherwise.',

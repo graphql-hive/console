@@ -10,7 +10,9 @@ export default defineConfig({
     {
       label: 'Bricks',
       children: [
+        { label: 'Ask Row' },
         { label: 'Document Group' },
+        { label: 'Documents List' },
         { label: 'Editor' },
         { label: 'Env Variables Editor' },
         { label: 'Extensions Editor' },
@@ -18,7 +20,9 @@ export default defineConfig({
         { label: 'Headers Editor' },
         { label: 'JSON Editor' },
         { label: 'Lab' },
+        { label: 'Picker Row' },
         { label: 'Preflight Editor' },
+        { label: 'Rename Field' },
         { label: 'Runner' },
         { label: 'Schema Tree' },
         { label: 'Schema Tree Settings' },
@@ -33,7 +37,14 @@ export default defineConfig({
     {
       label: 'Panes',
       children: [
-        { label: 'Document Pane', children: [{ label: 'Inline Fields View' }] },
+        {
+          label: 'Document Pane',
+          children: [
+            { label: 'Inline Fields View' },
+            { label: 'Save Control' },
+            { label: 'Sections' },
+          ],
+        },
         { label: 'Response Pane' },
       ],
     },

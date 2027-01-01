@@ -12,7 +12,13 @@ import { labBarStyles as styles } from './lab-bar.css';
 
 export type { LabSetting, LabView };
 
-const ALL_SETTINGS: readonly LabSetting[] = ['credentials', 'timeout', 'get', 'subscriptions'];
+const ALL_SETTINGS: readonly LabSetting[] = [
+  'credentials',
+  'timeout',
+  'get',
+  'documents',
+  'subscriptions',
+];
 
 export type LabBarProps = {
   /** Locks the editor to one view, and the switch goes. */
@@ -29,7 +35,7 @@ export type LabBarProps = {
    */
   themes?: boolean;
   /**
-   * The request settings a person can change, all of them when left out. With none and no `themes`,
+   * The settings a person can change, all of them when left out. With none and no `themes`,
    * the gear goes.
    */
   settings?: readonly LabSetting[];

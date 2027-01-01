@@ -75,6 +75,8 @@ export const FilterChip = forwardRef<HTMLButtonElement, ChipProps>(function Filt
     </>
   );
   const root = useRef<HTMLDivElement>(null);
+  // A flat chip is one button, so its name's tooltip is the chip's.
+  const named = surface === 'flat' && icon !== undefined && preview === undefined;
 
   const body = (
     <div
@@ -88,7 +90,7 @@ export const FilterChip = forwardRef<HTMLButtonElement, ChipProps>(function Filt
       aria-label={name}
     >
       {icon ? (
-        <Tooltip content={name} disabled={preview !== undefined}>
+        <Tooltip content={name} disabled={preview !== undefined || named}>
           <span className={filterChipStyles.key}>
             <Icon name={icon} size={14} />
           </span>
@@ -147,7 +149,12 @@ export const FilterChip = forwardRef<HTMLButtonElement, ChipProps>(function Filt
 
   // Always wrapped: unwrapping when the preview empties would remount the open panel and close it.
   return (
-    <Tooltip title={name} content={preview} side="bottom" disabled={open || preview === undefined}>
+    <Tooltip
+      title={named ? undefined : name}
+      content={named ? name : preview}
+      side={named ? 'top' : 'bottom'}
+      disabled={open || (preview === undefined && !named)}
+    >
       {body}
     </Tooltip>
   );

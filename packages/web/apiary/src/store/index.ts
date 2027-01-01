@@ -46,6 +46,7 @@ export type {
   ObjectFieldInsertionMode,
   RequestSettings,
   LabTheme,
+  OpenDocumentsMode,
   LabAppearance,
   ThemeSettings,
 } from './slices/settings/types';

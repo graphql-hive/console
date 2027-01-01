@@ -12,13 +12,17 @@ import { useAppPick } from '../../../state';
 import type {
   LabAppearance,
   LabTheme,
+  OpenDocumentsMode,
   RequestSettings,
   SubscriptionProtocol,
 } from '../../../store';
 import type { LabBarLabels } from './lab-bar.labels';
 
-/** A request setting in Lab settings. `get` is Use GET for queries. */
-export type LabSetting = 'credentials' | 'timeout' | 'get' | 'subscriptions';
+/**
+ * A setting in Lab settings. `get` is Use GET for queries; `documents` is whether the open
+ * documents show as tabs or in a list.
+ */
+export type LabSetting = 'credentials' | 'timeout' | 'get' | 'documents' | 'subscriptions';
 
 export const SUBSCRIPTION_PROTOCOLS: readonly SubscriptionProtocol[] = [
   'sse',
@@ -53,6 +57,8 @@ export const LabSettingsForm = ({
     useGetForQueries,
     subscriptionProtocol,
     setRequestSettings: save,
+    openDocuments,
+    setOpenDocuments,
     theme,
     appearance,
     setThemeSettings,
@@ -62,6 +68,8 @@ export const LabSettingsForm = ({
     'useGetForQueries',
     'subscriptionProtocol',
     'setRequestSettings',
+    'openDocuments',
+    'setOpenDocuments',
     'theme',
     'appearance',
     'setThemeSettings',
@@ -147,6 +155,18 @@ export const LabSettingsForm = ({
           description={labels.useGetNote}
           checked={useGetForQueries}
           onCheckedChange={checked => save({ useGetForQueries: checked })}
+        />
+      ) : null}
+      {fields.includes('documents') ? (
+        <SettingRow
+          title={labels.openDocuments}
+          description={labels.openDocumentsNote}
+          options={[
+            { value: 'tabs', label: labels.openDocumentsTabs },
+            { value: 'list', label: labels.openDocumentsList },
+          ]}
+          value={openDocuments}
+          onValueChange={value => setOpenDocuments(value as OpenDocumentsMode)}
         />
       ) : null}
       {fields.includes('subscriptions') ? (

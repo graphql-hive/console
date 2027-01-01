@@ -81,6 +81,22 @@ export const createDocumentSlice: AppSliceCreator<DocumentSlice> = (set, get) =>
       title,
       saved: where,
     }) => {
+      // A saved operation that is already open comes to the front; it does not open twice.
+      if (where?.operationId !== undefined) {
+        const state = get();
+        const open = state.documents.find(document => {
+          // The document on screen keeps its saved copy at the top of the store, not in its entry.
+          const copy =
+            document.id === state.activeDocumentId ? state.savedCopy : document.savedCopy;
+          return (
+            copy?.collectionId === where.collectionId && copy.operationId === where.operationId
+          );
+        });
+        if (open) {
+          get().selectDocument(open.id);
+          return;
+        }
+      }
       const content = { query, variables, headers, extensions };
       const document: OpenDocument = {
         ...blank(nextId()),
