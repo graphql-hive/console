@@ -439,4 +439,54 @@ describe('execution slice', () => {
     await second;
     expect(store.getState()).toMatchObject({ status: 'idle', preflight: { state: 'passed' } });
   });
+
+  it('keeps what is typed in the preflight script as a draft until it is saved', () => {
+    const onChange = { preflightScript: vi.fn() };
+    const store = createApiaryStore({ initialState: { preflightScript: 'saved()' }, onChange });
+
+    store.getState().setPreflightDraft('typed()');
+    expect(store.getState()).toMatchObject({
+      preflightScript: 'saved()',
+      preflightDraft: 'typed()',
+    });
+    expect(onChange.preflightScript).not.toHaveBeenCalled();
+
+    store.getState().discardPreflight();
+    expect(store.getState().preflightDraft).toBeUndefined();
+
+    store.getState().setPreflightDraft('typed()');
+    store.getState().savePreflight();
+    expect(store.getState()).toMatchObject({
+      preflightScript: 'typed()',
+      preflightDraft: undefined,
+    });
+    expect(onChange.preflightScript).toHaveBeenLastCalledWith('typed()');
+  });
+
+  it('asks for a review before a shared script runs, where the host requires one', async () => {
+    executeMock.mockReturnValue(iterableOf({ data: {} }));
+    const runPreflightScript = vi.fn(() =>
+      Promise.resolve({ ok: true as const, environment: {}, headers: {} }),
+    );
+    const store = createApiaryStore({
+      initialState: { query: '{ isTest }', preflightScript: 'shared()', preflightEnabled: true },
+      data: { preflight: { requireApproval: true } },
+    });
+    store.setState({ runPreflightScript });
+
+    const kept = store.getState().execute();
+    await vi.waitFor(() => expect(store.getState().preflightApproval?.script).toBe('shared()'));
+    store.getState().answerPreflightApproval(false);
+    await kept;
+    expect(runPreflightScript).not.toHaveBeenCalled();
+    expect(executeMock).toHaveBeenCalledTimes(1);
+    expect(store.getState().preflightEnabled).toBe(false);
+
+    store.getState().setPreflightEnabled(true);
+    store.getState().answerPreflightApproval(true);
+    await vi.waitFor(() => expect(store.getState().preflightEnabled).toBe(true));
+    await store.getState().execute();
+    expect(runPreflightScript).toHaveBeenCalledTimes(1);
+    expect(store.getState().preflightApprovedScript).toBe('shared()');
+  });
 });

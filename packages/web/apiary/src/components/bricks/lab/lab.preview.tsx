@@ -95,6 +95,7 @@ type PlaygroundProps = {
   endpoint: 'live' | 'none, mock only';
   access: 'editor' | 'view only';
   preflight: 'off' | 'runs' | 'fails';
+  requireApproval: boolean;
   collections: boolean;
   annotations: boolean;
   queryPlan: boolean;
@@ -139,7 +140,10 @@ const PlaygroundLab = (props: PlaygroundProps) => {
         annotations: props.annotations ? annotations : undefined,
         tags: props.annotations ? tags : undefined,
         collections: !props.collections ? undefined : viewOnly ? { list: collections } : kept,
-        preflight: props.preflight === 'off' ? undefined : { sharedWith: 'production' },
+        preflight:
+          props.preflight === 'off'
+            ? undefined
+            : { sharedWith: 'production', requireApproval: props.requireApproval },
         queryPlan: props.queryPlan
           ? { help: { label: 'How to send query plans', href: '#' } }
           : undefined,
@@ -192,6 +196,7 @@ export const Playground = createPreview({
     collections: { type: 'boolean', default: true },
     openDocuments: { type: 'select', options: ['list', 'tabs'], default: 'list' },
     annotations: { type: 'boolean', default: false },
+    requireApproval: { type: 'boolean', default: false },
     queryPlan: { type: 'boolean', default: false },
     providedHeaders: { type: 'boolean', default: false },
     labels: { type: 'boolean', default: false },

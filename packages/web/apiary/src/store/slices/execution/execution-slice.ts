@@ -24,6 +24,29 @@ export const EVENTS_KEPT = 500;
 export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) => {
   let controller: AbortController | null = null;
   let answerPrompt: ((value: string | null) => void) | undefined;
+  let answerApproval: ((approved: boolean | null) => void) | undefined;
+
+  // Whether the script may run: always, unless the host asks for it to be reviewed first.
+  const approved = (script: string) =>
+    get().data.preflight?.requireApproval !== true ||
+    script.trim() === '' ||
+    get().preflightApprovedScript === script;
+  // An ask that nothing waits for any more is answered with null, which approves nothing.
+  const dropApproval = () => {
+    const answer = answerApproval;
+    answerApproval = undefined;
+    if (get().preflightApproval) set({ preflightApproval: undefined });
+    answer?.(null);
+  };
+  const askApproval = (script: string) => {
+    dropApproval();
+    return new Promise<boolean | null>(resolve => {
+      answerApproval = resolve;
+      set(state => ({
+        preflightApproval: { script, changed: state.preflightApprovedScript !== undefined },
+      }));
+    });
+  };
 
   const preflightInFront = {
     responseView: 'preflight',
@@ -43,7 +66,9 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
 
   // Runs the script and writes what it changed back to Env variables. Undefined when it was stopped.
   const runPreflight = async (signal: AbortSignal, test: boolean) => {
-    const { preflightScript, environment, runPreflightScript } = get();
+    const { preflightScript, preflightDraft, environment, runPreflightScript } = get();
+    // A Test is of what is in the editor. An operation runs what was saved.
+    const script = test ? (preflightDraft ?? preflightScript) : preflightScript;
     const started = performance.now();
     const log = (entry: Omit<PreflightLog, 'at'>) => {
       if (superseded(signal)) return;
@@ -59,7 +84,7 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     });
 
     const before = parseEnvironment(environment);
-    const outcome = await runPreflightScript(preflightScript, {
+    const outcome = await runPreflightScript(script, {
       environment: before,
       signal,
       onLog: log,
@@ -115,6 +140,9 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     environmentOpen: false,
     mock: false,
     preflightScript: '',
+    preflightDraft: undefined,
+    preflightApprovedScript: undefined,
+    preflightApproval: undefined,
     preflightEnabled: false,
     preflightOpen: false,
     preflight: undefined,
@@ -134,7 +162,44 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     setEnvironmentOpen: environmentOpen => set({ environmentOpen }),
     setMock: mock => set({ mock }),
     setPreflightScript: preflightScript => set({ preflightScript }),
-    setPreflightEnabled: preflightEnabled => set({ preflightEnabled }),
+    setPreflightDraft: script =>
+      set(state => ({ preflightDraft: script === state.preflightScript ? undefined : script })),
+    savePreflight: () =>
+      set(state =>
+        state.preflightDraft === undefined
+          ? {}
+          : {
+              preflightScript: state.preflightDraft,
+              preflightDraft: undefined,
+              // Editing a script you approved keeps it approved. One you have not reviewed stays
+              // unreviewed: the rest of it is still someone else's.
+              ...(state.data.preflight?.requireApproval === true && approved(state.preflightScript)
+                ? { preflightApprovedScript: state.preflightDraft }
+                : {}),
+            },
+      ),
+    discardPreflight: () => set({ preflightDraft: undefined }),
+    setPreflightEnabled: preflightEnabled => {
+      const script = get().preflightScript;
+      if (!preflightEnabled || approved(script)) {
+        set({ preflightEnabled });
+        return;
+      }
+      void askApproval(script).then(ok => {
+        if (ok) set({ preflightEnabled: true });
+      });
+    },
+    answerPreflightApproval: ok => {
+      const answer = answerApproval;
+      answerApproval = undefined;
+      set(state => ({
+        preflightApproval: undefined,
+        ...(ok && state.preflightApproval
+          ? { preflightApprovedScript: state.preflightApproval.script }
+          : {}),
+      }));
+      answer?.(ok);
+    },
     setPreflightOpen: preflightOpen => set({ preflightOpen }),
 
     answerPreflightPrompt: value => {
@@ -146,7 +211,14 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     },
 
     testPreflight: async () => {
-      await runPreflight(takeOver(), true);
+      const signal = takeOver();
+      const { preflightScript, preflightDraft } = get();
+      // A draft is the person's own change to a script they approved, so only the saved one is checked.
+      if (!approved(preflightScript)) {
+        const ok = await askApproval(preflightDraft ?? preflightScript);
+        if (!ok || superseded(signal) || signal.aborted) return;
+      }
+      await runPreflight(signal, true);
     },
     setEndpoint: endpoint => set({ endpoint }),
     setSubscriptionsEndpoint: subscriptionsEndpoint => set({ subscriptionsEndpoint }),
@@ -162,6 +234,7 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
       controller?.abort();
       controller = null;
       answerPrompt = undefined;
+      dropApproval();
       set(state => ({
         status: 'idle',
         subscription: state.subscription === 'listening' ? 'stopped' : state.subscription,
@@ -224,7 +297,18 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
 
       // The script runs first: it can write env variables and headers the request then uses.
       let scriptHeaders: Record<string, string> = {};
-      if (scripted) {
+      let runsScript = scripted;
+      if (scripted && !approved(get().preflightScript)) {
+        const ok = await askApproval(get().preflightScript);
+        if (ok === null || superseded(signal) || signal.aborted) return;
+        // Kept off: the operation still runs, without the script.
+        if (!ok) {
+          set({ preflightEnabled: false, preflight: undefined, preflightLogs: [] });
+          runsScript = false;
+        }
+        started = performance.now();
+      }
+      if (runsScript) {
         const preflight = await runPreflight(signal, false);
         if (!preflight) return;
         if (!preflight.ok) {

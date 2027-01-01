@@ -1,4 +1,5 @@
 import { PREFLIGHT_ALLOWED_GLOBALS } from './preflight-allowed-globals';
+import { createPreflightSandbox } from './preflight-sandbox';
 
 export type PreflightLogLevel = 'log' | 'info' | 'warn' | 'error' | 'system';
 
@@ -173,29 +174,25 @@ self.onmessage = async event => {
 `;
 
 /**
- * Runs a preflight script in a Worker of its own, off the page's DOM and main thread. Inside, `lab`
- * gives it the env variables, the headers of the next request and a prompt, and globals outside a
- * short list are hidden by name. It is not isolated: the worker shares the page's origin, so the
- * script can still reach the worker scope, and its `fetch` sends the viewer's cookies. A script runs
- * with the access of whoever runs it, so a shared one is trusted code.
+ * Runs a preflight script in a Worker inside a sandboxed frame, off the page's DOM, main thread and
+ * origin. Inside, `lab` gives it the env variables, the headers of the next request and a prompt,
+ * and globals outside a short list are hidden by name. The opaque origin is what isolates it: the
+ * script cannot read the page's storage, and its `fetch` goes out as `Origin: null` without the
+ * viewer's session.
  */
 export const runPreflightInWorker: PreflightRunner = (script, options) =>
   new Promise(resolve => {
-    const url = URL.createObjectURL(
-      new Blob([workerSource(options.environment)], { type: 'application/javascript' }),
-    );
-    const worker = new Worker(url, { type: 'module' });
+    const worker = createPreflightSandbox(workerSource(options.environment));
     let settled = false;
     let timeout: ReturnType<typeof setTimeout> | undefined;
 
-    // The one way out, so a failed run never leaves its worker or its blob URL behind.
+    // The one way out, so a failed run never leaves its frame and worker behind.
     const settle = (outcome: Partial<PreflightOutcome> & { ok: boolean }) => {
       if (settled) return;
       settled = true;
       clearTimeout(timeout);
       options.signal.removeEventListener('abort', abort);
       worker.terminate();
-      URL.revokeObjectURL(url);
       resolve({ environment: options.environment, headers: {}, ...outcome });
     };
 
@@ -213,7 +210,8 @@ export const runPreflightInWorker: PreflightRunner = (script, options) =>
       }, PREFLIGHT_TIMEOUT_MS);
     };
 
-    worker.onmessage = ({ data }: MessageEvent<Record<string, unknown>>) => {
+    worker.onmessage = event => {
+      const data = event.data as Record<string, unknown>;
       if (data.type === 'log') {
         options.onLog({
           level: data.level as PreflightLogLevel,

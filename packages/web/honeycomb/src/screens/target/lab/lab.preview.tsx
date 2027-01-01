@@ -127,6 +127,7 @@ function Lab({
                 ? {
                     sharedWith: target,
                     readOnly: scriptViewOnly ? labText.preflightViewOnly : undefined,
+                    requireApproval: true,
                   }
                 : undefined,
               queryPlan: queryPlan

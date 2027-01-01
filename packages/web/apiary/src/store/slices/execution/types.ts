@@ -102,7 +102,20 @@ export type ExecutionSlice = {
   /** The script run before every operation. Shared by the host; Apiary only holds it. */
   preflightScript: string;
   setPreflightScript: (script: string) => void;
-  /** Whether the script runs before an operation. A person's own choice. */
+  /**
+   * What is typed in the script's editor and not saved yet. Test runs it; operations run the saved
+   * script. Nothing when the editor holds what is saved.
+   */
+  preflightDraft: string | undefined;
+  setPreflightDraft: (script: string) => void;
+  /** Makes the draft the script, which hands it to the host through `onChange.preflightScript`. */
+  savePreflight: () => void;
+  /** Drops the draft, so the editor holds the saved script again. */
+  discardPreflight: () => void;
+  /**
+   * Whether the script runs before an operation. A person's own choice. Turning it on asks for the
+   * script's approval first, where the host requires it.
+   */
   preflightEnabled: boolean;
   setPreflightEnabled: (enabled: boolean) => void;
   /** Whether the script is open, in a sheet over the page. */
@@ -111,6 +124,15 @@ export type ExecutionSlice = {
   preflight?: PreflightRun;
   /** What the last run of the script logged, oldest first. */
   preflightLogs: PreflightLog[];
+  /**
+   * The exact script the person last agreed to run, for a host whose `data.preflight.requireApproval`
+   * is on. The text and not a digest: `crypto.subtle` is missing on a plain HTTP page.
+   */
+  preflightApprovedScript: string | undefined;
+  /** A script waiting to be approved. `changed` when an earlier version was approved. */
+  preflightApproval?: { script: string; changed: boolean };
+  /** Answers the waiting review. Approving keeps the script as the approved one. */
+  answerPreflightApproval: (approved: boolean) => void;
   /** A `lab.prompt` waiting for an answer. The run waits with it. */
   preflightPrompt?: PreflightPrompt;
   /** Answers the waiting prompt. `null` stops the run. */

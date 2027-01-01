@@ -53,6 +53,7 @@ export type ApiaryInitialState = Partial<
     | 'schema'
     | 'preflightScript'
     | 'preflightEnabled'
+    | 'preflightApprovedScript'
     | 'environment'
     | 'recentRuns'
     | 'view'

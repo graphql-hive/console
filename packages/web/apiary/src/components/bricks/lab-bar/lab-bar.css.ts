@@ -16,6 +16,19 @@ export const labBarStyles = {
 
   mode: style({ display: 'flex', flex: 'none' }, 'lab-bar-mode'),
 
+  // After the Preflight button's label while its script has a draft.
+  unsaved: style(
+    {
+      display: 'block',
+      flex: 'none',
+      width: '0.4375rem',
+      height: '0.4375rem',
+      borderRadius: vars.radius.full,
+      background: vars.accent.line,
+    },
+    'lab-bar-unsaved',
+  ),
+
   end: style(
     {
       display: 'flex',

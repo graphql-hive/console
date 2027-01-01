@@ -34,15 +34,16 @@ The first two previews below show the difference.
 Apiary stores nothing between visits. For each thing worth keeping, `defaults` takes the value to
 start from and `onChange` has a callback with the same name that is called with the new value.
 
-| Name               | What it holds                                               | Where Hive keeps it |
-| ------------------ | ----------------------------------------------------------- | ------------------- |
-| `documents`        | The open tabs and which one is on screen, without responses | Per target          |
-| `recentRuns`       | The last runs: what was sent and how it went                | Per target          |
-| `environment`      | Env variables as typed                                      | Per target          |
-| `headers`          | The person's own headers, and the provided ones turned off  | Per target          |
-| `settings`         | Request settings and the two schema panel choices           | Per person          |
-| `preflightEnabled` | Whether the script runs                                     | Per person          |
-| `preflightScript`  | The script                                                  | On the server       |
+| Name                      | What it holds                                                                     | Where Hive keeps it |
+| ------------------------- | --------------------------------------------------------------------------------- | ------------------- |
+| `documents`               | The open tabs and which one is on screen, without responses                       | Per target          |
+| `recentRuns`              | The last runs: what was sent and how it went                                      | Per target          |
+| `environment`             | Env variables as typed                                                            | Per target          |
+| `headers`                 | The person's own headers, and the provided ones turned off                        | Per target          |
+| `settings`                | Request settings and the two schema panel choices                                 | Per person          |
+| `preflightEnabled`        | Whether the script runs                                                           | Per person          |
+| `preflightScript`         | The script                                                                        | On the server       |
+| `preflightApprovedScript` | The script text the person approved, where `data.preflight.requireApproval` is on | Per target          |
 
 `defaults.documents` goes with `defaults.activeDocumentId`; both come from `onChange.documents`.
 Collections are `data.collections`, below, not part of this.
@@ -105,6 +106,21 @@ through; names ignore case. Headers a preflight script sets go over all three.
 
 A document's extensions are JSON5, like its variables, and are sent as the request's `extensions`.
 They are kept and saved with the document too.
+
+## The preflight sandbox
+
+A preflight script runs in a worker inside an `<iframe sandbox="allow-scripts">`, so on an opaque
+origin: it cannot read the page's storage, and its own `fetch` calls go out as `Origin: null`
+without the person's session. A server the script calls has to allow the `null` origin, or the
+script cannot read the response. The request the Lab sends afterwards comes from the page as before.
+
+A page with a Content-Security-Policy has to allow the sandbox:
+
+- `script-src`: `'unsafe-eval'` and the SHA-256 hash of the exported `PREFLIGHT_SANDBOX_BOOTSTRAP`
+- `worker-src`: `data:`
+
+The bootstrap is the same text as the one `@graphql-hive/laboratory` exports, so a policy that
+allows one allows both.
 
 ## In a host app
 

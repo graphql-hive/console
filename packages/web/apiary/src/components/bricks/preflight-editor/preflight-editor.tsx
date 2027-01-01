@@ -25,7 +25,9 @@ export type PreflightEditorProps = {
  * The preflight script: JavaScript that runs in the browser before every operation while its switch
  * is on, checked as it is typed. Test runs it once without sending an operation; what it logs
  * shows under the script, and in the response pane.
- * Who it is shared with and why it is read-only are the host's `data.preflight`; edits reach the host through `onChange.preflightScript`.
+ * Who it is shared with and why it is read-only are the host's `data.preflight`. What is typed is a
+ * draft until the store's `savePreflight`, which is when it reaches the host through
+ * `onChange.preflightScript`; Test runs the draft.
  */
 export const PreflightEditor = ({ labels: own }: PreflightEditorProps = {}) => {
   const labels = useLabels('preflightEditor', own);
@@ -34,8 +36,9 @@ export const PreflightEditor = ({ labels: own }: PreflightEditorProps = {}) => {
   const {
     preflightEnabled: enabled,
     setPreflightEnabled: setEnabled,
-    preflightScript: script,
-    setPreflightScript: setScript,
+    preflightScript: saved,
+    preflightDraft: draft,
+    setPreflightDraft: setScript,
     preflight: run,
     preflightLogs: logs,
     testPreflight: test,
@@ -44,12 +47,14 @@ export const PreflightEditor = ({ labels: own }: PreflightEditorProps = {}) => {
     'preflightEnabled',
     'setPreflightEnabled',
     'preflightScript',
-    'setPreflightScript',
+    'preflightDraft',
+    'setPreflightDraft',
     'preflight',
     'preflightLogs',
     'testPreflight',
     'cancel',
   );
+  const script = draft ?? saved;
   const instanceAttr = useInstanceAttr();
   const actions = useEditorActions(editorActions);
   const testing = run?.state === 'running' && run.test;

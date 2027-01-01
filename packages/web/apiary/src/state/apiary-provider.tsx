@@ -58,6 +58,8 @@ export type ApiaryDefaults = {
   preflightScript?: string;
   /** Whether the script runs before every operation. */
   preflightEnabled?: boolean;
+  /** The script text the person last approved, where `data.preflight.requireApproval` is on. */
+  preflightApprovedScript?: string;
   /** Env variables, one `name=value` per line. */
   environment?: string;
   /** The person's own headers, and the provided ones they turned off. */

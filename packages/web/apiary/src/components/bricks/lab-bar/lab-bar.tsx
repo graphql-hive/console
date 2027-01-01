@@ -74,6 +74,7 @@ export const LabBar = ({
     environmentOpen,
     setEnvironmentOpen,
     preflightOpen,
+    preflightDraft,
     setPreflightOpen,
     subscriptionProtocol,
     setRequestSettings,
@@ -86,6 +87,7 @@ export const LabBar = ({
     'environmentOpen',
     'setEnvironmentOpen',
     'preflightOpen',
+    'preflightDraft',
     'setPreflightOpen',
     'subscriptionProtocol',
     'setRequestSettings',
@@ -171,6 +173,9 @@ export const LabBar = ({
             onClick={() => setPreflightOpen(true)}
           >
             {labels.preflight}
+            {preflightDraft === undefined ? null : (
+              <span className={styles.unsaved} role="img" aria-label={labels.preflightUnsaved} />
+            )}
           </Button>
         ) : null}
         <Button
