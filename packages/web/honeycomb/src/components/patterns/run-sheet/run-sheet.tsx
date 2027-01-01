@@ -1,8 +1,12 @@
 import type { ReactElement } from 'react';
 import { Runner } from '@graphql-hive/apiary/components';
 import { ApiaryProvider } from '@graphql-hive/apiary/state';
-import { Button, type ButtonProps } from '@graphql-hive/honeycomb-primitives';
-import { Sheet, type SheetProps } from '../../floating/sheet/sheet';
+import {
+  Button,
+  Sheet,
+  type ButtonProps,
+  type SheetProps,
+} from '@graphql-hive/honeycomb-primitives';
 import type { RunApiary } from './run-apiary';
 import { runSheetStyles } from './run-sheet.css';
 

@@ -340,14 +340,16 @@ export type VariablesFormProps = {
 
 export const VariablesForm = ({ focus, labels: own }: VariablesFormProps) => {
   const labels = useLabels('variablesForm', own);
-  const { query, operationName, schema, variables, setVariableAt, removeVariableItem } = useAppPick(
-    'query',
-    'operationName',
-    'schema',
-    'variables',
-    'setVariableAt',
-    'removeVariableItem',
-  );
+  const { query, operationName, cursor, schema, variables, setVariableAt, removeVariableItem } =
+    useAppPick(
+      'query',
+      'operationName',
+      'cursor',
+      'schema',
+      'variables',
+      'setVariableAt',
+      'removeVariableItem',
+    );
 
   const parsed = parseVariables(variables);
   const readable =
@@ -378,8 +380,8 @@ export const VariablesForm = ({ focus, labels: own }: VariablesFormProps) => {
   }, [focus]);
 
   const declared = useMemo(
-    () => operationVariables({ query, operationName, schema: schema ?? undefined }),
-    [query, operationName, schema],
+    () => operationVariables({ query, operationName, cursor, schema: schema ?? undefined }),
+    [query, operationName, cursor, schema],
   );
 
   const values: unknown = parsed.ok ? (parsed.value ?? {}) : {};

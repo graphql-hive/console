@@ -1,3 +1,4 @@
+import { sentOperation } from '../../execution/active-operation';
 import {
   mergeEnvironmentChanges,
   parseEnvironment,
@@ -11,15 +12,11 @@ import type { PreflightLog } from '../../execution/preflight';
 import { runRequest } from '../../execution/run-request';
 import { sentHeaders } from '../../execution/sent-headers';
 import type { AppSliceCreator } from '../../store/types';
-import type { ExecutionSlice, ExtraTab, RecentRun } from './types';
+import type { ExecutionSlice, RecentRun } from './types';
 
 const RECENT_RUNS = 20;
 
 const DEFAULT_ENDPOINT = 'http://localhost:4000/graphql';
-
-// Opening a tab shows it. Closing the one in front goes back to the documents.
-const inFront = (state: ExecutionSlice, tab: ExtraTab, open: boolean) =>
-  open ? tab : state.extraTab === tab ? undefined : state.extraTab;
 
 /** How many of a subscription's events are kept. A stream left running would otherwise grow without end. */
 export const EVENTS_KEPT = 500;
@@ -114,7 +111,6 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     responseView: 'table',
     responseViewPicked: false,
     queryPlanFullScreen: false,
-    extraTab: undefined,
     environment: '',
     environmentOpen: false,
     mock: false,
@@ -135,14 +131,11 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
         // Full screen belongs to the diagram.
         queryPlanFullScreen: responseView === 'plan' && state.queryPlanFullScreen,
       })),
-    setExtraTab: extraTab => set({ extraTab }),
-    setEnvironmentOpen: environmentOpen =>
-      set(state => ({ environmentOpen, extraTab: inFront(state, 'environment', environmentOpen) })),
+    setEnvironmentOpen: environmentOpen => set({ environmentOpen }),
     setMock: mock => set({ mock }),
     setPreflightScript: preflightScript => set({ preflightScript }),
     setPreflightEnabled: preflightEnabled => set({ preflightEnabled }),
-    setPreflightOpen: preflightOpen =>
-      set(state => ({ preflightOpen, extraTab: inFront(state, 'preflight', preflightOpen) })),
+    setPreflightOpen: preflightOpen => set({ preflightOpen }),
 
     answerPreflightPrompt: value => {
       const answer = answerPrompt;
@@ -188,12 +181,14 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
         variables,
         extensions,
         operationName,
+        cursor,
         getTransport,
         endpoint,
         subscriptionsEndpoint,
       } = get();
       const headers = sentHeaders(get(), get().headers);
-      const subscribing = operationKind(query, operationName) === 'subscription';
+      const sent = sentOperation({ query, operationName, cursor });
+      const subscribing = operationKind(sent.query, sent.operationName) === 'subscription';
       const scripted = get().preflightEnabled && get().preflightScript.trim() !== '';
 
       set(state => ({
@@ -257,9 +252,9 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
           headers: { ...withEnvironmentDeep(headers, values), ...scriptHeaders },
         }),
         {
-          query,
+          query: sent.query,
           variables: withEnvironmentDeep(parsed.value, values),
-          operationName,
+          operationName: sent.operationName,
           extensions: withEnvironmentDeep(parsedExtensions.value, values),
         },
         signal,
@@ -301,8 +296,8 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
       const recorded = (state: ExecutionSlice): Pick<ExecutionSlice, 'recentRuns'> => {
         const run: RecentRun = {
           at: Date.now(),
-          name: operationName,
-          query,
+          name: sent.operationName,
+          query: sent.query,
           variables,
           status: state.exchange?.status,
           durationMs: state.durationMs,

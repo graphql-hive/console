@@ -1,6 +1,10 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { Switch } from '@base-ui/react/switch';
 import { Button, type ButtonAction } from '../button/button';
+import {
+  SegmentedControl,
+  type SegmentedControlOption,
+} from '../segmented-control/segmented-control';
 import { savedNote } from '../../../styles/saved-note.css';
 import { toggleStyles } from '../toggle/toggle.css';
 import { settingRowStyles } from './setting-row.css';
@@ -24,6 +28,22 @@ export type SettingRowProps = SettingRowBase &
          */
         saved?: { label: ReactNode; at: number };
         action?: never;
+        options?: never;
+        value?: never;
+        onValueChange?: never;
+      }
+    | {
+        /** A choice between a few named values, in the switch's place. */
+        options: readonly SegmentedControlOption[];
+        value: string;
+        onValueChange: (value: string) => void;
+        /** Names the choice for assistive technology, when the title is not plain text. */
+        'aria-label'?: string;
+        checked?: never;
+        onCheckedChange?: never;
+        disabled?: never;
+        saved?: never;
+        action?: never;
       }
     | {
         /** A small button in the switch's place, for a line that starts something instead. */
@@ -32,13 +52,16 @@ export type SettingRowProps = SettingRowBase &
         onCheckedChange?: never;
         disabled?: never;
         saved?: never;
+        options?: never;
+        value?: never;
+        onValueChange?: never;
       }
   );
 
 /**
  * A setting on its own line: a title, a description and a switch that takes effect at once. The
  * whole row is the click target. Given an action instead, the row holds a small button and only
- * the button is clicked. Stack rows without a gap; each draws the rule under it.
+ * the button is clicked. Given options, it holds a segmented control. Stack rows without a gap; each draws the rule under it.
  */
 export function SettingRow(props: SettingRowProps): ReactElement {
   const { title, description } = props;
@@ -58,6 +81,25 @@ export function SettingRow(props: SettingRowProps): ReactElement {
       )}
     </span>
   );
+
+  if (props.options !== undefined) {
+    const { options, value, onValueChange } = props;
+    return (
+      <div className={settingRowStyles.actionRow}>
+        {text}
+        <span className={settingRowStyles.action}>
+          <SegmentedControl
+            size="sm"
+            options={options}
+            value={value}
+            onValueChange={onValueChange}
+            aria-label={props['aria-label'] ?? (typeof title === 'string' ? title : '')}
+            aria-describedby={description === undefined ? undefined : descriptionId}
+          />
+        </span>
+      </div>
+    );
+  }
 
   if (props.checked === undefined) {
     const { action } = props;

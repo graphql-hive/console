@@ -32,12 +32,7 @@ export type {
   ToggleFieldTarget,
   PendingSelection,
 } from './slices/document/types';
-export type {
-  ExecutionSlice,
-  ExecutionStatus,
-  ExtraTab,
-  ResponseView,
-} from './slices/execution/types';
+export type { ExecutionSlice, ExecutionStatus, ResponseView } from './slices/execution/types';
 export type { SchemaSlice, SchemaStatus } from './slices/schema/types';
 export type {
   SettingsSlice,
@@ -46,6 +41,7 @@ export type {
   ObjectFieldInsertionMode,
   RequestSettings,
   LabTheme,
+  OpenDocumentsMode,
   LabAppearance,
   ThemeSettings,
 } from './slices/settings/types';

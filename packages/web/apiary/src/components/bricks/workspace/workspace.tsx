@@ -1,3 +1,5 @@
+import { Sheet } from '@graphql-hive/honeycomb-primitives';
+import { useLabels } from '../../../labels/use-labels';
 import { useAppPick } from '../../../state';
 import { type LabView } from '../../../store';
 import { scope } from '../../../theme/scope';
@@ -5,7 +7,9 @@ import type { LabDocumentSection, LabNoSchema } from '../../panes/document-pane/
 import { ResponsePane, type LabResponseTab } from '../../panes/response-pane/response-pane';
 import { Resizer } from '../../primitives/resizer/resizer';
 import { DocumentGroup } from '../document-group/document-group';
+import { EnvVariablesEditor, EnvVariablesNote } from '../env-variables-editor/env-variables-editor';
 import { LabPanel, type LabPanelTab } from '../lab-panel/lab-panel';
+import { PreflightEditor } from '../preflight-editor/preflight-editor';
 import { PreflightPrompt } from '../preflight-prompt/preflight-prompt';
 import { workspaceStyles } from './workspace.css';
 
@@ -33,7 +37,7 @@ export type WorkspaceProps = {
 
 /**
  * The whole editor: the side panel, the open documents and the response, side by side with a
- * handle between each.
+ * handle between each. Env variables and the preflight script open over it, each in a sheet.
  */
 export const Workspace = ({
   view: shownView,
@@ -42,10 +46,23 @@ export const Workspace = ({
   responseTabs,
   noSchema,
 }: WorkspaceProps) => {
-  const { view: storeView, queryPlanFullScreen: planFullScreen } = useAppPick(
+  const labels = useLabels('labBar');
+  const {
+    view: storeView,
+    queryPlanFullScreen: planFullScreen,
+    environmentOpen,
+    setEnvironmentOpen,
+    preflightOpen,
+    setPreflightOpen,
+  } = useAppPick(
     'view',
     'queryPlanFullScreen',
+    'environmentOpen',
+    'setEnvironmentOpen',
+    'preflightOpen',
+    'setPreflightOpen',
   );
+  const sheetLabels = { close: labels.sheetClose, closeKey: labels.sheetCloseKey };
   const view = shownView ?? storeView;
   // Inline fields has no panel. The panel stays mounted and hidden under it, on the same tab.
   const inline = view === 'inline';
@@ -55,6 +72,29 @@ export const Workspace = ({
   return (
     <div {...scope} className={workspaceStyles.container}>
       <PreflightPrompt />
+      <Sheet
+        fill
+        open={environmentOpen}
+        onOpenChange={setEnvironmentOpen}
+        title={labels.envVariables}
+        description={<EnvVariablesNote />}
+        labels={sheetLabels}
+      >
+        <div {...scope} className={workspaceStyles.sheet}>
+          <EnvVariablesEditor />
+        </div>
+      </Sheet>
+      <Sheet
+        fill
+        open={preflightOpen}
+        onOpenChange={setPreflightOpen}
+        title={labels.preflightScript}
+        labels={sheetLabels}
+      >
+        <div {...scope} className={workspaceStyles.sheet}>
+          <PreflightEditor />
+        </div>
+      </Sheet>
       <Resizer
         orientation="horizontal"
         defaultSizePercent={31}

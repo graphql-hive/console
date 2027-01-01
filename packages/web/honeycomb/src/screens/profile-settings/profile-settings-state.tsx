@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react';
-import { Sheet } from '../../components/floating/sheet/sheet';
+import { Sheet } from '@graphql-hive/honeycomb-primitives';
 import { TokenForm } from '../../components/forms/token-form/token-form';
 import { accessTokens } from '../../fixtures/access-tokens';
 import { sheetLabels } from '../../fixtures/labels';

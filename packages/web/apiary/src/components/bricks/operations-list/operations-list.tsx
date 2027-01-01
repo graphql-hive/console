@@ -2,12 +2,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActionLink,
   Button,
-  Input,
   Menu,
   MenuSectionHead,
   Popover,
   SearchField,
-  useInlineRename,
 } from '@graphql-hive/honeycomb-primitives';
 import { useShortcutKeys } from '../../../keyboard/shortcut-keys';
 import { useLabels } from '../../../labels/use-labels';
@@ -15,8 +13,10 @@ import { useAppPick, useAppValue } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
 import { useCollections } from '../../../state/use-collections';
 import type { HeaderPair, RecentRun } from '../../../store';
+import { AskRow } from '../ask-row/ask-row';
 import { DeleteConfirm } from '../delete-confirm/delete-confirm';
 import { PickerRow } from '../picker-row/picker-row';
+import { RenameField } from '../rename-field/rename-field';
 import { documentOperations, firstOperationName } from './document-operations';
 import type { OperationsListLabels } from './operations-list.labels';
 import { operationsListStyles as styles } from './operations-list.css';
@@ -81,35 +81,6 @@ const OperationsListSection = ({
     {children}
   </>
 );
-
-const RenameField = ({
-  label,
-  value,
-  onDone,
-}: {
-  label: string;
-  value: string;
-  onDone: (name: string | undefined) => void;
-}) => {
-  const [text, setText] = useState(value);
-  const keys = useInlineRename(onDone);
-  return (
-    <span className={styles.renameField}>
-      <Input
-        size="sm"
-        aria-label={label}
-        autoComplete="off"
-        spellCheck={false}
-        // eslint-disable-next-line jsx-a11y/no-autofocus
-        autoFocus
-        value={text}
-        onChange={event => setText(event.target.value)}
-        onFocus={event => event.target.select()}
-        {...keys}
-      />
-    </span>
-  );
-};
 
 /**
  * A collection's heading. When the host offers renaming or deleting it, a button at the end of the
@@ -217,14 +188,31 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
   const { collections: kept, permissions } = useAppValue('data');
   const collections = kept?.list;
   const collectionsReadOnly = permissions?.collectionsReadOnly === true;
+  const { removeOperation } = useCollections();
+  const canDelete = !collectionsReadOnly && removeOperation !== undefined;
+  // The saved operation whose row is asking, and the row the focus goes to once it stops asking.
+  const [asking, setAsking] = useState<string>();
+  const focusNext = useRef<string>();
+  const stopAsking = (focus: string | undefined) => {
+    focusNext.current = focus;
+    setAsking(undefined);
+  };
+  const takeFocus = (id: string) => (node: HTMLButtonElement | null) => {
+    if (!node || focusNext.current !== id) return;
+    focusNext.current = undefined;
+    node.focus();
+  };
   const editable = !collectionsReadOnly && (kept?.onRename ?? kept?.onDelete) !== undefined;
-  const { query, revealAt, openDocument, openOperation, recentRuns } = useAppPick(
+  const { query, revealAt, openDocument, openOperation, recentRuns, openDocuments } = useAppPick(
     'query',
     'revealAt',
     'openDocument',
     'openOperation',
     'recentRuns',
+    'openDocuments',
   );
+  // With the documents in a list, a new one starts from that list.
+  const offersNew = openDocuments === 'tabs';
   const instanceAttr = useInstanceAttr();
   const [term, setTerm] = useState('');
 
@@ -315,23 +303,64 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
             {collection.operations.length === 0 ? (
               <div className={styles.message}>{labels.collectionEmpty}</div>
             ) : (
-              collection.operations.map(operation => (
-                <PickerRow
-                  key={operation.id}
-                  name={operation.name}
-                  detail={kindOf(operation.query)}
-                  onClick={() =>
-                    open({
-                      query: operation.query,
-                      variables: operation.variables,
-                      headers: operation.headers,
-                      extensions: operation.extensions,
-                      title: operation.name,
-                      saved: { collectionId: collection.id, operationId: operation.id },
-                    })
-                  }
-                />
-              ))
+              collection.operations.map((operation, index) =>
+                asking === operation.id ? (
+                  <AskRow
+                    key={operation.id}
+                    question={labels.deleteOperationAsk(operation.name)}
+                    onCancel={() => stopAsking(operation.id)}
+                    answers={[
+                      {
+                        label: labels.deleteOperationCancel,
+                        onClick: () => stopAsking(operation.id),
+                      },
+                      {
+                        label: labels.deleteOperationConfirm,
+                        variant: 'danger',
+                        onClick: () => {
+                          // The row goes once the host has deleted it, so the focus moves beside it.
+                          const beside =
+                            collection.operations[index + 1] ?? collection.operations[index - 1];
+                          stopAsking(beside?.id);
+                          void removeOperation?.({
+                            collectionId: collection.id,
+                            operationId: operation.id,
+                          });
+                        },
+                      },
+                    ]}
+                  />
+                ) : (
+                  <PickerRow
+                    key={operation.id}
+                    ref={takeFocus(operation.id)}
+                    name={operation.name}
+                    detail={kindOf(operation.query)}
+                    action={
+                      canDelete ? (
+                        <Button
+                          iconOnly
+                          variant="ghost"
+                          size="xs"
+                          icon="trash"
+                          label={labels.deleteOperation(operation.name)}
+                          onClick={() => setAsking(operation.id)}
+                        />
+                      ) : undefined
+                    }
+                    onClick={() =>
+                      open({
+                        query: operation.query,
+                        variables: operation.variables,
+                        headers: operation.headers,
+                        extensions: operation.extensions,
+                        title: operation.name,
+                        saved: { collectionId: collection.id, operationId: operation.id },
+                      })
+                    }
+                  />
+                ),
+              )
             )}
           </OperationsListSection>
         ))}
@@ -353,10 +382,17 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
           </OperationsListSection>
         ) : null}
       </div>
-      <div className={styles.foot}>
-        <ActionLink kind="inline" action={{ label: labels.newOperation, onClick: openDocument }} />
-        <span>{collectionsReadOnly ? labels.collectionsReadOnly : labels.newOperationNote}</span>
-      </div>
+      {offersNew || collectionsReadOnly ? (
+        <div className={styles.foot}>
+          {offersNew ? (
+            <ActionLink
+              kind="inline"
+              action={{ label: labels.newOperation, onClick: openDocument }}
+            />
+          ) : null}
+          <span>{collectionsReadOnly ? labels.collectionsReadOnly : labels.newOperationNote}</span>
+        </div>
+      ) : null}
     </div>
   );
 };

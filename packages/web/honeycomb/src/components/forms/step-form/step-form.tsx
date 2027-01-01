@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { Form } from '@graphql-hive/honeycomb-primitives';
+import { firstControl } from '@graphql-hive/honeycomb-primitives/hooks/first-control';
 import { Scroller } from '@graphql-hive/honeycomb-primitives/scroller';
-import { firstControl } from '../../../hooks/first-control';
 import { Steps } from '../steps/steps';
 import { stepFormStyles as styles } from './step-form.css';
 

@@ -10,6 +10,7 @@ import {
   type GraphQLSchema,
   type TypeNode,
 } from 'graphql';
+import { activeOperation } from '../../../store/execution/active-operation';
 import { parsedOperations } from '../../../store/execution/parsed-document';
 
 /** How a variable, or a part of one, is filled in. Lists and objects open lazily, so a type that holds itself is fine. */
@@ -107,14 +108,16 @@ export type OperationVariables =
   | { ok: true; variables: VariableField[] }
   | { ok: false; message: string };
 
-/** The variables the operation declares: the named one, or the first when no name is given. */
+/** The variables the operation declares: the named one, or the one the cursor is in. */
 export const operationVariables = ({
   query,
   operationName,
+  cursor,
   schema,
 }: {
   query: string;
   operationName?: string;
+  cursor?: number;
   schema?: GraphQLSchema;
 }): OperationVariables => {
   if (!query.trim()) return { ok: true, variables: [] };
@@ -127,8 +130,7 @@ export const operationVariables = ({
     };
   }
 
-  const operation =
-    operations.find(candidate => candidate.name?.value === operationName) ?? operations[0];
+  const operation = activeOperation(query, operationName, cursor);
 
   return {
     ok: true,

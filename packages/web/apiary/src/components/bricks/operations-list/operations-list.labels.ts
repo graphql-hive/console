@@ -24,6 +24,12 @@ export type OperationsListLabels = {
   deleteCollectionBody: string;
   deleteCollectionCancel: string;
   deleteCollectionConfirm: string;
+  /** Names the button at the end of a saved operation's row. */
+  deleteOperation: (operation: string) => string;
+  /** What the row asks before the operation is deleted. */
+  deleteOperationAsk: (operation: string) => string;
+  deleteOperationCancel: string;
+  deleteOperationConfirm: string;
   recentRuns: string;
   /** At the end of the recent runs' rule. */
   recentRunsKind: string;
@@ -61,6 +67,10 @@ export const defaultOperationsListLabels: OperationsListLabels = {
   deleteCollectionBody: 'Everyone who opens this collection loses it.',
   deleteCollectionCancel: 'Cancel',
   deleteCollectionConfirm: 'Delete',
+  deleteOperation: operation => `Delete ${operation}`,
+  deleteOperationAsk: operation => `Delete ${operation}?`,
+  deleteOperationCancel: 'Cancel',
+  deleteOperationConfirm: 'Delete',
   recentRuns: 'Recent runs',
   recentRunsKind: 'history',
   recentRunsEmpty: 'Nothing has run here yet.',

@@ -85,12 +85,6 @@ export const operationsListStyles = {
     },
     'operations-list-collection-more',
   ),
-
-  // The heading's label is set in capitals, which the name being typed should not be.
-  renameField: style(
-    { display: 'flex', width: '9.375rem', textTransform: 'none', letterSpacing: 'normal' },
-    'operations-list-rename-field',
-  ),
 };
 
 const { collectionHead, collectionHeadActive, collectionMore } = operationsListStyles;

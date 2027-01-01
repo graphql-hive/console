@@ -8,13 +8,13 @@ export type DocumentPaneLabels = {
   extensions: string;
   /** Beside the switch that lists the fields a selection leaves out, in Inline fields. */
   unusedFields: string;
-  more: string;
   save: string;
+  /** Names Save for a document that is in no collection yet, and the form it opens. */
   saveToCollection: string;
   /** Under the controls while the operation is a mutation that will reach the endpoint. */
   mutationWarning: string;
   copyCurl: string;
-  /** Under Copy as cURL when operations run in the browser. */
+  /** Names Copy as cURL while operations run in the browser, when it is off. */
   copyCurlNeedsEndpoint: string;
   copiedCurl: string;
   stop: string;
@@ -35,13 +35,6 @@ export type DocumentPaneLabels = {
   /** The last entry in the save form's collections, which asks for a name. */
   newCollection: string;
   newCollectionName: string;
-  /** In More, for a document saved in a collection. */
-  deleteOperation: string;
-  /** The ask before deleting, given the operation's and the collection's names. */
-  deleteConfirmTitle: (name: string, collection: string) => string;
-  deleteConfirmBody: string;
-  deleteConfirmCancel: string;
-  deleteConfirm: string;
   /** Names the editor for assistive technology. */
   editorLabel: string;
   /** Read after the editor's name. Tab indents in it, so this says how to leave. */
@@ -57,12 +50,11 @@ export const defaultDocumentPaneLabels: DocumentPaneLabels = {
   headers: 'Headers',
   extensions: 'Extensions',
   unusedFields: 'Unused',
-  more: 'More',
   save: 'Save',
   saveToCollection: 'Save to collection',
   mutationWarning: 'This is a mutation. Running it changes data at the endpoint.',
   copyCurl: 'Copy as cURL',
-  copyCurlNeedsEndpoint: 'Needs an endpoint address',
+  copyCurlNeedsEndpoint: 'Copy as cURL needs an endpoint address',
   copiedCurl: 'Copied as cURL',
   stop: 'Stop',
   run: 'Run',
@@ -81,11 +73,6 @@ export const defaultDocumentPaneLabels: DocumentPaneLabels = {
   saveCancel: 'Cancel',
   newCollection: 'New collection',
   newCollectionName: 'Collection name',
-  deleteOperation: 'Delete',
-  deleteConfirmTitle: (name, collection) => `Delete ${name} from ${collection}?`,
-  deleteConfirmBody: 'Everyone who opens this collection loses it.',
-  deleteConfirmCancel: 'Cancel',
-  deleteConfirm: 'Delete',
   editorLabel: 'Operation',
   editorLeave: 'Press Escape, then Tab, to leave the editor.',
   editorFindField: keys => `Press ${keys} to find a field to add or remove.`,

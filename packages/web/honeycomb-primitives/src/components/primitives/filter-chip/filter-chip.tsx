@@ -9,6 +9,8 @@ export type FilterPopover = {
   content: ReactNode;
   /** `menu` has an edge and padding, for a FilterMenu; `panel` has neither, for a FilterPanel. */
   kind?: 'menu' | 'panel';
+  /** `top` is for a chip at the foot of what it belongs to. */
+  side?: 'top' | 'bottom';
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 };
@@ -24,6 +26,11 @@ export type FilterChipProps = {
   operator?: ReactNode;
   /** What it is narrowed to: one value, or a count such as "3 operations". */
   value: ReactNode;
+  /**
+   * A dot before the value, for something that needs a look inside what the chip opens. The text
+   * says what, for assistive technology: "Unsaved documents".
+   */
+  dot?: string;
   /** Clears the filter. Leave it out for one that is always there, such as the date range. */
   onRemove?: () => void;
   /** Makes the value a button that opens this, for a filter with several values, a range or a date. */
@@ -38,9 +45,10 @@ type ChipProps = {
   labels?: { remove: (name: string) => string };
   /**
    * `raised` is a chip in a FilterRow. `inset` is for a chip among other controls, such as the
-   * Variables and Headers chips over an operation.
+   * Variables and Headers chips over an operation. `flat` has no fill of its own, for chips that
+   * share one box.
    */
-  surface?: 'raised' | 'inset';
+  surface?: 'raised' | 'inset' | 'flat';
 };
 
 /** The hairline between the parts of a FilterChip, for a control that sits in a chip's row. */
@@ -57,25 +65,32 @@ export const FilterChip = forwardRef<HTMLButtonElement, ChipProps>(function Filt
   { chip, labels, surface = 'raised' },
   ref,
 ) {
-  const { name, icon, operator, value, onRemove, panel, preview } = chip;
+  const { name, icon, operator, value, dot, onRemove, panel, preview } = chip;
   const [opened, setOpened] = useState(false);
   const open = panel?.open ?? opened;
-  const text = <span className={filterChipStyles.text}>{value}</span>;
+  const text = (
+    <>
+      {dot ? <span className={filterChipStyles.dot} role="img" aria-label={dot} /> : null}
+      <span className={filterChipStyles.text}>{value}</span>
+    </>
+  );
   const root = useRef<HTMLDivElement>(null);
+  // A flat chip is one button, so its name's tooltip is the chip's.
+  const named = surface === 'flat' && icon !== undefined && preview === undefined;
 
   const body = (
     <div
       ref={root}
       className={
-        surface === 'inset'
-          ? `${filterChipStyles.chip} ${filterChipStyles.inset}`
-          : filterChipStyles.chip
+        surface === 'raised'
+          ? filterChipStyles.chip
+          : `${filterChipStyles.chip} ${filterChipStyles[surface]}`
       }
       role="group"
       aria-label={name}
     >
       {icon ? (
-        <Tooltip content={name} disabled={preview !== undefined}>
+        <Tooltip content={name} disabled={preview !== undefined || named}>
           <span className={filterChipStyles.key}>
             <Icon name={icon} size={14} />
           </span>
@@ -93,6 +108,7 @@ export const FilterChip = forwardRef<HTMLButtonElement, ChipProps>(function Filt
       {panel ? (
         <Popover
           kind={panel.kind ?? 'panel'}
+          side={panel.side}
           label={name}
           anchor={root}
           open={panel.open}
@@ -133,7 +149,12 @@ export const FilterChip = forwardRef<HTMLButtonElement, ChipProps>(function Filt
 
   // Always wrapped: unwrapping when the preview empties would remount the open panel and close it.
   return (
-    <Tooltip title={name} content={preview} side="bottom" disabled={open || preview === undefined}>
+    <Tooltip
+      title={named ? undefined : name}
+      content={named ? name : preview}
+      side={named ? 'top' : 'bottom'}
+      disabled={open || (preview === undefined && !named)}
+    >
       {body}
     </Tooltip>
   );

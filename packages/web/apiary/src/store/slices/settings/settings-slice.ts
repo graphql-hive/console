@@ -13,6 +13,9 @@ export const createSettingsSlice: AppSliceCreator<SettingsSlice> = set => ({
   setShowFieldTypes: showFieldTypes => set({ showFieldTypes }),
   toggleShowFieldTypes: () => set(state => ({ showFieldTypes: !state.showFieldTypes })),
 
+  openDocuments: 'list',
+  setOpenDocuments: openDocuments => set({ openDocuments }),
+
   credentials: 'same-origin',
   timeoutSeconds: 10,
   useGetForQueries: false,

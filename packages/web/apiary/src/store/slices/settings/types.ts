@@ -21,6 +21,9 @@ export type LabView = 'panel' | 'inline';
  */
 export type LabPanelTab = 'schema' | 'builder' | 'operations';
 
+/** How the open documents are shown: as tabs over the editor, or in a list that a chip opens. */
+export type OpenDocumentsMode = 'tabs' | 'list';
+
 /** A Lab theme: Hive, or one of the other themes the design tokens have. */
 export type LabTheme = (typeof themes)[number];
 
@@ -67,6 +70,9 @@ export type SettingsSlice = {
    * in hand, and reading one through a closure would go stale.
    */
   toggleShowFieldTypes: () => void;
+
+  openDocuments: OpenDocumentsMode;
+  setOpenDocuments: (mode: OpenDocumentsMode) => void;
 
   setRequestSettings: (settings: Partial<RequestSettings>) => void;
   setThemeSettings: (settings: Partial<ThemeSettings>) => void;

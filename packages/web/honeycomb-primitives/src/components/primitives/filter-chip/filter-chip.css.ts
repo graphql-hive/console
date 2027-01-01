@@ -5,6 +5,7 @@ import { layered } from '../../../styles/layered';
 import { transition } from '../../../styles/motion';
 import { popupOpen } from '../../../styles/popup-open';
 import { truncate } from '../../../styles/truncate';
+import { dotStyles } from '../../../styles/dot.css';
 import { resetStyles } from '../../../styles/reset.css';
 
 /** Matches a chip's button while what it opens is open. */
@@ -52,6 +53,20 @@ const pressable = {
   },
 } as const;
 
+/**
+ * No fill of its own, for chips that share one box. The whole chip is the button: its name has no
+ * surface to stand on, so a hover that stopped at the separator would read as half a control.
+ */
+const flat = style(
+  layered({
+    background: 'transparent',
+    boxShadow: 'none',
+    selectors: {
+      '&:has(button:hover)': { background: vars.fill.neutral },
+    },
+  }),
+);
+
 export const filterChipStyles = {
   chip: style([
     resetStyles.box,
@@ -75,11 +90,37 @@ export const filterChipStyles = {
   /** Sunk into the surface it sits on, for a chip in a row of controls that is not a filter row. */
   inset: style(layered({ background: vars.bg.inset, boxShadow: 'none' })),
 
-  key: style([resetStyles.box, layered({ ...segment, flex: 'none', color: vars.text.secondary })]),
+  flat,
+
+  dot: style([dotStyles.dot, layered({ background: vars.accent.line })]),
+
+  key: style([
+    resetStyles.box,
+    layered({
+      ...segment,
+      flex: 'none',
+      color: vars.text.secondary,
+      selectors: {
+        // The value's button reaches under the name, so a press on the name lands on it.
+        [`${flat} &`]: { pointerEvents: 'none' },
+      },
+    }),
+  ]),
 
   value: style([resetStyles.box, layered(segment)]),
 
-  valueButton: style([resetStyles.box, layered({ ...segment, ...pressable })]),
+  valueButton: style([
+    resetStyles.box,
+    layered({
+      ...segment,
+      ...pressable,
+      selectors: {
+        ...pressable.selectors,
+        [`${flat} &:hover`]: { background: 'none' },
+        [`${flat} &::before`]: { content: '', position: 'absolute', inset: 0 },
+      },
+    }),
+  ]),
 
   text: style([resetStyles.box, layered(truncate)]),
 
@@ -117,6 +158,11 @@ export const filterChipStyles = {
       flex: 'none',
       paddingInline: vars.space[1.5],
       color: vars.text.secondary,
+      selectors: {
+        ...pressable.selectors,
+        // Over the value's button, which fills a flat chip.
+        [`${flat} &`]: { position: 'relative' },
+      },
     }),
   ]),
 };

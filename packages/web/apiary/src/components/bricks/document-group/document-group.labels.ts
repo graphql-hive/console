@@ -14,10 +14,12 @@ export type DocumentGroupLabels = {
   closeConfirmDiscard: string;
   closeConfirmSave: string;
   rename: string;
-  envVariables: string;
-  closeEnvVariables: string;
-  preflight: string;
-  closePreflight: string;
+  /** Names the button that renames a document in the list of open documents. */
+  renameDocument: (title: string) => string;
+  /** Heads the list of open documents, and names the chip that opens it. */
+  openDocuments: string;
+  /** On the chip, when a document that is not on screen has unsaved changes. */
+  othersUnsaved: string;
   /** The way to another operation in Inline fields. */
   picker: string;
   newOperation: string;
@@ -39,10 +41,9 @@ export const defaultDocumentGroupLabels: DocumentGroupLabels = {
   closeConfirmDiscard: 'Discard',
   closeConfirmSave: 'Save and close',
   rename: 'Tab name',
-  envVariables: 'Env variables',
-  closeEnvVariables: 'Close Env variables',
-  preflight: 'Preflight script',
-  closePreflight: 'Close Preflight script',
+  renameDocument: title => `Rename ${title}`,
+  openDocuments: 'Open documents',
+  othersUnsaved: 'Other documents have unsaved changes',
   picker: 'Operations',
   newOperation: 'New operation',
   allOperations: 'All operations',

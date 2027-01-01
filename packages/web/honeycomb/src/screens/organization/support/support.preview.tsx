@@ -1,8 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
-import { ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
+import { Sheet, ToastProvider, useToast } from '@graphql-hive/honeycomb-primitives';
 import { TicketsBlock } from '../../../components/blocks/support/tickets-block';
-import { Sheet } from '../../../components/floating/sheet/sheet';
 import { NewTicketForm } from '../../../components/forms/new-ticket-form/new-ticket-form';
 import { PageHead } from '../../../components/layouts/page-head/page-head';
 import { PageWide } from '../../../components/layouts/page/page';

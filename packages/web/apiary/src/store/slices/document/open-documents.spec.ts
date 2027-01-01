@@ -114,4 +114,17 @@ describe('open documents', () => {
     store.getState().forgetSaved({ collectionId: 'c' });
     expect(copyOf(behind)).toBeUndefined();
   });
+
+  it('brings a saved operation that is already open to the front, without opening it twice', () => {
+    const store = create();
+    const saved = { collectionId: 'c', operationId: 'o' };
+    store.getState().openOperation({ query: '{ saved }', saved });
+    const id = store.getState().activeDocumentId!;
+    store.getState().openDocument();
+
+    store.getState().openOperation({ query: '{ saved }', saved });
+
+    expect(store.getState().documents).toHaveLength(3);
+    expect(store.getState().activeDocumentId).toBe(id);
+  });
 });

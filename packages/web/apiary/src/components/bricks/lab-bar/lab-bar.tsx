@@ -12,7 +12,13 @@ import { labBarStyles as styles } from './lab-bar.css';
 
 export type { LabSetting, LabView };
 
-const ALL_SETTINGS: readonly LabSetting[] = ['credentials', 'timeout', 'get', 'subscriptions'];
+const ALL_SETTINGS: readonly LabSetting[] = [
+  'credentials',
+  'timeout',
+  'get',
+  'documents',
+  'subscriptions',
+];
 
 export type LabBarProps = {
   /** Locks the editor to one view, and the switch goes. */
@@ -29,7 +35,7 @@ export type LabBarProps = {
    */
   themes?: boolean;
   /**
-   * The request settings a person can change, all of them when left out. With none and no `themes`,
+   * The settings a person can change, all of them when left out. With none and no `themes`,
    * the gear goes.
    */
   settings?: readonly LabSetting[];
@@ -160,8 +166,9 @@ export const LabBar = ({
           <Button
             variant="ghost"
             size="sm"
-            aria-pressed={preflightOpen}
-            onClick={() => setPreflightOpen(!preflightOpen)}
+            aria-haspopup="dialog"
+            aria-expanded={preflightOpen}
+            onClick={() => setPreflightOpen(true)}
           >
             {labels.preflight}
           </Button>
@@ -169,8 +176,9 @@ export const LabBar = ({
         <Button
           variant="ghost"
           size="sm"
-          aria-pressed={environmentOpen}
-          onClick={() => setEnvironmentOpen(!environmentOpen)}
+          aria-haspopup="dialog"
+          aria-expanded={environmentOpen}
+          onClick={() => setEnvironmentOpen(true)}
         >
           {labels.envVariables}
         </Button>

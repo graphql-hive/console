@@ -94,3 +94,28 @@ export const WithAction = createPreview(() => (
     </div>
   </div>
 ));
+
+function Choice() {
+  const [value, setValue] = useState('list');
+  return (
+    <SettingRow
+      title="Open documents"
+      description="Show the documents you have open as tabs over the editor, or in a list."
+      options={[
+        { value: 'tabs', label: 'Tabs' },
+        { value: 'list', label: 'List' },
+      ]}
+      value={value}
+      onValueChange={setValue}
+    />
+  );
+}
+
+export const WithOptions = createPreview(() => (
+  <div className={foundationsStyles.page}>
+    <div className={foundationsStyles.reading}>
+      <Choice />
+      <Setting on title="Show field types" />
+    </div>
+  </div>
+));

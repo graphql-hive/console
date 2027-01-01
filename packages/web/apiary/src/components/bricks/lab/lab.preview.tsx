@@ -102,6 +102,7 @@ type PlaygroundProps = {
   labels: boolean;
   themes: boolean;
   lockView: boolean;
+  openDocuments: 'list' | 'tabs';
   settings: LabSetting[];
   subscriptionProtocols: SubscriptionProtocol[];
   panelTabs: LabPanelTab[];
@@ -130,6 +131,7 @@ const PlaygroundLab = (props: PlaygroundProps) => {
       defaults={{
         view: props.view,
         panelTab: props.panelTab,
+        settings: { openDocuments: props.openDocuments },
         preflightScript: props.preflight === 'off' ? undefined : scripts[props.preflight],
         preflightEnabled: props.preflight !== 'off',
       }}
@@ -188,6 +190,7 @@ export const Playground = createPreview({
     access: { type: 'radio', options: ['editor', 'view only'], default: 'editor' },
     preflight: { type: 'radio', options: ['off', 'runs', 'fails'], default: 'off' },
     collections: { type: 'boolean', default: true },
+    openDocuments: { type: 'select', options: ['list', 'tabs'], default: 'list' },
     annotations: { type: 'boolean', default: false },
     queryPlan: { type: 'boolean', default: false },
     providedHeaders: { type: 'boolean', default: false },
@@ -196,8 +199,11 @@ export const Playground = createPreview({
     lockView: { type: 'boolean', default: false },
     settings: {
       type: 'list',
-      of: { type: 'select', options: ['credentials', 'timeout', 'get', 'subscriptions'] },
-      default: ['credentials', 'timeout', 'get', 'subscriptions'],
+      of: {
+        type: 'select',
+        options: ['credentials', 'timeout', 'get', 'documents', 'subscriptions'],
+      },
+      default: ['credentials', 'timeout', 'get', 'documents', 'subscriptions'],
     },
     subscriptionProtocols: {
       type: 'list',

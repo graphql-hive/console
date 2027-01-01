@@ -17,7 +17,13 @@ export type LabBarLabels = {
   /** In place of the endpoint when operations run against a schema in the browser. */
   local: string;
   preflight: string;
+  /** The title of the sheet the preflight script opens in. */
+  preflightScript: string;
   envVariables: string;
+  /** Names the close button of the Env variables and preflight sheets. */
+  sheetClose: string;
+  /** The key drawn beside that button. */
+  sheetCloseKey: string;
   settings: string;
   settingsNote: string;
   theme: string;
@@ -38,6 +44,10 @@ export type LabBarLabels = {
   timeoutNote: string;
   useGet: string;
   useGetNote: string;
+  openDocuments: string;
+  openDocumentsNote: string;
+  openDocumentsTabs: string;
+  openDocumentsList: string;
   subscriptions: string;
   subscriptionsNote: string;
   protocolSse: string;
@@ -59,7 +69,10 @@ export const defaultLabBarLabels: LabBarLabels = {
   mocking: 'Answers are made up from the schema',
   local: 'Runs in this browser',
   preflight: 'Preflight',
+  preflightScript: 'Preflight script',
   envVariables: 'Env variables',
+  sheetClose: 'Close',
+  sheetCloseKey: 'esc',
   settings: 'Lab settings',
   settingsNote: 'Kept in this browser.',
   theme: 'Theme',
@@ -80,6 +93,10 @@ export const defaultLabBarLabels: LabBarLabels = {
   timeoutNote: 'How long a query or mutation may take. 0 is no limit.',
   useGet: 'Use GET for queries',
   useGetNote: 'Mutations always use POST.',
+  openDocuments: 'Open documents',
+  openDocumentsNote: 'As tabs over the editor, or in a list beside Run.',
+  openDocumentsTabs: 'Tabs',
+  openDocumentsList: 'List',
   subscriptions: 'Subscriptions',
   subscriptionsNote:
     'graphql-sse uses the subscriptions endpoint when one is set, and the main endpoint otherwise.',

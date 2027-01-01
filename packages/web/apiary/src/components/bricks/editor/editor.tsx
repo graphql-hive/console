@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import type { GraphQLSchema } from 'graphql';
 import { Prec, type Extension } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
@@ -65,6 +65,10 @@ export type EditorProps = {
    * needs a formatter and an editable text; Copy all copies the whole text.
    */
   actions?: readonly EditorAction[];
+  /** More buttons in that corner, after the editor's own, such as Save for a document. */
+  extraActions?: ReactNode;
+  /** Controls in the editor's bottom left corner, in a box like the one for the actions. */
+  startActions?: ReactNode;
   /**
    * How Prettify rewrites the text, rejecting when it does not parse. Defaults to Prettier for
    * `language`: GraphQL, JSON5, JavaScript or TypeScript.
@@ -94,6 +98,8 @@ export const Editor = ({
   description,
   errorId,
   actions,
+  extraActions,
+  startActions,
   format,
   labels: own,
 }: EditorProps) => {
@@ -188,7 +194,7 @@ export const Editor = ({
   ) : null;
   const sized = height !== undefined ? { height } : undefined;
 
-  if (!canPrettify && !canCopy) {
+  if (!canPrettify && !canCopy && !extraActions && !startActions) {
     return (
       <>
         <div
@@ -206,37 +212,41 @@ export const Editor = ({
     <>
       <div {...scope} className={editorStyles.withActions} style={sized}>
         <div ref={containerRef} className={editorStyles.container({ frame })} />
-        <div className={editorStyles.actions}>
-          {canPrettify ? (
-            <Tooltip
-              content={labels.prettify}
-              keys={prettifyCombo.map(token => formatToken(token, mac, keyLabels))}
-            >
-              <Button
-                tooltip={false}
+        {startActions ? <div className={editorStyles.startActions}>{startActions}</div> : null}
+        {canPrettify || canCopy || extraActions ? (
+          <div className={editorStyles.actions}>
+            {canPrettify ? (
+              <Tooltip
+                content={labels.prettify}
+                keys={prettifyCombo.map(token => formatToken(token, mac, keyLabels))}
+              >
+                <Button
+                  tooltip={false}
+                  iconOnly
+                  variant="ghost"
+                  size="sm"
+                  icon="magic-wand"
+                  label={labels.prettify}
+                  onClick={() => prettify.current()}
+                />
+              </Tooltip>
+            ) : null}
+            {canCopy ? (
+              <CopyButton
                 iconOnly
-                variant="ghost"
                 size="sm"
-                icon="magic-wand"
-                label={labels.prettify}
-                onClick={() => prettify.current()}
+                label={labels.copyAll}
+                copiedLabel={labels.copied}
+                onCopy={() => {
+                  const { clipboard } = navigator as { clipboard?: Clipboard };
+                  if (!clipboard) return Promise.reject(new Error('No clipboard'));
+                  return clipboard.writeText(handle.view?.state.doc.toString() ?? '');
+                }}
               />
-            </Tooltip>
-          ) : null}
-          {canCopy ? (
-            <CopyButton
-              iconOnly
-              size="sm"
-              label={labels.copyAll}
-              copiedLabel={labels.copied}
-              onCopy={() => {
-                const { clipboard } = navigator as { clipboard?: Clipboard };
-                if (!clipboard) return Promise.reject(new Error('No clipboard'));
-                return clipboard.writeText(handle.view?.state.doc.toString() ?? '');
-              }}
-            />
-          ) : null}
-        </div>
+            ) : null}
+            {extraActions}
+          </div>
+        ) : null}
       </div>
       {describedSpan}
     </>

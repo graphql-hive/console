@@ -10,9 +10,15 @@ const { createTestStore, renderWithProvider } = await import(
 );
 const { DocumentGroup } = await import('./document-group');
 
+const tabsStore = (initial?: Parameters<typeof createTestStore>[0]) => {
+  const store = createTestStore(initial);
+  store.setState({ openDocuments: 'tabs' });
+  return store;
+};
+
 describe('DocumentGroup', () => {
   it('keeps each open document and shows the picked one', () => {
-    const store = createTestStore({ query: '{ first }' });
+    const store = tabsStore({ query: '{ first }' });
     renderWithProvider(<DocumentGroup />, { store });
 
     fireEvent.click(screen.getByRole('button', { name: 'New operation' }));
@@ -30,7 +36,7 @@ describe('DocumentGroup', () => {
   });
 
   it('offers a new operation when the last one is closed', () => {
-    renderWithProvider(<DocumentGroup />);
+    renderWithProvider(<DocumentGroup />, { store: tabsStore() });
 
     fireEvent.click(screen.getByRole('button', { name: 'Close Untitled' }));
 
@@ -40,7 +46,7 @@ describe('DocumentGroup', () => {
 
   it("moves the focus to the tab that takes a closed one's place", () => {
     renderWithProvider(<DocumentGroup />, {
-      store: createTestStore({ query: 'query First { a }' }),
+      store: tabsStore({ query: 'query First { a }' }),
     });
     fireEvent.click(screen.getByRole('button', { name: 'New operation' }));
     const close = screen.getByRole('button', { name: 'Close Untitled' });
@@ -52,7 +58,7 @@ describe('DocumentGroup', () => {
   });
 
   it('names a tab after the first operation, not the one the caret is in, until it is renamed', () => {
-    const store = createTestStore({ query: 'query First { a } query Second { b }' });
+    const store = tabsStore({ query: 'query First { a } query Second { b }' });
     renderWithProvider(<DocumentGroup />, { store });
     act(() => store.getState().setOperationName('Second'));
 
@@ -64,5 +70,17 @@ describe('DocumentGroup', () => {
 
     expect(screen.getByRole('tab', { name: 'Checkout' })).toBeTruthy();
     expect(store.getState().documents[0]?.title).toBe('Checkout');
+  });
+
+  it('has no tabs in List mode, where a chip opens the documents as a list', async () => {
+    const store = createTestStore({ query: 'query First { a }' });
+    renderWithProvider(<DocumentGroup />, { store });
+    expect(screen.queryByRole('tab')).toBeNull();
+
+    const chip = screen.getByRole('group', { name: 'Open documents' });
+    fireEvent.click(chip.querySelector('button')!);
+    fireEvent.click(await screen.findByRole('button', { name: 'New operation' }));
+
+    expect(store.getState().documents).toHaveLength(2);
   });
 });

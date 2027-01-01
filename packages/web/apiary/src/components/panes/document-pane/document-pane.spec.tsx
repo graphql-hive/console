@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { buildSchema } from 'graphql';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
@@ -7,10 +8,14 @@ vi.mock('../../bricks/editor/editor', () => ({
     language,
     value,
     onChange,
+    startActions,
+    extraActions,
   }: {
     language: string;
     value?: string;
     onChange?: (value: string) => void;
+    startActions?: ReactNode;
+    extraActions?: ReactNode;
   }) => (
     <div>
       <div data-testid="editor" data-language={language}>
@@ -19,6 +24,8 @@ vi.mock('../../bricks/editor/editor', () => ({
       <button data-testid="editor-change" onClick={() => onChange?.('typed')}>
         change
       </button>
+      {startActions}
+      {extraActions}
     </div>
   ),
 }));
@@ -95,8 +102,7 @@ describe('DocumentPane', () => {
     });
     renderWithProvider(<DocumentPane />, { store });
 
-    fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: /curl/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy as cURL' }));
 
     await vi.waitFor(() => expect(writeText).toHaveBeenCalled());
     const command = String(writeText.mock.lastCall);

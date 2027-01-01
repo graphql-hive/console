@@ -1,6 +1,5 @@
 import { useState, type ReactElement } from 'react';
-import { useToast } from '@graphql-hive/honeycomb-primitives';
-import { Sheet } from '../../../components/floating/sheet/sheet';
+import { Sheet, useToast } from '@graphql-hive/honeycomb-primitives';
 import { AlertForm, type AlertFormValues } from '../../../components/forms/alert-form/alert-form';
 import {
   alertFormChannelKinds,

@@ -70,6 +70,7 @@ export const notifyChanges = (store: StoreApi<AppState>, callbacks: () => Apiary
         previous,
         'objectFieldInsertionMode',
         'showFieldTypes',
+        'openDocuments',
         'credentials',
         'timeoutSeconds',
         'useGetForQueries',

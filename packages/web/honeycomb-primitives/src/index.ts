@@ -5,6 +5,7 @@ export * from './components/floating/menu/menu';
 export * from './components/floating/menu/menu-footer';
 export * from './components/floating/menu/menu-panel';
 export * from './components/floating/popover/popover';
+export * from './components/floating/sheet/sheet';
 export * from './components/floating/toast/toast';
 export * from './components/floating/tooltip/tooltip';
 export * from './components/foundations/icon/disclosure-caret';

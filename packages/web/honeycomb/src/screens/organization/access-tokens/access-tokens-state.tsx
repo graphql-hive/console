@@ -1,6 +1,5 @@
 import { useState, type ReactElement } from 'react';
-import { Dialog } from '@graphql-hive/honeycomb-primitives';
-import { Sheet } from '../../../components/floating/sheet/sheet';
+import { Dialog, Sheet } from '@graphql-hive/honeycomb-primitives';
 import { TokenCreatedForm } from '../../../components/forms/token-form/token-created-form';
 import { TokenForm, type TokenFormStep } from '../../../components/forms/token-form/token-form';
 import { accessTokens, type TokenPlaceNames } from '../../../fixtures/access-tokens';

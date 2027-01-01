@@ -13,18 +13,14 @@ import {
 import { useLabels } from '../../../labels/use-labels';
 import { useAppPick, useAppValue } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
-import type {
-  HttpExchange,
-  PreflightLog,
-  PreflightRun,
-  ResponseView,
-  SubscriptionEvent,
-} from '../../../store';
+import type { HttpExchange, ResponseView, SubscriptionEvent } from '../../../store';
 import { errorCount, parseResponse } from '../../../store/execution/error-count';
 import { Pane, PaneHead, PaneMessage, PaneNote } from '../../bricks/pane/pane';
 import { SkeletonBars, type SkeletonBar } from '../../bricks/skeleton-bars/skeleton-bars';
 import { useCopy } from '../copy-text';
 import { byteSize } from './json-folds';
+import { time } from './log-time';
+import { PreflightLogTable } from './preflight-log';
 import { planOf } from './query-plan/plan';
 import { QueryPlan } from './query-plan/query-plan';
 import { ResponseJson } from './response-json';
@@ -34,15 +30,6 @@ import { LONG_TABLE, TableSection } from './table-section';
 import { responsePaneStyles } from './response-pane.css';
 
 type View = ResponseView;
-
-const clock = new Intl.DateTimeFormat('en', {
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-  hour12: false,
-});
-
-const time = (at: number) => clock.format(at);
 
 // One event per row, newest first: when it arrived, then a column per field it carried.
 const ResponseEvents = ({
@@ -120,48 +107,6 @@ const ListeningStatus = ({
     </Status>
   );
 };
-
-const logColumns = (labels: ResponsePaneLabels): DenseTableColumn[] => [
-  { key: 'time', header: labels.timeColumn, width: 86 },
-  { key: 'message', header: labels.messageColumn },
-];
-
-const runDetail = (run: PreflightRun | undefined, labels: ResponsePaneLabels) => {
-  if (!run) return labels.preflightNotRun;
-  if (run.state === 'running') return labels.preflightRunning;
-  const took = run.durationMs === undefined ? undefined : labels.duration(run.durationMs);
-  if (run.state === 'passed')
-    return run.test ? labels.preflightTested(took) : labels.preflightRan(took);
-  return run.state === 'failed' ? labels.preflightFailed(took) : labels.preflightStopped(took);
-};
-
-// What the preflight script logged before this run, oldest first.
-const ResponsePreflight = ({
-  run,
-  logs,
-  labels,
-}: {
-  run: PreflightRun | undefined;
-  logs: readonly PreflightLog[];
-  labels: ResponsePaneLabels;
-}) => (
-  <TableSection
-    title={labels.preflightTitle}
-    detail={runDetail(run, labels)}
-    label={labels.preflightLog}
-    columns={logColumns(labels)}
-    rows={logs.map((log, index) => {
-      const message = log.line === undefined ? log.message : labels.logLine(log.message, log.line);
-      return {
-        key: String(index),
-        cells: {
-          time: time(log.at),
-          message: log.level === 'error' ? { kind: 'error', value: message } : message,
-        },
-      };
-    })}
-  />
-);
 
 const headerColumns = (labels: ResponsePaneLabels): DenseTableColumn[] => [
   { key: 'name', header: labels.nameColumn, width: 140 },
@@ -450,7 +395,7 @@ export const ResponsePane = ({ tabs: offered, labels: own }: ResponsePaneProps =
   if (view === 'preflight') {
     body = (
       <>
-        <ResponsePreflight run={preflight} logs={preflightLogs} labels={labels} />
+        <PreflightLogTable run={preflight} logs={preflightLogs} labels={labels} />
         {preflightFailed ? (
           <PaneMessage
             title={labels.preflightStoppedTitle}
