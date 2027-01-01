@@ -21,6 +21,7 @@ export default defineConfig({
         { label: 'JSON Editor' },
         { label: 'Lab' },
         { label: 'Picker Row' },
+        { label: 'Preflight Approval' },
         { label: 'Preflight Editor' },
         { label: 'Rename Field' },
         { label: 'Runner' },

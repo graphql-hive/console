@@ -75,6 +75,11 @@ export type ApiaryData = {
     sharedWith?: string;
     /** Makes the script read-only, and says why in a line over it. */
     readOnly?: string;
+    /**
+     * The script runs only once the person has read and approved its text, and is asked again
+     * when the text changes. For a script that people other than its reader can write.
+     */
+    requireApproval?: boolean;
   };
   /**
    * The gateway can send its query plan with the response, so the response gets a Query plan tab.

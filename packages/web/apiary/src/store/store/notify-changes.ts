@@ -24,6 +24,8 @@ export type ApiaryOnChange = {
   headers?: (headers: SavedHeaders) => void;
   preflightScript?: (script: string) => void;
   preflightEnabled?: (enabled: boolean) => void;
+  /** The script text the person approved, for a host that requires the review. */
+  preflightApprovedScript?: (script: string | undefined) => void;
   settings?: (settings: ApiarySettings) => void;
 };
 
@@ -59,6 +61,9 @@ export const notifyChanges = (store: StoreApi<AppState>, callbacks: () => Apiary
     }
     if (changed(state, previous, 'preflightScript')) {
       onChange.preflightScript?.(state.preflightScript);
+    }
+    if (changed(state, previous, 'preflightApprovedScript')) {
+      onChange.preflightApprovedScript?.(state.preflightApprovedScript);
     }
     if (changed(state, previous, 'preflightEnabled')) {
       onChange.preflightEnabled?.(state.preflightEnabled);

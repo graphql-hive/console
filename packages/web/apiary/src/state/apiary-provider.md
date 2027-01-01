@@ -34,15 +34,16 @@ The first two previews below show the difference.
 Apiary stores nothing between visits. For each thing worth keeping, `defaults` takes the value to
 start from and `onChange` has a callback with the same name that is called with the new value.
 
-| Name               | What it holds                                               | Where Hive keeps it |
-| ------------------ | ----------------------------------------------------------- | ------------------- |
-| `documents`        | The open tabs and which one is on screen, without responses | Per target          |
-| `recentRuns`       | The last runs: what was sent and how it went                | Per target          |
-| `environment`      | Env variables as typed                                      | Per target          |
-| `headers`          | The person's own headers, and the provided ones turned off  | Per target          |
-| `settings`         | Request settings and the two schema panel choices           | Per person          |
-| `preflightEnabled` | Whether the script runs                                     | Per person          |
-| `preflightScript`  | The script                                                  | On the server       |
+| Name                      | What it holds                                                                     | Where Hive keeps it |
+| ------------------------- | --------------------------------------------------------------------------------- | ------------------- |
+| `documents`               | The open tabs and which one is on screen, without responses                       | Per target          |
+| `recentRuns`              | The last runs: what was sent and how it went                                      | Per target          |
+| `environment`             | Env variables as typed                                                            | Per target          |
+| `headers`                 | The person's own headers, and the provided ones turned off                        | Per target          |
+| `settings`                | Request settings and the two schema panel choices                                 | Per person          |
+| `preflightEnabled`        | Whether the script runs                                                           | Per person          |
+| `preflightScript`         | The script                                                                        | On the server       |
+| `preflightApprovedScript` | The script text the person approved, where `data.preflight.requireApproval` is on | Per target          |
 
 `defaults.documents` goes with `defaults.activeDocumentId`; both come from `onChange.documents`.
 Collections are `data.collections`, below, not part of this.

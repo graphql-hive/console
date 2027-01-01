@@ -35,6 +35,7 @@ const defaults: ApiaryDefaults = {
   headers,
   preflightScript: '',
   preflightEnabled: false,
+  preflightApprovedScript: '',
   settings,
   view: 'inline',
   panelTab: 'builder',
@@ -47,6 +48,7 @@ const onChange: Required<ApiaryOnChange> = {
   headers: (saved: SavedHeaders) => void saved,
   preflightScript: (saved: string) => void saved,
   preflightEnabled: (saved: boolean) => void saved,
+  preflightApprovedScript: (saved: string | undefined) => void saved,
   settings: (saved: ApiarySettings) => void saved,
 };
 

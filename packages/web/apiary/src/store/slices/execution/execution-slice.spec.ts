@@ -462,4 +462,31 @@ describe('execution slice', () => {
     });
     expect(onChange.preflightScript).toHaveBeenLastCalledWith('typed()');
   });
+
+  it('asks for a review before a shared script runs, where the host requires one', async () => {
+    executeMock.mockReturnValue(iterableOf({ data: {} }));
+    const runPreflightScript = vi.fn(() =>
+      Promise.resolve({ ok: true as const, environment: {}, headers: {} }),
+    );
+    const store = createApiaryStore({
+      initialState: { query: '{ isTest }', preflightScript: 'shared()', preflightEnabled: true },
+      data: { preflight: { requireApproval: true } },
+    });
+    store.setState({ runPreflightScript });
+
+    const kept = store.getState().execute();
+    await vi.waitFor(() => expect(store.getState().preflightApproval?.script).toBe('shared()'));
+    store.getState().answerPreflightApproval(false);
+    await kept;
+    expect(runPreflightScript).not.toHaveBeenCalled();
+    expect(executeMock).toHaveBeenCalledTimes(1);
+    expect(store.getState().preflightEnabled).toBe(false);
+
+    store.getState().setPreflightEnabled(true);
+    store.getState().answerPreflightApproval(true);
+    await vi.waitFor(() => expect(store.getState().preflightEnabled).toBe(true));
+    await store.getState().execute();
+    expect(runPreflightScript).toHaveBeenCalledTimes(1);
+    expect(store.getState().preflightApprovedScript).toBe('shared()');
+  });
 });

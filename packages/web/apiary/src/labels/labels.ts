@@ -36,6 +36,10 @@ import {
   type OperationsListLabels,
 } from '../components/bricks/operations-list/operations-list.labels';
 import {
+  defaultPreflightApprovalLabels,
+  type PreflightApprovalLabels,
+} from '../components/bricks/preflight-approval/preflight-approval.labels';
+import {
   defaultPreflightEditorLabels,
   type PreflightEditorLabels,
 } from '../components/bricks/preflight-editor/preflight-editor.labels';
@@ -108,6 +112,7 @@ export type ApiaryLabels = {
   extensionsEditor: ExtensionsEditorLabels;
   envVariablesEditor: EnvVariablesEditorLabels;
   preflightEditor: PreflightEditorLabels;
+  preflightApproval: PreflightApprovalLabels;
   preflightPrompt: PreflightPromptLabels;
   schemaTree: SchemaTreeLabels;
   schemaBrowser: SchemaBrowserLabels;
@@ -143,6 +148,7 @@ export const defaultLabels: ApiaryLabels = {
   extensionsEditor: defaultExtensionsEditorLabels,
   envVariablesEditor: defaultEnvVariablesEditorLabels,
   preflightEditor: defaultPreflightEditorLabels,
+  preflightApproval: defaultPreflightApprovalLabels,
   preflightPrompt: defaultPreflightPromptLabels,
   schemaTree: defaultSchemaTreeLabels,
   schemaBrowser: defaultSchemaBrowserLabels,
@@ -200,6 +206,7 @@ export type {
   ExtensionsEditorLabels,
   EnvVariablesEditorLabels,
   PreflightEditorLabels,
+  PreflightApprovalLabels,
   PreflightPromptLabels,
   SchemaTreeLabels,
   SchemaBrowserLabels,

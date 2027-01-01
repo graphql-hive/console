@@ -9,6 +9,7 @@ import { Resizer } from '../../primitives/resizer/resizer';
 import { DocumentGroup } from '../document-group/document-group';
 import { EnvVariablesEditor, EnvVariablesNote } from '../env-variables-editor/env-variables-editor';
 import { LabPanel, type LabPanelTab } from '../lab-panel/lab-panel';
+import { PreflightApproval } from '../preflight-approval/preflight-approval';
 import { PreflightEditor } from '../preflight-editor/preflight-editor';
 import { PreflightPrompt } from '../preflight-prompt/preflight-prompt';
 import { workspaceStyles } from './workspace.css';
@@ -79,6 +80,7 @@ export const Workspace = ({
   return (
     <div {...scope} className={workspaceStyles.container}>
       <PreflightPrompt />
+      <PreflightApproval />
       <Sheet
         fill
         open={environmentOpen}
