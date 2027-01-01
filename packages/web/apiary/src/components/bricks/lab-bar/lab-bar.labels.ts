@@ -17,6 +17,12 @@ export type LabBarLabels = {
   /** In place of the endpoint when operations run against a schema in the browser. */
   local: string;
   preflight: string;
+  /** Under the preflight script: drops what was typed and closes the sheet. */
+  preflightCancel: string;
+  /** Under the preflight script: saves what was typed, for everyone it is shared with. */
+  preflightSave: string;
+  /** On the Preflight button while the script has changes that are not saved. */
+  preflightUnsaved: string;
   /** The title of the sheet the preflight script opens in. */
   preflightScript: string;
   envVariables: string;
@@ -69,6 +75,9 @@ export const defaultLabBarLabels: LabBarLabels = {
   mocking: 'Answers are made up from the schema',
   local: 'Runs in this browser',
   preflight: 'Preflight',
+  preflightCancel: 'Cancel',
+  preflightSave: 'Save',
+  preflightUnsaved: 'Unsaved changes',
   preflightScript: 'Preflight script',
   envVariables: 'Env variables',
   sheetClose: 'Close',

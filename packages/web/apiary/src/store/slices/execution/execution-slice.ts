@@ -43,7 +43,9 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
 
   // Runs the script and writes what it changed back to Env variables. Undefined when it was stopped.
   const runPreflight = async (signal: AbortSignal, test: boolean) => {
-    const { preflightScript, environment, runPreflightScript } = get();
+    const { preflightScript, preflightDraft, environment, runPreflightScript } = get();
+    // A Test is of what is in the editor. An operation runs what was saved.
+    const script = test ? (preflightDraft ?? preflightScript) : preflightScript;
     const started = performance.now();
     const log = (entry: Omit<PreflightLog, 'at'>) => {
       if (superseded(signal)) return;
@@ -59,7 +61,7 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     });
 
     const before = parseEnvironment(environment);
-    const outcome = await runPreflightScript(preflightScript, {
+    const outcome = await runPreflightScript(script, {
       environment: before,
       signal,
       onLog: log,
@@ -115,6 +117,7 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     environmentOpen: false,
     mock: false,
     preflightScript: '',
+    preflightDraft: undefined,
     preflightEnabled: false,
     preflightOpen: false,
     preflight: undefined,
@@ -134,6 +137,15 @@ export const createExecutionSlice: AppSliceCreator<ExecutionSlice> = (set, get) 
     setEnvironmentOpen: environmentOpen => set({ environmentOpen }),
     setMock: mock => set({ mock }),
     setPreflightScript: preflightScript => set({ preflightScript }),
+    setPreflightDraft: script =>
+      set(state => ({ preflightDraft: script === state.preflightScript ? undefined : script })),
+    savePreflight: () =>
+      set(state =>
+        state.preflightDraft === undefined
+          ? {}
+          : { preflightScript: state.preflightDraft, preflightDraft: undefined },
+      ),
+    discardPreflight: () => set({ preflightDraft: undefined }),
     setPreflightEnabled: preflightEnabled => set({ preflightEnabled }),
     setPreflightOpen: preflightOpen => set({ preflightOpen }),
 

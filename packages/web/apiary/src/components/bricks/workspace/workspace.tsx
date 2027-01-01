@@ -1,6 +1,6 @@
 import { Sheet } from '@graphql-hive/honeycomb-primitives';
 import { useLabels } from '../../../labels/use-labels';
-import { useAppPick } from '../../../state';
+import { useAppPick, useAppValue } from '../../../state';
 import { type LabView } from '../../../store';
 import { scope } from '../../../theme/scope';
 import type { LabDocumentSection, LabNoSchema } from '../../panes/document-pane/document-pane';
@@ -54,6 +54,9 @@ export const Workspace = ({
     setEnvironmentOpen,
     preflightOpen,
     setPreflightOpen,
+    preflightDraft,
+    savePreflight,
+    discardPreflight,
   } = useAppPick(
     'view',
     'queryPlanFullScreen',
@@ -61,7 +64,11 @@ export const Workspace = ({
     'setEnvironmentOpen',
     'preflightOpen',
     'setPreflightOpen',
+    'preflightDraft',
+    'savePreflight',
+    'discardPreflight',
   );
+  const scriptReadOnly = useAppValue('data').preflight?.readOnly !== undefined;
   const sheetLabels = { close: labels.sheetClose, closeKey: labels.sheetCloseKey };
   const view = shownView ?? storeView;
   // Inline fields has no panel. The panel stays mounted and hidden under it, on the same tab.
@@ -90,6 +97,29 @@ export const Workspace = ({
         onOpenChange={setPreflightOpen}
         title={labels.preflightScript}
         labels={sheetLabels}
+        // Closing any other way keeps the draft, and the bar's button says it is there.
+        actions={
+          scriptReadOnly
+            ? undefined
+            : [
+                {
+                  label: labels.preflightCancel,
+                  variant: 'secondary',
+                  onClick: () => {
+                    discardPreflight();
+                    setPreflightOpen(false);
+                  },
+                },
+                {
+                  label: labels.preflightSave,
+                  disabled: preflightDraft === undefined,
+                  onClick: () => {
+                    savePreflight();
+                    setPreflightOpen(false);
+                  },
+                },
+              ]
+        }
       >
         <div {...scope} className={workspaceStyles.sheet}>
           <PreflightEditor />

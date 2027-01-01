@@ -102,6 +102,16 @@ export type ExecutionSlice = {
   /** The script run before every operation. Shared by the host; Apiary only holds it. */
   preflightScript: string;
   setPreflightScript: (script: string) => void;
+  /**
+   * What is typed in the script's editor and not saved yet. Test runs it; operations run the saved
+   * script. Nothing when the editor holds what is saved.
+   */
+  preflightDraft: string | undefined;
+  setPreflightDraft: (script: string) => void;
+  /** Makes the draft the script, which hands it to the host through `onChange.preflightScript`. */
+  savePreflight: () => void;
+  /** Drops the draft, so the editor holds the saved script again. */
+  discardPreflight: () => void;
   /** Whether the script runs before an operation. A person's own choice. */
   preflightEnabled: boolean;
   setPreflightEnabled: (enabled: boolean) => void;
