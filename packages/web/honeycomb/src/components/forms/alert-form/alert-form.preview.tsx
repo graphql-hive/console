@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
+import { Sheet } from '@graphql-hive/honeycomb-primitives';
 import {
   alertFormChannelKinds,
   alertFormChannels,
@@ -20,7 +21,6 @@ import {
   alertFormWindowsFor,
 } from '../../../fixtures/alert-form';
 import { dataBlockLabels, sheetLabels } from '../../../fixtures/labels';
-import { Sheet } from '../../floating/sheet/sheet';
 import { AlertForm } from './alert-form';
 
 export const nav: NavPath = 'Forms/AlertForm';

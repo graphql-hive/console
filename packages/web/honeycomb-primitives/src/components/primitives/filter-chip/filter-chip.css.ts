@@ -5,6 +5,7 @@ import { layered } from '../../../styles/layered';
 import { transition } from '../../../styles/motion';
 import { popupOpen } from '../../../styles/popup-open';
 import { truncate } from '../../../styles/truncate';
+import { dotStyles } from '../../../styles/dot.css';
 import { resetStyles } from '../../../styles/reset.css';
 
 /** Matches a chip's button while what it opens is open. */
@@ -74,6 +75,11 @@ export const filterChipStyles = {
 
   /** Sunk into the surface it sits on, for a chip in a row of controls that is not a filter row. */
   inset: style(layered({ background: vars.bg.inset, boxShadow: 'none' })),
+
+  /** No fill of its own, for chips that share one box. */
+  flat: style(layered({ background: 'transparent', boxShadow: 'none' })),
+
+  dot: style([dotStyles.dot, layered({ background: vars.accent.line })]),
 
   key: style([resetStyles.box, layered({ ...segment, flex: 'none', color: vars.text.secondary })]),
 

@@ -923,7 +923,7 @@ export {
   SettingsBlock,
   type SettingsBlockProps,
 } from './components/blocks/settings/settings-block';
-export { Sheet, type SheetProps } from './components/floating/sheet/sheet';
+export { Sheet, type SheetProps } from '@graphql-hive/honeycomb-primitives';
 export {
   ShortcutsList,
   type ShortcutEntry,

@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
+import { Sheet } from '@graphql-hive/honeycomb-primitives';
 import { DataBlock } from '../../../components/blocks/block/data-block';
 import { TimeSeries, type TimeSeriesProps } from '../../../components/data/time-series/time-series';
-import { Sheet } from '../../../components/floating/sheet/sheet';
 import { ChannelForm } from '../../../components/forms/channel-form/channel-form';
 import { dataBlockLabels, sheetLabels } from '../../../fixtures/labels';
 import { channelsText } from '../../../fixtures/notifications';
