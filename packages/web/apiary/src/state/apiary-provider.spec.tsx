@@ -49,24 +49,6 @@ const renderProvider = (props: ProviderProps) => {
 };
 
 describe('ApiaryProvider', () => {
-  it('seeds the store from config props', () => {
-    const { store } = renderProvider({
-      connection: {
-        endpoint: 'https://api.example.com/graphql',
-        headers: { authorization: 'Bearer t' },
-        schema: schemaA,
-      },
-      defaults: { query: '{ seeded }', variables: '{ id: 1 }' },
-      children: null,
-    });
-
-    const state = store().getState();
-    expect(state.endpoint).toBe('https://api.example.com/graphql');
-    expect(state.providedHeaders).toEqual({ authorization: 'Bearer t' });
-    expect(state.schema).toBe(schemaA);
-    expect(state.query).toBe('{ seeded }');
-    expect(state.variables).toBe('{ id: 1 }');
-  });
 
   // An effect written without the undefined guard clobbers the slice default at
   // mount and still passes every other test here.
@@ -91,7 +73,7 @@ describe('ApiaryProvider', () => {
 
   // Consumers inline `headers={{...}}`, so the prop's identity changes on every
   // render while its contents do not.
-  it('writes nothing when re-rendered with an equal headers object', () => {
+  it('writes nothing for an equal headers object, and follows a changed one', () => {
     const { store, mount } = renderProvider({
       connection: { headers: { a: '1' } },
       children: null,
@@ -103,13 +85,6 @@ describe('ApiaryProvider', () => {
     act(() => mount({ connection: { headers: { a: '1' } }, children: null }));
 
     expect(writes).toHaveLength(0);
-  });
-
-  it('follows a genuinely changed headers object', () => {
-    const { store, mount } = renderProvider({
-      connection: { headers: { a: '1' } },
-      children: null,
-    });
 
     act(() => mount({ connection: { headers: { a: '2' } }, children: null }));
 

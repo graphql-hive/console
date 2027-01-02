@@ -10,6 +10,7 @@ describe('onChange', () => {
       headers: vi.fn(),
       preflightScript: vi.fn(),
       preflightEnabled: vi.fn(),
+      preflightApprovedScript: vi.fn(),
       settings: vi.fn(),
     };
     const store = createApiaryStore({ onChange });
@@ -48,5 +49,11 @@ describe('onChange', () => {
     expect(onChange.documents).toHaveBeenCalledTimes(1);
     expect(onChange.settings).toHaveBeenCalledTimes(1);
     expect(onChange.recentRuns).not.toHaveBeenCalled();
+    expect(onChange.preflightApprovedScript).not.toHaveBeenCalled();
+
+    const run = { query: '{ a }', variables: '', at: 1, failed: false };
+    store.setState({ recentRuns: [run], preflightApprovedScript: 'lab.log(1)' });
+    expect(onChange.recentRuns).toHaveBeenLastCalledWith([run]);
+    expect(onChange.preflightApprovedScript).toHaveBeenLastCalledWith('lab.log(1)');
   });
 });

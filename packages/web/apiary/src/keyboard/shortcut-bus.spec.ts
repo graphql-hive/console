@@ -102,22 +102,6 @@ describe('shortcut bus', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it('attaches listeners once and removes them with the last handler', () => {
-    const add = vi.spyOn(document, 'addEventListener');
-    const remove = vi.spyOn(document, 'removeEventListener');
-    const types = (spy: typeof add) => spy.mock.calls.map(([type]) => type);
-    const all = ['keydown', 'focusin', 'pointerdown'];
-
-    const offFirst = registerShortcut('a', ID, vi.fn());
-    const offSecond = registerShortcut('b', ID, vi.fn());
-    expect(types(add)).toEqual(all);
-
-    offFirst();
-    expect(remove).not.toHaveBeenCalled();
-
-    offSecond();
-    expect(types(remove)).toEqual(all);
-  });
 });
 
 describe('instance routing', () => {

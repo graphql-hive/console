@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { Lab } from '../components';
-import { ApiaryProvider } from '../state';
+import { ApiaryProvider, type ApiaryDefaults } from '../state';
 
 const mounted: { root: Root; host: HTMLElement }[] = [];
 
@@ -16,7 +16,10 @@ afterEach(() => {
   }
 });
 
-const mount = (wrapper: { style?: CSSProperties; 'data-theme'?: 'dark' } = {}) => {
+const mount = (
+  wrapper: { style?: CSSProperties; 'data-theme'?: 'dark' } = {},
+  settings?: ApiaryDefaults['settings'],
+) => {
   const host = document.createElement('div');
   document.body.append(host);
   const root = createRoot(host);
@@ -25,11 +28,11 @@ const mount = (wrapper: { style?: CSSProperties; 'data-theme'?: 'dark' } = {}) =
       <div {...wrapper}>
         <ApiaryProvider
           connection={{ headers: { 'x-client': 'docs' } }}
-          defaults={{ query: 'query Hello {\n  hello\n}\n' }}
+          defaults={{ query: 'query Hello {\n  hello\n}\n', settings }}
           setup={{ autoConnect: false }}
         >
           <div style={{ height: 600 }}>
-            <Lab />
+            <Lab themes={settings !== undefined} />
           </div>
         </ApiaryProvider>
       </div>,
@@ -67,6 +70,25 @@ describe('Apiary colors', () => {
     const editor = (host: HTMLElement) => find(host, '.cm-editor').className;
 
     expect(editor(mount({ 'data-theme': 'dark' }))).not.toBe(editor(mount()));
+  });
+
+  // The only check that another theme's CSS loads and takes over the page.
+  it('follow a theme other than Hive once Lab has loaded it', async () => {
+    const canvas = () =>
+      getComputedStyle(document.documentElement).getPropertyValue('--hc-bg-canvas');
+    const theme = () => document.documentElement.getAttribute('data-theme');
+
+    mount({}, { theme: 'hive', appearance: 'dark' });
+    await expect.poll(theme).toBe('dark');
+    const hive = canvas();
+    for (const { root, host } of mounted.splice(0)) {
+      root.unmount();
+      host.remove();
+    }
+
+    mount({}, { theme: 'synthwave', appearance: 'dark' });
+    await expect.poll(theme).toBe('synthwave-dark');
+    expect(canvas()).not.toBe(hive);
   });
 
   // A dropdown is drawn at the end of the page, outside any wrapper, so a variable set on a

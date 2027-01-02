@@ -57,7 +57,7 @@ Each prop turns on a part, or narrows one to a subset. Left out, a list prop mea
 | `mode`                  | Adds the Live and Mock switch                                                  |
 | `themes`                | Adds Theme and Appearance to Lab settings, and sets the page's `data-theme`. A list offers only those themes |
 | `view`                  | Locks the editor to `panel` or `inline`, and drops the view switch             |
-| `settings`              | The request settings offered: `credentials`, `timeout`, `get`, `subscriptions` |
+| `settings`              | The settings offered: `credentials`, `timeout`, `get`, `documents`, `subscriptions` |
 | `subscriptionProtocols` | The ways subscriptions can travel. With one, Lab settings offers no choice     |
 | `panelTabs`             | The side panel's tabs: `schema`, `builder`, `operations`                       |
 | `documentSections`      | The document's chips: `variables`, `headers`, `extensions`                     |
@@ -198,6 +198,14 @@ What this page says is checked by these specs, so a change that breaks a host fa
 | `src/external-usage.spec.tsx`                                  | A host using only the two entry points: mount `Lab`, run, turn a provided header off, save and start again from what was saved, relabel                      |
 | `src/external-usage.types.ts`                                  | The public types are exported and each provider group has its keys. Checked by `typecheck`                                                                   |
 | `src/components/index.spec.ts`                                 | The names each entry point exports                                                                                                                           |
+| `src/components/bricks/lab/lab.spec.tsx` | Each prop in "What Lab takes" |
+| `src/state/apiary-provider.spec.tsx` | What the provider reads once and what it follows as it changes |
+| `src/state/use-collections.spec.tsx` | A collections callback's answer marks the document saved; a rejection is a toast that changes nothing |
+| `src/store/store/notify-changes.spec.ts` | Each `onChange` callback gets its own value and nothing else calls it |
+| `src/components/bricks/copy-link-button/copy-link-button.spec.tsx` | Copy link, a link that is too long, and headers only when allowed |
+| `src/store/transport/transport.spec.ts` | Each subscription protocol, and the request settings reaching the request |
+| `src/store/execution/sent-headers.spec.ts` | Which header wins when two have the same name |
+| `src/store/execution/preflight-sandbox.spec.ts` | The sandbox's script matches the hash a Content-Security-Policy allows |
 | `src/store/store/saved-state.spec.ts`                          | The `parseSaved*` functions keep good values and drop bad ones                                                                                               |
 | `src/store/share/share-link.spec.ts`                           | A share link round-trips, carries headers only when allowed, and anything else decodes to `undefined`                                                        |
 | `src/store/slices/schema/schema-slice.spec.ts`                 | Introspection goes through the host's transport, with env values filled in                                                                                   |
@@ -206,7 +214,7 @@ What this page says is checked by these specs, so a change that breaks a host fa
 | `src/components/bricks/sdl-viewer/sdl-viewer.browser.spec.tsx` | In a real browser: SdlViewer by keyboard, from moving a line to opening and closing its card                                                                 |
 | `src/testing/axe.browser.spec.tsx`                             | In a real browser: axe finds nothing wrong with Lab, Runner, SdlViewer and SdlDiff, in light and dark                                                        |
 | `src/theme/themeable.spec.ts`                                  | No style file has a hard-coded color                                                                                                                         |
-| `src/theme/theme.browser.spec.tsx`                             | In a real browser: variables and `data-theme` change the colors, in the editor and in dropdowns                                                              |
+| `src/theme/theme.browser.spec.tsx`                             | In a real browser: variables and `data-theme` change the colors, in the editor and in dropdowns, and a theme other than Hive loads |
 
 ```sh
 # from the repo root

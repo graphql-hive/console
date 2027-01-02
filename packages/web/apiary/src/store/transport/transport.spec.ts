@@ -61,11 +61,13 @@ describe('createTransport', () => {
     expect(results).toEqual([{ data: { n: 1 } }, { data: { n: 2 } }]);
   });
 
-  it('builds the executor with a headers function and no retry', () => {
+  it('builds the executor with the request settings, a headers function and no retry', () => {
     buildHTTPExecutorMock.mockReturnValue(() => Promise.resolve({}));
     createTransport({
       endpoint: 'http://localhost/graphql',
       headers: { a: '1' },
+      credentials: 'include',
+      useGetForQueries: true,
     });
 
     const options = buildHTTPExecutorMock.mock.calls[0]?.[0];
@@ -73,6 +75,7 @@ describe('createTransport', () => {
     expect(typeof options?.headers).toBe('function');
     expect(options?.headers?.()).toEqual({ a: '1' });
     expect(options?.retry).toBeUndefined();
+    expect(options).toMatchObject({ credentials: 'include', useGETForQueries: true });
   });
 
   it('gives a query the timeout and a subscription none, since it stays open', () => {

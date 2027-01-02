@@ -127,4 +127,57 @@ describe('open documents', () => {
     expect(store.getState().documents).toHaveLength(3);
     expect(store.getState().activeDocumentId).toBe(id);
   });
+
+  it('shows the tab to the right when the one on screen is closed, and stays put for another', () => {
+    const store = createApiaryStore();
+    store.getState().openDocument();
+    store.getState().openDocument();
+    const [first, second, third] = store.getState().documents.map(document => document.id);
+    store.getState().selectDocument(second!);
+
+    store.getState().closeDocument(second!);
+    expect(store.getState().activeDocumentId).toBe(third);
+
+    store.getState().closeDocument(first!);
+    expect(store.getState().activeDocumentId).toBe(third);
+    expect(store.getState().documents).toHaveLength(1);
+  });
+
+  it('trims a new name, and takes a blank one as no name', () => {
+    const store = create();
+    const id = store.getState().activeDocumentId!;
+    const title = () => store.getState().documents.find(document => document.id === id)?.title;
+
+    store.getState().renameDocument(id, '  Orders  ');
+    expect(title()).toBe('Orders');
+
+    store.getState().renameDocument(id, '   ');
+    expect(title()).toBeUndefined();
+  });
+
+  // A run writes to the tab on screen, so it must not outlive a change of tab.
+  it('stops the run when another tab is shown', async () => {
+    let signal: AbortSignal | undefined;
+    let release = () => {};
+    const store = createApiaryStore({
+      transport: {
+        execute: (_request, options) => {
+          signal = options?.signal;
+          return (async function* () {
+            await new Promise<void>(resolve => (release = resolve));
+            yield { data: { late: true } };
+          })();
+        },
+      },
+    });
+    store.getState().setQuery('{ late }');
+
+    const run = store.getState().execute();
+    store.getState().openDocument();
+    release();
+    await run;
+
+    expect(signal?.aborted).toBe(true);
+    expect(store.getState().response).toBe('');
+  });
 });

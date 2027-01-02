@@ -65,7 +65,7 @@ describe('runRequest', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
-  it('normalizes a thrown Error to a message', async () => {
+  it('reports a thrown Error by its message, and anything else as text', async () => {
     const onError = vi.fn();
 
     const outcome = await runRequest(
@@ -77,10 +77,6 @@ describe('runRequest', () => {
 
     expect(outcome).toBe('error');
     expect(onError).toHaveBeenCalledWith('boom');
-  });
-
-  it('stringifies a non-Error throw', async () => {
-    const onError = vi.fn();
 
     await runRequest(throwingTransport('plain string'), request, new AbortController().signal, {
       onResult: vi.fn(),
