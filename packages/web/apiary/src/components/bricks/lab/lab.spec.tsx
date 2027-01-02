@@ -39,7 +39,7 @@ describe('Lab props', () => {
   });
 
   it('drops the gear with no settings and no themes', () => {
-    renderLab({ settings: [] });
+    renderLab({ settings: [], themes: [] });
     expect(screen.queryByRole('button', { name: 'Lab settings' })).toBeNull();
   });
 
@@ -49,6 +49,32 @@ describe('Lab props', () => {
     expect(screen.getByText('Theme')).toBeTruthy();
     expect(screen.getByText('Appearance')).toBeTruthy();
     expect(screen.queryByText('Credentials')).toBeNull();
+  });
+
+  it('offers Appearance and no Theme when one theme is listed', () => {
+    renderLab({ settings: [], themes: ['hive'] });
+    openSettings();
+    expect(screen.getByText('Appearance')).toBeTruthy();
+    expect(screen.queryByText('Theme')).toBeNull();
+  });
+
+  it('never applies a saved theme that is not listed, and saves the first one given', async () => {
+    const seen: (string | null)[] = [];
+    const observer = new MutationObserver(() =>
+      seen.push(document.documentElement.getAttribute('data-theme')),
+    );
+    observer.observe(document.documentElement, { attributes: true });
+    const store = createTestStore({
+      endpoint: LOCAL_ENDPOINT,
+      schema: demoSchema,
+      settings: { theme: 'synthwave', appearance: 'dark' },
+    });
+    const { unmount } = renderWithProvider(<Lab themes={['hive']} />, { store });
+    await waitFor(() => expect(document.documentElement.getAttribute('data-theme')).toBe('dark'));
+    expect(store.getState().theme).toBe('hive');
+    unmount();
+    observer.disconnect();
+    expect(seen.some(value => value?.startsWith('synthwave'))).toBe(false);
   });
 
   it('moves the protocol to one the endpoint takes, and offers no choice of one', () => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { themes } from '@graphql-hive/design-tokens';
+import { themes as allThemes } from '@graphql-hive/design-tokens';
 import {
   Field,
   Form,
@@ -31,6 +31,11 @@ export const SUBSCRIPTION_PROTOCOLS: readonly SubscriptionProtocol[] = [
   'legacy-ws',
 ];
 
+/** The themes a `themes` prop offers: every one for `true`, none when it is left out. */
+export const offeredThemes = (
+  themes: boolean | readonly LabTheme[] | undefined,
+): readonly LabTheme[] => (themes === true ? allThemes : themes || []);
+
 const wholeSeconds = (text: string) => {
   const seconds = Number(text);
   return text.trim() !== '' && Number.isInteger(seconds) && seconds >= 0 ? seconds : undefined;
@@ -38,16 +43,17 @@ const wholeSeconds = (text: string) => {
 
 /**
  * Lab settings: what a person keeps for themselves, in this browser. Each one applies as it
- * changes. `themes` adds Theme and Appearance at the top; `fields` are the request settings shown.
+ * changes. `themes` adds Appearance at the top, and Theme over it when there is more than one to
+ * pick from; `fields` are the request settings shown.
  */
 export const LabSettingsForm = ({
   labels,
-  themes: withThemes,
+  themes = [],
   fields,
   protocols,
 }: {
   labels: LabBarLabels;
-  themes?: boolean;
+  themes?: readonly LabTheme[];
   fields: readonly LabSetting[];
   protocols: readonly SubscriptionProtocol[];
 }) => {
@@ -94,16 +100,18 @@ export const LabSettingsForm = ({
 
   return (
     <Form size="sm" title={labels.settings} description={labels.settingsNote} onSubmit={() => {}}>
-      {withThemes ? (
+      {themes.length > 1 ? (
+        <Field label={labels.theme}>
+          <Select
+            aria-label={labels.theme}
+            value={theme}
+            options={themes.map(value => ({ value, label: themeNames[value] }))}
+            onValueChange={value => setThemeSettings({ theme: value as LabTheme })}
+          />
+        </Field>
+      ) : null}
+      {themes.length > 0 ? (
         <>
-          <Field label={labels.theme}>
-            <Select
-              aria-label={labels.theme}
-              value={theme}
-              options={themes.map(value => ({ value, label: themeNames[value] }))}
-              onValueChange={value => setThemeSettings({ theme: value as LabTheme })}
-            />
-          </Field>
           <Field label={labels.appearance}>
             <SegmentedControl
               aria-label={labels.appearance}

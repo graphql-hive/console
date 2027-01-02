@@ -55,7 +55,7 @@ Each prop turns on a part, or narrows one to a subset. Left out, a list prop mea
 | Prop                    | What it does                                                                   |
 | ----------------------- | ------------------------------------------------------------------------------ |
 | `mode`                  | Adds the Live and Mock switch                                                  |
-| `themes`                | Adds Theme and Appearance to Lab settings, and sets the page's `data-theme`    |
+| `themes`                | Adds Theme and Appearance to Lab settings, and sets the page's `data-theme`. A list offers only those themes |
 | `view`                  | Locks the editor to `panel` or `inline`, and drops the view switch             |
 | `settings`              | The request settings offered: `credentials`, `timeout`, `get`, `subscriptions` |
 | `subscriptionProtocols` | The ways subscriptions can travel. With one, Lab settings offers no choice     |
@@ -175,7 +175,9 @@ Every Apiary color is one of the tokens' CSS variables (`--hc-*`).
 - **Themes:** `<Lab themes />` adds Theme and Appearance to Lab settings and sets `data-theme` on
   `<html>` from them, such as `synthwave-dark`. It is for a page that is all Lab, like the one a
   gateway serves. The choice is saved with the other settings, through `onChange.settings`. Lab
-  loads a theme's CSS when it is picked, so the host imports only `tokens.css`.
+  loads a theme's CSS when it is picked, so the host imports only `tokens.css`. A list offers only
+  those themes: `<Lab themes={['hive']} />` has Appearance and no Theme to pick, and a saved theme
+  that is not listed moves to the first one given.
 - **Other colors:** set a variable on `[data-apiary]`, which every Apiary root carries, dropdowns
   and dialogs included.
 
