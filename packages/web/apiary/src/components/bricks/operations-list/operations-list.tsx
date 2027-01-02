@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActionLink,
   Button,
+  Icon,
   Menu,
   MenuSectionHead,
   Popover,
   SearchField,
+  Tooltip,
 } from '@graphql-hive/honeycomb-primitives';
 import { useShortcutKeys } from '../../../keyboard/shortcut-keys';
 import { useLabels } from '../../../labels/use-labels';
@@ -66,10 +68,13 @@ const outcome = (run: RecentRun, labels: OperationsListLabels) => {
 const OperationsListSection = ({
   title,
   kind,
+  mark,
   head,
   children,
 }: {
   title: string;
+  /** Follows the title, such as the lock on a read-only collection. */
+  mark?: ReactNode;
   /** What the section is, said at the end of its rule: "collection" or "history". */
   kind?: string;
   /** Draws the heading in place of the plain one. */
@@ -80,7 +85,14 @@ const OperationsListSection = ({
     {head ?? (
       <div className={styles.section}>
         <MenuSectionHead rule meta={kind}>
-          {title}
+          {mark ? (
+            <span className={styles.marked}>
+              {title}
+              {mark}
+            </span>
+          ) : (
+            title
+          )}
         </MenuSectionHead>
       </div>
     )}
@@ -300,6 +312,20 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
             key={collection.id}
             title={collection.name}
             kind={labels.collectionKind}
+            mark={
+              collection.readOnly ? (
+                <Tooltip content={labels.readOnlyCollection} side="bottom">
+                  <span
+                    className={styles.readOnly}
+                    role="img"
+                    aria-label={labels.readOnlyCollection}
+                    tabIndex={0}
+                  >
+                    <Icon name="lock" size={12} />
+                  </span>
+                </Tooltip>
+              ) : undefined
+            }
             head={
               editable && !collection.readOnly ? (
                 <CollectionHead collection={collection.collection} labels={labels} />

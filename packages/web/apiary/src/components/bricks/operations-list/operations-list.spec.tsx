@@ -79,6 +79,7 @@ describe('OperationsList collections', () => {
       ),
     });
 
+    expect(screen.getByRole('img', { name: /^Read-only/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Storefront actions' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Delete productPage' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /productPage/ }));

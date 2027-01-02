@@ -13,6 +13,8 @@ export type OperationsListLabels = {
   /** At the end of a collection's rule. */
   collectionKind: string;
   collectionEmpty: string;
+  /** Names the lock after a read-only collection's name, and is what its tooltip says. */
+  readOnlyCollection: string;
   /** Names the button at the end of a collection's heading that opens Rename and Delete. */
   collectionActions: (collection: string) => string;
   renameCollection: string;
@@ -56,6 +58,7 @@ export const defaultOperationsListLabels: OperationsListLabels = {
   collectionsEmpty: 'No collections yet. Save an operation to start one.',
   collectionKind: 'collection',
   collectionEmpty: 'Nothing saved here yet.',
+  readOnlyCollection: 'Read-only. Opening an operation makes a copy.',
   collectionActions: collection => `${collection} actions`,
   renameCollection: 'Rename',
   renameCollectionField: collection => `Rename ${collection}`,

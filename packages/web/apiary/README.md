@@ -244,7 +244,7 @@ one origin share nothing: `documents`, `recentRuns`, `environment`, `headers`, `
   storage counts as nothing saved.
 - The view and the side panel's tab are not kept.
 
-**Collections.** The server's come first and are read-only: no Rename or Delete, operations open as
+**Collections.** The server's come first and are read-only: a lock after the name says so, there is no Rename or Delete, operations open as
 copies, and nothing is saved into them. A person's own are kept in the browser and can be changed.
 A saved collection with the same id as a config one is dropped.
 
