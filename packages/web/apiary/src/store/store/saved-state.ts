@@ -1,4 +1,8 @@
 import { themes } from '@graphql-hive/design-tokens';
+import type {
+  OperationCollection,
+  SavedOperation,
+} from '../../components/bricks/operations-list/operations-list';
 import type { OpenDocument } from '../slices/document/types';
 import type { HeaderPair, RecentRun, SavedHeaders } from '../slices/execution/types';
 import type {
@@ -187,6 +191,44 @@ export const parseSavedSettings = (stored: unknown): Partial<ApiarySettings> => 
     valid.appearance = candidate.appearance;
   }
   return valid;
+};
+
+const isSavedOperation = (value: unknown): value is SavedOperation => {
+  const candidate = record(value);
+  return (
+    candidate !== undefined &&
+    typeof candidate.id === 'string' &&
+    typeof candidate.name === 'string' &&
+    typeof candidate.query === 'string' &&
+    optional(candidate.variables, 'string') &&
+    optional(candidate.extensions, 'string') &&
+    (candidate.headers === undefined ||
+      (Array.isArray(candidate.headers) && candidate.headers.every(isHeaderPair)))
+  );
+};
+
+/**
+ * Stored collections a person made, for a host that keeps them in the browser. A collection or
+ * operation that does not fit is dropped, and so is a second one with an id already seen.
+ */
+export const parseSavedCollections = (stored: unknown): OperationCollection[] => {
+  if (!Array.isArray(stored)) return [];
+  const seen = new Set<string>();
+  return stored.flatMap(value => {
+    const candidate = record(value);
+    if (
+      !candidate ||
+      typeof candidate.id !== 'string' ||
+      typeof candidate.name !== 'string' ||
+      !Array.isArray(candidate.operations) ||
+      seen.has(candidate.id)
+    ) {
+      return [];
+    }
+    seen.add(candidate.id);
+    const operations = candidate.operations.filter(isSavedOperation);
+    return [{ id: candidate.id, name: candidate.name, operations }];
+  });
 };
 
 export const savedDocuments = (state: AppState): SavedDocuments => ({

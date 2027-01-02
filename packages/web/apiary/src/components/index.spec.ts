@@ -54,6 +54,7 @@ describe('public exports', () => {
       'decodeSharedOperation',
       'defaultLabels',
       'encodeSharedOperation',
+      'parseSavedCollections',
       'parseSavedDocuments',
       'parseSavedHeaders',
       'parseSavedRecentRuns',

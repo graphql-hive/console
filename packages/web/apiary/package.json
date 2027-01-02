@@ -14,6 +14,7 @@
     "./components": "./src/components/index.ts"
   },
   "scripts": {
+    "build:standalone": "vite build --config vite.standalone.config.ts",
     "foundry": "foundry dev",
     "test:browser": "vitest run --config vitest.browser.config.ts",
     "typecheck": "tsc --noEmit",
