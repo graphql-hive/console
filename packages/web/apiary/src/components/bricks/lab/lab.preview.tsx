@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import type { ApiaryLabelsOverride } from '../../../labels/labels';
 import {
@@ -11,6 +11,7 @@ import {
 import {
   createApiaryStore,
   createTransport,
+  decodeSharedOperation,
   LOCAL_ENDPOINT,
   type LabPanelTab,
   type LabView,
@@ -28,6 +29,7 @@ import { useKeptCollections } from '../../../testing/kept-collections';
 import type { LabDocumentSection } from '../../panes/document-pane/document-pane';
 import { cartPlan } from '../../panes/response-pane/query-plan/__fixtures__/plans';
 import type { LabResponseTab } from '../../panes/response-pane/response-pane';
+import { CopyLinkButton } from '../copy-link-button/copy-link-button';
 import type { LabSetting } from '../lab-bar/lab-bar';
 import { Lab } from './lab';
 
@@ -418,4 +420,49 @@ export const QueryPlanOnRun = createPreview({
       <Lab mode />
     </Framed>
   ),
+});
+
+// Stands in for a host: reads `?share=` once, opens what it holds beside the open document and
+// clears it, keeping history.state for foundry's router.
+const SharedLab = ({ headers }: { headers: boolean }) => {
+  // eslint-disable-next-line react/hook-use-state
+  const [store] = useState(() =>
+    createApiaryStore({ initialState: { endpoint: LOCAL_ENDPOINT, schema: demoSchema, query } }),
+  );
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const shared = params.get('share');
+    if (shared === null) return;
+    params.delete('share');
+    const search = params.size ? `?${params}` : '';
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${search}`);
+    void decodeSharedOperation(shared).then(operation => {
+      if (operation) store.getState().openOperation(operation);
+    });
+  }, [store]);
+  const url = (payload: string) => {
+    const link = new URL(window.location.href);
+    link.searchParams.set('share', payload);
+    return link.toString();
+  };
+
+  return (
+    <div style={frame}>
+      <ApiaryProvider store={store}>
+        <Lab mode end={<CopyLinkButton url={url} headers={headers} />} />
+      </ApiaryProvider>
+    </div>
+  );
+};
+
+/**
+ * Lab as a gateway serves it, with Copy link in the bar's tray. Copy a link, paste it in the address
+ * bar, and it opens as a new document. With `headers`, add a header first: the button asks whether
+ * the link carries it.
+ */
+export const ShareLink = createPreview({
+  layout: 'fullscreen',
+  label: 'Share link',
+  controls: defineControls({ headers: { type: 'boolean', default: false } }),
+  render: values => <SharedLab {...values} />,
 });

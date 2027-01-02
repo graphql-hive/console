@@ -64,7 +64,7 @@ Each prop turns on a part, or narrows one to a subset. Left out, a list prop mea
 | `responseTabs`          | The response's views: `json`, `table`, `events`, `headers`                     |
 | `noSchema`              | What the Schema tab, Builder tab and Inline fields say when there is no schema |
 | `editorActions`         | The editors' corner buttons: `prettify` (⇧⌘P) and `copy`. Pass `[]` for none   |
-| `end`                   | The host's own controls at the end of the bar                                  |
+| `end`                   | The host's own controls at the end of the bar, in one tray with the gear       |
 
 ```tsx
 <Lab themes view="panel" panelTabs={['schema', 'operations']} subscriptionProtocols={['ws']} />
@@ -126,6 +126,22 @@ break the start.
 A header that is off is not sent. A document's header replaces one for all documents with the same
 name, and either replaces a provided one.
 
+## Share links
+
+Apiary writes the link's payload; the host owns the URL. A link carries the query, variables,
+extensions and tab title, and the document's own headers only when the host allows it. Never env
+variables, the preflight script, headers for all documents or provided headers.
+
+- **Where Lab is the whole page** (a gateway, router or Yoga), put `CopyLinkButton` in Lab's `end`.
+  `url` builds the full link from the payload; `headers` adds "Copy link with headers" to it.
+- **Where the host has its own Copy link**, call `useShareLink({ url })` inside the provider and
+  copy with its `copy()`.
+- **Opening a link** is the host's: read the parameter, pass it to `decodeSharedOperation`, give
+  what comes back to `store.getState().openOperation`, and clear the parameter. It opens as a new
+  document beside the open ones. Anything that is not a link gives `undefined`.
+
+A link over `SHARE_LINK_MAX_LENGTH` (8,000 characters) is not offered, and the button says why.
+
 ## Subscriptions
 
 A person picks how subscriptions travel in Lab settings; a host sets the starting choice with
@@ -181,6 +197,7 @@ What this page says is checked by these specs, so a change that breaks a host fa
 | `src/external-usage.types.ts`                                  | The public types are exported and each provider group has its keys. Checked by `typecheck`                                                                   |
 | `src/components/index.spec.ts`                                 | The names each entry point exports                                                                                                                           |
 | `src/store/store/saved-state.spec.ts`                          | The `parseSaved*` functions keep good values and drop bad ones                                                                                               |
+| `src/store/share/share-link.spec.ts`                           | A share link round-trips, carries headers only when allowed, and anything else decodes to `undefined`                                                        |
 | `src/store/slices/schema/schema-slice.spec.ts`                 | Introspection goes through the host's transport, with env values filled in                                                                                   |
 | `src/store/execution/preflight.browser.spec.ts`                | In a real browser: a preflight script runs in a sandboxed worker on an opaque origin with the page's globals hidden, and stops on cancel or after 30 seconds |
 | `src/components/editor-names.spec.tsx`                         | Every editor has a name for assistive technology                                                                                                             |

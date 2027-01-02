@@ -11,6 +11,7 @@ describe('public exports', () => {
 
     expect(Object.keys(components).sort()).toEqual([
       'CodeView',
+      'CopyLinkButton',
       'DocumentGroup',
       'DocumentPane',
       'Editor',
@@ -37,6 +38,7 @@ describe('public exports', () => {
       'VariablesForm',
       'Workspace',
       'useOperationExtensions',
+      'useShareLink',
     ]);
   });
 
@@ -48,7 +50,10 @@ describe('public exports', () => {
       'ApiaryStoreContext',
       'LOCAL_ENDPOINT',
       'PREFLIGHT_SANDBOX_BOOTSTRAP',
+      'SHARE_LINK_MAX_LENGTH',
+      'decodeSharedOperation',
       'defaultLabels',
+      'encodeSharedOperation',
       'parseSavedDocuments',
       'parseSavedHeaders',
       'parseSavedRecentRuns',
