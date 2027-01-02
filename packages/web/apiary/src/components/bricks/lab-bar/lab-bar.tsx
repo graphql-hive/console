@@ -44,7 +44,10 @@ export type LabBarProps = {
    * choice to offer, and a saved choice the endpoint does not take moves to the first one given.
    */
   subscriptionProtocols?: readonly SubscriptionProtocol[];
-  /** The host's own controls at the end of the bar, such as pin and copy link. */
+  /**
+   * The host's own controls at the end of the bar, such as CopyLinkButton. They share a tray with
+   * the gear, for a page where Lab is the whole UI.
+   */
   end?: ReactNode;
   /** Strings for this placement, over the provider's. */
   labels?: Partial<LabBarLabels>;
@@ -110,6 +113,29 @@ export const LabBar = ({
     }
   }, [protocolAllowed, firstProtocol, setRequestSettings]);
   const fields = settings.filter(field => field !== 'subscriptions' || protocols.length > 1);
+
+  const gear =
+    themes || fields.length > 0 ? (
+      <Popover
+        kind="dialog"
+        label={labels.settings}
+        align="end"
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        trigger={<Button iconOnly variant="ghost" size="sm" icon="gear" label={labels.settings} />}
+      >
+        <Scoped>
+          {settingsOpen ? (
+            <LabSettingsForm
+              labels={labels}
+              themes={themes}
+              fields={fields}
+              protocols={protocols}
+            />
+          ) : null}
+        </Scoped>
+      </Popover>
+    ) : null;
 
   return (
     <div {...instanceAttr} className={styles.bar}>
@@ -187,30 +213,14 @@ export const LabBar = ({
         >
           {labels.envVariables}
         </Button>
-        {themes || fields.length > 0 ? (
-          <Popover
-            kind="dialog"
-            label={labels.settings}
-            align="end"
-            open={settingsOpen}
-            onOpenChange={setSettingsOpen}
-            trigger={
-              <Button iconOnly variant="ghost" size="sm" icon="gear" label={labels.settings} />
-            }
-          >
-            <Scoped>
-              {settingsOpen ? (
-                <LabSettingsForm
-                  labels={labels}
-                  themes={themes}
-                  fields={fields}
-                  protocols={protocols}
-                />
-              ) : null}
-            </Scoped>
-          </Popover>
-        ) : null}
-        {end}
+        {end ? (
+          <div className={styles.tray}>
+            {gear}
+            {end}
+          </div>
+        ) : (
+          gear
+        )}
       </div>
     </div>
   );

@@ -1,4 +1,8 @@
 import {
+  defaultCopyLinkButtonLabels,
+  type CopyLinkButtonLabels,
+} from '../components/bricks/copy-link-button/copy-link-button.labels';
+import {
   defaultDocumentGroupLabels,
   type DocumentGroupLabels,
 } from '../components/bricks/document-group/document-group.labels';
@@ -99,6 +103,7 @@ import { defaultToastsLabels, type ToastsLabels } from '../state/own-toasts.labe
  */
 export type ApiaryLabels = {
   labBar: LabBarLabels;
+  copyLinkButton: CopyLinkButtonLabels;
   labPanel: LabPanelLabels;
   documentGroup: DocumentGroupLabels;
   documentPane: DocumentPaneLabels;
@@ -135,6 +140,7 @@ export type ApiaryLabelsOverride = {
 
 export const defaultLabels: ApiaryLabels = {
   labBar: defaultLabBarLabels,
+  copyLinkButton: defaultCopyLinkButtonLabels,
   labPanel: defaultLabPanelLabels,
   documentGroup: defaultDocumentGroupLabels,
   documentPane: defaultDocumentPaneLabels,
@@ -194,6 +200,7 @@ export const sameLabels = (
 
 export type {
   LabBarLabels,
+  CopyLinkButtonLabels,
   LabPanelLabels,
   DocumentGroupLabels,
   DocumentPaneLabels,

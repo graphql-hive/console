@@ -39,4 +39,18 @@ export const labBarStyles = {
     },
     'lab-bar-end',
   ),
+
+  // The gear and the host's controls, drawn like PageToolbar.
+  tray: style(
+    {
+      display: 'flex',
+      alignItems: 'center',
+      gap: vars.space[0.5],
+      padding: vars.space[0.5],
+      borderRadius: vars.radius.md,
+      background: vars.bg.surface,
+      boxShadow: vars.shadow.lift,
+    },
+    'lab-bar-tray',
+  ),
 };

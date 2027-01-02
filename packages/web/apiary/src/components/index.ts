@@ -54,6 +54,14 @@ export { Lab } from './bricks/lab/lab';
 export type { LabProps } from './bricks/lab/lab';
 export { LabBar } from './bricks/lab-bar/lab-bar';
 export type { LabBarProps, LabSetting, LabView } from './bricks/lab-bar/lab-bar';
+// Share links: the brick for LabBar's `end`, and the hook for a host's own Copy link.
+export { CopyLinkButton } from './bricks/copy-link-button/copy-link-button';
+export type { CopyLinkButtonProps } from './bricks/copy-link-button/copy-link-button';
+export { useShareLink } from './bricks/copy-link-button/use-share-link';
+export type {
+  UseShareLinkOptions,
+  UseShareLinkResult,
+} from './bricks/copy-link-button/use-share-link';
 export { PreflightEditor } from './bricks/preflight-editor/preflight-editor';
 export type { PreflightEditorProps } from './bricks/preflight-editor/preflight-editor';
 export { PreflightPrompt } from './bricks/preflight-prompt/preflight-prompt';

@@ -21,6 +21,12 @@ export {
 } from './store/saved-state';
 export type { ApiarySettings, SavedDocument, SavedDocuments } from './store/saved-state';
 export { sentHeaders } from './execution/sent-headers';
+export {
+  decodeSharedOperation,
+  encodeSharedOperation,
+  SHARE_LINK_MAX_LENGTH,
+} from './share/share-link';
+export type { SharedOperation } from './share/share-link';
 export type { AppState } from './store/types';
 
 export { isUnsaved } from './slices/document/types';

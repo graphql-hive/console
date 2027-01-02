@@ -19,12 +19,15 @@ export type { UseOperationOptions, UseOperationResult } from './use-operation';
 // Re-exported so a consumer writing a fetch wrapper or a custom transport never
 // has to depend on the state package directly.
 export {
+  decodeSharedOperation,
+  encodeSharedOperation,
   LOCAL_ENDPOINT,
   parseSavedDocuments,
   parseSavedHeaders,
   parseSavedRecentRuns,
   parseSavedSettings,
   PREFLIGHT_SANDBOX_BOOTSTRAP,
+  SHARE_LINK_MAX_LENGTH,
 } from '../store';
 export type {
   ApiaryCollections,
@@ -43,6 +46,7 @@ export type {
   LabView,
   SeededDocument,
   SeededRun,
+  SharedOperation,
   AppState,
   CreateTransportOptions,
   ExecutionResult,
