@@ -80,12 +80,15 @@ It throws, naming the variable or style, when one of these does not hold.
   Its offsets, blur and spread may be bound to `shadow/*` length variables too; those stay out of
   the DTCG files and `vars`, and the shadow's own value spells them out.
 - A new font family needs an entry in `FONT_STACKS`: the name the font is loaded under, then the
-  fallbacks. Those names have to match the `@font-face` rules in `fonts/fonts.css`.
+  fallbacks. Those names have to match the `@font-face` rules in `fonts/hive.css` (the Hive
+  theme's fonts) or `fonts/themes.css` (every other theme's).
 - The woff2 files in `fonts/` are copied from the Fontsource builds, with their OFL license texts
   beside them, instead of depending on the Fontsource packages. `fonts/` is the one folder here kept
-  by hand. A host imports `@graphql-hive/design-tokens/fonts.css`, or skips it when it already
-  serves the families. A browser only downloads a family a page uses, so the theme fonts cost
-  nothing until a theme is on.
+  by hand. A host imports `@graphql-hive/design-tokens/fonts.css`, which is both files, or skips
+  it when it already serves the families. A browser only downloads a family a page uses, so the
+  theme fonts cost nothing until a theme is on. A page built into one file with its fonts inside,
+  where every font listed is paid for, imports `@graphql-hive/design-tokens/fonts/hive.css` and
+  offers only the Hive theme.
 
 ## Naming
 
