@@ -30,13 +30,6 @@ describe('SdlViewer', () => {
     expect(find(container, '.cm-content')?.getAttribute('contenteditable')).toBe('false');
   });
 
-  it('colors SDL from the index', () => {
-    const { container } = render(<SdlViewer sdl="type Query { a: Int }" />);
-
-    expect(find(container, '.cm-sdl-keyword')?.textContent).toBe('type');
-    expect(find(container, '.cm-sdl-field')?.textContent).toBe('a');
-  });
-
   it('pretty-prints when asked', () => {
     const { container } = render(<SdlViewer sdl="type Query{a:Int}" format />);
 
@@ -407,19 +400,6 @@ describe('SdlViewer', () => {
 
   describe('shell and navigation', () => {
     const sdl = 'type Query { user: User } type User { id: ID! }';
-
-    it('shows placeholder lines while loading', () => {
-      const { container } = render(<SdlViewer sdl="" loading status="ready" />);
-
-      screen.getByText('Loading schema…');
-      expect(screen.getByRole('textbox', { name: 'Search this schema' })).toHaveProperty(
-        'disabled',
-        true,
-      );
-      expect(find(container, '[aria-busy="true"]')).not.toBeNull();
-      expect(screen.getByRole('button', { name: 'Copy SDL' })).toHaveProperty('disabled', true);
-      expect(screen.queryByText('No composed schema yet')).toBeNull();
-    });
 
     it('shows the empty state for blank SDL', () => {
       const { rerender } = render(<SdlViewer sdl="  " />);

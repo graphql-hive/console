@@ -67,6 +67,10 @@ list, in place of the word "collection" while the heading is hovered or focused.
 `permissions.collectionsReadOnly` is set. The delete confirm counts the operations in the
 collection, because they go with it.
 
+A collection with `readOnly: true` is not the person's to change, such as one that comes from a
+server's config. It has no ⋯ button and no Delete on its operations, it is not offered where a
+document is saved, and its operations open as copies that are saved nowhere.
+
 Apiary keeps no copy of the list: after a change, pass the new `list`. A callback may return a
 promise; Apiary waits for it, and a rejection is a toast that changes nothing. A document saved to
 an operation or collection that is deleted stays open, saved nowhere.

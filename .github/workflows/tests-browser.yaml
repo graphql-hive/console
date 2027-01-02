@@ -35,6 +35,10 @@ jobs:
         timeout-minutes: 15
         run: pnpm exec playwright install chromium firefox webkit --with-deps
 
+      - name: build the standalone Lab bundle
+        timeout-minutes: 5
+        run: pnpm --filter @graphql-hive/apiary build:standalone
+
       - name: browser tests
         timeout-minutes: 5
         run: pnpm test:browser

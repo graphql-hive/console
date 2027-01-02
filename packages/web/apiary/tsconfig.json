@@ -1,6 +1,6 @@
 {
   "extends": "../../../tsconfig.json",
-  "include": ["src", "dev", "foundry.config.ts", "foundry.providers.tsx"],
+  "include": ["src", "dev", "foundry.config.ts", "foundry.providers.tsx", "vite.standalone.config.ts"],
   "exclude": ["node_modules"],
   "compilerOptions": {
     "lib": ["esnext", "dom", "dom.iterable"],

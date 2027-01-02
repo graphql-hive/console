@@ -118,8 +118,8 @@ export const SaveForm = ({
   const [collectionName, setCollectionName] = useState('');
 
   const value = typed ?? name;
-  const existing =
-    collections.list.find(entry => entry.id === picked) ?? collections.list[0] ?? undefined;
+  const writable = collections.list.filter(entry => !entry.readOnly);
+  const existing = writable.find(entry => entry.id === picked) ?? writable[0] ?? undefined;
   const creating = canCreate && (picked === NEW || existing === undefined);
   const ready =
     value.trim() !== '' && (creating ? collectionName.trim() !== '' : existing !== undefined);
@@ -131,7 +131,7 @@ export const SaveForm = ({
   };
 
   const options = [
-    ...collections.list.map(entry => ({ value: entry.id, label: entry.name })),
+    ...writable.map(entry => ({ value: entry.id, label: entry.name })),
     ...(canCreate ? [{ value: NEW, label: labels.newCollection }] : []),
   ];
 
@@ -149,7 +149,7 @@ export const SaveForm = ({
           <Field label={labels.saveName}>
             <Input value={value} onChange={event => setTyped(event.currentTarget.value)} />
           </Field>
-          {collections.list.length > 0 ? (
+          {writable.length > 0 ? (
             <Field label={labels.saveCollection} help={creating ? undefined : collections.note}>
               <Select
                 aria-label={labels.saveCollection}

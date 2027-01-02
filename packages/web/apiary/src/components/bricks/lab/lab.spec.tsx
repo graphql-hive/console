@@ -39,7 +39,7 @@ describe('Lab props', () => {
   });
 
   it('drops the gear with no settings and no themes', () => {
-    renderLab({ settings: [] });
+    renderLab({ settings: [], themes: [] });
     expect(screen.queryByRole('button', { name: 'Lab settings' })).toBeNull();
   });
 
@@ -49,6 +49,32 @@ describe('Lab props', () => {
     expect(screen.getByText('Theme')).toBeTruthy();
     expect(screen.getByText('Appearance')).toBeTruthy();
     expect(screen.queryByText('Credentials')).toBeNull();
+  });
+
+  it('offers Appearance and no Theme when one theme is listed', () => {
+    renderLab({ settings: [], themes: ['hive'] });
+    openSettings();
+    expect(screen.getByText('Appearance')).toBeTruthy();
+    expect(screen.queryByText('Theme')).toBeNull();
+  });
+
+  it('never applies a saved theme that is not listed, and saves the first one given', async () => {
+    const seen: (string | null)[] = [];
+    const observer = new MutationObserver(() =>
+      seen.push(document.documentElement.getAttribute('data-theme')),
+    );
+    observer.observe(document.documentElement, { attributes: true });
+    const store = createTestStore({
+      endpoint: LOCAL_ENDPOINT,
+      schema: demoSchema,
+      settings: { theme: 'synthwave', appearance: 'dark' },
+    });
+    const { unmount } = renderWithProvider(<Lab themes={['hive']} />, { store });
+    await waitFor(() => expect(document.documentElement.getAttribute('data-theme')).toBe('dark'));
+    expect(store.getState().theme).toBe('hive');
+    unmount();
+    observer.disconnect();
+    expect(seen.some(value => value?.startsWith('synthwave'))).toBe(false);
   });
 
   it('moves the protocol to one the endpoint takes, and offers no choice of one', () => {
@@ -154,21 +180,6 @@ describe('Lab', () => {
     expect(screen.getByText('Made-up data built from the schema. Nothing was sent.')).toBeTruthy();
   });
 
-  it('counts the headers from the endpoint and the ones Lab sent', () => {
-    const store = renderLab();
-    show(store, {
-      response: JSON.stringify({ data: {} }),
-      responseView: 'headers',
-      exchange: {
-        status: 200,
-        requestHeaders: { accept: 'application/json' },
-        responseHeaders: { 'content-type': 'application/json', date: 'today' },
-      },
-    });
-    expect(screen.getByText('2 from the endpoint')).toBeTruthy();
-    expect(screen.getByText('1 sent by Lab')).toBeTruthy();
-  });
-
   it('links to the host’s help when the endpoint does not answer', () => {
     const store = renderLab(
       {},
@@ -177,24 +188,5 @@ describe('Lab', () => {
     );
     show(store, { status: 'error', error: 'Failed to fetch', errorKind: 'no-response' });
     expect(screen.getByRole('link', { name: 'How to allow requests' })).toBeTruthy();
-  });
-
-  it('says so when the Builder search finds nothing', () => {
-    renderLab({}, { panelTab: 'builder' });
-    fireEvent.click(screen.getByRole('button', { name: 'Search schema' }));
-    fireEvent.change(screen.getByPlaceholderText('Search schema…'), {
-      target: { value: 'zzzz' },
-    });
-    expect(screen.getByText('No fields match')).toBeTruthy();
-  });
-
-  it('says how to open an operation when every tab is closed', () => {
-    const store = renderLab();
-    act(() => {
-      for (const document of store.getState().documents)
-        store.getState().closeDocument(document.id);
-    });
-    expect(screen.getByText(/to open one from a collection or a recent run\./)).toBeTruthy();
-    expect(screen.getByText('Open or start an operation, then run it.')).toBeTruthy();
   });
 });

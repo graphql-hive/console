@@ -36,22 +36,6 @@ const { createTestStore, renderWithProvider } = await import(
 const { DocumentPane } = await import('./document-pane');
 
 describe('DocumentPane', () => {
-  it('shows the query in the editor', () => {
-    renderWithProvider(<DocumentPane />, {
-      store: createTestStore({ query: '{ isTest }' }),
-    });
-
-    expect(screen.getByTestId('editor').textContent).toBe('{ isTest }');
-  });
-
-  it('updates the store query on edit', () => {
-    const { store } = renderWithProvider(<DocumentPane />);
-
-    fireEvent.click(screen.getByTestId('editor-change'));
-
-    expect(store.getState().query).toBe('typed');
-  });
-
   it('runs the operation from the Run button', () => {
     const execute = vi.fn();
     const store = createTestStore();

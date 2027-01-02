@@ -48,8 +48,11 @@ describe('what a host stored', () => {
         timeoutSeconds: -1,
         subscriptionProtocol: 'ws',
         credentials: 'everything',
+        appearance: 'dark',
       }),
-    ).toEqual({ showFieldTypes: true, subscriptionProtocol: 'ws' });
+    ).toEqual({ showFieldTypes: true, subscriptionProtocol: 'ws', appearance: 'dark' });
+    expect(parseSavedSettings({ theme: 'synthwave' })).toEqual({ theme: 'synthwave' });
+    expect(parseSavedSettings({ theme: 'nope', appearance: 'dim' })).toEqual({});
     expect(parseSavedSettings('yes please')).toEqual({});
   });
 });

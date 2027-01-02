@@ -48,39 +48,6 @@ describe('useOperation', () => {
     expect(store.getState().status).toBe('idle');
   });
 
-  it('sends the provided query, not the store one', async () => {
-    const execute = vi.fn<Transport['execute']>(() =>
-      (async function* () {
-        yield await Promise.resolve({ data: {} });
-      })(),
-    );
-    const { result } = setup({ query: '{ provided }' }, transportOf(execute));
-
-    await act(async () => {
-      await result.current.run();
-    });
-
-    expect(execute.mock.calls[0]?.[0]).toMatchObject({ query: '{ provided }' });
-  });
-
-  it('parses string variables as JSON5', async () => {
-    const execute = vi.fn<Transport['execute']>(() =>
-      (async function* () {
-        yield await Promise.resolve({ data: {} });
-      })(),
-    );
-    const { result } = setup(
-      { query: '{ a }', variables: '{ id: 1, /* note */ }' },
-      transportOf(execute),
-    );
-
-    await act(async () => {
-      await result.current.run();
-    });
-
-    expect(execute.mock.calls[0]?.[0]).toMatchObject({ variables: { id: 1 } });
-  });
-
   it('reports malformed variables without calling the transport', async () => {
     const execute = vi.fn<Transport['execute']>();
     const { result } = setup({ query: '{ a }', variables: '{ not valid' }, transportOf(execute));

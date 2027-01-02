@@ -14,6 +14,7 @@ export type {
 } from './slices/data/types';
 export type { ApiaryOnChange } from './store/notify-changes';
 export {
+  parseSavedCollections,
   parseSavedDocuments,
   parseSavedHeaders,
   parseSavedRecentRuns,
@@ -51,6 +52,8 @@ export type {
   LabAppearance,
   ThemeSettings,
 } from './slices/settings/types';
+
+export { settingsDefaults } from './slices/settings/settings-slice';
 
 export { createTransport, LOCAL_ENDPOINT } from './transport/transport';
 

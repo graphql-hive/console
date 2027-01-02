@@ -3,14 +3,24 @@ import { Button, Popover, SegmentedControl, Tooltip } from '@graphql-hive/honeyc
 import { useLabels } from '../../../labels/use-labels';
 import { useAppPick, useAppValue } from '../../../state';
 import { useInstanceAttr } from '../../../state/instance-id';
-import { LOCAL_ENDPOINT, type LabView, type SubscriptionProtocol } from '../../../store';
+import {
+  LOCAL_ENDPOINT,
+  type LabTheme,
+  type LabView,
+  type SubscriptionProtocol,
+} from '../../../store';
 import { Scoped } from '../../primitives/scoped/scoped';
 import type { LabBarLabels } from './lab-bar.labels';
-import { LabSettingsForm, SUBSCRIPTION_PROTOCOLS, type LabSetting } from './lab-settings-form';
+import {
+  LabSettingsForm,
+  offeredThemes,
+  SUBSCRIPTION_PROTOCOLS,
+  type LabSetting,
+} from './lab-settings-form';
 import { useLabTheme } from './use-lab-theme';
 import { labBarStyles as styles } from './lab-bar.css';
 
-export type { LabSetting, LabView };
+export type { LabSetting, LabTheme, LabView };
 
 const ALL_SETTINGS: readonly LabSetting[] = [
   'credentials',
@@ -32,8 +42,10 @@ export type LabBarProps = {
   /**
    * Adds Theme and Appearance to Lab settings, and sets the page's `data-theme` from them. For a page
    * that is all Lab, such as the one a gateway serves. Leave it out where the host has its own theme.
+   * A list offers only those themes: with one there is no Theme to pick, only Appearance, and a
+   * saved theme that is not listed moves to the first one given.
    */
-  themes?: boolean;
+  themes?: boolean | readonly LabTheme[];
   /**
    * The settings a person can change, all of them when left out. With none and no `themes`,
    * the gear goes.
@@ -67,7 +79,8 @@ export const LabBar = ({
   labels: own,
 }: LabBarProps) => {
   const labels = useLabels('labBar', own);
-  useLabTheme(themes);
+  const offered = offeredThemes(themes);
+  useLabTheme(offered);
   const {
     view,
     setView,
@@ -115,7 +128,7 @@ export const LabBar = ({
   const fields = settings.filter(field => field !== 'subscriptions' || protocols.length > 1);
 
   const gear =
-    themes || fields.length > 0 ? (
+    offered.length > 0 || fields.length > 0 ? (
       <Popover
         kind="dialog"
         label={labels.settings}
@@ -128,7 +141,7 @@ export const LabBar = ({
           {settingsOpen ? (
             <LabSettingsForm
               labels={labels}
-              themes={themes}
+              themes={offered}
               fields={fields}
               protocols={protocols}
             />

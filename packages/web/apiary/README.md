@@ -55,9 +55,9 @@ Each prop turns on a part, or narrows one to a subset. Left out, a list prop mea
 | Prop                    | What it does                                                                   |
 | ----------------------- | ------------------------------------------------------------------------------ |
 | `mode`                  | Adds the Live and Mock switch                                                  |
-| `themes`                | Adds Theme and Appearance to Lab settings, and sets the page's `data-theme`    |
+| `themes`                | Adds Theme and Appearance to Lab settings, and sets the page's `data-theme`. A list offers only those themes |
 | `view`                  | Locks the editor to `panel` or `inline`, and drops the view switch             |
-| `settings`              | The request settings offered: `credentials`, `timeout`, `get`, `subscriptions` |
+| `settings`              | The settings offered: `credentials`, `timeout`, `get`, `documents`, `subscriptions` |
 | `subscriptionProtocols` | The ways subscriptions can travel. With one, Lab settings offers no choice     |
 | `panelTabs`             | The side panel's tabs: `schema`, `builder`, `operations`                       |
 | `documentSections`      | The document's chips: `variables`, `headers`, `extensions`                     |
@@ -111,8 +111,8 @@ const key = `lab:${targetId}`
 />
 ```
 
-Pass what was stored through `parseSavedDocuments`, `parseSavedRecentRuns`, `parseSavedHeaders` or
-`parseSavedSettings` first. They drop whatever does not fit, so a value from an older release cannot
+Pass what was stored through `parseSavedDocuments`, `parseSavedRecentRuns`, `parseSavedHeaders`,
+`parseSavedSettings` or `parseSavedCollections` first. They drop whatever does not fit, so a value from an older release cannot
 break the start.
 
 ## Headers
@@ -175,7 +175,9 @@ Every Apiary color is one of the tokens' CSS variables (`--hc-*`).
 - **Themes:** `<Lab themes />` adds Theme and Appearance to Lab settings and sets `data-theme` on
   `<html>` from them, such as `synthwave-dark`. It is for a page that is all Lab, like the one a
   gateway serves. The choice is saved with the other settings, through `onChange.settings`. Lab
-  loads a theme's CSS when it is picked, so the host imports only `tokens.css`.
+  loads a theme's CSS when it is picked, so the host imports only `tokens.css`. A list offers only
+  those themes: `<Lab themes={['hive']} />` has Appearance and no Theme to pick, and a saved theme
+  that is not listed moves to the first one given.
 - **Other colors:** set a variable on `[data-apiary]`, which every Apiary root carries, dropdowns
   and dialogs included.
 
@@ -187,6 +189,77 @@ Every Apiary color is one of the tokens' CSS variables (`--hc-*`).
 
 There is no theming API yet, and which variables are safe to rely on is not decided.
 
+## Standalone
+
+For a server that serves Lab as the page at its GraphQL endpoint: GraphQL Yoga, Hive Gateway and
+Hive Router. None of them is a React app, so Lab is built into one script and one stylesheet, and a
+page renderer puts them in an HTML string. Nothing here is published yet, and no server uses it
+other than this package's own dev server.
+
+| Piece                                   | What it is                                                                                          |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `src/standalone/render-apiary.tsx`      | `renderApiary(element, options)` mounts Lab as the whole page and returns `{ unmount }`             |
+| `vite.standalone.config.ts`             | Builds `dist/standalone/apiary.js` (a classic script, global `Apiary`), `apiary.css`, `icons.svg`    |
+| `src/standalone/render-apiary-page.ts`  | `renderApiaryPage(opts)` for yoga's `renderGraphiQL`: the three files in one HTML string, in Node    |
+
+```sh
+pnpm --filter @graphql-hive/apiary build:standalone
+pnpm --filter @graphql-hive/apiary yoga   # Lab at http://localhost:4000/graphql and the other paths
+```
+
+The page offers Hive's themes only, with Appearance. The bundle leaves out the other themes' styles
+and fonts.
+
+**Options** of `renderApiary`, all JSON:
+
+| Option                              | What it does                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------------------ |
+| `endpoint`, `subscriptionsEndpoint` | Where operations go. The page's own URL without `endpoint`. A relative one is resolved      |
+| `settings`                          | Request settings everyone starts at: credentials, timeout, GET for queries, subscriptions  |
+| `defaultCollections`                | Collections from the server's config, in the old Laboratory's shape. Shown read-only       |
+| `requirePreflightApproval`          | A preflight script runs only once its reader approved its text                             |
+| `shareHeaders`                      | Copy link can also carry the document's headers. Off without it                            |
+
+**GraphiQL options** that `renderApiaryPage` maps, which are the ones the old Laboratory honors:
+
+| GraphiQL option                   | Becomes                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------ |
+| `endpoint`                        | `endpoint`                                                               |
+| `credentials`, `useGETForQueries` | `settings`                                                               |
+| `timeout` (ms)                    | `settings.timeoutSeconds`, rounded up so it never becomes 0 (no limit)   |
+| `subscriptionsProtocol`           | `settings.subscriptionProtocol`                                          |
+| `title`                           | The page title. `Hive Laboratory` without it                             |
+
+Left out on purpose: `defaultQuery` (Hive Gateway always sends GraphiQL's welcome comment, and Lab
+opens empty), `method`, `headers`, `additionalHeaders`, `logo`, `favicon` and the GraphiQL-only
+flags.
+
+**What is kept**, in the browser's `localStorage` under `apiary:<page path>:`, so two endpoints on
+one origin share nothing: `documents`, `recentRuns`, `environment`, `headers`, `preflightScript`,
+`preflightEnabled`, `preflightApprovedScript`, `settings` and `collections`.
+
+- `settings` holds only what a person changed, so a change to the server's config still reaches
+  every setting they left alone.
+- What is read back goes through the `parseSaved*` functions. Bad JSON, a wrong type or blocked
+  storage counts as nothing saved.
+- The view and the side panel's tab are not kept.
+
+**Collections.** The server's come first and are read-only: a lock after the name says so, there is no Rename or Delete, operations open as
+copies, and nothing is saved into them. A person's own are kept in the browser and can be changed.
+A saved collection with the same id as a config one is dropped.
+
+**Share links** are `#share=<payload>` on the page URL. A hash never reaches the server, so a link
+with headers stays out of access logs. The page opens the link once and takes it out of the
+address. Copy link is left out on a page served over plain HTTP, which has no clipboard.
+
+**Not there**, on purpose: an endpoint field, the old Laboratory's saved data and share links,
+history beyond the recent runs, and the introspection method setting. The schema is fetched once,
+so a reload of the page fetches it again.
+
+A preflight script runs in the sandbox described under "The preflight sandbox" in
+`src/state/apiary-provider.md`; a server that sends a Content-Security-Policy allows it as that page
+says.
+
 ## What is tested
 
 What this page says is checked by these specs, so a change that breaks a host fails one of them.
@@ -196,6 +269,19 @@ What this page says is checked by these specs, so a change that breaks a host fa
 | `src/external-usage.spec.tsx`                                  | A host using only the two entry points: mount `Lab`, run, turn a provided header off, save and start again from what was saved, relabel                      |
 | `src/external-usage.types.ts`                                  | The public types are exported and each provider group has its keys. Checked by `typecheck`                                                                   |
 | `src/components/index.spec.ts`                                 | The names each entry point exports                                                                                                                           |
+| `src/components/bricks/lab/lab.spec.tsx` | Each prop in "What Lab takes" |
+| `src/state/apiary-provider.spec.tsx` | What the provider reads once and what it follows as it changes |
+| `src/state/use-collections.spec.tsx` | A collections callback's answer marks the document saved; a rejection is a toast that changes nothing |
+| `src/store/store/notify-changes.spec.ts` | Each `onChange` callback gets its own value and nothing else calls it |
+| `src/components/bricks/copy-link-button/copy-link-button.spec.tsx` | Copy link, a link that is too long, and headers only when allowed |
+| `src/store/transport/transport.spec.ts` | Each subscription protocol, and the request settings reaching the request |
+| `src/store/execution/sent-headers.spec.ts` | Which header wins when two have the same name |
+| `src/store/execution/preflight-sandbox.spec.ts` | The sandbox's script matches the hash a Content-Security-Policy allows |
+| `src/standalone/provider-config.spec.ts` | The standalone page's endpoint, the server's options under a person's own, and what storage gives back |
+| `src/standalone/local-collections.spec.ts` | Config collections are read-only and first; a person's own are changed and saved |
+| `src/standalone/render-apiary.spec.ts` | `renderApiary` mounts Lab with Copy link and Preflight, starts again from what was kept, opens a share link, and cleans up |
+| `src/standalone/render-apiary-page.spec.ts` | The GraphiQL options that are mapped, and a page that text in the bundle or the options cannot break out of |
+| `src/standalone/standalone.browser.spec.ts` | In a real browser: the built bundle loads as a classic script with its icons, fonts and colors |
 | `src/store/store/saved-state.spec.ts`                          | The `parseSaved*` functions keep good values and drop bad ones                                                                                               |
 | `src/store/share/share-link.spec.ts`                           | A share link round-trips, carries headers only when allowed, and anything else decodes to `undefined`                                                        |
 | `src/store/slices/schema/schema-slice.spec.ts`                 | Introspection goes through the host's transport, with env values filled in                                                                                   |
@@ -204,14 +290,15 @@ What this page says is checked by these specs, so a change that breaks a host fa
 | `src/components/bricks/sdl-viewer/sdl-viewer.browser.spec.tsx` | In a real browser: SdlViewer by keyboard, from moving a line to opening and closing its card                                                                 |
 | `src/testing/axe.browser.spec.tsx`                             | In a real browser: axe finds nothing wrong with Lab, Runner, SdlViewer and SdlDiff, in light and dark                                                        |
 | `src/theme/themeable.spec.ts`                                  | No style file has a hard-coded color                                                                                                                         |
-| `src/theme/theme.browser.spec.tsx`                             | In a real browser: variables and `data-theme` change the colors, in the editor and in dropdowns                                                              |
+| `src/theme/theme.browser.spec.tsx`                             | In a real browser: variables and `data-theme` change the colors, in the editor and in dropdowns, and a theme other than Hive loads |
 
 ```sh
 # from the repo root
 pnpm exec vitest run packages/web/apiary
 pnpm --filter @graphql-hive/apiary typecheck
-# real browser; the test browser check runs it too
+# real browser; the test browser check runs it too. The standalone spec reads the built bundle
+pnpm --filter @graphql-hive/apiary build:standalone
 pnpm --filter @graphql-hive/apiary test:browser
 ```
 
-Not covered yet: the published package (there is no build), and which variables are public.
+Not covered yet: the published package (nothing is published), and which variables are public.

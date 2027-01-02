@@ -65,6 +65,22 @@ export const operationsListStyles = {
     'operations-list-message',
   ),
 
+  marked: style(
+    { display: 'inline-flex', alignItems: 'center', gap: vars.space[1.5] },
+    'operations-list-marked',
+  ),
+
+  readOnly: style(
+    {
+      display: 'flex',
+      borderRadius: vars.radius.sm,
+      selectors: {
+        '&:focus-visible': { outline: `2px solid ${vars.focus.ring}`, outlineOffset: 2 },
+      },
+    },
+    'operations-list-read-only',
+  ),
+
   collectionHead: style({ position: 'relative' }, 'operations-list-collection-head'),
 
   // Its menu or its delete question is showing, so the button stays.

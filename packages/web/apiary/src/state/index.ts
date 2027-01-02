@@ -22,6 +22,7 @@ export {
   decodeSharedOperation,
   encodeSharedOperation,
   LOCAL_ENDPOINT,
+  parseSavedCollections,
   parseSavedDocuments,
   parseSavedHeaders,
   parseSavedRecentRuns,

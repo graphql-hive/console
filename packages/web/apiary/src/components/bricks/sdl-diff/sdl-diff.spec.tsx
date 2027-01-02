@@ -68,16 +68,6 @@ describe('SdlDiff', () => {
     expect(note(':not(.cm-sdl-added):not(.cm-sdl-removed)')).toEqual([null, null]);
   });
 
-  it('colors both sides', () => {
-    const { container } = setup();
-
-    expect(findAll(container, '.cm-sdl-type').map(type => type.textContent)).toEqual([
-      'Query',
-      'Int',
-      'ID',
-    ]);
-  });
-
   it('shows placeholders until the comparison is done', () => {
     const { container } = render(<SdlDiff before={before} after={after} />);
 

@@ -17,20 +17,15 @@ const at = (ranges: OperationRange[], i: number): OperationRange => {
 };
 
 describe('getOperationRanges', () => {
-  it('returns each operation name and source range in order', () => {
+  it('returns each operation, named or not, in order, and leaves fragments out', () => {
     const ranges = getOperationRanges(TWO_OPS);
     expect(ranges.map(r => r.name)).toEqual(['A', 'B']);
     expect(at(ranges, 0).from).toBe(0);
     expect(at(ranges, 1).from).toBeGreaterThan(at(ranges, 0).to);
-  });
-
-  it('reports anonymous operations with no name', () => {
     expect(at(getOperationRanges('{ isTest }'), 0).name).toBeUndefined();
-  });
-
-  it('ignores fragments, keeping only operations', () => {
-    const ranges = getOperationRanges('fragment F on Query { a }\nquery Named { ...F }');
-    expect(ranges.map(r => r.name)).toEqual(['Named']);
+    expect(
+      getOperationRanges('fragment F on Query { a }\nquery Named { ...F }').map(r => r.name),
+    ).toEqual(['Named']);
   });
 
   it('returns [] for an incomplete query instead of throwing', () => {
@@ -41,38 +36,27 @@ describe('getOperationRanges', () => {
 describe('selectActiveOperationIndex', () => {
   const ranges = getOperationRanges(TWO_OPS);
 
-  it('returns -1 when there are no operations', () => {
+  it.each([
+    ['inside the first operation', 3, 0],
+    ['inside the second', at(ranges, 1).from + 1, 1],
+    ['at the start of the second', at(ranges, 1).from, 1],
+    ['at the end of the first', at(ranges, 0).to, 0],
+    // The blank line between the two belongs to the one that starts before it.
+    ['between the two', at(ranges, 0).to + 1, 0],
+  ])('picks the operation for a cursor %s', (_where, cursor, index) => {
+    expect(selectActiveOperationIndex(ranges, cursor)).toBe(index);
+  });
+
+  it('picks the first operation before any, and none when there are none', () => {
+    expect(selectActiveOperationIndex(getOperationRanges('   query A { a }'), 0)).toBe(0);
     expect(selectActiveOperationIndex([], 0)).toBe(-1);
-  });
-
-  it('picks the operation containing the cursor', () => {
-    expect(selectActiveOperationIndex(ranges, 3)).toBe(0);
-    expect(selectActiveOperationIndex(ranges, at(ranges, 1).from + 1)).toBe(1);
-  });
-
-  it('includes the range boundaries', () => {
-    expect(selectActiveOperationIndex(ranges, at(ranges, 1).from)).toBe(1);
-    expect(selectActiveOperationIndex(ranges, at(ranges, 0).to)).toBe(0);
-  });
-
-  it('falls back to the last operation starting before the cursor', () => {
-    // Cursor in the blank line between the two operations.
-    expect(selectActiveOperationIndex(ranges, at(ranges, 0).to + 1)).toBe(0);
-  });
-
-  it('falls back to the first operation when the cursor precedes all', () => {
-    const later = getOperationRanges('   query A { a }');
-    expect(selectActiveOperationIndex(later, 0)).toBe(0);
   });
 });
 
 describe('getActiveOperationName', () => {
-  it('returns the name of the operation under the cursor', () => {
+  it('returns the name of the operation under the cursor, if it has one', () => {
     expect(getActiveOperationName(TWO_OPS, 3)).toBe('A');
     expect(getActiveOperationName(TWO_OPS, TWO_OPS.length - 2)).toBe('B');
-  });
-
-  it('returns undefined for an anonymous active operation', () => {
     expect(getActiveOperationName('{ isTest }', 2)).toBeUndefined();
   });
 });

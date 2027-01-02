@@ -53,7 +53,7 @@ export type { FieldSearchProps } from './bricks/field-search/field-search';
 export { Lab } from './bricks/lab/lab';
 export type { LabProps } from './bricks/lab/lab';
 export { LabBar } from './bricks/lab-bar/lab-bar';
-export type { LabBarProps, LabSetting, LabView } from './bricks/lab-bar/lab-bar';
+export type { LabBarProps, LabSetting, LabTheme, LabView } from './bricks/lab-bar/lab-bar';
 // Share links: the brick for LabBar's `end`, and the hook for a host's own Copy link.
 export { CopyLinkButton } from './bricks/copy-link-button/copy-link-button';
 export type { CopyLinkButtonProps } from './bricks/copy-link-button/copy-link-button';

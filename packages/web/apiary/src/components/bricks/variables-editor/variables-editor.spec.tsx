@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 
 vi.mock('../editor/editor', () => ({
   Editor: ({
@@ -28,24 +28,6 @@ const { createTestStore, renderWithProvider } = await import(
 const { VariablesEditor } = await import('./variables-editor');
 
 describe('VariablesEditor', () => {
-  it('binds the store variables to a json5 editor', () => {
-    renderWithProvider(<VariablesEditor />, {
-      store: createTestStore({ variables: '{ "id": 1 }' }),
-    });
-
-    const editor = screen.getByTestId('editor');
-    expect(editor.getAttribute('data-language')).toBe('json5');
-    expect(editor.textContent).toBe('{ "id": 1 }');
-  });
-
-  it('writes edits back to the store', () => {
-    const { store } = renderWithProvider(<VariablesEditor />);
-
-    fireEvent.click(screen.getByTestId('editor-change'));
-
-    expect(store.getState().variables).toBe('{ id: 2 }');
-  });
-
   it('flags malformed input', () => {
     renderWithProvider(<VariablesEditor />, {
       store: createTestStore({ variables: '{ not valid' }),

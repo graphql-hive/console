@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPreview, defineControls, type NavPath } from 'react-foundry';
 import type { ApiaryLabelsOverride } from '../../../labels/labels';
+import { useLabels } from '../../../labels/use-labels';
 import {
   ApiaryProvider,
   type ApiaryConnection,
@@ -31,6 +32,7 @@ import { cartPlan } from '../../panes/response-pane/query-plan/__fixtures__/plan
 import type { LabResponseTab } from '../../panes/response-pane/response-pane';
 import { CopyLinkButton } from '../copy-link-button/copy-link-button';
 import type { LabSetting } from '../lab-bar/lab-bar';
+import { LabSettingsForm, SUBSCRIPTION_PROTOCOLS } from '../lab-bar/lab-settings-form';
 import { Lab } from './lab';
 
 export const nav: NavPath = 'Bricks/Lab';
@@ -103,7 +105,7 @@ type PlaygroundProps = {
   queryPlan: boolean;
   providedHeaders: boolean;
   labels: boolean;
-  themes: boolean;
+  themes: 'off' | 'all' | 'Hive only';
   lockView: boolean;
   openDocuments: 'list' | 'tabs';
   settings: LabSetting[];
@@ -163,7 +165,7 @@ const PlaygroundLab = (props: PlaygroundProps) => {
     >
       <Lab
         mode
-        themes={props.themes}
+        themes={props.themes === 'all' ? true : props.themes === 'Hive only' ? ['hive'] : false}
         view={props.lockView ? props.view : undefined}
         settings={props.settings}
         subscriptionProtocols={props.subscriptionProtocols}
@@ -202,7 +204,7 @@ export const Playground = createPreview({
     queryPlan: { type: 'boolean', default: false },
     providedHeaders: { type: 'boolean', default: false },
     labels: { type: 'boolean', default: false },
-    themes: { type: 'boolean', default: false },
+    themes: { type: 'radio', options: ['off', 'all', 'Hive only'], default: 'off' },
     lockView: { type: 'boolean', default: false },
     settings: {
       type: 'list',
@@ -253,6 +255,28 @@ export const Default = createPreview({
     <Framed>
       <Lab mode />
     </Framed>
+  ),
+});
+
+const HiveOnlySettings = () => (
+  <LabSettingsForm
+    labels={useLabels('labBar')}
+    themes={['hive']}
+    fields={['credentials', 'timeout', 'get', 'documents', 'subscriptions']}
+    protocols={SUBSCRIPTION_PROTOCOLS}
+  />
+);
+
+/**
+ * Lab settings as `<Lab themes={['hive']} />` shows them: Appearance at the top and no Theme to
+ * pick, since there is one.
+ */
+export const SettingsHiveOnly = createPreview({
+  label: 'Settings, Hive only',
+  render: () => (
+    <ApiaryProvider connection={{ endpoint: LOCAL_ENDPOINT, schema: demoSchema }}>
+      <HiveOnlySettings />
+    </ApiaryProvider>
   ),
 });
 
@@ -316,6 +340,27 @@ export const WithCollectionsAndQueryPlan = createPreview({
       <Lab mode />
     </Framed>
   ),
+});
+
+const WithReadOnly = () => {
+  const [first, ...rest] = collections;
+  const kept = useKeptCollections(first ? [{ ...first, readOnly: true }, ...rest] : rest);
+  return (
+    <Framed defaults={{ panelTab: 'operations' }} data={{ collections: kept }}>
+      <Lab mode />
+    </Framed>
+  );
+};
+
+/**
+ * The first collection is read-only, as one from a server's config is: no menu on its heading, no
+ * Delete on its operations, and it is not in the list Save offers. Open one of its operations and
+ * it is a copy, saved nowhere. The collections after it are the person's own.
+ */
+export const ReadOnlyCollection = createPreview({
+  layout: 'fullscreen',
+  label: 'Read-only collection',
+  render: () => <WithReadOnly />,
 });
 
 // Two tabs from a collection, one of them edited since: it carries a dot, its x asks before it
