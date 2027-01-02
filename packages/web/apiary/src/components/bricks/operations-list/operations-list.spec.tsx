@@ -61,4 +61,28 @@ describe('OperationsList collections', () => {
 
     expect(screen.queryByRole('button', { name: 'Storefront actions' })).toBeNull();
   });
+
+  it('leaves a read-only collection alone, and opens its operations as copies', () => {
+    const { store } = renderWithProvider(<OperationsList />, {
+      store: createTestStore(
+        {},
+        {
+          data: {
+            collections: {
+              list: [{ ...list[0]!, readOnly: true }],
+              onRename: vi.fn(),
+              onDelete: vi.fn(),
+              onDeleteOperation: vi.fn(),
+            },
+          },
+        },
+      ),
+    });
+
+    expect(screen.queryByRole('button', { name: 'Storefront actions' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete productPage' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /productPage/ }));
+    expect(store.getState()).toMatchObject({ query: 'query productPage { a }' });
+    expect(store.getState().savedCopy).toBeUndefined();
+  });
 });

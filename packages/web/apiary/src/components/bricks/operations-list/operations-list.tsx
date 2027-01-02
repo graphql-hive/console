@@ -37,6 +37,12 @@ export type OperationCollection = {
   id: string;
   name: string;
   operations: readonly SavedOperation[];
+  /**
+   * The collection is not the person's to change, such as one that comes from a server's config.
+   * It has no Rename or Delete, its operations open as copies saved nowhere, and nothing can be
+   * saved into it.
+   */
+  readOnly?: boolean;
 };
 
 export type OperationsListProps = {
@@ -295,7 +301,7 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
             title={collection.name}
             kind={labels.collectionKind}
             head={
-              editable ? (
+              editable && !collection.readOnly ? (
                 <CollectionHead collection={collection.collection} labels={labels} />
               ) : undefined
             }
@@ -337,7 +343,7 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
                     name={operation.name}
                     detail={kindOf(operation.query)}
                     action={
-                      canDelete ? (
+                      canDelete && !collection.readOnly ? (
                         <Button
                           iconOnly
                           variant="ghost"
@@ -355,7 +361,9 @@ export const OperationsList = ({ onPick, floating = false, labels: own }: Operat
                         headers: operation.headers,
                         extensions: operation.extensions,
                         title: operation.name,
-                        saved: { collectionId: collection.id, operationId: operation.id },
+                        saved: collection.readOnly
+                          ? undefined
+                          : { collectionId: collection.id, operationId: operation.id },
                       })
                     }
                   />

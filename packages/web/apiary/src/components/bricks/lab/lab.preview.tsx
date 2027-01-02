@@ -342,6 +342,27 @@ export const WithCollectionsAndQueryPlan = createPreview({
   ),
 });
 
+const WithReadOnly = () => {
+  const [first, ...rest] = collections;
+  const kept = useKeptCollections(first ? [{ ...first, readOnly: true }, ...rest] : rest);
+  return (
+    <Framed defaults={{ panelTab: 'operations' }} data={{ collections: kept }}>
+      <Lab mode />
+    </Framed>
+  );
+};
+
+/**
+ * The first collection is read-only, as one from a server's config is: no menu on its heading, no
+ * Delete on its operations, and it is not in the list Save offers. Open one of its operations and
+ * it is a copy, saved nowhere. The collections after it are the person's own.
+ */
+export const ReadOnlyCollection = createPreview({
+  layout: 'fullscreen',
+  label: 'Read-only collection',
+  render: () => <WithReadOnly />,
+});
+
 // Two tabs from a collection, one of them edited since: it carries a dot, its x asks before it
 // closes, and Save is on. The other closes at once. Opened from a collection, so the store is made
 // by hand: a seeded document has no collection to belong to.
